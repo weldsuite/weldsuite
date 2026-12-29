@@ -11,7 +11,7 @@ import { CommentAuthorAvatar, CommentBody, CommentComposer, type ComposerLabels,
 import { fromChatContent } from '@/components/record-comments/mentions';
 import { useRecordComments, type RecordCommentsState } from '@/components/record-comments/use-record-comments';
 import type { SlidesController } from './model/slides-controller';
-import { PanelShell } from './panels/panel-ui';
+import { CheckRow, PanelShell } from './panels/panel-ui';
 
 export type { Person };
 
@@ -65,10 +65,9 @@ export function CommentsPanel({ controller: ctl, deckId, people }: { controller:
             {ctl.single ? tc.commentOnSelection : tc.commentOnSlide}
           </Button>
         )}
-        <label className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-          <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />
-          {tc.showResolved}
-        </label>
+        <div className="ml-auto">
+          <CheckRow label={tc.showResolved} checked={showResolved} onChange={setShowResolved} />
+        </div>
       </div>
       {comments.isError && <p className="text-sm text-destructive">{tc.loadFailed}</p>}
       {draft && canComment && (

@@ -20,8 +20,8 @@ struct ItemFormValues: Equatable {
     /// A login's Android apps. Carried through an edit: saving sends the
     /// whole item, so a field the form left out would be wiped.
     var apps: [String] = []
-    /// The template the item starts from: a built-in template's id or a
-    /// workspace template's. Only a new item sends it.
+    /// The template the item was made from, as the web offers them. Only a
+    /// new item sends it.
     var templateId: String?
     /// The item's own fields, in order: every type can have them.
     var customFields: [PassCustomField] = []
@@ -61,6 +61,64 @@ struct PassItemInput: Equatable {
     var fields: PassFields
     /// Left out when nil: "none" on a create, "keep" on an edit.
     var templateId: String? = nil
+}
+
+/// What a new item is, as picked in the + menu. The server knows logins, notes
+/// and cards: contact info and the documents are notes that start with fields
+/// of their own.
+enum NewItem: String, CaseIterable, Identifiable {
+    case login, note, card, contact
+    case idCard = "id-card"
+    case driversLicense = "drivers-license"
+    case passport
+    case otherDocument = "other-document"
+
+    /// What "Document" in the menu opens.
+    static let documents: [NewItem] = [.idCard, .driversLicense, .passport, .otherDocument]
+
+    var id: String { rawValue }
+
+    var kind: PassItem.Kind {
+        switch self {
+        case .login: .login
+        case .card: .card
+        case .note, .contact, .idCard, .driversLicense, .passport, .otherDocument: .note
+        }
+    }
+
+    /// The form it starts with.
+    func values(vaultID: String) -> ItemFormValues {
+        var values = ItemFormValues(kind: kind, vaultID: vaultID)
+        values.customFields = fields
+        if [.idCard, .driversLicense, .passport].contains(self) { values.templateId = Self.identityDocument }
+        return values
+    }
+
+    /// The fields every kind can start an item with, and those of the web's
+    /// templates. The form shows them as its own, without a menu to rename or remove them.
+    static let ownFieldIDs = Set(allCases.flatMap(\.fields).map(\.id) + PassTemplates.all.flatMap(\.fields).map(\.id))
+
+    /// The web's template for the same documents.
+    private static let identityDocument = "identity_document"
+
+    private var fields: [PassCustomField] {
+        switch self {
+        case .login, .note, .card: []
+        case .contact: [
+            PassCustomField(id: "full_name", label: PassStrings.builtInTemplatesIdentityDocumentFieldsFullName, kind: "text", value: ""),
+            PassCustomField(id: "email", label: PassStrings.customFieldsKindsEmail, kind: "email", value: ""),
+            PassCustomField(id: "phone", label: PassStrings.customFieldsKindsPhone, kind: "phone", value: ""),
+            PassCustomField(id: "address", label: PassStrings.newItemAddress, kind: "multiline", value: ""),
+        ]
+        case .idCard, .driversLicense, .passport: Self.documentFields
+        case .otherDocument: Self.documentFields.filter { ["document_number", "issued", "expires"].contains($0.id) }
+        }
+    }
+
+    private static var documentFields: [PassCustomField] {
+        (PassTemplates.all.first { $0.id == identityDocument }?.fields ?? [])
+            .map { PassCustomField(id: $0.id, label: $0.label, kind: $0.kind, value: "") }
+    }
 }
 
 enum Strength {
@@ -124,56 +182,6 @@ enum PassForms {
         return input
     }
 
-    // MARK: - Templates
-
-    /// "login", "note" or "card", as the API and the template catalog write a type.
-    static func kind(_ type: String) -> PassItem.Kind? {
-        switch type {
-        case "login": return .login
-        case "note": return .note
-        case "card": return .card
-        default: return nil
-        }
-    }
-
-    /// The built-in templates, in the catalog's order and the app's language.
-    static func builtInTemplates() -> [PassTemplate] {
-        PassTemplates.all.compactMap { template in
-            guard let kind = kind(template.type) else { return nil }
-            return PassTemplate(
-                id: template.id,
-                name: template.name,
-                kind: kind,
-                fields: template.fields.map { PassTemplate.Field(id: $0.id, label: $0.label, kind: $0.kind) },
-                builtIn: true
-            )
-        }
-    }
-
-    /// The custom fields after switching a new item to `template` (nil: no
-    /// template). Fields with a value stay, empty ones go; then the
-    /// template's fields are added, empty, except one whose id is already
-    /// there; at most 50. The platform's `switchTemplateFields`.
-    static func switchTemplate(_ current: [PassCustomField], to template: PassTemplate?) -> [PassCustomField] {
-        let kept = current.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        guard let template else { return kept }
-        let ids = Set(kept.map(\.id))
-        let added = template.fields
-            .filter { !ids.contains($0.id) }
-            .map { PassCustomField(id: $0.id, label: $0.label, kind: $0.kind, value: "") }
-        return Array((kept + added).prefix(maxCustomFields))
-    }
-
-    /// The form after picking `template` in a new item's "Template" picker:
-    /// its type, its id and its fields. "No template" keeps the type.
-    static func applyTemplate(_ template: PassTemplate?, to values: ItemFormValues) -> ItemFormValues {
-        var next = values
-        next.customFields = switchTemplate(values.customFields, to: template)
-        next.templateId = template?.id
-        if let template { next.kind = template.kind }
-        return next
-    }
-
     // MARK: - Custom fields
 
     private static let fieldIDAlphabet = Array("abcdefghijklmnopqrstuvwxyz0123456789")
@@ -193,13 +201,13 @@ enum PassForms {
         return newCustomFieldID(taken: taken, using: &random)
     }
 
-    /// The fields with an empty text field added at the end; unchanged at the limit.
-    static func addCustomField(to fields: [PassCustomField]) -> [PassCustomField] {
+    /// The fields with an empty one added at the end; unchanged at the limit.
+    static func addCustomField(to fields: [PassCustomField], kind: CustomFieldKind = .text) -> [PassCustomField] {
         guard fields.count < maxCustomFields else { return fields }
-        return fields + [PassCustomField(id: newCustomFieldID(taken: fields), label: "", kind: CustomFieldKind.text.rawValue, value: "")]
+        return fields + [PassCustomField(id: newCustomFieldID(taken: fields), label: "", kind: kind.rawValue, value: "")]
     }
 
-    /// The field `id` moved one place up (`offset` -1) or down (+1); unchanged at either end.
+    /// The field `id` changed places with the one `offset` further (-1 is the one above it); unchanged past either end.
     static func moveCustomField(_ fields: [PassCustomField], id: String, by offset: Int) -> [PassCustomField] {
         guard let index = fields.firstIndex(where: { $0.id == id }), fields.indices.contains(index + offset) else { return fields }
         var moved = fields

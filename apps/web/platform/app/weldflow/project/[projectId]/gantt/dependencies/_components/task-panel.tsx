@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Button } from '@weldsuite/ui/components/button';
 import type { DependencyType, ProjectSchedule, ScheduleTask, TaskDependency } from '@weldsuite/app-api-client/domains/project-schedule';
 import { cn } from '@/lib/utils';
@@ -14,6 +15,7 @@ import {
 } from '@/hooks/queries/use-project-schedule-queries';
 import { linksOfTask } from '../_lib/gantt';
 import { fill, intlLocaleOf, shortDate, taskLabel } from '../_lib/format';
+import { ChoiceSelect } from '@/app/weldflow/components/choice-select';
 import { FIELD_CLASS } from './add-dependency-dialog';
 
 const TYPES: readonly DependencyType[] = ['fs', 'ss', 'ff', 'sf'];
@@ -57,18 +59,13 @@ function LinkRow({
       </div>
       <label className="grid gap-0.5 text-xs text-muted-foreground">
         {copy.panel.type}
-        <select
-          className={cn(FIELD_CLASS, 'w-[4.5rem]')}
+        <ChoiceSelect
+          className="w-[4.5rem]"
           value={link.type}
           disabled={!canWrite}
-          onChange={(event) => void save({ type: event.target.value as DependencyType })}
-        >
-          {TYPES.map((kind) => (
-            <option key={kind} value={kind}>
-              {t.flowSchedule.linkTypes[kind]}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => void save({ type: next })}
+          options={TYPES.map((kind) => ({ value: kind, label: t.flowSchedule.linkTypes[kind] }))}
+        />
       </label>
       <label className="grid gap-0.5 text-xs text-muted-foreground" title={copy.panel.lagHint}>
         {copy.panel.lag}
@@ -144,7 +141,7 @@ function ImpactSection({ projectId, schedule, task, canWrite }: Readonly<{ proje
       </h2>
       <label className="mt-3 grid gap-1 text-xs text-muted-foreground">
         {copy.startLabel}
-        <input type="date" className={FIELD_CLASS} value={startDate} disabled={!task.scheduled && !canWrite} onChange={(event) => setStartDate(event.target.value)} />
+        <DateInput className={FIELD_CLASS} value={startDate} disabled={!task.scheduled && !canWrite} onChange={(event) => setStartDate(event.target.value)} />
       </label>
 
       {changed && preview.isLoading && <p className="mt-3 text-sm text-muted-foreground">{copy.loading}</p>}

@@ -176,6 +176,57 @@ describe('userWrittenText', () => {
   });
 });
 
+describe('text typed into the signature', () => {
+  const jo = sig({ id: 'typed', content: 'Jo Smith<br>ACME' });
+  const other = sig({ id: 'typed-other', content: '<p>Regards</p><p>Jo</p>' });
+  const typeInto = (html: string) => editorWith(`<div><br></div>${html}`);
+
+  // What Chrome makes of a click under the signature, typing, and Enter.
+  const typedBelow = typeInto(
+    '<div data-weld-signature="typed"><br>Jo Smith<br>ACMEHello there</div><div data-weld-signature="typed">Second line</div>',
+  ).innerHTML;
+
+  it('counts as written', () => {
+    applySignature(editorWith(''), jo);
+    expect(userWrittenText(typedBelow)).toBe('Hello there\nSecond line');
+  });
+
+  it('stays when another signature is picked, or none', () => {
+    applySignature(editorWith(''), jo);
+    const editor = editorWith(typedBelow);
+    applySignature(editor, other);
+    expect(currentSignatureId(editor)).toBe('typed-other');
+    expect(editor.querySelectorAll('[data-weld-signature]')).toHaveLength(1);
+    expect(editor.innerHTML).toMatch(/<div>Hello there<\/div><div>Second line<\/div>$/);
+    expect(editor.textContent).not.toContain('ACME');
+
+    applySignature(editor, null);
+    expect(editor.textContent).toBe('Hello thereSecond line');
+  });
+
+  it('is found in nested lines and on the empty line above the signature', () => {
+    applySignature(editorWith(''), other);
+    const below = '<div data-weld-signature="typed-other"><br><p>Regards</p><p>Jo</p><p>Hi <b>you</b></p></div>';
+    expect(userWrittenText(below)).toBe('Hi you');
+    const editor = typeInto('<div data-weld-signature="typed-other">Dear all<p>Regards</p><p>Jo</p></div>');
+    applySignature(editor, jo);
+    expect(editor.textContent).toBe('Dear allJo SmithACME');
+  });
+
+  it('leaves a corrected signature a signature', () => {
+    applySignature(editorWith(''), jo);
+    const editor = typeInto('<div data-weld-signature="typed"><br>Jo Smyth<br>ACME</div>');
+    expect(userWrittenText(editor.innerHTML)).toBe('');
+  });
+
+  it('is replaced together with the rest by a rewrite', () => {
+    applySignature(editorWith(''), jo);
+    const editor = editorWith(typedBelow);
+    replaceBodyKeepingSignature(editor, '<p>new</p>');
+    expect(editor.textContent).toBe('newJo SmithACME');
+  });
+});
+
 describe('signature position in replies', () => {
   const quote = (bodies: ComposeBodies): ComposeBodies => ({
     body: `${bodies.body}\n\n> original`,

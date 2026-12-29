@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
-import { usePathname } from '@/lib/router';
 import { useAppAccess } from '@/hooks/use-app-access';
 import { getTranslations } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCan } from '@weldsuite/permissions/react';
 import { DeskInboxSkeleton } from '@/app/welddesk/skeletons';
-import { cn } from '@/lib/utils';
+import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
 
 export function InboxLayout({ children }: Readonly<{ children: ReactNode }>) {
   const { t } = useI18n();
@@ -37,33 +36,20 @@ export function InboxLayout({ children }: Readonly<{ children: ReactNode }>) {
 interface DeskSplitLayoutProps {
   list: ReactNode;
   detail: ReactNode;
+  /** A conversation is open: while the two don't fit side by side (a phone, an upright tablet) it takes the list's place. */
+  detailOpen: boolean;
 }
 
-export function DeskSplitLayout({ list, detail }: Readonly<DeskSplitLayoutProps>) {
-  const pathname = usePathname();
-  const pathParts = pathname?.split('/').filter(Boolean) ?? [];
-  const hasConversationSelected = pathParts[0] === 'welddesk' && pathParts[1] === 'inbox' && pathParts.length >= 3;
-
+export function DeskSplitLayout({ list, detail, detailOpen }: Readonly<DeskSplitLayoutProps>) {
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white dark:bg-background">
-      <div className="flex flex-1 overflow-hidden">
-        <div
-          className={cn(
-            'w-full md:w-[340px] 2xl:w-[420px] flex-shrink-0 md:border-r border-gray-200 dark:border-border overflow-hidden',
-            hasConversationSelected ? 'hidden md:block' : 'block',
-          )}
-        >
-          {list}
-        </div>
-        <div
-          className={cn(
-            'flex-1 overflow-hidden bg-white dark:bg-background',
-            hasConversationSelected ? 'block' : 'hidden md:block',
-          )}
-        >
-          {detail}
-        </div>
-      </div>
-    </div>
+    <ListDetailLayout
+      list={list}
+      listWidth={340}
+      listClassName="2xl:w-[420px] 2xl:min-w-[420px] 2xl:max-w-[420px]"
+      isDetailSelected={detailOpen}
+      listHiddenBelow="4xl"
+    >
+      <div className="h-full min-w-0 flex-1 overflow-hidden">{detail}</div>
+    </ListDetailLayout>
   );
 }

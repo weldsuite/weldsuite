@@ -93,6 +93,22 @@ describe('MyDeclarationDialog', () => {
     expect(submit()).toBeDisabled();
   });
 
+  it('goes on without a receipt after removing a refused file', async () => {
+    renderDialog();
+    const user = userEvent.setup({ applyAccept: false });
+    await user.type(screen.getByPlaceholderText('0.00'), '5');
+    await user.type(screen.getByPlaceholderText(t.descriptionPlaceholder), 'Parking');
+    expect(screen.queryByRole('button', { name: t.removeReceipt })).not.toBeInTheDocument();
+    await user.upload(screen.getByLabelText(t.receipt), new File(['x'], 'notes.docx', { type: 'application/msword' }));
+    await user.click(await screen.findByRole('button', { name: t.removeReceipt }));
+
+    expect(screen.queryByText(t.errors.receiptType)).not.toBeInTheDocument();
+    expect(screen.getByLabelText<HTMLInputElement>(t.receipt).files).toHaveLength(0);
+    await waitFor(() => expect(submit()).toBeEnabled());
+    await user.click(submit());
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ description: 'Parking', receipt: null })));
+  });
+
   it('refuses a receipt that is too large', async () => {
     const { user } = renderDialog();
     const big = new File(['x'], 'big.pdf', { type: 'application/pdf' });

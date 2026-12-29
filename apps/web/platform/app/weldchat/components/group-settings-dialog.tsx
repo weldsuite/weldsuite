@@ -440,7 +440,9 @@ export function GroupSettingsDialog({ open, onOpenChange, target }: Readonly<Gro
       }}
     >
       <DialogContent
-        className="overflow-hidden p-0 md:h-[600px] md:max-w-[800px] lg:max-w-[920px]"
+        // A set height, so the page inside scrolls and the header and footer stay in view. On a phone the
+        // app's top bar (3.5rem) lies over dialogs, so this one is centred in the space below it.
+        className="h-[calc(100dvh-2rem)] max-md:top-[calc(50%+1.75rem)] max-md:h-[calc(100dvh-5.5rem)] overflow-hidden p-0 md:max-h-[600px] md:max-w-[800px] lg:max-w-[920px]"
         onEscapeKeyDown={(e) => {
           if (isDirty) {
             e.preventDefault();

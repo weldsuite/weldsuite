@@ -44,6 +44,8 @@
     "sortSize": "Големина",
     "listView": "Приказ во листа",
     "gridView": "Приказ во мрежа",
+    "filter": "Филтрирај",
+    "filterAll": "Сите",
     "empty": "Сè уште нема датотеки",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Оваа папка е празна",

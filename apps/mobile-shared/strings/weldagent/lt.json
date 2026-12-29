@@ -124,7 +124,12 @@
     "empty": "Išsiųskite žinutę, kad pradėtumėte",
     "creditsEmpty": "Jūsų darbo erdvėje baigėsi DI kreditai. Papildykite juos internete, kad galėtumėte kalbėtis toliau.",
     "aiUnavailable": "DI šiame serveryje šiuo metu nepasiekiamas.",
-    "topUp": "Peržiūrėti kreditus"
+    "topUp": "Peržiūrėti kreditus",
+    "report": "Pranešti apie šį atsakymą",
+    "reportMessage": "„WeldSuite“ gauna šį atsakymą ir tai, ką parašysi žemiau. Likusi pokalbio dalis nesiunčiama.",
+    "reportPlaceholder": "Kas su juo negerai? (neprivaloma)",
+    "reportSend": "Siųsti pranešimą",
+    "reportSent": "Ačiū. Peržiūrėsime šį atsakymą."
   },
   "visuals": {
     "kinds": {

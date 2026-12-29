@@ -31,17 +31,18 @@ use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, put};
 use http::{HeaderMap, StatusCode};
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::WORKSPACE_SETTINGS_UPDATED;
-use weldsuite_db::orm;
+use weldsuite_db::due_index::mark_due;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_outside_eu::catalog::INTEGRATION_CODES;
 use weldsuite_outside_eu::store::{self, Change, OptIn, OptIns, Via};
-use weldsuite_outside_eu::{Enforcement, NOT_ACKNOWLEDGED_CODE, SERVICES, Service, ServiceId};
+use weldsuite_outside_eu::{
+    Enforcement, NOT_ACKNOWLEDGED_CODE, PASS_LEAK_CHECK_KIND, SERVICES, Service, ServiceId,
+};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_schema::tenant::workspace_members as members;
 
+use crate::members::member_names;
 use crate::{Caller, CorePlatformState, PlatformError, answer, now, validate};
 
 /// The permission that switches a service on or off: workspace admins and
@@ -60,39 +61,13 @@ where
         )
 }
 
-/// A member's name or email by user id, for "switched on by".
-async fn member_names(caller: &Caller, opt_ins: &OptIns) -> HashMap<String, String> {
-    let ids: Vec<String> = opt_ins
+/// The names of who switched each service on or off.
+async fn opt_in_names(caller: &Caller, opt_ins: &OptIns) -> HashMap<String, String> {
+    let ids = opt_ins
         .values()
         .filter_map(|opt_in| opt_in.enabled_by.clone().or(opt_in.disabled_by.clone()))
         .collect();
-    if ids.is_empty() {
-        return HashMap::new();
-    }
-    let rows: Vec<(String, Option<String>, Option<String>)> = members::Entity::find()
-        .select_only()
-        .columns([
-            members::Column::UserId,
-            members::Column::Name,
-            members::Column::Email,
-        ])
-        .filter(members::Column::UserId.is_in(ids))
-        .filter(members::Column::DeletedAt.is_null())
-        .into_tuple()
-        .all(&orm(&caller.db))
-        .await
-        .unwrap_or_else(|error| {
-            tracing::warn!(%error, "outside-eu: could not read the members' names");
-            Vec::new()
-        });
-    rows.into_iter()
-        .filter_map(|(id, name, email)| {
-            let shown = name
-                .filter(|n| !n.trim().is_empty())
-                .or(email.filter(|e| !e.trim().is_empty()))?;
-            Some((id, shown))
-        })
-        .collect()
+    member_names(&caller.db, ids).await
 }
 
 /// One service as the settings page shows it.
@@ -141,7 +116,7 @@ async fn list(State(_state): State<CorePlatformState>, caller: Caller) -> Respon
             let opt_ins = store::read(&caller.db)
                 .await
                 .map_err(|error| PlatformError::internal("Failed to read the services", error))?;
-            let names = member_names(&caller, &opt_ins).await;
+            let names = opt_in_names(&caller, &opt_ins).await;
             let services: Vec<Value> = SERVICES
                 .iter()
                 .map(|service| service_view(service, opt_ins.get(&service.id), &names))
@@ -223,6 +198,17 @@ async fn switch(
             .await
             .map_err(|error| PlatformError::internal("Failed to switch the service", error))?;
             if before != after {
+                // WeldPass's first leak check runs with the next daily sweep,
+                // which also drops the row once the service is off.
+                if service == ServiceId::HaveIBeenPwned && after.enabled {
+                    mark_due(
+                        &state.master,
+                        PASS_LEAK_CHECK_KIND,
+                        &caller.workspace_id,
+                        time::OffsetDateTime::now_utc(),
+                    )
+                    .await;
+                }
                 caller.publish(
                     &state,
                     WORKSPACE_SETTINGS_UPDATED,
@@ -231,7 +217,7 @@ async fn switch(
                 );
             }
             let opt_ins: OptIns = BTreeMap::from([(service, after)]);
-            let names = member_names(&caller, &opt_ins).await;
+            let names = opt_in_names(&caller, &opt_ins).await;
             Ok(Data(service_view(
                 service.service(),
                 opt_ins.get(&service),

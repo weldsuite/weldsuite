@@ -24,12 +24,17 @@ import {
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useUpdateMemberProfile } from '@/hooks/queries/use-team-queries';
 import { toast } from 'sonner';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { numberFieldText, parseLocaleNumber } from '@/lib/i18n/parse-number';
 import type { MemberProfile, UpdateMemberProfileInput } from '@weldsuite/core-api-client/schemas/member-profile';
 import { PropertyRow } from '@/components/objects/_shared/property-row';
 import { getRoleLabel } from '../role-label';
 import { NotesTab } from './notes-tab';
 import { useComposeSafe } from '@/contexts/compose-context';
 import { useNow, formatLocalTime, formatTimezoneOffset } from '../use-now';
+
+const HOURS_IN_A_WEEK = 168;
 
 interface OverviewTabProps {
   profile: MemberProfile;
@@ -39,6 +44,7 @@ export function OverviewTab({ profile }: Readonly<OverviewTabProps>) {
   const t = useTranslations();
   const update = useUpdateMemberProfile(profile.userId);
   const now = useNow(30_000);
+  const intlLocale = getIntlLocale(getLocale());
   const localTime = formatLocalTime(now, profile.timezone);
   const tzOffset = formatTimezoneOffset(now, profile.timezone);
 
@@ -63,6 +69,18 @@ export function OverviewTab({ profile }: Readonly<OverviewTabProps>) {
     },
     [canEdit, update, t],
   );
+
+  // Read as people here write it ("37,5"). What isn't a number of hours is
+  // refused; only an emptied field clears the value.
+  const saveHours = (text: string | null) => {
+    if (!text) return saveField({ hoursPerWeek: null });
+    const hours = parseLocaleNumber(text, intlLocale);
+    if (hours === null || hours < 0 || hours > HOURS_IN_A_WEEK) {
+      toast.error(t('sweep.shared.hoursPerWeekInvalid'));
+      return undefined;
+    }
+    return saveField({ hoursPerWeek: hours });
+  };
 
   const workingHoursSchedule = React.useMemo(() => {
     const days: Array<{ key: keyof NonNullable<MemberProfile['workingHours']>; label: string }> = [
@@ -131,15 +149,9 @@ export function OverviewTab({ profile }: Readonly<OverviewTabProps>) {
       <PropertyRow
         icon={Clock}
         label={t('sweep.shared.hoursPerWeek')}
-        value={profile.hoursPerWeek}
-        // The API takes a number; an unparseable entry clears the field rather
-        // than sending Number.NaN (which the Zod schema would reject).
+        value={numberFieldText(profile.hoursPerWeek, intlLocale)}
         readOnly={!canEdit}
-        onSave={(v) => {
-          const trimmed = v?.trim();
-          const parsed = trimmed ? Number(trimmed) : Number.NaN;
-          saveField({ hoursPerWeek: Number.isFinite(parsed) ? parsed : null });
-        }}
+        onSave={saveHours}
       />
       <PropertyRow
         icon={Shield}
@@ -159,7 +171,7 @@ export function OverviewTab({ profile }: Readonly<OverviewTabProps>) {
             <span>{v}</span>
             <span className="text-muted-foreground">·</span>
             <span className="tabular-nums">{localTime}</span>
-            {tzOffset && <span className="text-muted-foreground/70">({tzOffset})</span>}
+            {tzOffset && <span className="text-muted-foreground">({tzOffset})</span>}
           </span>
         )}
       />
@@ -196,7 +208,7 @@ export function OverviewTab({ profile }: Readonly<OverviewTabProps>) {
                     ) : null}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground/70">{t('sweep.shared.notWorking')}</span>
+                  <span className="text-muted-foreground">{t('sweep.shared.notWorking')}</span>
                 )}
               </li>
             ))}

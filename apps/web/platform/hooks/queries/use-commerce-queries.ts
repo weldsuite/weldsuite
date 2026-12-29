@@ -14,11 +14,12 @@
  * those too, since a product row carries its variant count.
  */
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { DataResponse, ListResponse } from '@weldsuite/core-api-client/types';
 import { buildQueryString } from '@weldsuite/core-api-client/types';
 import type { WeldstashProduct } from '@weldsuite/core-api-client/schemas/weldstash';
+import type { FulfillmentStatus, OrderStatus, PaymentStatus } from '@/hooks/queries/use-commerce-orders-queries';
 import { weldstashKeys } from '@/hooks/queries/use-weldstash-queries';
 
 export interface CommerceOverviewProducts {
@@ -45,9 +46,9 @@ export interface CommerceRecentOrder {
   id: string;
   orderNumber: string | null;
   source: string | null;
-  status: string | null;
-  paymentStatus: string | null;
-  fulfillmentStatus: string | null;
+  status: OrderStatus | null;
+  paymentStatus: PaymentStatus | null;
+  fulfillmentStatus: FulfillmentStatus | null;
   currency: string | null;
   /** A decimal string. */
   total: string | null;
@@ -410,6 +411,21 @@ export function useCommerceCategory(id: string, enabled = true) {
       return client.get<DataResponse<CommerceCategory>>(`/categories/${id}`);
     },
     enabled: !!id && enabled,
+  });
+}
+
+/** Several categories by id, in the order given: the names of a picker's choices. */
+export function useCommerceCategoriesByIds(ids: string[]) {
+  const { getClient } = useAppApiClient();
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: commerceKeys.category(id),
+      queryFn: async () => {
+        const client = await getClient();
+        return client.get<DataResponse<CommerceCategory>>(`/categories/${id}`);
+      },
+      staleTime: 60_000,
+    })),
   });
 }
 

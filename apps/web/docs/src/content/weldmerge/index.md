@@ -31,6 +31,7 @@ WeldMerge brings the pull requests of your Git repositories into WeldSuite and p
 | **Cycles** | Time-boxed groups of issues, with progress |
 | **Releases** | Draft and shipped releases with their notes |
 | **Security** | Findings from security scanning, once it is turned on for your workspace |
+| **Analytics** | How many pull requests and issues get done, and how long they take |
 
 WeldMerge's settings are in **Settings → Apps → WeldMerge**:
 
@@ -85,6 +86,7 @@ Workspace admins can change these per role, see [Team and permissions](/settings
 | [Issues and cycles](/weldmerge/issues) | Teams, labels, issues, the board, provider sync and cycles |
 | [Releases](/weldmerge/releases) | Collect merged work, write notes, ship and publish |
 | [Security scanning](/weldmerge/security) | Findings, pull request checks, SBOM export and the policy |
+| [Analytics](/weldmerge/analytics) | Merged pull requests, completed issues and how long they take |
 
 ---
 

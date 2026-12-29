@@ -100,6 +100,16 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
     {{- end }}
+    {{- if eq (include "weldsuite.domainForwarding.enabled" $) "true" }}
+    # WeldHost's redirect service: the forwarded hosts, through the ingress controller.
+    - ports:
+        - port: forward
+          protocol: TCP
+      {{- with .Values.networkPolicy.ingressFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
     {{- if include "weldsuite.restate.ingressUrl" $ }}
     - ports:
         - port: jobs

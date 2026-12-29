@@ -332,21 +332,5 @@ spec:
     {{- with include "weldsuite.metricsServicePort" $ }}{{ . | nindent 4 }}{{- end }}
   selector:
     {{- include "weldsuite.mta.selectorLabels" $ | nindent 4 }}
-{{- if .podDisruptionBudget.enabled }}
----
-# One mail node drained at a time.
-apiVersion: policy/v1
-kind: PodDisruptionBudget
-metadata:
-  name: {{ include "weldsuite.mta.fullname" $ }}
-  namespace: {{ include "weldsuite.mta.namespace" $ }}
-  labels:
-    {{- include "weldsuite.mta.labels" $ | nindent 4 }}
-spec:
-  maxUnavailable: {{ .podDisruptionBudget.maxUnavailable }}
-  selector:
-    matchLabels:
-      {{- include "weldsuite.mta.selectorLabels" $ | nindent 6 }}
-{{- end }}
 {{- end }}
 {{- end }}

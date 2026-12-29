@@ -7,6 +7,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import {
   EntityGrid,
   type EntityGridActions,
+  type GridExportView,
   type GridPaginationState,
 } from '@/components/entity-grid';
 import {
@@ -107,7 +108,7 @@ export function CompaniesGrid({
   const t = useTranslations();
   const updateMut = useUpdateCompany();
   const deleteMut = useDeleteCompany();
-  const { confirmDelete: confirmCompanyDelete, dialog: companyDeleteDialog } = useCompanyDeleteGuard();
+  const { describeBulkDelete } = useCompanyDeleteGuard();
   const exportMut = useExportCompanies();
   const importMut = useImportCompanies();
   const { open: openObjectPanel } = useObjectPanel();
@@ -237,16 +238,23 @@ export function CompaniesGrid({
   }, [searchParams, listContext]);
 
   const handleExport = useCallback(
-    async (format: 'csv' | 'xlsx') => {
+    async (format: 'csv' | 'xlsx', view: GridExportView<Company>) => {
       try {
-        const rows = await exportMut.mutateAsync(exportFilter);
+        // Every row of the list, then what the table shows of them: its filters and its columns.
+        // Export rows come without the computed attributes. A filter on one can only
+        // judge the loaded rows, so then the export is of those, as the table is.
+        const loaded = new Map(companies.map((company) => [company.id, company.attributes]));
+        const exported = await exportMut.mutateAsync(exportFilter);
+        const onLoadedOnly = view.filterFields.some((id) => COMPUTED_COMPANY_COLUMN_IDS.has(id));
+        const judged = onLoadedOnly ? exported.filter((row) => loaded.has(row.id)) : exported;
+        const rows = view.filterRows(judged.map((row) => ({ ...row, attributes: loaded.get(row.id) })));
         if (rows.length === 0) {
           toast.error(t('crm.importExport.exportEmpty'));
           return;
         }
         const stamp = new Date().toISOString().slice(0, 10);
         // Computed columns aren't on export rows (see COMPUTED_COMPANY_COLUMN_IDS).
-        const columns = [...companyColumns, ...customColumns].filter((c) => !COMPUTED_COMPANY_COLUMN_IDS.has(c.id));
+        const columns = view.columns.filter((c) => !COMPUTED_COMPANY_COLUMN_IDS.has(c.id));
         const exportContext = { memberNameById };
         if (format === 'csv') await exportToCSV(rows, columns, `companies-${stamp}.csv`, exportContext);
         else await exportToExcel(rows, columns, `companies-${stamp}.xlsx`, 'Companies', exportContext);
@@ -261,7 +269,7 @@ export function CompaniesGrid({
         toast.error(t('crm.importExport.exportFailed'));
       }
     },
-    [exportMut, exportFilter, customColumns, memberNameById, t],
+    [exportMut, exportFilter, companies, memberNameById, t],
   );
 
   const bulk = useCrmBulkActions({ kind: 'company', rows: companies, currentListId: listContext?.listId });
@@ -303,12 +311,14 @@ export function CompaniesGrid({
         else toast.error(t('crm.companiesGrid.removeFromListPartial', { succeeded: ok, failed: fail }));
         return;
       }
-      // Warn first when any selected company still has open deals (TASK-1040).
-      if (!(await confirmCompanyDelete(ids))) return;
       const { ok, fail } = await runSequentially(ids, (id) => deleteMut.mutateAsync(id));
       if (fail === 0) toast.success(ok === 1 ? t('crm.companiesGrid.bulkDeleteSuccess', { count: ok }) : t('crm.companiesGrid.bulkDeleteSuccessPlural', { count: ok }));
       else toast.error(t('crm.companiesGrid.bulkDeletePartial', { succeeded: ok, failed: fail }));
     },
+    // Leaving a list touches no deals; deleting names the companies that still have open ones (TASK-1040).
+    describeBulkDelete: listContext
+      ? undefined
+      : (ids) => describeBulkDelete(ids, (id) => companies.find((company) => company.id === id)?.displayName),
     onRowClick: (company) => {
       // Open in object panel (URL syncs via useObjectPanelUrlSync above).
       openObjectPanel({ type: 'company', id: company.id });
@@ -318,9 +328,9 @@ export function CompaniesGrid({
     // so the grid's own "New company" button is suppressed.
     onCreateEntity: listContext ? undefined : () => setIsQuickAddOpen(true),
     onImport: () => setIsImportOpen(true),
-    onExportCSV: () => handleExport('csv'),
-    onExportExcel: () => handleExport('xlsx'),
-  }), [updateMut, deleteMut, confirmCompanyDelete, openObjectPanel, t, listContext, handleExport, bulk.onAddToList, bulk.onSendEmail]);
+    onExportCSV: (view) => handleExport('csv', view),
+    onExportExcel: (view) => handleExport('xlsx', view),
+  }), [updateMut, deleteMut, describeBulkDelete, companies, openObjectPanel, t, listContext, handleExport, bulk.onAddToList, bulk.onSendEmail]);
 
   const pagination: GridPaginationState = {
     page: 1,
@@ -351,7 +361,6 @@ export function CompaniesGrid({
           objectPanel={{ type: 'company' }}
         />
       )}
-      {companyDeleteDialog}
       {deleteAttributeDialog}
       <QuickAddCompanyDialog open={isQuickAddOpen} onOpenChange={setIsQuickAddOpen} />
       <FieldDefinitionDialog

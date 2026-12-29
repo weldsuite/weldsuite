@@ -53,6 +53,8 @@ export const serverStrings = {
       'Sending is limited to {limit} recipients while the workspace is under review',
     quotaLow: "This month's allowance has {left} emails left, fewer than the audience",
     quotaUsedUp: "This month's allowance is used up",
+    creditsLow:
+      "This month's allowance and your credits cover {left} more emails, fewer than the audience: top up to send",
     mergeSubject: 'Subject: {problem}',
     mergePreheader: 'Preheader: {problem}',
     mergeBody: 'Content: {problem}',
@@ -78,6 +80,8 @@ export const serverStrings = {
   pause: {
     manual: 'Paused by a team member',
     quota: "This month's sending allowance is used up",
+    credits:
+      "This month's allowance is used up and there are no credits left for more: top up, then resume",
     sender:
       "The sender's domain is no longer ready for campaigns: check it in the sending settings, then resume",
     autoHardBounce: 'Too many hard bounces: {rate}% of the emails bounced for good',

@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HrAbsence, HrLeaveRequest, HrShift } from '@weldsuite/app-api-client/domains/weldhr';
 import {
   buildDayStats,
   dayHourRange,
+  formatHours,
   hourlyCoverage,
   hoursWithinDay,
   monthGridWeeks,
@@ -11,6 +12,15 @@ import {
   type RosterEmployee,
   type TimeOff,
 } from './schedule-model';
+
+const env = vi.hoisted(() => ({ locale: 'en' }));
+vi.mock('@weldsuite/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@weldsuite/i18n')>()),
+  getLocale: () => env.locale,
+}));
+afterEach(() => {
+  env.locale = 'en';
+});
 
 /** Monday 16 to Sunday 22 November 2026. */
 const WEEK = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22'];
@@ -148,5 +158,13 @@ describe('monthGridWeeks', () => {
     expect(weeks).toHaveLength(6);
     expect(weeks[0]![0]).toBe('2026-10-26');
     expect(weeks.at(-1)!.at(-1)).toBe('2026-12-06');
+  });
+});
+
+describe('formatHours', () => {
+  it('keeps quarters of an hour, in the notation of the app language', () => {
+    expect([29, 8.25, 111.5].map(formatHours)).toEqual(['29', '8.25', '111.5']);
+    env.locale = 'nl';
+    expect([8.25, 72.8].map(formatHours)).toEqual(['8,25', '72,8']);
   });
 });

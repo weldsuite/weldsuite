@@ -10,15 +10,21 @@ let installedObjects: string[] = [];
 let canManageApps = true;
 const replace = vi.fn();
 const push = vi.fn();
-const toastInfo = vi.hoisted(() => vi.fn());
+const toastMock = vi.hoisted(() => vi.fn());
 
+vi.mock('@/app/settings/layout', () => ({
+  default: ({ children }: { children: React.ReactNode }) => <div data-testid="settings-shell">{children}</div>,
+}));
 vi.mock('@/lib/router', () => ({
   usePathname: () => pathname,
   useRouter: () => ({ replace, push }),
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 
-vi.mock('sonner', () => ({ toast: { info: toastInfo } }));
+vi.mock('sonner', () => ({ toast: toastMock }));
+
+// The catch-all route matches an address no page has.
+vi.mock('@/hooks/use-menu-pathname', () => ({ useIsNotFoundRoute: () => pathname.startsWith('/not-') }));
 
 vi.mock('@weldsuite/i18n/client', () => ({
   useTranslations: () => (key: string, params?: Record<string, unknown>) =>
@@ -132,14 +138,14 @@ describe('AppAccessGuard · apps that are not installed', () => {
     canManageApps = true;
     replace.mockClear();
     push.mockClear();
-    toastInfo.mockClear();
+    toastMock.mockClear();
   });
 
   it('sends home and says the app is not installed, with a link to the App Store', () => {
     renderAt('/weldcall');
     expect(replace).toHaveBeenLastCalledWith('/');
-    expect(toastInfo).toHaveBeenCalledTimes(1);
-    const [message, options] = toastInfo.mock.calls[0] as [string, { action: { onClick: () => void } }];
+    expect(toastMock).toHaveBeenCalledTimes(1);
+    const [message, options] = toastMock.mock.calls[0] as [string, { action: { onClick: () => void } }];
     expect(message).toContain('common.empty.appNotInstalledNamed');
     expect(message).toContain('WeldCall');
     options.action.onClick();
@@ -151,16 +157,16 @@ describe('AppAccessGuard · apps that are not installed', () => {
     canManageApps = false;
     renderAt('/weldcall');
     expect(replace).toHaveBeenLastCalledWith('/');
-    const [message, options] = toastInfo.mock.calls[0] as [string, { action?: unknown }];
+    const [message, options] = toastMock.mock.calls[0] as [string, { action?: unknown }];
     expect(message).toContain('common.empty.appUnavailableNamed');
     expect(message).toContain('WeldCall');
     expect(options.action).toBeUndefined();
   });
 
-  it('keeps the silent redirect for an unknown first segment', () => {
+  it('leaves an address no page and no app has to the 404 page', () => {
     renderAt('/not-an-app');
-    expect(replace).toHaveBeenLastCalledWith('/');
-    expect(toastInfo).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    expect(toastMock).not.toHaveBeenCalled();
   });
 
   it('leaves the desktop app\'s new tab page open', () => {
@@ -171,7 +177,7 @@ describe('AppAccessGuard · apps that are not installed', () => {
   it('says nothing for an installed app', () => {
     renderAt('/weldcrm/companies');
     expect(replace).not.toHaveBeenCalled();
-    expect(toastInfo).not.toHaveBeenCalled();
+    expect(toastMock).not.toHaveBeenCalled();
   });
 });
 
@@ -181,7 +187,7 @@ describe('AppAccessGuard · edition flags', () => {
     installed = ['weldcrm', 'weldknow'];
     installedObjects = [];
     replace.mockClear();
-    toastInfo.mockClear();
+    toastMock.mockClear();
     setRuntimeConfig({
       backend: 'rust',
       modules: ['core', 'know', 'sign', 'pass', 'calendar'],
@@ -196,13 +202,15 @@ describe('AppAccessGuard · edition flags', () => {
     const { getByText } = renderPage('/weldcrm/companies');
     expect(getByText('Not available in this edition')).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
-    expect(toastInfo).not.toHaveBeenCalled();
+    expect(toastMock).not.toHaveBeenCalled();
   });
 
-  it('does the same for WeldAgent and for features the backend lacks', () => {
+  it('does the same for WeldAgent and for features the backend lacks', async () => {
     for (const path of ['/agents', '/new-chat', '/settings/billing', '/settings/sso']) {
-      const { getByText, unmount } = renderPage(path);
-      expect(getByText('Not available in this edition'), path).toBeTruthy();
+      const { findByText, queryByTestId, unmount } = renderPage(path);
+      expect(await findByText('Not available in this edition'), path).toBeTruthy();
+      // A settings page keeps the bar that says where you are.
+      expect(Boolean(queryByTestId('settings-shell')), path).toBe(path.startsWith('/settings/'));
       unmount();
     }
     expect(replace).not.toHaveBeenCalled();

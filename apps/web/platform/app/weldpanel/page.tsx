@@ -23,6 +23,7 @@ import { RankedBars, RankedBarsColumnHeadings } from '@weldsuite/ui/components/r
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
 import { CountryFlag } from '@/components/country-flag';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWeldPanelLive, useWeldPanelWeb } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter, useSearchParams } from '@/lib/router';
@@ -415,7 +416,7 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   if (unavailable) {
     return (
-      <DashboardShell title={to.title} toolbar={<ListToolbar leading={rangePicker} actionButtons={liveVisitors} />}>
+      <DashboardShell title={to.title} toolbar={<ListToolbar wrapOnMobile leading={rangePicker} actionButtons={liveVisitors} />}>
         <QueryErrorState error={error} />
         <InstallStatus projectId={project.id} paused={project.status === 'paused'} showLink />
       </DashboardShell>
@@ -425,7 +426,7 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
   // A project that never received an event: the install instructions, not a page of zeros.
   if (noTraffic && filters.length === 0 && !isFetching) {
     return (
-      <DashboardShell title={to.title} toolbar={<ListToolbar leading={rangePicker} actionButtons={liveVisitors} />}>
+      <DashboardShell title={to.title} toolbar={<ListToolbar wrapOnMobile leading={rangePicker} actionButtons={liveVisitors} />}>
         <InstallStatus projectId={project.id} paused={project.status === 'paused'} showLink />
         <EmptyState icon={ChartSpline} title={to.waitingTitle} description={to.waitingDescription} />
       </DashboardShell>
@@ -434,7 +435,7 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   const listProps = { result, loading: isLoading, filters, onToggle: toggleFilter };
   const toolbar = (
-    <ListToolbar
+    <ListToolbar wrapOnMobile
       leading={
         <>
           {rangePicker}
@@ -490,6 +491,7 @@ export default function WeldPanelHome() {
   const canCreate = useCan('panel_projects:create');
   const { projects, isLoading, isError, refetch } = useCurrentProject();
   const [creating, setCreating] = useState(false);
+  useBreadcrumbs([{ label: t.weldpanel.breadcrumb.home, href: '/weldpanel' }, { label: t.weldpanel.analytics.overview.title }]);
 
   if (isLoading) return <PanelOverviewSkeleton />;
 
@@ -530,7 +532,7 @@ export default function WeldPanelHome() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">{th.title}</h1>
+        <h1 className="text-xl font-semibold">{t.weldpanel.analytics.overview.title}</h1>
         <p className="text-sm text-muted-foreground">{th.description}</p>
       </div>
 

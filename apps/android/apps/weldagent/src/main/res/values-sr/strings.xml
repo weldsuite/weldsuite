@@ -61,6 +61,11 @@
     <string name="weldagent_chat_needs_credits">Ћаскања захтевају кредите, а ваш радни простор их више нема. Допуните кредите да бисте започели ћаскање.</string>
     <string name="weldagent_chat_new_title">Ново ћаскање</string>
     <string name="weldagent_chat_pick_agent">Ко треба да одговори?</string>
+    <string name="weldagent_chat_report">Пријави овај одговор</string>
+    <string name="weldagent_chat_report_message">WeldSuite добија овај одговор и оно што напишеш испод. Остатак ћаскања се не шаље.</string>
+    <string name="weldagent_chat_report_placeholder">Шта није у реду с њим? (опционо)</string>
+    <string name="weldagent_chat_report_send">Пошаљи пријаву</string>
+    <string name="weldagent_chat_report_sent">Хвала. Погледаћемо овај одговор.</string>
     <string name="weldagent_chat_title">Ћаскање</string>
     <string name="weldagent_chat_top_up">Прикажи кредите</string>
     <string name="weldagent_chat_your_agents">Ваши агенти</string>

@@ -67,6 +67,11 @@ export interface ApiProject {
   budgetedAmount?: string | null;
   budgetedHours?: string | null;
   budgetCurrency?: string | null;
+  /** The WeldCRM company the project is billed to; `counterpartyId` (a WeldBooks contact) wins when both are set. */
+  customerId?: string | null;
+  counterpartyId?: string | null;
+  isBillable?: boolean;
+  hourlyRate?: string | null;
   /** `projects.settings` (jsonb): per-feature keys such as `tabs`, `schedule`, `finance`. */
   settings?: Record<string, unknown> | null;
 }
@@ -223,7 +228,8 @@ export interface GanttMilestone {
 export interface ApiMemberStats {
   tasksAssigned: number;
   tasksCompleted: number;
-  hoursLogged: number;
+  /** Null when only the project admins may see this member's hours. */
+  hoursLogged: number | null;
   recentTasks: { id: string; title: string; status: string; updatedAt?: string }[];
 }
 
@@ -643,6 +649,10 @@ export const projectsApi = {
       budgetedAmount?: string | null;
       budgetedHours?: string | null;
       budgetCurrency?: string | null;
+      customerId?: string | null;
+      counterpartyId?: string | null;
+      isBillable?: boolean;
+      hourlyRate?: string | null;
       /** The full set: a field left out is cleared. */
       customFields?: Record<string, unknown> | null;
     },
@@ -735,10 +745,11 @@ export const tasksApi = {
     tags?: string[];
     labels?: string[];
     parentTaskId?: string;
-    /** Agile fields (Rust only for `epicId`): the item type, sprint, epic and estimate. */
+    /** Agile fields (Rust only for `epicId` and `releaseId`): the item type, sprint, epic and estimate. */
     type?: string;
     sprintId?: string | null;
     epicId?: string | null;
+    releaseId?: string | null;
     storyPoints?: number | null;
     repeat?: { frequency: string; interval?: number; unit?: string };
     customFields?: Record<string, unknown> | null;
@@ -1311,16 +1322,20 @@ export const timeEntriesApi = {
     _projectId: string,
     entryId: string,
     data: {
-      description?: string;
+      /** `null` unlinks the task. */
+      taskId?: string | null;
+      /** `null` clears it, as for the times. */
+      description?: string | null;
       date?: string;
-      startTime?: string;
-      endTime?: string;
+      startTime?: string | null;
+      endTime?: string | null;
       durationMinutes?: number;
       isBillable?: boolean;
       hourlyRate?: number;
     },
   ) =>
     appApiPatch<ApiTimeEntry>(`/time-entries/${entryId}`, {
+      taskId: data.taskId,
       description: data.description,
       date: data.date,
       startTime: data.startTime,

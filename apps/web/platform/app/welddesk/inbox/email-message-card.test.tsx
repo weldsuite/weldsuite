@@ -21,7 +21,7 @@ vi.mock('@/app/weldmail/components/attachment-chip', () => ({
   ),
 }));
 
-import { EmailMessageCard, emailAddresses } from './email-message-card';
+import { EmailMessageCard, emailAddresses, messageDateLabel } from './email-message-card';
 
 const conversation = {
   id: 'dconv_1',
@@ -44,7 +44,7 @@ function message(overrides: Partial<DeskMessage>): DeskMessage {
   };
 }
 
-function renderCard(msg: DeskMessage, props: { expanded?: boolean; onToggle?: () => void; onRetry?: () => void } = {}) {
+function renderCard(msg: DeskMessage, props: { expanded?: boolean; onToggle?: () => void; onRetry?: () => void; onDiscard?: () => void } = {}) {
   render(
     <EmailMessageCard
       conversation={conversation}
@@ -55,6 +55,7 @@ function renderCard(msg: DeskMessage, props: { expanded?: boolean; onToggle?: ()
       newest={false}
       onToggle={props.onToggle ?? vi.fn()}
       onRetry={props.onRetry ?? vi.fn()}
+      onDiscard={props.onDiscard ?? vi.fn()}
     />,
   );
 }
@@ -101,6 +102,11 @@ describe('EmailMessageCard', () => {
     expect(screen.getByText('I was charged twice for December.')).toBeInTheDocument();
   });
 
+  it('says "to me" when the email names no recipient', () => {
+    renderCard(message({}));
+    expect(screen.getByText('to me')).toBeInTheDocument();
+  });
+
   it('is one line when collapsed, and opens on a click', () => {
     const onToggle = vi.fn();
     renderCard(message({}), { expanded: false, onToggle });
@@ -119,10 +125,23 @@ describe('EmailMessageCard', () => {
 
   it('offers to send a reply again when it failed', () => {
     const onRetry = vi.fn();
+    const onDiscard = vi.fn();
     const msg = message({ authorType: 'agent', authorId: 'user_1', pending: 'failed' });
-    renderCard(msg, { onRetry });
+    renderCard(msg, { onRetry, onDiscard });
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledWith(msg);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onDiscard).toHaveBeenCalledWith(msg);
+  });
+});
+
+describe('messageDateLabel', () => {
+  it('adds the day, and the year only when it is another one', () => {
+    const now = new Date();
+    expect(messageDateLabel(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 5))).toBe('9:05 AM');
+    const day = now.getMonth() === 0 && now.getDate() === 2 ? 3 : 2;
+    expect(messageDateLabel(new Date(now.getFullYear(), 0, day, 14, 30))).toBe(`Jan ${day}, 2:30 PM`);
+    expect(messageDateLabel(new Date(2020, 11, 24, 9, 5))).toBe('Dec 24, 2020, 9:05 AM');
   });
 });

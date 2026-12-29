@@ -13,6 +13,7 @@ export const weldslides: typeof en = {
   home: {
     startNew: 'Een nieuwe presentatie beginnen',
     blank: 'Lege presentatie',
+    blankHint: 'Een lege dia',
     newDeck: 'Nieuwe presentatie',
     emptyTitle: 'Nog geen presentaties',
     emptyDescription: 'Maak een presentatie om te beginnen: pitches, reviews, trainingen en voorstellen.',
@@ -710,7 +711,6 @@ export const weldslides: typeof en = {
     none: 'Geen',
     bottom: 'Onder',
     top: 'Boven',
-    left: 'Links',
     right: 'Rechts',
   },
 
@@ -986,6 +986,7 @@ export const weldslides: typeof en = {
     loadFailed: 'De huisstijl kon niet worden geladen.',
     retry: 'Opnieuw proberen',
     invalidColor: 'Gebruik zes hexadecimale cijfers, zoals 4F46E5.',
+    general: 'Algemeen',
   },
 
   templateCategories: {

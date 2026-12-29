@@ -31,6 +31,8 @@ function PickListsPageContent() {
   const {
     data: infiniteData,
     isLoading,
+    error,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -45,6 +47,9 @@ function PickListsPageContent() {
     <PickListsList
       pickLists={rows}
       isLoading={isLoading}
+      // A failed reload or next page keeps the rows on screen.
+      error={infiniteData ? null : error}
+      onRetry={() => void refetch()}
       search={search}
       onSearchChange={setSearch}
       onLoadMore={() => {

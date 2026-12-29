@@ -5,7 +5,7 @@ description: Start, schedule and join video meetings, and find your upcoming and
 
 WeldMeet runs video meetings in your browser, inside WeldSuite. Start one on the spot, plan one for later, or schedule it in WeldCalendar. {% .lead %}
 
-{% figure src="/images/help/weldmeet-home.png" alt="WeldMeet's New Meeting page with the New meeting button, the Enter a code or link box and the next three upcoming meetings, one of them live" caption="New Meeting: start or join a meeting, and see what's coming up next." /%}
+{% figure src="/images/help/weldmeet-home.png" alt="WeldMeet's New meeting page with the New meeting button, the Enter a code or link box and the next three upcoming meetings, one of them live" caption="New meeting: start or join a meeting, and see what's coming up next." /%}
 
 ---
 
@@ -24,10 +24,11 @@ WeldMeet runs video meetings in your browser, inside WeldSuite. Start one on the
 
 | Page | What it shows |
 | --- | --- |
-| **New Meeting** | Start or join a meeting, and your next meetings |
+| **New meeting** | Start or join a meeting, and your next meetings |
 | **Upcoming** | Scheduled meetings and meetings that are live now |
 | **History** | Meetings that have ended |
 | **People** | The people in your CRM, to look someone up before or after a meeting |
+| **Analytics** | How many meetings you hold and how long they take |
 
 ---
 
@@ -47,7 +48,7 @@ If your browser blocks the camera or microphone, you can still join; others won'
 ## Join a meeting
 
 - Click the meeting link you received, or
-- On **New Meeting**, paste the code or link in "Enter a code or link" and press **Enter**.
+- On **New meeting**, paste the code or link in "Enter a code or link" and press **Enter**.
 
 You can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.
 
@@ -76,7 +77,7 @@ Open a meeting's details page, or the **People** panel during a meeting, and cli
 | Action | What it does |
 | --- | --- |
 | **View details** | Opens the meeting's page, with **Start** or **Join**, **Add people** and **Host controls**. |
-| **Copy join code** | Copies the code people can type on **New Meeting**. |
+| **Copy join code** | Copies the code people can type on **New meeting**. |
 | **Copy meeting link** | Copies the link to the meeting. |
 | **Rename** | Gives the meeting a new name. |
 | **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |
@@ -89,7 +90,7 @@ Open a meeting's details page, or the **People** panel during a meeting, and cli
 
 **History** lists meetings that have ended, with filters for organiser, type, participants, duration and date. Open a meeting with **View details** to see who took part and read back the meeting chat under **Chat history**. From a row's menu you can also **Rename** the meeting, **Schedule again** to plan a new meeting based on this one, or **Delete meeting**.
 
-{% figure src="/images/help/weldmeet-history.png" alt="The History list of past meetings grouped by Yesterday, This week, Last week and This month, with organiser, participants and duration, and one cancelled meeting struck through" caption="History shows each past meeting with its organiser, participants and how long it lasted." /%}
+{% figure src="/images/help/weldmeet-history.png" alt="The History list of past meetings grouped by Yesterday, Last week and This month, with organiser, participants and duration, and one cancelled meeting struck through" caption="History shows each past meeting with its organiser, participants and how long it lasted." /%}
 
 Meeting recordings, transcripts and summaries aren't available on weldsuite.eu yet.
 
@@ -100,7 +101,8 @@ Meeting recordings, transcripts and summaries aren't available on weldsuite.eu y
 | Guide | What it covers |
 | --- | --- |
 | [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |
-| [Host controls](/weldmeet/host-controls) | Participant permissions, muting and removing people |
+| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |
+| [Analytics](/weldmeet/analytics) | Meetings held, time spent and participants |
 
 ---
 

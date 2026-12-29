@@ -58,6 +58,10 @@ import {
   type CreateCustomFieldData,
   type UpdateCustomFieldData,
 } from '@/hooks/queries/use-settings-queries';
+import { useCustomObjects } from '@/hooks/queries/use-custom-objects-queries';
+import { ReadOnlyNotice } from '@/components/settings/read-only-notice';
+import { useMayChange } from '@/hooks/use-may-change';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 
 /** Sentinel entity value for the "All" view (every object type at once). */
 const ALL_ENTITY = 'all';
@@ -75,7 +79,8 @@ function SortableHeader({
       type="button"
       variant="ghost"
       onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-      className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+      // Pulled left by its own padding, so the heading stands above the column's text.
+      className="-ml-2.5 inline-flex h-8 items-center gap-1 px-2.5 has-[>svg]:px-2.5 hover:text-foreground transition-colors"
     >
       {label}
       <ArrowUpDown className="h-3 w-3 opacity-30" />
@@ -90,9 +95,9 @@ function NameCell({
   const cfg = isAll ? ENTITY_TYPES.find((et) => et.value === row.original.entityType) : undefined;
   const Icon = cfg?.icon;
   return (
-    <span className="text-sm flex items-center gap-1.5">
-      {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
-      {row.getValue('name')}
+    <span className="flex max-w-[260px] items-center gap-1.5 text-sm">
+      {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+      <span className="truncate" title={row.getValue('name')}>{row.getValue('name')}</span>
     </span>
   );
 }
@@ -106,7 +111,7 @@ function FieldTypeCell({ row, ts }: Readonly<{ row: Row<CustomFieldDefinition>; 
 }
 
 function SlugCell({ row }: Readonly<{ row: Row<CustomFieldDefinition> }>) {
-  return <span className="text-sm font-mono text-muted-foreground">{row.getValue('slug')}</span>;
+  return <span className="block max-w-[180px] truncate font-mono text-sm text-muted-foreground" title={row.getValue('slug')}>{row.getValue('slug')}</span>;
 }
 
 function RequiredCell({
@@ -172,22 +177,29 @@ function ActionsCell({
   );
 }
 
+/** The row menu stays at the right edge while a table wider than the page scrolls under it. */
+const STICKY_MENU_COLUMN = 'sticky right-0 w-12 bg-background transition-colors';
+
 interface ColumnDeps {
   t: Translator;
   ts: Translator['settings']['customFields'];
   st: StringTranslator;
+  objectLabel: (entityType: string) => string;
   isAll: boolean;
+  canChange: boolean;
   onEdit: (field: CustomFieldDefinition) => void;
   onDuplicate: (field: CustomFieldDefinition) => void;
   onDelete: (field: CustomFieldDefinition) => void;
 }
 
-/** The object a field belongs to, as the object filter names it. */
+/** `objectLabel` names the object a field belongs to, as the object filter does. */
 function buildColumns({
   t,
   ts,
   st,
+  objectLabel,
   isAll,
+  canChange,
   onEdit,
   onDuplicate,
   onDelete,
@@ -203,7 +215,7 @@ function buildColumns({
       ? [
           {
             id: 'entityType',
-            accessorFn: (field: CustomFieldDefinition) => getEntityTypeLabel(ts, field.entityType),
+            accessorFn: (field: CustomFieldDefinition) => objectLabel(field.entityType),
             header: ({ column }: { column: Column<CustomFieldDefinition, unknown> }) => (
               <SortableHeader column={column} label={ts.object} />
             ),
@@ -238,20 +250,24 @@ function buildColumns({
         />
       ),
     },
-    {
-      id: 'actions',
-      enableHiding: false,
-      cell: ({ row }) => (
-        <ActionsCell
-          field={row.original}
-          t={t}
-          duplicateLabel={ts.duplicate}
-          onEdit={onEdit}
-          onDuplicate={onDuplicate}
-          onDelete={onDelete}
-        />
-      ),
-    },
+    ...(canChange
+      ? [
+          {
+            id: 'actions',
+            enableHiding: false,
+            cell: ({ row }: { row: Row<CustomFieldDefinition> }) => (
+              <ActionsCell
+                field={row.original}
+                t={t}
+                duplicateLabel={ts.duplicate}
+                onEdit={onEdit}
+                onDuplicate={onDuplicate}
+                onDelete={onDelete}
+              />
+            ),
+          } satisfies ColumnDef<CustomFieldDefinition>,
+        ]
+      : []),
   ];
 }
 
@@ -315,10 +331,19 @@ export function CustomFieldsManager() {
   const createEntityType = isAll ? ENTITY_TYPES[0].value : selectedEntityType;
 
   // TanStack Query hooks
-  const { data: fieldsResult, isLoading } = useCustomFields(isAll ? undefined : selectedEntityType);
+  const { data: fieldsResult, isLoading, isError, refetch } = useCustomFields(isAll ? undefined : selectedEntityType);
+  const canChange = useMayChange('settings:manage');
   const createMutation = useCreateCustomField();
   const updateMutation = useUpdateCustomField();
   const deleteMutation = useDeleteCustomField();
+
+  // Fields of the workspace's own objects name the object as it was labelled.
+  const { data: customObjects } = useCustomObjects();
+  const objectLabel = useCallback(
+    (entityType: string) =>
+      customObjects?.find((object) => object.entityKey === entityType)?.labelPlural ?? getEntityTypeLabel(ts, entityType),
+    [customObjects, ts],
+  );
 
   const fields = useMemo(() => fieldsResult ?? [], [fieldsResult]);
   const isPending = createMutation.isPending || updateMutation.isPending || deleteMutation.isPending;
@@ -387,12 +412,14 @@ export function CustomFieldsManager() {
         t,
         ts,
         st,
+        objectLabel,
         isAll,
+        canChange,
         onEdit: handleEdit,
         onDuplicate: handleDuplicate,
         onDelete: setDeletingField,
       }),
-    [handleEdit, handleDuplicate, t, ts, isAll, st],
+    [handleEdit, handleDuplicate, t, ts, isAll, canChange, st, objectLabel],
   );
 
   const table = useReactTable({
@@ -433,6 +460,16 @@ export function CustomFieldsManager() {
       );
     }
 
+    if (isError && !fieldsResult) {
+      return (
+        <TableRow>
+          <TableCell colSpan={columns.length}>
+            <ErrorState onRetry={() => void refetch()} className="border-0 bg-transparent" />
+          </TableCell>
+        </TableRow>
+      );
+    }
+
     const rows = table.getRowModel().rows;
     if (rows?.length) {
       return rows.map((row) => (
@@ -441,7 +478,10 @@ export function CustomFieldsManager() {
           className="group h-[50px]"
         >
           {row.getVisibleCells().map((cell) => (
-            <TableCell key={cell.id}>
+            <TableCell
+              key={cell.id}
+              className={cn(cell.column.id === 'actions' && [STICKY_MENU_COLUMN, 'group-hover:bg-muted'])}
+            >
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
             </TableCell>
           ))}
@@ -472,11 +512,13 @@ export function CustomFieldsManager() {
         </p>
       </div>
 
+      {!canChange && <ReadOnlyNotice />}
+
       {/* Toolbar + table grouped tight */}
       <div className="space-y-3">
       {/* Toolbar */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <FilterPills
             filters={activeFilters}
             filterConfigs={filterConfigs}
@@ -554,7 +596,7 @@ export function CustomFieldsManager() {
           </Popover>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={ts.filterPlaceholder} />
 
           <DropdownMenu>
@@ -586,21 +628,26 @@ export function CustomFieldsManager() {
                 })}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" className="h-8" onClick={handleOpenCreate}>
-            <Plus className="h-4 w-4 mr-0.5" />
-            {ts.addField}
-          </Button>
+          {canChange && (
+            <Button size="sm" className="h-8" onClick={handleOpenCreate}>
+              <Plus className="h-4 w-4 mr-0.5" />
+              {ts.addField}
+            </Button>
+          )}
         </div>
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg">
+      <div className="overflow-hidden border rounded-lg">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} className="text-[13.5px]">
+                  <TableHead
+                    key={header.id}
+                    className={cn('text-[13.5px]', header.column.id === 'actions' && STICKY_MENU_COLUMN)}
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}
@@ -644,7 +691,7 @@ export function CustomFieldsManager() {
           deletingField
             ? ts.deleteDialog.description
                 .replace('{name}', deletingField.name)
-                .replace('{object}', getEntityTypeLabel(ts, deletingField.entityType))
+                .replace('{object}', objectLabel(deletingField.entityType))
             : ''
         }
         confirmLabel={t.common.actions.delete}

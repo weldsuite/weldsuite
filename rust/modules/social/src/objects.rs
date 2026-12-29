@@ -149,6 +149,7 @@ static CAMPAIGNS: Crud = Crud {
     table: &tables::SOCIAL_CAMPAIGNS,
     resource: "Social campaign",
     id_prefix: "scm",
+    plan_count: None,
     gates: Gates {
         read: perm::CAMPAIGNS_READ,
         create: perm::CAMPAIGNS_CREATE,
@@ -168,7 +169,7 @@ static CAMPAIGNS: Crud = Crud {
             Condition::all().add(social_campaigns::Column::Status.eq(v))
         }),
         Filter::like("search", |v| {
-            Condition::all().add(social_campaigns::Column::Name.like(v))
+            Condition::all().add(social_campaigns::Column::Name.ilike(v))
         }),
     ],
     slice_count: true,
@@ -192,6 +193,7 @@ pub(crate) fn campaigns<Q: PermissionQueries + 'static>(
         Standard {
             create: true,
             remove: true,
+            update: true,
         },
     )
 }
@@ -227,6 +229,7 @@ static TEAM_MEMBERS: Crud = Crud {
     table: &tables::SOCIAL_TEAM_MEMBERS,
     resource: "Social team member",
     id_prefix: "stm",
+    plan_count: None,
     gates: POSTS,
     messages: messages(
         "Failed to list social team members",
@@ -260,6 +263,7 @@ pub(crate) fn team_members<Q: PermissionQueries + 'static>(
         Standard {
             create: false,
             remove: true,
+            update: true,
         },
     )
     .route(
@@ -521,6 +525,7 @@ static MEDIA: Crud = Crud {
     table: &tables::SOCIAL_MEDIA,
     resource: "Social media asset",
     id_prefix: "smed",
+    plan_count: None,
     gates: POSTS,
     messages: messages(
         "Failed to list social media assets",
@@ -552,6 +557,7 @@ pub(crate) fn media<Q: PermissionQueries + 'static>(
         Standard {
             create: true,
             remove: true,
+            update: true,
         },
     )
 }
@@ -657,6 +663,7 @@ mod team_member_tests {
     fn admin(db: &PgPool) -> Caller {
         Caller {
             db: db.clone(),
+            workspace_id: "ws_1".to_owned(),
             user_id: "user_admin".to_owned(),
             clerk_org_id: None,
             events: EventContext::new("ws_test", "user_admin", EventSource::System),
@@ -691,6 +698,7 @@ mod team_member_tests {
         let bus = Arc::new(RecordingEventBus::new());
         let tracker = TaskTracker::new();
         let state = SocialState {
+            publishing: None,
             events: EntityEventPublisher::new(Some(bus.clone()), tracker.clone()),
         };
         let user_id = generate_id("user");

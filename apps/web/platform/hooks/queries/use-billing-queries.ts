@@ -6,6 +6,7 @@ import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import type {
   BillingCheckoutResult,
   BillingCheckoutStatusResponse,
+  BillingFreeCodeRequest,
   BillingExtraKind,
   BillingExtraResult,
   BillingFreeResult,
@@ -100,9 +101,14 @@ export function useBillingPlans(enabled = true) {
     queryFn: async () => {
       const client = await getClient();
       const res = await client.get<{
-        data?: { plans: Billing.BillingPlan[]; subscription: Billing.Subscription | null };
+        data?: {
+          plans: Billing.BillingPlan[];
+          subscription: Billing.Subscription | null;
+          /** Set when this person proves a mobile number, of one of these countries, before they start on Free. */
+          freePhone?: { countries: string[] } | null;
+        };
       }>('/billing/plans-page');
-      return res.data ?? { plans: [], subscription: null };
+      return res.data ?? { plans: [], subscription: null, freePhone: null };
     },
     enabled,
   });
@@ -290,7 +296,8 @@ export function useStartTrial() {
 
 /**
  * `POST /billing/free`: puts a private person's new workspace on their free
- * plan, without a payment method. 409 `FREE_UNAVAILABLE` and
+ * plan, without a payment method. `code` is the one `useSendFreeCode` texted,
+ * for somebody who has to prove a number. 409 `FREE_UNAVAILABLE` and
  * `FREE_ALREADY_USED` arrive as errors. It is done once the subscription is
  * read again, which takes the trial screen away.
  */
@@ -298,12 +305,23 @@ export function useStartFreePlan() {
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (code?: string) => {
       const client = await getClient();
-      const res = await client.post<{ data: BillingFreeResult }>('/billing/free', {});
+      const res = await client.post<{ data: BillingFreeResult }>('/billing/free', code ? { code } : {});
       return res.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: billingKeys.all }),
+  });
+}
+
+/** `POST /billing/free/code`: texts the code that proves a mobile number for the free plan. */
+export function useSendFreeCode() {
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async (body: BillingFreeCodeRequest) => {
+      const client = await getClient();
+      await client.post('/billing/free/code', body);
+    },
   });
 }
 

@@ -18,6 +18,7 @@ import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import { CommerceEditorSkeleton, CommerceEditorSectionsSkeleton } from '@/app/weldcommerce/skeletons';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useAppAccess } from '@/hooks/use-app-access';
@@ -31,6 +32,7 @@ import {
 import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
 import { Link, useParams, useRouter, useSearchParams } from '@/lib/router';
+import { cn } from '@/lib/utils';
 import { createHistory } from '../lib/history';
 import type { PreviewMessage } from '../lib/bridge';
 import { OnlineStoreSettingsLink } from '../lib/settings-link';
@@ -44,14 +46,19 @@ import {
   useEditorDispatch,
   useEditorHistory,
   viewListKey,
+  type EditorSelection,
   type EditorView,
 } from './editor-state';
+import { EditorLeaveGuard } from './leave-guard';
 import { InspectorPanel } from './inspector-panel';
 import { SectionsPanel } from './sections-panel';
 import { EditorTopBar } from './top-bar';
 import { useAutosave } from './use-autosave';
 import { usePreviewBridge, type PreviewState } from './use-preview-bridge';
 import { VersionsSheet } from './versions-sheet';
+
+const PHONE_PANELS = ['sections', 'preview', 'settings'] as const;
+type PhonePanel = (typeof PHONE_PANELS)[number];
 
 /** Where the preview opens a view. The other templates need a product or a category: the person opens one in the preview. */
 export function previewPath(view: EditorView, pages: readonly StorePage[]): string | null {
@@ -147,6 +154,41 @@ function PreviewArea({
   );
 }
 
+/** On a phone one panel shows at a time; what is selected opens its settings. */
+function usePhonePanel(selection: EditorSelection) {
+  const [phonePanel, setPhonePanel] = useState<PhonePanel>('sections');
+  useEffect(() => {
+    if (selection) setPhonePanel('settings');
+  }, [selection]);
+  const shownIf = (panel: PhonePanel, display: 'block' | 'flex') => (phonePanel === panel ? display : 'hidden');
+  return { phonePanel, setPhonePanel, shownIf };
+}
+
+function PhonePanelSwitch({ panel, onChange }: Readonly<{ panel: PhonePanel; onChange: (panel: PhonePanel) => void }>) {
+  const t = getTranslations('commerce').onlineStore.editor.panels;
+  return (
+    <div className="border-b p-2 md:hidden">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
+        className="w-full"
+        value={panel}
+        onValueChange={(value) => {
+          if (value) onChange(value as PhonePanel);
+        }}
+        aria-label={t.choose}
+      >
+        {PHONE_PANELS.map((name) => (
+          <ToggleGroupItem key={name} value={name} className="flex-1">
+            {t[name]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+}
+
 function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
   useHydrateAtoms([[historyAtom, createHistory({ document: site.draft, pages: {} })]]);
   const t = getTranslations('commerce').onlineStore;
@@ -170,6 +212,7 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
   const page = useStorePage(site.id, pageId, view.kind === 'page');
   const [publishing, setPublishing] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const { phonePanel, setPhonePanel, shownIf } = usePhonePanel(selection);
 
   const setView = useCallback(
     (next: EditorView) => {
@@ -278,6 +321,7 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
 
   return (
     <div className="flex h-dvh flex-col bg-background">
+      <EditorLeaveGuard saveBeforeLeaving={autosave.saveBeforeLeaving} />
       <EditorTopBar
         storeName={site.channelName}
         view={view}
@@ -326,11 +370,15 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
           {t.editor.readOnly}
         </InfoBanner>
       )}
+      <PhonePanelSwitch panel={phonePanel} onChange={setPhonePanel} />
       <div className="flex min-h-0 flex-1">
-        <aside aria-label={t.editor.panels.sections} className="w-64 shrink-0 border-r lg:w-72">
+        <aside
+          aria-label={t.editor.panels.sections}
+          className={cn('w-full shrink-0 md:block md:w-64 md:border-r lg:w-72', shownIf('sections', 'block'))}
+        >
           {middle}
         </aside>
-        <main className="hidden min-w-0 flex-1 flex-col bg-muted/40 md:flex">
+        <main className={cn('min-w-0 flex-1 flex-col bg-muted/40 md:flex', shownIf('preview', 'flex'))}>
           <PreviewArea
             url={bridge.url}
             state={bridge.state}
@@ -341,7 +389,10 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
             onRetry={() => void bridge.reload()}
           />
         </main>
-        <aside aria-label={t.editor.panels.settings} className="w-72 shrink-0 overflow-y-auto border-l lg:w-80">
+        <aside
+          aria-label={t.editor.panels.settings}
+          className={cn('w-full shrink-0 overflow-y-auto md:block md:w-72 md:border-l lg:w-80', shownIf('settings', 'block'))}
+        >
           <InspectorPanel siteId={site.id} readOnly={readOnly} />
         </aside>
       </div>

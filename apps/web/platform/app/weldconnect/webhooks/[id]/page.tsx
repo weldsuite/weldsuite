@@ -1,5 +1,7 @@
 
+import { Webhook } from 'lucide-react';
 import { useParams } from '@/lib/router';
+import { RecordLoadError } from '@/components/shared/record-load-error';
 import { ConnectWebhookDetailSkeleton } from '@/app/weldconnect/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWebhook, useWebhookEvents } from '@/hooks/queries/use-automation-queries';
@@ -9,7 +11,7 @@ export default function WebhookDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t } = useI18n();
 
-  const { data: webhookResult, isLoading: isWebhookLoading } = useWebhook(id);
+  const { data: webhookResult, isLoading: isWebhookLoading, error, refetch } = useWebhook(id);
   const { data: eventsResult, isLoading: isEventsLoading } = useWebhookEvents(id);
 
   if (isWebhookLoading || isEventsLoading) {
@@ -21,9 +23,14 @@ export default function WebhookDetailPage() {
 
   if (!webhook) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <p className="text-muted-foreground">{t.weldconnect.webhookDetail.notFound}</p>
-      </div>
+      <RecordLoadError
+        error={error}
+        icon={Webhook}
+        notFound={t.weldconnect.webhookDetail.notFound}
+        backHref="/weldconnect/webhooks"
+        backLabel={t.weldconnect.webhookDetail.back}
+        onRetry={() => void refetch()}
+      />
     );
   }
 

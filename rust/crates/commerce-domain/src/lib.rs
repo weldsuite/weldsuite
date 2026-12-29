@@ -12,6 +12,7 @@
 //! owns them, STASH-001/006), and it reserves no stock.
 
 pub mod accounts;
+pub mod analytics;
 pub mod approvals;
 pub mod carts;
 pub mod channels;

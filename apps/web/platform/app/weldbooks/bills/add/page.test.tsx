@@ -9,6 +9,8 @@ const env = vi.hoisted(() => ({
   toastError: vi.fn(),
   search: {} as Record<string, string>,
   document: undefined as unknown,
+  allowLeave: vi.fn(),
+  payload: {} as Record<string, unknown>,
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -36,8 +38,8 @@ vi.mock('@/components/accounting/source-document-viewer', () => ({
 }));
 // The form has its own tests: here it only hands over a payload.
 vi.mock('../components/bill-form', () => ({
-  BillForm: ({ onSubmit }: { onSubmit: (payload: Record<string, unknown>) => void }) => (
-    <button type="button" onClick={() => onSubmit({ contactId: 'sup_1', items: [] })}>
+  BillForm: ({ onSubmit }: { onSubmit: (payload: Record<string, unknown>, allowLeave: () => void) => void }) => (
+    <button type="button" onClick={() => onSubmit({ contactId: 'sup_1', items: [], ...env.payload }, env.allowLeave)}>
       submit-bill
     </button>
   ),
@@ -54,6 +56,8 @@ describe('AddBillPage', () => {
     env.toastError.mockReset();
     env.search = {};
     env.document = undefined;
+    env.payload = {};
+    env.allowLeave.mockReset();
   });
 
   it('has a back arrow that is one link, and a title', () => {
@@ -98,6 +102,20 @@ describe('AddBillPage', () => {
     const beside = await screen.findByTestId('bill-source-document');
     expect(within(beside).getByTestId('source-viewer')).toHaveTextContent('weldbooks/documents/a.pdf');
     expect(screen.getByRole('button', { name: 'submit-bill' })).toBeInTheDocument();
+  });
+
+  it('saves the currency picked in the form, and the company’s when none was', async () => {
+    const user = userEvent.setup();
+    env.payload = { currency: 'GBP' };
+    renderWithProviders(<AddBillPage />);
+    await user.click(screen.getByRole('button', { name: 'submit-bill' }));
+    expect(env.create.mock.calls[0][0]).toMatchObject({ currency: 'GBP' });
+
+    env.payload = {};
+    await user.click(screen.getByRole('button', { name: 'submit-bill' }));
+    expect(env.create.mock.calls[1][0]).toMatchObject({ currency: 'EUR' });
+    // Nothing is saved yet, so leaving still asks.
+    expect(env.allowLeave).not.toHaveBeenCalled();
   });
 
   it('shows no document when the bill does not start from one', () => {

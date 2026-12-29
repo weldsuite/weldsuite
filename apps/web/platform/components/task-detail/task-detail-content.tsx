@@ -1,5 +1,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { startOfDay } from 'date-fns';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useI18n } from '@/lib/i18n/provider';
 import type { TranslationsType } from '@/lib/i18n/types';
 import {
@@ -91,8 +93,10 @@ import { EmojiPicker } from '@/app/weldchat/components/emoji-picker';
 import { MentionAutocomplete, type MentionSelection } from '@/app/weldchat/components/mention-autocomplete';
 import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useLinkedRepos } from '@/hooks/queries/use-github-queries';
+import { subtaskDrafts } from '@/lib/unsent-drafts';
 import { InlineSubtaskInput } from './inline-subtask-input';
 import { TaskDurationField } from './task-duration-field';
+import { TaskSourceHr } from './task-source-hr';
 import { TaskSourceTicket } from './task-source-ticket';
 import { Link } from '@/lib/router';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
@@ -812,6 +816,7 @@ function PriorityField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (tas
 }
 
 function DueDateField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (taskId: string, data: TaskUpdateData) => void }>) {
+  const taskDates = useTaskDates();
   const t = useTranslations();
   return (
     <div className="flex items-center gap-3">
@@ -828,7 +833,7 @@ function DueDateField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (task
             {task.dueDate ? (
               <span className={cn(
                 "font-normal tabular-nums group-hover/field:underline",
-                task.dueDate < new Date() && task.status !== 'done' && "text-red-600 dark:text-red-400"
+                task.dueDate < startOfDay(taskDates.now()) && task.status !== 'done' && "text-red-600 dark:text-red-400"
               )}>
                 {format(task.dueDate, 'MMM d, yyyy')}
               </span>
@@ -1313,9 +1318,9 @@ export function TaskDetailContent({
             </div>
             <Popover open={statusOpen} onOpenChange={setStatusOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
+                <Button variant="ghost" className="h-8 min-w-0 shrink justify-start px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                   <span className={cn(
-                    "inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow",
+                    "inline-block min-w-0 truncate h-[22px] px-2 rounded text-[12px] font-medium leading-[22px] ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow",
                     statusPill.color,
                   )}>
                     {statusPill.label}
@@ -1738,8 +1743,12 @@ export function TaskDetailContent({
             <TaskSourceTicket sourceType={task.sourceType} sourceId={task.sourceId} />
           )}
 
+          {/* The WeldHR checklist the task belongs to */}
+          {task.hrSource && <TaskSourceHr source={task.hrSource} />}
+
           {onSaveCustomFields && (
             <CustomFieldsSidebarSection
+              key={task.id}
               entityType="task"
               values={(task as { customFields?: Record<string, unknown> }).customFields}
               onSave={onSaveCustomFields}
@@ -1794,7 +1803,7 @@ export function TaskDetailContent({
                   <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", !attachmentsCollapsed && "rotate-90")} />
                   <span className="text-sm font-medium text-foreground">{t('sweep.shared.attachments')}</span>
                   {attachments.length > 0 && (
-                    <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-[5px]">
+                    <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-[5px]">
                       {/* Digits have no descender, so centring the text line
                           leaves them ~1px high in the box; nudge them down. */}
                       <span className="relative top-px">{attachments.length}</span>
@@ -2074,8 +2083,15 @@ export function SubtasksSection({
   onNavigateToTask?: (taskId: string) => void;
 }>) {
   const t = useTranslations();
+  const subtaskDraftKey = `subtask:${currentTaskId ?? ''}`;
   const [collapsed, setCollapsed] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
+  const [isAdding, setIsAdding] = useState(() => subtaskDrafts.read(subtaskDraftKey) !== null);
+  // The panel stays mounted while it moves between tasks: the field belongs to the task it was opened for.
+  const [addingFor, setAddingFor] = useState(subtaskDraftKey);
+  if (addingFor !== subtaskDraftKey) {
+    setAddingFor(subtaskDraftKey);
+    setIsAdding(subtaskDrafts.read(subtaskDraftKey) !== null);
+  }
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   // `subtasks` can carry the whole subtree (rows below depth 0); the count
   // covers the open task's direct children only.
@@ -2123,7 +2139,7 @@ export function SubtasksSection({
           <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", !collapsed && "rotate-90")} />
           <span className="text-sm font-medium text-foreground">{t('sweep.shared.subtasks')}</span>
           {totalCount > 0 && (
-            <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
+            <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
               {completedCount}/{totalCount}
             </span>
           )}
@@ -2343,6 +2359,8 @@ export function SubtasksSection({
       {isAdding && (
         <div className="py-1">
           <InlineSubtaskInput
+            key={subtaskDraftKey}
+            draftKey={subtaskDraftKey}
             placeholder={t('sweep.shared.subtaskTitlePlaceholder')}
             // The field stays open (and focused) after each Enter so several
             // subtasks can be typed in a row; Escape or blurring it empty closes it.
@@ -2463,7 +2481,7 @@ function DependenciesSection({
           <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", !collapsed && "rotate-90")} />
           <span className="text-sm font-medium text-foreground">{st('sweep.shared.dependencies')}</span>
           {totalDeps > 0 && (
-            <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
+            <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
               {totalDeps}
             </span>
           )}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearch } from '@tanstack/react-router';
 import { useAtom } from 'jotai';
 import { Button } from '@weldsuite/ui/components/button';
@@ -27,12 +27,21 @@ export default function AddContactPage() {
   const heading = role === 'supplier' ? t.accounting.suppliersPage.newSupplier : t.accounting.customersPage.newCustomer;
   const backText = role === 'supplier' ? tc.backToSuppliers : tc.backToCustomers;
   const openContact = (contactId: string) => router.push(withQuery(listPath, `${listQuery}&stack=weldbooks_contact:${contactId}`));
+  /** From the form on submit; kept because a duplicate person is answered in a dialog before the contact is made. */
+  const allowLeave = useRef<() => void>(() => {});
   const { submit, conflict, clearConflict, isPending } = useCreateContact({
-    onCreated: (contactId) => (contactId ? openContact(contactId) : router.push(withQuery(listPath, listQuery))),
+    onCreated: (contactId) => {
+      allowLeave.current();
+      if (contactId) openContact(contactId);
+      else router.push(withQuery(listPath, listQuery));
+    },
     onOpenExisting: openContact,
   });
 
-  const onSubmit = (payload: ContactPayload) => submit(payload);
+  const onSubmit = (payload: ContactPayload, allow: () => void) => {
+    allowLeave.current = allow;
+    return submit(payload);
+  };
 
   // What the quick add dialog had typed, when "More details…" opened this form: taken once.
   const [handedOver, setHandedOver] = useAtom(contactPrefillAtom);

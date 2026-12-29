@@ -40,19 +40,19 @@ function LineRow({ item, invoice }: Readonly<{ item: InvoiceLine; invoice: Invoi
   const ti = t.accounting.invoiceDetail;
   const td = useDocumentTexts();
   const { labels } = useJurisdictionLabels();
-  const { formatMoney, formatNumber } = useWeldbooksFormat();
+  const { formatMoney, formatUnitPrice, formatNumber } = useWeldbooksFormat();
 
   const flags = hasSalesTaxInfoOf(invoice) ? lineTaxFlags(item, td) : [];
 
   // "2 hours × $40.00 · Discount 10% · Sales tax 8.25%"
   const quantity = item.quantity ? formatNumber(item.quantity) : '-';
   const unit = item.unit ? ` ${item.unit}` : '';
-  const meta = [`${quantity}${unit} × ${formatMoney(item.unitPrice, invoice.currency)}`];
+  const meta = [`${quantity}${unit} × ${formatUnitPrice(item.unitPrice, invoice.currency)}`];
   if (isNonZero(item.discountPercent)) meta.push(`${ti.discount} ${formatNumber(item.discountPercent)}%`);
   if (isNonZero(item.taxRate)) meta.push(`${labels.tax} ${formatNumber(item.taxRate)}%`);
 
   return (
-    <TabListRow label={item.description}>
+    <TabListRow label={item.description} menuGutter={false}>
       <div className="min-w-0 flex-1">
         <div className="break-words text-sm">{item.description}</div>
         <div className="text-xs text-muted-foreground tabular-nums">{meta.join(' · ')}</div>
@@ -89,7 +89,7 @@ export function InvoiceLinesTab({
   }
 
   return (
-    <div>
+    <div className="pt-4">
       <TabListScope>
         <div className="border-t border-gray-200/70 dark:border-border">
           {items.map((item) => (

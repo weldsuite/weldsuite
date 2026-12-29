@@ -14,6 +14,8 @@ import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useObjectPanel } from '@/components/object-panel';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { DescriptionField } from '@/components/task-detail/task-detail-content';
@@ -113,6 +115,7 @@ export default function EpicPage() {
   const { t, plural, format } = useI18n();
   const copy = t.flowAgileBacklog;
   const { formatShort } = useDateLocale();
+  const taskDates = useTaskDates();
   const { canWrite } = useProjectPermissions();
   const { open: openPanel } = useObjectPanel();
 
@@ -131,6 +134,8 @@ export default function EpicPage() {
   const updateEpic = useUpdateTask(epicId);
 
   const epic = epicQuery.data;
+  // The epic's name in the path and the tab title, instead of its id.
+  useBreadcrumbs([{ label: epic?.title ?? '' }], { enabled: !!epic?.title });
   const rollup = (epicsQuery.data ?? []).find((entry) => entry.id === epicId);
   const items = useMemo(() => itemsQuery.data ?? [], [itemsQuery.data]);
   const groups = useMemo(() => groupEpicItems(items, sprintsQuery.data ?? []), [items, sprintsQuery.data]);
@@ -213,7 +218,7 @@ export default function EpicPage() {
           hint={plural(Math.max(itemTotal - itemsDone, 0), copy.epicPage.openItems)}
         />
         <KpiCard label={copy.epicPage.status} value={statusLabels[status] ?? status} />
-        <KpiCard label={copy.epicPage.dueDate} value={epic.dueDate ? formatShort(epic.dueDate) : copy.epicPage.noDate} />
+        <KpiCard label={copy.epicPage.dueDate} value={epic.dueDate ? formatShort(taskDates.read(epic.dueDate)) : copy.epicPage.noDate} />
       </KpiGrid>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">

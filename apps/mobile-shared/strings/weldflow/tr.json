@@ -49,6 +49,16 @@
     "low": "Düşük",
     "none": "Yok"
   },
+  "itemType": {
+    "epic": "Epik",
+    "feature": "Özellik",
+    "pbi": "PBI",
+    "story": "Kullanıcı hikâyesi",
+    "bug": "Hata",
+    "task": "Görev",
+    "spike": "Spike",
+    "subtask": "Alt görev"
+  },
   "tabs": {
     "home": "Ana sayfa",
     "projects": "Projeler",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Görev yok",
     "noTasksDescription": "Bu projede seçilen filtreye uyan görev yok.",
     "newTask": "Yeni görev"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} – {end}",
+    "day": "{total} içinde {day}. gün",
+    "goal": "Hedef: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Herkes",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} puan",
+      "other": "{count} puan"
+    },
+    "move": "Taşı",
+    "moveItem": "Move {title}",
+    "moveTo": "Şuraya taşı",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Beyaz tahtalar",
@@ -191,7 +224,10 @@
     "labelExists": "Bu adda bir etiket zaten var.",
     "labelCreateFailed": "Etiket oluşturulamadı",
     "createSubmit": "Görev oluştur",
-    "saveSubmit": "Değişiklikleri kaydet"
+    "saveSubmit": "Değişiklikleri kaydet",
+    "type": "Tür",
+    "epic": "Epik",
+    "points": "Hikâye puanları"
   },
   "time": {
     "title": "Saat",

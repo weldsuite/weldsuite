@@ -44,6 +44,10 @@ use weldsuite_schema::tenant::{invoices, parties, payment_allocations, payments}
 
 use crate::finalize::{load_invoice, load_items};
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "the route table, one route after another"
+)]
 pub(crate) fn router<S, Q>(state: BooksState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -125,6 +129,20 @@ where
         .route(
             "/from-quote/{quote_id}",
             post(crate::quotes::from_quote).route_layer(need("invoices:create")),
+        )
+        // A WeldCRM deal: its invoices and what can be invoiced, and a draft
+        // invoice made from it (ADR BOOKS-016).
+        .route(
+            "/from-deal/{deal_id}",
+            get(crate::deals::overview)
+                .route_layer(need("opportunities:read"))
+                .route_layer(need("invoices:read")),
+        )
+        .route(
+            "/from-deal/{deal_id}",
+            post(crate::deals::from_deal)
+                .route_layer(need("opportunities:read"))
+                .route_layer(need("invoices:create")),
         )
         .route(
             "/{id}/finalize",
@@ -329,13 +347,13 @@ impl InvoiceFilters<'_> {
             let named = Query::select()
                 .column(parties::Column::Id)
                 .from(parties::Entity)
-                .and_where(parties::Column::DisplayName.like(term))
+                .and_where(parties::Column::DisplayName.ilike(term))
                 .to_owned();
             condition = condition.add(
                 Condition::any()
-                    .add(invoices::Column::InvoiceNumber.like(term))
-                    .add(invoices::Column::ContactName.like(term))
-                    .add(invoices::Column::Reference.like(term))
+                    .add(invoices::Column::InvoiceNumber.ilike(term))
+                    .add(invoices::Column::ContactName.ilike(term))
+                    .add(invoices::Column::Reference.ilike(term))
                     .add(invoices::Column::ContactId.in_subquery(named)),
             );
         }
@@ -364,7 +382,7 @@ async fn list_invoices(caller: &Caller) -> Reply {
     };
     let from = q.present("from").map(js_timestamp).transpose()?;
     let to = q.present("to").map(js_timestamp).transpose()?;
-    let term = q.present("search").map(|s| format!("%{s}%"));
+    let term = q.present("search").map(weldsuite_kit::contains_pattern);
     let filters = InvoiceFilters {
         entity_id: &entity_id,
         status: q.present("status"),

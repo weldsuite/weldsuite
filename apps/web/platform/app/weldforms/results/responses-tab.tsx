@@ -34,6 +34,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import { useFormVersions } from '@/hooks/queries/use-weldforms-queries';
 import {
   saveBlob,
@@ -47,9 +48,10 @@ import { errorMessage } from './form-gate';
 import { FiltersPanel } from './filters-panel';
 import { EMPTY_FILTERS, activeFilterCount, toResponsesQuery, type ResponsesFilterState } from './filters';
 import { formatDuration } from './insights-tab';
-import { cellText, defaultVisibleKeys, fieldIndex, metaCell } from './response-cells';
+import { cellText, columnLabel, defaultVisibleKeys, fieldIndex, metaCell } from './response-cells';
 import { ResponseDrawer } from './response-drawer';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 
 const SORTS = ['newest', 'oldest', 'score_desc', 'score_asc'] as const;
 
@@ -78,7 +80,7 @@ function writeStoredColumns(formId: string, keys: string[] | null): void {
 }
 
 export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
-  const { t, format, language } = useI18n();
+  const { t, format } = useI18n();
   const tr = t.weldformsResults.results;
   const trr = tr.responses;
 
@@ -112,6 +114,10 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
   const visibleColumns = columns.filter((c) => visibleKeys.includes(c.key));
 
   const { responses } = list;
+  // Only rows on screen stay ticked: "Delete selected" never takes an answer that a search or filter hid.
+  if (!list.isPlaceholderData && !list.isLoading && selected.some((id) => !responses.some((r) => r.id === id))) {
+    setSelected(selected.filter((id) => responses.some((r) => r.id === id)));
+  }
   const versionIds = useMemo(() => [...new Set(responses.map((r) => r.versionId))], [responses]);
   const definitions = useVersionDefinitions(form.id, versionIds);
   const fieldsByVersion = useMemo(() => {
@@ -125,7 +131,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
   const canDelete = form.permissions.deleteResponses;
   const canExport = form.permissions.exportResponses;
   const dash = t.weldformsResults.common.noValue;
-  const dateTime = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
+  const { dateTime } = usePreferredDateTime();
 
   function setVisible(keys: string[] | null) {
     setStored(keys);
@@ -146,7 +152,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
       delete rest.sort;
       const file = await exporter.mutateAsync({ ...rest, format: kind });
       saveBlob(file.blob, file.filename);
-      toast.success(trr.export, { id: toastId });
+      toast.success(trr.exported, { id: toastId });
     } catch (err) {
       toast.error(errorMessage(err, trr.exportFailed), { id: toastId });
     }
@@ -172,7 +178,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
         case 'number':
           return `#${meta.value}`;
         case 'date':
-          return dateTime.format(new Date(meta.value));
+          return dateTime(meta.value);
         case 'duration':
           return formatDuration(meta.value, tr.insights.durationFormat, format) ?? dash;
         case 'status':
@@ -186,10 +192,8 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
     return text && text.length > 0 ? text : dash;
   }
 
-  if (columnsQuery.isLoading || (list.isLoading && responses.length === 0)) {
-    return <WeldformsResponsesBodySkeleton />;
-  }
-  if (columnsQuery.error || list.error) {
+  if (columnsQuery.isLoading) return <WeldformsResponsesBodySkeleton />;
+  if (columnsQuery.error) {
     return <ErrorState message={t.weldformsResults.common.loadFailed} onRetry={() => { void columnsQuery.refetch(); void list.refetch(); }} />;
   }
 
@@ -242,7 +246,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
         </Select>
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {canDelete && selected.length > 0 && (
+          {canDelete && selected.length > 0 && !list.isPlaceholderData && (
             <Button type="button" variant="outline" size="sm" className="h-8 text-destructive" onClick={() => setConfirmBulk(true)}>
               <Trash2 className="mr-1.5 h-4 w-4" />
               {format(trr.deleteSelected, { count: selected.length })}
@@ -265,7 +269,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
                   onCheckedChange={(on) => toggleColumn(column, on === true)}
                   onSelect={(e) => e.preventDefault()}
                 >
-                  <span className="truncate">{column.label}</span>
+                  <span className="truncate">{columnLabel(column, trr.meta)}</span>
                 </DropdownMenuCheckboxItem>
               ))}
               <DropdownMenuSeparator />
@@ -291,10 +295,12 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
         </div>
       </div>
 
-      {responses.length === 0 ? (
-        emptyState
-      ) : (
-        <>
+      {/* Only the answers wait for a new search or filter: the search box and the filter window above stay as they are. */}
+      {list.isLoading && <WeldformsResponsesBodySkeleton />}
+      {list.error && <ErrorState message={t.weldformsResults.common.loadFailed} onRetry={() => void list.refetch()} />}
+      {!list.isLoading && !list.error && responses.length === 0 && emptyState}
+      {!list.error && responses.length > 0 && (
+        <div className={cn('space-y-4 transition-opacity', list.isPlaceholderData && 'opacity-60')} aria-busy={list.isPlaceholderData}>
           <div className="overflow-x-auto rounded-md border">
             <Table>
               <TableHeader>
@@ -309,7 +315,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
                   </TableHead>
                   {visibleColumns.map((column) => (
                     <TableHead key={column.key} className="whitespace-nowrap">
-                      {column.label}
+                      {columnLabel(column, trr.meta)}
                     </TableHead>
                   ))}
                   <TableHead className="w-28" />
@@ -366,12 +372,12 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
                 : format(trr.showing, { shown: responses.length, total: list.totalCount })}
             </p>
             {list.hasNextPage && (
-              <Button type="button" variant="outline" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
+              <Button type="button" variant="outline" disabled={list.isFetchingNextPage || list.isPlaceholderData} onClick={() => void list.fetchNextPage()}>
                 {t.weldformsResults.common.loadMore}
               </Button>
             )}
           </div>
-        </>
+        </div>
       )}
 
       <ResponseDrawer form={form} responseId={openId} onClose={() => setOpenId(null)} />

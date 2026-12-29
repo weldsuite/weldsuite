@@ -11,7 +11,8 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Map, Value, json};
 use weldsuite_books_domain::compliance::{
-    collect_invoice_tax_categories, get_contact_vat_number, validate_invoice_for_finalize,
+    collect_invoice_tax_categories, get_contact_vat_number, kor_applies,
+    validate_invoice_for_finalize,
 };
 use weldsuite_books_domain::document_posting::{PostInvoiceOptions, load_entity, post_invoice};
 use weldsuite_books_domain::js;
@@ -106,7 +107,47 @@ async fn enforce_compliance(
             missing_fields: compliance.missing_entity_fields,
         });
     }
+    compliance
+        .warnings
+        .extend(kor_crossing(db, &entity, invoice).await?);
     Ok(compliance.warnings)
+}
+
+/// The warning on the invoice without VAT that takes the year's turnover over
+/// the KOR limit: the scheme ends with it, so it should carry VAT.
+async fn kor_crossing(
+    db: &PgPool,
+    entity: &Value,
+    invoice: &Value,
+) -> Result<Option<String>, SalesError> {
+    use weldsuite_books_domain::kor;
+    if text(invoice, "type") == Some("credit_note") || !kor_applies(entity, invoice) {
+        return Ok(None);
+    }
+    let day = text(invoice, "issueDate")
+        .and_then(|d| d.get(..10))
+        .unwrap_or_default();
+    let before = kor::status(db, entity, day, text(invoice, "id")).await?;
+    let base = text(entity, "baseCurrency").unwrap_or_default();
+    let added = kor::invoice_turnover(db, text(invoice, "id").unwrap_or_default(), base).await?;
+    let limit = js::js_number_value(before.get("limit"));
+    if js::js_number_value(before.get("turnover")) + added <= limit {
+        return Ok(None);
+    }
+    // An earlier invoice passed it already: the scheme ended with that one.
+    if let Some(passed) = before
+        .get("crossedBy")
+        .filter(|c| text(c, "issueDate").is_some_and(|at| at <= day))
+    {
+        let number = text(passed, "invoiceNumber").unwrap_or_default();
+        let ended = text(passed, "issueDate").unwrap_or_default();
+        return Ok(Some(format!(
+            "Invoice {number} of {ended} already took this year's turnover over the KOR limit of {base} {limit}. The KOR ended with that invoice: enter {ended} as the end date of the KOR, and charge VAT from that date on."
+        )));
+    }
+    Ok(Some(format!(
+        "This invoice takes this year's turnover over the KOR limit of {base} {limit}. The KOR ends with this invoice: charge VAT from here on and enter {day} as the end date of the KOR."
+    )))
 }
 
 /// `bookingSnapshot(db, invoice, gstSupply)`: the buyer's tax id and place
@@ -172,6 +213,7 @@ pub(crate) async fn finalize_invoice(
     let mut items = load_items(db, invoice_id, false).await?;
     let mut warnings: Vec<String> = Vec::new();
     let entity_id = text(&invoice, "entityId").unwrap_or_default().to_owned();
+    crate::order_vat::link_draft(db, &mut invoice, &mut items).await?;
     let sales_tax = uses_sales_tax(load_sales_tax_entity(db, &entity_id).await?.as_ref());
     if sales_tax && !items.is_empty() {
         let refreshed =
@@ -240,6 +282,9 @@ pub(crate) async fn finalize_invoice(
     let mut credit_applied = None;
     if text(&invoice, "type") == Some("credit_note") && booked {
         credit_applied = apply_credit_note_on_finalize(db, invoice_id).await?;
+    }
+    if text(&invoice, "type") == Some("credit_note") && posted.journal_entry_id.is_some() {
+        crate::time_billing::release_credited(db, &invoice).await?;
     }
     let mut tax_sync = None;
     if sales_tax && booked {

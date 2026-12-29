@@ -39,10 +39,9 @@ pub(crate) enum Purpose {
     PayLink,
     /// A new payment method: a zero-amount first payment.
     Mandate,
-    /// A new workspace's trial (ADR BILL-020): a €0.02 first payment by
-    /// card, iDEAL or Bancontact whose mandate starts the trial of the plan
-    /// it names. It is refunded once paid and never invoiced; the first
-    /// charge is the renewal when the trial ends.
+    /// A new workspace's trial (ADR BILL-020): a first payment that saves the
+    /// payment method, of nothing by card and €0.02 by iDEAL or Bancontact,
+    /// which comes off the first charge ([`crate::trial`]).
     Trial,
     /// A credit package (BILL-013's top-up), its VAT on top: the payment is
     /// the top-up's, this row prices and invoices it ([`crate::top_up`]).
@@ -458,7 +457,7 @@ impl ChargeRow {
 
     /// Paid charges still without their invoice (the issuer was down). A
     /// trial's first payment never gets one: it only checks the payment
-    /// method and is refunded. A charge on [`Hold`] doesn't have one yet.
+    /// method and comes off the first charge. A charge on [`Hold`] doesn't have one yet.
     pub(crate) async fn paid_without_invoice(
         master: &PgPool,
         limit: u64,

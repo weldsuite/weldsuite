@@ -1,8 +1,9 @@
 
 import * as React from 'react';
 import { useState, useTransition } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import {
   Select,
   SelectContent,
@@ -43,6 +44,7 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
   const [filter, setFilter] = useState<'all' | FeatureType>('all');
   const [sortBy, setSortBy] = useState<'votes' | 'newest' | 'oldest'>('votes');
   const [submitDialogOpen, setSubmitDialogOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isPending, startTransition] = useTransition();
   const { getClient } = useAppApiClient();
 
@@ -57,42 +59,31 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
     return client.get<{ data?: FeatureRequestWithVote[] }>(`/feature-requests${query}`);
   };
 
-  const refreshRequests = () => {
+  const loadRequests = (type: 'all' | FeatureType, sort: string) => {
     startTransition(async () => {
-      const result = await fetchRequests({
-        type: filter === 'all' ? undefined : filter,
-        sortBy,
-      });
-      if (result.data) {
-        setRequests(result.data);
+      try {
+        const result = await fetchRequests({ type: type === 'all' ? undefined : type, sortBy: sort });
+        setLoadFailed(false);
+        if (result.data) {
+          setRequests(result.data);
+        }
+      } catch {
+        // The list on screen belongs to the previous filter: say so instead of showing it.
+        setLoadFailed(true);
       }
     });
   };
 
+  const refreshRequests = () => loadRequests(filter, sortBy);
+
   const handleFilterChange = (value: string) => {
     setFilter(value as 'all' | FeatureType);
-    startTransition(async () => {
-      const result = await fetchRequests({
-        type: value === 'all' ? undefined : value,
-        sortBy,
-      });
-      if (result.data) {
-        setRequests(result.data);
-      }
-    });
+    loadRequests(value as 'all' | FeatureType, sortBy);
   };
 
   const handleSortChange = (value: string) => {
     setSortBy(value as 'votes' | 'newest' | 'oldest');
-    startTransition(async () => {
-      const result = await fetchRequests({
-        type: filter === 'all' ? undefined : filter,
-        sortBy: value,
-      });
-      if (result.data) {
-        setRequests(result.data);
-      }
-    });
+    loadRequests(filter, value);
   };
 
   const handleVoteUpdate = (updatedRequest: FeatureRequestWithVote) => {
@@ -113,6 +104,8 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
         <span className="text-sm text-muted-foreground">{ts.loading}</span>
       </div>
     );
+  } else if (loadFailed) {
+    requestList = <ErrorState onRetry={refreshRequests} />;
   } else if (requests.length === 0) {
     requestList = (
       <div className="flex h-24 items-center justify-center rounded-lg border text-sm text-muted-foreground">
@@ -132,14 +125,9 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Page Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
-          <p className="text-muted-foreground">{ts.description}</p>
-        </div>
-        <Button onClick={() => setSubmitDialogOpen(true)} className="rounded-lg">
-          {ts.submitIdea}
-        </Button>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
+        <p className="text-muted-foreground">{ts.description}</p>
       </div>
 
       {/* Stats */}
@@ -165,7 +153,7 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
       )}
 
       {/* Filters */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-lg border">
           <Button
             variant="ghost"
@@ -213,6 +201,7 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
           </Button>
         </div>
 
+        <div className="flex items-center gap-2">
         <Select value={sortBy} onValueChange={handleSortChange}>
           <SelectTrigger className="w-[140px] focus:ring-0 focus:ring-offset-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-input focus-visible:border-input">
             <SelectValue placeholder={ts.sortBy} />
@@ -223,6 +212,11 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
             <SelectItem value="oldest">{ts.oldest}</SelectItem>
           </SelectContent>
         </Select>
+        <Button size="sm" onClick={() => setSubmitDialogOpen(true)}>
+          <Plus />
+          {ts.submitIdea}
+        </Button>
+        </div>
       </div>
 
       {/* Request List */}

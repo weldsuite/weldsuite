@@ -194,11 +194,17 @@ function ExportList() {
     {
       id: 'requested',
       header: ts.columns.requestedAt,
-      width: 'min-w-[160px] flex-1',
+      width: 'min-w-[130px] flex-1',
       cell: (item) => (
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium tabular-nums">{dateTime(item.createdAt)}</p>
+          <p className="text-sm font-medium tabular-nums">{dateTime(item.createdAt)}</p>
           <p className="truncate text-xs text-muted-foreground">{item.requestedByName ?? ts.unknownUser}</p>
+          {/* The Expires column, on a table too narrow for it (a phone). */}
+          {item.expiresAt && (
+            <p className="text-xs text-muted-foreground tabular-nums @lg:hidden">
+              {ts.columns.expires}: {expiry(item)}
+            </p>
+          )}
           {item.status === 'failed' && <p className="text-xs text-destructive">{ts.failedHint}</p>}
         </div>
       ),
@@ -213,6 +219,7 @@ function ExportList() {
       id: 'size',
       header: ts.columns.size,
       width: 'w-[72px]',
+      className: 'hidden @md:flex',
       cell: (item) =>
         item.bytes === null ? null : (
           <span className="whitespace-nowrap text-sm tabular-nums" title={contents(item)}>
@@ -224,7 +231,9 @@ function ExportList() {
       id: 'expires',
       header: ts.columns.expires,
       width: 'w-[160px]',
-      cell: (item) => <span className="whitespace-nowrap text-sm tabular-nums">{expiry(item)}</span>,
+      className: 'hidden @lg:flex',
+      // Wraps after the date: the time would run under the row's menu button.
+      cell: (item) => <span className="min-w-0 text-sm tabular-nums">{expiry(item)}</span>,
     },
   ];
 
@@ -266,7 +275,7 @@ function ExportList() {
         // Framed like the other settings lists, and kept as a table (frame and
         // column headers) with one line inside when there is nothing to list.
         // The last row's divider would double the bottom edge, so it goes.
-        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        className="@container overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(item) => item.id}
         actions={actions}
         emptyMessage={emptyMessage}

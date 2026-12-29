@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef, useTransition, type ComponentProps, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { Plus, Edit2, GripVertical, MoreVertical, Trash2, Copy, Unlock, Check, ChevronDown, ChevronsUpDown } from 'lucide-react';
@@ -39,7 +39,9 @@ import {
   CommandList,
   CommandSeparator,
 } from '@weldsuite/ui/components/command';
+import { ChartArrangementButtons, useChartArrangement } from '@/components/analytics/chart-arrangement';
 import { cn } from '@/lib/utils';
+import { paletteColor } from '@weldsuite/ui/lib/chart-palette';
 import {
   Area,
   AreaChart,
@@ -64,13 +66,22 @@ import {
 import {
   ChartConfig,
   ChartContainer,
+  ChartLegend,
   ChartTooltip,
   ChartTooltipContent,
 } from '@weldsuite/ui/components/chart';
 import {
+  useCreateAnalyticsChart,
+  useCreateAnalyticsReport,
+  useDeleteAnalyticsChart,
+  useDeleteAnalyticsReport,
+  useUpdateAnalyticsChartLayouts,
+  useUpdateAnalyticsReport,
   type AnalyticsReport,
   type AnalyticsChart,
 } from '@/hooks/queries/use-helpdesk-queries';
+import { toast } from 'sonner';
+import { reportErrorMessage } from '../../lib/report-errors';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { ChartLayout } from '@/lib/db/schema/helpdesk-analytics-charts';
 import { reportDimensionOf, reportLabel } from '../../lib/report-labels';
@@ -90,18 +101,70 @@ export interface ChartDataPoint {
 
 interface ReportViewClientProps {
   report: AnalyticsReport;
-  initialCharts: AnalyticsChart[];
-  allReports: AnalyticsReport[];
+  charts: AnalyticsChart[];
+  reports: AnalyticsReport[];
 }
 
 /** Ref callback for inline-edit inputs: focus once when the input mounts. */
 const focusOnMount = (el: HTMLInputElement | null) => el?.focus();
 
-export function ReportViewClient({ report, initialCharts, allReports }: Readonly<ReportViewClientProps>) {
+/** A new chart with the settings of `source`; the API takes no nulls, so an empty setting is left out. */
+function copyOf(source: AnalyticsChart, title: string) {
+  const { reportId, chartType, entity, metric, color, smoothCurve, fillArea, showDataLabels, showLegend, layout } = source;
+  return {
+    reportId,
+    title,
+    chartType,
+    entity,
+    metric,
+    color,
+    smoothCurve,
+    fillArea,
+    showDataLabels,
+    showLegend,
+    layout,
+    description: source.description || undefined,
+    timeRange: source.timeRange || undefined,
+    groupBy: source.groupBy || undefined,
+    aggregation: source.aggregation || undefined,
+    sortOrder: source.sortOrder || undefined,
+    limit: source.limit ?? undefined,
+    compareWith: source.compareWith || undefined,
+  };
+}
+
+const STANDARD_CHART_HEIGHT = 8;
+
+/** Where a chart is on the grid, as it is stored. */
+function boxOf({ id, layout }: AnalyticsChart): Layout {
+  return {
+    i: id,
+    x: layout?.x ?? 0,
+    y: layout?.y ?? 0,
+    w: layout?.w ?? 6,
+    h: layout?.h ?? STANDARD_CHART_HEIGHT,
+    minW: layout?.minW ?? 4,
+    minH: layout?.minH ?? 4,
+  };
+}
+
+/** One report. Render it with the report's id as `key`: what is being edited belongs to that report. */
+export function ReportViewClient({ report, charts, reports }: Readonly<ReportViewClientProps>) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const { getClient } = useAppApiClient();
   const { t } = useI18n();
+  const createReport = useCreateAnalyticsReport();
+  const updateReport = useUpdateAnalyticsReport();
+  const deleteReport = useDeleteAnalyticsReport();
+  const createChart = useCreateAnalyticsChart();
+  const updateLayouts = useUpdateAnalyticsChartLayouts();
+  const deleteChart = useDeleteAnalyticsChart();
+  const isSaving = updateReport.isPending || updateLayouts.isPending;
+
+  const showError = (error: unknown, failed: string) => {
+    console.error('Failed to change the report:', error);
+    toast.error(reportErrorMessage(error, failed, t.helpdesk.analyticsReports.changesNotAllowed));
+  };
 
   const periodOptions = [
     { value: 'today', label: t.helpdesk.analyticsReports.today },
@@ -111,31 +174,29 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
     { value: 'last_90_days', label: t.helpdesk.analyticsReports.last90Days },
     { value: 'this_month', label: t.helpdesk.analyticsReports.thisMonth },
     { value: 'this_year', label: t.helpdesk.analyticsReports.yearToDate },
+    { value: 'last_year', label: t.helpdesk.analyticsReports.lastYear },
     { value: 'last_365_days', label: t.helpdesk.analyticsReports.last12Months },
     { value: 'all_time', label: t.helpdesk.analyticsReports.allTime },
   ];
   const reportId = report.id;
 
-  const [charts, setCharts] = useState<AnalyticsChart[]>(initialCharts);
-  useEffect(() => {
-    setCharts(initialCharts);
-  }, [initialCharts]);
   const [isEditMode, setIsEditMode] = useState(false);
   const [widgetPeriods, setWidgetPeriods] = useState<Record<string, string>>({});
   const [openPopovers, setOpenPopovers] = useState<Record<string, boolean>>({});
   const [chartData, setChartData] = useState<Record<string, ChartDataPoint[]>>({});
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const [layouts, setLayouts] = useState<Layout[]>([]);
+  const chartArrangement = useChartArrangement();
+  const { layouts, resetLayouts, changeLayouts } = chartArrangement;
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(1500);
-  const [selectedArrangement, setSelectedArrangement] = useState<'custom' | 1 | 2 | 3 | 4>('custom');
-  const [pageTitle, setPageTitle] = useState(report.title);
-  const [pageDescription, setPageDescription] = useState(report.description || '');
+  // What the title and description are changed to; the saved ones show outside edit mode.
+  const [draft, setDraft] = useState({ title: '', description: '' });
+  const { title: pageTitle, description } = isEditMode ? draft : report;
+  const pageDescription = description ?? '';
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
-  const [reports, setReports] = useState<AnalyticsReport[]>(allReports);
   const [reportSelectorOpen, setReportSelectorOpen] = useState(false);
   const [createReportDialogOpen, setCreateReportDialogOpen] = useState(false);
   const [newReportTitle, setNewReportTitle] = useState('');
@@ -145,23 +206,13 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
     { kind: 'report' } | { kind: 'chart'; chartId: string; title: string } | null
   >(null);
 
-  const STANDARD_CHART_HEIGHT = 8;
-
   // Initialize layouts from charts
   useEffect(() => {
     if (charts.length > 0) {
-      const chartLayouts = charts.map((chart) => ({
-        i: chart.id,
-        x: chart.layout?.x ?? 0,
-        y: chart.layout?.y ?? 0,
-        w: chart.layout?.w ?? 6,
-        h: chart.layout?.h ?? STANDARD_CHART_HEIGHT,
-        minW: chart.layout?.minW ?? 4,
-        minH: chart.layout?.minH ?? 4,
-      }));
-      setLayouts(chartLayouts);
+      const chartLayouts = charts.map(boxOf);
+      resetLayouts(chartLayouts);
     }
-  }, [charts]);
+  }, [charts, resetLayouts]);
 
   // Track container width for responsive grid
   useEffect(() => {
@@ -226,183 +277,68 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
   // Handle layout changes
   const handleLayoutChange = (newLayout: Layout[]) => {
     if (!isEditMode) return;
-    setLayouts(newLayout);
-    setSelectedArrangement(detectArrangement(newLayout));
+    changeLayouts(newLayout);
     setHasUnsavedChanges(true);
   };
 
-  // Save layout changes
-  const saveLayoutChanges = () => {
-    startTransition(async () => {
-      // Update report title/description
-      const client = await getClient();
-      // Report update is PATCH /helpdesk-analytics/:id on app-api (the legacy
-      // PUT /analytics/reports/:id shape does not exist there).
-      await client.patch(`/helpdesk-analytics/${reportId}`, {
-        title: pageTitle,
-        description: pageDescription,
-      });
+  const startEditing = () => {
+    setDraft({ title: report.title, description: pageDescription });
+    setIsEditMode(true);
+  };
 
-      // Update chart layouts
-      const layoutUpdates = layouts.map((layout) => ({
-        chartId: layout.i,
-        layout: {
-          x: layout.x,
-          y: layout.y,
-          w: layout.w,
-          h: layout.h,
-          minW: layout.minW,
-          minH: layout.minH,
-        } as ChartLayout,
-      }));
-
-      await client.patch(`/helpdesk-analytics/reports/${reportId}/layouts`, { layouts: layoutUpdates });
-
+  // Save the title, the description and where the charts are. When it fails,
+  // everything stays as it is on screen, so it can be tried again.
+  const saveLayoutChanges = async () => {
+    const chartLayouts = layouts.map((layout) => ({
+      chartId: layout.i,
+      layout: {
+        x: layout.x,
+        y: layout.y,
+        w: layout.w,
+        h: layout.h,
+        minW: layout.minW,
+        minH: layout.minH,
+      } as ChartLayout,
+    }));
+    try {
+      await updateReport.mutateAsync({ reportId, title: pageTitle, description: pageDescription });
+      await updateLayouts.mutateAsync({ reportId, layouts: chartLayouts });
       setHasUnsavedChanges(false);
       setIsEditMode(false);
-    });
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToSaveReport);
+    }
   };
 
   // Cancel layout changes
   const cancelLayoutChanges = () => {
     // Reset layouts from charts
-    const originalLayouts = charts.map((chart) => ({
-      i: chart.id,
-      x: chart.layout?.x ?? 0,
-      y: chart.layout?.y ?? 0,
-      w: chart.layout?.w ?? 6,
-      h: chart.layout?.h ?? STANDARD_CHART_HEIGHT,
-      minW: chart.layout?.minW ?? 4,
-      minH: chart.layout?.minH ?? 4,
-    }));
-    setLayouts(originalLayouts);
-    setPageTitle(report.title);
-    setPageDescription(report.description || '');
+    const originalLayouts = charts.map(boxOf);
+    resetLayouts(originalLayouts);
     setHasUnsavedChanges(false);
     setIsEditMode(false);
   };
 
-  // Arrange charts in a grid with specified number per row
-  const arrangeCharts = (chartsPerRow: 1 | 2 | 3 | 4) => {
-    const colWidth = Math.floor(12 / chartsPerRow);
-    const heightMap: Record<number, number> = {
-      1: 12,
-      2: 10,
-      3: 7,
-      4: 6,
-    };
-    const chartHeight = heightMap[chartsPerRow] || STANDARD_CHART_HEIGHT;
-
-    const arrangedLayouts = charts.map((chart, index) => ({
-      i: chart.id,
-      x: (index % chartsPerRow) * colWidth,
-      y: Math.floor(index / chartsPerRow) * chartHeight,
-      w: colWidth,
-      h: chartHeight,
-      minW: 3,
-      minH: 4,
-    }));
-    setLayouts(arrangedLayouts);
-    setSelectedArrangement(chartsPerRow);
-    setHasUnsavedChanges(true);
-  };
-
-  // Check if current layout matches a preset arrangement
-  const detectArrangement = (currentLayouts: Layout[]): 'custom' | 1 | 2 | 3 | 4 => {
-    if (currentLayouts.length === 0) return 'custom';
-
-    for (const chartsPerRow of [1, 2, 3, 4] as const) {
-      const colWidth = Math.floor(12 / chartsPerRow);
-      const heightMap: Record<number, number> = { 1: 12, 2: 10, 3: 7, 4: 6 };
-      const expectedHeight = heightMap[chartsPerRow];
-
-      const matchesPreset = currentLayouts.every((layout, index) => {
-        const expectedX = (index % chartsPerRow) * colWidth;
-        const expectedY = Math.floor(index / chartsPerRow) * expectedHeight;
-        return layout.w === colWidth &&
-               layout.h === expectedHeight &&
-               layout.x === expectedX &&
-               layout.y === expectedY;
-      });
-
-      if (matchesPreset) return chartsPerRow;
-    }
-
-    return 'custom';
-  };
-
   // Remove a widget
-  const removeWidget = (chartId: string) => {
-    startTransition(async () => {
-      const client = await getClient();
-      // Non-2xx throws on the app-api client, so reaching the next line means
-      // the delete succeeded (there is no {success} flag to gate on).
-      await client.delete<{ data: { id: string } }>(`/helpdesk-analytics/charts/${chartId}`);
-      setCharts((prev) => prev.filter((w) => w.id !== chartId));
-      setLayouts((prev) => prev.filter((l) => l.i !== chartId));
-    });
+  const removeWidget = async (chartId: string) => {
+    try {
+      await deleteChart.mutateAsync({ reportId, chartId });
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToDeleteChart);
+    }
   };
 
-  // Duplicate a widget.
-  //
-  // Was POST `/helpdesk/analytics/charts/:chartId/duplicate` on api-worker, which
-  // does not exist there either (only `/analytics/reports/:id/duplicate` does), so
-  // duplication has always 404'd. Neither worker has a chart-duplicate verb.
-  //
-  // It doesn't need one: the source chart is already in local state, so a
-  // duplicate is just a create. Re-POST its config through app-api's existing
-  // `POST /helpdesk-analytics/charts`, which assigns the new id and sortIndex.
-  // That endpoint answers `{ data: { id } }` rather than the full row, so the
-  // local copy is built from the source chart plus the returned id.
-  const handleDuplicateChart = (chartId: string) => {
+  // The API has no route that duplicates a chart, so a duplicate is a new chart
+  // with the settings of this one.
+  const handleDuplicateChart = async (chartId: string) => {
     const source = charts.find((c) => c.id === chartId);
     if (!source) return;
 
-    startTransition(async () => {
-      const client = await getClient();
-      const result = await client.post<{ data: { id: string } }>('/helpdesk-analytics/charts', {
-        reportId: source.reportId,
-        title: t.helpdesk.sweep.copyTitle.replace('{title}', source.title),
-        ...(source.description ? { description: source.description } : {}),
-        chartType: source.chartType,
-        entity: source.entity,
-        metric: source.metric,
-        color: source.color,
-        smoothCurve: source.smoothCurve,
-        fillArea: source.fillArea,
-        showDataLabels: source.showDataLabels,
-        showLegend: source.showLegend,
-        ...(source.timeRange ? { timeRange: source.timeRange } : {}),
-        ...(source.groupBy ? { groupBy: source.groupBy } : {}),
-        ...(source.aggregation ? { aggregation: source.aggregation } : {}),
-        ...(source.sortOrder ? { sortOrder: source.sortOrder } : {}),
-        ...(source.limit != null ? { limit: source.limit } : {}),
-        ...(source.compareWith ? { compareWith: source.compareWith } : {}),
-        layout: source.layout,
-      });
-
-      const newId = result.data?.id;
-      if (!newId) return;
-
-      const duplicated: AnalyticsChart = {
-        ...source,
-        id: newId,
-        title: t.helpdesk.sweep.copyTitle.replace('{title}', source.title),
-      };
-      setCharts((prev) => [...prev, duplicated]);
-      setLayouts((prev) => [
-        ...prev,
-        {
-          i: newId,
-          x: source.layout?.x ?? 0,
-          y: source.layout?.y ?? 0,
-          w: source.layout?.w ?? 6,
-          h: source.layout?.h ?? STANDARD_CHART_HEIGHT,
-          minW: source.layout?.minW ?? 4,
-          minH: source.layout?.minH ?? 4,
-        },
-      ]);
-    });
+    try {
+      await createChart.mutateAsync(copyOf(source, t.helpdesk.sweep.copyTitle.replace('{title}', source.title)));
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToAddChart);
+    }
   };
 
   // Open create report dialog
@@ -414,49 +350,31 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
   };
 
   // Create a new report
-  const handleCreateNewReport = () => {
-    if (!newReportTitle.trim()) return;
+  const handleCreateNewReport = async () => {
+    const title = newReportTitle.trim();
+    if (!title || createReport.isPending) return;
 
-    startTransition(async () => {
-      const client = await getClient();
-      const title = newReportTitle.trim();
-      const description = newReportDescription.trim() || 'Analytics report';
-      // app-api create returns only { data: { id } }, not the full row that the
-      // legacy route echoed back — so build the optimistic entry locally.
-      const result = await client.post<{ data: { id: string } }>('/helpdesk-analytics', {
+    try {
+      const { data } = await createReport.mutateAsync({
         title,
-        description,
+        description: newReportDescription.trim(),
       });
-
-      const newReport: AnalyticsReport = {
-        id: result.data.id,
-        title,
-        description,
-        chartCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      setReports((prev) => [...prev, newReport]);
       setCreateReportDialogOpen(false);
-      router.push(`/welddesk/reports/custom/${newReport.id}`);
-    });
+      if (data) router.push(`/welddesk/reports/custom/${data.id}`);
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToCreateReport);
+    }
   };
 
   // Delete current report
-  const deleteCurrentReport = () => {
-    startTransition(async () => {
-      const client = await getClient();
-      // Report delete is DELETE /helpdesk-analytics/:id on app-api; non-2xx
-      // throws, so reaching the next line means it succeeded.
-      await client.delete<{ data: { id: string } }>(`/helpdesk-analytics/${reportId}`);
-      setReportSelectorOpen(false);
-      const remainingReports = reports.filter((r) => r.id !== reportId);
-      if (remainingReports.length > 0) {
-        router.push(`/welddesk/reports/custom/${remainingReports[0].id}`);
-      } else {
-        router.push('/welddesk/reports/custom');
-      }
-    });
+  const deleteCurrentReport = async () => {
+    try {
+      await deleteReport.mutateAsync(reportId);
+      const next = reports.find((r) => r.id !== reportId);
+      router.push(next ? `/welddesk/reports/custom/${next.id}` : '/welddesk/reports/custom');
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToDeleteReport);
+    }
   };
 
   const askDeleteReport = () => {
@@ -483,8 +401,8 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
       onConfirm={() => {
         const target = confirmDelete;
         setConfirmDelete(null);
-        if (target?.kind === 'chart') removeWidget(target.chartId);
-        else if (target?.kind === 'report') deleteCurrentReport();
+        if (target?.kind === 'chart') void removeWidget(target.chartId);
+        else if (target?.kind === 'report') void deleteCurrentReport();
       }}
     />
   );
@@ -610,7 +528,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   placeholder={t.helpdesk.analyticsReports.reportTitlePlaceholder}
                   value={newReportTitle}
                   onChange={(e) => setNewReportTitle(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                  onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
                 />
               </div>
               <div className="grid gap-2">
@@ -620,7 +538,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   placeholder={t.helpdesk.analyticsReports.reportDescriptionPlaceholder}
                   value={newReportDescription}
                   onChange={(e) => setNewReportDescription(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                  onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
                 />
               </div>
             </div>
@@ -628,8 +546,8 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
               <Button variant="outline" onClick={() => setCreateReportDialogOpen(false)}>
                 {t.helpdesk.analyticsReports.cancel}
               </Button>
-              <Button onClick={handleCreateNewReport} disabled={!newReportTitle.trim() || isPending}>
-                {isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
+              <Button onClick={() => void handleCreateNewReport()} disabled={!newReportTitle.trim() || createReport.isPending}>
+                {createReport.isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -665,7 +583,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                     type="text"
                     value={pageTitle}
                     onChange={(e) => {
-                      setPageTitle(e.target.value);
+                      setDraft({ ...draft, title: e.target.value });
                       setHasUnsavedChanges(true);
                     }}
                     onBlur={() => setIsEditingTitle(false)}
@@ -698,7 +616,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                     type="text"
                     value={pageDescription}
                     onChange={(e) => {
-                      setPageDescription(e.target.value);
+                      setDraft({ ...draft, description: e.target.value });
                       setHasUnsavedChanges(true);
                     }}
                     onBlur={() => setIsEditingDescription(false)}
@@ -731,16 +649,16 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   variant="outline"
                   size="sm"
                   onClick={cancelLayoutChanges}
-                  disabled={isPending}
+                  disabled={isSaving}
                 >
                   {t.helpdesk.analyticsReports.cancel}
                 </Button>
                 <Button
                   size="sm"
-                  onClick={saveLayoutChanges}
-                  disabled={!hasUnsavedChanges || isPending}
+                  onClick={() => void saveLayoutChanges()}
+                  disabled={!hasUnsavedChanges || !pageTitle.trim() || isSaving}
                 >
-                  {isPending ? t.helpdesk.analyticsReports.saving : t.helpdesk.analyticsReports.saveLayout}
+                  {isSaving ? t.helpdesk.analyticsReports.saving : t.helpdesk.analyticsReports.saveLayout}
                 </Button>
               </>
             ) : (
@@ -805,7 +723,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   variant="outline"
                   size="sm"
                   className="shadow-none"
-                  onClick={() => setIsEditMode(true)}
+                  onClick={startEditing}
                 >
                   {t.helpdesk.analyticsReports.edit}
                 </Button>
@@ -831,35 +749,11 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                 {t.helpdesk.analyticsReports.editModeActive}
               </span>
             </div>
-            <div className="flex border rounded-md overflow-hidden bg-white dark:bg-background">
-              <Button
-                variant="ghost"
-                className={cn(
-                  "px-3 py-1.5 text-sm font-medium border-r transition-colors",
-                  selectedArrangement === 'custom'
-                    ? "bg-primary text-primary-foreground"
-                    : "text-gray-600 dark:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary"
-                )}
-              >
-                {t.helpdesk.analyticsReports.custom}
-              </Button>
-              {[1, 2, 3, 4].map((num) => (
-                <Button
-                  variant="ghost"
-                  key={num}
-                  onClick={() => arrangeCharts(num as 1 | 2 | 3 | 4)}
-                  className={cn(
-                    "px-3 py-1.5 text-sm font-medium transition-colors",
-                    num < 4 && "border-r",
-                    selectedArrangement === num
-                      ? "bg-primary text-primary-foreground"
-                      : "text-gray-600 dark:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary"
-                  )}
-                >
-                  {num}
-                </Button>
-              ))}
-            </div>
+            <ChartArrangementButtons
+              chartArrangement={chartArrangement}
+              customLabel={t.helpdesk.analyticsReports.custom}
+              onChange={() => setHasUnsavedChanges(true)}
+            />
           </div>
         )}
 
@@ -928,7 +822,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">
                             <DropdownMenuItem
-                              onClick={() => handleDuplicateChart(chart.id)}
+                              onClick={() => void handleDuplicateChart(chart.id)}
                               className="flex items-center gap-2 text-sm"
                             >
                               <Copy className="h-3.5 w-3.5" />
@@ -1032,7 +926,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                 placeholder={t.helpdesk.analyticsReports.reportTitlePlaceholder}
                 value={newReportTitle}
                 onChange={(e) => setNewReportTitle(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
               />
             </div>
             <div className="grid gap-2">
@@ -1042,7 +936,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                 placeholder={t.helpdesk.analyticsReports.reportDescriptionPlaceholder}
                 value={newReportDescription}
                 onChange={(e) => setNewReportDescription(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
               />
             </div>
           </div>
@@ -1050,8 +944,8 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
             <Button variant="outline" onClick={() => setCreateReportDialogOpen(false)}>
               {t.helpdesk.analyticsReports.cancel}
             </Button>
-            <Button onClick={handleCreateNewReport} disabled={!newReportTitle.trim() || isPending}>
-              {isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
+            <Button onClick={() => void handleCreateNewReport()} disabled={!newReportTitle.trim() || createReport.isPending}>
+              {createReport.isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1151,21 +1045,70 @@ function renderCenterLabel(viewBox: LabelViewBox, value: number, valueClassName:
   );
 }
 
+/** Room above the highest point and the top value. */
+const VALUE_CHART_MARGIN = { left: 0, right: 12, top: 20, bottom: 0 } as const;
+/** With more bars than this their values would run into each other; the scale says enough. */
+const MAX_BAR_VALUES = 12;
+
+function formatValue(value: unknown): string {
+  return typeof value === 'number'
+    ? value.toLocaleString(getIntlLocale(getLocale()), { maximumFractionDigits: 1, notation: Math.abs(value) >= 100_000 ? 'compact' : 'standard' })
+    : String(value ?? '');
+}
+
+/** The scale on the left. A function, not a component: Recharts only knows its own elements. */
+function valueAxis() {
+  return <YAxis tickLine={false} axisLine={false} tickMargin={4} width={44} tickFormatter={formatValue} />;
+}
+
+function barValues(points: ChartDataPoint[]) {
+  if (points.length > MAX_BAR_VALUES) return null;
+  return <LabelList dataKey="value" position="top" className="fill-foreground" fontSize={12} formatter={formatValue} />;
+}
+
+const sliceColor = (point: ChartDataPoint, index: number) => point.fill ?? paletteColor(index);
+
+/** Each part its own colour. */
+function sliceCells(points: ChartDataPoint[]) {
+  return points.map((point, index) => <Cell key={`${point.label}-${index}`} fill={sliceColor(point, index)} />);
+}
+
+/** What each colour stands for, with its value. */
+function SliceLegend({ points }: Readonly<{ points: ChartDataPoint[] }>) {
+  return (
+    <ul className="flex max-h-24 flex-wrap items-center justify-center gap-x-4 gap-y-1 overflow-y-auto pt-3 text-xs">
+      {points.map((point, index) => (
+        <li key={`${point.label}-${index}`} className="flex items-center gap-1.5">
+          <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: sliceColor(point, index) }} />
+          <span className="text-muted-foreground">{point.label}</span>
+          <span className="font-medium tabular-nums">{formatValue(point.value)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function sliceLegend(points: ChartDataPoint[]) {
+  return <ChartLegend content={<SliceLegend points={points} />} />;
+}
+
 function renderAreaChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={{ stroke: "hsl(var(--border))", strokeWidth: 1 }} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent labelFormatter={String} />} />
-      <Area dataKey="value" type={chart.smoothCurve ? "natural" : "linear"} fill={chart.fillArea ? chart.color : "transparent"} fillOpacity={chart.fillArea ? 0.2 : 0} stroke={chart.color} strokeWidth={2} dot={chart.showDataLabels} />
+      <Area dataKey="value" type={chart.smoothCurve ? "monotone" : "linear"} fill={chart.fillArea ? chart.color : "transparent"} fillOpacity={chart.fillArea ? 0.2 : 0} stroke={chart.color} strokeWidth={2} dot={chart.showDataLabels} />
     </AreaChart>
   );
 }
 
 function renderAreaLinearChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 12, right: 12 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent indicator="dot" labelKey="label" />} />
       <Area dataKey="value" type="linear" fill={chart.color} fillOpacity={0.4} stroke={chart.color} />
@@ -1175,53 +1118,64 @@ function renderAreaLinearChart(chart: AnalyticsChart, points: ChartDataPoint[]) 
 
 function renderAreaStackedChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 12, right: 12 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent indicator="dot" labelKey="label" />} />
-      <Area dataKey="value" type="natural" fill={chart.color} fillOpacity={0.4} stroke={chart.color} />
+      <Area dataKey="value" type="monotone" fill={chart.color} fillOpacity={0.4} stroke={chart.color} />
     </AreaChart>
   );
 }
 
 function renderBarMultipleChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points}>
+    <BarChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={formatTick} />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent indicator="dashed" />} />
-      <Bar dataKey="value" fill={chart.color} radius={4} />
+      <Bar dataKey="value" fill={chart.color} radius={4} maxBarSize={64}>
+        {barValues(points)}
+      </Bar>
     </BarChart>
   );
 }
 
 function renderBarMixedChart(points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points} layout="vertical" margin={{ left: 0 }}>
+    <BarChart accessibilityLayer data={points} layout="vertical" margin={{ left: 0, right: 40 }}>
       <YAxis dataKey="label" type="category" tickLine={false} tickMargin={10} axisLine={false} width={80} />
       <XAxis dataKey="value" type="number" hide />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel />} />
       {/* `layout` lives on BarChart (recharts v3 removed it from Bar); already set above. */}
-      <Bar dataKey="value" radius={5} />
+      <Bar dataKey="value" radius={5} maxBarSize={40}>
+        {sliceCells(points)}
+        <LabelList dataKey="value" position="right" className="fill-foreground" fontSize={12} formatter={formatValue} />
+      </Bar>
     </BarChart>
   );
 }
 
 function renderBarStackedChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points}>
+    <BarChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={formatTick} />
       <ChartTooltip wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel />} />
-      <Bar dataKey="value" fill={chart.color} radius={4} />
+      <Bar dataKey="value" fill={chart.color} radius={4} maxBarSize={64}>
+        {barValues(points)}
+      </Bar>
     </BarChart>
   );
 }
 
 function renderBarNegativeChart(points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points}>
+    <BarChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel hideIndicator />} />
       <Bar dataKey="value">
         <LabelList position="top" dataKey="label" fillOpacity={1} />
@@ -1236,10 +1190,11 @@ function renderBarNegativeChart(points: ChartDataPoint[]) {
 function renderPieLabelChart(points: ChartDataPoint[]) {
   return (
     <PieChart>
-      <ChartTooltip wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent nameKey="name" hideLabel />} />
-      <Pie data={points} dataKey="value" nameKey="name">
-        <LabelList dataKey="label" className="fill-background" stroke="none" fontSize={12} />
+      <ChartTooltip wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent nameKey="label" hideLabel />} />
+      <Pie data={points} dataKey="value" nameKey="label" strokeWidth={2}>
+        {sliceCells(points)}
       </Pie>
+      {sliceLegend(points)}
     </PieChart>
   );
 }
@@ -1249,12 +1204,14 @@ function renderPieDonutChart(points: ChartDataPoint[], totalLabel: string) {
 
   return (
     <PieChart>
-      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel />} />
-      <Pie data={points} dataKey="value" nameKey="name" innerRadius={60} strokeWidth={5}>
+      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent nameKey="label" hideLabel />} />
+      <Pie data={points} dataKey="value" nameKey="label" innerRadius="60%" outerRadius="90%" strokeWidth={2}>
+        {sliceCells(points)}
         <RechartsLabel
-          content={({ viewBox }) => renderCenterLabel(viewBox, total, "fill-foreground text-3xl font-bold", totalLabel)}
+          content={({ viewBox }) => renderCenterLabel(viewBox, total, "fill-foreground text-2xl font-bold", totalLabel)}
         />
       </Pie>
+      {sliceLegend(points)}
     </PieChart>
   );
 }
@@ -1272,9 +1229,12 @@ function renderRadarLinesChart(chart: AnalyticsChart, points: ChartDataPoint[]) 
 
 function renderRadialSimpleChart(points: ChartDataPoint[]) {
   return (
-    <RadialBarChart data={points} innerRadius={30} outerRadius={110}>
-      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel nameKey="name" />} />
-      <RadialBar dataKey="value" background />
+    <RadialBarChart data={points} innerRadius="20%" outerRadius="100%">
+      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel nameKey="label" />} />
+      <RadialBar dataKey="value" background>
+        {sliceCells(points)}
+      </RadialBar>
+      {sliceLegend(points)}
     </RadialBarChart>
   );
 }
@@ -1297,11 +1257,12 @@ function renderRadialTextChart(points: ChartDataPoint[], totalLabel: string) {
 
 function renderDefaultChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={{ stroke: "hsl(var(--border))", strokeWidth: 1 }} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent labelFormatter={String} />} />
-      <Area dataKey="value" type="natural" fill={chart.color} fillOpacity={0.2} stroke={chart.color} strokeWidth={2} />
+      <Area dataKey="value" type="monotone" fill={chart.color} fillOpacity={0.2} stroke={chart.color} strokeWidth={2} />
     </AreaChart>
   );
 }

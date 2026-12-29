@@ -6,6 +6,7 @@ import com.weldsuite.welddrive.DriveLogic
 import com.weldsuite.welddrive.DriveRepository
 import com.weldsuite.welddrive.DriveSource
 import com.weldsuite.welddrive.Listing
+import com.weldsuite.welddrive.SearchFilter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,6 +46,7 @@ class DriveListModel(private val repository: DriveRepository, private val source
         job = viewModelScope.launch {
             try {
                 val listing = repository.load(source)
+                repository.loadOwners(listing)
                 flow.value = DriveListState(listing = listing, loading = false)
             } catch (exception: CancellationException) {
                 throw exception
@@ -59,6 +61,8 @@ class DriveListModel(private val repository: DriveRepository, private val source
 class SearchModel(private val repository: DriveRepository) : ViewModel() {
     private val queryFlow = MutableStateFlow("")
     val query: StateFlow<String> = queryFlow.asStateFlow()
+    private val filterFlow = MutableStateFlow<SearchFilter>(SearchFilter.All)
+    val filter: StateFlow<SearchFilter> = filterFlow.asStateFlow()
     private val flow = MutableStateFlow(DriveListState(loading = false))
     val state: StateFlow<DriveListState> = flow.asStateFlow()
     private var job: Job? = null
@@ -72,12 +76,19 @@ class SearchModel(private val repository: DriveRepository) : ViewModel() {
         search(wait = true)
     }
 
+    fun setFilter(filter: SearchFilter) {
+        filterFlow.value = filter
+        search(wait = false)
+    }
+
     fun retry() = search(wait = false)
 
     private fun search(wait: Boolean) {
         job?.cancel()
         val text = queryFlow.value.trim()
-        if (text.isEmpty()) {
+        val filter = filterFlow.value
+        // Nothing to look for until there are words or a filter.
+        if (text.isEmpty() && filter == SearchFilter.All) {
             flow.value = DriveListState(loading = false)
             return
         }
@@ -85,7 +96,9 @@ class SearchModel(private val repository: DriveRepository) : ViewModel() {
         job = viewModelScope.launch {
             if (wait) delay(DriveLogic.SEARCH_DEBOUNCE_MS)
             try {
-                flow.value = DriveListState(listing = repository.load(DriveSource.Search(text)), loading = false)
+                val listing = repository.load(DriveSource.Search(text, filter))
+                repository.loadOwners(listing)
+                flow.value = DriveListState(listing = listing, loading = false)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

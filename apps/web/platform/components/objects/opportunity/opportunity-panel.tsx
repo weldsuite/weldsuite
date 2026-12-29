@@ -27,6 +27,7 @@ import {
   LayoutGrid,
   Megaphone,
   PiggyBank,
+  Receipt,
   StickyNote,
   Tag,
   Target,
@@ -60,6 +61,7 @@ import { MemberPropertyRow, PropertyRow } from '@/components/objects/_shared/pro
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { SendForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fields-sidebar-section';
+import { CrmRecordLoadFailed } from '@/components/objects/_shared/crm-record-load-failed';
 import { ComingSoonTab } from '@/components/objects/_shared/coming-soon-tab';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
@@ -71,7 +73,9 @@ import {
   CommandList,
 } from '@weldsuite/ui/components/command';
 import { PickerCheck } from '@weldsuite/ui/components/picker-menu';
+import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
+import { SendInvoiceDialog } from '@/app/weldbooks/invoices/components/send-invoice-dialog';
 import {
   useOpportunity,
   useOpportunityActivities,
@@ -83,7 +87,8 @@ import {
 } from './use-opportunity-data';
 import { usePipelines, usePipelineStages } from '@/hooks/queries/use-pipelines-queries';
 import { useCompany } from '@/components/objects/company/use-company-data';
-import { OPPORTUNITY_TABS, type OpportunityTab } from './opportunity-tabs';
+import { opportunityTabs, type OpportunityTab, type OpportunityTabSpec } from './opportunity-tabs';
+import { CreateDealInvoiceDialog, DealInvoicesTab, useDealInvoiceAccess, type CreatedDealInvoice } from './deal-invoices';
 import {
   formatDealDate,
   formatDealMoney,
@@ -128,8 +133,13 @@ export function OpportunityActions({
   onMarkWon,
   onMarkLost,
   onDelete,
+  onCreateInvoice,
+  createInvoiceLabel,
 }: Readonly<{
   opportunity?: Opportunity;
+  /** Left out where the member can't make WeldBooks invoices. */
+  onCreateInvoice?: () => void;
+  createInvoiceLabel?: string;
   onMarkWon: () => void;
   onMarkLost: () => void;
   onDelete: () => void;
@@ -153,6 +163,12 @@ export function OpportunityActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {onCreateInvoice && (
+            <DropdownMenuItem onClick={onCreateInvoice}>
+              <Receipt />
+              {createInvoiceLabel}
+            </DropdownMenuItem>
+          )}
           <SendForSignatureItem source={{ entityType: 'opportunity', id: opportunity.id, name: opportunity.name }} />
           {!isClosed && (
             <>
@@ -184,7 +200,9 @@ function OpportunityPanelTabsBar({
   setActiveTab,
   mode,
   activityCount,
+  allTabs,
 }: Readonly<{
+  allTabs: OpportunityTabSpec[];
   activeTab: OpportunityTab['id'];
   setActiveTab: (id: OpportunityTab['id']) => void;
   mode: 'panel' | 'fullscreen';
@@ -193,7 +211,7 @@ function OpportunityPanelTabsBar({
   const st = useTranslations();
   const configEntries = useMemo(
     () =>
-      OPPORTUNITY_TABS.map((t) => ({
+      allTabs.map((t) => ({
         id: t.id,
         label: st(`platformShell.objectTabs.${t.id}`),
         required: t.required,
@@ -202,7 +220,7 @@ function OpportunityPanelTabsBar({
             ? (t.defaultVisibleInPanel ?? false)
             : (t.defaultVisibleInFullscreen ?? false),
       })),
-    [mode, st],
+    [allTabs, mode, st],
   );
 
   const { visibility, isVisible, toggle, resetToDefaults } = useObjectPanelTabConfig({
@@ -213,19 +231,19 @@ function OpportunityPanelTabsBar({
 
   useEffect(() => {
     if (isVisible(activeTab)) return;
-    const fallback = OPPORTUNITY_TABS.find((t) => isVisible(t.id));
+    const fallback = allTabs.find((t) => isVisible(t.id));
     if (fallback && fallback.id !== activeTab) setActiveTab(fallback.id);
-  }, [activeTab, isVisible, setActiveTab]);
+  }, [activeTab, allTabs, isVisible, setActiveTab]);
 
   const tabs = useMemo(
     () =>
-      OPPORTUNITY_TABS.filter((t) => isVisible(t.id)).map((t) => ({
+      allTabs.filter((t) => isVisible(t.id)).map((t) => ({
         id: t.id,
         label: st(`platformShell.objectTabs.${t.id}`),
         icon: t.icon,
         count: t.id === 'activity' ? activityCount : undefined,
       })),
-    [isVisible, activityCount, st],
+    [allTabs, isVisible, activityCount, st],
   );
 
   return (
@@ -339,7 +357,7 @@ function SelectPropertyRow({
             {value ? (
               <span className="-ml-1.5 flex min-w-0 max-w-full">{renderBadge(value)}</span>
             ) : (
-              <span className="text-muted-foreground/70">
+              <span className="text-muted-foreground">
                 {t('sweep.entities.setFieldPlaceholder', { label })}
               </span>
             )}
@@ -576,6 +594,7 @@ export function OpportunityDetailsTab({
 
       {onUpdateFieldAsync && (
         <CustomFieldsSidebarSection
+          key={opportunity.id}
           entityType="opportunity"
           values={opportunity.customFields}
           onSave={(next) => onUpdateFieldAsync({ customFields: next })}
@@ -830,13 +849,41 @@ export function OpportunityPanel(props: Readonly<ObjectPanelComponentProps>) {
     }
   }, [opportunity, deleteMut, onClose, t]);
 
+  const invoiceAccess = useDealInvoiceAccess();
+  const { t: messages } = useI18n();
+  const panelTabs = useMemo(() => opportunityTabs(invoiceAccess.canRead), [invoiceAccess.canRead]);
+  const [createInvoiceOpen, setCreateInvoiceOpen] = useState(false);
+  // "Create and send" goes on to WeldBooks' own send dialog, for the draft just made.
+  const [toSend, setToSend] = useState<CreatedDealInvoice | null>(null);
+  const [sendOpen, setSendOpen] = useState(false);
+  const openInvoice = useCallback((invoiceId: string) => openPanel({ type: 'invoice', id: invoiceId, stack: true }), [openPanel]);
+  const handleInvoiceCreated = useCallback(
+    (invoice: CreatedDealInvoice, send: boolean) => {
+      if (send) {
+        setToSend(invoice);
+        setSendOpen(true);
+        return;
+      }
+      openInvoice(invoice.id);
+    },
+    [openInvoice],
+  );
+
   const initial: OpportunityTab['id'] = useMemo(() => {
-    if (initialTab && OPPORTUNITY_TABS.some((tab) => tab.id === initialTab)) {
+    if (initialTab && panelTabs.some((tab) => tab.id === initialTab)) {
       return initialTab as OpportunityTab['id'];
     }
     return 'overview';
-  }, [initialTab]);
+  }, [initialTab, panelTabs]);
   const [activeTab, setActiveTab] = useState<OpportunityTab['id']>(initial);
+
+  if (!opportunity && opportunityQuery.isError) {
+    return (
+      <EntityDetailView {...shell.entityDetailViewProps} title={t('sweep.shared.entityType.deal')}>
+        <CrmRecordLoadFailed error={opportunityQuery.error} onRetry={() => void opportunityQuery.refetch()} />
+      </EntityDetailView>
+    );
+  }
 
   return (
     <EntityDetailView
@@ -849,10 +896,13 @@ export function OpportunityPanel(props: Readonly<ObjectPanelComponentProps>) {
           onMarkWon={handleMarkWon}
           onMarkLost={handleMarkLost}
           onDelete={handleDelete}
+          onCreateInvoice={invoiceAccess.canCreate ? () => setCreateInvoiceOpen(true) : undefined}
+          createInvoiceLabel={messages.weldbooksSales.dealInvoices.create}
         />
       }
       tabs={
         <OpportunityPanelTabsBar
+          allTabs={panelTabs}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           mode={mode}
@@ -886,15 +936,23 @@ export function OpportunityPanel(props: Readonly<ObjectPanelComponentProps>) {
           }
         />
       )}
+      {opportunity && invoiceAccess.canRead && activeTab === 'invoices' && (
+        <DealInvoicesTab
+          dealId={opportunity.id}
+          onOpenInvoice={openInvoice}
+          onCreate={invoiceAccess.canCreate ? () => setCreateInvoiceOpen(true) : undefined}
+        />
+      )}
       {opportunity &&
         activeTab !== 'overview' &&
         activeTab !== 'activity' &&
         activeTab !== 'company' &&
-        activeTab !== 'contacts' && (
+        activeTab !== 'contacts' &&
+        activeTab !== 'invoices' && (
           <ComingSoonTab
-            icon={OPPORTUNITY_TABS.find((tab) => tab.id === activeTab)?.icon ?? Building}
+            icon={panelTabs.find((tab) => tab.id === activeTab)?.icon ?? Building}
             label={
-              OPPORTUNITY_TABS.some((tab) => tab.id === activeTab)
+              panelTabs.some((tab) => tab.id === activeTab)
                 ? t(`platformShell.objectTabs.${activeTab}`)
                 : t('sweep.entities.comingSoon')
             }
@@ -911,6 +969,26 @@ export function OpportunityPanel(props: Readonly<ObjectPanelComponentProps>) {
         loading={deleteMut.isPending}
         onConfirm={confirmDelete}
       />
+      {opportunity && invoiceAccess.canCreate && (
+        <CreateDealInvoiceDialog
+          dealId={opportunity.id}
+          canSend={invoiceAccess.canSend}
+          open={createInvoiceOpen}
+          onOpenChange={setCreateInvoiceOpen}
+          onCreated={handleInvoiceCreated}
+        />
+      )}
+      {toSend && (
+        <SendInvoiceDialog
+          invoiceId={toSend.id}
+          invoiceNumber={toSend.invoiceNumber}
+          contactEmail={toSend.contactEmail}
+          entityId={toSend.entityId}
+          isDraft
+          open={sendOpen}
+          onOpenChange={setSendOpen}
+        />
+      )}
     </EntityDetailView>
   );
 }

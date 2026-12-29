@@ -49,6 +49,16 @@
     "low": "Low",
     "none": "None"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Feature",
+    "pbi": "PBI",
+    "story": "User story",
+    "bug": "Bug",
+    "task": "Task",
+    "spike": "Spike",
+    "subtask": "Subtask"
+  },
   "tabs": {
     "home": "Home",
     "projects": "Projects",
@@ -107,6 +117,29 @@
     "noTasksTitle": "No tasks",
     "noTasksDescription": "This project has no tasks matching the selected filter.",
     "newTask": "New task"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} to {end}",
+    "day": "Day {day} of {total}",
+    "goal": "Goal: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Everyone",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} point",
+      "other": "{count} points"
+    },
+    "move": "Move",
+    "moveItem": "Move {title}",
+    "moveTo": "Move to",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Whiteboards",
@@ -191,7 +224,10 @@
     "labelExists": "A label with that name already exists.",
     "labelCreateFailed": "Could not create label",
     "createSubmit": "Create task",
-    "saveSubmit": "Save changes"
+    "saveSubmit": "Save changes",
+    "type": "Type",
+    "epic": "Epic",
+    "points": "Story points"
   },
   "time": {
     "title": "Time",

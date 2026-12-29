@@ -3,7 +3,7 @@ import * as React from "react"
 import { useTranslations } from '@weldsuite/i18n/client'
 import { Upload, Check, ChevronsUpDown } from "lucide-react"
 import { Button } from "@weldsuite/ui/components/button"
-import { FloatingSaveBar } from "@weldsuite/ui/components/floating-save-bar"
+import { SettingsSaveBar } from "@/components/settings/settings-save-bar"
 import { Input } from "@weldsuite/ui/components/input"
 import { Label } from "@weldsuite/ui/components/label"
 import { Textarea } from "@weldsuite/ui/components/textarea"
@@ -40,6 +40,8 @@ interface ProfileSectionProps {
   loading: boolean
   /** The profile is being saved: the save bar stays up with its spinner. Defaults to `loading`. */
   profileSaving?: boolean
+  /** Private people have no job title here. */
+  showJobTitle?: boolean
   fileInputRef: React.RefObject<HTMLInputElement | null>
   onProfileChange: (field: keyof ProfileData, value: string) => void
   onProfileSave: () => void
@@ -52,6 +54,7 @@ export function ProfileSection({
   profileChanged,
   loading,
   profileSaving = loading,
+  showJobTitle = true,
   fileInputRef,
   onProfileChange,
   onProfileSave,
@@ -158,7 +161,7 @@ export function ProfileSection({
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder="+1 (555) 123-4567"
+              placeholder={t('settings.generalSettings.examplePlaceholder', { example: '+31 20 123 4567' })}
               value={profileData.phone}
               onChange={(e) => onProfileChange('phone', e.target.value)}
               className="mt-1.5 shadow-none"
@@ -171,16 +174,18 @@ export function ProfileSection({
               </p>
             )}
           </div>
-          <div>
-            <Label htmlFor="profile-job-title">{t('sweep.settings.profile.jobTitleLabel')}</Label>
-            <Input
-              id="profile-job-title"
-              placeholder={t('sweep.settings.profile.jobTitlePlaceholder')}
-              value={profileData.jobTitle}
-              onChange={(e) => onProfileChange('jobTitle', e.target.value)}
-              className="mt-1.5 shadow-none"
-            />
-          </div>
+          {showJobTitle && (
+            <div>
+              <Label htmlFor="profile-job-title">{t('sweep.settings.profile.jobTitleLabel')}</Label>
+              <Input
+                id="profile-job-title"
+                placeholder={t('sweep.settings.profile.jobTitlePlaceholder')}
+                value={profileData.jobTitle}
+                onChange={(e) => onProfileChange('jobTitle', e.target.value)}
+                className="mt-1.5 shadow-none"
+              />
+            </div>
+          )}
           <div>
             <Label htmlFor="profile-bio">{t('sweep.settings.profile.bioLabel')}</Label>
             <Textarea
@@ -269,7 +274,7 @@ export function ProfileSection({
               </PopoverContent>
             </Popover>
           </div>
-          <FloatingSaveBar
+          <SettingsSaveBar
             dirty={profileChanged}
             saving={profileSaving}
             saveDisabled={hasProfileErrors(errors)}

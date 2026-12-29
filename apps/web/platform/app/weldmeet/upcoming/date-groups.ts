@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, isBefore, isSameDay, startOfDay, startOfMonth, startOfYear } from 'date-fns';
+import { addDays, addMonths, addYears, isBefore, isSameDay, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
 
 export const UPCOMING_DATE_GROUPS = [
   'today',
@@ -18,12 +18,12 @@ export type UpcomingDateGroup = (typeof UPCOMING_DATE_GROUPS)[number];
  * it is further off than next year. Each group starts where the one before it
  * ended, so they never overlap: in December "next month" is also next year,
  * on a Saturday tomorrow is already next week, and late in a month next week
- * runs into next month. A date before today stays in "this week", as before.
+ * runs into next month. Weeks start on Monday, as in WeldCalendar. A date before today stays in "this week", as before.
  */
 export function upcomingDateGroup(d: Date, now: Date): UpcomingDateGroup | null {
   if (isSameDay(d, now)) return 'today';
   if (isSameDay(d, addDays(now, 1))) return 'tomorrow';
-  const endOfThisWeek = startOfDay(addDays(now, 7 - now.getDay()));
+  const endOfThisWeek = startOfWeek(addDays(now, 7), { weekStartsOn: 1 });
   const ends: [UpcomingDateGroup, Date][] = [
     ['this-week', endOfThisWeek],
     ['next-week', addDays(endOfThisWeek, 7)],

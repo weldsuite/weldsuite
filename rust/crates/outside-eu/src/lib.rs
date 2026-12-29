@@ -39,6 +39,10 @@ pub const OFF_CODE: &str = "OUTSIDE_EU_SERVICE_OFF";
 /// (the same as `/api/ai-settings`').
 pub const NOT_ACKNOWLEDGED_CODE: &str = "OUTSIDE_EU_NOT_ACKNOWLEDGED";
 
+/// The due-index kind of WeldPass's weekly leaked password check. Here, as
+/// both the switch (`/api/outside-eu-services`) and WeldPass schedule it.
+pub const PASS_LEAK_CHECK_KIND: &str = "pass_leak_check";
+
 /// Where the platform's settings page is.
 pub const SETTINGS_PATH: &str = "/settings/outside-eu";
 
@@ -133,6 +137,15 @@ pub async fn require(db: &PgPool, service: ServiceId) -> Result<(), OutsideEuErr
 /// of EU or unknown services pass.
 pub async fn require_integration(db: &PgPool, code: &str) -> Result<(), OutsideEuError> {
     match ServiceId::for_integration(code) {
+        Some(service) => require(db, service).await,
+        None => Ok(()),
+    }
+}
+
+/// [`require`] for the mail server at `host`: servers of EU or unknown
+/// providers pass.
+pub async fn require_mail_host(db: &PgPool, host: &str) -> Result<(), OutsideEuError> {
+    match ServiceId::for_mail_host(host) {
         Some(service) => require(db, service).await,
         None => Ok(()),
     }

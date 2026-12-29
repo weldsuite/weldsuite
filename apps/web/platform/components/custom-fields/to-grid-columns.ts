@@ -21,11 +21,12 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { FieldType, GridColumnDef } from '@/components/entity-grid';
 import type { CustomFieldDefinition } from '@/lib/api/domains/settings';
+import { maxRatingOf } from './rating-control';
+import { fieldCurrency, storedFileNames } from './field-values';
 
 /**
  * Custom field types -> grid field types. Field types the grid can't render
- * (file, user_ref, entity_ref) fall back to plain 'text' so the value is at
- * least visible as a string.
+ * (file, entity_ref) fall back to plain 'text': a file shows its name.
  */
 const FIELD_TYPE_MAP: Record<string, FieldType> = {
   text: 'text',
@@ -41,7 +42,7 @@ const FIELD_TYPE_MAP: Record<string, FieldType> = {
   currency: 'currency',
   rating: 'rating',
   file: 'text',
-  user_ref: 'text',
+  user_ref: 'member',
   entity_ref: 'text',
 };
 
@@ -69,6 +70,11 @@ export interface CustomFieldsToColumnsOptions<TEntity> {
   onDeleteField?: (def: CustomFieldDefinition) => void;
 }
 
+/** Room for one star of a Rating column, and for the padding around the stars. */
+const STAR_WIDTH = 24;
+const RATING_PADDING = 40;
+const DEFAULT_WIDTH = 160;
+
 /** A Number field's configured Min / Max (Settings › Custom fields), when set. */
 export function numberRangeOf(def: Pick<CustomFieldDefinition, 'fieldType' | 'config'>): { min?: number; max?: number } {
   if (def.fieldType !== 'number') return {};
@@ -85,11 +91,13 @@ export function customFieldsToGridColumns<TEntity>(
 
   return defs.map((def): GridColumnDef<TEntity> => {
     const type = FIELD_TYPE_MAP[def.fieldType] ?? 'text';
+    const maxRating = type === 'rating' ? maxRatingOf(def) : undefined;
     const icon = ICON_MAP[def.fieldType] ?? TagIcon;
     const options = def.fieldType === 'single_select' || def.fieldType === 'multi_select'
       ? (def.options ?? []).map((o) => o.value)
       : undefined;
-    const selectConfig = def.fieldType === 'single_select' && def.options
+    // The labels to show for the stored values.
+    const selectConfig = options && def.options
       ? Object.fromEntries(
           def.options.map((o) => [
             o.value,
@@ -106,7 +114,8 @@ export function customFieldsToGridColumns<TEntity>(
       id: `custom:${def.slug}`,
       name: def.name,
       type,
-      width: 160,
+      width: maxRating ? Math.max(DEFAULT_WIDTH, maxRating * STAR_WIDTH + RATING_PADDING) : DEFAULT_WIDTH,
+      maxRating,
       icon,
       visible: false,
       editable: def.fieldType !== 'file',
@@ -115,6 +124,7 @@ export function customFieldsToGridColumns<TEntity>(
       options,
       selectConfig,
       ...numberRangeOf(def),
+      getCurrency: type === 'currency' ? () => fieldCurrency(def) : undefined,
       onDelete: opts.onDeleteField ? () => opts.onDeleteField?.(def) : undefined,
       getValue: (entity) => {
         const cf = opts.getCustomFields(entity);
@@ -124,6 +134,7 @@ export function customFieldsToGridColumns<TEntity>(
         if (type === 'number' || type === 'currency' || type === 'rating') {
           return raw == null || raw === '' ? null : Number(raw);
         }
+        if (def.fieldType === 'file') return storedFileNames(raw) || null;
         return raw ?? null;
       },
       setValue: (entity, value) => {

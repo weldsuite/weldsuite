@@ -567,7 +567,13 @@
       "campaign_emails": "correus de campanya",
       "sign_requests": "sol·licituds de signatura",
       "workflow_runs": "execucions de fluxos de treball",
-      "form_responses": "respostes de formularis"
+      "form_responses": "respostes de formularis",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "«{workspace}» ha utilitzat el 80% dels seus {meter} d'aquest mes",

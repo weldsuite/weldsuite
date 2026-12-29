@@ -43,10 +43,49 @@ enum class FileKind(val value: String) {
     CODE("code"),
     OTHER("file");
 
+    /** What the filter calls it: a Weld document is a document like any other. */
+    val filter: FileKind get() = if (this == RICH_DOCUMENT) DOCUMENT else this
+
     companion object {
         fun of(value: String?): FileKind = entries.firstOrNull { it.value == value } ?: OTHER
     }
 }
+
+/** The picture a file has in a list (`file_pdf` and so on in the drawables). */
+enum class FileIcon { PDF, CSV, XLS, DOC, PPT, TEXT, IMAGE, VIDEO, AUDIO, ZIP, CODE, OTHER }
+
+/** What a search looks for: everything, folders, or one kind of file. */
+sealed interface SearchFilter {
+    /** The server's file types to ask for; null for every type, none for folders. */
+    val types: List<String>?
+    val key: String
+
+    data object All : SearchFilter {
+        override val types: List<String>? get() = null
+        override val key: String get() = "all"
+    }
+
+    data object Folders : SearchFilter {
+        override val types: List<String> get() = emptyList()
+        override val key: String get() = "folder"
+    }
+
+    data class Kind(val kind: FileKind) : SearchFilter {
+        override val types: List<String> get() = FileKind.entries.filter { it.filter == kind }.map { it.value }
+        override val key: String get() = kind.value
+    }
+
+    companion object {
+        /** In the order the buttons stand. */
+        val choices: List<SearchFilter> = listOf(All, Folders) + listOf(
+            FileKind.DOCUMENT, FileKind.SPREADSHEET, FileKind.PRESENTATION, FileKind.PDF, FileKind.IMAGE, FileKind.VIDEO,
+            FileKind.AUDIO, FileKind.WHITEBOARD, FileKind.RECORDING, FileKind.ARCHIVE, FileKind.CODE,
+        ).map(::Kind)
+    }
+}
+
+/** The WeldSuite app a file is written in, which gives it its logo. */
+enum class EditorApp { WELDSHEETS, WELDDOCS, WELDBOARD, WELDSLIDES }
 
 /** A file or a folder, as the lists show it. */
 sealed interface DriveItem {
@@ -65,6 +104,9 @@ sealed interface DriveItem {
 
     /** Unique in a list that holds files and folders. */
     val key: String
+
+    /** The person who put it there; null when a module did. */
+    val ownerId: String?
 
     /** When it last changed. */
     val changedAt: Instant? get() = updatedAt ?: createdAt
@@ -96,6 +138,7 @@ data class DriveFile(
 ) : DriveItem {
     override val parentId: String? get() = folderId
     override val key: String get() = "file-$id"
+    override val ownerId: String? get() = uploadedById
     override val canChange: Boolean get() = source == "drive" && role != AccessRole.VIEWER
 }
 
@@ -112,6 +155,7 @@ data class DriveFolder(
     override val deletedAt: Instant? = null,
 ) : DriveItem {
     override val key: String get() = "folder-$id"
+    override val ownerId: String? get() = createdById
     override val canChange: Boolean get() = role != AccessRole.VIEWER
 }
 
@@ -128,7 +172,8 @@ sealed interface DriveSource {
     data object Starred : DriveSource
     data object Shared : DriveSource
     data object Trash : DriveSource
-    data class Search(val query: String) : DriveSource
+    /** Without words, everything the filter lets through. */
+    data class Search(val query: String, val filter: SearchFilter) : DriveSource
 }
 
 enum class SortBy { NAME, MODIFIED, SIZE }
@@ -156,6 +201,9 @@ data class SharingInfo(
 ) {
     /** A folder above limits it further than its own setting says. */
     val limitedByFolder: Boolean get() = effectiveGeneral == GeneralAccess.RESTRICTED && general != GeneralAccess.RESTRICTED
+
+    /** Everyone in it once, the owner first, then who it was shared with. */
+    val people: List<DrivePerson> get() = (listOfNotNull(owner) + (shares + inherited).map { it.person }).distinctBy { it.userId }
 }
 
 data class PublicLinkInfo(

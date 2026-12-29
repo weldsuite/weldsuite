@@ -26,6 +26,9 @@ interface Options {
   enabled: boolean;
   body: string;
   setBody: (body: string) => void;
+  /** Who was picked so far; kept with the draft, so a note finished later still notifies them. */
+  picked: NoteMention[];
+  setPicked: (picked: NoteMention[]) => void;
   boxRef: RefObject<HTMLTextAreaElement | null>;
 }
 
@@ -40,11 +43,10 @@ function matching(members: DeskWorkspaceMember[], needle: string, self: string |
     .slice(0, MAX_TEAMMATES);
 }
 
-export function useNoteMentions({ enabled, body, setBody, boxRef }: Options) {
-  // The "@…" being typed, the highlighted teammate, and who was picked so far.
+export function useNoteMentions({ enabled, body, setBody, picked, setPicked, boxRef }: Options) {
+  // The "@…" being typed and the highlighted teammate.
   const [query, setQuery] = useState<MentionQuery | null>(null);
   const [activeId, setActiveId] = useState('');
-  const [picked, setPicked] = useState<NoteMention[]>([]);
   // Where the "@" sat when Escape or a click outside closed the list, so it stays closed for that one.
   const dismissed = useRef<number | null>(null);
   const { user } = useUser();
@@ -73,7 +75,7 @@ export function useNoteMentions({ enabled, body, setBody, boxRef }: Options) {
     if (!query) return;
     const next = insertMention(body, query, teammate.name);
     setBody(next.text);
-    setPicked((prev) => [...prev, { userId: teammate.userId, name: teammate.name }]);
+    setPicked([...picked, { userId: teammate.userId, name: teammate.name }]);
     setQuery(null);
     // After React has written the new text, which would otherwise move the caret to the end.
     requestAnimationFrame(() => {
@@ -105,10 +107,7 @@ export function useNoteMentions({ enabled, body, setBody, boxRef }: Options) {
     return false;
   };
 
-  const reset = () => {
-    setQuery(null);
-    setPicked([]);
-  };
+  const reset = () => setQuery(null);
 
   return {
     open,

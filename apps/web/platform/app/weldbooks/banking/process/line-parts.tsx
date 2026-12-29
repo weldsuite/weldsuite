@@ -137,12 +137,12 @@ export function ActionGrid({
               aria-pressed={active === action}
               aria-keyshortcuts={key}
               onClick={() => onRun(action)}
-              className="h-11 justify-start gap-2.5 px-3 font-normal"
+              className="h-auto min-h-11 justify-start gap-2.5 whitespace-normal px-3 font-normal"
               data-testid={`action-${action}`}
             >
-              <Icon className="h-4 w-4 text-muted-foreground" />
-              <span className="flex-1 text-left">{tp.actions[action]}</span>
-              {key ? <Kbd>{key}</Kbd> : null}
+              <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 text-left">{tp.actions[action]}</span>
+              {key ? <Kbd className="shrink-0">{key}</Kbd> : null}
             </Button>
           );
         })}

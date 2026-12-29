@@ -32,7 +32,7 @@ New employees join the entity selected in the sidebar.
 | Sidebar group | Pages | For |
 | --- | --- | --- |
 | **My HR** | **Overview**, **Time off**, **Expenses**, **Schedule**, **Payroll**, **Tasks**, **Performance**, **Announcements** | Every employee, for their own records |
-| **Team** | **Dashboard**, **Employees**, **Announcements** | HR and managers |
+| **Team** | **Dashboard**, **Employees**, **Announcements**, **Analytics** | HR and managers |
 | **Time** | **Attendance**, **Absenteeism**, **Leave** | HR and managers |
 | **Expenses** | **Declarations** | HR, managers and finance |
 | **Payroll** | **Overview**, **Pay runs**, **Payroll employees**, **Filings** | Payroll staff |
@@ -70,9 +70,10 @@ WeldHR's settings are in **Settings → Apps → WeldHR**, on these tabs:
 | **Leave types** | Leave types and their allowances | [Leave and sick reports](/weldhr/leave-and-absence#leave-types) |
 | **Work locations** | Where people may clock in | [Attendance and shifts](/weldhr/attendance#work-locations) |
 | **Self-service** | What employees can do in My HR | [My HR](/weldhr/my-hr#what-the-workspace-allows) |
+| **Custom fields** | Your own fields on employee records, and who can see them | [Employees and departments](/weldhr/employees#custom-fields) |
 | **Pay schedules** | How often and when people are paid | [Set up and run payroll](/weldhr/payroll#pay-schedules) |
 
-Payroll employers are set up in **Settings → Entities**, on the **Payroll employers** tab, which WeldHR shares with WeldBooks.
+Payroll employers are set up in **Settings → Bookkeeping & payroll**, on the **Payroll employers** tab, which WeldHR shares with WeldBooks.
 
 ---
 
@@ -84,6 +85,7 @@ Payroll employers are set up in **Settings → Entities**, on the **Payroll empl
 | [Announcements](/weldhr/announcements) | Post news to the team and see who read it |
 | [Attendance and shifts](/weldhr/attendance) | Clock-in records, shifts, open shifts, requests, CSV import |
 | [Leave and sick reports](/weldhr/leave-and-absence) | Leave requests, approvals, balances, leave types, sick reports |
+| [Analytics](/weldhr/analytics) | Headcount, new hires and leavers, sickness absence and leave |
 | [Expense declarations](/weldhr/expenses) | Review and pay out expense claims |
 | [My HR](/weldhr/my-hr) | What employees see and do themselves |
 | [Set up and run payroll](/weldhr/payroll) | Employers, pay schedules, payroll employees, pay runs, filings |

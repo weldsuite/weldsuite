@@ -1,11 +1,11 @@
 /** My HR → new declaration: date, category, amount, what it was for, and an optional receipt. */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
@@ -20,6 +20,7 @@ import { errorMessage, todayIso } from '../../components/shared';
 import { RECEIPT_ACCEPT, parseAmount, receiptProblem } from '../../declarations/components/receipt-field';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { HrDateInput } from '@/app/weldhr/components/date-fields';
+import { FileField } from '@/app/weldhr/components/file-field';
 
 function buildSchema(t: (path: string) => string) {
   return z.object({
@@ -45,6 +46,7 @@ export function MyDeclarationDialog({ onClose }: Readonly<{ onClose: () => void 
   const createDeclaration = useMyHrCreateDeclaration();
   const [receipt, setReceipt] = useState<File | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
+  const receiptInput = useRef<HTMLInputElement>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const schema = useMemo(() => buildSchema(t), [t]);
 
@@ -63,6 +65,12 @@ export function MyDeclarationDialog({ onClose }: Readonly<{ onClose: () => void 
       problem ? t(`weldhr.me.declarations.form.errors.${problem === 'size' ? 'receiptTooLarge' : 'receiptType'}`) : null,
     );
     setReceipt(problem ? null : file);
+  }
+
+  /** Go on without a receipt. */
+  function removeReceipt() {
+    pickReceipt(null);
+    receiptInput.current?.focus();
   }
 
   async function onSubmit(values: FormValues) {
@@ -88,7 +96,7 @@ export function MyDeclarationDialog({ onClose }: Readonly<{ onClose: () => void 
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader className="mb-2">
           <DialogTitle>{t('weldhr.me.declarations.form.title')}</DialogTitle>
         </DialogHeader>
@@ -194,13 +202,24 @@ export function MyDeclarationDialog({ onClose }: Readonly<{ onClose: () => void 
             {/* The file lives outside react-hook-form: it is uploaded after the declaration exists. */}
             <div className="grid gap-2">
               <Label htmlFor="my-hr-declaration-receipt">{t('weldhr.me.declarations.form.receipt')}</Label>
-              <Input
-                id="my-hr-declaration-receipt"
-                type="file"
-                accept={RECEIPT_ACCEPT}
-                onChange={(e) => pickReceipt(e.target.files?.[0] ?? null)}
-              />
-              <p className={receiptError ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
+              <div className="flex items-center gap-2">
+                <FileField
+                  ref={receiptInput}
+                  id="my-hr-declaration-receipt"
+                  accept={RECEIPT_ACCEPT}
+                  fileName={receipt?.name ?? null}
+                  invalid={Boolean(receiptError)}
+                  describedBy="my-hr-declaration-receipt-hint"
+                  onPick={pickReceipt}
+                />
+                {(receipt || receiptError) && (
+                  <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={removeReceipt} disabled={isSubmitting}>
+                    <X className="mr-1 h-3.5 w-3.5" />
+                    {t('weldhr.me.declarations.form.removeReceipt')}
+                  </Button>
+                )}
+              </div>
+              <p id="my-hr-declaration-receipt-hint" className={receiptError ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
                 {receiptError ?? t('weldhr.me.declarations.form.receiptHint')}
               </p>
             </div>

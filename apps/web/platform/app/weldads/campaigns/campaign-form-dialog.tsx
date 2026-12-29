@@ -32,7 +32,10 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { toast } from 'sonner';
+import { getLocale } from '@weldsuite/i18n';
 import { getTranslations } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { parseLocaleNumber } from '@/lib/i18n/parse-number';
 import {
   useCreateWeldAdsCampaign,
   useUpdateWeldAdsCampaign,
@@ -50,28 +53,31 @@ const OBJECTIVES: AdCampaignObjective[] = [
   'OUTCOME_APP_PROMOTION',
 ];
 
-function majorToMinor(value: string | undefined): number | undefined {
-  if (!value?.trim()) return undefined;
-  const parsed = Number(value.replace(',', '.'));
-  if (!Number.isFinite(parsed) || parsed <= 0) return undefined;
-  return Math.round(parsed * 100);
+/** An amount as typed, in minor units: `empty` for none, `invalid` for what is no amount above zero. */
+function readBudget(text: string | undefined): number | 'empty' | 'invalid' {
+  if (!text?.trim()) return 'empty';
+  const amount = parseLocaleNumber(text, getIntlLocale(getLocale()));
+  if (amount === null) return 'invalid';
+  // `1.000` is one in English and a thousand in Dutch, and money has two
+  // decimals at most: ask instead of saving a budget a thousand times too low.
+  if (amount < 1000 && /[.,]\d{3,}\s*$/.test(text)) return 'invalid';
+  const minor = Math.round(amount * 100);
+  return minor > 0 ? minor : 'invalid';
 }
 
-function budgetFields(values: { dailyBudget?: string; lifetimeBudget?: string }): {
-  dailyBudget?: number;
-  lifetimeBudget?: number;
-} {
-  const dailyBudget = majorToMinor(values.dailyBudget);
-  const lifetimeBudget = majorToMinor(values.lifetimeBudget);
-  return {
-    ...(dailyBudget != null ? { dailyBudget } : {}),
-    ...(lifetimeBudget != null ? { lifetimeBudget } : {}),
-  };
-}
+const budgetOf = (text: string | undefined): number | undefined => {
+  const budget = readBudget(text);
+  return typeof budget === 'number' ? budget : undefined;
+};
 
-function minorToMajor(value: number | null | undefined): string {
+/** Minor units as an amount in the person's own notation. */
+function budgetText(value: number | null | undefined): string {
   if (value == null) return '';
-  return (value / 100).toFixed(2);
+  return new Intl.NumberFormat(getIntlLocale(getLocale()), {
+    useGrouping: false,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value / 100);
 }
 
 interface CampaignFormDialogProps {
@@ -96,8 +102,8 @@ export function CampaignFormDialog({
 
   const schema = z
     .object({
-      adAccountId: z.string().min(1),
-      name: z.string().trim().min(1).max(255),
+      adAccountId: z.string().min(1, t.accountRequired),
+      name: z.string().trim().min(1, t.nameRequired).max(255, t.nameTooLong),
       objective: z.enum([
         'OUTCOME_TRAFFIC',
         'OUTCOME_SALES',
@@ -111,7 +117,18 @@ export function CampaignFormDialog({
       startPaused: z.boolean(),
     })
     .superRefine((values, ctx) => {
-      if (!isEdit && !majorToMinor(values.dailyBudget) && !majorToMinor(values.lifetimeBudget)) {
+      for (const field of ['dailyBudget', 'lifetimeBudget'] as const) {
+        if (readBudget(values[field]) === 'invalid') {
+          ctx.addIssue({
+            code: 'custom',
+            message: t.budgetInvalid.replace('{example}', budgetText(100_050)),
+            path: [field],
+          });
+        }
+      }
+      // A campaign from the ad platform can have its budgets elsewhere: it keeps none.
+      const needsBudget = !campaign || campaign.dailyBudget != null || campaign.lifetimeBudget != null;
+      if (needsBudget && readBudget(values.dailyBudget) === 'empty' && readBudget(values.lifetimeBudget) === 'empty') {
         ctx.addIssue({ code: 'custom', message: t.budgetRequired, path: ['dailyBudget'] });
       }
     });
@@ -124,8 +141,8 @@ export function CampaignFormDialog({
       adAccountId: campaign?.adAccountId ?? defaultAccountId,
       name: campaign?.name ?? '',
       objective: (campaign?.objective as AdCampaignObjective | undefined) ?? 'OUTCOME_TRAFFIC',
-      dailyBudget: minorToMajor(campaign?.dailyBudget),
-      lifetimeBudget: minorToMajor(campaign?.lifetimeBudget),
+      dailyBudget: budgetText(campaign?.dailyBudget),
+      lifetimeBudget: budgetText(campaign?.lifetimeBudget),
       startPaused: true,
     },
   });
@@ -136,8 +153,8 @@ export function CampaignFormDialog({
       adAccountId: campaign?.adAccountId ?? defaultAccountId,
       name: campaign?.name ?? '',
       objective: (campaign?.objective as AdCampaignObjective | undefined) ?? 'OUTCOME_TRAFFIC',
-      dailyBudget: minorToMajor(campaign?.dailyBudget),
-      lifetimeBudget: minorToMajor(campaign?.lifetimeBudget),
+      dailyBudget: budgetText(campaign?.dailyBudget),
+      lifetimeBudget: budgetText(campaign?.lifetimeBudget),
       startPaused: true,
     });
   }, [campaign, form, open, defaultAccountId]);
@@ -152,7 +169,8 @@ export function CampaignFormDialog({
   };
 
   const onSubmit = async (values: FormValues) => {
-    const budgets = budgetFields(values);
+    const dailyBudget = budgetOf(values.dailyBudget);
+    const lifetimeBudget = budgetOf(values.lifetimeBudget);
 
     try {
       if (isEdit && campaign) {
@@ -160,7 +178,9 @@ export function CampaignFormDialog({
           id: campaign.id,
           name: values.name,
           objective: values.objective,
-          ...budgets,
+          // An emptied field takes that budget away.
+          dailyBudget: dailyBudget ?? (campaign.dailyBudget == null ? undefined : null),
+          lifetimeBudget: lifetimeBudget ?? (campaign.lifetimeBudget == null ? undefined : null),
         });
         toast.success(t.updateSuccess);
       } else {
@@ -169,7 +189,8 @@ export function CampaignFormDialog({
           name: values.name,
           objective: values.objective,
           status: values.startPaused ? 'PAUSED' : 'ACTIVE',
-          ...budgets,
+          dailyBudget,
+          lifetimeBudget,
         });
         toast.success(t.createSuccess);
       }
@@ -263,7 +284,7 @@ export function CampaignFormDialog({
                   <FormItem>
                     <FormLabel>{t.dailyBudget}</FormLabel>
                     <FormControl>
-                      <Input {...field} inputMode="decimal" placeholder="10.00" />
+                      <Input {...field} inputMode="decimal" placeholder={budgetText(1000)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -276,7 +297,7 @@ export function CampaignFormDialog({
                   <FormItem>
                     <FormLabel>{t.lifetimeBudget}</FormLabel>
                     <FormControl>
-                      <Input {...field} inputMode="decimal" placeholder="100.00" />
+                      <Input {...field} inputMode="decimal" placeholder={budgetText(10_000)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -305,7 +326,7 @@ export function CampaignFormDialog({
               </Button>
               <Button type="submit" disabled={pending || (!isEdit && selectedAccounts.length === 0)}>
                 {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEdit ? t.editCampaign : t.createCampaign}
+                {isEdit ? getTranslations('common').actions.save : t.createCampaign}
               </Button>
             </DialogFooter>
           </form>

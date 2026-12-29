@@ -139,7 +139,7 @@ export function RankedBars({
     list = <p className="py-6 text-center text-sm text-muted-foreground">{emptyText}</p>;
   } else {
     list = (
-      <ul className="grid" aria-label={label}>
+      <ul className="grid grid-cols-[minmax(0,1fr)]" aria-label={label}>
         {shown.map((item) => {
           const width = max > 0 ? (Math.max(item.value, 0) / max) * 100 : 0;
           const content = (
@@ -192,7 +192,7 @@ export function RankedBars({
   }
 
   return (
-    <div className={cn('grid gap-2', className)} style={style}>
+    <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-2', className)} style={style}>
       {heading}
       {list}
       {!loading && onShowAll && limit !== undefined && ranked.length > limit && (

@@ -35,6 +35,8 @@ function entry(id: string, projectId: string, user: string, date: string, hours:
     date,
     userId: user,
     userName: user.toUpperCase(),
+    taskId: `tsk_${user}`,
+    taskTitle: `Task of ${user}`,
     description: `Work ${id}`,
     activity: id === 'd' ? 'Build' : 'Design',
     hours,
@@ -55,6 +57,17 @@ const sample = (): TimedEntry[] => [
 ];
 
 describe('the invoice lines preview, as the server groups them', () => {
+  it('makes a line per task, and one for the hours without a task', () => {
+    const entries = sample();
+    entries[2] = { ...entries[2]!, taskId: null, taskTitle: null };
+    expect(groupTimeLines(entries, 'task', 'en').map((line) => line.description)).toEqual([
+      'Project x · Task of ann · 24 Nov · 4 h',
+      'Project x · Task of bob · 25 Nov · 4.5 h',
+      'Project x · 26 Nov · 4 h',
+      'Project y · Task of ann · 26 Nov · 1 h',
+    ]);
+  });
+
   it('makes a line per project: hours times the rate, the dates as a short range', () => {
     const lines = groupTimeLines(sample(), 'project', 'en');
     expect(lines).toHaveLength(2);
@@ -81,7 +94,7 @@ describe('the invoice lines preview, as the server groups them', () => {
 
     const byEntry = groupTimeLines(sample(), 'entry', 'nl');
     expect(byEntry).toHaveLength(4);
-    expect(byEntry[1]!.description).toBe('Project x · 25 nov · Work b · 4,5 h');
+    expect(byEntry[1]!.description).toBe('Project x · 25 nov · Work b · 4,5 u');
     expect(byEntry[1]!.quantity).toBe(4.5);
   });
 
@@ -151,10 +164,11 @@ describe('small helpers', () => {
       customer: { contactId: 'prt_1', name: 'Acme' },
       hours: '5',
       amount: '500.00',
+      costAmount: '0',
       currency: 'EUR',
       projects: [
-        { projectId: 'p1', name: 'One', hours: '2', amount: '200.00', entries: [entry('e1', 'p1', 'ann', '2026-11-01', '2', '100.00')] },
-        { projectId: 'p2', name: 'Two', hours: '3', amount: '300.00', entries: [entry('e2', 'p2', 'bob', '2026-11-02', '3', '100.00')] },
+        { projectId: 'p1', name: 'One', hours: '2', amount: '200.00', costAmount: '0', costs: [], entries: [entry('e1', 'p1', 'ann', '2026-11-01', '2', '100.00')] },
+        { projectId: 'p2', name: 'Two', hours: '3', amount: '300.00', costAmount: '0', costs: [], entries: [entry('e2', 'p2', 'bob', '2026-11-02', '3', '100.00')] },
       ],
     };
     expect(entriesOf(customer).map((e) => [e.id, e.projectId, e.projectName])).toEqual([

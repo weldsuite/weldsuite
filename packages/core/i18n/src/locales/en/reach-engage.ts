@@ -163,6 +163,13 @@ export const reachEngage = {
       description:
         'Emails start going out within the sending window, from your active mailboxes. Prospects: {prospects}, steps: {steps}. You can pause the campaign at any time.',
     },
+    launchProblems: {
+      title: 'This campaign is not ready to launch',
+      no_steps: 'Write at least one email in the sequence.',
+      no_prospects: 'Add prospects to the campaign.',
+      no_active_mailbox: 'Choose an active mailbox to send from.',
+      no_sender_identity: 'Enter your company name and postal address, which every email must show.',
+    },
     pausedTitle: 'This campaign was paused automatically',
     pausedOther: 'Reason: {reason}. Resume the campaign once this is sorted out.',
     pausedReasons: {

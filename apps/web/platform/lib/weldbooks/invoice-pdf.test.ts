@@ -279,6 +279,27 @@ describe('generateInvoicePdf: US', () => {
     expect(drawn).toContain('CREDIT MEMO');
     expect(drawn).not.toContain('INVOICE');
   });
+
+  it('asks for no payment on a credit note: no due date and no bank details', async () => {
+    const { drawn } = captureText();
+    const entity: InvoicePdfEntity = { ...usEntity, bankDetails: { iban: 'US00BANK' } };
+    await generateInvoicePdf(invoice(), entity, { labels });
+    expect(drawn).toContain('DUE DATE');
+    const invoiceFooter = drawn.filter((text) => text.includes('US00BANK'));
+    expect(invoiceFooter).toHaveLength(1);
+
+    drawn.length = 0;
+    await generateInvoicePdf(invoice({ type: 'credit_note' }), entity, { labels });
+    expect(drawn).not.toContain('DUE DATE');
+    expect(drawn.some((text) => text.includes('US00BANK'))).toBe(false);
+  });
+
+  it('prints a price per unit with its decimals below a cent', async () => {
+    const { drawn } = captureText();
+    const [item] = invoice().items;
+    await generateInvoicePdf(invoice({ items: [{ ...item, quantity: '1000', unitPrice: '0.1250', lineTotal: '125.00' }] }), usEntity, { labels });
+    expect(drawn).toContain('$0.125');
+  });
 });
 
 describe('generateInvoicePdf: Dutch', () => {

@@ -28,8 +28,8 @@ use weldsuite_ports::{Cache, DynCache};
 use weldsuite_schema::tenant::panel_projects::{self as projects, Column};
 
 use crate::domain::{
-    DEFAULT_HOST, default_settings, generate_project_token, install_snippet, seen_key,
-    trim_trailing_slashes, with_setting_defaults,
+    DEFAULT_HOST, default_settings, generate_project_token, install_snippet, public_settings,
+    seen_key, trim_trailing_slashes,
 };
 use crate::registry::Registry;
 use crate::saved::{instant, js_row, js_rows};
@@ -57,7 +57,7 @@ fn dto(row: &Value) -> Value {
         "status": field("status"),
         "token": field("token"),
         "allowedDomains": field("allowedDomains"),
-        "settings": with_setting_defaults(row.get("settings")),
+        "settings": public_settings(row.get("settings")),
         "createdByUserId": field("createdByUserId"),
         "createdAt": field("createdAt"),
         "updatedAt": field("updatedAt"),
@@ -68,6 +68,16 @@ fn dto(row: &Value) -> Value {
 fn event_data(row: &Value) -> Value {
     let field = |key: &str| row.get(key).cloned().unwrap_or(Value::Null);
     json!({ "id": field("id"), "name": field("name"), "kind": field("kind"), "status": field("status") })
+}
+
+/// Tells the workspace a project changed.
+pub(crate) fn publish_project_updated(caller: &Caller, state: &PanelState, project: &Value) {
+    caller.publish(
+        state,
+        PANEL_PROJECT_UPDATED,
+        text(project, "id"),
+        &event_data(project),
+    );
 }
 
 fn text<'a>(row: &'a Value, key: &str) -> &'a str {
@@ -124,7 +134,7 @@ pub(crate) async fn live_project_names(db: &PgPool) -> Result<Vec<(String, Strin
 }
 
 /// An update of a live project, `updatedAt` moved on (`touch`).
-fn live_update(id: &str) -> UpdateMany<projects::Entity> {
+pub(crate) fn live_update(id: &str) -> UpdateMany<projects::Entity> {
     projects::Entity::update_many()
         .col_expr(Column::UpdatedAt, bumped_updated_at())
         .filter(Column::Id.eq(id))
@@ -455,6 +465,9 @@ fn settings_patch(issues: &mut Issues, body: &Map<String, Value>) -> Map<String,
     );
     if let Field::Set(filters) = filters {
         out.insert("ipFilters".to_owned(), json!(filters));
+    }
+    if let Field::Set(flag) = issues.boolean(body, "botFilter", Presence::Optional) {
+        out.insert("botFilter".to_owned(), json!(flag));
     }
     if let Field::Set(flag) = issues.boolean(body, "aiEnabled", Presence::Optional) {
         out.insert("aiEnabled".to_owned(), json!(flag));

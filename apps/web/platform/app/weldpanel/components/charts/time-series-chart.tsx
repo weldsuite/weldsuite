@@ -10,6 +10,7 @@
 
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@weldsuite/ui/components/chart';
+import { ChartTooltipRow } from '@weldsuite/ui/components/chart-tooltip-row';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { formatCompact, formatNumber } from '../../lib/format';
 import { ChartAnnotations, annotationChartClick, annotationMarkLines, annotationTooltipActive, type ChartAnnotationsApi } from './chart-annotations';
@@ -41,10 +42,11 @@ interface TimeSeriesChartProps {
   guides?: { value: number; label: string }[];
 }
 
-/** The tooltip's value cell: the number in the chart's locale. */
-function numberCell(locale: string) {
-  return function formatValue(value: unknown) {
-    return <span className="font-mono font-medium tabular-nums">{formatNumber(Number(value), locale)}</span>;
+/** A row of the tooltip: the series and its number in the chart's locale. */
+function tooltipRow(series: ChartSeries[], locale: string) {
+  return function formatRow(value: unknown, name: unknown, item: { color?: string }) {
+    const entry = series.find((s) => s.key === name);
+    return <ChartTooltipRow label={entry?.label ?? String(name)} color={item.color} dashed={entry?.dashed} value={formatNumber(Number(value), locale)} />;
   };
 }
 
@@ -63,7 +65,7 @@ function ChartBody({ data, series, type = 'line', locale, className, legend, gui
       <YAxis tickLine={false} axisLine={false} width={44} allowDecimals={false} tickFormatter={(v: number) => formatCompact(v, locale)} />
       <ChartTooltip
         active={annotationTooltipActive(annotations)}
-        content={<ChartTooltipContent formatter={numberCell(locale)} />}
+        content={<ChartTooltipContent formatter={tooltipRow(series, locale)} />}
       />
       {showLegend && <ChartLegend content={<ChartLegendContent />} />}
       {guides.map((guide) => (

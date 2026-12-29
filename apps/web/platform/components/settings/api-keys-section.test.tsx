@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@weldsuite/api-client';
 
-const mocks = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
+const mocks = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), revoke: vi.fn() }));
 
 const key = {
   id: 'wak_1',
@@ -16,7 +16,7 @@ const key = {
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
   useWorkspaceApiKeys: () => ({ data: { data: [key] }, isLoading: false }),
   useCreateWorkspaceApiKey: () => ({ mutateAsync: mocks.create, isPending: false }),
-  useRevokeWorkspaceApiKey: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useRevokeWorkspaceApiKey: () => ({ mutateAsync: mocks.revoke, isPending: false }),
   useUpdateWorkspaceApiKey: () => ({ mutateAsync: mocks.update, isPending: false }),
 }));
 vi.mock('@/components/entity-list', () => ({ FilterPills: () => null }));
@@ -81,5 +81,23 @@ describe('ApiKeysSection', () => {
     mocks.update.mockRejectedValue('odd');
     await edit();
     expect(await screen.findByText(`${T}.errors.updateFailed`)).toBeInTheDocument();
+  });
+
+  it('deletes a key only once confirmed', async () => {
+    const user = userEvent.setup();
+    render(<ApiKeysSection />);
+    const askToDelete = async () => {
+      await user.click(screen.getByRole('button', { name: `${T}.openMenu` }));
+      await user.click(await screen.findByRole('menuitem', { name: `${T}.delete` }));
+      await screen.findByRole('dialog', { name: `${T}.delete` });
+    };
+    await askToDelete();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mocks.revoke).not.toHaveBeenCalled();
+
+    await askToDelete();
+    await user.click(screen.getByRole('button', { name: 'common.actions.delete' }));
+    await waitFor(() => expect(mocks.revoke).toHaveBeenCalledWith('wak_1'));
   });
 });

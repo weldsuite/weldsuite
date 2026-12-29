@@ -175,6 +175,46 @@ export const sprintSchema = z
   .passthrough();
 export type Sprint = z.infer<typeof sprintSchema>;
 
+// ── Flow report ─────────────────────────────────────────────────────────────
+
+/** The longest period the flow report covers, both days included. */
+export const FLOW_REPORT_MAX_DAYS = 366;
+
+export const cycleTimeItemSchema = z.object({
+  id: z.string(),
+  number: z.number().nullable(),
+  title: z.string(),
+  type: z.string().nullable(),
+  startedAt: z.string(),
+  completedAt: z.string(),
+  /** From first in progress to done. */
+  days: z.number(),
+});
+export type CycleTimeItem = z.infer<typeof cycleTimeItemSchema>;
+
+/**
+ * `GET /api/project-analytics/projects/:id/flow`: the cycle time of the items
+ * finished in a period, and how many items were in each stage per day. Items
+ * are the project's top-level tasks without epics and features; days are UTC.
+ */
+export const flowReportSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  cycleTime: z.object({
+    /** In days; null when no item has a cycle time. */
+    summary: z.object({ count: z.number(), average: z.number().nullable(), p50: z.number().nullable(), p85: z.number().nullable() }),
+    /** Finished items that never were in progress, so they have no cycle time. */
+    withoutStart: z.number(),
+    items: z.array(cycleTimeItemSchema),
+  }),
+  cumulativeFlow: z.object({
+    /** In board order; a day's `counts` follow it. */
+    stages: z.array(z.object({ id: z.string(), name: z.string(), color: z.string().nullable(), status: z.string() })),
+    days: z.array(z.object({ date: z.string(), counts: z.array(z.number()) })),
+  }),
+});
+export type FlowReport = z.infer<typeof flowReportSchema>;
+
 /** `POST /api/sprints`. */
 export const createSprintInputSchema = z.object({
   projectId: identifier,
@@ -253,8 +293,87 @@ export interface TaskAgileInput {
   type?: string;
   sprintId?: string | null;
   epicId?: string | null;
+  /** The release the item ships in (its fix version). */
+  releaseId?: string | null;
   storyPoints?: number | null;
   acceptanceCriteria?: string | null;
+}
+
+// ── Releases ────────────────────────────────────────────────────────────────
+
+export const RELEASE_STATUSES = ['planned', 'released'] as const;
+export type ReleaseStatus = (typeof RELEASE_STATUSES)[number];
+
+/** How far a release is; cancelled items are left out of every count. */
+export interface ReleaseProgress {
+  items: number;
+  done: number;
+  points: number;
+  pointsDone: number;
+}
+
+/** `GET /api/project-releases?projectId=`: a release, the fix version of its items. */
+export interface ProjectRelease {
+  id: string;
+  projectId: string;
+  name: string;
+  description: string | null;
+  status: ReleaseStatus;
+  /** `YYYY-MM-DD`. */
+  targetDate: string | null;
+  releasedAt: string | null;
+  releasedBy: string | null;
+  /** Markdown. */
+  releaseNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  progress: ReleaseProgress;
+}
+
+/** A merged pull request that names the item's key in its title or branch. */
+export interface ReleasePullRequest {
+  id: string;
+  number: number;
+  title: string;
+  url: string | null;
+  repository: string | null;
+  mergedAt: string | null;
+}
+
+export interface ReleaseItem {
+  id: string;
+  number: number | null;
+  title: string;
+  type: string | null;
+  status: string;
+  storyPoints: number | null;
+  /** Empty for people who may not read WeldMerge's pull requests. */
+  pullRequests: ReleasePullRequest[];
+}
+
+export interface ProjectReleaseDetail extends ProjectRelease {
+  items: ReleaseItem[];
+}
+
+export interface CreateReleaseInput {
+  projectId: string;
+  name: string;
+  description?: string | null;
+  targetDate?: string | null;
+}
+
+export interface UpdateReleaseInput {
+  name?: string;
+  description?: string | null;
+  targetDate?: string | null;
+  releaseNotes?: string | null;
+}
+
+/** `POST /api/project-releases/:id/release`. */
+export interface PutOutReleaseInput {
+  releaseNotes?: string | null;
+  /** Another planned release, or null for none; left out, unfinished items stay. */
+  moveUnfinishedTo?: string | null;
 }
 
 // ── Retros ──────────────────────────────────────────────────────────────────

@@ -34,6 +34,8 @@ import {
   UserPlus,
   type LucideIcon,
   Presentation as PresentationIcon,
+  PenTool,
+  MoreHorizontal,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
@@ -60,6 +62,7 @@ import {
   driveLevel,
   filledFilters,
   filterDriveItems,
+  folderAncestors,
   newFolderParentId,
   opensInPreview,
   parentFolderId,
@@ -76,7 +79,7 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { DriveFolderCard } from './drive-folder-card';
-import { useAllFiles, useDriveFile, useEveryDriveFile, useAllDriveFolders, useStarDriveFile, useUpdateDriveFile, useDeleteDriveFile, useMoveDriveFile, useCreateDriveFolder, useUpdateDriveFolder, useDeleteDriveFolder, useDriveTrash, useRestoreDriveFile, useRestoreDriveFolder, usePermanentDeleteDriveFile, usePermanentDeleteDriveFolder, useEmptyDriveTrash, useSharedWithMe } from '@/hooks/queries/use-drive-queries';
+import { useAllFiles, useDriveFile, useEveryDriveFile, useAllDriveFolders, useStarDriveFile, useUpdateDriveFile, useDeleteDriveFile, useMoveDriveFile, useDuplicateDriveFolder, useUpdateDriveFolder, useDeleteDriveFolder, useDriveTrash, useRestoreDriveFile, useRestoreDriveFolder, usePermanentDeleteDriveFile, usePermanentDeleteDriveFolder, useEmptyDriveTrash, useSharedWithMe } from '@/hooks/queries/use-drive-queries';
 import { useDriveUpload } from './use-drive-upload';
 import { isApiError } from '@weldsuite/api-client';
 import { toast } from 'sonner';
@@ -84,6 +87,9 @@ import type { UnifiedFile, DriveFolder } from '@/lib/api/domains/welddrive';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type ActiveFilter, type GroupConfig, type SortState } from '@/components/entity-list';
 import { createDocument } from '@/lib/documents/api';
+import { useCan } from '@weldsuite/permissions/react';
+import { useSheetMutations } from '@/app/weldsheets/store/use-sheet-store';
+import { useBoardMutations } from '@/app/weldboard/store/use-board-store';
 import { plural } from '@/lib/i18n/plural';
 import { getLocale } from '@weldsuite/i18n';
 import { DRIVE_GRID_CLASS, DriveGridSkeleton } from '../skeletons';
@@ -527,16 +533,68 @@ function getDriveEmptyState(
   };
 }
 
-// Back and the open folder's name, and the list/grid switch
+const PATH_STEP_CLASS =
+  'min-w-0 max-w-32 truncate rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+
+/** Where the open folder is: the folder around it and its own name, with the folders further up in a menu. */
+function FolderPath({ ancestors, name, onOpen }: Readonly<{ ancestors: DriveFolder[]; name: string; onOpen: (folderId: string) => void }>) {
+  const { t } = useI18n();
+  const parent = ancestors.at(-1);
+  const further = ancestors.slice(0, -1);
+  const separator = <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />;
+  return (
+    <nav aria-label={t.welddrive.page.path.label} className="mr-2 flex min-w-0 items-center gap-1">
+      {parent && (
+        // A phone has room for the open folder's own name, and Back to go up.
+        <span className="flex min-w-0 items-center gap-1 max-md:hidden">
+          {further.length > 0 && (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-7 w-7 shrink-0 p-0 text-muted-foreground" aria-label={t.welddrive.page.path.more}>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="max-w-72">
+                  {further.map(folder => (
+                    <DropdownMenuItem key={folder.id} onClick={() => onOpen(folder.id)}>
+                      <Folder className="h-4 w-4 mr-0.5" />
+                      <span className="truncate">{folder.name}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              {separator}
+            </>
+          )}
+          <button type="button" className={PATH_STEP_CLASS} title={parent.name} onClick={() => onOpen(parent.id)}>
+            {parent.name}
+          </button>
+          {separator}
+        </span>
+      )}
+      <span className="max-w-40 truncate text-sm font-medium text-foreground" title={name} aria-current="page">
+        {name}
+      </span>
+    </nav>
+  );
+}
+
+// Back and where the open folder is, and the list/grid switch
 function DriveViewControls({
   inFolder,
-  folderName,
+  folder,
+  ancestors,
+  onOpenFolder,
   onBack,
   viewMode,
   onViewModeChange,
 }: Readonly<{
   inFolder: boolean;
-  folderName?: string;
+  folder?: DriveFolder;
+  /** The folders it lies in, outermost first. */
+  ancestors: DriveFolder[];
+  onOpenFolder: (folderId: string) => void;
   onBack: () => void;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
@@ -554,11 +612,7 @@ function DriveViewControls({
             <ChevronLeft className="h-4 w-4 -ml-0.5 mr-0.5" />
             {t.welddrive.toolbar.back}
           </Button>
-          {folderName && (
-            <span className="mr-2 max-w-40 truncate text-sm font-medium text-foreground" title={folderName}>
-              {folderName}
-            </span>
-          )}
+          {folder && <FolderPath ancestors={ancestors} name={folder.name} onOpen={onOpenFolder} />}
         </>
       )}
       <div className="flex items-center border bg-background dark:bg-input/30 dark:border-input rounded-md overflow-hidden shadow-none">
@@ -713,6 +767,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const handleShareFolder = useCallback((folder: DriveFolder) => setShareTarget({ kind: 'folder', folder }), []);
   const [contextMenu, setContextMenu] = useState<{ item: DriveItem; x: number; y: number } | null>(null);
   const [confirmPurgeSelection, setConfirmPurgeSelection] = useState(false);
+  const [confirmTrashSelection, setConfirmTrashSelection] = useState(false);
   // The trash row the person chose "Delete permanently" on, until they confirm.
   const [purgeItem, setPurgeItem] = useState<DriveItem | null>(null);
   const [confirmEmptyTrash, setConfirmEmptyTrash] = useState(false);
@@ -768,7 +823,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const updateMutation = useUpdateDriveFile();
   const deleteMutation = useDeleteDriveFile();
   const moveMutation = useMoveDriveFile();
-  const createFolderMutation = useCreateDriveFolder();
+  const duplicateFolderMutation = useDuplicateDriveFolder();
   const updateFolderMutation = useUpdateDriveFolder();
   const deleteFolderMutation = useDeleteDriveFolder();
   const restoreFileMutation = useRestoreDriveFile();
@@ -942,6 +997,28 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       toast.error(t.welddrive.toasts.failedToCreateDocument);
     }
   }, [currentFolderId, navigate, t]);
+
+  // A spreadsheet or board is kept by its own app, and opens there.
+  const canCreateSheets = useCan('sheets:create');
+  const canCreateBoards = useCan('boards:create');
+  const { create: createSheet } = useSheetMutations();
+  const { create: createBoard } = useBoardMutations();
+  const handleCreateSpreadsheet = async () => {
+    if (createSheet.isPending) return;
+    const names = t.weldsheets.home;
+    try {
+      const sheet = await createSheet.mutateAsync({ name: names.untitled, firstTabName: names.firstTab, folderId: currentFolderId });
+      void navigate({ to: '/weldsheets/$sheetId', params: { sheetId: sheet.id } });
+    } catch {
+      toast.error(t.welddrive.toasts.failedToCreateSpreadsheet);
+    }
+  };
+  const handleCreateBoard = async () => {
+    if (createBoard.isPending) return;
+    // The mutation reports a failure itself; there is nothing to open then.
+    const board = await createBoard.mutateAsync({ name: t.weldboard.home.untitled, folderId: currentFolderId }).catch(() => null);
+    if (board) void navigate({ to: '/weldboard/$boardId', params: { boardId: board.id } });
+  };
 
   const handleFileClick = useCallback((file: UnifiedFile) => {
     if (file.isWeldDoc) {
@@ -1263,14 +1340,21 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   }, [purgeItem, forgetItem, permanentDeleteFileMutation, permanentDeleteFolderMutation, t]);
 
   const handleDuplicateFolder = useCallback((folder: DriveFolder) => {
-    createFolderMutation.mutate(
-      { name: t.welddrive.folderActions.copyNameSuffix.replace('{name}', folder.name), parentId: folder.parentId || undefined, color: folder.color || undefined },
+    const toasts = t.welddrive.toasts;
+    // Copying what is in it can take a while.
+    const progress = toast.loading(toasts.duplicatingFolder.replace('{name}', folder.name));
+    duplicateFolderMutation.mutate(
+      { id: folder.id, name: t.welddrive.folderActions.copyNameSuffix.replace('{name}', folder.name) },
       {
-        onSuccess: () => toast.success(t.welddrive.toasts.folderDuplicated),
-        onError: () => toast.error(t.welddrive.toasts.failedToDuplicateFolder),
-      }
+        onSuccess: ({ failed }) => {
+          toast.success(toasts.folderDuplicated);
+          if (failed > 0) toast.warning(countLabel(failed, toasts.itemNotCopied, toasts.itemsNotCopied));
+        },
+        onError: () => toast.error(toasts.failedToDuplicateFolder),
+        onSettled: () => toast.dismiss(progress),
+      },
     );
-  }, [createFolderMutation, t]);
+  }, [duplicateFolderMutation, t]);
 
   // Handlers and mutations used by the per-row "more" menu
   const rowMenuActions = useMemo<DriveRowMenuActions>(() => ({
@@ -1394,6 +1478,14 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     <DriveRowMenuContent item={item} isTrashView={isTrashView} actions={rowMenuActions} />
   );
 
+  // The second line of a card: when it is deleted for good, or a file's size and date.
+  const cardNote = (item: DriveItem) => {
+    if (isTrashView) return <DriveModifiedCell item={item} isTrashView compact />;
+    if (!item._file) return undefined;
+    const facts = [formatFileSize(item.fileSize), formatDate(item.date)].filter(Boolean);
+    return <span className="text-[11px] tabular-nums text-muted-foreground">{facts.join(' · ')}</span>;
+  };
+
   // One folder or file in the grid
   const renderCard = (item: DriveItem) => {
     const card = {
@@ -1405,7 +1497,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       touch: touchProps(() => toggleSelected(item)),
       onContextMenu: (e: React.MouseEvent) => handleRowContextMenu(item, e),
       menu: itemMenu(item),
-      note: isTrashView ? <DriveModifiedCell item={item} isTrashView compact /> : undefined,
+      note: cardNote(item),
     };
     if (item._folder) return <DriveFolderCard key={item.id} folder={item._folder} {...card} />;
     if (item._file) return <DriveFileCard key={item.id} file={item._file} {...card} />;
@@ -1523,7 +1615,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
                 essentials move to a second line under the name. */}
             <span className="flex min-w-0 items-center gap-1.5 truncate text-muted-foreground md:hidden">
               {item.fileSize !== null && (
-                <span className="font-mono text-[11px] tabular-nums">{formatFileSize(item.fileSize)}</span>
+                <span className="text-[11px] tabular-nums">{formatFileSize(item.fileSize)}</span>
               )}
               <DriveModifiedCell item={item} isTrashView={isTrashView} compact />
             </span>
@@ -1539,7 +1631,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         </div>
 
         {/* Source */}
-        <div className={COLUMN.source}>
+        <div className={cn(COLUMN.source, 'flex')}>
           {item._file && (
             <span className={cn('max-w-full', driveLabelClass, badgeClass)} title={item.sourceLabel}>
               <span className="truncate">{item.sourceLabel}</span>
@@ -1548,10 +1640,8 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         </div>
 
         {/* Size */}
-        <div className={COLUMN.size}>
-          <span className="text-sm font-mono text-muted-foreground tabular-nums">
-            {item.fileSize !== null ? formatFileSize(item.fileSize) : '—'}
-          </span>
+        <div className={cn(COLUMN.size, 'text-sm text-muted-foreground tabular-nums')}>
+          {item.fileSize !== null ? formatFileSize(item.fileSize) : '—'}
         </div>
 
         {/* Modified / Auto-delete countdown */}
@@ -1620,6 +1710,18 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
           <FileText className="h-4 w-4 mr-0.5 text-blue-500" />
           {t.welddrive.page.newDocument}
         </DropdownMenuItem>
+        {canCreateSheets && (
+          <DropdownMenuItem onClick={() => void handleCreateSpreadsheet()} data-testid="welddrive-new-sheet-btn">
+            <FileSpreadsheet className="h-4 w-4 mr-0.5 text-green-500" />
+            {t.welddrive.page.newSpreadsheet}
+          </DropdownMenuItem>
+        )}
+        {canCreateBoards && (
+          <DropdownMenuItem onClick={() => void handleCreateBoard()} data-testid="welddrive-new-board-btn">
+            <PenTool className="h-4 w-4 mr-0.5 text-violet-500" />
+            {t.welddrive.page.newWhiteboard}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -1668,12 +1770,15 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     if (failed > 0) toast.error(countLabel(failed, t.welddrive.toasts.itemFailed, t.welddrive.toasts.itemsFailed));
   }, [t]);
 
+  // A single file or folder asks first, so a selection does too.
+  const askBulkDelete = useCallback(() => {
+    if (selectedFiles.some(canChangeDriveFile) || selectedFolders.length > 0) setConfirmTrashSelection(true);
+    else toast.error(t.welddrive.toasts.onlyDriveItemsDeleted);
+  }, [selectedFiles, selectedFolders, t]);
+
   const handleBulkDelete = useCallback(() => {
+    setConfirmTrashSelection(false);
     const driveFiles = selectedFiles.filter(canChangeDriveFile);
-    if (driveFiles.length === 0 && selectedFolders.length === 0) {
-      toast.error(t.welddrive.toasts.onlyDriveItemsDeleted);
-      return;
-    }
     void runForEach(
       [
         ...driveFiles.map(f => deleteMutation.mutateAsync(f.id)),
@@ -1748,7 +1853,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         if (e.currentTarget.contains(target) && !target.closest('[role="button"]')) clearSelection();
       }}
     >
-      {title && <p className="text-xs font-medium text-muted-foreground mb-3 px-1">{title}</p>}
+      {title && <p className="text-xs font-medium text-muted-foreground mb-3">{title}</p>}
       <div className={DRIVE_GRID_CLASS}>{cards}</div>
     </div>
   );
@@ -1806,7 +1911,9 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         leftActionButtons={
           <DriveViewControls
             inFolder={!!currentFolderId}
-            folderName={currentFolder?.name}
+            folder={currentFolder}
+            ancestors={folderAncestors(currentFolder, allFolders)}
+            onOpenFolder={handleFolderOpen}
             onBack={handleNavigateUp}
             viewMode={viewMode}
             onViewModeChange={chooseViewMode}
@@ -1959,6 +2066,20 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       />
 
       <ConfirmDialog
+        open={confirmTrashSelection}
+        onOpenChange={setConfirmTrashSelection}
+        title={t.welddrive.confirmDialog.moveToTrash.title}
+        description={countLabel(
+          selectedFiles.filter(canChangeDriveFile).length + selectedFolders.length,
+          t.welddrive.confirmDialog.moveToTrash.descriptionOne,
+          t.welddrive.confirmDialog.moveToTrash.descriptionMany,
+        )}
+        confirmLabel={t.welddrive.confirmDialog.moveToTrash.confirmLabel}
+        variant="destructive"
+        onConfirm={handleBulkDelete}
+      />
+
+      <ConfirmDialog
         open={confirmPurgeSelection}
         onOpenChange={setConfirmPurgeSelection}
         title={t.welddrive.confirmDialog.deletePermanently.title}
@@ -2058,7 +2179,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         actions={rowMenuActions}
         onDownload={handleBulkDownload}
         onStar={handleBulkStar}
-        onDelete={handleBulkDelete}
+        onDelete={askBulkDelete}
         onRestore={handleBulkRestore}
         onDeletePermanently={() => setConfirmPurgeSelection(true)}
         onClear={clearSelection}

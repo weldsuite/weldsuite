@@ -7,6 +7,8 @@ import {
   aiSummaryContentSchema,
   formAiSummarySchema,
   formDetailSchema,
+  formDomainSchema,
+  formDomainsConfigSchema,
   formFolderSchema,
   formInsightsSchema,
   formIntegrationSchema,
@@ -228,6 +230,17 @@ describe('WeldForms preview mock API', () => {
     expect(published.form.status).toBe('published');
     expect(published.form.publicUrl).toContain('/f/');
     expect(data(call(api, 'GET', `${F}/${draft.id}/versions`))).toHaveLength(1);
+  });
+
+  it('gives a form an address on the preview domain and takes it away', () => {
+    const api = fresh();
+    expect(parse(formDomainsConfigSchema, data(call(api, 'GET', '/api/forms/domains/config'))).available).toBe(true);
+    const [domain] = data(call(api, 'GET', '/api/forms/domains')) as unknown[];
+    const { url } = parse(formDomainSchema, domain);
+    const saved = parse(formDetailSchema, data(call(api, 'PUT', `${F}/${FEEDBACK}/path`, { path: 'feedback' })));
+    expect(saved.publicUrl).toBe(`${url}/feedback`);
+    const cleared = parse(formDetailSchema, data(call(api, 'PUT', `${F}/${FEEDBACK}/path`, { path: null })));
+    expect(cleared.publicUrl).toBe(`${url}/f/${cleared.publicId}`);
   });
 
   it('creates from a template, duplicates, deletes and moves between folders', () => {

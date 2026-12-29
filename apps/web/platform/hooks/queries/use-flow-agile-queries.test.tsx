@@ -6,7 +6,7 @@ import { ApiError } from '@weldsuite/api-client';
 
 const mocks = vi.hoisted(() => ({
   available: true,
-  project: { data: undefined as unknown, isLoading: false },
+  project: { data: undefined as unknown, isPending: false },
   flowAgile: {} as Record<string, ReturnType<typeof vi.fn>>,
 }));
 
@@ -71,7 +71,7 @@ function setup() {
 
 beforeEach(() => {
   mocks.available = true;
-  mocks.project = { data: undefined, isLoading: false };
+  mocks.project = { data: undefined, isPending: false };
   mocks.flowAgile = Object.fromEntries(METHODS.map((m) => [m, vi.fn().mockResolvedValue({ data: `${m} result` })]));
 });
 
@@ -85,7 +85,8 @@ describe('isAgileAvailable', () => {
 
 describe('useProjectDelivery', () => {
   it('reads a project without delivery settings as a task list', () => {
-    mocks.project = { data: { data: { settings: {} } }, isLoading: true };
+    // Pending without fetching: the saved cache is being restored after a reload.
+    mocks.project = { data: undefined, isPending: true };
     const { wrapper } = setup();
     const { result } = renderHook(() => useProjectDelivery('p1'), { wrapper });
     expect(result.current.approach).toBe('tasklist');
@@ -94,7 +95,7 @@ describe('useProjectDelivery', () => {
   });
 
   it('reads the stored approach and its defaults', () => {
-    mocks.project = { data: { data: { settings: { delivery: { approach: 'scrum' } } } }, isLoading: false };
+    mocks.project = { data: { data: { settings: { delivery: { approach: 'scrum' } } } }, isPending: false };
     const { wrapper } = setup();
     const { result } = renderHook(() => useProjectDelivery('p1'), { wrapper });
     expect(result.current.approach).toBe('scrum');
@@ -104,7 +105,7 @@ describe('useProjectDelivery', () => {
 
   it('is a task list where the edition has no agile delivery', () => {
     mocks.available = false;
-    mocks.project = { data: { data: { settings: { delivery: { approach: 'scrum' } } } }, isLoading: false };
+    mocks.project = { data: { data: { settings: { delivery: { approach: 'scrum' } } } }, isPending: false };
     const { wrapper } = setup();
     const { result } = renderHook(() => useProjectDelivery('p1'), { wrapper });
     expect(result.current.approach).toBe('tasklist');

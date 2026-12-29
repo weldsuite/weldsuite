@@ -224,6 +224,7 @@ export const weldchat = {
     rename: 'Renombrar',
   },
   channelHeader: {
+    backToList: 'Volver a los chats',
     showMemberDetails: 'Mostrar detalles del miembro',
     showMembers: 'Mostrar miembros',
     bookmarks: 'Marcadores',
@@ -687,7 +688,8 @@ export const weldchat = {
     decline: 'Rechazar',
   },
   dm: {
-    selectConversation: 'Selecciona una conversación o inicia una nueva',
+    selectTitle: 'Selecciona una conversación',
+    selectDescription: 'Elige una de la lista o inicia una nueva.',
     conversationNotFound: 'Conversación no encontrada',
     channelNotFound: 'Canal no encontrado',
     invitationPending: 'Esta persona aún no ha aceptado su invitación. Podrás escribirle cuando se una.',
@@ -727,6 +729,7 @@ export const weldchat = {
     channelHeader: 'Canal',
     whenHeader: 'Cuándo',
     typeLabel: 'Tipo',
+    groupBy: 'Agrupar por',
     groupByType: 'Tipo',
     groupByNone: 'Ninguno',
     otherGroup: 'Otro',
@@ -824,6 +827,7 @@ export const weldchat = {
     noLinkedEntity: 'No hay entidad vinculada.',
   },
   bookmarksGroupBy: {
+    groupBy: 'Agrupar por',
     channel: 'Canal',
     none: 'Ninguno',
   },

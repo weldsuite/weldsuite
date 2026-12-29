@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDown, X } from "lucide-react"
+import { ChevronDown, Loader2, X } from "lucide-react"
 
 import { cn } from "@weldsuite/ui/lib/utils"
 import { fillTemplate } from "@weldsuite/ui/lib/ui-text"
@@ -19,6 +19,7 @@ import {
 } from "@weldsuite/ui/components/command"
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
 } from "@weldsuite/ui/components/popover"
@@ -74,6 +75,19 @@ export interface MultiSelectProps {
    * none on the body outside its content).
    */
   modal?: boolean
+  /**
+   * For a caller that searches itself (a query hook, say): called with the
+   * typed text, and with `""` when the list closes. `options` are then shown
+   * as given, never filtered here; `searching` says the next ones are on
+   * their way.
+   */
+  onSearchChange?: (query: string) => void
+  searching?: boolean
+  /**
+   * The options `value` stands for when they are not among the listed ones (a
+   * server-searched list only holds a page of them), so every chip has its label.
+   */
+  selectedOptions?: MultiSelectOption[]
 }
 
 /**
@@ -101,17 +115,34 @@ export function MultiSelect({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   modal = false,
+  onSearchChange,
+  searching = false,
+  selectedOptions,
 }: Readonly<MultiSelectProps>) {
-  const labels = useUiLabels().multiSelect
+  const uiLabels = useUiLabels()
+  const labels = uiLabels.multiSelect
   const [open, setOpen] = React.useState(false)
+  const [search, setSearch] = React.useState("")
   const valueId = React.useId()
   const selected = value ?? []
 
   const optionByValue = React.useMemo(() => {
     const map = new Map<string, MultiSelectOption>()
+    for (const option of selectedOptions ?? []) map.set(option.value, option)
     for (const option of options) map.set(option.value, option)
     return map
-  }, [options])
+  }, [options, selectedOptions])
+
+  const handleSearchChange = (query: string) => {
+    setSearch(query)
+    onSearchChange?.(query)
+  }
+
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next)
+    // The next opening starts from the full list.
+    if (!next && search) handleSearchChange("")
+  }
 
   const toggle = (optionValue: string) => {
     onChange(
@@ -130,82 +161,89 @@ export function MultiSelect({
   const overflowCount = selected.length - visibleChips.length
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={modal}>
+    <Popover open={open} onOpenChange={handleOpenChange} modal={modal}>
       {/*
         The trigger is a stretched, empty button laid over the visible box so the
         chip "remove" controls can be real buttons beside it instead of being
         nested inside it (a button cannot contain another interactive element).
+        The list lines up with the box, border included, not with the button.
       */}
-      <div
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "relative h-auto min-h-9 w-full justify-between gap-2 px-3 py-2",
-          disabled && "pointer-events-none opacity-50",
-          ariaInvalid && "border-destructive",
-          className
-        )}
-      >
-        <PopoverTrigger asChild>
-          <Button
-            id={id}
-            type="button"
-            variant="ghost"
-            role="combobox"
-            aria-expanded={open}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabel ? undefined : valueId}
-            aria-describedby={ariaDescribedBy}
-            aria-invalid={ariaInvalid || undefined}
-            disabled={disabled}
-            className="absolute inset-0 h-auto w-full rounded-md hover:bg-transparent dark:hover:bg-transparent"
-          />
-        </PopoverTrigger>
-        <span
-          id={valueId}
-          className="pointer-events-none relative z-[1] flex flex-1 flex-wrap items-center gap-1 overflow-hidden"
-        >
-          {selected.length === 0 ? (
-            <span className="text-muted-foreground font-normal">
-              {placeholder ?? labels.placeholder}
-            </span>
-          ) : (
-            <>
-              {visibleChips.map((v) => {
-                const option = optionByValue.get(v)
-                return (
-                  <Badge
-                    key={v}
-                    variant="secondary"
-                    title={option?.description}
-                    className={cn("gap-1 pr-1 font-normal", chipClassName)}
-                  >
-                    {option?.icon}
-                    {option?.label ?? v}
-                    <button
-                      type="button"
-                      tabIndex={-1}
-                      disabled={disabled}
-                      aria-label={fillTemplate(labels.remove, { label: option?.label ?? v })}
-                      className="hover:bg-muted-foreground/20 pointer-events-auto ml-0.5 inline-flex size-3.5 items-center justify-center rounded-sm disabled:pointer-events-none"
-                      onClick={() => remove(v)}
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </Badge>
-                )
-              })}
-              {overflowCount > 0 && (
-                <Badge variant="secondary" className={cn("font-normal", chipClassName)}>
-                  +{overflowCount}
-                </Badge>
-              )}
-            </>
+      <PopoverAnchor asChild>
+        <div
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "relative h-auto min-h-9 w-full justify-between gap-2 px-3 py-2",
+            disabled && "pointer-events-none opacity-50",
+            ariaInvalid && "border-destructive",
+            className
           )}
-        </span>
-        <ChevronDown className="text-muted-foreground pointer-events-none size-4 shrink-0 opacity-50" />
-      </div>
+        >
+          <PopoverTrigger asChild>
+            <Button
+              id={id}
+              type="button"
+              variant="ghost"
+              role="combobox"
+              aria-expanded={open}
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabel ? undefined : valueId}
+              aria-describedby={ariaDescribedBy}
+              aria-invalid={ariaInvalid || undefined}
+              disabled={disabled}
+              className="absolute inset-0 h-auto w-full rounded-md hover:bg-transparent dark:hover:bg-transparent"
+            />
+          </PopoverTrigger>
+          <span
+            id={valueId}
+            className="pointer-events-none relative z-[1] flex flex-1 flex-wrap items-center gap-1 overflow-hidden"
+          >
+            {selected.length === 0 ? (
+              <span className="text-muted-foreground font-normal">
+                {placeholder ?? labels.placeholder}
+              </span>
+            ) : (
+              <>
+                {visibleChips.map((v) => {
+                  const option = optionByValue.get(v)
+                  return (
+                    <Badge
+                      key={v}
+                      variant="secondary"
+                      title={option?.description}
+                      className={cn("gap-1 pr-1 font-normal", chipClassName)}
+                    >
+                      {option?.icon}
+                      {option?.label ?? v}
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        disabled={disabled}
+                        aria-label={fillTemplate(labels.remove, { label: option?.label ?? v })}
+                        className="hover:bg-muted-foreground/20 pointer-events-auto ml-0.5 inline-flex size-3.5 items-center justify-center rounded-sm disabled:pointer-events-none"
+                        onClick={() => remove(v)}
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </Badge>
+                  )
+                })}
+                {overflowCount > 0 && (
+                  <Badge variant="secondary" className={cn("font-normal", chipClassName)}>
+                    +{overflowCount}
+                  </Badge>
+                )}
+              </>
+            )}
+          </span>
+          {open && searching ? (
+            <Loader2 className="text-muted-foreground pointer-events-none size-4 shrink-0 animate-spin opacity-50" />
+          ) : (
+            <ChevronDown className="text-muted-foreground pointer-events-none size-4 shrink-0 opacity-50" />
+          )}
+        </div>
+      </PopoverAnchor>
       <PopoverContent
-        className={cn("w-[--radix-popover-trigger-width] p-0", contentClassName)}
+        className={cn("w-(--radix-popover-trigger-width) p-0", contentClassName)}
         align="start"
       >
         {/*
@@ -215,13 +253,20 @@ export function MultiSelect({
           label and description, never the value.
         */}
         <Command
+          shouldFilter={!onSearchChange}
           filter={(_itemValue, search, keywords) =>
             (keywords ?? []).join(" ").toLowerCase().includes(search.toLowerCase()) ? 1 : 0
           }
         >
-          {searchable && <CommandInput placeholder={searchPlaceholder ?? labels.searchPlaceholder} />}
+          {searchable && (
+            <CommandInput
+              placeholder={searchPlaceholder ?? labels.searchPlaceholder}
+              value={search}
+              onValueChange={handleSearchChange}
+            />
+          )}
           <CommandList>
-            <CommandEmpty>{emptyText ?? labels.noResults}</CommandEmpty>
+            <CommandEmpty>{searching ? uiLabels.autocomplete.searching : (emptyText ?? labels.noResults)}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const isSelected = selected.includes(option.value)

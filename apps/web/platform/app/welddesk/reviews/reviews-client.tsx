@@ -234,6 +234,7 @@ export function ReviewsClient({ items }: Readonly<ReviewsClientProps>) {
           type="button"
           aria-label={review.customerName ?? tr.unknownCustomer}
           onClick={() => handleRowClick(review)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         />
         {/* Actions */}

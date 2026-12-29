@@ -1,5 +1,5 @@
 /**
- * Password health: weak, reused and old logins across the caller's vaults.
+ * Password health: leaked, weak, reused and old logins across the caller's vaults.
  *
  * The API opens the logins in memory to compare them and returns verdicts only,
  * so nothing on this page is a secret. A flagged row opens its item right here
@@ -12,11 +12,13 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { SearchX, ShieldCheck } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import type {
   WeldPassHealthEntry,
   WeldPassPasswordIssue,
   WeldPassVault,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
+import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 import { PassListSkeleton } from '@/app/weldpass/skeletons';
 import {
   PanelEntityList,
@@ -38,13 +40,14 @@ import { usePasswordsT } from '../lib/use-passwords-t';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
 const ISSUE_VARIANT: Record<WeldPassPasswordIssue, 'destructive' | 'warning' | 'secondary'> = {
+  leaked: 'destructive',
   weak: 'destructive',
   reused: 'warning',
   old: 'secondary',
 };
 
 /** Worst first. A login with several issues is listed under its worst one. */
-const ISSUE_ORDER: WeldPassPasswordIssue[] = ['weak', 'reused', 'old'];
+const ISSUE_ORDER: WeldPassPasswordIssue[] = ['leaked', 'weak', 'reused', 'old'];
 
 function worstIssue(entry: WeldPassHealthEntry): WeldPassPasswordIssue | undefined {
   return ISSUE_ORDER.find((issue) => entry.issues.includes(issue));
@@ -60,10 +63,7 @@ export default function WeldPassPasswordHealthPage() {
 
 function HealthReport() {
   const tp = usePasswordsT();
-  usePassBreadcrumbs(
-    { label: tp('title'), href: '/weldpass' },
-    { label: tp('health.title') },
-  );
+  usePassBreadcrumbs({ label: tp('health.title') });
 
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { item?: string };
@@ -116,13 +116,16 @@ function HealthReport() {
     {
       id: 'title',
       header: tp('table.name'),
-      width: 'flex-1',
-      render: (entry) => <span className="block truncate font-medium">{entry.title}</span>,
+      width: 'flex-1 min-w-[160px]',
+      render: (entry) => <span className="block truncate font-medium" title={entry.title}>{entry.title}</span>,
     },
     {
       id: 'issues',
       header: tp('health.issuesColumn'),
-      width: 'w-[240px]',
+      // Under the name while the list is too narrow for both.
+      width:
+        'order-last basis-full @[560px]/list:order-none @[560px]/list:w-[240px] @[560px]/list:shrink-0 @[560px]/list:basis-auto',
+      headerClassName: 'hidden @[560px]/list:block',
       render: (entry) => (
         <span className="flex flex-wrap items-center gap-1.5">
           {entry.issues.map((issue) => (
@@ -138,7 +141,7 @@ function HealthReport() {
     {
       id: 'site',
       header: tp('table.site'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[780px]/list:block @[780px]/list:w-[200px]',
       render: (entry) => (
         <span className="block truncate text-muted-foreground">{entry.host ?? '—'}</span>
       ),
@@ -146,7 +149,7 @@ function HealthReport() {
     {
       id: 'vault',
       header: tp('table.vault'),
-      width: 'hidden lg:block lg:w-[160px]',
+      width: 'hidden shrink-0 @[1180px]/list:block @[1180px]/list:w-[160px]',
       render: (entry) => (
         <span className="block truncate text-muted-foreground">
           {vaultName(entry.vaultId) || '—'}
@@ -156,7 +159,7 @@ function HealthReport() {
     {
       id: 'changed',
       header: tp('health.changed'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[1000px]/list:block @[1000px]/list:w-[200px]',
       render: (entry) => (
         <span className={`whitespace-nowrap text-sm tabular-nums${entry.passwordChangedAt ? '' : ' text-muted-foreground'}`}>
           {entry.passwordChangedAt ? formatDateTime(entry.passwordChangedAt) : '—'}
@@ -180,12 +183,12 @@ function HealthReport() {
     report && report.checked > 0
       ? {
           icon: emptyIcon(ShieldCheck),
-          title: tp('health.attentionTitle'),
+          title: tp('health.healthyTitle'),
           description: tp('health.allHealthy'),
         }
       : {
           icon: emptyIcon(ShieldCheck),
-          title: tp('health.attentionTitle'),
+          title: tp('health.emptyTitle'),
           description: tp('health.emptyDescription'),
         };
 
@@ -202,16 +205,25 @@ function HealthReport() {
 
   return (
     <>
+      <div className="space-y-3 px-4 pt-4 empty:hidden">
+        {report.leakCheck && <OutsideEuNotice services={['haveibeenpwned']} />}
+        {report.leakCheck === 'incomplete' && (
+          <InfoBanner variant="warning">{tp('health.leakCheckIncomplete')}</InfoBanner>
+        )}
+      </div>
       <PanelEntityList<WeldPassHealthEntry>
         items={report.items}
         isLoading={false}
         columns={columns}
+        rowClassName="flex-wrap gap-y-1.5 @[560px]/list:flex-nowrap"
         groups={groups}
         onRowClick={(entry) => setOpenItem(entry.id)}
         searchFields={['title']}
         searchPlaceholder={tp('toolbar.search')}
         leftActionButtons={
-          <span className="text-sm font-medium">{tp('health.attentionTitle')}</span>
+          report.items.length > 0 ? (
+            <span className="text-sm font-medium">{tp('health.attentionTitle')}</span>
+          ) : undefined
         }
         actionButtons={
           <Button asChild variant="outline" size="sm" className="h-8">

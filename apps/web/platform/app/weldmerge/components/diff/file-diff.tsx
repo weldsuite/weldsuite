@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -9,6 +9,7 @@ import { cn } from '@weldsuite/ui/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { anchorKey, commentAnchor, lineCount, parsePatch, splitPath, type DiffSide } from '../../lib/diff';
 import { fill } from '../../lib/format';
+import { DraftCard } from './draft-card';
 import { ThreadCard } from '../review/thread-card';
 
 /** A line comment written but not yet sent; it goes out with the review. */
@@ -105,6 +106,7 @@ export function FileDiff({
   }, [drafts]);
 
   const { dir, name } = splitPath(file.path);
+  const renamedOnly = file.status === 'renamed' && file.additions === 0 && file.deletions === 0;
 
   const select = (side: DiffSide, line: number, extend: boolean) => {
     setText('');
@@ -203,7 +205,7 @@ export function FileDiff({
         </label>
       </header>
 
-      {open && file.patch === null && <p className="px-4 py-6 text-sm text-muted-foreground">{tf.noPatch}</p>}
+      {open && file.patch === null && <p className="px-4 py-6 text-sm text-muted-foreground">{renamedOnly ? tf.renamedOnly : tf.noPatch}</p>}
 
       {open && file.patch !== null && (
         <div className="overflow-x-auto">
@@ -255,21 +257,7 @@ export function FileDiff({
                                 <ThreadCard key={thread.id} thread={thread} canReply={canReview} onReply={onReply} />
                               ))}
                               {lineDrafts.map((draft) => (
-                                <div key={draft.id} className="rounded-lg border border-dashed bg-card p-3 text-sm">
-                                  <div className="mb-1 flex items-center gap-2">
-                                    <SoftBadge tone="warning">{td.pending}</SoftBadge>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="ml-auto size-7"
-                                      aria-label={td.remove}
-                                      onClick={() => onRemoveDraft(draft.id)}
-                                    >
-                                      <Trash2 />
-                                    </Button>
-                                  </div>
-                                  <p className="whitespace-pre-wrap">{draft.body}</p>
-                                </div>
+                                <DraftCard key={draft.id} draft={draft} onRemove={onRemoveDraft} />
                               ))}
                               {isSelectionEnd && composer}
                             </td>

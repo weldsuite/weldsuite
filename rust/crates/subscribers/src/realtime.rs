@@ -12,13 +12,15 @@
 //! The whole workspace gets a frame, so in a workspace of private people one
 //! about a Drive item carries ids only: a private file's name is its maker's
 //! alone (`weldsuite_core_domain::audit_privacy`). The apps refetch on such
-//! a frame and read nothing else from it.
+//! a frame and read nothing else from it. The same goes for a task from
+//! WeldHR, whose title says who is joining or leaving.
 
 use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
 use weldsuite_core_domain::audit_privacy::is_drive_entity;
 use weldsuite_db::is_personal_workspace;
+use weldsuite_flow_domain::hr_tasks::HR_TASK_ID_PREFIX;
 use weldsuite_ports::{
     BatchHandler, BoxFuture, Delivery, Disposition, DynRealtimePublisher, RealtimeMessage,
 };
@@ -93,9 +95,13 @@ impl RealtimeSubscriber {
         Self { tenants, realtime }
     }
 
-    /// Is this about a Drive item of private people? Also when the workspace
-    /// cannot be looked up: the frame goes out all the same, with less in it.
+    /// Is this about a task from WeldHR, or a Drive item of private people?
+    /// Also when the workspace cannot be looked up: the frame goes out all the
+    /// same, with less in it.
     async fn names_may_be_private(&self, event: &HubEvent) -> bool {
+        if event.entity_id.starts_with(HR_TASK_ID_PREFIX) {
+            return true;
+        }
         if !is_drive_entity(&event.entity_type) {
             return false;
         }
@@ -211,10 +217,14 @@ mod tests {
 
     /// The `data` published for an event about `entity_type`.
     async fn published(plan: Option<&'static str>, entity_type: &str) -> Value {
+        published_for(plan, entity_type, "x1").await
+    }
+
+    async fn published_for(plan: Option<&'static str>, entity_type: &str, id: &str) -> Value {
         let hub = Arc::new(RecordingRealtime::new());
         let event = json!({
-            "id": "evt_1", "entityType": entity_type, "action": "updated",
-            "data": { "id": "x1", "folderId": null, "projectId": "p1", "name": "diary.txt", "fileSize": 3 },
+            "id": "evt_1", "entityType": entity_type, "entityId": id, "action": "updated",
+            "data": { "id": id, "folderId": null, "projectId": "p1", "name": "diary.txt", "fileSize": 3 },
             "metadata": { "workspaceId": "org_1", "userId": "u1" },
         });
         let delivery = Delivery {
@@ -244,6 +254,18 @@ mod tests {
             assert_eq!(business["fileSize"], 3, "{entity_type}");
         }
         assert_eq!(published(family, "company").await["name"], "diary.txt");
+    }
+
+    #[tokio::test]
+    async fn a_task_from_weldhr_goes_out_without_its_title() {
+        let business = Some("weldsuite");
+        let hr = published_for(business, "project_task", "task_hr_1").await;
+        assert_eq!(
+            hr,
+            json!({ "id": "task_hr_1", "folderId": null, "projectId": "p1" })
+        );
+        let task = published_for(business, "project_task", "task_1").await;
+        assert_eq!(task["name"], "diary.txt");
     }
 
     #[test]

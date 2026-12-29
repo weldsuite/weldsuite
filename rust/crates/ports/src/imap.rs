@@ -1,7 +1,9 @@
 //! IMAP: an authenticated session on someone's mailbox, with the commands
 //! the WeldReach warmup network needs (`@weldsuite/imap`'s `ImapSession`):
 //! select a folder, find a message by its Message-ID, find a SPECIAL-USE
-//! folder (Junk, Trash, Sent, …), move, add flags, delete, log out.
+//! folder (Junk, Trash, Sent, …), move, add flags, delete, log out; and the
+//! ones that read replies from a connected mailbox without changing it: find
+//! recent messages, fetch their threading headers, fetch one whole.
 //!
 //! The TypeScript worker speaks IMAP over `cloudflare:sockets`; the
 //! Kubernetes editions over TCP and rustls (`weldsuite-adapters-oss`'s
@@ -308,6 +310,32 @@ pub struct SelectResult {
     pub uid_validity: Option<u32>,
 }
 
+/// A message's headers for matching it to what was sent
+/// ([`REPLY_HEADERS`]), with what the server says about it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MessageHead {
+    pub uid: u32,
+    /// `INTERNALDATE` (when the server received it), in Unix seconds.
+    pub received_at: Option<i64>,
+    /// `RFC822.SIZE`, in bytes.
+    pub size: u32,
+    /// The header lines, as a header block.
+    pub headers: Vec<u8>,
+}
+
+/// The headers [`ImapSession::fetch_heads`] asks for: who wrote it, what it
+/// answers, and whether it is a delivery report or an automatic answer.
+pub const REPLY_HEADERS: [&str; 8] = [
+    "Message-ID",
+    "In-Reply-To",
+    "References",
+    "From",
+    "Subject",
+    "Content-Type",
+    "Auto-Submitted",
+    "X-Failed-Recipients",
+];
+
 /// An authenticated IMAP connection. Always [`ImapSession::logout`] it (also
 /// after an error) to free the socket.
 pub trait ImapSession: Send {
@@ -343,6 +371,17 @@ pub trait ImapSession: Send {
     /// Mark `\Deleted` and expunge only these UIDs (`UID EXPUNGE` with
     /// UIDPLUS, else `EXPUNGE`).
     fn delete_messages<'a>(&'a mut self, uids: &'a [u32]) -> BoxFuture<'a, Result<(), ImapError>>;
+    /// UIDs in the selected mailbox received on or after the UTC day of
+    /// `since` (Unix seconds; IMAP's `SINCE` knows days only), ascending.
+    fn search_since(&mut self, since: i64) -> BoxFuture<'_, Result<Vec<u32>, ImapError>>;
+    /// The [`REPLY_HEADERS`] of these messages. Leaves them unread
+    /// (`BODY.PEEK`).
+    fn fetch_heads<'a>(
+        &'a mut self,
+        uids: &'a [u32],
+    ) -> BoxFuture<'a, Result<Vec<MessageHead>, ImapError>>;
+    /// One whole message, raw; `None` when it is gone. Leaves it unread.
+    fn fetch_message(&mut self, uid: u32) -> BoxFuture<'_, Result<Option<Vec<u8>>, ImapError>>;
     /// LOGOUT and close the connection. Never fails.
     fn logout(self: Box<Self>) -> BoxFuture<'static, ()>;
 }
@@ -371,6 +410,10 @@ pub struct MemoryMessage {
     /// The Message-ID header, with angle brackets.
     pub message_id: String,
     pub flags: BTreeSet<String>,
+    /// When it was received (Unix seconds).
+    pub received_at: i64,
+    /// The whole message (only its Message-ID after [`MemoryImap::deliver`]).
+    pub raw: Vec<u8>,
 }
 
 #[derive(Debug, Clone)]
@@ -449,6 +492,21 @@ impl MemoryImap {
     /// Puts a message in a folder; its UID.
     pub fn deliver(&self, username: &str, folder: &str, message_id: &str) -> Option<u32> {
         let id = bracketed_message_id(message_id).ok()?;
+        let raw = format!("Message-ID: {id}\r\n\r\n").into_bytes();
+        self.deliver_raw(username, folder, message_id, raw, 0)
+    }
+
+    /// Puts a whole message, received at `received_at` (Unix seconds), in a
+    /// folder; its UID.
+    pub fn deliver_raw(
+        &self,
+        username: &str,
+        folder: &str,
+        message_id: &str,
+        raw: Vec<u8>,
+        received_at: i64,
+    ) -> Option<u32> {
+        let id = bracketed_message_id(message_id).ok()?;
         let mut state = lock(&self.state);
         let folder = state.accounts.get_mut(username)?.folders.get_mut(folder)?;
         let uid = folder.next_uid;
@@ -457,6 +515,8 @@ impl MemoryImap {
             uid,
             message_id: id,
             flags: BTreeSet::new(),
+            received_at,
+            raw,
         });
         Some(uid)
     }
@@ -589,6 +649,15 @@ impl MemorySession {
                 .with_response("No mailbox selected")
             })
     }
+}
+
+const SECONDS_PER_DAY: i64 = 86_400;
+
+/// The header block of a raw message, its closing empty line included.
+fn head_of(raw: &[u8]) -> &[u8] {
+    raw.windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .map_or(raw, |at| &raw[..at + 4])
 }
 
 fn uid_list(uids: &[u32]) -> String {
@@ -744,6 +813,58 @@ impl ImapSession for MemorySession {
         Box::pin(std::future::ready(result))
     }
 
+    fn search_since(&mut self, since: i64) -> BoxFuture<'_, Result<Vec<u32>, ImapError>> {
+        let day = since - since.rem_euclid(SECONDS_PER_DAY);
+        let result = self.run("UID SEARCH", "SINCE", |account, selected| {
+            let folder = Self::folder_of(account, selected, "UID SEARCH")?;
+            Ok(folder
+                .messages
+                .iter()
+                .filter(|m| m.received_at >= day)
+                .map(|m| m.uid)
+                .collect())
+        });
+        Box::pin(std::future::ready(result))
+    }
+
+    fn fetch_heads<'a>(
+        &'a mut self,
+        uids: &'a [u32],
+    ) -> BoxFuture<'a, Result<Vec<MessageHead>, ImapError>> {
+        let result = if uids.is_empty() {
+            Ok(Vec::new())
+        } else {
+            let args = format!("{} HEADERS", uid_list(uids));
+            self.run("UID FETCH", &args, |account, selected| {
+                let folder = Self::folder_of(account, selected, "UID FETCH")?;
+                Ok(folder
+                    .messages
+                    .iter()
+                    .filter(|m| uids.contains(&m.uid))
+                    .map(|m| MessageHead {
+                        uid: m.uid,
+                        received_at: Some(m.received_at),
+                        size: u32::try_from(m.raw.len()).unwrap_or(u32::MAX),
+                        headers: head_of(&m.raw).to_vec(),
+                    })
+                    .collect())
+            })
+        };
+        Box::pin(std::future::ready(result))
+    }
+
+    fn fetch_message(&mut self, uid: u32) -> BoxFuture<'_, Result<Option<Vec<u8>>, ImapError>> {
+        let result = self.run("UID FETCH", &format!("{uid} BODY"), |account, selected| {
+            let folder = Self::folder_of(account, selected, "UID FETCH")?;
+            Ok(folder
+                .messages
+                .iter()
+                .find(|m| m.uid == uid)
+                .map(|m| m.raw.clone()))
+        });
+        Box::pin(std::future::ready(result))
+    }
+
     fn logout(self: Box<Self>) -> BoxFuture<'static, ()> {
         lock(&self.server.state)
             .log
@@ -840,6 +961,22 @@ mod tests {
             .await
             .expect("flagged");
         assert!(server.messages("u", "INBOX")[0].flags.contains("\\Seen"));
+        let uid = server
+            .deliver_raw(
+                "u",
+                "INBOX",
+                "m2@x",
+                b"Message-ID: <m2@x>\r\n\r\nHello".to_vec(),
+                200_000,
+            )
+            .expect("delivered");
+        assert_eq!(session.search_since(172_801).await.expect("recent"), [uid]);
+        let heads = session.fetch_heads(&[uid]).await.expect("heads");
+        assert_eq!(heads[0].headers, b"Message-ID: <m2@x>\r\n\r\n");
+        assert_eq!(heads[0].received_at, Some(200_000));
+        let whole = session.fetch_message(uid).await.expect("fetched");
+        assert!(whole.is_some_and(|raw| raw.ends_with(b"Hello")));
+        session.delete_messages(&[uid]).await.expect("deleted");
         session.delete_messages(&moved).await.expect("deleted");
         session.logout().await;
         assert_eq!(server.messages("u", "INBOX"), Vec::new());

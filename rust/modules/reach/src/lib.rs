@@ -4,12 +4,11 @@
 //! the reply inbox) behind the `weldreach` app-access gate.
 //!
 //! The campaign, prospect and inbox logic is `weldsuite-reach-domain`'s,
-//! which external-api and mcp-server share on Global. There is no mailbox
-//! provider: the domains and mailboxes routes list, read, update and delete
-//! the workspace's existing rows. Billing is Global's billing-worker
-//! (Stripe); these editions have none, so billing is off, unless plans are
-//! billed through Mollie, which bills inboxes with the plan (see
-//! `billing.rs`).
+//! which external-api and mcp-server share on Global. WeldSuite supplies no
+//! mailboxes: a workspace connects its own by its SMTP and IMAP login
+//! (`connect.rs`), and their replies are read over IMAP (`replies.rs`).
+//! A connected mailbox costs nothing extra: billing (`billing.rs`) is
+//! Global's, and off here.
 //!
 //! Paths, bodies, status codes, messages and entity events are the
 //! TypeScript worker's; its tests run against this crate in the `reach`
@@ -31,8 +30,10 @@
 )]
 
 mod account;
+mod analytics;
 mod billing;
 mod campaigns;
+mod connect;
 mod crm;
 mod domains;
 mod effects;
@@ -41,9 +42,11 @@ mod inbox;
 mod lists;
 mod mailboxes;
 mod prospects;
+pub mod replies;
 pub mod send;
 mod smtp;
 mod suppressions;
+mod unsubscribe;
 pub mod warmup;
 pub mod warmup_network;
 
@@ -67,13 +70,13 @@ use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
 use weldsuite_pipeline::Flags;
 use weldsuite_pipeline::{AppAccess, AppAccessGate, app_access_gate};
-use weldsuite_ports::{BoxFuture, FileStores, OutboundHttp, StorageBuckets};
+use weldsuite_ports::{BoxFuture, FileStores, ImapConnector, OutboundHttp, StorageBuckets};
 use weldsuite_reach_domain::smtp::SmtpTransport;
+use weldsuite_reach_domain::unsubscribe::LinkDomain;
 use weldsuite_reach_domain::{DuePort, EventSink, ReachError, ReachEvent};
 
-pub use billing::InboxBilling;
-pub use mailboxes::live_inbox_count;
 pub use smtp::LettreSmtp;
+pub use unsubscribe::{UnsubscribePages, public_router};
 pub use weldsuite_reach_domain;
 
 /// The SMTP transport a request uses: the test's double in conformance
@@ -102,12 +105,13 @@ pub struct ReachState {
     pub keyring: Keyring,
     /// Customer-mailbox SMTP. A request's [`RequestSmtp`] wins.
     pub smtp: Option<Arc<dyn SmtpTransport>>,
+    /// IMAP, to check a mailbox's login when it is connected.
+    pub imap: Option<Arc<dyn ImapConnector>>,
     /// The `weldreach` app-access gate (none in conformance builds, where the
     /// test hands the access in).
     pub access_gate: Option<Arc<AppAccessGate>>,
-    /// Inboxes on the plan's Mollie charge (ADR BILL-014); none where billing
-    /// is off or Global's.
-    pub inbox_billing: Option<Arc<dyn InboxBilling>>,
+    /// `REACH_LINK_DOMAIN`: the host of the unsubscribe links.
+    pub link_domain: Option<LinkDomain>,
 }
 
 impl std::fmt::Debug for ReachState {
@@ -116,7 +120,7 @@ impl std::fmt::Debug for ReachState {
             .field("master", &self.master.is_some())
             .field("http", &self.http.is_some())
             .field("smtp", &self.smtp.is_some())
-            .field("inbox_billing", &self.inbox_billing.is_some())
+            .field("imap", &self.imap.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -131,6 +135,7 @@ where
     let access_gate = state.access_gate.clone();
     Router::new()
         .merge(account::routes(gate))
+        .nest("/analytics", analytics::routes(gate))
         .nest("/domains", domains::routes(gate))
         .nest("/mailboxes", mailboxes::routes(gate))
         .nest("/prospects", prospects::routes(gate))

@@ -1,5 +1,6 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -37,11 +38,14 @@ import { toast } from 'sonner';
 import { numberRangeError } from '@/components/entity-grid/utils/number-range';
 import { numberRangeOf } from './to-grid-columns';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { cn } from '@/lib/utils';
 import type { CustomFieldDefinition } from '@/lib/api/domains/settings';
 import { asText } from '@weldsuite/text';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { getLocale } from '@weldsuite/i18n';
+import { calendarDayInputValue } from '@/lib/calendar-day';
+import { CalendarDayText } from '@/components/calendar-day-text';
+import { MemberSelect } from '@/components/team/member-select';
+import { RatingControl } from './rating-control';
+import { FileFieldControl } from './file-field';
+import { formatFieldCurrency, formatFieldNumber } from './field-values';
 
 interface CustomFieldsSidebarSectionProps {
   entityType: string;
@@ -49,7 +53,8 @@ interface CustomFieldsSidebarSectionProps {
   /**
    * Persist the full updated customFields blob. The component owns the merge
    * (`{ ...values, [slug]: newValue }`) and hands the result back to the
-   * parent, which is responsible for the actual mutation.
+   * parent, which is responsible for the actual mutation. Give the section the
+   * record's id as `key`: it remembers edits that are still being saved.
    */
   onSave: (next: Record<string, unknown>) => Promise<void>;
   /** Optional post-save hook (cache invalidation, toasts). */
@@ -86,13 +91,33 @@ export function CustomFieldsSidebarSection({
   const { data: fieldDefsData, isLoading } = useCustomFields(entityType, !!entityType);
   const fieldDefs: CustomFieldDefinition[] = fieldDefsData ?? [];
 
-  const handleUpdateField = useCallback(async (slug: string, newValue: unknown) => {
+  // Fields `values` does not hold yet. Leaving one field saves it while the next
+  // is already being edited; as every save sends all fields, the second would
+  // otherwise put the first one's old value back.
+  const pendingRef = useRef(new Map<string, { value: unknown; saved: boolean }>());
+  useEffect(() => {
+    for (const [slug, edit] of pendingRef.current) {
+      if (edit.saved) pendingRef.current.delete(slug);
+    }
+  }, [values]);
+
+  /** False when the value could not be saved. */
+  const handleUpdateField = useCallback(async (slug: string, newValue: unknown): Promise<boolean> => {
+    const pending = pendingRef.current;
+    const edit = { value: newValue, saved: false };
+    pending.set(slug, edit);
     try {
-      const updatedFields = { ...values, [slug]: newValue };
-      await onSave(updatedFields);
+      await onSave({
+        ...values,
+        ...Object.fromEntries([...pending].map(([field, { value }]) => [field, value])),
+      });
+      edit.saved = true;
       onSaved?.();
+      return true;
     } catch {
+      if (pending.get(slug) === edit) pending.delete(slug);
       toast.error(t('sweep.entities.updateFieldFailed'));
+      return false;
     }
   }, [values, onSave, onSaved, t]);
 
@@ -210,7 +235,7 @@ function EditableCustomField({
 }: Readonly<{
   def: CustomFieldDefinition;
   value: unknown;
-  onUpdate: (slug: string, value: unknown) => Promise<void>;
+  onUpdate: (slug: string, value: unknown) => Promise<boolean>;
   layout?: 'stacked' | 'row';
   readOnly?: boolean;
 }>) {
@@ -219,6 +244,9 @@ function EditableCustomField({
   const [editValue, setEditValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Enter, the buttons and leaving the field can follow each other before the
+  // next render: only the first one counts.
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -227,12 +255,28 @@ function EditableCustomField({
     }
   }, [isEditing]);
 
+  const storedText = def.fieldType === 'date' ? calendarDayInputValue(value) : asText(value ?? '');
+
   const handleStartEdit = () => {
-    setEditValue(value != null ? asText(value) : '');
+    busyRef.current = false;
+    setEditValue(storedText);
     setIsEditing(true);
   };
 
+  const closeEditor = () => {
+    busyRef.current = true;
+    setIsEditing(false);
+  };
+
   const handleSave = async () => {
+    // Half a date, or no number at all: the input reads as empty, and saving
+    // that would clear the field.
+    if (busyRef.current || inputRef.current?.validity.badInput) return;
+    if (editValue.trim() === storedText.trim()) {
+      closeEditor();
+      return;
+    }
+    busyRef.current = true;
     setIsSaving(true);
     try {
       let parsedValue: unknown = editValue.trim();
@@ -241,24 +285,25 @@ function EditableCustomField({
         const rangeError = typeof parsedValue === 'number' ? numberRangeError(parsedValue, numberRangeOf(def), t) : null;
         if (rangeError) {
           // Stay in the editor so the value can be corrected.
+          busyRef.current = false;
           toast.error(rangeError);
           return;
         }
       }
-      if (parsedValue === '' && value == null) {
-        setIsEditing(false);
-        return;
+      if (await onUpdate(def.slug, parsedValue === '' ? null : parsedValue)) {
+        closeEditor();
+      } else {
+        // Not saved: keep what was typed.
+        busyRef.current = false;
       }
-      await onUpdate(def.slug, parsedValue === '' ? null : parsedValue);
-      setIsEditing(false);
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleCancel = () => {
+    closeEditor();
     setEditValue('');
-    setIsEditing(false);
   };
 
   const handleImmediateSave = async (newValue: unknown) => {
@@ -280,7 +325,7 @@ function EditableCustomField({
     editValue,
     inputRef,
     onEditValueChange: setEditValue,
-    onSave: handleSave,
+    onSave: () => void handleSave(),
     onCancel: handleCancel,
     onStartEdit: readOnly ? () => {} : handleStartEdit,
     onImmediateSave: handleImmediateSave,
@@ -323,7 +368,7 @@ function EditActions({
 
 /** Inline input + save/cancel buttons for the date and text-like field types. */
 function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; className: string }>) {
-  const { def, value, isSaving, editValue, inputRef, onEditValueChange, onSave, onCancel } = ctx;
+  const { def, isSaving, editValue, inputRef, onEditValueChange, onSave, onCancel } = ctx;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') onSave();
@@ -333,12 +378,12 @@ function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; classNam
   let input: React.ReactNode;
   if (def.fieldType === 'date') {
     input = (
-      <input
+      <DateInput
         ref={inputRef}
-        type="date"
-        defaultValue={value ? new Date(asText(value)).toISOString().split('T')[0] : ''}
+        defaultValue={editValue}
         onChange={(e) => onEditValueChange(e.target.value)}
         onKeyDown={handleKeyDown}
+        onBlur={onSave}
         disabled={isSaving}
         className={INLINE_INPUT_CLASS}
       />
@@ -352,7 +397,8 @@ function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; classNam
         value={editValue}
         onChange={(e) => onEditValueChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        onBlur={onCancel}
+        // Leaving the field saves it, as in every other field of a record.
+        onBlur={onSave}
         disabled={isSaving}
         step={def.fieldType === 'currency' ? '0.01' : undefined}
         min={numberRangeOf(def).min}
@@ -370,52 +416,13 @@ function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; classNam
   );
 }
 
-function BooleanControl({
+export function BooleanControl({
   value,
   isSaving,
   onChange,
-}: Readonly<{ value: unknown; isSaving: boolean; onChange: (checked: boolean) => void }>) {
-  return <Switch checked={!!value} disabled={isSaving} onCheckedChange={(checked) => onChange(checked)} />;
-}
-
-function RatingControl({
-  def,
-  value,
-  isSaving,
-  onChange,
-  className,
-}: Readonly<{
-  def: CustomFieldDefinition;
-  value: unknown;
-  isSaving: boolean;
-  onChange: (rating: number) => void;
-  className: string;
-}>) {
-  const maxRating = (def.config as { maxRating?: number } | null)?.maxRating ?? 5;
-  const ratingValue = Number(value) || 0;
-  return (
-    <div className={className}>
-      {Array.from({ length: maxRating }, (_, i) => (
-        <Button
-          key={i}
-          type="button"
-          variant="ghost"
-          disabled={isSaving}
-          onClick={() => onChange(ratingValue === i + 1 ? 0 : i + 1)}
-          className="p-0 focus:outline-none disabled:opacity-50"
-        >
-          <Star
-            className={cn(
-              'h-4 w-4 transition-colors',
-              i < ratingValue
-                ? 'fill-yellow-400 text-yellow-400'
-                : 'text-muted-foreground/30 hover:text-yellow-300',
-            )}
-          />
-        </Button>
-      ))}
-    </div>
-  );
+  label,
+}: Readonly<{ value: unknown; isSaving: boolean; onChange: (checked: boolean) => void; label?: string }>) {
+  return <Switch aria-label={label} checked={!!value} disabled={isSaving} onCheckedChange={(checked) => onChange(checked)} />;
 }
 
 function SingleSelectControl({
@@ -458,14 +465,14 @@ function SingleSelectControl({
   );
 }
 
-function MultiSelectControl({
+export function MultiSelectControl({
   def,
   value,
   isSaving,
   onChange,
   className,
 }: Readonly<{
-  def: CustomFieldDefinition;
+  def: Pick<CustomFieldDefinition, 'options'>;
   value: unknown;
   isSaving: boolean;
   onChange: (values: string[]) => void;
@@ -492,8 +499,9 @@ function MultiSelectControl({
             type="button"
             variant="ghost"
             disabled={isSaving}
+            aria-pressed={isSelected}
             onClick={() => toggleOption(opt.value)}
-            className="disabled:opacity-50"
+            className="h-auto p-0 disabled:opacity-50"
           >
             <Badge
               variant={isSelected ? 'default' : 'outline'}
@@ -509,6 +517,21 @@ function MultiSelectControl({
   );
 }
 
+/** A Person or File field: picking someone, or attaching a file, saves at once. */
+function ReferenceControl({ ctx }: Readonly<{ ctx: FieldContext }>) {
+  const { def, value, isSaving, onImmediateSave } = ctx;
+  return def.fieldType === 'file' ? (
+    <FileFieldControl label={def.name} value={value} disabled={isSaving} onChange={onImmediateSave} />
+  ) : (
+    <MemberSelect
+      value={asText(value)}
+      disabled={isSaving}
+      onChange={(userId) => onImmediateSave(userId || null)}
+      className="h-8"
+    />
+  );
+}
+
 const ROW_EDITOR_CLASS = 'flex items-center gap-1.5';
 const STACKED_EDITOR_CLASS = 'flex items-center gap-1.5 mt-0.5';
 
@@ -517,8 +540,8 @@ function RowDisplayContent({
   placeholder,
 }: Readonly<{ ctx: FieldContext; placeholder: string }>) {
   const { def, value, hasValue } = ctx;
-  if (!hasValue) return <span className="text-muted-foreground/70">{placeholder}</span>;
-  if (def.fieldType === 'date') return <span className="tabular-nums">{new Date(String(value)).toLocaleDateString(getIntlLocale(getLocale()))}</span>;
+  if (!hasValue) return <span className="text-muted-foreground">{placeholder}</span>;
+  if (def.fieldType === 'date') return <CalendarDayText value={value} />;
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
 
@@ -527,7 +550,7 @@ function RowCell({ ctx, placeholder }: Readonly<{ ctx: FieldContext; placeholder
 
   switch (def.fieldType) {
     case 'boolean':
-      return <BooleanControl value={value} isSaving={isSaving} onChange={onImmediateSave} />;
+      return <BooleanControl label={def.name} value={value} isSaving={isSaving} onChange={onImmediateSave} />;
     case 'rating':
       return (
         <RatingControl
@@ -559,6 +582,9 @@ function RowCell({ ctx, placeholder }: Readonly<{ ctx: FieldContext; placeholder
           className="flex flex-wrap gap-1"
         />
       );
+    case 'user_ref':
+    case 'file':
+      return <ReferenceControl ctx={ctx} />;
     default:
       // date, text, textarea, email, phone, url, number, currency
       return isEditing ? (
@@ -617,7 +643,7 @@ function LabeledField({ name, children }: Readonly<{ name: string; children: Rea
 function StackedDisplayContent({ ctx }: Readonly<{ ctx: FieldContext }>) {
   const { def, value, hasValue } = ctx;
   if (hasValue && def.fieldType === 'date') {
-    return <span className="text-sm tabular-nums">{new Date(String(value)).toLocaleDateString(getIntlLocale(getLocale()))}</span>;
+    return <CalendarDayText value={value} className="text-sm tabular-nums" />;
   }
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
@@ -631,7 +657,7 @@ function StackedField({ ctx }: Readonly<{ ctx: FieldContext }>) {
       return (
         <div className="flex items-center justify-between rounded -mx-1 px-1 py-0.5">
           <span className="text-xs text-muted-foreground">{def.name}</span>
-          <BooleanControl value={value} isSaving={isSaving} onChange={onImmediateSave} />
+          <BooleanControl label={def.name} value={value} isSaving={isSaving} onChange={onImmediateSave} />
         </div>
       );
     // Rating — immediate save via clickable stars
@@ -676,6 +702,16 @@ function StackedField({ ctx }: Readonly<{ ctx: FieldContext }>) {
           />
         </LabeledField>
       );
+    // Person and file: a picker, saved at once
+    case 'user_ref':
+    case 'file':
+      return (
+        <LabeledField name={def.name}>
+          <div className="mt-0.5">
+            <ReferenceControl ctx={ctx} />
+          </div>
+        </LabeledField>
+      );
     default:
       // Date and text-like fields (text, textarea, email, phone, url, number, currency)
       if (isEditing) {
@@ -710,7 +746,7 @@ function StackedField({ ctx }: Readonly<{ ctx: FieldContext }>) {
 
 function renderDisplayValue(def: CustomFieldDefinition, value: unknown, hasValue: boolean) {
   if (!hasValue) {
-    return <span className="text-sm text-muted-foreground/50">—</span>;
+    return <span className="text-sm text-muted-foreground">—</span>;
   }
 
   switch (def.fieldType) {
@@ -743,21 +779,10 @@ function renderDisplayValue(def: CustomFieldDefinition, value: unknown, hasValue
       );
 
     case 'number':
-      return <span className="text-sm">{Number(value).toLocaleString(getIntlLocale(getLocale()))}</span>;
+      return <span className="text-sm">{formatFieldNumber(value)}</span>;
 
-    case 'currency': {
-      const config = def.config as { currency?: string } | null;
-      const currency = config?.currency || 'EUR';
-      try {
-        const formatted = new Intl.NumberFormat(getIntlLocale(getLocale()), {
-          style: 'currency',
-          currency,
-        }).format(Number(value));
-        return <span className="text-sm">{formatted}</span>;
-      } catch {
-        return <span className="text-sm">{String(value)}</span>;
-      }
-    }
+    case 'currency':
+      return <span className="text-sm">{formatFieldCurrency(def, value)}</span>;
 
     default:
       return <span className="text-sm">{String(value)}</span>;

@@ -25,6 +25,23 @@ export const serverStrings = {
       body: "The recurring invoice made invoice {number}, but it could not be e-mailed to the customer. {reason}"
     }
   },
+  /** What the project's manager is told about an installment that is due ("ready" or "waiting"). */
+  installments: {
+    ready: {
+      title: "Draft invoice ready: {name}",
+      body: "Installment {name} of {project} is due. Check its draft invoice and send it."
+    },
+    waiting: {
+      title: "Installment {name} can't be invoiced yet",
+      body: "It is due for {project}, but there is no draft invoice. {reason}"
+    },
+    blocked: {
+      noCustomer: "Set the project's customer first.",
+      notBillable: "The project is not billable.",
+      noPrice: "Set the project's price first.",
+      noEntity: "Its legal entity no longer exists."
+    }
+  },
   statement: {
     title: "Statement of open items",
     invoice: "Invoice",

@@ -22,13 +22,15 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySel
 use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_core_billing::{
-    AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
-    BillingState, ConsumerMail, ConsumerMailKind, InvoiceIssuer, InvoiceMail, IssueRequest,
-    IssuedInvoice, Language, Line, LineKind, NumberAdded, NumberCharge, NumberPayer, TopUpRequest,
-    Treatment, TrialMail, TrialMailKind, UsageMail, WEBHOOK_PATH, WalletMail, WalletMailKind,
+    BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings, BillingState,
+    ConsumerMail, ConsumerMailKind, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice,
+    Language, Line, LineKind, NumberAdded, NumberCharge, NumberPayer, PhoneCheck, TextMessages,
+    TopUpRequest, Treatment, TrialMail, TrialMailKind, UsageMail, WEBHOOK_PATH, WalletMail,
+    WalletMailKind, phone_check,
 };
 use weldsuite_core_platform::{TopUpBilling, TopUpPrice, TopUpQuote};
 use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error, utc_timestamp};
+use weldsuite_didww::sms::{SmsSettings, SmsTrunk};
 use weldsuite_emails::billing::{
     Dunning, DunningKind, Invoice, InvoiceVat, Order as OrderMail, OrderKind, Trial, TrialKind,
     Usage, Wallet, WalletKind, dunning, invoice, order, trial, usage, usage_meter_name, wallet,
@@ -36,7 +38,6 @@ use weldsuite_emails::billing::{
 use weldsuite_emails::{EmailBrand, EmailLocale, RenderedEmail, SystemEmail, send_system_email};
 use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_ports::{BoxFuture, DynSystemMail, OutboundHttp};
-use weldsuite_reach::weldsuite_reach_domain::ReachError;
 use weldsuite_schema::tenant::{
     companies, entities, invoices, parties, recurring_invoices, tax_rates,
 };
@@ -57,16 +58,94 @@ pub(crate) fn billing_state(state: &AppState) -> Option<BillingState> {
                     return None;
                 }
             };
-            Some(build(
+            let public_url = settings.public_url.clone();
+            let billing = build(
                 state.workspaces.master().clone(),
                 Arc::clone(&state.workspaces),
                 settings,
                 state.infra.identity.clone(),
                 state.infra.files.clone(),
                 state.infra.mail.clone(),
-            ))
+            );
+            Some(
+                billing
+                    .with_phone_check(phone_check(state, &public_url))
+                    .with_free_without_phone(free_without_phone(&|name| std::env::var(name).ok())),
+            )
         })
         .clone()
+}
+
+/// What proves the phone of somebody who starts on Free with an address of
+/// ours.
+pub(crate) struct PhoneCheckSettings {
+    trunk: SmsSettings,
+    /// `FREE_PHONE_HASH_KEY`.
+    key: String,
+    codes_per_day: i64,
+}
+
+impl PhoneCheckSettings {
+    /// `None` without `DIDWW_SMS_SENDER`.
+    ///
+    /// # Errors
+    ///
+    /// What is missing or wrong once text messages are on.
+    pub(crate) fn from_lookup(
+        lookup: &impl Fn(&str) -> Option<String>,
+    ) -> Result<Option<Self>, &'static str> {
+        let Some(trunk) = SmsSettings::from_lookup(lookup)? else {
+            return Ok(None);
+        };
+        let key =
+            lookup("FREE_PHONE_HASH_KEY").ok_or("DIDWW_SMS_SENDER needs FREE_PHONE_HASH_KEY")?;
+        phone_check::check_key(&key)?;
+        Ok(Some(Self {
+            trunk,
+            key,
+            codes_per_day: phone_check::codes_per_day(
+                lookup("FREE_PHONE_CODES_PER_DAY").as_deref(),
+            )?,
+        }))
+    }
+}
+
+/// `FREE_WITHOUT_PHONE=true`: people with an address of ours start on Free
+/// with nothing proved, until codes can be texted.
+fn free_without_phone(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    lookup("FREE_WITHOUT_PHONE").is_some_and(|value| value.trim() == "true")
+}
+
+/// The texted codes; `None` when they are off, or without the cache that
+/// counts them.
+fn phone_check(state: &AppState, public_url: &str) -> Option<PhoneCheck> {
+    // `serve` refuses to start on a wrong setting (`crate::edition`).
+    let settings = PhoneCheckSettings::from_lookup(&|name| std::env::var(name).ok()).ok()??;
+    let Some(cache) = state.infra.cache.clone() else {
+        tracing::error!("billing: phone codes are off: they need VALKEY_URL");
+        return None;
+    };
+    let http = crate::routes::shared_outbound()?;
+    Some(PhoneCheck::new(
+        Arc::new(DidwwMessages(SmsTrunk::new(settings.trunk, http))),
+        cache,
+        &settings.key,
+        public_url,
+        settings.codes_per_day,
+    ))
+}
+
+struct DidwwMessages(SmsTrunk);
+
+impl TextMessages for DidwwMessages {
+    fn send<'a>(&'a self, number: &'a str, text: &'a str) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(async move {
+            self.0
+                .send(number, text)
+                .await
+                .map_err(|error| error.to_string())
+        })
+    }
 }
 
 /// The state from its parts (`serve` and `weldsuite cron billing-renewals`).
@@ -85,9 +164,6 @@ pub(crate) fn build(
         entity_id: settings.issuer_entity_id.clone(),
         keyring: keyring(),
         http: http.clone(),
-    });
-    let inboxes = Arc::new(ReachInboxes {
-        workspaces: Arc::clone(&workspaces),
     });
     let tenants: weldsuite_core_billing::TenantDatabases = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
@@ -110,7 +186,6 @@ pub(crate) fn build(
         issuer,
         mailer,
     )
-    .with_addons(inboxes)
 }
 
 fn keyring() -> Keyring {
@@ -449,133 +524,7 @@ fn api_error(error: BillingError) -> ApiError {
     }
 }
 
-// ── WeldReach inboxes ───────────────────────────────────────────────────────
-
-/// The renewal job's monthly add-on: every live WeldReach inbox of the
-/// workspace (its tenant database), billed for the coming month.
-struct ReachInboxes {
-    workspaces: Arc<Workspaces>,
-}
-
-impl AddonSource for ReachInboxes {
-    fn lines<'a>(
-        &'a self,
-        workspace_id: &'a str,
-        period: (OffsetDateTime, OffsetDateTime),
-        language: Language,
-    ) -> BoxFuture<'a, Result<Vec<Line>, String>> {
-        Box::pin(async move {
-            let tenant = self
-                .workspaces
-                .tenant(workspace_id)
-                .await
-                .map_err(|error| error.to_string())?;
-            let count = weldsuite_reach::live_inbox_count(&tenant.db)
-                .await
-                .map_err(|error| error.to_string())?;
-            Ok(if count > 0 {
-                vec![weldsuite_core_billing::inbox_line(count, period, language)]
-            } else {
-                Vec::new()
-            })
-        })
-    }
-}
-
-/// WeldReach's inbox billing on the plan's Mollie charge: the reach module's
-/// status, payment-method setup and inbox charges, over core-billing.
-pub(crate) fn reach_inbox_billing(
-    billing: BillingState,
-    workspaces: Arc<Workspaces>,
-) -> Arc<dyn weldsuite_reach::InboxBilling> {
-    Arc::new(ReachInboxBilling {
-        billing,
-        workspaces,
-    })
-}
-
-struct ReachInboxBilling {
-    billing: BillingState,
-    workspaces: Arc<Workspaces>,
-}
-
-impl weldsuite_reach::InboxBilling for ReachInboxBilling {
-    fn status<'a>(
-        &'a self,
-        workspace_id: &'a str,
-        inboxes: i64,
-    ) -> BoxFuture<'a, Result<Value, ReachError>> {
-        Box::pin(async move {
-            let summary = weldsuite_core_billing::inbox_billing(
-                &self.billing,
-                workspace_id,
-                OffsetDateTime::now_utc(),
-            )
-            .await
-            .map_err(reach_error)?;
-            // `ReachBillingSummary`, as billing-worker answers it on Global.
-            Ok(json!({
-                "status": summary.status,
-                "hasPaymentMethod": summary.has_payment_method,
-                "inboxCount": inboxes,
-                "unitAmountCents": weldsuite_core_billing::addons::WELDREACH_INBOX_CENTS,
-                "currency": "eur",
-                "currentPeriodEnd": summary.period_end,
-            }))
-        })
-    }
-
-    fn setup<'a>(
-        &'a self,
-        workspace_id: &'a str,
-        user_id: &'a str,
-    ) -> BoxFuture<'a, Result<Value, ReachError>> {
-        Box::pin(async move {
-            let tenant = self
-                .workspaces
-                .tenant(workspace_id)
-                .await
-                .ok()
-                .map(|t| t.db);
-            let actor = weldsuite_core_billing::engine::Actor {
-                workspace_id: workspace_id.to_owned(),
-                user_id: Some(user_id.to_owned()),
-                tenant,
-            };
-            let url = weldsuite_core_billing::engine::mandate_checkout(
-                &self.billing,
-                &self.billing.master,
-                None,
-                &actor,
-            )
-            .await
-            .map_err(reach_error)?;
-            Ok(json!({ "url": url }))
-        })
-    }
-
-    fn add<'a>(
-        &'a self,
-        workspace_id: &'a str,
-        user_id: &'a str,
-        mailbox_id: &'a str,
-        inboxes_after: i64,
-    ) -> BoxFuture<'a, Result<(), ReachError>> {
-        Box::pin(async move {
-            weldsuite_core_billing::charge_inbox_added(
-                &self.billing,
-                workspace_id,
-                Some(user_id),
-                mailbox_id,
-                inboxes_after,
-                OffsetDateTime::now_utc(),
-            )
-            .await
-            .map(|_| ())
-            .map_err(reach_error)
-        })
-    }
-}
+// ── WeldCall's numbers ──────────────────────────────────────────────────────
 
 /// WeldCall's bought numbers on the plan's Mollie charge (ADR CALL-014), over
 /// core-billing.
@@ -677,30 +626,6 @@ fn number_error(error: BillingError) -> ApiError {
             ApiError::internal()
         }
         BillingError::Response(_) => ApiError::internal(),
-    }
-}
-
-/// A billing refusal as the reach routes answer it.
-fn reach_error(error: BillingError) -> ReachError {
-    match error {
-        BillingError::Api(error) => {
-            let reach = ReachError::new(error.status().as_u16(), error.code(), error.message());
-            match error.details() {
-                Some(details) => reach.with_details(details.clone()),
-                None => reach,
-            }
-        }
-        BillingError::Internal(message, cause) => {
-            tracing::error!(cause, "billing: {message}");
-            ReachError::new(500, "INTERNAL_ERROR", message)
-        }
-        BillingError::Database(error) => {
-            tracing::error!(%error, "billing: database error billing an inbox");
-            ReachError::new(500, "INTERNAL_ERROR", "Internal server error")
-        }
-        BillingError::Response(_) => {
-            ReachError::new(500, "INTERNAL_ERROR", "Internal server error")
-        }
     }
 }
 
@@ -1507,6 +1432,16 @@ mod tests {
     }
 
     #[test]
+    fn free_without_a_phone_is_only_on_when_it_says_so() {
+        let with = |value: &'static str| {
+            free_without_phone(&|name| (name == "FREE_WITHOUT_PHONE").then(|| value.to_owned()))
+        };
+        assert!(with("true"));
+        assert!(!with("false"));
+        assert!(!free_without_phone(&|_| None));
+    }
+
+    #[test]
     fn a_seat_plan_is_invoiced_by_the_seat_before_vat() {
         assert_eq!(
             invoice_item(&line(3, 2500), 2100, "txr_21"),
@@ -1527,5 +1462,15 @@ mod tests {
         assert_eq!(item["quantity"], 1);
         assert_eq!(item["unitPrice"], 19.83);
         assert_eq!(item["chargedTax"], "4.17");
+    }
+
+    #[test]
+    fn what_a_trial_paid_to_start_comes_off_the_invoice_without_vat() {
+        let mut credit = line(1, -2);
+        credit.kind = LineKind::TrialCredit;
+        let item = invoice_item(&credit.including_vat(), 2100, "txr_21");
+        assert_eq!(item["quantity"], 1);
+        assert_eq!(item["unitPrice"], -0.02);
+        assert_eq!(item["chargedTax"], "0.00");
     }
 }

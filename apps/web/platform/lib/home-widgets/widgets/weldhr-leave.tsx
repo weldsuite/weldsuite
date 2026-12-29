@@ -30,7 +30,7 @@ export const weldhrLeaveRequestsWidget = listWidget({
         meta: shortDate(r.startDate),
         href: '/weldhr/leave',
       }));
-    return { rows, isLoading: canApprove && query.isLoading };
+    return { rows, isLoading: canApprove && query.isLoading, isError: canApprove && query.isError };
   },
 });
 
@@ -53,6 +53,6 @@ export const weldhrOffTodayWidget = listWidget({
       meta: shortDate(l.endDate),
       href: `/weldhr/employees/${l.employeeId}`,
     }));
-    return { rows, isLoading: canRead && query.isLoading };
+    return { rows, isLoading: canRead && query.isLoading, isError: canRead && query.isError };
   },
 });

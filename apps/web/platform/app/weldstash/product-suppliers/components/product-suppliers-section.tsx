@@ -17,6 +17,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import {
   useDeleteProductSupplier,
   useProductSuppliers,
@@ -30,6 +31,7 @@ type Side = { side: 'product'; productId: string } | { side: 'supplier'; supplie
 export function ProductSuppliersSection(props: Readonly<Side>) {
   const t = getTranslations('weldstashPurchasing').productSuppliers;
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const { can } = usePermissions();
   const isProduct = props.side === 'product';
   const rows = useProductSuppliers(isProduct ? { productId: props.productId } : { supplierId: props.supplierId });

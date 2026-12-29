@@ -311,6 +311,9 @@ pub(crate) fn address(issues: &mut Issues, body: &Map<String, Value>, key: &str)
 /// One line of `lineItemSchema`, as Zod outputs it.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct LineInput {
+    /// The stored line this one was, when a draft is edited: what the line
+    /// bills stays with it. Never used as the new line's id.
+    pub id: Option<String>,
     pub description: String,
     /// `.default('1')`.
     pub quantity: String,
@@ -357,6 +360,7 @@ pub(crate) fn discount_out_of_range(text: &str) -> bool {
 
 pub(crate) fn read_line(issues: &mut Issues, item: &Value) -> Option<LineInput> {
     let fields = issues.object(item)?;
+    let id = id_field(issues, fields, "id");
     let description = issues.text(fields, "description", Presence::Required, Some(1), None);
     let quantity = issues.text(fields, "quantity", Presence::Optional, None, None);
     let unit_price = issues.text(fields, "unitPrice", Presence::Required, None, None);
@@ -412,6 +416,7 @@ pub(crate) fn read_line(issues: &mut Issues, item: &Value) -> Option<LineInput> 
     let location_id = id_field(issues, fields, "locationId");
     let original_line_id = id_field(issues, fields, "originalLineId");
     Some(LineInput {
+        id,
         description: description.into_option()?,
         quantity: quantity.into_option().unwrap_or_else(|| "1".into()),
         unit_price: unit_price.into_option()?,
@@ -482,6 +487,9 @@ pub(crate) struct InvoiceInput {
     pub credit_note_for_invoice_id: Option<String>,
     pub template_id: Field<String>,
     pub items: Option<Vec<LineInput>>,
+    /// The WeldCRM deal the invoice is made for: set by `from-deal` and
+    /// `from-quote`, never read from a body.
+    pub opportunity_id: Option<String>,
 }
 
 /// Reads the invoice body; `partial` is the update schema.
@@ -575,6 +583,7 @@ pub(crate) fn read_invoice(
         credit_note_for_invoice_id: credit_for.into_option(),
         template_id: template,
         items: items.into_option(),
+        opportunity_id: None,
     }
 }
 

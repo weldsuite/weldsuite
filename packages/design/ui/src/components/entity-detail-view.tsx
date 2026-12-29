@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "../lib/utils";
+import { MOTION_EASE, motionDisabled } from "../lib/motion";
 import { useUiLabels } from "../providers/ui-labels-provider";
 import { Button } from "./button";
 
@@ -482,6 +483,29 @@ type InlineFullscreenLayoutProps = Omit<
 /*  no cross-fade of differently-shaped contents.                     */
 /* ---------------------------------------------------------------- */
 
+/** When a panel last left the page; the next one takes its place or slides in. */
+let lastPanelGoneAt = Number.NEGATIVE_INFINITY;
+
+/**
+ * Slides a panel in when it opens beside the page. A panel that replaces
+ * another one (previous / next, a record opened from a record) stays still.
+ */
+function usePanelEntrance(ref: React.RefObject<HTMLDialogElement | null>, enabled: boolean) {
+  const enabledOnMount = React.useRef(enabled);
+  React.useLayoutEffect(() => {
+    const replaced = performance.now() - lastPanelGoneAt < 100;
+    if (enabledOnMount.current && !replaced && !motionDisabled()) {
+      ref.current?.animate(
+        [{ opacity: 0, transform: "translateX(40px)" }, { opacity: 1, transform: "none" }],
+        { duration: 300, easing: MOTION_EASE },
+      );
+    }
+    return () => {
+      lastPanelGoneAt = performance.now();
+    };
+  }, [ref]);
+}
+
 function AnimatedShell({
   mode,
   onClose,
@@ -525,6 +549,7 @@ function AnimatedShell({
 
   const isFullscreen = mode === "fullscreen";
   const shellRef = React.useRef<HTMLDialogElement>(null);
+  usePanelEntrance(shellRef, !isFullscreen);
 
   // On phones the panel covers the whole viewport (see the panel-mode classes
   // below), so there is no page strip left to tap on. Escape closes it, unless
@@ -571,6 +596,8 @@ function AnimatedShell({
         ref={shellRef}
         open
         aria-modal="false"
+        // On a phone the panel covers the screen: the app's own top bar steps aside for it.
+        data-mobile-fullscreen-panel
         className={cn(
           // Reset the native <dialog> box (fit-content size, centering, UA colours).
           "inset-auto m-0 h-auto w-auto max-h-none max-w-none p-0 text-inherit",

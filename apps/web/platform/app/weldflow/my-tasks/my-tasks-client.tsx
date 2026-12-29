@@ -1,5 +1,7 @@
 
 import React, { useState, useMemo, useTransition, useCallback, useEffect, useRef } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { useI18n } from '@/lib/i18n/provider';
 import { useDateLocale } from '@/lib/i18n/date-locale';
@@ -70,6 +72,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { LabelOverflowList } from '../lib/label-overflow-list';
+import { dueDateBounds, isOverdue } from '../lib/due-date';
 import { withOtherGroup } from '../lib/with-other-group';
 import type { Projects } from '@/lib/api/types/apps/projects.types';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter, type SortState } from '@/components/entity-list';
@@ -167,7 +170,7 @@ function resolveApiAssigneeIds(apiTask: ApiTaskWithSchedule): string[] | undefin
 }
 
 // Transform API task to local Task format
-function transformApiTask(apiTask: ApiTaskWithSchedule): Task {
+function transformApiTask(apiTask: ApiTaskWithSchedule, taskDates: TaskDates): Task {
   return {
     id: apiTask.id,
     number: apiTask.number ?? null,
@@ -181,7 +184,7 @@ function transformApiTask(apiTask: ApiTaskWithSchedule): Task {
     assignees: apiTask.assignees
       ? apiTask.assignees.map((a) => ({ id: a.id, name: a.name, avatar: a.avatar }))
       : undefined,
-    dueDate: apiTask.dueDate ? new Date(apiTask.dueDate) : undefined,
+    dueDate: taskDates.read(apiTask.dueDate),
     startDate: apiTask.startDate ? new Date(apiTask.startDate) : undefined,
     duration: apiTask.duration ?? undefined,
     estimatedHours: apiTask.estimatedHours ?? undefined,
@@ -197,12 +200,12 @@ function transformApiTask(apiTask: ApiTaskWithSchedule): Task {
 // Flatten the server rows plus their subtask trees into one list, so every
 // row-level action (status, inline edit, delete) finds subtasks by id. The
 // render step regroups them under their parent via `parentTaskId`.
-function flattenApiTasks(apiTasks: ApiTaskWithSchedule[]): Task[] {
+function flattenApiTasks(apiTasks: ApiTaskWithSchedule[], taskDates: TaskDates): Task[] {
   const ownIds = new Set(apiTasks.map((task) => task.id));
   const seen = new Set<string>();
   const out: Task[] = [];
   const add = (apiTask: ApiTaskWithSchedule, parent: Task | undefined): Task => {
-    const task: Task = { ...transformApiTask(apiTask), nestedOnly: !ownIds.has(apiTask.id) };
+    const task: Task = { ...transformApiTask(apiTask, taskDates), nestedOnly: !ownIds.has(apiTask.id) };
     // Tree rows don't carry the project summary; a subtask shares its parent's project.
     if (!task.project && parent?.project && (!task.projectId || task.projectId === parent.projectId)) {
       task.project = parent.project;
@@ -368,11 +371,11 @@ function applyAssigneePayload(payload: TaskUpdatePayload, data: Partial<Task>): 
 // Build the API payload for an inline task edit. Cleared fields go out as an
 // explicit `null`: `undefined` is dropped by JSON.stringify, so the server never
 // heard that a date had been cleared (the UI only looked cleared until a reload).
-function buildTaskUpdatePayload(data: Partial<Task>): TaskUpdatePayload {
+function buildTaskUpdatePayload(data: Partial<Task>, taskDates: TaskDates): TaskUpdatePayload {
   const payload: TaskUpdatePayload = {};
   if (data.title !== undefined) payload.title = data.title;
   if (data.priority !== undefined) payload.priority = data.priority;
-  if ('dueDate' in data) payload.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+  if ('dueDate' in data) payload.dueDate = taskDates.write(data.dueDate ?? null);
   if ('startDate' in data) payload.startDate = data.startDate ? data.startDate.toISOString() : null;
   applyAssigneePayload(payload, data);
   return payload;
@@ -500,6 +503,7 @@ export function MyTasksClient({
   onSortChange,
 }: Readonly<MyTasksClientProps>) {
   const { t } = useI18n();
+  const taskDates = useTaskDates();
   const st = useTranslations();
   const { formatShort } = useDateLocale();
   // Task a row's "Delete" menu item asked to delete, until the user confirms.
@@ -527,7 +531,7 @@ export function MyTasksClient({
     cancelled: { label: t.projects.myTasks.statusLabels.cancelled, ...statusConfigBase.cancelled },
   }), [t]);
 
-  const [tasks, setTasks] = useState<Task[]>(() => flattenApiTasks(initialTasks));
+  const [tasks, setTasks] = useState<Task[]>(() => flattenApiTasks(initialTasks, taskDates));
   // Rows this page added itself (created, duplicated, next recurrence) that the
   // server list may not echo yet. Only these survive a refetch: the list stays
   // mounted across a new search / filter, so keeping every unechoed row would
@@ -538,11 +542,13 @@ export function MyTasksClient({
     setTasks((prev) => (position === 'start' ? [task, ...prev] : [...prev, task]));
   }, []);
   const prevInitialTasksRef = useRef(initialTasks);
+  const prevTaskDatesRef = useRef(taskDates);
   useEffect(() => {
-    if (prevInitialTasksRef.current !== initialTasks) {
+    if (prevInitialTasksRef.current !== initialTasks || prevTaskDatesRef.current !== taskDates) {
       prevInitialTasksRef.current = initialTasks;
+      prevTaskDatesRef.current = taskDates;
       setTasks((prev) => {
-        const fresh = flattenApiTasks(initialTasks);
+        const fresh = flattenApiTasks(initialTasks, taskDates);
         const freshById = new Map(fresh.map((f) => [f.id, f]));
         const prevById = new Map(prev.map((p) => [p.id, p]));
 
@@ -563,7 +569,7 @@ export function MyTasksClient({
         return [...merged, ...optimisticOnly];
       });
     }
-  }, [initialTasks]);
+  }, [initialTasks, taskDates]);
   const [showTaskDialog, setShowTaskDialog] = useState(false);
   useCreateIntent(() => setShowTaskDialog(true));
   // Status preset for the create dialog (the board column it was opened from).
@@ -655,7 +661,7 @@ export function MyTasksClient({
         status: data.status || 'todo',
         priority: data.priority,
         assigneeId: data.assigneeId,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: taskDates.write(data.dueDate),
         labels: data.labels,
         parentTaskId: selectedTask.id,
       });
@@ -667,7 +673,7 @@ export function MyTasksClient({
         toast.error(t.projects.myTasks.subtaskCreateFailed);
       }
     });
-  }, [selectedTask, startTransition, queryClient, t.projects.myTasks.subtaskCreated, t.projects.myTasks.subtaskCreateFailed]);
+  }, [selectedTask, startTransition, queryClient, t.projects.myTasks.subtaskCreated, t.projects.myTasks.subtaskCreateFailed, taskDates]);
 
   // Fetch workspace labels
   useEffect(() => {
@@ -743,7 +749,7 @@ export function MyTasksClient({
         description: data.description,
         status: data.status,
         priority: data.priority,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: taskDates.write(data.dueDate),
         duration: data.duration,
         labels: data.labels,
         assigneeId: data.assigneeId,
@@ -751,7 +757,7 @@ export function MyTasksClient({
         repeat: data.repeat || undefined,
       });
       if (result.success && result.data) {
-        const newTask = transformApiTask(result.data);
+        const newTask = transformApiTask(result.data, taskDates);
         fillNewTaskFromForm(newTask, data, selectedProject, availableAssignees);
         addOptimisticTask(newTask, 'end');
         setShowTaskDialog(false);
@@ -783,7 +789,7 @@ export function MyTasksClient({
           const nextResult = await tasksApi.getById(result.data.nextTaskId);
           const nextTask = nextResult.data;
           if (nextResult.success && nextTask) {
-            addOptimisticTask(transformApiTask(nextTask), 'end');
+            addOptimisticTask(transformApiTask(nextTask, taskDates), 'end');
             toast.success(t.projects.myTasks.nextRecurringCreated);
           }
         }
@@ -793,7 +799,7 @@ export function MyTasksClient({
         toast.error(result.error || t.projects.myTasks.taskUpdateFailed);
       }
     });
-  }, [tasks, startTransition, queryClient, t, addOptimisticTask]);
+  }, [tasks, startTransition, queryClient, t, addOptimisticTask, taskDates]);
 
   const deleteTask = useCallback((taskId: string) => {
     startTransition(async () => {
@@ -847,7 +853,7 @@ export function MyTasksClient({
         const nextResult = await tasksApi.getById(result.data.nextTaskId);
         const nextTask = nextResult.data;
         if (nextResult.success && nextTask) {
-          addOptimisticTask(transformApiTask(nextTask), 'end');
+          addOptimisticTask(transformApiTask(nextTask, taskDates), 'end');
           toast.success(t.projects.myTasks.nextRecurringCreated);
         }
       }
@@ -858,7 +864,7 @@ export function MyTasksClient({
       setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: oldStatus } : t));
       toast.error(t.projects.myTasks.taskMoveFailed);
     }
-  }, [tasks, t, queryClient, addOptimisticTask]);
+  }, [tasks, t, queryClient, addOptimisticTask, taskDates]);
 
   const handlePipelineReorder = useCallback(async (columnStatus: string, reorderedTaskIds: string[]) => {
     // Optimistic update — reorder tasks within the column
@@ -1010,7 +1016,7 @@ export function MyTasksClient({
     setTasks(prev => prev.map(t => t.id === taskId ? { ...t, ...data } : t));
     setSelectedTask(prev => prev?.id === taskId ? { ...prev, ...data } : prev);
 
-    const apiData = buildTaskUpdatePayload(data);
+    const apiData = buildTaskUpdatePayload(data, taskDates);
 
     // Prefer the project-scoped task update endpoint (which already supports
     // multi-assignees) when the task has a projectId; fall back to the
@@ -1035,7 +1041,7 @@ export function MyTasksClient({
       }
       toast.error(t.projects.myTasks.taskUpdateFailed);
     }
-  }, [queryClient, t]);
+  }, [queryClient, t, taskDates]);
 
   const formatDateShort = useCallback((date: Date) => formatShort(date), [formatShort]);
 
@@ -1092,12 +1098,7 @@ export function MyTasksClient({
     }
 
     if (groupBy === 'dueDate') {
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const startOfTomorrow = new Date(startOfToday);
-      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-      const startOfNextWeek = new Date(startOfToday);
-      startOfNextWeek.setDate(startOfNextWeek.getDate() + 7);
+      const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds(taskDates.now());
       return [
         { id: 'overdue', label: t.projects.myTasks.groupLabels.overdue, sortOrder: 1, filter: (task) => !!task.dueDate && task.dueDate < startOfToday },
         { id: 'today', label: t.projects.myTasks.groupLabels.today, sortOrder: 2, filter: (task) => !!task.dueDate && task.dueDate >= startOfToday && task.dueDate < startOfTomorrow },
@@ -1132,7 +1133,7 @@ export function MyTasksClient({
       { id: 'done', label: t.projects.myTasks.statusLabels.done, sortOrder: 6, filter: (task) => task.status === 'done' },
       { id: 'cancelled', label: t.projects.myTasks.statusLabels.cancelled, sortOrder: 7, filter: (task) => task.status === 'cancelled' },
     ];
-  }, [groupBy, projects, t]);
+  }, [groupBy, projects, t, taskDates]);
 
   // A task matching no group (e.g. a status or project that isn't listed) would
   // vanish from the list, so the leftovers get a catch-all group.
@@ -1228,12 +1229,12 @@ export function MyTasksClient({
   // Header columns
   const headerColumns: HeaderColumn[] = useMemo(() => [
     { id: 'checkbox', header: t.projects.tasks.task, width: 'w-4 flex-shrink-0' },
-    { id: 'task', header: '', width: 'min-w-[200px] flex-1' },
-    { id: 'project', header: t.projects.myTasks.columns.project, width: 'w-[140px]', sortable: true },
-    { id: 'status', header: t.projects.myTasks.columns.status, width: 'w-[120px]', sortable: true },
-    { id: 'priority', header: t.projects.myTasks.columns.priority, width: 'w-[100px]', sortable: true },
-    { id: 'dueDate', header: t.projects.myTasks.columns.due, width: 'w-[100px]', sortable: true },
-    { id: 'assignee', header: t.projects.myTasks.columns.assignee, width: 'w-[120px]', sortable: true },
+    { id: 'task', header: '', width: 'min-w-0 flex-1' },
+    { id: 'project', header: t.projects.myTasks.columns.project, width: 'w-[140px] shrink-0 @max-[860px]/list:hidden', sortable: true },
+    { id: 'status', header: t.projects.myTasks.columns.status, width: 'w-[120px] shrink-0', sortable: true },
+    { id: 'priority', header: t.projects.myTasks.columns.priority, width: 'w-[100px] shrink-0 @max-[680px]/list:hidden', sortable: true },
+    { id: 'dueDate', header: t.projects.myTasks.columns.due, width: 'w-[100px] shrink-0', sortable: true },
+    { id: 'assignee', header: t.projects.myTasks.columns.assignee, width: 'w-[120px] shrink-0 @max-[980px]/list:hidden', sortable: true },
   ], [t]);
 
   // Render row content (reused for top-level and subtask rows). `depth` is the
@@ -1251,8 +1252,7 @@ export function MyTasksClient({
         key={task.id}
         className={cn(
           "relative flex items-center gap-4 py-3 pr-4 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer group",
-          !isSubtask && "border-b border-gray-200/70 dark:border-border",
-          task.status === 'done' && "opacity-50"
+          !isSubtask && "border-b border-gray-200/70 dark:border-border"
         )}
         style={{ paddingLeft: isSubtask ? 48 + depth * 32 : 16 }}
       >
@@ -1261,11 +1261,13 @@ export function MyTasksClient({
           type="button"
           aria-label={task.title}
           onClick={() => openTask(task)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Checkbox */}
         <div className="relative z-[1] flex w-4 flex-shrink-0 items-center">
           <Checkbox
+            aria-label={t.projects.raid.tasks.markDone.replace('{title}', task.title)}
             checked={task.status === 'done'}
             onCheckedChange={() => toggleTaskStatus(task.id)}
             disabled={isPending}
@@ -1274,13 +1276,13 @@ export function MyTasksClient({
         </div>
 
         {/* Task Title */}
-        <div className="min-w-[200px] flex-1 flex items-center gap-2">
+        <div className="min-w-0 flex-1 flex items-center gap-2">
           {task.number != null && (
             <TaskNumberBadge number={task.number} className="h-[18px] flex-shrink-0 py-0" />
           )}
           <span className={cn(
             "text-sm font-medium truncate min-w-0",
-            task.status === 'done' ? "line-through text-gray-400" : "text-gray-900 dark:text-foreground"
+            task.status === 'done' ? "line-through text-muted-foreground" : "text-gray-900 dark:text-foreground"
           )}>
             {task.title}
           </span>
@@ -1312,16 +1314,16 @@ export function MyTasksClient({
         </div>
 
         {/* Project */}
-        <div className="flex w-[140px] items-center">
+        <div className="flex w-[140px] shrink-0 @max-[860px]/list:hidden items-center">
           {task.project ? (
-            <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{task.project}</span>
+            <span className="text-sm text-gray-600 dark:text-muted-foreground truncate min-w-0" title={task.project}>{task.project}</span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
 
         {/* Status */}
-        <div className="relative z-[1] flex w-[120px] items-center">
+        <div className="relative z-[1] flex w-[120px] shrink-0 items-center">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", status.color, status.bg)}>
@@ -1345,7 +1347,7 @@ export function MyTasksClient({
         </div>
 
         {/* Priority */}
-        <div className="relative z-[1] flex w-[100px] items-center">
+        <div className="relative z-[1] flex w-[100px] shrink-0 @max-[680px]/list:hidden items-center">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>
@@ -1369,14 +1371,14 @@ export function MyTasksClient({
         </div>
 
         {/* Due Date */}
-        <div className="relative z-[1] flex w-[100px] items-center">
+        <div className="relative z-[1] flex w-[100px] shrink-0 items-center">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow">
                 {task.dueDate ? (
-                  <span className="font-normal tabular-nums">{formatDateShort(task.dueDate)}</span>
+                  <span className={cn("font-normal tabular-nums", isOverdue(task, taskDates.now()) && "text-red-600 dark:text-red-400")}>{formatDateShort(task.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -1404,7 +1406,7 @@ export function MyTasksClient({
         </div>
 
         {/* Assignee(s) */}
-        <div className="relative z-[1] flex w-[120px] items-center">
+        <div className="relative z-[1] flex w-[120px] shrink-0 @max-[980px]/list:hidden items-center">
           {(() => {
             // Derive full assignee list from assigneeIds + availableAssignees directory.
             // Falls back to enriched `assignees` or the single assignee when needed.
@@ -1479,7 +1481,7 @@ export function MyTasksClient({
                         )}
                       </div>
                     ) : (
-                      <span className="text-sm text-gray-400">—</span>
+                      <span className="text-sm text-muted-foreground">—</span>
                     )}
                   </Button>
                 </PopoverTrigger>
@@ -1556,7 +1558,7 @@ export function MyTasksClient({
                     description: task.description,
                     status: task.status,
                     priority: task.priority,
-                    dueDate: task.dueDate?.toISOString(),
+                    dueDate: taskDates.write(task.dueDate),
                     startDate: task.startDate?.toISOString(),
                     duration: task.duration,
                     assigneeIds: task.assigneeIds ?? (task.assigneeId ? [task.assigneeId] : undefined),
@@ -1564,7 +1566,7 @@ export function MyTasksClient({
                     repeat: task.repeat || undefined,
                   });
                   if (result.success && result.data) {
-                    const newTask = transformApiTask(result.data);
+                    const newTask = transformApiTask(result.data, taskDates);
                     if (!newTask.project && task.project) {
                       newTask.project = task.project;
                       newTask.projectId = task.projectId;
@@ -1590,7 +1592,7 @@ export function MyTasksClient({
         </div>
       </div>
     );
-  }, [isPending, toggleTaskStatus, availableLabels, handleStatusChange, updateTaskInline, availableAssignees, formatDateShort, startTransition, queryClient, t, openTask, addOptimisticTask, priorityConfig, statusConfig, subtasksByParent, collapsedTaskIds, toggleExpandTask]);
+  }, [isPending, toggleTaskStatus, availableLabels, handleStatusChange, updateTaskInline, availableAssignees, formatDateShort, startTransition, queryClient, t, openTask, addOptimisticTask, priorityConfig, statusConfig, subtasksByParent, collapsedTaskIds, toggleExpandTask, taskDates]);
 
   // Recursively render a task's subtasks under it, with the same tree guides
   // as the project task list. Each row and its own descendants live in sibling
@@ -1705,6 +1707,8 @@ export function MyTasksClient({
             items={sortedTasks.map(t => t.id)}
             strategy={verticalListSortingStrategy}
           >
+            {/* Its columns follow the room the list has, which open panels take from it. */}
+            <div className="@container/list min-w-0">
             <EntityList<Task>
               items={visibleTasks}
               onDisplayedItemsChange={reportDisplayedTasks}
@@ -1775,6 +1779,7 @@ export function MyTasksClient({
             description: t.projects.myTasks.noResultsDescription,
           }}
         />
+            </div>
           </SortableContext>
         </DndContext>
         {loadMoreSentinel}
@@ -1849,14 +1854,14 @@ export function MyTasksClient({
             localPatch.priority = data.priority;
           }
           if (data.dueDate !== undefined) {
-            projectData.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+            projectData.dueDate = taskDates.write(data.dueDate ?? null);
             localPatch.dueDate = data.dueDate ?? undefined;
           }
           // Only a changed duration is sent: the dialog echoes the current value
           // back on every save, and a write re-plans the task's calendar block.
-          if (data.duration !== undefined && data.duration !== editingCrmTask?.duration) {
+          if (data.duration !== undefined && data.duration !== (editingCrmTask?.duration ?? null)) {
             projectData.duration = data.duration;
-            localPatch.duration = data.duration;
+            localPatch.duration = data.duration ?? undefined;
           }
           if (data.labels !== undefined) {
             projectData.labels = data.labels;

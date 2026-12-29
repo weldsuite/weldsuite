@@ -25,6 +25,7 @@ import { buildAppPermissionCatalog, hasPermission, normalizeAppCode, toAppScoped
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { RoleDetail, InstallableApp } from '@/lib/api/types/rbac.types';
 import { AppIcon } from '@/components/app-icon';
+import { roleDisplayName } from '@/app/settings/roles/system-role';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { cn } from '@/lib/utils';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
@@ -32,7 +33,7 @@ import {
   PermissionMatrixTable,
   PermissionSectionNav,
   WORKSPACE_SECTION_ID,
-  extraActionLabel,
+  extraPermissionLabel,
   filterSections,
   usePermissionSections,
   type MatrixObject,
@@ -47,6 +48,7 @@ import {
 } from '@/components/settings/role-name';
 import { getLocale } from '@weldsuite/i18n';
 import { plural } from '@weldsuite/i18n/plural';
+import { useSettingsPageName } from '@/app/settings/page-name';
 import { SettingsRoleDetailSkeleton } from '@/app/settings/skeletons';
 
 /** A reserved name typed into the editor; the role's own saved name is never a problem. */
@@ -98,6 +100,7 @@ export default function RoleDetailPage() {
   const [grantedApps, setGrantedApps] = React.useState<Set<string>>(new Set());
   const [search, setSearch] = React.useState('');
   const [selectedSectionId, setSelectedSectionId] = React.useState(WORKSPACE_SECTION_ID);
+  useSettingsPageName(`/settings/roles/${roleId}`, role ? roleDisplayName(role, t) : undefined);
   const { getClient } = useAppApiClient();
   const { can, isOwner } = usePermissions();
   const canManageRoles = can('roles:update') || isOwner;
@@ -145,8 +148,13 @@ export default function RoleDetailPage() {
   const nameProblem = serverNameProblem ?? editedNameProblem(role, name, roleId);
   const nameError = nameProblem ? t(roleNameProblemKey(nameProblem), { name: name.trim() }) : null;
 
-  const handleSave = async () => {
-    if (!role?.canModify || nameProblem) return;
+  /** Whether the role was saved; what went wrong is shown before it returns. */
+  const handleSave = async (): Promise<boolean> => {
+    if (!role?.canModify) return false;
+    if (nameProblem) {
+      toast.error(t(roleNameProblemKey(nameProblem), { name: name.trim() }));
+      return false;
+    }
 
     setSaving(true);
     try {
@@ -161,15 +169,18 @@ export default function RoleDetailPage() {
       });
 
       toast.success(t('sweep.settings.roleDetail.updated'));
-      loadData();
+      void loadData();
+      return true;
     } catch (error) {
       const problem = roleNameProblemFromError(error);
       if (problem) {
         setServerNameProblem(problem);
-        return;
+        toast.error(t(roleNameProblemKey(problem), { name: name.trim() }));
+        return false;
       }
       console.error('Failed to save role:', error);
       toast.error(error instanceof Error ? error.message : t('sweep.settings.roleDetail.saveFailed'));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -317,8 +328,9 @@ export default function RoleDetailPage() {
   const blocked = status === 'blocked';
 
   const handleSaveAndProceed = async () => {
-    await handleSave();
-    proceed?.();
+    // Not saved: stay on the page with the changes still in it.
+    if (await handleSave()) proceed?.();
+    else reset?.();
   };
 
   if (loading) return <SettingsRoleDetailSkeleton />;
@@ -364,6 +376,14 @@ export default function RoleDetailPage() {
   const sectionBadge = (section: PermissionSection) =>
     `${section.keys.filter(isGranted).length}/${section.keys.length}`;
 
+  // An app counts when the role can open it or may do anything in it: the built-in
+  // roles hold permissions in every app without an access switch.
+  const reachedAppCount = installableApps.filter((app) => {
+    if (grantedApps.has(app.appCode)) return true;
+    const code = normalizeAppCode(app.appCode) ?? app.appCode;
+    return sections.some((section) => section.app === code && section.keys.some(isGranted));
+  }).length;
+
   const selectedInstallable = selectedSection ? installableFor(selectedSection) : undefined;
   const sources = selectedSection?.app ? copySources(selectedSection) : [];
 
@@ -407,7 +427,7 @@ export default function RoleDetailPage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight">{role.name}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight break-words">{roleDisplayName(role, t)}</h1>
                 {role.isSystemRole && (
                   <Badge variant="outline" className="text-xs rounded-sm border-0 bg-muted text-muted-foreground">
                     {t('settings.roles.system')}
@@ -415,7 +435,7 @@ export default function RoleDetailPage() {
                 )}
               </div>
               <p className="text-sm text-muted-foreground">
-                {roleSummary(t, role.memberCount, grantedPermissions.size, grantedApps.size)}
+                {roleSummary(t, role.memberCount, grantedPermissions.size, reachedAppCount)}
               </p>
             </div>
           </div>
@@ -518,8 +538,8 @@ export default function RoleDetailPage() {
                   }
                   renderExtra={(perm, object) => (
                     <label className={cn('flex items-center gap-1.5 text-sm', editable ? 'cursor-pointer' : 'cursor-default')}>
-                      {renderCheckbox(perm, `${extraActionLabel(perm.action, t)} ${object.objectName}`)}
-                      <span className="text-muted-foreground">{extraActionLabel(perm.action, t)}</span>
+                      {renderCheckbox(perm, `${extraPermissionLabel(perm, object, t)} ${object.objectName}`)}
+                      <span className="text-muted-foreground">{extraPermissionLabel(perm, object, t)}</span>
                     </label>
                   )}
                 />

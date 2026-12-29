@@ -12,7 +12,6 @@ import { AlertCircle, Loader2, FileText, ArrowLeft, Download, Check, Plus, Minus
 import NumberFlow from '@number-flow/react';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { Slider } from '@weldsuite/ui/components/slider';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { cn } from '@/lib/utils';
@@ -34,6 +33,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import {
   billedSeats,
   formatPlanPrice,
+  priceFractionDigits,
   hasRunningPlan,
   markInclVat,
   planCharge,
@@ -60,6 +60,8 @@ import { PlanComparisonSections } from './plan-comparison';
 import { useLockedAppsConfirm } from '@/components/billing/use-locked-apps-confirm';
 import { useAvailableApps, useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { AppIcon } from '@/components/app-icon';
+import { CalendarLogoIcon } from '@/components/calendar-logo-icon';
+import { invoiceStatusLabel } from '@/app/settings/billing/status-labels';
 import type { BillingInvoiceResponse } from '@/lib/api/domains/billing';
 import type { PartnerPublicInfo, PartnerTerritoryErrorDetails } from '@weldsuite/app-api-client/schemas/partners';
 import { PartnerContactLinks, PartnerLogo } from '@/components/partner/partner-contact';
@@ -98,36 +100,6 @@ function annualSavingLabel(
     ? fillTemplate(upToTemplate, { percent })
     : t('sweep.settings.billing.savePercent', { percent });
 }
-
-// Monthly email credit options
-const EMAIL_CREDIT_OPTIONS = [
-  { value: 0, label: '0' },
-  { value: 10000, label: '10k' },
-  { value: 25000, label: '25k' },
-  { value: 50000, label: '50k' },
-  { value: 100000, label: '100k' },
-  { value: 250000, label: '250k' },
-  { value: 500000, label: '500k' },
-  { value: 1000000, label: '1M' },
-];
-
-// Price per credit: $0.0012 = 0.12 US cents
-const PRICE_PER_CREDIT_CENTS = 0.12;
-
-/** Currency the email credit rate above is set in. */
-const EMAIL_PRICE_CURRENCY = 'USD';
-
-/**
- * Monthly price of `creditCount` extra emails in `currency` cents. The rate
- * only exists in USD, so for a plan priced in another currency (per-country
- * pricing) there is no amount to show: `null`, and the add-on stays out of
- * the subtotal instead of being labelled in a currency it isn't priced in.
- */
-const getEmailPrice = (_planName: string, creditCount: number, currency: string): number | null => {
-  if (creditCount <= 0) return 0;
-  if (currency !== EMAIL_PRICE_CURRENCY) return null;
-  return Math.round(creditCount * PRICE_PER_CREDIT_CENTS);
-};
 
 /**
  * Mollie's checkout summary below the subtotal (ADR BILL-014, decision 6):
@@ -345,8 +317,6 @@ const CheckoutDialog = memo(function CheckoutDialog({
   processing: boolean;
 }>) {
   const [seatCount, setSeatCount] = useState(1);
-  const [emailCredits, setEmailCredits] = useState(0);
-  const [sliderIndex, setSliderIndex] = useState(0);
   // Monthly first: the smaller commitment. Annual is one click away, with its saving.
   const [checkoutBillingCycle, setCheckoutBillingCycle] = useState<'monthly' | 'annually'>('monthly');
   const t = useTranslations();
@@ -362,8 +332,6 @@ const CheckoutDialog = memo(function CheckoutDialog({
   useEffect(() => {
     if (selectedPlan) {
       setSeatCount(Math.min(Math.max(1, minSeats), selectedPlan.maxMembers ?? Infinity));
-      setEmailCredits(0);
-      setSliderIndex(0);
       setCheckoutBillingCycle('monthly');
     }
   }, [selectedPlan, minSeats]);
@@ -381,20 +349,13 @@ const CheckoutDialog = memo(function CheckoutDialog({
   const monthlyPricePerSeat = selectedPlan.monthlyPrice;
   const annualPricePerSeat = yearlyPriceOf(selectedPlan);
   const pricePerSeat = isBillingAnnual ? annualPricePerSeat : monthlyPricePerSeat;
-  const creditsPriceMonthly = getEmailPrice(selectedPlan.name, emailCredits, currency);
-  let creditsPrice = creditsPriceMonthly;
-  if (creditsPriceMonthly !== null && isBillingAnnual) creditsPrice = creditsPriceMonthly * 12;
   const flat = !!selectedPlan.flatPrice;
   const planPrice = i18n.settings.billing.planPrice;
   const seats = billedSeats(selectedPlan, seatCount);
-  const seatsTotal = pricePerSeat * seats;
-  const subtotal = seatsTotal + (creditsPrice ?? 0);
+  const subtotal = pricePerSeat * seats;
   const orderCycle = orderCycleOf(isBillingAnnual);
   const orderAmount = formatPlanPrice(subtotal, currency);
   const checkoutText = checkoutButtonText(order, orderCycle, orderAmount, t('sweep.settings.billing.checkout.continueToCheckout'));
-  let creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.included');
-  if (creditsPriceMonthly === null) creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.pricedSeparately');
-  else if (creditsPriceMonthly > 0) creditsPriceMonthlyLabel = `${formatPlanPrice(creditsPriceMonthly, currency)}/${t('sweep.settings.billing.month')}`;
 
   return (
     <Dialog open={!!selectedPlan} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -448,62 +409,6 @@ const CheckoutDialog = memo(function CheckoutDialog({
               </div>
 
               <CheckoutSeats plan={selectedPlan} seatCount={seatCount} minSeats={minSeats} onSeatCountChange={setSeatCount} />
-
-              {/* Monthly Emails */}
-              <div className="space-y-2">
-                <Label className="text-sm text-muted-foreground">{t('sweep.settings.billing.checkout.monthlyEmails')}</Label>
-                <div className="p-4 border rounded-lg space-y-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium">{t('sweep.settings.billing.checkout.extraMonthlyEmails')}</p>
-                      <span className="text-sm font-medium">
-                        {creditsPriceMonthlyLabel}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      {t('sweep.settings.billing.checkout.emailsIncludedOnPlan', { count: selectedPlan.emailsPerMonth?.toLocaleString(getIntlLocale(getLocale())) || '1,000', name: selectedPlan.name })}
-                      {emailCredits > 0 && <span className="text-blue-600 dark:text-blue-400"> + {(emailCredits / 1000).toFixed(0)}k/{t('sweep.settings.billing.month')}</span>}
-                    </p>
-                  </div>
-
-                  {/* Slider */}
-                  <div className="space-y-2 pt-2">
-                    <Slider
-                      value={[sliderIndex]}
-                      min={0}
-                      max={EMAIL_CREDIT_OPTIONS.length - 1}
-                      step={1}
-                      onValueChange={(values) => {
-                        setSliderIndex(values[0]);
-                        setEmailCredits(EMAIL_CREDIT_OPTIONS[values[0]].value);
-                      }}
-                    />
-                    <div className="relative h-5 mt-1 mx-[10px]">
-                      {EMAIL_CREDIT_OPTIONS.map((option, index) => {
-                        const totalStops = EMAIL_CREDIT_OPTIONS.length - 1;
-                        const position = (index / totalStops) * 100;
-                        return (
-                          <Button
-                            key={option.value}
-                            type="button"
-                            variant="ghost"
-                            onClick={() => { setSliderIndex(index); setEmailCredits(option.value); }}
-                            className={cn(
-                              "absolute text-xs transition-colors whitespace-nowrap -translate-x-1/2 h-auto p-0",
-                              emailCredits === option.value
-                                ? "text-primary font-medium"
-                                : "text-muted-foreground hover:text-foreground"
-                            )}
-                            style={{ left: `${position}%` }}
-                          >
-                            {option.label}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </ScrollArea>
 
@@ -518,25 +423,8 @@ const CheckoutDialog = memo(function CheckoutDialog({
                     ({t('sweep.settings.billing.checkout.atPricePerCycle', { price: formatPlanPrice(pricePerSeat, currency), cycle: isBillingAnnual ? t('sweep.settings.billing.year') : t('sweep.settings.billing.month') })})
                   </p>
                 </div>
-                <span className="font-medium">{formatPlanPrice(seatsTotal, currency)}</span>
+                <span className="font-medium">{formatPlanPrice(subtotal, currency)}</span>
               </div>
-
-              {/* Email credits line item */}
-              {emailCredits > 0 && (
-                <div className="flex justify-between text-sm">
-                  <div>
-                    <p>{t('sweep.settings.billing.checkout.extraEmailsLine', { count: (emailCredits / 1000).toFixed(0) })}</p>
-                    {creditsPrice !== null && (
-                      <p className="text-muted-foreground text-xs">
-                        ({t('sweep.settings.billing.checkout.atPricePerCycle', { price: formatPlanPrice(creditsPrice, currency), cycle: isBillingAnnual ? t('sweep.settings.billing.year') : t('sweep.settings.billing.month') })})
-                      </p>
-                    )}
-                  </div>
-                  <span className="font-medium">
-                    {creditsPrice === null ? t('sweep.settings.billing.checkout.pricedSeparately') : formatPlanPrice(creditsPrice, currency)}
-                  </span>
-                </div>
-              )}
 
               <Separator />
 
@@ -660,6 +548,7 @@ const plansToShow = (plans: Billing.BillingPlan[] | undefined, currentPlanId: st
 
 function InvoiceStatusBadge({ status }: Readonly<{ status: string }>) {
   const t = useTranslations();
+  const { t: i18n } = useI18n();
   if (status === 'paid' || status === 'succeeded') {
     return (
       <Badge variant="default" className="bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400">
@@ -673,8 +562,7 @@ function InvoiceStatusBadge({ status }: Readonly<{ status: string }>) {
   if (status === 'failed') {
     return <Badge variant="destructive">{t('sweep.settings.billing.status.failed')}</Badge>;
   }
-  return <Badge variant="outline">{status}</Badge>;
-
+  return <Badge variant="outline">{invoiceStatusLabel(status, i18n.settings.billing.invoiceStatuses)}</Badge>;
 }
 
 /**
@@ -697,7 +585,11 @@ function IncludedApps({ plans }: Readonly<{ plans: Billing.BillingPlan[] }>) {
         {included.map((app) => (
           <div key={app.code} className="relative group">
             <div className="w-8 h-8 flex items-center justify-center border rounded-[10px] bg-card hover:border-muted-foreground/30 transition-colors cursor-default">
-              <AppIcon icon={app.code} className="h-4 w-4 object-contain" />
+              {app.code === 'weldcalendar' ? (
+                <CalendarLogoIcon className="h-4 w-4" />
+              ) : (
+                <AppIcon icon={app.code} className="h-4 w-4 object-contain" />
+              )}
             </div>
             {/* Tooltip */}
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-10 pointer-events-none">
@@ -771,32 +663,34 @@ const PLAN_GRID_CLASSES: Record<number, string> = {
   1: 'md:grid-cols-1',
   2: 'md:grid-cols-2',
   3: 'md:grid-cols-2 lg:grid-cols-3',
-  4: 'md:grid-cols-2 lg:grid-cols-4',
+  4: 'md:grid-cols-2 xl:grid-cols-4',
 };
 
 const PLAN_GRID_LINE_MASK = 'linear-gradient(to bottom, transparent, black 5%, black 95%, transparent)';
 
 // Decorative grid lines + corner plus icons around the pricing cards.
 function PlanGridDecorations({ columns }: Readonly<{ columns: number }>) {
+  // From the width where the cards stand in one row (`PLAN_GRID_CLASSES`).
+  const show = columns === 4 ? 'xl:block' : 'lg:block';
   const lines = Array.from({ length: columns - 1 }, (_, index) => planGridLineLeft(index + 1, columns));
   return (
     <>
       {/* Vertical lines around and between packages */}
-      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block -left-2 bg-border/50" style={{ maskImage: PLAN_GRID_LINE_MASK }} />
+      <div className={cn('absolute -top-[9px] -bottom-[9px] w-px hidden -left-2 bg-border/50', show)} style={{ maskImage: PLAN_GRID_LINE_MASK }} />
       {lines.map((left) => (
-        <div key={left} className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block bg-border/50" style={{ left, maskImage: PLAN_GRID_LINE_MASK }} />
+        <div key={left} className={cn('absolute -top-[9px] -bottom-[9px] w-px hidden bg-border/50', show)} style={{ left, maskImage: PLAN_GRID_LINE_MASK }} />
       ))}
-      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block -right-2 bg-border/50" style={{ maskImage: PLAN_GRID_LINE_MASK }} />
+      <div className={cn('absolute -top-[9px] -bottom-[9px] w-px hidden -right-2 bg-border/50', show)} style={{ maskImage: PLAN_GRID_LINE_MASK }} />
 
       {/* Horizontal lines */}
-      <div className="absolute -top-[9px] -left-2 -right-2 h-px hidden lg:block bg-border/50" style={{ maskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)' }} />
-      <div className="absolute -bottom-[9px] -left-2 -right-2 h-px hidden lg:block bg-border/50" style={{ maskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)' }} />
+      <div className={cn('absolute -top-[9px] -left-2 -right-2 h-px hidden bg-border/50', show)} style={{ maskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)' }} />
+      <div className={cn('absolute -bottom-[9px] -left-2 -right-2 h-px hidden bg-border/50', show)} style={{ maskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)' }} />
 
       {/* Corner plus icons */}
-      <Plus className="absolute -top-[9px] -left-2 w-3 h-3 text-border hidden lg:block -translate-x-[calc(50%-0.5px)] -translate-y-1/2 z-10" strokeWidth={3.5} />
-      <Plus className="absolute -top-[9px] -right-2 w-3 h-3 text-border hidden lg:block translate-x-[calc(50%-0.5px)] -translate-y-1/2 z-10" strokeWidth={3.5} />
-      <Plus className="absolute -bottom-[9px] -left-2 w-3 h-3 text-border hidden lg:block -translate-x-[calc(50%-0.5px)] translate-y-[calc(50%-0.5px)] z-10" strokeWidth={3.5} />
-      <Plus className="absolute -bottom-[9px] -right-2 w-3 h-3 text-border hidden lg:block translate-x-[calc(50%-0.5px)] translate-y-[calc(50%-0.5px)] z-10" strokeWidth={3.5} />
+      <Plus className={cn('absolute -top-[9px] -left-2 w-3 h-3 text-border hidden -translate-x-[calc(50%-0.5px)] -translate-y-1/2 z-10', show)} strokeWidth={3.5} />
+      <Plus className={cn('absolute -top-[9px] -right-2 w-3 h-3 text-border hidden translate-x-[calc(50%-0.5px)] -translate-y-1/2 z-10', show)} strokeWidth={3.5} />
+      <Plus className={cn('absolute -bottom-[9px] -left-2 w-3 h-3 text-border hidden -translate-x-[calc(50%-0.5px)] translate-y-[calc(50%-0.5px)] z-10', show)} strokeWidth={3.5} />
+      <Plus className={cn('absolute -bottom-[9px] -right-2 w-3 h-3 text-border hidden translate-x-[calc(50%-0.5px)] translate-y-[calc(50%-0.5px)] z-10', show)} strokeWidth={3.5} />
     </>
   );
 }
@@ -810,6 +704,7 @@ function PlanCardPrice({
 }>) {
   const t = useTranslations();
   const { t: i18n } = useI18n();
+  const cents = isAnnual ? Math.round(yearlyPriceOf(plan) / 12) : plan.monthlyPrice;
   let price: ReactNode;
   if (isFreePlan(plan)) {
     price = i18n.settings.billingComparison.planCard.free;
@@ -818,24 +713,21 @@ function PlanCardPrice({
   } else {
     price = (
       <NumberFlow
-        value={isAnnual
-          ? Math.round(yearlyPriceOf(plan) / 12) / 100
-          : plan.monthlyPrice / 100}
-        format={{ style: 'currency', currency: planCurrency(plan), currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 2 }}
+        value={cents / 100}
+        format={{ style: 'currency', currency: planCurrency(plan), currencyDisplay: 'narrowSymbol', ...priceFractionDigits(cents) }}
         transformTiming={{ duration: 400, easing: 'ease-out' }}
       />
     );
   }
   return (
-    <div className="mb-1">
-      <div className="flex items-center gap-2">
-        <span className="text-3xl font-semibold">{price}</span>
-        {!hasNoPublicPrice(plan) && isAnnual && annualSavingPercent(plan) > 0 && (
-          <span className="text-xs font-medium text-blue-600 bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg dark:bg-blue-950 dark:text-blue-400 dark:border-blue-800">
-            {t('sweep.settings.billing.savePercent', { percent: annualSavingPercent(plan) })}
-          </span>
-        )}
-      </div>
+    <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+      {/* One height for a number and a word, so every card's price sits on the same line. */}
+      <span className={cn('flex h-9 items-center font-semibold', hasNoPublicPrice(plan) ? 'text-xl whitespace-nowrap' : 'text-3xl')}>{price}</span>
+      {!hasNoPublicPrice(plan) && isAnnual && annualSavingPercent(plan) > 0 && (
+        <span className="text-xs font-medium text-blue-600 bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg dark:bg-blue-950 dark:text-blue-400 dark:border-blue-800">
+          {t('sweep.settings.billing.savePercent', { percent: annualSavingPercent(plan) })}
+        </span>
+      )}
     </div>
   );
 }
@@ -874,7 +766,7 @@ function PlanCardCta({
       variant="ghost"
       className={`block w-full text-center px-4 py-2.5 rounded-xl text-sm font-medium transition-colors mt-6 disabled:opacity-50 ${
         plan.highlighted
-          ? 'bg-foreground text-background hover:bg-foreground/90'
+          ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground dark:hover:bg-primary/90'
           : 'bg-card border hover:bg-muted'
       }`}
       disabled={isCurrent || processing || isFreePlan(plan)}
@@ -924,7 +816,9 @@ function PlanPricingCard({
 
   return (
     <div
-      className={`relative p-[18px] rounded-2xl flex flex-col bg-card ${
+      // The rows are the grid's own (subgrid), so prices and feature lists start
+      // at the same height on every card, however many lines a neighbour needs.
+      className={`relative row-span-5 grid grid-rows-subgrid gap-y-0 p-[18px] rounded-2xl bg-card ${
         plan.highlighted
           ? 'border border-blue-200 ring-4 ring-blue-50 dark:border-blue-800 dark:ring-blue-950'
           : 'border'
@@ -935,20 +829,13 @@ function PlanPricingCard({
 
       <PlanCardPrice plan={plan} isAnnual={isAnnual} />
 
-
-      {/* Price subtitle */}
-      <p className="text-sm text-muted-foreground mb-1">
-        {priceSubtitle}
-      </p>
-
-
-      {/* Description */}
-      {plan.description && (
-        <p className="text-sm font-medium mb-[10px]">{plan.description}</p>
-      )}
+      <div className="mb-5">
+        <p className="text-sm text-muted-foreground">{priceSubtitle}</p>
+        {plan.description && <p className="mt-1 text-sm font-medium">{plan.description}</p>}
+      </div>
 
       {/* Features */}
-      <div className="space-y-3 flex-1">
+      <div className="space-y-3">
         {features.map((feature) => (
           <div key={feature} className="flex items-start gap-2">
             <div className="w-5 h-5 rounded-sm bg-muted flex items-center justify-center flex-shrink-0">
@@ -1030,7 +917,7 @@ function ComparisonPlanColumn({
       ) : (
         <Button
           variant={plan.highlighted ? 'default' : 'outline'}
-          className={`mt-4 w-full rounded-lg ${plan.highlighted ? 'bg-foreground hover:bg-foreground/90 text-background' : ''}`}
+          className="mt-4 w-full rounded-lg"
           disabled={isCurrent || processing || isFreePlan(plan)}
           onClick={() => onSelect(plan)}
         >
@@ -1189,7 +1076,7 @@ function PlansView({
       {/* Pricing Header Bar */}
       <PlansHeaderBar plans={plans} isAnnual={isAnnual} onToggleAnnual={onToggleAnnual} annualSavingText={annualSavingText} />
       {billingProvider() === 'mollie' && (
-        <p className="text-xs text-muted-foreground -mt-4">{plansVatNote(plans, i18n.settings.billing)}</p>
+        <p className="text-xs text-muted-foreground -mt-2">{plansVatNote(plans, i18n.settings.billing)}</p>
       )}
 
       {/* Pricing Cards with decorative lines */}

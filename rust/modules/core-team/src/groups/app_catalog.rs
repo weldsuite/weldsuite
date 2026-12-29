@@ -8,6 +8,9 @@
 //!   `packages/core/permissions/src/app-store.ts`; apps on request only also carry the
 //!   workspace's access status. Codes go out as the mobile app's legacy codes
 //!   (`helpdesk`, `mail`) unless `?codes=canonical`.
+//!   `isListed: false` marks a business app in a workspace for private people,
+//!   which the App Store leaves out; it stays in the answer because the same
+//!   list feeds the app picker of a new workspace for work.
 //! - `GET /categories`, `GET /beta`.
 //! - `POST /:code/install`, `DELETE /:code/install`: OWNER/ADMIN of the
 //!   tenant `workspace_members` row. A partner-managed workspace installs only
@@ -148,8 +151,12 @@ async fn statuses_for(
 struct PlanOffer {
     /// The apps the workspace may use; `None` is every app.
     apps: Option<Vec<String>>,
-    /// Only loaded when `apps` lists some, in the order they are shown.
+    /// Only loaded when `apps` lists some or the workspace is `private`, in
+    /// the order they are shown.
     plans: Vec<OfferedPlan>,
+    /// A workspace for private people: the store leaves out the apps that
+    /// none of their plans has.
+    private: bool,
 }
 
 /// A plan on sale: `apps` is what it lists, `None` every app.
@@ -163,18 +170,19 @@ struct OfferedPlan {
 impl PlanOffer {
     async fn load(master: &PgPool, workspace: &str) -> Result<Self, DbErr> {
         let apps = workspace_plan_apps(master, workspace).await?;
-        if apps.is_none() {
-            return Ok(Self::default());
-        }
         let stated: Option<Option<String>> = workspaces::Entity::find_by_id(workspace)
             .select_only()
             .column(workspaces::Column::Audience)
             .into_tuple()
             .one(&orm(master))
             .await?;
+        let stated = stated.flatten().as_deref().and_then(Audience::parse);
+        if apps.is_none() && stated != Some(Audience::Personal) {
+            return Ok(Self::default());
+        }
         let on_plan = load_workspace_plan(master, workspace).await?;
         let own = workspace_audience(
-            stated.flatten().as_deref().and_then(Audience::parse),
+            stated,
             Some(PlanTerms::from_features(Some(&on_plan.features)).audience),
         );
         // Free is no longer offered (ADR BILL-020), and a plan sold to private
@@ -202,7 +210,11 @@ impl PlanOffer {
                 apps: features.as_ref().and_then(plan_stated_apps),
             })
             .collect();
-        Ok(Self { apps, plans })
+        Ok(Self {
+            apps,
+            plans,
+            private: own == Audience::Personal,
+        })
     }
 
     fn includes(&self, code: &str) -> bool {
@@ -226,13 +238,35 @@ impl PlanOffer {
             )
     }
 
-    /// `includedInPlan` on a catalog item, and `availableFrom` when not.
-    fn describe(&self, item: &mut Value, code: &str) {
-        let included = self.includes(code);
+    /// Whether the App Store shows the app. Always to a company; to private
+    /// people only an app their plan or another private plan has, or one they
+    /// installed or asked for before. An app on request only counts as in
+    /// every plan ([`workspace_plan_apps`]), so `asked` decides for it.
+    fn lists(&self, app: &StoreApp, installed: bool, asked: bool) -> bool {
+        if !self.private || installed || asked {
+            return true;
+        }
+        let own = match &self.apps {
+            Some(apps) => !app.requires_approval && includes_app(apps, &app.code),
+            // On no plan yet: what the plans on sale have, if there are any.
+            None => self.plans.is_empty(),
+        };
+        own || !self.available_from(&app.code).is_null()
+    }
+
+    /// `includedInPlan` and `isListed` on a catalog item, and `availableFrom`
+    /// when the plan leaves the app out.
+    fn describe(&self, item: &mut Value, app: &StoreApp) {
+        let included = self.includes(&app.code);
         item["includedInPlan"] = json!(included);
         if !included {
-            item["availableFrom"] = self.available_from(code);
+            item["availableFrom"] = self.available_from(&app.code);
         }
+        let installed = item["isInstalled"] == json!(true);
+        let asked = item["accessStatus"]
+            .as_str()
+            .is_some_and(|status| status != "none");
+        item["isListed"] = json!(self.lists(app, installed, asked));
     }
 }
 
@@ -313,7 +347,7 @@ async fn list(
                     statuses.as_ref(),
                     query.as_deref(),
                 );
-                offer.describe(&mut item, &app.code);
+                offer.describe(&mut item, app);
                 item
             })
             .collect();
@@ -400,7 +434,7 @@ async fn detail(
         );
         PlanOffer::load(&master, &caller.workspace_id)
             .await?
-            .describe(&mut item, &app.code);
+            .describe(&mut item, app);
         item["installation"] = installation.unwrap_or(Value::Null);
         Ok(Some(item))
     }
@@ -1236,23 +1270,67 @@ mod tests {
                 plan("business", "Business", list(&["weldmail", "weldcrm"])),
                 plan("enterprise", "Enterprise", None),
             ],
+            private: false,
         };
         let described = |code: &str| {
             let mut item = json!({});
-            offer.describe(&mut item, code);
+            offer.describe(&mut item, store_app(code).expect(code));
             item
         };
-        assert_eq!(described("weldmail"), json!({ "includedInPlan": true }));
+        assert_eq!(
+            described("weldmail"),
+            json!({ "includedInPlan": true, "isListed": true })
+        );
         assert_eq!(
             described("weldcrm"),
             json!({
                 "includedInPlan": false,
                 "availableFrom": { "slug": "business", "name": "Business" },
+                "isListed": true,
             })
         );
         assert_eq!(described("social")["availableFrom"]["slug"], "enterprise");
         // A plan without a list has every app.
         assert!(PlanOffer::default().includes("social"));
+    }
+
+    #[test]
+    fn private_people_are_not_shown_the_business_apps() {
+        let list = |apps: &[&str]| -> Option<Vec<String>> {
+            Some(apps.iter().map(|app| (*app).to_owned()).collect())
+        };
+        let personal = || OfferedPlan {
+            slug: "personal".to_owned(),
+            name: "Personal".to_owned(),
+            apps: list(&["weldmail", "weldagent"]),
+        };
+        // As `workspace_plan_apps` answers it for the free plan: an app on
+        // request only is always among them.
+        let free = PlanOffer {
+            apps: list(&["weldmail", "weldreach"]),
+            plans: vec![personal()],
+            private: true,
+        };
+        let app = |code: &str| store_app(code).expect(code);
+        let lists = |offer: &PlanOffer, code: &str| offer.lists(app(code), false, false);
+        assert!(lists(&free, "weldmail"));
+        assert!(lists(&free, "weldagent"), "in a higher private plan");
+        for code in ["weldcrm", "weldhr", "weldreach"] {
+            assert!(!lists(&free, code), "{code}");
+        }
+        // Installed before, or asked for: it has to be found to be removed.
+        assert!(free.lists(app("weldcrm"), true, false));
+        assert!(free.lists(app("weldreach"), false, true));
+
+        let no_plan = PlanOffer { apps: None, ..free };
+        assert!(lists(&no_plan, "weldagent"));
+        assert!(!lists(&no_plan, "weldcrm"));
+
+        let company = PlanOffer {
+            private: false,
+            ..no_plan
+        };
+        assert!(lists(&company, "weldcrm"));
     }
 
     #[test]

@@ -120,7 +120,12 @@
     "empty": "Mitte nuntium ut incipias",
     "creditsEmpty": "Spatium operis tuum credita AI exhausit. In interrete adde ut colloquium pergas.",
     "aiUnavailable": "AI in hoc servitore nunc praesto non est.",
-    "topUp": "Spectare creditos"
+    "topUp": "Spectare creditos",
+    "report": "Hoc responsum nuntiare",
+    "reportMessage": "WeldSuite hoc responsum et ea quae infra scribis accipit. Cetera colloquii non mittuntur.",
+    "reportPlaceholder": "Quid in eo pravum est? (ad libitum)",
+    "reportSend": "Nuntium mittere",
+    "reportSent": "Gratias. Hoc responsum inspiciemus."
   },
   "visuals": {
     "kinds": {

@@ -419,8 +419,8 @@ async fn create(
         let email = data.email.clone().unwrap_or_default();
         let members = data.member_account_ids.clone().unwrap_or_default();
         assert_members_exist(&caller, &members).await?;
-        if let Some(private) = MailLimits::load(&state, &caller).await? {
-            private.room_for_address(&caller).await?;
+        if let Some(limits) = MailLimits::load(&state, &caller).await? {
+            limits.room_for_address(&caller).await?;
         }
         let master = master_db(&state, &caller)?;
         let dns = assert_address_usable(&state, &caller, &master, &email, None).await?;

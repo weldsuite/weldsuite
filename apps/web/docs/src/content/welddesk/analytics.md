@@ -28,7 +28,7 @@ Below the numbers:
 - Charts of **Conversations** (new and resolved), **Response and resolution times**, and conversations **By channel** and **By priority**.
 - Tables per agent and per team, with their new and resolved conversations, response and resolution times and CSAT.
 
-Days are counted in UTC. Response and resolution times are calendar time; SLA achievement counts the operational hours of each SLA policy.
+Days are counted in your workspace's time zone, which you set in [Business Settings](/settings/workspace-details). Response and resolution times are calendar time; SLA achievement counts the operational hours of each SLA policy.
 
 ---
 
@@ -49,7 +49,7 @@ The **Phone** report shows how your team handles calls over a period:
 
 - **Calls offered**, **Answered**, **Missed**, **Abandoned** and **Voicemail**, with the answer rate.
 - Wait times, time to abandon and handle times, as averages and medians, and the **Longest wait**.
-- Calls per day, week or month, and **Calls by hour of day** (in UTC).
+- Calls per day, week or month, and **Calls by hour of day** (in your workspace's time zone).
 - Tables **Per agent** and **Per team**.
 
 Calls only show up once a phone number rings your agents. See [Phone channel](/welddesk/phone-channel).
@@ -66,7 +66,7 @@ Build your own dashboards from charts.
 4. Choose a chart type, then what it shows: the **Entity** (**Tickets**, **Customers**, **Agents**, **Response Time** or **Satisfaction**), the **Metric**, the **Period** and how to **Group By**.
 5. Give the chart a title, set its colours and other appearance options, and click **Add Chart**.
 
-To arrange the charts, click **Edit**, drag and resize them, and click **Save Layout**.
+To arrange the charts, click **Edit**, drag and resize them, and click **Save Layout**. To put them in even rows, click **1**, **2**, **3** or **4** for the number of charts per row; **Custom** brings your own layout back.
 
 ---
 
@@ -94,7 +94,7 @@ The list shows each schedule's next and last run. Use the menu on a schedule to 
 
 The BI connector lets you read your helpdesk data in Power BI or Excel. It is a read-only OData feed. When your workspace offers it, you find it under **Settings** → **Apps** → **WeldDesk** → **BI connector**.
 
-1. Create an API key under **Settings** → **API Keys**, with the **Reports (BI connector)** permission. That key can read helpdesk data and nothing else.
+1. Create an API key under **Settings** → **API keys**, with the **Reports (BI connector)** permission. That key can read helpdesk data and nothing else.
 2. Copy the **OData feed URL** from the **BI connector** page.
 3. In Power BI Desktop, choose **Get data** → **OData feed**. In Excel, open the **Data** tab and choose **Get Data** → **From Other Sources** → **From OData Feed**.
 4. Paste the feed URL and choose **OK**.

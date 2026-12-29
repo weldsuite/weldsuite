@@ -3,9 +3,11 @@ import * as React from "react"
 import { useTranslations } from '@weldsuite/i18n/client'
 import { useI18n } from '@/lib/i18n/provider'
 import { Plus, Copy, Trash2, Check, AlertCircle, Pencil, EllipsisVertical } from "lucide-react"
+import { useConfirmDialog } from "@weldsuite/ui/components/confirm-dialog"
 import { Button } from "@weldsuite/ui/components/button"
 import { FilterPills, type ActiveFilter, type FilterConfig } from "@/components/entity-list"
 import { cn } from "@/lib/utils"
+import { formatDateTimeNow } from "@/lib/i18n/date-time"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@weldsuite/ui/components/table"
 import {
   Dialog,
@@ -329,7 +331,7 @@ function PermissionScopeCell({
           onCheckedChange={() => onToggleScope(scope.id)}
         />
       ) : (
-        <span className="text-muted-foreground/40" title={t('sweep.settings.apiKeys.notAvailable')}>—</span>
+        <span className="text-muted-foreground" title={t('sweep.settings.apiKeys.notAvailable')}>—</span>
       )}
     </td>
   );
@@ -442,6 +444,7 @@ export function ApiKeysSection() {
   const { data: apiKeysData, isLoading: loading } = useWorkspaceApiKeys()
   const createMutation = useCreateWorkspaceApiKey()
   const revokeMutation = useRevokeWorkspaceApiKey()
+  const { confirm, confirmDialog } = useConfirmDialog()
   const updateMutation = useUpdateWorkspaceApiKey()
   const apiKeys = (apiKeysData?.data as WorkspaceApiKey[]) ?? []
 
@@ -588,9 +591,13 @@ export function ApiKeysSection() {
 
   // Revoke API key
   const handleRevokeKey = async (id: string, name: string) => {
-    if (!confirm(t('sweep.settings.apiKeys.confirmRevoke', { name }))) {
-      return
-    }
+    const confirmed = await confirm({
+      title: t('sweep.settings.apiKeys.delete'),
+      description: t('sweep.settings.apiKeys.confirmRevoke', { name }),
+      confirmLabel: t('common.actions.delete'),
+      variant: 'destructive',
+    })
+    if (!confirmed) return
 
     try {
       setError(null)
@@ -613,17 +620,7 @@ export function ApiKeysSection() {
   }
 
   // Format date with time — omit year when it matches the current year
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    const isCurrentYear = date.getFullYear() === new Date().getFullYear()
-    return date.toLocaleString("en-US", {
-      ...(isCurrentYear ? {} : { year: "numeric" }),
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    })
-  }
+  const formatDate = (dateString: string) => formatDateTimeNow(new Date(dateString))
 
   // Format last used with exact date and time
   const formatLastUsed = (dateString?: string) => {
@@ -971,6 +968,7 @@ export function ApiKeysSection() {
           </AlertDescription>
         </Alert>
       </div>
+      {confirmDialog}
     </div>
   )
 }

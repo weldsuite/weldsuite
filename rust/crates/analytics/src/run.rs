@@ -74,6 +74,15 @@ fn nothing(spec: &MetricSpec, grouping: &Grouping, buckets: Option<&Buckets>) ->
     }
 }
 
+/// A computed metric, or `None` for one the caller may not see.
+fn visible(computed: Result<Computed, AnalyticsError>) -> Result<Option<Computed>, AnalyticsError> {
+    match computed {
+        Ok(computed) => Ok(Some(computed)),
+        Err(AnalyticsError::Forbidden) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// Times a metric, records it and logs it when slow or failed.
 async fn timed(
     spec: &'static MetricSpec,
@@ -315,13 +324,25 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
     }
 
     /// `GET …/overview`: the app's overview page in one answer. A metric
-    /// that fails fails the answer.
+    /// that fails fails the answer; one the caller may not see
+    /// ([`AnalyticsError::Forbidden`]) is left out of it.
     pub async fn overview(
         &self,
         run: &Run<'_, Ctx>,
         layout: &OverviewLayout,
     ) -> Result<OverviewResponse, AnalyticsError> {
-        let no_filters = BTreeMap::new();
+        self.filtered_overview(run, layout, &BTreeMap::new()).await
+    }
+
+    /// [`Catalogue::overview`] with every number narrowed by `filters`
+    /// (`ownerId`). Each metric of the layout must take each filter, so no
+    /// number of the page stays unfiltered unnoticed.
+    pub async fn filtered_overview(
+        &self,
+        run: &Run<'_, Ctx>,
+        layout: &OverviewLayout,
+        filters: &BTreeMap<String, String>,
+    ) -> Result<OverviewResponse, AnalyticsError> {
         let mut charted: BTreeMap<&str, Computed> = BTreeMap::new();
         let mut series = Vec::with_capacity(layout.series.len());
         for id in layout.series {
@@ -332,15 +353,19 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
                     group_by: run.window.bucket.as_str().to_owned(),
                 }
             })?;
-            let computed = self
-                .compute(
+            let Some(computed) = visible(
+                self.compute(
                     run,
                     metric,
                     &Grouping::Bucket(bucket),
                     DEFAULT_LIMIT,
-                    &no_filters,
+                    filters,
                 )
-                .await?;
+                .await,
+            )?
+            else {
+                continue;
+            };
             series.extend(computed.series());
             charted.insert(*id, computed);
         }
@@ -351,36 +376,38 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
                 kpis.push(computed.kpi());
                 continue;
             }
-            let computed = self
-                .compute(
+            let computed = visible(
+                self.compute(
                     run,
                     self.metric(id)?,
                     &Grouping::Total,
                     DEFAULT_LIMIT,
-                    &no_filters,
+                    filters,
                 )
-                .await?;
-            kpis.push(computed.kpi());
+                .await,
+            )?;
+            kpis.extend(computed.map(|computed| computed.kpi()));
         }
         let mut breakdowns = Vec::with_capacity(layout.breakdowns.len());
         for (id, dimension) in layout.breakdowns {
-            let computed = self
-                .compute(
+            let computed = visible(
+                self.compute(
                     run,
                     self.metric(id)?,
                     &Grouping::Dimension((*dimension).to_owned()),
                     layout.breakdown_limit.clamp(1, MAX_LIMIT),
-                    &no_filters,
+                    filters,
                 )
-                .await?;
-            breakdowns.push(computed.breakdown(dimension));
+                .await,
+            )?;
+            breakdowns.extend(computed.map(|computed| computed.breakdown(dimension)));
         }
-        let used = layout
-            .kpis
+        let used: Vec<&str> = kpis
             .iter()
-            .chain(layout.series)
-            .chain(layout.breakdowns.iter().map(|(id, _)| id))
-            .copied();
+            .map(|kpi| kpi.metric)
+            .chain(series.iter().map(|series: &Series| series.metric))
+            .chain(breakdowns.iter().map(|breakdown| breakdown.metric))
+            .collect();
         Ok(OverviewResponse {
             app: self.app().code,
             as_of: run.window.now.to_string(),
@@ -420,7 +447,8 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
     }
 
     /// `POST …/metrics`: each metric asked, with its own error when it
-    /// fails, so one bad entry doesn't lose the others.
+    /// fails, so one bad entry doesn't lose the others. A headline the
+    /// caller may not see is left out: they never named it.
     pub async fn metrics(
         &self,
         run: &Run<'_, Ctx>,
@@ -428,19 +456,20 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
     ) -> Result<MetricsResponse, AnalyticsError> {
         request.check()?;
         let asks = request.asks(self.headlines().map(|spec| spec.id));
+        let named = |id: &str| request.metrics.iter().any(|ask| ask.id == id);
         let mut results = Vec::with_capacity(asks.len());
         for ask in &asks {
-            results.push(
-                self.answer(run, ask)
-                    .await
-                    .unwrap_or_else(|error| MetricResult::failed(ask.id.clone(), &error)),
-            );
+            match self.answer(run, ask).await {
+                Ok(result) => results.push(result),
+                Err(AnalyticsError::Forbidden) if !named(&ask.id) => {}
+                Err(error) => results.push(MetricResult::failed(ask.id.clone(), &error)),
+            }
         }
         Ok(MetricsResponse {
             app: self.app().code,
             as_of: run.window.now.to_string(),
             range: RangeInfo::of(run.window),
-            metrics: self.json_of(asks.iter().map(|ask| ask.id.as_str())),
+            metrics: self.json_of(results.iter().map(|result| result.id.as_str())),
             results,
         })
     }
@@ -848,6 +877,39 @@ mod tests {
             answer.results[0].error.as_ref().map(|e| e.code),
             Some("PLAN_REQUIRED")
         );
+    }
+
+    #[test]
+    fn a_filtered_overview_narrows_its_numbers_or_is_refused() {
+        let catalogue = catalogue();
+        let window = window_of("last_7_days");
+        let (plan, scope) = (plan(None), scope(RowAccess::All));
+        let deals = Deals {
+            asked: Mutex::new(Vec::new()),
+        };
+        let run = Run {
+            ctx: &deals,
+            scope: &scope,
+            window: &window,
+            plan: &plan,
+        };
+        let filters = BTreeMap::from([("pipelineId".to_owned(), "pl_1".to_owned())]);
+        let value_only = OverviewLayout {
+            kpis: &["crm.won_value"],
+            series: &[],
+            breakdowns: &[],
+            breakdown_limit: 2,
+        };
+        let overview = block_on(catalogue.filtered_overview(&run, &value_only, &filters))
+            .expect("an overview");
+        assert_eq!(
+            overview.kpis[0].value,
+            MetricValue::money(MoneyTotals::single("EUR", 100))
+        );
+        // `crm.deals_won` doesn't take the filter.
+        let refused = block_on(catalogue.filtered_overview(&run, &LAYOUT, &filters))
+            .expect_err("a filter one metric doesn't take");
+        assert_eq!(refused.code(), "BAD_FILTER");
     }
 
     #[test]

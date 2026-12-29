@@ -2,10 +2,12 @@ import {
   CardGridSkeleton,
   DashboardPageSkeleton,
   KanbanSkeleton,
+  ListSkeleton,
   PageHeaderSkeleton,
   ScreenSkeleton,
   SettingsSectionSkeleton,
   TableSkeleton,
+  TabsSkeleton,
   ToolbarSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
 import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
@@ -28,6 +30,24 @@ export function CrmTasksSkeleton() {
   );
 }
 
+/** The Inbox's rows, while a view or a filter loads. */
+export function CrmSignalRowsSkeleton() {
+  return <ListSkeleton rows={6} lines={3} />;
+}
+
+/** The Inbox (`/weldcrm/inbox`): title, the views, then the signals. */
+export function CrmInboxSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <div className="space-y-3 px-4 pt-3">
+        <PageHeaderSkeleton actions={0} />
+        <TabsSkeleton count={3} />
+      </div>
+      <CrmSignalRowsSkeleton />
+    </ScreenSkeleton>
+  );
+}
+
 /** Companies, people and a record list: the record grid. */
 export function CrmRecordGridSkeleton() {
   return <EntityGridSkeleton />;
@@ -36,9 +56,9 @@ export function CrmRecordGridSkeleton() {
 /** Company lists (`/weldcrm/companies/lists`): title row, then a grid of list cards. */
 export function CrmCompanyListsSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-5xl space-y-6 p-6">
+    <ScreenSkeleton className="space-y-6 p-6">
       <PageHeaderSkeleton />
-      <CardGridSkeleton count={6} icon={false} lines={1} className="sm:grid-cols-1 md:grid-cols-2" />
+      <CardGridSkeleton count={6} icon={false} lines={1} className="sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
     </ScreenSkeleton>
   );
 }

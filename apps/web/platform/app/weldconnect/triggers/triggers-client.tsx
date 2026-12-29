@@ -218,20 +218,20 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
                     <Badge variant="secondary">{triggers.length}</Badge>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
                     {triggers.map((trigger) => {
                       const TriggerIcon = TRIGGER_ICONS[trigger.category] || Zap;
                       return (
                         <Card key={trigger.id} className="hover:shadow-md transition-shadow">
                           <CardHeader className="pb-3">
                             <div className="flex items-start justify-between">
-                              <div className="flex items-center gap-3">
+                              <div className="flex min-w-0 items-center gap-3">
                                 <div
-                                  className={`p-2 rounded-lg ${getCategoryColor(trigger.category)}`}
+                                  className={`shrink-0 p-2 rounded-lg ${getCategoryColor(trigger.category)}`}
                                 >
                                   <TriggerIcon className="h-5 w-5" />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                   <CardTitle className="text-base">{trigger.name}</CardTitle>
                                   <Badge
                                     variant="outline"
@@ -263,7 +263,7 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
           </TabsContent>
 
           <TabsContent value="schedule" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
               {triggersByCategory.schedule?.map((trigger) => (
                 <Card key={trigger.id} className="hover:shadow-md transition-shadow">
                   <CardHeader>
@@ -322,7 +322,7 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
           </TabsContent>
 
           <TabsContent value="webhook" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
               {triggersByCategory.webhook?.map((trigger) => (
                 <Card key={trigger.id} className="hover:shadow-md transition-shadow">
                   <CardHeader>
@@ -342,7 +342,7 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
           </TabsContent>
 
           <TabsContent value="integration" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
               {(triggersByCategory.integration ?? []).map((trigger) => (
                 <Card key={trigger.id} className="hover:shadow-md transition-shadow">
                   <CardHeader>
@@ -362,7 +362,7 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
           </TabsContent>
 
           <TabsContent value="manual" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
               {(triggersByCategory.manual ?? []).map((trigger) => (
                 <Card key={trigger.id} className="hover:shadow-md transition-shadow">
                   <CardHeader>

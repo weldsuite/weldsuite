@@ -274,10 +274,16 @@
     },
     "kicker": "Användning",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "kampanjmejl",
       "emails": "mejl",
       "form_responses": "formulärsvar",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "signaturförfrågningar",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "arbetsflödeskörningar"
     },
     "near": {

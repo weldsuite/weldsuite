@@ -176,8 +176,8 @@ fn list_scope(
     if let Some(search) = search {
         scope = scope.add(
             Condition::any()
-                .add(mail_accounts::Column::Name.like(search))
-                .add(mail_accounts::Column::Email.like(search)),
+                .add(mail_accounts::Column::Name.ilike(search))
+                .add(mail_accounts::Column::Email.ilike(search)),
         );
     }
     // Any text: one that is no status (or provider) fails as the cast did.
@@ -291,7 +291,9 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
         let limit = limit.unwrap_or(25.0).min(100.0).ceil() as i64;
         let admin = is_admin_or_owner(&caller.db, &caller.user_id).await?;
         let scoped = !(admin && scope.as_deref() == Some("manage"));
-        let search = search.filter(|s| !s.is_empty()).map(|s| format!("%{s}%"));
+        let search = search
+            .filter(|s| !s.is_empty())
+            .map(|s| weldsuite_kit::contains_pattern(&s));
         let status = status.filter(|s| !s.is_empty());
         let provider = provider.filter(|s| !s.is_empty());
         let scope = list_scope(
@@ -757,6 +759,7 @@ pub(crate) async fn ensure_managed_domain(
             "Add {domain} in WeldHost › Domains before creating an email account on it."
         )));
     }
+    super::mail_domains::room_for_own_domain(state, caller).await?;
     let at = utc_timestamp(at);
     let cloudflare = || Set(Some("cloudflare".to_owned()));
     mail_domains::Entity::insert(mail_domains::ActiveModel {
@@ -859,8 +862,9 @@ async fn create(
         let at = OffsetDateTime::now_utc();
         // A plan for private people limits shared mailboxes, so there a new
         // one is shared only when asked.
-        let private = MailLimits::load(&state, &caller).await?;
-        let is_shared = data.flag("isShared").unwrap_or(private.is_none());
+        let limits = MailLimits::load(&state, &caller).await?;
+        let private = limits.as_ref().is_some_and(MailLimits::is_private);
+        let is_shared = data.flag("isShared").unwrap_or(!private);
         let chosen: Option<Vec<String>> = data.json("assignedUserIds").map(|v| strings(&v));
         let assigned = if is_shared || caller.user_id.is_empty() {
             chosen
@@ -878,13 +882,13 @@ async fn create(
             }
         };
 
-        if let Some(private) = &private {
-            private.room_for_address(&caller).await?;
+        if let Some(limits) = &limits {
+            limits.room_for_address(&caller).await?;
             let access = AccountAccess {
                 is_shared,
                 assigned_user_ids: assigned.clone().unwrap_or_default(),
             };
-            private.room_for_access(&caller, None, &access).await?;
+            limits.room_for_access(&caller, None, &access).await?;
         }
 
         let dns = ensure_managed_domain(&state, &caller, &domain, at).await?;
@@ -1096,9 +1100,9 @@ async fn confirm_wider_access(
             .map_err(MailError::api)?;
     }
     if !is_shared_mailbox(&before)
-        && let Some(private) = MailLimits::load(state, caller).await?
+        && let Some(limits) = MailLimits::load(state, caller).await?
     {
-        private.room_for_access(caller, Some(id), &after).await?;
+        limits.room_for_access(caller, Some(id), &after).await?;
     }
     Ok(())
 }

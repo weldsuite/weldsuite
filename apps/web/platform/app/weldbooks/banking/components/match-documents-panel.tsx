@@ -24,6 +24,7 @@ import { useMatchBankLineToDocuments, useOpenDocumentsForLine } from '@/hooks/qu
 import type { Account } from '@/lib/api/domains/weldbooks';
 import type { MatchDocumentsResult, OpenDocument } from '@/lib/api/domains/weldbooks-banking';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import {
   defaultShare,
   fromCents,
@@ -33,6 +34,7 @@ import {
   type MatchPlan,
   type PlanProblem,
 } from '@/lib/weldbooks/bank-link-math';
+import { typedCents, typedCentsText } from '@/lib/weldbooks/typed-amount';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 
 type Labels = ReturnType<typeof useI18n>['t']['accounting']['bankLinks'];
@@ -52,6 +54,8 @@ interface MatchDocumentsPanelProps {
   readOnly: boolean;
   /** Called with the server's answer, which names a rounding difference it booked on its own. */
   onMatched: (result: MatchDocumentsResult) => void;
+  /** Set where the panel is a form of its own: closes it, and the divider above it goes. */
+  onCancel?: () => void;
 }
 
 /** A refused submit, and the document it is about. */
@@ -207,8 +211,8 @@ function MatchTotals({ plan, gapCents, money }: Readonly<{ plan: MatchPlan; gapC
 function togglePicked(current: Picked[], doc: OpenDocument, on: boolean, paidCents: number): Picked[] {
   if (!on) return current.filter((p) => p.doc.id !== doc.id);
   if (current.some((p) => p.doc.id === doc.id)) return current;
-  const others = current.reduce((sum, p) => sum + (toCents(p.amount) || 0), 0);
-  return [...current, { doc, amount: fromCents(defaultShare(paidCents, others, toCents(doc.openAmount))) }];
+  const others = current.reduce((sum, p) => sum + (typedCents(p.amount) || 0), 0);
+  return [...current, { doc, amount: typedCentsText(defaultShare(paidCents, others, toCents(doc.openAmount))) }];
 }
 
 /** The wording of the gap choice: the legend and the two options. */
@@ -237,6 +241,7 @@ export function MatchDocumentsPanel({
   ledgerAccounts,
   readOnly,
   onMatched,
+  onCancel,
 }: Readonly<MatchDocumentsPanelProps>) {
   const { t } = useI18n();
   const tl = t.accounting.bankLinks;
@@ -301,13 +306,21 @@ export function MatchDocumentsPanel({
 
   const message = problem ? problemMessage(problem, picked, tl) : (match.error as Error | null)?.message;
 
+  const cancelButton = onCancel ? (
+    <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+      {t.weldbooksConnected.processing.category.cancel}
+    </Button>
+  ) : null;
+
   return (
-    <section aria-labelledby={`${ids}-title`} className="space-y-3 border-t pt-3">
+    <section aria-labelledby={`${ids}-title`} className={cn('space-y-3', !onCancel && 'border-t pt-3')}>
       <div>
         <h3 id={`${ids}-title`} className="text-sm font-medium">
           {heading.title}
         </h3>
-        <p className="text-xs text-muted-foreground">{heading.hint}</p>
+        <p className="text-xs text-muted-foreground">
+          {heading.hint} {tl.currencyHint.replace('{currency}', currency)}
+        </p>
       </div>
 
       <search className="space-y-1">
@@ -369,12 +382,17 @@ export function MatchDocumentsPanel({
             </p>
           ) : null}
 
-          <Button type="submit" size="sm" disabled={match.isPending || readOnly}>
-            <Link2 className="mr-1 h-4 w-4" />
-            {tl.matchButton.replace('{count}', String(picked.length))}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" size="sm" disabled={match.isPending || readOnly}>
+              <Link2 className="mr-1 h-4 w-4" />
+              {tl.matchButton.replace('{count}', String(picked.length))}
+            </Button>
+            {cancelButton}
+          </div>
         </form>
-      ) : null}
+      ) : (
+        cancelButton
+      )}
     </section>
   );
 }

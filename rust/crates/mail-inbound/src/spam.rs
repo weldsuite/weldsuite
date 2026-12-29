@@ -88,7 +88,7 @@ const ACCOUNT_ALERT_LEXICON: &[&str] = &[
     "mailbox is vol",
 ];
 
-const FREE_MAIL_DOMAINS: [&str; 46] = [
+pub(crate) const FREE_MAIL_DOMAINS: [&str; 46] = [
     "gmail.com",
     "googlemail.com",
     "outlook.com",
@@ -231,7 +231,7 @@ pub struct SpamScore {
 }
 
 /// `domainOf(email)`.
-fn domain_of(email: &str) -> Option<String> {
+pub(crate) fn domain_of(email: &str) -> Option<String> {
     let at = email.rfind('@')?;
     let domain = email[at + 1..].to_lowercase();
     (!domain.is_empty()).then_some(domain)

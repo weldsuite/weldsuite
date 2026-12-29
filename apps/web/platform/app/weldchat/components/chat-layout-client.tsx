@@ -45,6 +45,13 @@ const CONVERSATION_LIST_WIDTH = 420;
  */
 const LIST_HIDDEN_DURING_CALL_BELOW = '6xl';
 
+/**
+ * An open conversation takes the place of the list when the chat area is
+ * narrower than this container size (56rem), as on a phone: on a tablet the
+ * 420px list would leave it a strip too narrow to read.
+ */
+const LIST_HIDDEN_BELOW = '4xl';
+
 export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>) {
   const t = getTranslations('weldchat');
   const st = useTranslations();
@@ -371,8 +378,8 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
 /**
  * The conversation list beside the chat, as WeldMail's message list sits
  * beside a message, on the pages that are conversations (and the WeldChat
- * home). On a phone the list fills the screen until a conversation is open,
- * and in a narrow window it makes room for a call (see
+ * home). On a phone and a tablet the list fills the screen until a conversation
+ * is open (LIST_HIDDEN_BELOW), and it makes room for a call sooner (see
  * LIST_HIDDEN_DURING_CALL_BELOW).
  */
 function ConversationListFrame({
@@ -387,7 +394,7 @@ function ConversationListFrame({
       list={<ConversationList />}
       listWidth={CONVERSATION_LIST_WIDTH}
       isDetailSelected={hasConversation}
-      listHiddenBelow={isInlineCall ? LIST_HIDDEN_DURING_CALL_BELOW : undefined}
+      listHiddenBelow={isInlineCall ? LIST_HIDDEN_DURING_CALL_BELOW : LIST_HIDDEN_BELOW}
       className="bg-background"
       listClassName="bg-background"
     >

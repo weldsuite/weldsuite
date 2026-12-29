@@ -73,6 +73,8 @@ export interface CatalogAppItem {
   includedInPlan?: boolean;
   /** The first plan on sale that has the app, sent when `includedInPlan` is false. */
   availableFrom?: { slug: string; name: string } | null;
+  /** False for a business app in a workspace for private people: the App Store leaves it out. */
+  isListed?: boolean;
 }
 
 /** Installation metadata attached to GET /:code when installed. */
@@ -111,6 +113,7 @@ export const catalogAppItemSchema = z.object({
   accessStatus: accessStatusOrNone.optional(),
   includedInPlan: z.boolean().optional(),
   availableFrom: z.object({ slug: z.string(), name: z.string() }).nullable().optional(),
+  isListed: z.boolean().optional(),
 });
 
 /** GET /: the catalog, not paginated. */

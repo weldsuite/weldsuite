@@ -34,6 +34,15 @@ import {
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
+/** Shared by the header and the rows. A phone keeps the columns that tell the records apart. */
+const COLUMN_WIDTHS = {
+  name: 'min-w-0 md:min-w-[200px] flex-1',
+  status: 'w-[110px] shrink-0',
+  workflow: 'w-[180px] max-xl:hidden',
+  calls: 'w-[100px] max-md:hidden',
+  created: 'w-[120px] max-md:hidden',
+} as const;
+
 /**
  * A webhook as /api/workflow-webhooks returns it. Webhook URLs come from the
  * workflows themselves: saving a workflow with a Webhook trigger provisions
@@ -82,11 +91,11 @@ export function WebhooksClient({ webhooks, isLoading = false }: Readonly<Webhook
   const [pendingDelete, setPendingDelete] = useState<WebhookView | null>(null);
 
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: wc.columnName, width: 'min-w-[200px] flex-1' },
-    { id: 'status', header: wc.columnStatus, width: 'w-[110px]' },
-    { id: 'workflow', header: wc.columnWorkflow, width: 'w-[180px]' },
-    { id: 'calls', header: wc.columnCalls, width: 'w-[100px]' },
-    { id: 'created', header: wc.columnCreated, width: 'w-[120px]' },
+    { id: 'name', header: wc.columnName, width: COLUMN_WIDTHS.name },
+    { id: 'status', header: wc.columnStatus, width: COLUMN_WIDTHS.status },
+    { id: 'workflow', header: wc.columnWorkflow, width: COLUMN_WIDTHS.workflow },
+    { id: 'calls', header: wc.columnCalls, width: COLUMN_WIDTHS.calls },
+    { id: 'created', header: wc.columnCreated, width: COLUMN_WIDTHS.created },
   ], [wc]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
@@ -161,7 +170,7 @@ export function WebhooksClient({ webhooks, isLoading = false }: Readonly<Webhook
         </ConnectRowMenu>
       }
     >
-      <ConnectRowCell width="min-w-[200px] flex-1">
+      <ConnectRowCell width={COLUMN_WIDTHS.name}>
         <span title={webhook.externalUrl} className="flex min-w-0 items-center gap-2">
           <RowTitle chips={!webhook.isManaged ? <RowChip tone="gray">{wc.notLinked}</RowChip> : undefined}>
             {webhookDisplayName(webhook)}
@@ -169,19 +178,19 @@ export function WebhooksClient({ webhooks, isLoading = false }: Readonly<Webhook
         </span>
       </ConnectRowCell>
 
-      <ConnectRowCell width="w-[110px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.status}>
         <WebhookStatusBadge status={deriveWebhookStatus(webhook)} />
       </ConnectRowCell>
 
-      <ConnectRowCell width="w-[180px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.workflow}>
         <RowText>{webhook.workflowName}</RowText>
       </ConnectRowCell>
 
-      <ConnectRowCell width="w-[100px]">
-        <RowText className="font-mono tabular-nums">{webhook.totalCalls ?? 0}</RowText>
+      <ConnectRowCell width={COLUMN_WIDTHS.calls}>
+        <RowText className="font-mono tabular-nums">{(webhook.totalCalls ?? 0).toLocaleString(getIntlLocale(getLocale()))}</RowText>
       </ConnectRowCell>
 
-      <ConnectRowCell width="w-[120px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.created}>
         <span
           title={webhook.lastCalledAt
             ? wc.lastCalled.replace('{date}', new Date(webhook.lastCalledAt).toLocaleDateString(getIntlLocale(getLocale())))
@@ -218,6 +227,7 @@ export function WebhooksClient({ webhooks, isLoading = false }: Readonly<Webhook
         description: t.weldconnect.webhooks.noWebhooksDescription,
         action: {
           label: wc.goToWorkflows,
+          icon: <WorkflowIcon className="mr-0.5 h-4 w-4" />,
           onClick: () => router.push('/weldconnect/workflows'),
         },
       }}

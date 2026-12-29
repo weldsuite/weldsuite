@@ -1,10 +1,11 @@
-//! What one room is saying: the playing sound and the gather in progress,
-//! advanced one 10 ms frame at a time. Pure and synchronous; the session feeds
+//! What one room is saying and hearing: the playing sound, and the gather or
+//! the converse in progress, advanced one 10 ms frame at a time. Pure and synchronous; the session feeds
 //! it commands, digits and ticks and pushes the frames it fills.
 
 use crate::{
     audio::{FRAME_SAMPLES, Pcm, Playback},
     gather::{Gather, GatherSpec, Step},
+    listen::{Heard, ListenSpec, Listener},
     protocol::GatherReason,
 };
 
@@ -19,6 +20,12 @@ pub(crate) enum Out {
         digits: Option<String>,
         reason: GatherReason,
     },
+    Utterance {
+        command_id: String,
+        /// `None` when the caller said nothing.
+        samples: Option<Vec<i16>>,
+        interrupted: bool,
+    },
 }
 
 #[derive(Debug)]
@@ -29,7 +36,7 @@ enum Playing {
         interrupt_on_digit: bool,
         playback: Playback,
     },
-    /// The prompt of the gather in progress.
+    /// The prompt of the gather or the converse in progress.
     Prompt(Playback),
 }
 
@@ -40,15 +47,24 @@ struct ActiveGather {
     prompt: Option<Pcm>,
 }
 
+#[derive(Debug)]
+struct ActiveConverse {
+    command_id: String,
+    listener: Listener,
+    interrupted: bool,
+}
+
 #[derive(Debug, Default)]
 pub(crate) struct Engine {
     playing: Option<Playing>,
+    /// At most one of the two is there.
     gather: Option<ActiveGather>,
+    converse: Option<ActiveConverse>,
 }
 
 impl Engine {
-    /// Replaces whatever is playing or being gathered (an unfinished gather
-    /// ends without an event).
+    /// Replaces whatever is playing or being listened for (an unfinished gather
+    /// or converse ends without an event).
     pub(crate) fn play(
         &mut self,
         command_id: String,
@@ -57,6 +73,7 @@ impl Engine {
         interrupt_on_digit: bool,
     ) {
         self.gather = None;
+        self.converse = None;
         self.playing = Some(Playing::Command {
             command_id,
             interrupt_on_digit,
@@ -74,6 +91,7 @@ impl Engine {
             has_prompt: prompt.is_some(),
             ..spec
         };
+        self.converse = None;
         self.playing = prompt
             .as_ref()
             .map(|pcm| Playing::Prompt(Playback::new(Pcm::clone(pcm), false)));
@@ -84,14 +102,41 @@ impl Engine {
         });
     }
 
+    /// Speaks the prompt, then hears one utterance of the caller.
+    pub(crate) fn start_converse(
+        &mut self,
+        command_id: String,
+        spec: ListenSpec,
+        prompt: Option<Pcm>,
+    ) {
+        self.gather = None;
+        self.converse = Some(ActiveConverse {
+            command_id,
+            listener: Listener::new(spec, prompt.is_some()),
+            interrupted: false,
+        });
+        self.playing = prompt.map(|pcm| Playing::Prompt(Playback::new(pcm, false)));
+    }
+
     pub(crate) fn stop(&mut self) {
         self.playing = None;
         self.gather = None;
+        self.converse = None;
+    }
+
+    /// 10 ms of the caller. Dropped unless a converse is listening.
+    pub(crate) fn heard(&mut self, frame: &[i16]) -> Vec<Out> {
+        let mut out = Vec::new();
+        if let Some(active) = &mut self.converse {
+            let heard = active.listener.on_audio(frame);
+            self.apply_heard(heard, &mut out);
+        }
+        out
     }
 
     #[cfg(test)]
     pub(crate) fn is_idle(&self) -> bool {
-        self.playing.is_none() && self.gather.is_none()
+        self.playing.is_none() && self.gather.is_none() && self.converse.is_none()
     }
 
     /// A key was pressed.
@@ -134,6 +179,9 @@ impl Engine {
                     if let Some(active) = &mut self.gather {
                         active.state.on_prompt_ended();
                     }
+                    if let Some(active) = &mut self.converse {
+                        active.listener.on_prompt_ended();
+                    }
                 }
                 None => {}
             }
@@ -142,7 +190,33 @@ impl Engine {
             let step = active.state.on_tick();
             self.apply(step, &mut out);
         }
+        if let Some(active) = &mut self.converse {
+            let heard = active.listener.on_tick();
+            self.apply_heard(heard, &mut out);
+        }
         out
+    }
+
+    fn apply_heard(&mut self, heard: Heard, out: &mut Vec<Out>) {
+        let samples = match heard {
+            Heard::Pending => return,
+            Heard::Started => {
+                let cut = self.playing.take().is_some();
+                if let Some(active) = &mut self.converse {
+                    active.interrupted = cut;
+                }
+                return;
+            }
+            Heard::Utterance(samples) => Some(samples),
+            Heard::Silence => None,
+        };
+        if let Some(active) = self.converse.take() {
+            out.push(Out::Utterance {
+                command_id: active.command_id,
+                samples,
+                interrupted: active.interrupted,
+            });
+        }
     }
 
     fn apply(&mut self, step: Step, out: &mut Vec<Out>) {
@@ -173,6 +247,7 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::listen::INPUT_SAMPLES;
 
     fn pcm(samples: usize) -> Pcm {
         vec![5_i16; samples].into()
@@ -311,6 +386,85 @@ mod tests {
         engine.next_frame(&mut frame);
         assert!(frame.iter().all(|s| *s == 0));
         assert_eq!(run(&mut engine, 2).len(), 1);
+    }
+
+    const LISTEN: ListenSpec = ListenSpec {
+        end_silence: 10,
+        max_utterance: 500,
+        no_speech: 20,
+    };
+
+    /// `n` ticks in which the caller is at `level`.
+    fn talk(engine: &mut Engine, level: i16, n: usize) -> Vec<Out> {
+        let mut frame = [0_i16; FRAME_SAMPLES];
+        let caller = [level; INPUT_SAMPLES];
+        (0..n)
+            .flat_map(|_| {
+                let mut out = engine.heard(&caller);
+                out.extend(engine.next_frame(&mut frame));
+                out
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_converse_speaks_and_then_hears_the_caller() {
+        let mut engine = Engine::default();
+        engine.start_converse("v".into(), LISTEN, Some(pcm(FRAME_SAMPLES * 5)));
+        assert_eq!(talk(&mut engine, 0, 10), vec![]);
+        assert_eq!(talk(&mut engine, 4_000, 50), vec![]);
+        let out = talk(&mut engine, 0, 10);
+        assert!(
+            matches!(
+                out.as_slice(),
+                [Out::Utterance { command_id, samples: Some(_), interrupted: false }]
+                    if command_id == "v"
+            ),
+            "{out:?}"
+        );
+        assert!(engine.is_idle());
+    }
+
+    #[test]
+    fn speaking_over_the_prompt_stops_it() {
+        let mut engine = Engine::default();
+        engine.start_converse("v".into(), LISTEN, Some(pcm(FRAME_SAMPLES * 500)));
+        talk(&mut engine, 4_000, 40);
+        let mut frame = [9_i16; FRAME_SAMPLES];
+        engine.next_frame(&mut frame);
+        assert!(frame.iter().all(|s| *s == 0), "the prompt stopped");
+        let out = talk(&mut engine, 0, 10);
+        assert!(matches!(
+            out.as_slice(),
+            [Out::Utterance {
+                interrupted: true,
+                ..
+            }]
+        ));
+    }
+
+    #[test]
+    fn a_caller_who_says_nothing_is_reported() {
+        let mut engine = Engine::default();
+        engine.start_converse("v".into(), LISTEN, None);
+        assert_eq!(
+            run(&mut engine, 20),
+            vec![Out::Utterance {
+                command_id: "v".into(),
+                samples: None,
+                interrupted: false
+            }]
+        );
+    }
+
+    #[test]
+    fn a_new_command_replaces_a_converse_without_an_event() {
+        let mut engine = Engine::default();
+        engine.start_converse("v".into(), LISTEN, None);
+        engine.play("p".into(), pcm(FRAME_SAMPLES * 100), false, false);
+        assert_eq!(talk(&mut engine, 4_000, 90), vec![]);
+        engine.stop();
+        assert!(engine.is_idle());
     }
 
     #[test]

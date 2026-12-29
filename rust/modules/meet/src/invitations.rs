@@ -229,7 +229,7 @@ pub(crate) async fn send_all(
     if attendees.is_empty() {
         return Vec::new();
     }
-    let Some(transport) = batch.bindings.transport.clone() else {
+    let Some(transport) = batch.bindings.system_transport() else {
         return vec![false; attendees.len()];
     };
     let guard = batch

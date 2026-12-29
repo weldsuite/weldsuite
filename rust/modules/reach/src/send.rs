@@ -33,6 +33,7 @@ use weldsuite_reach_domain::engine::tick::{TickDeps, TickResult, run_send_tick};
 use weldsuite_reach_domain::inbox::AccessState;
 use weldsuite_reach_domain::schemas::{WELDREACH_APP_CODE, resolve_limits};
 use weldsuite_reach_domain::smtp::SmtpTransport;
+use weldsuite_reach_domain::unsubscribe::{LinkDomain, WorkspaceLinks};
 use weldsuite_reach_domain::{EventSink, ReachEvent, epoch_ms, from_epoch_ms, iso};
 
 /// The due-index kind (`SEND_DUE_KIND`).
@@ -155,6 +156,8 @@ pub struct SendEngine {
     pub transport: Arc<dyn SmtpTransport>,
     pub events: EntityEventPublisher,
     pub flags: Arc<dyn DynFlagSource>,
+    /// The host of the unsubscribe links; `None` leaves them out.
+    pub link_domain: Option<LinkDomain>,
 }
 
 /// `SendMessageOutcome`.
@@ -266,6 +269,10 @@ pub async fn process_send_message(
         transport: engine.transport.as_ref(),
         events: &events,
         limits: &limits,
+        links: engine.link_domain.as_ref().map(|domain| WorkspaceLinks {
+            domain,
+            workspace_id: &id,
+        }),
         clock,
     })
     .await

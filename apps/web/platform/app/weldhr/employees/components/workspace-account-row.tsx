@@ -40,13 +40,14 @@ import {
 } from '@weldsuite/ui/components/select';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
-import type { HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr';
+import type { HrAvailableMember, HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr';
 import { useObjectPanel } from '@/components/object-panel';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useMemberProfile, useTeamMembers } from '@/hooks/queries/use-team-queries';
 import { useWorkspaceRoles } from '@/hooks/queries/use-settings-queries';
 import { useHrAvailableMembers, useUpdateHrEmployee } from '@/hooks/queries/use-weldhr-queries';
 import { errorMessage } from '../../components/shared';
+import { AvailableMemberPicker, memberName } from './available-member-picker';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
 type InviteAs = 'EMPLOYEE' | 'INTERNAL';
@@ -116,24 +117,22 @@ export function EmployeeWorkspaceAccountRow({
   const canLink = can('employees:update');
 
   const { pendingInvite, refetchPending } = usePendingInvite(employee, canReadTeam && !employee.userId);
-  // Members who are free to link: active INTERNAL / EMPLOYEE, not an employee yet.
-  const { data: availableMembers } = useHrAvailableMembers({ limit: 200 }, { enabled: canLink && !employee.userId });
+  // A member who is free to link (active INTERNAL / EMPLOYEE, not an employee yet) with this employee's email.
+  const { data: emailMatches } = useHrAvailableMembers({ search: employee.email.trim(), limit: 200 }, { enabled: canLink && !employee.userId });
   const { data: rolesResponse } = useWorkspaceRoles(canInvite);
   const roles = rolesResponse?.data ?? [];
 
   const [dialog, setDialog] = useState<'invite' | 'link' | null>(null);
-  const [selectedUserId, setSelectedUserId] = useState<string>('');
+  const [selectedMember, setSelectedMember] = useState<HrAvailableMember | null>(null);
   const [inviteAs, setInviteAs] = useState<InviteAs>('EMPLOYEE');
   const [roleId, setRoleId] = useState<string>('');
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const linkableMembers = useMemo(() => availableMembers ?? [], [availableMembers]);
-
   const emailMatch = useMemo(() => {
     const email = employee.email.trim().toLowerCase();
-    return linkableMembers.find((m) => (m.email ?? '').toLowerCase() === email) ?? null;
-  }, [linkableMembers, employee.email]);
+    return (emailMatches ?? []).find((m) => (m.email ?? '').toLowerCase() === email) ?? null;
+  }, [emailMatches, employee.email]);
 
   function openInvite() {
     setFailure(null);
@@ -144,7 +143,7 @@ export function EmployeeWorkspaceAccountRow({
 
   function openLink() {
     setFailure(null);
-    setSelectedUserId(emailMatch?.userId ?? '');
+    setSelectedMember(emailMatch);
     setDialog('link');
   }
 
@@ -170,14 +169,14 @@ export function EmployeeWorkspaceAccountRow({
   }
 
   async function linkMember() {
-    if (!selectedUserId) {
+    if (!selectedMember) {
       setFailure(t('weldhr.employees.workspace.linkRequired'));
       return;
     }
     setPending(true);
     setFailure(null);
     try {
-      await updateEmployee.mutateAsync({ id: employee.id, userId: selectedUserId });
+      await updateEmployee.mutateAsync({ id: employee.id, userId: selectedMember.userId });
       toast.success(t('weldhr.employees.workspace.linkSuccess'));
       setDialog(null);
     } catch (err) {
@@ -205,7 +204,7 @@ export function EmployeeWorkspaceAccountRow({
             className={`${VALUE_BOX} cursor-pointer transition-colors hover:border-border data-[state=open]:border-border`}
             title={t('weldhr.employees.workspace.notLinked')}
           >
-            <span className="text-muted-foreground/70">{t('weldhr.employees.workspace.notLinkedShort')}</span>
+            <span className="text-muted-foreground">{t('weldhr.employees.workspace.notLinkedShort')}</span>
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -317,33 +316,25 @@ export function EmployeeWorkspaceAccountRow({
               {emailMatch && (
                 <p className="text-xs text-muted-foreground">
                   {t('weldhr.employees.workspace.emailMatchHint', {
-                    name: emailMatch.name || memberEmail(emailMatch) || emailMatch.userId,
+                    name: memberName(emailMatch),
                   })}
                 </p>
               )}
               <div className="space-y-2">
-                <Label>{t('weldhr.employees.create.teamMember')}</Label>
-                <Select value={selectedUserId || '__none'} onValueChange={(v) => setSelectedUserId(v === '__none' ? '' : v)}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={t('weldhr.employees.create.teamMemberPlaceholder')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none">{t('weldhr.employees.create.teamMemberPlaceholder')}</SelectItem>
-                    {linkableMembers.map((member) => (
-                      <SelectItem key={member.userId} value={member.userId}>
-                        {member.name || memberEmail(member) || member.userId}
-                        {memberEmail(member) ? ` · ${memberEmail(member)}` : ''}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="link-employee-member">{t('weldhr.employees.create.teamMember')}</Label>
+                <AvailableMemberPicker
+                  id="link-employee-member"
+                  value={selectedMember}
+                  onChange={setSelectedMember}
+                  placeholder={t('weldhr.employees.create.teamMemberPlaceholder')}
+                />
               </div>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialog(null)} disabled={pending}>
                 {t('weldhr.common.cancel')}
               </Button>
-              <Button type="button" onClick={() => void linkMember()} disabled={pending || !selectedUserId}>
+              <Button type="button" onClick={() => void linkMember()} disabled={pending || !selectedMember}>
                 {pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Link2 className="mr-1.5 h-4 w-4" />}
                 {t('weldhr.employees.workspace.linkSubmit')}
               </Button>

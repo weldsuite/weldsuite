@@ -140,6 +140,7 @@ pub(crate) const MASTER: &[MasterTable] = &[
     rows("credit_transactions", Workspace),
     skip("database_pool", INSTALL),
     rows("digest_schedules", Workspace),
+    rows("domain_forwards", Workspace),
     skip("domain_pricing", PRICES),
     rows("drive_link_registry", Workspace),
     skip("enterprise_inquiries", "WeldSuite's own sales inquiries"),
@@ -149,6 +150,10 @@ pub(crate) const MASTER: &[MasterTable] = &[
     rows("form_invitation_registry", WorkspaceOrOrg),
     rows("form_link_registry", WorkspaceOrOrg),
     rows("forms_custom_domains", Workspace),
+    skip(
+        "free_phone_numbers",
+        "accounts at the install's own identity provider, hashed with its own key",
+    ),
     rows("helpcenter_domain_registry", Workspace),
     skip("iceberg_namespace_properties", LAKEHOUSE),
     skip("iceberg_tables", LAKEHOUSE),

@@ -31,11 +31,10 @@ import {
   useUpdateInvoice,
   useAccountingCustomer,
   useAccountingCustomers,
-  useAccountingTaxRates,
 } from '@/hooks/queries/use-accounting-queries';
 import { QuickAddContactDialog } from '@/app/weldbooks/customers/components/quick-add-contact-dialog';
 import { useInvoiceTemplates } from '@/hooks/queries/use-invoice-template-queries';
-import type { InvoiceDetail } from '@/lib/api/domains/weldbooks';
+import type { Customer, InvoiceDetail } from '@/lib/api/domains/weldbooks';
 import type { InvoiceWithTax, TaxDocumentKind, TaxUse } from '@/lib/api/domains/weldbooks-sales-tax-preview';
 import { type FormSection, type SummaryField } from '@/components/entity-overview';
 import { toPostalAddressFormValue, type PostalAddress } from '@/components/address/postal-address';
@@ -54,8 +53,8 @@ import {
   toTaxFormLine,
   type SalesTaxLineValues,
 } from '@/lib/weldbooks/document-tax-form';
-import { NO_TAX_RATE } from '@/lib/weldbooks/document-tax';
-import { defaultTaxRateId, taxRateLabel, taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
+import { storedLineRate } from '@/lib/weldbooks/document-tax';
+import { isEuCountry } from '@/lib/weldbooks/contact-id-labels';
 import { ContactPicker } from '@/components/accounting/contact-picker';
 import { DocumentCurrencyFields } from '@/components/accounting/document-currency-fields';
 import { isValidHsnSac } from '@/lib/weldbooks/gst';
@@ -77,8 +76,13 @@ import {
 } from '@/lib/weldbooks/br-fiscal';
 import { productTaxCode } from '@/lib/weldbooks/tax-codes';
 import type { ProductOption } from '@/hooks/queries/use-weldbooks-tax-preview';
+import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { InvoiceAddressSection } from './invoice-address-section';
 import { InvoiceEditorLayout } from './invoice-editor-layout';
+import { KorNotice } from './kor-notice';
+import { OssNotice } from './oss-notice';
+import { useLineTaxRates } from './use-line-tax-rates';
+import { LineTaxRateSelect } from './line-tax-rate-select';
 import { InvoicePreview } from './invoice-preview';
 import { AddressNeededNotice, DocumentTaxPanel } from './document-tax-panel';
 import { InvoiceLineExtras } from './invoice-line-extras';
@@ -110,15 +114,23 @@ const addressSchema = z.object({
 
 function createInvoiceFormSchema(
   st: (key: string) => string,
+  lineMessages: { quantityRequired: string; unitPriceRequired: string; dueBeforeIssue: string },
   overrideMessages: { reasonRequired: string; amountInvalid: string; hsnInvalid: string },
   brMessages: { line: BrLineMessages; document: BrDocumentMessages },
+  /** A credit note has no due date to check. */
+  isCreditMemo: boolean,
 ) {
   const lineItemSchema = z
     .object({
+      /** The stored line, when a draft is edited. */
+      id: z.string().default(''),
       description: z.string().min(1, st('sweep.weldbooks.invoiceDialog.descriptionRequired')),
       // Negative quantities are allowed (corrections, discount lines): they carry negative tax.
-      quantity: z.coerce.number<number>().default(1),
-      unitPrice: z.coerce.number<number>().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(0),
+      quantity: z.coerce.number<number>(lineMessages.quantityRequired).default(1),
+      unitPrice: z.coerce
+        .number<number>(lineMessages.unitPriceRequired)
+        .min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero'))
+        .default(0),
       taxRateId: z.string().nullable().optional(),
       accountId: z.string().nullable().optional(),
       unit: z.string().optional().default(''),
@@ -163,7 +175,12 @@ function createInvoiceFormSchema(
     marketplaceFacilitated: z.boolean().default(false),
     items: z.array(lineItemSchema).min(1, st('sweep.weldbooks.invoiceDialog.atLeastOneLineItem')),
     })
-    .superRefine(brDocumentChecks(brMessages.document));
+    .superRefine(brDocumentChecks(brMessages.document))
+    .superRefine((values, ctx) => {
+      if (!isCreditMemo && values.issueDate && values.dueDate && values.dueDate < values.issueDate) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['dueDate'], message: lineMessages.dueBeforeIssue });
+      }
+    });
 }
 
 type InvoiceFormValues = z.infer<ReturnType<typeof createInvoiceFormSchema>>;
@@ -172,6 +189,7 @@ type InvoiceFormValues = z.infer<ReturnType<typeof createInvoiceFormSchema>>;
 const DEFAULT_TEMPLATE = '__default__';
 
 const emptyLine = {
+  id: '',
   description: '',
   quantity: 1,
   unitPrice: 0,
@@ -332,42 +350,6 @@ function productLinePatch(current: { description?: string; unitPrice?: number },
   };
 }
 
-/** The tax rate choice of a line; "no tax" is its own option and stored as null. */
-function LineTaxRateSelect({
-  id,
-  label,
-  noTaxLabel,
-  value,
-  onChange,
-  taxRates,
-}: Readonly<{
-  id: string;
-  label: string;
-  noTaxLabel: string;
-  value: string | null | undefined;
-  onChange: (next: string | null) => void;
-  taxRates: ReturnType<typeof taxRatesFor>;
-}>) {
-  return (
-    <div className="space-y-2 md:col-span-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Select value={value ?? NO_TAX_RATE} onValueChange={(val) => onChange(val === NO_TAX_RATE ? null : val)}>
-        <SelectTrigger id={id} className="shadow-none">
-          <SelectValue placeholder={noTaxLabel} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={NO_TAX_RATE}>{noTaxLabel}</SelectItem>
-          {taxRates.map((tr) => (
-            <SelectItem key={tr.id} value={tr.id}>
-              {taxRateLabel(tr)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
-}
-
 /** The HSN / SAC code of a line (India GST), with its format help or the problem with what was typed. */
 function LineHsnSacField({
   id,
@@ -451,9 +433,13 @@ function textWhen(condition: boolean, whenTrue: string, otherwise: string): stri
 }
 
 /** The problem with a field, under it; nothing when there is none. */
-function FormFieldError({ message }: Readonly<{ message: string | undefined }>) {
+function FormFieldError({ id, message }: Readonly<{ id?: string; message: string | undefined }>) {
   if (!message) return null;
-  return <p className="text-sm text-destructive">{message}</p>;
+  return (
+    <p id={id} className="text-sm text-destructive">
+      {message}
+    </p>
+  );
 }
 
 /** A date input with its label and problem. */
@@ -466,8 +452,15 @@ function FormDateField({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type="date" className="shadow-none" {...registration} />
-      <FormFieldError message={error} />
+      <Input
+        id={id}
+        type="date"
+        className="shadow-none"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        {...registration}
+      />
+      <FormFieldError id={`${id}-error`} message={error} />
     </div>
   );
 }
@@ -497,9 +490,9 @@ function CustomerSelectField({
     <div className="space-y-2">
       <Label htmlFor="contactId">{tf.customer}</Label>
       {noCustomers ? (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border px-3 py-1.5">
+        <div className="flex items-center justify-between gap-3 min-h-9 rounded-md border border-dashed border-border pr-1 pl-3">
           <span className="text-sm text-muted-foreground">{t.accounting.contacts.noCustomersYet}</span>
-          <Button type="button" variant="outline" size="sm" className="shadow-none" onClick={onAddCustomer}>
+          <Button type="button" variant="outline" size="sm" className="h-7 shadow-none" onClick={onAddCustomer}>
             {t.accounting.contacts.addCustomerTitle}
           </Button>
         </div>
@@ -524,10 +517,11 @@ type StoredInvoiceItem = NonNullable<InvoiceWithTax['items']>[number];
 /** A stored invoice line as form values. */
 function storedLineValues(item: StoredInvoiceItem) {
   return {
+    id: item.id,
     description: item.description ?? '',
     quantity: Number.parseFloat(item.quantity ?? '1') || 1,
     unitPrice: Number.parseFloat(item.unitPrice) || 0,
-    taxRateId: item.taxRateId ?? null,
+    taxRateId: storedLineRate(item),
     accountId: item.accountId ?? null,
     unit: item.unit ?? '',
     hsnSac: item.hsnSac ?? '',
@@ -605,6 +599,25 @@ function buildInvoiceDefaultValues(
   };
 }
 
+/** Where an invoice is delivered to, and whether the customer is a consumer in another EU country. */
+function invoiceBuyer(
+  values: { contactId: string; shipToDifferent: boolean; shippingAddress: { country?: string }; billingAddress: { country?: string } },
+  customer: Pick<Customer, 'vatNumber' | 'shippingAddress' | 'billingAddress'> | undefined,
+  sellerCountry: string | null | undefined,
+): { buyerCountry: string | undefined; consumerAbroad: boolean } {
+  if (values.contactId && !customer) return { buyerCountry: undefined, consumerAbroad: false };
+  const country =
+    (values.shipToDifferent && values.shippingAddress.country) ||
+    values.billingAddress.country ||
+    normalizeAccountingAddress(customer?.shippingAddress)?.country ||
+    normalizeAccountingAddress(customer?.billingAddress)?.country ||
+    '';
+  const buyerCountry = country.toUpperCase();
+  const seller = sellerCountry?.toUpperCase();
+  const abroad = isEuCountry(seller) && isEuCountry(buyerCountry) && buyerCountry !== seller;
+  return { buyerCountry, consumerAbroad: abroad && Boolean(customer) && !customer?.vatNumber?.trim() };
+}
+
 export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<InvoiceFormProps>) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -614,6 +627,8 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   const st = useTranslations();
   const tf = t.accounting.invoiceForm;
   const td = useDocumentTexts();
+  const kind = documentKind(invoice);
+  const isCreditMemo = kind === 'credit_memo';
   const tbd = t.weldbooksBr.document;
   const brMessages = useMemo(
     () => ({
@@ -625,11 +640,15 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   const invoiceFormSchema = useMemo(
     () =>
       createInvoiceFormSchema(st, {
+        quantityRequired: tf.quantityRequired,
+        unitPriceRequired: tf.unitPriceRequired,
+        dueBeforeIssue: tf.dueBeforeIssue,
+      }, {
         reasonRequired: td.line.overrideReasonRequired,
         amountInvalid: td.line.overrideAmountInvalid,
         hsnInvalid: t.weldbooksIn.gst.hsnSacInvalid,
-      }, brMessages),
-    [st, td.line.overrideReasonRequired, td.line.overrideAmountInvalid, t.weldbooksIn.gst.hsnSacInvalid, brMessages],
+      }, brMessages, isCreditMemo),
+    [st, tf.quantityRequired, tf.unitPriceRequired, tf.dueBeforeIssue, isCreditMemo, td.line.overrideReasonRequired, td.line.overrideAmountInvalid, t.weldbooksIn.gst.hsnSacInvalid, brMessages],
   );
   const { currency, entityCurrency, formatMoney, today, entity } = useWeldbooksFormat();
   const { labels, features } = useJurisdictionLabels();
@@ -648,25 +667,12 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   // role=customer to include "both"-role contacts, so dual-role parties qualify.
   // The picker searches the server as you type; this one row only tells whether there is any customer at all.
   const { data: contactsData, isLoading: contactsLoading } = useAccountingCustomers({ role: 'customer', pageSize: 1 });
-  const { data: taxRatesData } = useAccountingTaxRates();
 
   // Customers have loaded and there are none: the picker offers to add the first one instead.
   const noCustomers = !contactsLoading && !!contactsData && (contactsData.data ?? []).length === 0;
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
-  // An invoice takes sales (and both) rates only.
-  const taxRates = useMemo(
-    () => taxRatesFor(taxRatesData?.data ?? [], 'sales', (invoice as InvoiceWithTax | undefined)?.items?.map((item) => item.taxRateId)),
-    [taxRatesData, invoice],
-  );
-  // New lines start with the workspace's default rate, except on US sales tax (the server works the tax out there).
-  const defaultRateId = useMemo(
-    () => (features.salesTax ? null : defaultTaxRateId(taxRatesData?.data, 'sales')),
-    [features.salesTax, taxRatesData],
-  );
 
   const stored = invoice as unknown as InvoiceWithTax | undefined;
-  const kind = documentKind(invoice);
-  const isCreditMemo = kind === 'credit_memo';
 
   // Build default values
   const defaultValues = useMemo(
@@ -679,38 +685,53 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     defaultValues,
   });
 
+  const { allowLeave, leaveDialog } = useLeaveGuard(() => form.getValues());
+
   const { fields, append, remove, update } = useFieldArray({
     control: form.control,
     name: 'items',
   });
 
+  const issueDate = form.watch('issueDate');
+  const { data: selectedContactData } = useAccountingCustomer(form.watch('contactId'));
+  const { buyerCountry, consumerAbroad } = invoiceBuyer(form.watch(), selectedContactData?.data, entity?.jurisdictionCode);
+  const lineRateIds = useCallback(() => form.getValues('items').map((item) => item.taxRateId), [form]);
+  const setLineRate = useCallback(
+    (index: number, taxRateId: string | null) => update(index, { ...form.getValues(`items.${index}`), taxRateId }),
+    [form, update],
+  );
+  const { taxRates, otherCountryRates, defaultRateId, kor, oss, noVatAbroad } = useLineTaxRates({
+    isNew: mode === 'add',
+    invoiceId: invoice?.id,
+    issueDate,
+    smallBusinessScheme: features.smallBusinessScheme,
+    isCreditMemo,
+    buyerCountry,
+    consumerAbroad,
+    entity,
+    salesTax: features.salesTax,
+    usedRates: stored?.items,
+    lineRateIds,
+    setLineRate,
+  });
+
   /** The user typed in (or emptied) the exchange rate: an emptied one resets it to the rate of the issue date. */
   const rateEdited = useRef(false);
-
-  // A new invoice's untouched lines take the default rate once the rates have loaded.
-  const defaultRateApplied = useRef(false);
-  useEffect(() => {
-    if (mode !== 'add' || !defaultRateId || defaultRateApplied.current) return;
-    defaultRateApplied.current = true;
-    form.getValues('items').forEach((item, index) => {
-      if (!item.taxRateId) update(index, { ...item, taxRateId: defaultRateId });
-    });
-  }, [mode, defaultRateId, form, update]);
 
   const watched = form.watch();
   const watchedItems = watched.items;
   const watchedContactId = watched.contactId;
   const displayCurrency = watched.currency || invoice?.currency || entityCurrency || currency;
 
-  // The due date follows the customer's payment terms until the user picks
-  // one by hand (new invoices). The customer's default use feeds the lines.
-  const { data: selectedContactData } = useAccountingCustomer(watchedContactId);
+  // The due date follows the issue date and the customer's payment terms until
+  // the user picks one by hand (new invoices). The customer's default use feeds the lines.
+  const dueDatePicked = useRef(false);
   const selectedTerms = selectedContactData?.data?.paymentTermsDays;
   const customerUse = (selectedContactData?.data as { taxUse?: TaxUse | null } | undefined)?.taxUse ?? null;
   useEffect(() => {
-    if (mode !== 'add' || selectedTerms == null || form.getFieldState('dueDate').isDirty) return;
-    form.setValue('dueDate', addDaysToIsoDate(form.getValues('issueDate'), selectedTerms));
-  }, [mode, selectedTerms, form]);
+    if (mode !== 'add' || dueDatePicked.current || !issueDate) return;
+    form.setValue('dueDate', addDaysToIsoDate(issueDate, selectedTerms ?? DEFAULT_PAYMENT_TERMS_DAYS));
+  }, [mode, selectedTerms, issueDate, form]);
 
   // A new invoice is in the customer's currency, else the entity's, until the user picks one.
   const customerCurrency = (selectedContactData?.data as { currency?: string | null } | undefined)?.currency ?? null;
@@ -790,6 +811,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     } else {
       toast.success(tf.invoiceCreated);
     }
+    allowLeave();
     router.push(createdId ? `/weldbooks/invoices?stack=invoice:${createdId}` : '/weldbooks/invoices');
   };
 
@@ -816,7 +838,8 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
           return;
         }
         await updateMutation.mutateAsync({ id: invoice.id, data: payload });
-        toast.success(updatedInvoiceText(isCreditMemo, td.form.creditMemoUpdated, tf.invoiceUpdated));
+        allowLeave();
+        toast.success(updatedInvoiceText(isCreditMemo, td.form.creditMemoUpdated.replace('{name}', labels.creditNote), tf.invoiceUpdated));
 
         setTimeout(() => {
           router.push(updatedInvoiceHref(isCreditMemo, invoice.id));
@@ -854,7 +877,18 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
             labels={detailsGate.details.labels}
             context={detailsGate.noticeContext}
           />
-          {isCreditMemo && <InfoBanner variant="info">{td.form.creditMemoNote}</InfoBanner>}
+          {isCreditMemo && <InfoBanner variant="info">{td.form.creditMemoNote.replace('{name}', labels.creditNote.toLowerCase())}</InfoBanner>}
+          <KorNotice
+            kor={kor}
+            issueDate={issueDate}
+            subtotal={displayCurrency === entityCurrency ? Number(totals.subtotal) || 0 : null}
+          />
+          <OssNotice
+            oss={oss}
+            exempt={noVatAbroad}
+            country={buyerCountry ?? ''}
+            subtotal={displayCurrency === entityCurrency ? Number(totals.subtotal) || 0 : null}
+          />
           <CustomerSelectField
             noCustomers={noCustomers}
             value={form.watch('contactId')}
@@ -877,7 +911,11 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
             <FormDateField
               id="dueDate"
               label={tf.dueDate}
-              registration={form.register('dueDate')}
+              registration={form.register('dueDate', {
+                onChange: () => {
+                  dueDatePicked.current = true;
+                },
+              })}
               error={form.formState.errors.dueDate?.message}
             />
           </div>
@@ -1030,19 +1068,25 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
                       type="number"
                       step="any"
                       className="shadow-none"
+                      aria-invalid={Boolean(errors?.quantity)}
+                      aria-describedby={errors?.quantity ? id('quantity-error') : undefined}
                       {...form.register(`items.${index}.quantity`, { valueAsNumber: true })}
                     />
+                    <FormFieldError id={id('quantity-error')} message={errors?.quantity?.message} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor={id('unitPrice')}>{tf.unitPrice}</Label>
                     <Input
                       id={id('unitPrice')}
                       type="number"
-                      step="0.01"
+                      step="any"
                       min="0"
                       className="shadow-none"
+                      aria-invalid={Boolean(errors?.unitPrice)}
+                      aria-describedby={errors?.unitPrice ? id('unitPrice-error') : undefined}
                       {...form.register(`items.${index}.unitPrice`, { valueAsNumber: true })}
                     />
+                    <FormFieldError id={id('unitPrice-error')} message={errors?.unitPrice?.message} />
                   </div>
                   {!salesTax && (
                     <LineTaxRateSelect
@@ -1052,6 +1096,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
                       value={form.watch(`items.${index}.taxRateId`)}
                       onChange={(next) => form.setValue(`items.${index}.taxRateId`, next, { shouldValidate: true })}
                       taxRates={taxRates}
+                      otherCountryRates={otherCountryRates}
                     />
                   )}
                   <div className="space-y-2">
@@ -1280,6 +1325,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
         ) : undefined
       }
     />
+    {leaveDialog}
     {/* Outside the editor's form: a submit inside the popup must not bubble into the invoice's own. */}
     <QuickAddContactDialog
       open={addCustomerOpen}

@@ -45,6 +45,19 @@ export interface AutocompleteProps {
   onSearch?: (query: string) => Promise<AutocompleteOption[]>
   debounceMs?: number
   /**
+   * For a caller that searches itself (a query hook, say): called with the
+   * typed text, and with `""` when the list closes. `options` are then shown as given, never
+   * filtered here; `searching` says the next ones are on their way.
+   */
+  onSearchChange?: (query: string) => void
+  searching?: boolean
+  /**
+   * A first row for "nothing chosen" ("All suppliers", "No warehouse"). It
+   * stands for an empty `value`: the trigger shows it, and picking it calls
+   * `onValueChange("")`. It replaces the clear button.
+   */
+  emptyOption?: { label: string }
+  /**
    * Characters needed before `onSearch` is called; `0` also runs it for an empty search, so the
    * list shows the first results as soon as it opens.
    */
@@ -80,6 +93,9 @@ export function Autocomplete({
   renderOption,
   filterOption,
   onSearch,
+  onSearchChange,
+  searching = false,
+  emptyOption,
   debounceMs = 300,
   minSearchLength = 2,
   selectedOption: selectedOptionProp,
@@ -102,6 +118,8 @@ export function Autocomplete({
   const [search, setSearch] = React.useState("")
   const [fetchedOptions, setFetchedOptions] = React.useState<AutocompleteOption[]>([])
   const [isFetching, setIsFetching] = React.useState(false)
+  // The option picked last: a searched list no longer holds it once the search is cleared.
+  const [pickedOption, setPickedOption] = React.useState<AutocompleteOption>()
   const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null)
 
   // Determine which options to use
@@ -119,9 +137,9 @@ export function Autocomplete({
       // Check both activeOptions and static options for the selected value
       return activeOptions.find((option) => option.value === value) ||
              options.find((option) => option.value === value) ||
-             (selectedOptionProp && selectedOptionProp.value === value ? selectedOptionProp : undefined)
+             [selectedOptionProp, pickedOption].find((option) => option?.value === value)
     },
-    [activeOptions, options, value, selectedOptionProp]
+    [activeOptions, options, value, selectedOptionProp, pickedOption]
   )
 
   // Fetch options when search changes (only if onSearch is provided)
@@ -172,6 +190,9 @@ export function Autocomplete({
       return fetchedOptions
     }
 
+    // The caller searches: its options are the answer
+    if (onSearchChange) return options
+
     // Otherwise, show static options (with optional local filtering)
     if (!search) return options
 
@@ -188,16 +209,26 @@ export function Autocomplete({
         option.value.toLowerCase().includes(searchLower) ||
         option.description?.toLowerCase().includes(searchLower)
     )
-  }, [options, fetchedOptions, search, filterOption, onSearch, minSearchLength])
+  }, [options, fetchedOptions, search, filterOption, onSearch, onSearchChange, minSearchLength])
 
-  const handleSelect = React.useCallback(
-    (selectedValue: string) => {
-      const isSameValue = selectedValue === value
-      onValueChange?.(isSameValue ? "" : selectedValue)
-      setOpen(false)
-    },
-    [value, onValueChange]
-  )
+  const handleSearchChange = (query: string) => {
+    setSearch(query)
+    onSearchChange?.(query)
+  }
+
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next)
+    // The next opening starts from the full list.
+    if (!next && search) handleSearchChange("")
+  }
+
+  const handleSelect = (selectedValue: string) => {
+    const isSameValue = selectedValue === value
+    // With a row for "nothing chosen", that row clears; the chosen one stays.
+    setPickedOption(activeOptions.find((option) => option.value === selectedValue))
+    if (!isSameValue || !emptyOption) onValueChange?.(isSameValue ? "" : selectedValue)
+    handleOpenChange(false)
+  }
 
   const handleClear = React.useCallback(
     (e: React.MouseEvent) => {
@@ -226,7 +257,7 @@ export function Autocomplete({
 
   // Determine the empty message based on state
   const getEmptyMessage = () => {
-    if (isFetching) {
+    if (isFetching || searching) {
       return searchingText
     }
     if (onSearch && search.length > 0 && search.length < minSearchLength) {
@@ -240,10 +271,12 @@ export function Autocomplete({
     triggerLabel = loadingText
   } else if (selectedOption) {
     triggerLabel = selectedOption.label
+  } else if (emptyOption && !value) {
+    triggerLabel = emptyOption.label
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
           id={id}
@@ -257,7 +290,7 @@ export function Autocomplete({
           aria-invalid={ariaInvalid}
           className={cn(
             "w-full justify-between shadow-none",
-            !selectedOption && "text-muted-foreground",
+            !selectedOption && !emptyOption && "text-muted-foreground",
             className
           )}
           disabled={disabled || loading}
@@ -266,13 +299,13 @@ export function Autocomplete({
             {triggerLabel}
           </span>
           <div className="ml-2 flex items-center gap-1">
-            {clearable && selectedOption && !disabled && (
+            {clearable && !emptyOption && selectedOption && !disabled && (
               <X
                 className="h-4 w-4 shrink-0 opacity-50 hover:opacity-100"
                 onClick={handleClear}
               />
             )}
-            {isFetching ? (
+            {isFetching || (open && searching) ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin opacity-50" />
             ) : (
               <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
@@ -284,18 +317,32 @@ export function Autocomplete({
         className="p-0"
         align="start"
         sideOffset={4}
-        style={{ width: 'var(--radix-popover-trigger-width)' }}
+        // As wide as the trigger, but never too narrow to read (a filter in a toolbar).
+        style={{ width: 'max(var(--radix-popover-trigger-width), 14rem)' }}
       >
         <Command shouldFilter={false} className="w-full">
           <CommandInput
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
             value={search}
-            onValueChange={setSearch}
+            onValueChange={handleSearchChange}
           />
           <CommandList>
             <CommandEmpty>{getEmptyMessage()}</CommandEmpty>
             <CommandGroup>
+              {emptyOption && !search && (
+                <CommandItem
+                  value="__empty__"
+                  onSelect={() => {
+                    if (value) onValueChange?.("")
+                    handleOpenChange(false)
+                  }}
+                  className="cursor-pointer"
+                >
+                  <Check className={cn("mr-2 h-4 w-4 flex-shrink-0", value ? "opacity-0" : "opacity-100")} />
+                  <span className="min-w-0 flex-1">{emptyOption.label}</span>
+                </CommandItem>
+              )}
               {filteredOptions.map((option) => (
                 <CommandItem
                   key={option.value}

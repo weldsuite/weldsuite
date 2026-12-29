@@ -51,7 +51,7 @@ function HelpDocsPreviewContent() {
         type: 'domain',
         id: previewDomain.id,
         mode: 'fullscreen',
-        initialTab: 'dns',
+        initialTab: scene.startsWith('forwarding') ? 'forwarding' : 'dns',
       });
     }
     return () => closeAll();

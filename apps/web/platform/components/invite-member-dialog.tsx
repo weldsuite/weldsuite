@@ -27,6 +27,7 @@ import type { Role } from '@/lib/api/types/rbac.types';
 import { useRouter } from '@/lib/router';
 import { InviteeAge, NO_AGE_ANSWER, ageFields, missingAgeAnswer, type InviteeAgeAnswer } from '@/components/invitee-age';
 import { isFeatureAvailable } from '@/lib/edition';
+import { cn } from '@/lib/utils';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { usePlanLimits } from '@/hooks/queries/use-billing-queries';
 
@@ -180,7 +181,7 @@ function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan, seatBound,
               <Users className="h-4 w-4" />
               <span>
                 {format(ti.seatsAvailable, { seats: seatCount(prepaidSeats.availableSeats) })}
-                <span className="text-muted-foreground/70"> {format(ti.seatsUsed, { used: prepaidSeats.usedSeats, total: prepaidSeats.prepaidSeats })}</span>
+                <span className="text-muted-foreground"> {format(ti.seatsUsed, { used: prepaidSeats.usedSeats, total: prepaidSeats.prepaidSeats })}</span>
               </span>
             </div>
           ) : (
@@ -207,18 +208,23 @@ interface InviteRowProps {
   isLoading: boolean;
   canRemove: boolean;
   asksAge: boolean;
-  onUpdate: (id: string, field: 'email' | 'name' | 'roleId', value: string) => void;
+  /** The fields to mark as still missing. */
+  missing: InviteField[];
+  onUpdate: (id: string, field: InviteField, value: string) => void;
   onAgeChange: (id: string, age: InviteeAgeAnswer) => void;
   onRemove: (id: string) => void;
 }
 
-function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge, onUpdate, onAgeChange, onRemove }: Readonly<InviteRowProps>) {
+function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge, missing, onUpdate, onAgeChange, onRemove }: Readonly<InviteRowProps>) {
   const { t } = useI18n();
   const ti = t.common.inviteMember;
+  const missingId = `invite-missing-${invite.id}`;
+  const missingProps = (field: InviteField) =>
+    missing.includes(field) ? { 'aria-invalid': true, 'aria-describedby': missingId } : {};
   return (
     <div className="space-y-2">
       <div className="flex gap-2 items-start">
-        <div className="flex-1 grid grid-cols-[1fr_1fr_120px] gap-2">
+        <div className={cn('flex-1 grid gap-2', asksAge ? 'grid-cols-2' : 'grid-cols-[1fr_1fr_120px]')}>
           <Input
             type="email"
             placeholder={t.common.labels.email}
@@ -226,6 +232,7 @@ function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge
             onChange={(e) => onUpdate(invite.id, 'email', e.target.value)}
             disabled={isLoading}
             className="focus-visible:ring-0 focus-visible:ring-offset-0"
+            {...missingProps('email')}
           />
           <Input
             type="text"
@@ -234,34 +241,38 @@ function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge
             onChange={(e) => onUpdate(invite.id, 'name', e.target.value)}
             disabled={isLoading}
             className="focus-visible:ring-0 focus-visible:ring-offset-0"
+            {...missingProps('name')}
           />
-          <Select
-            value={invite.roleId}
-            // Radix reports '' when the value arrives together with its options: not a choice.
-            onValueChange={(value) => {
-              if (value) onUpdate(invite.id, 'roleId', value);
-            }}
-            disabled={isLoading || roles.length === 0}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={ti.rolePlaceholder} />
-            </SelectTrigger>
-            <SelectContent>
-              {roles.map((role) => (
-                <SelectItem key={role.id} value={role.id}>
-                  {getRoleLabel(role.name, ti.roles)}
-                  {!role.isSystemRole && (
-                    <span className="ml-1 text-xs text-muted-foreground">
-                      {ti.customRole}
-                    </span>
-                  )}
-                </SelectItem>
-              ))}
-              {employeeLabel && (
-                <SelectItem value={EMPLOYEE_ROLE_VALUE}>{employeeLabel}</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+          {/* A private workspace: everyone joins as a member; the member list changes that. */}
+          {!asksAge && (
+            <Select
+              value={invite.roleId}
+              // Radix reports '' when the value arrives together with its options: not a choice.
+              onValueChange={(value) => {
+                if (value) onUpdate(invite.id, 'roleId', value);
+              }}
+              disabled={isLoading || roles.length === 0}
+            >
+              <SelectTrigger className="w-full" {...missingProps('roleId')}>
+                <SelectValue placeholder={ti.rolePlaceholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.id}>
+                    {getRoleLabel(role.name, ti.roles)}
+                    {!role.isSystemRole && (
+                      <span className="ml-1 text-xs text-muted-foreground">
+                        {ti.customRole}
+                      </span>
+                    )}
+                  </SelectItem>
+                ))}
+                {employeeLabel && (
+                  <SelectItem value={EMPLOYEE_ROLE_VALUE}>{employeeLabel}</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          )}
         </div>
         {canRemove && (
           <Button
@@ -276,6 +287,11 @@ function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge
           </Button>
         )}
       </div>
+      {missing.length > 0 && (
+        <p id={missingId} className="text-xs text-destructive">
+          {missing.map((field) => ti.missing[field]).join(' ')}
+        </p>
+      )}
       {asksAge && (
         <InviteeAge
           name={invite.name}
@@ -288,18 +304,34 @@ function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge
   );
 }
 
+type InviteField = 'email' | 'name' | 'roleId';
+
+/** Nothing typed in it: such a row is left out of the send. */
+const isBlankInvite = (invite: InviteEntry) => !invite.email.trim() && !invite.name.trim();
+
+/** What a row still needs before it can be sent. Without a role the server makes them a member (`asksAge`). */
+function missingInviteFields(invite: InviteEntry, asksAge: boolean): InviteField[] {
+  const missing: InviteField[] = [];
+  if (!invite.email.trim()) missing.push('email');
+  if (!invite.name.trim()) missing.push('name');
+  if (!invite.roleId && !asksAge) missing.push('roleId');
+  return missing;
+}
+
 function sendInvitesLabel(
   invites: InviteEntry[],
   ti: { sendInvitesNone: string; sendInvites: { one: string; other: string } },
   pluralize: (count: number, forms: { one: string; other: string }) => string,
 ): string {
-  const filled = invites.filter((i) => i.email && i.name).length;
+  const filled = invites.filter((i) => !isBlankInvite(i)).length;
   return filled === 0 ? ti.sendInvitesNone : pluralize(filled, ti.sendInvites);
 }
 
 export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMemberDialogProps>) {
   const [invites, setInvites] = useState<InviteEntry[]>([newBlankInvite()]);
   const [isLoading, setIsLoading] = useState(false);
+  /** Send was pressed with a half-filled row: those rows say what they miss. */
+  const [showMissing, setShowMissing] = useState(false);
   const [roles, setRoles] = useState<Role[]>([]);
   const [memberLimits, setMemberLimits] = useState<MemberLimitsInfo | null>(null);
   const [prepaidSeats, setPrepaidSeats] = useState<PrepaidSeatsInfo | null>(null);
@@ -379,7 +411,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     }
   };
 
-  const updateInvite = (id: string, field: 'email' | 'name' | 'roleId', value: string) => {
+  const updateInvite = (id: string, field: InviteField, value: string) => {
     setInvites(invites.map(invite =>
       invite.id === id ? { ...invite, [field]: value } : invite
     ));
@@ -390,8 +422,6 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
   };
 
   const asksAge = memberLimits?.asksAge === true;
-
-  const getValidInvites = () => invites.filter(invite => invite.email.trim() && invite.name.trim() && invite.roleId);
 
   // Toast one result per invite: a summary for the successes, one error per failure.
   const reportInviteResults = (results: PromiseSettledResult<unknown>[], validInvites: InviteEntry[]) => {
@@ -404,7 +434,9 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
       toast.success(plural(succeeded, ti.invitationsSent), {
         description: failures.length > 0 ? format(ti.couldNotBeSent, { count: failures.length }) : undefined,
       });
-      resetAndClose();
+      // The ones that failed stay in the window, to correct and send again.
+      if (failures.length === 0) resetAndClose();
+      else setInvites(failures.map(({ invite }) => invite));
     }
 
     // Show a specific toast for each failed invite
@@ -419,10 +451,17 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const validInvites = getValidInvites();
+    const validInvites = invites.filter((invite) => !isBlankInvite(invite));
 
     if (validInvites.length === 0) {
       toast.error(ti.fillAtLeastOne);
+      return;
+    }
+
+    // A half-filled row is a person they meant to invite: say what is missing, send nothing yet.
+    if (validInvites.some((invite) => missingInviteFields(invite, asksAge).length > 0)) {
+      setShowMissing(true);
+      toast.error(ti.incompleteInvites);
       return;
     }
 
@@ -477,6 +516,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
 
   const resetAndClose = () => {
     setInvites([newBlankInvite()]);
+    setShowMissing(false);
     setMemberLimits(null);
     setPrepaidSeats(null);
     onOpenChange(false);
@@ -486,6 +526,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     if (!newOpen) {
       // Reset form and limits when closing
       setInvites([newBlankInvite()]);
+      setShowMissing(false);
       setMemberLimits(null);
       setPrepaidSeats(null);
     }
@@ -564,6 +605,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
                 isLoading={isLoading}
                 canRemove={invites.length > 1}
                 asksAge={asksAge}
+                missing={showMissing && !isBlankInvite(invite) ? missingInviteFields(invite, asksAge) : []}
                 onAgeChange={updateAge}
                 onUpdate={updateInvite}
                 onRemove={removeInvite}
@@ -614,7 +656,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     <>
       <DialogHeader>
         <DialogTitle>
-          {ti.title}
+          {asksAge ? t('sweep.settings.team.inviteMember') : ti.title}
         </DialogTitle>
       </DialogHeader>
 

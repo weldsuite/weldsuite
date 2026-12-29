@@ -8,14 +8,15 @@ private func rgb(_ hex: UInt32) -> Color {
     Color(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
 }
 
-/// A kind's icon and the platform's colour for it (`drive-file-card.tsx`).
+/// A kind's outline icon, for the search buttons, and its name.
 extension FileKind {
     var icon: String {
         switch self {
         case .image: "lucide-file-image"
         case .video: "lucide-file-video"
         case .audio: "lucide-file-audio"
-        case .pdf, .document, .richDocument: "lucide-file-text"
+        case .pdf: "file-pdf-mono"
+        case .document, .richDocument: "lucide-file-text"
         case .spreadsheet: "lucide-file-spreadsheet"
         case .presentation: "lucide-presentation"
         case .recording: "lucide-mic"
@@ -23,22 +24,6 @@ extension FileKind {
         case .archive: "lucide-file-archive"
         case .code: "lucide-file-code"
         case .other: "lucide-file"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .image: rgb(0xEF4444)
-        case .video: rgb(0xA855F7)
-        case .audio: rgb(0xEAB308)
-        case .pdf: rgb(0xDC2626)
-        case .document, .richDocument: rgb(0x3B82F6)
-        case .spreadsheet: rgb(0x22C55E)
-        case .presentation: rgb(0xF97316)
-        case .recording: rgb(0xF59E0B)
-        case .whiteboard: rgb(0x8B5CF6)
-        case .archive, .other: rgb(0x6B7280)
-        case .code: rgb(0x06B6D4)
         }
     }
 
@@ -58,6 +43,38 @@ extension FileKind {
         case .archive: DriveStrings.typesArchive
         case .code: DriveStrings.typesCode
         case .other: nil
+        }
+    }
+}
+
+extension SearchFilter {
+    var icon: String {
+        switch self {
+        case .all: "lucide-list"
+        case .folders: "lucide-folder"
+        case let .kind(kind): kind.icon
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .all: DriveStrings.browserFilterAll
+        case .folders: DriveStrings.typesFolder
+        case let .kind(kind): kind.label ?? ""
+        }
+    }
+}
+
+extension EditorApp {
+    var logo: String { "app-\(rawValue)" }
+
+    /// The logo's own colours, by day and by night.
+    var color: Color {
+        switch self {
+        case .weldsheets: Color(light: 0x16A34A, dark: 0x4ADE80)
+        case .welddocs: Color(light: 0x2563EB, dark: 0x60A5FA)
+        case .weldboard: Color(light: 0xD97706, dark: 0xFBBF24)
+        case .weldslides: Color(light: 0xEA580C, dark: 0xFB923C)
         }
     }
 }
@@ -99,7 +116,7 @@ extension DriveItem {
     }
 }
 
-/// A Lucide icon from the asset catalog, in the text's colour.
+/// A one-colour icon from the asset catalog, Lucide's or an app's logo, in the text's colour.
 struct LucideIcon: View {
     let name: String
     var size: CGFloat = 20
@@ -124,7 +141,15 @@ struct ItemIcon: View {
     var body: some View {
         switch item {
         case let .folder(folder): LucideIcon(name: "lucide-folder-filled", size: size).foregroundStyle(folder.tint)
-        case let .file(file): LucideIcon(name: file.kind.icon, size: size).foregroundStyle(file.kind.color)
+        case let .file(file):
+            if let app = DriveLogic.app(file) {
+                LucideIcon(name: app.logo, size: size).foregroundStyle(app.color)
+            } else if let icon = DriveLogic.icon(file) {
+                // In its own colours, the same by day and by night.
+                Image("file-\(icon.rawValue)").resizable().scaledToFit().frame(width: size, height: size).accessibilityHidden(true)
+            } else {
+                LucideIcon(name: file.kind.icon, size: size).foregroundStyle(rgb(0x8B5CF6))
+            }
         }
     }
 }
@@ -172,6 +197,39 @@ private enum Thumbnail {
     }
 }
 
+/// A teammate's picture, or the first letter of their name.
+struct PersonAvatar: View {
+    let person: DrivePerson
+    let size: CGFloat
+
+    var body: some View {
+        AvatarView(name: person.label, url: person.picture.flatMap(URL.init(string:)), size: size)
+    }
+}
+
+/// Who can open an item: the owner, a line, and the people it is shared with.
+struct AccessAvatars: View {
+    let sharing: SharingInfo
+    private let most = 6
+
+    var body: some View {
+        let people = sharing.people
+        HStack(spacing: Tokens.Spacing.s) {
+            ForEach(Array(people.prefix(most).enumerated()), id: \.element.id) { index, person in
+                if index == 1, sharing.owner != nil {
+                    Rectangle().fill(Tokens.Palette.border).frame(width: 1, height: 24)
+                }
+                PersonAvatar(person: person, size: 32)
+            }
+            if people.count > most {
+                Text("+\(people.count - most)").font(.inter(.subheadline)).foregroundStyle(Tokens.Palette.mutedForeground)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(people.map(\.label).formatted(.list(type: .and)))
+    }
+}
+
 /// Starred and restricted marks after an item's second line.
 private struct ItemMarks: View {
     let item: DriveItem
@@ -200,7 +258,7 @@ struct ItemRow<MenuContent: View>: View {
         HStack(spacing: Tokens.Spacing.m) {
             Button(action: open) {
                 HStack(spacing: Tokens.Spacing.m) {
-                    ItemPicture(drive: drive, item: item, iconSize: 26, side: 40)
+                    ItemPicture(drive: drive, item: item, iconSize: 30, side: 40)
                         .frame(width: 40, height: 40)
                         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.small))
                     VStack(alignment: .leading, spacing: 2) {
@@ -210,7 +268,9 @@ struct ItemRow<MenuContent: View>: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         HStack(spacing: 6) {
-                            Text(subtitle ?? item.subtitle)
+                            let owner = drive.store.owner(of: item)
+                            if let owner { PersonAvatar(person: owner, size: 18) }
+                            Text([owner?.label ?? "", subtitle ?? item.subtitle].filter { !$0.isEmpty }.joined(separator: " · "))
                                 .font(.inter(.footnote))
                                 .foregroundStyle(Tokens.Palette.mutedForeground)
                                 .lineLimit(1)
@@ -260,6 +320,11 @@ struct ItemCard<MenuContent: View>: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer(minLength: 0)
+                        if let owner = drive.store.owner(of: item) {
+                            PersonAvatar(person: owner, size: 20)
+                                .accessibilityElement()
+                                .accessibilityLabel(owner.label)
+                        }
                     }
                     .contentShape(Rectangle())
                 }

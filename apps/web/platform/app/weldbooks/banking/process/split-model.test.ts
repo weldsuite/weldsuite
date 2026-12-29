@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import {
   buildCategorizeInput,
   newSplitRow,
@@ -10,7 +11,16 @@ import {
 
 const row = (patch: Partial<SplitRow>): SplitRow => ({ ...newSplitRow(), accountId: 'acc_1', ...patch });
 
+afterEach(() => setWorkspaceFormat({}));
+
 describe('split model', () => {
+  it('reads an amount in the notation the page prints it in', () => {
+    setWorkspaceFormat({ moneyLocale: 'nl-NL' });
+    const rows = [row({ amount: '1.234,56' })];
+    expect(remainderCents('-1234.56', rows)).toBe(0);
+    expect(buildCategorizeInput(rows).lines[0]).toMatchObject({ amount: '1234.56' });
+  });
+
   it('measures the remainder against the absolute amount of the line', () => {
     expect(remainderCents('-89.95', [row({ amount: '50.00' })])).toBe(3995);
     expect(remainderCents('120.00', [row({ amount: '120,00' })])).toBe(0);

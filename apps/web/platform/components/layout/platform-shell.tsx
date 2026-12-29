@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { AppSidebarClient } from '@/components/app-sidebar-client';
 import { MobileNavWrapper } from './mobile-nav-wrapper';
+import { useMiddleClickRows } from '@/lib/open-in-new-tab';
 import { NavigationProgressBar } from './navigation-progress-bar';
 import { SidebarProvider } from '@weldsuite/ui/components/sidebar';
 import { UnifiedModuleSidebar } from './unified-module-sidebar';
@@ -55,7 +56,14 @@ interface PlatformShellProps {
 }
 
 export function PlatformShell({ children, embedded }: Readonly<PlatformShellProps>) {
-  const { data: installedAppsData, isLoading: installedAppsLoading } = useInstalledApps();
+  const {
+    data: installedAppsData,
+    isLoading: installedAppsLoading,
+    isError: installedAppsFailed,
+    refetch: refetchInstalledApps,
+  } = useInstalledApps();
+  useMiddleClickRows();
+  const onRetryApps = installedAppsFailed ? () => void refetchInstalledApps() : undefined;
   const installedApps = React.useMemo(() => installedAppsData ?? [], [installedAppsData]);
   const { user } = useUser();
   // Your profile picture (settings), not the sign-in provider's.
@@ -85,7 +93,7 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
     })) || [];
 
   return (
-    <MobileNavWrapper installedApps={installedApps}>
+    <MobileNavWrapper installedApps={installedApps} onRetryApps={onRetryApps}>
       {/* Shell: the whole viewport is a soft gray "chrome" backdrop that the
           transparent far-left rail shows; the module sidebar and the page
           content sit flush against it and each other, separated only by
@@ -98,6 +106,7 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
           In dark mode the chrome is a fixed neutral #282828, the gray of
           ChatGPT's dark sidebar rail. */}
       <div
+        data-app-shell
         className={cn(
           embedded ? 'relative h-full' : 'relative h-screen',
           'overflow-hidden bg-[var(--shell-chrome)]',
@@ -116,6 +125,7 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
           <AppSidebarClient
             installedApps={installedApps}
             appsLoaded={installedAppsData !== undefined && !installedAppsLoading}
+            onRetryApps={onRetryApps}
           />
         </div>
 

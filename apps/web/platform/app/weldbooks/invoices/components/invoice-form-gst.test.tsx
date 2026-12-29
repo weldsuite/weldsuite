@@ -25,8 +25,13 @@ vi.mock('@/lib/router', async () => {
 });
 vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('./test-utils');
-  return { Link: RouteLink };
+  return { Link: RouteLink, useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }) };
 });
+vi.mock('@/hooks/queries/use-weldbooks-sales-queries', () => ({
+  useKorStatus: () => ({ data: undefined, isPending: true }),
+  useOssStatus: () => ({ data: undefined, isPending: true }),
+  useUpdateKor: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useCreateInvoice: () => ({ mutateAsync: env.createMutate }),
   useSendInvoice: () => ({ mutateAsync: vi.fn() }),

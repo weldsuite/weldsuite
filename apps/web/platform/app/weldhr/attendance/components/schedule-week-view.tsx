@@ -7,7 +7,9 @@
  * Every row is equally tall, whatever it holds: a shift shows its hours and
  * type of work (the rest in its tooltip), a bar takes the place of a shift
  * rather than a line of its own, and a day with more shifts than fit shows
- * "+N more", which opens that day.
+ * "+N more", which opens that day. Only when someone has a shift while they
+ * are away do the bar and the shift share the row: the bar on top, with its
+ * name readable, and the shift on one line below it.
  */
 
 import { Link } from '@tanstack/react-router';
@@ -35,14 +37,30 @@ const GAP = 4;
 /** What a cell's content has: room for one two-line shift, or two one-line ones. */
 const SLOT = ROW_HEIGHT - 1 - 2 * CELL_PADDING;
 
+/** The least a shift on one line needs, and so what is left for bars that share the row with a shift. */
+const SHARED_SHIFT_HEIGHT = 20;
+const SHARED_GAP = 2;
+
+/** Height of one bar and the gap below it: `lanes` bars share the row, less a line for the shifts when those need one. */
+function barLayout(lanes: number, shared: boolean): { height: number; gap: number } {
+  const count = Math.max(lanes, 1);
+  if (!shared) return { height: (SLOT - (count - 1) * GAP) / count, gap: GAP };
+  return { height: (SLOT - SHARED_SHIFT_HEIGHT) / count - SHARED_GAP, gap: SHARED_GAP };
+}
+
 /**
  * The leave and sickness bars that start in day column `index`, each reaching
  * across the days it covers. They share the row's height: one bar fills it,
- * overlapping ones split it.
+ * overlapping ones split it, and `shared` bars leave a line for the shifts.
  */
-function CellTimeOffBars({ spans, index, lanes }: Readonly<{ spans: TimeOffSpan[]; index: number; lanes: number }>) {
+function CellTimeOffBars({
+  spans,
+  index,
+  lanes,
+  shared,
+}: Readonly<{ spans: TimeOffSpan[]; index: number; lanes: number; shared: boolean }>) {
   const timeOffText = useTimeOffText();
-  const laneHeight = (SLOT - (lanes - 1) * GAP) / Math.max(lanes, 1);
+  const { height, gap } = barLayout(lanes, shared);
   return spans
     .filter((span) => span.startIndex === index)
     .map((span) => {
@@ -56,14 +74,19 @@ function CellTimeOffBars({ spans, index, lanes }: Readonly<{ spans: TimeOffSpan[
           title={title}
           className="absolute left-1 z-[5]"
           style={{
-            top: CELL_PADDING + span.lane * (laneHeight + GAP),
-            height: laneHeight,
+            top: CELL_PADDING + span.lane * (height + gap),
+            height,
             // Each day column is equally wide and carries a 1px right border.
             width: `calc(${covered} * 100% + ${covered - 1}px - 8px)`,
           }}
         />
       );
     });
+}
+
+/** Whether a bar runs over day column `index`. */
+function isUnderBar(spans: TimeOffSpan[], index: number): boolean {
+  return spans.some((span) => span.startIndex <= index && index <= span.endIndex);
 }
 
 /** One employee's day: their leave or sickness bars, their shifts, and (on hover) a button to add one. */
@@ -74,6 +97,7 @@ function RosterCell({
   index,
   spans,
   lanes,
+  shared,
   shifts,
   timeFormat,
   canCreate,
@@ -88,6 +112,8 @@ function RosterCell({
   spans: TimeOffSpan[];
   /** Bar lanes in the employee's row, which split its height. */
   lanes: number;
+  /** Someone has a shift on a day they are away: the row's bars leave a line for it. */
+  shared: boolean;
   shifts: HrShift[];
   timeFormat: TimeFormat;
   canCreate: boolean;
@@ -98,31 +124,37 @@ function RosterCell({
 }>) {
   const t = useTranslations();
   // Under a leave or sickness bar, the add button moves to the corner, above the bar.
-  const underBar = spans.some((span) => span.startIndex <= index && index <= span.endIndex);
-  // One shift shows two lines; two show one line each; more show the first and "+N more".
-  const shown = shifts.length > 2 ? shifts.slice(0, 1) : shifts;
+  const underBar = isUnderBar(spans, index);
+  /** The shifts get the one line below the bar. */
+  const belowBar = underBar && shifts.length > 0;
+  // One shift shows two lines; two show one line each; more show the first and "+N more". Below a bar only one fits.
+  const room = belowBar ? 1 : 2;
+  const shown = shifts.length > room ? shifts.slice(0, 1) : shifts;
   const hidden = shifts.length - shown.length;
   const addLabel = `${t('weldhr.attendance.schedule.addShift')}: ${employee.name}, ${format(date, 'EEE d MMM')}`;
+  const more = t('weldhr.attendance.schedule.more', { count: hidden });
   const fillCell = shifts.length === 0 && !underBar;
   return (
     <div
       role="cell"
       className={cn(
-        'group/cell relative flex min-w-0 flex-col border-b border-r border-border last:border-r-0',
+        'group/cell relative flex min-w-0 border-b border-r border-border last:border-r-0',
+        belowBar ? 'flex-row items-end' : 'flex-col',
         isToday(date) && TODAY_BG_CLASS,
       )}
       style={{ height: ROW_HEIGHT, padding: CELL_PADDING, gap: GAP }}
     >
       {/* A bar sits in the cell of its first visible day and reaches across the rest. */}
-      <CellTimeOffBars spans={spans} index={index} lanes={lanes} />
+      <CellTimeOffBars spans={spans} index={index} lanes={lanes} shared={shared} />
       {shown.map((shift) => (
         <ShiftBlock
           key={shift.id}
           shift={shift}
           timeFormat={timeFormat}
-          lines={shifts.length === 1 ? 2 : 1}
-          // Above a bar it overlaps; the blocks share the cell's height.
-          className="relative z-[6] flex min-h-0 flex-1 flex-col justify-center"
+          lines={shifts.length === 1 && !belowBar ? 2 : 1}
+          // The blocks share the cell's height, or the line below the bar.
+          className="relative z-[6] flex min-h-0 min-w-0 flex-1 flex-col justify-center"
+          style={belowBar ? { height: SHARED_SHIFT_HEIGHT } : undefined}
           onClick={() => onOpenShift(shift)}
         />
       ))}
@@ -130,9 +162,15 @@ function RosterCell({
         <button
           type="button"
           onClick={() => onOpenDay(day)}
-          className="relative z-[6] flex min-h-0 flex-1 items-center rounded-[6px] px-2.5 text-[11px] font-medium text-muted-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={more}
+          title={belowBar ? more : undefined}
+          className={cn(
+            'relative z-[6] flex min-h-0 items-center rounded-[6px] text-[11px] font-medium text-muted-foreground hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            belowBar ? 'shrink-0 px-1' : 'flex-1 px-2.5',
+          )}
+          style={belowBar ? { height: SHARED_SHIFT_HEIGHT } : undefined}
         >
-          {t('weldhr.attendance.schedule.more', { count: hidden })}
+          {belowBar ? `+${hidden}` : more}
         </button>
       )}
       {canCreate &&
@@ -280,6 +318,7 @@ export function ScheduleWeekView({
             {group.employees.map((employee) => {
               const spans = timeOffSpans(timeOffByEmployee.get(employee.id) ?? [], days);
               const lanes = spans.reduce((max, span) => Math.max(max, span.lane + 1), 0);
+              const shared = days.some((day, i) => isUnderBar(spans, i) && Boolean(shiftsByCell.get(`${employee.id}|${day}`)?.length));
               return (
                 <div key={employee.id} role="row" className="contents">
                   <div
@@ -310,6 +349,7 @@ export function ScheduleWeekView({
                       index={i}
                       spans={spans}
                       lanes={lanes}
+                      shared={shared}
                       shifts={shiftsByCell.get(`${employee.id}|${day}`) ?? []}
                       timeFormat={timeFormat}
                       canCreate={canCreate}

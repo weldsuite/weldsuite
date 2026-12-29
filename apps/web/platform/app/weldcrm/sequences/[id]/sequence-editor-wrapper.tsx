@@ -62,6 +62,7 @@ export function SequenceEditorWrapper({ sequenceId, isDraft = false, actionsPort
 
   return (
     <WorkflowEditorClient
+      key={sequenceId}
       {...props}
       editorHref={`/weldcrm/sequences/${sequenceId}`}
       triggerLocked

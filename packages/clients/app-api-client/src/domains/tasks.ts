@@ -10,6 +10,16 @@ import type { ClientApi, DataResponse, ListResponse } from '../types';
 import { buildQueryString } from '../types';
 import type { CreateTaskInput, UpdateTaskInput, MoveTaskInput, TaskSourceType } from '../schemas/tasks';
 
+/** Where a task from WeldHR comes from. */
+export interface TaskHrSource {
+  checklistName: string;
+  checklistKind: string;
+  employeeId: string;
+  employeeName: string;
+  /** The checklist is about the viewer. */
+  own: boolean;
+}
+
 export interface TaskRow {
   id: string;
   /** Workspace-wide sequential number, displayed as the bare number. Null pre-backfill. */
@@ -48,6 +58,8 @@ export interface TaskRow {
   storyPoints?: number | null;
   /** The epic or feature the item belongs to (EU and self-hosted only; ADR FLOW-023). */
   epicId?: string | null;
+  /** The release the item ships in (EU and self-hosted only). */
+  releaseId?: string | null;
   acceptanceCriteria?: string | null;
   dependsOn?: string[] | null;
   blocks?: string[] | null;
@@ -59,9 +71,15 @@ export interface TaskRow {
     unit?: 'days' | 'weeks' | 'months' | 'years';
   } | null;
   customFields?: Record<string, unknown> | null;
-  /** The record the task was created from: `desk_conversation` + the ticket's id. */
-  sourceType?: TaskSourceType | null;
+  /**
+   * The record the task was created from: `desk_conversation` + the ticket's
+   * id, or `hr_checklist_task` + the WeldHR checklist task's, which only the
+   * backend makes.
+   */
+  sourceType?: TaskSourceType | 'hr_checklist_task' | null;
   sourceId?: string | null;
+  /** The WeldHR checklist behind an `hr_checklist_task`; on the task's detail only. */
+  hrSource?: TaskHrSource | null;
   createdAt: string;
   updatedAt: string;
 }

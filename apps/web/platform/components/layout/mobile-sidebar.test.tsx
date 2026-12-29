@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { InstalledApp } from '@/lib/api/apps';
 import { MobileSidebar } from './mobile-sidebar';
@@ -22,6 +22,8 @@ vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => '/weldcrm',
 }));
+
+vi.mock('@/hooks/use-menu-pathname', () => ({ useMenuPathname: () => '/weldcrm' }));
 
 vi.mock('@/contexts/mobile-nav-context', () => ({
   useMobileNav: () => ({ isOpen: true, setIsOpen: vi.fn(), moduleMenuItems: [], moduleInfo: null }),
@@ -120,5 +122,13 @@ describe('MobileSidebar app rail', () => {
     render(<MobileSidebar installedApps={installedApps} />);
 
     expect(railTitles()).not.toContain(en.navigation.aiAgents);
+  });
+
+  it('says when the apps could not be loaded and tries again', () => {
+    const onRetryApps = vi.fn();
+    render(<MobileSidebar installedApps={[]} onRetryApps={onRetryApps} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /could not be loaded/ }));
+    expect(onRetryApps).toHaveBeenCalledTimes(1);
   });
 });

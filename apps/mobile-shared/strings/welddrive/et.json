@@ -44,6 +44,8 @@
     "sortSize": "Suurus",
     "listView": "Loendivaade",
     "gridView": "Ruudustikuvaade",
+    "filter": "Filtreeri",
+    "filterAll": "Kõik",
     "empty": "Faile veel pole",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "See kaust on tühi",

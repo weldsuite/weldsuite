@@ -156,4 +156,24 @@ describe('SubtasksSection rows', () => {
     // The count covers the open task's direct children only.
     expect(screen.getByText('0/1')).toBeInTheDocument();
   });
+
+  it('keeps a half-typed title with its task while another task is open', () => {
+    const section = (id: string) => (
+      <SubtasksSection subtasks={[]} currentTaskId={id} rootTask={{ id, title: id, status: 'todo' }} onCreateSubtask={vi.fn()} />
+    );
+    const { rerender } = render(section('task_a'));
+    fireEvent.click(screen.getByRole('button', { name: ADD_LABEL }));
+    fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER), { target: { value: 'Half a ti' } });
+
+    rerender(section('task_b'));
+    expect(screen.queryByPlaceholderText(PLACEHOLDER)).not.toBeInTheDocument();
+
+    rerender(section('task_a'));
+    expect(screen.getByPlaceholderText(PLACEHOLDER)).toHaveValue('Half a ti');
+    fireEvent.keyDown(screen.getByPlaceholderText(PLACEHOLDER), { key: 'Escape' });
+
+    rerender(section('task_b'));
+    rerender(section('task_a'));
+    expect(screen.queryByPlaceholderText(PLACEHOLDER)).not.toBeInTheDocument();
+  });
 });

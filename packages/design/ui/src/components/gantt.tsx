@@ -2,7 +2,7 @@
 
 import {
   DndContext,
-  type DragMoveEvent,
+  type DragStartEvent,
   MouseSensor,
   useDraggable,
   useSensor,
@@ -854,6 +854,8 @@ export const GanttFeatureItemCard: FC<GanttFeatureItemCardProps> = ({
   );
 };
 
+const NO_AUTO_SCROLL = { enabled: false, layoutShiftCompensation: false };
+
 export type GanttFeatureItemProps = GanttFeature & {
   onMove?: (id: string, startDate: Date, endDate: Date | null) => void;
   children?: ReactNode;
@@ -896,9 +898,8 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
 
   const addRange = useMemo(() => getAddRange(gantt.range), [gantt.range]);
 
-  // Dates at the moment a drag began. Refs, not state: dnd-kit fires
-  // onDragMove right after onDragStart, before React re-renders, so state
-  // would still hold the previous drag's values.
+  // Dates at the moment a drag began. A ref, not state: the pointer can move
+  // again before React re-renders.
   const dragOrigin = useRef<{ start: Date; end: Date | null }>({
     start: feature.startAt,
     end: feature.endAt,
@@ -916,60 +917,87 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
     },
   });
 
-  const handleDragStart = useCallback(() => {
-    dragOrigin.current = { start: startAt, end: endAt };
-  }, [startAt, endAt]);
+  // Where the pointer took hold: how far from the origin of its date. dnd-kit
+  // starts, ends and cancels a drag, but its delta is not used: it counts how
+  // far the chart scrolled, and shifts when the bar it measures is resized, so
+  // the saved date ran weeks past the one shown. The date always follows from
+  // the pointer's place on the timeline.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const grabOffset = useRef(0);
+  const pointerX = useRef(0);
+  const dragEdge = useRef<'start' | 'end' | 'both' | null>(null);
 
-  // Moving the whole bar: shift both ends by the number of whole days the
-  // pointer travelled at the current scale (event.delta is pixels since the
-  // drag started). Time of day is preserved.
-  const handleItemDragMove = useCallback(
-    ({ delta }: DragMoveEvent) => {
-      const { start, end } = dragOrigin.current;
-      const days = getDragShiftDays(delta.x, start, timelineStartDate, gantt);
-
-      latest.current = {
-        start: addDays(start, days),
-        end: end ? addDays(end, days) : null,
-      };
-      setStartAt(latest.current.start);
-      setEndAt(latest.current.end);
-    },
-    [gantt, timelineStartDate]
+  const pointerOffset = useCallback(
+    () => pointerX.current - (rowRef.current?.getBoundingClientRect().left ?? 0),
+    []
   );
 
-  const handleLeftDragMove = useCallback(
-    ({ delta }: DragMoveEvent) => {
-      const { start, end } = dragOrigin.current;
-      const originOffset = getOffset(start, timelineStartDate, gantt);
-      const next = getDateAtOffset(originOffset + delta.x, timelineStartDate, gantt);
-      // The start can't pass the end.
-      const clamped = end && next > end ? startOfDay(end) : next;
-
-      latest.current = { start: clamped, end: latest.current.end };
-      setStartAt(clamped);
+  const beginDrag = useCallback(
+    (edge: 'start' | 'end' | 'both', { activatorEvent }: DragStartEvent) => {
+      const { start, end } = latest.current;
+      dragOrigin.current = { start, end };
+      dragEdge.current = edge;
+      pointerX.current = (activatorEvent as globalThis.MouseEvent).clientX;
+      const held = edge === 'end' ? (end ?? addRange(start, 2)) : start;
+      grabOffset.current = pointerOffset() - getOffset(held, timelineStartDate, gantt);
     },
-    [gantt, timelineStartDate]
+    [addRange, gantt, pointerOffset, timelineStartDate]
   );
 
-  const handleRightDragMove = useCallback(
-    ({ delta }: DragMoveEvent) => {
-      const { start, end } = dragOrigin.current;
-      const originEnd = end ?? addRange(start, 2);
-      const originOffset = getOffset(originEnd, timelineStartDate, gantt);
-      const next = getDateAtOffset(originOffset + delta.x, timelineStartDate, gantt);
-      // The end can't pass the start.
-      const clamped = next < start ? startOfDay(start) : next;
+  const followPointer = useCallback(() => {
+    const { start, end } = dragOrigin.current;
+    const target = pointerOffset() - grabOffset.current;
 
-      latest.current = { start: latest.current.start, end: clamped };
-      setEndAt(clamped);
-    },
-    [gantt, timelineStartDate, addRange]
-  );
+    if (dragEdge.current === 'both') {
+      // Shift both ends by the same number of whole days; time of day is kept.
+      const moved = target - getOffset(start, timelineStartDate, gantt);
+      const days = getDragShiftDays(moved, start, timelineStartDate, gantt);
+      latest.current = { start: addDays(start, days), end: end ? addDays(end, days) : null };
+    } else {
+      const next = getDateAtOffset(target, timelineStartDate, gantt);
+      if (dragEdge.current === 'start') {
+        // The start can't pass the end.
+        latest.current = { start: end && next > end ? startOfDay(end) : next, end };
+      } else {
+        // The end can't pass the start.
+        latest.current = { start, end: next < start ? startOfDay(start) : next };
+      }
+    }
+    setStartAt(latest.current.start);
+    setEndAt(latest.current.end);
+  }, [gantt, pointerOffset, timelineStartDate]);
+
+  const [isMoving, setIsMoving] = useState(false);
+
+  // While a bar is held: follow the pointer, and the chart when it is scrolled
+  // under the pointer. `mouseup` runs before dnd-kit ends the drag, so the
+  // place of release counts.
+  useEffect(() => {
+    if (!isMoving) return;
+    const onPointer = (event: globalThis.MouseEvent) => {
+      if (!dragEdge.current) return;
+      pointerX.current = event.clientX;
+      followPointer();
+    };
+    const onScroll = () => {
+      if (dragEdge.current) followPointer();
+    };
+    const scroller = gantt.ref?.current;
+    window.addEventListener('mousemove', onPointer);
+    window.addEventListener('mouseup', onPointer, true);
+    scroller?.addEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('mousemove', onPointer);
+      window.removeEventListener('mouseup', onPointer, true);
+      scroller?.removeEventListener('scroll', onScroll);
+    };
+  }, [isMoving, followPointer, gantt.ref]);
 
   const onDragEnd = useCallback(() => {
     const { start, end } = latest.current;
     const origin = dragOrigin.current;
+    dragEdge.current = null;
+    setIsMoving(false);
     const unchanged =
       start.getTime() === origin.start.getTime() &&
       (end?.getTime() ?? null) === (origin.end?.getTime() ?? null);
@@ -979,8 +1007,32 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
     }
   }, [onMove, feature.id]);
 
+  // Escape puts the bar back.
+  const onDragCancel = useCallback(() => {
+    dragEdge.current = null;
+    setIsMoving(false);
+    setStartAt(dragOrigin.current.start);
+    setEndAt(dragOrigin.current.end);
+  }, []);
+
+  const dragHandlers = (edge: 'start' | 'end' | 'both') => ({
+    // Off, both the scrolling near the edge of the chart, which carried the bar
+    // along while the pointer stood still, and the scroll that makes up for a
+    // bar that moved when the drag began.
+    autoScroll: NO_AUTO_SCROLL,
+    modifiers: [restrictToHorizontalAxis],
+    onDragStart: (event: DragStartEvent) => {
+      beginDrag(edge, event);
+      setIsMoving(true);
+    },
+    onDragEnd,
+    onDragCancel,
+    sensors: [mouseSensor],
+  });
+
   return (
     <div
+      ref={rowRef}
       className={cn('relative flex w-max min-w-full py-0.5', className)}
       style={{ height: 'var(--gantt-row-height)' }}
     >
@@ -993,13 +1045,7 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
         }}
       >
         {onMove && (
-          <DndContext
-            modifiers={[restrictToHorizontalAxis]}
-            onDragEnd={onDragEnd}
-            onDragMove={handleLeftDragMove}
-            onDragStart={handleDragStart}
-            sensors={[mouseSensor]}
-          >
+          <DndContext {...dragHandlers('start')}>
             <GanttFeatureDragHelper
               date={startAt}
               direction="left"
@@ -1007,13 +1053,7 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
             />
           </DndContext>
         )}
-        <DndContext
-          modifiers={[restrictToHorizontalAxis]}
-          onDragEnd={onDragEnd}
-          onDragMove={handleItemDragMove}
-          onDragStart={handleDragStart}
-          sensors={[mouseSensor]}
-        >
+        <DndContext {...dragHandlers('both')}>
           <GanttFeatureItemCard
             id={feature.id}
             color={feature.status?.color}
@@ -1025,13 +1065,7 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
           </GanttFeatureItemCard>
         </DndContext>
         {onMove && (
-          <DndContext
-            modifiers={[restrictToHorizontalAxis]}
-            onDragEnd={onDragEnd}
-            onDragMove={handleRightDragMove}
-            onDragStart={handleDragStart}
-            sensors={[mouseSensor]}
-          >
+          <DndContext {...dragHandlers('end')}>
             <GanttFeatureDragHelper
               date={endAt ?? addRange(startAt, 2)}
               direction="right"
@@ -1655,10 +1689,11 @@ export const GanttToday: FC<GanttTodayProps> = ({ className }) => {
     >
       <div
         className={cn(
-          'group pointer-events-auto sticky top-0 flex select-auto flex-col flex-nowrap items-center justify-center whitespace-nowrap rounded-b-md px-2 py-1 text-white text-xs',
+          'group pointer-events-auto sticky flex select-auto flex-col flex-nowrap items-center justify-center whitespace-nowrap rounded-b-md px-2 py-1 text-white text-xs',
           className
         )}
-        style={{ backgroundColor: '#2563eb' }}
+        // Hangs under the header, so it never covers the year or the dates in it.
+        style={{ backgroundColor: '#2563eb', top: gantt.headerHeight, marginTop: gantt.headerHeight }}
       >
         {label}
         <span className="max-h-[0] overflow-hidden opacity-80 transition-all group-hover:max-h-[2rem]">

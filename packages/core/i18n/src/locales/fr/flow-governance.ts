@@ -177,7 +177,7 @@ export const flowGovernance = {
       current: 'Actuelle',
       versionLine: 'v{version} · {date}',
       summary: '{count} livrables · mise en production {goLive} · budget {budget}',
-      summaryShort: '{count} livrables',
+      summaryShort: { one: '{count} livrable', other: '{count} livrables' },
       empty: 'Aucune référence n’a encore été définie. Elle est fixée lorsque le planning est validé.',
       history: 'Versions',
       byChange: 'Demande de changement',

@@ -10,6 +10,8 @@ interface LinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 
   children?: React.ReactNode;
 }
 
+const EXACT_ACTIVE = { exact: true };
+
 /**
  * Compat layer: drop-in replacement for `<Link>` from `next/link`.
  * Maps `href` prop to TanStack Router's `to` prop.
@@ -45,6 +47,9 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
         ref={ref}
         to={toPreviewHref(previewMode, href)}
         replace={replace}
+        // Only the page itself is `aria-current="page"`: by default the router says
+        // the same of every link the path starts with (a module's first menu item).
+        activeOptions={EXACT_ACTIVE}
         // TanStackLink's props are inferred per-route (heavily generic); the
         // leftover DOM anchor attributes in `rest` don't structurally match
         // any single inferred route shape, so a precise cast isn't possible here.

@@ -194,7 +194,7 @@ describe('WeldPanel project page', () => {
       const { user } = show();
       await user.click(screen.getByRole('tab', { name: tp.tabs.privacy }));
       const tpv = en.weldpanel.privacy;
-      expect(screen.getAllByText(tpv.on)).toHaveLength(2);
+      expect(screen.getAllByText(tpv.on)).toHaveLength(3);
       expect(screen.getByText(tpv.consent.required.label)).toBeTruthy();
       expect(screen.getByText(tpv.masking.balanced.label)).toBeTruthy();
       expect(screen.getByText('/admin/*')).toBeTruthy();

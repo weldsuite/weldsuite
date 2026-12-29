@@ -47,7 +47,9 @@ use crate::persist::{
     merge_sync_warning, owned, text,
 };
 use crate::templates::template_belongs_to_entity;
-use crate::time_billing::{TimeLinks, apply_carry, link_lines, mark_projects, plan_carry};
+use crate::time_billing::{
+    EditedLine, TimeLinks, apply_carry, link_lines, mark_projects, plan_carry,
+};
 
 /// The runtime the sales tax engines get (`salesTaxRuntimeFromEnv(c.env)`).
 pub(crate) fn runtime(caller: &Caller, state: &BooksState) -> Runtime {
@@ -433,6 +435,9 @@ pub(crate) async fn create_in_entity_with(
         "creditNoteForInvoiceId".into(),
         or_null(data.credit_note_for_invoice_id.as_ref()),
     );
+    if let Some(deal) = &data.opportunity_id {
+        invoice.insert("opportunityId".into(), json!(deal));
+    }
     invoice.insert("createdBy".into(), json!(caller.user_id));
     invoice.insert("createdAt".into(), json!(at));
     invoice.insert("updatedAt".into(), json!(at));
@@ -540,14 +545,18 @@ fn field_updates(data: &InvoiceInput) -> Result<Map<String, Value>, Refusal> {
     if let Some(days) = data.payment_terms_days {
         update.insert("paymentTermsDays".into(), js::number_value(days));
     }
-    if let Some(reference) = &data.reference {
-        update.insert("reference".into(), json!(reference));
+    // An emptied text clears what was stored.
+    if data.reference.is_some() {
+        update.insert("reference".into(), or_null(data.reference.as_ref()));
     }
-    if let Some(notes) = &data.notes {
-        update.insert("notes".into(), json!(notes));
+    if data.notes.is_some() {
+        update.insert("notes".into(), or_null(data.notes.as_ref()));
     }
-    if let Some(notes) = &data.internal_notes {
-        update.insert("internalNotes".into(), json!(notes));
+    if data.internal_notes.is_some() {
+        update.insert(
+            "internalNotes".into(),
+            or_null(data.internal_notes.as_ref()),
+        );
     }
     for (key, field) in [
         ("billingAddress", &data.billing_address),
@@ -761,19 +770,24 @@ async fn update_invoice(
         .collect();
     let carry = match &new_items {
         Some(items) => {
-            let pairs: Vec<(String, String)> = items
+            // `items` holds a record per line of the body, in its order.
+            let edited: Vec<EditedLine> = items
                 .iter()
-                .map(|item| {
-                    (
-                        owned(item, "description").unwrap_or_default(),
-                        owned(item, "unitPrice").unwrap_or_default(),
-                    )
+                .enumerate()
+                .map(|(index, item)| EditedLine {
+                    id: data
+                        .items
+                        .as_ref()
+                        .and_then(|lines| lines.get(index))
+                        .and_then(|line| line.id.clone()),
+                    description: owned(item, "description").unwrap_or_default(),
+                    unit_price: owned(item, "unitPrice").unwrap_or_default(),
                 })
                 .collect();
             let explicit = links
                 .map(|l| l.lines.iter().map(|line| line.index).collect())
                 .unwrap_or_default();
-            plan_carry(db, id, &pairs, &explicit).await?
+            plan_carry(db, id, &edited, &explicit).await?
         }
         None => None,
     };
@@ -1035,8 +1049,8 @@ async fn delete_invoice(caller: &Caller, state: &BooksState, id: &str) -> Reply 
         .filter(invoices::Column::Id.eq(id))
         .exec(&orm(db))
         .await?;
-    // The hours the draft billed are free to bill again.
-    weldsuite_books_domain::time_billing::release_entries(&orm(db), id, None).await?;
+    // The hours and costs the draft billed are free to bill again.
+    weldsuite_books_domain::time_billing::release_billed(&orm(db), id, None).await?;
     write_accounting_audit(
         caller,
         db,
@@ -1061,4 +1075,28 @@ async fn delete_invoice(caller: &Caller, state: &BooksState, id: &str) -> Reply 
         }),
     );
     Ok(ok(json!({ "message": "Invoice deleted" })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_emptied_text_is_cleared_and_one_left_out_is_kept() {
+        let body = json!({ "reference": "", "notes": "", "internalNotes": "Call first" });
+        let mut issues = weldsuite_kit::validation::Issues::default();
+        let data = read_invoice(&mut issues, body.as_object().expect("object"), true);
+        assert!(issues.is_empty());
+        let Ok(update) = field_updates(&data) else {
+            panic!("the update was refused");
+        };
+        assert_eq!(update.get("reference"), Some(&Value::Null));
+        assert_eq!(update.get("notes"), Some(&Value::Null));
+        assert_eq!(update["internalNotes"], "Call first");
+
+        let Ok(update) = field_updates(&InvoiceInput::default()) else {
+            panic!("the update was refused");
+        };
+        assert!(!update.contains_key("notes"));
+    }
 }

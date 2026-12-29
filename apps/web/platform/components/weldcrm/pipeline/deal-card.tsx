@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDealDate, formatDealMoney } from '@/lib/crm/deal-format';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 interface DealCardProps {
@@ -166,6 +167,8 @@ export function DealCard({
   onContactClick,
 }: Readonly<DealCardProps>) {
   const t = useTranslations();
+  // Draws the amount and date again once the person's formats are known.
+  useWorkspaceFormat();
   const {
     listeners,
     setNodeRef,
@@ -232,7 +235,7 @@ export function DealCard({
         {formattedValue ? (
           <span className="text-sm text-gray-600 dark:text-muted-foreground">{formattedValue}</span>
         ) : (
-          <span className="text-sm text-gray-400 dark:text-muted-foreground">{t('sweep.weldcrm.dealCard.noValue')}</span>
+          <span className="text-sm text-muted-foreground">{t('sweep.weldcrm.dealCard.noValue')}</span>
         )}
       </div>
 
@@ -248,11 +251,11 @@ export function DealCard({
       <div className="flex items-center gap-2 mt-2">
         <Calendar className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
         {expectedCloseDate ? (
-          <span className="text-sm tabular-nums">
+          <span className="text-sm tabular-nums text-gray-600 dark:text-muted-foreground">
             {formatDealDate(expectedCloseDate)}
           </span>
         ) : (
-          <span className="text-sm text-gray-400 dark:text-muted-foreground">{t('sweep.weldcrm.dealCard.noDate')}</span>
+          <span className="text-sm text-muted-foreground">{t('sweep.weldcrm.dealCard.noDate')}</span>
         )}
       </div>
 
@@ -281,6 +284,7 @@ export function DealCard({
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onClick={handleClick}
+          data-row-overlay=""
           className="absolute inset-0 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       ) : null}

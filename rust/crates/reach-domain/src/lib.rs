@@ -27,6 +27,7 @@
 )]
 
 pub mod access;
+pub mod analytics;
 pub mod campaigns;
 pub mod credentials;
 pub mod dns;
@@ -46,6 +47,7 @@ pub mod send_window;
 pub mod smtp;
 pub mod suppressions;
 pub mod text;
+pub mod unsubscribe;
 pub mod validation;
 pub mod warmup;
 pub mod warmup_pool;

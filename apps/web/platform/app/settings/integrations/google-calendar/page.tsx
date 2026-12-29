@@ -15,6 +15,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { isFeatureAvailable } from '@/lib/edition';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useWorkflowConnection } from '../workflow/use-workflow-connection';
 import { WorkflowConnectionAction, WorkflowConnectionSectionView } from '../workflow/workflow-connection-section';
 import { connectErrorMessage } from '../connect-error';
@@ -112,6 +113,7 @@ const googleCalendarIcon = (
 );
 
 export default function GoogleCalendarSettingsPage() {
+  const { isPersonal } = usePersonalWorkspace();
   const { t, format } = useI18n();
   const st = useTranslations();
   const ts = t.settings.integrations.googleCalendar;
@@ -179,6 +181,7 @@ export default function GoogleCalendarSettingsPage() {
       <IntegrationDetailLayout
         name={ts.title}
         outsideEuCode="google_calendar"
+        backHref={isPersonal ? '/settings/apps/weldcalendar' : undefined}
         description={ts.description}
         category={t.settings.integrations.list.categories.calendar}
         categoryIcon={Calendar}
@@ -193,7 +196,7 @@ export default function GoogleCalendarSettingsPage() {
         provider="Google"
         providerIcon={googleIcon}
         // Without the sync, the workflow connection is the page's one connect: its button sits in the header.
-        headerAction={syncAvailable ? undefined : <WorkflowConnectionAction state={workflow} />}
+        headerAction={syncAvailable ? undefined : <WorkflowConnectionAction state={workflow} outsideEuCode="google_calendar" />}
         resources={[
           { label: st('sweep.settings.integrationConnectionCard.website'), href: 'https://calendar.google.com', icon: Globe },
           { label: st('sweep.settings.integrationConnectionCard.documentation'), href: 'https://developers.google.com/calendar', icon: FileText },
@@ -335,6 +338,9 @@ export default function GoogleCalendarSettingsPage() {
           type="google_calendar"
           providerName={ts.title}
           showAction={syncAvailable}
+          // The sync above has its own connect: say that this is another one.
+          connectLabel={syncAvailable ? ts.workflowConnectLabel : undefined}
+          note={syncAvailable ? ts.workflowNote : undefined}
         />
       </IntegrationDetailLayout>
 

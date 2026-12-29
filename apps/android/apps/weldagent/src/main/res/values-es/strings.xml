@@ -61,6 +61,11 @@
     <string name="weldagent_chat_needs_credits">Los chats requieren créditos y tu espacio de trabajo se ha quedado sin ellos. Recarga para iniciar un chat.</string>
     <string name="weldagent_chat_new_title">Nuevo chat</string>
     <string name="weldagent_chat_pick_agent">¿Quién debe responder?</string>
+    <string name="weldagent_chat_report">Denunciar esta respuesta</string>
+    <string name="weldagent_chat_report_message">WeldSuite recibe esta respuesta y lo que escribas abajo. El resto del chat no se envía.</string>
+    <string name="weldagent_chat_report_placeholder">¿Qué tiene de malo? (opcional)</string>
+    <string name="weldagent_chat_report_send">Send report</string>
+    <string name="weldagent_chat_report_sent">Gracias. Revisaremos esta respuesta.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Ver créditos</string>
     <string name="weldagent_chat_your_agents">Tus agentes</string>

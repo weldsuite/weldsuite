@@ -49,6 +49,16 @@
     "low": "Matala",
     "none": "Ei mitään"
   },
+  "itemType": {
+    "epic": "Epiikki",
+    "feature": "Ominaisuus",
+    "pbi": "PBI",
+    "story": "Käyttäjätarina",
+    "bug": "Vika",
+    "task": "Tehtävä",
+    "spike": "Spike",
+    "subtask": "Alitehtävä"
+  },
   "tabs": {
     "home": "Etusivu",
     "projects": "Projektit",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Ei tehtäviä",
     "noTasksDescription": "Tässä projektissa ei ole valittua suodatinta vastaavia tehtäviä.",
     "newTask": "Uusi tehtävä"
+  },
+  "sprint": {
+    "title": "Sprintti",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} – {end}",
+    "day": "Päivä {day} / {total}",
+    "goal": "Tavoite: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Kaikki",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} piste",
+      "other": "{count} pistettä"
+    },
+    "move": "Siirrä",
+    "moveItem": "Move {title}",
+    "moveTo": "Siirrä kohteeseen",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Valkotaulut",
@@ -191,7 +224,10 @@
     "labelExists": "Tämännimisellä tunnisteella on jo olemassa.",
     "labelCreateFailed": "Tunnistetta ei voitu luoda",
     "createSubmit": "Luo tehtävä",
-    "saveSubmit": "Tallenna muutokset"
+    "saveSubmit": "Tallenna muutokset",
+    "type": "Tyyppi",
+    "epic": "Epiikki",
+    "points": "Tarinapisteet"
   },
   "time": {
     "title": "Aika",

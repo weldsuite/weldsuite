@@ -1,8 +1,9 @@
 
 import * as React from 'react';
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Check, Loader2, AlertCircle, Minus, Plus, ChevronLeft, Info, X } from 'lucide-react';
 import NumberFlow from '@number-flow/react';
+import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { track } from '@/lib/analytics';
 import { Button } from '@weldsuite/ui/components/button';
@@ -30,61 +31,32 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@weldsuite/ui/components/tooltip';
-import { Slider } from '@weldsuite/ui/components/slider';
 import { cn } from '@/lib/utils';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Billing } from '@/lib/api/types/apps/billing.types';
-import { useChangePlan, useSubscription } from '@/hooks/queries/use-billing-queries';
+import { useChangePlan, usePlanLimits, useSubscription } from '@/hooks/queries/use-billing-queries';
+import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
+import { useBillingDetailsGate } from '@/hooks/use-billing-details-gate';
+import type { BillingCheckoutResult } from '@/lib/api/domains/billing';
 import { useAppApiClient } from '@/lib/api/use-app-api';
+import { territoryErrorDetails } from '@/lib/partner/api-errors';
+import type { PartnerTerritoryErrorDetails } from '@weldsuite/app-api-client/schemas/partners';
+import { TerritoryDialog } from '@/components/partner/territory-screen';
+import { BillingDetailsDialog } from '@/app/settings/billing/billing-details-dialog';
+import {
+  billingDetailsFromSettings,
+  type WorkspaceBillingSettings,
+} from '@/app/settings/billing/billing-details';
 import { EnterpriseContactForm } from '@/components/billing/enterprise-contact-form';
 import { ManagedPricingDialog } from '@/components/partner/managed-pricing-dialog';
 import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
 import { ConsumerOrderTerms, useOrderButtonText } from '@/components/billing/consumer-order';
 import { useLockedAppsConfirm } from '@/components/billing/use-locked-apps-confirm';
 import { offeredPlans, planCardFeatures } from '@/components/settings/plan-features';
-import { billedSeats, hasRunningPlan, markInclVat, planPeopleText } from '@/components/settings/plan-pricing';
-
-// Monthly email options (values in emails)
-const EMAIL_CREDIT_OPTIONS = [
-  { value: 0, label: '1k' },
-  { value: 10000, label: '10k' },
-  { value: 25000, label: '25k' },
-  { value: 50000, label: '50k' },
-  { value: 100000, label: '100k' },
-  { value: 250000, label: '250k' },
-  { value: 500000, label: '500k' },
-  { value: 750000, label: '750k' },
-  { value: 1000000, label: '1M' },
-  { value: 1500000, label: '1.5M' },
-  { value: 2000000, label: '2M' },
-  // Label is resolved from the locale at render time (`common.pricingDialog.custom`).
-  { value: -1, label: '' },
-];
-
-// Price per 1,000 emails in US cents by plan
-const EMAIL_PRICE_PER_THOUSAND: Record<string, number> = {
-  'business': 150,  // $1.50 per 1,000
-  'scale': 100,     // $1.00 per 1,000
-};
-
-/** Currency the email rates above are set in. */
-const EMAIL_PRICE_CURRENCY = 'USD';
-
-/**
- * Monthly price of `emailCount` extra emails in `currency` cents. The rates
- * only exist in USD, so for a plan priced in another currency (per-country
- * pricing) there is no amount to show: `null`, and the add-on stays out of
- * the subtotal instead of being labelled in a currency it isn't priced in.
- */
-const getEmailPrice = (planName: string, emailCount: number, currency: string): number | null => {
-  if (emailCount <= 0) return 0;
-  if (currency !== EMAIL_PRICE_CURRENCY) return null;
-  const pricePerThousand = EMAIL_PRICE_PER_THOUSAND[planName.toLowerCase()] || EMAIL_PRICE_PER_THOUSAND['business'];
-  return Math.round((emailCount / 1000) * pricePerThousand);
-};
+import { billedSeats, hasRunningPlan, markInclVat, planPeopleText, priceFractionDigits } from '@/components/settings/plan-pricing';
 
 interface PricingDialogProps {
   open: boolean;
@@ -128,9 +100,6 @@ type CheckoutCycle = 'monthly' | 'annually';
 interface CheckoutPrices {
   pricePerSeat: number;
   seatsTotal: number;
-  /** `null` when the email add-on has no price in the plan currency. */
-  creditsPrice: number | null;
-  creditsPriceMonthly: number | null;
   subtotal: number;
   isAnnual: boolean;
   annualPricePerSeat: number;
@@ -144,35 +113,59 @@ const computeCheckoutPrices = (
   plan: Billing.BillingPlan,
   billingCycle: CheckoutCycle,
   seatCount: number,
-  emailCredits: number,
 ): CheckoutPrices => {
   const isAnnual = billingCycle === 'annually';
   const monthlyPricePerSeat = plan.monthlyPrice;
   const annualPricePerSeat = yearlyPriceOf(plan);
   const pricePerSeat = isAnnual ? annualPricePerSeat : monthlyPricePerSeat;
 
-  // Calculate email price based on plan
-  const currency = planCurrency(plan);
-  const creditsPriceMonthly = getEmailPrice(plan.name, emailCredits, currency);
-  let creditsPrice = creditsPriceMonthly;
-  if (creditsPriceMonthly !== null && isAnnual) creditsPrice = creditsPriceMonthly * 12;
-
   const seatsTotal = pricePerSeat * billedSeats(plan, seatCount);
-  const subtotal = seatsTotal + (creditsPrice ?? 0);
 
   return {
     pricePerSeat,
     seatsTotal,
-    creditsPrice,
-    creditsPriceMonthly,
-    subtotal,
+    subtotal: seatsTotal,
     isAnnual,
     annualPricePerSeat,
     monthlyPricePerSeat,
-    currency,
+    currency: planCurrency(plan),
     annualSaving: annualSavingPercent(plan),
   };
 };
+
+interface CheckoutProblem {
+  error: string | null;
+  /** What to do first, a line each, before the plan can change. */
+  blockers: string[];
+}
+
+/** Why a plan can't be bought, in the view the person is looking at. */
+function CheckoutProblemAlerts({ problem }: Readonly<{ problem: CheckoutProblem }>) {
+  const { t } = useI18n();
+  return (
+    <>
+      {problem.error && (
+        <Alert variant="destructive" className="mt-4">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{problem.error}</AlertDescription>
+        </Alert>
+      )}
+      {problem.blockers.length > 0 && (
+        <Alert variant="destructive" className="mt-4">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            <p className="font-medium mb-2">{t.common.pricingDialog.cannotDowngrade}</p>
+            <ul className="list-disc list-inside space-y-1">
+              {problem.blockers.map((blocker) => (
+                <li key={blocker}>{blocker}</li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+    </>
+  );
+}
 
 interface CheckoutViewProps {
   plan: Billing.BillingPlan;
@@ -180,9 +173,11 @@ interface CheckoutViewProps {
   billingCycle: CheckoutCycle;
   onBillingCycleChange: (cycle: CheckoutCycle) => void;
   seatCount: number;
+  /** The seats in use: the server refuses fewer. */
+  minSeats: number;
   onSeatCountChange: (count: number) => void;
-  emailCredits: number;
-  onEmailCreditsChange: (credits: number) => void;
+  /** Why the last checkout was refused. */
+  problem: CheckoutProblem;
   /** True while a plan change / checkout redirect is in flight. */
   processing: boolean;
   onBack: () => void;
@@ -196,9 +191,9 @@ function CheckoutView({
   billingCycle,
   onBillingCycleChange,
   seatCount,
+  minSeats,
   onSeatCountChange,
-  emailCredits,
-  onEmailCreditsChange,
+  problem,
   processing,
   onBack,
   onClose,
@@ -224,6 +219,8 @@ function CheckoutView({
         {/* Left side - Configuration */}
         <ScrollArea className="flex-1">
           <div className="px-6 pt-4 pb-6 space-y-6">
+            <CheckoutProblemAlerts problem={problem} />
+
             {/* Plan header */}
             <div>
               <h3 className="text-sm font-semibold leading-none">{format(tp.upgradeTo, { plan: plan.name })}</h3>
@@ -243,13 +240,7 @@ function CheckoutView({
               billingCycle={billingCycle}
               onBillingCycleChange={onBillingCycleChange}
             />
-            <CheckoutSeats plan={plan} seatCount={seatCount} onSeatCountChange={onSeatCountChange} />
-            <CheckoutEmails
-              plan={plan}
-              prices={prices}
-              emailCredits={emailCredits}
-              onEmailCreditsChange={onEmailCreditsChange}
-            />
+            <CheckoutSeats plan={plan} seatCount={seatCount} minSeats={minSeats} onSeatCountChange={onSeatCountChange} />
           </div>
         </ScrollArea>
 
@@ -257,7 +248,6 @@ function CheckoutView({
           plan={plan}
           prices={prices}
           seatCount={seatCount}
-          emailCredits={emailCredits}
           processing={processing}
           onCheckout={onCheckout}
         />
@@ -303,8 +293,9 @@ function CheckoutBillingPeriod({
 function CheckoutSeats({
   plan,
   seatCount,
+  minSeats,
   onSeatCountChange,
-}: Readonly<Pick<CheckoutViewProps, 'plan' | 'seatCount' | 'onSeatCountChange'>>) {
+}: Readonly<Pick<CheckoutViewProps, 'plan' | 'seatCount' | 'minSeats' | 'onSeatCountChange'>>) {
   const { t, format } = useI18n();
   const tp = t.common.pricingDialog;
   if (plan.flatPrice) {
@@ -334,8 +325,8 @@ function CheckoutSeats({
             variant="ghost"
             size="icon"
             className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-            onClick={() => onSeatCountChange(Math.max(1, seatCount - 1))}
-            disabled={seatCount <= 1}
+            onClick={() => onSeatCountChange(Math.max(minSeats, seatCount - 1))}
+            disabled={seatCount <= minSeats}
           >
             <Minus className="h-4 w-4" />
           </Button>
@@ -356,97 +347,15 @@ function CheckoutSeats({
   );
 }
 
-/** The email add-on's price for the checkout, or why there is none. */
-function creditsPriceLabel(
-  price: number | null,
-  currency: string,
-  cycle: 'month' | 'year',
-  labels: { pricedSeparately: string; included: string; pricePerMonth: string; pricePerYear: string },
-  interpolate: (template: string, values: Record<string, unknown>) => string,
-): string {
-  if (price === null) return labels.pricedSeparately;
-  if (price <= 0) return labels.included;
-  return interpolate(cycle === 'month' ? labels.pricePerMonth : labels.pricePerYear, {
-    price: formatCurrency(price, currency),
-  });
-}
-
-function CheckoutEmails({
-  plan,
-  prices,
-  emailCredits,
-  onEmailCreditsChange,
-}: Readonly<Pick<CheckoutViewProps, 'plan' | 'prices' | 'emailCredits' | 'onEmailCreditsChange'>>) {
-  const { t, format, language } = useI18n();
-  const tp = t.common.pricingDialog;
-  return (
-    <div className="space-y-2">
-      <Label className="text-sm text-muted-foreground">{tp.monthlyEmails}</Label>
-      <div className="p-4 border rounded-lg space-y-3">
-        <div className="space-y-1">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">{tp.extraMonthlyEmails}</p>
-            <span className="text-sm font-medium">
-              {creditsPriceLabel(prices.creditsPriceMonthly, prices.currency, 'month', tp, format)}
-            </span>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {format(tp.includedOnPlan, { count: plan.emailsPerMonth?.toLocaleString(language) || '1000', plan: plan.name })}
-            {emailCredits > 0 && <span className="text-blue-600"> {format(tp.extraEmailsPerMonth, { count: (emailCredits / 1000).toFixed(0) })}</span>}
-          </p>
-        </div>
-
-        {/* Slider */}
-        <div className="space-y-2 pt-2">
-          <Slider
-            value={[EMAIL_CREDIT_OPTIONS.findIndex(o => o.value === emailCredits)]}
-            min={0}
-            max={EMAIL_CREDIT_OPTIONS.length - 1}
-            step={1}
-            onValueChange={(values) => {
-              onEmailCreditsChange(EMAIL_CREDIT_OPTIONS[values[0]].value);
-            }}
-          />
-          <div className="relative h-5 mt-1 mx-[10px]">
-            {EMAIL_CREDIT_OPTIONS.map((option, index) => {
-              const totalStops = EMAIL_CREDIT_OPTIONS.length - 1;
-              const position = (index / totalStops) * 100;
-
-              return (
-                <Button
-                  key={option.value}
-                  type="button"
-                  variant="ghost"
-                  onClick={() => onEmailCreditsChange(option.value)}
-                  className={cn(
-                    "absolute text-xs transition-colors whitespace-nowrap -translate-x-1/2 h-auto p-0",
-                    emailCredits === option.value
-                      ? "text-primary font-medium"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                  style={{ left: `${position}%` }}
-                >
-                  {option.value === -1 ? tp.custom : option.label}
-                </Button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function CheckoutSummary({
   plan,
   prices,
   seatCount,
-  emailCredits,
   processing,
   onCheckout,
 }: Readonly<Pick<
   CheckoutViewProps,
-  'plan' | 'prices' | 'seatCount' | 'emailCredits' | 'processing' | 'onCheckout'
+  'plan' | 'prices' | 'seatCount' | 'processing' | 'onCheckout'
 >>) {
   const { t, format, plural } = useI18n();
   const tp = t.common.pricingDialog;
@@ -472,23 +381,6 @@ function CheckoutSummary({
           </div>
           <span className="font-medium">{formatCurrency(prices.seatsTotal, prices.currency)}</span>
         </div>
-
-        {/* Email credits line item */}
-        {emailCredits > 0 && (
-          <div className="flex justify-between text-sm">
-            <div>
-              <p>{format(tp.extraEmailsLine, { count: (emailCredits / 1000).toFixed(0) })}</p>
-              {prices.creditsPrice !== null && (
-                <p className="text-muted-foreground text-xs">
-                  {format(prices.isAnnual ? tp.atPricePerYear : tp.atPricePerMonth, { price: formatCurrency(prices.creditsPrice, prices.currency) })}
-                </p>
-              )}
-            </div>
-            <span className="font-medium">
-              {prices.creditsPrice === null ? tp.pricedSeparately : formatCurrency(prices.creditsPrice, prices.currency)}
-            </span>
-          </div>
-        )}
 
         <Separator />
 
@@ -563,7 +455,7 @@ interface PlanCardProps {
   isAnnual: boolean;
   /** This plan's change is being processed. */
   isProcessing: boolean;
-  /** Any plan change transition is pending. */
+  /** Any plan change is being processed. */
   isPending: boolean;
   /** Show the "Processing..." state on the CTA. */
   showProcessing: boolean;
@@ -581,6 +473,7 @@ function PlanPrice({
   // sales-led plan without a price.
   const noPublicPrice = plan.priceOnRequest === true || (isContact && plan.monthlyPrice === 0);
   const saving = annualSavingPercent(plan);
+  const cents = isAnnual ? Math.round(yearlyPriceOf(plan) / 12) : plan.monthlyPrice;
   return (
   <div className="mb-1">
     <div className="flex items-center gap-2">
@@ -589,10 +482,8 @@ function PlanPrice({
           ? t('sweep.settings.billing.onRequest')
           : (
             <NumberFlow
-              value={isAnnual
-                ? Math.round(yearlyPriceOf(plan) / 12) / 100
-                : plan.monthlyPrice / 100}
-              format={{ style: 'currency', currency: planCurrency(plan), currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 2 }}
+              value={cents / 100}
+              format={{ style: 'currency', currency: planCurrency(plan), currencyDisplay: 'narrowSymbol', ...priceFractionDigits(cents) }}
               transformTiming={{ duration: 400, easing: 'ease-out' }}
             />
           )}
@@ -834,7 +725,8 @@ function FeatureHighlightBanner({
 
 
 function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = [], highlightPlan, featureHighlight }: Readonly<PricingDialogProps>) {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
+  const translate = useTranslations();
   const tp = t.common.pricingDialog;
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [allPlans, setAllPlans] = useState<Billing.BillingPlan[]>([]);
@@ -843,7 +735,6 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
   const [error, setError] = useState<string | null>(null);
   const [processingPlanId, setProcessingPlanId] = useState<string | null>(null);
   const [downgradeBlockers, setDowngradeBlockers] = useState<string[]>([]);
-  const [isPending, startTransition] = useTransition();
   const changePlanMutation = useChangePlan();
   const { getClient } = useAppApiClient();
   const [viewMode, setViewMode] = useState<'plans' | 'checkout'>('plans');
@@ -851,8 +742,25 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
 
   // Checkout form state
   const [checkoutBillingCycle, setCheckoutBillingCycle] = useState<'monthly' | 'annually'>('monthly');
-  const [checkoutSeatCount, setCheckoutSeatCount] = useState(1);
-  const [checkoutEmailCredits, setCheckoutEmailCredits] = useState(0);
+  /** The seats the person picked; `null` until then, which reads as the seats in use. */
+  const [pickedSeats, setPickedSeats] = useState<number | null>(null);
+  const { data: limits } = usePlanLimits(open);
+  const minSeats = Math.max(1, limits?.data?.currentUsage.memberCount ?? 1);
+  const checkoutSeatCount = Math.min(
+    Math.max(minSeats, pickedSeats ?? minSeats),
+    selectedPlanForCheckout?.maxMembers ?? Infinity,
+  );
+
+  // A checkout refused for want of billing details runs again once they are saved.
+  const detailsGate = useBillingDetailsGate(t.settings.billing.mollie.billingDetailsRequired);
+  const { data: settingsData } = useWorkspaceSettings();
+  const billingDetails = useMemo(
+    () => billingDetailsFromSettings(settingsData?.data as WorkspaceBillingSettings | null | undefined),
+    [settingsData],
+  );
+  // A partner sells WeldSuite in the workspace's country.
+  const [territory, setTerritory] = useState<PartnerTerritoryErrorDetails | null>(null);
+
   // Fetch plans and subscription on open. `loadData` is intentionally
   // excluded — it's a plain function recreated every render (and itself
   // triggers state updates), so including it would refetch on every render
@@ -931,90 +839,89 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
     // For paid plans, show the checkout view
     if (plan.monthlyPrice > 0) {
       setSelectedPlanForCheckout(plan);
-      setCheckoutSeatCount(1);
-      setCheckoutEmailCredits(0);
+      setPickedSeats(null);
+      setError(null);
+      setDowngradeBlockers([]);
       setViewMode('checkout');
       return;
     }
 
-    // For free plans, proceed directly
-    setProcessingPlanId(plan.id);
-    setError(null);
-
-    try {
-      startTransition(async () => {
-        const result = await changePlanMutation.mutateAsync({
-          planId: plan.id,
-          seatCount: 1,
-          billingCycle,
-        });
-
-        if (result.success) {
-          onPlanChanged?.();
-          onOpenChange(false);
-        } else {
-          setError(tp.failedToChangePlan);
-        }
-        setProcessingPlanId(null);
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : tp.errorOccurred);
-      setProcessingPlanId(null);
-    }
+    // Without a price there is nothing to configure
+    void changePlan(plan, 1, billingCycle);
   };
 
   const { confirmLockedApps, planChangeBlockers, lockedAppsDialog } = useLockedAppsConfirm();
-  const handleCheckout = async () => {
-    if (!selectedPlanForCheckout) return;
 
-    setProcessingPlanId(selectedPlanForCheckout.id);
+  // Asked for every change, not only downgrades: Free has every app, so even
+  // an upgrade from it can lock installed ones.
+  const isPlanAllowed = async (plan: Billing.BillingPlan): Promise<boolean> => {
+    const client = await getClient();
+    const validation = await client.post<{ data?: Billing.DowngradeValidationResult }>('/billing/validate-downgrade', {
+      planId: plan.id,
+    });
+    if (validation.data && !validation.data.canDowngrade) {
+      setDowngradeBlockers(planChangeBlockers(plan.name, validation.data));
+      return false;
+    }
+    return confirmLockedApps(plan.name, validation.data?.lockedApps);
+  };
+
+  // Pay on Mollie's page, or confirm the change. True when the page navigates away.
+  const followCheckoutResult = (plan: Billing.BillingPlan, result: BillingCheckoutResult): boolean => {
+    // A first checkout, or the difference a running subscription has to pay
+    // first because the saved payment method was refused.
+    const redirect = result.url ?? (result.paymentRequired ? result.paymentUrl : undefined);
+    if (redirect) {
+      window.location.href = redirect;
+      return true;
+    }
+    if (!result.success) {
+      setError(tp.failedToCreateCheckout);
+      return false;
+    }
+    // A cheaper plan or another billing period waits for the period end.
+    toast.success(
+      result.scheduled && result.effectiveAt
+        ? format(t.settings.billing.mollie.planScheduled, { date: formatLocalized(new Date(result.effectiveAt), 'do MMM yyyy') })
+        : translate('sweep.settings.billing.toasts.planChanged', { name: plan.name }),
+    );
+    backToPlans();
+    onPlanChanged?.();
+    onOpenChange(false);
+    return false;
+  };
+
+  const changePlan = async (plan: Billing.BillingPlan, seats: number, cycle: 'monthly' | 'yearly') => {
+    setProcessingPlanId(plan.id);
     setError(null);
     setDowngradeBlockers([]);
 
     try {
-      // Asked for every change, not only downgrades: Free has every app, so
-      // even an upgrade from it can lock installed ones.
-      const client = await getClient();
-      const validation = await client.post<{ data?: Billing.DowngradeValidationResult }>('/billing/validate-downgrade', {
-        planId: selectedPlanForCheckout.id,
-      });
-      if (validation.data && !validation.data.canDowngrade) {
-        setDowngradeBlockers(planChangeBlockers(selectedPlanForCheckout.name, validation.data));
-        setProcessingPlanId(null);
-        return;
+      if (await isPlanAllowed(plan)) {
+        const result = await changePlanMutation.mutateAsync({ planId: plan.id, seats, cycle });
+        // Leaving for the payment page: the button stays busy until it loads.
+        if (followCheckoutResult(plan, result)) return;
       }
-      if (!(await confirmLockedApps(selectedPlanForCheckout.name, validation.data?.lockedApps))) {
-        setProcessingPlanId(null);
-        return;
-      }
-
-      // Create Stripe Checkout session and redirect
-      startTransition(async () => {
-        const cycle = checkoutBillingCycle === 'annually' ? 'yearly' : 'monthly';
-        const result = await changePlanMutation.mutateAsync({
-          planId: selectedPlanForCheckout.id,
-          seats: billedSeats(selectedPlanForCheckout, checkoutSeatCount),
-          cycle,
-        });
-
-        if (result.url) {
-          // Redirect to Stripe Checkout
-          window.location.href = result.url;
-        } else if (result.success) {
-          // Free plan change (no checkout URL needed)
-          setViewMode('plans');
-          setSelectedPlanForCheckout(null);
-          onPlanChanged?.();
-          onOpenChange(false);
-        } else {
-          setError(tp.failedToCreateCheckout);
-        }
-        setProcessingPlanId(null);
-      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : tp.errorOccurred);
-      setProcessingPlanId(null);
+      handleRefusal(err, () => void changePlan(plan, seats, cycle));
     }
+    setProcessingPlanId(null);
+  };
+
+  const handleRefusal = (err: unknown, retry: () => void) => {
+    if (detailsGate.intercept(err, retry)) return;
+    const territoryDetails = territoryErrorDetails(err);
+    if (territoryDetails) setTerritory(territoryDetails);
+    else setError(err instanceof Error ? err.message : tp.errorOccurred);
+  };
+
+  const handleCheckout = () => {
+    if (!selectedPlanForCheckout) return;
+    void changePlan(
+      selectedPlanForCheckout,
+      billedSeats(selectedPlanForCheckout, checkoutSeatCount),
+      checkoutBillingCycle === 'annually' ? 'yearly' : 'monthly',
+    );
   };
 
   const getButtonText = (plan: Billing.BillingPlan) => {
@@ -1048,14 +955,17 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
         selectedPlanForCheckout,
         checkoutBillingCycle,
         checkoutSeatCount,
-        checkoutEmailCredits,
       )
     : null;
 
   const backToPlans = () => {
     setViewMode('plans');
     setSelectedPlanForCheckout(null);
+    setError(null);
+    setDowngradeBlockers([]);
   };
+
+  const problem: CheckoutProblem = { error, blockers: downgradeBlockers };
 
   let plansContent: React.ReactNode;
   if (loading) {
@@ -1080,28 +990,7 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
           />
         )}
 
-        {/* Error message */}
-        {error && (
-          <Alert variant="destructive" className="mt-4">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        {/* Downgrade blockers */}
-        {downgradeBlockers.length > 0 && (
-          <Alert variant="destructive" className="mt-4">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              <p className="font-medium mb-2">{tp.cannotDowngrade}</p>
-              <ul className="list-disc list-inside space-y-1">
-                {downgradeBlockers.map((blocker) => (
-                  <li key={blocker}>{blocker}</li>
-                ))}
-              </ul>
-            </AlertDescription>
-          </Alert>
-        )}
+        <CheckoutProblemAlerts problem={problem} />
 
         {/* Plans Grid with decorative lines */}
         <div className="relative overflow-visible mt-[17px]">
@@ -1121,8 +1010,8 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
                 isContact={isContactPlan(plan)}
                 isAnnual={billingCycle === 'yearly'}
                 isProcessing={isProcessing}
-                isPending={isPending}
-                showProcessing={isProcessing || (isPending && processingPlanId === plan.id)}
+                isPending={processingPlanId !== null}
+                showProcessing={isProcessing}
                 buttonText={getButtonText(plan)}
                 onSelect={() => handleSelectPlan(plan)}
               />
@@ -1138,6 +1027,12 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {lockedAppsDialog}
+      <TerritoryDialog
+        open={territory !== null}
+        onOpenChange={(next) => !next && setTerritory(null)}
+        details={territory}
+      />
+      <BillingDetailsDialog {...detailsGate.dialogProps} details={billingDetails} />
       <DialogContent
         className={cn(
           "sm:max-w-[960px] max-h-[90vh] !duration-0 !animate-none p-0 overflow-hidden gap-0",
@@ -1152,10 +1047,10 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
             billingCycle={checkoutBillingCycle}
             onBillingCycleChange={setCheckoutBillingCycle}
             seatCount={checkoutSeatCount}
-            onSeatCountChange={setCheckoutSeatCount}
-            emailCredits={checkoutEmailCredits}
-            onEmailCreditsChange={setCheckoutEmailCredits}
-            processing={!!processingPlanId || isPending}
+            minSeats={minSeats}
+            onSeatCountChange={setPickedSeats}
+            problem={problem}
+            processing={!!processingPlanId}
             onBack={backToPlans}
             onClose={() => onOpenChange(false)}
             onCheckout={handleCheckout}

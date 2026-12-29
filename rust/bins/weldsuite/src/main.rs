@@ -9,12 +9,14 @@ mod admin;
 mod admin_analytics;
 mod admin_billing;
 mod admin_bound;
+mod admin_databases;
 mod admin_import_global;
 mod admin_merge_vulndb;
 mod admin_outside_eu;
 mod admin_phone_numbers;
 mod admin_platform;
 mod admin_storage;
+mod admin_storage_used;
 mod admin_weldpass;
 mod ai;
 mod billing;
@@ -26,6 +28,7 @@ mod consume;
 mod cron;
 mod desk_http;
 mod doctor;
+mod domain_forwards;
 mod dump_cli;
 mod edition;
 mod forms_domains;
@@ -331,15 +334,22 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let (stopping, stop) = tokio::sync::watch::channel(false);
     let jobs = serve_jobs(&config, &state, stop);
     let gateway = realtime::start(&config, &state).await?;
-    // The storefront edge: every shop host's traffic, on its own listener.
-    let edge = storefront::edge(&state);
+    // The listeners of customers' own host names: the storefront edge (every
+    // shop host's traffic) and WeldHost's redirect service.
+    let edges = [
+        ("the storefront edge", storefront::edge(&state)),
+        ("the redirect service", domain_forwards::edge(&state)),
+    ];
     let app = realtime::mount(router(state), gateway.as_ref());
 
     let listener = tokio::net::TcpListener::bind(config.listen).await?;
-    if let Some((address, router)) = edge {
+    for (name, edge) in edges {
+        let Some((address, router)) = edge else {
+            continue;
+        };
         let edge_listener = tokio::net::TcpListener::bind(address).await?;
         let mut edge_stop = stopping.subscribe();
-        tracing::info!(listen = %address, "serving the storefront edge");
+        tracing::info!(listen = %address, "serving {name}");
         tokio::spawn(async move {
             // A make-service, not the bare router: see the main listener's.
             let edge = monitoring::track_http(router).into_make_service();
@@ -349,7 +359,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .await;
             if let Err(error) = served {
-                tracing::error!(%error, "the storefront edge stopped");
+                tracing::error!(%error, "{name} stopped");
             }
         });
     }
@@ -514,6 +524,7 @@ fn new_addresses(
         master.clone(),
         &domain,
         &key,
+        personal_per_day()?,
     )))
 }
 
@@ -533,6 +544,7 @@ fn address_book(
     Ok(Some(weldsuite_core_signin::AddressBook::new(
         master.clone(),
         &domain,
+        personal_per_day()?,
         &config.auth.settings,
     )?))
 }
@@ -552,6 +564,13 @@ fn personal_domain() -> Result<Option<String>, &'static str> {
                 .ok_or("WELDMAIL_PERSONAL_DOMAIN: not a domain name")
         })
         .transpose()
+}
+
+/// `WELDMAIL_PERSONAL_PER_DAY`: how many of those are handed out in 24 hours.
+fn personal_per_day() -> Result<u64, &'static str> {
+    weldsuite_core_domain::personal_addresses::per_day(
+        setting("WELDMAIL_PERSONAL_PER_DAY").as_deref(),
+    )
 }
 
 /// With Restate configured: serve the jobs service on `JOBS_PORT` until

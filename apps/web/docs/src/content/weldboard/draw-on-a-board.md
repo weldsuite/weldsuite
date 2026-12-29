@@ -37,6 +37,7 @@ The toolbar on the board holds the tools. Pick one, then click or drag on the bo
 | **File** | | Any file, up to 100 MB, as a card on the board |
 | **Templates** | | A template placed on the current board |
 | **WeldSuite records** | | Tasks, projects, companies, people, deals and tickets |
+| **Live data** | | A CRM list, a WeldPanel chart or a live table (see [Show live data](#show-live-data)) |
 | **Comment** | C | A comment pinned to a place on the board |
 
 After you add an item, the board goes back to **Select**. Double-click a tool to keep it until you pick another. Double-clicking an empty spot on the board adds a sticky note there.
@@ -107,7 +108,31 @@ Open **Frames** from the **More** menu to see all frames and go to one. Frames a
 2. Search for tasks, projects, companies, people, deals or tickets. Narrow the search by **Type of record**.
 3. Choose the records and click **Add to board**.
 
-Each record becomes a card that shows its current details. Select it and choose **Open record** in the **More** menu to open it.
+Each record becomes a card that shows its current details, and follows along when they change. Select it and choose **Open record** in the **More** menu to open it.
+
+### Show live data
+
+Put a whole list, chart or table on the board. It is always up to date for everyone, so you never paste a screenshot again.
+
+| Live data | Shows |
+| --- | --- |
+| **CRM list** | A list of companies or people from WeldCRM |
+| **WeldPanel chart** | A saved insight from WeldPanel |
+| **Live table** | A connected table from a WeldSheets spreadsheet, or the records of one of your own objects |
+
+1. Pick **Live data** in the toolbar and choose what to add.
+2. Search for the list, insight or table and click it. For a spreadsheet, pick the spreadsheet first and then one of its connected tables.
+3. Move and resize it like anything else on the board. You can put sticky notes and lines on top.
+
+Double-click it, or select it and press Enter, to scroll through it and open its records. The buttons at its top right then refresh it, open the source in a new tab, or choose another source. Press Escape or click the board when you're done.
+
+It shows the first 50 rows and loads again when the records change. A chart gets new numbers when you open the board or refresh it.
+
+You only see the kinds of live data for apps your workspace uses and data you can read.
+
+{% callout title="Everyone sees the data with their own access" %}
+The board stores where the data comes from, not the data itself. Someone who can't see the source in its own app sees **No access** in its place. Exports and thumbnails of the board show an empty panel where the live data is.
+{% /callout %}
 
 ### Turn sticky notes into tasks
 

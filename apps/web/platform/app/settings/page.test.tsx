@@ -12,12 +12,17 @@ const state = vi.hoisted(() => ({
   uploadAvatar: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  isPersonal: false,
+  updateHours: vi.fn(),
 }));
 
 vi.mock('@/hooks/queries/use-self-profile-queries', () => ({
   useSelfProfile: () => ({ data: state.profile, isPending: state.isPending, isError: state.isError }),
   useUpdateSelfProfile: () => ({ mutateAsync: state.updateProfile, isPending: false }),
   useUploadSelfAvatar: () => ({ mutateAsync: state.uploadAvatar, isPending: false }),
+}));
+vi.mock('@/hooks/use-personal-workspace', () => ({
+  usePersonalWorkspace: () => ({ isPersonal: state.isPersonal, hasMembers: true, hasAi: true }),
 }));
 vi.mock('@/hooks/use-member-avatar', () => ({ useCurrentUserAvatar: () => state.avatar }));
 vi.mock('sonner', () => ({ toast: { success: state.toastSuccess, error: state.toastError } }));
@@ -44,14 +49,24 @@ vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) 
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
   useWorkingHours: () => ({ data: undefined, isLoading: false }),
-  useUpdateWorkingHours: () => ({ mutateAsync: vi.fn() }),
+  useUpdateWorkingHours: () => ({ mutateAsync: state.updateHours }),
 }));
-vi.mock('@/components/working-hours/working-hours-editor', () => ({ WorkingHoursEditor: () => null, DEFAULT_HOURS: {} }));
+vi.mock('@/components/working-hours/working-hours-editor', () => ({
+  WorkingHoursEditor: ({ onChange }: { onChange: (hours: unknown) => void }) => (
+    <div>
+      <span>hours editor</span>
+      <button type="button" onClick={() => onChange({ monday: 'early' })}>start early</button>
+      <button type="button" onClick={() => onChange({ monday: 'late' })}>start late</button>
+    </div>
+  ),
+  DEFAULT_HOURS: {},
+}));
 // The form itself has its own tests; this stub exposes what the page hands it.
 vi.mock('@/components/settings', () => ({
   ProfileSection: (props: {
     profileData: ProfileData;
     profileChanged: boolean;
+    showJobTitle?: boolean;
     onProfileChange: (field: keyof ProfileData, value: string) => void;
     onProfileSave: () => void;
     onProfileCancel: () => void;
@@ -61,6 +76,7 @@ vi.mock('@/components/settings', () => ({
       <output data-testid="name">{props.profileData.name}</output>
       <output data-testid="timezone">{props.profileData.timezone}</output>
       <output data-testid="avatar">{props.profileData.avatar}</output>
+      <output data-testid="job-title">{String(props.showJobTitle)}</output>
       <output data-testid="changed">{String(props.profileChanged)}</output>
       <button type="button" onClick={() => props.onProfileChange('name', '  Ada King  ')}>rename</button>
       <button type="button" onClick={() => props.onProfileChange('name', '   ')}>clear name</button>
@@ -96,6 +112,7 @@ beforeEach(() => {
   state.profile = { ...profile };
   state.isPending = false;
   state.isError = false;
+  state.isPersonal = false;
   state.avatar = 'https://cdn.test/avatars/ada_1.png';
 });
 
@@ -112,6 +129,17 @@ describe('SettingsProfilePage', () => {
     await waitFor(() => expect(screen.getByTestId('name')).toHaveTextContent('Ada Lovelace'));
     expect(screen.getByTestId('timezone')).toHaveTextContent('Europe/Amsterdam');
     expect(screen.getByTestId('changed')).toHaveTextContent('true');
+  });
+
+  it('has no job title or working hours for private people', async () => {
+    const { unmount } = render(<SettingsProfilePage />);
+    expect(await screen.findByTestId('job-title')).toHaveTextContent('true');
+    expect(screen.getByText('hours editor')).toBeInTheDocument();
+    unmount();
+    state.isPersonal = true;
+    render(<SettingsProfilePage />);
+    expect(await screen.findByTestId('job-title')).toHaveTextContent('false');
+    expect(screen.queryByText('hours editor')).toBeNull();
   });
 
   it('shows the same avatar as the rest of the app', async () => {
@@ -207,5 +235,42 @@ describe('SettingsProfilePage', () => {
     state.isError = true;
     render(<SettingsProfilePage />);
     await waitFor(() => expect(state.toastError).toHaveBeenCalledWith('load failed'));
+  });
+});
+
+describe('working hours on the profile page', () => {
+  it('saves only the last of two quick changes, half a second later', async () => {
+    state.updateHours.mockResolvedValue({});
+    render(<SettingsProfilePage />);
+    fireEvent.click(await screen.findByText('start early'));
+    fireEvent.click(screen.getByText('start late'));
+    expect(state.updateHours).not.toHaveBeenCalled();
+    await waitFor(() => expect(state.updateHours).toHaveBeenCalledTimes(1), { timeout: 2000 });
+    expect(state.updateHours).toHaveBeenCalledWith({ monday: 'late' });
+  });
+
+  it('saves a waiting change once when the page is left', async () => {
+    state.updateHours.mockResolvedValue({});
+    const { unmount } = render(<SettingsProfilePage />);
+    fireEvent.click(await screen.findByText('start early'));
+    unmount();
+    expect(state.updateHours).toHaveBeenCalledTimes(1);
+    expect(state.updateHours).toHaveBeenCalledWith({ monday: 'early' });
+  });
+
+  it('sends nothing when the page is left without a change', async () => {
+    const { unmount } = render(<SettingsProfilePage />);
+    await screen.findByText('hours editor');
+    unmount();
+    expect(state.updateHours).not.toHaveBeenCalled();
+  });
+
+  it('says so when the hours cannot be saved', async () => {
+    state.updateHours.mockRejectedValue(new Error('offline'));
+    render(<SettingsProfilePage />);
+    fireEvent.click(await screen.findByText('start late'));
+    await waitFor(() => expect(state.toastError).toHaveBeenCalledWith('sweep.settings.workingHours.updateFailed'), {
+      timeout: 2000,
+    });
   });
 });

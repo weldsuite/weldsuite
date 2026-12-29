@@ -536,8 +536,23 @@
   "toolBreachBody": {
     "message": "Verificați dacă datele dumneavoastră de conectare au apărut într-o breșă de date."
   },
-  "comingSoon": {
-    "message": "În curând"
+  "healthLeaked": {
+    "message": "Leaked"
+  },
+  "breachLeaked": {
+    "message": "Leaked passwords"
+  },
+  "breachNone": {
+    "message": "None of your passwords appear in a known data breach."
+  },
+  "breachNoneYet": {
+    "message": "No leaked passwords found so far."
+  },
+  "breachOff": {
+    "message": "Your workspace does not check passwords for leaks. An admin can switch this on in WeldSuite, under Services outside the EU."
+  },
+  "breachIncomplete": {
+    "message": "Not every password could be checked. Try again later."
   },
   "healthChecked": {
     "message": "Verificat"

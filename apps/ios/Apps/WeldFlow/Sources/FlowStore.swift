@@ -180,6 +180,90 @@ final class FlowStore {
         }
     }
 
+    /// The project's active sprint with the board's columns, all its items and
+    /// the epics they name. Without a sprint (or in a project that doesn't
+    /// use them) the rest isn't asked for.
+    func sprintBoard(_ projectID: String) async throws -> SprintBoard {
+        async let project = self.project(projectID)
+        async let active = activeSprint(projectID)
+        let delivery = try await project.delivery
+        guard let sprint = try await active, delivery.usesSprints else { return SprintBoard(delivery: delivery, sprint: nil) }
+        async let stages = self.stages(projectID)
+        async let epics = epicTitles(projectID)
+        async let items = sprintItems(projectID, sprintID: sprint.id)
+        return try await SprintBoard(delivery: delivery, sprint: sprint, stages: stages, items: items, epics: epics)
+    }
+
+    private func activeSprint(_ projectID: String) async throws -> Sprint? {
+        try await run { client in
+            switch try await client.listSprints(query: .init(projectId: projectID, status: "active", limit: 1)) {
+            case let .ok(ok): return try ok.body.json.data.first.map { Self.sprint($0) }
+            case let .default(status, response): throw Self.failure(status, try? response.body.json)
+            }
+        }
+    }
+
+    private func stages(_ projectID: String) async throws -> [Stage] {
+        try await run { client in
+            switch try await client.listProjectStages(query: .init(projectId: projectID)) {
+            case let .ok(ok): return try ok.body.json.data.sorted { $0.position < $1.position }.map { Self.stage($0) }
+            case let .default(status, response): throw Self.failure(status, try? response.body.json)
+            }
+        }
+    }
+
+    private func epicTitles(_ projectID: String) async throws -> [String: String] {
+        try await run { client in
+            switch try await client.listEpics(query: .init(projectId: projectID)) {
+            case let .ok(ok): return try Dictionary(ok.body.json.data.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+            case let .default(status, response): throw Self.failure(status, try? response.body.json)
+            }
+        }
+    }
+
+    private func sprintItems(_ projectID: String, sprintID: String) async throws -> [TaskItem] {
+        var items: [TaskItem] = []
+        var cursor: String?
+        for _ in 0 ..< FlowLogic.sprintMaxPages {
+            let after = cursor
+            let page: Page<TaskItem> = try await run { client in
+                switch try await client.listProjectTasks(query: .init(
+                    projectId: projectID,
+                    sprintId: sprintID,
+                    pageSize: FlowLogic.sprintPage,
+                    limit: FlowLogic.sprintPage,
+                    cursor: after
+                )) {
+                case let .ok(ok):
+                    let page = try ok.body.json
+                    return Page(
+                        items: page.data.map { Self.task($0) },
+                        totalCount: page.pagination.totalCount,
+                        hasMore: page.pagination.hasMore,
+                        cursor: page.pagination.cursor
+                    )
+                case let .default(status, response):
+                    throw Self.failure(status, try? response.body.json)
+                }
+            }
+            items = FlowLogic.merge(items, page.items, id: \.id)
+            cursor = page.cursor
+            if !page.hasMore || cursor == nil { break }
+        }
+        return items
+    }
+
+    /// Moves a task to a board column; the server gives it that column's status.
+    func moveTask(_ taskID: String, stageID: String) async throws {
+        try await run { client in
+            switch try await client.updateTask(path: .init(id: taskID), body: .json(.init(stageId: stageID))) {
+            case .ok: return
+            case let .default(status, response): throw Self.failure(status, try? response.body.json)
+            }
+        }
+        changed()
+    }
+
     /// The signed-in person's tasks; offset-paged from page 1.
     func myTasks(_ query: MyTaskQuery, page: Int, pageSize: Int) async throws -> Page<TaskItem> {
         try await run { client in
@@ -439,12 +523,29 @@ final class FlowStore {
             description: nonBlank(item.description),
             status: item.status,
             color: item.color,
-            endDate: FlowLogic.day(item.endDate),
+            endDate: item.endDate,
             totalTasks: item.totalTasks,
             completedTasks: item.completedTasks,
             openTasks: item.openTasks,
-            progress: FlowLogic.progress(item.progress)
+            progress: FlowLogic.progress(item.progress),
+            delivery: delivery(item.settings?.value1.delivery?.value1)
         )
+    }
+
+    nonisolated private static func delivery(_ item: Components.Schemas.DeliverySettings?) -> Delivery {
+        Delivery(
+            approach: item?.approach ?? "tasklist",
+            userStories: item?.itemTypes?.naming == "story",
+            featureLevel: item?.itemTypes?.featureLevel ?? false
+        )
+    }
+
+    nonisolated static func sprint(_ item: Components.Schemas.Sprint) -> Sprint {
+        Sprint(id: item.id, name: item.name, goal: nonBlank(item.goal), startDate: item.startDate, endDate: item.endDate)
+    }
+
+    nonisolated static func stage(_ item: Components.Schemas.Stage) -> Stage {
+        Stage(id: item.id, name: item.name, color: item.color, status: item.systemStatus)
     }
 
     nonisolated static func task(_ item: Components.Schemas.Task) -> TaskItem {
@@ -467,7 +568,12 @@ final class FlowStore {
             dueDate: item.dueDate,
             estimatedHours: nonBlank(item.estimatedHours),
             subtaskCount: item.subtaskCount ?? 0,
-            completedSubtaskCount: item.completedSubtaskCount ?? 0
+            completedSubtaskCount: item.completedSubtaskCount ?? 0,
+            parentTaskID: nonBlank(item.parentTaskId),
+            type: item._type,
+            storyPoints: item.storyPoints,
+            epicID: nonBlank(item.epicId),
+            stageID: nonBlank(item.stageId)
         )
     }
 

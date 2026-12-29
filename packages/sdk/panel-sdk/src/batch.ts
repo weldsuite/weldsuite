@@ -25,6 +25,8 @@ export interface BatchInput {
   token: string;
   /** Whether the visitor has consented (or the project needs no consent). */
   consent: boolean;
+  /** Whether a program drives the browser (`navigator.webdriver`). */
+  automated?: boolean;
   events: ReadonlyArray<EventInput | WireEvent>;
   /**
    * Profile operations. Sent only with consent, and only alongside events: a
@@ -63,6 +65,7 @@ export function buildBatches(input: BatchInput): EventBatch[] {
     lib: 'web' as const,
     lib_version: input.libVersion ?? LIB_VERSION,
     consent: input.consent,
+    ...(input.automated && { automated: true }),
   };
   // `{...head,"events":[]}`: each event adds its own JSON plus a comma.
   const base = utf8Length(JSON.stringify({ ...head, events: [] }));

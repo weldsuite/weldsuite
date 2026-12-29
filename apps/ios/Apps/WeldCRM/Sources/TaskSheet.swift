@@ -256,7 +256,7 @@ struct TaskSheet: View {
         ) {
             picker = .priority
         }
-        DateField(CRMStrings.tasksFieldDueDateOptional, value: form.dueDate, tag: "task-due-date") { day in
+        DateField(CRMStrings.tasksFieldDueDateOptional, value: form.dueDate, tag: "task-due-date", today: .workspaceToday) { day in
             form.dueDate = day
         }
         SelectField(

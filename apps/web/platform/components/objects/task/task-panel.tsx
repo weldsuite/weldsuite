@@ -22,6 +22,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 import { useAuth } from '@/lib/auth';
 import { EntityDetailView } from '@weldsuite/ui/components/entity-detail-view';
 import { useEntityChannel } from '@/components/entity-chat/entity-chat';
@@ -56,6 +58,7 @@ import { TaskDialog } from '@/app/weldcrm/task-dialog';
 import type { TaskRow } from '@weldsuite/app-api-client/domains/tasks';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { buildTaskUpdatePayload } from './task-update-payload';
+import { duplicatedFields } from './task-duplicate-fields';
 import type { TaskCommentRow } from '@weldsuite/core-api-client/domains/task-comments';
 import {
   useAddTaskComment,
@@ -114,6 +117,7 @@ function toSubtaskItems(
 export function toCrmTask(
   api: TaskRow,
   memberLookup: Map<string, { name: string; avatar?: string }>,
+  taskDates: TaskDates = viewerTaskDates,
 ): CrmTask {
   const hydrate = (id: string) => {
     const m = memberLookup.get(id);
@@ -136,7 +140,7 @@ export function toCrmTask(
     priority: TASK_PANEL_PRIORITIES.find((p) => p === api.priority),
     assignee: primary,
     assignees: assigneesList,
-    dueDate: api.dueDate ? new Date(api.dueDate) : undefined,
+    dueDate: taskDates.read(api.dueDate),
     createdAt: api.createdAt ? new Date(api.createdAt) : new Date(),
     labels: api.labels ?? undefined,
     repeat: api.repeat ?? undefined,
@@ -159,9 +163,11 @@ export function toCrmTask(
           avatar: api.linkedPerson.avatar ?? undefined,
         }
       : null,
-    duration: api.duration ?? undefined,
+    // Imported tasks only have their estimate in hours.
+    duration: api.duration ?? (Number(api.estimatedHours) > 0 ? Math.round(Number(api.estimatedHours) * 60) : undefined),
     sourceType: api.sourceType ?? null,
     sourceId: api.sourceId ?? null,
+    hrSource: api.hrSource ?? null,
     stageId: api.stageId ?? null,
     ...(api.customFields ? { customFields: api.customFields } : {}),
   } as CrmTask;
@@ -300,6 +306,7 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
   const workspaceUrl = useWorkspaceUrl();
   const { id, isOpen, onClose } = props;
   const { userId } = useAuth();
+  const taskDates = useTaskDates();
   const { open: openPanel } = useObjectPanel();
 
   // Coordinate with the legacy WeldAgent and other detail panels — when this
@@ -371,8 +378,8 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const task = useMemo<CrmTask | null>(() => {
     if (!apiTask) return null;
-    return toCrmTask(apiTask, memberByUserId);
-  }, [apiTask, memberByUserId]);
+    return toCrmTask(apiTask, memberByUserId, taskDates);
+  }, [apiTask, memberByUserId, taskDates]);
 
   // The CRM record link belongs to tasks outside a project (CRM My Tasks).
   // It is always shown there, and for a project task that happens to carry one.
@@ -497,11 +504,11 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
   // ─── Mutations ────────────────────────────────────────────────────────
 
   const handleUpdate = useCallback((_taskId: string, data: TaskUpdateData) => {
-    const payload = buildTaskUpdatePayload(data);
+    const payload = buildTaskUpdatePayload(data, taskDates);
     updateMutation.mutate(payload, {
       onError: (err) => toast.error(err?.message || t('sweep.entities.updateTaskFailed')),
     });
-  }, [updateMutation, t]);
+  }, [updateMutation, t, taskDates]);
 
   // The section hands back the full map, so keys without a definition (the
   // legacy `attachments` blob) survive the save.
@@ -540,23 +547,7 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
     try {
       await duplicateMutation.mutateAsync({
         title: t('sweep.entities.taskCopyTitle', { title: apiTask.title }),
-        description: apiTask.description ?? undefined,
-        status: apiTask.status ?? 'todo',
-        priority: apiTask.priority ?? undefined,
-        ...(apiTask.type ? { type: apiTask.type } : {}),
-        ...(apiTask.projectId ? { projectId: apiTask.projectId } : {}),
-        ...(apiTask.stageId ? { stageId: apiTask.stageId } : {}),
-        ...(apiTask.parentTaskId ? { parentTaskId: apiTask.parentTaskId } : {}),
-        ...(apiTask.assigneeId ? { assigneeId: apiTask.assigneeId } : {}),
-        ...(apiTask.assigneeIds?.length ? { assigneeIds: apiTask.assigneeIds } : {}),
-        ...(apiTask.dueDate ? { dueDate: apiTask.dueDate } : {}),
-        ...(apiTask.startDate ? { startDate: apiTask.startDate } : {}),
-        ...(apiTask.duration == null ? {} : { duration: apiTask.duration }),
-        ...(apiTask.storyPoints == null ? {} : { storyPoints: apiTask.storyPoints }),
-        ...(apiTask.estimatedHours == null ? {} : { estimatedHours: String(apiTask.estimatedHours) }),
-        ...(apiTask.labels ? { labels: apiTask.labels } : {}),
-        ...(apiTask.tags ? { tags: apiTask.tags } : {}),
-        ...(apiTask.repeat ? { repeat: apiTask.repeat } : {}),
+        ...duplicatedFields(apiTask),
       });
       toast.success(t('sweep.entities.taskDuplicated'));
     } catch (err) {

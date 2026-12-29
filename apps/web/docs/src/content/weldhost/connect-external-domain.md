@@ -9,7 +9,7 @@ Connect a domain registered elsewhere, such as at GoDaddy, Namecheap or TransIP,
 
 ## Add the domain
 
-1. Open **WeldHost** and click **External Domains** in the sidebar, or **Add External Domain** above the domains list.
+1. Open **WeldHost** and click **Add external domain** in the sidebar or above the domains list.
 2. Enter the domain name, for example `example.com`.
 3. Optionally enter your **Current Registrar**, then click **Continue**.
 
@@ -23,7 +23,7 @@ WeldHost shows the verification record you need to add at your current DNS provi
 
 WeldHost gives you a **TXT** record with a name and a value. Add it at your current DNS provider, wait a minute for it to propagate, then click **Verify ownership**. If the first check fails, wait a moment and try again. WeldHost sets nothing up until the check succeeds.
 
-If you leave before verifying, the domain stays in **My Domains**. Open it: the **DNS Records** tab shows the TXT record again, with a **Verify ownership** button.
+If you leave before verifying, the domain stays in **My domains**. Open it: the **DNS records** tab shows the TXT record again, with a **Verify ownership** button.
 
 ---
 
@@ -50,7 +50,7 @@ Click **Go to domain** to open the domain. Propagation typically takes 10 minute
 
 ## Manage DNS
 
-Once the nameservers point at WeldHost, open the domain from **My Domains** and use the **DNS Records** tab. See [Add DNS records](/weldhost/manage-dns-records) for day-to-day record changes.
+Once the nameservers point at WeldHost, open the domain from **My domains** and use the **DNS records** tab. See [Add DNS records](/weldhost/manage-dns-records) for day-to-day record changes.
 
 Auto-renewal and the transfer lock of an external domain stay with your registrar: WeldHost shows them as **Not applicable**. Renew the domain at your registrar.
 

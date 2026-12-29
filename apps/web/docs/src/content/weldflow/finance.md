@@ -1,6 +1,6 @@
 ---
 title: Project finance
-description: Follow what a project costs, compare it with what is done, forecast the final cost and invoice the billable hours.
+description: Follow what a project costs, compare it with what is done, forecast the final cost, and invoice the billable hours or a fixed price in installments.
 ---
 
 The **Finance** tab brings a project's costs together, from logged hours and from bills, purchases and expenses in other apps, and sets them against the budget and the work done. {% .lead %}
@@ -75,9 +75,36 @@ The **Forecast history** shows every manual forecast with its reason. Click **Us
 
 **Invoicing** shows what of the project is **Invoiced**, **In draft** and still to invoice: the **Unbilled hours** and their value. You need access to WeldBooks to see it.
 
-Click **Invoice unbilled hours** to open the project's billable hours in WeldBooks and put them on an invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).
+Before you can invoice, set the project's **Customer** and **Hourly rate** under **Settings → General → Billing**.
 
-Hours that are on an invoice are marked **Invoiced** in the timesheet and can't be changed there. To change them, credit the invoice first.
+Click **Create invoice** to open the project's billable hours in WeldBooks and put them on an invoice. Supplier bills and approved expense claims that are booked to the project can go on the same invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).
+
+Hours that are on an invoice are marked **Invoiced** in the timesheet and can't be changed there. To change them, credit the whole invoice first.
+
+### Bill a fixed price in installments
+
+Under **Installments** you invoice a fixed price in parts, for example 30% at the start and 70% on delivery.
+
+1. Fill in the **Project price**, excluding tax, and click **Save price**. You only need it for percentages.
+2. Click **Add installment** and give it a name.
+3. Choose **Percentage** or **Amount** and fill it in.
+4. Choose **On a date** and pick the date, or **At a milestone** and pick one of the project's [milestones](/weldflow/gantt).
+5. Click **Save**.
+
+When the date arrives, or when someone marks the milestone as completed in the **Gantt**, WeldBooks makes a draft invoice for the project's customer and notifies the project manager. Dates are checked once a day, at night. Nothing is sent to your customer: open the draft, check it and send it yourself. Click **Create invoice** to make the draft earlier.
+
+| Status | Meaning |
+| --- | --- |
+| **Planned** | Not due yet |
+| **Due** | The date has passed or the milestone is completed, and there is no invoice yet |
+| **In draft** | The draft invoice is ready to check and send |
+| **Invoiced** | The invoice is final |
+
+If something is missing, such as the project's customer, the installment says what to set. An installment that is on an invoice can't be changed. Delete the draft invoice first; WeldBooks doesn't make that draft again by itself, so click **Create invoice** when you want a new one.
+
+{% callout title="Hours on a fixed-price project" %}
+Logged hours still show under **Unbilled hours**. If the fixed price covers them, mark them as non-billable so they aren't invoiced as well.
+{% /callout %}
 
 ---
 

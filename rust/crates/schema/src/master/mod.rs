@@ -21,6 +21,7 @@ pub mod credit_packages;
 pub mod credit_transactions;
 pub mod database_pool;
 pub mod digest_schedules;
+pub mod domain_forwards;
 pub mod domain_pricing;
 pub mod drive_link_registry;
 pub mod enterprise_inquiries;
@@ -31,6 +32,7 @@ pub mod form_abuse_reports;
 pub mod form_invitation_registry;
 pub mod form_link_registry;
 pub mod forms_custom_domains;
+pub mod free_phone_numbers;
 pub mod helpcenter_domain_registry;
 pub mod iceberg_namespace_properties;
 pub mod iceberg_tables;
@@ -129,6 +131,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<credit_transactions::Entity>(&credit_transactions::DDL),
         crate::snapshot::table::<database_pool::Entity>(&database_pool::DDL),
         crate::snapshot::table::<digest_schedules::Entity>(&digest_schedules::DDL),
+        crate::snapshot::table::<domain_forwards::Entity>(&domain_forwards::DDL),
         crate::snapshot::table::<domain_pricing::Entity>(&domain_pricing::DDL),
         crate::snapshot::table::<drive_link_registry::Entity>(&drive_link_registry::DDL),
         crate::snapshot::table::<enterprise_inquiries::Entity>(&enterprise_inquiries::DDL),
@@ -138,6 +141,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<form_invitation_registry::Entity>(&form_invitation_registry::DDL),
         crate::snapshot::table::<form_link_registry::Entity>(&form_link_registry::DDL),
         crate::snapshot::table::<forms_custom_domains::Entity>(&forms_custom_domains::DDL),
+        crate::snapshot::table::<free_phone_numbers::Entity>(&free_phone_numbers::DDL),
         crate::snapshot::table::<helpcenter_domain_registry::Entity>(
             &helpcenter_domain_registry::DDL,
         ),
@@ -281,6 +285,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "credit_transactions" => json(Box::pin(credit_transactions::Entity::find().all(db)).await?),
         "database_pool" => json(Box::pin(database_pool::Entity::find().all(db)).await?),
         "digest_schedules" => json(Box::pin(digest_schedules::Entity::find().all(db)).await?),
+        "domain_forwards" => json(Box::pin(domain_forwards::Entity::find().all(db)).await?),
         "domain_pricing" => json(Box::pin(domain_pricing::Entity::find().all(db)).await?),
         "drive_link_registry" => json(Box::pin(drive_link_registry::Entity::find().all(db)).await?),
         "enterprise_inquiries" => {
@@ -298,6 +303,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "forms_custom_domains" => {
             json(Box::pin(forms_custom_domains::Entity::find().all(db)).await?)
         }
+        "free_phone_numbers" => json(Box::pin(free_phone_numbers::Entity::find().all(db)).await?),
         "helpcenter_domain_registry" => {
             json(Box::pin(helpcenter_domain_registry::Entity::find().all(db)).await?)
         }

@@ -137,7 +137,14 @@ async fn decorate(db: &PgPool, rows: Vec<Value>) -> Result<Vec<Value>, DbErr> {
 
 // ── GET / ───────────────────────────────────────────────────────────────────
 
-const DERIVED_STATUSES: [&str; 5] = ["on-track", "at-risk", "off-track", "on-hold", "completed"];
+const DERIVED_STATUSES: [&str; 6] = [
+    "planning",
+    "on-track",
+    "at-risk",
+    "off-track",
+    "on-hold",
+    "completed",
+];
 
 /// `normalizeProjectStatus`: any spelling of a canonical status to its
 /// stored form; unknown values unchanged.
@@ -319,7 +326,8 @@ fn derived_status() -> Expr {
         .case(word(Column::Health, "off_track"), "off-track")
         .case(word(Column::Health, "critical"), "off-track")
         .finally("on-track");
-    let status = Expr::case(word(Column::Status, "on_hold"), "on-hold")
+    let status = Expr::case(word(Column::Status, "planning"), "planning")
+        .case(word(Column::Status, "on_hold"), "on-hold")
         .case(word(Column::Status, "completed"), "completed")
         .case(word(Column::Status, "archived"), "completed")
         .case(word(Column::Status, "cancelled"), "off-track")
@@ -1252,8 +1260,8 @@ fn read_project(issues: &mut Issues, fields: &Map<String, Value>, partial: bool)
     issues.text(fields, "name", name_presence, Some(1), Some(255));
     issues.text(fields, "description", Presence::Optional, None, None);
     let status = issues.text(fields, "status", Presence::Optional, None, Some(30));
-    issues.text(fields, "startDate", Presence::Optional, None, None);
-    issues.text(fields, "endDate", Presence::Optional, None, None);
+    issues.text(fields, "startDate", Presence::Nullish, None, None);
+    issues.text(fields, "endDate", Presence::Nullish, None, None);
     issues.text(fields, "ownerId", Presence::Nullish, None, None);
     issues.text(fields, "color", Presence::Optional, None, Some(50));
     issues.text(fields, "icon", Presence::Optional, None, Some(100));
@@ -1875,6 +1883,27 @@ mod tests {
             http::HeaderValue::from_static("application/json"),
         );
         project_body(&headers, &body, true).map(|_| ())
+    }
+
+    /// The settings page and the project list send `null` to clear a due date.
+    #[test]
+    fn a_null_date_clears_its_column() {
+        let body = json!({ "startDate": null, "endDate": null });
+        assert!(read(&body).is_ok());
+
+        let body = body.as_object().expect("the body is an object");
+        let data = writable(body, &WRITABLE, &TIMESTAMPS).expect("null is a valid date");
+        let bound = bindable(&data);
+        let bound = bound.as_object().expect("the columns are an object");
+        let row = project_columns(bound, |_| None);
+        assert_eq!(row.get("start_date"), Some(&Value::Null));
+        assert_eq!(row.get("end_date"), Some(&Value::Null));
+    }
+
+    #[test]
+    fn a_date_is_text_or_null() {
+        assert!(read(&json!({ "endDate": "2026-12-31" })).is_ok());
+        assert!(read(&json!({ "endDate": true })).is_err());
     }
 
     #[test]

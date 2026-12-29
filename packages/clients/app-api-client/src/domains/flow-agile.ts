@@ -2,7 +2,8 @@
  * App-API WeldFlow agile client: sprints (`/api/sprints`, with start,
  * complete and report), epic roll-ups (`/api/tasks/epics`), a project's
  * delivery setting (`/api/projects/:id/delivery`), the agile fields of a task
- * and sprint retros (`/api/project-lessons` with a `sprintId`).
+ * and sprint retros (`/api/project-lessons` with a `sprintId`), and the
+ * project's releases (`/api/project-releases`).
  *
  * Served by the Rust backend only; shapes in `../schemas/flow-agile`.
  */
@@ -12,17 +13,23 @@ import { buildQueryString } from '../types';
 import type {
   CompleteSprintInput,
   CompleteSprintResult,
+  CreateReleaseInput,
   CreateRetroCardInput,
   CreateSprintInput,
   DeliverySettings,
   DeliverySettingsInput,
   EpicRollup,
+  FlowReport,
+  ProjectRelease,
+  ProjectReleaseDetail,
+  PutOutReleaseInput,
   RetroCard,
   Sprint,
   SprintReport,
   SprintStatus,
   StartSprintInput,
   TaskAgileInput,
+  UpdateReleaseInput,
   UpdateRetroCardInput,
   UpdateSprintInput,
 } from '../schemas/flow-agile';
@@ -32,15 +39,24 @@ export type {
   CarryOverTarget,
   CompleteSprintInput,
   CompleteSprintResult,
+  CreateReleaseInput,
   CreateRetroCardInput,
   CreateSprintInput,
   DeliveryApproach,
   DeliverySettings,
   DeliverySettingsInput,
   EpicRollup,
+  FlowReport,
   ItemType,
   ItemTypeNaming,
   ItemTypeSettings,
+  ProjectRelease,
+  ProjectReleaseDetail,
+  PutOutReleaseInput,
+  ReleaseItem,
+  ReleaseProgress,
+  ReleasePullRequest,
+  ReleaseStatus,
   RetroCard,
   RetroCategory,
   Sprint,
@@ -48,6 +64,7 @@ export type {
   SprintStatus,
   StartSprintInput,
   TaskAgileInput,
+  UpdateReleaseInput,
   UpdateRetroCardInput,
   UpdateSprintInput,
 } from '../schemas/flow-agile';
@@ -62,6 +79,7 @@ export interface ListSprintsQuery {
 }
 
 const sprintsBase = '/sprints';
+const releasesBase = '/project-releases';
 const lessonsBase = '/project-lessons';
 
 export function createFlowAgileApi(api: ClientApi) {
@@ -103,6 +121,12 @@ export function createFlowAgileApi(api: ClientApi) {
       return api.get(`${sprintsBase}/${id}/report`);
     },
 
+    // Flow -----------------------------------------------------------------
+    /** Cycle time and cumulative flow from `from` to `to` (`YYYY-MM-DD`, both included). */
+    getFlowReport(projectId: string, period: { from: string; to: string }): Promise<DataResponse<FlowReport>> {
+      return api.get(`/project-analytics/projects/${projectId}/flow${buildQueryString({ ...period })}`);
+    },
+
     // Epics ----------------------------------------------------------------
     /** The project's epics (and features) with their items rolled up. */
     listEpics(projectId: string): Promise<DataResponse<EpicRollup[]>> {
@@ -112,6 +136,40 @@ export function createFlowAgileApi(api: ClientApi) {
     /** Type, sprint, epic, story points or acceptance criteria of one task. */
     updateTaskAgile(taskId: string, input: TaskAgileInput): Promise<DataResponse<{ id: string }>> {
       return api.patch(`/tasks/${taskId}`, input);
+    },
+
+    // Releases -------------------------------------------------------------
+    /** The project's releases with their progress, newest first. */
+    listReleases(projectId: string): Promise<DataResponse<ProjectRelease[]>> {
+      return api.get(`${releasesBase}${buildQueryString({ projectId })}`);
+    },
+
+    /** One release, with its items and the merged pull requests of each. */
+    getRelease(id: string): Promise<DataResponse<ProjectReleaseDetail>> {
+      return api.get(`${releasesBase}/${id}`);
+    },
+
+    createRelease(input: CreateReleaseInput): Promise<DataResponse<ProjectRelease>> {
+      return api.post(releasesBase, input);
+    },
+
+    updateRelease(id: string, input: UpdateReleaseInput): Promise<DataResponse<ProjectRelease>> {
+      return api.patch(`${releasesBase}/${id}`, input);
+    },
+
+    /** Its items stay, without a release. */
+    deleteRelease(id: string): Promise<void> {
+      return api.delete(`${releasesBase}/${id}`);
+    },
+
+    /** The planned release is out: its notes, and where the unfinished items go. */
+    putOutRelease(id: string, input: PutOutReleaseInput = {}): Promise<DataResponse<ProjectRelease>> {
+      return api.post(`${releasesBase}/${id}/release`, input);
+    },
+
+    /** The released release is planned again. */
+    reopenRelease(id: string): Promise<DataResponse<ProjectRelease>> {
+      return api.post(`${releasesBase}/${id}/reopen`, {});
     },
 
     // Delivery approach ----------------------------------------------------

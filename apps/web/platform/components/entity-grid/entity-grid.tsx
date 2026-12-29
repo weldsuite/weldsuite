@@ -10,12 +10,15 @@ import {
   GridSelectionBar,
   GridPagination,
 } from './components';
-import { EntityGridProps, GridSortConfig } from './types';
+import { EntityGridProps, GridExportView, GridSortConfig } from './types';
 import { writeStoredGridSort } from './use-persisted-grid-sort';
 import {
   useObjectPanelNavigationReporter,
   type ObjectPanelListNavigation,
 } from '@/components/object-panel/use-object-panel-navigation';
+
+/** The toolbar reads the grid's context, which does not know the entity type. */
+type GridToolbarExport = ((view: GridExportView<unknown>) => Promise<void>) | undefined;
 
 export function EntityGrid<TEntity>({
   config,
@@ -87,7 +90,8 @@ export function EntityGrid<TEntity>({
         params.delete('search');
       }
       params.delete('page');
-      router.push(`?${params.toString()}`);
+      // Replaced, not added: Back leaves the list instead of undoing the search letter by letter.
+      router.replace(`?${params.toString()}`);
     }, 300);
   }, [router, searchParamsHook]);
 
@@ -139,8 +143,8 @@ export function EntityGrid<TEntity>({
           <GridToolbar
             onCreateEntity={actions.onCreateEntity}
             onImport={actions.onImport}
-            onExportCSV={actions.onExportCSV}
-            onExportExcel={actions.onExportExcel}
+            onExportCSV={actions.onExportCSV as GridToolbarExport}
+            onExportExcel={actions.onExportExcel as GridToolbarExport}
             createButtonLabel={config.createButtonLabel ?? `New ${config.entityName.toLowerCase()}`}
             searchValue={searchValue}
             onSearchChange={hideToolbarSearch ? undefined : handleSearchChange}
@@ -282,6 +286,9 @@ function GridSelectionBarWrapper<TEntity>({
       onSendEmail={actions.onSendEmail ? handleSendEmail : undefined}
       onBulkEdit={actions.onBulkEdit ? handleBulkEdit : undefined}
       onBulkDelete={actions.onBulkDelete ? handleBulkDelete : undefined}
+      describeBulkDelete={
+        actions.describeBulkDelete ? () => actions.describeBulkDelete?.(Array.from(selectedRows)) ?? Promise.resolve(null) : undefined
+      }
       customActions={customActions}
       isDeleting={isDeleting}
       listName={listName}

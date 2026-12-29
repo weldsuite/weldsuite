@@ -8,6 +8,7 @@ const labels = {
   bookingPage: 'Booking page',
   details: 'Details',
   edit: 'Edit',
+  analytics: 'Statistics',
 };
 
 const names = (pathname: string, bookingPageName?: string | null) =>
@@ -17,6 +18,10 @@ describe('buildCalendarBreadcrumbs', () => {
   it('keeps the generic trail for non-scheduling paths', () => {
     expect(names('/weldcalendar')).toEqual(['Calendar']);
     expect(names('/weldcalendar/events')).toEqual(['Calendar', 'Events']);
+  });
+
+  it('names the analytics page in the member\'s language', () => {
+    expect(names('/weldcalendar/analytics')).toEqual(['Calendar', 'Statistics']);
   });
 
   it('shows "New booking page" instead of __draft__ or new', () => {

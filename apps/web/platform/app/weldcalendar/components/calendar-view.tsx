@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { createPortal } from 'react-dom';
 import { useNavigate } from '@tanstack/react-router';
@@ -10,6 +11,7 @@ import {
   startOfMonth,
   startOfWeek,
   addDays,
+  addMinutes,
   addMonths,
   subMonths,
   addWeeks,
@@ -17,15 +19,16 @@ import {
   isSameMonth,
   isSameDay,
   isToday,
-  differenceInMinutes,
 } from 'date-fns';
 import { defaultQuickCreateRange, defaultRangeForDay, normalizeQuickCreateRange, resolveQuickCreateTimes, resolveTaskSlot, shiftEndDate, shiftEndForStartTime } from './quick-create-dates';
 import { useDismissOnOutsideMouseDown } from './quick-create-dismiss';
-import { setQuickCreatePreviewTitle, useQuickCreatePreviewTitle } from './quick-create-preview-store';
-import { inviteEmailFromQuery } from './guest-invite';
+import { setQuickCreatePreviewRange, setQuickCreatePreviewTitle, useQuickCreatePreviewRange, useQuickCreatePreviewTitle } from './quick-create-preview-store';
+import { inviteEmailFromQuery, inviteGuestId, readPendingGuest } from './guest-invite';
 import { Mail, ChevronLeft, ChevronRight, Plus, CalendarDays, Clock, MapPin, Pencil, Trash2, X, EllipsisVertical, Users, AlignLeft, Flag, CircleDot, Tag, Repeat2, Search, Loader2, ListCollapse, Check, Pin, Sparkles, Copy, Settings } from 'lucide-react';
-import { placeCardNearAnchor } from '../lib/popover-position';
+import { keepCardInView, placeCardNearAnchor } from '../lib/popover-position';
+import { eventTextColor } from '../lib/event-text-color';
 import { WEEK_STARTS_ON, formatClock, useTimeFormat, type TimeFormat } from '../lib/calendar-format';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageTabs } from '@weldsuite/ui/components/page-tabs';
 import {
   DropdownMenu,
@@ -51,12 +54,14 @@ import { AllDayRow } from './all-day-row';
 import {
   countEventsByDay,
   dayKey as localDayKey,
+  isAllDayRowEvent,
   timedEventsForDay,
+  timedSegmentForDay,
   type TimedSegment,
 } from '../lib/event-days';
-import { formatEventTimeRange, formatScheduleDateLabel, formatScheduleTime, getDateGroup } from '../lib/schedule';
+import { formatBlockTimeRange, formatScheduleDateLabel, formatScheduleTime, getDateGroup } from '../lib/schedule';
 import { bucketMonthEvents, dragDeltaDays, shiftEventByDays } from '../lib/month-events';
-import { layoutDayTimedEvents, timedBlockHorizontalStyle, timedBlockRange, MIN_BLOCK_PX, type TimedPlacement } from '../lib/timed-layout';
+import { blockClockMinutes, layoutDayTimedEvents, timedBlockHorizontalStyle, timedBlockRange, MIN_BLOCK_PX, type TimedPlacement } from '../lib/timed-layout';
 import { eventStatusKind, statusDotStyle, statusRowClass, statusSurfaceClass, statusSurfaceStyle, statusTitleClass } from '../lib/event-status';
 import { buildMonthGrid, orderWeekdays } from '../lib/week-grid';
 import {
@@ -360,15 +365,13 @@ function getNextFullHour(): Date {
   return d;
 }
 
-/** "Apr – May 2026" style label; just "May 2026" when start and end share a month. */
+/** "Apr – May 2026" or "Dec 2026 – Jan 2027"; just "May 2026" when start and end share a month. */
 function formatSpanLabel(start: Date, end: Date): string {
   if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
     return formatLocalized(start, 'MMMM yyyy');
   }
-  const yearLabel = start.getFullYear() === end.getFullYear()
-    ? format(end, 'yyyy')
-    : `${format(start, 'yyyy')} – ${format(end, 'yyyy')}`;
-  return `${formatLocalized(start, 'MMM')} – ${formatLocalized(end, 'MMM')} ${yearLabel}`;
+  const startLabel = formatLocalized(start, start.getFullYear() === end.getFullYear() ? 'MMM' : 'MMM yyyy');
+  return `${startLabel} – ${formatLocalized(end, 'MMM yyyy')}`;
 }
 
 function getHeaderLabel(currentDate: Date, currentView: View): string {
@@ -517,7 +520,7 @@ export function CalendarView() {
     () => (isMobile && foldViewForMobile(currentView) === 'month' ? getMobileMonthListRange(new Date()) : dateRange),
     [isMobile, currentView, dateRange],
   );
-  const { data: eventsData } = useCalendarEventsRange(fetchRange.start, fetchRange.end, calendarIdsParam);
+  const { data: eventsData, isError: eventsFailed, refetch: refetchEvents } = useCalendarEventsRange(fetchRange.start, fetchRange.end, calendarIdsParam);
   const events = useMemo(() => eventsData?.data || [], [eventsData]);
 
   // Keep `selectedEvent` (the panel's data source) in sync with the refreshed
@@ -649,14 +652,19 @@ export function CalendarView() {
   // Drag the unsaved preview card to reschedule. While dragging, the popover
   // hides; on release, defaultStart/defaultEnd are updated and the popover
   // reappears anchored to the new time.
+  // The card's own fields win over the slot it was opened with, so a date or
+  // time changed in the card moves the block too.
+  const cardRange = useQuickCreatePreviewRange();
+  const previewStart = cardRange?.start ?? defaultStart;
+  const previewEnd = cardRange?.end ?? defaultEnd;
   const handlePreviewMouseDown = useCallback((e: React.MouseEvent) => {
-    if (!defaultStart || !defaultEnd) return;
+    if (!previewStart || !previewEnd) return;
     e.preventDefault();
     e.stopPropagation();
     const startMouseX = e.clientX;
     const startMouseY = e.clientY;
-    const origStart = defaultStart;
-    const origEnd = defaultEnd;
+    const origStart = previewStart;
+    const origEnd = previewEnd;
     const durationMs = origEnd.getTime() - origStart.getTime();
     let dragging = false;
     let latestStart = origStart;
@@ -678,6 +686,9 @@ export function CalendarView() {
       if (!dragging) {
         if (Math.abs(dx) + Math.abs(dy) < 5) return;
         dragging = true;
+        // The card (and the times typed in it) is gone while dragging.
+        setDefaultStart(origStart);
+        setDefaultEnd(origEnd);
         setIsPreviewDragging(true);
         document.body.style.cursor = 'grabbing';
         document.body.style.userSelect = 'none';
@@ -721,17 +732,17 @@ export function CalendarView() {
 
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-  }, [defaultStart, defaultEnd]);
+  }, [previewStart, previewEnd]);
 
   // Resize the unsaved preview card from the top or bottom edge to adjust the
   // start or end time. Snaps to 15-minute increments. While resizing the
   // popover stays hidden; on release it reattaches to the new range.
   const handlePreviewResize = useCallback((edge: 'top' | 'bottom', e: React.MouseEvent) => {
-    if (!defaultStart || !defaultEnd) return;
+    if (!previewStart || !previewEnd) return;
     e.preventDefault();
     e.stopPropagation();
-    const origStart = defaultStart;
-    const origEnd = defaultEnd;
+    const origStart = previewStart;
+    const origEnd = previewEnd;
     let resizing = false;
     let latestStart = origStart;
     let latestEnd = origEnd;
@@ -750,6 +761,8 @@ export function CalendarView() {
       if (!resizing) {
         if (Math.abs(me.clientY - startMouseY) < 3) return;
         resizing = true;
+        setDefaultStart(origStart);
+        setDefaultEnd(origEnd);
         setIsPreviewDragging(true);
         document.body.style.cursor = 'ns-resize';
         document.body.style.userSelect = 'none';
@@ -792,7 +805,7 @@ export function CalendarView() {
 
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-  }, [defaultStart, defaultEnd]);
+  }, [previewStart, previewEnd]);
 
   // Close the popover on outside mousedown. The TimeSlotPreview inside the
   // calendar must remain interactive (so it can be dragged), so we use a
@@ -822,23 +835,26 @@ export function CalendarView() {
     return () => document.removeEventListener('mouseup', handleMouseUp);
   }, []);
 
-  // After the popover renders, measure its actual height. If the natural top
-  // alignment would overflow the viewport bottom, flip it so its bottom aligns
-  // with the bottom of the dragged event card (cardBottomY). Falls back to a
-  // viewport-edge clamp when there's no card to anchor against.
+  // Keep the whole popover on screen, also when it grows (opening the date and
+  // time fields makes it taller): see `keepCardInView`.
   useLayoutEffect(() => {
     if (!quickCreateOpen || isPreviewDragging) return;
     const el = quickCreateRef.current;
     if (!el) return;
-    const popoverHeight = el.offsetHeight;
-    const viewportHeight = window.innerHeight;
-    if (quickCreatePos.y + popoverHeight <= viewportHeight - 8) return;
-    const newY = quickCreatePos.cardBottomY != null
-      ? Math.max(10, quickCreatePos.cardBottomY - popoverHeight)
-      : Math.max(10, viewportHeight - popoverHeight - 8);
-    if (newY !== quickCreatePos.y) {
-      setQuickCreatePos((p) => ({ ...p, y: newY }));
-    }
+    const place = () => {
+      setQuickCreatePos((pos) => {
+        const y = keepCardInView({ ...pos, height: el.offsetHeight, viewportHeight: window.innerHeight });
+        return y === pos.y ? pos : { ...pos, y };
+      });
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    window.addEventListener('resize', place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+    };
   }, [quickCreateOpen, isPreviewDragging, quickCreatePos.y, quickCreatePos.cardBottomY]);
 
   // Drag / resize of an event with guests: asked once ("send update?") before
@@ -1041,6 +1057,8 @@ export function CalendarView() {
 
   // Header label
   const headerLabel = useMemo(() => getHeaderLabel(currentDate, currentView), [currentDate, currentView]);
+  // The month written short, for a toolbar next to the open event panel.
+  const shortHeaderLabel = headerLabel === formatLocalized(currentDate, 'MMMM yyyy') ? formatLocalized(currentDate, 'MMM yyyy') : headerLabel;
 
   // Color the inline quick-create preview renders with. Mirrors the priority
   // used by `getEventColor` on saved events so the preview matches the
@@ -1052,7 +1070,7 @@ export function CalendarView() {
   return (
     <div className="flex-1 min-h-0 flex flex-col [--cal-time-label-width:60px] md:[--cal-time-label-width:72px]">
       {/* Toolbar */}
-      <div className="@container flex items-center justify-between max-md:gap-2 border-b px-4 py-2.5 bg-background shrink-0 z-10">
+      <div className="@container flex items-center justify-between gap-2 border-b px-4 py-2.5 bg-background shrink-0 z-10">
         <div className="flex items-center gap-1 md:gap-2 min-w-0">
           <FilterPills
             filters={activeFilters}
@@ -1069,7 +1087,14 @@ export function CalendarView() {
             <ChevronRight className="h-4 w-4" />
           </Button>
           {/* One line and never clipped: in a narrow toolbar (the event panel open) the New event button drops its text instead. */}
-          <h2 className="hidden md:block shrink-0 whitespace-nowrap text-[18px] font-semibold ml-1 -translate-y-[1px]">{headerLabel}</h2>
+          <h2 className="hidden md:block shrink-0 whitespace-nowrap text-[18px] @max-[480px]:text-base font-semibold ml-1 -translate-y-[1px]">
+            {shortHeaderLabel === headerLabel ? headerLabel : (
+              <>
+                <span className="@max-[680px]:hidden">{headerLabel}</span>
+                <span className="hidden @max-[680px]:inline">{shortHeaderLabel}</span>
+              </>
+            )}
+          </h2>
         </div>
 
         <div className="flex items-center gap-1 md:gap-2 shrink-0">
@@ -1090,7 +1115,7 @@ export function CalendarView() {
             value={isMobile ? foldViewForMobile(currentView) : currentView}
             onValueChange={(v) => changeView(v as View)}
           >
-            <SelectTrigger size="sm" className="w-[110px] md:w-[130px] shadow-none" aria-label={t.calendarView.viewSelectLabel}>
+            <SelectTrigger size="sm" className="w-[110px] md:w-[130px] @max-[680px]:w-[104px] @max-[480px]:w-[88px] shadow-none" aria-label={t.calendarView.viewSelectLabel}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1124,6 +1149,11 @@ export function CalendarView() {
             onSelect={handleSelectSearchResult}
           />
         )}
+        {!trimmedSearch && eventsFailed && !eventsData && (
+          <div className="shrink-0 p-4">
+            <ErrorState message={t.calendarView.eventsLoadFailed} onRetry={() => void refetchEvents()} />
+          </div>
+        )}
         {!trimmedSearch && (
         <CalendarBody
           currentView={currentView}
@@ -1137,8 +1167,8 @@ export function CalendarView() {
             calendarColorMap,
             onSelectEvent: handleSelectEvent,
             onSelectSlot: handleSelectSlot,
-            selectedDate: quickCreateOpen ? defaultStart : undefined,
-            selectedEndDate: quickCreateOpen ? defaultEnd : undefined,
+            selectedDate: quickCreateOpen ? previewStart : undefined,
+            selectedEndDate: quickCreateOpen ? previewEnd : undefined,
             selectedType: quickCreateOpen ? defaultEventType : undefined,
             selectedColor: selectedPreviewColor,
             onEventDrop: handleEventDrop,
@@ -1700,7 +1730,7 @@ function EventTimeRow({
   };
   const summary = (
     <span className="flex flex-wrap items-center gap-x-1 text-sm min-h-7">
-      <span>{format(new Date(`${startDate}T00:00`), 'EEEE, MMM d')}</span>
+      <span>{formatLocalized(new Date(`${startDate}T00:00`), 'EEEE, MMM d')}</span>
       {!allDay && (
         <>
           <span className="text-muted-foreground">·</span>
@@ -1708,7 +1738,7 @@ function EventTimeRow({
           <span className="text-muted-foreground">–</span>
           {/* An end on another day (one before the start rolls to the next day) says so. */}
           {endDate !== startDate && (
-            <span>{format(new Date(`${endDate}T00:00`), 'EEEE, MMM d')} ·</span>
+            <span>{formatLocalized(new Date(`${endDate}T00:00`), 'EEEE, MMM d')} ·</span>
           )}
           <span>{formatClock(new Date(`${endDate}T${endTime || '00:00'}`), timeFormat)}</span>
         </>
@@ -1716,7 +1746,7 @@ function EventTimeRow({
       {allDay && startDate !== endDate && (
         <>
           <span className="text-muted-foreground">–</span>
-          <span>{format(new Date(`${endDate}T00:00`), 'EEEE, MMM d')}</span>
+          <span>{formatLocalized(new Date(`${endDate}T00:00`), 'EEEE, MMM d')}</span>
         </>
       )}
       {allDay && startDate === endDate && (
@@ -2174,6 +2204,18 @@ export function QuickCreateCard({
     }
     return [];
   });
+  const addGuests = (guests: GuestEntry[]) => {
+    setSelectedGuests((prev) => [
+      ...prev,
+      ...guests.filter((guest) => !prev.some((g) => g.email.toLowerCase() === guest.email.toLowerCase())),
+    ]);
+    setGuestSearch('');
+  };
+  /** The address typed in the guest field but not picked from the list, as a guest. */
+  const readTypedGuest = () => {
+    const { email, unclear } = readPendingGuest(guestSearch, selectedGuests.map((g) => g.email));
+    return { typed: email ? [{ id: inviteGuestId(email), name: email, email }] : [], unclear };
+  };
   type RowField = 'guests' | 'meeting' | 'location' | 'description' | 'time' | 'assignee' | 'labels';
   const [activeField, setActiveField] = useState<RowField | null>(null);
   // Rows close a moment after they lose focus. By then another row may have
@@ -2208,6 +2250,7 @@ export function QuickCreateCard({
   const createEvent = useCreateCalendarEvent();
   const updateEvent = useUpdateCalendarEvent();
   const createTask = useCreateTask();
+  const taskDates = useTaskDates();
   const { saveEventWithWeldMeet } = useAutoCreateWeldMeeting();
 
   // Feed the typed title to the preview block this card leaves on the grid.
@@ -2216,6 +2259,22 @@ export function QuickCreateCard({
     if (!isEditing) setQuickCreatePreviewTitle(title);
   }, [title, isEditing]);
   useEffect(() => () => setQuickCreatePreviewTitle(''), []);
+  // And its date and times: a task by the slot it will be pinned to.
+  useLayoutEffect(() => {
+    if (isEditing) return;
+    if (type === 'reminder') {
+      const slot = resolveTaskSlot(taskDueDate, taskDueTime, { start: defaultStart, end: defaultEnd });
+      setQuickCreatePreviewRange(
+        slot && { start: slot.start, end: addMinutes(slot.start, slot.durationMinutes ?? 60), allDay: false },
+      );
+      return;
+    }
+    const { start, end } = resolveQuickCreateTimes({ startDate, startTime: startTimeVal, endDate, endTime: endTimeVal }, allDay);
+    // A date that is being typed is not a date yet.
+    const valid = !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime());
+    setQuickCreatePreviewRange(valid ? { start, end, allDay } : null);
+  }, [isEditing, type, startDate, startTimeVal, endDate, endTimeVal, allDay, taskDueDate, taskDueTime, defaultStart, defaultEnd]);
+  useEffect(() => () => setQuickCreatePreviewRange(null), []);
 
   const handleCopyMeetingLink = useCallback(async () => {
     if (!meetingUrl) return;
@@ -2268,7 +2327,8 @@ export function QuickCreateCard({
     const slot = resolveTaskSlot(taskDueDate, taskDueTime, { start: defaultStart, end: defaultEnd });
     const dueDate = taskDueDate
       ? slot && taskDueTime
-        ? slot.start
+        ? // A slot is a moment on this calendar, not a day: give it as the workspace's clock shows it.
+          taskDates.fromMoment(slot.start)
         : new Date(taskDueDate.getFullYear(), taskDueDate.getMonth(), taskDueDate.getDate())
       : undefined;
     // Tasks are assigned to users: the members' user ids (flow-api keeps the
@@ -2292,10 +2352,10 @@ export function QuickCreateCard({
   const getEventTimes = () =>
     resolveQuickCreateTimes({ startDate, startTime: startTimeVal, endDate, endTime: endTimeVal }, allDay);
 
-  const buildEventData = (finalTitle: string): CalendarEventInput => {
+  const buildEventData = (finalTitle: string, invited: GuestEntry[]): CalendarEventInput => {
     const { start, end } = getEventTimes();
     const url = meetingUrl.trim();
-    const guests = selectedGuests.map((g) => ({ email: g.email, name: g.name && g.name !== g.email ? g.name : undefined }));
+    const guests = invited.map((g) => ({ email: g.email, name: g.name && g.name !== g.email ? g.name : undefined }));
     return {
       calendarId: selectedCalendarId,
       title: finalTitle,
@@ -2349,7 +2409,14 @@ export function QuickCreateCard({
 
   /** Returns false when the event is not saved yet (waiting on the notification dialog, or it failed): don't close. */
   const saveEvent = async (finalTitle: string): Promise<boolean> => {
-    const eventData = buildEventData(finalTitle);
+    const { typed, unclear } = readTypedGuest();
+    if (unclear) {
+      toast.error(t.eventDialog.invalidGuestEmail);
+      setActiveField('guests');
+      return false;
+    }
+    if (typed.length > 0) addGuests(typed);
+    const eventData = buildEventData(finalTitle, [...selectedGuests, ...typed]);
     try {
       if (!isEditMode || !editEvent?.id) {
         await persistEvent(eventData, async (data) => (await createEvent.mutateAsync(data)).data);
@@ -2551,13 +2618,14 @@ export function QuickCreateCard({
               search={guestSearch}
               onSearchChange={setGuestSearch}
               onActivate={() => setActiveField('guests')}
-              onDeactivate={() => closeField('guests')}
-              onAdd={(guest) => {
-                setSelectedGuests((prev) =>
-                  prev.some((g) => g.email.toLowerCase() === guest.email.toLowerCase()) ? prev : [...prev, guest],
-                );
-                setGuestSearch('');
+              onDeactivate={() => {
+                const { typed, unclear } = readTypedGuest();
+                // Unfinished text stays in view, so nobody is left out unnoticed.
+                if (unclear) return;
+                if (typed.length > 0) addGuests(typed);
+                closeField('guests');
               }}
+              onAdd={(guest) => addGuests([guest])}
               onRemove={(id) => setSelectedGuests((prev) => prev.filter((p) => p.id !== id))}
             />
 
@@ -2708,8 +2776,7 @@ function MonthView({
   // Drag-and-drop state
   const [dragEvent, setDragEvent] = useState<CalendarEvent | null>(null);
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
-  const dragRef = useRef<{ event: CalendarEvent; originDate: string; startX: number; startY: number } | null>(null);
-  const pendingDragRef = useRef(false);
+  const dragRef = useRef<{ event: CalendarEvent; originDate: string } | null>(null);
   const justDraggedRef = useRef(false);
 
   useEffect(() => {
@@ -2751,38 +2818,39 @@ function MonthView({
     };
   }, [dragEvent, dragOverDate, onEventDrop]);
 
-  // Pending drag: only promote to real drag after mouse moves 5px
-  useEffect(() => {
-    if (!pendingDragRef.current || dragEvent) return;
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!dragRef.current) return;
-      const dx = e.clientX - dragRef.current.startX;
-      const dy = e.clientY - dragRef.current.startY;
-      if (Math.abs(dx) + Math.abs(dy) > 5) {
-        pendingDragRef.current = false;
-        setDragEvent(dragRef.current.event);
-        setDragOverDate(dragRef.current.originDate);
-      }
-    };
-    const handleMouseUp = () => {
-      pendingDragRef.current = false;
-      dragRef.current = null;
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  });
-
   // `originDate` is the day cell the chip was grabbed in (a multi-day event has
   // a chip on each day it covers, so it is not always the start day).
+  //
+  // A press only becomes a drag once the mouse has moved 5px. The listeners go
+  // on here, not in an effect: an effect runs on the next render, which for a
+  // plain click is the one that opens the event, after the mouse was released.
+  const stopWatchingPressRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopWatchingPressRef.current?.(), []);
   const handleEventDragStart = useCallback((evt: CalendarEvent, originDate: string, e: React.MouseEvent) => {
+    if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
-    dragRef.current = { event: evt, originDate, startX: e.clientX, startY: e.clientY };
-    pendingDragRef.current = true;
+    stopWatchingPressRef.current?.();
+    const { clientX: startX, clientY: startY } = e;
+    dragRef.current = { event: evt, originDate };
+    const stop = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      stopWatchingPressRef.current = null;
+    };
+    const onMove = (move: MouseEvent) => {
+      if (Math.abs(move.clientX - startX) + Math.abs(move.clientY - startY) <= 5) return;
+      stop();
+      setDragEvent(evt);
+      setDragOverDate(originDate);
+    };
+    const onUp = () => {
+      stop();
+      dragRef.current = null;
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    stopWatchingPressRef.current = stop;
   }, []);
 
   // Event chips (plus the "+N more" line) of one day cell. `reserved` is the
@@ -2805,7 +2873,7 @@ function MonthView({
               autoScheduled={evt.autoScheduled === true}
               autoScheduledLabel={t.viewExtras.autoScheduled}
               className={cn(
-                isEventSelected && "ring-2 ring-foreground/50 ring-offset-1 brightness-90",
+                isEventSelected && "ring-2 ring-inset ring-foreground/60",
                 isDragging && "opacity-40 pointer-events-none",
               )}
               style={{ cursor: 'grab' }}
@@ -2911,8 +2979,11 @@ function MonthView({
                     {/* Ghost preview on drag target */}
                     {isDragOver && dragEvent && (
                       <div
-                        className="h-5 w-full flex items-center px-1.5 rounded-[6px] truncate text-left text-[11px] leading-none text-white font-medium opacity-60"
-                        style={{ backgroundColor: getEventColor(dragEvent, calendarColorMap) }}
+                        className="h-5 w-full flex items-center px-1.5 rounded-[6px] truncate text-left text-[11px] leading-4 font-medium opacity-60"
+                        style={{
+                          backgroundColor: getEventColor(dragEvent, calendarColorMap),
+                          color: eventTextColor(getEventColor(dragEvent, calendarColorMap)),
+                        }}
                       >
                         {dragEvent.title}
                       </div>
@@ -2923,7 +2994,7 @@ function MonthView({
                         variant="ghost"
                         data-preview
                         className={cn(MONTH_CHIP_CLASS, 'animate-in fade-in-50')}
-                        style={{ backgroundColor: previewColor }}
+                        style={{ backgroundColor: previewColor, color: eventTextColor(previewColor) }}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <span className="min-w-0 truncate">{typedTitle || t.misc.noTitle}</span>
@@ -2981,7 +3052,7 @@ function MobileWeekDayStrip({
             key={key}
             type="button"
             onClick={() => onSelectDay(day)}
-            className="flex-1 flex flex-col items-center gap-1 py-1 focus:outline-none"
+            className="flex-1 min-w-0 flex flex-col items-center gap-1 px-0 py-1 focus:outline-none"
           >
             <span
               className={cn(
@@ -2994,7 +3065,7 @@ function MobileWeekDayStrip({
             </span>
             <span
               className={cn(
-                'h-8 w-8 flex items-center justify-center rounded-full text-[15px] font-medium transition-colors',
+                'h-8 w-8 shrink-0 flex items-center justify-center rounded-full text-[15px] font-medium transition-colors',
                 selected && today && 'text-white',
                 selected && !today && 'bg-foreground text-background',
                 !selected && today && 'font-semibold',
@@ -3250,11 +3321,11 @@ function MobileMonthBlock({
                   aria-label={count > 0
                     ? `${formatLocalized(day, 'EEEE, MMMM d')}, ${plural(count, t.viewExtras.eventCountForms, getLocale())}`
                     : undefined}
-                  className="relative h-12 flex items-start justify-center pt-1.5 focus:outline-none"
+                  className="relative h-12 min-w-0 flex items-start justify-center px-0 pt-1.5 focus:outline-none"
                 >
                   <span
                     className={cn(
-                      'h-8 w-8 flex items-center justify-center rounded-full text-sm transition-colors',
+                      'h-8 w-8 shrink-0 flex items-center justify-center rounded-full text-sm transition-colors',
                       !today && !selected && 'text-foreground',
                       today && !selected && 'font-semibold',
                       selected && today && 'text-white',
@@ -3346,7 +3417,8 @@ function MobileMonthView({
       {/* Continuous scroll of months. Auto-scrolled to "this month" on mount. */}
       <div
         ref={scrollRef}
-        className="flex-1 min-h-0 overflow-y-auto"
+        // Positioned, so a month's `offsetTop` counts from the top of this list.
+        className="relative flex-1 min-h-0 overflow-y-auto"
       >
         {months.map((m) => (
           <MobileMonthBlock
@@ -3388,6 +3460,36 @@ function useFittedHourHeight(containerRef: React.RefObject<HTMLDivElement | null
   return hourHeight;
 }
 
+/** Room kept above the first working hour when a grid opens on it. */
+const HOURS_ABOVE_START = 0.5;
+
+/**
+ * Opens a time grid on the part of the day that matters, instead of at
+ * midnight: around the current time when today is one of its days, else at the
+ * start of the working hours. Only on opening; from there the person scrolls.
+ */
+function useOpenAtRelevantHour(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  days: Date[],
+  workingHours: WorkingHours | null | undefined,
+) {
+  const openingRef = useRef({ days, workingHours });
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const body = container?.firstElementChild;
+    if (!container || !body) return;
+    const { days: shown, workingHours: hours } = openingRef.current;
+    const hourHeight = body.scrollHeight / 24;
+    const now = new Date();
+    if (shown.some((day) => isSameDay(day, now))) {
+      container.scrollTop = (now.getHours() + now.getMinutes() / 60) * hourHeight - container.clientHeight / 3;
+      return;
+    }
+    const firstHour = HOURS.find((hour) => shown.some((day) => isWorkingHour(day, hour, hours))) ?? 9;
+    container.scrollTop = (firstHour - HOURS_ABOVE_START) * hourHeight;
+  }, [containerRef]);
+}
+
 function WeekView({
   currentDate,
   events,
@@ -3422,6 +3524,7 @@ function WeekView({
   const weekStart = startOfWeek(currentDate, { weekStartsOn: WEEK_STARTS_ON });
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const containerRef = useRef<HTMLDivElement>(null);
+  useOpenAtRelevantHour(containerRef, days, workingHours);
   const hourHeight = useFittedHourHeight(containerRef);
 
   const { handleCellMouseDown, isSlotDragging, slotSelection } = useSlotDrag({
@@ -3452,6 +3555,9 @@ function WeekView({
         onSelectEvent={onSelectEvent}
         allDayLabel={t.calendarView.allDay}
         autoScheduledLabel={t.viewExtras.autoScheduled}
+        previewStart={selectedDate}
+        previewEnd={selectedEndDate}
+        previewColor={selectedColor}
       />
 
       <div ref={containerRef} className="flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
@@ -3530,7 +3636,8 @@ function WeekView({
                     color={getEventColor(resizeState.event, calendarColorMap)}
                     top={resizeState.topPx}
                     height={resizeState.heightPx}
-                    hourHeight={hourHeight}
+                    start={resizeState.start}
+                    end={resizeState.end}
                   />
                 )}
 
@@ -3545,8 +3652,9 @@ function WeekView({
                 )}
 
                 {/* Preview block */}
-                {!dragState && !isSlotDragging && !isResizing && selectedDate && isSameDay(day, selectedDate) && (
+                {!dragState && !isSlotDragging && !isResizing && selectedDate && (
                   <TimeSlotPreview
+                    day={day}
                     date={selectedDate}
                     endDate={selectedEndDate}
                     type={selectedType}
@@ -3609,6 +3717,7 @@ function DayView({
   const rowDays = useMemo(() => [currentDate], [currentDate]);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  useOpenAtRelevantHour(containerRef, rowDays, workingHours);
   const hourHeight = useFittedHourHeight(containerRef);
   const placements = layoutDayTimedEvents(dayEvents, hourHeight);
 
@@ -3639,6 +3748,9 @@ function DayView({
         onSelectEvent={onSelectEvent}
         allDayLabel={t.calendarView.allDay}
         autoScheduledLabel={t.viewExtras.autoScheduled}
+        previewStart={selectedDate}
+        previewEnd={selectedEndDate}
+        previewColor={selectedColor}
       />
 
       {/* Time grid */}
@@ -3705,7 +3817,8 @@ function DayView({
               color={getEventColor(dayResizeState.event, calendarColorMap)}
               top={dayResizeState.topPx}
               height={dayResizeState.heightPx}
-              hourHeight={hourHeight}
+              start={dayResizeState.start}
+              end={dayResizeState.end}
             />
           )}
 
@@ -3720,8 +3833,9 @@ function DayView({
           )}
 
           {/* Preview block */}
-          {!dragState && !isSlotDragging && !isDayResizing && selectedDate && isSameDay(currentDate, selectedDate) && (
+          {!dragState && !isSlotDragging && !isDayResizing && selectedDate && (
             <TimeSlotPreview
+              day={currentDate}
               date={selectedDate}
               endDate={selectedEndDate}
               type={selectedType}
@@ -3777,7 +3891,7 @@ function TimeSlotEvent({
   // midnight, otherwise from the event itself.
   const { start: startDate, end: endDate } = timedBlockRange(event, segment);
   const startHour = startDate.getHours() + startDate.getMinutes() / 60;
-  const duration = differenceInMinutes(endDate, startDate);
+  const duration = blockClockMinutes({ start: startDate, end: endDate });
   const topPx = startHour * hourHeight;
   // Events live in their START day's column, so an event that runs past
   // midnight (or is simply very long) must be clamped to the bottom of the
@@ -3822,13 +3936,14 @@ function TimeSlotEvent({
       title={statusLabel}
       data-status={statusLabel ? statusKind : undefined}
       className={cn(
-        "absolute rounded-[6px] py-1.5 text-white text-[12px] leading-tight overflow-hidden hover:brightness-95 transition-[filter,opacity] z-[2] hover:z-[3] border border-white/10 text-left items-start justify-start select-none group/event",
+        "absolute rounded-[6px] py-1.5 text-[12px] leading-tight overflow-hidden hover:brightness-95 transition-[filter,opacity] z-[2] hover:z-[3] border border-white/10 text-left items-start justify-start select-none group/event",
         narrow ? "px-1.5" : "px-2.5",
         statusSurfaceClass(statusKind),
         dimmed && "opacity-40 pointer-events-none",
       )}
       style={{
         backgroundColor: color,
+        color: eventTextColor(color),
         ...statusSurfaceStyle(statusKind),
         ...horizontal,
         top: `${topPx}px`,
@@ -3895,19 +4010,19 @@ function TimeSlotEvent({
           title={t.viewExtras.autoScheduled}
           className="absolute top-1 right-1.5 opacity-80"
         >
-          <Sparkles className="h-2.5 w-2.5 text-white" aria-hidden />
+          <Sparkles className="h-2.5 w-2.5" aria-hidden />
           <span className="sr-only">{t.viewExtras.autoScheduled}</span>
         </span>
       )}
       {isPinned && (
         <span className="absolute top-1 right-1.5 opacity-70" aria-hidden>
-          <Pin className="h-2.5 w-2.5 text-white" />
+          <Pin className="h-2.5 w-2.5" />
         </span>
       )}
       <span className={cn("font-semibold truncate block pr-4", statusTitleClass(statusKind))}>{event.title}</span>
       {heightPx > 30 && (
-        <span className="text-white/70 text-[12px] block mt-[3px] truncate">
-          {formatEventTimeRange(eventStart, eventEnd, timeFormat)}
+        <span className="text-[12px] block mt-[3px] truncate">
+          {formatBlockTimeRange(eventStart, eventEnd, timeFormat)}
         </span>
       )}
       {/* Resize handle at bottom edge */}
@@ -3952,9 +4067,10 @@ function DragGhost({
 
   return (
     <div
-      className="absolute left-[3px] right-[3px] rounded-[6px] px-2.5 py-1.5 text-white text-[12px] leading-tight overflow-hidden z-[4] shadow-lg border-2 border-white/30 pointer-events-none"
+      className="absolute left-[3px] right-[3px] rounded-[6px] px-2.5 py-1.5 text-[12px] leading-tight overflow-hidden z-[4] shadow-lg border-2 border-white/30 pointer-events-none"
       style={{
         backgroundColor: color,
+        color: eventTextColor(color),
         top: `${top}px`,
         height: `${heightPx}px`,
         minHeight: '22px',
@@ -3963,8 +4079,8 @@ function DragGhost({
     >
       <span className="font-semibold truncate block">{event.title}</span>
       {heightPx > 30 && (
-        <span className="text-white/70 text-[12px] block mt-[3px]">
-          {formatEventTimeRange(ghostDate, ghostEnd, timeFormat)}
+        <span className="text-[12px] block mt-[3px]">
+          {formatBlockTimeRange(ghostDate, ghostEnd, timeFormat)}
         </span>
       )}
     </div>
@@ -3976,29 +4092,25 @@ function ResizeGhost({
   color,
   top,
   height,
-  hourHeight,
+  start,
+  end,
 }: Readonly<{
   event: CalendarEvent;
   color: string;
   top: number;
   height: number;
-  hourHeight: number;
+  start: Date;
+  end: Date;
 }>) {
   const timeFormat = useTimeFormat();
   const heightPx = Math.max(height, 22);
-  const startMinutes = Math.round(((top / hourHeight) * 60) / 15) * 15;
-  const endMinutes =
-    Math.round((((top + height) / hourHeight) * 60) / 15) * 15;
-  const startDate = new Date();
-  startDate.setHours(Math.floor(startMinutes / 60), startMinutes % 60, 0, 0);
-  const endDate = new Date();
-  endDate.setHours(Math.floor(endMinutes / 60), endMinutes % 60, 0, 0);
 
   return (
     <div
-      className="absolute left-[3px] right-[3px] rounded-[6px] px-2.5 py-1.5 text-white text-[12px] leading-tight overflow-hidden z-[4] shadow-lg border-2 border-white/30 pointer-events-none"
+      className="absolute left-[3px] right-[3px] rounded-[6px] px-2.5 py-1.5 text-[12px] leading-tight overflow-hidden z-[4] shadow-lg border-2 border-white/30 pointer-events-none"
       style={{
         backgroundColor: color,
+        color: eventTextColor(color),
         top: `${top}px`,
         height: `${heightPx}px`,
         minHeight: '22px',
@@ -4007,8 +4119,8 @@ function ResizeGhost({
     >
       <span className="font-semibold truncate block">{event.title}</span>
       {heightPx > 30 && (
-        <span className="text-white/70 text-[12px] block mt-[3px]">
-          {formatEventTimeRange(startDate, endDate, timeFormat)}
+        <span className="text-[12px] block mt-[3px]">
+          {formatBlockTimeRange(start, end, timeFormat)}
         </span>
       )}
     </div>
@@ -4693,7 +4805,7 @@ export function EventDetailPanel({
                   className="h-auto min-h-8 min-w-0 px-0 whitespace-normal text-sm inline-flex items-center self-start group/field text-left hover:bg-transparent dark:hover:bg-transparent"
                 >
                   {/* A long range (an event over two days) wraps rather than being clipped. */}
-                  <span className="px-1.5 -mx-1.5 rounded ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 min-h-[22px] inline-flex items-center transition-shadow">
+                  <span className="px-1.5 -ml-1.5 rounded ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 min-h-[22px] inline-flex items-center transition-shadow">
                     {formatEventWhen(event, timeFormat)}
                   </span>
                 </Button>
@@ -4835,7 +4947,7 @@ export function EventDetailPanel({
                 </div>
                 <div className="flex-1 h-8 text-sm rounded-md px-2 -mx-2 flex items-center">
                   <span className={event.createdAt ? 'tabular-nums' : 'text-muted-foreground'}>
-                    {event.createdAt ? format(new Date(event.createdAt), 'MMM d, yyyy') : '—'}
+                    {event.createdAt ? formatLocalized(new Date(event.createdAt), 'MMM d, yyyy') : '—'}
                   </span>
                 </div>
               </div>
@@ -5540,7 +5652,10 @@ function CalendarSelectRow({
         className="flex w-full items-center gap-3 px-4 py-[10px] text-left cursor-pointer hover:bg-accent/50 transition-colors"
         onClick={handleClick}
       >
-        <div className="h-3 w-3 rounded-[4px] shrink-0" style={{ backgroundColor: selected?.color || '#3b82f6' }} />
+        {/* As wide as the icons of the other rows, so the names line up. */}
+        <span className="flex w-4 shrink-0 justify-center">
+          <span className="h-3 w-3 rounded-[4px]" style={{ backgroundColor: selected?.color || '#3b82f6' }} />
+        </span>
         <div className="h-7 flex items-center gap-2">
           <span className="text-sm">{selected?.name || t.misc.defaultCalendar}</span>
         </div>
@@ -5613,6 +5728,7 @@ function FourDayView({
   const timeFormat = useTimeFormat();
   const days = Array.from({ length: 4 }, (_, i) => addDays(currentDate, i));
   const containerRef = useRef<HTMLDivElement>(null);
+  useOpenAtRelevantHour(containerRef, days, workingHours);
   const hourHeight = useFittedHourHeight(containerRef);
 
   const { handleCellMouseDown, isSlotDragging, slotSelection } = useSlotDrag({
@@ -5640,6 +5756,9 @@ function FourDayView({
         onSelectEvent={onSelectEvent}
         allDayLabel={t.calendarView.allDay}
         autoScheduledLabel={t.viewExtras.autoScheduled}
+        previewStart={selectedDate}
+        previewEnd={selectedEndDate}
+        previewColor={selectedColor}
       />
       <div ref={containerRef} className="flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
         <div className="grid [grid-template-columns:var(--cal-time-label-width,72px)_repeat(4,1fr)] relative" style={{ minHeight: '100%' }}>
@@ -5706,7 +5825,8 @@ function FourDayView({
                     color={getEventColor(fourDayResizeState.event, calendarColorMap)}
                     top={fourDayResizeState.topPx}
                     height={fourDayResizeState.heightPx}
-                    hourHeight={hourHeight}
+                    start={fourDayResizeState.start}
+                    end={fourDayResizeState.end}
                   />
                 )}
 
@@ -5721,8 +5841,9 @@ function FourDayView({
                 )}
 
                 {/* Preview block */}
-                {!dragState && !isSlotDragging && !isFourDayResizing && selectedDate && isSameDay(day, selectedDate) && (
+                {!dragState && !isSlotDragging && !isFourDayResizing && selectedDate && (
                   <TimeSlotPreview
+                    day={day}
                     date={selectedDate}
                     endDate={selectedEndDate}
                     type={selectedType}
@@ -5805,16 +5926,17 @@ function YearMonth({
                   ? `${formatLocalized(d, 'EEEE, MMMM d')}, ${plural(count, t.viewExtras.eventCountForms, getLocale())}`
                   : undefined}
                 className={cn(
-                  'relative text-[12px] font-medium h-8 w-full flex items-center justify-center transition-colors',
+                  'relative text-[12px] font-medium h-8 w-full min-w-0 p-0 flex items-center justify-center transition-colors',
                   !inMonth && 'text-muted-foreground/50',
                   inMonth && !today && 'text-foreground',
                 )}
               >
                 <span className={cn(
-                  'inline-block w-7 h-7 text-center leading-7 tabular-nums rounded-[9px] transition-colors',
-                  today && 'bg-foreground text-background font-semibold',
+                  'inline-block w-7 h-7 shrink-0 text-center leading-7 tabular-nums rounded-[9px] transition-colors',
+                  today && 'text-white font-semibold',
                   !today && inMonth && 'hover:bg-accent',
-                )}>
+                )}
+                style={today ? { backgroundColor: TODAY_BLUE } : undefined}>
                   {format(d, 'd')}
                 </span>
                 {count > 0 && (
@@ -5905,12 +6027,12 @@ function ScheduleView({
   }, [events, calendarColorMap, timeFormat, t.calendarView, t.scheduleView.filterTypeTask, t.misc.noTitle]);
 
   const headerColumns: HeaderColumn[] = [
-    { id: 'color', header: '', width: '24px' },
-    { id: 'date', header: t.scheduleView.colDate, width: 'w-[150px]' },
-    { id: 'time', header: t.scheduleView.colTime, width: 'w-[150px]' },
+    { id: 'color', header: '', width: 'w-[24px] shrink-0' },
+    { id: 'date', header: t.scheduleView.colDate, width: 'w-[150px] shrink-0' },
+    { id: 'time', header: t.scheduleView.colTime, width: 'w-[150px] shrink-0' },
     { id: 'title', header: t.scheduleView.colTitle, width: 'flex-1 min-w-0' },
-    { id: 'type', header: t.scheduleView.colType, width: 'w-[100px]' },
-    { id: 'location', header: t.scheduleView.colLocation, width: 'w-[140px]' },
+    { id: 'type', header: t.scheduleView.colType, width: 'w-[100px] shrink-0' },
+    { id: 'location', header: t.scheduleView.colLocation, width: 'w-[140px] shrink-0' },
   ];
 
   const filterConfigs: FilterConfig[] = [
@@ -6014,9 +6136,12 @@ function ScheduleView({
           {item.location ? (
             <span className="text-sm text-muted-foreground truncate block">{item.location}</span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
+
+        {/* The list's header ends in an empty actions column. */}
+        <div className="hidden md:block w-[40px] shrink-0" />
       </button>
     );
   }, [onSelectEvent, t.calendarView.filterStatusCancelled, t.calendarView.filterStatusTentative]);
@@ -6053,6 +6178,7 @@ function ScheduleView({
 // ============================================================================
 
 function TimeSlotPreview({
+  day,
   date,
   endDate,
   type,
@@ -6061,6 +6187,8 @@ function TimeSlotPreview({
   onMouseDown,
   onResize,
 }: Readonly<{
+  /** The day of the column this is drawn in; the part of the slot on that day shows. */
+  day: Date;
   date: Date;
   endDate?: Date;
   type?: string;
@@ -6076,25 +6204,33 @@ function TimeSlotPreview({
   const timeFormat = useTimeFormat();
   const typedTitle = useQuickCreatePreviewTitle().trim();
   const color = colorOverride || (type ? (EVENT_TYPE_COLORS[type] || '#3b82f6') : '#3b82f6');
-  const startHour = date.getHours() + date.getMinutes() / 60;
-  const topPx = startHour * hourHeight;
-  const durationHours = endDate
-    ? (endDate.getTime() - date.getTime()) / (1000 * 60 * 60)
-    : 1;
-  const heightPx = Math.max(durationHours, 0.25) * hourHeight;
+  const allDay = useQuickCreatePreviewRange()?.allDay ?? false;
+  const slot = { startTime: date, endTime: endDate, allDay };
+  // An all-day or longer slot is drawn in the all-day row instead.
+  const segment = isAllDayRowEvent(slot) ? null : timedSegmentForDay(slot, day);
+  if (!segment) return null;
+  // Dragged and resized by its start day; the part after midnight is display-only.
+  const editable = !segment.continuesBefore;
+  const topPx = (segment.start.getHours() + segment.start.getMinutes() / 60) * hourHeight;
+  const heightPx = (Math.max(blockClockMinutes(segment), 15) / 60) * hourHeight;
 
   return (
     <div
       role="presentation"
-      onMouseDown={onMouseDown}
-      className="absolute left-[3px] right-[3px] rounded-[6px] px-2.5 py-1.5 text-white text-[12px] leading-tight overflow-hidden z-[2] opacity-70 animate-in fade-in-50 cursor-grab active:cursor-grabbing"
+      onMouseDown={editable ? onMouseDown : (e) => e.stopPropagation()}
+      className={cn(
+        'absolute left-[3px] right-[3px] rounded-[6px] px-2.5 py-1.5 text-[12px] leading-tight overflow-hidden z-[2] animate-in fade-in-50',
+        editable && 'cursor-grab active:cursor-grabbing',
+      )}
       style={{
-        backgroundColor: color,
+        // Only the fill is see-through: the title and time stay readable.
+        backgroundColor: `color-mix(in srgb, ${color} 70%, var(--background))`,
+        color: eventTextColor(color),
         top: `${topPx}px`,
         height: `${heightPx}px`,
       }}
     >
-      {onResize && (
+      {onResize && editable && (
         <div
           role="presentation"
           onMouseDown={(e) => onResize('top', e)}
@@ -6102,10 +6238,10 @@ function TimeSlotPreview({
         />
       )}
       <span className="font-semibold block truncate">{typedTitle || t.misc.noTitle}</span>
-      <span className="text-white/70 text-[12px] block mt-[3px]">
-        {formatEventTimeRange(date, endDate ?? null, timeFormat)}
+      <span className="text-[12px] block mt-[3px]">
+        {formatBlockTimeRange(date, endDate ?? null, timeFormat)}
       </span>
-      {onResize && (
+      {onResize && editable && !segment.continuesAfter && (
         <div
           role="presentation"
           onMouseDown={(e) => onResize('bottom', e)}
@@ -6137,7 +6273,7 @@ function SlotDragPreview({
       }}
     >
       <span className="font-semibold block">
-        {formatEventTimeRange(startTime, endTime, timeFormat)}
+        {formatBlockTimeRange(startTime, endTime, timeFormat)}
       </span>
     </div>
   );

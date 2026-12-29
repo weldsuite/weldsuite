@@ -36,6 +36,9 @@ export const replyMailMessageSchema = z.object({
   body: z.string().optional(),
   htmlBody: z.string().optional(),
   replyAll: z.boolean().default(false),
+  /** Exactly who the reply goes to, when the sender changed the recipients; absent = derived from the message and `replyAll`. */
+  to: z.array(z.string().email()).min(1).optional(),
+  cc: z.array(z.string().email()).optional(),
   attachments: z
     .array(
       z.object({
@@ -52,6 +55,10 @@ export const forwardMailMessageSchema = z.object({
   /** Send as a group address the mailbox is a member of; absent or the mailbox own address = send as the mailbox. */
   fromAddress: z.string().email().nullish(),
   to: z.array(z.string().email()).min(1),
+  cc: z.array(z.string().email()).optional(),
+  bcc: z.array(z.string().email()).optional(),
+  /** Absent = `Fwd: ` and the original's subject. */
+  subject: z.string().max(998).optional(),
   body: z.string().optional(),
   htmlBody: z.string().optional(),
   /** Ids of the original's attachments to leave out; the rest are forwarded. */
@@ -108,7 +115,42 @@ export const mailLinkThreatKindSchema = z.enum(['malware', 'phishing']);
  */
 export const mailSenderThreatReasonSchema = z.enum(['brand_free_mail', 'brand_unauthenticated']);
 
+/** What makes a message look like phishing: its sender, reply address, links and files. */
+export const mailSignalReasonSchema = z.enum([
+  'colleague_name',
+  'contact_name',
+  'lookalike_domain',
+  'homograph_domain',
+  'own_domain_spoofed',
+  'sender_unverified',
+  'reply_to_mismatch',
+  'link_text_mismatch',
+  'executable_file',
+  'macro_file',
+  'web_page_file',
+  'reported_sender',
+  'first_contact',
+]);
+
 export const mailThreatSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('signal'),
+    /** The verdict on the whole message: `phishing` when its signs together are near certain. */
+    verdict: z.enum(['suspicious', 'phishing']),
+    reason: mailSignalReasonSchema,
+    /** The colleague's or contact's name the sender uses. */
+    name: z.string().optional(),
+    /** The sender's domain, or the reply address's for `reply_to_mismatch`. */
+    domain: z.string().optional(),
+    /** The workspace's own domain that `domain` resembles. */
+    ownDomain: z.string().optional(),
+    /** The reply address, or the sender's. */
+    address: z.string().optional(),
+    /** The address the link's text shows, and the host it opens. */
+    text: z.string().optional(),
+    host: z.string().optional(),
+    fileName: z.string().optional(),
+  }),
   z.object({
     kind: z.literal('sender'),
     verdict: z.literal('phishing'),
@@ -138,6 +180,13 @@ export const mailThreatSchema = z.discriminatedUnion('kind', [
 export const mailThreatsSchema = z.array(mailThreatSchema).nullish();
 
 export type MailThreat = z.infer<typeof mailThreatSchema>;
+
+/** `POST /api/mail-messages/:id/report-phishing`. */
+export interface MailPhishingReport {
+  id: string;
+  /** The blocked address; null when the sender is not to blame (a forged or own address). */
+  blockedSender: string | null;
+}
 
 /** `POST /api/mail-messages/:id/link-check`: click-time check of one link. */
 export const mailLinkCheckSchema = z.object({

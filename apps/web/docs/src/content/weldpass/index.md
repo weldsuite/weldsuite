@@ -27,7 +27,7 @@ WeldPass is the password manager of WeldSuite. Keep logins, 2FA codes, cards and
 | --- | --- |
 | **Passwords** | Every item you can open, from all your vaults. This is where WeldPass opens. |
 | **Vaults** | Your personal vault and the shared vaults you are in. |
-| **Password health** | Weak, reused and old passwords. |
+| **Password health** | Leaked, weak, reused and old passwords. |
 | **Projects** | The secrets of your apps, for people allowed to read them. |
 
 You only see the pages your role allows. Someone who can use the password manager starts on **Passwords**; someone who only works with app secrets starts on **Projects**.
@@ -40,7 +40,7 @@ You only see the pages your role allows. Someone who can use the password manage
 - **Encrypted at rest.** Every item is stored encrypted. Lists show only titles and websites. A password is decrypted at the moment you reveal, copy, edit or fill it.
 - **Every look is recorded.** Revealing an item, copying a password, showing a 2FA code and filling a login are all written to the vault's activity.
 - **Personal means personal.** Nobody else can open your personal vault, workspace admins included.
-- **No password fingerprints.** The health report is worked out when you open it. WeldPass keeps no hash or hint of your passwords.
+- **No password fingerprints.** The health report is worked out when you open it. WeldPass keeps no hash or hint of your passwords. A check for leaked passwords is off until an admin allows it, and [sends only a small part of a code](/weldpass/password-health#leaked-passwords), never a password.
 
 ---
 
@@ -64,10 +64,10 @@ What someone can do inside a shared vault depends on their role in that vault, s
 | --- | --- |
 | [Store and use passwords](/weldpass/passwords) | Add logins, notes and cards, the generator, 2FA codes, history, import |
 | [Share passwords with vaults](/weldpass/vaults) | Shared vaults, members and roles, moving items, activity |
-| [Password health](/weldpass/password-health) | Find and fix weak, reused and old passwords |
+| [Password health](/weldpass/password-health) | Find and fix leaked, weak, reused and old passwords |
 | [Browser extension](/weldpass/browser-extension) | Install, sign in, fill and save logins, passkeys |
 | [App secrets](/weldpass/projects) | Projects, environments, .env import and export, audit log |
-| [WeldPass settings](/weldpass/settings) | Offline copies on phones, and item templates |
+| [WeldPass settings](/weldpass/settings) | Offline copies on phones, item templates, and how many people have a leaked password |
 
 ---
 

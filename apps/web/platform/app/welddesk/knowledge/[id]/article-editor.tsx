@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils';
 import { useCreateArticle, useUpdateArticle, useHelpdeskFolders } from '@/hooks/queries/use-helpdesk-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { articleExcerpt, sanitizeArticleHtml } from '@/lib/sanitize-article-html';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 import { DocumentEditorPage } from '@/components/document-editor-page';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 
@@ -81,6 +82,12 @@ interface ArticleEditorProps {
   article: Article;
 }
 
+/** The settings beside the text, as one string: what is compared to know whether they changed. */
+function settingsKey(article: Article, folderId: string | null): string {
+  const { title, tags, status, visibility, audienceCompanyIds, locale } = article;
+  return JSON.stringify([title, tags, status, visibility, audienceCompanyIds ?? [], locale ?? null, folderId]);
+}
+
 export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEditorProps>) {
   const { t } = useI18n();
   const audience = t.helpdesk.articleAudience;
@@ -104,6 +111,12 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
   const currentContentRef = useRef(safeInitialContent);
   const currentTitleRef = useRef(article.title);
 
+  // What the server has, to tell whether there is anything to lose on leaving.
+  const savedContentRef = useRef(safeInitialContent);
+  const [contentChanged, setContentChanged] = useState(false);
+  const [savedSettings, setSavedSettings] = useState(() => settingsKey(initialArticle, initialArticle.categoryId ?? null));
+  const dirty = contentChanged || settingsKey(article, selectedFolderId) !== savedSettings;
+
   const createArticleMutation = useCreateArticle();
   const updateArticleMutation = useUpdateArticle();
 
@@ -119,6 +132,7 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
 
   const handleContentChange = useCallback((html: string) => {
     currentContentRef.current = html;
+    setContentChanged(html !== savedContentRef.current);
   }, []);
 
   const handleTitleChange = useCallback((text: string) => {
@@ -147,7 +161,13 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
         locale: article.locale ?? null,
       };
 
+      const settings = settingsKey(article, selectedFolderId);
+
       const onSaveSuccess = (result: unknown) => {
+        // Only what was sent is saved: text typed in the meantime is still to be saved.
+        savedContentRef.current = content;
+        setContentChanged(currentContentRef.current !== content);
+        setSavedSettings(settings);
         toast.success(isNewArticle ? t.helpdesk.knowledgeEditor.articleCreated : t.helpdesk.knowledgeEditor.articleSaved);
 
         const response = result as { article?: { id: string; updatedAt?: string }; data?: { id: string; updatedAt?: string } } | undefined;
@@ -219,14 +239,14 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold">{t.helpdesk.knowledgeEditor.articleSettings}</h3>
         <Badge className={cn(
-          "text-xs font-medium capitalize rounded-sm border-transparent",
+          "text-xs font-medium rounded-sm border-transparent",
           article.status === 'draft' && 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400',
           article.status === 'published' && 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400',
           article.status === 'archived' && 'bg-gray-50 text-gray-700 dark:bg-gray-900/20 dark:text-gray-400',
           article.status === 'review' && 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400',
           article.status === 'outdated' && 'bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400',
         )}>
-          {article.status}
+          {t.helpdesk.knowledge.statusLabels[article.status]}
         </Badge>
       </div>
 
@@ -435,6 +455,7 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
 
   const toolbarRight = (
     <div className="flex items-center gap-2">
+      {dirty && <span className="text-sm text-muted-foreground">{t.common.unsavedChanges.badge}</span>}
       <Button
         size="sm"
         onClick={handleSave}
@@ -449,6 +470,8 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
 
   return (
     <>
+      <UnsavedChangesGuard dirty={dirty} />
+
       {/* Loading Overlay */}
       {isSaving && (
         <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
@@ -472,6 +495,7 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
         toolbarLeft={toolbarLeft}
         toolbarRight={toolbarRight}
         sidePanel={sidePanel}
+        sidePanelLabel={t.helpdesk.knowledgeEditor.articleSettings}
         contentRef={contentRef}
         titleRef={titleRef}
       />

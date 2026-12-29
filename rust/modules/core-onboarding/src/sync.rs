@@ -62,6 +62,7 @@ use sea_orm::{
 use serde::Serialize;
 use serde_json::Value;
 use time::OffsetDateTime;
+use weldsuite_core_domain::free_phones;
 use weldsuite_core_domain::plan_extras::load_extra_room;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_ports::{
@@ -774,6 +775,7 @@ impl IdentitySync {
             .filter(users::Column::Id.eq(user_id))
             .exec(&master)
             .await?;
+        free_phones::release(&master, user_id).await?;
         user_workspaces::Entity::delete_many()
             .filter(user_workspaces::Column::UserId.eq(user_id))
             .exec(&master)

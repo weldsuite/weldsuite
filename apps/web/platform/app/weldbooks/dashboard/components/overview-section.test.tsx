@@ -21,6 +21,8 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/hooks/queries/use-weldbooks-dashboard-charts', () => ({ useDashboardCharts: () => charts }));
+const screenSize = vi.hoisted(() => ({ phone: false }));
+vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => screenSize.phone }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: (...args: unknown[]) => toastError(...args) } }));
 vi.mock('@/components/entity-list', () => ({
   EmptyStateIllustration: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -94,6 +96,13 @@ describe('Overview toolbar', () => {
     expect(screen.getByText(tc.comparedToLastYear)).toBeInTheDocument();
     await choose(new RegExp(`^${tc.compare}:`), tc.compareOff);
     expect(screen.getByText(tc.noComparisonShort)).toBeInTheDocument();
+  });
+
+  it('names the comparison in short on a phone, where the full line does not fit', () => {
+    screenSize.phone = true;
+    renderOverview();
+    screenSize.phone = false;
+    expect(screen.getByRole('button', { name: new RegExp(`${tc.previousPeriod}$`) })).toBeInTheDocument();
   });
 
   it('has one Customize button, which opens customize mode with Add chart, Cancel and Save', async () => {

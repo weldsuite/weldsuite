@@ -104,6 +104,8 @@ export interface BillingExtraItem {
 /** Extra members and storage on the plan (`rust/modules/core-billing/src/extras.rs`). */
 export interface BillingExtras {
   currency: string;
+  /** Whether the prices have VAT in them: a private plan's do, a business plan's don't. */
+  includesVat: boolean;
   /** When they are billed next, and when fewer applies. */
   nextChargeAt: string;
   /** Why nothing can be added now. */
@@ -159,6 +161,8 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   trialAvailable?: boolean;
   /** `personal` for a private person's workspace, null for work. Absent from an older server. */
   audience?: string | null;
+  /** Private by `audience` or by the plan it is on. Absent from an older server. */
+  isPersonal?: boolean;
   /** Null for work. Absent from an older server. */
   consumer?: BillingConsumer | null;
   /** Null where the plan offers none. Absent from an older server. */
@@ -287,6 +291,8 @@ export interface BillingTrialRequest {
   /** At least 1. */
   seats: number;
   cycle: 'monthly' | 'yearly';
+  /** `card` is charged nothing; `bank` (iDEAL or Bancontact) pays EUR 0.02, taken off the first charge. */
+  method: 'card' | 'bank';
   /** Where Mollie returns to, with `?checkout=<id>`; the billing page when absent. */
   successUrl?: string;
   cancelUrl?: string;
@@ -297,7 +303,13 @@ export interface BillingFreeResult {
   planId: string;
 }
 
-/** What `POST /billing/trial` answers: Mollie's hosted card checkout to redirect the browser to. */
+/** What `POST /billing/free/code` needs: a mobile number, and the country of one without its calling code. */
+export interface BillingFreeCodeRequest {
+  number: string;
+  country: string;
+}
+
+/** What `POST /billing/trial` answers: Mollie's hosted checkout to redirect the browser to. */
 export interface BillingTrialResult {
   url: string;
 }

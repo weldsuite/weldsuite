@@ -255,4 +255,51 @@ describe('ItemFormDialog', () => {
     expect(await screen.findByText('vault is locked')).toBeInTheDocument();
     expect(props.onSaved).not.toHaveBeenCalled();
   });
+
+  it('asks before Escape or Cancel throws away what was typed', async () => {
+    const user = userEvent.setup();
+    const props = renderForm();
+    await user.type(screen.getByLabelText(p('fields.title')), 'Router');
+
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: 'common.unsavedChanges.stay' }));
+    expect(props.onClose).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(p('fields.title'))).toHaveValue('Router');
+
+    await user.click(screen.getByRole('button', { name: p('common.cancel') }));
+    await user.click(await screen.findByRole('button', { name: 'common.unsavedChanges.leave' }));
+    expect(props.onClose).toHaveBeenCalled();
+  });
+
+  it('closes an untouched form at once', async () => {
+    const props = renderForm();
+    await userEvent.setup().keyboard('{Escape}');
+    expect(props.onClose).toHaveBeenCalled();
+  });
+
+  it('says how long a title may be', async () => {
+    const user = userEvent.setup();
+    renderForm();
+    await user.click(screen.getByLabelText(p('fields.title')));
+    await user.paste('x'.repeat(201));
+    await user.click(screen.getByRole('button', { name: p('common.save') }));
+    expect(await screen.findByText(p('form.tooLong'))).toBeInTheDocument();
+    expect(createItem).not.toHaveBeenCalled();
+  });
+
+  it('shows the password, and puts a generated one in the field', async () => {
+    const user = userEvent.setup();
+    renderForm();
+    const password = () => screen.getByLabelText(p('fields.password'), { selector: 'input[name=password]' });
+    await user.click(screen.getByRole('button', { name: p('detail.reveal') }));
+    expect(password()).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', { name: p('detail.hide') }));
+    expect(password()).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getByRole('button', { name: p('generator.open') }));
+    await user.click(await screen.findByRole('button', { name: p('generator.use') }));
+    expect(password()).toHaveAttribute('type', 'text');
+    expect((password() as HTMLInputElement).value).not.toBe('');
+    expect(screen.queryByRole('button', { name: p('generator.use') })).not.toBeInTheDocument();
+  });
 });

@@ -38,6 +38,14 @@ import { TemplateDetailDialog, categoryLabel, integrationLabel } from './templat
 import { TemplateFormDialog, toTemplateCategory, type TemplateFormValues } from './template-form-dialog';
 import { isFeatureAvailable } from '@/lib/edition';
 
+/** Shared by the header and the rows. A phone keeps the columns that tell the records apart. */
+const COLUMN_WIDTHS = {
+  name: 'min-w-0 md:min-w-[200px] flex-1',
+  category: 'w-[140px] max-md:hidden',
+  steps: 'w-[90px] max-md:hidden',
+  setup: 'w-[110px] md:w-[200px] shrink-0',
+} as const;
+
 /** WeldConnect's AI steps (`weldconnect-ai`). */
 const AI_STEP_TYPES: ReadonlySet<string> = new Set(['ai_generate', 'ai_classify', 'ai_extract', 'ai_summarize', 'ai_agent']);
 
@@ -148,10 +156,10 @@ export function TemplatesClient() {
 
   const headerColumns: HeaderColumn[] = useMemo(
     () => [
-      { id: 'name', header: t.weldconnect.templatesClient.columnTemplate, width: 'min-w-[280px] flex-1' },
-      { id: 'category', header: t.weldconnect.templatesClient.columnCategory, width: 'w-[140px]' },
-      { id: 'steps', header: tt.columnSteps, width: 'w-[90px]' },
-      { id: 'setup', header: tt.columnSetup, width: 'w-[200px]' },
+      { id: 'name', header: t.weldconnect.templatesClient.columnTemplate, width: COLUMN_WIDTHS.name },
+      { id: 'category', header: t.weldconnect.templatesClient.columnCategory, width: COLUMN_WIDTHS.category },
+      { id: 'steps', header: tt.columnSteps, width: COLUMN_WIDTHS.steps },
+      { id: 'setup', header: tt.columnSetup, width: COLUMN_WIDTHS.setup },
     ],
     [t, tt],
   );
@@ -190,31 +198,31 @@ export function TemplatesClient() {
             </ConnectRowMenu>
           }
         >
-          <ConnectRowCell width="min-w-[280px] flex-1">
+          <ConnectRowCell width={COLUMN_WIDTHS.name}>
             <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[7px] bg-gray-200 text-gray-600 dark:bg-accent dark:text-muted-foreground">
               <Icon className="h-3 w-3" />
             </span>
             <RowTitle>{template.name}</RowTitle>
           </ConnectRowCell>
 
-          <ConnectRowCell width="w-[140px]">
+          <ConnectRowCell width={COLUMN_WIDTHS.category}>
             <StatusChip tone="gray">{categoryLabel(tt, template.category)}</StatusChip>
           </ConnectRowCell>
 
-          <ConnectRowCell width="w-[90px]">
+          <ConnectRowCell width={COLUMN_WIDTHS.steps}>
             <RowText className="font-mono tabular-nums">{template.steps.length}</RowText>
           </ConnectRowCell>
 
-          <ConnectRowCell width="w-[200px]" className="gap-1 overflow-hidden">
+          <ConnectRowCell width={COLUMN_WIDTHS.setup} className="gap-1 overflow-hidden">
             {toSetUp > 0 ? (
               <RowChip tone="amber">{tt.needsSetupCount.replace('{count}', String(toSetUp))}</RowChip>
             ) : (
               <RowText>{tt.readyToUse}</RowText>
             )}
             {template.requiredIntegrations.map((provider) => (
-              <RowChip key={provider} tone="blue" icon={<Plug />}>
-                {integrationLabel(tt, provider)}
-              </RowChip>
+              <span key={provider} className="hidden shrink-0 md:inline-flex">
+                <RowChip tone="blue" icon={<Plug />}>{integrationLabel(tt, provider)}</RowChip>
+              </span>
             ))}
           </ConnectRowCell>
         </ConnectListRow>

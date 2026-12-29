@@ -24,6 +24,104 @@ class FlowLogicTest {
         assignees = assignees, startDate = null, dueDate = null, estimatedHours = null, subtaskCount = 0, completedSubtaskCount = 0,
     )
 
+    // ── agile ──
+
+    private val scrum = Delivery(approach = "scrum")
+    private val stages = listOf(
+        Stage("stg_todo", "To Do", "#c4b5fd", "todo"),
+        Stage("stg_build", "Building", null, "in_progress"),
+        Stage("stg_blocked", "Blocked", null, "in_progress"),
+        Stage("stg_review", "In Review", null, "in_review"),
+        Stage("stg_done", "Done", null, "done"),
+        Stage("stg_cancelled", "Cancelled", null, "cancelled"),
+    )
+
+    private fun item(id: String, status: String = "todo", points: Int? = null, stageId: String? = null, assigneeId: String? = null) =
+        task(assigneeId = assigneeId).copy(id = id, status = status, storyPoints = points, stageId = stageId)
+
+    private fun board(vararg items: TaskItem) = SprintBoard(scrum, Sprint("spr_1", "Sprint 1", null, null, null), stages, items.toList())
+
+    @Test
+    fun theDeliverySettingDecidesTypesAndSprints() {
+        assertFalse(Delivery().usesItemTypes)
+        assertFalse(Delivery("predictive").usesSprints)
+        assertTrue(Delivery("kanban").usesItemTypes)
+        assertFalse(Delivery("kanban").usesSprints)
+        assertTrue(scrum.usesSprints)
+        assertTrue(Delivery("hybrid").usesSprints)
+    }
+
+    @Test
+    fun aStoredTypeReadsAsAnItemType() {
+        fun type(text: String?, delivery: Delivery = scrum) = FlowLogic.itemType(task().copy(type = text), delivery)
+        assertEquals(ItemType.Epic, type("epic"))
+        assertEquals(ItemType.Bug, type(" Bug "))
+        assertEquals(ItemType.Spike, type("spike"))
+        assertEquals(ItemType.Story, type("requirement"))
+        assertEquals(ItemType.Task, type("improvement"))
+        assertEquals(ItemType.Task, type(null))
+        assertEquals(ItemType.Story, type("feature"))
+        assertEquals(ItemType.Feature, type("feature", scrum.copy(featureLevel = true)))
+        assertEquals(ItemType.Subtask, FlowLogic.itemType(task().copy(type = "bug", parentTaskId = "task_0"), scrum))
+        assertEquals("P", FlowLogic.itemTypeLetter(ItemType.Story, scrum))
+        assertEquals("U", FlowLogic.itemTypeLetter(ItemType.Story, scrum.copy(userStories = true)))
+        assertEquals("B", FlowLogic.itemTypeLetter(ItemType.Bug, scrum.copy(userStories = true)))
+    }
+
+    @Test
+    fun itemsSitInTheirColumnElseTheFirstOfTheirStatus() {
+        val columns = FlowLogic.boardColumns(
+            board(
+                item("own", "in_progress", stageId = "stg_blocked"),
+                item("status", "in_progress"),
+                item("gone", "review", points = 3, stageId = "stg_removed"),
+                item("odd", "waiting"),
+            ),
+        )
+        // The empty Cancelled column stays out.
+        assertEquals(listOf("stg_todo", "stg_build", "stg_blocked", "stg_review", "stg_done"), columns.map { it.stage.id })
+        assertEquals(listOf("odd"), columns[0].items.map { it.id })
+        assertEquals(listOf("status"), columns[1].items.map { it.id })
+        assertEquals(listOf("own"), columns[2].items.map { it.id })
+        assertEquals(3, columns[3].points)
+        assertEquals("stg_cancelled", FlowLogic.boardColumns(board(item("no", "cancelled"))).last().stage.id)
+        assertEquals(emptyList<BoardColumn>(), FlowLogic.boardColumns(board().copy(stages = emptyList())))
+    }
+
+    @Test
+    fun myItemsLeavesTheOthersOut() {
+        val both = item("both").copy(assigneeIds = listOf("u2", "u1"))
+        val columns = FlowLogic.boardColumns(board(item("mine", assigneeId = "u1"), item("theirs", assigneeId = "u2"), both), "u1")
+        assertEquals(listOf("mine", "both"), columns[0].items.map { it.id })
+    }
+
+    @Test
+    fun progressCountsPointsElseItems() {
+        assertEquals(
+            SprintProgress(3, 8, inPoints = true),
+            FlowLogic.sprintProgress(listOf(item("a", "done", 3), item("b", "todo", 5), item("c", "cancelled", 8), item("d", "done"))),
+        )
+        assertEquals(SprintProgress(1, 2, inPoints = false), FlowLogic.sprintProgress(listOf(item("a", "done"), item("b"), item("c", "cancelled"))))
+        assertEquals(SprintProgress(0, 0, inPoints = false), FlowLogic.sprintProgress(emptyList()))
+    }
+
+    @Test
+    fun theSprintDayStaysWithinTheSprint() {
+        val sprint = Sprint("spr_1", "Sprint 1", null, "2026-11-30", "2026-12-13")
+        assertEquals(4 to 14, FlowLogic.sprintDay(sprint, LocalDate.of(2026, 12, 3)))
+        assertEquals(1 to 14, FlowLogic.sprintDay(sprint, LocalDate.of(2026, 11, 1)))
+        assertEquals(14 to 14, FlowLogic.sprintDay(sprint, LocalDate.of(2026, 12, 20)))
+        assertNull(FlowLogic.sprintDay(sprint.copy(endDate = null), LocalDate.of(2026, 12, 3)))
+        assertNull(FlowLogic.sprintDay(sprint.copy(endDate = "2026-11-01"), LocalDate.of(2026, 12, 3)))
+    }
+
+    @Test
+    fun aRenamedColumnKeepsItsName() {
+        assertTrue(FlowLogic.isDefaultStage(stages[0]))
+        assertTrue(FlowLogic.isDefaultStage(stages[3]))
+        assertFalse(FlowLogic.isDefaultStage(stages[1]))
+    }
+
     // ── dates ──
 
     @Test
@@ -295,6 +393,7 @@ class FlowLogicTest {
         assertEquals(FlowRoute.Settings, FlowLogic.routeForLink("weldflow://settings"))
         assertEquals(FlowRoute.Privacy, FlowLogic.routeForLink("weldflow://settings/privacy"))
         assertEquals(FlowRoute.Project("proj_1"), FlowLogic.routeForLink("weldflow://project/proj_1"))
+        assertEquals(FlowRoute.SprintBoard("proj_1"), FlowLogic.routeForLink("weldflow://sprint/proj_1"))
         assertEquals(FlowRoute.Boards("proj_1"), FlowLogic.routeForLink("weldflow://boards/proj_1"))
         assertEquals(FlowRoute.Board("wb_1", "Road map", true), FlowLogic.routeForLink("weldflow://board/wb_1?name=Road%20map&legacy=1"))
         assertEquals(FlowRoute.Task("proj_1", "task_1"), FlowLogic.routeForLink("weldflow://task/proj_1/task_1"))

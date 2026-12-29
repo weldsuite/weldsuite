@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
+import { MailLoadError } from '../../../components/mail-load-error';
 import { MailComposeSkeleton } from '../../../skeletons';
 import ComposePage from '../../../[accountId]/[labelSlug]/compose/page';
 
@@ -17,13 +18,15 @@ export default function UnifiedComposePage() {
   const { t } = useI18n();
   const params = useParams();
   const labelSlug = params?.labelSlug as string;
-  const { data, isPending } = useMailAccounts();
+  const { data, isPending, isError, refetch } = useMailAccounts();
   const accounts = data?.data ?? [];
   const [pickedAccountId, setPickedAccountId] = useState<string>('');
   // With one mailbox there is nothing to choose.
   const selectedAccountId = pickedAccountId || (accounts.length === 1 ? accounts[0].id : '');
 
   if (isPending) return <MailComposeSkeleton />;
+
+  if (isError && !data) return <MailLoadError onRetry={() => void refetch()} />;
 
   if (selectedAccountId) {
     return (

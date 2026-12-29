@@ -25,7 +25,6 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrDepartment } from '@weldsuite/app-api-client/domains/weldhr';
 import {
   useHrDepartments,
-  useHrEmployees,
   useCreateHrDepartment,
   useUpdateHrDepartment,
   useDeleteHrDepartment,
@@ -71,9 +70,6 @@ export function DepartmentsTab() {
   const [search, setSearch] = useState('');
 
   const byId = new Map((departments ?? []).map((d) => [d.id, d]));
-  // A department only stores its head's id; the employee list gives the name.
-  const { data: employeesData } = useHrEmployees({ limit: 100 });
-  const employeeNames = new Map((employeesData?.data ?? []).map((e) => [e.id, e.displayName]));
 
   const items = useMemo(() => {
     const all = departments ?? [];
@@ -93,7 +89,7 @@ export function DepartmentsTab() {
       description: dept.description ?? '',
       parentId: dept.parentId,
       headEmployeeId: dept.headEmployeeId,
-      headEmployeeName: null,
+      headEmployeeName: dept.headEmployeeName,
       color: dept.color ?? '',
     });
   }
@@ -114,7 +110,7 @@ export function DepartmentsTab() {
             {dept.description && <p className="truncate text-xs text-muted-foreground">{dept.description}</p>}
             {/* The parent, once the list is too narrow for its own column. */}
             {dept.parentId && byId.get(dept.parentId) && (
-              <p className="truncate text-xs text-muted-foreground @2xl:hidden">
+              <p className="truncate text-xs text-muted-foreground @min-[672px]:hidden">
                 {t('weldhr.settings.departments.parent')}: {byId.get(dept.parentId)?.name}
               </p>
             )}
@@ -136,9 +132,9 @@ export function DepartmentsTab() {
       // Shown from ~576px of list width, so it fits the narrow settings column.
       width: cn(HR_COL.fixed, 'hidden @xl:block w-[160px]'),
       cell: (dept) => {
-        // The name; "Assigned" only while the employee list hasn't loaded or doesn't hold them.
+        // "Assigned" only for a head whose name the member may not see, or whose record is gone.
         const name = dept.headEmployeeId
-          ? (employeeNames.get(dept.headEmployeeId) ?? t('weldhr.settings.departments.headAssigned'))
+          ? (dept.headEmployeeName ?? t('weldhr.settings.departments.headAssigned'))
           : '—';
         return <span className="block truncate text-muted-foreground">{name}</span>;
       },
@@ -366,25 +362,24 @@ function DeleteDepartmentDialog({
   }
 
   return (
-    <>
-      <ConfirmDialog
-        open
-        onOpenChange={(open) => !open && onClose()}
-        title={t('weldhr.settings.departments.deleteTitle')}
-        description={description}
-        confirmLabel={t('weldhr.common.delete')}
-        cancelLabel={t('weldhr.common.cancel')}
-        variant="destructive"
-        onConfirm={async () => {
-          try {
-            await deleteDept.mutateAsync(department.id);
-            onClose();
-          } catch (err) {
-            setFailure(errorMessage(err, t('weldhr.common.deleteFailed')));
-          }
-        }}
-      />
-      <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
-    </>
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('weldhr.settings.departments.deleteTitle')}
+      description={description}
+      confirmLabel={t('weldhr.common.delete')}
+      cancelLabel={t('weldhr.common.cancel')}
+      variant="destructive"
+      error={failure}
+      onConfirm={async () => {
+        setFailure(null);
+        try {
+          await deleteDept.mutateAsync(department.id);
+          onClose();
+        } catch (err) {
+          setFailure(errorMessage(err, t('weldhr.common.deleteFailed')));
+        }
+      }}
+    />
   );
 }

@@ -4,6 +4,7 @@ import { AlertCircle, ChevronLeft, CloudOff, Eye, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useI18n } from '@/lib/i18n/provider';
+import { useOwnPageTitle } from '@/hooks/use-page-title';
 
 /** What the header says about the document's changes. */
 export type DocStatus = 'saved' | 'saving' | 'failed' | 'reconnecting' | 'offline-pending' | 'view-only';
@@ -21,7 +22,7 @@ export function DocHeader({
   canRename: boolean;
   onRename: (name: string) => void;
   status: DocStatus;
-  /** The editor's menus (File … Help), first on the right, before the other buttons; they scroll when the window is too narrow for them. */
+  /** The editor's menus (File … Help), first on the right, before the other buttons; on a narrow window they get a row of their own below the name. */
   menus?: ReactNode;
   children?: ReactNode;
 }) {
@@ -31,13 +32,7 @@ export function DocHeader({
   useEffect(() => setDraft(name), [name]);
   // The browser tab is named after the document while it is open.
   const heading = name.trim() || t.welddocs.home.untitled;
-  useEffect(() => {
-    const previous = document.title;
-    document.title = `${heading} · WeldDocs · WeldSuite`;
-    return () => {
-      document.title = previous;
-    };
-  }, [heading]);
+  useOwnPageTitle(`${heading} · WeldDocs · WeldSuite`);
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.welddocs.home.untitled;
@@ -46,9 +41,11 @@ export function DocHeader({
   };
 
   // The editors' header row (WeldBoard, WeldSign): back chevron and name on the left, the menus and actions on the right.
+  // Where these do not fit side by side (a phone, a narrow window) the menus go on a second row, so none is hidden.
+  // `/editor` is the editor's own width (DocEditor), not the window's.
   return (
-    <div className="flex h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 md:px-4">
-      <div className="flex min-w-32 flex-1 items-center gap-1">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-border bg-background px-3 @5xl/editor:h-[53px] @5xl/editor:flex-nowrap md:px-4">
+      <div className="flex h-[52px] min-w-0 flex-1 items-center gap-1 @5xl/editor:min-w-32">
         <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
           <Link to={preview ? '/preview/welddocs' : '/welddocs'} aria-label={t.welddocs.home.backHome} title={t.welddocs.home.backHome}>
             <ChevronLeft className="!size-[18px]" />
@@ -78,11 +75,9 @@ export function DocHeader({
         />
         <StatusLabel status={status} />
       </div>
-      {/* The menus come first on the right, before the buttons. On a narrow window they scroll; the name keeps some room. */}
-      <div className="flex min-w-0 items-center gap-2">
-        {menus && <div className="flex min-w-0 items-center overflow-x-auto py-1 [scrollbar-width:none]">{menus}</div>}
-        <div className="flex shrink-0 items-center gap-2">{children}</div>
-      </div>
+      {/* The menus come first on the right, before the buttons; on their own row they wrap in a language with long names. */}
+      {menus && <div className="order-last -mx-1 flex min-w-0 basis-full items-center pb-1.5 @5xl/editor:order-none @5xl/editor:mx-0 @5xl/editor:shrink-0 @5xl/editor:basis-auto @5xl/editor:pb-0">{menus}</div>}
+      <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
   );
 }

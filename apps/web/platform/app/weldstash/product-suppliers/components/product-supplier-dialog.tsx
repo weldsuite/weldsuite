@@ -13,7 +13,8 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { getTranslations } from '@/lib/i18n';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useCreateProductSupplier, useUpdateProductSupplier } from '@/hooks/queries/use-purchasing-queries';
-import { useWeldstashProducts, useWeldstashSuppliers } from '@/hooks/queries/use-weldstash-queries';
+import { useWeldstashProducts } from '@/hooks/queries/use-weldstash-queries';
+import { SupplierPicker } from '../../components/record-pickers';
 import {
   EMPTY_PRODUCT_SUPPLIER_FORM,
   formToCreateInput,
@@ -41,7 +42,6 @@ export function ProductSupplierDialog({ open, onOpenChange, row, productId, supp
   const isEdit = !!row;
   const create = useCreateProductSupplier();
   const update = useUpdateProductSupplier();
-  const suppliers = useWeldstashSuppliers({ limit: 100 });
   const [productSearch, setProductSearch] = useState('');
   const debouncedSearch = useDebounce(productSearch, 300);
   const pickProduct = !isEdit && !productId;
@@ -109,7 +109,6 @@ export function ProductSupplierDialog({ open, onOpenChange, row, productId, supp
     />
   );
 
-  const supplierOptions = (suppliers.data?.data ?? []).filter((s) => !excludeIds.includes(s.id) || s.id === row?.supplierId);
   const productOptions = (products.data?.data ?? []).filter((p) => !excludeIds.includes(p.id));
 
   const submitLabel = isEdit ? t.save : t.add;
@@ -129,20 +128,16 @@ export function ProductSupplierDialog({ open, onOpenChange, row, productId, supp
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t.supplier}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange} disabled={isEdit}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t.chooseSupplier} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {supplierOptions.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <SupplierPicker
+                        value={field.value}
+                        valueLabel={row?.supplierName}
+                        onChange={(id) => field.onChange(id)}
+                        placeholder={t.chooseSupplier}
+                        exclude={(supplier) => excludeIds.includes(supplier.id) && supplier.id !== row?.supplierId}
+                        disabled={isEdit}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -183,16 +178,16 @@ export function ProductSupplierDialog({ open, onOpenChange, row, productId, supp
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-3 sm:grid-cols-2">
               {text('supplierSku', t.supplierSku)}
               {text('supplierProductName', t.supplierProductName)}
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid items-start gap-3 sm:grid-cols-3">
               {text('unitCost', t.unitCost, { inputMode: 'decimal' })}
               {text('currency', t.currency, { placeholder: 'EUR' })}
               {text('leadTimeDays', t.leadTime, { inputMode: 'numeric', hint: t.leadTimeHint })}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-3 sm:grid-cols-2">
               {text('minOrderQty', t.minOrderQty, { inputMode: 'numeric' })}
               {text('orderMultiple', t.orderMultiple, { inputMode: 'numeric', hint: t.orderMultipleHint })}
             </div>

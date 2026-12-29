@@ -2066,6 +2066,55 @@
       "when": 1798197369363,
       "tag": "0294_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1798305073263,
+      "tag": "0295_social_posts_approved_onward",
+      "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1798315655647,
+      "tag": "0296_invoices_opportunity_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 297,
+      "version": "7",
+      "when": 1798328260321,
+      "tag": "0297_mail_follow_ups",
+      "breakpoints": true
+    },
+    {
+      "idx": 298,
+      "version": "7",
+      "when": 1798371690702,
+      "tag": "0298_project_costs_invoice_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 299,
+      "version": "7",
+      "when": 1798381401553,
+      "tag": "0299_project_installments",
+      "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1798395375255,
+      "tag": "0300_crm_signals",
+      "breakpoints": true
+    },
+    {
+      "idx": 301,
+      "version": "7",
+      "when": 1798472792037,
+      "tag": "0301_project_releases",
+      "breakpoints": true
     }
   ]
 }

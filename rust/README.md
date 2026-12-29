@@ -76,7 +76,9 @@ scheduled jobs. It serves every module:
 - **ads** (WeldAds: ad platform connections, listed and disconnected, their
   ad accounts and the campaigns on them, created and edited in WeldSuite)
 - **social** (WeldSocial: accounts, posts, campaigns, media, approvals, team,
-  settings and analytics: a planner, nothing is sent to the networks)
+  settings and analytics; `weldsuite cron social-publish` sends the posts a
+  member released to Facebook, Instagram and LinkedIn, where our app at the
+  network is set up)
 - **data** (WeldData: the Lemlist lead database search with its cache,
   lists and saved leads, converting leads into CRM people and companies and
   onto CRM lists, enrichment columns and cells, the enrich field definitions
@@ -153,19 +155,22 @@ scheduled jobs. It serves every module:
   without the binding does), and the recordings bucket, so there is nothing
   to transcribe yet; see `meet-transcription` and `meet-recordings` below)
 - **reach** (WeldReach, cold-email outreach: access, settings, the
-  connected domains and mailboxes (listed, read, updated and deleted; there
-  is no mailbox provider to create them at), prospects and their imports,
+  connected domains and mailboxes (a workspace connects
+  a mailbox it already has with its SMTP and IMAP login; both are checked
+  before anything is stored, encrypted with the keyring), prospects and their imports,
   lists, campaigns, suppressions, the overview, the reply inbox with answers
   sent from the customer's own mailbox over SMTP (lettre), and the CRM
   hand-off, all behind the `weldreach` app-access gate; the shared logic is `crates/reach-domain`.
-  The inbox subscription is Global's billing-worker (Stripe); here billing
-  is off, as for bank connections: mailboxes are provisioned unbilled,
+  The inbox subscription is Global's billing-worker (Stripe); here a
+  connected mailbox costs nothing extra:
   `GET /billing` is `null` and `POST /billing/setup` answers 409
   `BILLING_OFF` (the platform leaves out the payment step). The send engine
   runs as `weldsuite cron reach-send-sweep` and the `reach-send`
   subscriber of `weldsuite consume` (NATS stream `REACH_SEND`; without
   NATS the cron sends itself), with the hourly `reach-warmup-sweep`. Replies, auto-replies and bounces
-  (reach-api's `email()` handler, Cloudflare Email Routing on Global) come
+  are read from the connected mailboxes over IMAP every five minutes
+  (`reach-reply-sweep`), without marking anything as read and keeping only
+  mail that belongs to a campaign; mail forwarded to a reply address comes
   in through Haraka: see "Inbound mail" below. The AI label of a reply is
   not available (no AI port, as for mail AI): a reply that answers a
   campaign is labelled `unclassified`, as reach-api does without a model,
@@ -492,7 +497,7 @@ WeldObjects tools (`/v1/custom-objects`), and `submit_feedback`.
 Features this backend lacks inside the modules it serves are listed in
 `/config.json` as `unavailableFeatures` (`bins/weldsuite/src/edition.rs`), so
 the platform hides them: SSO connections, billing (without
-`BILLING_PROVIDER=mollie`), WeldReach inbox billing (likewise), credit
+`BILLING_PROVIDER=mollie`), WeldReach inbox billing (always), credit
 top-up (without Mollie), paid apps,
 desktop sign-in, analytics, search reindex, company logos, mail domains, free
 `weldmail.com` addresses, mail AI, help center custom domains,
@@ -569,6 +574,8 @@ rust/
                         seconds after each batch, once its rows have settled, Splunk HEC or an HTTPS collector;
                         safe_url.rs: the URL rules of a stream);
                         tests/fixtures: what the TypeScript consumers did, recorded before they were deleted
+  crates/testkit/       what module integration tests share: a caller with chosen permissions, the
+                        events a call publishes, a test company (dev-dependency only)
   crates/mail-inbound/  mail-inbound-worker's port (MAIL-010): postal-mime's parser, the Authentication-Results read,
                         spam and promotion scoring, thread matching, the registry lookup, the Postgres mailbox store's
                         ingest, mail rules, notifications, the WeldDesk and WeldBooks inboxes; the `RCPT TO` check
@@ -647,7 +654,7 @@ rust/
                         modules/commerce (WeldCommerce, Rust only: the catalogue, `/api/products`
                         included; tools/tables.mts writes its table descriptors),
                         modules/ads (WeldAds),
-                        modules/social (WeldSocial, the planner),
+                        modules/social (WeldSocial),
                         modules/data (WeldData, and the welddata-enrich job),
                         modules/reach (WeldReach, with crates/reach-domain: campaigns, prospects,
                         the inbox, the send window, the warmup pool and network, MIME),
@@ -1237,6 +1244,8 @@ import that is due: desk-api's sweep on Global, core-objects' code here),
 `reach-send-sweep` every minute (WeldReach's sends: queued
 on NATS for `weldsuite consume`'s `reach-send` with `REACH_SEND_QUEUE=nats`,
 which the chart sets with `consume.enabled`, else sent by the job itself),
+`reach-reply-sweep` every five minutes (WeldReach's reading of the replies in
+connected mailboxes, over IMAP),
 `reach-warmup-sweep` hourly (WeldReach's warmup progress),
 `reach-warmup-dispatch` every minute,
 `reach-warmup-plan` every 30 minutes and `reach-warmup-daily` at 02:30 UTC
@@ -1274,7 +1283,10 @@ and `flow-benefit-measure` daily at 03:30 UTC, as on Global,
 `drive-trash-purge` daily at 03:40 UTC and `mail-trash-purge` daily at 03:50 UTC
 (WeldDrive's trash, and WeldMail's Trash, Spam and deleted mail, after 30 days,
 over the `drive_trash_purge` and `mail_purge` due index; the mail one is skipped
-without `S3_BUCKET_MAIL`),
+without `S3_BUCKET_MAIL`), `mail-follow-ups` every minute (WeldMail's "remind me if
+nobody replies" reminders, over the `mail_follow_up` due index),
+`crm-signals-sweep` daily at 03:55 UTC (WeldCRM's Inbox: signals nobody handled
+expire, handled ones go after 90 days, over the `crm_signals` due index),
 `flow-digest-sweep` hourly (WeldFlow's daily task digest at each workspace's
 send hour, from the master `digest_schedules` and the `flow_digest` due index;
 skipped without `SMTP_URL`),
@@ -1288,7 +1300,9 @@ out as system mail, Slack webhooks and the customers' S3 stores over a client
 that connects to public addresses only; and the custom collector domains
 still pending, whose cert-manager `Certificate` and `Ingress` it creates once
 their CNAME points at the collector host, with `PANEL_CUSTOM_DOMAINS` below;
-nothing while panel is not served). The server reads
+nothing while panel is not served), and `certificate-renewals` daily (warns a
+workspace's admins when cert-manager can't renew the certificate of one of its
+own host names; nothing while custom domains are off). The server reads
 environment variables only (`bins/weldsuite/src/config.rs`).
 At start it logs a "Global default" warning for every setting still on a value
 that assumes the Global edition (`global_defaults` in `config.rs`: no
@@ -1316,12 +1330,14 @@ log none.
 | `APP_API_PUBLIC_URL` | WeldDesk, WeldCall and WeldConnect: this server's public base URL, for the URLs a third party calls back on (OAuth redirects, the voice agent's `lookup_crm` tool, the CRM providers' webhooks and Google Calendar watch channels); by `ENVIRONMENT` otherwise |
 | `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET` | WeldCalendar's two-way Google Calendar sync (ADR CAL-002): the Google OAuth client the connect flow, the `integrations.crm-sync` job, the watch renewal and the push of WeldCalendar's changes sign in with. Both or neither: without them `/config.json` lists `google-calendar-sync` as unavailable and the connect answers 400 `Provider google_calendar is not configured`. The client needs the Google Calendar API and the redirect URI `<PUBLIC_APP_URL>/settings/integrations/google-calendar/callback`; Google's change notifications arrive at `<APP_API_PUBLIC_URL>/webhook/gcal/<connection id>`. It may be the same client as `GOOGLE_CLIENT_ID` (WeldConnect's Google steps, redirect `<PUBLIC_APP_URL>/settings/integrations/callback`) with both redirect URIs registered. On the EU edition each workspace also switches Google on under Services outside the EU |
 | `PLATFORM_URL`, `BOOKS_API_URL`, `BANK_FEED_PROVIDERS`, `PONTO_CLIENT_ID`/`_CLIENT_SECRET`/`_ENV`/`_APPLICATION_ID`, `PONTO_MTLS_CERT`/`_KEY`, `PONTO_SIGNATURE_CERT_ID`, `PONTO_SIGNATURE_KEY`, `ENABLE_BANKING_APP_ID`/`_PRIVATE_KEY`, `FIELD_ENCRYPTION_AAD_WRITES` | WeldBooks: the platform origin for W-9 links, this API's public URL for Focus NFe's webhook, the bank feed providers on offer, each provider's credentials (Ponto's mTLS client certificate and key as PEM, `PONTO_ENV=sandbox` for a sandbox application, whose people authorize on the sandbox's own page, `PONTO_APPLICATION_ID` (the application's id in Isabel's developer portal) to turn on Ponto's webhooks, which then poll each connection once a day instead of every six hours, and optionally the signature certificate's id from Isabel's developer portal and its unencrypted private key as PEM, which then sign every Ponto request; Ponto requires signatures for payments only; Ponto's "sync now" sends the member's address, the `X-Forwarded-For` entry `TRUSTED_PROXIES` from the right, as Ponto API v2 requires, and waits up to 15 seconds for Ponto's synchronizations, while `bank-feed-due` only reads what Ponto's own four daily syncs fetched), and the field-encryption AAD switch the workers share. Starting a bank link asks for a second factor verified in the last 10 minutes only with Clerk sign-in; with `AUTH_PROVIDER=oidc` that step-up is off for now, as Zitadel's access tokens carry no `auth_time` or `amr` and the platform has no OIDC step-up yet. Avalara, Gusto and Focus NFe use the credentials a workspace stores (sealed with `DATABASE_ENCRYPTION_KEY`). The daily `books-sweep` keeps the tax reminders' markers in Valkey: without `VALKEY_URL` it sends none |
+| `KVK_API_KEY`, `KVK_DAILY_LIMIT`, `KVK_API_URL` | WeldCRM's company lookup in the KvK register (`crates/company-lookup`). Unset key: no KvK search. With the key only the free search is used, and a pick is filled in from its hit (name, KvK number, street, city). `KVK_DAILY_LIMIT` turns on the paid company details and "Refresh from KvK": the paid calls (€0.02) each workspace may make a day; unset or 0: none. `KVK_API_URL` defaults to production |
 | `DIGIPOORT_MODE`, `DIGIPOORT_AANLEVER_URL`, `DIGIPOORT_STATUS_URL`, `DIGIPOORT_CERT`, `DIGIPOORT_KEY`, `DIGIPOORT_CA` | WeldBooks' filing through Logius Digipoort (`crates/digipoort`): the BTW-aangifte, its suppletie and the Opgaaf ICP (Belastingdienst) and the jaarrekening (KvK), signed (WS-Security, RSA-SHA256) and sent over mutual TLS with the install's one PKIoverheid services server certificate, as the intermediary for every workspace. `DIGIPOORT_MODE` is `preprod` or `production`; unset or `simulated` keeps the worker's simulated submission and lists `vat-digipoort` and `kvk-digipoort` in `/config.json`. With a mode set, the two endpoints (the environment's aanleverservice and statusinformatieservice 1.2, from Logius' Aansluit Suite), the certificate chain and its unencrypted key (PEM) are required, and a start without them, or with a key that doesn't load, is refused. `DIGIPOORT_CA` adds the PKIoverheid roots Digipoort's server certificate chains to (Staat der Nederlanden Private Root CA – G1). `weldsuite cron digipoort-status` reads the open deliveries' statuses. The messages to the Belastingdienst also need `NL_SOFTWARE_RELATION_NUMBER`: without it `vat-digipoort` stays listed as unavailable, while `kvk-digipoort` works. Not yet tried against Logius: run the Aansluit Suite dialogues and a pre-production delivery per message type before production |
 | `NL_SOFTWARE_RELATION_NUMBER` | The software relation number the Belastingdienst gives WeldSuite as a software developer, `SWO` and five digits (`SWO12345`). WeldHR: every loonaangifte carries it (`RelNr`); unset or malformed, no loonaangifte is generated (`missing_software_relation_number`). WeldBooks: every BTW-aangifte, suppletie and Opgaaf ICP carries it (`SoftwareVendorAccountNumber`); unset or malformed, `/config.json` lists `vat-digipoort` as unavailable and nothing is sent to the Belastingdienst. A plain value, not a secret: set it in `config.extraEnv`. Independent of `DIGIPOORT_*`: a loonaangifte filed by hand needs it too |
 | `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY`, `CONNECT_API_URL` | WeldConnect: the GitHub App (WeldFlow's repositories and Projects, the workflow GitHub integration; unset: those routes answer 500 `GitHub App is not configured`) and the public origin of the workflow webhook URLs (default by `ENVIRONMENT`). The install state is signed with `INTERNAL_API_SECRET`; the install callback lands on `PUBLIC_APP_URL`. `SLACK_CLIENT_ID`/`SLACK_CLIENT_SECRET` and `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`: the workflow integrations' OAuth apps |
 | `TELNYX_API_KEY` | WeldConnect: the `send_sms` step's Telnyx key (unset: the step fails `TELNYX_API_KEY not configured`). `send_email` steps go out through the customer-mail relay (`MAIL_SMTP_URL`) and the outbound guard, from one of the workspace's mailboxes; `INTERNAL_API_SECRET` is the bearer of `/api/internal/workflow-actions/*` (the engine runs those actions in the process) |
 | `LEMLIST_API_KEY` | WeldData: the shared Lemlist key for the lead database (unset: searches and the filter catalog answer 500 `Lead database is not configured`). Search pages and the catalog are cached in Valkey when it is set |
 | `WELDREACH_WARMUP_KEY`, `REACH_INBOUND_DOMAIN` | WeldReach: the key the warmup pool seals mailbox logins with (the workers' value; unset: the warmup jobs cannot open any login, so they park the mailboxes they touch with `credentials_unavailable`), and the domain mailboxes forward replies to (`reply+<token>@…`; unset: no replies are taken in: `serve`'s RCPT check and `consume` read it) |
+| `REACH_LINK_DOMAIN` | WeldReach: the bare host of the unsubscribe links in cold emails (`links.example.org`, a domain apart from the platform's), read by `serve`, `consume` and the send sweep. The server answers `https://<host>/public/reach/unsubscribe/<token>`: a page with one button, and RFC 8058 one-click for mail clients. Links are signed with the field encryption key. Unset: emails carry no link, only a `mailto:` `List-Unsubscribe`, and people unsubscribe by replying. The chart sets it from `reach.linkDomain` |
 | `REACH_SEND_QUEUE` | `nats`: `weldsuite cron reach-send-sweep` queues each workspace with outreach due on NATS for the `reach-send` subscriber of `weldsuite consume` (the chart sets it with `consume.enabled`); unset: the job sends itself |
 | `REACH_WARMUP_QUEUE` | `nats`: `weldsuite cron reach-warmup-dispatch` queues the warmup mail due to be sent or engaged on NATS (`REACH_WARMUP`) for the `reach-warmup-send` and `reach-warmup-engage` subscribers of `weldsuite consume` (the chart sets it with `consume.enabled`); unset: the job sends and engages itself |
 | `FINDYMAIL_API_KEY` | WeldData: the email finder's provider, read by the `data.welddata-enrich` job (unset: email-finder cells fail with `Findymail is not configured`) |
@@ -1351,13 +1367,15 @@ log none.
 | `NATS_PANEL_EVENTS_STREAM`, `NATS_PANEL_EVENTS_SUBJECT`, `NATS_PANEL_EVENTS_MAX_AGE_DAYS` | WeldPanel: the events stream the collector writes `events_v1` rows to (default `PANEL_EVENTS` on `panel.events.v1.<workspace>`), created with `NATS_ENSURE_STREAMS`, and how many days it keeps rows (0, the default: no age limit). Without NATS the collector accepts batches and writes nothing |
 | `PANEL_QUERY_CONCURRENCY`, `PANEL_QUERY_MEMORY_MB`, `PANEL_QUERY_TIMEOUT_SECONDS`, `PANEL_QUERY_TARGET_PARTITIONS` | WeldPanel reports in `serve`: statements a pod runs at once (default 4; one report sends one fewer at a time), the memory one may hold before it fails (default 256), how long one may run (default 30 seconds) and DataFusion's threads per statement (default 4). Empty keeps the default. Size concurrency × memory to the server's memory limit (chart: `config.panel.query`, 3 × 128 MB in the default 768 Mi) |
 | `PANEL_GEOIP_FILE` | WeldPanel's geo database: a MaxMind DB file in the City layout the collector looks a visitor's address up in when no proxy sent geo headers (default `/srv/geoip/dbip-city-lite.mmdb`, DB-IP's IP to City Lite under CC BY 4.0, the release of the month the image was built, its attribution in `/srv/geoip/NOTICE`; a newer City Lite or a MaxMind GeoLite2 or GeoIP2 City file reads the same; `off`: no lookups). Read at start, into memory (about 125 MB), and only with the panel bucket (`S3_BUCKET_PANEL`) set; a file that is missing or unreadable is logged and leaves lookups off. A new file takes a restart. Self-hosted installs get each month's data with a release built that month, or point it at their own file (the chart's `config.panel.geoip`) |
+| `PANEL_ASN_FILE` | WeldPanel's network database, for the bot filter: a MaxMind DB file in the GeoLite2 ASN layout (default `/srv/geoip/dbip-asn-lite.mmdb`, DB-IP's IP to ASN Lite, of the same release as the City Lite; about 10 MB in memory; `off`: the bot filter knows no data centres). Read as `PANEL_GEOIP_FILE` is |
 | `PANEL_COLLECTOR_URL`, `PANEL_SDK_FILE`, `PANEL_RECORDER_FILE`, `PANEL_VITALS_FILE` | WeldPanel: the collector origin the install snippets and the server SDK point at (default: the request's own origin, which serves the collector too, `/v1/track` and `/v1/import` included), and the bundles served as `/s.js`, `/rec.js` and `/v.js` (default `/srv/panel/panel.global.js`, `panel-recorder.global.js` and `panel-vitals.global.js`, which the image carries; a missing one answers 404). The day's salt, the daily event and recording counts and the per-IP rate limits need `VALKEY_URL` across pods. Recording chunks and heatmap snapshots go to the panel bucket (`S3_BUCKET_PANEL`; unset: `POST /r` and `/snap` answer 204 and store nothing), their index rows to `PANEL_STATE` (`panel.replays.v1.<workspace>`) |
 | `PANEL_CUSTOM_DOMAINS`, `PANEL_COLLECTOR_HOST`, `PANEL_DOMAINS_NAMESPACE`, `PANEL_DOMAINS_SERVICE`, `PANEL_DOMAINS_SERVICE_PORT`, `PANEL_DOMAINS_INGRESS_CLASS`, `PANEL_DOMAINS_ISSUER`, `PANEL_DOMAINS_ISSUER_KIND`, `PANEL_DNS_RESOLVER` | WeldPanel: collection on a customer's own host name (ADR PANEL-014, `modules/panel/src/monitor/cert_manager.rs`; chart `config.panel.customDomains`). With `PANEL_CUSTOM_DOMAINS=cert-manager` and the CNAME target `PANEL_COLLECTOR_HOST`, a host name whose CNAME chain reaches the target (looked up over DNS-over-HTTPS at `PANEL_DNS_RESOLVER`, default Cloudflare's) gets a cert-manager `Certificate` from the issuer (default the `letsencrypt` `ClusterIssuer`) and an `Ingress` (that class) sending the collector's paths to the Service, in the namespace, through the Kubernetes API with the pod's service-account token; both carry WeldPanel's labels and go with the domain. Host names under the target's parent domain are refused. Unset: the domain routes answer 503 `FEATURE_UNAVAILABLE` |
-| `SMTP_URL` | system mail: `smtp://user:password@relay:587?tls=required`, `smtps://…:465` or `smtp://mailpit:1025` (optional; unset skips mail, as the workers without `SEND_EMAIL`) |
+| `SMTP_URL` | system mail: `smtp://user:password@relay:587?tls=required`, `smtps://…:465` or `smtp://mailpit:1025` (optional; unset skips mail, as the workers without `SEND_EMAIL`). Calendar and meeting invitations, booking mail and WeldDesk's scheduled reports come from the same address and use it too (unset: `MAIL_SMTP_URL`) |
 | `SYSTEM_EMAIL_FROM` | send from this address instead of `notifications@mail.weldsuite.eu` (optional) |
 | `SIGN_SESSION_SECRET`, `SIGN_PORTAL_URL` | WeldSign: the key of signer sessions and access-code hashes (the workers' value), and the signer portal's origin for signing links (default `https://sign.weldsuite.eu`) |
 | `PROJECT_PORTAL_URL` | WeldFlow: the client portal's origin (`https://projects.weldsuite.org`), for the links in the portal invitation and in status reports emailed to client contacts. Unset: those emails are not sent. `weldsuite cron flow-status-reports` (daily) drafts the status reports whose cadence has come due, over the `status_report_due` due index |
 | `WELDPASS_ROOT_KEY`, `WELDPASS_ROOT_KEY_V2` | WeldPass: the root key that wraps every vault's key (64 hex characters, the workers' value, so either backend opens the other's vaults), and the new one while a rotation is in flight (`weldsuite admin weldpass rewrap` moves every vault key to it; `status` shows what is left). Unset: the vault routes answer 500 `CRYPTO_ERROR` and `weldsuite doctor` fails. Losing it makes every stored secret unrecoverable |
+| `WELDPASS_BREACH_CHECK` | self-hosted only: `true` lets WeldPass check saved passwords against Have I Been Pwned's list of leaked passwords (`api.pwnedpasswords.com`, Australia). Only the first five characters of a password's SHA-1 hash are sent. Unset: off. On the EU edition each workspace switches it on itself, under Services outside the EU |
 | `COLLAB_ROOMS_URLS`, `COLLAB_ROOMS_SECRET` | WeldDocs', WeldSheets' and WeldBoard's live editing (`docs/collab-rooms.md`): every collab-rooms pod's URL, comma separated (the chart lists them), and the `x-internal-secret` both ways. A room's calls and its socket go to the pod that wins rendezvous hashing on the room id. Unset: every route that needs a room or an engine (create, import, convert, session, live snapshot, export, versions, connected tables' refreshes) answers 503, and `/config.json` lists `collab-rooms` as unavailable, so the platform hides WeldDocs, WeldSheets and WeldBoard |
 | `SIGN_PORTAL_SECRET` | WeldSign: the key the signer portal sends with every call to `/public/sign-portal` (ADR FE-017); unset refuses those calls (503) |
 | `SIGN_TRUST_MODE` | WeldSign eIDAS (`crates/trust-services`, plan weldsign-eidas): `off` (default: simple signatures, nothing sealed), `local` (a throwaway test CA, seal and TSA in process; refused when `ENVIRONMENT=production`), `key` (the operator's own seal key, no advanced or qualified signers) or `csc` (a qualified trust service provider over the CSC API v2). A mode that is set but incomplete refuses to start |
@@ -1949,10 +1967,24 @@ that spends prepays each block of use from the wallet (plan tokens first),
 and one that stops refuses with 402 `USAGE_LIMIT_REACHED`. The renewal job
 emails the billing owners at 80% and 100% of an enforced allowance, once a
 month. A meter that can't read master or Valkey lets the use through.
-A plan for private people (`audience: personal`) doesn't wait for this switch:
-its meters are always enforced, and so are its `counts` of mail addresses and
-shared mailboxes (`modules/mail/src/routes/mail_limits.rs`, 403
-`PLAN_LIMIT_REACHED`).
+`COUNTS_ENFORCE` (chart `config.billing.countsEnforce`, the same syntax with
+count keys) is the switch of the plan's `limits.counts`
+(`crates/core-domain/src/plan_counts.rs`): how many email domains, shared
+mailboxes, DNS zones, active workflows, social profiles, warehouses, online
+stores, companies and bank connections a workspace may have. One more past an
+enforced limit is refused with 403 `PLAN_LIMIT_REACHED`; one that isn't
+enforced is logged ("[plan-counts] shadow: would have refused one more"). What
+a workspace already has always stays, and a count that can't be read lets the
+request through. A domain bought or registered at WeldSuite is never refused
+for its DNS zone.
+`limits.historyDays` of the plan row (`crates/core-domain/src/plan_history.rs`)
+has no switch: it is how many days of the audit log, workflow runs, chat and
+document versions lists and searches show, on the platform and the public API.
+Nothing is deleted, an item still opens by its own address, and a row that
+doesn't state it shows everything.
+A plan for private people (`audience: personal`) doesn't wait for either
+switch: its meters are always enforced, and so are the counts its plan row
+states.
 `UNUSED_FREE_DELETION` (chart `config.billing.unusedFreeDeletion`, default
 `false`) turns on the clean-up of unused workspaces on the free plan of
 private people (`personal-free`, `modules/core-onboarding/src/unused_free.rs`)
@@ -1978,12 +2010,8 @@ billing: a package's price is before VAT, so `POST /api/credits/checkout`
 needs the billing details, charges the price plus VAT against a `credits`
 charge (`modules/core-billing/src/top_up.rs`, handed to the top-up as its
 `TopUpBilling`), and a paid top-up is invoiced like a plan charge.
-WeldReach inboxes ride on the plan's charge (`modules/core-billing/src/addons.rs`,
-handed to the reach module as its `InboxBilling`, and to the renewal job as
-its `AddonSource`): €8.00 each per month before VAT, every live inbox on each
-anchor, one added between anchors at once for the rest of the month, none
-refunded, and only with a paid plan (402 `PAID_PLAN_REQUIRED`). When the plan
-ends they pause (WeldReach's billing status `canceled`) until a paid plan or a
+A mailbox connected to WeldReach is never charged for. When the plan ends the
+mailboxes pause (WeldReach's billing status `canceled`) until a paid plan or a
 comp resumes them. Not yet on Mollie: domains, phone numbers, paid apps and the SSO add-on.
 
 ## Inbound mail

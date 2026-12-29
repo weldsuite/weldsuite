@@ -59,6 +59,7 @@ describe('summarizeThreats', () => {
       phishing: null,
       files: [{ fileName: 'invoice.exe', signature: 'Win.Test.EICAR_HDB-1' }],
       links: [],
+      signals: [],
     });
     expect(
       summarizeThreats([{ kind: 'link', verdict: 'malicious', url: 'https://bad.example/x', reason: 'threat_feed' }])?.severity,
@@ -75,6 +76,7 @@ describe('summarizeThreats', () => {
       phishing: null,
       files: [],
       links: [{ host: '1.2.3.4', verdict: 'suspicious' }],
+      signals: [],
     });
   });
 
@@ -97,11 +99,29 @@ describe('summarizeThreats', () => {
       phishing: { reason: 'brand_unauthenticated', name: 'American Express', domain: 'info.net' },
       files: [],
       links: [{ host: '1.2.3.4', verdict: 'suspicious' }],
+      signals: [],
     });
   });
 
+  it('warns about signs of phishing, and is a danger when they are near certain', () => {
+    const colleague = { kind: 'signal', reason: 'colleague_name', name: 'Anna', domain: 'gmail.com' } as const;
+    expect(summarizeThreats([{ ...colleague, verdict: 'suspicious' }])?.severity).toBe('warning');
+    expect(summarizeThreats([{ ...colleague, verdict: 'phishing' }])?.severity).toBe('danger');
+  });
+
+  it('only notes a first message, unless something else is wrong', () => {
+    const first = { kind: 'signal', verdict: 'suspicious', reason: 'first_contact', address: 'a@b.test' } as const;
+    expect(summarizeThreats([first])?.severity).toBe('info');
+    expect(
+      summarizeThreats([first, { kind: 'link', verdict: 'suspicious', url: 'http://1.2.3.4/', reason: 'ip_host' }])?.severity,
+    ).toBe('warning');
+  });
+
   it('skips entries a newer server may send', () => {
-    const unknown = [{ kind: 'header', verdict: 'odd' }] as unknown as Parameters<typeof summarizeThreats>[0];
+    const unknown = [
+      { kind: 'header', verdict: 'odd' },
+      { kind: 'signal', verdict: 'suspicious', reason: 'bad_mood' },
+    ] as unknown as Parameters<typeof summarizeThreats>[0];
     expect(summarizeThreats(unknown)).toBeNull();
   });
 });

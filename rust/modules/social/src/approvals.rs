@@ -17,6 +17,7 @@ use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events as ev;
 use weldsuite_catalogs::permission_keys as perm;
+use weldsuite_core_domain::social_release;
 use weldsuite_db::orm;
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{ApiError, Created, Data, generate_id};
@@ -28,7 +29,7 @@ use crate::crud::{self, Crud, Filter, Partial, Standard, event, update_or_existi
 use crate::js::{js_date_iso, query_param};
 use crate::objects::{OPT, POSTS, messages, string};
 use crate::table::now_both;
-use crate::{Caller, SocialState, tables, validate};
+use crate::{Caller, SocialState, publishing, tables, validate};
 
 fn approval_schema(issues: &mut Issues, body: &Map<String, Value>, _partial: Partial) {
     string(issues, body, "postId", Presence::Nullish, None);
@@ -70,6 +71,7 @@ static APPROVALS: Crud = Crud {
     table: &tables::SOCIAL_APPROVALS,
     resource: "Social approval",
     id_prefix: "sap",
+    plan_count: None,
     gates: POSTS,
     messages: messages(
         "Failed to list social approvals",
@@ -109,6 +111,7 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
         Standard {
             create: false,
             remove: true,
+            update: true,
         },
     )
     .route(
@@ -144,17 +147,22 @@ fn status_after_approval(has_time: bool) -> SocialPostStatus {
     }
 }
 
-/// Whether the live post has a planned time; `None` when there is no live post.
-async fn live_post_has_time(caller: &Caller, id: &str) -> Result<Option<bool>, DbErr> {
-    let row: Option<Option<PrimitiveDateTime>> = social_posts::Entity::find()
+/// The planned time and `metadata` of the live post `id`.
+async fn planned_post(
+    caller: &Caller,
+    id: &str,
+) -> Result<Option<(Option<PrimitiveDateTime>, Option<Value>)>, DbErr> {
+    social_posts::Entity::find()
         .select_only()
-        .column(social_posts::Column::ScheduledAt)
+        .columns([
+            social_posts::Column::ScheduledAt,
+            social_posts::Column::Metadata,
+        ])
         .filter(social_posts::Column::Id.eq(id))
         .filter(social_posts::Column::DeletedAt.is_null())
         .into_tuple()
         .one(&orm(&caller.db))
-        .await?;
-    Ok(row.map(|scheduled_at| scheduled_at.is_some()))
+        .await
 }
 
 /// `new Date(value)` as `toISOString()`; `None` for an Invalid Date.
@@ -195,6 +203,7 @@ fn first_present(data: &Map<String, Value>, keys: &[&str]) -> Value {
 }
 
 /// `POST /api/social-approvals`: submit a post; it moves into the queue.
+#[allow(clippy::too_many_lines)] // one write, field by field
 async fn create(
     State(state): State<SocialState>,
     caller: Caller,
@@ -276,6 +285,15 @@ async fn create(
             social_posts::Column::Status.save_as(Expr::val(SocialPostStatus::PendingApproval)),
         )
         .col_expr(social_posts::Column::ApprovalRequestedAt, Expr::val(stamp))
+        // An earlier approval doesn't count for what is submitted now.
+        .col_expr(
+            social_posts::Column::ApprovedAt,
+            Expr::val(None::<PrimitiveDateTime>),
+        )
+        .col_expr(
+            social_posts::Column::ApprovedByUserId,
+            Expr::val(None::<String>),
+        )
         .col_expr(social_posts::Column::UpdatedAt, Expr::val(stamp))
         .filter(social_posts::Column::Id.eq(&post_id))
         .filter(social_posts::Column::DeletedAt.is_null())
@@ -378,9 +396,10 @@ async fn approve_inner(
     if status != SocialApprovalStatus::Pending {
         return Ok(ApiError::conflict("Approval is not pending").into_response());
     }
-    let Some(has_time) = live_post_has_time(caller, &post_id).await? else {
+    let Some((planned, metadata)) = planned_post(caller, &post_id).await? else {
         return Ok(ApiError::not_found("Social post", Some(&post_id)).into_response());
     };
+    let has_time = planned.is_some();
     let next = status_after_approval(has_time);
     let now = weldsuite_db::utc_now();
     decision(caller, id, SocialApprovalStatus::Approved, now, notes)
@@ -396,10 +415,22 @@ async fn approve_inner(
             social_posts::Column::ApprovedByUserId,
             Expr::val(caller.user_id.as_str()),
         )
+        .col_expr(
+            social_posts::Column::Metadata,
+            Expr::val(social_release::released(metadata.as_ref(), &caller.user_id)),
+        )
         .col_expr(social_posts::Column::UpdatedAt, Expr::val(now))
         .filter(social_posts::Column::Id.eq(&post_id))
         .exec(&orm(&caller.db))
         .await?;
+    if let Some(at) = planned {
+        publishing::mark(
+            state.publishing.as_ref(),
+            &caller.workspace_id,
+            at.assume_utc(),
+        )
+        .await;
+    }
 
     caller.publish(
         state,

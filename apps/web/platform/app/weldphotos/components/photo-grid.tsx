@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { Check, Heart, Image as ImageIcon, Play, Video } from 'lucide-react';
 import type { Photo } from '@weldsuite/app-api-client/schemas/photos';
+import { Button } from '@weldsuite/ui/components/button';
+import { InlineError } from '@weldsuite/ui/components/error-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
@@ -39,7 +41,7 @@ function PhotoTile({ photo, selected, selecting, onOpen, onToggle }: Readonly<Ph
   const choose = selecting || !onOpen;
   return (
     <li
-      className="group relative h-(--photo-row) min-w-0 overflow-hidden rounded-sm bg-muted"
+      className="group @container relative h-(--photo-row) min-w-0 overflow-hidden rounded-sm bg-muted"
       style={{ flexGrow: share, flexBasis: `calc(var(--photo-row) * ${share})` }}
     >
       <button
@@ -71,7 +73,13 @@ function PhotoTile({ photo, selected, selecting, onOpen, onToggle }: Readonly<Ph
           {photo.durationMs ? durationLabel(photo.durationMs) : null}
         </span>
       )}
-      {photo.isFavorite && <Heart className="pointer-events-none absolute bottom-1.5 left-1.5 size-4 fill-white text-white drop-shadow" aria-hidden />}
+      {photo.isFavorite && (
+        <Heart
+          // On a narrow video the length fills the bottom: the heart goes above it.
+          className={cn('pointer-events-none absolute bottom-1.5 left-1.5 size-4 fill-white text-white drop-shadow', photo.kind === 'video' && '@max-[7rem]:bottom-8')}
+          aria-hidden
+        />
+      )}
       {onToggle && !(choose && !onOpen && !selected) && (
         <button
           type="button"
@@ -100,11 +108,13 @@ interface PhotoGridProps extends Omit<PhotoTileProps, 'photo' | 'selected' | 'se
   selection?: PhotoSelection;
   hasMore?: boolean;
   loadingMore?: boolean;
+  /** The last try to load more failed: `onMore` waits for the button. */
+  moreFailed?: boolean;
   onMore?: () => void;
 }
 
 /** Photos by month, in rows that fill the width, each photo in its own shape. */
-export function PhotoGrid({ photos, selection, onOpen, onToggle, hasMore = false, loadingMore = false, onMore }: Readonly<PhotoGridProps>) {
+export function PhotoGrid({ photos, selection, onOpen, onToggle, hasMore = false, loadingMore = false, moreFailed = false, onMore }: Readonly<PhotoGridProps>) {
   const groups = useMemo(() => groupByMonth(photos), [photos]);
   const selecting = (selection?.photos.length ?? 0) > 0;
   return (
@@ -136,15 +146,16 @@ export function PhotoGrid({ photos, selection, onOpen, onToggle, hasMore = false
           </ul>
         </section>
       ))}
-      <MorePhotos hasMore={hasMore} loading={loadingMore} onMore={onMore} />
+      <MorePhotos hasMore={hasMore} loading={loadingMore} failed={moreFailed} onMore={onMore} />
     </div>
   );
 }
 
-/** Asks for the next page a screen before the end is reached. */
-function MorePhotos({ hasMore, loading, onMore }: Readonly<{ hasMore: boolean; loading: boolean; onMore?: () => void }>) {
+/** Asks for the next page a screen before the end is reached; after a failure only when the person asks. */
+function MorePhotos({ hasMore, loading, failed, onMore }: Readonly<{ hasMore: boolean; loading: boolean; failed: boolean; onMore?: () => void }>) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
-  const waiting = hasMore && !loading;
+  const waiting = hasMore && !loading && !failed;
   useEffect(() => {
     const node = ref.current;
     if (!node || !waiting || !onMore) return;
@@ -158,6 +169,16 @@ function MorePhotos({ hasMore, loading, onMore }: Readonly<{ hasMore: boolean; l
     return () => observer.disconnect();
   }, [waiting, onMore]);
   if (!hasMore) return null;
+  if (failed && !loading) {
+    return (
+      <div role="alert" className="flex flex-wrap items-center justify-center gap-3 py-2">
+        <InlineError>{t.weldphotos.errors.load}</InlineError>
+        <Button variant="outline" size="sm" onClick={onMore}>
+          {t.common.actions.retry}
+        </Button>
+      </div>
+    );
+  }
   return (
     <div ref={ref} className="flex h-12 items-center justify-center text-muted-foreground">
       <InlineSpinner />

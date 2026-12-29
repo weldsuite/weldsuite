@@ -25,11 +25,12 @@ use weldsuite_books_domain::http::{
     BooksState, Caller, Refusal, Reply, created, no_content, ok, reply, validate,
 };
 use weldsuite_books_domain::js;
+use weldsuite_books_domain::order_vat::buyer_vat_numbers;
 use weldsuite_books_domain::vies::{NormalizedVat, normalize_vat_number};
 use weldsuite_catalogs::entity_events::{
     VAT_RETURN_CREATED, VAT_RETURN_DELETED, VAT_RETURN_UPDATED,
 };
-use weldsuite_db::{orm, utc_now};
+use weldsuite_db::{OrmConn, orm, utc_now};
 use weldsuite_kit::generate_id;
 use weldsuite_legal_entities::{EntityRecordGuard, EntityTable};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -39,8 +40,8 @@ use crate::digipoort::{
     Filing, deliver, is_delivery, record_refusal, refresh, status_body, watch_statuses,
 };
 use crate::filing::{
-    Submission, filing_status, is_unfiled, iso_day, load_period_lines, overlapping_period,
-    parse_period, submit_filing,
+    PeriodLine, Submission, filing_status, is_unfiled, iso_day, load_period_lines,
+    overlapping_period, parse_period, submit_filing,
 };
 use crate::message::{Message, downloadable};
 use crate::nl::{self, IcpXmlInput, IcpXmlLine};
@@ -182,6 +183,89 @@ struct BuyerSupply {
     amount: f64,
 }
 
+/// Whether the line is a supply to a business in another EU country.
+fn in_box_3b(entry: &PeriodLine) -> bool {
+    entry.line.direction == "sales"
+        && entry
+            .line
+            .jurisdiction_metadata
+            .as_ref()
+            .and_then(|m| m.get("btwRubriek"))
+            .and_then(Value::as_str)
+            == Some("3b")
+}
+
+/// The supplies of the period per buyer and kind, and the contacts without a
+/// VAT number.
+async fn supplies(
+    db: &PgPool,
+    ledger: &[PeriodLine],
+) -> Result<(Vec<BuyerSupply>, Vec<String>), DbErr> {
+    let mut per_vat: Vec<BuyerSupply> = Vec::new();
+    let mut missing: Vec<String> = Vec::new();
+    let mut vat_of: HashMap<String, Option<NormalizedVat>> = HashMap::new();
+    let entries: Vec<&PeriodLine> = ledger.iter().filter(|l| in_box_3b(l)).collect();
+    // A webshop order is declared under the number the buyer ordered with.
+    let sources = entries.iter().filter_map(|l| l.source_id.clone()).collect();
+    let ordered = buyer_vat_numbers(db, sources).await?;
+    for entry in entries {
+        let amount = entry.line.taxable_amount;
+        if amount == 0.0 {
+            continue;
+        }
+        let supply_type = supply_type_of(&entry.line.tax_category_code);
+        let of_order = entry
+            .source_id
+            .as_ref()
+            .and_then(|id| ordered.get(id))
+            .and_then(|number| normalize_vat_number(number));
+        let normalized = match entry.contact_id.as_deref().filter(|id| !id.is_empty()) {
+            _ if of_order.is_some() => of_order,
+            None => None,
+            Some(contact_id) => {
+                if let Some(cached) = vat_of.get(contact_id) {
+                    cached.clone()
+                } else {
+                    let raw = get_contact_vat_number(db, Some(contact_id)).await?;
+                    let normalized = raw
+                        .as_deref()
+                        .filter(|r| !r.is_empty())
+                        .and_then(normalize_vat_number);
+                    vat_of.insert(contact_id.to_owned(), normalized.clone());
+                    normalized
+                }
+            }
+        };
+        let Some(buyer) = normalized else {
+            if let Some(contact_id) = entry.contact_id.as_deref().filter(|id| !id.is_empty())
+                && !missing.iter().any(|m| m == contact_id)
+            {
+                missing.push(contact_id.to_owned());
+            }
+            continue;
+        };
+        let key = format!("{}|{supply_type}", buyer.full);
+        if let Some(found) = per_vat.iter_mut().find(|s| s.key == key) {
+            found.amount += amount;
+        } else {
+            per_vat.push(BuyerSupply {
+                key,
+                vat_number: buyer.full,
+                country_code: buyer.country_code,
+                contact_id: entry.contact_id.clone(),
+                supply_type,
+                amount,
+            });
+        }
+    }
+    // A buyer whose credit notes cancel the period's supplies has nothing to report.
+    for supply in &mut per_vat {
+        supply.amount = js::math_round(supply.amount * 100.0) / 100.0;
+    }
+    per_vat.retain(|s| s.amount != 0.0);
+    Ok((per_vat, missing))
+}
+
 async fn calculate(
     caller: Caller,
     State(state): State<BooksState>,
@@ -259,66 +343,7 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
     }
 
     let ledger = load_period_lines(db, &entity_id, &iso_day(&start), &iso_day(&end)).await?;
-    let mut per_vat: Vec<BuyerSupply> = Vec::new();
-    let mut missing: Vec<String> = Vec::new();
-    let mut vat_of: HashMap<String, Option<NormalizedVat>> = HashMap::new();
-    for entry in ledger.iter().filter(|l| {
-        l.line.direction == "sales"
-            && l.line
-                .jurisdiction_metadata
-                .as_ref()
-                .and_then(|m| m.get("btwRubriek"))
-                .and_then(Value::as_str)
-                == Some("3b")
-    }) {
-        let amount = entry.line.taxable_amount;
-        if amount == 0.0 {
-            continue;
-        }
-        let supply_type = supply_type_of(&entry.line.tax_category_code);
-        let normalized = match entry.contact_id.as_deref().filter(|id| !id.is_empty()) {
-            None => None,
-            Some(contact_id) => {
-                if let Some(cached) = vat_of.get(contact_id) {
-                    cached.clone()
-                } else {
-                    let raw = get_contact_vat_number(db, Some(contact_id)).await?;
-                    let normalized = raw
-                        .as_deref()
-                        .filter(|r| !r.is_empty())
-                        .and_then(normalize_vat_number);
-                    vat_of.insert(contact_id.to_owned(), normalized.clone());
-                    normalized
-                }
-            }
-        };
-        let Some(buyer) = normalized else {
-            if let Some(contact_id) = entry.contact_id.as_deref().filter(|id| !id.is_empty())
-                && !missing.iter().any(|m| m == contact_id)
-            {
-                missing.push(contact_id.to_owned());
-            }
-            continue;
-        };
-        let key = format!("{}|{supply_type}", buyer.full);
-        if let Some(found) = per_vat.iter_mut().find(|s| s.key == key) {
-            found.amount += amount;
-        } else {
-            per_vat.push(BuyerSupply {
-                key,
-                vat_number: buyer.full,
-                country_code: buyer.country_code,
-                contact_id: entry.contact_id.clone(),
-                supply_type,
-                amount,
-            });
-        }
-    }
-    // A buyer whose credit notes cancel the period's supplies has nothing to report.
-    for supply in &mut per_vat {
-        supply.amount = js::math_round(supply.amount * 100.0) / 100.0;
-    }
-    per_vat.retain(|s| s.amount != 0.0);
+    let (per_vat, missing) = supplies(db, &ledger).await?;
 
     let stamp = utc_now();
     let total: f64 = per_vat.iter().fold(0.0, |sum, s| sum + s.amount);
@@ -332,6 +357,8 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
     let label = data.period_label.filter(|l| !l.is_empty());
     // `total_amount` is `numeric(15, 2)`: the total as `toFixed(2)` wrote it.
     let total_amount = decimal_of(&js::to_fixed(total, 2))?;
+    // The declaration and its lines together: they always add up.
+    let mut tx = db.begin().await?;
     let id = if let Some(existing) = &existing {
         let id = text(existing, "id").unwrap_or_default().to_owned();
         let label = label
@@ -364,11 +391,11 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
             .col_expr(icp_declarations::Column::Notes, Expr::value(notes.clone()))
             .col_expr(icp_declarations::Column::UpdatedAt, Expr::value(stamp))
             .filter(icp_declarations::Column::Id.eq(&id))
-            .exec(&orm(db))
+            .exec(&OrmConn::new(&mut tx))
             .await?;
         icp_lines::Entity::delete_many()
             .filter(icp_lines::Column::DeclarationId.eq(&id))
-            .exec(&orm(db))
+            .exec(&OrmConn::new(&mut tx))
             .await?;
         id
     } else {
@@ -387,7 +414,7 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
             updated_at: Set(stamp),
             ..Default::default()
         })
-        .exec_without_returning(&orm(db))
+        .exec_without_returning(&OrmConn::new(&mut tx))
         .await?;
         id
     };
@@ -413,9 +440,11 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
             })
             .collect::<Result<Vec<_>, DbErr>>()?;
         icp_lines::Entity::insert_many(lines)
-            .exec_without_returning(&orm(db))
+            .exec_without_returning(&OrmConn::new(&mut tx))
             .await?;
     }
+
+    tx.commit().await?;
 
     let recalculated = existing.is_some();
     write_accounting_audit(
@@ -759,4 +788,83 @@ async fn remove(
         .await,
         "Failed to delete ICP declaration",
     )
+}
+
+#[cfg(test)]
+#[allow(
+    clippy::disallowed_methods,
+    clippy::unwrap_used,
+    reason = "test fixtures are written in SQL"
+)]
+mod db_tests {
+    use super::*;
+
+    async fn run(db: &PgPool, sql: &'static str, binds: &[&str]) {
+        let mut query = sqlx::query(sql);
+        for bind in binds {
+            query = query.bind(*bind);
+        }
+        query.execute(db).await.unwrap();
+    }
+
+    /// The invoice of a webshop order is declared under the order's VAT
+    /// number; another invoice needs one on the customer's company record.
+    #[tokio::test]
+    async fn an_order_is_declared_under_the_number_it_was_placed_with() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 1).unwrap();
+        let (entity, rate) = (generate_id("ent"), generate_id("txr"));
+        run(
+            &db,
+            "insert into entities (id, name, jurisdiction_code, base_currency, is_active) \
+             values ($1, 'ICP', 'NL', 'EUR', true)",
+            &[&entity],
+        )
+        .await;
+        run(
+            &db,
+            "insert into tax_rates (id, entity_id, name, rate, type, jurisdiction_code, \
+               tax_category_code, jurisdiction_metadata) \
+             values ($1, $2, 'ICL', 0, 'sales', 'NL', 'eu_b2b_goods', '{\"btwRubriek\":\"3b\"}'::jsonb)",
+            &[&rate, &entity],
+        )
+        .await;
+        let order = generate_id("ord");
+        for (order, contact, amount) in [
+            (order.as_str(), "party_a", "100"),
+            (order.as_str(), "party_b", "50"),
+            ("", "party_c", "10"),
+        ] {
+            let id = generate_id("inv");
+            run(
+                &db,
+                "insert into invoices (id, entity_id, invoice_number, contact_id, issue_date, due_date, \
+                   commerce_order_id, contact_tax_number) \
+                 values ($1, $2, $1, $3, '2026-12-05', '2026-12-05', nullif($4, ''), 'DE 123456789')",
+                &[&id, &entity, contact, order],
+            )
+            .await;
+            run(
+                &db,
+                "insert into tax_lines (id, entity_id, source_type, source_id, journal_entry_id, tax_date, direction, \
+                   tax_rate_id, tax_category_code, rate, taxable_amount, tax_amount, currency, \
+                   base_taxable_amount, base_tax_amount, contact_id) \
+                 values ($1, $2, 'invoice', $3, $3, '2026-12-05', 'sales', $4, 'eu_b2b_goods', 0, \
+                   $5::numeric, 0, 'EUR', $5::numeric, 0, $6)",
+                &[&generate_id("txl"), &entity, &id, &rate, amount, contact],
+            )
+            .await;
+        }
+        let ledger = load_period_lines(&db, &entity, "2026-12-01", "2026-12-31")
+            .await
+            .unwrap();
+        let (found, missing) = supplies(&db, &ledger).await.unwrap();
+        assert_eq!(missing, ["party_c"]);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].vat_number, "DE123456789");
+        assert_eq!((found[0].supply_type, found[0].amount), ("goods", 150.0));
+    }
 }

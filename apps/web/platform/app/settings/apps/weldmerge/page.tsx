@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bell, Plug, ShieldCheck, Tag, UserRound, Users } from 'lucide-react';
 import { useCan, useCanAny } from '@weldsuite/permissions/react';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
@@ -56,12 +57,12 @@ function WeldMergeSettings() {
   const [tab, setTab] = useState<SettingsTab | null>(isSettingsTab(requestedTab) ? requestedTab : null);
 
   const tabs: PageTab[] = [
-    ...(canReadConnections ? [{ id: 'providers', label: tm.settings.sections.providers }] : []),
-    ...(canReadTeams ? [{ id: 'teams', label: tm.settings.sections.teams }] : []),
-    ...(canReadTeams ? [{ id: 'labels', label: tm.settings.sections.labels }] : []),
-    { id: 'accounts', label: tm.settings.sections.accounts },
-    ...(securityOn && canReadSecurity ? [{ id: 'security', label: tm.security.settings.title }] : []),
-    ...(canManageTeams ? [{ id: 'notifications', label: tm.across.notifications.tab }] : []),
+    ...(canReadConnections ? [{ id: 'providers', label: tm.settings.sections.providers, icon: Plug }] : []),
+    ...(canReadTeams ? [{ id: 'teams', label: tm.settings.sections.teams, icon: Users }] : []),
+    ...(canReadTeams ? [{ id: 'labels', label: tm.settings.sections.labels, icon: Tag }] : []),
+    { id: 'accounts', label: tm.settings.sections.accounts, icon: UserRound },
+    ...(securityOn && canReadSecurity ? [{ id: 'security', label: tm.security.settings.title, icon: ShieldCheck }] : []),
+    ...(canManageTeams ? [{ id: 'notifications', label: tm.across.notifications.tab, icon: Bell }] : []),
   ];
   const active = (tab && tabs.some((item) => item.id === tab) ? tab : (tabs[0]?.id as SettingsTab)) ?? 'accounts';
   const readOnly = !canManageConnections && !canManageTeams;

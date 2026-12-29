@@ -11,6 +11,7 @@ export const flowPortfolio = {
     retry: 'Try again',
     loadFailed: 'This could not be loaded.',
     saveFailed: 'This could not be saved.',
+    amountInvalid: 'Type the amount without a thousands separator, for example 45000.',
     saved: 'Saved',
     hours: '{hours} h',
     hoursPerWeek: '{hours} h/week',

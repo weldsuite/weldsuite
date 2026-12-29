@@ -20,6 +20,8 @@ interface LabelRealtimeWrapperProps {
   onFetchNextPage?: () => void;
   isLoading?: boolean;
   onRefetch?: () => void;
+  /** Loads the list again after `error`. */
+  onRetry?: () => void;
   onThreadLabelUpdate?: (threadId: string, labelName: string, action: 'add' | 'remove') => void;
   /** Passed to the list so its search box and filters query the server. */
   onServerFilterChange?: (filter: MailThreadSearch) => void;
@@ -35,20 +37,20 @@ export function LabelRealtimeWrapper({
   initialThreads,
   accountId,
   labelSlug,
-  error: initialError,
+  error,
   totalCount,
   hasNextPage,
   isFetchingNextPage,
   onFetchNextPage,
   isLoading,
   onRefetch,
+  onRetry,
   onThreadLabelUpdate,
   onServerFilterChange,
 }: Readonly<LabelRealtimeWrapperProps>) {
   const { t } = useI18n();
   const params = useParams();
   const [threads, setThreads] = useState<ThreadSummary[]>(initialThreads);
-  const [error] = useState<string | null>(initialError);
 
   // Get the currently selected message ID from URL params
   const selectedMessageId = params?.messageId as string | undefined;
@@ -186,6 +188,7 @@ export function LabelRealtimeWrapper({
         accountId={accountId}
         folder={labelSlug}
         error={error}
+        onRetry={onRetry}
         totalCount={totalCount}
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}

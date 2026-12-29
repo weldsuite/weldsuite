@@ -33,6 +33,10 @@ function activeItem(items: MenuItemProps[], pathname: string): MenuItemProps | u
     .sort((a, b) => b.href.length - a.href.length)[0];
 }
 
+function isMyHrPath(pathname: string): boolean {
+  return pathname === MY_HR_PATHS.overview || pathname.startsWith(MY_HR_PATHS.overview + '/');
+}
+
 const COUNTED: Partial<Record<string, keyof WeldhrMenuState['counts']>> = {
   [MY_HR_PATHS.tasks]: 'tasks',
   [MY_HR_PATHS.reviews]: 'reviews',
@@ -57,7 +61,8 @@ function withCounts(items: MenuItemProps[], counts: WeldhrMenuState['counts']): 
  *   that HR still has to add them.
  * - Someone with the team view gets My HR on top, collapsible, but only once
  *   it is known they have an employee record of their own. An owner or admin
- *   who isn't on the staff list never sees it.
+ *   who isn't on the staff list only sees its Overview, while they are on a
+ *   My HR page.
  * - Collapsed, the group keeps showing the page you're on.
  * - My HR → Payroll shows only once the member is on payroll.
  */
@@ -79,7 +84,11 @@ export function adjustWeldhrMenu(groups: MenuGroupProps[], state: WeldhrMenuStat
     return [{ ...myHr, items }, ...teamGroups];
   }
 
-  if (state.hasEmployee !== true) return teamGroups;
+  if (state.hasEmployee !== true) {
+    // On My HR itself the menu still says where you are, instead of marking the dashboard.
+    if (!isMyHrPath(state.pathname)) return teamGroups;
+    return [{ ...myHr, items: myHr.items.filter((item) => item.href === MY_HR_PATHS.overview) }, ...teamGroups];
+  }
 
   const items = withCounts(myHr.items, state.counts);
   const current = activeItem(items, state.pathname);

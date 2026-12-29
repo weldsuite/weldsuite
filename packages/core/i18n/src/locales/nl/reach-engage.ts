@@ -1,5 +1,5 @@
 /**
- * WeldReach engagepagina's: campagnes (lijst, sequentie-editor, deelnemers,
+ * WeldReach engagepagina's: campagnes (lijst, reeks-editor, deelnemers,
  * mailboxen, planning, statistieken), prospects (tabel, lijsten, importen) en
  * de inbox met reacties. Shell, setup, mailboxen en toegang staan in `reach.ts`.
  * Zie weldsuite-documentation/plans/weldreach.md.
@@ -134,7 +134,7 @@ export const reachEngage = {
     delete: {
       title: 'Campagne verwijderen?',
       description:
-        'Verwijder “{name}” en de bijbehorende sequentie. E-mails die al zijn verstuurd blijven in de inbox staan. Dit kan niet ongedaan worden gemaakt.',
+        'Verwijder “{name}” en de bijbehorende reeks. E-mails die al zijn verstuurd blijven in de inbox staan. Dit kan niet ongedaan worden gemaakt.',
       done: '“{name}” is verwijderd.',
       failed: 'De campagne kon niet worden verwijderd.',
     },
@@ -144,7 +144,7 @@ export const reachEngage = {
     loadFailed: 'Deze campagne kon niet worden geladen.',
     backToCampaigns: 'Terug naar campagnes',
     tabs: {
-      sequence: 'Sequentie',
+      sequence: 'Reeks',
       prospects: 'Prospects',
       mailboxes: 'Mailboxen',
       settings: 'Planning en instellingen',
@@ -162,6 +162,13 @@ export const reachEngage = {
       title: 'Deze campagne starten?',
       description:
         'E-mails worden binnen het verzendvenster verstuurd vanuit je actieve mailboxen. Prospects: {prospects}, stappen: {steps}. Je kunt de campagne op elk moment pauzeren.',
+    },
+    launchProblems: {
+      title: 'Deze campagne kan nog niet worden gestart',
+      no_steps: 'Schrijf minstens één e-mail in de reeks.',
+      no_prospects: 'Voeg prospects toe aan de campagne.',
+      no_active_mailbox: 'Kies een actieve mailbox om mee te versturen.',
+      no_sender_identity: 'Vul je bedrijfsnaam en postadres in, die in elke e-mail moeten staan.',
     },
     pausedTitle: 'Deze campagne is automatisch gepauzeerd',
     pausedOther: 'Reden: {reason}. Hervat de campagne zodra dit is opgelost.',
@@ -212,14 +219,14 @@ export const reachEngage = {
     moveDown: 'Stap omlaag verplaatsen',
     removeStep: 'Stap verwijderen',
     addStep: 'Follow-up toevoegen',
-    maxSteps: 'Een sequentie heeft maximaal {count} stappen.',
-    needsStep: 'Een sequentie heeft minstens één stap nodig.',
-    save: 'Sequentie opslaan',
-    saved: 'Sequentie opgeslagen.',
-    saveFailed: 'De sequentie kon niet worden opgeslagen.',
+    maxSteps: 'Een reeks heeft maximaal {count} stappen.',
+    needsStep: 'Een reeks heeft minstens één stap nodig.',
+    save: 'Reeks opslaan',
+    saved: 'Reeks opgeslagen.',
+    saveFailed: 'De reeks kon niet worden opgeslagen.',
     closePanel: 'Sluiten',
     previewSection: 'Voorbeeld',
-    panelTitle: 'Sequentie',
+    panelTitle: 'Reeks',
     panelHint: 'Klik op een e-mail in het canvas om die te bewerken.',
     canvas: {
       start: 'Prospect toegevoegd',
@@ -231,7 +238,7 @@ export const reachEngage = {
       fromValue: 'Campagnemailboxen',
       to: 'Aan',
     },
-    lockedTitle: 'Pauzeer de campagne om de sequentie te bewerken',
+    lockedTitle: 'Pauzeer de campagne om de reeks te bewerken',
     lockedHint:
       'Stappen kunnen niet veranderen terwijl de campagne verzendt. Pauzeer haar, pas je wijzigingen toe en hervat daarna.',
     variables: {
@@ -267,7 +274,7 @@ export const reachEngage = {
     allStatuses: 'Alle statussen',
     emptyTitle: 'Geen prospects in deze campagne',
     emptyDescription:
-      'Voeg een lijst toe of kies prospects. Iedereen start met de sequentie vanaf de eerste stap.',
+      'Voeg een lijst toe of kies prospects. Iedereen start met de reeks vanaf de eerste stap.',
     noResultsTitle: 'Geen prospects met deze status',
     noResultsDescription: 'Probeer een andere status.',
     mailboxPending: 'Wordt bij de eerste verzending gekozen',
@@ -295,7 +302,7 @@ export const reachEngage = {
     },
     removeTitle: 'Uit de campagne halen?',
     removeDescription:
-      '{prospect} ontvangt deze sequentie niet meer. De prospect zelf blijft in je prospectlijst staan.',
+      '{prospect} ontvangt deze reeks niet meer. De prospect zelf blijft in je prospectlijst staan.',
     removed: 'Uit de campagne gehaald.',
     removeFailed: 'De prospect kon niet worden verwijderd.',
   },
@@ -374,7 +381,7 @@ export const reachEngage = {
     minGapInvalid: 'Vul een getal van 1 tot 240 in.',
     stopOnAutoReply: 'Stoppen bij automatische reacties',
     stopOnAutoReplyHint:
-      'Afwezigheidsberichten en andere automatische reacties stoppen de sequentie voor die prospect. Staat dit uit, dan stoppen alleen echte reacties.',
+      'Afwezigheidsberichten en andere automatische reacties stoppen de reeks voor die prospect. Staat dit uit, dan stoppen alleen echte reacties.',
     unsaved: 'Niet-opgeslagen wijzigingen',
     saved: 'Instellingen opgeslagen.',
     saveFailed: 'De instellingen konden niet worden opgeslagen.',
@@ -390,7 +397,7 @@ export const reachEngage = {
     ofSent: '{rate} van de verzonden e-mails',
     perStepTitle: 'Per stap',
     perStepDescription:
-      'Wat elke e-mail van de sequentie verstuurde, aan reacties opleverde en aan bounces gaf.',
+      'Wat elke e-mail van de reeks verstuurde, aan reacties opleverde en aan bounces gaf.',
     step: 'Stap',
     stepName: 'Stap {number}',
     replyRate: 'Reactiepercentage',

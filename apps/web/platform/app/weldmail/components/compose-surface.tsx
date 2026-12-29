@@ -18,7 +18,6 @@ import {
   PictureInPicture2,
   Clock,
   ALargeSmall,
-  Variable,
   Image as ImageIcon,
   Undo2,
   Redo2,
@@ -33,7 +32,8 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { format, addDays, startOfDay } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Select,
@@ -53,19 +53,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@weldsuite/ui/components/command';
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
 import { cn } from '@/lib/utils';
+import { formatFileSize } from '@/lib/format-file-size';
 import { MAIL_EDITOR_PARAGRAPH_CLASSES } from '../lib/editor-styles';
+import { DarkImageOverlay } from './dark-image-overlay';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { toast } from 'sonner';
@@ -83,6 +77,10 @@ import { ComposeAttachButton } from '@/app/weldmail/components/compose-attach-bu
 import { RecipientsRow, StringRecipientsRow, type RecipientsRowHandle } from '@/app/weldmail/components/compose-recipients';
 import { ComposeLinkButton } from '@/app/weldmail/components/compose-link-button';
 import { SignaturePicker, useComposeSignature } from '@/app/weldmail/components/compose-signature';
+import { FollowUpPicker } from './follow-up-picker';
+import { TemplatePicker, type InsertedTemplate } from '@/app/weldmail/components/template-picker';
+import { VariablePicker } from '@/app/weldmail/components/variable-picker';
+import { placeTemplateCaret } from '@/app/weldmail/lib/mail-templates';
 import type { SignatureMode } from '@/app/weldmail/lib/signature';
 import {
   checkPlaceholders,
@@ -91,15 +89,16 @@ import {
   unfilledPlaceholders,
   type PlaceholderWarning,
 } from '@/app/weldmail/lib/compose-placeholders';
+import { composeFileKey, isStoredFile, type ComposeFile } from '@/app/weldmail/lib/compose-file';
 
 /**
  * Pairs each attachment with a stable content-based React key. The same file can
  * be attached twice, so an occurrence counter disambiguates identical keys.
  */
-function keyAttachedFiles(files: File[]): Array<{ file: File; key: string }> {
+function keyAttachedFiles(files: ComposeFile[]): Array<{ file: ComposeFile; key: string }> {
   const seen = new Map<string, number>();
   return files.map((file) => {
-    const base = `${file.name}:${file.size}:${file.lastModified}`;
+    const base = composeFileKey(file);
     const occurrence = seen.get(base) ?? 0;
     seen.set(base, occurrence + 1);
     return { file, key: `${base}:${occurrence}` };
@@ -121,17 +120,33 @@ function clearIfBlank(editor: HTMLElement) {
   editor.innerHTML = '';
 }
 
+// The editor's own text size (`text-sm`), and what the size picker offers.
+const DEFAULT_FONT_SIZE = '14';
+const FONT_SIZES = ['12', DEFAULT_FONT_SIZE, '16', '18', '20'];
+
+/** The text size at the cursor, as the size picker lists it. */
+function fontSizeAtCaret(editor: HTMLElement | null): string {
+  const anchor = window.getSelection()?.anchorNode;
+  if (!editor || !anchor || !editor.contains(anchor)) return DEFAULT_FONT_SIZE;
+  const element = anchor instanceof Element ? anchor : anchor.parentElement;
+  const size = element ? String(Math.round(Number.parseFloat(getComputedStyle(element).fontSize))) : '';
+  return FONT_SIZES.includes(size) ? size : DEFAULT_FONT_SIZE;
+}
+
+/**
+ * The size command only knows seven fixed sizes, so it marks the text with the
+ * largest and this gives that text the picked size. The element stays where it
+ * is, which keeps the cursor in it.
+ */
+function sizeMarkedText(editor: HTMLElement, size: string) {
+  editor.querySelectorAll<HTMLElement>('font[size="7"]').forEach((marked) => {
+    marked.removeAttribute('size');
+    marked.style.fontSize = `${size}px`;
+  });
+}
+
 // Swatches of the text-colour picker in the formatting bar.
 const TEXT_COLORS = ['#111827', '#6b7280', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#2563eb', '#9333ea'];
-
-// Placeholders the variable button can insert, in the `{{token}}` form mail templates use.
-const COMPOSE_VARIABLES = [
-  { token: 'first_name', label: 'firstName' },
-  { token: 'last_name', label: 'lastName' },
-  { token: 'full_name', label: 'fullName' },
-  { token: 'email', label: 'email' },
-  { token: 'company', label: 'company' },
-] as const;
 
 // Shared look of the small icon buttons (header and footer).
 const TOOL_BUTTON =
@@ -158,7 +173,7 @@ const MAX_SCHEDULE_DAYS = 365;
 
 // "Oct 20, 9:00 AM", with the year once it is not this year's.
 function formatScheduledTime(date: Date): string {
-  return format(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
+  return formatLocalized(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, p' : 'MMM d, yyyy, p');
 }
 
 // "Schedule for Oct 20, 9:00 AM" once a time is picked.
@@ -294,11 +309,14 @@ export interface ComposeSurfaceProps {
    */
   signatureMode: SignatureMode | null;
 
-  attachedFiles: File[];
-  onAttachedFilesChange: React.Dispatch<React.SetStateAction<File[]>>;
+  attachedFiles: ComposeFile[];
+  onAttachedFilesChange: React.Dispatch<React.SetStateAction<ComposeFile[]>>;
 
   scheduledTime: Date | null;
   onScheduledTimeChange: (date: Date | null) => void;
+  /** Remind the sender when nobody replied after this many days; null for no reminder. */
+  followUpDays: number | null;
+  onFollowUpDaysChange: (days: number | null) => void;
 
   /** Whether this is a reply (the AI island offers reply ideas then). */
   isReply?: boolean;
@@ -367,6 +385,8 @@ export function ComposeSurface({
   onAttachedFilesChange,
   scheduledTime,
   onScheduledTimeChange,
+  followUpDays,
+  onFollowUpDaysChange,
   isReply = false,
   onAiGenerate,
   onSend,
@@ -386,7 +406,12 @@ export function ComposeSurface({
   const inlineHeader = recipientsLabel !== undefined;
   const signature = useComposeSignature({ editorRef, accountId, autoInsert: signatureMode, onChange: onBodyInput });
 
-  const [fontSize, setFontSize] = useState('14');
+  // The size of the text at the cursor, shown in the size picker.
+  const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE);
+  // The size just picked. It is applied once the menu has closed and the focus is back in the text.
+  const pickedFontSizeRef = useRef<string | null>(null);
+  // Picked with nothing selected: the size of what is typed next.
+  const typingFontSizeRef = useRef<string | null>(null);
   const [showFormatting, setShowFormatting] = useState(false);
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
 
@@ -400,8 +425,6 @@ export function ComposeSurface({
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const improveText = useImproveEmailText();
   const handleAiCreditsError = useAiCreditsToast();
-
-  const [variableMenuOpen, setVariableMenuOpen] = useState(false);
 
   // Store selection for restoring after toolbar clicks
   const savedSelectionRef = useRef<Range | null>(null);
@@ -441,13 +464,7 @@ export function ComposeSurface({
     setIsItalic(isEditorCommandActive('italic'));
     setIsUnderline(isEditorCommandActive('underline'));
     setIsStrikethrough(isEditorCommandActive('strikeThrough'));
-  };
-
-  const focusEditor = () => {
-    if (editorRef.current) {
-      editorRef.current.focus();
-      restoreSelection();
-    }
+    setFontSize(typingFontSizeRef.current ?? fontSizeAtCaret(editorRef.current));
   };
 
   // Prevent toolbar buttons from stealing focus
@@ -477,13 +494,34 @@ export function ComposeSurface({
     executeCommand('foreColor', color);
     checkFormatting();
   };
+  const applyPickedFontSize = () => {
+    const size = pickedFontSizeRef.current;
+    const editor = editorRef.current;
+    pickedFontSizeRef.current = null;
+    if (!size || !editor) return;
+    const hasSelection = savedSelectionRef.current !== null && !savedSelectionRef.current.collapsed;
+    typingFontSizeRef.current = hasSelection ? null : size;
+    executeCommand('fontSize', '7');
+    sizeMarkedText(editor, size);
+    setFontSize(size);
+    onBodyInput(editor.innerHTML, editor.textContent ?? '');
+  };
   const handleAlign = (command: 'justifyLeft' | 'justifyCenter' | 'justifyRight') => { executeCommand(command); checkFormatting(); };
   const handleIndent = () => { executeCommand('indent'); checkFormatting(); };
   const handleOutdent = () => { executeCommand('outdent'); checkFormatting(); };
   const handleRemoveFormatting = () => { executeCommand('removeFormat'); checkFormatting(); };
-  const handleInsertVariable = (token: string) => {
-    setVariableMenuOpen(false);
-    executeCommand('insertText', `{{${token}}}`);
+  const handleInsertVariable = (placeholder: string) => {
+    executeCommand('insertText', placeholder);
+    checkFormatting();
+  };
+  const handleInsertTemplate = (template: InsertedTemplate) => {
+    // A subject that is already there (a reply's too) stays.
+    if (showSubjectRow && !subject.trim()) onSubjectChange(template.subject);
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    placeTemplateCaret(editor, savedSelectionRef.current);
+    runEditorCommand('insertHTML', template.html);
     checkFormatting();
   };
 
@@ -786,36 +824,39 @@ export function ComposeSurface({
               </div>
             )}
             {/* Content Editable Area */}
-            <div
-              ref={editorRef}
-              contentEditable={!isAiGenerating}
-              role="textbox"
-              tabIndex={isAiGenerating ? -1 : 0}
-              aria-multiline="true"
-              suppressContentEditableWarning
-              aria-label={t.mail.floatingCompose.writePlaceholder}
-              data-testid={`${testIdPrefix}-body`}
-              data-placeholder={t.mail.floatingCompose.writePlaceholder}
-              className={cn(
-                "w-full min-h-[150px] px-4 text-sm outline-none bg-transparent text-foreground [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1",
-                MAIL_EDITOR_PARAGRAPH_CLASSES,
-                isAiGenerating && "opacity-0"
-              )}
-              onSelect={checkFormatting}
-              onKeyUp={checkFormatting}
-              onClick={checkFormatting}
-              style={{
-                fontSize: `${fontSize}px`,
-                textAlign: 'left',
-              }}
-              onInput={(e) => {
-                clearIfBlank(e.currentTarget);
-                onBodyInput(e.currentTarget.innerHTML, e.currentTarget.textContent ?? '');
-              }}
-              onBlur={(e) => {
-                onBodyBlur(e.currentTarget.innerHTML);
-              }}
-            />
+            <div className={cn('relative', isAiGenerating && 'opacity-0')}>
+              <div
+                ref={editorRef}
+                contentEditable={!isAiGenerating}
+                role="textbox"
+                tabIndex={isAiGenerating ? -1 : 0}
+                aria-multiline="true"
+                suppressContentEditableWarning
+                aria-label={t.mail.floatingCompose.writePlaceholder}
+                data-testid={`${testIdPrefix}-body`}
+                data-placeholder={t.mail.floatingCompose.writePlaceholder}
+                className={cn(
+                  "w-full min-h-[150px] px-4 text-sm outline-none bg-transparent text-foreground [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1",
+                  MAIL_EDITOR_PARAGRAPH_CLASSES,
+                )}
+                onSelect={checkFormatting}
+                onKeyUp={checkFormatting}
+                onClick={checkFormatting}
+                style={{ textAlign: 'left' }}
+                onInput={(e) => {
+                  if (typingFontSizeRef.current) {
+                    sizeMarkedText(e.currentTarget, typingFontSizeRef.current);
+                    typingFontSizeRef.current = null;
+                  }
+                  clearIfBlank(e.currentTarget);
+                  onBodyInput(e.currentTarget.innerHTML, e.currentTarget.textContent ?? '');
+                }}
+                onBlur={(e) => {
+                  onBodyBlur(e.currentTarget.innerHTML);
+                }}
+              />
+              <DarkImageOverlay containerRef={editorRef} />
+            </div>
 
             {/* Attached Files */}
             {attachedFiles.length > 0 && (
@@ -826,12 +867,13 @@ export function ComposeSurface({
                     {attachmentCountLabel(attachedFiles.length, t.mail.floatingCompose.attachmentCount, t.mail.floatingCompose.attachmentCountPlural)}
                   </span>
                   <span className="text-sm text-muted-foreground">
-                    {(attachedFiles.reduce((acc, file) => acc + file.size, 0) / 1024).toFixed(2)} KB
+                    {formatFileSize(attachedFiles.reduce((acc, file) => acc + file.size, 0))}
                   </span>
                 </div>
                 <div className="flex items-start gap-3 flex-wrap">
                   {keyAttachedFiles(attachedFiles).map(({ file, key }, index) => {
-                    const isImage = file.type.startsWith('image/');
+                    // A file from a saved draft is in storage, so there is nothing local to preview.
+                    const isImage = !isStoredFile(file) && file.type.startsWith('image/');
                     const fileExtension = file.name.split('.').pop()?.toUpperCase() || 'FILE';
                     const fileName = file.name.split('.').slice(0, -1).join('.') || file.name;
                     return (
@@ -912,16 +954,20 @@ export function ComposeSurface({
                 </Button>
                 <div className="w-px h-4 bg-border" />
                 {/* Font Size */}
-                <Select value={fontSize} onValueChange={(value) => { setFontSize(value); focusEditor(); }}>
+                <Select value={fontSize} onValueChange={(value) => { pickedFontSizeRef.current = value; }}>
                   <SelectTrigger aria-label={t.mail.a11y.fontSize} className="h-7 data-[size=default]:h-7 w-[56px] text-[13.5px] text-muted-foreground bg-transparent dark:bg-transparent border-0 shadow-none hover:bg-muted px-2 rounded-md focus:outline-none">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="12">12</SelectItem>
-                    <SelectItem value="14">14</SelectItem>
-                    <SelectItem value="16">16</SelectItem>
-                    <SelectItem value="18">18</SelectItem>
-                    <SelectItem value="20">20</SelectItem>
+                  <SelectContent
+                    onCloseAutoFocus={(e) => {
+                      e.preventDefault();
+                      if (pickedFontSizeRef.current) applyPickedFontSize();
+                      else editorRef.current?.focus();
+                    }}
+                  >
+                    {FONT_SIZES.map((size) => (
+                      <SelectItem key={size} value={size}>{size}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <div className="w-px h-4 bg-border" />
@@ -1051,41 +1097,14 @@ export function ComposeSurface({
                 testId={`${testIdPrefix}-attach-input`}
                 onFilesSelected={(files) => onAttachedFilesChange((prev) => [...prev, ...files])}
               />
-              {/* Variables: inserts a {{placeholder}} at the cursor */}
-              <Popover open={variableMenuOpen} onOpenChange={setVariableMenuOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onMouseDown={preventFocusLoss}
-                    className={TOOL_BUTTON}
-                    title={t.mail.toolbar.insertVariable}
-                    aria-label={t.mail.toolbar.insertVariable}
-                  >
-                    <Variable className="h-4 w-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-56 p-0" align="start" side="top" onCloseAutoFocus={(e) => e.preventDefault()}>
-                  <Command>
-                    <CommandInput placeholder={t.mail.toolbar.searchVariables} />
-                    <CommandList>
-                      <CommandEmpty>{t.mail.toolbar.noVariablesFound}</CommandEmpty>
-                      <CommandGroup>
-                        {COMPOSE_VARIABLES.map((variable) => (
-                          <CommandItem
-                            key={variable.token}
-                            value={t.mail.toolbar.variables[variable.label]}
-                            keywords={[variable.token]}
-                            onSelect={() => handleInsertVariable(variable.token)}
-                          >
-                            {t.mail.toolbar.variables[variable.label]}
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
+              {/* Inserts a {{placeholder}} at the cursor */}
+              <VariablePicker className={TOOL_BUTTON} onInsert={handleInsertVariable} />
+
+              <TemplatePicker
+                className={TOOL_BUTTON}
+                onInsert={handleInsertTemplate}
+                testId={`${testIdPrefix}-template-btn`}
+              />
 
               <SignaturePicker
                 className={TOOL_BUTTON}
@@ -1093,6 +1112,13 @@ export function ComposeSurface({
                 getSelectedId={signature.getSelectedId}
                 onSelect={signature.select}
                 testId={`${testIdPrefix}-signature-btn`}
+              />
+
+              <FollowUpPicker
+                className={TOOL_BUTTON}
+                days={followUpDays}
+                onDaysChange={onFollowUpDaysChange}
+                testId={`${testIdPrefix}-follow-up-btn`}
               />
 
               {/* Schedule send */}

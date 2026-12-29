@@ -35,6 +35,8 @@ export const CRM_ENTITY_EVENTS = {
   call: ['created', 'updated', 'deleted'],
   transcription: ['created', 'updated', 'deleted'],
   customer_status: ['created', 'updated', 'deleted'],
-  /** WeldCRM's workspace settings (`/api/crm-settings`, Rust only): auto-add. */
+  /** WeldCRM's workspace settings (`/api/crm-settings`, Rust only): auto-add, signals. */
   crm_settings: ['updated'],
+  /** A signal of the WeldCRM Inbox (`/api/crm-signals`): ids and kind only. */
+  crm_signal: ['created', 'updated'],
 } as const;

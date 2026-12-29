@@ -1,5 +1,6 @@
 // WeldHR: the dashboard (weldhr/index.md) and the employee list (weldhr/employees.md),
 // for the Dutch legal entity Acme Studio B.V.
+import { change, count, dayPoints, metric, overview, ratio, row, sum } from './analytics-fixture.mjs'
 import { daysAgo, fixtures, moduleShot } from './shot.mjs'
 
 const ENTITY_ID = 'le_acme_nl'
@@ -110,6 +111,44 @@ const byId = Object.fromEntries(employees.map((e) => [e.id, e]))
 for (const e of employees) e.managerName = e.managerId ? byId[e.managerId].displayName : null
 for (const d of departments) d.employeeCount = employees.filter((e) => e.departmentId === d.id).length
 
+const field = (n, name, slug, fieldType, extra = {}) => ({
+  id: `cfd_${n}`,
+  name,
+  slug,
+  description: null,
+  fieldType,
+  options: null,
+  config: {},
+  required: false,
+  group: null,
+  sortOrder: n,
+  archived: false,
+  access: { manager: 'none', employee: 'none', others: 'none' },
+  ...extra,
+})
+const option = (label) => ({ label, value: label.toLowerCase() })
+
+const customFields = [
+  field(1, 'Shirt size', 'shirt_size', 'single_select', {
+    group: 'Clothing',
+    options: ['S', 'M', 'L', 'XL'].map(option),
+    access: { manager: 'view', employee: 'edit', others: 'none' },
+  }),
+  field(2, 'Shoe size', 'shoe_size', 'number', { group: 'Clothing', access: { manager: 'view', employee: 'edit', others: 'none' } }),
+  field(3, 'Buddy', 'buddy', 'user_ref', { access: { manager: 'edit', employee: 'view', others: 'view' } }),
+  field(4, 'Parking permit', 'parking_permit', 'file', { group: 'Office' }),
+  field(5, 'Locker number', 'locker_number', 'text', { group: 'Office', archived: true }),
+]
+
+const customValues = {
+  emp_1: { shirt_size: 'l', shoe_size: 44 },
+  emp_2: { shirt_size: 'm', shoe_size: 39 },
+  emp_3: { shirt_size: 'xl', shoe_size: 45 },
+  emp_4: { shirt_size: 's', shoe_size: 37 },
+  emp_10: { shirt_size: 'l', shoe_size: 43 },
+}
+for (const e of employees) e.customFields = customValues[e.id] ?? null
+
 const dashboard = {
   headcount: { total: employees.length, byStatus: { active: 9, on_leave: 1, onboarding: 2 } },
   today: {
@@ -158,11 +197,14 @@ const me = {
 }
 
 const mockRoutes = fixtures([
+  ['GET /api/weldhr/analytics/overview', () => ({ data: analytics })],
   [/^GET \/api\/legal-entities$/, () => ({ data: [entity] })],
   [/^GET \/api\/legal-entities\/[^/]+\/my-access$/, () => ({ data: myAccess })],
   ['GET /api/weldhr/me', () => ({ data: me })],
   ['GET /api/weldhr/dashboard', () => ({ data: dashboard })],
   ['GET /api/weldhr/departments', () => ({ data: departments })],
+  ['GET /api/weldhr/custom-fields', () => ({ data: customFields })],
+  [/^GET \/api\/grid-views\/weldhr-employees$/, () => ({ data: { columnVisibility: { shirt_size: true }, columnWidths: {} } })],
   [
     'GET /api/weldhr/employees',
     ({ url }) => {
@@ -173,7 +215,57 @@ const mockRoutes = fixtures([
   ],
 ])
 
+// The Analytics overview (weldhr/analytics.md), in the shape of
+// `GET /api/weldhr/analytics/overview`.
+const absenceByDay = [3, 3, 2, 2, 2, 3, 4, 4, 3, 3, 2, 2, 1, 1, 2, 2, 3, 3, 2, 2, 2, 1, 1, 2, 2, 2, 1, 1, 1, 2]
+const absenceBefore = [2, 3, 3, 3, 4, 4, 4, 3, 3, 4, 4, 3, 3, 3, 2, 2, 3, 3, 4, 4, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3]
+const leaveByDay = [0, 5, 0, 0, 2, 0, 0, 8, 1, 0, 0, 3, 0, 0, 10, 0, 1, 0, 0, 0, 0, 5, 2, 0, 0, 0, 1, 0, 4, 0]
+const leaveBefore = [0, 3, 0, 0, 1, 0, 0, 5, 0, 2, 0, 0, 0, 0, 5, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 5, 0, 0, 1, 0]
+const shares = (days, offset) => dayPoints(days, offset).map((p) => ({ ...p, value: ratio(p.value.value, 48) }))
+const analytics = overview('weldhr', {
+  metrics: [
+    metric('weldhr', 'hr.headcount', 'hr.headcount', 'count', { polarity: 'neutral', buckets: [], compare: false, headline: false }),
+    metric('weldhr', 'hr.new_hires', 'hr.newHires', 'count'),
+    metric('weldhr', 'hr.leavers', 'hr.leavers', 'count', { polarity: 'lower_is_better' }),
+    metric('weldhr', 'hr.absence_rate', 'hr.absenceRate', 'ratio', { polarity: 'lower_is_better' }),
+    metric('weldhr', 'hr.sick_reports', 'hr.sickReports', 'count', { polarity: 'lower_is_better' }),
+    metric('weldhr', 'hr.leave_days', 'hr.leaveDays', 'count'),
+  ],
+  kpis: [
+    { metric: 'hr.headcount', value: count(48), previous: null, change: null },
+    { metric: 'hr.new_hires', value: count(4), previous: count(2), change: change('up', 100, null) },
+    { metric: 'hr.leavers', value: count(1), previous: count(2), change: change('down', -50, true) },
+    { metric: 'hr.absence_rate', value: ratio(sum(absenceByDay), 48 * 30), previous: ratio(sum(absenceBefore), 46 * 30), change: change('down', -34.7, true) },
+    { metric: 'hr.sick_reports', value: count(11), previous: count(15), change: change('down', -26.7, true) },
+    { metric: 'hr.leave_days', value: count(sum(leaveByDay)), previous: count(sum(leaveBefore)), change: change('up', 61.5, null) },
+  ],
+  series: [
+    { metric: 'hr.absence_rate', bucket: 'day', points: shares(absenceByDay), previous: shares(absenceBefore, 59) },
+    { metric: 'hr.leave_days', bucket: 'day', points: dayPoints(leaveByDay), previous: dayPoints(leaveBefore, 59) },
+  ],
+  breakdowns: [
+    { metric: 'hr.headcount', dimension: 'department', rows: [row('d_1', 'Workshop', count(19)), row('d_2', 'Customer care', count(12)), row('d_3', 'Design', count(9)), row('d_4', 'Finance and HR', count(8))], other: null },
+    { metric: 'hr.headcount', dimension: 'employment_type', rows: [row('full_time', 'full_time', count(29)), row('part_time', 'part_time', count(14)), row('temporary', 'temporary', count(3)), row('intern', 'intern', count(2))], other: null },
+    { metric: 'hr.absence_rate', dimension: 'department', rows: [row('d_2', 'Customer care', ratio(26, 360)), row('d_1', 'Workshop', ratio(24, 570)), row('d_3', 'Design', ratio(9, 270)), row('d_4', 'Finance and HR', ratio(5, 240))], other: null },
+    { metric: 'hr.leave_days', dimension: 'leave_type', rows: [row('lt_1', 'Vacation', count(34)), row('lt_2', 'Care leave', count(5)), row('lt_3', 'Special leave', count(3))], other: null },
+  ],
+})
+
 export default [
   moduleShot('weldhr-dashboard.png', '/weldhr', 'text=Mateo Rossi', { mockRoutes }),
+  moduleShot('weldhr-custom-fields.png', '/settings/apps/weldhr?tab=custom-fields', 'text=Shirt size', {
+    // The Settings shell (`app/preview/settings/`) marks its frame `data-video-frame`.
+    selector: '[data-video-frame]',
+    mockRoutes,
+  }),
   moduleShot('weldhr-employees.png', '/weldhr/employees', 'text=Sanne de Vries', { mockRoutes }),
+  moduleShot('weldhr-analytics.png', '/weldhr/analytics', 'text=Sick reports', {
+    selector: '[data-video-frame]',
+    mockRoutes,
+    steps: async (page) => {
+      await page.mouse.move(160, 880)
+      // The charts draw themselves in.
+      await page.waitForTimeout(1500)
+    },
+  }),
 ]

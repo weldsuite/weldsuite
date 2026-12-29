@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { format } from 'date-fns';
+import { addDays, format, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '@/hooks/queries/use-calendar-queries';
 
 interface UseEventResizeOptions {
@@ -14,18 +14,34 @@ export interface ResizeState {
   dayKey: string;
   topPx: number;
   heightPx: number;
+  /** The times the event gets when the edge is let go here. */
+  start: Date;
+  end: Date;
+}
+
+interface ResizeOrigin {
+  event: CalendarEvent;
+  dayKey: string;
+  edge: ResizeEdge;
+  start: Date;
+  end: Date;
+  originalTopPx: number;
+  /** Where the event leaves its first day: an end after midnight is clipped to the bottom of the grid. */
+  originalBottomPx: number;
+  startMouseY: number;
+}
+
+/** The edge that is dragged moves to `edgePx`; the other one keeps its own time, also when that is on the next day. */
+function resizedTimes({ edge, start, end, dayKey }: ResizeOrigin, edgePx: number, hourHeight: number) {
+  const minutes = Math.round(((edgePx / hourHeight) * 60) / 15) * 15;
+  const moved = new Date(dayKey + 'T00:00:00');
+  moved.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return edge === 'top' ? { start: moved, end } : { start, end: moved };
 }
 
 export function useEventResize({ hourHeight, onResize }: UseEventResizeOptions) {
   const [resizeState, setResizeState] = useState<ResizeState | null>(null);
-  const resizeRef = useRef<{
-    event: CalendarEvent;
-    dayKey: string;
-    edge: ResizeEdge;
-    originalTopPx: number;
-    originalBottomPx: number;
-    startMouseY: number;
-  } | null>(null);
+  const resizeRef = useRef<ResizeOrigin | null>(null);
   const justResizedRef = useRef(false);
   const onResizeRef = useRef(onResize);
   onResizeRef.current = onResize;
@@ -43,7 +59,8 @@ export function useEventResize({ hourHeight, onResize }: UseEventResizeOptions) 
         ? new Date(evt.endTime)
         : new Date(startDate.getTime() + 3600000);
       const startHour = startDate.getHours() + startDate.getMinutes() / 60;
-      const endHour = endDate.getHours() + endDate.getMinutes() / 60;
+      const endsAfterDay = endDate >= addDays(startOfDay(startDate), 1);
+      const endHour = endsAfterDay ? 24 : endDate.getHours() + endDate.getMinutes() / 60;
       const hh = hourHeightRef.current;
       const topPx = startHour * hh;
       const bottomPx = endHour * hh;
@@ -52,6 +69,8 @@ export function useEventResize({ hourHeight, onResize }: UseEventResizeOptions) 
         event: evt,
         dayKey: format(startDate, 'yyyy-MM-dd'),
         edge,
+        start: startDate,
+        end: endDate,
         originalTopPx: topPx,
         originalBottomPx: bottomPx,
         startMouseY: e.clientY,
@@ -72,6 +91,8 @@ export function useEventResize({ hourHeight, onResize }: UseEventResizeOptions) 
             dayKey: r.dayKey,
             topPx: r.originalTopPx,
             heightPx: r.originalBottomPx - r.originalTopPx,
+            start: r.start,
+            end: r.end,
           });
         }
       };
@@ -121,6 +142,7 @@ export function useEventResize({ hourHeight, onResize }: UseEventResizeOptions) 
                 ...prev,
                 topPx: r.originalTopPx,
                 heightPx: snappedBottom - r.originalTopPx,
+                ...resizedTimes(r, snappedBottom, hh),
               }
             : null,
         );
@@ -137,6 +159,7 @@ export function useEventResize({ hourHeight, onResize }: UseEventResizeOptions) 
                 ...prev,
                 topPx: snappedTop,
                 heightPx: r.originalBottomPx - snappedTop,
+                ...resizedTimes(r, snappedTop, hh),
               }
             : null,
         );
@@ -146,35 +169,9 @@ export function useEventResize({ hourHeight, onResize }: UseEventResizeOptions) 
     const handleMouseUp = () => {
       if (resizeRef.current && resizeState) {
         const r = resizeRef.current;
-        const hh = hourHeightRef.current;
-
-        const startMinutes =
-          Math.round(((resizeState.topPx / hh) * 60) / 15) * 15;
-        const endMinutes =
-          Math.round(
-            (((resizeState.topPx + resizeState.heightPx) / hh) * 60) / 15,
-          ) * 15;
-
-        const newStart = new Date(r.dayKey + 'T00:00:00');
-        newStart.setHours(
-          Math.floor(startMinutes / 60),
-          startMinutes % 60,
-          0,
-          0,
-        );
-        const newEnd = new Date(r.dayKey + 'T00:00:00');
-        newEnd.setHours(Math.floor(endMinutes / 60), endMinutes % 60, 0, 0);
-
-        const origStart = new Date(r.event.startTime);
-        const origEnd = r.event.endTime
-          ? new Date(r.event.endTime)
-          : new Date(origStart.getTime() + 3600000);
-
-        if (
-          newStart.getTime() !== origStart.getTime() ||
-          newEnd.getTime() !== origEnd.getTime()
-        ) {
-          onResizeRef.current(r.event, newStart, newEnd);
+        const { start, end } = resizeState;
+        if (start.getTime() !== r.start.getTime() || end.getTime() !== r.end.getTime()) {
+          onResizeRef.current(r.event, start, end);
         }
       }
       justResizedRef.current = true;

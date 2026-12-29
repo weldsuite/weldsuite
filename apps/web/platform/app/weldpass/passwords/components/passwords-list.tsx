@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { ChevronLeft, KeyRound, LockKeyhole, Lock, SearchX, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, KeyRound, LockKeyhole, Lock, SearchX, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -32,6 +32,7 @@ import {
   type GroupConfig,
 } from '@/components/panel-entity-list';
 import {
+  useWeldPassHealth,
   useWeldPassItems,
   useWeldPassVaults,
 } from '@/hooks/queries/use-weldpass-passwords-queries';
@@ -219,7 +220,7 @@ function useListSearch(scopedVaultId: string | undefined) {
   return { search, pills, setSearch, changePills };
 }
 
-/** Passwords, or Passwords › Vaults › the vault when the list is the inside of one. */
+/** Passwords, or Vaults › the vault when the list is the inside of one. */
 function useListBreadcrumbs(
   tp: PasswordsT,
   scopedVaultId: string | undefined,
@@ -227,8 +228,7 @@ function useListBreadcrumbs(
   vaultLabel: (vault: WeldPassVault) => string,
 ) {
   usePassBreadcrumbs(
-    { label: tp('title'), href: scopedVaultId ? '/weldpass' : undefined },
-    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : null,
+    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : { label: tp('title') },
     scopedVault && { label: vaultLabel(scopedVault) },
   );
 }
@@ -242,11 +242,16 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
 
   const vaultsQuery = useWeldPassVaults();
   const itemsQuery = useWeldPassItems();
+  const { data: health } = useWeldPassHealth();
   const [query, setQuery] = useState('');
   const [dialog, setDialog] = useState<Dialog>(null);
 
   const vaults = useMemo(() => sortVaults(vaultsQuery.data ?? []), [vaultsQuery.data]);
   const vaultsById = useMemo(() => new Map(vaults.map((vault) => [vault.id, vault])), [vaults]);
+  const leakedIds = useMemo(
+    () => new Set(health?.items.filter((entry) => entry.issues.includes('leaked')).map((entry) => entry.id)),
+    [health],
+  );
   const scopedVault = scopedVaultId ? vaultsById.get(scopedVaultId) : undefined;
   const items = useMemo(() => {
     const all = itemsQuery.data ?? [];
@@ -303,7 +308,7 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     {
       id: 'title',
       header: tp('table.name'),
-      width: 'flex-1',
+      width: 'flex-1 min-w-[160px]',
       render: (item) => (
         <span className="flex min-w-0 items-center gap-1.5">
           <ItemIcon
@@ -312,6 +317,13 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
             className="text-muted-foreground"
           />
           <span className="truncate font-medium">{item.title}</span>
+          {leakedIds.has(item.id) && (
+            <ShieldAlert
+              role="img"
+              className="h-3.5 w-3.5 shrink-0 text-destructive"
+              aria-label={tp('table.leaked')}
+            />
+          )}
           {item.hasPasskey && (
             <KeyRound
               role="img"
@@ -331,22 +343,22 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     {
       id: 'site',
       header: tp('table.site'),
-      width: 'hidden md:block md:w-[200px]',
-      render: (item) => <span className="text-muted-foreground">{item.host ?? '—'}</span>,
+      width: 'hidden shrink-0 @[560px]/list:block @[560px]/list:w-[200px]',
+      render: (item) => <span className="block truncate text-muted-foreground">{item.host ?? '—'}</span>,
     },
     {
       id: 'vault',
       header: tp('table.vault'),
-      width: 'hidden lg:block lg:w-[160px]',
+      width: 'hidden shrink-0 @[960px]/list:block @[960px]/list:w-[160px]',
       render: (item) => {
         const vault = vaultsById.get(item.vaultId);
-        return <span className="text-muted-foreground">{vault ? vaultLabel(vault) : '—'}</span>;
+        return <span className="block truncate text-muted-foreground">{vault ? vaultLabel(vault) : '—'}</span>;
       },
     },
     {
       id: 'updated',
       header: tp('table.updated'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[760px]/list:block @[760px]/list:w-[200px]',
       render: (item) => (
         <span className="whitespace-nowrap text-sm tabular-nums">
           {formatDateTime(item.updatedAt)}

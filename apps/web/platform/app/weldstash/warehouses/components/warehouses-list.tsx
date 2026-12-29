@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Warehouse } from 'lucide-react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -14,6 +15,8 @@ import { WarehouseDialog } from './warehouse-dialog';
 interface WarehousesListProps {
   warehouses: WeldstashWarehouse[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
   onLoadMore?: () => void;
@@ -24,6 +27,8 @@ interface WarehousesListProps {
 export function WarehousesList({
   warehouses,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
   onLoadMore,
@@ -33,6 +38,7 @@ export function WarehousesList({
   const t = getTranslations('weldstash');
   const ts = getTranslations('common');
   const deleteMut = useDeleteWeldstashWarehouse();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { open: openObjectPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldstash/warehouses');
 
@@ -43,7 +49,12 @@ export function WarehousesList({
   const columns = useMemo(() => buildWarehouseColumns(), []);
 
   const handleDelete = async (warehouse: WeldstashWarehouse) => {
-    if (!confirm(ts.weldstash.warehouses.confirmDelete)) return;
+    const confirmed = await confirm({
+      title: ts.weldstash.warehouses.confirmDelete,
+      confirmLabel: ts.actions.delete,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteMut.mutateAsync(warehouse.id);
       toast.success(ts.weldstash.warehouses.toastDeleted);
@@ -57,6 +68,8 @@ export function WarehousesList({
       <PanelEntityList<WeldstashWarehouse>
         items={warehouses}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         onRowClick={(w) => openObjectPanel({ type: 'warehouse', id: w.id })}
         objectPanel={{ type: 'warehouse' }}
@@ -79,7 +92,7 @@ export function WarehousesList({
             </EmptyStateIllustration>
           ),
           title: ts.weldstash.warehouses.empty,
-          description: ts.weldstash.warehouses.searchPlaceholder,
+          description: ts.weldstash.warehouses.emptyDescription,
           action: {
             label: ts.weldstash.warehouses.newWarehouse,
             onClick: () => setCreateOpen(true),
@@ -95,6 +108,7 @@ export function WarehousesList({
           warehouse={editing}
         />
       )}
+      {confirmDialog}
     </>
   );
 }

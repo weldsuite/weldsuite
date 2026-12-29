@@ -242,6 +242,12 @@ impl AppTool {
         }
     }
 
+    /// Whether it updates a record in place ([`method`](Self::method)).
+    pub(crate) fn updates(&self) -> bool {
+        self.method()
+            .is_some_and(|method| ["PATCH", "PUT"].contains(&method.to_uppercase().as_str()))
+    }
+
     /// The tool as `tools/list` answers it.
     pub(crate) fn definition(&self) -> Value {
         let required = self.required();
@@ -628,14 +634,15 @@ mod tests {
             list["annotations"],
             crate::annotations::read_only("Stock: List items")
         );
-        for (name, kind) in [
-            ("add_item", "storage.create"),
-            ("edit_item", "storage.update"),
+        // An update overwrites what the item held; adding one loses nothing.
+        for (name, kind, destructive) in [
+            ("add_item", "storage.create", false),
+            ("edit_item", "storage.update", true),
         ] {
             let hints =
                 &definition(name, json!({ "type": kind, "collection": "items" }))["annotations"];
             assert_eq!(hints["readOnlyHint"], false, "{name}");
-            assert_eq!(hints["destructiveHint"], false, "{name}");
+            assert_eq!(hints["destructiveHint"], destructive, "{name}");
         }
         let drop = definition(
             "drop_item",

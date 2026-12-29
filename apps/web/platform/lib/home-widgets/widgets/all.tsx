@@ -55,12 +55,14 @@ import { weldboundCampaignsWidget } from './weldbound-campaigns';
 import { weldreachCampaignsWidget } from './weldreach-campaigns';
 import { weldpanelTopPagesWidget } from './weldpanel-top-pages';
 import { weldagentAgentsWidget } from './weldagent-agents';
+// Across apps.
+import { weldsuiteDatesWidget } from './weldsuite-dates';
 
 const emptySchema = z.object({});
 type Empty = z.infer<typeof emptySchema>;
 
-/** Thin wrapper used for widgets that still render their Card with the
- *  hardcoded fixture (no backing endpoint yet). */
+/** Widgets that still draw their Card from a sample (no endpoint behind them
+ *  yet). Disabled: invented people and appointments must not reach Home. */
 function wrap(
   id: WidgetId,
   module: WidgetModule,
@@ -71,11 +73,13 @@ function wrap(
     id, module, icon,
     schema: emptySchema, defaultSettings: {},
     HomeRender: Render, SettingsForm: NoSettingsForm,
+    disabled: true,
   };
 }
 
 export const allWidgets: HomeWidgetDefinition[] = [
   // Wired to real data
+  weldsuiteDatesWidget as unknown as HomeWidgetDefinition,
   weldmailInboxWidget as unknown as HomeWidgetDefinition,
   weldflowMyTasksWidget as unknown as HomeWidgetDefinition,
   weldflowProjectsWidget as unknown as HomeWidgetDefinition,
@@ -117,12 +121,9 @@ export const allWidgets: HomeWidgetDefinition[] = [
   weldpanelTopPagesWidget as unknown as HomeWidgetDefinition,
   weldagentAgentsWidget as unknown as HomeWidgetDefinition,
 
-  // Demo widgets — still render their hardcoded fixture with a "Demo" badge.
-  // Wiring these needs custom backend work (analytics aggregator, slack/discord
-  // feed, chat-activity composer) or substantial date/grouping logic (calendar).
-  // Coming soon: its fixture is a sample "visitors" chart, so it must not reach
-  // Home until a cross-module activity endpoint backs it (TASK-976).
-  { ...wrap('analytics-activity', 'analytics', BarChart3, () => <AnalyticsCard isDemo />), disabled: true } as unknown as HomeWidgetDefinition,
+  // Coming soon: each needs an endpoint that composes its data (activity across
+  // modules, chat activity, the calendar's day and week layouts) (TASK-976, TASK-974).
+  wrap('analytics-activity', 'analytics', BarChart3, () => <AnalyticsCard isDemo />) as unknown as HomeWidgetDefinition,
   wrap('weldchat-activity', 'weldchat', MessageSquare, () => <ChatCard isDemo />) as unknown as HomeWidgetDefinition,
   wrap('weldchat-dms', 'weldchat', MessageCircle, () => <ChatDMsCard isDemo />) as unknown as HomeWidgetDefinition,
   wrap('weldcalendar-week', 'weldcalendar', Calendar, () => <CalendarCard isDemo />) as unknown as HomeWidgetDefinition,

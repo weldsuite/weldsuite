@@ -444,7 +444,7 @@ pub async fn list(master: &PgPool, filter: &AccessFilter<'_>) -> StaffResult<Vec
         .search
         .map(str::trim)
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(weldsuite_kit::contains_pattern);
     let mut filters = Condition::all();
     if let Some(status) = filter.status {
         filters = filters.add(access::Column::Status.eq(status));

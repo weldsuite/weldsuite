@@ -126,7 +126,12 @@
     "empty": "Seol teachtaireacht chun tosú",
     "creditsEmpty": "Tá do spás oibre as creidmheasanna AI. Cuir creidmheasanna leis ar an ngréasán chun leanúint den chomhrá.",
     "aiUnavailable": "Níl AI ar fáil ar an bhfreastalaí seo faoi láthair.",
-    "topUp": "Féach ar chreidmheasanna"
+    "topUp": "Féach ar chreidmheasanna",
+    "report": "Tuairiscigh an freagra seo",
+    "reportMessage": "Faigheann WeldSuite an freagra seo agus an méid a scríobhann tú thíos. Ní sheoltar an chuid eile den chomhrá.",
+    "reportPlaceholder": "Cad atá cearr leis? (roghnach)",
+    "reportSend": "Seol an tuarascáil",
+    "reportSent": "Go raibh maith agat. Féachfaimid ar an bhfreagra seo."
   },
   "visuals": {
     "kinds": {

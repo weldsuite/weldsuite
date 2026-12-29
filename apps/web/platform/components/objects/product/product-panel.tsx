@@ -10,6 +10,7 @@
  * WeldCommerce product list. Elsewhere it is WeldStash's panel, unchanged.
  */
 
+import { StatusBadge } from '@/app/weldcommerce/products/config/product-columns';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
@@ -17,11 +18,11 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { ProductSuppliersSection } from '@/app/weldstash/product-suppliers/components/product-suppliers-section';
 import { ProductVariantsSection } from '@/app/weldcommerce/products/components/product-variants-section';
 import { ProductCategoriesSection } from '@/app/weldcommerce/products/components/product-categories-section';
-import { ProductPricesSection } from '@/app/weldcommerce/products/components/product-prices-section';
+import { ProductPricesSection, usePricesDraft, type PricesDraft } from '@/app/weldcommerce/products/components/product-prices-section';
 import { ProductMarketplacesSection } from '@/app/weldcommerce/products/components/product-marketplaces-section';
 import {
   useWeldstashProduct,
-  useWeldstashStock,
+  useAllWeldstashProductStock,
   useWeldstashMovements,
 } from '@/hooks/queries/use-weldstash-queries';
 import {
@@ -79,7 +80,8 @@ function CommerceTab({
   productId,
   product,
   canEdit,
-}: Readonly<{ tabId: string; productId: string; product: PanelProduct | undefined; canEdit: boolean }>) {
+  pricesDraft,
+}: Readonly<{ tabId: string; productId: string; product: PanelProduct | undefined; canEdit: boolean; pricesDraft: PricesDraft }>) {
   if (tabId === 'variants') {
     return (
       <ProductVariantsSection
@@ -99,6 +101,7 @@ function CommerceTab({
         basePrice={product?.price}
         baseCurrency={product?.currency}
         canEdit={canEdit}
+        draft={pricesDraft}
       />
     );
   }
@@ -118,7 +121,7 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
   const { data, isLoading, error } = useWeldstashProduct(id);
   const product = data?.data;
 
-  const { data: stock } = useWeldstashStock({ limit: 50, productId: id });
+  const { data: stock } = useAllWeldstashProductStock(id);
   const { data: movements } = useWeldstashMovements({ limit: 25, productId: id }, !!product);
 
   const stockRows = stock?.data ?? [];
@@ -128,6 +131,8 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
   const totalOnHand = stockRows.reduce((sum, r) => sum + (r.quantityOnHand ?? 0), 0);
 
   const { showSuppliers, inCommerce, canEditVariants, showCategories } = usePanelAccess();
+  // Here, not in the tab: the tab's section unmounts when another is chosen.
+  const pricesDraft = usePricesDraft();
   const tc = getTranslations('commerce');
   // "Open" leads to the product list of the app the panel was opened in.
   const listApp = inCommerce ? 'weldcommerce' : 'weldstash';
@@ -136,7 +141,7 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const renderTab = (tabId: string) => {
     if (inCommerce && COMMERCE_TABS.has(tabId)) {
-      return <CommerceTab tabId={tabId} productId={id} product={product} canEdit={canEditVariants} />;
+      return <CommerceTab tabId={tabId} productId={id} product={product} canEdit={canEditVariants} pricesDraft={pricesDraft} />;
     }
 
     if (tabId === 'categories' && showCategories) {
@@ -215,12 +220,7 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
       statusBadges={
         product && (
           <>
-            <Badge
-              variant={product.status === 'active' ? 'default' : 'secondary'}
-              className="capitalize"
-            >
-              {product.status}
-            </Badge>
+            <StatusBadge status={product.status} />
             {product.brand && <Badge variant="outline">{product.brand}</Badge>}
             {product.trackInventory === false && (
               <Badge variant="outline">{t.panel.notTracked}</Badge>

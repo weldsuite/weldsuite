@@ -1,6 +1,6 @@
 ---
 title: Dutch VAT and annual reports
-description: Calculate and file the Dutch VAT return and ICP declaration, use the small business scheme, download the XAF audit file and prepare the annual report for the KvK.
+description: Calculate and file the Dutch VAT return and ICP declaration, use the small business schemes and the One-Stop Shop, download the XAF audit file and prepare the annual report for the KvK.
 ---
 
 A Dutch entity gets everything the Belastingdienst and the KvK ask of a small business: the VAT return (BTW-aangifte), the ICP declaration, the XAF audit file and the annual report (jaarrekening). The figures come straight from your books. {% .lead %}
@@ -38,7 +38,7 @@ You manage the rates of each entity under **Settings** → **Apps** → **WeldBo
 
 ## Calculate a VAT return
 
-1. Go to **Reports** → **VAT Returns**.
+1. Go to **Reports** → **VAT returns**.
 2. Click **Calculate new return**.
 3. Choose the **Period type** (**Quarterly**, **Monthly** or **Annual**), the **Year**, and the **Quarter** or **Month**.
 4. Click **Calculate**.
@@ -77,7 +77,7 @@ While a return of a past period is not filed, it shows as **Tax return to file**
 
 A sole trader (eenmanszaak) has two numbers: the VAT ID (btw-id) that goes on invoices, and the omzetbelastingnummer the VAT return is filed under. Digipoort needs the second one. You find it in the letter from the Belastingdienst.
 
-1. Go to **Settings** → **Entities** and open the entity.
+1. Go to **Settings** → **Bookkeeping & payroll** and open the entity.
 2. Under **Tax identifiers**, fill in **Omzetbelastingnummer (sole traders)**.
 3. Click **Save changes**.
 
@@ -91,6 +91,16 @@ File the correction the same way as the return itself: click **File**, or enter 
 
 To keep filed periods from changing by accident, set the **Tax lock date** on the entity. See [Ledger and closing](/weldbooks/ledger#lock-dates).
 
+### Webshop sales missing from a return
+
+Invoices for webshop orders that were booked from 21 November 2026 until WeldBooks was corrected can be missing from the VAT return, although they are in your ledger. Sales to businesses in other EU countries can be missing from box 3b and the ICP declaration too. **Reports** → **VAT returns** then shows **Webshop sales missing from your VAT return**.
+
+1. If you filed one of these periods outside WeldBooks, first set the **Tax lock date** on the entity to the end of that period.
+2. Click **Add to the VAT return** and confirm. Each invoice or credit note goes into the period it is dated in. Your ledger stays the same. An invoice to an EU business without a VAT number gets the number the customer ordered with.
+3. If you had already calculated the return of such a period, open it and click **Recalculate** in the **More actions** menu. For an ICP declaration, click **Calculate ICP** again.
+
+WeldBooks does not change periods that are filed or locked. A sale to an EU business is also left out when the ICP declaration of its period is filed. It lists those documents below the message, so you can check whether the Belastingdienst needs a correction.
+
 ### Delete a return
 
 A return that is not filed can be removed with **Delete** in the **More actions** menu. Only the calculation goes: your bookkeeping stays as it is, and you can calculate the period again.
@@ -101,11 +111,13 @@ A return that is not filed can be removed with **Delete** in the **More actions*
 
 When you made 0%-rated supplies to businesses in other EU countries, you also file the ICP declaration (EC sales list).
 
-1. On **Reports** → **VAT Returns**, find **EC sales list (ICP)**.
+1. On **Reports** → **VAT returns**, find **EC sales list (ICP)**.
 2. Click **Calculate ICP** and choose the period.
 3. Check the customers and their totals.
 
 Customers without a VAT number are left out, and WeldBooks tells you how many. Add their VAT number to the contact and calculate again.
+
+Sales from your webshop to businesses in other EU countries are included too. WeldBooks uses the VAT number the customer ordered with, so you don't have to add it to the contact.
 
 When your WeldSuite files through Digipoort, click **File** next to the declaration, and **Check status** later. Otherwise, enter the figures in Mijn Belastingdienst Zakelijk yourself. An ICP declaration that is not filed can be deleted.
 
@@ -115,10 +127,78 @@ When your WeldSuite files through Digipoort, click **File** next to the declarat
 
 If your business uses the small business scheme (kleineondernemersregeling):
 
-1. Go to **Settings** → **Entities**, on the **Accounting** tab.
-2. Turn on **Small business scheme** for the entity.
+1. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
+2. Under **Small business scheme (KOR)**, turn on **This business uses the KOR**.
+3. Enter the **Start date** from the letter of the Belastingdienst and click **Save**.
 
-While it is on, no VAT is charged, invoices carry the exemption wording, and no VAT return is due. Turn it off when you leave the scheme: normal VAT rules apply again from then on.
+You can also switch the scheme on or off as of today with the **KOR** switch in the list of entities.
+
+While the scheme is on:
+
+- New invoices carry no VAT, whatever rate the product, template or hours came with. The exemption note is printed on the invoice, also on the PDF you e-mail.
+- The VAT on your purchases is part of the cost.
+- You don't calculate a VAT return, and **VAT returns** says so. A period that is only partly under the scheme still has one.
+
+A credit note for an invoice from before the scheme keeps its VAT.
+
+### The turnover limit
+
+The scheme has a turnover limit of €20,000 per calendar year. The same card shows this year's turnover against it. The turnover comes from the invoices and credit notes booked in WeldBooks, without VAT. Sales you keep elsewhere count too, and the sale of business assets does not, so correct for those yourself. If the limit changes, or another one applies to you, enter it under **Turnover limit per calendar year**.
+
+From 80% of the limit on, WeldBooks warns you on the card and on new invoices. The KOR ends with the invoice that passes the limit, so that invoice already carries VAT. The invoice form tells you when it happens: click **Charge VAT from** (the invoice date), choose the VAT rate of each line, and save. WeldBooks does not end the scheme by itself, and does not tell the Belastingdienst: report it there yourself.
+
+---
+
+## Small business scheme in other EU countries (EU-KOR)
+
+With the EU-KOR you charge no VAT to consumers in the EU countries you registered for, as long as your turnover stays below each country's own limit and below €100,000 per calendar year in the whole EU. Every quarter you report your turnover per country to the Belastingdienst.
+
+1. Register for the EU-KOR with the Belastingdienst.
+2. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
+3. Under **Small business scheme in other EU countries (EU-KOR)**, enter the **Start date**.
+4. Choose each country under **Add a country**, and enter its **Turnover limit** in euros. WeldBooks does not know these limits: they differ per country and can change.
+5. Click **Save**.
+
+From the start date, new invoices to customers without a VAT number in those countries start without VAT. The same card shows this year's turnover in the whole EU and per country, and warns from 80% of a limit on. Sales to consumers in other EU countries count as Dutch turnover until they pass €10,000 in a year. When you pass €100,000, the scheme ends at once: sign off with the Belastingdienst and enter the date under **Ended on**.
+
+To send the quarterly statement, go to **Reports** → **VAT returns** → **EU-KOR turnover statement**, choose the quarter, and copy the turnover per country to the form of the Belastingdienst. It is due on the last day of the month after the quarter, also without turnover. It stays under **Important dates** on your home page until you click **Mark as filed**.
+
+{% figure src="/images/help/weldbooks-eu-kor-statement.png" alt="The EU-KOR turnover statement of a quarter, with turnover for the Netherlands, Germany and France" caption="Turnover without VAT per country, ready to copy." /%}
+
+---
+
+## One-Stop Shop (OSS) for sales to consumers in the EU
+
+Goods you send to consumers in other EU countries, and digital services you sell them, take the VAT of the customer's country once these sales are over €10,000 per calendar year for all countries together. Below that you charge Dutch VAT, unless you chose to register for the OSS (Unieregeling) earlier. With the OSS you declare the VAT of all those countries in one return per quarter, with the Belastingdienst.
+
+### Set up the OSS
+
+1. Register for the OSS with the Belastingdienst.
+2. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **Registrations** tab. Add an **EU One-Stop Shop (OSS) number** with the date it starts on.
+
+From that date, an invoice to a customer without a VAT number in another EU country starts with the VAT rate of that country. The **Tax rate** list of each line has the rates of the country, for goods and for services. Choose your own Dutch rate for a service that is not digital, such as an hour of advice: that keeps Dutch VAT.
+
+### The €10,000 threshold
+
+Without an OSS registration, **Reports** → **VAT returns** → **OSS return** shows this year's sales to consumers in other EU countries against the threshold. WeldBooks counts booked invoices to customers without a VAT number, without VAT. It counts every line, also services that the law leaves out, so the figure can be higher than what counts for you.
+
+The invoice form warns you from 80% of the threshold on, and when an invoice passes it. You can still send the invoice.
+
+### The OSS return
+
+1. Go to **Reports** → **VAT returns** and click **OSS return**.
+2. Choose the **Quarter**. The page opens on the last quarter that ended.
+3. Check the turnover and VAT per country and rate, and click **Copy** to take the figures with you.
+4. Enter them in the OSS return in Mijn Belastingdienst Zakelijk, and pay.
+5. Click **Mark as filed**.
+
+{% figure src="/images/help/weldbooks-oss-return.png" alt="The OSS return of a quarter, with turnover and VAT for Belgium, France and Germany and a change to an earlier quarter" caption="Turnover and VAT per country and rate, with changes to earlier quarters apart." /%}
+
+The return is due on the last day of the month after the quarter, also when there is nothing to declare. Until you mark it as filed, it is listed under **Important dates** on your home page. WeldBooks does not send the return itself.
+
+Credit notes and write-offs of sales from an earlier quarter are listed under **Changes to earlier quarters**, per country and quarter, because the return asks for them apart. These sales are not in your regular VAT return.
+
+Sales in another currency are converted at the rate of the invoice, while the return asks for the ECB rate of the last day of the quarter. The page tells you when that applies.
 
 ---
 
@@ -132,7 +212,7 @@ When a customer won't pay, use **Mark as uncollectible** on the invoice. The VAT
 
 The Belastingdienst asks for an XAF 4.0 audit file during an audit. It is also a handy way to hand your books to an accountant who uses other software.
 
-1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+1. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
 2. Under **Auditfile (XAF 4.0)**, choose the year.
 3. Click **Download auditfile**.
 

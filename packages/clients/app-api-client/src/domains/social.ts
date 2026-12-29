@@ -39,15 +39,32 @@ export interface SocialAccount {
   platformAccountId: string;
   name: string;
   username?: string | null;
+  profileUrl?: string | null;
   avatarUrl?: string | null;
   status: 'active' | 'inactive' | 'expired' | 'error' | 'pending_reauth';
   postpeerIntegrationId?: string | null;
   postpeerProfileId?: string | null;
   followerCount?: number | null;
   isDefault?: boolean | null;
+  /** `connectedAt`: since when WeldSocial publishes to it; absent for one added by hand. */
+  metadata?: { connectedAt?: string } | null;
   lastSyncAt?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** WeldSuite's app at a network company, on an install that has it. */
+export interface SocialApp {
+  id: 'meta' | 'linkedin';
+  platforms: SocialPlatform[];
+}
+
+/** An account to plan posts for; nothing is connected to its network. */
+export interface CreateSocialAccount {
+  platform: SocialPlatform;
+  name: string;
+  username?: string;
+  profileUrl?: string;
 }
 
 export interface SocialPost {
@@ -58,10 +75,13 @@ export interface SocialPost {
   status: SocialPostStatus;
   targetAccountIds: string[];
   platformContent?: SocialPlatformContent[] | null;
+  /** Why it wasn't published: a code (`social.publishing.publishErrors`) or the network's words. */
+  lastPublishError?: string | null;
   mediaIds?: string[] | null;
   scheduledAt?: string | null;
   publishedAt?: string | null;
   timezone?: string | null;
+  approvedAt?: string | null;
   campaignId?: string | null;
   postpeerPostId?: string | null;
   labels?: string[] | null;
@@ -156,8 +176,19 @@ export function createSocialApi(api: ClientApi) {
       get(id: string): Promise<DataResponse<SocialAccount>> {
         return api.get<DataResponse<SocialAccount>>(`/social-accounts/${id}`);
       },
+      create(data: CreateSocialAccount): Promise<DataResponse<{ id: string }>> {
+        return api.post<DataResponse<{ id: string }>>('/social-accounts', data);
+      },
       remove(id: string): Promise<void> {
         return api.delete<void>(`/social-accounts/${id}`);
+      },
+      /** The networks accounts can be connected at; empty where accounts are only for planning. */
+      apps(): Promise<DataResponse<SocialApp[]>> {
+        return api.get<DataResponse<SocialApp[]>>('/social-accounts/apps');
+      },
+      /** Where the member gives WeldSocial access; the network sends them back to the accounts page. */
+      connect(app: SocialApp['id']): Promise<DataResponse<{ url: string }>> {
+        return api.post<DataResponse<{ url: string }>>(`/social-accounts/connect/${app}`, {});
       },
     },
 
@@ -177,6 +208,10 @@ export function createSocialApi(api: ClientApi) {
       },
       remove(id: string): Promise<void> {
         return api.delete<void>(`/social-posts/${id}`);
+      },
+      /** Publish now, or try a failed post again: it goes out within a minute. */
+      publish(id: string): Promise<DataResponse<{ id: string; status: SocialPostStatus }>> {
+        return api.post<DataResponse<{ id: string; status: SocialPostStatus }>>(`/social-posts/${id}/publish`, {});
       },
     },
 

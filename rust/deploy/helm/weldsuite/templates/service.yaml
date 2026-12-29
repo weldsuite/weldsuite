@@ -1,3 +1,17 @@
+{{- with .Values.config.host.forwarding }}
+{{- if .enabled }}
+{{- if not .addresses }}
+{{- fail "config.host.forwarding.enabled needs config.host.forwarding.addresses (the ingress load balancer's public addresses, which WeldHost writes into the forwarded domains' zones)" }}
+{{- end }}
+{{- $taken := list 8080 }}
+{{- if $.Values.metrics.enabled }}{{- $taken = append $taken (int $.Values.metrics.port) }}{{- end }}
+{{- if include "weldsuite.restate.ingressUrl" $ }}{{- $taken = append $taken (int $.Values.config.jobs.port) }}{{- end }}
+{{- if $.Values.storefront.enabled }}{{- $taken = append $taken (int $.Values.storefront.edgePort) }}{{- end }}
+{{- if has (int .port) $taken }}
+{{- fail (printf "config.host.forwarding.port %v is taken by another of the server's ports" .port) }}
+{{- end }}
+{{- end }}
+{{- end }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -17,6 +31,13 @@ spec:
       targetPort: storefront
       protocol: TCP
       name: storefront
+    {{- end }}
+    {{- if eq (include "weldsuite.domainForwarding.enabled" .) "true" }}
+    {{- /* WeldHost's redirect service: the Ingresses the server makes per forwarded host name this port. */}}
+    - port: {{ .Values.config.host.forwarding.port }}
+      targetPort: forward
+      protocol: TCP
+      name: forward
     {{- end }}
     {{- /* For a ServiceMonitor; the Ingress names port http only. */}}
     {{- with include "weldsuite.metricsServicePort" . }}{{ . | nindent 4 }}{{- end }}

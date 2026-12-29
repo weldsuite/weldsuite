@@ -1,19 +1,24 @@
 import { useState, useMemo } from 'react';
-import { Boxes } from 'lucide-react';
+import { Boxes, X } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { PanelEntityList } from '@/components/panel-entity-list';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
 import type { WeldstashStockRow } from '@weldsuite/core-api-client/schemas/weldstash';
 import { getTranslations } from '@/lib/i18n';
-import { useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import { useAllWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
 import { buildStockColumns } from '../config/stock-columns';
 import { AdjustStockDialog } from './adjust-stock-dialog';
 
 interface StockListProps {
   stock: WeldstashStockRow[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
+  /** Set while only low-stock items are listed: the toolbar says so and offers to stop. */
+  onClearLowStock?: () => void;
   onLoadMore?: () => void;
   hasMore?: boolean;
   isFetchingMore?: boolean;
@@ -22,8 +27,11 @@ interface StockListProps {
 export function StockList({
   stock,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
+  onClearLowStock,
   onLoadMore,
   hasMore,
   isFetchingMore,
@@ -35,7 +43,7 @@ export function StockList({
   const [adjustOpen, setAdjustOpen] = useState(false);
 
   // Stock in a warehouse managed in Odoo is read-only here; its rows say so.
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
+  const warehouses = useAllWeldstashWarehouses();
   const warehouseRows = warehouses.data?.data;
   const columns = useMemo(
     () => buildStockColumns(new Set((warehouseRows ?? []).filter((w) => w.managedByConnectionId).map((w) => w.id))),
@@ -47,6 +55,8 @@ export function StockList({
       <PanelEntityList<WeldstashStockRow>
         items={stock}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         // A stock row's subject is its product, so that's what opens.
         onRowClick={(row) => openObjectPanel({ type: 'product', id: row.productId })}
@@ -57,6 +67,14 @@ export function StockList({
         searchQuery={search}
         onSearchChange={onSearchChange}
         searchPlaceholder={t.weldstash.stock.searchPlaceholder}
+        leftActionButtons={
+          onClearLowStock ? (
+            <Button type="button" variant="secondary" size="sm" className="h-8" aria-label={`${t.weldstash.stock.lowStockFilter}: ${t.weldstash.stock.clearLowStockFilter}`} onClick={onClearLowStock}>
+              {t.weldstash.stock.lowStockFilter}
+              <X className="size-3.5" aria-hidden="true" />
+            </Button>
+          ) : undefined
+        }
         createButton={{ label: t.weldstash.stock.adjustTitle, onClick: () => setAdjustOpen(true) }}
         hasMore={hasMore}
         isLoadingMore={isFetchingMore}
@@ -67,13 +85,16 @@ export function StockList({
               <Boxes className="h-10 w-10 text-muted-foreground/60" strokeWidth={1.5} />
             </EmptyStateIllustration>
           ),
-          title: t.weldstash.stock.empty,
+          title: onClearLowStock ? t.weldstash.stock.lowStockEmpty : t.weldstash.stock.empty,
           description: t.weldstash.stock.readOnlyHint,
-          action: { label: t.weldstash.stock.adjustTitle, onClick: () => setAdjustOpen(true) },
+          action: onClearLowStock
+            ? { label: t.weldstash.stock.clearLowStockFilter, onClick: onClearLowStock }
+            : { label: t.weldstash.stock.adjustTitle, onClick: () => setAdjustOpen(true) },
         }}
       />
 
-      <AdjustStockDialog open={adjustOpen} onOpenChange={setAdjustOpen} />
+      {/* Mounted per opening, so a cancelled entry is never still in it. */}
+      {adjustOpen && <AdjustStockDialog open onOpenChange={setAdjustOpen} />}
     </>
   );
 }

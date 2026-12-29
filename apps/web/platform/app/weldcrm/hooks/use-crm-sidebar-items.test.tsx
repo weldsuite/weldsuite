@@ -27,12 +27,14 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   createPipeline: vi.fn(),
+  openSignals: 0,
   createListDialogProps: [] as Record<string, unknown>[],
 }));
 
 vi.mock('sonner', () => ({ toast: mocks.toast }));
 vi.mock('@/hooks/use-is-app-installed', () => ({ useIsAppInstalled: () => true }));
-vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock('@/hooks/queries/use-crm-signals-queries', () => ({ useCrmSignalsCount: () => mocks.openSignals }));
+vi.mock('@/lib/router', () => ({ usePathname: () => '/weldcrm/people', useRouter: () => ({ push: mocks.push }) }));
 // Stable references: the hook re-runs its fetch effects when these change.
 vi.mock('@/lib/api/use-app-api', () => {
   const client = { get: mocks.get, post: mocks.post };
@@ -132,6 +134,27 @@ describe('CRM sidebar pipelines (TASK-1087)', () => {
   it('lists pipelines oldest first even when the API sends them newest first', async () => {
     const { result } = await renderSidebar();
     expect(pipelineMenu(result).items.map((item) => item.title)).toEqual(['Sales E2E', 'QA Verify Pipeline']);
+  });
+
+  it('puts the open signals on the Inbox item, up to 99', async () => {
+    const { result, rerender } = await renderSidebar();
+    const icon = Target;
+    const groups = [{ group: 'General', items: [{ title: 'Inbox', href: '/weldcrm/inbox', icon }, { title: 'People', href: '/weldcrm/people', icon }] }];
+    expect(result.current.adjust(groups)).toBe(groups);
+    mocks.openSignals = 120;
+    rerender();
+    const [inbox, people] = result.current.adjust(groups)[0]!.items;
+    mocks.openSignals = 0;
+    expect(inbox).toMatchObject({ badge: '99+', badgeLabel: 'Signals to follow up: 120' });
+    expect(people!.badge).toBeUndefined();
+  });
+
+  it('starts a new list on people when it is made from the people', async () => {
+    const { result } = await renderSidebar();
+    const lists = result.current.menuGroups.find((group) => group.onAdd && !group.items.some((item) => item.href?.includes('/pipeline/')))!;
+    act(() => lists.onAdd!());
+    render(<>{result.current.dialogs}</>);
+    expect(mocks.createListDialogProps.find((props) => props.open)).toMatchObject({ defaultKind: 'person', showKindSelector: true });
   });
 
   it('says "Pipeline created", not "Deal created", when a pipeline is created', async () => {

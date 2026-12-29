@@ -1,6 +1,6 @@
 //! The web report's statements of the compiler's SQL corpus over the
 //! fixture in memory: planned and run in the engine's own session (its
-//! rules, the JSON functions, read-only SQL), the five tables registered as
+//! rules, the JSON functions, read-only SQL), the six tables registered as
 //! `MemTable`s with the tables' Arrow schemas. No catalog and no Iceberg, so
 //! it needs no Postgres and runs everywhere; `corpus.rs` runs every
 //! statement over the Iceberg tables. `PANEL_SQL_CORPUS_FILTER` picks other
@@ -12,7 +12,11 @@ use std::sync::Arc;
 use datafusion::catalog::{MemorySchemaProvider, SchemaProvider};
 use datafusion::datasource::MemTable;
 use iceberg::arrow::schema_to_arrow_schema;
-use serde_json::Value;
+use serde_json::{Value, json};
+use weldsuite_panel_domain::query::PanelQueryContext;
+use weldsuite_panel_domain::query::person_usage::{person_usage_queries, person_usage_range};
+use weldsuite_panel_domain::query::time::bucket_label;
+use weldsuite_panel_domain::schemas::Interval;
 
 use super::corpus::{corpus_path, statements};
 use super::fixture::fixture;
@@ -188,4 +192,63 @@ async fn the_combined_breakdowns_match_one_statement_per_panel() {
         got.sort_by_key(key);
         assert_eq!(got, want, "dimension {i}: {expr}");
     }
+}
+
+/// The WeldCRM person's usage statements count what one identified user did:
+/// their anonymous events too, nobody else's, and not what the script sends
+/// by itself, in days of the viewer's time zone.
+#[tokio::test]
+async fn a_persons_usage_counts_their_own_activity_per_day() {
+    let engine = engine();
+    let tables = tables();
+    let ctx = PanelQueryContext {
+        workspace_id: "ws_1".to_owned(),
+        project_id: "pnp_1".to_owned(),
+        retention_days: 365.0,
+        has_identified_users: true,
+        // 2026-11-04T12:00:00Z
+        now: Some(1_793_793_600_000),
+        ..PanelQueryContext::default()
+    };
+    // 14 hours east: events of 10:00 UTC fall on the next day.
+    let range = person_usage_range(&ctx, "Pacific/Kiritimati").expect("a range");
+    let mut answers = Vec::new();
+    for query in person_usage_queries(&ctx, &range, "u-1").expect("the statements") {
+        let rows = engine
+            .query_over(tables.clone(), &query.sql)
+            .await
+            .unwrap_or_else(|error| panic!("{}: {error}", query.name))
+            .json_rows()
+            .expect("rows");
+        answers.push(rows);
+    }
+    let days: Vec<(String, i64)> = answers[0]
+        .iter()
+        .map(|row| {
+            (
+                bucket_label(row.get("day"), Interval::Day),
+                row["n"].as_i64().expect("a count"),
+            )
+        })
+        .collect();
+    let day = |day: &str| (day.to_owned(), 5);
+    assert_eq!(
+        days,
+        [day("2026-11-02"), day("2026-11-03"), day("2026-11-04")]
+    );
+    assert_eq!(answers[1], [json!({ "n": 15, "sessions": 3 })]);
+    assert_eq!(
+        answers[2],
+        [
+            json!({ "name": "/", "n": 3 }),
+            json!({ "name": "/pricing", "n": 3 })
+        ]
+    );
+    assert_eq!(
+        answers[3],
+        [
+            json!({ "name": "purchase", "n": 3 }),
+            json!({ "name": "signup", "n": 3 })
+        ]
+    );
 }

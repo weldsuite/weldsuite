@@ -283,7 +283,7 @@ async fn list(caller: Caller) -> Response {
             };
             use received::Column;
             let status = q.present("status").map(str::to_owned);
-            let term = q.present("search").map(|s| format!("%{s}%"));
+            let term = q.present("search").map(weldsuite_kit::contains_pattern);
             let mut find = received::Entity::find().filter(Column::EntityId.eq(&entity_id));
             if let Some(status) = status {
                 find = find.filter(Column::Status.eq(status));
@@ -291,10 +291,10 @@ async fn list(caller: Caller) -> Response {
             if let Some(term) = term {
                 find = find.filter(
                     Condition::any()
-                        .add(Column::IssuerName.like(&term))
-                        .add(Column::Number.like(&term))
-                        .add(Column::AccessKey.like(&term))
-                        .add(Column::IssuerTaxId.like(&term)),
+                        .add(Column::IssuerName.ilike(&term))
+                        .add(Column::Number.ilike(&term))
+                        .add(Column::AccessKey.ilike(&term))
+                        .add(Column::IssuerTaxId.ilike(&term)),
                 );
             }
             let db = orm(&caller.db);
@@ -1357,12 +1357,16 @@ async fn bill_from_received(
         })
         .collect();
 
-    BILLS.insert_raw(db, BILLS.values(&bill)).await?;
+    let mut tx = db.begin().await.map_err(Refusal::from)?;
+    BILLS.insert_raw(&mut *tx, BILLS.values(&bill)).await?;
     for record in &item_records {
         if let Value::Object(props) = record {
-            BILL_ITEMS.insert_raw(db, BILL_ITEMS.values(props)).await?;
+            BILL_ITEMS
+                .insert_raw(&mut *tx, BILL_ITEMS.values(props))
+                .await?;
         }
     }
+    tx.commit().await.map_err(Refusal::from)?;
     let role = contact_role.unwrap_or_else(|| "none".into());
     if role == "none" || role == "customer" {
         parties::Entity::update_many()

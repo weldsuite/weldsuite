@@ -10,7 +10,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2, Search } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Input } from '@weldsuite/ui/components/input';
@@ -46,7 +47,7 @@ export default function DeskAssignmentSettingsPage() {
   const t = getTranslations('deskInbox2');
   const ta = t.assignment;
   const canEdit = useCan('welddesk:settings:update');
-  const { data: settings, isLoading } = useDeskAssignment();
+  const { data: settings, isLoading, isError, refetch } = useDeskAssignment();
   const { data: members = [], isLoading: membersLoading } = useDeskWorkspaceMembers();
   const update = useUpdateDeskAssignment();
   const setAway = useSetDeskAway();
@@ -78,6 +79,8 @@ export default function DeskAssignmentSettingsPage() {
     const list = members.filter((m) => m.status?.toUpperCase() !== 'REMOVED');
     return q ? list.filter((m) => `${m.name} ${m.email}`.toLowerCase().includes(q)) : list;
   }, [members, query]);
+
+  if (isError && !settings) return <ErrorState onRetry={() => void refetch()} />;
 
   if (isLoading || !settings || !draft) {
     return (
@@ -133,7 +136,7 @@ export default function DeskAssignmentSettingsPage() {
           <p className="text-sm text-muted-foreground">{ta.description}</p>
         </div>
         {canEdit && (
-          <FloatingSaveBar
+          <SettingsSaveBar
             dirty={dirty}
             saving={update.isPending}
             onSave={() => void save()}

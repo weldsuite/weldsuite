@@ -5,8 +5,8 @@
  */
 
 import { PARA } from '@weldsuite/docs-engine';
-import type { ElementNode, NewElement } from '@weldsuite/slides-engine';
-import { textStoryId } from '@weldsuite/slides-engine';
+import type { CopiedElements, ElementNode } from '@weldsuite/slides-engine';
+import { copyElements, textStoryId } from '@weldsuite/slides-engine';
 import { newTextBox, plainContent } from './shapes';
 import type { SlidesController } from './slides-controller';
 
@@ -15,14 +15,9 @@ export const CLIP_TYPE = 'application/x-weldslides+json';
 /** Offset of each paste from the place it was copied, so pastes do not hide one another. */
 const PASTE_OFFSET = 12;
 
-interface Clip {
-  v: 1;
-  elements: NewElement[];
-}
-
-/** Elements that can be pasted into another deck: not groups (their members are separate), tables or elements tied to others. */
-function copyable(el: ElementNode): boolean {
-  return el.type !== 'group' && el.type !== 'table' && !el.parent;
+/** `v: 2`: whole elements with their ids, so groups keep their contents and tables their cells. */
+interface Clip extends CopiedElements {
+  v: 2;
 }
 
 /**
@@ -38,60 +33,70 @@ export function rememberClip(json: string): void {
 
 /** Pastes what was last copied in this editor, moved a little more each time; false when there is nothing. */
 export function pasteRemembered(ctl: SlidesController): boolean {
-  const elements = lastClip ? parseClip(lastClip.json) : null;
-  if (!lastClip || !elements) return false;
+  const slides = lastClip ? parseSlides(lastClip.json) : null;
+  if (slides) return ctl.pasteSlides(slides);
+  const copied = lastClip ? parseClip(lastClip.json) : null;
+  if (!lastClip || !copied) return false;
   lastClip.times++;
-  pasteElements(ctl, elements, lastClip.times);
+  pasteCopied(ctl, copied, lastClip.times);
   return true;
 }
 
 /** The selection as clipboard data; null when there is nothing to copy. */
 export function copySelection(ctl: SlidesController): { json: string; text: string } | null {
-  const els = ctl.selectedElements().filter(copyable);
-  if (!els.length) return null;
-  const elements: NewElement[] = [];
-  const texts: string[] = [];
-  for (const el of els) {
-    // A paste places the copy afresh: no id, place in the tree, group or connector ends.
-    const next: NewElement & Partial<Pick<ElementNode, 'id' | 'kind' | 'owner' | 'order'>> = structuredClone(el);
-    delete next.id;
-    delete next.kind;
-    delete next.owner;
-    delete next.order;
-    delete next.parent;
-    delete next.start;
-    delete next.end;
-    const story = ctl.p.text.stories.get(textStoryId(el.id));
-    if (story && el.type === 'shape') {
-      next.text = ctl.p.text.extract(textStoryId(el.id), 0, story.length);
-      const plain = ctl.storyText(textStoryId(el.id)).trim();
-      if (plain) texts.push(plain);
-    }
-    elements.push(next);
-  }
-  const clip: Clip = { v: 1, elements };
+  const copied = copyElements(ctl.p, ctl.selected);
+  if (!copied.elements.length) return null;
+  const texts = copied.elements
+    .filter((el) => el.type === 'shape')
+    .map((el) => ctl.storyText(textStoryId(el.id)).trim())
+    .filter(Boolean);
+  const clip: Clip = { v: 2, ...copied };
   return { json: JSON.stringify(clip), text: texts.join('\n\n') };
 }
 
+/** The slides selected in the list as clipboard data: they are named by id, and pasted as copies into the same deck. */
+export function copySlides(ctl: SlidesController): string {
+  return JSON.stringify({ v: 2, slides: ctl.selectedSlides });
+}
+
+/** The slides copied to the clipboard, or null when it holds something else. */
+export function parseSlides(json: string): string[] | null {
+  try {
+    const value = JSON.parse(json) as { v?: unknown; slides?: unknown };
+    if (value?.v !== 2 || !Array.isArray(value.slides)) return null;
+    const ids = value.slides.filter((id): id is string => typeof id === 'string');
+    return ids.length ? ids : null;
+  } catch {
+    return null;
+  }
+}
+
+function isElement(value: unknown): value is ElementNode {
+  if (!value || typeof value !== 'object') return false;
+  const el = value as Partial<ElementNode>;
+  return typeof el.id === 'string' && typeof el.type === 'string' && [el.x, el.y, el.w, el.h].every((n) => typeof n === 'number' && Number.isFinite(n));
+}
+
 /** Reads elements from clipboard JSON, or null when it is not one of ours or is malformed. */
-export function parseClip(json: string): NewElement[] | null {
+export function parseClip(json: string): CopiedElements | null {
   try {
     const value = JSON.parse(json) as Partial<Clip>;
-    if (value?.v !== 1 || !Array.isArray(value.elements)) return null;
-    const elements = value.elements.filter((e): e is NewElement => !!e && typeof e === 'object' && typeof (e as NewElement).type === 'string' && typeof (e as NewElement).w === 'number');
-    return elements.length ? elements.slice(0, 200) : null;
+    if (value?.v !== 2 || !Array.isArray(value.elements)) return null;
+    const text = value.text && typeof value.text === 'object' ? value.text : {};
+    // A table without its cells is not one the deck takes.
+    const elements = value.elements.filter(isElement).filter((el) => el.type !== 'table' || !!text[textStoryId(el.id)]);
+    return elements.length ? { elements, text } : null;
   } catch {
     return null;
   }
 }
 
 /** Pastes elements from the clipboard: moved a little each time, then selected. */
-export function pasteElements(ctl: SlidesController, elements: NewElement[], times: number): void {
+export function pasteCopied(ctl: SlidesController, copied: CopiedElements, times: number): void {
   const shift = PASTE_OFFSET * Math.max(1, times);
   const maxX = ctl.p.props.width - 16;
   const maxY = ctl.p.props.height - 16;
-  const moved = elements.map((el) => ({ ...el, x: Math.min(el.x + shift, maxX), y: Math.min(el.y + shift, maxY) }));
-  ctl.insert(moved);
+  ctl.paste(copied, (el) => ({ dx: Math.min(el.x + shift, maxX) - el.x, dy: Math.min(el.y + shift, maxY) - el.y }));
 }
 
 /** Plain text pasted outside a text box becomes a text box in the middle of the slide. */

@@ -236,6 +236,33 @@ export function FlowProjectSprintAnalyticsBodySkeleton() {
   );
 }
 
+/** The flow report's content (`.../analytics/flow`), under its toolbar: KPI tiles and the two charts. */
+export function FlowProjectFlowReportBodySkeleton() {
+  return (
+    <ScreenSkeleton className="gap-4">
+      <KpiGridSkeleton count={4} />
+      <SectionCardSkeleton>
+        <ChartSkeleton variant="block" height={256} />
+      </SectionCardSkeleton>
+      <SectionCardSkeleton>
+        <ChartSkeleton variant="block" height={288} />
+      </SectionCardSkeleton>
+    </ScreenSkeleton>
+  );
+}
+
+/** The flow report (`.../analytics/flow`): the toolbar, then its content. */
+export function FlowProjectFlowReportSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <ToolbarSkeleton filters={2} create={false} search={false} />
+      <div className="px-3 pt-4 md:px-4">
+        <FlowProjectFlowReportBodySkeleton />
+      </div>
+    </ScreenSkeleton>
+  );
+}
+
 /** Sprint analytics (`.../analytics/sprints`): the toolbar, then its content. */
 export function FlowProjectSprintAnalyticsSkeleton() {
   return (
@@ -244,6 +271,27 @@ export function FlowProjectSprintAnalyticsSkeleton() {
       <div className="pt-4">
         <FlowProjectSprintAnalyticsBodySkeleton />
       </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** Releases (`.../tasks/releases`): the toolbar and the list. */
+export function FlowProjectReleasesSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <ToolbarSkeleton filters={0} leading={<Skeleton className="h-8 w-52" />} />
+      <TableSkeleton columns={5} avatar={false} rows={6} />
+    </ScreenSkeleton>
+  );
+}
+
+/** A release (`.../tasks/releases/$releaseId`): a record header with back, progress tiles and its items. */
+export function FlowProjectReleaseSkeleton() {
+  return (
+    <ScreenSkeleton className="space-y-6 p-3 md:p-4">
+      <DetailHeaderSkeleton back badges={1} actions={2} />
+      <KpiGridSkeleton count={3} className="lg:grid-cols-3" />
+      <SectionCardSkeleton lines={5} />
     </ScreenSkeleton>
   );
 }

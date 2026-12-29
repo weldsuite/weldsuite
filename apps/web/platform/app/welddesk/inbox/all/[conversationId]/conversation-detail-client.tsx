@@ -47,7 +47,7 @@ import { CannedResponsePicker } from '@/components/welddesk/canned-response-pick
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { buildSavedReplyVariables } from '@/app/welddesk/lib/saved-reply-variables';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
 /** Flat (non-`{ data }`-wrapped) response from `/storage/generate-upload-url`. */
@@ -616,7 +616,7 @@ function MessageTimestamp({ message, senderKind }: Readonly<{ message: Conversat
   return (
     <>
       <span className={cn("text-[11px]", TIMESTAMP_CLASS[senderKind])}>
-        {format(new Date(message.createdAt || new Date()), 'h:mm a')}
+        {formatLocalized(new Date(message.createdAt || new Date()), 'p')}
       </span>
       {senderKind === 'agent' && (
         <CheckCheck className="w-4 h-4 text-gray-700" />
@@ -784,7 +784,7 @@ function ClosedConversationFooter({
           <span className="text-sm text-gray-600 dark:text-muted-foreground">
             {review.content || ti.noComment}
           </span>
-          <span className="text-xs text-gray-400 ml-auto flex-shrink-0">
+          <span className="text-xs text-muted-foreground ml-auto flex-shrink-0">
             {review.reviewerName}
           </span>
         </div>
@@ -1871,7 +1871,7 @@ export default function ConversationDetailClient({
                 {/* Date Divider */}
                 <div className="flex items-center justify-center mb-6">
                   <div className="h-px flex-1 bg-gray-200 dark:bg-accent" />
-                  <span className="px-3 text-[11px] font-medium text-gray-400 dark:text-muted-foreground uppercase tracking-wider">
+                  <span className="px-3 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                     {getThreadStartDate(messages, conversation)}
                   </span>
                   <div className="h-px flex-1 bg-gray-200 dark:bg-accent" />

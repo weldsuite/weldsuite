@@ -1,4 +1,4 @@
-// WeldMeet: the New Meeting home with the next meetings, and the Upcoming list
+// WeldMeet: the New meeting home with the next meetings, and the Upcoming list
 // (weldmeet/index.md). The meeting itself needs a live LiveKit room, so it is
 // not captured; weldsuite.eu has no recordings or transcripts, so no meeting
 // here has one.
@@ -111,7 +111,7 @@ export const history = [
   ran(30, 'Workshop prep', people.emma, [people.alex, people.mateo, people.sofia], at(-10, 11, 0), 33),
 ]
 
-const mockRoutes = fixtures([
+export const mockRoutes = fixtures([
   [/^GET \/api\/meetings\/upcoming$/, () => ({ data: upcoming.slice(0, 3) })],
   [/^GET \/api\/meetings\/recordings$/, () => ({ data: [] })],
   [/^GET \/api\/meetings$/, ({ url }) => list(url.searchParams.get('view') === 'history' ? history : upcoming)],

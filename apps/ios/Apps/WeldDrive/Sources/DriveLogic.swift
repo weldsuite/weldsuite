@@ -97,6 +97,20 @@ enum DriveLogic {
         }
     }
 
+    // MARK: The filter
+
+    /// The kinds a list can be filtered by: the ones in it, and the chosen one.
+    static func filters(_ listing: Listing, chosen: FileKind?) -> [FileKind] {
+        let present = Set(listing.files.map(\.kind.filter) + [chosen].compactMap { $0 })
+        return FileKind.allCases.filter { $0 != .other && present.contains($0) }
+    }
+
+    /// The files of one kind, without the folders; everything without a kind.
+    static func filtered(_ listing: Listing, by kind: FileKind?) -> Listing {
+        guard let kind else { return listing }
+        return Listing(files: listing.files.filter { $0.kind.filter == kind })
+    }
+
     // MARK: The folder tree
 
     /// The folders directly in `parentID` (nil: My Drive). A folder whose own
@@ -140,8 +154,10 @@ enum DriveLogic {
         return changed > now.addingTimeInterval(-Double(recentDays) * 86400)
     }
 
+    /// Every folder matches a search without words.
     static func matches(_ folder: DriveFolder, query: String) -> Bool {
-        folder.name.localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespacesAndNewlines))
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty || folder.name.localizedCaseInsensitiveContains(text)
     }
 
     /// The days until the trash deletes an item; 0 when it's due.
@@ -155,6 +171,30 @@ enum DriveLogic {
     private static let codeExtensions: Set<String> = [
         "js", "ts", "py", "go", "rs", "java", "cpp", "c", "h", "css", "html", "json", "xml", "yaml", "yml", "sh", "sql",
     ]
+
+    /// The picture of an upload: a CSV, an Excel file, a Word file and plain text each have
+    /// their own, where the server only knows sheets and documents. Nil for a whiteboard.
+    static func icon(_ file: DriveFile) -> FileIcon? {
+        let mime = file.mimeType?.lowercased() ?? ""
+        let ending = fileExtension(file.name)
+        switch file.kind {
+        case .image: return .image
+        case .video: return .video
+        case .audio: return .audio
+        case .pdf: return .pdf
+        case .spreadsheet: return mime.contains("csv") || ["csv", "tsv"].contains(ending) ? .csv : .xls
+        case .presentation: return .ppt
+        case .document, .richDocument:
+            if codeExtensions.contains(ending) { return .code }
+            let isWord = mime.contains("word") || mime.contains("document") || ["doc", "docx", "odt", "rtf"].contains(ending)
+            return isWord ? .doc : .text
+        case .recording: return mime.hasPrefix("video/") ? .video : .audio
+        case .archive: return .zip
+        case .code: return .code
+        case .whiteboard: return nil
+        case .other: return .other
+        }
+    }
 
     /// The kind the server gives an upload (`guess_file_type`).
     static func kind(mimeType: String?, name: String) -> FileKind {
@@ -205,6 +245,14 @@ enum DriveLogic {
         let inProject = path.hasPrefix("/weldflow/project/")
             && (path.contains("/table/") || path.contains("/whiteboard/") || path.hasSuffix("/documents"))
         return inEditor || inProject ? path : nil
+    }
+
+    /// The app whose logo a file carries. Nil for an upload, an Excel or Word file included.
+    static func app(_ file: DriveFile) -> EditorApp? {
+        guard let path = webPath(file) else { return nil }
+        if path.hasPrefix("/weldsheets/") || path.contains("/table/") { return .weldsheets }
+        if path.hasPrefix("/weldboard/") || path.contains("/whiteboard/") { return .weldboard }
+        return path.hasPrefix("/weldslides/") ? .weldslides : .welddocs
     }
 
     /// The editor's page of a stored file, by its metadata (`weld_module_url`).

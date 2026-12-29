@@ -14,7 +14,7 @@ Products, suppliers and warehouses are the records everything else in WeldStash 
 3. Fill in the fields you need. Only **Name** is required.
 4. Click **Create**.
 
-{% figure src="/images/help/weldstash-new-product.png" alt="The New product form with Name, SKU, Barcode, Price, Cost price, Currency, Brand, Low stock at, Status, Description and Images" caption="A new product. Only the name is required; the currency starts as your main legal entity's." /%}
+{% figure src="/images/help/weldstash-new-product.png" alt="The New product form with Name, SKU, Barcode, Price, Cost price, Currency, Brand, Low stock at, Status, Description and Images" caption="A new product. Only the name is required; the currency starts as your main legal entity's, or euro without one." /%}
 
 | Field | What it is for |
 | --- | --- |
@@ -22,7 +22,7 @@ Products, suppliers and warehouses are the records everything else in WeldStash 
 | **SKU** | Your own article code. The sales history import matches products on it. |
 | **Barcode** | The EAN or other barcode on the product |
 | **Price** and **Cost price** | What you sell it for and what it costs you |
-| **Currency** | A three-letter code such as `EUR`. A new product starts in your main legal entity's currency. |
+| **Currency** | A three-letter code such as `EUR`. A new product starts in your main legal entity's currency, or in euro when you have no legal entity. |
 | **Brand** | The brand name |
 | **Low stock at** | The quantity at which the product counts as low on stock. It starts at 5. |
 | **Status** | **Active**, **Draft** or **Inactive** |

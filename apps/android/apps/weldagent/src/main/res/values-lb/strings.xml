@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Chatte brauche Credits, an Äre Aarbechtsraum huet keng méi. Luet Credits op, fir e Chat unzefänken.</string>
     <string name="weldagent_chat_new_title">Neie Chat</string>
     <string name="weldagent_chat_pick_agent">Wien soll äntwerten?</string>
+    <string name="weldagent_chat_report">Dës Äntwert mellen</string>
+    <string name="weldagent_chat_report_message">WeldSuite kritt dës Äntwert an dat, wat s du hei drënner schreifs. De Rescht vum Chat gëtt net geschéckt.</string>
+    <string name="weldagent_chat_report_placeholder">Wat stëmmt domat net? (fakultativ)</string>
+    <string name="weldagent_chat_report_send">Meldung schécken</string>
+    <string name="weldagent_chat_report_sent">Merci. Mir kucken eis dës Äntwert un.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Credits kucken</string>
     <string name="weldagent_chat_your_agents">Är Agenten</string>

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement, Ref } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
+import { ApiError } from '@weldsuite/api-client';
 import type { KnowPeer } from '@weldsuite/know-domain/protocol';
 import PageView from './page-view';
 import type { LivePageEvents, LivePageState } from './use-live-page';
@@ -18,6 +19,8 @@ type Page = {
 };
 
 let page: Page;
+let pageError: Error | null = null;
+const refetchPage = vi.fn();
 const updateMetaMutate = vi.fn();
 const saveContentMutate = vi.fn();
 const fakeEditor = {
@@ -108,12 +111,22 @@ vi.mock('@/components/collab-peer-avatar', () => ({
   ),
 }));
 
+// Live blocks: which ones this person may insert, and what an export reads them with.
+vi.mock('@/components/live-blocks/use-live-block-types', () => ({ useLiveBlockTypes: () => ['crmList'] }));
+vi.mock('@/components/live-blocks/use-live-source', () => ({ useLiveSourceApi: () => ({}) }));
+const exportAsMarkdown = vi.fn();
+const exportAsPdf = vi.fn();
+vi.mock('./export-page', () => ({
+  exportPageAsMarkdown: (...args: unknown[]) => exportAsMarkdown(...args),
+  exportPageAsPdf: (...args: unknown[]) => exportAsPdf(...args),
+}));
+
 vi.mock('@/components/block-editor/heading-outline', () => ({
   HeadingOutline: () => null,
 }));
 
 vi.mock('@/hooks/queries/use-knowledge-queries', () => ({
-  useKnowledgePage: () => ({ data: { data: page }, isLoading: false, isError: false }),
+  useKnowledgePage: () => ({ data: pageError ? undefined : { data: page }, isLoading: false, error: pageError, refetch: refetchPage }),
   useKnowledgePageTree: () => ({ data: { data: [] } }),
   useKnowledgeSpaces: () => ({
     data: { data: [{ id: 'ks_1', canWrite: true, isMember: true, kind: 'team', visibility: 'open' }] },
@@ -150,6 +163,14 @@ describe('WeldKnow page title', () => {
 
     expect(titleField().value).toBe('');
     expect(document.activeElement).toBe(titleField());
+  });
+
+  it('saves a title still waiting when the page is closed', () => {
+    const { unmount } = render(<PageView pageId="kpag_1" />);
+    fireEvent.change(titleField(), { target: { value: 'Day One' } });
+    unmount();
+
+    expect(updateMetaMutate).toHaveBeenCalledExactlyOnceWith({ id: 'kpag_1', data: { title: 'Day One' } }, expect.anything());
   });
 
   it('treats the translated placeholder saved by older clients as no title', () => {
@@ -272,6 +293,28 @@ describe('WeldKnow page title', () => {
     expect(titleField().readOnly).toBe(true);
     expect(titleField().disabled).toBe(false);
     expect(document.activeElement).not.toBe(titleField());
+  });
+});
+
+describe('WeldKnow page that does not open', () => {
+  afterEach(() => {
+    pageError = null;
+  });
+
+  it('offers to try again when it could not be loaded', () => {
+    pageError = new ApiError('Service unavailable', 503);
+    render(<PageView pageId="kpag_1" />);
+
+    expect(screen.queryByText(en.weldknow.page.notFound)).toBeNull();
+    fireEvent.click(screen.getByRole('button'));
+    expect(refetchPage).toHaveBeenCalledOnce();
+  });
+
+  it('says a page that is gone is not there', () => {
+    pageError = new ApiError('Not found', 404);
+    render(<PageView pageId="kpag_1" />);
+
+    expect(screen.getByText(en.weldknow.page.notFound)).toBeTruthy();
   });
 });
 
@@ -536,6 +579,8 @@ describe('PageView version history', () => {
       contentJson: [],
     };
     replaceContent.mockClear();
+    exportAsMarkdown.mockClear();
+    exportAsPdf.mockClear();
   });
 
   function openHistory() {
@@ -550,6 +595,18 @@ describe('PageView version history', () => {
     openHistory();
 
     expect(screen.getByTestId('version-history')).toBeTruthy();
+  });
+
+  it.each([
+    [en.weldknow.page.exportMarkdown, exportAsMarkdown],
+    [en.weldknow.page.exportPdf, exportAsPdf],
+  ])('"%s" exports the blocks on screen under the page title', async (label, exported) => {
+    render(<PageView pageId="kpag_1" />);
+    fireEvent.keyDown(screen.getByRole('button', { name: en.weldknow.sidebar.pageActions }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('menuitem', { name: label }));
+
+    await waitFor(() => expect(exported).toHaveBeenCalledTimes(1));
+    expect(exported).toHaveBeenCalledWith(page.title, fakeEditor.document, expect.objectContaining({ language: 'en' }));
   });
 
   it('shows the restored content when the page is edited without live editing', () => {

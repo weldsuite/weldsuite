@@ -35,6 +35,19 @@ async fn batch(lake: &Lakehouse, table: PanelTable, rows: &[Value]) -> RecordBat
     rows_to_batch(&schema, rows).expect("a batch")
 }
 
+/// The names of a namespace's tables, sorted.
+async fn table_names(catalog: &impl Catalog, namespace: &NamespaceIdent) -> Vec<String> {
+    let mut names: Vec<String> = catalog
+        .list_tables(namespace)
+        .await
+        .expect("tables")
+        .into_iter()
+        .map(|table| table.name().to_owned())
+        .collect();
+    names.sort();
+    names
+}
+
 #[tokio::test]
 async fn the_catalog_keeps_namespaces_and_tables_and_swaps_only_from_the_current_metadata() {
     let lake = test_lake!();
@@ -71,17 +84,10 @@ async fn the_catalog_keeps_namespaces_and_tables_and_swaps_only_from_the_current
         properties.properties().get("owner").map(String::as_str),
         Some("weldpanel")
     );
-    let mut tables: Vec<String> = catalog
-        .list_tables(&panel)
-        .await
-        .expect("tables")
-        .into_iter()
-        .map(|table| table.name().to_owned())
-        .collect();
-    tables.sort();
     assert_eq!(
-        tables,
+        table_names(catalog, &panel).await,
         [
+            "bot_events_v1",
             "events_v1",
             "groups_v1",
             "identities_v1",

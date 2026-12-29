@@ -1,4 +1,5 @@
-// WeldSocial: the dashboard and the post composer (social/index.md, social/posts.md).
+// WeldSocial: the dashboard, the accounts and the post composer (social/index.md,
+// social/accounts-and-settings.md, social/posts.md).
 // WeldSocial plans posts and never publishes them, so nothing here is "published".
 // Its pages live under /social, mirrored at /preview/social.
 import { daysAgo, daysFromNow, fixtures, hoursAgo, list, moduleShot } from './shot.mjs'
@@ -9,11 +10,12 @@ const account = (n, platform, name, username) => ({
   platformAccountId: `acme-${n}`,
   name,
   username,
+  profileUrl: 'https://example.com/acme-studio',
   avatarUrl: null,
   status: 'active',
   followerCount: null,
-  isDefault: n === 1,
-  lastSyncAt: daysAgo(n),
+  isDefault: false,
+  lastSyncAt: null,
   createdAt: daysAgo(300),
   updatedAt: daysAgo(n),
 })
@@ -103,6 +105,7 @@ const localInput = (d, hour) => {
 
 export default [
   moduleShot('weldsocial-dashboard.png', '/social', 'text=Recent activity', { mockRoutes }),
+  moduleShot('weldsocial-accounts.png', '/social/accounts', 'text=@acme-studio', { mockRoutes }),
   moduleShot('weldsocial-composer.png', '/social/queue', 'text=Our spring workshop dates', {
     mockRoutes,
     steps: async (page) => {

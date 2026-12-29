@@ -9,13 +9,13 @@ export const weldhrAdmin = {
       departments: 'Afdelingen',
       leaveTypes: 'Verloftypes',
       workLocations: 'Werklocaties',
+      customFields: 'Eigen velden',
       selfService: 'Zelfservice',
       paySchedules: "Betaalschema's",
     },
 
     selfService: {
       title: 'Zelfservice in Mijn HR',
-      permissionsTitle: 'Wat medewerkers zelf kunnen',
       description: 'Wat medewerkers zelf kunnen doen in Mijn HR. Ziekmelden kan altijd.',
       clockIn: 'Medewerkers kunnen in- en uitklokken',
       leaveRequests: 'Medewerkers kunnen verlof aanvragen',

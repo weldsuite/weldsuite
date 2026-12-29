@@ -250,29 +250,32 @@ private fun MeetNavigation(
             }
             composable(PERSON_ROUTE) { backStack ->
                 val id = backStack.arguments?.getString("id").orEmpty()
-                PersonScreen(
-                    repository = repository,
-                    id = id,
-                    onBack = { nav.popBackStack() },
-                    onOpenMeeting = { meetingId -> open(MeetRoute.Meeting(meetingId)) },
-                    onMeetNow = { contact ->
-                        val title = context.getString(R.string.weldmeet_people_meeting_with, contact.name)
-                        val started = repository.startInstant(title)
-                        // The meeting runs either way; a failed invitation is said.
-                        contact.email?.let { email ->
-                            try {
-                                repository.invite(started.meetingId, email, contact.name)
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (_: Exception) {
-                                notify(failed)
+                key(id) {
+                    PersonScreen(
+                        env = env,
+                        repository = repository,
+                        id = id,
+                        onBack = { nav.popBackStack() },
+                        onOpenMeeting = { meetingId -> open(MeetRoute.Meeting(meetingId)) },
+                        onMeetNow = { contact ->
+                            val title = context.getString(R.string.weldmeet_people_meeting_with, contact.name)
+                            val started = repository.startInstant(title)
+                            // The meeting runs either way; a failed invitation is said.
+                            contact.email?.let { email ->
+                                try {
+                                    repository.invite(started.meetingId, email, contact.name)
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    notify(failed)
+                                }
                             }
-                        }
-                        room.enterInstant(started, title, userId)
-                        enterStarted(started.meetingId, popUpTo = null)
-                    },
-                    notify = notify,
-                )
+                            room.enterInstant(started, title, userId)
+                            enterStarted(started.meetingId, popUpTo = null)
+                        },
+                        notify = notify,
+                    )
+                }
             }
         }
     }

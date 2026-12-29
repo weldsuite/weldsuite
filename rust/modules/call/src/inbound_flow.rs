@@ -16,6 +16,7 @@
 //!        -> ringing_member                     a number with an assignee
 //!        -> voicemail_prompt -> voicemail      prompt, beep, recording
 //!        -> forward                            a second SIP leg out
+//!        -> ai_agent -> routing -> ...         an AI agent, then a person
 //! queue | ringing_member -> answering -> connected    a member claimed it
 //! answering -> queue                           the browser never joined
 //! any -> done                                  the call ended
@@ -38,14 +39,15 @@ use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::CALL_UPDATED;
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_ports::call_rooms::{
     CallMedia, CallParticipant, CallRecording, ParticipantRecording, SipDial,
 };
 use weldsuite_ports::call_worker::{
-    AudioSource, DynCallWorker, GatherReason, GatherRequest, JoinRequest, LeftReason, PlayRequest,
-    Tone, VideoError,
+    AudioSource, ConverseRequest, DynCallWorker, GatherReason, GatherRequest, JoinRequest,
+    LeftReason, PlayRequest, Tone, VideoError,
 };
 use weldsuite_schema::tenant::{desk_phone_call_legs as legs, voip_calls, voip_phone_numbers};
 
@@ -69,7 +71,9 @@ use crate::{CallState, PublicCtx};
 
 /// The stages of `voip_calls.flow_stage` (module docs).
 pub(crate) const STAGE_MENU: &str = "menu";
-const STAGE_ROUTING: &str = "routing";
+pub(crate) const STAGE_ROUTING: &str = "routing";
+/// An AI agent speaks with the caller (`inbound_agent`).
+pub(crate) const STAGE_AI_AGENT: &str = "ai_agent";
 pub(crate) const STAGE_QUEUE: &str = "queue";
 pub(crate) const STAGE_RINGING_MEMBER: &str = "ringing_member";
 pub(crate) const STAGE_VOICEMAIL_PROMPT: &str = "voicemail_prompt";
@@ -162,6 +166,8 @@ macro_rules! phone {
     };
 }
 
+pub(crate) use phone;
+
 /// A duration setting stored as a number of seconds (at least one).
 fn seconds_of(value: &Value, default: u64) -> u64 {
     value
@@ -192,9 +198,10 @@ pub(crate) fn caller_identity_key(room: &str) -> String {
 }
 
 /// What a command to the worker is.
-enum Command<'c> {
+pub(crate) enum Command<'c> {
     Play(&'c PlayRequest),
     Gather(&'c GatherRequest),
+    Converse(&'c ConverseRequest),
     Stop,
 }
 
@@ -295,7 +302,7 @@ impl<'a> Live<'a> {
         }))
     }
 
-    fn stage(&self) -> Option<&str> {
+    pub(crate) fn stage(&self) -> Option<&str> {
         self.call.flow_stage.as_deref()
     }
 
@@ -317,7 +324,7 @@ impl<'a> Live<'a> {
     }
 
     /// Update this call's row; the caller adds the columns and conditions.
-    fn update(&self) -> sea_orm::UpdateMany<voip_calls::Entity> {
+    pub(crate) fn update(&self) -> sea_orm::UpdateMany<voip_calls::Entity> {
         voip_calls::Entity::update_many()
             .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()))
             .filter(voip_calls::Column::Id.eq(&self.call.id))
@@ -327,7 +334,7 @@ impl<'a> Live<'a> {
     /// `to`, with the deadline of its next timer. `true` when this call
     /// moved it: a second delivery of the event that moves it finds it
     /// moved. A call somebody answered or that ended does not move.
-    async fn move_stage(
+    pub(crate) async fn move_stage(
         &self,
         from: &[&str],
         to: &str,
@@ -438,7 +445,7 @@ impl<'a> Live<'a> {
     /// the command sent to the new replica: a `play` or a `gather` is the
     /// stage's audio. A `stop` or a `leave` of a room that is gone has
     /// nothing to do.
-    async fn send(&self, command: Command<'_>) -> Result<(), String> {
+    pub(crate) async fn send(&self, command: Command<'_>) -> Result<(), String> {
         let worker = self.worker()?;
         let mut url = self.ensure_placed().await?;
         let mut placed_again = false;
@@ -446,6 +453,7 @@ impl<'a> Live<'a> {
             let sent = match &command {
                 Command::Play(request) => worker.play(&url, &self.room, request).await,
                 Command::Gather(request) => worker.gather(&url, &self.room, request).await,
+                Command::Converse(request) => worker.converse(&url, &self.room, request).await,
                 Command::Stop => worker.stop(&url, &self.room).await,
             };
             let Err(error) = sent else {
@@ -494,7 +502,11 @@ impl<'a> Live<'a> {
     }
 
     /// Play a source once under `command_id`; its end is an event.
-    async fn play_once(&self, command_id: &str, source: AudioSource) -> Result<(), String> {
+    pub(crate) async fn play_once(
+        &self,
+        command_id: &str,
+        source: AudioSource,
+    ) -> Result<(), String> {
         self.send(Command::Play(&PlayRequest {
             command_id: command_id.to_owned(),
             source,
@@ -516,7 +528,7 @@ impl<'a> Live<'a> {
 
     /// The timer jobs are durable and keyed; without a job runner (none in
     /// the binary) a call would wait for its caller to give up.
-    async fn arm(&self, request: Result<weldsuite_ports::JobRequest, String>) {
+    pub(crate) async fn arm(&self, request: Result<weldsuite_ports::JobRequest, String>) {
         let Some(jobs) = &self.state.jobs else {
             tracing::error!(
                 call = self.call.id,
@@ -581,6 +593,10 @@ impl<'a> Live<'a> {
                 Some(to) => self.start_forward(to).await,
                 None => self.hangup_without_route().await,
             },
+            "ai_agent" => {
+                self.start_ai_agent(route.voice_agent_id.as_deref(), &options)
+                    .await
+            }
             _ => self.hangup_without_route().await,
         }
     }
@@ -947,7 +963,10 @@ impl<'a> Live<'a> {
                     Ok(())
                 }
             }
-            // `ai_agent` is refused on carrier numbers when the route is saved.
+            "ai_agent" => {
+                self.start_ai_agent(choice.voice_agent_id.as_deref(), options)
+                    .await
+            }
             _ => {
                 self.hangup().await;
                 Ok(())
@@ -1176,10 +1195,13 @@ impl<'a> Live<'a> {
                         credits::check(&master, &self.workspace_id, required)
                             .await
                             .map_err(|error| error.to_string())?;
-                    if required > 0 && !available {
+                    let ctx = MeterContext::new(&master, self.state.cache.as_ref());
+                    let included = credits::included_minutes(ctx, &self.workspace_id, rate).await;
+                    if required > 0 && !available && included == 0 {
                         return refuse("not enough credits").await;
                     }
-                    max_duration_secs = credits::covered_secs(balance, rate, MAX_DURATION_SECS);
+                    max_duration_secs =
+                        credits::covered_secs_with(included, balance, rate, MAX_DURATION_SECS);
                 }
                 Rate::Blocked => return refuse("the destination is blocked").await,
             }
@@ -1435,6 +1457,7 @@ impl<'a> Live<'a> {
             (Some(STAGE_QUEUE | STAGE_RINGING_MEMBER), CMD_GREETING) => self.hold().await,
             (Some(STAGE_VOICEMAIL_PROMPT), CMD_VM_PROMPT) => self.beep().await,
             (Some(STAGE_VOICEMAIL_PROMPT), CMD_VM_BEEP) => self.begin_voicemail_recording().await,
+            (Some(STAGE_AI_AGENT), command) => self.on_agent_command(command, false).await,
             _ => Ok(()),
         }
     }
@@ -1448,6 +1471,7 @@ impl<'a> Live<'a> {
             (Some(STAGE_VOICEMAIL_PROMPT), Some(CMD_VM_BEEP)) => {
                 self.begin_voicemail_recording().await
             }
+            (Some(STAGE_AI_AGENT), Some(command)) => self.on_agent_command(command, true).await,
             _ => Ok(()),
         }
     }
@@ -1464,7 +1488,13 @@ impl<'a> Live<'a> {
         }
         if !matches!(
             self.stage(),
-            Some(STAGE_MENU | STAGE_QUEUE | STAGE_RINGING_MEMBER | STAGE_VOICEMAIL_PROMPT)
+            Some(
+                STAGE_MENU
+                    | STAGE_QUEUE
+                    | STAGE_RINGING_MEMBER
+                    | STAGE_VOICEMAIL_PROMPT
+                    | STAGE_AI_AGENT
+            )
         ) {
             return Ok(());
         }
@@ -1493,7 +1523,13 @@ impl<'a> Live<'a> {
         let stage = self.stage();
         if !matches!(
             stage,
-            Some(STAGE_MENU | STAGE_QUEUE | STAGE_RINGING_MEMBER | STAGE_VOICEMAIL_PROMPT)
+            Some(
+                STAGE_MENU
+                    | STAGE_QUEUE
+                    | STAGE_RINGING_MEMBER
+                    | STAGE_VOICEMAIL_PROMPT
+                    | STAGE_AI_AGENT
+            )
         ) || self.call.ended_at.is_some()
         {
             return Ok(());
@@ -1513,6 +1549,7 @@ impl<'a> Live<'a> {
                     .map_err(|error| error.to_string())?;
                 self.voicemail_audio(&options).await
             }
+            Some(STAGE_AI_AGENT) => self.agent_again().await,
             _ => Ok(()),
         }
     }

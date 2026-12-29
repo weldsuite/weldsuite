@@ -4,9 +4,10 @@
 //! analytics engine ([`crate::engine`]).
 //!
 //! `panel_reports:read` for every kind; the recordings list (`sessions`)
-//! also needs `panel_recordings:read`. The workspace and project come from
+//! also needs `panel_recordings:read`, raw events (`events`)
+//! and bots (`bots`) `panel_people:read`. The workspace and project come from
 //! the request's auth and the tenant database, never from the spec. Results
-//! are cached for two minutes per workspace, project and spec hash, in the
+//! are cached for two minutes (raw events and bots 20 seconds) per workspace, project and spec hash, in the
 //! cache port (Valkey on the Kubernetes editions; the test's KV in
 //! conformance, as `WORKSPACE_CACHE` on Global), under panel-api's key
 //! (`panel:q:<workspace>:<project>:<sha256 of the spec>`) and in its entry
@@ -26,7 +27,7 @@ use weldsuite_panel_domain::query::permissions::required_panel_permissions;
 use weldsuite_panel_domain::query::{
     PanelError, PanelQueryContext, run_panel_query, spec_cache_key,
 };
-use weldsuite_panel_domain::schemas::PanelQuerySpec;
+use weldsuite_panel_domain::schemas::{PanelQueryKind, PanelQuerySpec};
 use weldsuite_permissions::Permissions;
 use weldsuite_ports::{Cache, DynCache};
 
@@ -40,6 +41,18 @@ use crate::{Caller, PanelState, unexpected};
 
 /// How long a result is cached (`QUERY_CACHE_SECONDS`).
 pub(crate) const QUERY_CACHE_TTL: Duration = Duration::from_secs(120);
+
+/// How long a page of raw events or bots is cached: the Events page's live tail asks
+/// again every 30 seconds and must not be answered with what it already has.
+const EVENTS_CACHE_TTL: Duration = Duration::from_secs(20);
+
+fn cache_ttl(kind: PanelQueryKind) -> Duration {
+    if matches!(kind, PanelQueryKind::Events | PanelQueryKind::Bots) {
+        EVENTS_CACHE_TTL
+    } else {
+        QUERY_CACHE_TTL
+    }
+}
 
 /// Why a query could not answer (`queryFailure` in `http.ts`).
 #[derive(Debug)]
@@ -202,7 +215,7 @@ pub(crate) async fn run_cached_query(
     if let Some(cache) = &deps.cache {
         let entry = json!({ "result": result, "dataAsOf": data_as_of });
         if let Err(error) = cache
-            .put(&key, &entry.to_string(), Some(QUERY_CACHE_TTL))
+            .put(&key, &entry.to_string(), Some(cache_ttl(spec.kind())))
             .await
         {
             tracing::warn!(%error, "[panel-api] query cache write failed");

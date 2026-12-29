@@ -207,6 +207,9 @@ export const weldbooksReceipts = {
     colIban: 'IBAN',
     colBalance: 'Solde',
     noIban: 'Pas d’IBAN',
+    addIban: 'Ajouter l’IBAN',
+    /** Read by screen readers: the link beside "No IBAN". */
+    addIbanFor: 'Ajouter l’IBAN de {name}',
     pendingChip: 'Paiement en attente',
     selectedCount: {
       one: '1 facture fournisseur sélectionnée',
@@ -257,9 +260,9 @@ export const weldbooksReceipts = {
         cancelled: 'Annulé',
         completed: 'Terminé',
       },
-      summary: '{count} paiements, {amount}',
+      summary: { one: '{count} paiement, {amount}', other: '{count} paiements, {amount}' },
       executes: 'Exécution le {date}',
-      paid: '{paid} factures fournisseur payées sur {total}',
+      paid: { one: '{paid} facture fournisseur payée sur {count}', other: '{paid} factures fournisseur payées sur {count}' },
       download: 'Télécharger',
       downloadNamed: 'Télécharger {name}',
       cancel: 'Annuler',

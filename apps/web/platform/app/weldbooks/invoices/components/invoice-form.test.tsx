@@ -1,5 +1,5 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { InvoiceDetail } from '@/lib/api/domains/weldbooks';
 import type { TaxPreviewRequest } from '@/lib/api/domains/weldbooks-sales-tax-preview';
@@ -19,6 +19,16 @@ const env = vi.hoisted(() => ({
   missingDetails: [] as string[],
   previewState: null as unknown,
   requests: [] as unknown[],
+  /** The small-business scheme; null for a company outside the Netherlands. */
+  kor: null as unknown,
+  korRequests: [] as unknown[],
+  korMutate: vi.fn(),
+  /** The One-Stop Shop: the company's country, what is different about the customer, and the server's answer. */
+  jurisdictionCode: undefined as string | undefined,
+  jurisdictionSettings: undefined as Record<string, unknown> | undefined,
+  customer: {} as Record<string, unknown>,
+  oss: null as unknown,
+  ossRequests: [] as unknown[],
   taxRates: [
     { id: 'tax_21', name: 'BTW 21%', rate: '21', type: 'both', isDefault: false },
     { id: 'tax_sales', name: 'BTW verkoop 9%', rate: '9', type: 'sales', isDefault: false },
@@ -35,8 +45,21 @@ vi.mock('@/lib/router', async () => {
 });
 vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('./test-utils');
-  return { Link: RouteLink };
+  return { Link: RouteLink, useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }) };
 });
+vi.mock('@/hooks/queries/use-weldbooks-sales-queries', () => ({
+  useKorStatus: (params: { date?: string }, options: { enabled?: boolean }) => {
+    if (!options.enabled) return { data: undefined, isPending: true };
+    env.korRequests.push(params);
+    return { data: env.kor, isPending: false };
+  },
+  useOssStatus: (params: unknown, options: { enabled?: boolean }) => {
+    if (!options.enabled) return { data: undefined, isPending: true };
+    env.ossRequests.push(params);
+    return { data: env.oss, isPending: false };
+  },
+  useUpdateKor: () => ({ mutate: env.korMutate, isPending: false }),
+}));
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useCreateInvoice: () => ({ mutateAsync: env.createMutate }),
   useSendInvoice: () => ({ mutateAsync: env.sendMutate }),
@@ -44,7 +67,7 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useUpdateInvoice: () => ({ mutateAsync: env.updateMutate }),
   useUpdateAccountingEntity: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useAccountingCustomer: () => ({
-    data: { data: { id: 'cus_1', name: 'Globex', email: env.customerEmail, paymentTermsDays: 30, taxUse: 'personal', billingAddress: null, shippingAddress: null } },
+    data: { data: { id: 'cus_1', name: 'Globex', email: env.customerEmail, paymentTermsDays: 30, taxUse: 'personal', billingAddress: null, shippingAddress: null, ...env.customer } },
   }),
   useAccountingCustomers: () => ({ data: { data: env.customers }, isLoading: false }),
   useAccountingContactSearch: () => async () => env.customers,
@@ -68,8 +91,8 @@ vi.mock('@/app/weldbooks/customers/components/quick-add-contact-dialog', () => (
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => {
   const labels = { tax: 'Tax', taxRate: 'Tax rate', noTax: 'No tax', creditNote: 'Credit memo' };
   return {
-    useCurrentJurisdiction: () => ({ features: { salesTax: env.salesTax, form1099: false }, isResolved: true, code: 'US' }),
-    useJurisdictionLabels: () => ({ labels, features: { salesTax: env.salesTax, form1099: false }, isResolved: true }),
+    useCurrentJurisdiction: () => ({ features: { salesTax: env.salesTax, form1099: false, smallBusinessScheme: env.kor !== null }, isResolved: true, code: 'US' }),
+    useJurisdictionLabels: () => ({ labels, features: { salesTax: env.salesTax, form1099: false, smallBusinessScheme: env.kor !== null }, isResolved: true }),
   };
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
@@ -88,7 +111,7 @@ vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
     formatMoney: (value: number | string) => `$${Number(value).toFixed(2)}`,
     formatDate: (value: string) => value,
     today: () => '2026-03-01',
-    entity: { address: { line1: '1 Main St', city: 'Austin', state: 'TX', postalCode: '78701', country: 'US' } },
+    entity: { jurisdictionCode: env.jurisdictionCode, jurisdictionSettings: env.jurisdictionSettings, address: { line1: '1 Main St', city: 'Austin', state: 'TX', postalCode: '78701', country: 'US' } },
   }),
 }));
 vi.mock('@/hooks/queries/use-weldbooks-tax-preview', () => ({
@@ -285,6 +308,7 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       expect(data).toMatchObject({ marketplaceFacilitated: true, currency: 'USD' });
       expect(data.shipFromAddress).toMatchObject({ city: 'Austin', state: 'TX' });
       expect(data.items[0]).toEqual({
+        id: 'ili_1',
         description: 'Consulting',
         quantity: '2',
         unitPrice: '100',
@@ -416,6 +440,205 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       expect(data.items[0]).not.toHaveProperty('taxCode');
       expect(data).not.toHaveProperty('marketplaceFacilitated');
       expect(data).not.toHaveProperty('shipFromAddress');
+    });
+
+    it('keeps the VAT of a line that has a percentage without a rate of the list', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <InvoiceForm mode="edit" invoice={invoice({ items: [{ ...invoice().items[0], taxRateId: null, taxRate: '21.0000', taxCode: null }] })} />,
+      );
+      expect(screen.getByLabelText('Tax rate')).toHaveTextContent('21%');
+      expect(lastRequest()).toMatchObject({ items: [{ taxRateId: null, taxRate: '21' }] });
+
+      await submit(user);
+      await waitFor(() => expect(env.updateMutate).toHaveBeenCalledTimes(1));
+      expect(env.updateMutate.mock.calls[0][0].data.items[0]).toMatchObject({ taxRateId: null, taxRate: '21' });
+    });
+
+    describe('under the small-business scheme (KOR)', () => {
+      const kor = (overrides: Record<string, unknown> = {}) => ({
+        enabled: true, startDate: '2026-01-01', endDate: null, turnoverLimit: null, entityId: 'ent_1', available: true,
+        active: true, year: 2026, turnover: 1000, limit: 20000, defaultLimit: 20000, level: 'ok', crossedBy: null, ...overrides,
+      });
+      const taxed = () => invoice({ items: [{ ...invoice().items[0], taxRateId: 'tax_21', taxCode: null }] });
+      afterEach(() => {
+        env.kor = null;
+        env.taxRates = env.taxRates.map((rate) => ({ ...rate, isDefault: false }));
+      });
+
+      it('takes the VAT off the lines, offers no VAT rate and says why', async () => {
+        const user = userEvent.setup();
+        env.kor = kor();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.getByText(/this invoice carries no VAT/)).toBeInTheDocument();
+        await waitFor(() => expect(lastRequest()).toMatchObject({ items: [{ taxRateId: null }] }));
+        await user.click(screen.getByLabelText('Tax rate'));
+        expect(await screen.findByRole('option', { name: 'No tax' })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: 'BTW 21%' })).not.toBeInTheDocument();
+        // The invoice being edited does not count twice.
+        expect(env.korRequests.at(-1)).toMatchObject({ exceptInvoiceId: taxed().id });
+      });
+
+      it('starts a new invoice without VAT, whatever the default rate is', () => {
+        env.kor = kor();
+        env.taxRates = env.taxRates.map((rate) => ({ ...rate, isDefault: rate.id === 'tax_21' }));
+        renderWithProviders(<InvoiceForm mode="add" />);
+        expect(screen.getByLabelText('Tax rate')).toHaveTextContent('No tax');
+      });
+
+      it('keeps the VAT once the scheme has ended', () => {
+        env.kor = kor({ active: false, endDate: '2026-02-01' });
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.queryByText(/this invoice carries no VAT/)).not.toBeInTheDocument();
+        expect(lastRequest()).toMatchObject({ items: [{ taxRateId: 'tax_21' }] });
+      });
+
+      it('says when the invoice passes the limit, and ends the scheme on its date', async () => {
+        const user = userEvent.setup();
+        env.kor = kor({ turnover: 19950, level: 'near' });
+        env.korMutate.mockReset();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.getByText('This invoice passes the KOR limit')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /^Charge VAT from/ }));
+        expect(env.korMutate.mock.calls[0][0]).toEqual({ endDate: taxed().issueDate?.slice(0, 10) });
+      });
+
+      it('ends the scheme on the earlier invoice that already passed the limit', async () => {
+        const user = userEvent.setup();
+        env.kor = kor({ turnover: 20500, level: 'over', crossedBy: { invoiceId: 'inv_0', invoiceNumber: 'INV-0000', issueDate: '2026-02-20' } });
+        env.korMutate.mockReset();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.getByText('You passed the KOR limit')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /^Charge VAT from/ }));
+        expect(env.korMutate.mock.calls[0][0]).toEqual({ endDate: '2026-02-20' });
+      });
+
+      it('ends the scheme on this invoice when the one that passed the limit is dated later', async () => {
+        const user = userEvent.setup();
+        env.kor = kor({ turnover: 20500, level: 'over', crossedBy: { invoiceId: 'inv_9', invoiceNumber: 'INV-0009', issueDate: '2026-11-20' } });
+        env.korMutate.mockReset();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        await user.click(screen.getByRole('button', { name: /^Charge VAT from/ }));
+        expect(env.korMutate.mock.calls[0][0]).toEqual({ endDate: '2026-03-01' });
+      });
+    });
+
+    describe('for a consumer in another EU country (One-Stop Shop)', () => {
+      const rate = (id: string, percent: string, supply: string, category = 'standard') => ({
+        id, name: `VAT ${percent}% DE`, rate: percent, country: 'DE', category, supply,
+      });
+      const german = [rate('oss:DE:standard:goods', '19', 'goods'), rate('oss:DE:reduced:goods', '7', 'goods', 'reduced')];
+      const oss = (overrides: Record<string, unknown> = {}) => ({
+        entityId: 'ent_1', available: true, registered: true, registeredFrom: '2026-01-01', year: 2026, turnover: 0,
+        previousTurnover: 0, limit: 10000, level: 'ok', crossedBy: null, rates: german, ...overrides,
+      });
+      const berlin = { line1: 'Hauptstr. 1', city: 'Berlin', postalCode: '10115', country: 'DE' };
+      const dutchLine = () => invoice({ billingAddress: berlin, shippingAddress: berlin, items: [{ ...invoice().items[0], taxRateId: 'tax_21', taxCode: null }] });
+      const germanLine = (type = 'standard') =>
+        invoice({ type, items: [{ ...invoice().items[0], taxRateId: 'oss:DE:standard:goods', taxRate: '19', taxCode: null }] });
+      beforeEach(() => {
+        env.jurisdictionCode = 'NL';
+        env.customer = { billingAddress: berlin };
+        env.oss = oss();
+        env.ossRequests = [];
+        env.taxRates = env.taxRates.map((row) => ({ ...row, isDefault: row.id === 'tax_21' }));
+      });
+      afterEach(() => {
+        env.jurisdictionCode = undefined;
+        env.jurisdictionSettings = undefined;
+        env.customer = {};
+        env.taxRates = env.taxRates.map((row) => ({ ...row, isDefault: false }));
+      });
+
+      it('starts a new invoice with the VAT of the customer\'s country', async () => {
+        renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
+        await waitFor(() => expect(screen.getByLabelText('Tax rate')).toHaveTextContent('Germany 19% (goods)'));
+        expect(screen.getByText(/The customer is a consumer in Germany/)).toBeInTheDocument();
+        expect(env.ossRequests.at(-1)).toMatchObject({ country: 'DE', date: '2026-03-01' });
+      });
+
+      it('keeps the Dutch rate a stored line has, and offers the German ones', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={dutchLine()} />);
+        expect(lastRequest()).toMatchObject({ items: [{ taxRateId: 'tax_21' }] });
+        await user.click(screen.getByLabelText('Tax rate'));
+        await user.click(await screen.findByRole('option', { name: 'Germany 7% (goods)' }));
+        await waitFor(() => expect(lastRequest()).toMatchObject({ items: [{ taxRateId: 'oss:DE:reduced:goods' }] }));
+      });
+
+      it('goes back to the Dutch rate when the invoice goes to the Netherlands', async () => {
+        env.customer = { billingAddress: { line1: 'Dam 1', city: 'Amsterdam', postalCode: '1012JS', country: 'NL' } };
+        renderWithProviders(<InvoiceForm mode="edit" invoice={germanLine()} />);
+        await waitFor(() => expect(lastRequest()).toMatchObject({ items: [{ taxRateId: 'tax_21' }] }));
+      });
+
+      it('leaves the rate of a credit note as its invoice had it', () => {
+        env.customer = { billingAddress: null };
+        renderWithProviders(<InvoiceForm mode="edit" invoice={germanLine('credit_note')} />);
+        expect(lastRequest()).toMatchObject({ items: [{ taxRateId: 'oss:DE:standard:goods' }] });
+        expect(screen.getByLabelText('Tax rate')).toHaveTextContent('Germany 19% (goods)');
+      });
+
+      it('is not for a business with a VAT number', () => {
+        env.customer = { ...env.customer, vatNumber: 'DE123456789' };
+        renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
+        expect(env.ossRequests).toEqual([]);
+        expect(screen.getByLabelText('Tax rate')).toHaveTextContent('BTW 21%');
+      });
+
+      it('has no VAT in a country of the EU-KOR', async () => {
+        env.jurisdictionSettings = { euKor: { startDate: '2026-01-01', countries: [{ country: 'DE', limit: 25000 }] } };
+        renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
+        expect(screen.getByText(/You use the EU-KOR in Germany/)).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByLabelText('Tax rate')).toHaveTextContent('No tax'));
+        expect(env.ossRequests).toEqual([]);
+      });
+
+      it('warns over the threshold without a registration, and links to it', () => {
+        env.oss = oss({ registered: false, turnover: 10500, level: 'over', rates: [] });
+        renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
+        expect(screen.getByText('Over the EU threshold')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Add the OSS registration' })).toHaveAttribute('href', '/settings/legal-entities/ent_1');
+        expect(screen.getByLabelText('Tax rate')).toHaveTextContent('BTW 21%');
+      });
+    });
+
+    it('says in words which number a line misses, and does not save', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<InvoiceForm mode="edit" invoice={invoice()} />);
+      await user.clear(screen.getByLabelText('Quantity'));
+      await user.clear(screen.getByLabelText('Unit price'));
+      await submit(user);
+      expect(await screen.findByText('Enter a quantity.')).toBeInTheDocument();
+      expect(screen.getByText('Enter a unit price.')).toBeInTheDocument();
+      expect(screen.getByLabelText('Quantity')).toHaveAccessibleDescription('Enter a quantity.');
+      expect(env.updateMutate).not.toHaveBeenCalled();
+    });
+
+    it('takes a unit price below a cent', () => {
+      renderWithProviders(<InvoiceForm mode="edit" invoice={invoice()} />);
+      fireEvent.change(screen.getByLabelText('Unit price'), { target: { value: '0.125' } });
+      expect(screen.getByLabelText<HTMLInputElement>('Unit price').validity.valid).toBe(true);
+    });
+
+    it('moves the due date with the issue date until one is picked by hand', async () => {
+      renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
+      const issue = screen.getByLabelText(/issue date/i);
+      const due = screen.getByLabelText(/due date/i);
+      fireEvent.change(issue, { target: { value: '2026-04-10' } });
+      await waitFor(() => expect(due).toHaveValue('2026-05-10'));
+      fireEvent.change(due, { target: { value: '2026-04-20' } });
+      fireEvent.change(issue, { target: { value: '2026-04-12' } });
+      await waitFor(() => expect(issue).toHaveValue('2026-04-12'));
+      expect(due).toHaveValue('2026-04-20');
+    });
+
+    it('refuses a due date before the issue date', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<InvoiceForm mode="edit" invoice={invoice({ dueDate: '2026-02-01' })} />);
+      await submit(user);
+      expect(await screen.findByText('The due date is before the invoice date.')).toBeInTheDocument();
+      expect(env.updateMutate).not.toHaveBeenCalled();
     });
 
     it('offers sales and both rates on an invoice line, never a purchase-only rate', async () => {
@@ -562,7 +785,7 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       await fillIn(user);
 
       const notice = screen.getByTestId('entity-invoice-details-notice');
-      expect(notice).toHaveTextContent('VAT number, IBAN');
+      expect(notice).toHaveTextContent('VAT number and IBAN');
       expect(notice).toHaveTextContent('save this invoice as a draft');
       // A draft is allowed without them (books-api only refuses to finalize or send).
       expect(screen.getByRole('button', { name: 'Create draft' })).toBeEnabled();

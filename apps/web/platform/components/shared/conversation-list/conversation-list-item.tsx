@@ -1,7 +1,8 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, type CSSProperties } from 'react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useUses24HourClock } from '@/lib/i18n/clock';
 import { Link } from '@/lib/router';
 import { Star, Pin, Paperclip, Flag, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -103,18 +104,16 @@ function LabelBadges({ item, labels }: Readonly<{ item: ConversationItem; labels
         return (
           <span
             key={labelName}
-            className="px-2 py-0.5 rounded text-[12px] font-medium"
-            style={{
-              backgroundColor: `${color}15`,
-              color: color,
-            }}
+            // Lighter text on a dark background: the colour itself is too dark to read there.
+            className="px-2 py-0.5 rounded text-[12px] font-medium text-(--label-color) dark:text-[color-mix(in_oklab,var(--label-color),white_55%)]"
+            style={{ '--label-color': color, backgroundColor: `${color}15` } as CSSProperties}
           >
             {labelName}
           </span>
         );
       })}
       {labels.length > 3 && (
-        <span className="text-[10px] text-gray-400 dark:text-muted-foreground">
+        <span className="self-center text-[10px] leading-none text-muted-foreground">
           +{labels.length - 3}
         </span>
       )}
@@ -132,6 +131,8 @@ function ItemHeader({
   isPinned?: boolean;
 }>) {
   const t = useTranslations();
+  // The time follows a change of the chosen clock.
+  useUses24HourClock();
   const date = new Date(item.date);
   return (
     <div className="flex items-center justify-between gap-2">
@@ -143,7 +144,7 @@ function ItemHeader({
           )}
         >
           {item.namePrefix && (
-            <span className="font-normal text-gray-400 dark:text-muted-foreground">{item.namePrefix} </span>
+            <span className="font-normal text-muted-foreground">{item.namePrefix} </span>
           )}
           {item.name || t('sweep.shared.unknown')}
         </span>
@@ -175,7 +176,7 @@ function ItemHeader({
         {item.indicators}
         {/* A row from elsewhere (an AI's email list) may not know when it came in. */}
         {!Number.isNaN(date.getTime()) && (
-          <span className="text-[11.5px] text-gray-400 dark:text-muted-foreground">
+          <span className="text-[11.5px] text-muted-foreground">
             {formatListDate(date)}
           </span>
         )}
@@ -231,15 +232,14 @@ export function ConversationListItem({
               <div
                 className={cn(
                   'text-sm mt-px',
-                  // Two lines kept for it, so every row is as tall, a short subject included.
-                  subjectLines === 2 ? 'line-clamp-2 min-h-[2lh] break-words' : 'truncate',
+                  subjectLines === 2 ? 'line-clamp-2 break-words' : 'truncate',
                   hasUnread ? 'font-medium text-gray-800 dark:text-foreground' : 'text-gray-500 dark:text-muted-foreground'
                 )}
               >
                 {item.subject || t('sweep.shared.noSubject')}
               </div>
               {item.preview && (
-                <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-gray-400 dark:text-muted-foreground')}>
+                <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-muted-foreground')}>
                   {item.preview}
                 </div>
               )}
@@ -272,7 +272,16 @@ export function ConversationListItem({
         href={href}
         scroll={false}
         aria-current={isSelected ? 'true' : undefined}
-        onClick={onClick ? (e) => { e.preventDefault(); onClick(); } : undefined}
+        onClick={
+          onClick
+            ? (e) => {
+                // Cmd/Ctrl/Shift-click: the browser opens the link in a new tab or window.
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                onClick();
+              }
+            : undefined
+        }
         className={rowClass}
         {...dragHandlers}
       >

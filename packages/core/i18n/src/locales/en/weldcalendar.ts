@@ -237,6 +237,7 @@ export const weldcalendar = {
 
     // Calendar View (main)
     calendarView: {
+      eventsLoadFailed: 'Your events could not be loaded',
       today: 'Today',
       searchPlaceholder: 'Search events...',
       newEvent: 'New Event',
@@ -345,9 +346,9 @@ export const weldcalendar = {
       fieldMeeting: 'Meeting',
       fieldCreated: 'Created',
       fieldAttendees: 'Attendees',
-      setCalendar: 'Set Calendar',
-      setPriority: 'Set Priority',
-      setLocation: 'Set Location',
+      setCalendar: 'Set calendar',
+      setPriority: 'Set priority',
+      setLocation: 'Add location',
       generatingLink: 'Generating link…',
       generateWeldMeet: 'Generate WeldMeet link',
       addAttendee: 'Add attendee',

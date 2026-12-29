@@ -1,5 +1,9 @@
 package com.weldsuite.weldpass
 
+import com.weldsuite.weldpass.generated.PassBrands
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,9 +13,6 @@ import org.weldsuite.api.weldpass.models.CustomField
 import org.weldsuite.api.weldpass.models.HealthEntry
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.Vault
-import java.time.Instant
-import java.time.ZoneId
-import java.util.Locale
 
 class PassLogicTest {
     private val locale = Locale.ENGLISH
@@ -201,5 +202,41 @@ class PassLogicTest {
         assertEquals("text", hidden[3].kind)
         assertEquals("s3cr3t", PassLogic.customFieldRows(fields, revealed = true)[1].value)
         assertTrue(PassLogic.customFieldRows(fields, revealed = true).none { it.masked })
+    }
+
+    @Test
+    fun aLogoIsMatchedOnTheSitesOwnDomain() {
+        assertEquals(R.drawable.brand_google, PassBrands.ofHost("google.com"))
+        assertEquals(R.drawable.brand_google, PassBrands.ofHost("accounts.Google.com"))
+        // A look-alike never gets the real one's logo.
+        assertNull(PassBrands.ofHost("google.com.example"))
+        assertNull(PassBrands.ofHost("mygoogle.com"))
+        assertNull(PassBrands.ofHost(""))
+        assertNull(PassBrands.ofHost(null))
+    }
+
+    @Test
+    fun aLetterHasTheCompanysColourOnItsOwnDomain() {
+        assertEquals(0xFFFF6200, PassBrands.colorOfHost("mijn.ING.nl"))
+        assertEquals(0xFF0000A4, PassBrands.colorOfHost("bol.com"))
+        assertNull(PassBrands.ofHost("bol.com"))
+        // A look-alike never gets the real one's colour ("symbol.com" ends in "bol.com").
+        assertNull(PassBrands.colorOfHost("symbol.com"))
+        assertNull(PassBrands.colorOfHost("ing.nl.example"))
+        assertNull(PassBrands.colorOfHost(null))
+    }
+
+    @Test
+    fun aCardsLogoIsTheCompanyInItsTitle() {
+        assertEquals(R.drawable.brand_mastercard, PassBrands.ofCard("Mastercard zakelijk"))
+        assertNull(PassBrands.ofCard("Bankpas"))
+    }
+
+    @Test
+    fun `a website reads without its scheme on the item's page`() {
+        assertEquals("bol.com", PassLogic.shortUrl("https://www.bol.com/"))
+        assertEquals("example.com/login", PassLogic.shortUrl("HTTP://example.com/login"))
+        assertEquals("192.168.1.1", PassLogic.shortUrl("192.168.1.1"))
+        assertEquals("", PassLogic.shortUrl(""))
     }
 }

@@ -44,9 +44,12 @@ vi.mock('@/hooks/queries/use-purchasing-queries', () => ({
   useSendPurchaseOrderToOdoo: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
-  useWeldstashSuppliers: () => ({
-    data: { data: [{ id: 's1', name: 'Acme', minimumOrderValue: '400.00' }, { id: 's2', name: 'Zeta', minimumOrderValue: null }] },
-  }),
+  useWeldstashSupplier: () => ({}),
+  useWeldstashWarehouse: () => ({}),
+  // Not in the picker's page: the minimum order value is read by the supplier's id.
+  useWeldstashSuppliers: () => ({ data: { data: [] } }),
+  useWeldstashSuppliersById: (ids: string[]) =>
+    new Map(ids.map((id) => [id, { id, minimumOrderValue: id === 's1' ? '400.00' : null }])),
   useWeldstashWarehouses: () => ({ data: { data: [{ id: 'w1', name: 'Main' }] } }),
 }));
 
@@ -233,13 +236,18 @@ describe('ReorderTab selection, quantities and snoozing', () => {
     expect(screen.getByText('Comes in packs of 12')).toBeInTheDocument();
   });
 
-  it('treats an emptied quantity as 0', async () => {
+  it('leaves an emptied quantity empty while typing, and shows 0 once the field is left', async () => {
     env.plans = [plan({ id: 'a' })];
     const user = userEvent.setup();
     render(<ReorderTab onOpenPlan={noop} onOpenSettings={noop} />);
     const quantity = screen.getByLabelText('Quantity to order for Widget');
     await user.clear(quantity);
+    expect(quantity).toHaveValue(null);
+    await user.tab();
     expect(quantity).toHaveValue(0);
+    await user.clear(quantity);
+    await user.type(quantity, '7');
+    expect(quantity).toHaveValue(7);
   });
 
   it('opens the plan of a clicked row', async () => {

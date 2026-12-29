@@ -64,6 +64,28 @@ describe('field answers', () => {
     expect(answers).toEqual({ b_dd: { choiceIds: ['c_be'] } });
   });
 
+  it('opens a dropdown again on a click after a choice', async () => {
+    const answers = await submitted(
+      {
+        id: 'b_dd',
+        ref: 'dd',
+        type: 'dropdown',
+        title: 'Country',
+        properties: { choices: [{ id: 'c_nl', label: 'Netherlands' }, { id: 'c_be', label: 'Belgium' }] },
+      },
+      () => {
+        const box = screen.getByRole('combobox');
+        fireEvent.focus(box);
+        fireEvent.keyDown(box, { key: 'Enter' });
+        expect(screen.queryByRole('listbox')).toBeNull();
+        // The field still has the focus, so only the click can open the list.
+        fireEvent.click(box);
+        fireEvent.mouseDown(screen.getByRole('option', { name: /Belgium/ }));
+      },
+    );
+    expect(answers).toEqual({ b_dd: { choiceIds: ['c_be'] } });
+  });
+
   it('takes an Other answer', async () => {
     const answers = await submitted(
       {
@@ -114,6 +136,21 @@ describe('field answers', () => {
       },
     );
     expect(answers).toEqual({ b_m: { r_1: ['k_2'] } });
+  });
+
+  it.each([
+    [['-', '-5'], -5],
+    [['.', '.5'], 0.5],
+    [['-', '-.', '-.5'], -0.5],
+  ])('keeps a sign or a dot typed first (%j)', async (typed, answer) => {
+    const answers = await submitted({ id: 'b_n', ref: 'n', type: 'number', title: 'Balance', properties: { decimals: 2 } }, () => {
+      const input = screen.getByRole('textbox') as HTMLInputElement;
+      for (const text of typed) {
+        fireEvent.change(input, { target: { value: text } });
+        expect(input.value).toBe(text);
+      }
+    });
+    expect(answers).toEqual({ b_n: answer });
   });
 
   it('keeps a number as typed and reports junk as invalid', () => {

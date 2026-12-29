@@ -32,8 +32,11 @@ import { isDesktop } from '@/lib/desktop';
 import { getAppLogo, getAppLucideIcon, resolveAppCode } from '@/lib/apps/app-registry';
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
+import { Button } from '@weldsuite/ui/components/button';
 import { useI18n } from '@/lib/i18n/provider';
 import { isRouteOffered } from '@/lib/edition-routes';
+import { isSettingsPathOffered } from '@/lib/personal-settings';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { isFeatureAvailable } from '@/lib/edition';
 import { usePermissions } from '@weldsuite/permissions/react';
 
@@ -62,6 +65,7 @@ const APP_SETTINGS_ITEMS = [
   { appCode: 'weldforms', title: 'WeldForms', href: '/settings/apps/weldforms' },
   { appCode: 'weldhr', title: 'WeldHR', href: '/settings/apps/weldhr' },
   { appCode: 'weldmail', title: 'WeldMail', href: '/settings/apps/weldmail' },
+  { appCode: 'weldmeet', title: 'WeldMeet', href: '/settings/apps/weldmeet' },
   { appCode: 'weldcommerce', title: 'WeldCommerce', href: '/settings/apps/weldcommerce' },
   { appCode: 'weldstash', title: 'WeldStash', href: '/settings/apps/weldstash' },
   { appCode: 'weldmerge', title: 'WeldMerge', href: '/settings/apps/weldmerge' },
@@ -91,10 +95,11 @@ export function useSettingsSidebarItems(enabled: boolean) {
   const ts = t.settings;
   const pathname = usePathname();
   const router = useRouter();
-  const { data: apps } = useInstalledApps();
+  const { data: apps, isError: appsFailed, refetch: refetchApps } = useInstalledApps();
   const { can } = usePermissions();
   const canManageAi = can('ai:manage');
   const canManageObjects = can('weldobjects:manage');
+  const { isPersonal, hasMembers, hasAi } = usePersonalWorkspace();
 
   const installedAppCodes = React.useMemo(
     // Canonical codes, so a workspace still on a legacy code (`accounting`, `commerce`) gets its entry.
@@ -145,7 +150,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
       {
         group: ts.menu.workspace,
         items: [
-          { title: ts.menu.teamMembers, href: '/settings/team', icon: Users },
+          { title: isPersonal ? ts.menu.members : ts.menu.teamMembers, href: '/settings/team', icon: Users },
           { title: ts.roles.title, href: '/settings/roles', icon: ShieldCheck },
           { title: ts.menu.sso, href: '/settings/sso', icon: Fingerprint },
           // Kubernetes editions with AI configured (hidden elsewhere by the edition check below).
@@ -154,7 +159,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
           { title: ts.menu.outsideEu, href: '/settings/outside-eu', icon: Globe },
           { title: ts.menu.plans, href: '/settings/plans', icon: CreditCard },
           { title: ts.menu.billing, href: '/settings/billing', icon: Receipt },
-          { title: ts.menu.businessSettings, href: '/settings/business', icon: Building, isActive: pathname === '/settings/business' || pathname === '/settings/general' },
+          { title: isPersonal ? ts.menu.workspaceDetails : ts.menu.businessSettings, href: '/settings/business', icon: Building, isActive: pathname === '/settings/business' || pathname === '/settings/general' },
           { title: ts.menu.brandKit, href: '/settings/brand-kit', icon: Palette },
           // WeldBooks entities and WeldHR payroll employers.
           ...(hasEntityApps
@@ -179,11 +184,26 @@ export function useSettingsSidebarItems(enabled: boolean) {
         group: ts.menu.apps,
         items: appsItems,
       },
+      ...(appsFailed
+        ? [{
+            group: '',
+            items: [],
+            customContent: (
+              <div role="alert" className="space-y-2 px-2 text-sm">
+                <p className="text-muted-foreground">{t.common.appsLoadFailed}</p>
+                <Button variant="outline" size="sm" onClick={() => void refetchApps()}>{t.common.actions.retry}</Button>
+              </div>
+            ),
+          }]
+        : []),
     ];
     // Edition flags (4.F3): only pages this deployment serves (no billing,
-    // SSO, integrations, … where the backend lacks them).
-    return groups.map((group) => ({ ...group, items: group.items.filter((item) => isRouteOffered(item.href)) }));
-  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi, canManageObjects]);
+    // SSO, integrations, … where the backend lacks them). Private people get no company pages.
+    return groups.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => isRouteOffered(item.href) && isSettingsPathOffered(item.href, { isPersonal, hasMembers, hasAi })),
+    }));
+  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi, canManageObjects, isPersonal, hasMembers, hasAi, appsFailed, refetchApps, t]);
 
   const sidebarProps = React.useMemo(
     () => ({ appName: ts.title, showBackButton: true, onBack: handleBack }),

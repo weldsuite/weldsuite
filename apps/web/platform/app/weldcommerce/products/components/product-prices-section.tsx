@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { InlineError } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
+import { CurrencySelect } from '@/components/currency-select';
 import { SectionHeader, ProseBlock } from '@/components/objects/_shared/simple-object-panel';
 import { useProductVariants, type CommerceVariant } from '@/hooks/queries/use-commerce-queries';
 import { useProductPrices, useSaveProductPrices } from '@/hooks/queries/use-commerce-channels-queries';
@@ -45,21 +46,16 @@ function EntryRow({ entry, errors, subject, canEdit, onChange, onRemove }: Reado
   const field = (id: string, error: string | undefined) => ({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${id}-error` : undefined });
 
   return (
-    <li className="grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2">
+    <li className="grid grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2">
       <div className="space-y-1">
         <label htmlFor={ids.currency} className="sr-only">
           {t.currency} — {subject}
         </label>
-        <Input
+        <CurrencySelect
           {...field(ids.currency, errors?.currency)}
           value={entry.currency}
-          onChange={(event) => onChange({ currency: event.target.value.toUpperCase() })}
-          placeholder={t.currencyPlaceholder}
-          maxLength={3}
-          autoComplete="off"
-          spellCheck={false}
+          onChange={(event) => onChange({ currency: event.target.value })}
           disabled={!canEdit}
-          className="uppercase"
         />
       </div>
       <div className="space-y-1">
@@ -154,6 +150,33 @@ function PriceGroup({ title, subtitle, entries, errors, canEdit, onChange, onRem
   );
 }
 
+type EntryErrors = Record<string, PriceEntryErrors>;
+
+/**
+ * Prices being edited. The product panel holds them (the section unmounts
+ * with its tab), so looking at another tab doesn't lose what was typed.
+ */
+export interface PricesDraft {
+  /** Null until the member edits something: until then the rows are the server's. */
+  entries: PriceEntry[] | null;
+  errors: EntryErrors;
+  setEntries: (entries: PriceEntry[] | null) => void;
+  setErrors: Dispatch<SetStateAction<EntryErrors>>;
+  /** A key for a new row, never used before in this draft. */
+  nextKey: () => string;
+}
+
+export function usePricesDraft(): PricesDraft {
+  const [entries, setEntries] = useState<PriceEntry[] | null>(null);
+  const [errors, setErrors] = useState<EntryErrors>({});
+  const counter = useRef(0);
+  const nextKey = () => {
+    counter.current += 1;
+    return `new-${counter.current}`;
+  };
+  return { entries, errors, setEntries, setErrors, nextKey };
+}
+
 /**
  * The Prices tab of the product panel (WeldCommerce): the base price, and the
  * prices in other currencies per product and per variant. Saving replaces the
@@ -166,12 +189,15 @@ export function ProductPricesSection({
   baseCurrency,
   variants,
   canEdit,
+  draft: heldDraft,
 }: Readonly<{
   productId: string;
   basePrice: string | number | null | undefined;
   baseCurrency: string | null | undefined;
   variants?: readonly VariantInfo[];
   canEdit: boolean;
+  /** Where the edits are kept; in the section itself when not given. */
+  draft?: PricesDraft;
 }>) {
   const t = getTranslations('commerce').prices;
   const common = getTranslations('common');
@@ -179,23 +205,16 @@ export function ProductPricesSection({
   const loaded = useProductVariants(productId, variants === undefined);
   const save = useSaveProductPrices();
 
-  const subjects = useMemo<VariantInfo[]>(
-    () => [...(variants ?? loaded.data?.data ?? [])].sort((a, b) => (a.sku ?? '').localeCompare(b.sku ?? '')),
-    [variants, loaded.data],
-  );
+  // In the order of the Variants tab, the one the seller chose.
+  const subjects: readonly VariantInfo[] = variants ?? loaded.data?.data ?? [];
   const serverEntries = useMemo(() => entriesFromPrices(prices.data?.data ?? []), [prices.data]);
-  // Null until the member edits something: until then the rows are the server's.
-  const [draft, setDraft] = useState<PriceEntry[] | null>(null);
-  const [errors, setErrors] = useState<Record<string, PriceEntryErrors>>({});
-  const counter = useRef(0);
+  const ownDraft = usePricesDraft();
+  const { entries: draft, errors, setEntries: setDraft, setErrors, nextKey } = heldDraft ?? ownDraft;
   const entries = draft ?? serverEntries;
   const dirty = draft !== null && !sameEntries(draft, serverEntries);
 
   const edit = (update: (list: PriceEntry[]) => PriceEntry[]) => setDraft(update(entries));
-  const add = (variantId: string | null) => {
-    counter.current += 1;
-    edit((list) => [...list, newPriceEntry(`new-${counter.current}`, variantId)]);
-  };
+  const add = (variantId: string | null) => edit((list) => [...list, newPriceEntry(nextKey(), variantId)]);
   const change = (key: string, patch: Partial<PriceEntry>) =>
     edit((list) => list.map((entry) => (entry.key === key ? { ...entry, ...patch } : entry)));
   const remove = (key: string) => {

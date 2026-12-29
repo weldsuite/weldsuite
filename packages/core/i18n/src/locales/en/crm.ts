@@ -1754,6 +1754,22 @@ export const crm = {
             label: 'WeldDesk',
             description: 'Customers an agent has replied to in WeldDesk.',
           },
+          signatures: {
+            label: 'WeldSign',
+            description: 'People you send a document to sign.',
+          },
+          forms: {
+            label: 'WeldForms',
+            description: 'People who submit a form with their email address.',
+          },
+          bookings: {
+            label: 'WeldCalendar',
+            description: 'People who book a time on your booking pages.',
+          },
+          panel: {
+            label: 'WeldPanel',
+            description: 'Users of your product or website, once WeldPanel knows their email address. Off by default, as there can be many.',
+          },
         },
         companiesLabel: 'Also add their company',
         companiesDescription:
@@ -2241,7 +2257,7 @@ export const crm = {
     },
 
     quickAddPerson: {
-      dialogTitle: 'Add person',
+      dialogTitle: 'New person',
       dialogDescription: 'Create a new person. You can attach them to a company afterwards.',
       fieldFirstName: 'First name',
       fieldLastName: 'Last name',
@@ -2630,6 +2646,31 @@ export const crm = {
       viewed: 'Viewed',
       recordings: 'Recordings',
       watchSession: 'Watch the visit of {date}',
+    },
+
+    personUsage: {
+      description: 'What this person did in your product over the last 26 weeks, from WeldPanel.',
+      empty: 'No WeldPanel user belongs to this person yet.',
+      emptyHint: 'They show here once they sign in to your product with one of their email addresses, or once you link a user to this person in WeldPanel.',
+      loadFailed: 'Could not load the product usage.',
+      eventsPerDay: 'Events per day',
+      events: 'Events',
+      less: 'Less',
+      more: 'More',
+      firstSeen: 'First seen',
+      lastSeen: 'Last seen',
+      visits: 'Visits',
+      topPages: 'Top pages',
+      topEvents: 'Top events',
+      noPages: 'No pages viewed in this period.',
+      noEvents: 'No custom events in this period.',
+      latestVisits: 'Latest visits',
+      noVisits: 'No visits in this period.',
+      pageCount: { one: '{count} page', other: '{count} pages' },
+      watchRecording: 'Watch recording',
+      visitedPages: { one: 'visited {count} page', other: 'visited {count} pages' },
+      usedProduct: 'used the product',
+      fromPage: 'from {page}',
     },
 
     productUsage: {

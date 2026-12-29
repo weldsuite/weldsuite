@@ -286,15 +286,18 @@ grows.
 ### CertificateExpiring
 
 A certificate expires within 7 days (cert-manager's view, or what a probed
-host actually serves). cert-manager renews 30 days ahead, so renewals have
-been failing for three weeks. `kubectl describe certificate`, its
+host actually serves). cert-manager renews with a third of the lifetime left
+(30 days of 90), so renewals have been failing for a while. `kubectl describe certificate`, its
 CertificateRequest and Order, and cert-manager's logs; usually DNS or the
 HTTP-01 path through Traefik.
 
 ### CertificateRenewalLate
 
-A certificate expires within 21 days and hasn't renewed. Same checks as
-above, without the hurry.
+A certificate should have renewed more than two days ago and hasn't. Same
+checks as above, without the hurry. For a customer's own host name
+(`weldforms-*`, `weldshop-*`, `weldpanel-*`) the usual cause is that its DNS no
+longer points here: `weldsuite cron certificate-renewals` has warned the
+workspace's admins, and only they can fix it.
 
 ### CertificateNotReady
 

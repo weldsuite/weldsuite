@@ -10,7 +10,13 @@ vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
 }));
 const defaults = vi.hoisted(() => ({ currency: 'EUR' as string | null, salesTax: true, isLoading: false }));
 vi.mock('../../lib/use-product-defaults', () => ({ useProductDefaults: () => defaults }));
-vi.mock('./product-images-field', () => ({ ProductImagesField: () => null }));
+vi.mock('./product-images-field', () => ({
+  ProductImagesField: ({ onChange }: { onChange: (next: never[]) => void }) => (
+    <button type="button" onClick={() => onChange([])}>
+      remove images
+    </button>
+  ),
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
@@ -77,6 +83,29 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+describe('ProductDialog · clearing', () => {
+  const withPhoto = { images: [{ url: '/a.png' }], featuredImageUrl: '/a.png' };
+
+  it('clears a removed last photo and an emptied cost price', async () => {
+    const user = userEvent.setup();
+    open(product(withPhoto));
+    await user.click(screen.getByRole('button', { name: 'remove images' }));
+    await user.clear(screen.getByLabelText('Cost price'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mutations.update).toHaveBeenCalledTimes(1));
+    expect(mutations.update.mock.calls[0]?.[0].data).toMatchObject({ images: [], featuredImageUrl: null, costPrice: null });
+  });
+
+  it('leaves a photo known only by its address alone', async () => {
+    const user = userEvent.setup();
+    open(product({ featuredImageUrl: '/a.png' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mutations.update).toHaveBeenCalledTimes(1));
+    expect(mutations.update.mock.calls[0]?.[0].data.featuredImageUrl).toBeUndefined();
+    expect(mutations.update.mock.calls[0]?.[0].data.images).toBeUndefined();
+  });
+});
 
 describe('ProductDialog · VAT category', () => {
   it('does not ask for it in WeldStash', () => {
@@ -290,17 +319,28 @@ describe('ProductDialog · optional fields and errors', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it('prices a new product in the workspace currency, upper-casing a typed code', async () => {
+  it('prices a new product in the workspace currency, or another one from the list', async () => {
     const user = userEvent.setup();
     open();
     expect(screen.getByLabelText('Currency')).toHaveValue('EUR');
     await user.type(screen.getByLabelText('Name'), 'Mug');
-    await user.clear(screen.getByLabelText('Currency'));
-    await user.type(screen.getByLabelText('Currency'), 'gbp');
+    await user.selectOptions(screen.getByLabelText('Currency'), 'GBP');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
     await waitFor(() => expect(mutations.create).toHaveBeenCalledTimes(1));
     expect(mutations.create.mock.calls[0]?.[0]).toMatchObject({ currency: 'GBP' });
+  });
+
+  it('prices a new product in EUR when the workspace has no legal entity', async () => {
+    defaults.currency = null;
+    const user = userEvent.setup();
+    open();
+    expect(screen.getByLabelText('Currency')).toHaveValue('EUR');
+    await user.type(screen.getByLabelText('Name'), 'Mug');
+    await user.click(screen.getByRole('button', { name: 'Create' }));
+
+    await waitFor(() => expect(mutations.create).toHaveBeenCalledTimes(1));
+    expect(mutations.create.mock.calls[0]?.[0]).toMatchObject({ currency: 'EUR' });
   });
 
   it('says what is wrong instead of silently refusing to save', async () => {
@@ -312,13 +352,21 @@ describe('ProductDialog · optional fields and errors', () => {
     await user.type(screen.getByLabelText('Name'), 'Mug');
     // Typed key by key, a number box drops the lone minus sign; set the value at once.
     fireEvent.change(screen.getByLabelText('Price'), { target: { value: '-1' } });
-    await user.clear(screen.getByLabelText('Currency'));
-    await user.type(screen.getByLabelText('Currency'), 'EU');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
     expect(await screen.findByText('Enter 0 or more.')).toBeInTheDocument();
-    expect(screen.getByText('Use a three-letter currency code, such as EUR.')).toBeInTheDocument();
     expect(mutations.create).not.toHaveBeenCalled();
+  });
+
+  it('clears a stored low stock level, so the product no longer counts as low', async () => {
+    const user = userEvent.setup();
+    open(product());
+    await user.clear(screen.getByLabelText('Low stock at'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(mutations.update).toHaveBeenCalledTimes(1));
+    const call = mutations.update.mock.calls[0]?.[0] as { data: Record<string, unknown> };
+    expect(call.data).toHaveProperty('lowStockThreshold', null);
   });
 
   it('clears a stored SKU on an edit with an empty string', async () => {

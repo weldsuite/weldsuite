@@ -5,6 +5,7 @@ import type { PaymentBatch } from '@/lib/api/domains/weldbooks-receipts';
 
 const env = vi.hoisted(() => ({
   available: true,
+  salesTax: false,
   permissions: new Set<string>(['banking:create', 'banking:manage']),
   bills: undefined as unknown,
   billsError: false,
@@ -21,6 +22,10 @@ const env = vi.hoisted(() => ({
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (permission: string) => env.permissions.has(permission) }));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: env.toastError } }));
 vi.mock('@/components/object-panel', () => ({ useObjectPanelUrlSync: vi.fn() }));
 vi.mock('@/components/edition-unavailable-page', () => ({ EditionUnavailablePage: () => <div data-testid="unavailable" /> }));
@@ -30,6 +35,22 @@ vi.mock('@/components/object-panel/record-link', () => ({
       {label}
     </a>
   ),
+}));
+vi.mock('@/lib/router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/router')>()),
+  Link: ({ href, children, ...props }: React.ComponentProps<'a'>) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
+  useCurrentJurisdiction: () => ({
+    isResolved: true,
+    isError: false,
+    jurisdiction: { name: env.salesTax ? 'United States' : 'Netherlands' },
+    features: { salesTax: env.salesTax },
+  }),
 }));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({
@@ -121,6 +142,7 @@ async function pickAccount(user: ReturnType<typeof userEvent.setup>) {
 beforeEach(() => {
   polyfillRadixSelect();
   env.available = true;
+  env.salesTax = false;
   env.permissions = new Set(['banking:create', 'banking:manage']);
   env.bills = [bill('b1'), bill('b2', { balanceDue: '200.00', dueDate: '2026-12-05' }), bill('b3', { balanceDue: '50.50' })];
   env.billsError = false;
@@ -178,14 +200,34 @@ describe('Pay bills: choosing the bills', () => {
     expect(screen.getByTestId('pay-total')).toHaveTextContent('1 bill selected · Total to pay €200.00');
   });
 
+  it('is not offered to an American company, which pays through payment runs', () => {
+    env.salesTax = true;
+    renderWithProviders(<PayBillsPage />);
+    expect(screen.getByText('Pay bills: not available for United States entities')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
   it('selects every bill from the header', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PayBillsPage />);
 
+    await screen.findByText('No IBAN');
     await user.click(screen.getByRole('checkbox', { name: 'Select all bills' }));
-    expect(screen.getByTestId('pay-total')).toHaveTextContent('3 bills selected · Total to pay €350.50');
+    expect(screen.getByTestId('pay-total')).toHaveTextContent('2 bills selected · Total to pay €300.00');
     await user.click(screen.getByRole('checkbox', { name: 'Select all bills' }));
     expect(screen.getByTestId('pay-total')).toHaveTextContent('0 bills selected');
+  });
+
+  it('does not pay a supplier without an IBAN, and links to where it is added', async () => {
+    renderWithProviders(<PayBillsPage />);
+
+    const row = screen.getByTestId('pay-row-b3');
+    expect(await within(row).findByRole('link', { name: 'Add the IBAN of Supplier b3' })).toHaveAttribute(
+      'href',
+      '/weldbooks/customers/sup_b3/edit',
+    );
+    expect(within(row).getByRole('checkbox')).toBeDisabled();
+    expect(within(screen.getByTestId('pay-row-b1')).getByRole('checkbox')).toBeEnabled();
   });
 
   it('marks a bill already in an exported file as pending and does not let it be picked again', async () => {
@@ -196,8 +238,9 @@ describe('Pay bills: choosing the bills', () => {
     const row = screen.getByTestId('pay-row-b1');
     expect(within(row).getByText('Payment pending')).toBeInTheDocument();
     expect(within(row).getByRole('checkbox')).toBeDisabled();
+    await screen.findByText('No IBAN');
     await user.click(screen.getByRole('checkbox', { name: 'Select all bills' }));
-    expect(screen.getByTestId('pay-total')).toHaveTextContent('2 bills selected · Total to pay €250.50');
+    expect(screen.getByTestId('pay-total')).toHaveTextContent('1 bill selected · Total to pay €200.00');
   });
 
   it('offers the euro accounts with an IBAN, and the date defaults to today', async () => {

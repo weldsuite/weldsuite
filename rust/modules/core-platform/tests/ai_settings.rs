@@ -380,6 +380,7 @@ async fn settings_keys_events_and_the_owners_email_on_the_real_schema() {
     assert_eq!(anthropic["enabled"], true);
     assert_eq!(anthropic["keySource"], "own");
     assert_eq!(anthropic["enabledBy"], "user_admin");
+    assert_eq!(anthropic["enabledByName"], "Ada Admin");
     // Own keys, none stored yet: enabled, but not routed to.
     assert_eq!(anthropic["available"], false);
     let mails = admin.mail.sent();

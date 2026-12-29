@@ -136,10 +136,11 @@ RUN set -eux; \
     mkdir /panel; \
     mv dist/panel.global.js dist/panel-recorder.global.js dist/panel-vitals.global.js /panel/
 
-# ── WeldPanel's visitor geo: DB-IP's IP to City Lite ────────────────────────
-# (CC BY 4.0, https://db-ip.com), the file the collector looks a visitor's
-# address up in when no proxy sent geo headers (the default of
-# PANEL_GEOIP_FILE). DB-IP publishes a new one on the first of each month.
+# ── WeldPanel's visitor geo: DB-IP's IP to City Lite and IP to ASN Lite ─────
+# (CC BY 4.0, https://db-ip.com), the files the collector looks a visitor's
+# address up in: the place when no proxy sent geo headers (the default of
+# PANEL_GEOIP_FILE), and the network for the bot filter (PANEL_ASN_FILE).
+# DB-IP publishes new ones on the first of each month.
 # CI passes the build's day as GEOIP_DATE, so this layer is fetched again at
 # most daily; the files are dated by their release, so the image layer only
 # changes with a new one. A local build without it keeps its first download.
@@ -535,12 +536,13 @@ RUN set -eux; \
     fi; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates curl gnupg pkg-config libglib2.0-dev $cross; \
-    curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key; \
+    curl -fsSL --retry 8 --retry-all-errors https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key; \
     gpg --show-keys --with-colons /tmp/llvm.key | awk -F: '$1 == "fpr" { print $10 }' | grep -qx 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421; \
     gpg --dearmor -o /usr/share/keyrings/llvm.gpg /tmp/llvm.key; \
     echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-${CLANG_VERSION} main" > /etc/apt/sources.list.d/llvm.list; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends "clang-${CLANG_VERSION}"; \
+    # apt.llvm.org is out of reach now and then: keep trying for two minutes.
+    apt-get -o Acquire::Retries=8 -o APT::Update::Error-Mode=any update; \
+    apt-get -o Acquire::Retries=8 install -y --no-install-recommends "clang-${CLANG_VERSION}"; \
     ln -s "/usr/bin/clang-${CLANG_VERSION}" /usr/local/bin/clang; \
     ln -s "/usr/bin/clang++-${CLANG_VERSION}" /usr/local/bin/clang++; \
     rm -rf /var/lib/apt/lists/* /tmp/llvm.key; \
@@ -659,8 +661,8 @@ COPY --from=helpdesk-widget /helpdesk-widget /srv/helpdesk-widget
 # WeldPanel's SDK bundles (the defaults of PANEL_SDK_FILE, PANEL_RECORDER_FILE
 # and PANEL_VITALS_FILE).
 COPY --from=panel-sdk /panel /srv/panel
-# WeldPanel's geo database and its attribution (/srv/geoip/NOTICE), the
-# default of PANEL_GEOIP_FILE.
+# WeldPanel's geo databases and their attribution (/srv/geoip/NOTICE), the
+# defaults of PANEL_GEOIP_FILE and PANEL_ASN_FILE.
 COPY --from=geoip /geoip /srv/geoip
 # The commit this image is built from, for `weldsuite version` and /version
 # (bins/weldsuite/src/release.rs); CI passes it. Here in the last stage, not

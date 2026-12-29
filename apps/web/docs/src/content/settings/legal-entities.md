@@ -60,9 +60,9 @@ If you restrict an entity without being on the list yourself, you lose sight of 
 
 ---
 
-## Entities
+## Bookkeeping & payroll {% #entities %}
 
-**Settings** → **Entities** appears once WeldBooks or WeldHR is installed. It holds what each app adds on top of a legal entity:
+**Settings** → **Bookkeeping & payroll** appears once WeldBooks or WeldHR is installed. It holds what each app adds on top of a legal entity:
 
 - **Accounting**: the WeldBooks entities, with their bookkeeping settings such as numbering and lock dates. See [WeldBooks](/weldbooks).
 - **Payroll employers**: the WeldHR employers that run payroll. See [WeldHR](/weldhr).

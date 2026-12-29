@@ -5,7 +5,6 @@
  */
 
 import { useDeferredValue, useState } from 'react';
-import { LayoutTemplate } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -14,14 +13,16 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useRouter } from '@/lib/router';
+import { SignTemplateIllustration } from '../components/empty-illustrations';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCreateSignTemplate, useDeleteSignTemplate, useSignTemplates } from '@/hooks/queries/use-weldsign-queries';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 import { canUseTemplate } from '../lib/use-template';
 import { RoleChips } from './role-chips';
 import { UseTemplateDialog } from './use-template-dialog';
 
 export default function WeldSignTemplates() {
-  const { t, format, language, plural } = useI18n();
+  const { t, format, plural } = useI18n();
   const tt = t.weldsign.templates;
   const router = useRouter();
   const [search, setSearch] = useState('');
@@ -38,6 +39,7 @@ export default function WeldSignTemplates() {
   const query = useSignTemplates(deferredSearch, canRead);
   const create = useCreateSignTemplate();
   const remove = useDeleteSignTemplate();
+  const dateFormat = usePreferredDateTime();
 
   useBreadcrumbs([{ label: t.weldsign.breadcrumb.home, href: '/weldsign' }, { label: tt.title }]);
 
@@ -64,25 +66,23 @@ export default function WeldSignTemplates() {
     }
   }
 
-  const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
-
   const columns: ColumnDef<SignTemplateSummary>[] = [
     {
       id: 'title',
       header: tt.table.title,
-      width: 'flex-1',
+      width: 'min-w-[160px] flex-1',
       render: (template) => <span className="block truncate font-medium">{template.title}</span>,
     },
     {
       id: 'roles',
       header: tt.table.roles,
-      width: 'hidden md:block md:w-[260px]',
+      width: 'hidden @2xl/list:block w-[200px] @4xl/list:w-[260px]',
       render: (template) => <RoleChips roles={template.roles} />,
     },
     {
       id: 'documents',
       header: tt.table.documents,
-      width: 'hidden lg:block lg:w-[90px]',
+      width: 'hidden @4xl/list:block w-[90px]',
       render: (template) => (
         <span className="text-sm tabular-nums text-muted-foreground">
           {plural(template.documentCount, t.weldsign.home.documentCount)}
@@ -92,16 +92,16 @@ export default function WeldSignTemplates() {
     {
       id: 'madeBy',
       header: tt.table.madeBy,
-      width: 'hidden lg:block lg:w-[140px]',
+      width: 'hidden @5xl/list:block w-[140px]',
       render: (template) => <span className="block truncate text-sm text-muted-foreground">{template.createdByName ?? ''}</span>,
     },
     {
       id: 'updated',
       header: tt.table.updated,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden @xl/list:block w-[120px]',
       render: (template) => (
         <time dateTime={template.updatedAt} className="text-sm tabular-nums text-muted-foreground">
-          {dateFormat.format(new Date(template.updatedAt))}
+          {dateFormat.date(template.updatedAt)}
         </time>
       ),
     },
@@ -145,7 +145,7 @@ export default function WeldSignTemplates() {
         isLoadingMore={query.isFetchingNextPage}
         onLoadMore={() => void query.fetchNextPage()}
         emptyState={{
-          icon: <LayoutTemplate className="size-8 text-muted-foreground" />,
+          icon: <SignTemplateIllustration />,
           title: tt.emptyTitle,
           description: tt.emptyDescription,
           action: canCreate ? { label: tt.newTemplate, onClick: () => void newTemplate() } : undefined,

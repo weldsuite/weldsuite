@@ -1,9 +1,10 @@
-import { Banknote, Building2, Lock, MapPin, Plane, UserCog } from 'lucide-react';
+import { Banknote, Building2, Lock, MapPin, Plane, TextCursorInput, UserCog } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
 import { emptyIcon } from '@/app/weldhr/components/page-kit';
+import { CustomFieldsTab } from '@/app/weldhr/settings/components/custom-fields-tab';
 import { DepartmentsTab } from '@/app/weldhr/settings/components/departments-tab';
 import { LeaveTypesTab } from '@/app/weldhr/settings/components/leave-types-tab';
 import { SelfServiceTab } from '@/app/weldhr/settings/components/self-service-tab';
@@ -11,19 +12,19 @@ import { WorkLocationsTab } from '@/app/weldhr/settings/components/work-location
 import { PaySchedulesTab } from './pay-schedules-tab';
 import { SettingsTabsLoadingSkeleton } from '../skeletons';
 
-const HR_TABS = ['departments', 'leave-types', 'work-locations', 'self-service'] as const;
+const HR_TABS = ['departments', 'leave-types', 'work-locations', 'self-service', 'custom-fields'] as const;
 const TABS = [...HR_TABS, 'pay-schedules'] as const;
 type SettingsTab = (typeof TABS)[number];
 
-function isSettingsTab(value: string | undefined): value is SettingsTab {
-  return Boolean(value) && (TABS as readonly string[]).includes(value as string);
+function isSettingsTab(value: unknown): value is SettingsTab {
+  return typeof value === 'string' && (TABS as readonly string[]).includes(value);
 }
 
 export default function WeldHrSettingsPage() {
   const ts = getTranslations('settings');
   const hr = getTranslations('weldhr');
   const { can, isLoading: permissionsLoading } = usePermissions();
-  const search = useSearch({ from: '/settings/apps/weldhr' });
+  const search = useSearch({ strict: false });
   const navigate = useNavigate();
   const canManage = can('employees:manage');
   // Pay schedules need payroll:manage.
@@ -48,6 +49,7 @@ export default function WeldHrSettingsPage() {
           { id: 'leave-types', label: hr.settings.tabs.leaveTypes, icon: Plane },
           { id: 'work-locations', label: hr.settings.tabs.workLocations, icon: MapPin },
           { id: 'self-service', label: hr.settings.tabs.selfService, icon: UserCog },
+          { id: 'custom-fields', label: hr.settings.tabs.customFields, icon: TextCursorInput },
         ]
       : []),
     ...(canPayroll ? [{ id: 'pay-schedules', label: hr.settings.tabs.paySchedules, icon: Banknote }] : []),
@@ -63,7 +65,7 @@ export default function WeldHrSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{ts.weldhr.title}</h1>
         <p className="text-muted-foreground">{ts.weldhr.description}</p>
       </div>
-      {waitingForPayroll && <SettingsTabsLoadingSkeleton tabs={5} />}
+      {waitingForPayroll && <SettingsTabsLoadingSkeleton tabs={6} />}
       {!waitingForPayroll && activeTab && (
         <>
           <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} overflow="dropdown" />
@@ -72,6 +74,7 @@ export default function WeldHrSettingsPage() {
             {activeTab === 'leave-types' && <LeaveTypesTab />}
             {activeTab === 'work-locations' && <WorkLocationsTab />}
             {activeTab === 'self-service' && <SelfServiceTab />}
+            {activeTab === 'custom-fields' && <CustomFieldsTab />}
             {activeTab === 'pay-schedules' && <PaySchedulesTab />}
           </div>
         </>

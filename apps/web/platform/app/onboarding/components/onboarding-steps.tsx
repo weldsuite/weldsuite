@@ -333,13 +333,13 @@ export function OnboardingSteps({
 
       <footer className="flex items-center justify-center gap-4 py-6 text-xs text-muted-foreground">
         <span>&copy; {new Date().getFullYear()} WeldSuite</span>
-        <span aria-hidden="true" className="text-muted-foreground/50">
+        <span aria-hidden="true" className="text-muted-foreground">
           |
         </span>
         <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
           {t.onboarding.footer.privacyPolicy}
         </a>
-        <span aria-hidden="true" className="text-muted-foreground/50">
+        <span aria-hidden="true" className="text-muted-foreground">
           |
         </span>
         <a href={TERMS_OF_SERVICE_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
@@ -365,13 +365,14 @@ function StepColumn({
     <div className="flex w-full justify-center px-6 py-8 sm:px-10 md:w-1/2 md:py-12 lg:px-16">
       <div className="flex h-full w-full max-w-md shrink-0 flex-col gap-6 md:min-h-[520px]">
         <div className="relative">
+          {/* Left of the title where there is a margin for it, above it on a phone or tablet. */}
           {onBack && (
             <Button
               variant="ghost"
               size="icon"
               onClick={onBack}
               aria-label={t.actions.back}
-              className="absolute top-1/2 right-full -translate-x-1/2 -translate-y-1/2"
+              className="-ml-2.5 mb-2 lg:absolute lg:top-1/2 lg:right-full lg:mb-0 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"
             >
               <ChevronLeft className="size-4" />
             </Button>
@@ -688,7 +689,8 @@ function WorkspaceStep({
                   variant="outline"
                   role="combobox"
                   aria-expanded={countryOpen}
-                  className="w-full justify-between font-normal"
+                  // The fill of the fields around it, not the button's own.
+                  className="w-full justify-between bg-transparent font-normal"
                   data-testid="onboarding-country-combobox"
                 >
                   {selectedCountry ? selectedCountry.name : copy.selectCountry}
@@ -942,7 +944,7 @@ function WorkspaceDrawing({
         <div className="flex items-center gap-2 p-4">
           <div className="size-5 shrink-0 rounded bg-muted" />
           {title.trim() ? (
-            <p className="truncate text-xs font-medium text-muted-foreground/70">{title}</p>
+            <p className="truncate text-xs font-medium text-muted-foreground">{title}</p>
           ) : (
             <div className="h-3 w-20 rounded bg-muted/60" />
           )}
@@ -982,7 +984,7 @@ function WorkspaceDrawing({
               <div className="mb-1 h-2.5 w-16 rounded bg-muted/60" />
             )}
             {userEmail ? (
-              <p className="truncate text-[10px] text-muted-foreground/50">{userEmail}</p>
+              <p className="truncate text-[10px] text-muted-foreground">{userEmail}</p>
             ) : (
               <div className="h-2 w-24 rounded bg-muted/40" />
             )}

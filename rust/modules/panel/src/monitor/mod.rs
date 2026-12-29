@@ -39,6 +39,7 @@ mod secrets;
 mod subscriptions;
 #[cfg(test)]
 mod tests;
+mod usage_signals;
 
 use std::sync::Arc;
 
@@ -50,6 +51,7 @@ use weldsuite_catalogs::permission_keys::{
     PANEL_PROJECTS_MANAGE, PANEL_REPORTS_CREATE, PANEL_REPORTS_DELETE, PANEL_REPORTS_READ,
     PANEL_REPORTS_UPDATE,
 };
+use weldsuite_crm_domain::signals::usage;
 use weldsuite_db::{Keyring, PgPool};
 use weldsuite_kit::ApiError;
 use weldsuite_panel_domain::js;
@@ -167,6 +169,19 @@ fn failure_text(failure: QueryFailure) -> String {
     match failure {
         QueryFailure::Query(message) | QueryFailure::Upstream(message) => message,
         QueryFailure::Unavailable => "Analytics queries are not configured here".to_owned(),
+    }
+}
+
+/// A project got something the usage check can follow into `WeldCRM` (ADR
+/// CRM-010): a check that was waiting for that runs with the next cron.
+pub(crate) async fn watch_usage(caller: &Caller, state: &PanelState, project_id: &str) {
+    if let Some(master) = caller.master(state) {
+        usage::wake(
+            &master,
+            usage::Wake::Project(project_id),
+            time::OffsetDateTime::now_utc(),
+        )
+        .await;
     }
 }
 

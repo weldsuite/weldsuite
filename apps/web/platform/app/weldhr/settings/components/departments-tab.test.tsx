@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
@@ -11,23 +11,20 @@ const t = en.weldhr.settings.departments;
 const state = vi.hoisted(() => ({
   canManage: true,
   departments: undefined as unknown,
-  employees: undefined as unknown,
-  employeeParams: [] as unknown[],
   isLoading: false,
   error: null as Error | null,
+  remove: vi.fn(),
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => state.canManage }) }));
 vi.mock('./color-field', () => ({ ColorField: () => <div data-testid="color-field" /> }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useHrDepartments: () => ({ data: state.departments, isLoading: state.isLoading, error: state.error }),
-  useHrEmployees: (params: unknown) => {
-    state.employeeParams.push(params);
-    return { data: state.employees, isLoading: false };
-  },
+  // The head picker in the dialog.
+  useHrEmployees: () => ({ data: { data: [] }, isLoading: false }),
   useCreateHrDepartment: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateHrDepartment: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useDeleteHrDepartment: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteHrDepartment: () => ({ mutateAsync: state.remove, isPending: false }),
 }));
 
 function department(over: Partial<HrDepartment> & { id: string }): HrDepartment {
@@ -36,6 +33,7 @@ function department(over: Partial<HrDepartment> & { id: string }): HrDepartment 
     description: null,
     parentId: null,
     headEmployeeId: null,
+    headEmployeeName: null,
     color: null,
     employeeCount: 0,
     ...over,
@@ -58,39 +56,27 @@ function renderTab() {
 }
 
 beforeEach(() => {
+  state.remove.mockReset();
   state.canManage = true;
   state.isLoading = false;
   state.error = null;
-  state.employeeParams = [];
-  state.employees = { data: [{ id: 'emp_1', displayName: 'Anna de Vries' }] };
   state.departments = [
-    department({ id: 'd_sales', name: 'Sales', headEmployeeId: 'emp_1', employeeCount: 4 }),
+    department({ id: 'd_sales', name: 'Sales', headEmployeeId: 'emp_1', headEmployeeName: 'Anna de Vries', employeeCount: 4 }),
     department({ id: 'd_ops', name: 'Operations', headEmployeeId: 'emp_gone', parentId: 'd_sales', description: 'Keeps things running' }),
     department({ id: 'd_none', name: 'Support' }),
   ];
 });
 
 describe('DepartmentsTab', () => {
-  it('loads the employees for the head names', () => {
-    renderTab();
-    expect(state.employeeParams).toContainEqual({ limit: 100 });
-  });
-
-  it('shows the head by name', () => {
+  it('shows the head by the name the department came with', () => {
     renderTab();
     expect(within(rowOf('Sales')).getByText('Anna de Vries')).toBeInTheDocument();
   });
 
-  it('says Assigned for a head the employee list does not hold, and a dash for no head', () => {
+  it('says Assigned for a head whose record is gone, and a dash for no head', () => {
     renderTab();
     expect(within(rowOf('Operations')).getByText(t.headAssigned)).toBeInTheDocument();
     expect(within(rowOf('Support')).getAllByText('—').length).toBeGreaterThan(0);
-  });
-
-  it('says Assigned for every head while the employee list has not loaded', () => {
-    state.employees = undefined;
-    renderTab();
-    expect(within(rowOf('Sales')).getByText(t.headAssigned)).toBeInTheDocument();
   });
 
   it('shows the parent department and the description', () => {
@@ -150,5 +136,34 @@ describe('DepartmentsTab', () => {
     expect(screen.queryByRole('button', { name: t.add })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sales' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Open row actions' })).not.toBeInTheDocument();
+  });
+
+  describe('deleting', () => {
+    async function openDelete(name: string) {
+      const user = userEvent.setup();
+      renderTab();
+      await user.click(within(rowOf(name)).getByRole('button', { name: 'Open row actions' }));
+      await user.click(await screen.findByRole('menuitem', { name: en.weldhr.common.delete }));
+      const dialog = await screen.findByRole('dialog');
+      return { user, dialog, confirm: within(dialog).getByRole('button', { name: en.weldhr.common.delete }) };
+    }
+
+    it('says where the sub-departments go, deletes and closes', async () => {
+      state.remove.mockResolvedValue({});
+      const { user, dialog, confirm } = await openDelete('Sales');
+      expect(dialog).toHaveTextContent(t.deleteTitle);
+      expect(dialog).toHaveTextContent('Sales');
+      await user.click(confirm);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(state.remove).toHaveBeenCalledWith('d_sales');
+    });
+
+    it('keeps the question open with the reason when it fails', async () => {
+      state.remove.mockRejectedValue(new Error('Still has employees'));
+      const { user, dialog, confirm } = await openDelete('Support');
+      await user.click(confirm);
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('Still has employees');
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
   });
 });

@@ -12,7 +12,8 @@
 -- hold, and changes nothing when one fails. Piped into psql there is no moment
 -- to review, so do a dry run first (below) and read its output.
 -- Safe to run again: it sets the same values, and leaves a Business+ row that
--- is already there as it is.
+-- is already there as it is. One made before WeldPhotos was in the plans needs
+-- `2026-12-eu-weldphotos.sql` first, or the check in step 5 stops this script.
 --
 -- Free lists no apps, so its workspaces keep every app. Enterprise lists none
 -- either: every app, WeldSocial, WeldAds and WeldData included.
@@ -48,7 +49,7 @@ SELECT w.id, w.name, p.slug AS plan, w.subscription_status, w.created_at,
 
 CREATE TEMP TABLE package_apps ON COMMIT DROP AS
 SELECT * FROM (VALUES
-  ('starter', 1, '["weldmail","weldcalendar","weldchat","weldmeet","welddrive","welddocs","weldsheets","weldslides","weldboard","weldforms","weldknow","weldhost","weldagent"]'::jsonb),
+  ('starter', 1, '["weldmail","weldcalendar","weldchat","weldmeet","welddrive","welddocs","weldsheets","weldslides","weldphotos","weldboard","weldforms","weldknow","weldhost","weldagent"]'::jsonb),
   ('business', 2, '["weldcrm","weldflow","welddesk","weldconnect","weldcall","weldbound","weldpass","weldmerge"]'::jsonb),
   ('business-plus', 3, '["weldbooks","weldhr","weldcommerce","weldstash","weldsign","weldinsights","weldpanel"]'::jsonb)
 ) AS v(slug, step, adds);
@@ -113,8 +114,8 @@ SELECT 'plan_business_plus', 'Business+', 'business-plus', NULL, 55, 528, 'EUR',
    AND NOT EXISTS (SELECT 1 FROM plans WHERE slug = 'business-plus');
 
 -- 5) Verify before COMMIT: a plan that is missing or not as expected stops the
---    script here, and nothing changes. Expect Starter 13 apps and 10 users,
---    Business 21 and 50, Business+ 28 and no maximum, Enterprise no list; SSO
+--    script here, and nothing changes. Expect Starter 14 apps and 10 users,
+--    Business 22 and 50, Business+ 29 and no maximum, Enterprise no list; SSO
 --    on Business+ and Enterprise only.
 DO $$
 DECLARE
@@ -122,9 +123,9 @@ DECLARE
 BEGIN
   SELECT string_agg(e.slug, ', ') INTO wrong
     FROM (VALUES
-      ('starter', 13, 10, false),
-      ('business', 21, 50, false),
-      ('business-plus', 28, NULL, true),
+      ('starter', 14, 10, false),
+      ('business', 22, 50, false),
+      ('business-plus', 29, NULL, true),
       ('enterprise', NULL, NULL, true)
     ) AS e(slug, apps, max_users, sso)
     LEFT JOIN plans p ON p.slug = e.slug AND p.deleted_at IS NULL AND p.is_active

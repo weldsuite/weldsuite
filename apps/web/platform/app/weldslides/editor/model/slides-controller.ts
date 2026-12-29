@@ -46,6 +46,7 @@ import {
   addSlide,
   applyOp,
   chartOf,
+  colorContext,
   setChartData,
   setChartOptions,
   batch,
@@ -56,11 +57,14 @@ import {
   duplicateSlides,
   groupElements,
   insertElements,
+  pasteElements,
   isNoop,
   layoutTextBox,
+  levelStyles,
   levelOfStyle,
   levelStyleId,
   moveSlides,
+  resolveColor,
   normalize,
   notesStoryId,
   reorderElements,
@@ -73,6 +77,7 @@ import {
   type ChartPatch,
   type ChartValue,
   type CommentNode,
+  type CopiedElements,
   type EffectNode,
   type PlaceholderType,
   type ElementNode,
@@ -88,7 +93,7 @@ import {
   type TextBoxLayout,
   type Transition,
 } from '@weldsuite/slides-engine';
-import { alignBoxes, distributeBoxes, outerBox, type Align, type Box } from './geometry';
+import { alignBoxes, distributeBoxes, outerBox, scaleBoxes, type Align, type Box, type PlacedBox } from './geometry';
 import { caretRect, lineEdge, selectionRects, verticalMove, type Rect } from './text-geometry';
 import { cellBoxes, cellShowingAt, cellOfStory, cellTextLayout, firstCellProps, normalizeRange, tableGeometry, type CellRange, type TableGeometry } from './table-edit';
 import { centered, newPlaceholder } from './shapes';
@@ -97,6 +102,8 @@ import { newChart, type ChartType } from './charts';
 import { NO_CROP, uncropBox, type CropBox } from './crop';
 
 const UNDO_LIMIT = 300;
+/** Text the design gives no size, as the engine lays it out. */
+const DEFAULT_TEXT_SIZE = 18;
 /** Typing within this long of the last keystroke joins its undo step. */
 const TYPING_GROUP_MS = 1500;
 /** Nudge distances, in points. */
@@ -604,6 +611,26 @@ export class SlidesController {
     if (this.apply(op, { after: { slide: slides[0] ?? this.slideId, elements: [], editing: null } })) this.selectedSlides = slides;
   }
 
+  /** Copies of slides of this deck right after the open slide (Paste after copying slides). False when none of them is still here. */
+  pasteSlides(ids: string[]): boolean {
+    const { op, slides } = duplicateSlides(this.p, ids);
+    if (op.type !== 'create' || !slides.length) return false;
+    const list = this.p.slides();
+    const at = list.findIndex((s) => s.id === this.slideId);
+    const orders = keysBetween(list[at]?.order ?? list.at(-1)?.order ?? null, at < 0 ? null : (list[at + 1]?.order ?? null), slides.length);
+    // A copy does not start a section of its own.
+    const nodes = op.nodes.map((node) => {
+      if (node.kind !== 'slide') return node;
+      const copy = { ...node, order: orders[slides.indexOf(node.id)]! };
+      delete copy.section;
+      return copy;
+    });
+    if (!this.apply({ ...op, nodes }, { after: { slide: slides[0]!, elements: [], editing: null } })) return false;
+    this.selectedSlides = slides;
+    this.changed();
+    return true;
+  }
+
   moveSlides(ids: string[], before: string | null): void {
     this.apply(moveSlides(this.p, ids, before));
   }
@@ -662,6 +689,21 @@ export class SlidesController {
     return ids;
   }
 
+  /** Pastes copied elements (groups with their contents, tables with their cells), then selects them. */
+  paste(copied: CopiedElements, offset: (el: ElementNode) => { dx: number; dy: number }): string[] {
+    const page = this.pageId;
+    if (!page) return [];
+    // One chart, picture or video goes into an empty content placeholder, as when it is inserted.
+    const [only] = copied.elements;
+    const { dx, dy } = only ? offset(only) : { dx: 0, dy: 0 };
+    const placed =
+      copied.elements.length === 1 && only && only.type !== 'table' && !this.masterMode ? placeInPlaceholder(this.p, page, { ...only, x: only.x + dx, y: only.y + dy }) : null;
+    const filled = placed?.replaces ? { ...copied, elements: [{ ...only!, ...placed.element }] } : null;
+    const { op: pasted, ids } = pasteElements(this.p, page, filled ?? copied, filled ? undefined : offset);
+    const op = placed?.replaces ? batch([deleteElements(this.p, [placed.replaces]), pasted]) : pasted;
+    return this.apply(op, { after: { elements: ids, editing: null } }) ? ids : [];
+  }
+
   /**
    * A new table element with a rows × cols table that fills the frame. The
    * table carries the element's id and is created with it, as the room
@@ -691,19 +733,48 @@ export class SlidesController {
   }
 
   /** Several elements, each to its own box (a drag, a resize). */
-  setBoxes(boxes: { id: string; x: number; y: number; w: number; h: number; rotation?: number }[], options: { join?: boolean } = {}): void {
-    this.apply(
-      batch(
-        boxes
-          .filter((b) => this.element(b.id))
-          .map((b) => {
-            const patch: Record<string, unknown> = { x: round(b.x), y: round(b.y), w: round(b.w), h: round(b.h) };
-            if (b.rotation !== undefined) patch.rotation = b.rotation ? round(b.rotation) : null;
-            return { type: 'set' as const, id: b.id, patch };
-          }),
-      ),
-      options,
-    );
+  setBoxes(boxes: (Box & { id: string; rotation?: number })[], options: { join?: boolean } = {}): void {
+    const tables: string[] = [];
+    const ops = boxes.flatMap((b): Op[] => {
+      const el = this.element(b.id);
+      if (!el) return [];
+      const patch: Record<string, unknown> = { x: round(b.x), y: round(b.y), w: round(b.w), h: round(b.h) };
+      if (b.rotation !== undefined) patch.rotation = b.rotation ? round(b.rotation) : null;
+      const cells = el.type === 'table' ? this.scaleTable(el, b) : [];
+      if (cells.length) tables.push(el.id);
+      return [{ type: 'set', id: b.id, patch }, ...cells];
+    });
+    if (!this.apply(batch(ops), options)) return;
+    // A row is never lower than its text.
+    for (const id of tables) this.fitTable(id);
+  }
+
+  /** A table's columns and rows for a frame of another size. */
+  private scaleTable(el: ElementNode, to: Box): Op[] {
+    const data = this.p.text.tables.get(el.id);
+    if (!data || !el.w || !el.h) return [];
+    const dims = (axis: 'col' | 'row', key: 'width' | 'height', sizes: { id: string; size?: number }[], by: number): Op[] => {
+      const set = sizes.filter((d) => d.size).map((d): [string, Record<string, number>] => [d.id, { [key]: Math.max(MIN_TABLE_DIM, round(d.size! * by)) }]);
+      return Math.abs(by - 1) < 0.0001 || !set.length ? [] : [textOp({ type: 'setTableDims', table: el.id, axis, dims: set })];
+    };
+    return [
+      ...dims('col', 'width', data.cols.map((c) => ({ id: c.id, size: c.width })), to.w / el.w),
+      ...dims('row', 'height', data.rows.map((r) => ({ id: r.id, size: r.height })), to.h / el.h),
+    ];
+  }
+
+  /** What a box change takes along: every element with where it is now, a group with what is in it. */
+  boxesOf(ids: string[]): PlacedBox[] {
+    const all = new Set(ids.flatMap((id) => [id, ...this.p.descendants(id)]));
+    return [...all].map((id) => this.element(id)).filter((el): el is ElementNode => !!el).map((el) => ({ id: el.id, x: el.x, y: el.y, w: el.w, h: el.h, rotation: el.rotation }));
+  }
+
+  /** Moves and resizes one element; what is in a group is scaled with it. */
+  setBox(id: string, box: Box & { rotation?: number }): void {
+    const el = this.element(id);
+    if (!el) return;
+    const inside = this.boxesOf([id]).filter((b) => b.id !== id);
+    this.setBoxes([{ id, ...box }, ...scaleBoxes(inside, el, box)]);
   }
 
   nudge(dx: number, dy: number): void {
@@ -1042,6 +1113,22 @@ export class SlidesController {
     return story ? styleForInsert(this.p.text, story, 0) : {};
   }
 
+  /** The size the text has at the caret (or of the first selected character): set on it, or the design's. */
+  textSize(): number | undefined {
+    const direct = this.textStyle().size;
+    if (direct !== undefined) return direct;
+    const el = this.textTargets()[0];
+    if (!el) return undefined;
+    const level = levelStyles(this.p, el)[levelOfStyle(this.paraProps().style)];
+    return level?.text?.size ?? DEFAULT_TEXT_SIZE;
+  }
+
+  /** `#rrggbb` of a solid fill on the open page, its theme colour looked up; undefined for no fill and other fills. */
+  fillHex(fill: Fill | undefined): string | undefined {
+    if (fill?.type !== 'solid') return undefined;
+    return resolveColor(fill.color, this.pageId ? colorContext(this.p, this.pageId) : undefined).hex;
+  }
+
   paraProps() {
     const sel = this.docSelection();
     if (sel) return paragraphProps(this.p.text, sel.story, selectionRange(sel).from);
@@ -1240,9 +1327,15 @@ export class SlidesController {
 
   setFind(patch: Partial<{ query: string; replace: string; matchCase: boolean }>): void {
     if (!this.find) return;
+    const { query, matchCase } = this.find;
     this.find = { ...this.find, ...patch };
+    const searched = this.find.query !== query || this.find.matchCase !== matchCase;
+    if (searched) this.find.index = 0;
     this.refreshFind();
-    this.changed();
+    // Another search shows its first place at once, so the next step goes to the second.
+    const first = searched ? this.find.matches[0] : undefined;
+    if (first) this.showMatch(first);
+    else this.changed();
   }
 
   private refreshFind(): void {
@@ -1295,7 +1388,19 @@ export class SlidesController {
     const f = this.find;
     const m = f?.matches[f.index];
     if (!f || !m) return;
-    this.apply({ type: 'text', op: replaceRange(this.p.text, m.story, m.from, m.to, f.replace) });
+    const index = f.index;
+    if (!this.apply({ type: 'text', op: replaceRange(this.p.text, m.story, m.from, m.to, f.replace) })) {
+      // Replaced by the same text: nothing changed, on to the next place.
+      this.findStep(1);
+      return;
+    }
+    // On to the next place, past the new text: that can hold the searched word itself ("the" in "they").
+    const end = m.from + f.replace.length;
+    let next = index;
+    while (f.matches[next]?.story === m.story && f.matches[next]!.from >= m.from && f.matches[next]!.from < end) next++;
+    f.index = next < f.matches.length ? next : 0;
+    const match = f.matches[f.index];
+    if (match) this.showMatch(match);
   }
 
   replaceAll(): number {
@@ -1706,6 +1811,10 @@ export class SlidesController {
     this.changed();
   }
 
+  closePanel(): void {
+    if (this.panel) this.setPanel(null);
+  }
+
   openDialog(dialog: Dialog): void {
     this.dialog = dialog;
     this.changed();
@@ -1754,6 +1863,9 @@ export class SlidesController {
     return Date.now() - this.lastTyped < 1500;
   }
 }
+
+/** The narrowest column and lowest row resizing a table leaves, in points. */
+const MIN_TABLE_DIM = 6;
 
 function round(n: number): number {
   return Math.round(n * 100) / 100;

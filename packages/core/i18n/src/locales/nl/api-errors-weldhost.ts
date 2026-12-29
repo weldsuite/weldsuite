@@ -1,9 +1,17 @@
 // WeldHost's domain checkout and renewal through Mollie (ADR HOST-009;
 // rust/modules/host/src/domains/purchase.rs, rust/modules/core-billing/src/domains.rs)
 // and WeldMail's records in a WeldHost zone (ADR MAIL-019;
-// rust/modules/mail/src/routes/mail_domains/weldhost.rs),
+// rust/modules/mail/src/routes/mail_domains/weldhost.rs)
+// and the check of a DNS record (rust/crates/host-domain/src/record_check.rs)
+// and domain forwarding (rust/modules/host/src/forwards.rs),
 // merged with the other api-errors*.ts by scripts/rust-i18n.ts.
 export const apiErrors: Record<string, string> = {
+  "Enter a record name such as www, or @ for the domain itself.": "Vul een recordnaam in zoals www, of @ voor het domein zelf.",
+  "A records need an IPv4 address, such as 203.0.113.7.": "Een A-record heeft een IPv4-adres nodig, zoals 203.0.113.7.",
+  "AAAA records need an IPv6 address, such as 2001:db8::1.": "Een AAAA-record heeft een IPv6-adres nodig, zoals 2001:db8::1.",
+  "{0} records need a hostname, such as mail.example.com.": "Een {0}-record heeft een hostnaam nodig, zoals mail.example.com.",
+  "SRV records need a priority, weight, port and hostname, such as 10 5 5060 sip.example.com.": "Een SRV-record heeft een prioriteit, gewicht, poort en hostnaam nodig, zoals 10 5 5060 sip.example.com.",
+  "CAA records need a flag, a tag and a value, such as 0 issue letsencrypt.org.": "Een CAA-record heeft een vlag, een tag en een waarde nodig, zoals 0 issue letsencrypt.org.",
   "All domains in the cart must use the same currency": "Alle domeinen in de winkelwagen moeten dezelfde valuta hebben",
   "Buying domains is not available on this install": "Domeinen kopen is op deze installatie niet beschikbaar",
   "Domain {0} is not available for registration": "Domein {0} is niet beschikbaar voor registratie",
@@ -22,4 +30,17 @@ export const apiErrors: Record<string, string> = {
   "The price has changed. Check the new total before you pay.": "De prijs is gewijzigd. Controleer het nieuwe totaal voordat je betaalt.",
   "Failed to fetch the renewal price": "Verlengingsprijs ophalen mislukt",
   "Email on your own domain isn't included in plans for private use. Use a WeldMail address instead.": "E-mail op je eigen domein zit niet in de abonnementen voor privégebruik. Gebruik in plaats daarvan een WeldMail-adres.",
+  "Domain forwarding isn't available on this install.": "Domeinen doorsturen is op deze installatie niet beschikbaar.",
+  "DNS records already point this address somewhere else": "DNS-records laten dit adres al ergens anders naartoe verwijzen",
+  "This address is already in use for a forward or another app": "Dit adres is al in gebruik voor een doorsturing of een andere app",
+  "This target leads back to the address it forwards": "Dit doel leidt terug naar het adres dat wordt doorgestuurd",
+  "This address isn't part of the domain": "Dit adres hoort niet bij het domein",
+  "A domain can forward at most {0} addresses": "Een domein kan maximaal {0} adressen doorsturen",
+  "The forward's certificate and route could not be removed": "Het certificaat en de route van de doorsturing konden niet worden verwijderd",
+  "Failed to list domain forwards": "Doorsturingen ophalen mislukt",
+  "Failed to add the domain forward": "Doorsturing toevoegen mislukt",
+  "Failed to update the domain forward": "Doorsturing bijwerken mislukt",
+  "Failed to check the domain forward": "Doorsturing controleren mislukt",
+  "Failed to remove the domain forward": "Doorsturing verwijderen mislukt",
+  "Domain forward": "Doorsturing",
 };

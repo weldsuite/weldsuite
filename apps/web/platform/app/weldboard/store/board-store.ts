@@ -14,10 +14,18 @@ export interface BoardMeta {
   fileId?: string | null;
 }
 
+export interface BoardCreateOptions {
+  snapshot?: BoardSnapshot;
+  projectId?: string;
+  fromBoardId?: string;
+  /** The WeldDrive folder it goes in (default: My Drive). */
+  folderId?: string | null;
+}
+
 /** Where the list of boards comes from: board-api in a workspace, the browser in the preview. */
 export interface BoardDirectory {
   list(options?: { projectId?: string; templates?: boolean; projects?: boolean }): Promise<BoardMeta[]>;
-  create(name: string, options?: { snapshot?: BoardSnapshot; projectId?: string; fromBoardId?: string }): Promise<BoardMeta>;
+  create(name: string, options?: BoardCreateOptions): Promise<BoardMeta>;
   rename(id: string, name: string): Promise<void>;
   remove(id: string): Promise<void>;
 }

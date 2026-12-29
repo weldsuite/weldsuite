@@ -10,7 +10,7 @@
  * form in the panel's body, in fullscreen where it has room.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -35,6 +35,7 @@ import {
 import type { RecurringInvoice } from '@/lib/api/domains/weldbooks';
 import type { RecurringTemplateTaxItem } from '@/lib/api/domains/weldbooks-sales-tax-preview';
 import { useI18n } from '@/lib/i18n/provider';
+import type { LeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { RecurringInvoiceForm } from '@/app/weldbooks/recurring/components/recurring-invoice-form';
 import {
   GenerationResult,
@@ -103,8 +104,24 @@ export function RecurringInvoicePanel(props: Readonly<ObjectPanelComponentProps>
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // Closing the panel, or stepping to another one, asks first while the form holds unsaved changes.
+  const formGuard = useRef<Pick<LeaveGuard, 'confirmLeave'>>(null);
+  const guarded = (action: (() => void) | undefined) =>
+    action &&
+    (() => {
+      if (formGuard.current) formGuard.current.confirmLeave(action);
+      else action();
+    });
+
   const shell = useObjectPanelShell({
     ...props,
+    onClose: () => guarded(onClose)?.(),
+    onBack: guarded(props.onBack),
+    navigation: props.navigation && {
+      ...props.navigation,
+      onPrevious: guarded(props.navigation.onPrevious),
+      onNext: guarded(props.navigation.onNext),
+    },
     width: RECURRING_PANEL_WIDTH,
     loading: recurringQuery.isLoading && !recurring,
   });
@@ -210,6 +227,7 @@ export function RecurringInvoicePanel(props: Readonly<ObjectPanelComponentProps>
           <RecurringInvoiceForm
             mode="edit"
             recurring={recurring}
+            leaveGuardRef={formGuard}
             onSaved={() => setEditing(false)}
             onCancel={() => setEditing(false)}
           />

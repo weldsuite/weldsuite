@@ -8,6 +8,7 @@ import { isOrderKey } from './order';
 import { isRichText } from './text';
 import {
   ELEMENT_TYPES,
+  LIVE_KINDS,
   SHAPE_KINDS,
   type BoardElement,
   type BoardProps,
@@ -106,6 +107,15 @@ function isRecordRef(v: unknown): boolean {
   );
 }
 
+/** Longest reference a live element holds: ids and a kind, never data. */
+export const MAX_LIVE_SOURCE = 1000;
+
+function isLiveRef(v: unknown): boolean {
+  if (typeof v !== 'object' || v === null) return false;
+  const r = v as Record<string, unknown>;
+  return Object.keys(r).length === 2 && oneOf(LIVE_KINDS)(r.type) && str(MAX_LIVE_SOURCE)(r.source);
+}
+
 function isMindMap(v: unknown): boolean {
   if (typeof v !== 'object' || v === null) return false;
   const m = v as Record<string, unknown>;
@@ -178,6 +188,7 @@ export const ELEMENT_KEYS: Record<keyof BoardElement, Check> = {
   due: nullable(str(32, 1)),
   tags: isTags,
   record: isRecordRef,
+  live: isLiveRef,
   title: str(500),
   image: isImageSrc,
   siteName: str(200),
@@ -214,6 +225,7 @@ const TYPE_KEYS: Record<ElementType, ReadonlySet<string>> = {
   group: new Set([...COMMON]),
   card: new Set([...COMMON, ...TEXT_STYLE, 'fill', 'stroke', 'description', 'assignee', 'due', 'tags', 'radius']),
   record: new Set([...COMMON, 'record', 'fill']),
+  live: new Set([...COMMON, 'live']),
   link: new Set([...COMMON, 'title', 'description', 'image', 'siteName', 'fill']),
   comment: new Set([...COMMON, 'thread', 'resolved', 'target']),
 };

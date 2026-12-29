@@ -13,6 +13,8 @@ pub(crate) type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 pub(crate) enum MediaEvent {
     /// The caller pressed a key (`0`-`9`, `*`, `#`, `A`-`D`).
     Dtmf(String),
+    /// 10 ms of the caller, mono at [`crate::listen::INPUT_RATE`].
+    Audio(Vec<i16>),
     /// The caller's SIP participant is gone.
     CallerLeft,
     /// A member (identity `member-*`) joined the room.

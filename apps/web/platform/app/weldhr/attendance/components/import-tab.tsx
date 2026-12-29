@@ -232,7 +232,7 @@ export function ImportTab() {
       );
     }
     if (!checkCurrent) return <span className="text-xs text-muted-foreground">{t('weldhr.attendance.import.checking')}</span>;
-    return <Badge variant="default">{t('weldhr.attendance.import.rowValid')}</Badge>;
+    return <Badge variant="success">{t('weldhr.attendance.import.rowValid')}</Badge>;
   }
 
   return (

@@ -13,14 +13,18 @@ weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-ports = { workspace = true }
+axum = { workspace = true }
 aws-lc-rs = { workspace = true }
 base64 = { workspace = true }
 form_urlencoded = { workspace = true }
 futures-util = { workspace = true, features = ["alloc"] }
 hex = { workspace = true }
+hmac = { workspace = true }
 http = { workspace = true }
+moka = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sha2 = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true, features = ["macros"] }
 tracing = { workspace = true }

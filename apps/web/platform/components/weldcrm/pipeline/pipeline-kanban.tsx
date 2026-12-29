@@ -19,6 +19,8 @@ import {
 } from '@dnd-kit/sortable';
 import { DealCard } from './deal-card';
 import { useTimeInStage } from './use-time-in-stage';
+import { dealCompanyOptions, matchesDealFilter } from './deal-filters';
+import { moveDealBetweenStages } from './move-deal';
 import { DealDetailsModal } from './deal-details-modal';
 import { EditDealModal } from './edit-deal-modal';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
@@ -92,7 +94,8 @@ import {
 } from '@weldsuite/ui/components/popover';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { secureRandom } from '@/lib/random';
-import { getCurrencyOptions } from '@/lib/crm/deal-format';
+import { dealCurrencySymbol, getCurrencyOptions } from '@/lib/crm/deal-format';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { toast } from 'sonner';
 
 type FieldInputType = 'text' | 'number' | 'date' | 'select' | 'textarea';
@@ -163,7 +166,8 @@ interface PipelineKanbanProps {
   initialStages?: RawStage[];
   customers?: PipelineCustomerLike[];
   contacts?: Person[];
-  onDealMove?: (dealId: string, fromStage: string, toStage: string) => void;
+  onDealMove?: (dealId: string, fromStage: string, toStage: string) => void | Promise<void>;
+  /** Rejects when the deal could not be saved; the form then stays open. */
   onDealCreate?: (data: Record<string, unknown>) => Promise<void>;
   pipelineId?: string;
   initialSettings?: PipelineViewSettings;
@@ -179,62 +183,6 @@ const DEFAULT_STAGES: Omit<Stage, 'deals' | 'value' | 'count'>[] = [
   { id: 'closed_won', name: 'Closed Won', color: 'bg-green-500', probability: 100 },
   { id: 'closed_lost', name: 'Closed Lost', color: 'bg-red-500', probability: 0 },
 ];
-
-// Helper function to get deal field value for filtering
-function getDealFieldValue(deal: Deal, field: string): string {
-  switch (field) {
-    case 'stage':
-      return deal.stage?.toLowerCase() || '';
-    case 'value':
-      return String(deal.value || 0);
-    case 'probability':
-      return String(deal.probability || 0);
-    case 'company':
-      return deal.company?.name?.toLowerCase() || '';
-    default:
-      return '';
-  }
-}
-
-// Helper function to check if a deal matches a single filter
-function matchesFilter(deal: Deal, filter: ActiveFilter): boolean {
-  const fieldValue = getDealFieldValue(deal, filter.field);
-  const filterValue = filter.value.toLowerCase();
-
-  // For numeric comparisons, parse the values
-  const isNumericField = filter.field === 'value' || filter.field === 'probability';
-  const numericFieldValue = isNumericField ? Number.parseFloat(fieldValue) || 0 : 0;
-  const numericFilterValue = isNumericField ? Number.parseFloat(filter.value) || 0 : 0;
-
-  switch (filter.operator) {
-    case 'contains':
-      return fieldValue.includes(filterValue);
-    case 'not contains':
-      return !fieldValue.includes(filterValue);
-    case 'starts with':
-      return fieldValue.startsWith(filterValue);
-    case 'ends with':
-      return fieldValue.endsWith(filterValue);
-    case 'is':
-      return fieldValue === filterValue;
-    case 'is not':
-      return fieldValue !== filterValue;
-    case 'greater than':
-      return numericFieldValue > numericFilterValue;
-    case 'less than':
-      return numericFieldValue < numericFilterValue;
-    case 'greater or equal':
-      return numericFieldValue >= numericFilterValue;
-    case 'less or equal':
-      return numericFieldValue <= numericFilterValue;
-    case 'empty':
-      return fieldValue === '' || fieldValue === '0';
-    case 'not empty':
-      return fieldValue !== '' && fieldValue !== '0';
-    default:
-      return true;
-  }
-}
 
 const SORTABLE_STAGE_PREFIX = 'sortable-stage-';
 const STAGE_DROP_PREFIX = 'stage-';
@@ -275,39 +223,6 @@ function reorderStages(prevStages: Stage[], activeStageId: string, overStageId: 
   return newStages;
 }
 
-/** Moves a deal between two stages, keeping each stage's count and value in sync. */
-function moveDealBetweenStages(
-  prevStages: Stage[],
-  dealId: string,
-  fromStageId: string,
-  toStageId: string,
-): Stage[] {
-  const newStages = [...prevStages];
-
-  const fromStageIndex = newStages.findIndex(s => s.id === fromStageId);
-  const toStageIndex = newStages.findIndex(s => s.id === toStageId);
-  if (fromStageIndex === -1 || toStageIndex === -1) return prevStages;
-
-  // Find and remove deal from source stage
-  const dealIndex = newStages[fromStageIndex].deals.findIndex(d => d.id === dealId);
-  if (dealIndex === -1) return prevStages;
-
-  const [movedDeal] = newStages[fromStageIndex].deals.splice(dealIndex, 1);
-  if (!movedDeal) return prevStages;
-
-  // Update source stage counts
-  newStages[fromStageIndex].count -= 1;
-  newStages[fromStageIndex].value -= movedDeal.value;
-
-  // Add deal to target stage and update its counts
-  movedDeal.stage = toStageId;
-  newStages[toStageIndex].deals.push(movedDeal);
-  newStages[toStageIndex].count += 1;
-  newStages[toStageIndex].value += movedDeal.value;
-
-  return newStages;
-}
-
 export function PipelineKanban({
   initialDeals = [],
   initialStages = [],
@@ -321,6 +236,8 @@ export function PipelineKanban({
   hideHeader,
 }: Readonly<PipelineKanbanProps>) {
   const t = useTranslations();
+  // Draws the amounts again once the person's number format is known.
+  useWorkspaceFormat();
   const { getClient } = useAppApiClient();
   const createStageMutation = useCreatePipelineStage();
   const updateStageMutation = useUpdatePipelineStage();
@@ -422,14 +339,6 @@ export function PipelineKanban({
 
   };
 
-  // Filter configs for the FilterPills component
-  const pipelineFilterConfigs: FilterConfig[] = useMemo(() => [
-    { field: 'stage', label: t('sweep.weldcrm.pipelineKanban.filterStage'), options: stages.map(s => ({ value: s.id, label: s.name })) },
-    { field: 'value', label: t('sweep.weldcrm.pipelineKanban.filterValue'), options: [{ value: '0-1000', label: '< $1K' }, { value: '1000-10000', label: '$1K - $10K' }, { value: '10000-100000', label: '$10K - $100K' }, { value: '100000+', label: '$100K+' }] },
-    { field: 'probability', label: t('sweep.weldcrm.pipelineKanban.filterProbability'), options: [{ value: '0-25', label: '0-25%' }, { value: '25-50', label: '25-50%' }, { value: '50-75', label: '50-75%' }, { value: '75-100', label: '75-100%' }] },
-    { field: 'company', label: t('sweep.weldcrm.pipelineKanban.filterCompany'), options: customers.slice(0, 20).map((c) => ({ value: c.id, label: c.displayName || c.name || c.email || '' })) },
-  ], [stages, customers, t]);
-
   useEffect(() => {
     if (searchOpen && searchInputRef.current) {
       searchInputRef.current.focus();
@@ -438,6 +347,17 @@ export function PipelineKanban({
 
   // View settings state - initialized from props
   const [viewSettings, setViewSettings] = useState<PipelineViewSettings>(initialSettings);
+
+  // Filter configs for the FilterPills component
+  const pipelineFilterConfigs: FilterConfig[] = useMemo(() => {
+    const symbol = dealCurrencySymbol(viewSettings.defaultCurrency);
+    return [
+      { field: 'stage', label: t('sweep.weldcrm.pipelineKanban.filterStage'), options: stages.map(s => ({ value: s.id, label: s.name })) },
+      { field: 'value', label: t('sweep.weldcrm.pipelineKanban.filterValue'), options: [{ value: '0-1000', label: `< ${symbol}1K` }, { value: '1000-10000', label: `${symbol}1K - ${symbol}10K` }, { value: '10000-100000', label: `${symbol}10K - ${symbol}100K` }, { value: '100000+', label: `${symbol}100K+` }] },
+      { field: 'probability', label: t('sweep.weldcrm.pipelineKanban.filterProbability'), options: [{ value: '0-25', label: '0-25%' }, { value: '25-50', label: '25-50%' }, { value: '50-75', label: '50-75%' }, { value: '75-100', label: '75-100%' }] },
+      { field: 'company', label: t('sweep.weldcrm.pipelineKanban.filterCompany'), options: dealCompanyOptions(stages.flatMap(s => s.deals)) },
+    ];
+  }, [stages, t, viewSettings.defaultCurrency]);
 
   // Helper to update view settings and persist to database.
   //
@@ -455,8 +375,8 @@ export function PipelineKanban({
   // settings live on the shared pipeline row, not per-user):
   //  - the settings are workspace-wide, so one user's change is everyone's;
   //  - the route is gated on `pipelines:update`, which MEMBER does not hold
-  //    (it has `pipelines:read` only). Members get a 403 that the catch swallows,
-  //    leaving them exactly where they are today — in-memory only.
+  //    (it has `pipelines:read` only). Members get a 403: the change stays
+  //    in memory for them, and a message says that it was not saved.
   const updateViewSettings = async (updates: Partial<PipelineViewSettings>) => {
     const newSettings = { ...viewSettings, ...updates };
     setViewSettings(newSettings);
@@ -467,7 +387,9 @@ export function PipelineKanban({
         const client = await getClient();
         await client.patch(`/pipelines/${pipelineId}`, { settings: newSettings });
       } catch (error) {
+        // The change stays on this screen, so say that it is gone after a reload.
         console.error('Failed to save view settings:', error);
+        toast.error(t('sweep.weldcrm.pipelineKanban.saveSettingsFailed'));
       }
     }
   };
@@ -628,6 +550,7 @@ export function PipelineKanban({
 
     const fromStageId = fromStage.id;
     const toStageId = toStage.id;
+    const fromIndex = fromStage.deals.findIndex(d => d.id === activeDealId);
 
     // Update local state immediately for smooth UX
     setStages(prevStages => moveDealBetweenStages(prevStages, activeDealId, fromStageId, toStageId));
@@ -643,10 +566,9 @@ export function PipelineKanban({
       Promise.resolve(onDealMove(activeDealId, fromStageId, toStageId))
         .catch((error) => {
           console.error('Failed to move deal:', error);
-          // Revert the optimistic update on error: move the deal back.
-          const revertFrom = toStageId;
-          const revertTo = fromStageId;
-          setStages(prevStages => moveDealBetweenStages(prevStages, activeDealId, revertFrom, revertTo));
+          toast.error(t('sweep.weldcrm.serverPipelineKanban.failedToMoveDeal'));
+          // Put the deal back where it came from.
+          setStages(prevStages => moveDealBetweenStages(prevStages, activeDealId, toStageId, fromStageId, fromIndex));
         });
     }
   };
@@ -732,7 +654,7 @@ export function PipelineKanban({
         // Apply active filters (all filters must match - AND logic)
         if (hasActiveFilters) {
           for (const filter of activeFilters) {
-            if (!matchesFilter(deal, filter)) {
+            if (!matchesDealFilter(deal, filter)) {
               return false;
             }
           }
@@ -768,8 +690,12 @@ export function PipelineKanban({
   };
 
   const handleCreateDeal = async (data: Record<string, unknown>) => {
-    if (onDealCreate) {
-      await onDealCreate(data);
+    try {
+      await onDealCreate?.(data);
+    } catch (error) {
+      toast.error(t('sweep.weldcrm.serverPipelineKanban.failedToCreateDeal'));
+      // The form keeps what was typed when this throws, so it can be sent again.
+      throw error;
     }
     setShowDealDetails(false);
     setSelectedStageForNewDeal(null);
@@ -850,6 +776,7 @@ export function PipelineKanban({
       // Revert the optimistic update on error
       setStages(prevStages => prevStages.filter(s => s.id !== tempStageId));
       console.error('Failed to create stage:', error);
+      toast.error(t('sweep.weldcrm.pipelineKanban.addStageFailed'));
     }
   };
 
@@ -1174,7 +1101,7 @@ export function PipelineKanban({
       >
           <div
             ref={calculationScrollRef}
-            className="flex gap-4 h-11 overflow-x-scroll overflow-y-hidden scrollbar-visible px-6 py-0"
+            className="flex gap-4 h-11 overflow-x-scroll overflow-y-hidden scrollbar-visible px-4 py-0"
             onScroll={(e) => {
               if (stagesScrollRef.current) {
                 stagesScrollRef.current.scrollLeft = e.currentTarget.scrollLeft;
@@ -1186,7 +1113,7 @@ export function PipelineKanban({
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     {stageCalculations[stage.id] ? (
-                      <Button variant="ghost" className="w-full h-11 flex items-center justify-between px-2 hover:bg-gray-50 dark:hover:bg-secondary/30 transition-colors cursor-pointer">
+                      <Button variant="ghost" className="w-[calc(100%+1rem)] -mx-2 h-11 flex items-center justify-between px-2 hover:bg-gray-50 dark:hover:bg-secondary/30 transition-colors cursor-pointer">
                         <span className="text-sm text-gray-600 dark:text-muted-foreground">
                           {stageCalculations[stage.id].type === 'total' && t('sweep.weldcrm.pipelineKanban.calcTotal')}
                           {stageCalculations[stage.id].type === 'average' && t('sweep.weldcrm.pipelineKanban.calcAvg')}
@@ -1210,7 +1137,7 @@ export function PipelineKanban({
                         </span>
                       </Button>
                     ) : (
-                      <Button variant="ghost" className="w-full h-11 text-sm text-gray-400 hover:text-gray-600 dark:text-muted-foreground dark:hover:text-muted-foreground flex items-center justify-start gap-1 pl-2 hover:bg-gray-100 dark:hover:bg-background transition-colors">
+                      <Button variant="ghost" className="w-[calc(100%+1rem)] -mx-2 h-11 text-sm text-gray-400 hover:text-gray-600 dark:text-muted-foreground dark:hover:text-muted-foreground flex items-center justify-start gap-1 px-2 has-[>svg]:px-2 hover:bg-gray-100 dark:hover:bg-background transition-colors">
                         <Plus className="h-3 w-3" />
                         {t('sweep.weldcrm.pipelineKanban.addCalculation')}
                       </Button>

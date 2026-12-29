@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Failų dar nėra</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Failai</string>
+    <string name="welddrive_browser_filter">Filtruoti</string>
+    <string name="welddrive_browser_filter_all">Visos</string>
     <string name="welddrive_browser_folder_empty">Šis aplankas tuščias</string>
     <string name="welddrive_browser_folders">Aplankai</string>
     <string name="welddrive_browser_grid_view">Tinklelio vaizdas</string>

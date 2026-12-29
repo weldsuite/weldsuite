@@ -11,6 +11,7 @@ import { SendEmailDialog } from '@/components/accounting/send-email-dialog';
 import { useSendInvoice } from '@/hooks/queries/use-accounting-queries';
 import { isInvoiceEmailAvailable, useEmailInvoice } from '@/hooks/queries/use-weldbooks-sales-queries';
 import { salesTaxErrorCode } from '@/lib/api/domains/weldbooks-sales-tax-preview';
+import { listText } from '@/lib/i18n/list-text';
 import { useI18n } from '@/lib/i18n/provider';
 import { missingFieldsFromError } from '@/lib/weldbooks/invoice-requirements';
 import { useEntityInvoiceDetails } from '@/lib/weldbooks/use-entity-invoice-details';
@@ -28,6 +29,8 @@ interface SendInvoiceDialogProps {
   invoiceNumber?: string | null;
   /** The contact's e-mail address, put in "To". */
   contactEmail?: string | null;
+  /** The legal entity that invoices; left out, the selected one. */
+  entityId?: string | null;
   /** A credit note goes out with the credit note template. */
   creditNote?: boolean;
   /** A draft is finalized (posted) by the server before it is sent. */
@@ -51,6 +54,7 @@ function EmailInvoiceDialog({
   invoiceId,
   invoiceNumber,
   contactEmail,
+  entityId,
   creditNote = false,
   isDraft = false,
   open,
@@ -59,7 +63,7 @@ function EmailInvoiceDialog({
 }: Readonly<SendInvoiceDialogProps>) {
   const email = useEmailInvoice();
   const { t } = useI18n();
-  const invoiceDetails = useEntityInvoiceDetails();
+  const invoiceDetails = useEntityInvoiceDetails(entityId);
   // Sending a draft finalizes it, which needs the company details every invoice shows.
   const detailsMissing = isDraft && invoiceDetails.missing.length > 0;
   const copy = t.weldbooksSales.send;
@@ -105,6 +109,7 @@ function EmailInvoiceDialog({
 /** "Mark as sent": the dialog of an edition that does not e-mail. */
 function MarkAsSentDialog({
   invoiceId,
+  entityId,
   isDraft = false,
   open,
   onOpenChange,
@@ -115,7 +120,7 @@ function MarkAsSentDialog({
   const ts = t.accounting.sendInvoice;
   const describeError = useDescribeError();
   // Sending a draft finalizes it, which needs the company details every invoice shows.
-  const invoiceDetails = useEntityInvoiceDetails();
+  const invoiceDetails = useEntityInvoiceDetails(entityId);
   const detailsMissing = isDraft && invoiceDetails.missing.length > 0;
 
   const handleSend = () => {
@@ -137,7 +142,7 @@ function MarkAsSentDialog({
           missing.length > 0
             ? t.accounting.entityInvoiceDetails.issueDescription.replace(
                 '{fields}',
-                missing.map((field) => invoiceDetails.labels[field]).join(', '),
+                listText(missing.map((field) => invoiceDetails.labels[field])),
               )
             : describeError(err);
         toast.error(ts.sendFailed, { description });

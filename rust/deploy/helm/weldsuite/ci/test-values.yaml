@@ -49,11 +49,15 @@ config:
     sipOutboundTrunkId: ST_example
     sipInboundTrunkId: ST_inbound_example
     sipDispatchRuleId: SDR_example
+    voiceAgents: true
     callWorker:
       enabled: true
     didww:
       callbackBaseUrl: https://api.example.org
       inboundTrunkId: ib_example
+      sms:
+        sender: Example
+        freeCodesPerDay: 100
   sign:
     portalUrl: https://sign.example.org
   identity:
@@ -78,6 +82,11 @@ config:
     customDomains:
       enabled: true
       collectorHost: collect.example.org
+  # WeldHost's redirect service: a fourth kind in the custom-domains policy.
+  host:
+    forwarding:
+      enabled: true
+      addresses: ["203.0.113.10", "2001:db8::10"]
   # The storefront renderer's contact-form sections embed it.
   forms:
     portalUrl: https://forms.example.org
@@ -179,6 +188,14 @@ boundPortal:
     className: traefik
     tls:
       - secretName: weldsuite-bound-tls
+# WeldReach's link domain: REACH_LINK_DOMAIN and the Ingress to the server.
+reach:
+  linkDomain: links.example.com
+  ingress:
+    enabled: true
+    className: traefik
+    tls:
+      - secretName: weldsuite-reach-tls
 docs:
   enabled: true
   ingress:

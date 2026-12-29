@@ -3,9 +3,10 @@
  * how a row's time is written.
  */
 
-import { addDays, addWeeks, differenceInCalendarDays, endOfWeek, format, isSameDay, isSameMonth, startOfDay, startOfWeek } from 'date-fns';
+import { addDays, addWeeks, differenceInCalendarDays, endOfWeek, isSameDay, isSameMonth, startOfDay, startOfWeek } from 'date-fns';
 import { eventDayRange, isAllDayRowEvent, type SpanEvent } from './event-days';
-import { formatClock, formatClockRange, WEEK_STARTS_ON, type TimeFormat } from './calendar-format';
+import { formatLocalized } from '@/lib/i18n/date-locale';
+import { formatClock, formatClockRange, formatClockRangeShort, WEEK_STARTS_ON, type TimeFormat } from './calendar-format';
 
 export type ScheduleGroup =
   | 'earlier'
@@ -58,6 +59,12 @@ export function formatEventTimeRange(start: Date, end: Date | null, timeFormat: 
   return formatClockRange(start, end, timeFormat);
 }
 
+/** `formatEventTimeRange` for a block on the time grid, where the width is scarce. */
+export function formatBlockTimeRange(start: Date, end: Date | null, timeFormat: TimeFormat): string {
+  if (!end || Number.isNaN(end.getTime()) || end.getTime() <= start.getTime()) return formatClock(start, timeFormat);
+  return formatClockRangeShort(start, end, timeFormat);
+}
+
 /** Time column of the schedule list: the all-day label, a start – end range, or just the start. */
 export function formatScheduleTime(
   start: Date,
@@ -77,8 +84,8 @@ export function formatScheduleTime(
 export function formatScheduleDateLabel(event: SpanEvent): string {
   const pattern = 'EEE, MMM d';
   const start = new Date(event.startTime);
-  if (!isAllDayRowEvent(event)) return format(start, pattern);
+  if (!isAllDayRowEvent(event)) return formatLocalized(start, pattern);
   const { first, last } = eventDayRange(event);
-  if (differenceInCalendarDays(last, first) < 1) return format(first, pattern);
-  return `${format(first, pattern)} – ${format(last, pattern)}`;
+  if (differenceInCalendarDays(last, first) < 1) return formatLocalized(first, pattern);
+  return `${formatLocalized(first, pattern)} – ${formatLocalized(last, pattern)}`;
 }

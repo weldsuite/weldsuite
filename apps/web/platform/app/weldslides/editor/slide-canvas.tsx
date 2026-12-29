@@ -15,17 +15,20 @@ import {
   outerBox,
   resizeBox,
   rotatePoint,
+  scaleBoxes,
   snapBox,
   touchesMarquee,
   type Box,
   type BoxLike,
   type Guide,
   type Handle,
+  type PlacedBox,
 } from './model/geometry';
-import { copySelection, CLIP_TYPE, parseClip, pasteElements, pasteIntoText, pasteText, rememberClip } from './model/clipboard';
+import { copySelection, copySlides, CLIP_TYPE, parseClip, parseSlides, pasteCopied, pasteIntoText, pasteText, rememberClip } from './model/clipboard';
 import { CanvasContextMenu, type CanvasMenuActions } from './context-menu';
 import { cropByHandle, keepInPlace, panCrop, fullSize, NO_CROP, type CropBox } from './model/crop';
 import { cellAtPoint, cellBoxes, cellTextLayout, normalizeRange } from './model/table-edit';
+import { SLIDE_LIST } from './filmstrip';
 import { usePageDisplay } from './use-page-display';
 import { handleKey, type KeyHooks } from './model/keyboard';
 import type { SlidesController } from './model/slides-controller';
@@ -42,7 +45,7 @@ const HANDLE_CURSOR: Record<Handle, string> = { nw: 'nwse-resize', se: 'nwse-res
 
 type Gesture =
   | { kind: 'move'; x: number; y: number; ids: string[]; box: Box; others: Box[]; applied: { dx: number; dy: number }; moved: boolean }
-  | { kind: 'resize'; handle: Handle; x: number; y: number; starts: { id: string; box: BoxLike; type: string }[]; union: BoxLike; moved: boolean }
+  | { kind: 'resize'; handle: Handle; x: number; y: number; single: ElementNode | null; starts: PlacedBox[]; union: BoxLike; moved: boolean }
   | { kind: 'rotate'; id: string; box: BoxLike; moved: boolean }
   | { kind: 'marquee'; x: number; y: number; add: boolean; base: string[] }
   | { kind: 'text'; owner: string; anchor: number }
@@ -56,6 +59,24 @@ interface Transient {
   marquee: Box | null;
 }
 
+type GestureOf<K extends Gesture['kind']> = Extract<Gesture, { kind: K }>;
+
+type Point = { x: number; y: number };
+
+/** Where and how the pointer is during a drag, in slide units. */
+interface Drag {
+  p: Point;
+  shift: boolean;
+  alt: boolean;
+}
+
+/** A press on the slide, with the handle it is on and how many clicks it counts. */
+interface Press extends Drag {
+  target: Element;
+  handle: string | null;
+  detail: number;
+}
+
 const NONE: Transient = { guides: [], marquee: null };
 
 /**
@@ -64,6 +85,9 @@ const NONE: Transient = { guides: [], marquee: null };
  * events through it.
  */
 const fromSlide = (e: React.PointerEvent<HTMLElement>) => e.currentTarget.contains(e.target as Node);
+
+/** A clipboard event of React or of the document. */
+type ClipboardLike = Pick<ClipboardEvent, 'preventDefault'> & { clipboardData: DataTransfer | null };
 
 /**
  * The open slide, big: the slide's own rendering with the editing layer on
@@ -112,9 +136,17 @@ export function SlideCanvas({ controller: ctl, keyHooks, onFiles, menuActions }:
     ctl.fitScale = fit;
   }, [ctl, fit]);
 
+  // A press beside the slide lets go of what is selected, and keeps the keyboard with the slide.
+  const onBesidePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    ctl.clearSelection();
+    ctl.returnFocus();
+  };
+
   return (
     <div ref={scroller} className="relative min-h-0 min-w-0 flex-1 overflow-auto bg-muted/60" data-slot="slide-scroller">
-      <div className="flex min-h-full min-w-full items-center justify-center" style={{ padding: PAD, width: Math.max(size.w, W * scale + PAD * 2), height: Math.max(size.h, H * scale + PAD * 2) }}>
+      <div className="flex min-h-full min-w-full items-center justify-center" onPointerDown={onBesidePointerDown} style={{ padding: PAD, width: Math.max(size.w, W * scale + PAD * 2), height: Math.max(size.h, H * scale + PAD * 2) }}>
         {pageId && <CanvasSlide controller={ctl} slideId={pageId} scale={scale} keyHooks={keyHooks} onFiles={onFiles} menuActions={menuActions} />}
       </div>
     </div>
@@ -204,6 +236,135 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     return { box, pos };
   };
 
+  /** One click places the caret, two select the word, three the paragraph. */
+  const selectByClicks = (detail: number, pos: number): void => {
+    if (detail >= 3) ctl.selectParagraphAt(pos);
+    else if (detail === 2) ctl.selectWordAt(pos);
+  };
+
+  // What a press can start. Each returns whether it took the press.
+
+  /** The edge of a table's column. */
+  const pressColumnEdge = ({ target, p }: Press): boolean => {
+    const edge = target.closest<HTMLElement>('[data-coledge]');
+    if (!edge || ctl.readOnly || ctl.single?.type !== 'table') return false;
+    gesture.current = { kind: 'column', table: ctl.single.id, col: Number(edge.dataset.coledge), x: p.x, applied: 0, moved: false };
+    return true;
+  };
+
+  /** Crop mode: the handles cut the picture, a drag inside moves the image under the frame. */
+  const pressCrop = ({ handle, p }: Press): boolean => {
+    const cropEl = ctl.cropping ? ctl.element(ctl.cropping) : undefined;
+    if (!cropEl || ctl.readOnly) return false;
+    if (handle) {
+      if (handle === 'rotate' || handle === 'move') return false;
+      startCrop(cropEl, handle as Handle, p);
+      return true;
+    }
+    if (hitsBox(cropEl, p.x, p.y, 0)) {
+      startCrop(cropEl, null, p);
+      return true;
+    }
+    ctl.setCropping(null);
+    return false;
+  };
+
+  const startResize = (els: ElementNode[], handle: Handle, p: Point): void => {
+    const single = els.length === 1 ? els[0]! : null;
+    const union = single ? { x: single.x, y: single.y, w: single.w, h: single.h, rotation: single.rotation } : (ctl.selectionBox() as BoxLike);
+    // What is in a group is resized with it.
+    const starts = ctl.boxesOf(els.map((el) => el.id)).filter((b) => b.id !== single?.id);
+    gesture.current = { kind: 'resize', handle, x: p.x, y: p.y, single, starts, union, moved: false };
+  };
+
+  /** A handle of the selection: move, turn or resize. */
+  const pressHandle = ({ handle, p }: Press): boolean => {
+    if (!handle || ctl.readOnly) return false;
+    if (handle === 'move') {
+      startMove(p);
+      return true;
+    }
+    const els = ctl.selectedElements();
+    if (handle === 'rotate') {
+      if (els.length !== 1) return false;
+      const el = els[0]!;
+      gesture.current = { kind: 'rotate', id: el.id, box: el, moved: false };
+      return true;
+    }
+    if (!els.length) return false;
+    startResize(els, handle as Handle, p);
+    return true;
+  };
+
+  /** Inside the text being edited: place the caret. */
+  const pressText = (hit: ElementNode, { p, detail, shift }: Press): boolean => {
+    if (hit.type === 'table' || hit.id !== ctl.editing?.owner) return false;
+    const pos = textPosAt(hit, p.x, p.y);
+    if (pos === null) return true;
+    const { anchor } = ctl.editing;
+    if (detail >= 2) selectByClicks(detail, pos);
+    else if (shift) ctl.setCaret(anchor, pos);
+    else ctl.setCaret(pos);
+    gesture.current = { kind: 'text', owner: hit.id, anchor: shift ? (ctl.editing?.anchor ?? anchor) : pos };
+    return true;
+  };
+
+  /** The cell a Shift press in `table` extends from: a selected range's first cell, or the one being edited. */
+  const cellAnchor = (table: string): { row: number; col: number } | null => {
+    const range = ctl.cellRange;
+    if (range?.table === table) return { row: range.r1, col: range.c1 };
+    const current = ctl.editingCell();
+    return current?.table === table ? current : null;
+  };
+
+  /** A table cell: the caret goes there; dragging over other cells selects a range. */
+  const pressCell = (hit: ElementNode, { p, detail, shift, alt }: Press): boolean => {
+    if (hit.type !== 'table' || ctl.readOnly || alt) return false;
+    const at = cellAt(hit, p);
+    if (!at) return false;
+    const { row, col } = at.box;
+    const anchor = shift ? cellAnchor(hit.id) : null;
+    if (anchor) {
+      ctl.setCellRange({ table: hit.id, r1: anchor.row, c1: anchor.col, r2: row, c2: col });
+      gesture.current = { kind: 'cell', table: hit.id, row: anchor.row, col: anchor.col, anchor: at.pos };
+      return true;
+    }
+    ctl.startEditingCell(hit.id, row, col, at.pos);
+    selectByClicks(detail, at.pos);
+    gesture.current = { kind: 'cell', table: hit.id, row, col, anchor: at.pos };
+    return true;
+  };
+
+  /** Double click: a shape's text is edited, with the word under the pointer selected; a chart opens its data. */
+  const openElement = (hit: ElementNode, p: Point): boolean => {
+    if (hit.type === 'shape') {
+      const pos = textPosAt(hit, p.x, p.y);
+      ctl.startEditing(hit.id, pos ?? undefined);
+      if (pos !== null) ctl.selectWordAt(pos);
+    } else if (hit.type === 'chart') ctl.openDialog('chartData');
+    else return false;
+    gesture.current = null;
+    return true;
+  };
+
+  /** An element: it is selected, and dragged from here. */
+  const pressElement = (hit: ElementNode, { p, detail, shift }: Press): void => {
+    if (ctl.editing) ctl.stopEditing();
+    if (shift) ctl.toggleSelect(hit.id);
+    else if (!ctl.selected.includes(hit.id)) ctl.select([hit.id]);
+    if (ctl.readOnly) return;
+    if (detail === 2 && openElement(hit, p)) return;
+    if (!hit.locked && ctl.selected.includes(hit.id)) startMove(p);
+  };
+
+  /** Empty space: a marquee, which replaces the selection unless Shift is held. */
+  const pressEmpty = ({ p, shift }: Press): void => {
+    if (ctl.editing) ctl.stopEditing();
+    const base = shift ? [...ctl.selected] : [];
+    if (!shift) ctl.clearSelection();
+    gesture.current = { kind: 'marquee', x: p.x, y: p.y, add: shift, base };
+  };
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const detail = countClick(clicks.current, e.timeStamp, e.clientX, e.clientY);
@@ -211,216 +372,129 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     e.preventDefault();
     input.current?.focus({ preventScroll: true });
     const p = toSlide(e);
-    const handleEl = (e.target as Element).closest('[data-handle]');
-    const handle = handleEl?.getAttribute('data-handle');
-    const editable = !ctl.readOnly;
+    const target = e.target as Element;
+    const handle = target.closest<HTMLElement>('[data-handle]')?.dataset.handle ?? null;
     frame.current?.setPointerCapture(e.pointerId);
 
-    const edge = (e.target as Element).closest('[data-coledge]');
-    if (edge && editable && ctl.single?.type === 'table') {
-      gesture.current = { kind: 'column', table: ctl.single.id, col: Number(edge.getAttribute('data-coledge')), x: p.x, applied: 0, moved: false };
-      return;
-    }
-
-    // Crop mode: the handles cut the picture, a drag inside moves the image under the frame.
-    const cropEl = ctl.cropping ? ctl.element(ctl.cropping) : undefined;
-    if (cropEl && editable) {
-      if (handle && handle !== 'rotate' && handle !== 'move') {
-        startCrop(cropEl, handle as Handle, p);
-        return;
-      }
-      if (!handle && hitsBox(cropEl, p.x, p.y, 0)) {
-        startCrop(cropEl, null, p);
-        return;
-      }
-      if (!handle) ctl.setCropping(null);
-    }
-
-    if (handle === 'move' && editable) {
-      startMove(p);
-      return;
-    }
-
-    if (handle && editable) {
-      const els = ctl.selectedElements();
-      if (handle === 'rotate' && els.length === 1) {
-        const el = els[0]!;
-        gesture.current = { kind: 'rotate', id: el.id, box: el, moved: false };
-        return;
-      }
-      if (handle !== 'rotate' && els.length) {
-        const starts = els.map((el) => ({ id: el.id, box: { x: el.x, y: el.y, w: el.w, h: el.h, rotation: el.rotation }, type: el.type }));
-        const union = els.length === 1 ? starts[0]!.box : (ctl.selectionBox() as BoxLike);
-        gesture.current = { kind: 'resize', handle: handle as Handle, x: p.x, y: p.y, starts, union, moved: false };
-        return;
-      }
-    }
-
+    const press: Press = { target, handle, p, detail, shift: e.shiftKey, alt: e.altKey };
+    if (pressColumnEdge(press) || pressCrop(press) || pressHandle(press)) return;
     const hit = ctl.elementAt(p.x, p.y, (el, x, y) => hitsBox(el, x, y, el.type === 'connector' ? 6 / scale : 0));
+    if (!hit) pressEmpty(press);
+    else if (!pressText(hit, press) && !pressCell(hit, press)) pressElement(hit, press);
+  };
 
-    // Inside the text being edited: place the caret.
-    if (hit && hit.type !== 'table' && ctl.editing && hit.id === ctl.editing.owner) {
-      const pos = textPosAt(hit, p.x, p.y);
-      if (pos !== null) {
-        if (detail >= 3) ctl.selectParagraphAt(pos);
-        else if (detail === 2) ctl.selectWordAt(pos);
-        else if (e.shiftKey) ctl.setCaret(ctl.editing.anchor, pos);
-        else ctl.setCaret(pos);
-        gesture.current = { kind: 'text', owner: hit.id, anchor: e.shiftKey ? ctl.editing.anchor : pos };
-      }
-      return;
+  /** Whether a drag has gone far enough to be one, rather than a click. */
+  const isDrag = (g: { x: number; y: number; moved: boolean }, p: Point): boolean => g.moved || Math.hypot(p.x - g.x, p.y - g.y) * scale >= DRAG_SLOP;
+
+  const dragMove = (g: GestureOf<'move'>, { p, shift, alt }: Drag): void => {
+    if (!isDrag(g, p)) return;
+    let dx = p.x - g.x;
+    let dy = p.y - g.y;
+    g.moved = true;
+    if (shift) {
+      if (Math.abs(dx) > Math.abs(dy)) dy = 0;
+      else dx = 0;
     }
-
-    // A table cell: the caret goes there; dragging over other cells selects a range.
-    if (hit?.type === 'table') {
-      const at = cellAt(hit, p);
-      if (at && editable && !e.altKey) {
-        const current = ctl.editingCell();
-        const range = ctl.cellRange;
-        const anchor = range && range.table === hit.id ? { row: range.r1, col: range.c1 } : current && current.table === hit.id ? current : null;
-        if (e.shiftKey && anchor) {
-          ctl.setCellRange({ table: hit.id, r1: anchor.row, c1: anchor.col, r2: at.box.row, c2: at.box.col });
-          gesture.current = { kind: 'cell', table: hit.id, row: anchor.row, col: anchor.col, anchor: at.pos };
-          return;
-        }
-        ctl.startEditingCell(hit.id, at.box.row, at.box.col, at.pos);
-        if (detail >= 3) ctl.selectParagraphAt(at.pos);
-        else if (detail === 2) ctl.selectWordAt(at.pos);
-        gesture.current = { kind: 'cell', table: hit.id, row: at.box.row, col: at.box.col, anchor: at.pos };
-        return;
-      }
+    let guides: Guide[] = [];
+    if (ctl.snap && !alt) {
+      const snapped = snapBox({ ...g.box, x: g.box.x + dx, y: g.box.y + dy }, g.others, { width: W, height: H }, SNAP_PX / scale);
+      dx += snapped.dx;
+      dy += snapped.dy;
+      guides = snapped.guides;
     }
-
-    if (hit) {
-      if (ctl.editing) ctl.stopEditing();
-      if (e.shiftKey) ctl.toggleSelect(hit.id);
-      else if (!ctl.selected.includes(hit.id)) ctl.select([hit.id]);
-      // Double click on a shape: edit its text, with the word under the pointer selected.
-      if (detail === 2 && hit.type === 'shape' && editable) {
-        const pos = textPosAt(hit, p.x, p.y);
-        ctl.startEditing(hit.id, pos ?? undefined);
-        if (pos !== null) ctl.selectWordAt(pos);
-        gesture.current = null;
-        return;
-      }
-      if (detail === 2 && hit.type === 'chart' && editable) {
-        ctl.openDialog('chartData');
-        gesture.current = null;
-        return;
-      }
-      if (editable && !hit.locked && ctl.selected.includes(hit.id)) startMove(p);
-      return;
+    const stepX = dx - g.applied.dx;
+    const stepY = dy - g.applied.dy;
+    if (stepX || stepY) {
+      ctl.apply(ctl.moveBy(g.ids, stepX, stepY), { join: g.applied.dx !== 0 || g.applied.dy !== 0 });
+      g.applied = { dx, dy };
     }
+    setTransient({ guides: ctl.showGuides ? guides : [], marquee: null });
+  };
 
-    // Empty space: a marquee, which replaces the selection unless Shift is held.
-    if (ctl.editing) ctl.stopEditing();
-    const base = e.shiftKey ? [...ctl.selected] : [];
-    if (!e.shiftKey) ctl.clearSelection();
-    gesture.current = { kind: 'marquee', x: p.x, y: p.y, add: e.shiftKey, base };
+  const dragResize = (g: GestureOf<'resize'>, { p, shift, alt }: Drag): void => {
+    if (!isDrag(g, p)) return;
+    const picture = g.single?.type === 'picture';
+    const next = resizeBox(g.union, g.handle, p.x - g.x, p.y - g.y, { keepAspect: shift || picture, fromCenter: alt });
+    const scaled = scaleBoxes(g.starts, g.union, next);
+    ctl.setBoxes(g.single ? [{ id: g.single.id, x: next.x, y: next.y, w: next.w, h: next.h }, ...scaled] : scaled, { join: g.moved });
+    g.moved = true;
+  };
+
+  const dragRotate = (g: GestureOf<'rotate'>, { p, shift }: Drag): void => {
+    const [cx, cy] = center(g.box);
+    const angle = angleFrom(cx, cy, p.x, p.y, shift ? 15 : undefined);
+    ctl.setBoxes([{ id: g.id, x: g.box.x, y: g.box.y, w: g.box.w, h: g.box.h, rotation: angle }], { join: g.moved });
+    g.moved = true;
+  };
+
+  const dragMarquee = (g: GestureOf<'marquee'>, { p }: Drag): void => {
+    const box = normalizeBox(g.x, g.y, p.x, p.y);
+    const ids = topLevel().filter((el) => touchesMarquee(el, box)).map((el) => el.id);
+    ctl.select(g.add ? [...new Set([...g.base, ...ids])] : ids);
+    setTransient({ guides: [], marquee: box });
+  };
+
+  const dragText = (g: GestureOf<'text'>, { p }: Drag): void => {
+    const el = ctl.element(g.owner);
+    const pos = el ? textPosAt(el, p.x, p.y) : null;
+    if (pos !== null) ctl.setCaret(g.anchor, pos);
+  };
+
+  const dragCell = (g: GestureOf<'cell'>, { p }: Drag): void => {
+    const el = ctl.element(g.table);
+    const at = el && cellAt(el, p);
+    if (!at) return;
+    if (at.box.row !== g.row || at.box.col !== g.col) {
+      ctl.setCellRange({ table: g.table, r1: g.row, c1: g.col, r2: at.box.row, c2: at.box.col });
+    } else if (ctl.cellRange) {
+      ctl.startEditingCell(g.table, g.row, g.col, g.anchor);
+    } else if (ctl.editing) {
+      ctl.setCaret(g.anchor, at.pos);
+    }
+  };
+
+  const dragColumn = (g: GestureOf<'column'>, { p }: Drag): void => {
+    const dx = p.x - g.x;
+    if (!g.moved && Math.abs(dx) * scale < DRAG_SLOP) return;
+    ctl.resizeTableColumn(g.table, g.col, dx - g.applied, { join: g.moved });
+    g.applied = dx;
+    g.moved = true;
+  };
+
+  const dragCrop = (g: GestureOf<'crop'>, { p }: Drag): void => {
+    if (!isDrag(g, p)) return;
+    const dx = p.x - g.x;
+    const dy = p.y - g.y;
+    // The drag in the picture's own frame, so a turned picture crops along its edges.
+    const a = (-g.rotation * Math.PI) / 180;
+    const lx = dx * Math.cos(a) - dy * Math.sin(a);
+    const ly = dx * Math.sin(a) + dy * Math.cos(a);
+    const next = g.handle ? keepInPlace(g.start, cropByHandle(g.start, g.handle, lx, ly), g.rotation) : panCrop(g.start, lx, ly);
+    ctl.setCrop(g.id, next, { join: g.moved });
+    g.moved = true;
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const g = gesture.current;
     if (!g) return;
-    const p = toSlide(e);
+    const drag: Drag = { p: toSlide(e), shift: e.shiftKey, alt: e.altKey };
     switch (g.kind) {
-      case 'move': {
-        let dx = p.x - g.x;
-        let dy = p.y - g.y;
-        if (!g.moved && Math.hypot(dx, dy) * scale < DRAG_SLOP) return;
-        g.moved = true;
-        if (e.shiftKey) {
-          if (Math.abs(dx) > Math.abs(dy)) dy = 0;
-          else dx = 0;
-        }
-        let guides: Guide[] = [];
-        if (ctl.snap && !e.altKey) {
-          const snapped = snapBox({ ...g.box, x: g.box.x + dx, y: g.box.y + dy }, g.others, { width: W, height: H }, SNAP_PX / scale);
-          dx += snapped.dx;
-          dy += snapped.dy;
-          guides = snapped.guides;
-        }
-        const stepX = dx - g.applied.dx;
-        const stepY = dy - g.applied.dy;
-        if (stepX || stepY) {
-          ctl.apply(ctl.moveBy(g.ids, stepX, stepY), { join: g.applied.dx !== 0 || g.applied.dy !== 0 });
-          g.applied = { dx, dy };
-        }
-        setTransient({ guides: ctl.showGuides ? guides : [], marquee: null });
-        return;
-      }
-      case 'resize': {
-        const dx = p.x - g.x;
-        const dy = p.y - g.y;
-        if (!g.moved && Math.hypot(dx, dy) * scale < DRAG_SLOP) return;
-        const picture = g.starts.length === 1 && g.starts[0]!.type === 'picture';
-        const next = resizeBox(g.union, g.handle, dx, dy, { keepAspect: e.shiftKey || picture, fromCenter: e.altKey });
-        const boxes =
-          g.starts.length === 1
-            ? [{ id: g.starts[0]!.id, x: next.x, y: next.y, w: next.w, h: next.h }]
-            : g.starts.map((s) => {
-                const sx = next.w / g.union.w;
-                const sy = next.h / g.union.h;
-                return { id: s.id, x: next.x + (s.box.x - g.union.x) * sx, y: next.y + (s.box.y - g.union.y) * sy, w: s.box.w * sx, h: s.box.h * sy };
-              });
-        ctl.setBoxes(boxes, { join: g.moved });
-        g.moved = true;
-        return;
-      }
-      case 'rotate': {
-        const [cx, cy] = center(g.box);
-        const angle = angleFrom(cx, cy, p.x, p.y, e.shiftKey ? 15 : undefined);
-        ctl.setBoxes([{ id: g.id, x: g.box.x, y: g.box.y, w: g.box.w, h: g.box.h, rotation: angle }], { join: g.moved });
-        g.moved = true;
-        return;
-      }
-      case 'marquee': {
-        const box = normalizeBox(g.x, g.y, p.x, p.y);
-        const ids = topLevel().filter((el) => touchesMarquee(el, box)).map((el) => el.id);
-        ctl.select(g.add ? [...new Set([...g.base, ...ids])] : ids);
-        setTransient({ guides: [], marquee: box });
-        return;
-      }
-      case 'text': {
-        const el = ctl.element(g.owner);
-        if (!el) return;
-        const pos = textPosAt(el, p.x, p.y);
-        if (pos !== null) ctl.setCaret(g.anchor, pos);
-        return;
-      }
-      case 'cell': {
-        const el = ctl.element(g.table);
-        const at = el && cellAt(el, p);
-        if (!at) return;
-        if (at.box.row !== g.row || at.box.col !== g.col) {
-          ctl.setCellRange({ table: g.table, r1: g.row, c1: g.col, r2: at.box.row, c2: at.box.col });
-        } else if (ctl.cellRange) {
-          ctl.startEditingCell(g.table, g.row, g.col, g.anchor);
-        } else if (ctl.editing) {
-          ctl.setCaret(g.anchor, at.pos);
-        }
-        return;
-      }
-      case 'column': {
-        const dx = p.x - g.x;
-        if (!g.moved && Math.abs(dx) * scale < DRAG_SLOP) return;
-        ctl.resizeTableColumn(g.table, g.col, dx - g.applied, { join: g.moved });
-        g.applied = dx;
-        g.moved = true;
-        return;
-      }
-      case 'crop': {
-        const dx = p.x - g.x;
-        const dy = p.y - g.y;
-        if (!g.moved && Math.hypot(dx, dy) * scale < DRAG_SLOP) return;
-        // The drag in the picture's own frame, so a turned picture crops along its edges.
-        const a = (-g.rotation * Math.PI) / 180;
-        const lx = dx * Math.cos(a) - dy * Math.sin(a);
-        const ly = dx * Math.sin(a) + dy * Math.cos(a);
-        const next = g.handle ? keepInPlace(g.start, cropByHandle(g.start, g.handle, lx, ly), g.rotation) : panCrop(g.start, lx, ly);
-        ctl.setCrop(g.id, next, { join: g.moved });
-        g.moved = true;
-      }
+      case 'move':
+        return dragMove(g, drag);
+      case 'resize':
+        return dragResize(g, drag);
+      case 'rotate':
+        return dragRotate(g, drag);
+      case 'marquee':
+        return dragMarquee(g, drag);
+      case 'text':
+        return dragText(g, drag);
+      case 'cell':
+        return dragCell(g, drag);
+      case 'column':
+        return dragColumn(g, drag);
+      case 'crop':
+        return dragCrop(g, drag);
     }
   };
 
@@ -451,7 +525,8 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     if (text && ctl.editing && !ctl.readOnly) ctl.typeText(text);
   };
 
-  const onCopy = (e: React.ClipboardEvent, cut: boolean) => {
+  const onCopy = (e: ClipboardLike, cut: boolean) => {
+    if (!e.clipboardData) return;
     if (ctl.editing) {
       const text = ctl.selectedText();
       if (!text) return;
@@ -470,7 +545,8 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     if (cut && !ctl.readOnly) ctl.deleteSelected();
   };
 
-  const onPaste = (e: React.ClipboardEvent) => {
+  const onPaste = (e: ClipboardLike) => {
+    if (!e.clipboardData) return;
     e.preventDefault();
     if (ctl.readOnly) return;
     const files = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
@@ -479,16 +555,48 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
       return;
     }
     const json = e.clipboardData.getData(CLIP_TYPE);
-    const elements = !ctl.editing && json ? parseClip(json) : null;
-    if (elements) {
+    const slides = !ctl.editing && json ? parseSlides(json) : null;
+    if (slides) {
+      ctl.pasteSlides(slides);
+      return;
+    }
+    const copied = !ctl.editing && json ? parseClip(json) : null;
+    if (copied) {
       pasted.current = { json, times: pasted.current.json === json ? pasted.current.times + 1 : 1 };
-      pasteElements(ctl, elements, pasted.current.times);
+      pasteCopied(ctl, copied, pasted.current.times);
       return;
     }
     const text = e.clipboardData.getData('text/plain');
     if (ctl.editing) pasteIntoText(ctl, text);
     else pasteText(ctl, text);
   };
+
+  // With the focus in the slide list, Copy takes the slides selected there; Paste works as on the slide.
+  const listClipboard = useRef<(e: ClipboardEvent) => void>(() => undefined);
+  useLayoutEffect(() => {
+    listClipboard.current = (e) => {
+      if (!document.activeElement?.closest(`[data-slot="${SLIDE_LIST}"]`)) return;
+      if (e.type === 'paste') {
+        if (ctl.editing) ctl.stopEditing();
+        onPaste(e);
+        return;
+      }
+      if (!e.clipboardData || !ctl.selectedSlides.length) return;
+      const json = copySlides(ctl);
+      e.clipboardData.setData(CLIP_TYPE, json);
+      e.preventDefault();
+      rememberClip(json);
+    };
+  });
+  useEffect(() => {
+    const listener = (e: ClipboardEvent) => listClipboard.current(e);
+    document.addEventListener('copy', listener);
+    document.addEventListener('paste', listener);
+    return () => {
+      document.removeEventListener('copy', listener);
+      document.removeEventListener('paste', listener);
+    };
+  }, []);
 
   const onDrop = (e: React.DragEvent) => {
     const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
@@ -503,7 +611,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
   const tableGeo = tableEl ? ctl.tableGeometryOf(tableEl) : null;
   const range = ctl.cellRange && tableEl && ctl.cellRange.table === tableEl.id ? normalizeRange(ctl.cellRange) : null;
   const cropEl = ctl.cropping ? ctl.element(ctl.cropping) : undefined;
-  const showHandles = !ctl.readOnly && !editing && selectedEls.length > 0 && selectedEls.every((el) => el.type !== 'group' && el.type !== 'table') && !cropEl;
+  const showHandles = !ctl.readOnly && !editing && selectedEls.length > 0 && selectedEls.every((el) => el.type !== 'table') && !cropEl;
   const hs = 9 / scale;
   const line = 1.5;
 

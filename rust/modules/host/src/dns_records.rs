@@ -25,6 +25,7 @@ use weldsuite_schema::tenant::dns_records;
 
 use weldsuite_host_domain::dns_host::{Created as Outcome, Dns, RecordInput};
 use weldsuite_host_domain::doh::scan_domain_records;
+use weldsuite_host_domain::record_check::invalid_record;
 use weldsuite_host_domain::records::{self, Refusal};
 use weldsuite_host_domain::sync::{SyncResult, add_user_lock, remove_user_lock, sync_zone};
 use weldsuite_host_domain::weldreach::{domain_name_for_zone, duplicates_record};
@@ -36,7 +37,7 @@ use crate::rows::{
 use crate::weldreach::{mark_records, record_managed};
 use crate::{
     Caller, DNS_ERROR_CODE, DNS_PROVIDER, DNS_PROVIDER_LABEL, HostState, Providers, ZoneDns,
-    internal, json_response, validate, validate_query,
+    error_response, internal, json_response, validate, validate_query,
 };
 
 const TYPES: [&str; 10] = [
@@ -345,8 +346,18 @@ async fn scan(
         .into_response();
     }
     let full = text(&domain, "fullDomain").unwrap_or_default().to_owned();
-    let records: Vec<Value> = scan_domain_records(&providers.http, &full)
-        .await
+    let scanned = match scan_domain_records(&providers.http, &full).await {
+        Ok(records) => records,
+        Err(error) => {
+            tracing::error!(%error, "[dns-records] record scan failed");
+            return error_response(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "SERVICE_UNAVAILABLE",
+                "DNS lookup failed. Try again in a minute.",
+            );
+        }
+    };
+    let records: Vec<Value> = scanned
         .into_iter()
         .filter(|r| importable(&full, r))
         .collect();
@@ -537,6 +548,9 @@ async fn create(
         Ok(input) => input,
         Err(response) => return *response,
     };
+    if let Some(invalid) = invalid_record(&input) {
+        return invalid.into_response();
+    }
     let providers = caller.providers(&state);
     let result: Result<Response, DbErr> = async {
         let (zone_id, external, dns) =
@@ -659,6 +673,9 @@ async fn update(
         Ok(input) => input,
         Err(response) => return *response,
     };
+    if let Some(invalid) = invalid_record(&input) {
+        return invalid.into_response();
+    }
     let providers = caller.providers(&state);
     if !providers.configured() {
         return unconfigured();

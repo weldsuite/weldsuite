@@ -2,13 +2,20 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// A file as Quick Look shows it; what it can't show goes to another app.
+/// A file, opened in the app: a WeldSuite one in its editor, any other as
+/// Quick Look shows it. What that can't show goes to another app.
 struct PreviewView: View {
     let drive: Drive
     let id: String
     @State private var file: DriveFile?
     @State private var local: URL?
     @State private var error: APIError?
+
+    init(drive: Drive, id: String) {
+        self.drive = drive
+        self.id = id
+        _file = State(initialValue: drive.opened[id])
+    }
 
     var body: some View {
         Group {
@@ -19,7 +26,7 @@ struct PreviewView: View {
                     unshowable(file)
                 }
             } else if let file, let path = DriveLogic.webPath(file) {
-                onTheWeb(file, path)
+                EditorView(drive: drive, path: path)
             } else if error != nil {
                 LoadErrorView(error: error) { await load() }
             } else {
@@ -43,6 +50,7 @@ struct PreviewView: View {
                     .accessibilityLabel(DriveStrings.actionsShare)
                     .accessibilityIdentifier("preview-share")
                 }
+                HeaderGap()
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         ItemMenu(drive: drive, item: .file(file))
@@ -71,14 +79,6 @@ struct PreviewView: View {
         }
     }
 
-    private func onTheWeb(_ file: DriveFile, _ path: String) -> some View {
-        message(file, title: file.name, description: DriveItem.file(file).kindLabel) {
-            Button(DriveStrings.previewOpenOnWeb) { drive.openWeb(path) }
-                .buttonStyle(.prominent)
-                .accessibilityIdentifier("open-on-web")
-        }
-    }
-
     private func unshowable(_ file: DriveFile) -> some View {
         message(file, title: DriveStrings.previewUnavailable, description: DriveStrings.previewUnavailableDescription) {
             Button(DriveStrings.previewOpenWith) { drive.send(file) }
@@ -99,5 +99,20 @@ struct PreviewView: View {
         }
         .multilineTextAlignment(.center)
         .padding(Tokens.Spacing.xl)
+    }
+}
+
+/// WeldSheets, WeldDocs, WeldSlides or WeldBoard, in the app.
+struct EditorView: View {
+    let drive: Drive
+    let path: String
+
+    var body: some View {
+        PlatformPage(env: drive.env, person: drive.person, workspace: drive.workspace, path: path) {
+            drive.back()
+        } onDownload: { url in
+            drive.sheet = .save(url)
+        }
+        .accessibilityIdentifier("editor")
     }
 }

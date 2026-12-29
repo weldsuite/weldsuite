@@ -11,6 +11,9 @@ export const weldobjects = {
     noFieldsTitle: 'Aún no hay campos',
     noFieldsBody: 'Añade al menos un campo antes de crear un {object}.',
     addFields: 'Añadir campos',
+    open: 'Abrir',
+    deletedMany: '{count} registros eliminados',
+    search: 'Buscar {objects}…',
   },
   detail: {
     details: 'Detalles',
@@ -24,6 +27,15 @@ export const weldobjects = {
     backToList: 'Volver a {objects}',
     noRelated: 'Aún no hay nada vinculado',
     unlink: 'Desvincular',
+    unlinkRecord: 'Desvincular {record}',
+    unlinkTitle: '¿Desvincular {record}?',
+    unlinkBody: 'Solo se elimina el vínculo. El otro registro no se elimina.',
+    linkRecord: 'Vincular un registro',
+    linkRecordTo: 'Vincular un registro: {relationship}',
+    linkSearch: 'Buscar registros…',
+    linkSearching: 'Buscando…',
+    linkTypeToSearch: 'Escribe para buscar',
+    linkNoResults: 'No se encontraron registros',
   },
   form: {
     createTitle: 'Nuevo {object}',
@@ -33,6 +45,14 @@ export const weldobjects = {
     save: 'Guardar',
     saving: 'Guardando…',
   },
+  // A File field, in every form and panel
+  fileField: {
+    attach: 'Adjuntar archivo',
+    remove: 'Quitar {name}',
+    uploading: 'Subiendo…',
+    uploadFailed: 'No se pudo subir {name}',
+  },
+
   create: {
     title: 'Nuevo objeto personalizado',
     description: 'Define un nuevo tipo de registro para tu espacio de trabajo.',
@@ -85,8 +105,15 @@ export const weldobjects = {
     dangerHelp: 'Al eliminar un objeto se eliminan todos los registros que contiene.',
     deleteObject: 'Eliminar {object}',
     deleteObjectTitle: '¿Eliminar {object}?',
-    deleteObjectBody: 'Esto elimina de forma permanente {records} registro(s), {fields} campo(s) y {relations} relación(es).',
+    deleteObjectBody: 'Esto elimina de forma permanente {records}, {fields} y {relations}.',
     deleteObjectConfirm: 'Eliminar todo',
+    deleteCounts: {
+      records: { one: '{count} registro', other: '{count} registros' },
+      fields: { one: '{count} campo', other: '{count} campos' },
+      relations: { one: '{count} relación', other: '{count} relaciones' },
+    },
+    deleteCounting: 'Contando lo que se eliminará…',
+    deleteCountFailed: 'No se pudo contar lo que se eliminará.',
     objectDeleted: 'Objeto eliminado',
     deleteFieldTitle: '¿Eliminar campo?',
     deleteFieldBody: 'Los valores almacenados en «{field}» se quitarán de todos los registros.',
@@ -145,6 +172,8 @@ export const weldobjects = {
     deleteFailed: 'No se pudo eliminar',
     updateFailed: 'No se pudo actualizar el registro',
     unlinkFailed: 'No se pudo desvincular el registro',
+    linkFailed: 'No se pudo vincular el registro',
+    deletePartial: '{deleted} eliminados, {failed} no se pudieron eliminar',
     createObjectFailed: 'No se pudo crear el objeto',
   },
 };

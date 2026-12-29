@@ -5,6 +5,8 @@ import { memo } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import {
   Mail,
+  MailOpen,
+  BookOpen,
   Globe,
   Clock,
   GitBranch,
@@ -51,6 +53,9 @@ import { asText } from '@weldsuite/text';
 
 const actionIcons: Record<string, React.ElementType> = {
   send_email: Mail,
+  read_email: MailOpen,
+  reply_email: Reply,
+  read_web_pages: BookOpen,
   http_request: Globe,
   delay: Clock,
   condition: GitBranch,

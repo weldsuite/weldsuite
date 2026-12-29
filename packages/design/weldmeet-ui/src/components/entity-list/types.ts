@@ -24,6 +24,15 @@ export interface FilterConfig {
    */
   operators?: string[];
   searchable?: boolean;
+  /**
+   * For options that come from the server a page at a time: called with the
+   * text typed in the search box (`''` when the picker closes), and `options`
+   * are shown as given instead of being filtered here. Pass `getDisplayValue`
+   * too, as the picked option may not be among the next ones.
+   */
+  onSearchChange?: (query: string) => void;
+  /** With `onSearchChange`: the next options are on their way. */
+  isSearching?: boolean;
   getDisplayValue?: (value: string) => string;
 }
 
@@ -96,6 +105,8 @@ export interface EntityListProps<T extends { id: string }> {
   items: T[];
   isLoading: boolean;
   error?: Error | null;
+  /** Adds a "Try again" button to the failed-to-load message. */
+  onRetry?: () => void;
 
   // Configuration
   columns?: ColumnDef<T>[];
@@ -208,6 +219,8 @@ export interface EntityListProps<T extends { id: string }> {
 
   // Styling
   topBarClassName?: string;
+  /** Classes of the phone row with the filter and `leftActionButtons`; it scrolls sideways unless these make it wrap. */
+  mobileToolbarClassName?: string;
   /**
    * Wraps the column header and the rows in a box with these classes, e.g. a
    * border for a list that sits on a page rather than filling a panel. The

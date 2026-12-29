@@ -21,16 +21,16 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: tab.ticking()) {
-            stack(.files, title: DriveStrings.browserMyDrive, source: .folder(nil), empty: .files)
+            stack(.files, source: .folder(nil), empty: .files)
                 .tabItem { Label(DriveStrings.tabsFiles, image: "lucide-folder") }
                 .tag(DriveTab.files)
-            stack(.recent, title: DriveStrings.tabsRecent, source: .recent, empty: .recent)
+            stack(.recent, source: .recent, empty: .recent)
                 .tabItem { Label(DriveStrings.tabsRecent, image: "lucide-clock") }
                 .tag(DriveTab.recent)
-            stack(.starred, title: DriveStrings.tabsStarred, source: .starred, empty: .starred)
+            stack(.starred, source: .starred, empty: .starred)
                 .tabItem { Label(DriveStrings.tabsStarred, image: "lucide-star") }
                 .tag(DriveTab.starred)
-            stack(.shared, title: DriveStrings.browserSharedWithMe, source: .shared, empty: .shared)
+            stack(.shared, source: .shared, empty: .shared)
                 .tabItem { Label(DriveStrings.tabsShared, image: "lucide-users") }
                 .tag(DriveTab.shared)
         }
@@ -56,14 +56,18 @@ struct ContentView: View {
         })
     }
 
-    private func stack(_ tab: DriveTab, title: String, source: DriveSource, empty: EmptyText) -> some View {
+    private func stack(_ tab: DriveTab, source: DriveSource, empty: EmptyText) -> some View {
         NavigationStack(path: Binding(get: { drive.paths[tab] ?? [] }, set: { drive.paths[tab] = $0 })) {
-            BrowserView(drive: drive, source: source, title: title, empty: empty)
-                .driveHeader(drive: drive, workspaces: workspaces)
-                .panelScreen(tab.rawValue)
-                .navigationDestination(for: DriveScreen.self) { screen in
-                    destination(screen).pageSurface().panelScreen(screen.panelName)
-                }
+            BrowserView(drive: drive, source: source, empty: empty) {
+                HeaderGap()
+                ToolbarItem(placement: .topBarTrailing) { SearchButton(drive: drive) }
+                HeaderGap()
+                ToolbarItem(placement: .topBarTrailing) { AccountMenu(drive: drive, workspaces: workspaces) }
+            }
+            .panelScreen(tab.rawValue)
+            .navigationDestination(for: DriveScreen.self) { screen in
+                destination(screen).pageSurface().panelScreen(screen.panelName)
+            }
         }
         .accessibilityIdentifier("tab-\(tab.rawValue)")
     }
@@ -75,6 +79,10 @@ struct ContentView: View {
             FolderView(drive: drive, id: id)
         case let .file(id):
             PreviewView(drive: drive, id: id)
+        case let .page(path):
+            EditorView(drive: drive, path: path)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .tabBar)
         case let .details(ref):
             DetailsView(drive: drive, ref: ref)
         case let .share(ref):

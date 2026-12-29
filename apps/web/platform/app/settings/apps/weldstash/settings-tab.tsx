@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { ReplenishmentSettings, SalesHistoryImport } from '@weldsuite/app-api-client/schemas/replenishment';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
@@ -29,7 +29,7 @@ import {
   useSalesHistoryImports,
   useUpdateReplenishmentSettings,
 } from '@/hooks/queries/use-replenishment-queries';
-import { useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import { WarehousePicker } from '@/app/weldstash/components/record-pickers';
 import { formatDate } from '@/app/weldstash/lib/numbers';
 import { formToSettingsInput, makeSettingsFormSchema, settingsToForm, type SettingsFormValues } from '@/app/weldstash/replenishment/lib/settings-form';
 import { ImportWizard } from './import-wizard';
@@ -38,22 +38,18 @@ import { SettingsTabFormSkeleton } from '../skeletons';
 /** Badge tone per import status; a running import is `warning`. */
 const IMPORT_STATUS_TONES: Readonly<Record<string, SoftTone>> = { done: 'success', failed: 'danger' };
 
-const DEFAULT_WAREHOUSE = '__default__';
-
 export function SettingsTab() {
   const t = getTranslations('weldstashReplenishment').settings;
   const settings = useReplenishmentSettings();
 
-  if (settings.isLoading) return <SettingsTabFormSkeleton className="mx-auto p-6" />;
+  if (settings.isLoading) return <SettingsTabFormSkeleton />;
   if (settings.isError || !settings.data) {
     return (
-      <div className="p-6">
-        <ErrorState message={(settings.error as Error)?.message || t.loadError} onRetry={() => void settings.refetch()} />
-      </div>
+      <ErrorState message={(settings.error as Error)?.message || t.loadError} onRetry={() => void settings.refetch()} />
     );
   }
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <SettingsForm settings={settings.data} />
       <ImportsSection settings={settings.data} />
     </div>
@@ -65,7 +61,6 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
   const { can } = usePermissions();
   const canManage = can('inventory:manage');
   const update = useUpdateReplenishmentSettings();
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
 
   const schema = useMemo(() => makeSettingsFormSchema(t.invalid), [t]);
   const form = useForm<SettingsFormValues>({ resolver: zodResolver(schema), defaultValues: settingsToForm(settings) });
@@ -93,7 +88,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
       control={form.control}
       name={name}
       render={({ field }) => (
-        <FormItem>
+        <FormItem className="content-start">
           <FormLabel>{label}</FormLabel>
           <div className="flex items-center gap-2">
             <FormControl>
@@ -142,25 +137,15 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t.demandWarehouse}</FormLabel>
-                  <Select
-                    value={field.value || DEFAULT_WAREHOUSE}
-                    onValueChange={(value) => field.onChange(value === DEFAULT_WAREHOUSE ? '' : value)}
-                    disabled={!canManage}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="max-w-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value={DEFAULT_WAREHOUSE}>{t.defaultWarehouse}</SelectItem>
-                      {(warehouses.data?.data ?? []).map((w) => (
-                        <SelectItem key={w.id} value={w.id}>
-                          {w.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <WarehousePicker
+                      className="max-w-sm"
+                      value={field.value}
+                      onChange={(id) => field.onChange(id)}
+                      emptyLabel={t.defaultWarehouse}
+                      disabled={!canManage}
+                    />
+                  </FormControl>
                   <FormDescription>{t.demandWarehouseHint}</FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -172,7 +157,8 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
                 control={form.control}
                 name="historyCutoverDate"
                 render={({ field }) => (
-                  <FormItem>
+                  // Kept at the top: the longer hint beside it would stretch the rows apart.
+                  <FormItem className="content-start">
                     <FormLabel>{t.cutover}</FormLabel>
                     <FormControl>
                       <Input type="date" className="w-44" disabled={!canManage} {...field} />
@@ -186,7 +172,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
                 control={form.control}
                 name="runHourUtc"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="content-start">
                     <FormLabel>{t.runHour}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange} disabled={!canManage}>
                       <FormControl>
@@ -210,7 +196,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
             </div>
 
             {canManage ? (
-              <FloatingSaveBar
+              <SettingsSaveBar
                 formId="weldstash-replenishment-settings"
                 dirty={form.formState.isDirty}
                 saving={update.isPending}
@@ -238,7 +224,22 @@ function ImportsSection({ settings }: Readonly<{ settings: ReplenishmentSettings
   const [deleting, setDeleting] = useState<SalesHistoryImport | null>(null);
 
   const columns: ListTableColumn<SalesHistoryImport>[] = [
-    { id: 'file', header: t.columns.file, cell: (row) => <span className="font-medium">{row.fileName}</span> },
+    {
+      id: 'file',
+      header: t.columns.file,
+      // The dates the file covers go under its name: as a column of its own
+      // they left no room for the name.
+      cell: (row) => (
+        <div className="min-w-0">
+          <div className="truncate font-medium" title={row.fileName}>{row.fileName}</div>
+          {row.dateFrom && row.dateTo && (
+            <div className="text-xs text-muted-foreground">
+              {formatDate(row.dateFrom, locale)} – {formatDate(row.dateTo, locale)}
+            </div>
+          )}
+        </div>
+      ),
+    },
     {
       id: 'status',
       header: t.columns.status,
@@ -253,16 +254,11 @@ function ImportsSection({ settings }: Readonly<{ settings: ReplenishmentSettings
       id: 'rows',
       header: t.columns.rows,
       width: 'w-[150px]',
+      className: 'max-md:hidden',
       align: 'right',
       accessor: (row) => t.rowsSummary.replace('{imported}', String(row.rowsImported)).replace('{skipped}', String(row.rowsSkipped)),
     },
-    {
-      id: 'range',
-      header: t.columns.range,
-      width: 'w-[210px]',
-      accessor: (row) => (row.dateFrom && row.dateTo ? `${formatDate(row.dateFrom, locale)} – ${formatDate(row.dateTo, locale)}` : ''),
-    },
-    { id: 'uploaded', header: t.columns.uploaded, width: 'w-[120px]', accessor: (row) => formatDate(row.createdAt, locale) },
+    { id: 'uploaded', header: t.columns.uploaded, width: 'w-[120px]', className: 'max-md:hidden', accessor: (row) => formatDate(row.createdAt, locale) },
   ];
 
   const handleDelete = async () => {

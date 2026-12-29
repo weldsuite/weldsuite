@@ -91,6 +91,7 @@ pub mod crm_opportunities;
 pub mod crm_pipeline_stages;
 pub mod crm_pipelines;
 pub mod crm_quotes;
+pub mod crm_signals;
 pub mod crm_transcript_segments;
 pub mod crm_transcriptions;
 pub mod custom_field_definitions;
@@ -267,6 +268,7 @@ pub mod mail_dmarc_sources;
 pub mod mail_domains;
 pub mod mail_drafts;
 pub mod mail_folders;
+pub mod mail_follow_ups;
 pub mod mail_groups;
 pub mod mail_labels;
 pub mod mail_messages;
@@ -378,6 +380,7 @@ pub mod project_documents;
 pub mod project_files;
 pub mod project_finance_snapshots;
 pub mod project_goals;
+pub mod project_installments;
 pub mod project_labels;
 pub mod project_lessons;
 pub mod project_members;
@@ -387,6 +390,7 @@ pub mod project_pipeline_stages;
 pub mod project_raci;
 pub mod project_raid_assessments;
 pub mod project_raid_items;
+pub mod project_releases;
 pub mod project_requests;
 pub mod project_scope;
 pub mod project_stakeholders;
@@ -668,6 +672,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<crm_pipeline_stages::Entity>(&crm_pipeline_stages::DDL),
         crate::snapshot::table::<crm_pipelines::Entity>(&crm_pipelines::DDL),
         crate::snapshot::table::<crm_quotes::Entity>(&crm_quotes::DDL),
+        crate::snapshot::table::<crm_signals::Entity>(&crm_signals::DDL),
         crate::snapshot::table::<crm_transcript_segments::Entity>(&crm_transcript_segments::DDL),
         crate::snapshot::table::<crm_transcriptions::Entity>(&crm_transcriptions::DDL),
         crate::snapshot::table::<custom_field_definitions::Entity>(&custom_field_definitions::DDL),
@@ -871,6 +876,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<mail_domains::Entity>(&mail_domains::DDL),
         crate::snapshot::table::<mail_drafts::Entity>(&mail_drafts::DDL),
         crate::snapshot::table::<mail_folders::Entity>(&mail_folders::DDL),
+        crate::snapshot::table::<mail_follow_ups::Entity>(&mail_follow_ups::DDL),
         crate::snapshot::table::<mail_groups::Entity>(&mail_groups::DDL),
         crate::snapshot::table::<mail_labels::Entity>(&mail_labels::DDL),
         crate::snapshot::table::<mail_messages::Entity>(&mail_messages::DDL),
@@ -996,6 +1002,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
             &project_finance_snapshots::DDL,
         ),
         crate::snapshot::table::<project_goals::Entity>(&project_goals::DDL),
+        crate::snapshot::table::<project_installments::Entity>(&project_installments::DDL),
         crate::snapshot::table::<project_labels::Entity>(&project_labels::DDL),
         crate::snapshot::table::<project_lessons::Entity>(&project_lessons::DDL),
         crate::snapshot::table::<project_members::Entity>(&project_members::DDL),
@@ -1005,6 +1012,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<project_raci::Entity>(&project_raci::DDL),
         crate::snapshot::table::<project_raid_assessments::Entity>(&project_raid_assessments::DDL),
         crate::snapshot::table::<project_raid_items::Entity>(&project_raid_items::DDL),
+        crate::snapshot::table::<project_releases::Entity>(&project_releases::DDL),
         crate::snapshot::table::<project_requests::Entity>(&project_requests::DDL),
         crate::snapshot::table::<project_scope::Entity>(&project_scope::DDL),
         crate::snapshot::table::<project_stakeholders::Entity>(&project_stakeholders::DDL),
@@ -1353,6 +1361,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "crm_pipeline_stages" => json(Box::pin(crm_pipeline_stages::Entity::find().all(db)).await?),
         "crm_pipelines" => json(Box::pin(crm_pipelines::Entity::find().all(db)).await?),
         "crm_quotes" => json(Box::pin(crm_quotes::Entity::find().all(db)).await?),
+        "crm_signals" => json(Box::pin(crm_signals::Entity::find().all(db)).await?),
         "crm_transcript_segments" => {
             json(Box::pin(crm_transcript_segments::Entity::find().all(db)).await?)
         }
@@ -1630,6 +1639,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "mail_domains" => json(Box::pin(mail_domains::Entity::find().all(db)).await?),
         "mail_drafts" => json(Box::pin(mail_drafts::Entity::find().all(db)).await?),
         "mail_folders" => json(Box::pin(mail_folders::Entity::find().all(db)).await?),
+        "mail_follow_ups" => json(Box::pin(mail_follow_ups::Entity::find().all(db)).await?),
         "mail_groups" => json(Box::pin(mail_groups::Entity::find().all(db)).await?),
         "mail_labels" => json(Box::pin(mail_labels::Entity::find().all(db)).await?),
         "mail_messages" => json(Box::pin(mail_messages::Entity::find().all(db)).await?),
@@ -1791,6 +1801,9 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(project_finance_snapshots::Entity::find().all(db)).await?)
         }
         "project_goals" => json(Box::pin(project_goals::Entity::find().all(db)).await?),
+        "project_installments" => {
+            json(Box::pin(project_installments::Entity::find().all(db)).await?)
+        }
         "project_labels" => json(Box::pin(project_labels::Entity::find().all(db)).await?),
         "project_lessons" => json(Box::pin(project_lessons::Entity::find().all(db)).await?),
         "project_members" => json(Box::pin(project_members::Entity::find().all(db)).await?),
@@ -1804,6 +1817,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(project_raid_assessments::Entity::find().all(db)).await?)
         }
         "project_raid_items" => json(Box::pin(project_raid_items::Entity::find().all(db)).await?),
+        "project_releases" => json(Box::pin(project_releases::Entity::find().all(db)).await?),
         "project_requests" => json(Box::pin(project_requests::Entity::find().all(db)).await?),
         "project_scope" => json(Box::pin(project_scope::Entity::find().all(db)).await?),
         "project_stakeholders" => {

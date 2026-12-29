@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 
+import { ApiError, NetworkError } from '@weldsuite/api-client/client';
+
 import {
   DayCount,
   errorMessage,
@@ -12,6 +14,17 @@ import {
   listLoadError,
   setHrFormatLocale,
 } from './shared';
+
+describe('errorMessage', () => {
+  it('keeps the browser\'s and the server\'s technical errors to itself', () => {
+    expect(errorMessage(new NetworkError('Failed to fetch'), 'Could not load')).toBe('Could not load');
+    expect(errorMessage(new ApiError('Internal Server Error', 500, undefined), 'Could not load')).toBe('Could not load');
+  });
+
+  it('shows what the server says about the request itself', () => {
+    expect(errorMessage(new ApiError('This leave type is in use.', 409, undefined), 'Could not save')).toBe('This leave type is in use.');
+  });
+});
 
 describe('listLoadError', () => {
   it('shows no error while the list still has data', () => {

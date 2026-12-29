@@ -3,6 +3,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import type { MergeConnectionDto, MergeConnectionStatus, MergeProvider } from '@weldsuite/app-api-client/schemas/weldmerge';
+import { useOutsideEuSwitchedOff } from '@/hooks/queries/use-outside-eu-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { ProviderLogo } from '../components/provider-logo';
 import { fill } from '../lib/format';
@@ -102,8 +103,10 @@ export function ProviderCard({
   const { t } = useI18n();
   const tm = t.weldmerge;
   const ts = tm.sync.providers;
+  // A provider switched off in Services outside the EU can't be connected; the notice above says so.
+  const switchedOff = useOutsideEuSwitchedOff(provider);
   const providerName = tm.provider[provider];
-  const showConnect = canManage && (provider !== 'github' || connections.length === 0);
+  const connectLabel = provider === 'github' && connections.length > 0 ? ts.connectAnotherGithub : fill(ts.connect, { provider: providerName });
 
   return (
     <SectionCard
@@ -113,9 +116,12 @@ export function ProviderCard({
           {providerName}
         </span>
       }
+      // The card's text fills it, so the buttons of cards side by side stand on one line.
+      className="flex flex-col"
+      contentClassName="flex flex-1 flex-col"
       action={connections.length === 0 ? <SoftBadge tone="neutral">{ts.noConnection}</SoftBadge> : undefined}
     >
-      <div className="space-y-4">
+      <div className="flex flex-1 flex-col gap-4">
         <p className="text-sm text-muted-foreground">{ts.descriptions[provider]}</p>
         {connections.length > 0 && (
           <ul className="divide-y">
@@ -131,19 +137,19 @@ export function ProviderCard({
             ))}
           </ul>
         )}
-        {showConnect && (
-          <div className="flex flex-wrap gap-2">
+        {canManage && (
+          <div className="mt-auto flex flex-wrap gap-2">
             <Button
               size="sm"
               variant={connections.length > 0 ? 'outline' : 'default'}
               onClick={() => onConnect(provider)}
-              disabled={busy}
+              disabled={busy || switchedOff}
             >
               {busy && <Loader2 className="animate-spin" />}
-              {busy ? ts.connecting : fill(ts.connect, { provider: providerName })}
+              {busy ? ts.connecting : connectLabel}
             </Button>
             {provider === 'gitlab' && (
-              <Button size="sm" variant="outline" onClick={onConnectSelfManaged} disabled={busy}>
+              <Button size="sm" variant="outline" onClick={onConnectSelfManaged} disabled={busy || switchedOff}>
                 {ts.connectSelfManaged}
               </Button>
             )}

@@ -32,7 +32,7 @@ vi.mock('../../hooks/useMailRealtime', () => ({
 }));
 
 vi.mock('../../components/message-list', () => ({
-  MessageList: () => <div data-testid="message-list" />,
+  MessageList: ({ error }: { error: string | null }) => <div data-testid="message-list">{error}</div>,
 }));
 
 describe('LabelRealtimeWrapper', () => {
@@ -51,5 +51,21 @@ describe('LabelRealtimeWrapper', () => {
     expect(screen.getByTestId('message-list')).toBeInTheDocument();
     expect(screen.queryByText(/3 new/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /new/i })).not.toBeInTheDocument();
+  });
+
+  it('shows an error that comes in after the first render', () => {
+    const list = (error: string | null) => (
+      <LabelRealtimeWrapper
+        initialThreads={[]}
+        accountId="macc_test"
+        labelSlug="inbox"
+        displayName="Inbox"
+        error={error}
+        totalCount={0}
+      />
+    );
+    const { rerender } = render(list(null));
+    rerender(list('Failed to load conversations'));
+    expect(screen.getByTestId('message-list')).toHaveTextContent('Failed to load conversations');
   });
 });

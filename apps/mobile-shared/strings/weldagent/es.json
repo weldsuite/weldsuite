@@ -122,7 +122,12 @@
     "empty": "Envía un mensaje para empezar",
     "creditsEmpty": "Tu espacio de trabajo se ha quedado sin créditos de IA. Recarga en la web para seguir chateando.",
     "aiUnavailable": "La IA no está disponible en este servidor ahora mismo.",
-    "topUp": "Ver créditos"
+    "topUp": "Ver créditos",
+    "report": "Denunciar esta respuesta",
+    "reportMessage": "WeldSuite recibe esta respuesta y lo que escribas abajo. El resto del chat no se envía.",
+    "reportPlaceholder": "¿Qué tiene de malo? (opcional)",
+    "reportSend": "Send report",
+    "reportSent": "Gracias. Revisaremos esta respuesta."
   },
   "visuals": {
     "kinds": {

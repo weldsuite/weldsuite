@@ -1,6 +1,6 @@
 export const inbox = {
     title: 'Inbox',
-    description: 'Beheer uw boekhoudtaken en herinneringen',
+    description: 'Beheer je boekhoudtaken en herinneringen',
     addToInbox: 'Toevoegen aan Inbox',
     newItem: 'Nieuw Item',
     addItem: 'Item Toevoegen',
@@ -33,7 +33,7 @@ export const inbox = {
     itemDeleted: 'Item verwijderd',
     itemUpdated: 'Item succesvol bijgewerkt',
     itemAdded: 'Item toegevoegd aan inbox',
-    confirmDelete: 'Weet u zeker dat u dit item wilt verwijderen?',
+    confirmDelete: 'Weet je zeker dat je dit item wilt verwijderen?',
     titleRequired: 'Titel is verplicht',
     
     status: {

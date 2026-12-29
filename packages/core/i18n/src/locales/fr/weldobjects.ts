@@ -11,6 +11,9 @@ export const weldobjects = {
     noFieldsTitle: 'Aucun champ pour le moment',
     noFieldsBody: 'Ajoutez au moins un champ avant de créer un {object}.',
     addFields: 'Ajouter des champs',
+    open: 'Ouvrir',
+    deletedMany: '{count} enregistrements supprimés',
+    search: 'Rechercher {objects}…',
   },
   detail: {
     details: 'Détails',
@@ -24,6 +27,15 @@ export const weldobjects = {
     backToList: 'Retour à {objects}',
     noRelated: 'Rien n’est encore lié',
     unlink: 'Délier',
+    unlinkRecord: 'Délier {record}',
+    unlinkTitle: 'Délier {record} ?',
+    unlinkBody: 'Seul le lien est supprimé. L’autre enregistrement est conservé.',
+    linkRecord: 'Lier un enregistrement',
+    linkRecordTo: 'Lier un enregistrement : {relationship}',
+    linkSearch: 'Rechercher des enregistrements…',
+    linkSearching: 'Recherche…',
+    linkTypeToSearch: 'Saisissez du texte pour rechercher',
+    linkNoResults: 'Aucun enregistrement trouvé',
   },
   form: {
     createTitle: 'Nouveau {object}',
@@ -33,6 +45,14 @@ export const weldobjects = {
     save: 'Enregistrer',
     saving: 'Enregistrement…',
   },
+  // A File field, in every form and panel
+  fileField: {
+    attach: 'Joindre un fichier',
+    remove: 'Supprimer {name}',
+    uploading: 'Envoi…',
+    uploadFailed: 'Impossible d’envoyer {name}',
+  },
+
   create: {
     title: 'Nouvel objet personnalisé',
     description: 'Définissez un nouveau type d’enregistrement pour votre espace de travail.',
@@ -85,8 +105,15 @@ export const weldobjects = {
     dangerHelp: 'Supprimer un objet supprime tous les enregistrements qu’il contient.',
     deleteObject: 'Supprimer {object}',
     deleteObjectTitle: 'Supprimer {object} ?',
-    deleteObjectBody: 'Cela supprime définitivement {records} enregistrement(s), {fields} champ(s) et {relations} relation(s).',
+    deleteObjectBody: 'Cela supprime définitivement {records}, {fields} et {relations}.',
     deleteObjectConfirm: 'Tout supprimer',
+    deleteCounts: {
+      records: { one: '{count} enregistrement', other: '{count} enregistrements' },
+      fields: { one: '{count} champ', other: '{count} champs' },
+      relations: { one: '{count} relation', other: '{count} relations' },
+    },
+    deleteCounting: 'Calcul de ce qui sera supprimé…',
+    deleteCountFailed: 'Impossible de compter ce qui sera supprimé.',
     objectDeleted: 'Objet supprimé',
     deleteFieldTitle: 'Supprimer le champ ?',
     deleteFieldBody: 'Les valeurs stockées dans « {field} » seront supprimées de chaque enregistrement.',
@@ -145,6 +172,8 @@ export const weldobjects = {
     deleteFailed: 'Impossible de supprimer',
     updateFailed: 'Impossible de mettre à jour l’enregistrement',
     unlinkFailed: 'Impossible de délier l’enregistrement',
+    linkFailed: 'Impossible de lier l’enregistrement',
+    deletePartial: '{deleted} supprimés, {failed} n’ont pas pu être supprimés',
     createObjectFailed: 'Impossible de créer l’objet',
   },
 };

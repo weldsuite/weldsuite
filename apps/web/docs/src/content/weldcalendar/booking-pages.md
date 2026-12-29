@@ -5,9 +5,7 @@ description: Set up WeldCalendar booking pages with your availability, appointme
 
 A booking page describes when you're available for appointments, how long they last and what people fill in when they book. {% .lead %}
 
-{% callout title="Not open to guests yet" type="warning" %}
-On weldsuite.eu, guests can't open booking links yet. You can set up booking pages and see their open times, but nobody outside WeldSuite can book through them for now.
-{% /callout %}
+People book through the page's link in their browser, without a WeldSuite account.
 
 ---
 
@@ -44,6 +42,15 @@ On weldsuite.eu, guests can't open booking links yet. You can set up booking pag
 | **Location and conferencing** | **WeldMeet**: a video link is created for every booking, or enter your own link instead. **Phone call**: the person booking gives their number. **In person**: enter the address. Or **No location**. |
 | **Description** | A note about your service, shown on the booking page and in confirmation emails. |
 | **Booking form** | The questions people answer. **Email address** is always asked. Click **+ Add an item** to add a **Phone number** or a **Custom field** with a **Short text**, **Long text** or **Dropdown** answer, and tick **Required field** where needed. |
+
+---
+
+## Share your booking link
+
+1. Click the booking page in the sidebar.
+2. Click the copy button next to the link at the top, and send the link to the people you want to meet.
+
+They pick a day and a time, in their own time zone, and fill in the booking form. They then get a confirmation by email, with links to reschedule or cancel until the appointment starts.
 
 ---
 

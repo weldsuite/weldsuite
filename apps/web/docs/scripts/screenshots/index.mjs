@@ -3,6 +3,7 @@
  * default export of `moduleShot(...)` entries whose file names start with the
  * module name). `../screenshots.config.mjs` appends them to the manifest.
  */
+import appAnalytics from './app-analytics.mjs'
 import gettingStarted from './getting-started.mjs'
 import settings from './settings.mjs'
 import weldads from './weldads.mjs'
@@ -38,6 +39,7 @@ import weldsocial from './weldsocial.mjs'
 import weldstash from './weldstash.mjs'
 
 export const moduleShots = [
+  ...appAnalytics,
   ...gettingStarted,
   ...settings,
   ...weldads,

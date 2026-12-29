@@ -105,6 +105,6 @@ describe('sheetEngineFor', () => {
   it('is a namespace binding with every engine function', () => {
     const ns = sheetEngineNamespace();
     expect(ns.idFromName('sht_1')).toEqual({ name: 'sht_1' });
-    expect(Object.keys(ns.get()).sort()).toEqual(['convertLegacy', 'exportWorkbook', 'importFile', 'listDataTable', 'newSheet']);
+    expect(Object.keys(ns.get()).sort()).toEqual(['convertLegacy', 'exportWorkbook', 'importFile', 'listDataRecords', 'listDataTable', 'newSheet']);
   });
 });

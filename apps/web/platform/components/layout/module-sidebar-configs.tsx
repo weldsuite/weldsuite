@@ -5,6 +5,7 @@ import {
   ListChecks,
   MessageCircleQuestion,
   Upload,
+  ListTree,
   Radio,
   BarChart3,
   MonitorPlay,
@@ -34,6 +35,7 @@ import {
   Clock,
   Hourglass,
   Images,
+  MonitorSmartphone,
   BookImage,
   Heart,
   Trash2,
@@ -66,6 +68,7 @@ import {
   Package,
   FolderTree,
   Warehouse,
+  Waypoints,
   Boxes,
   ClipboardList,
   PackageCheck,
@@ -145,12 +148,13 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         items: [
           // No permission: "My Tasks" shows the current user's own tasks — always visible
           { title: t.navigation.moduleSidebar.weldcrm.myTasks, href: '/weldcrm', icon: SquareCheck },
+          // What happened around customers, with a next step; the badge comes from use-crm-sidebar-items.
+          { title: t.navigation.moduleSidebar.weldcrm.inbox, href: '/weldcrm/inbox', icon: Inbox, permission: 'people:read' },
           // Companies + People are the new identity surfaces (Companies/People refactor).
           // Legacy /weldcrm/customers and /weldcrm/contacts URLs redirect here.
-          // Permission keys still gate on customers/contacts during the transition;
-          // they'll be renamed in Phase 10.
-          { title: t.navigation.moduleSidebar.weldcrm.companies, href: '/weldcrm/companies', icon: Building, permission: 'customers:read' },
-          { title: t.navigation.moduleSidebar.weldcrm.people, href: '/weldcrm/people', icon: User, permission: 'contacts:read' },
+          // Gated on what their pages and the API ask for: companies:read and people:read.
+          { title: t.navigation.moduleSidebar.weldcrm.companies, href: '/weldcrm/companies', icon: Building, permission: 'companies:read' },
+          { title: t.navigation.moduleSidebar.weldcrm.people, href: '/weldcrm/people', icon: User, permission: 'people:read' },
           // Notes are CRM-scoped notes attached to contacts/customers — gated on contacts:read
           // (no dedicated `notes` permission object; notes are read via the contacts API surface)
           { title: t.navigation.moduleSidebar.weldcrm.notes, href: '/weldcrm/notes', icon: StickyNote, permission: 'contacts:read' },
@@ -173,6 +177,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldads.overview, href: '/weldads', icon: LayoutDashboard },
           { title: t.navigation.moduleSidebar.weldads.campaigns, href: '/weldads/campaigns', icon: Megaphone, permission: 'ad_campaigns:read' },
           { title: t.navigation.moduleSidebar.weldads.accounts, href: '/weldads/accounts', icon: Link2, permission: 'ad_accounts:read' },
+          { title: t.navigation.moduleSidebar.weldads.analytics, href: '/weldads/analytics', icon: BarChart3, permission: 'weldads:analytics:read' },
         ],
       },
     ],
@@ -193,6 +198,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldcommerce.categories, href: '/weldcommerce/categories', icon: FolderTree, permission: 'categories:read' },
           { title: t.navigation.moduleSidebar.weldcommerce.discounts, href: '/weldcommerce/discounts', icon: Percent, permission: 'discounts:read' },
           { title: t.navigation.moduleSidebar.weldcommerce.onlineStore, href: '/weldcommerce/online-store', icon: Store, permission: 'websites:read' },
+          { title: t.navigation.moduleSidebar.weldcommerce.analytics, href: '/weldcommerce/analytics', icon: BarChart3, permission: 'weldcommerce:analytics:read' },
         ],
       },
     ],
@@ -235,6 +241,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         group: t.navigation.moduleSidebar.groups.general,
         items: [
           { title: t.navigation.moduleSidebar.welddata.findLeads, href: '/welddata', icon: Search, permission: 'prospects:read' },
+          { title: t.navigation.moduleSidebar.welddata.analytics, href: '/welddata/analytics', icon: BarChart3, permission: 'welddata:analytics:read' },
         ],
       },
     ],
@@ -312,6 +319,9 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           group: nav.groups.behaviour,
           items: [
             { title: nav.live, href: '/weldpanel/live', icon: Radio, permission: 'panel_reports:read' },
+            // Names people, so it also needs the profiles permission (the API asks for both).
+            { title: nav.events, href: '/weldpanel/events', icon: ListTree, permission: 'panel_people:read' },
+            { title: nav.bots, href: '/weldpanel/bots', icon: Bot, permission: 'panel_people:read' },
             { title: nav.users, href: '/weldpanel/users', icon: Users, permission: 'panel_people:read' },
             { title: nav.groupProfiles, href: '/weldpanel/groups', icon: Building2, permission: 'panel_people:read' },
             { title: nav.recordings, href: '/weldpanel/recordings', icon: MonitorPlay, permission: 'panel_recordings:read' },
@@ -359,6 +369,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldmerge.releases, href: '/weldmerge/releases', icon: Rocket, permission: 'merge_releases:read' },
           // Hidden until the weldmerge-security flag is on (see useWeldmergeSidebarItems).
           { title: t.navigation.moduleSidebar.weldmerge.security, href: '/weldmerge/security', icon: ShieldAlert, permission: 'merge_security:read' },
+          { title: t.navigation.moduleSidebar.weldmerge.analytics, href: '/weldmerge/analytics', icon: BarChart3, permission: 'weldmerge:analytics:read' },
         ],
       },
     ],
@@ -442,6 +453,22 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       },
     ],
   },
+  // WeldVPN: everyone's own offices and devices, then what vpn:manage runs.
+  weldvpn: {
+    appName: 'WeldVPN',
+    appIcon: Waypoints,
+    appLogo: getAppLogoConfig('weldvpn'),
+    getMenuItems: (t) => [
+      {
+        group: t.navigation.moduleSidebar.groups.general,
+        items: [
+          { title: t.navigation.moduleSidebar.weldvpn.mine, href: '/weldvpn', icon: Waypoints, permission: 'vpn:read' },
+          { title: t.navigation.moduleSidebar.weldvpn.offices, href: '/weldvpn/offices', icon: Building2, permission: 'vpn:manage' },
+          { title: t.navigation.moduleSidebar.weldvpn.devices, href: '/weldvpn/devices', icon: MonitorSmartphone, permission: 'vpn:manage' },
+        ],
+      },
+    ],
+  },
   // WeldReach (cold email outreach, on request only). Section pages are built
   // by the campaign/prospect/inbox pages and the mailbox page; each is gated on
   // its own object so a VIEWER only sees what they can read. Its settings live
@@ -459,6 +486,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.reach.nav.prospects, href: '/weldreach/prospects', icon: Contact, permission: 'reach_prospects:read' },
           { title: t.reach.nav.inbox, href: '/weldreach/inbox', icon: Inbox, permission: 'reach_inbox:read' },
           { title: t.reach.nav.mailboxes, href: '/weldreach/mailboxes', icon: Mailbox, permission: 'reach_mailboxes:read' },
+          { title: t.reach.nav.analytics, href: '/weldreach/analytics', icon: BarChart3, permission: 'weldreach:analytics:read' },
         ],
       },
     ],
@@ -512,6 +540,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldhr.dashboard, href: '/weldhr', icon: LayoutDashboard, permission: HR_DASHBOARD_PERMISSIONS },
           { title: t.navigation.moduleSidebar.weldhr.employees, href: '/weldhr/employees', icon: User, permission: 'employees:read' },
           { title: t.navigation.moduleSidebar.weldhr.announcements, href: '/weldhr/announcements', icon: Newspaper, permission: 'announcements:read' },
+          { title: t.navigation.moduleSidebar.weldhr.analytics, href: '/weldhr/analytics', icon: BarChart3, permission: 'weldhr:analytics:read' },
         ],
       },
       {
@@ -642,6 +671,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldmeet.upcoming, href: '/weldmeet/upcoming', icon: Calendar },
           { title: t.navigation.moduleSidebar.weldmeet.history, href: '/weldmeet/history', icon: History },
           { title: t.navigation.moduleSidebar.weldmeet.people, href: '/weldmeet/people', icon: User },
+          { title: t.navigation.moduleSidebar.weldmeet.analytics, href: '/weldmeet/analytics', icon: BarChart3, permission: 'weldmeet:analytics:read' },
         ],
       },
     ],
@@ -669,6 +699,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldcall.newCall, href: '/weldcall', icon: Plus },
           { title: t.navigation.moduleSidebar.weldcall.history, href: '/weldcall/history', icon: History },
           { title: t.navigation.moduleSidebar.weldcall.people, href: '/weldcall/people', icon: User },
+          { title: t.navigation.moduleSidebar.weldcall.analytics, href: '/weldcall/analytics', icon: BarChart3, permission: 'weldcall:analytics:read' },
         ],
       },
     ],

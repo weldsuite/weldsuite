@@ -567,7 +567,13 @@
       "campaign_emails": "kampanjasähköpostia",
       "sign_requests": "allekirjoituspyyntöä",
       "workflow_runs": "työnkulun ajoa",
-      "form_responses": "lomakevastausta"
+      "form_responses": "lomakevastausta",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "Työtila \"{workspace}\" on käyttänyt 80 % kuukausikiintiöstään ({meter})",

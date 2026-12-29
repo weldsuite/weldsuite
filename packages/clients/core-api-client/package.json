@@ -163,6 +163,8 @@
     "./domains/dns-records": "./src/domains/dns-records.ts",
     "./schemas/domain-transfers": "./src/schemas/domain-transfers.ts",
     "./domains/domain-transfers": "./src/domains/domain-transfers.ts",
+    "./schemas/domain-forwards": "./src/schemas/domain-forwards.ts",
+    "./domains/domain-forwards": "./src/domains/domain-forwards.ts",
     "./schemas/email-forwards": "./src/schemas/email-forwards.ts",
     "./domains/email-forwards": "./src/domains/email-forwards.ts",
     "./schemas/calendars": "./src/schemas/calendars.ts",

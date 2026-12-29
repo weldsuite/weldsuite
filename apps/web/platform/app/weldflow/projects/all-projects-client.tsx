@@ -17,6 +17,7 @@ import {
   Pause,
   X,
   Check,
+  CalendarClock,
 } from "lucide-react";
 import { Button } from "@weldsuite/ui/components/button";
 import { Input } from "@weldsuite/ui/components/input";
@@ -42,6 +43,9 @@ import { TemplatePicker } from '../components/template-picker';
 import { TemplateProjectForm } from '../components/template-project-form';
 import { useCreateProjectFromTemplate } from '@/hooks/queries/use-project-closing-queries';
 import { budgetErrors, EMPTY_BUDGET, newProjectBudget } from '../lib/budget';
+import { localDay } from '../lib/due-date';
+import { useUser } from '@/lib/auth';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import {
   Dialog,
   DialogContent,
@@ -60,7 +64,7 @@ import { projectKeys } from "@/hooks/queries/use-projects-queries";
 import { useTopic } from "@weldsuite/realtime/react";
 import { TeamMemberDetailsPanel, type TeamMemberDetail } from "@/components/team-member-details-panel";
 
-type TableStatus = "on-track" | "at-risk" | "off-track" | "on-hold" | "completed";
+type TableStatus = "planning" | "on-track" | "at-risk" | "off-track" | "on-hold" | "completed";
 
 /** The longest project name the API takes (`createProjectSchema`). */
 const PROJECT_NAME_MAX = 255;
@@ -88,7 +92,7 @@ interface Project {
 
 function mapApiStatusToTableStatus(apiStatus: string): TableStatus {
   const statusMap: Record<string, TableStatus> = {
-    'planning': 'on-track',
+    'planning': 'planning',
     'active': 'on-track',
     'on_hold': 'on-hold',
     'on-hold': 'on-hold',
@@ -175,12 +179,15 @@ export function AllProjectsClient({
   sortState: sortStateProp,
   onSortChange,
 }: Readonly<AllProjectsClientProps>) {
+  const { user } = useUser();
+  const taskDates = useTaskDates();
   const t = useI18n().t.projects;
   const { format, plural } = useI18n();
   const squareLabels = useI18n().t.common.coloredSquare;
   const { formatShort } = useDateLocale();
 
   const statusConfig: Record<TableStatus, { label: string; color: string; bg: string; icon: React.ElementType }> = useMemo(() => ({
+    'planning': { label: t.allProjects.statusPlanning, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950', icon: CalendarClock },
     'on-track': { label: t.allProjects.statusOnTrack, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950', icon: CheckCircle2 },
     'at-risk': { label: t.allProjects.statusAtRisk, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950', icon: AlertCircle },
     'off-track': { label: t.allProjects.statusOffTrack, color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950', icon: XCircle },
@@ -239,7 +246,9 @@ export function AllProjectsClient({
   // Transform initial projects
   useEffect(() => {
     if (initialProjects && initialProjects.length > 0) {
-      const transformedProjects: Project[] = initialProjects.map((project) => ({
+      const transformedProjects: Project[] = initialProjects.map((project) => {
+        const endDate = taskDates.read(project.endDate);
+        return {
         id: project.id,
         name: project.name,
         status: (project.derivedStatus as TableStatus | undefined) ?? (project.health ? mapHealthToTableStatus(project.health) : mapApiStatusToTableStatus(project.status)),
@@ -249,12 +258,13 @@ export function AllProjectsClient({
           name: t.allProjects.unassigned,
           initials: "U",
         },
-        dueDate: project.endDate ? new Date(project.endDate).toISOString().split('T')[0] : "",
+        dueDate: endDate ? localDay(endDate) : "",
         priority: project.priority || "medium",
         updatedAt: new Date(project.updatedAt),
         color: project.color || undefined,
         icon: project.icon || undefined,
-      }));
+        };
+      });
       setProjects(transformedProjects);
 
       // Fetch members for each project to find the owner
@@ -296,7 +306,7 @@ export function AllProjectsClient({
       // nothing must empty the list, not leave the previous one on screen.
       setProjects([]);
     }
-  }, [initialProjects, t.allProjects.unassigned]);
+  }, [initialProjects, t.allProjects.unassigned, taskDates]);
 
   useEffect(() => {
     if (error) toast.error(error);
@@ -313,27 +323,39 @@ export function AllProjectsClient({
 
   // Add project
   const handleAddProject = async () => {
-    if (!newProjectName.trim() || isCreatingProjectRef.current) return;
+    const name = newProjectName.trim();
+    if (!name || isCreatingProjectRef.current) return;
     const invalidBudget = budgetErrors(newBudget);
     if (invalidBudget.amount || invalidBudget.hours) return;
     isCreatingProjectRef.current = true;
     try {
       setLoading(true);
       const iconLabel = coloredSquareIcons.find((i) => i.value === selectedIcon)?.label || '';
-      const result = await projectsApi.create({ name: newProjectName, status: "Planning", priority: newProjectPriority, color: selectedColor, icon: iconLabel, ...newProjectBudget(newBudget) });
+      const result = await projectsApi.create({ name, status: "Planning", priority: newProjectPriority, color: selectedColor, icon: iconLabel, ...newProjectBudget(newBudget) });
       if (!result.success || !result.data) throw new Error(result.error || 'Failed to create project');
-      const newProject = result.data;
+      // The answer holds only the new id: the row shows what was filled in, and
+      // the person who created the project is its owner.
+      const ownerName = user?.fullName || t.allProjects.unassigned;
       const transformedProject: Project = {
-        id: newProject.id,
-        name: newProject.name,
-        status: mapApiStatusToTableStatus(newProject.status || 'planning'),
-        progress: newProject.progress || 0,
-        owner: { name: newProject.clientName || t.allProjects.unassigned, initials: getInitials(newProject.clientName || t.allProjects.unassigned) },
-        dueDate: newProject.endDate ? new Date(newProject.endDate).toISOString().split('T')[0] : "",
-        priority: newProject.priority || "medium",
-        updatedAt: new Date(newProject.updatedAt || new Date()),
+        id: result.data.id,
+        name,
+        status: mapApiStatusToTableStatus('Planning'),
+        progress: 0,
+        owner: {
+          name: ownerName,
+          initials: getInitials(ownerName),
+          userId: user?.id,
+          avatar: user?.imageUrl,
+          role: 'owner',
+        },
+        dueDate: "",
+        priority: newProjectPriority,
+        updatedAt: new Date(),
+        color: selectedColor,
+        icon: iconLabel || undefined,
       };
-      setProjects([transformedProject, ...projects]);
+      setProjects((prev) => [transformedProject, ...prev]);
+      invalidateProjects();
       setShowAddDialog(false);
       setNewProjectName("");
       setNewProjectPriority("medium");
@@ -355,7 +377,7 @@ export function AllProjectsClient({
   const updateProjectInline = useCallback(async (
     projectId: string,
     patch: Partial<Pick<Project, 'priority' | 'dueDate'>>,
-    apiPayload: { priority?: string; endDate?: string },
+    apiPayload: { priority?: string; endDate?: string | null },
   ) => {
     const prevSnapshot = new Map<string, Partial<Project>>();
     setProjects((prev) =>
@@ -410,6 +432,7 @@ export function AllProjectsClient({
       field: 'status',
       label: t.allProjects.filterStatus,
       options: [
+        { value: 'planning', label: t.allProjects.statusPlanning },
         { value: 'on-track', label: t.allProjects.statusOnTrack },
         { value: 'at-risk', label: t.allProjects.statusAtRisk },
         { value: 'off-track', label: t.allProjects.statusOffTrack },
@@ -471,7 +494,7 @@ export function AllProjectsClient({
   }, [setSortState]);
 
   const priorityOrder = useMemo(() => ['low', 'medium', 'high', 'critical'], []);
-  const statusOrder = useMemo(() => ['on-track', 'at-risk', 'off-track', 'on-hold', 'completed'], []);
+  const statusOrder = useMemo(() => ['planning', 'on-track', 'at-risk', 'off-track', 'on-hold', 'completed'], []);
 
   const sortedProjects = useMemo(() => {
     if (!sortState) return projects;
@@ -526,6 +549,7 @@ export function AllProjectsClient({
           type="button"
           aria-label={project.name}
           onClick={() => router.push(`/weldflow/project/${project.id}/tasks`)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Project Name */}
@@ -548,21 +572,21 @@ export function AllProjectsClient({
         </div>
 
         {/* Status (auto-derived from tasks + due date) */}
-        <div className="w-[120px] max-md:w-auto">
+        <div className="flex w-[120px] items-center max-md:w-auto">
           <span className={cn("inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none", status.color, status.bg)}>
             {status.label}
           </span>
         </div>
 
         {/* Priority */}
-        <div className="relative z-[1] w-[100px] max-md:w-auto">
+        <div className="relative z-[1] flex w-[100px] items-center max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="ghost"
                 className={cn(
                   "inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow",
-                  priority ? cn(priority.color, priority.bg) : "text-gray-400 bg-transparent",
+                  priority ? cn(priority.color, priority.bg) : "text-muted-foreground bg-transparent",
                 )}
               >
                 {priority ? priority.label : '—'}
@@ -634,7 +658,7 @@ export function AllProjectsClient({
                 {project.dueDate ? (
                   <span className="font-normal tabular-nums">{formatDateShort(project.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -643,11 +667,11 @@ export function AllProjectsClient({
                 mode="single"
                 selected={project.dueDate ? new Date(project.dueDate + 'T00:00:00') : undefined}
                 onSelect={(date) => {
-                  const iso = date ? date.toISOString().split('T')[0] : '';
                   void updateProjectInline(
                     project.id,
-                    { dueDate: iso },
-                    { endDate: date ? date.toISOString() : undefined },
+                    { dueDate: date ? localDay(date) : '' },
+                    // `null` clears it: JSON drops `undefined`, and '' is no date.
+                    { endDate: taskDates.write(date ?? null) },
                   );
                 }}
                 autoFocus
@@ -656,7 +680,7 @@ export function AllProjectsClient({
                 <div className="p-1 border-t border-border">
                   <Button
                     variant="ghost"
-                    onClick={() => updateProjectInline(project.id, { dueDate: '' }, { endDate: '' })}
+                    onClick={() => updateProjectInline(project.id, { dueDate: '' }, { endDate: null })}
                     className="flex items-center w-full px-2 py-1.5 text-sm text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950 rounded"
                   >
                     <Trash2 className="h-3.5 w-3.5 mr-2" />
@@ -702,7 +726,7 @@ export function AllProjectsClient({
         </div>
       </div>
     );
-  }, [deleteProject, setSelectedMember, router, updateProjectInline, priorityConfig, statusConfig, t.allProjects.actionDelete, t.allProjects.actionOpen, t.allProjects.clearDate, t.allProjects.rowActions, format, formatDateShort]);
+  }, [deleteProject, setSelectedMember, router, updateProjectInline, priorityConfig, statusConfig, t.allProjects.actionDelete, t.allProjects.actionOpen, t.allProjects.clearDate, t.allProjects.rowActions, format, formatDateShort, taskDates]);
 
   return (
     <div className="-mx-3 md:-mx-4 -mt-3 md:-mt-4">

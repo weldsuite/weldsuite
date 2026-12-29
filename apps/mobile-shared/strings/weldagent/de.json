@@ -120,7 +120,12 @@
     "empty": "Sende eine Nachricht, um zu beginnen",
     "creditsEmpty": "Dein Arbeitsbereich hat keine KI-Credits mehr. Lade im Web Guthaben auf, um weiter zu chatten.",
     "aiUnavailable": "KI ist auf diesem Server gerade nicht verfügbar.",
-    "topUp": "Credits anzeigen"
+    "topUp": "Credits anzeigen",
+    "report": "Diese Antwort melden",
+    "reportMessage": "WeldSuite erhält diese Antwort und das, was du unten schreibst. Der Rest des Chats wird nicht gesendet.",
+    "reportPlaceholder": "Was stimmt damit nicht? (optional)",
+    "reportSend": "Meldung senden",
+    "reportSent": "Danke. Wir sehen uns diese Antwort an."
   },
   "visuals": {
     "kinds": {

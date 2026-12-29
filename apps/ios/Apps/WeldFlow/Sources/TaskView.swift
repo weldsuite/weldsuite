@@ -11,6 +11,10 @@ final class TaskModel {
     let task = Loader<TaskItem>()
     let members = Loader<[ProjectMember]>()
     let subtasks = Loader<[TaskItem]>()
+    /// The project, for its delivery setting: whether tasks have a type, an epic and points.
+    let project = Loader<Project>()
+    /// The title of the epic or feature that holds the task.
+    private(set) var epicTitle: String?
     /// The signed-in person's entries on this task, for "You logged …".
     let entries = Loader<[TimeEntry]>()
     private(set) var busy = false
@@ -25,6 +29,7 @@ final class TaskModel {
         self.taskID = taskID
         task.fetch = { [store] in try await store.task(taskID) }
         members.fetch = { [store] in try await store.members(projectID) }
+        project.fetch = { [store] in try await store.project(projectID) }
         subtasks.fetch = { [store] in try await store.subtasks(taskID) }
         entries.fetch = { [store] in try await store.timeEntries(taskID: taskID) }
     }
@@ -32,7 +37,14 @@ final class TaskModel {
     func appeared() async {
         reload()
         Task { await members.load() }
+        Task { await project.load() }
         _ = try? await store.refreshTimer()
+    }
+
+    func loadEpic(_ id: String?) async {
+        epicTitle = nil
+        guard let id, let title = try? await store.task(id).title, !Task.isCancelled else { return }
+        epicTitle = title
     }
 
     func reload() {
@@ -134,6 +146,7 @@ struct TaskView: View {
             }
         }
         .task { await model.appeared() }
+        .task(id: state.data?.epicID) { await model.loadEpic(state.data?.epicID) }
         .onChange(of: store.changes) { _, _ in model.reload() }
         .realtimeRefresh(env, topics: flowTopics) { model.reload() }
         .onAppear { OpenTask.id = model.taskID }
@@ -194,6 +207,7 @@ struct TaskView: View {
 
     private func details(_ task: TaskItem) -> some View {
         SectionCard(title: FlowStrings.taskDetails) {
+            if let delivery = model.project.state.data?.delivery, delivery.usesItemTypes { agileDetails(task, delivery) }
             if let assignees = FlowLogic.assigneeDisplay(task, members: model.members.state.data ?? []) {
                 DetailRow(label: FlowStrings.taskAssignee, value: assignees)
                     .accessibilityElement(children: .combine)
@@ -212,13 +226,42 @@ struct TaskView: View {
         }
     }
 
+    /// What an item has in a project with item types: its type, its epic (a tap opens it) and its story points.
+    @ViewBuilder
+    private func agileDetails(_ task: TaskItem, _ delivery: Delivery) -> some View {
+        let type = FlowLogic.itemType(task, delivery: delivery)
+        HStack(spacing: Tokens.Spacing.s) {
+            Text(FlowStrings.taskType)
+                .font(.inter(.subheadline))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+            Spacer(minLength: Tokens.Spacing.m)
+            ItemTypeBadge(type: type, delivery: delivery).accessibilityHidden(true)
+            Text(itemTypeName(type, delivery: delivery)).font(.inter(.subheadline, weight: .medium))
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("task-type")
+        if let epicID = task.epicID, let title = model.epicTitle {
+            Button { open(.task(projectID: model.projectID, taskID: epicID)) } label: {
+                DetailRow(label: FlowStrings.taskEpic, value: title).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("task-epic")
+        }
+        if let points = task.storyPoints {
+            DetailRow(label: FlowStrings.taskPoints, value: String(points))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("task-points")
+        }
+    }
+
     private var subtasks: some View {
         let state = model.subtasks.state
         return SectionCard(title: FlowStrings.taskSubtasks, padded: false) {
             if let list = state.data {
                 ForEach(Array(list.enumerated()), id: \.element.id) { index, child in
                     Button { open(.task(projectID: model.projectID, taskID: child.id)) } label: {
-                        TaskRow(task: child, showProject: false)
+                        TaskRow(task: child, showProject: false, delivery: model.project.state.data?.delivery)
                             .padding(.horizontal, Tokens.Spacing.l)
                             .padding(.vertical, Tokens.Spacing.m)
                     }

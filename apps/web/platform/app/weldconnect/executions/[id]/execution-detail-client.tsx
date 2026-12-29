@@ -271,7 +271,7 @@ function DelegationSection({ step, delegationsLabel, iterationsLabel, tokensLabe
             >
               <Button
                 variant="ghost"
-                className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/50 transition-colors"
+                className="h-auto w-full justify-start gap-3 p-3 text-left whitespace-normal hover:bg-muted/50"
                 onClick={() => setExpandedId(expanded ? null : d.id)}
               >
                 <Bot className="w-4 h-4 text-violet-500 shrink-0" />
@@ -311,6 +311,7 @@ function DelegationSection({ step, delegationsLabel, iterationsLabel, tokensLabe
 export function ExecutionDetailClient({ execution, initialLogs, workflow }: Readonly<ExecutionDetailClientProps>) {
   const { t, language } = useI18n();
   const st = useTranslations();
+  const stepTypeNames: Record<string, { name: string } | undefined> = t.weldconnect.addNodePanel.actions;
   const naLabel = st('sweep.weldconnect.executionDetail.notAvailable');
   const dateTimeFormat = useMemo(
     () => new Intl.DateTimeFormat(localeConfig[language].intlLocale, { dateStyle: 'medium', timeStyle: 'medium' }),
@@ -453,6 +454,11 @@ export function ExecutionDetailClient({ execution, initialLogs, workflow }: Read
     },
     cancelled: {
       label: t.weldconnect.executionDetail.statuses.cancelled,
+      icon: Pause,
+      className: 'border-gray-200 bg-gray-50 text-gray-700 dark:border-border dark:bg-background dark:text-muted-foreground',
+    },
+    skipped: {
+      label: t.weldconnect.executionDetail.statuses.skipped,
       icon: Pause,
       className: 'border-gray-200 bg-gray-50 text-gray-700 dark:border-border dark:bg-background dark:text-muted-foreground',
     },
@@ -688,8 +694,15 @@ export function ExecutionDetailClient({ execution, initialLogs, workflow }: Read
             {/* Waiting for an approval: who may decide, and Approve / Reject */}
             {isWaiting && <ApprovalPanel executionId={execution.id} />}
 
+            {/* A run over the concurrency limit never started: say why, but not as a failure */}
+            {liveStatus === 'skipped' && execution.error?.message && (
+              <p className="mt-4 rounded-lg border bg-muted/50 p-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                {execution.error.message}
+              </p>
+            )}
+
             {/* Error Banner */}
-            {execution.error && (
+            {liveStatus !== 'skipped' && execution.error && (
               <div className="mt-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg p-4">
                 <div className="flex items-start gap-3">
                   <XCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
@@ -732,7 +745,7 @@ export function ExecutionDetailClient({ execution, initialLogs, workflow }: Read
                                   {getStepStatusBadge(step.status, t.weldconnect.executionDetail.stepStatuses)}
                                 </span>
                                 <span className="block text-xs text-muted-foreground mt-1">
-                                  {t.weldconnect.executionDetail.stepType} <Badge variant="outline" className="text-xs ml-1 rounded-sm">{step.type}</Badge>
+                                  {t.weldconnect.executionDetail.stepType} <Badge variant="outline" className="text-xs ml-1 rounded-sm">{stepTypeNames[step.type]?.name ?? step.type}</Badge>
                                 </span>
                                 {step.error && !expanded && (
                                   <span className="mt-2 block text-sm text-red-700 dark:text-red-300 line-clamp-2 [overflow-wrap:anywhere]" title={step.error.message}>

@@ -1,5 +1,6 @@
 
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
+import { toast } from 'sonner';
 import { useAutosizeTextarea } from '@/hooks/use-autosize-textarea';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
@@ -318,13 +319,13 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
     if (file) {
       // Check if file is an image
       if (!file.type.startsWith('image/')) {
-        alert(t.helpdesk.sweep.imageFileRequired);
+        toast.error(t.helpdesk.sweep.imageFileRequired);
         return;
       }
 
       // Check file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        alert(t.helpdesk.sweep.imageTooLarge);
+        toast.error(t.helpdesk.sweep.imageTooLarge);
         return;
       }
 

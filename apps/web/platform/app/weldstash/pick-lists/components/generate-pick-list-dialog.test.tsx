@@ -17,6 +17,7 @@ vi.mock('@weldsuite/permissions/react', () => ({
 vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => true }));
 vi.mock('@/hooks/use-installed-apps', () => ({ useInstalledApps: () => ({ data: env.apps }) }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashWarehouse: () => ({}),
   useGenerateWeldstashPickList: () => ({ mutateAsync: env.generate, isPending: false }),
   useWeldstashWarehouses: () => ({ data: { data: [] } }),
 }));

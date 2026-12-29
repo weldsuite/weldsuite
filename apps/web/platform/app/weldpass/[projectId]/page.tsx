@@ -6,7 +6,7 @@
  * sits in the query cache or a network log just because someone opened the page.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Check, Copy, Download, Eye, EyeOff, History, KeyRound, SearchX, Upload } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -41,7 +41,7 @@ import { AutoSyncSummary, TimeAgo, errorMessage } from '../components/shared';
 import { HistoryDialog, ImportDialog, SecretDialog, useRevealer } from '../components/secret-dialogs';
 import { ProjectPage } from './components/project-page';
 import { TabBody } from '@weldsuite/ui/components/page-layout';
-import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { ErrorBanner, ErrorState } from '@weldsuite/ui/components/error-banner';
 
 type Dialog =
   | { kind: 'create' }
@@ -50,6 +50,38 @@ type Dialog =
   | { kind: 'history'; secret: WeldPassSecret }
   | { kind: 'delete'; secret: WeldPassSecret }
   | null;
+
+/** A decrypted value on screen, with the version it belongs to. */
+interface RevealedValue {
+  value: string;
+  version: number;
+}
+
+/** The values shown on screen, by secret. Switching environments drops them all. */
+function useRevealedValues(environmentId: string) {
+  const [revealed, setRevealed] = useState<Record<string, RevealedValue>>({});
+
+  useEffect(() => {
+    setRevealed({});
+  }, [environmentId]);
+
+  return {
+    /** The revealed value, unless the secret has a newer one by now. */
+    shownValue: (secret: WeldPassSecret): string | undefined => {
+      const shown = revealed[secret.id];
+      return shown && shown.version >= secret.version ? shown.value : undefined;
+    },
+    showValue: (secretId: string, value: RevealedValue) =>
+      setRevealed((current) => ({ ...current, [secretId]: value })),
+    hideValue: (secretId: string) =>
+      setRevealed((current) => {
+        const next = { ...current };
+        delete next[secretId];
+        return next;
+      }),
+    hideAll: () => setRevealed({}),
+  };
+}
 
 export default function WeldPassProjectPage() {
   const t = useTranslations();
@@ -66,17 +98,21 @@ export default function WeldPassProjectPage() {
     [project, environmentId],
   );
 
-  const { data: secrets, isLoading: secretsLoading } = useWeldPassSecrets(
-    projectId,
-    environmentId || undefined,
-  );
+  const {
+    data: secrets,
+    isLoading: secretsLoading,
+    error: secretsError,
+    // Not the same as an empty environment: the secrets are there, unread.
+    isLoadingError: secretsFailed,
+    refetch: refetchSecrets,
+  } = useWeldPassSecrets(projectId, environmentId || undefined);
 
   const reveal = useRevealer(projectId, environmentId);
   const deleteSecret = useDeleteWeldPassSecret(projectId, environmentId);
   const exportEnvironment = useExportWeldPassEnvironment(projectId, environmentId);
 
   const [query, setQuery] = useState('');
-  const [revealed, setRevealed] = useState<Record<string, string>>({});
+  const { shownValue, showValue, hideValue, hideAll } = useRevealedValues(environmentId);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [autoSync, setAutoSync] = useState<WeldPassAutoSyncOutcome[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
@@ -93,29 +129,21 @@ export default function WeldPassProjectPage() {
   }, [secrets, query]);
   const isSearchMiss = visibleSecrets.length === 0 && (secrets?.length ?? 0) > 0;
 
-  // Switching environments must not carry revealed values across.
-  useEffect(() => {
-    setRevealed({});
-  }, [environmentId]);
-
   const canWrite = can('secrets:create') || can('secrets:manage');
+  const canImport = canWrite && !secretsFailed;
   const canUpdate = can('secrets:update') || can('secrets:manage');
   const canDelete = can('secrets:delete') || can('secrets:manage');
   const canReveal = can('secrets:reveal');
 
   async function toggleReveal(secret: WeldPassSecret) {
-    if (revealed[secret.id] !== undefined) {
-      setRevealed((current) => {
-        const next = { ...current };
-        delete next[secret.id];
-        return next;
-      });
+    if (shownValue(secret) !== undefined) {
+      hideValue(secret.id);
       return;
     }
     setFailure(null);
     try {
       const result = await reveal.mutateAsync(secret.id);
-      setRevealed((current) => ({ ...current, [secret.id]: result.value }));
+      showValue(secret.id, { value: result.value, version: result.version });
     } catch (err) {
       setFailure(errorMessage(err, t('weldpass.secrets.revealFailed')));
     }
@@ -178,7 +206,7 @@ export default function WeldPassProjectPage() {
       id: 'value',
       header: t('weldpass.secrets.value'),
       width: 'flex-1',
-      render: (secret) => <SecretValue secret={secret} value={revealed[secret.id]} />,
+      render: (secret) => <SecretValue secret={secret} value={shownValue(secret)} />,
     },
     {
       id: 'updated',
@@ -197,7 +225,7 @@ export default function WeldPassProjectPage() {
       width: 'w-[108px]',
       render: (secret) => (
         <SecretActions
-          value={revealed[secret.id]}
+          value={shownValue(secret)}
           canReveal={canReveal}
           onReveal={() => void toggleReveal(secret)}
           onHistory={() => setDialog({ kind: 'history', secret })}
@@ -239,7 +267,7 @@ export default function WeldPassProjectPage() {
         actionButtons: (
           <>
             {environmentSelect('md:hidden')}
-            {canWrite && (
+            {canImport && (
               <Button
                 variant="outline"
                 size="sm"
@@ -276,34 +304,40 @@ export default function WeldPassProjectPage() {
         </div>
       )}
 
-      <PanelEntityList<WeldPassSecret>
-        items={visibleSecrets}
-        isLoading={secretsLoading}
-        columns={columns}
-        hideTopBar
-        onRowClick={canUpdate ? (secret) => setDialog({ kind: 'edit', secret }) : undefined}
-        onEdit={canUpdate ? (secret) => setDialog({ kind: 'edit', secret }) : undefined}
-        onDelete={canDelete ? (secret) => setDialog({ kind: 'delete', secret }) : undefined}
-        emptyState={
-          isSearchMiss
-            ? {
-                icon: emptyIcon(SearchX),
-                title: t('weldpass.secrets.noResultsTitle'),
-                description: t('weldpass.secrets.noResultsDescription'),
-              }
-            : {
-                icon: emptyIcon(KeyRound),
-                title: t('weldpass.secrets.emptyTitle'),
-                description: t('weldpass.secrets.emptyDescription'),
-                action: canWrite
-                  ? {
-                      label: t('weldpass.secrets.importEnv'),
-                      onClick: () => setDialog({ kind: 'import' }),
-                    }
-                  : undefined,
-              }
-        }
-      />
+      <LoadedSecrets
+        failed={secretsFailed}
+        message={errorMessage(secretsError, t('weldpass.secrets.loadFailed'))}
+        onRetry={() => void refetchSecrets()}
+      >
+        <PanelEntityList<WeldPassSecret>
+          items={visibleSecrets}
+          isLoading={secretsLoading}
+          columns={columns}
+          hideTopBar
+          onRowClick={canUpdate ? (secret) => setDialog({ kind: 'edit', secret }) : undefined}
+          onEdit={canUpdate ? (secret) => setDialog({ kind: 'edit', secret }) : undefined}
+          onDelete={canDelete ? (secret) => setDialog({ kind: 'delete', secret }) : undefined}
+          emptyState={
+            isSearchMiss
+              ? {
+                  icon: emptyIcon(SearchX),
+                  title: t('weldpass.secrets.noResultsTitle'),
+                  description: t('weldpass.secrets.noResultsDescription'),
+                }
+              : {
+                  icon: emptyIcon(KeyRound),
+                  title: t('weldpass.secrets.emptyTitle'),
+                  description: t('weldpass.secrets.emptyDescription'),
+                  action: canWrite
+                    ? {
+                        label: t('weldpass.secrets.importEnv'),
+                        onClick: () => setDialog({ kind: 'import' }),
+                      }
+                    : undefined,
+                }
+          }
+        />
+      </LoadedSecrets>
 
       {dialog?.kind === 'create' && (
         <SecretDialog
@@ -324,6 +358,7 @@ export default function WeldPassProjectPage() {
           secret={dialog.secret}
           onClose={() => setDialog(null)}
           onSaved={(outcomes) => {
+            hideValue(dialog.secret.id);
             setDialog(null);
             setAutoSync(outcomes);
           }}
@@ -336,6 +371,7 @@ export default function WeldPassProjectPage() {
           environmentId={environmentId}
           onClose={() => setDialog(null)}
           onImported={(result) => {
+            hideAll();
             setDialog(null);
             setAutoSync(result.autoSync);
           }}
@@ -348,7 +384,10 @@ export default function WeldPassProjectPage() {
           environmentId={environmentId}
           secret={dialog.secret}
           onClose={() => setDialog(null)}
-          onRestored={() => setDialog(null)}
+          onRestored={() => {
+            hideValue(dialog.secret.id);
+            setDialog(null);
+          }}
         />
       )}
 
@@ -367,6 +406,17 @@ export default function WeldPassProjectPage() {
       )}
     </ProjectPage>
   );
+}
+
+/** The list, or what went wrong when it could not be loaded. */
+function LoadedSecrets({
+  failed,
+  message,
+  onRetry,
+  children,
+}: Readonly<{ failed: boolean; message: string; onRetry: () => void; children: ReactNode }>) {
+  if (failed) return <ErrorState className="m-4" message={message} onRetry={onRetry} />;
+  return children;
 }
 
 function EnvironmentSelect({

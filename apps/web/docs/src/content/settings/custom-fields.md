@@ -16,15 +16,16 @@ Both are set up for the whole workspace by owners and admins. To track something
 | **Companies**, **People**, **Deals** | WeldCRM |
 | **Conversations** | WeldDesk. Workflows can fill these fields in. |
 | **Tasks**, **Projects** | WeldFlow. Task fields show in the task panel's details. |
-| **Employees** | WeldHR |
 
 Custom fields appear in the forms and detail views of those records, next to the built-in fields.
+
+Employees have custom fields too. The HR team adds those in WeldHR's own settings, where they also choose who can see each field. See [Custom fields of employees](/weldhr/employees#custom-fields).
 
 ---
 
 ## Add a custom field
 
-1. Open **Settings** → **Custom Fields**.
+1. Open **Settings** → **Custom fields**.
 2. Under **Show the fields of**, pick the record type, for example **Companies**.
 3. Click **Add Field**.
 4. Fill in:
@@ -64,7 +65,7 @@ Custom fields appear in the forms and detail views of those records, next to the
 
 An object template is a set of fields for the create form of a company or a person. Use templates when different teams create different kinds of records, for example a short form for leads from events and a long one for key accounts.
 
-1. Open **Settings** → **Object Templates** and pick **Companies** or **People**.
+1. Open **Settings** → **Object templates** and pick **Companies** or **People**.
 2. Click **New Template**.
 3. Fill in the **Name**, a **Slug** (it can't be changed later) and, optionally, a **Description** of when to use the template.
 4. Under **Fields**, tick the fields the form shows. They are grouped as **Identity**, **Contact**, **Profile**, **Work** and **Custom**. Fields marked **Required** are always included.

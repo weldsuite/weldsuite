@@ -20,6 +20,9 @@ export const weldobjects = {
     noFieldsTitle: 'Nog geen velden',
     noFieldsBody: 'Voeg minstens één veld toe voordat je een {object} aanmaakt.',
     addFields: 'Velden toevoegen',
+    open: 'Openen',
+    deletedMany: '{count} records verwijderd',
+    search: '{objects} zoeken…',
   },
 
   detail: {
@@ -34,6 +37,15 @@ export const weldobjects = {
     backToList: 'Terug naar {objects}',
     noRelated: 'Nog niets gekoppeld',
     unlink: 'Ontkoppelen',
+    unlinkRecord: '{record} ontkoppelen',
+    unlinkTitle: '{record} ontkoppelen?',
+    unlinkBody: 'Alleen de koppeling wordt verwijderd. Het andere record blijft bestaan.',
+    linkRecord: 'Record koppelen',
+    linkRecordTo: 'Record koppelen: {relationship}',
+    linkSearch: 'Records zoeken…',
+    linkSearching: 'Zoeken…',
+    linkTypeToSearch: 'Typ om te zoeken',
+    linkNoResults: 'Geen records gevonden',
   },
 
   form: {
@@ -43,6 +55,14 @@ export const weldobjects = {
     cancel: 'Annuleren',
     save: 'Opslaan',
     saving: 'Opslaan…',
+  },
+
+  // A File field, in every form and panel
+  fileField: {
+    attach: 'Bestand toevoegen',
+    remove: '{name} verwijderen',
+    uploading: 'Uploaden…',
+    uploadFailed: '{name} kon niet worden geüpload',
   },
 
   create: {
@@ -103,8 +123,15 @@ export const weldobjects = {
     deleteObject: '{object} verwijderen',
     deleteObjectTitle: '{object} verwijderen?',
     deleteObjectBody:
-      'Dit verwijdert definitief {records} record(s), {fields} veld(en) en {relations} relatie(s).',
+      'Dit verwijdert definitief {records}, {fields} en {relations}.',
     deleteObjectConfirm: 'Alles verwijderen',
+    deleteCounts: {
+      records: { one: '{count} record', other: '{count} records' },
+      fields: { one: '{count} veld', other: '{count} velden' },
+      relations: { one: '{count} relatie', other: '{count} relaties' },
+    },
+    deleteCounting: 'Tellen wat er wordt verwijderd…',
+    deleteCountFailed: 'Kon niet tellen wat er wordt verwijderd.',
     objectDeleted: 'Object verwijderd',
     deleteFieldTitle: 'Veld verwijderen?',
     deleteFieldBody: 'Waarden in “{field}” worden uit elk record verwijderd.',
@@ -167,6 +194,8 @@ export const weldobjects = {
     deleteFailed: 'Verwijderen mislukt',
     updateFailed: 'Record kon niet worden bijgewerkt',
     unlinkFailed: 'Ontkoppelen mislukt',
+    linkFailed: 'Koppelen mislukt',
+    deletePartial: '{deleted} verwijderd, {failed} konden niet worden verwijderd',
     createObjectFailed: 'Object kon niet worden aangemaakt',
   },
 };

@@ -2,6 +2,7 @@
 //! does. An action answers its result, or an [`ActionError`] the engine
 //! retries (or not, when it is non-retryable) as the Workflow did.
 
+use std::fmt::Write as _;
 use std::sync::Arc;
 
 use regex::Regex;
@@ -27,9 +28,11 @@ mod comms;
 mod data;
 mod desk;
 mod helpdesk;
+mod mail;
 pub(super) mod merge;
 mod providers;
 mod records;
+mod web;
 
 /// A failed action: its message, its error class (`Error`,
 /// `NonRetryableStepError`, …), the details the step row keeps, and whether
@@ -128,6 +131,29 @@ pub(crate) struct ActionCtx<'a> {
     pub(crate) loop_scope: Option<(&'a Value, usize)>,
 }
 
+impl ActionCtx<'_> {
+    /// The page `path` of this workspace as a full link, which also opens
+    /// from an email or another service. An install that sets no
+    /// `PUBLIC_APP_URL` keeps the path.
+    pub(crate) fn app_link(&self, path: &str) -> String {
+        match self.deps.env.get("PUBLIC_APP_URL") {
+            Some(base) if !base.is_empty() => {
+                weldsuite_emails::workspace_app_url(base, Some(&self.info.workspace_id), path)
+            }
+            _ => path.to_owned(),
+        }
+    }
+}
+
+/// `link` as the path inside the app when it starts with `root`
+/// ([`ActionCtx::app_link`] of `/`), which is what a notification
+/// opens. Any other link stays as it is.
+fn app_path<'l>(root: &str, link: &'l str) -> &'l str {
+    link.strip_prefix(root.trim_end_matches('/'))
+        .filter(|path| path.starts_with('/'))
+        .unwrap_or(link)
+}
+
 type ActionResult = Result<Value, ActionError>;
 
 /// `executeAction(actionType, inputs, context)`.
@@ -164,6 +190,9 @@ pub(crate) async fn execute_action(
         | "merge.comment_on_issue"
         | "merge.update_finding" => merge::run(kind, inputs, ctx).await,
         "send_email" => comms::send_email(inputs, ctx).await,
+        "read_email" => mail::read_email(inputs, ctx).await,
+        "reply_email" => mail::reply_email(inputs, ctx).await,
+        "read_web_pages" => web::read_web_pages(inputs, ctx).await,
         "create_record" => data::create_record(inputs, ctx).await,
         "update_record" => data::update_record(inputs, ctx).await,
         "delete_record" => data::delete_record(inputs, ctx).await,
@@ -742,7 +771,8 @@ async fn send_notification(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -> 
             .filter(|v| truthy(v))
             .map(|v| as_text(Some(v)))
     };
-    let action_url = optional("actionUrl");
+    let action_url =
+        optional("actionUrl").map(|link| app_path(&ctx.app_link("/"), &link).to_owned());
     let entity_type = optional("entityType");
     let entity_id = optional("entityId");
     let icon = optional("icon").unwrap_or_else(|| "workflow".into());
@@ -1246,18 +1276,33 @@ async fn http_request(
             auth_type = Some(kind);
         }
     }
-    let mut all_headers = vec![("Content-Type".to_owned(), "application/json".to_owned())];
+    // The step's content type, unless its headers name one.
+    let content_type = headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("content-type"))
+        .map_or_else(
+            || text_or(&[inputs.get("contentType")], "application/json"),
+            |(_, v)| v.clone(),
+        );
+    let has_body = !matches!(method.as_str(), "GET" | "HEAD");
+    let (content_type, body_text) = match &body {
+        Some(value) if has_body && !is_empty_body(value) => {
+            let (content_type, text) = encode_body(&content_type, value)?;
+            (content_type, Some(text))
+        }
+        _ => (content_type, None),
+    };
+    let mut all_headers = vec![("Content-Type".to_owned(), content_type)];
     for (key, value) in headers {
+        if key.eq_ignore_ascii_case("content-type") {
+            continue;
+        }
         if let Some(existing) = all_headers.iter_mut().find(|(k, _)| *k == key) {
             existing.1 = value;
         } else {
             all_headers.push((key, value));
         }
     }
-    let body_text = match &body {
-        Some(value) if !webhook || truthy(value) => Some(crate::js::json_text(value)),
-        _ => None,
-    };
     let http = ctx
         .deps
         .http
@@ -1352,6 +1397,70 @@ async fn http_request(
     }))
 }
 
+/// No body: absent, `null` or empty text.
+fn is_empty_body(body: &Value) -> bool {
+    match body {
+        Value::Null => true,
+        Value::String(text) => text.is_empty(),
+        _ => false,
+    }
+}
+
+/// The request body in the step's content type, and that type (a multipart
+/// one gets its boundary). Text goes out as it was written: it is already the
+/// body, and quoting it as a JSON string sent servers one string instead of
+/// the object. A JSON body becomes the fields of a form.
+fn encode_body(content_type: &str, body: &Value) -> Result<(String, String), ActionError> {
+    let kind = content_type
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    let own = || (content_type.to_owned(), as_body_text(body));
+    let fields = match (kind.as_str(), body) {
+        ("application/x-www-form-urlencoded" | "multipart/form-data", Value::Object(fields)) => {
+            fields
+        }
+        ("multipart/form-data", _) if !content_type.contains("boundary=") => {
+            return Err(ActionError::fatal(
+                "A multipart/form-data body needs a JSON object, with one key per form field",
+            ));
+        }
+        _ => return Ok(own()),
+    };
+    if kind == "application/x-www-form-urlencoded" {
+        let mut form = url::form_urlencoded::Serializer::new(String::new());
+        for (name, value) in fields {
+            form.append_pair(name, &as_body_text(value));
+        }
+        return Ok((content_type.to_owned(), form.finish()));
+    }
+    let boundary = format!("weldsuite-{}", weldsuite_kit::generate_id("form"));
+    let mut text = String::new();
+    for (name, value) in fields {
+        let name = name
+            .replace('"', "%22")
+            .replace('\r', "%0D")
+            .replace('\n', "%0A");
+        let _ = write!(
+            text,
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{}\r\n",
+            as_body_text(value)
+        );
+    }
+    let _ = write!(text, "--{boundary}--\r\n");
+    Ok((format!("multipart/form-data; boundary={boundary}"), text))
+}
+
+/// Text as it is, anything else as JSON.
+fn as_body_text(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        other => crate::js::json_text(other),
+    }
+}
+
 /// `fetchWithTimeout(url, init, timeoutMs, integrationType)`: an
 /// integration's call follows its redirects itself, only to its own API.
 async fn fetch(
@@ -1440,6 +1549,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_notification_opens_an_app_link_as_its_path() {
+        let root = "https://app.acme.test/w/org_1/";
+        let path = |link| app_path(root, link);
+        assert_eq!(
+            path("https://app.acme.test/w/org_1/weldflow/task/t1"),
+            "/weldflow/task/t1"
+        );
+        for kept in [
+            "/weldflow/task/t1",
+            "https://app.acme.test/w/org_12/weldcrm",
+            "https://example.com/a",
+        ] {
+            assert_eq!(path(kept), kept);
+        }
+        assert_eq!(app_path("/", "/weldcrm"), "/weldcrm");
+    }
+
+    #[test]
     fn comparisons_follow_the_condition_step() {
         let v = |x: Value| Some(x);
         assert!(compare_values("eq", v(json!("5")).as_ref(), v(json!(5)).as_ref()).unwrap());
@@ -1456,6 +1583,36 @@ mod tests {
         assert!(!compare_values("gt", v(json!("x")).as_ref(), v(json!(1)).as_ref()).unwrap());
         assert!(compare_values("bogus", None, None).is_err());
         assert!(compare_values("regex", v(json!("a")).as_ref(), v(json!("(")).as_ref()).is_err());
+    }
+
+    #[test]
+    fn a_request_body_goes_out_in_its_content_type() {
+        let encode = |kind: &str, body: Value| encode_body(kind, &body).unwrap();
+        // What the editor stores for `{"count": {{trigger.body.n}}}` is text:
+        // it is the body, not a value to quote.
+        assert_eq!(
+            encode("application/json", json!("{\"count\": 3}")).1,
+            "{\"count\": 3}"
+        );
+        assert_eq!(encode("application/json", json!({ "a": 1 })).1, "{\"a\":1}");
+        assert_eq!(encode("text/plain", json!("hello")).1, "hello");
+        assert_eq!(
+            encode(
+                "application/x-www-form-urlencoded",
+                json!({ "name": "A & B", "size": 2 })
+            )
+            .1,
+            "name=A+%26+B&size=2"
+        );
+        let (kind, body) = encode("multipart/form-data", json!({ "name": "A" }));
+        let boundary = kind.strip_prefix("multipart/form-data; boundary=").unwrap();
+        assert_eq!(
+            body,
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nA\r\n--{boundary}--\r\n"
+            )
+        );
+        assert!(encode_body("multipart/form-data", &json!("a=1")).is_err());
     }
 
     #[test]

@@ -14,6 +14,10 @@ import type {
   CreateDnsRecordInput as SchemaCreateDnsRecordInput,
   DnsRecordLock,
 } from '@weldsuite/core-api-client/schemas/dns-records';
+import type {
+  CreateDomainForwardInput,
+  UpdateDomainForwardInput,
+} from '@weldsuite/core-api-client/schemas/domain-forwards';
 import type { DnsZone } from '@weldsuite/core-api-client/schemas/dns-zones';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
@@ -30,6 +34,10 @@ export const hostKeys = {
   zoneStatus: (domainId: string) => [...hostKeys.all, 'zone-status', domainId] as const,
   dnsZones: (domainId: string) => [...hostKeys.all, 'domains', domainId, 'dns'] as const,
   dnsRecords: (domainId: string) => [...hostKeys.all, 'domains', domainId, 'dns', 'records'] as const,
+  /** Under `domain()`: the `domain_forward` events invalidate it. */
+  domainForwards: (domainId: string) => [...hostKeys.all, 'domains', domainId, 'forwards'] as const,
+  domainForwardsConfig: () => [...hostKeys.all, 'domain-forwards', 'config'] as const,
+  domainCertificates: (domainId: string) => [...hostKeys.all, 'domains', domainId, 'certificates'] as const,
   dashboard: () => [...hostKeys.all, 'dashboard'] as const,
   dashboardChart: (days?: number) => [...hostKeys.all, 'dashboard', 'chart', days] as const,
   dashboardRecent: (limit?: number) => [...hostKeys.all, 'dashboard', 'recent', limit] as const,
@@ -165,6 +173,16 @@ export function useDomainRenewalPrice(domainId: string | null) {
     queryFn: async () => (await domains.renewalPrice(domainId!)).data,
     enabled: domainId !== null,
     staleTime: 0,
+  });
+}
+
+/** The SSL certificates of the host names at or under the domain that apps are connected to. */
+export function useDomainCertificates(domainId: string) {
+  const { domains } = useAppApi();
+  return useQuery({
+    queryKey: hostKeys.domainCertificates(domainId),
+    queryFn: async () => (await domains.certificates(domainId)).data,
+    enabled: !!domainId,
   });
 }
 
@@ -377,4 +395,73 @@ export function useDeleteDnsRecord() {
       qc.invalidateQueries({ queryKey: hostKeys.dnsZones(variables.domainId) });
     },
   });
+}
+
+// =============================================================================
+// Domain forwarding — /api/domain-forwards
+// =============================================================================
+
+/** Whether this install forwards domains; false until known, or without the permission. */
+export function useDomainForwardingAvailable(): boolean {
+  const { domainForwards } = useAppApi();
+  const { data } = useQuery({
+    queryKey: hostKeys.domainForwardsConfig(),
+    queryFn: async () => (await domainForwards.config()).data,
+    staleTime: Infinity,
+    retry: false,
+  });
+  return data?.available ?? false;
+}
+
+export function useDomainForwards(domainId: string, enabled = true) {
+  const { domainForwards } = useAppApi();
+  return useQuery({
+    queryKey: hostKeys.domainForwards(domainId),
+    queryFn: async () => (await domainForwards.list(domainId)).data,
+    enabled: !!domainId && enabled,
+    // The server moves a new forward along on its own.
+    refetchInterval: (query) =>
+      query.state.data?.some((forward) => forward.status === 'pending') ? 30_000 : false,
+  });
+}
+
+/** Refetches the domain's forwards, the DNS records they write and their certificates. */
+function useForwardMutation<Input>(domainId: string, mutationFn: (input: Input) => Promise<unknown>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: hostKeys.domainForwards(domainId) });
+      void qc.invalidateQueries({ queryKey: hostKeys.dnsRecords(domainId) });
+      void qc.invalidateQueries({ queryKey: hostKeys.domainCertificates(domainId) });
+    },
+  });
+}
+
+export function useCreateDomainForward(domainId: string) {
+  const { domainForwards } = useAppApi();
+  return useForwardMutation(domainId, (input: Omit<CreateDomainForwardInput, 'domainId'>) =>
+    domainForwards.create({ ...input, domainId }),
+  );
+}
+
+export function useUpdateDomainForward(domainId: string) {
+  const { domainForwards } = useAppApi();
+  return useForwardMutation(domainId, ({ id, data }: { id: string; data: UpdateDomainForwardInput }) =>
+    domainForwards.update(id, data),
+  );
+}
+
+export function useRefreshDomainForward(domainId: string) {
+  const { domainForwards } = useAppApi();
+  return useForwardMutation(
+    domainId,
+    ({ id, replaceRecords }: { id: string; replaceRecords?: boolean }) =>
+      domainForwards.refresh(id, { replaceRecords }),
+  );
+}
+
+export function useDeleteDomainForward(domainId: string) {
+  const { domainForwards } = useAppApi();
+  return useForwardMutation(domainId, (id: string) => domainForwards.delete(id));
 }

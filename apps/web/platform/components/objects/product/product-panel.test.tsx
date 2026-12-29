@@ -21,7 +21,7 @@ vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
     isLoading: false,
     error: null,
   }),
-  useWeldstashStock: () => ({ data: { data: [] } }),
+  useAllWeldstashProductStock: () => ({ data: { data: [] } }),
   useWeldstashMovements: () => ({ data: { data: [] } }),
 }));
 vi.mock('@/app/weldstash/product-suppliers/components/product-suppliers-section', () => ({
@@ -35,6 +35,7 @@ vi.mock('@/app/weldcommerce/products/components/product-variants-section', () =>
   ),
 }));
 vi.mock('@/app/weldcommerce/products/components/product-prices-section', () => ({
+  usePricesDraft: () => ({}),
   ProductPricesSection: ({ productId, canEdit }: { productId: string; canEdit: boolean }) => (
     <div data-testid="prices-section">{`${productId}:${canEdit ? 'edit' : 'read'}`}</div>
   ),

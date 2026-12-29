@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Še ni datotek</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Datoteke</string>
+    <string name="welddrive_browser_filter">Filtriraj</string>
+    <string name="welddrive_browser_filter_all">Vse</string>
     <string name="welddrive_browser_folder_empty">Ta mapa je prazna</string>
     <string name="welddrive_browser_folders">Mape</string>
     <string name="welddrive_browser_grid_view">Mrežni pogled</string>

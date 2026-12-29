@@ -33,7 +33,7 @@ The **GitHub** section links a GitHub project to sync its issues; this sync isn'
 - **Priority**: **Low**, **Medium**, **High** or **Critical**.
 - **Due date**: when the project should be done.
 - **Appearance**: the color and icon in the sidebar.
-- **Custom fields**: the project fields your workspace added under **Settings → Custom Fields**.
+- **Custom fields**: the project fields your workspace added under **Settings → Custom fields**.
 - **Budget**: the budget amount, currency and budgeted hours, saved with **Save budget**. See [Project finance](/weldflow/finance#set-the-budget).
 
 Changes are saved automatically. At the bottom, **Delete this project** removes the project. See [Create a project](/weldflow/create-project#delete-a-project).

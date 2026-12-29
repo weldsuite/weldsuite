@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::json;
 
-use super::{ParseIssue, ParseResult, Txn, js_trim};
+use super::{ParseIssue, ParseResult, Statement, Txn, join_statements, js_trim};
 
 static TAG: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^:([0-9]{2}[A-Z]?):(.*)$").expect("tag pattern"));
@@ -323,47 +323,53 @@ fn parse_transaction(
     Some(txn)
 }
 
-/// `parseMT940(content)`.
-pub(crate) fn parse(content: &str) -> ParseResult {
+fn read_statement(text: &str, errors: &mut Vec<ParseIssue>) -> Statement {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let tags = collect_tags(&lines);
+    let mut statement = Statement::default();
+    if let Some(tag) = tags.iter().find(|t| t.code == "25") {
+        statement.iban = extract_iban(&tag.value);
+        // An account number may end in its currency (`0123456789EUR`).
+        statement.account = statement
+            .iban
+            .clone()
+            .or_else(|| Some(js_trim(&tag.value).to_owned()))
+            .map(|a| {
+                a.trim_end_matches(char::is_alphabetic)
+                    .trim_end()
+                    .to_owned()
+            })
+            .filter(|a| !a.is_empty());
+    }
+    let balance = |codes: [&str; 2]| tags.iter().find(|t| codes.contains(&t.code.as_str()));
+    statement.opening_balance = balance(["60F", "60M"]).and_then(|t| parse_balance(&t.value));
+    if let Some(tag) = balance(["62F", "62M"]) {
+        statement.closing_balance = parse_balance(&tag.value);
+        statement.closing_date = BALANCE
+            .captures(&tag.value)
+            .and_then(|caps| parse_date(&caps[2]));
+    }
+    for (i, tag) in tags.iter().enumerate() {
+        if tag.code != "61" {
+            continue;
+        }
+        let tag86 = tags.get(i + 1).filter(|next| next.code == "86");
+        if let Some(txn) = parse_transaction(tag, tag86, errors) {
+            statement.transactions.push(txn);
+        }
+    }
+    statement
+}
+
+/// `parseMT940(content)`: every statement of the account.
+pub(crate) fn parse(content: &str, account_last4: Option<&str>) -> ParseResult {
     let mut result = ParseResult::new("mt940");
     let normalized = content.replace("\r\n", "\n").replace('\r', "\n");
-    for statement in split_statements(&normalized) {
-        let lines: Vec<&str> = statement.split('\n').collect();
-        let tags = collect_tags(&lines);
-        if let Some(iban) = tags
-            .iter()
-            .find(|t| t.code == "25")
-            .and_then(|t| extract_iban(&t.value))
-        {
-            result.account_iban = Some(iban);
-        }
-        if let Some(opening) = tags
-            .iter()
-            .find(|t| t.code == "60F" || t.code == "60M")
-            .and_then(|t| parse_balance(&t.value))
-        {
-            result.opening_balance = Some(opening);
-        }
-        if let Some(closing) = tags
-            .iter()
-            .find(|t| t.code == "62F" || t.code == "62M")
-            .and_then(|t| parse_balance(&t.value))
-        {
-            result.closing_balance = Some(closing);
-        }
-        for (i, tag) in tags.iter().enumerate() {
-            if tag.code != "61" {
-                continue;
-            }
-            let tag86 = tags.get(i + 1).filter(|next| next.code == "86");
-            if let Some(txn) = parse_transaction(tag, tag86, &mut result.errors) {
-                result.transactions.push(txn);
-            }
-        }
-    }
-    if !result.transactions.is_empty() {
-        result.set_date_range();
-    }
+    let statements = split_statements(&normalized)
+        .into_iter()
+        .map(|text| read_statement(text, &mut result.errors))
+        .collect();
+    join_statements(&mut result, statements, account_last4);
     result
 }
 
@@ -374,7 +380,7 @@ mod tests {
     #[test]
     fn reads_an_abn_style_statement() {
         let file = ":20:ABN AMRO BANK NV\n:25:NL91ABNA0417164300\n:28:00001/1\n:60F:C260101EUR1000,00\n:61:2601020102D25,50N071NONREF//BREF1\n:86:/CNTP/NL02RABO0123456789/RABONL2U/Energie BV/AMSTERDAM//REMI/USTD//Factuur 2026-01/EREF/E2E-1/\n:61:2601030103C100,00N078INV-7\n:86:>00SEPA OVERBOEKING>20Factuur>20 7>31NL02 RABO 0123 4567 89>32Klant\n:62F:C260103EUR1074,50\n-";
-        let result = parse(file);
+        let result = parse(file, None);
         assert_eq!(result.account_iban.as_deref(), Some("NL91ABNA0417164300"));
         assert_eq!(result.opening_balance, Some(1000.0));
         assert_eq!(result.closing_balance, Some(1074.5));
@@ -401,5 +407,23 @@ mod tests {
         assert_eq!(remittance("/REMI/a/b/EREF/x").as_deref(), Some("a/b"));
         assert_eq!(remittance("/REMI/USTD//text").as_deref(), Some("text"));
         assert_eq!(remittance("/REMI/").as_deref(), Some(""));
+    }
+
+    #[test]
+    fn only_the_chosen_account_is_read_from_a_file_of_several() {
+        let of = |iban: &str, amount: &str| {
+            format!(
+                ":20:X\n:25:{iban} EUR\n:60F:C260101EUR0,00\n:61:2601020102C{amount},00N078A\n:62F:C260102EUR{amount},00\n-\n"
+            )
+        };
+        let file = [
+            of("NL91ABNA0417164300", "10"),
+            of("NL86INGB0002445588", "5"),
+        ]
+        .concat();
+        let result = parse(&file, Some("5588"));
+        assert_eq!(result.transactions.len(), 1);
+        assert_eq!(result.closing_balance, Some(5.0));
+        assert_eq!(result.balance_date.as_deref(), Some("2026-01-02"));
     }
 }

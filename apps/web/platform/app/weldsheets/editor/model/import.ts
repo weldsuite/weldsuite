@@ -20,6 +20,7 @@ import {
   type Range,
   type SpreadsheetFormat,
 } from '@weldsuite/sheets-engine';
+import { decodeText } from '@/lib/read-text-file';
 import { newSheetId, type SheetController } from './sheet-controller';
 import { cellSelection } from './selection';
 
@@ -189,8 +190,4 @@ export function activeCellLabel(ctl: SheetController): string {
 
 function baseName(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, '') || fileName;
-}
-
-function decodeText(bytes: Uint8Array): string {
-  return new TextDecoder('utf-8').decode(bytes);
 }

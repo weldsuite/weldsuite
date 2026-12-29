@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useRouter } from '@/lib/router';
 import { Button } from '@weldsuite/ui/components/button';
+import { useOutsideEuSwitchedOff } from '@/hooks/queries/use-outside-eu-queries';
 import { OutsideEuSwitchedOff } from '@/components/outside-eu/outside-eu-notice';
 import {
   Calendar,
@@ -96,6 +97,7 @@ export function IntegrationDetailLayout({
 }: Readonly<IntegrationDetailLayoutProps>) {
   const t = useTranslations();
   const router = useRouter();
+  const switchedOff = useOutsideEuSwitchedOff(outsideEuCode);
   const CategoryIcon = categoryIcon ?? getCategoryIcon(category);
   const resolvedConnectLabel = connectLabel ?? t('sweep.settings.integrationConnectionCard.connect');
   const resolvedDisconnectLabel = disconnectLabel ?? t('sweep.settings.integrationConnectionCard.disconnect');
@@ -104,25 +106,26 @@ export function IntegrationDetailLayout({
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-4xl mx-auto px-6 pt-8 pb-[72px]">
+      <div className="max-w-4xl mx-auto px-4 pt-6 pb-[72px] sm:px-6 sm:pt-8">
         {/* Back Link */}
         <Button
           type="button"
           variant="ghost"
           onClick={() => router.push(backHref)}
-          className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-8"
+          // Pulled left by its own padding, so its arrow stands above the page's left edge.
+          className="-ml-3 mb-8 inline-flex items-center text-sm text-muted-foreground hover:text-foreground has-[>svg]:-ml-2.5"
         >
           <ChevronLeft className="h-4 w-4 mr-1" />
           {resolvedBackLabel}
         </Button>
 
         {/* Header */}
-        <div className="flex items-start justify-between mb-8">
-          <div className="flex items-start gap-4">
+        <header className="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
+          <div className="flex min-w-0 items-start gap-4">
             <div className="w-14 h-14 rounded-xl bg-white dark:bg-background border border-gray-200 dark:border-border flex items-center justify-center shrink-0">
               {icon}
             </div>
-            <div className="relative top-px">
+            <div className="relative top-px min-w-0">
               <div className="flex items-center gap-2 mb-0 leading-tight">
                 <h1 className="text-2xl font-semibold text-foreground leading-tight">{name}</h1>
               </div>
@@ -136,8 +139,8 @@ export function IntegrationDetailLayout({
           {!headerAction && canManage && (
             <Button
               variant={connected ? 'outline' : 'default'}
-              disabled={isLoading || isWorking}
-              className={connected ? 'hover:text-destructive' : ''}
+              disabled={isLoading || isWorking || (!connected && switchedOff)}
+              className={connected ? 'shrink-0 hover:text-destructive' : 'shrink-0'}
               onClick={() => {
                 if (connected) onDisconnect?.();
                 else onConnect?.();
@@ -156,14 +159,14 @@ export function IntegrationDetailLayout({
               {t('sweep.settings.integrationConnectionCard.connected')}
             </span>
           )}
-        </div>
+        </header>
 
         <hr className="border-border/70 mb-8" />
 
-        {/* Two Column Layout */}
-        <div className="flex gap-16">
+        {/* Two columns; on a phone the details stand above the text. */}
+        <div className="flex flex-col gap-4 md:flex-row md:gap-16">
           {/* Left Sidebar */}
-          <div className="w-48 shrink-0">
+          <div className="shrink-0 md:w-48">
             <div className="mb-6">
               <p className="text-xs text-muted-foreground mb-2">{t('sweep.settings.integrationDetailLayout.category')}</p>
               <div className="flex items-center gap-2">
@@ -220,7 +223,7 @@ export function IntegrationDetailLayout({
           </div>
 
           {/* Main Content */}
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 md:flex-1">
             <div className="mb-10">
               <h2 className="text-xl font-semibold text-foreground mb-4">{t('sweep.settings.integrationDetailLayout.overview')}</h2>
               <p className="text-muted-foreground leading-relaxed">{overview}</p>

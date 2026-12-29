@@ -106,7 +106,7 @@ export function useWorkspaceSettings() {
     staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const client = await getClient();
-      return client.get<{ data: { language?: string; country?: string | null; currency?: string | null } | null }>(
+      return client.get<{ data: { language?: string; country?: string | null; currency?: string | null; timezone?: string | null } | null }>(
         '/workspace-settings',
       );
     },
@@ -740,6 +740,8 @@ export interface AvailableApp {
   includedInPlan?: boolean;
   /** The first plan on sale with the app, sent when `includedInPlan` is false. */
   availableFrom?: { slug: string; name: string } | null;
+  /** False for a business app in a workspace for private people; absent from an older server. */
+  isListed?: boolean;
 }
 
 // The legacy /settings app-store surface is split across two app-api routes:
@@ -813,6 +815,9 @@ export function useAvailableApps() {
   });
 }
 
+/** Whether the App Store shows the app to this workspace. An older server doesn't say: it does then. */
+export const isListedInStore = (app: Pick<AvailableApp, 'isListed'>): boolean => app.isListed !== false;
+
 export function useAppCategories() {
   const { getClient } = useAppApiClient();
   return useQuery({
@@ -870,7 +875,8 @@ export function useCanManageApps() {
  * The legacy worker took `assignToAllMembers` as a flag on the install body;
  * app-api splits that into two calls — install via /api/app-catalog, then the
  * bulk grant via /api/appstore. The grant only runs once the install succeeds,
- * matching the legacy ordering.
+ * matching the legacy ordering. A failed grant does not undo the install, so it
+ * is no error: `assignFailed` says the app is there but the members don't have it.
  */
 export function useInstallApp() {
   const { getClient } = useAppApiClient();
@@ -879,13 +885,19 @@ export function useInstallApp() {
     mutationFn: async ({ appCode, assignToAllMembers = false }: { appCode: string; assignToAllMembers?: boolean }) => {
       const client = await getClient();
       const result = await client.post<{ data: unknown }>(`/app-catalog/${appCode}/install`, {});
+      let assignFailed = false;
       if (assignToAllMembers) {
-        await client.post<{ data: { appCode: string; assignedCount: number } }>(
-          `/appstore/apps/${appCode}/assign-all-members`,
-          {},
-        );
+        try {
+          await client.post<{ data: { appCode: string; assignedCount: number } }>(
+            `/appstore/apps/${appCode}/assign-all-members`,
+            {},
+          );
+        } catch (error) {
+          console.error('Failed to assign the installed app to all members:', error);
+          assignFailed = true;
+        }
       }
-      return result;
+      return { ...result, assignFailed };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...settingsKeys.all, 'available-apps'] });

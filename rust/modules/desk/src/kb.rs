@@ -4,7 +4,10 @@
 //! delete are the shared CRUD's; create and update are the route's own
 //! (slug, content aliases, excerpt, folder resolution, publish lifecycle,
 //! audience and locale), and so are the language versions
-//! (`GET|POST /:id/translations`, one version per locale).
+//! (`GET|POST /:id/translations`, one version per locale). `POST
+//! /:id/feedback` counts a teammate's "Was this article helpful?" answer, on
+//! an article in any status; readers of the help center answer through
+//! `/public/helpcenter/articles/:id/feedback`.
 //! `/api/canned-responses` (`routes/canned-responses/index.ts`): the CRUD of
 //! [`crate::library::CANNED_RESPONSES`] plus `/search`, `/categories` and
 //! `POST /:id/use`. `/api/helpdesk-changelog` and `/api/helpdesk-stats` are
@@ -65,6 +68,10 @@ where
             delete(delete_article).route_layer(need(ARTICLES.delete)),
         )
         .route(
+            "/{id}/feedback",
+            post(article_feedback).route_layer(need(ARTICLES.read)),
+        )
+        .route(
             "/{id}/translations",
             get(list_translations).route_layer(need(ARTICLES.read)),
         )
@@ -115,7 +122,7 @@ pub(crate) const ARTICLE_LISTING: Listing = Listing {
         Filter::eq("authorId", |v| {
             Condition::all().add(Article::AuthorId.eq(v))
         }),
-        Filter::like("search", |v| Condition::all().add(Article::Title.like(v))),
+        Filter::like("search", |v| Condition::all().add(Article::Title.ilike(v))),
         // `?originals=1`: only originals, no language versions.
         Filter::eq("originals", |_| {
             Condition::all().add(Article::TranslationOfId.is_null())
@@ -541,6 +548,61 @@ async fn delete_article(
     NoContent.into_response()
 }
 
+/// `POST /{id}/feedback` `{ helpful }`: one more on the article's helpful or
+/// not-helpful count. Not an edit: `updatedAt` stays. Answers both counts.
+async fn article_feedback(
+    State(state): State<DeskState>,
+    caller: Caller,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    const MESSAGE: &str = "Failed to record feedback";
+    let helpful = match validate(&headers, &body, |issues, fields| {
+        issues
+            .boolean(fields, "helpful", Presence::Required)
+            .into_option()
+            .unwrap_or_default()
+    }) {
+        Ok(helpful) => helpful,
+        Err(refusal) => return refusal.respond(MESSAGE),
+    };
+    let column = if helpful {
+        Article::HelpfulCount
+    } else {
+        Article::NotHelpfulCount
+    };
+    let counted = helpdesk_articles::Entity::update_many()
+        .col_expr(
+            column,
+            sea_orm::ExprTrait::add(Func::coalesce([Expr::col(column), Expr::val(0)]), 1),
+        )
+        .filter(Article::Id.eq(&id))
+        .filter(Article::DeletedAt.is_null())
+        .exec_with_returning(&orm(&caller.db))
+        .await;
+    let article = match counted {
+        Ok(rows) => rows.into_iter().next(),
+        Err(error) => return Refusal::from(error).respond(MESSAGE),
+    };
+    let Some(article) = article else {
+        return Refusal::not_found("Article", &id).respond(MESSAGE);
+    };
+    caller.publish(
+        &state,
+        ev::HELPDESK_ARTICLE_UPDATED,
+        &id,
+        &json!({
+            "id": id, "title": article.title, "slug": article.slug, "status": article.status,
+        }),
+    );
+    Data(json!({
+        "helpfulCount": article.helpful_count.unwrap_or(0),
+        "notHelpfulCount": article.not_helpful_count.unwrap_or(0),
+    }))
+    .into_response()
+}
+
 // ---------------------------------------------------------------------------
 // Language versions
 // ---------------------------------------------------------------------------
@@ -817,7 +879,7 @@ async fn search_canned(caller: Caller, RawQuery(query): RawQuery) -> Response {
         .filter(Canned::DeletedAt.is_null())
         .filter(Canned::IsActive.eq(true));
     if !q.is_empty() {
-        let term = format!("%{q}%");
+        let term = weldsuite_kit::contains_pattern(&q);
         select = select.filter(
             Condition::any()
                 .add(Canned::Name.ilike(&term))
@@ -1063,9 +1125,9 @@ fn changelog_conditions(
     if let Some(search) = search {
         all = all.add(
             Condition::any()
-                .add(Entry::Title.like(search))
-                .add(Entry::Version.like(search))
-                .add(Entry::Description.like(search)),
+                .add(Entry::Title.ilike(search))
+                .add(Entry::Version.ilike(search))
+                .add(Entry::Description.ilike(search)),
         );
     }
     if let Some((at, id)) = cursor {
@@ -1147,7 +1209,7 @@ async fn list_changelog(caller: Caller, RawQuery(raw): RawQuery) -> Response {
     let kind = filter("type");
     let search = query_param(query, "search")
         .filter(|v| !v.is_empty())
-        .map(|v| format!("%{v}%"));
+        .map(|v| weldsuite_kit::contains_pattern(&v));
 
     let cursor_row = match cursor.as_deref().filter(|c| use_cursor && !c.is_empty()) {
         Some(cursor) => match changelog_cursor(&caller.db, cursor).await {

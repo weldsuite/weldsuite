@@ -38,6 +38,19 @@
 //!   attachments and raw copies, for the workspaces the `mail_purge` due
 //!   index lists (`weldsuite_mail_domain::purge`). A mailbox can keep its
 //!   Trash and Spam. Nothing without `S3_BUCKET_MAIL`.
+//! - `crm-signals-sweep` (daily, 03:55 UTC): signals in the `WeldCRM` Inbox
+//!   that nobody handled in time expire, and handled ones go after 90 days,
+//!   for the workspaces the `crm_signals` due index lists.
+//! - `mail-follow-ups` (every minute): `WeldMail`'s "remind me if nobody
+//!   replies" reminders that came due, for the workspaces the
+//!   `mail_follow_up` due index lists (`weldsuite_mail::cron::follow_ups`).
+//! - `pass-leak-check` (daily, 04:25 UTC): `WeldPass`'s weekly check for
+//!   leaked passwords, for the workspaces the `pass_leak_check` due index
+//!   lists (`weldsuite_pass::breach_sweep`).
+//! - `social-publish` (every minute): `WeldSocial`'s posts whose time has
+//!   come, sent to the networks they are planned for, for the workspaces the
+//!   `social_publish` due index lists (`weldsuite_social::run_publish`).
+//!   Nothing without an app at a network (`SOCIAL_*`).
 //! - `forms-reminders` and `forms-digest` (every 15 minutes): WeldForms'
 //!   automatic invitation reminders and the daily response digest, for the
 //!   workspaces the `forms_reminders` / `forms_digest` due index lists
@@ -107,6 +120,9 @@
 //!   owners of the workspaces that are short (`weldsuite_call::renewals`;
 //!   master database only, ADR CALL-012). Reminders need plan billing's
 //!   settings.
+//! - `reach-reply-sweep` (every five minutes): WeldReach's reading of the
+//!   replies in the mailboxes workspaces connected, over IMAP, over the due
+//!   index (kind `reach_replies`).
 //! - `reach-warmup-sweep` (hourly, at :15): WeldReach's warmup progress
 //!   over the due index (kind `reach_warmup`, `cron/warmup-sweep.ts`).
 //! - `reach-warmup-dispatch` (every minute), `reach-warmup-plan` (every 30
@@ -176,6 +192,15 @@
 //!   still pending (ownership record, routing, certificate), from the master
 //!   `forms_custom_domains` alone (`crate::forms_domains`). Nothing while
 //!   custom form domains are off.
+//! - `domain-forwards` (every 10 minutes): WeldHost's forwarded host names
+//!   still pending (DNS, certificate), from the master `domain_forwards`
+//!   alone (`crate::domain_forwards`). Nothing while domain forwarding is
+//!   off.
+//! - `certificate-renewals` (daily, 06:30 UTC): warns a workspace's admins
+//!   when cert-manager can't renew the certificate of one of its own host
+//!   names (forms, shops, WeldPanel collection), from the master tables and
+//!   the cluster (`weldsuite_host::run_certificate_watch`). Nothing while
+//!   custom domains are off.
 //! - `sandbox-cleanup` (every 5 minutes): deletes WeldAgent's sandbox pods
 //!   that are done: their agent exited when idle, Kubernetes stopped them at
 //!   their lifetime, or they never started (`weldsuite_sandbox::Sandboxes::cleanup`).
@@ -271,8 +296,11 @@ const JOBS: &[&str] = &[
     "mail-outbound-ledgers",
     "calendar-replan",
     "flow-file-purge",
+    "crm-signals-sweep",
     "drive-trash-purge",
     "mail-trash-purge",
+    "mail-follow-ups",
+    "pass-leak-check",
     "flow-approval-due",
     "flow-benefit-measure",
     "flow-status-reports",
@@ -286,6 +314,7 @@ const JOBS: &[&str] = &[
     "asset-import-sweep",
     "reach-send-sweep",
     "bound-send-sweep",
+    "reach-reply-sweep",
     "reach-warmup-sweep",
     "reach-warmup-dispatch",
     "reach-warmup-plan",
@@ -294,6 +323,7 @@ const JOBS: &[&str] = &[
     "crm-due",
     "workflow-polls",
     "workflow-schedules",
+    "social-publish",
     "connector-catchup",
     "moneybird-push",
     "merge-digest-sweep",
@@ -313,6 +343,8 @@ const JOBS: &[&str] = &[
     "stash-parcel-tracking",
     "storefront-hosts",
     "forms-domains",
+    "domain-forwards",
+    "certificate-renewals",
     "mail-attachment-scan",
     "mail-threat-feeds",
     "storage-upload-sweep",
@@ -354,11 +386,15 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "flow-file-purge" => flow_file_purge(config).await,
             "drive-trash-purge" => drive_trash_purge(config).await,
             "mail-trash-purge" => Box::pin(mail_trash_purge(config)).await,
+            "crm-signals-sweep" => Box::pin(crm_signals_sweep(config)).await,
+            "mail-follow-ups" => Box::pin(mail_follow_ups(config)).await,
+            "pass-leak-check" => Box::pin(pass_leak_check(config)).await,
             "flow-approval-due" => flow_approval_due(config).await,
             "flow-benefit-measure" => flow_benefit_measure(config).await,
             "flow-status-reports" => flow_status_reports(config).await,
             "flow-digest-sweep" => flow_digest_sweep(config).await,
             "flow-finance-snapshot" => flow_finance_snapshot(config).await,
+            "social-publish" => Box::pin(social_publish(config)).await,
             "workflow-schedules" => workflow_schedules(config).await,
             "books-sweep" => Box::pin(books_sweep(config)).await,
             "digipoort-status" => digipoort_status(config).await,
@@ -368,6 +404,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
             "bound-send-sweep" => Box::pin(bound_send_sweep(config)).await,
+            "reach-reply-sweep" => reach_replies(config).await,
             "reach-warmup-sweep" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {
                 reach_warmup_network(config, job).await
@@ -392,6 +429,8 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "stash-parcel-tracking" => Box::pin(stash_parcel_tracking(config)).await,
             "storefront-hosts" => Box::pin(crate::storefront::sweep(config)).await,
             "forms-domains" => Box::pin(crate::forms_domains::sweep(config)).await,
+            "domain-forwards" => Box::pin(crate::domain_forwards::sweep(config)).await,
+            "certificate-renewals" => Box::pin(certificate_renewals(config)).await,
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
             "sign-lifecycle" => sign_lifecycle(config).await,
@@ -1468,6 +1507,82 @@ async fn stash_parcel_tracking(config: Config) -> Result<(), Box<dyn std::error:
     Ok(())
 }
 
+/// `weldsuite cron certificate-renewals`: warns the admins of the workspaces
+/// whose own host names' certificates cert-manager can't renew. A tenant
+/// database is opened only to write its warning.
+async fn certificate_renewals(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let started = std::time::Instant::now();
+    let skipped = |why: &str| {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "certificate-renewals", "result": { "skipped": why } })
+        );
+    };
+    if !crate::routes::mounts("host") {
+        skipped("host is not served");
+        return Ok(());
+    }
+    let Some(certificates) = crate::routes::host::certificates() else {
+        skipped("custom domains are off");
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_host::TenantDatabases = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            workspaces
+                .tenant(&reference)
+                .await
+                .map(|tenant| (tenant.db, tenant.workspace_id))
+                .map_err(|error| error.to_string())
+        })
+    });
+    let state = weldsuite_host::HostState {
+        events: infra.events.clone(),
+        cache: None,
+        master: Some(master.clone()),
+        http: None,
+        tenants: Some(tenants),
+        billing: None,
+        notifier: weldsuite_notifications::Notifier {
+            realtime: infra.realtime.clone(),
+            ..weldsuite_notifications::Notifier::default()
+        },
+        // Only reads the certificates.
+        forwarding: None,
+        certificates: Some(certificates),
+    };
+    let result =
+        weldsuite_host::run_certificate_watch(&state, time::OffsetDateTime::now_utc()).await;
+    weldsuite_ports::record_job_run(
+        "host.certificates",
+        result.as_ref().is_ok_and(|result| result.errors == 0),
+        started.elapsed(),
+    );
+    let result = result?;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "certificate-renewals", "result": result.to_json() })
+    );
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with work still in flight");
+    }
+    Ok(())
+}
+
 /// `weldsuite cron domain-auto-renew`: WeldHost's auto-renew sweep (ADR
 /// HOST-009) for the workspaces the `domain_renew` due index lists: each
 /// domain's renewal charged on the workspace's Mollie mandate before it
@@ -1529,6 +1644,9 @@ async fn domain_auto_renew(config: Config) -> Result<(), Box<dyn std::error::Err
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        // Renewing a domain never touches its forwards.
+        forwarding: None,
+        certificates: None,
     };
     let result =
         weldsuite_host::run_domain_auto_renew(&state, time::OffsetDateTime::now_utc()).await;
@@ -1909,6 +2027,208 @@ async fn mail_trash_purge(config: Config) -> Result<(), Box<dyn std::error::Erro
     Ok(())
 }
 
+/// `crm-signals-sweep`: the due workspaces' expired and long handled signals.
+async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tenants: weldsuite_crm::SweepTenants = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            workspaces
+                .tenant(&reference)
+                .await
+                .map(|tenant| tenant.db)
+                .map_err(|error| error.to_string())
+        })
+    });
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_crm::run_signal_sweep(&master, &tenants, now).await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "crm-signals-sweep",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "expired": tick.expired,
+                "deleted": tick.deleted,
+            },
+        })
+    );
+    Ok(())
+}
+
+/// `mail-follow-ups`: the due workspaces' follow-up reminders on sent mail.
+async fn mail_follow_ups(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_mail::cron::purge::SweepTenants = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            let tenant = workspaces
+                .tenant(&reference)
+                .await
+                .map_err(|error| error.to_string())?;
+            let org = tenant.clerk_org_id.clone().unwrap_or(reference);
+            Ok((tenant.db, org))
+        })
+    });
+    let notifier = weldsuite_notifications::Notifier {
+        realtime: infra.realtime.clone(),
+        http: crate::routes::shared_outbound(),
+        ..weldsuite_notifications::Notifier::default()
+    };
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_mail::cron::follow_ups::run_follow_ups(
+        &master,
+        &tenants,
+        &infra.events,
+        &notifier,
+        now,
+    )
+    .await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "mail-follow-ups",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "fired": tick.fired,
+            },
+        })
+    );
+    // Entity events go out in the background: let them finish.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `social-publish`: the due workspaces' planned posts, sent to their networks.
+async fn social_publish(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let Some(publishing) = crate::routes::social_publishing(&master) else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "social-publish", "skipped": "no app at a network is set up" })
+        );
+        return Ok(());
+    };
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_social::run_publish(&publishing, &workspaces, &infra.events, now).await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "social-publish",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "postsPublished": tick.published,
+                "postsFailed": tick.failed,
+            },
+        })
+    );
+    // Entity events go out in the background: let them finish.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `pass-leak-check`: the due workspaces' weekly check for leaked passwords.
+async fn pass_leak_check(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_pass::breach_sweep::SweepTenants = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            let tenant = workspaces
+                .tenant(&reference)
+                .await
+                .map_err(|error| error.to_string())?;
+            let org = tenant.clerk_org_id.clone().unwrap_or(reference);
+            Ok((tenant.db, org))
+        })
+    });
+    let notifier = weldsuite_notifications::Notifier {
+        realtime: infra.realtime.clone(),
+        http: crate::routes::shared_outbound(),
+        ..weldsuite_notifications::Notifier::default()
+    };
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_pass::breach_sweep::run_leak_check(
+        &master,
+        &tenants,
+        &weldsuite_pass::PassState::from_env(),
+        &notifier,
+        now,
+    )
+    .await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "pass-leak-check",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "notified": tick.notified,
+            },
+        })
+    );
+    // Pushes and realtime messages go out in the background: let them finish.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
 /// `flow-benefit-measure`: the due workspaces' benefits, measured for the month
 /// that just ended.
 async fn flow_benefit_measure(config: Config) -> Result<(), Box<dyn std::error::Error>> {
@@ -2251,6 +2571,9 @@ async fn books_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
                     totals.bills_overdue += swept.bills_overdue;
                     totals.payment_reminders_sent += swept.payment_reminders_sent;
                     totals.payment_reminders_failed += swept.payment_reminders_failed;
+                    totals.installments_drafted += swept.installments_drafted;
+                    totals.installments_blocked += swept.installments_blocked;
+                    totals.installments_failed += swept.installments_failed;
                     totals.mollie_settlements += swept.mollie_settlements;
                 }
                 Ok::<_, String>(Some(next))
@@ -2661,6 +2984,49 @@ async fn reach_warmup_network(config: Config, job: &str) -> Result<(), Box<dyn s
         }
     };
     println!("{}", serde_json::json!({ "job": job, "result": result }));
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `reach-reply-sweep`.
+async fn reach_replies(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let ai = crate::ai::build(&config.ai, infra.cache.clone())?;
+    let engine = weldsuite_reach::replies::ReplyEngine {
+        master: master.clone(),
+        tenants: crate::reach::send_tenants(&workspaces),
+        keyring: config.keyring.clone(),
+        imap: Arc::new(weldsuite_adapters_oss::AsyncImapConnector::new()?),
+        storage: infra.files.clone(),
+        events: infra.events.clone(),
+        classifier: ai.map(|ai| weldsuite_reach::inbound::classify::ReplyClassifier {
+            ai,
+            master: Some(master),
+        }),
+    };
+    let swept =
+        weldsuite_reach::replies::run_reply_sweep(&engine, time::OffsetDateTime::now_utc()).await;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "reach-reply-sweep", "result": {
+            "due": swept.due, "processed": swept.processed, "failed": swept.failed,
+        } })
+    );
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
         .await

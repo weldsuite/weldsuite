@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { FileText, Folder, Trash2 } from 'lucide-react';
+import { BarChart3, FileText, Folder, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isApiError } from '@weldsuite/api-client';
 import { useCan } from '@weldsuite/permissions/react';
@@ -71,8 +71,8 @@ export function useWeldknowSidebarItems(isActive: boolean): {
   const canRead = useCan('knowledge:read');
   const enabled = isActive && canRead;
 
-  const { data: spacesData, isLoading: spacesLoading } = useKnowledgeSpaces(enabled);
-  const { data: treeData, isLoading: treeLoading } = useKnowledgePageTree(undefined, enabled);
+  const { data: spacesData, isLoading: spacesLoading, isError: spacesFailed, refetch: refetchSpaces } = useKnowledgeSpaces(enabled);
+  const { data: treeData, isLoading: treeLoading, isError: treeFailed, refetch: refetchTree } = useKnowledgePageTree(undefined, enabled);
   const { data: favoritesData } = useKnowledgeFavorites(enabled);
 
   // Spaces are expanded by default; we track the ones the user collapsed.
@@ -186,30 +186,56 @@ export function useWeldknowSidebarItems(isActive: boolean): {
     [addFavorite, removeFavorite, t],
   );
 
+  const loadFailed = (spacesFailed && !spacesData) || (treeFailed && !treeData);
+  const retryLoad = React.useCallback(() => {
+    void refetchSpaces();
+    void refetchTree();
+  }, [refetchSpaces, refetchTree]);
+
+  /** Whether the open page is `pageId` or somewhere below it: it goes to the trash along with it. */
+  const isOpenPageUnder = React.useCallback(
+    (pageId: string) => {
+      const parentOf = new Map(allNodes.map((n) => [n.id, n.parentId]));
+      const seen = new Set<string>();
+      let id = activePageId;
+      while (id && !seen.has(id)) {
+        if (id === pageId) return true;
+        seen.add(id);
+        id = parentOf.get(id) ?? null;
+      }
+      return false;
+    },
+    [allNodes, activePageId],
+  );
+  const activeSpaceId = allNodes.find((n) => n.id === activePageId)?.spaceId;
+
   const handleDeletePage = React.useCallback(async () => {
     if (!deletingPageId) return;
+    const leave = isOpenPageUnder(deletingPageId);
     try {
       await deletePage.mutateAsync(deletingPageId);
       toast.success(t.page.deleteSuccess);
-      if (activePageId === deletingPageId) router.push('/weldknow');
+      if (leave) router.push('/weldknow');
     } catch {
       toast.error(t.page.deleteError);
     } finally {
       setDeletingPageId(null);
     }
-  }, [deletingPageId, deletePage, t, activePageId, router]);
+  }, [deletingPageId, deletePage, t, isOpenPageUnder, router]);
 
   const handleDeleteSpace = React.useCallback(async () => {
     if (!deletingSpace) return;
+    const leave = activeSpaceId === deletingSpace.id;
     try {
       await deleteSpace.mutateAsync(deletingSpace.id);
       toast.success(t.space.deleteSuccess);
+      if (leave) router.push('/weldknow');
     } catch {
       toast.error(t.space.deleteError);
     } finally {
       setDeletingSpace(null);
     }
-  }, [deletingSpace, deleteSpace, t]);
+  }, [deletingSpace, deleteSpace, t, activeSpaceId, router]);
 
   const handleLeaveSpace = React.useCallback(async () => {
     if (!leavingSpace) return;
@@ -248,6 +274,7 @@ export function useWeldknowSidebarItems(isActive: boolean): {
     const treeProps = {
       treesBySpace,
       isLoading: spacesLoading || treeLoading,
+      onRetryLoad: loadFailed ? retryLoad : undefined,
       activePageId,
       favoritePageIds,
       expandedSpaces,
@@ -306,20 +333,25 @@ export function useWeldknowSidebarItems(isActive: boolean): {
       customContent: <KnowledgeSpaceTree {...treeProps} spaces={spaces} />,
     });
 
+    const general: MenuItemProps[] = [
+      {
+        title: tAll.navigation.moduleSidebar.weldknow.analytics,
+        href: '/weldknow/analytics',
+        icon: BarChart3,
+        isActive: pathname === '/weldknow/analytics',
+        permission: 'weldknow:analytics:read',
+      },
+    ];
     // Only someone who may restore a page has a use for the trash.
     if (canUpdate) {
-      groups.push({
-        group: tAll.navigation.moduleSidebar.groups.general,
-        items: [
-          { title: t.sidebar.trash, href: '/weldknow/trash', icon: Trash2, isActive: pathname === '/weldknow/trash' },
-        ],
-      });
+      general.push({ title: t.sidebar.trash, href: '/weldknow/trash', icon: Trash2, isActive: pathname === '/weldknow/trash' });
     }
+    groups.push({ group: tAll.navigation.moduleSidebar.groups.general, items: general });
 
     return groups;
   }, [
     isActive, t, tAll, pathname, favorites, canCreate, canDelete, canUpdate, spaces, personalSpaces, treesBySpace, spacesLoading,
-    treeLoading, activePageId, favoritePageIds, expandedSpaces, expandedPages, toggleSpace, togglePage,
+    treeLoading, loadFailed, retryLoad, activePageId, favoritePageIds, expandedSpaces, expandedPages, toggleSpace, togglePage,
     openCreateSpace, handleCreatePage, handleToggleFavorite,
   ]);
 

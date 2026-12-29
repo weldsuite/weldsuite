@@ -13,11 +13,10 @@ const permissions = vi.hoisted(() => ({ allowed: new Set<string>() }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissionsMaybe: () => ({ can: (permission: string) => permissions.allowed.has(permission) }),
 }));
-vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
-  useWeldbooksFormat: () => ({
-    formatMoney: (value: string | number | null | undefined, currency?: string | null) => `${currency ?? 'EUR'} ${Number(value ?? 0).toFixed(2)}`,
-    formatNumber: (value: string | number | null | undefined) => String(Number(value ?? 0)),
-  }),
+
+// The installments have their own tests; here only that the page shows them.
+vi.mock('./_components/installments-section', () => ({
+  InstallmentsSection: ({ projectId }: { projectId: string }) => <div data-testid="installments">{projectId}</div>,
 }));
 
 import ProjectInvoicingPage from './page';
@@ -28,9 +27,13 @@ const RUST = { backend: 'rust', modules: ['core', 'books'], unavailableFeatures:
 
 const finance = {
   projectId: 'prj_1',
+  customer: { contactId: 'pty_1', name: 'Acme' },
+  isBillable: true,
   invoiced: [{ currency: 'EUR', amount: '4000.00' }],
   draft: [{ currency: 'EUR', amount: '950.00' }],
-  unbilled: { hours: '12.5', amount: [{ currency: 'EUR', amount: '1187.50' }, { currency: 'USD', amount: '100.00' }] },
+  // One row per currency, as `project_finance` in `time_billing.rs` answers.
+  unbilled: [{ currency: 'EUR', hours: '11.5', amount: '1187.50' }, { currency: 'USD', hours: '1', amount: '100.00' }],
+  unbilledCosts: [{ currency: 'EUR', amount: '120.00' }],
   costs: [{ currency: 'EUR', amount: '320.00' }],
 };
 
@@ -45,39 +48,60 @@ afterEach(() => setRuntimeConfig(null));
 describe('a project’s invoicing figures', () => {
   it('shows what is invoiced, in draft, unbilled and the costs, per currency', async () => {
     renderWithProviders(<ProjectInvoicingPage />);
-    expect((await screen.findByText(copy.invoiced)).closest('[data-slot="card"]')).toHaveTextContent('EUR 4000.00');
-    expect(screen.getByText(copy.draft).closest('[data-slot="card"]')).toHaveTextContent('EUR 950.00');
+    expect((await screen.findByText(copy.invoiced)).closest('[data-slot="card"]')).toHaveTextContent('€4,000');
+    expect(screen.getByText(copy.draft).closest('[data-slot="card"]')).toHaveTextContent('€950');
     expect(screen.getByText(copy.unbilled).closest('[data-slot="card"]')).toHaveTextContent('12.5 h');
     // Two currencies stay two amounts.
     const value = screen.getByText(copy.unbilledAmount).closest('[data-slot="card"]');
-    expect(value).toHaveTextContent('EUR 1187.50');
-    expect(value).toHaveTextContent('+ USD 100.00');
-    expect(screen.getByText(copy.costs).closest('[data-slot="card"]')).toHaveTextContent('EUR 320.00');
+    expect(value).toHaveTextContent('€1,187.50');
+    expect(value).toHaveTextContent('+ $100');
+    expect(screen.getByText(copy.unbilledCosts).closest('[data-slot="card"]')).toHaveTextContent('€120');
+    expect(screen.getByText(copy.costs).closest('[data-slot="card"]')).toHaveTextContent('€320');
     expect(api.get).toHaveBeenCalledWith('/accounting-projects/prj_1/finance');
+    expect(screen.getByTestId('installments')).toHaveTextContent('prj_1');
   });
 
-  it('opens the Unbilled time page filtered to this project from "Invoice unbilled hours"', async () => {
+  it('opens the Unbilled time page filtered to this project from "Create invoice"', async () => {
     renderWithProviders(<ProjectInvoicingPage />);
-    const link = await screen.findByRole('link', { name: copy.invoiceUnbilled });
+    const link = await screen.findByRole('link', { name: copy.createInvoice });
     expect(link).toHaveAttribute('href', '/weldbooks/time/unbilled?projectId=prj_1');
   });
 
   it('offers no invoicing link when there are no hours to invoice or the member may not invoice', async () => {
-    api.get.mockResolvedValue({ data: { ...finance, unbilled: { hours: '0', amount: [] } } });
+    api.get.mockResolvedValue({ data: { ...finance, unbilled: [], unbilledCosts: [] } });
     const { unmount } = renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
-    expect(screen.queryByRole('link', { name: copy.invoiceUnbilled })).not.toBeInTheDocument();
+    expect(screen.getByText(copy.unbilled).closest('[data-slot="card"]')).toHaveTextContent('0 h');
+    expect(screen.queryByRole('link', { name: copy.createInvoice })).not.toBeInTheDocument();
     unmount();
 
     api.get.mockResolvedValue({ data: finance });
     permissions.allowed = new Set(['invoices:read']);
     renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
-    expect(screen.queryByRole('link', { name: copy.invoiceUnbilled })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: copy.createInvoice })).not.toBeInTheDocument();
+  });
+
+  it('offers an invoice for costs alone', async () => {
+    api.get.mockResolvedValue({ data: { ...finance, unbilled: [] } });
+    renderWithProviders(<ProjectInvoicingPage />);
+    expect(await screen.findByRole('link', { name: copy.createInvoice })).toBeInTheDocument();
+  });
+
+  it('says why there is nothing to invoice when the project has no customer or is not billable', async () => {
+    api.get.mockResolvedValue({ data: { ...finance, customer: null, unbilled: [] } });
+    const { unmount } = renderWithProviders(<ProjectInvoicingPage />);
+    expect(await screen.findByText(copy.noCustomer)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: copy.openSettings })).toHaveAttribute('href', '/weldflow/project/prj_1/settings');
+    unmount();
+
+    api.get.mockResolvedValue({ data: { ...finance, isBillable: false, unbilled: [] } });
+    renderWithProviders(<ProjectInvoicingPage />);
+    expect(await screen.findByText(copy.notBillable)).toBeInTheDocument();
   });
 
   it('leaves out the figures the server left out for a member who may not read time or bills', async () => {
-    api.get.mockResolvedValue({ data: { projectId: 'prj_1', invoiced: [], draft: [] } });
+    api.get.mockResolvedValue({ data: { projectId: 'prj_1', customer: finance.customer, isBillable: true, invoiced: [], draft: [] } });
     renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
     expect(screen.queryByText(copy.unbilled)).not.toBeInTheDocument();

@@ -47,6 +47,7 @@ export function useSyncWorkspaceFormat(): void {
     moneyLocale: entityLocale || formatLocaleOf(language),
     dateLocale,
     dateFormat: preferences?.dateFormat ?? null,
+    timeFormat: preferences?.timeFormat ?? null,
   });
 }
 
@@ -58,6 +59,7 @@ export function useSyncLanguageFormat(): void {
     moneyLocale: formatLocaleOf(language),
     dateLocale: formatLocaleOf(language),
     dateFormat: preferences?.dateFormat ?? null,
+    timeFormat: preferences?.timeFormat ?? null,
   });
 }
 

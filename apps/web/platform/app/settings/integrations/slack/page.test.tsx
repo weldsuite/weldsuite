@@ -19,6 +19,7 @@ vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
   useOutsideEuServices: () => ({ data: undefined }),
   useOutsideEuServiceFor: () => null,
+  useOutsideEuSwitchedOff: () => false,
 }));
 vi.mock('@/hooks/use-app-access', () => ({ useAppAccess: () => ({ isInstalled: desk.installed, isLoading: false }) }));
 vi.mock('@/app/welddesk/settings/integrations/slack/helpdesk-slack-section', () => ({
@@ -57,7 +58,7 @@ describe('Settings → Integrations → Slack', () => {
 
   it("puts the workflow connection's button in the header, not in its section", () => {
     render(<SlackIntegrationPage />);
-    const header = screen.getByRole('heading', { name: 'Slack' }).closest('.justify-between');
+    const header = screen.getByRole('heading', { name: 'Slack' }).closest('header');
     expect(header).toContainElement(screen.getByRole('button', { name: 'workflow connect' }));
     expect(screen.getByText('workflow actions for slack')).toBeInTheDocument();
   });

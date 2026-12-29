@@ -67,6 +67,8 @@ export interface GridColumnDef<TEntity> {
   /** `number` / `currency` columns: the lowest and highest value the editor accepts. */
   min?: number;
   max?: number;
+  /** `rating` columns: how many stars there are (defaults to 5). */
+  maxRating?: number;
   /** `currency` columns: the ISO code to format the value in (defaults to "$"). */
   getCurrency?: (entity: TEntity) => string | null | undefined;
   favoriteField?: string; // Entity field name for star toggle (used in company columns)
@@ -157,14 +159,27 @@ export interface EntityGridConfig<TEntity> {
   renderRowContextMenu?: (entity: TEntity) => React.ReactNode;
 }
 
+/** What the grid shows, for an export of the view. */
+export interface GridExportView<TEntity> {
+  /** The visible columns, in the order shown. */
+  columns: GridColumnDef<TEntity>[];
+  /** The rows the toolbar's filters let through (the export fetches more rows than the grid holds). */
+  filterRows: (rows: TEntity[]) => TEntity[];
+  /** The columns those filters are on. */
+  filterFields: string[];
+}
+
 // Actions that the grid can perform
 export interface EntityGridActions<TEntity> {
   onUpdateEntity: (id: string, updates: Record<string, unknown>) => Promise<{ success: boolean; error?: string }>;
   onDeleteEntity: (id: string) => Promise<{ success: boolean; error?: string }>;
   onBulkDelete?: (ids: string[]) => Promise<void>;
+  /** What else to say before deleting these rows, such as what they leave behind; null for nothing. */
+  describeBulkDelete?: (ids: string[]) => Promise<string | null>;
   onBulkStatusUpdate?: (ids: string[], status: string) => Promise<void>;
-  onExportCSV?: () => Promise<void>;
-  onExportExcel?: () => Promise<void>;
+  /** Exports the rows and columns of `view`, what the grid shows. */
+  onExportCSV?: (view: GridExportView<TEntity>) => Promise<void>;
+  onExportExcel?: (view: GridExportView<TEntity>) => Promise<void>;
   onImport?: () => void;
   onRowClick?: (entity: TEntity) => void;
   onAddToList?: (ids: string[], listId: string) => Promise<void>;
@@ -375,10 +390,8 @@ export interface GridRowContextValue<TEntity> {
    * in the list to start from; the click is then an ordinary toggle.
    */
   selectRowRange: (entityId: string) => boolean;
-  /** Merges `patch` into the row's optimistic updates. */
-  patchOptimisticUpdate: (entityId: string, patch: Partial<TEntity>) => void;
-  /** `actions.onUpdateEntity`, always the latest one. */
-  updateEntity: EntityGridActions<TEntity>['onUpdateEntity'];
+  /** Shows `patch` on the row right away, saves it, and takes it back when that fails. */
+  updateRow: (entityId: string, patch: Partial<TEntity>) => Promise<void>;
   /** `actions.onRowClick`, always the latest one. */
   openRow: (entity: TEntity) => void;
   updateEntityField: (entityId: string, fieldId: string, value: unknown) => Promise<void>;

@@ -5,7 +5,7 @@
  */
 
 import { createContext, useContext } from 'react';
-import type { EpicRollup, ItemType, ItemTypeNaming, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
+import type { EpicRollup, ItemType, ItemTypeNaming, ProjectRelease, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
 import type { ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
 
 export interface BacklogActions {
@@ -14,6 +14,8 @@ export interface BacklogActions {
   /** `null` takes the items out of their sprint, back to the backlog. */
   moveToSprint: (ids: string[], sprintId: string | null) => void;
   setEpic: (ids: string[], epicId: string | null) => void;
+  /** `null` takes the items out of their release. */
+  setRelease: (ids: string[], releaseId: string | null) => void;
   turnIntoEpic: (id: string) => void;
   requestDelete: (ids: string[]) => void;
 }
@@ -30,6 +32,10 @@ export interface BacklogEnv {
   sprints: Sprint[];
   epics: EpicRollup[];
   epicsById: ReadonlyMap<string, EpicRollup>;
+  /** The planned releases: where an item can go. */
+  releases: ProjectRelease[];
+  /** Every release by id, to name the one an item is in; empty where the sections already say it. */
+  releasesById: ReadonlyMap<string, ProjectRelease>;
   selected: ReadonlySet<string>;
   toggleSelected: (id: string) => void;
   /** Shift-click range selection on an item's checkbox. */

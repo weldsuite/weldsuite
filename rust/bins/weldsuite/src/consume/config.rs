@@ -64,9 +64,21 @@ pub(crate) const MONEYBIRD_SYNC: &str = "moneybird-sync";
 /// hub.
 pub(crate) const BOL_SYNC: &str = "bol-sync";
 
+/// What happened around a customer, on to the WeldCRM Inbox (ADR CRM-010): a
+/// consumer of its own on the entity-event hub.
+pub(crate) const CRM_SIGNALS: &str = "crm-signals";
+
+/// The subscriber that completes a WeldHR checklist task along with its
+/// WeldFlow task.
+pub(crate) const HR_TASKS: &str = weldsuite_hr::HR_TASKS_CONSUMER;
+
 /// OCR on arrival (WeldBooks, Rust only): a consumer of its own on the hub
 /// for `accounting_document:created`, when the Rust backend serves WeldBooks.
 pub(crate) const BOOKS_OCR: &str = "books-ocr";
+
+/// The durable that drafts the installments of a completed milestone
+/// (WeldBooks, Rust only, ADR BOOKS-018).
+pub(crate) const BOOKS_INSTALLMENTS: &str = "books-installments";
 
 /// The inbound mail subscriber (MAIL-010): not on the hub but on its own
 /// stream, which Haraka publishes to.
@@ -374,6 +386,23 @@ fn core_served() -> bool {
         .any(|m| m.id == "core" && m.rust)
 }
 
+/// Whether the Rust backend serves `WeldCRM` (`api-modules.json`), whose Inbox
+/// the `crm-signals` consumer fills here.
+fn crm_served() -> bool {
+    weldsuite_catalogs::api_modules()
+        .iter()
+        .any(|m| m.id == "crm" && m.rust)
+}
+
+/// Whether the Rust backend serves WeldHR (`api-modules.json`), whose
+/// checklist tasks are completed from WeldFlow by the `hr-tasks` consumer
+/// here.
+fn hr_served() -> bool {
+    weldsuite_catalogs::api_modules()
+        .iter()
+        .any(|m| m.id == "hr" && m.rust)
+}
+
 /// Whether the Rust backend serves WeldBooks (`api-modules.json`), whose
 /// documents are read on arrival by the `books-ocr` consumer here.
 fn books_served() -> bool {
@@ -625,7 +654,10 @@ impl ConsumeConfig {
                 .chain(mail_served().then_some(MAIL_SENDING_EVENTS))
                 .chain(core_served().then_some(MONEYBIRD_SYNC))
                 .chain(core_served().then_some(BOL_SYNC))
+                .chain(crm_served().then_some(CRM_SIGNALS))
+                .chain(hr_served().then_some(HR_TASKS))
                 .chain(books_served().then_some(BOOKS_OCR))
+                .chain(books_served().then_some(BOOKS_INSTALLMENTS))
                 .chain(reach_send.then_some(REACH_SEND))
                 .chain(bound_send.then_some(BOUND_SEND))
                 .chain(reach_warmup.then_some(REACH_WARMUP_SEND))
@@ -664,7 +696,10 @@ impl ConsumeConfig {
             if id == MAIL_SENDING_EVENTS
                 || id == MONEYBIRD_SYNC
                 || id == BOL_SYNC
+                || id == CRM_SIGNALS
+                || id == HR_TASKS
                 || id == BOOKS_OCR
+                || id == BOOKS_INSTALLMENTS
                 || id == REACH_SEND
                 || id == BOUND_SEND
                 || id == REACH_WARMUP_SEND
@@ -861,8 +896,15 @@ mod tests {
             expected.push(MONEYBIRD_SYNC);
             expected.push(BOL_SYNC);
         }
+        if crm_served() {
+            expected.push(CRM_SIGNALS);
+        }
+        if hr_served() {
+            expected.push(HR_TASKS);
+        }
         if books_served() {
             expected.push(BOOKS_OCR);
+            expected.push(BOOKS_INSTALLMENTS);
         }
         assert_eq!(config.subscribers, expected);
         assert_eq!(config.stream, "ENTITY_EVENTS");

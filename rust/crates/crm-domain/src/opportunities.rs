@@ -242,6 +242,8 @@ pub async fn create_opportunity(
         ("name", "name"),
         ("amount", "amount"),
         ("stage", "stage"),
+        // The stage it starts on, for the analytics' stage conversion.
+        ("stageId", "stageId"),
         ("status", "status"),
         ("currency", "currency"),
         ("customerId", "customerId"),

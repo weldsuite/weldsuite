@@ -1,4 +1,5 @@
 // i18n-ignore-file: matches an API error message, not shown
+import { callingCodeLength } from '@/lib/phone-format';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useOrganization } from '@/lib/auth';
 import { toast } from 'sonner';
@@ -59,12 +60,11 @@ export function formatPhoneDisplay(number: string): string {
   // If starts with +, format internationally
   if (number.startsWith('+')) {
     const digits = number.slice(1).replaceAll(/\D/g, '');
-    if (digits.length <= 2) return `+${digits}`;
-    if (digits.length <= 5) return `+${digits.slice(0, 2)} ${digits.slice(2)}`;
-    if (digits.length <= 8) return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
-    if (digits.length <= 11) return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+    const codeLength = callingCodeLength(digits);
+    const national = digits.slice(codeLength);
     // Up to 15 digits (E.164): the last group takes all that is left, never cut off.
-    return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+    const groups = [national.slice(0, 3), national.slice(3, 6), national.slice(6)].filter(Boolean);
+    return [`+${digits.slice(0, codeLength)}`, ...groups].join(' ');
   }
 
   // Local format - group digits for readability
@@ -176,7 +176,7 @@ async function placeCall({
   startCall,
   ensureTelnyxReady,
   t,
-}: PlaceCallParams): Promise<void> {
+}: PlaceCallParams): Promise<boolean> {
   const formattedTo = formatDestinationNumber(toNumber, fromNumber);
 
   // First, create the call record in the database to get a callId. The
@@ -207,13 +207,13 @@ async function placeCall({
 
   if (!initResult.success || !initResult.callId) {
     toast.error(initResult.error || t('sweep.weldcrm.globalCallPanel.failedToCreateCallRecord'));
-    return;
+    return false;
   }
 
   // A call on Telnyx needs the softphone, signed in before it starts.
   if (!initResult.media && ensureTelnyxReady && !(await ensureTelnyxReady())) {
     toast.error(t('sweep.weldcrm.globalCallPanel.initializationFailed'));
-    return;
+    return false;
   }
 
   // Now start the actual call with the callId. A call on LiveKit is recorded
@@ -233,6 +233,7 @@ async function placeCall({
     toast.error(result.error || t('sweep.weldcrm.globalCallPanel.failedToStartCall'));
     console.error('[GlobalCallPanel] Call failed:', result.error);
   }
+  return result.success;
 }
 
 /**
@@ -259,7 +260,7 @@ export function useEnsureVoipReady(): () => Promise<boolean> {
   }, [isVoipReady, voipConnection, fetchVoiceToken, initializeVoip, waitForVoipReady]);
 }
 
-/** Creates the call record and starts the call; `isDialing` covers both steps. */
+/** Creates the call record and starts the call; `isDialing` covers both steps, and `dial` answers whether it was placed. */
 export function usePlaceCall() {
   const t = useTranslations();
   const { startCall, voipConfigured, phoneNumbers } = useCall();
@@ -275,10 +276,10 @@ export function usePlaceCall() {
     deskConversationId?: string;
     /** The caller id's carrier, when the caller knows it (the context's number list may not be loaded). */
     fromProvider?: string;
-  }) => {
+  }): Promise<boolean> => {
     if (!params.toNumber || !params.fromNumber) {
       toast.error(t('sweep.weldcrm.globalCallPanel.enterPhoneNumber'));
-      return;
+      return false;
     }
 
     setIsDialing(true);
@@ -291,9 +292,9 @@ export function usePlaceCall() {
       const onLiveKit = isLiveKitNumber(fromProvider ?? phoneNumbers.find((p) => p.phoneNumber === params.fromNumber)?.provider);
       if (voipConfigured && !onLiveKit && !(await ensureReady())) {
         toast.error(t('sweep.weldcrm.globalCallPanel.initializationFailed'));
-        return;
+        return false;
       }
-      await placeCall({
+      return await placeCall({
         ...callParams,
         workspaceId: organization?.id,
         getClient,
@@ -305,6 +306,7 @@ export function usePlaceCall() {
       console.error('[GlobalCallPanel] Call error:', error);
       const errorMessage = error instanceof Error ? error.message : t('sweep.weldcrm.globalCallPanel.failedToStartCall');
       toast.error(errorMessage);
+      return false;
     } finally {
       setIsDialing(false);
     }

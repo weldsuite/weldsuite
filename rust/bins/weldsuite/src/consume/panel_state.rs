@@ -38,6 +38,8 @@
 //!   erased ids in Valkey (`crate::panel_project::valkey`) are rewritten
 //!   from the tenant tables when the types changed, when the collector asked
 //!   (`warm`), or when either list is missing.
+//! - **WeldCRM.** A user whose email address is new goes into the CRM when
+//!   the workspace switched that on ([`super::panel_crm`]).
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
@@ -51,6 +53,7 @@ use tokio::sync::watch;
 use weldsuite_adapters_oss::{
     CONSUMER_MESSAGES_METRIC, ConsumerSpec, ValkeyLease, publish_dead_letter,
 };
+use weldsuite_events::EntityEventPublisher;
 use weldsuite_panel::ProjectRef;
 use weldsuite_ports::PortError;
 
@@ -372,6 +375,8 @@ pub(crate) struct StateApplier {
     pub(crate) pools: Arc<dyn TenantPools>,
     pub(crate) rows: RowSink,
     pub(crate) valkey: Option<PanelValkey>,
+    /// The entity events of the people WeldCRM's auto-add adds.
+    pub(crate) events: EntityEventPublisher,
     pub(crate) settings: ApplierSettings,
 }
 
@@ -665,6 +670,7 @@ impl StateApplier {
             .await
             .map_err(publish_failure)?;
         tx.commit().await?;
+        super::panel_crm::auto_add_users(&pool, &self.events, project, &rows.new_addresses).await;
         self.sync_lists(
             &pool,
             project,
@@ -1059,6 +1065,7 @@ mod tests {
                 Arc::new(bus.clone()) as Arc<dyn weldsuite_ports::DynEventBus>
             )),
             valkey: None,
+            events: EntityEventPublisher::new(None, weldsuite_events::TaskTracker::new()),
             settings: ApplierSettings {
                 batch: 10,
                 fetch_wait: Duration::from_millis(300),
@@ -1324,6 +1331,7 @@ mod tests {
             pools: Arc::new(OnePool(tenant.pool.clone())),
             rows: RowSink::new(Some(Arc::clone(&shared_bus))),
             valkey: Some(valkey.clone()),
+            events: EntityEventPublisher::new(None, weldsuite_events::TaskTracker::new()),
             settings: ApplierSettings {
                 batch: 10,
                 fetch_wait: Duration::from_millis(300),

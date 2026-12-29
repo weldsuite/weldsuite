@@ -130,7 +130,8 @@ export function useFormCore(props: FormRendererProps): FormCore {
   const entered = useRef<{ id: string; at: number } | null>(null);
 
   const path = useMemo(() => computePath(def, { answers, hidden }), [def, answers, hidden]);
-  const numbering = useMemo(() => numberFields(def, path.path), [def, path.path]);
+  const numbered = props.numbering === 'all' ? null : path.path;
+  const numbering = useMemo(() => numberFields(def, numbered ?? def.blocks.map((block) => block.id)), [def, numbered]);
 
   const setAnswer = useCallback((fieldId: string, value: AnswerValue | undefined) => {
     const next = { ...answersRef.current };

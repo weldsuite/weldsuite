@@ -59,6 +59,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { CrmRecordLoadFailed } from '@/components/objects/_shared/crm-record-load-failed';
 import { ConfigureTabsSubmenu } from '@/components/objects/_shared/configure-tabs-submenu';
 import { SendForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
@@ -453,6 +454,7 @@ function CompanyDetailsTab({
       />
 
       <CustomFieldsSidebarSection
+        key={company.id}
         entityType="company"
         values={company.customFields as Record<string, unknown> | null | undefined}
         onSave={(next) => onUpdateFieldAsync({ customFields: next })}
@@ -697,7 +699,7 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
   const handleDelete = useCallback(async () => {
     if (!company) return;
     // Always ask, as the person panel does; the question names any open deals (TASK-1040).
-    if (!(await confirmCompanyDelete([company.id], { always: true }))) return;
+    if (!(await confirmCompanyDelete(company.id))) return;
     deleteMut.mutate(company.id, {
       onSuccess: () => {
         toast.success(st('sweep.entities.companyDeleted'));
@@ -758,6 +760,15 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
   // panel (see EntityDetailView), and leave out the divider line above it.
   const channelQuery = useCompanyChannel(id);
   const chatIsEmpty = !channelQuery.data?.data;
+
+  // Deleted, or not loaded: no chat, tabs or placeholders that stay empty for ever.
+  if (!company && companyQuery.isError) {
+    return (
+      <EntityDetailView {...shell.entityDetailViewProps} title={st('sweep.shared.entityType.company')}>
+        <CrmRecordLoadFailed error={companyQuery.error} onRetry={() => void companyQuery.refetch()} />
+      </EntityDetailView>
+    );
+  }
 
   return (
     <EntityDetailView

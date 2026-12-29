@@ -4025,6 +4025,12 @@ pub const INVOICES: Table = Table {
             default_fn: false,
         },
         Column {
+            prop: "opportunityId",
+            name: "opportunity_id",
+            kind: Kind::Text,
+            default_fn: false,
+        },
+        Column {
             prop: "attachmentKeys",
             name: "attachment_keys",
             kind: Kind::Json,

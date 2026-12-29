@@ -30,7 +30,8 @@
 //! check at the same time. The event, the
 //! booking and (for a video page without a link of its own) the WeldMeet
 //! meeting are written together. The entity events are the guest's own
-//! (`guest:<email>`).
+//! (`guest:<email>`). A new, moved or cancelled booking also goes to the
+//! Google calendars the page's host connected (`google.rs`).
 
 #![allow(
     clippy::result_large_err,
@@ -84,6 +85,7 @@ use weldsuite_schema::tenant::{
 use crate::access::row_json;
 use crate::booking_mail::{self, BookingMail, Delivery, Kind, Person};
 use crate::events::timestamp_at;
+use crate::google::{self, PushAction, WELDMEET_LOCATION};
 use crate::js::{iso, millis_of, now_ms, parse_date, valid_zone};
 use crate::mail::{MailContext, encode_component, platform_url};
 use crate::slots::{self, Exclude};
@@ -1535,7 +1537,7 @@ async fn create_booking(
         _ => None,
     };
     let event_location = if own_meeting {
-        Some("WeldMeet".to_owned())
+        Some(WELDMEET_LOCATION.to_owned())
     } else {
         typed.clone()
     };
@@ -1623,6 +1625,15 @@ async fn create_booking(
         ));
     }
     publish_all_as(state, &actor, published);
+    crate::crm::auto_add_booker(
+        state,
+        &workspace.db,
+        &workspace.id,
+        &input.booker,
+        &owner_id,
+    )
+    .await;
+    google::queue_booking_push(state, &workspace.db, &event_id, PushAction::Created);
 
     let token = sign(&secret, &workspace.id, &booking_id);
     let context = Context {
@@ -1873,6 +1884,12 @@ async fn cancel(
                 json!({ "id": event["id"], "title": event["title"], "calendarId": event["calendarId"] }),
             ));
             publish_all_as(&state, &actor, published);
+            google::queue_booking_push(
+                &state,
+                &workspace.db,
+                text(event, "id"),
+                PushAction::Deleted,
+            );
             match crate::meetings::cancel_for_event(&workspace.db, text(event, "id")).await {
                 Ok(changes) => crate::meetings::publish_changes_as(&state, &actor, &changes),
                 Err(error) => tracing::error!(%error, "[calendar-booking] cancelling the meeting failed"),
@@ -1956,6 +1973,7 @@ async fn cancel_rows(
     .map_err(|error| refusal(error, "cancelling the booking"))
 }
 
+#[allow(clippy::too_many_lines)] // one request: check, move, tell, answer
 async fn reschedule(
     State(state): State<CalendarState>,
     headers: HeaderMap,
@@ -2019,6 +2037,12 @@ async fn reschedule(
                     booking_event(&booking_id, &managed.page, &email, "confirmed"),
                 ),
             ],
+        );
+        google::queue_booking_push(
+            &state,
+            &workspace.db,
+            text(&event, "id"),
+            PushAction::Updated,
         );
         match crate::meetings::sync_from_event(&workspace.db, &event, &after).await {
             Ok(changes) => crate::meetings::publish_changes_as(&state, &actor, &changes),
@@ -2512,5 +2536,114 @@ insert into calendar_events (id, title, type, start_time, end_time, status, cale
         .execute(&db)
         .await
         .expect("cleanup");
+    }
+
+    /// A booking puts the booker in WeldCRM, owned by the host, and not the
+    /// guests they bring. Runs when `WELDSUITE_TEST_MASTER_URL` and
+    /// `WELDSUITE_TEST_TENANT_URL` are set.
+    #[tokio::test]
+    #[allow(clippy::disallowed_methods, reason = "fixtures are SQL")]
+    async fn a_booking_adds_the_booker_to_the_crm() {
+        let (Ok(master), Ok(tenant)) = (
+            std::env::var("WELDSUITE_TEST_MASTER_URL"),
+            std::env::var("WELDSUITE_TEST_TENANT_URL"),
+        ) else {
+            eprintln!("WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let master = weldsuite_db::master_pool(&master, 2).expect("master pool");
+        let db = weldsuite_db::master_pool(&tenant, 4).expect("tenant pool");
+        let clean = r"
+delete from calendar_bookings where booking_page_id = 'bkp_bookcrm';
+delete from calendar_booking_pages where id = 'bkp_bookcrm';
+delete from calendar_events where organizer_id = 'user_bookcrm' or calendar_id = 'cal_bookcrm';
+delete from calendars where id = 'cal_bookcrm';
+delete from parties where person_id in (select id from people where email like '%@bookcrm.test');
+delete from people where email like '%@bookcrm.test';
+delete from workspace_members where id = 'wm_bookcrm';
+";
+        sqlx::raw_sql(clean).execute(&db).await.expect("clean");
+        sqlx::raw_sql(
+            r#"
+insert into calendars (id, name, owner_id, is_default, is_active)
+    values ('cal_bookcrm', 'Bookings', 'user_bookcrm', true, true);
+insert into workspace_members (id, user_id, email)
+    values ('wm_bookcrm', 'user_bookcrm', 'host@bookcrm-ours.test');
+insert into calendar_booking_pages
+    (id, name, slug, owner_id, duration, availability, timezone, location_type, location_value)
+    values ('bkp_bookcrm', 'Intro', 'intro-bookcrm', 'user_bookcrm', 30,
+        '{"monday":[{"start":"00:00","end":"23:30"}],"tuesday":[{"start":"00:00","end":"23:30"}],"wednesday":[{"start":"00:00","end":"23:30"}],"thursday":[{"start":"00:00","end":"23:30"}],"friday":[{"start":"00:00","end":"23:30"}],"saturday":[{"start":"00:00","end":"23:30"}],"sunday":[{"start":"00:00","end":"23:30"}]}',
+        'UTC', 'phone', '+31 20 000 0000');
+"#,
+        )
+        .execute(&db)
+        .await
+        .expect("fixtures");
+        sqlx::raw_sql(
+            "insert into workspaces (id, name, slug) values ('ws_bookcrm', 'Book', 'ws-bookcrm') \
+             on conflict do nothing",
+        )
+        .execute(&master)
+        .await
+        .expect("workspace");
+
+        let tenant_db = db.clone();
+        let state = CalendarState {
+            events: weldsuite_events::EntityEventPublisher::new(
+                None,
+                weldsuite_events::TaskTracker::new(),
+            ),
+            google: None,
+            master: Some(master.clone()),
+            env: std::sync::Arc::new(HashMap::from([(
+                SECRET_NAME.to_owned(),
+                "a-booking-secret".to_owned(),
+            )])),
+            outbound: weldsuite_mail_domain::outbound::OutboundBindings::default(),
+            cache: None,
+            tenants: Some(std::sync::Arc::new(move |_| {
+                let db = tenant_db.clone();
+                Box::pin(async move { Ok(db) })
+            })),
+            trusted_proxies: 0,
+        };
+        // Tomorrow at noon, on the page's grid.
+        let day = 86_400_000;
+        let start = (now_ms() / day + 1) * day + day / 2;
+        let body = json!({
+            "bookerName": "Jan Jansen", "bookerEmail": "jan@bookcrm.test",
+            "startTime": iso(start), "endTime": iso(start + 30 * 60_000),
+            "guests": [{ "email": "guest@bookcrm.test" }],
+        });
+        let answer = create_booking(
+            &state,
+            &HeaderMap::new(),
+            "ws_bookcrm",
+            "intro-bookcrm",
+            &Bytes::from(body.to_string()),
+        )
+        .await
+        .unwrap_or_else(|refused| refused);
+        assert_eq!(answer.status(), http::StatusCode::CREATED);
+        let added: Vec<(String, bool, Option<String>, Option<String>)> = sqlx::query_as(
+            "select email, in_crm, source, owner_id from people where email like '%@bookcrm.test'",
+        )
+        .fetch_all(&db)
+        .await
+        .expect("people");
+        assert_eq!(
+            added,
+            vec![(
+                "jan@bookcrm.test".to_owned(),
+                true,
+                Some("weldcalendar".to_owned()),
+                Some("user_bookcrm".to_owned()),
+            )]
+        );
+        sqlx::raw_sql(clean).execute(&db).await.expect("clean");
+        sqlx::raw_sql("delete from workspaces where id = 'ws_bookcrm'")
+            .execute(&master)
+            .await
+            .expect("clean");
     }
 }

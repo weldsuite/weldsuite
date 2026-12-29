@@ -5,6 +5,7 @@ import {
   buildMailSearchParams,
   normalizeSearchQuery,
   pickResultFolder,
+  searchAddress,
   toMailSearchResult,
 } from './mail-search-utils';
 
@@ -93,5 +94,16 @@ describe('toMailSearchResult', () => {
     expect(result.subject).toBe('');
     expect(result.preview).toBe('');
     expect(result.date).toBeInstanceOf(Date);
+  });
+});
+
+describe('searchAddress', () => {
+  it('holds the word and the filters that are on', () => {
+    expect(searchAddress(' order ', { hasAttachments: true, isStarred: false })).toBe('/weldmail/search?q=order&attachments=1');
+    expect(searchAddress('a&b', { hasAttachments: false, isStarred: true })).toBe('/weldmail/search?q=a%26b&starred=1');
+  });
+
+  it('is the bare page without a search', () => {
+    expect(searchAddress('  ', { hasAttachments: false, isStarred: false })).toBe('/weldmail/search');
   });
 });

@@ -2,16 +2,18 @@ import { z } from 'zod';
 import { FolderKanban } from 'lucide-react';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { useTaskProjects } from '@/hooks/queries/use-task-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
 import {
-  ProjectsCard,
+  ProjectsCard, LoadFailedCard,
   type ProjectRow,
   type ProjectStatus,
   type ProjectPriority,
 } from '@/components/home/app-cards';
-import { uiLocale } from '../common';
+import { uiLocale, retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const statusValues = ['all', 'on-track', 'at-risk', 'off-track', 'on-hold', 'completed'] as const;
@@ -57,14 +59,13 @@ function mapPriority(p: string | undefined): ProjectPriority {
   return 'low';
 }
 
-function formatDue(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
+function formatDue(iso: string | null | undefined, taskDates: TaskDates): string {
+  const d = taskDates.read(iso);
+  if (!d) return '—';
   return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
-function mapProject(api: ApiProject): ProjectRow {
+function mapProject(api: ApiProject, taskDates: TaskDates): ProjectRow {
   return {
     id: api.id,
     name: api.name ?? '—',
@@ -72,22 +73,25 @@ function mapProject(api: ApiProject): ProjectRow {
     status: mapStatus(api.status),
     priority: mapPriority(api.priority),
     progress: typeof api.progress === 'number' ? Math.min(Math.max(api.progress, 0), 100) : 0,
-    due: formatDue(api.dueDate ?? api.endDate),
+    due: formatDue(api.dueDate ?? api.endDate, taskDates),
   };
 }
 
 function Render({ settings }: Readonly<{ settings: WeldflowProjectsSettings }>) {
   const projectsRes = useTaskProjects({ pageSize: settings.maxCount });
   const { open: openObjectPanel } = useObjectPanel();
+  const taskDates = useTaskDates();
   const apiRows = ((projectsRes.data as { data?: ApiProject[] } | undefined)?.data ?? []) as ApiProject[];
   const filtered = settings.status === 'all'
     ? apiRows
     : apiRows.filter((p) => mapStatus(p.status) === settings.status);
-  const rows = filtered.map(mapProject).slice(0, settings.maxCount);
+  const rows = filtered.map((project) => mapProject(project, taskDates)).slice(0, settings.maxCount);
 
   // Previous / next in the project panel step through the rows as shown.
   useObjectPanelNavigationSource({ type: 'project', ids: rows.flatMap((row) => (row.id ? [row.id] : [])) });
 
+  const retry = retryFailed(projectsRes);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return (
     <ProjectsCard
       rows={rows}
@@ -109,7 +113,7 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldflowProjectsSet
         <Select value={value.status} onValueChange={(v) => onChange({ ...value, status: v as WeldflowProjectsSettings['status'] })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            {statusValues.map((s) => <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>)}
+            {statusValues.map((s) => <SelectItem key={s} value={s}>{s === 'all' ? f.all : t.weldsuiteHome.cards.projectStatus[s]}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>

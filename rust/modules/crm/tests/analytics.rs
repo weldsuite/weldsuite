@@ -25,7 +25,8 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::permission_keys::{
-    ACTIVITIES_READ, CONTACTS_READ, LEADS_READ, OPPORTUNITIES_READ,
+    ACTIVITIES_READ, ACTIVITIES_SCOPE_ALL, CONTACTS_READ, LEADS_READ, LEADS_SCOPE_ALL,
+    OPPORTUNITIES_READ, OPPORTUNITIES_SCOPE_ALL,
 };
 use weldsuite_crm::{CrmServices, CrmState};
 use weldsuite_db::{PgPool, Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
@@ -459,6 +460,179 @@ async fn every_number_matches_the_list_it_counts() {
     assert_eq!(eur(&results[2]["value"]), cents(&in_pipeline));
     assert_eq!(cents(&in_pipeline), 50_000);
     assert!(results[3]["error"].is_object(), "{metrics}");
+}
+
+/// A series' points added up.
+fn series_sum(overview: &Value, metric: &str) -> i64 {
+    overview["data"]["series"]
+        .as_array()
+        .expect("series")
+        .iter()
+        .find(|series| series["metric"] == metric)
+        .unwrap_or_else(|| panic!("no {metric} series in {overview}"))["points"]
+        .as_array()
+        .expect("points")
+        .iter()
+        .map(|point| point["value"]["value"].as_i64().expect("a count"))
+        .sum()
+}
+
+#[tokio::test]
+async fn the_overview_counts_one_owner_when_asked() {
+    let Some(db) = tenant() else { return };
+    let owner = fresh("user_co");
+    let other = fresh("user_co_other");
+    seed(&db, &owner, &other, &fresh("pl_co")).await;
+    let read = [
+        ANALYTICS_READ,
+        OPPORTUNITIES_READ,
+        LEADS_READ,
+        ACTIVITIES_READ,
+        CONTACTS_READ,
+    ];
+    let path = |who: &str| {
+        format!("/api/crm-analytics/overview?range={RANGE}&compare=false&ownerId={who}")
+    };
+
+    // A manager sees everyone, narrowed to the owner asked.
+    let mut all = read.to_vec();
+    all.extend([
+        OPPORTUNITIES_SCOPE_ALL,
+        LEADS_SCOPE_ALL,
+        ACTIVITIES_SCOPE_ALL,
+    ]);
+    let manager = app(db.clone(), &fresh("user_co_mgr"), &all);
+    let (status, own) = get(&manager, &path(&owner)).await;
+    assert_eq!(status, StatusCode::OK, "{own}");
+    assert_eq!(kpi(&own, "crm.deals_won")["value"], 2);
+    assert_eq!(kpi(&own, "crm.new_leads")["value"], 3);
+    assert_eq!(series_sum(&own, "crm.deals_won"), 2);
+    assert_eq!(series_sum(&own, "crm.deals_lost"), 1);
+    let (_, others) = get(&manager, &path(&other)).await;
+    assert_eq!(eur(kpi(&others, "crm.won_value")), 444_400);
+    assert_eq!(series_sum(&others, "crm.deals_lost"), 0);
+
+    // A member with only their own records gets nothing of someone else's.
+    let member = app(db.clone(), &owner, &read);
+    let (status, refused) = get(&member, &path(&other)).await;
+    assert_eq!(status, StatusCode::OK, "{refused}");
+    assert_eq!(kpi(&refused, "crm.deals_won")["value"], 0);
+    assert_eq!(kpi(&refused, "crm.new_leads")["value"], 0);
+}
+
+/// A deal's owner and status, and the stages it went through with the day of
+/// each.
+type Journey<'a> = (&'a str, &'a str, &'a [(usize, &'a str)]);
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // the pipeline, its deals and their log
+async fn stage_conversion_follows_the_audit_log() {
+    let Some(db) = tenant() else { return };
+    let owner = fresh("user_sc");
+    let other = fresh("user_sc_other");
+    let pipeline = fresh("pl_sc");
+    let stages: Vec<String> = (0..4).map(|n| fresh(&format!("stg_sc{n}"))).collect();
+    // Written last to first, so the order can only come from the position.
+    for (position, name) in ["Lead", "Offer", "Won", "Lost"].iter().enumerate().rev() {
+        sqlx::query(
+            "insert into crm_pipeline_stages (id, name, pipeline, position, is_won, is_lost) \
+             values ($1, $2, $3, $4, $2 = 'Won', $2 = 'Lost')",
+        )
+        .bind(&stages[position])
+        .bind(name)
+        .bind(&pipeline)
+        .bind(i32::try_from(position).expect("a position"))
+        .execute(&db)
+        .await
+        .expect("a stage");
+    }
+    let deals: [Journey<'_>; 5] = [
+        (&owner, "won", &[(0, "03-02"), (1, "03-05"), (2, "04-02")]),
+        (&owner, "lost", &[(0, "03-02"), (3, "03-06")]),
+        (&owner, "open", &[(0, "03-04")]),
+        // Created before the range: only its move to Offer counts.
+        (&owner, "open", &[(0, "02-10"), (1, "03-09")]),
+        (&other, "open", &[(0, "03-02"), (1, "03-03")]),
+    ];
+    for (deal_owner, status, path) in deals {
+        let id = fresh("opp_sc");
+        let (last, _) = path.last().expect("a stage");
+        sqlx::query(
+            "insert into crm_opportunities (id, name, customer_id, owner_id, status, stage, \
+                 stage_id, pipeline, amount, currency, created_at) \
+             values ($1, 'Stage conversion test', 'co_crm_analytics', $2, $3, $4, $4, $5, 100, \
+                 'EUR', ('2026-' || $6 || ' 12:00')::timestamp)",
+        )
+        .bind(&id)
+        .bind(deal_owner)
+        .bind(status)
+        .bind(&stages[*last])
+        .bind(&pipeline)
+        .bind(path[0].1)
+        .execute(&db)
+        .await
+        .expect("a deal");
+        for (index, (stage, day)) in path.iter().enumerate() {
+            sqlx::query(
+                "insert into audit_logs (id, entity_type, entity_id, action, description, data, \
+                     created_at) \
+                 values ($1, 'opportunity', $2, $3, 'test', jsonb_build_object('stageId', $4::text), \
+                     ('2026-' || $5 || ' 12:00')::timestamp)",
+            )
+            .bind(fresh("aud_sc"))
+            .bind(&id)
+            .bind(if index == 0 { "created" } else { "stage_changed" })
+            .bind(&stages[*stage])
+            .bind(day)
+            .execute(&db)
+            .await
+            .expect("a log row");
+        }
+    }
+    let member = app(db.clone(), &owner, &[ANALYTICS_READ, OPPORTUNITIES_READ]);
+    let (status, overview) = get(
+        &member,
+        &format!("/api/crm-analytics/overview?range={RANGE}&compare=false"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{overview}");
+    let by_stage = overview["data"]["breakdowns"]
+        .as_array()
+        .expect("breakdowns")
+        .iter()
+        .find(|b| b["metric"] == "crm.stage_conversion")
+        .expect("stage conversion");
+    let rows: Vec<(&str, i64, i64)> = by_stage["rows"]
+        .as_array()
+        .expect("rows")
+        .iter()
+        .map(|row| {
+            let part = |key: &str| row["value"][key].as_i64().expect("a count");
+            (
+                row["label"].as_str().expect("a label"),
+                part("numerator"),
+                part("denominator"),
+            )
+        })
+        .collect();
+    // In pipeline order; the won and lost stages are where deals end.
+    assert_eq!(rows, [("Lead", 1, 3), ("Offer", 1, 2)], "{by_stage}");
+
+    // One row asked: the first stage, the rest together.
+    let (_, metrics) = post(
+        &member,
+        "/api/crm-analytics/metrics",
+        &json!({
+            "range": RANGE,
+            "compare": false,
+            "metrics": [{ "id": "crm.stage_conversion", "groupBy": "stage", "limit": 1 }],
+        }),
+    )
+    .await;
+    let result = &metrics["data"]["results"][0];
+    assert_eq!(result["value"]["denominator"], 5, "{metrics}");
+    assert_eq!(result["breakdown"]["rows"][0]["label"], "Lead");
+    assert_eq!(result["breakdown"]["other"]["denominator"], 2);
 }
 
 #[tokio::test]

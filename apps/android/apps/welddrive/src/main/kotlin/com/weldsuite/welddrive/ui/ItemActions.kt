@@ -302,6 +302,7 @@ private fun NewFolderDialog(drive: Drive, parentId: String?, onClose: () -> Unit
     ) { name ->
         problemOf(drive.context, R.string.welddrive_rename_folder_name_taken, R.string.welddrive_add_folder_failed) {
             drive.repository.createFolder(name, parentId)
+            if (parentId == null) drive.go.myDrive()
         }
     }
 }

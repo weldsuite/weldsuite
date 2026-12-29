@@ -38,6 +38,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNowLocalized as formatDistanceToNow } from '@/lib/i18n/date-locale';
 import { messagesApi } from '@/app/weldflow/lib/api-client';
+import { useMemberNames } from '@/hooks/queries/use-flow-portfolio-queries';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 
 interface ProjectMessage {
@@ -78,6 +79,14 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { canWrite } = useProjectPermissions();
+  // A message carries only its author's id.
+  const { nameOf, pictureOf } = useMemberNames();
+  const senderOf = (message: ProjectMessage): ProjectMessage['sender'] => {
+    const id = message.senderId;
+    if (message.sender?.name || !id) return message.sender;
+    const name = nameOf(id);
+    return { name: name === id ? undefined : name, avatar: pictureOf(id) };
+  };
 
   // Live message sync: useRealtimeSync invalidates ['projects'] — no parallel
   // useProjectMessageEvents bridge (Phase 9 stub cleanup).
@@ -154,6 +163,8 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
       const result = await messagesApi.delete(projectId, messageId);
       if (result.success) {
         setMessages(messages.filter(msg => msg.id !== messageId));
+      } else {
+        toast.error(result.error);
       }
     } catch (err) {
       console.error('Failed to delete message:', err);
@@ -167,7 +178,7 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
 
   const filteredMessages = messages.filter(msg =>
     msg.message.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (msg.sender?.name || '').toLowerCase().includes(searchQuery.toLowerCase())
+    (senderOf(msg)?.name || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   if (error) {
@@ -181,87 +192,15 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
     );
   }
 
-  if (!initialMessages || initialMessages.length === 0) {
-    return (
-      <div className="flex h-[calc(100vh-12rem)] gap-4">
-        {/* Main Chat Area */}
-        <div className="flex-1 flex flex-col">
-          {/* Header */}
-          <Card className="mb-4">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <MessageCircle className="h-5 w-5 text-muted-foreground" />
-                  <div>
-                    <h2 className="font-semibold">{t.projects.messages.projectChat}</h2>
-                    <p className="text-xs text-muted-foreground">{t.projects.messages.messagesCount.replace('{n}', '0')}</p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Empty State */}
-          <Card className="flex-1 flex flex-col">
-            <div className="flex-1 flex items-center justify-center">
-              <div className="text-center">
-                <MessageCircle className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500">{t.projects.messages.noMessagesYet}</p>
-                <p className="text-sm text-gray-400 mt-1">
-                  {t.projects.messages.beFirstToSend}
-                </p>
-              </div>
-            </div>
-
-            {/* Message Input - only show for users with write permission */}
-            {canWrite && (
-              <div className="border-t p-4">
-                <div className="flex items-end gap-2">
-                  <div className="flex-1 space-y-2">
-                    <Textarea
-                      placeholder={t.projects.messages.typeMessagePlaceholder}
-                      value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
-                      onKeyDown={handleKeyPress}
-                      className="min-h-[80px] resize-none"
-                    />
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm">
-                        <Paperclip className="h-4 w-4 mr-0.5" />
-                        {t.projects.messages.attachBtn}
-                      </Button>
-                      <Button variant="ghost" size="sm">
-                        <Smile className="h-4 w-4 mr-0.5" />
-                        {t.projects.messages.emojiBtn}
-                      </Button>
-                    </div>
-                  </div>
-                  <Button onClick={handleSendMessage} className="h-10" disabled={isSending}>
-                    {isSending ? (
-                      <Loader2 className="h-4 w-4 mr-0.5 animate-spin" />
-                    ) : (
-                      <Send className="h-4 w-4 mr-0.5" />
-                    )}
-                    {t.projects.messages.sendBtn}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex h-[calc(100vh-12rem)] gap-4">
+    <div className="flex h-full min-h-0 gap-4 px-3 py-4 md:px-4">
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
         <Card className="mb-4">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <MessageCircle className="h-5 w-5 text-muted-foreground" />
                 <div>
                   <h2 className="font-semibold">{t.projects.messages.projectChat}</h2>
@@ -270,14 +209,14 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="relative">
+              <div className="flex items-center gap-2 max-md:w-full">
+                <div className="relative max-md:flex-1">
                   <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder={t.projects.messages.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-8 h-8 w-64"
+                    className="pl-8 h-8 w-full md:w-64"
                   />
                 </div>
                 <FilterButton>{t.projects.messages.filterBtn}</FilterButton>
@@ -287,13 +226,23 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
         </Card>
 
         {/* Messages */}
-        <Card className="flex-1 flex flex-col">
-          <ScrollArea className="flex-1 p-4">
+        <Card className="flex min-h-0 flex-1 flex-col">
+          {messages.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center p-4 text-center">
+              <div>
+                <MessageCircle className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
+                <p className="text-muted-foreground">{t.projects.messages.noMessagesYet}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t.projects.messages.beFirstToSend}</p>
+              </div>
+            </div>
+          ) : (
+          <ScrollArea className="min-h-0 flex-1 p-4">
             <div className="space-y-4">
               {filteredMessages.map((message) => (
                 <MessageBubble
                   key={message.id}
                   message={message}
+                  sender={senderOf(message)}
                   onReact={(emoji) => handleAddReaction(message.id, emoji)}
                   onDelete={() => handleDeleteMessage(message.id)}
                   onToggleClientVisible={() => handleToggleClientVisible(message)}
@@ -304,12 +253,12 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
               <div ref={messagesEndRef} />
             </div>
           </ScrollArea>
+          )}
 
           {/* Message Input - only show for users with write permission */}
           {canWrite && (
             <div className="border-t p-4">
-              <div className="flex items-end gap-2">
-                <div className="flex-1 space-y-2">
+              <div className="space-y-2">
                   <Textarea
                     placeholder={t.projects.messages.typeMessagePlaceholder}
                     value={messageInput}
@@ -330,9 +279,7 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
                       <AtSign className="h-4 w-4 mr-0.5" />
                       {t.projects.messages.mentionBtn}
                     </Button>
-                  </div>
-                </div>
-                <Button onClick={handleSendMessage} className="h-10" disabled={isSending}>
+                <Button onClick={handleSendMessage} size="sm" className="ml-auto" disabled={isSending}>
                   {isSending ? (
                     <Loader2 className="h-4 w-4 mr-0.5 animate-spin" />
                   ) : (
@@ -340,6 +287,7 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
                   )}
                   {t.projects.messages.sendBtn}
                 </Button>
+                  </div>
               </div>
             </div>
           )}
@@ -352,12 +300,14 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
 // Message Bubble Component
 function MessageBubble({
   message,
+  sender,
   onReact,
   onDelete,
   onToggleClientVisible,
   canWrite,
 }: Readonly<{
   message: ProjectMessage;
+  sender: ProjectMessage['sender'];
   onReact: (emoji: string) => void;
   onDelete: () => void;
   onToggleClientVisible: () => void;
@@ -365,7 +315,6 @@ function MessageBubble({
   canWrite: boolean;
 }>) {
   const { t } = useI18n();
-  const sender = message.sender;
 
   return (
     <div className="group flex gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors">

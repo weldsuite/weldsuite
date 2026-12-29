@@ -5,9 +5,9 @@ import { useProjectDelivery } from '@/hooks/queries/use-flow-agile-queries';
 import { activeSubNavId, SubNavSwitch, type SubNavItem } from '@/app/weldflow/components/sub-nav';
 
 /**
- * Sprints or Custom reports, first in the toolbar of both Analytics pages. Only
- * a project that plans in sprints has the Sprints page; for the others there is
- * no switch.
+ * Sprints, Flow or Custom reports, first in the toolbar of every Analytics
+ * page. Sprints is there for a project that plans in sprints, Flow for one that
+ * works with item types (Scrum, Kanban, Hybrid); the others have no switch.
  */
 export function AnalyticsViewSwitch({ projectId }: Readonly<{ projectId: string }>) {
   const { t } = useI18n();
@@ -16,12 +16,13 @@ export function AnalyticsViewSwitch({ projectId }: Readonly<{ projectId: string 
   const basePath = `/weldflow/project/${projectId}/analytics`;
   const items = useMemo<SubNavItem[]>(
     () => [
-      { id: 'sprints', label: t.flowAgile.views.sprints, path: '/sprints' },
+      ...(delivery.usesSprints ? [{ id: 'sprints', label: t.flowAgile.views.sprints, path: '/sprints' }] : []),
+      { id: 'flow', label: t.flowAgile.views.flow, path: '/flow' },
       { id: 'custom', label: t.flowAgile.views.customReports, path: '' },
     ],
-    [t],
+    [t, delivery.usesSprints],
   );
-  if (!delivery.usesSprints) return null;
+  if (!delivery.usesItemTypes) return null;
   return (
     <SubNavSwitch
       label={t.flowAgileSprints.analytics.switchLabel}

@@ -93,6 +93,34 @@ where
                 .patch(update_reminders)
                 .route_layer(need("accounts:update")),
         )
+        // The Dutch small-business scheme: its dates and limit, and the year's
+        // turnover against it. The invoice form reads it too.
+        .route(
+            "/kor",
+            get(read_kor).route_layer(gate.require(["accounts:read", "invoices:read"])),
+        )
+        .route(
+            "/kor",
+            axum::routing::put(update_kor)
+                .patch(update_kor)
+                .route_layer(need("accounts:update")),
+        )
+        // The One-Stop Shop: registered or not, the EU sales against the
+        // threshold, and the VAT rates of a customer's country.
+        .route(
+            "/eu-kor",
+            get(read_eu_kor).route_layer(gate.require(["accounts:read", "invoices:read"])),
+        )
+        .route(
+            "/eu-kor",
+            axum::routing::put(update_eu_kor)
+                .patch(update_eu_kor)
+                .route_layer(gate.require(["accounts:update"])),
+        )
+        .route(
+            "/oss",
+            get(read_oss).route_layer(gate.require(["accounts:read", "invoices:read"])),
+        )
         .route("/inbox", post(inbox).route_layer(need("accounts:update")))
         .route(
             "/seed-workflows",
@@ -698,6 +726,227 @@ async fn update_reminders(
         }
         .await,
         "Failed to update the reminder settings",
+    )
+}
+
+// ── GET|PUT|PATCH /kor ──────────────────────────────────────────────────────
+
+/// Where the entity stands on `?date=` (today without it), the invoice
+/// `?exceptInvoiceId=` left out.
+/// The day a status is asked for: `?date=`, else today.
+fn asked_day<'a>(date: Option<&'a str>, today: &'a str) -> Result<&'a str, Refusal> {
+    match date.filter(|d| !d.is_empty()) {
+        Some(day) if weldsuite_books_domain::dates::is_iso_date(day) => Ok(day),
+        Some(_) => Err(Refusal::bad_request("date must be a date (YYYY-MM-DD)")),
+        None => Ok(today.get(..10).unwrap_or_default()),
+    }
+}
+
+/// `?date=&exceptInvoiceId=&country=`: where the entity stands with the
+/// One-Stop Shop, and with a `country` its VAT rates (`rates`), when a line
+/// can take them: another EU country, and a registration on the date.
+async fn read_oss(caller: Caller) -> Response {
+    use weldsuite_books_domain::oss;
+    use weldsuite_books_domain::tax::eu_vat::rates::territory;
+    reply(
+        async {
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let query = caller.query();
+            let today = now();
+            let day = asked_day(query.get("date"), &today)?;
+            let entity =
+                weldsuite_books_domain::document_posting::load_entity(&caller.db, &entity_id)
+                    .await
+                    .map_err(|error| Refusal::Internal(error.to_string()))?;
+            let except = query.get("exceptInvoiceId").filter(|id| !id.is_empty());
+            let mut answer = oss::status(&caller.db, &entity, day, except).await?;
+            let own = entity["jurisdictionCode"].as_str().unwrap_or_default();
+            let rates = query
+                .get("country")
+                .filter(|c| answer["registered"] == true && territory(c) != own)
+                .map_or_else(Vec::new, |country| oss::rate_options(country, day));
+            answer["rates"] = json!(rates);
+            Ok(ok(answer))
+        }
+        .await,
+        "Failed to fetch the One-Stop Shop status",
+    )
+}
+
+async fn kor_answer(caller: &Caller, entity_id: &str) -> Reply {
+    let query = caller.query();
+    let today = now();
+    let day = asked_day(query.get("date"), &today)?;
+    let entity = weldsuite_books_domain::document_posting::load_entity(&caller.db, entity_id)
+        .await
+        .map_err(|error| Refusal::Internal(error.to_string()))?;
+    let except = query.get("exceptInvoiceId").filter(|id| !id.is_empty());
+    Ok(ok(weldsuite_books_domain::kor::status(
+        &caller.db, &entity, day, except,
+    )
+    .await?))
+}
+
+async fn read_kor(caller: Caller) -> Response {
+    reply(
+        async {
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to fetch the KOR settings",
+    )
+}
+
+/// `{ enabled?, startDate?, endDate?, turnoverLimit? }`: what is not named
+/// stays, `null` clears it.
+async fn update_kor(
+    caller: Caller,
+    State(state): State<BooksState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    use weldsuite_books_domain::kor;
+    reply(
+        async {
+            let body = weldsuite_books_domain::http::json_of(&headers, &body)?;
+            let patch = body
+                .as_object()
+                .ok_or_else(|| Refusal::bad_request("The body must be an object"))?;
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let (settings, nl) = entity_settings_row(&caller, &entity_id).await?;
+            if !nl {
+                return Err(Refusal::bad_request("The KOR is for Dutch companies only"));
+            }
+            let before = kor::KorSettings::of(settings.as_ref());
+            let next = kor::merged(settings.as_ref(), patch).map_err(Refusal::bad_request)?;
+            weldsuite_books_domain::differences::store(&caller.db, &entity_id, &next).await?;
+            let after = kor::KorSettings::of(Some(&next));
+            let mut changes = Map::new();
+            if before != after {
+                changes.insert("kor".to_owned(), change(before.to_json(), after.to_json()));
+            }
+            write_accounting_audit(
+                &caller,
+                &caller.db,
+                AuditInput {
+                    accounting_entity_id: Some(&entity_id),
+                    entity_type: "accounting_settings",
+                    entity_id: &entity_id,
+                    action: "updated",
+                    changes: Some(changes),
+                },
+            )
+            .await;
+            caller.publish(
+                &state,
+                ACCOUNTING_SETTINGS_UPDATED,
+                &entity_id,
+                json!({ "entityId": entity_id, "kor": after.to_json() }),
+            );
+            kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to update the KOR settings",
+    )
+}
+
+// ── GET|PUT|PATCH /eu-kor ───────────────────────────────────────────────────
+
+async fn eu_kor_answer(caller: &Caller, entity_id: &str) -> Reply {
+    let query = caller.query();
+    let today = now();
+    let day = asked_day(query.get("date"), &today)?;
+    let entity = weldsuite_books_domain::document_posting::load_entity(&caller.db, entity_id)
+        .await
+        .map_err(|error| Refusal::Internal(error.to_string()))?;
+    Ok(ok(weldsuite_books_domain::eu_kor::status(
+        &caller.db, &entity, day,
+    )
+    .await?))
+}
+
+/// The small-business scheme in other EU countries on `?date=` (today without
+/// it): its settings, and the year's turnover per country against the limits.
+async fn read_eu_kor(caller: Caller) -> Response {
+    reply(
+        async {
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            eu_kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to fetch the EU-KOR settings",
+    )
+}
+
+/// `{ startDate?, endDate?, countries?: [{ country, limit }] }`: what is not
+/// named stays, `null` clears a date.
+async fn update_eu_kor(
+    caller: Caller,
+    State(state): State<BooksState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    use weldsuite_books_domain::eu_kor::EuKorSettings;
+    reply(
+        async {
+            let body = weldsuite_books_domain::http::json_of(&headers, &body)?;
+            let patch = body
+                .as_object()
+                .ok_or_else(|| Refusal::bad_request("The body must be an object"))?;
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let (settings, nl) = entity_settings_row(&caller, &entity_id).await?;
+            if !nl {
+                return Err(Refusal::bad_request(
+                    "The EU-KOR is for Dutch companies only",
+                ));
+            }
+            let before = EuKorSettings::of(settings.as_ref());
+            let after = before
+                .clone()
+                .changed(patch, "NL")
+                .map_err(Refusal::bad_request)?;
+            if before != after {
+                let next = after.stored_in(settings.as_ref());
+                weldsuite_books_domain::differences::store(&caller.db, &entity_id, &next).await?;
+                let mut changes = Map::new();
+                changes.insert(
+                    "euKor".to_owned(),
+                    change(before.to_json(), after.to_json()),
+                );
+                write_accounting_audit(
+                    &caller,
+                    &caller.db,
+                    AuditInput {
+                        accounting_entity_id: Some(&entity_id),
+                        entity_type: "accounting_settings",
+                        entity_id: &entity_id,
+                        action: "updated",
+                        changes: Some(changes),
+                    },
+                )
+                .await;
+                caller.publish(
+                    &state,
+                    ACCOUNTING_SETTINGS_UPDATED,
+                    &entity_id,
+                    json!({ "entityId": entity_id, "euKor": after.to_json() }),
+                );
+            }
+            eu_kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to update the EU-KOR settings",
     )
 }
 

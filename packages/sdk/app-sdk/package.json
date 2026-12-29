@@ -1,6 +1,6 @@
 {
   "name": "@weldsuite/app-sdk",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "SDK for building WeldSuite apps — iframe bridge, workspace-scoped API client, React bindings, and suite UI kit",
   "private": false,
   "type": "module",
@@ -66,6 +66,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitest/coverage-v8": "^4.1.12",
+    "jsdom": "^25.0.1",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

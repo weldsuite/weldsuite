@@ -1,8 +1,10 @@
+import { formatDateTimeNow } from '@/lib/i18n/date-time';
 import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  UserPlus,
   X,
   Mail,
   Shield,
@@ -37,6 +39,7 @@ import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { DrawerFieldSettings } from '@weldsuite/ui/components/drawer-field-settings';
 import { useDrawerFieldVisibility } from '@/hooks/use-drawer-field-visibility';
 import { cn } from '@/lib/utils';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { toast } from 'sonner';
 import { useNavigate } from '@tanstack/react-router';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -66,8 +69,6 @@ import { WorkingHoursEditor, DEFAULT_HOURS } from '@/components/working-hours/wo
 import { MemberAppPermissions } from '@/components/settings/member-app-permissions';
 import { useComposeSafe } from '@/contexts/compose-context';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
-import { ActivitySection } from '@/components/customer-detail/sections/activity-section';
-import type { Customer } from '@/components/customer-detail/types';
 import type { TeamMember } from '@/components/settings/team-section';
 import type { MemberAppAssignment } from '@/lib/api/types/rbac.types';
 import { StatusDot, type PresenceStatus } from '@weldsuite/ui/components/status-dot';
@@ -75,7 +76,7 @@ import { usePresence } from '@/contexts/presence-context';
 import { useWeldChatCall } from '@/contexts/weldchat-call-context';
 import { useMemberProfile } from '@/hooks/queries/use-team-queries';
 import { OverviewTab as MemberOverviewTab } from '@/components/team-member-panel/tabs/overview-tab';
-import { getRoleLabel } from '@/components/team-member-panel/role-label';
+import { getRoleLabel, memberRoleValue } from '@/components/team-member-panel/role-label';
 import { CommonTab as MemberCommonTab } from '@/components/team-member-panel/tabs/common-tab';
 import { ActivityTab as MemberActivityTab } from '@/components/team-member-panel/tabs/activity-tab';
 import { useAuth } from '@/lib/auth';
@@ -98,7 +99,6 @@ export interface TeamMemberDetail {
   joinedAt: Date | string;
   auth0Id?: string | null;
   userId?: string | null;
-  workspaces?: Array<{ id: string; name: string; slug: string }>;
   allocationPercentage?: number;
   hoursPerWeek?: string | null;
   isActive?: boolean;
@@ -127,7 +127,6 @@ export function fromTeamMember(member: TeamMember): TeamMemberDetail {
     joinedAt: member.createdAt,
     auth0Id: member.auth0Id,
     userId: member.userId,
-    workspaces: member.workspaces,
     hoursPerWeek: member.hoursPerWeek,
     memberType: member.memberType,
   };
@@ -199,6 +198,9 @@ const getBaseTabItems = (t: Translate): PageTab[] => [
 ];
 
 const getActivityTabItem = (t: Translate): PageTab => ({ id: 'activity', label: t('projects.memberDetails.tabs.activity'), icon: SquareActivity });
+
+/** Private people set a member's role; roles per app and working hours are for companies. */
+const BUSINESS_TABS: ReadonlySet<string> = new Set(['permissions', 'working-hours']);
 
 const getExpandedTabItems = (t: Translate): PageTab[] => [
   { id: 'overview', label: t('projects.memberDetails.tabs.details'), icon: LayoutDashboard },
@@ -577,6 +579,7 @@ export function TeamMemberDetailsPanel({
 
   // Settings-specific React Query hooks — disabled when not in settings context
   const isSettings = context === 'settings';
+  const { isPersonal } = usePersonalWorkspace();
   const { data: memberAppsData } = useMemberApps(member?.id || '', isOpen && !!member && isSettings);
   const { data: memberPermsData } = useMemberPermissions(member?.id || '', isOpen && !!member && isSettings);
   const { data: workspaceRolesData } = useWorkspaceRoles(isOpen && isSettings);
@@ -585,7 +588,7 @@ export function TeamMemberDetailsPanel({
   const toggleAppMutation = useToggleMemberApp();
 
   const memberApps = isSettings ? ((memberAppsData?.data as MemberAppAssignment[]) ?? []) : [];
-  const workspaceRoles = workspaceRolesData?.data ?? [];
+  const workspaceRoles = workspaceRolesData?.data ?? NO_ROLES;
   const updatingRole = isSettings ? updateRoleMutation.isPending : false;
   const rolePermissions = memberPermsData?.data?.rolePermissions ?? [];
   const memberOverrides = memberPermsData?.data?.memberOverrides ?? [];
@@ -593,9 +596,9 @@ export function TeamMemberDetailsPanel({
   // Sync local role when member data updates
   useEffect(() => {
     if (member) {
-      setLocalRole(member.roleId || member.role || 'MEMBER');
+      setLocalRole(memberRoleValue(member, workspaceRoles));
     }
-  }, [member]);
+  }, [member, workspaceRoles]);
 
   // Reset expanded state only when switching to a different member
   const memberIdRef = useRef(member?.id);
@@ -751,29 +754,11 @@ export function TeamMemberDetailsPanel({
     return null;
   }
 
-  const memberAsCustomer = {
-    type: 'b2b' as const,
-    companyName: member.name || t('projects.memberDetails.unknown'),
-    name: member.name || t('projects.memberDetails.unknown'),
-    firstName: member.name?.split(' ')[0] || '',
-    lastName: member.name?.split(' ').slice(1).join(' ') || '',
-    email: member.email,
-    phone: '',
-    description: '',
-    website: '',
-    tags: [],
-    industry: '',
-    billingAddress: {},
-    createdAt: member.joinedAt,
-    id: member.id,
-  };
-
   const panelContent = (
     <>
       {renderExpanded ? (
         <ExpandedMemberContent
           member={member}
-          memberAsCustomer={memberAsCustomer}
           isPending={isPending}
           isOwner={isOwner}
           localRole={localRole}
@@ -865,7 +850,7 @@ export function TeamMemberDetailsPanel({
               t,
               hideMessages,
               canViewActivity: viewerIsWorkspaceAdmin,
-              showPermissions: isSettings,
+              showPermissions: isSettings && !isPersonal,
             });
             const visibleTabs = allTabs.filter((tab) => isCollapsedTabVisible(tab.id));
             const fallbackTab = (visibleTabs[0]?.id ?? 'profile') as MemberTab;
@@ -998,7 +983,6 @@ function getPanelStyle({
 
 function ExpandedMemberContent({
   member,
-  memberAsCustomer,
   isPending,
   isOwner,
   localRole,
@@ -1026,7 +1010,6 @@ function ExpandedMemberContent({
   onChatResizePointerDown,
 }: Readonly<{
   member: TeamMemberDetail;
-  memberAsCustomer: unknown;
   isPending: boolean;
   isOwner: boolean;
   localRole: string;
@@ -1055,6 +1038,7 @@ function ExpandedMemberContent({
   chatPanelWidth: number;
   onChatResizePointerDown: (e: React.PointerEvent) => void;
 }>) {
+  const { isPersonal } = usePersonalWorkspace();
   const t = useTranslations();
   return (
     <>
@@ -1132,7 +1116,7 @@ function ExpandedMemberContent({
       {/* Tabs (full width, above content + chat) */}
       <div className="relative z-10">
         <PageTabs
-          tabs={getExpandedTabItems(t)}
+          tabs={getExpandedTabItems(t).filter((tab) => !isPersonal || !BUSINESS_TABS.has(tab.id))}
           activeTab={activeTab}
           onTabChange={onTabChange}
           innerClassName="px-4 pt-1"
@@ -1181,21 +1165,7 @@ function ExpandedMemberContent({
             {activeTab === 'activity' && (
               <div className="px-4 py-10">
                 <div className="w-[848px] max-w-full mx-auto">
-                  <ActivitySection
-                    customer={memberAsCustomer as Customer}
-                    activities={[
-                      {
-                        id: `${member.id}-created`,
-                        type: 'customer_created',
-                        subject: isPending ? t('projects.memberDetails.activity.invitationSent') : t('projects.memberDetails.activity.joinedWorkspace'),
-                        assignedToId: '',
-                        status: 'completed',
-                        createdAt: typeof member.joinedAt === 'string' ? member.joinedAt : new Date(member.joinedAt).toISOString(),
-                        updatedAt: typeof member.joinedAt === 'string' ? member.joinedAt : new Date(member.joinedAt).toISOString(),
-                      },
-                    ]}
-                    totalCount={1}
-                  />
+                  <MemberActivity member={member} isPending={isPending} />
                 </div>
               </div>
             )}
@@ -1365,6 +1335,28 @@ interface WorkspaceRoleOption {
 }
 
 const NO_KEYS: string[] = [];
+const NO_ROLES: WorkspaceRoleOption[] = [];
+
+/** What is known of a member's own history here: when they joined, or were invited. */
+function MemberActivity({ member, isPending }: Readonly<{ member: TeamMemberDetail; isPending: boolean }>) {
+  const t = useTranslations();
+  const joinedAt = new Date(member.joinedAt);
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+        <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[13px] leading-6 text-foreground">
+          {isPending ? t('projects.memberDetails.activity.invitationSent') : t('projects.memberDetails.activity.joinedWorkspace')}
+        </p>
+        <time dateTime={joinedAt.toISOString()} className="text-xs text-muted-foreground">
+          {formatDateTimeNow(joinedAt)}
+        </time>
+      </div>
+    </div>
+  );
+}
 
 function PermissionsContent({
   member,
@@ -1401,6 +1393,11 @@ function PermissionsContent({
 }>) {
   const t = useTranslations();
   const activeRole = isOwner ? 'OWNER' : localRole;
+  // The role's own name, as the picker above shows it.
+  const activeCard = ROLE_CARDS.find((r) => r.value === activeRole);
+  const activeRoleLabel = activeCard
+    ? t(`projects.memberDetails.roles.${activeCard.labelKey}.label`)
+    : (workspaceRoles.find((r) => r.id === activeRole)?.name ?? getRoleLabel(activeRole));
   // Denies and the role's effective grants (system tiers included) come from
   // the same cached breakdown the panel already loaded.
   const { data: memberPermsData } = useMemberPermissions(member.id, context === 'settings');
@@ -1610,7 +1607,7 @@ function PermissionsContent({
             memberOverrides={memberOverrides}
             memberDenies={memberDenies}
             installedAppCodes={installedAppCodes}
-            roleLabel={getRoleLabel(activeRole)}
+            roleLabel={activeRoleLabel}
             canManage={canManageMembers}
             onSave={handleSaveOverrides}
           />

@@ -29,9 +29,23 @@ const ARROWS: Record<string, 'left' | 'right' | 'up' | 'down'> = { ArrowLeft: 'l
 export function handleKey(ctl: SlidesController, e: KeyEvent, hooks: KeyHooks): boolean {
   const native = 'nativeEvent' in e ? e.nativeEvent : e;
   if (native.isComposing) return false;
-  const key = e.key;
-  const lower = key.length === 1 ? key.toLowerCase() : key;
+  const lower = lowerKey(e);
+  if (handleDeckKey(ctl, e, hooks)) return true;
+  if (ctl.editing) return editingKey(ctl, e, lower);
+  if (mod(e) && lower === 'a') {
+    ctl.selectAllElements();
+    return true;
+  }
+  if (ctl.readOnly) return navigationKey(ctl, e);
+  return elementKey(ctl, e, lower) || navigationKey(ctl, e);
+}
 
+const lowerKey = (e: KeyEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+
+/** The keys for the whole deck, which work on the slide and in the slide list: presenting, find, the shortcuts list. */
+export function handleDeckKey(ctl: SlidesController, e: KeyEvent, hooks: KeyHooks): boolean {
+  const key = e.key;
+  const lower = lowerKey(e);
   // Deck-wide keys work in a read-only deck as well.
   if (key === 'F5') {
     hooks.present(!e.shiftKey);
@@ -52,15 +66,7 @@ export function handleKey(ctl: SlidesController, e: KeyEvent, hooks: KeyHooks): 
     return true;
   }
   // Saving is automatic; keep the browser's save dialog away.
-  if (mod(e) && lower === 's') return true;
-
-  if (ctl.editing) return editingKey(ctl, e, lower);
-  if (mod(e) && lower === 'a') {
-    ctl.selectAllElements();
-    return true;
-  }
-  if (ctl.readOnly) return navigationKey(ctl, e);
-  return elementKey(ctl, e, lower) || navigationKey(ctl, e);
+  return mod(e) && lower === 's';
 }
 
 function step(ctl: SlidesController, dir: 1 | -1): boolean {

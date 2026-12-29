@@ -45,6 +45,6 @@ export const weldcalendarUpcomingWidget = listWidget({
         meta: e.allDay ? shortDate(e.startTime) : shortDateTime(e.startTime),
         href: e.id ? `/weldcalendar?date=${localDay(e.startTime)}&eventId=${e.id}` : `/weldcalendar?date=${localDay(e.startTime)}`,
       }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

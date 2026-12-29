@@ -535,7 +535,7 @@ pub(crate) const TASKS: Table = Table {
         Column { prop: "sourceId", name: "source_id", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "customFields", name: "custom_fields", kind: Kind::Json, default_fn: false, on_update: false },
     ],
-    omitted: &["epic_id"],
+    omitted: &["epic_id", "release_id"],
     soft_delete: true,
 };
 
@@ -1467,7 +1467,7 @@ pub(crate) const INVOICES: Table = Table {
         Column { prop: "journalEntryId", name: "journal_entry_id", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "createdBy", name: "created_by", kind: Kind::Text, default_fn: false, on_update: false },
     ],
-    omitted: &["quote_id", "reminder_level", "last_reminded_at", "reminders_paused"],
+    omitted: &["quote_id", "opportunity_id", "reminder_level", "last_reminded_at", "reminders_paused"],
     soft_delete: true,
 };
 

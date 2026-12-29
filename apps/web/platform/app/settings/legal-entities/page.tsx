@@ -4,12 +4,11 @@
  */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { Lock, Plus } from 'lucide-react';
 import type { LegalEntity } from '@weldsuite/app-api-client/schemas/legal-entities';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { DashboardPage } from '@weldsuite/ui/components/page-layout';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -27,7 +26,7 @@ import { SettingsTableBodySkeleton } from '@/app/settings/skeletons';
 export default function LegalEntitiesSettingsPage() {
   const { t } = useI18n();
   const tl = t.settings.legalEntities;
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const canRead = useCan('legal_entities:read');
   const canCreate = useCan('legal_entities:create');
   // The Status filter: none (or "is Active") lists the active entities, "is
@@ -71,7 +70,7 @@ export default function LegalEntitiesSettingsPage() {
     {
       id: 'name',
       header: tl.columns.name,
-      width: 'min-w-[200px] flex-1',
+      width: 'min-w-[160px] flex-1',
       cell: (entity) => (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="min-w-0">
@@ -97,6 +96,8 @@ export default function LegalEntitiesSettingsPage() {
       id: 'legalForm',
       header: tl.columns.legalForm,
       width: 'w-[180px]',
+      // Narrow tables (a phone) keep the name and the country; the rest is on the entity's page.
+      className: 'hidden @xl:flex',
       cell: (entity) => (
         <span className="truncate text-sm">{entity.entityType ? legalFormLabel(entity.entityType) : '-'}</span>
       ),
@@ -105,18 +106,20 @@ export default function LegalEntitiesSettingsPage() {
       id: 'country',
       header: tl.columns.country,
       width: 'w-[80px]',
-      accessor: (entity) => entity.jurisdictionCode,
+      cell: (entity) => <span className="text-sm">{entity.jurisdictionCode}</span>,
     },
     {
       id: 'currency',
       header: tl.columns.currency,
       width: 'w-[80px]',
-      accessor: (entity) => entity.baseCurrency,
+      className: 'hidden @lg:flex',
+      cell: (entity) => <span className="text-sm">{entity.baseCurrency}</span>,
     },
     {
       id: 'usedBy',
       header: tl.columns.usedBy,
       width: 'w-[180px]',
+      className: 'hidden @xl:flex',
       cell: (entity) => (
         <div className="flex flex-wrap gap-1">
           {entity.enabledApps.map((app) => (
@@ -146,7 +149,7 @@ export default function LegalEntitiesSettingsPage() {
         data={rows}
         // Framed like the other settings lists, and kept as a table (frame and
         // column headers) with one line inside when there is nothing to list.
-        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        className="@container overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(entity) => entity.id}
         rowLabel={(entity) => entity.name}
         onRowClick={(entity) => navigate({ to: '/settings/legal-entities/$id', params: { id: entity.id } })}
@@ -157,11 +160,11 @@ export default function LegalEntitiesSettingsPage() {
   }
 
   return (
-    <DashboardPage
-      title={tl.title}
-      description={tl.description}
-      className="max-w-5xl"
-    >
+    <div className="min-w-0 space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{tl.title}</h1>
+        <p className="text-muted-foreground">{tl.description}</p>
+      </div>
       {/* Toolbar right above the list, as on the other settings lists: the
           Filter button on the left, the add button on the right. */}
       <div className="space-y-3">
@@ -192,6 +195,6 @@ export default function LegalEntitiesSettingsPage() {
         isFirst={(data ?? []).length === 0 && !includeArchived}
         onCreated={(entity) => navigate({ to: '/settings/legal-entities/$id', params: { id: entity.id } })}
       />
-    </DashboardPage>
+    </div>
   );
 }

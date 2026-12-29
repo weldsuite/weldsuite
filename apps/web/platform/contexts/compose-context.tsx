@@ -1,6 +1,8 @@
 
 import { createContext, useContext, useState, ReactNode, useCallback, useMemo } from 'react';
 import { offerDraftHandoff, type DraftAutosaver } from '@/app/weldmail/lib/draft-autosave';
+import type { ComposeFile } from '@/app/weldmail/lib/compose-file';
+import type { ForwardedOriginal } from '@/app/weldmail/lib/forwarded-original';
 import { isModuleOffered } from '@/lib/edition';
 
 interface ComposeData {
@@ -9,12 +11,18 @@ interface ComposeData {
   body: string;
   cc?: string;
   bcc?: string;
-  attachedFiles?: File[];
+  attachedFiles?: ComposeFile[];
   scheduledTime?: Date | null;
+  /** Days without a reply after which the sender is reminded. */
+  followUpDays?: number | null;
   inReplyTo?: string;
+  /** The message this mail forwards; sending adds it with its files. */
+  forward?: ForwardedOriginal | null;
   accountId?: string;
   /** A group address the mail is sent as (the account must be a member); empty = the account itself. */
   fromAddress?: string | null;
+  /** Runs once the mail is sent or scheduled, wherever it was finished. */
+  onSent?: () => void;
 }
 
 /** A mail put aside as a small button; several can wait next to each other. */
@@ -53,6 +61,7 @@ const defaultComposeData: ComposeData = {
   bcc: '',
   attachedFiles: [],
   scheduledTime: null,
+  followUpDays: null,
 };
 
 const ComposeContext = createContext<ComposeContextType | undefined>(undefined);

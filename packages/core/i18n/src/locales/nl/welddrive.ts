@@ -1,6 +1,6 @@
 export const welddrive = {
   title: 'WeldDrive',
-  description: 'Sla al uw bestanden op één plek op, organiseer en open ze eenvoudig',
+  description: 'Sla al je bestanden op één plek op, organiseer en open ze eenvoudig',
 
   notInstalled: {
     title: 'WeldDrive is niet geïnstalleerd',
@@ -59,6 +59,17 @@ export const welddrive = {
     folders: 'Mappen',
   },
 
+  /** A document opened in the full-screen or project editor that couldn't be read. */
+  documentLoadFailed: 'Dit document kon niet worden geladen. Er is niets aan veranderd. Probeer het zo opnieuw.',
+
+  documentStatus: {
+    saving: 'Opslaan…',
+    saved: 'Opgeslagen',
+    notSaved: 'Niet opgeslagen',
+    saveAgain: 'Opnieuw opslaan',
+    leftUnsaved: 'Je laatste wijzigingen in het document konden niet worden opgeslagen',
+  },
+
   toolbar: {
     back: 'Terug',
     sort: 'Sorteren',
@@ -89,6 +100,10 @@ export const welddrive = {
     newSpreadsheet: 'Nieuw werkblad',
     newDocument: 'Nieuw document',
     newWhiteboard: 'Nieuw whiteboard',
+    path: {
+      label: 'Mappad',
+      more: 'Bovenliggende mappen tonen',
+    },
     openFullScreen: 'Volledig scherm openen',
     untitledDocument: 'Naamloos document',
     emptyTrash: 'Prullenbak leegmaken',
@@ -159,13 +174,13 @@ export const welddrive = {
       noStarredFiles: 'Geen bestanden met ster',
       noStarredDescription: 'Voeg een ster toe aan bestanden om ze hier snel terug te vinden',
       noFilesFound: 'Geen bestanden gevonden',
-      noFilesFoundDescription: 'Er zijn geen bestanden gevonden die overeenkomen met uw filter.',
+      noFilesFoundDescription: 'Er zijn geen bestanden gevonden die overeenkomen met je filter.',
       noItemsInTrash: 'Geen items in prullenbak',
       noItemsInTrashDescription: 'Verwijderde items verschijnen hier.',
       thisFolderIsEmpty: 'Deze map is leeg',
-      viewOnlyFolder: 'U kunt deze map alleen bekijken en er geen bestanden aan toevoegen',
-      nothingShared: 'Nog niets met u gedeeld',
-      nothingSharedDescription: 'Bestanden en mappen die teamgenoten met u delen, verschijnen hier.',
+      viewOnlyFolder: 'Je kunt deze map alleen bekijken en er geen bestanden aan toevoegen',
+      nothingShared: 'Nog niets met jou gedeeld',
+      nothingSharedDescription: 'Bestanden en mappen die teamgenoten met jou delen, verschijnen hier.',
     },
 
     clearSelection: 'Selectie wissen',
@@ -218,7 +233,7 @@ export const welddrive = {
     },
 
     trash: {
-      confirmEmptyTitle: 'Weet u zeker dat u alle items in de prullenbak definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.',
+      confirmEmptyTitle: 'Weet je zeker dat je alle items in de prullenbak definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.',
       deletingSoon: 'Wordt binnenkort verwijderd',
       deletesIn: 'Verwijderd over {days}d',
     },
@@ -386,8 +401,7 @@ export const welddrive = {
   },
 
   share: {
-    title: 'Document delen',
-    titleFolder: 'Map delen',
+    title: '“{name}” delen',
     descriptionFile: 'Voeg teamgenoten toe en kies wat ze met dit bestand mogen doen.',
     descriptionFolder: 'Voeg teamgenoten toe en kies wat ze met deze map en alles erin mogen doen.',
     addPeople: 'Voeg mensen toe op naam of e-mail',
@@ -411,7 +425,7 @@ export const welddrive = {
     removeAccess: 'Toegang intrekken',
     leave: 'Mij verwijderen',
     viaFolder: 'Via {folder}',
-    youSuffix: '(u)',
+    youSuffix: '(je)',
     generalAccess: 'Algemene toegang',
     generalAccessOptions: {
       workspace_edit: 'Iedereen in de workspace kan bewerken',
@@ -424,7 +438,7 @@ export const welddrive = {
       restricted: 'Alleen de eigenaar en de personen die hier zijn toegevoegd, kunnen het openen.',
     },
     restrictedByFolder: 'Een map hierboven beperkt wie dit kan openen, wat hier ook is ingesteld.',
-    moduleFile: 'Dit bestand hoort bij een record in een andere module, die bepaalt wie het kan openen. U kunt de link wel kopiëren.',
+    moduleFile: 'Dit bestand hoort bij een record in een andere module, die bepaalt wie het kan openen. Je kunt de link wel kopiëren.',
     restrictedBadge: 'Beperkt',
     copyLink: 'Link kopiëren',
     export: 'Exporteren',
@@ -464,7 +478,7 @@ export const welddrive = {
     cancel: 'Annuleren',
     expires: 'Verloopt',
     expiresHint: 'De link werkt niet meer na het einde van deze dag.',
-    neverExpires: 'De link werkt tot u hem uitzet.',
+    neverExpires: 'De link werkt tot je hem uitzet.',
     never: 'Nooit',
     removeExpiry: 'Datum verwijderen',
     allowDownload: 'Downloaden toestaan',
@@ -495,7 +509,7 @@ export const welddrive = {
     framedDescription: 'Een gedeeld bestand kan niet binnen een andere site worden getoond.',
     openInTab: 'Openen in nieuw tabblad',
     passwordTitle: 'Dit bestand is beveiligd',
-    passwordDescription: 'Voer het wachtwoord in dat u heeft gekregen om het te openen.',
+    passwordDescription: 'Voer het wachtwoord in dat je hebt gekregen om het te openen.',
     passwordLabel: 'Wachtwoord',
     showPassword: 'Wachtwoord tonen',
     hidePassword: 'Wachtwoord verbergen',
@@ -506,7 +520,7 @@ export const welddrive = {
     download: 'Downloaden',
     expiresOn: 'Link verloopt {date}',
     noPreviewTitle: 'Dit bestand kan hier niet worden getoond',
-    noPreviewDownload: 'Download het om het op uw apparaat te openen.',
+    noPreviewDownload: 'Download het om het op je apparaat te openen.',
     noPreviewNoDownload: 'Degene die het deelde heeft downloaden uitgezet.',
   },
 
@@ -542,6 +556,7 @@ export const welddrive = {
     failedToDownloadFile: 'Downloaden van bestand mislukt',
     fileHasNoDownloadUrl: 'Bestand heeft geen download-URL',
     failedToCreateDocument: 'Kan document niet aanmaken',
+    failedToCreateSpreadsheet: 'Kan werkblad niet aanmaken',
     uploadFailed: 'Uploaden van {name} mislukt',
     fileTooLarge: '{name} is te groot. Een bestand mag maximaal {size} zijn.',
     movedToMyDrive: 'Verplaatst naar Mijn Drive',
@@ -565,6 +580,9 @@ export const welddrive = {
     onlyDriveFilesDeleted: 'Alleen Drive-bestanden kunnen worden verwijderd',
     movedToTrash: 'Naar prullenbak verplaatst',
     failedToMoveToTrash: 'Verplaatsen naar prullenbak mislukt',
+    duplicatingFolder: '{name} dupliceren…',
+    itemNotCopied: '1 item kon niet worden gekopieerd',
+    itemsNotCopied: '{count} items konden niet worden gekopieerd',
     folderDuplicated: 'Map gedupliceerd',
     failedToDuplicateFolder: 'Dupliceren van map mislukt',
     fileRestored: 'Bestand hersteld',
@@ -614,7 +632,9 @@ export const welddrive = {
   confirmDialog: {
     moveToTrash: {
       title: 'Naar prullenbak',
-      description: '"{name}" wordt naar de prullenbak verplaatst. U kunt het later herstellen vanuit de prullenbak.',
+      description: '"{name}" wordt naar de prullenbak verplaatst. Je kunt het later herstellen vanuit de prullenbak.',
+      descriptionOne: 'Het geselecteerde item wordt naar de prullenbak verplaatst. Je kunt het later herstellen vanuit de prullenbak.',
+      descriptionMany: 'De {count} geselecteerde items worden naar de prullenbak verplaatst. Je kunt ze later herstellen vanuit de prullenbak.',
       confirmLabel: 'Naar prullenbak',
     },
     renameFile: {

@@ -1,8 +1,11 @@
 
 import { useCallback } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 import { getTranslations } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTopic } from '@weldsuite/realtime/react';
+import type { TaskHrSource } from '@weldsuite/app-api-client/domains/tasks';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { calendarKeys } from '@/hooks/queries/use-calendar-queries';
 import { toast } from 'sonner';
@@ -59,11 +62,16 @@ export interface Task {
   /** The record the task was created from: `desk_conversation` + the ticket's id. */
   sourceType?: string | null;
   sourceId?: string | null;
+  /** The WeldHR checklist the task belongs to. */
+  hrSource?: TaskHrSource | null;
 }
 
 export const crmTasksKeys = {
   all: ['crm-tasks'] as const,
   list: () => [...crmTasksKeys.all, 'list'] as const,
+  /** The rows hold dates in the workspace's time zone, so the zone is part of the key. */
+  listFor: (assignedToId: string | undefined, dates: TaskDates) =>
+    [...crmTasksKeys.list(), assignedToId, dates.zone] as const,
 };
 
 export type RawTask = Omit<
@@ -90,12 +98,12 @@ function crmStatusToTaskStatus(s?: Task['status'] | 'in-progress' | 'blocked'): 
   return s;
 }
 
-export function hydrate(task: RawTask): Task {
+export function hydrate(task: RawTask, taskDates: TaskDates = viewerTaskDates): Task {
   const { linkedCompany, linkedPerson, duration, durationMinutes, ...rest } = task;
   return {
     ...rest,
     status: normalizeTaskStatus(task.status) as Task['status'],
-    dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
+    dueDate: taskDates.read(task.dueDate),
     createdAt: new Date(task.createdAt),
     completedAt: task.completedAt ? new Date(task.completedAt) : undefined,
     duration: duration ?? durationMinutes ?? undefined,
@@ -120,9 +128,10 @@ function useTaskLiveSync(): void {
 
 export function useCrmTasks(assignedToId?: string) {
   const { getClient } = useAppApiClient();
+  const taskDates = useTaskDates();
   useTaskLiveSync();
   return useQuery({
-    queryKey: [...crmTasksKeys.list(), assignedToId],
+    queryKey: crmTasksKeys.listFor(assignedToId, taskDates),
     queryFn: async () => {
       const client = await getClient();
       const params = new URLSearchParams();
@@ -131,12 +140,13 @@ export function useCrmTasks(assignedToId?: string) {
       params.set('crmLinked', 'true');
       const query = params.toString();
       const res = await client.get<{ data: RawTask[] }>(withQuery('/tasks', query));
-      return (res.data ?? []).map(hydrate);
+      return (res.data ?? []).map((task) => hydrate(task, taskDates));
     },
   });
 }
 
 export function useCreateTask() {
+  const taskDates = useTaskDates();
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
 
@@ -177,7 +187,7 @@ export function useCreateTask() {
           customerId: data.linkedCompanyId,
           personId: data.personId,
           duration: data.duration,
-          dueDate: data.dueDate ? data.dueDate.toISOString() : undefined,
+          dueDate: taskDates.write(data.dueDate),
           startDate: data.startDate ? data.startDate.toISOString() : undefined,
           labels: data.labels,
           repeat: data.repeat,
@@ -246,6 +256,7 @@ export function useToggleTask() {
 }
 
 export function useUpdateTask() {
+  const taskDates = useTaskDates();
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
 
@@ -256,8 +267,10 @@ export function useUpdateTask() {
     }: {
       taskId: string;
       data: Partial<
-        Pick<Task, 'status' | 'priority' | 'title' | 'description' | 'labels' | 'duration'>
+        Pick<Task, 'status' | 'priority' | 'title' | 'description' | 'labels'>
       > & {
+        /** `null` clears it. */
+        duration?: number | null;
         /** `null` clears the due date (`undefined` is dropped by JSON and keeps the stored one). */
         dueDate?: Task['dueDate'] | null;
         /** `null` removes the recurrence. */
@@ -273,7 +286,7 @@ export function useUpdateTask() {
       const payload: Record<string, unknown> = { ...data };
       if (data.dueDate) {
         payload.dueDate =
-          data.dueDate instanceof Date ? data.dueDate.toISOString() : data.dueDate;
+          data.dueDate instanceof Date ? taskDates.write(data.dueDate) : data.dueDate;
       }
       if (data.assignee !== undefined) {
         payload.assigneeId = data.assignee?.id ?? null;
@@ -296,12 +309,13 @@ export function useUpdateTask() {
         old?.map((task) => {
           if (task.id !== taskId) return task;
           // A cleared date / recurrence (`null` on the wire) is "unset" on the cached row.
-          const { dueDate, repeat, ...rest } = data;
+          const { dueDate, repeat, duration, ...rest } = data;
           return {
             ...task,
             ...rest,
             ...(dueDate !== undefined && { dueDate: dueDate ?? undefined }),
             ...(repeat !== undefined && { repeat: repeat ?? undefined }),
+            ...(duration !== undefined && { duration: duration ?? undefined }),
           } as Task;
         }),
       );

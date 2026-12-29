@@ -8,6 +8,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
+import type { CreateSocialAccount, SocialApp } from '@weldsuite/app-api-client/domains/social';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 // =============================================================================
@@ -17,6 +18,7 @@ import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 const socialKeys = {
   all: ['social'] as const,
   accounts: () => [...socialKeys.all, 'accounts'] as const,
+  apps: () => [...socialKeys.all, 'apps'] as const,
   posts: (params?: Record<string, unknown>) => [...socialKeys.all, 'posts', params] as const,
   post: (id: string) => [...socialKeys.all, 'posts', id] as const,
   campaigns: () => [...socialKeys.all, 'campaigns'] as const,
@@ -96,15 +98,58 @@ export function useDeleteSocialPost() {
   });
 }
 
+export function usePublishSocialPost() {
+  const { social } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => social.posts.publish(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: socialKeys.all });
+    },
+  });
+}
+
 // =============================================================================
 // Accounts
 // =============================================================================
+
+/** The networks this install can connect accounts at. */
+export function useSocialApps() {
+  const { social } = useAppApi();
+  return useQuery({
+    queryKey: socialKeys.apps(),
+    queryFn: () => social.accounts.apps(),
+    staleTime: Infinity,
+  });
+}
+
+/** Sends the member to the network to give WeldSocial access. */
+export function useConnectSocialAccount() {
+  const { social } = useAppApi();
+  return useMutation({
+    mutationFn: (app: SocialApp['id']) => social.accounts.connect(app),
+    onSuccess: (response) => {
+      window.location.assign(response.data.url);
+    },
+  });
+}
 
 export function useSocialAccounts() {
   const { social } = useAppApi();
   return useQuery({
     queryKey: socialKeys.accounts(),
-    queryFn: () => social.accounts.list(),
+    queryFn: () => social.accounts.list({ limit: 100 }),
+  });
+}
+
+export function useCreateSocialAccount() {
+  const { social } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateSocialAccount) => social.accounts.create(data),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: socialKeys.all });
+    },
   });
 }
 
@@ -278,18 +323,6 @@ export function useCreateSocialTeamMember() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Record<string, unknown>) => social.team.create(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.team() });
-    },
-  });
-}
-
-export function useUpdateSocialTeamMember() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, ...data }: { id: string } & Record<string, unknown>) =>
-      social.team.update(id, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: socialKeys.team() });
     },

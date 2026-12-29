@@ -4,9 +4,6 @@ import UniformTypeIdentifiers
 import WeldCore
 import WeldUI
 
-/// What a hidden secret shows, as on the platform.
-private let maskedValue = "••••••••••••"
-
 /// The clipboard for WeldPass. A copied secret stays on this phone (no
 /// Universal Clipboard) and is cleared after 30 seconds; a username or a
 /// website is copied plainly.
@@ -23,12 +20,13 @@ enum PassClipboard {
     }
 }
 
-/// One item, laid out as the platform's item dialog. What the list carried
-/// (title, username, site) shows straight away; the secret fields stay
-/// masked until the person reveals them, which asks for Face ID (or the
-/// passcode) and is a request the server audits. Revealed fields live in
-/// this screen's state only: hiding them drops them, and so does the app
-/// going to the background.
+/// One item, on WeldCRM's page for a company or a person (`RecordPage.swift`
+/// in WeldUI): the logo and name beside the back button, a ⋮ menu, the tabs,
+/// and a row per field. What the list carried (title, username, site) shows
+/// straight away; the secret fields stay masked until the person reveals them,
+/// which asks for Face ID (or the passcode) and is a request the server
+/// audits. Revealed fields live in this screen's state only: hiding them drops
+/// them, and so does the app going to the background.
 struct ItemView: View {
     let env: AppEnvironment
     let store: PassStore
@@ -38,6 +36,7 @@ struct ItemView: View {
     @Environment(ToastCenter.self) private var toast
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    @State private var tab = ItemTab.details
     @State private var revealed: PassFields?
     /// The `hidden` custom fields shown, by id: they stay masked after the
     /// item is revealed until each is revealed on its own.
@@ -51,22 +50,21 @@ struct ItemView: View {
         let vault = store.vaults.data?.first { $0.id == route.vaultID }
         Group {
             if let item {
-                detail(item, vault: vault)
+                page(item, vault: vault)
             } else if !store.items.loading, !deleting {
-                EmptyMessage(systemImage: "exclamationmark.triangle", title: PassStrings.itemNotFound)
+                EmptyMessage(icon: "lucide-triangle-alert", title: PassStrings.itemNotFound)
             }
         }
         .background(Tokens.Palette.background)
-        .navigationTitle(item?.title ?? "")
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if item != nil, PassLogic.canEdit(vault) {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(PassStrings.commonEdit, action: onEdit)
-                        .accessibilityIdentifier("edit-item")
-                }
+            if let item {
+                RecordIdentityItem(name: item.title, tag: "item-name") { ItemHeaderMark(item: item) }
+                ToolbarItem(placement: .topBarTrailing) { actions(item, vault: vault) }
             }
         }
+        .deleteItemAlert(item, vault: vault, isPresented: $confirmDelete, onDelete: delete)
         .onChange(of: scenePhase) { _, phase in
             // Back from the background: everything hidden again.
             if phase == .background { hideAll() }
@@ -97,239 +95,305 @@ struct ItemView: View {
         }
     }
 
-    private func detail(_ item: PassItem, vault: PassVault?) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
-                switch item.kind {
-                case .login: loginFields(item)
-                case .note: noteField(item)
-                case .card: cardFields(item)
+    // MARK: - The page
+
+    /// The tabs pinned over the open one: Details, a login's passkeys when it
+    /// has any, and the history for who may edit, as on the platform.
+    private func page(_ item: PassItem, vault: PassVault?) -> some View {
+        var tabs = [RecordTab(ItemTab.details.rawValue, PassStrings.itemTabDetails, icon: "lucide-chart-no-axes-gantt")]
+        if item.kind == .login, item.hasPasskey {
+            tabs.append(RecordTab(ItemTab.passkeys.rawValue, PassStrings.passkeysTitle, icon: "lucide-key-round", count: revealed?.passkeys.count))
+        }
+        if PassLogic.canEdit(vault) {
+            tabs.append(RecordTab(ItemTab.history.rawValue, PassStrings.itemTabHistory, icon: "lucide-history"))
+        }
+        let active = tabs.contains { $0.key == tab.rawValue } ? tab : .details
+        return List {
+            Section {
+                switch active {
+                case .details:
+                    details(item, vault: vault)
+                        .listRowInsets(EdgeInsets())
+                        .plainListRow()
+                case .passkeys:
+                    passkeys(item)
+                case .history:
+                    ItemHistory(store: store, item: item) { tab = .details }
+                        .listRowInsets(EdgeInsets())
+                        .plainListRow()
                 }
-                customFields(item)
-                passkeys(item)
-                meta(item, vault: vault)
-                if PassLogic.canEdit(vault) {
-                    Button(role: .destructive) {
-                        confirmDelete = true
-                    } label: {
-                        Text(PassStrings.commonDelete)
-                            .font(.inter(.subheadline, weight: .medium))
-                            .foregroundStyle(Tokens.Status.danger)
-                    }
-                    .buttonStyle(.borderless)
-                    .disabled(deleting)
-                    .accessibilityIdentifier("delete-item")
-                    // On the button rather than the screen, so the popover
-                    // iOS shows it in points at Delete.
-                    .confirmationDialog(
-                        PassStrings.itemDeleteTitle(title: item.title),
-                        isPresented: $confirmDelete,
-                        titleVisibility: .visible
-                    ) {
-                        Button(PassStrings.commonDelete, role: .destructive) { delete() }
-                            .accessibilityIdentifier("confirm-delete")
-                        Button(PassStrings.commonCancel, role: .cancel) {}
-                    } message: {
-                        // A personal vault has no one else to remove it for.
-                        Text(vault?.kind == .personal ? PassStrings.itemDeletePersonalMessage : PassStrings.itemDeleteMessage)
+            } header: {
+                RecordTabs(tabs, active: active.rawValue) { tab = ItemTab(rawValue: $0) ?? .details }
+                    .background(Tokens.Palette.background)
+                    .listRowInsets(EdgeInsets())
+                    .textCase(nil)
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        // As WeldCRM's: at the top the tabs sit where they pin, under the bar's buttons.
+        .contentMargins(.top, -1, for: .scrollContent)
+        .contentMargins(.bottom, 40, for: .scrollContent)
+        .refreshable { await store.refresh() }
+    }
+
+    /// One glass ⋮ button. Its menu: copy the fields, open the site, then edit and delete.
+    private func actions(_ item: PassItem, vault: PassVault?) -> some View {
+        Menu {
+            ItemMenuActions(
+                item: item, vault: vault, copier: copier, revealed: revealed, deleting: deleting,
+                onEdit: onEdit, onDelete: { confirmDelete = true }
+            )
+        } label: {
+            Image("lucide-ellipsis-vertical")
+        }
+        .accessibilityLabel(PassStrings.itemMoreActions)
+        .accessibilityIdentifier("item-actions")
+    }
+
+    // MARK: - Details
+
+    private func details(_ item: PassItem, vault: PassVault?) -> some View {
+        let edit = PassLogic.canEdit(vault) ? onEdit : nil
+        return VStack(alignment: .leading, spacing: 4) {
+            switch item.kind {
+            case .login: loginRows(item, edit: edit)
+            case .note: noteRow(item)
+            case .card: cardRows(item)
+            }
+            // Before what only a reveal brings: the rows already there stay where they are.
+            if let vault {
+                ItemRow(label: PassStrings.itemVault, id: "field-vault") {
+                    HStack(spacing: 8) {
+                        VaultMark(vault: vault, size: 20)
+                        PropertyText(vaultLabel(vault), placeholder: "")
                     }
                 }
             }
-            .padding(Tokens.Spacing.l)
-            .padding(.bottom, 32)
+            if let notes = revealed?.notes, !notes.isEmpty {
+                textRow(PassStrings.itemNotes, notes, id: "field-notes")
+            }
+            if let apps = revealed?.apps, !apps.isEmpty {
+                textRow(PassStrings.itemApps, apps.joined(separator: "\n"), id: "field-apps")
+            }
+            ForEach(Array((revealed?.customFields ?? []).enumerated()), id: \.element.id) { index, field in
+                customRow(item, field: field, id: "item-custom-field-\(index)")
+            }
+            customFieldsHint(item)
         }
+        .propertyRows()
+        // The list's row gets its new height a moment after its content.
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    // MARK: - Fields per type
-
-    @ViewBuilder private func loginFields(_ item: PassItem) -> some View {
+    @ViewBuilder private func loginRows(_ item: PassItem, edit: (() -> Void)?) -> some View {
         let username = item.subtitle ?? ""
-        ReadOnlyField(label: PassStrings.itemUsername, value: username) {
-            if !username.isEmpty {
-                // The username is on the list already: no reveal needed.
-                CopyIconButton(label: PassStrings.itemCopyUsername) {
-                    PassClipboard.copyPlain(username)
-                    toast.show(PassStrings.itemCopied(field: PassStrings.itemUsername))
-                    return true
-                }
-                .accessibilityIdentifier("field-username-copy")
-            }
-        }
-        .accessibilityIdentifier("field-username")
-
-        ReadOnlyField(label: PassStrings.itemPassword, value: revealed?.password ?? maskedValue, monospaced: true) {
-            revealButton(item, id: "field-password-toggle")
-            CopyIconButton(label: PassStrings.itemCopyPassword) {
-                await copySecret(item, label: PassStrings.itemPassword) { $0.password }
-            }
-            .accessibilityIdentifier("field-password-copy")
-        }
-        .accessibilityIdentifier("field-password")
-
-        if let href = PassLogic.safeHref(item.url) {
-            ReadOnlyField(label: PassStrings.itemWebsite, value: item.url ?? "") {
-                FieldIconButton(systemImage: "arrow.up.right.square", label: PassStrings.itemOpenWebsite) {
-                    UIApplication.shared.open(href)
-                }
-            }
-            .accessibilityIdentifier("field-website")
-        }
-
-        if item.hasTotp {
-            LabeledField(label: PassStrings.itemTotp) {
-                TotpField(store: store, item: item) { code in
-                    guard await env.lock.confirm(reason: PassStrings.lockCopyPrompt) else { return false }
-                    PassClipboard.copySecret(code)
-                    toast.show(PassStrings.itemCopiedSecret(field: PassStrings.itemTotp))
-                    return true
-                }
-            }
-            .accessibilityIdentifier("field-totp")
-        }
-
-        notesAndApps
-    }
-
-    private func noteField(_ item: PassItem) -> some View {
-        ReadOnlyField(
-            label: PassStrings.itemContent,
-            value: revealed?.content ?? maskedValue,
-            monospaced: revealed == nil,
-            multiline: revealed != nil
+        ItemRow(
+            label: PassStrings.itemUsername, id: "field-username",
+            onTap: username.isEmpty ? edit : nil,
+            copyLabel: PassStrings.itemCopyUsername,
+            // The username is on the list already: no reveal needed.
+            copy: username.isEmpty ? nil : { copier.username(username); return true }
         ) {
-            revealButton(item, id: "field-content-toggle")
-            CopyIconButton(label: PassStrings.commonCopy) {
-                await copySecret(item, label: PassStrings.itemContent) { $0.content }
-            }
-            .accessibilityIdentifier("field-content-copy")
+            text(username, label: PassStrings.itemUsername, edit: edit)
         }
-        .accessibilityIdentifier("field-content")
+        ItemRow(
+            label: PassStrings.itemPassword, id: "field-password",
+            toggle: eye(item, id: "field-password-toggle"), copyLabel: PassStrings.itemCopyPassword,
+            copy: { await copySecret(item, label: PassStrings.itemPassword) { $0.password } }
+        ) {
+            SecretValue(value: revealed.map { $0.password ?? "" })
+        }
+        if item.hasTotp {
+            CodeRow(store: store, item: item) { code in
+                guard await env.lock.confirm(reason: PassStrings.lockCopyPrompt) else { return false }
+                PassClipboard.copySecret(code)
+                toast.show(PassStrings.itemCopiedSecret(field: PassStrings.itemTotp))
+                return true
+            }
+        }
+        let href = PassLogic.safeHref(item.url)
+        ItemRow(
+            label: PassStrings.itemWebsite, id: "field-website",
+            onTap: href.map { target in { UIApplication.shared.open(target) } } ?? edit
+        ) {
+            PropertyText(PassLogic.shortURL(item.url ?? ""), placeholder: placeholder(PassStrings.itemWebsite, edit: edit), link: href != nil)
+        }
     }
 
-    @ViewBuilder private func cardFields(_ item: PassItem) -> some View {
-        let listed = item.subtitle.flatMap { $0.isEmpty ? nil : $0 }
-        ReadOnlyField(label: PassStrings.itemNumber, value: revealed?.number ?? listed ?? maskedValue, monospaced: true) {
-            revealButton(item, id: "field-number-toggle")
-            CopyIconButton(label: PassStrings.itemCopyNumber) {
-                await copySecret(item, label: PassStrings.itemNumber) { $0.number }
+    @ViewBuilder private func noteRow(_ item: PassItem) -> some View {
+        ItemRow(
+            label: PassStrings.itemContent, id: "field-content",
+            toggle: eye(item, id: "field-content-toggle"),
+            copy: { await copySecret(item, label: PassStrings.itemContent) { $0.content } }
+        ) {
+            if let content = revealed?.content {
+                PropertyText(content, placeholder: PassStrings.commonDash).lineSpacing(4)
+            } else {
+                SecretValue(value: revealed == nil ? nil : "")
             }
-            .accessibilityIdentifier("field-number-copy")
         }
-        .accessibilityIdentifier("field-number")
+    }
 
-        ReadOnlyField(label: PassStrings.itemCardholder, value: revealed?.cardholder ?? maskedValue, monospaced: revealed == nil)
-            .accessibilityIdentifier("field-cardholder")
+    @ViewBuilder private func cardRows(_ item: PassItem) -> some View {
+        ItemRow(
+            label: PassStrings.itemNumber, id: "field-number",
+            toggle: eye(item, id: "field-number-toggle"), copyLabel: PassStrings.itemCopyNumber,
+            copy: { await copySecret(item, label: PassStrings.itemNumber) { $0.number } }
+        ) {
+            SecretValue(value: revealed.map { $0.number ?? "" }, mask: item.subtitle.flatMap { $0.isEmpty ? nil : $0 } ?? SecretValue.mask)
+        }
+        ItemRow(label: PassStrings.itemCardholder, id: "field-cardholder") {
+            if let cardholder = revealed?.cardholder {
+                PropertyText(cardholder, placeholder: PassStrings.commonDash)
+            } else {
+                SecretValue(value: revealed == nil ? nil : "")
+            }
+        }
+        ItemRow(label: PassStrings.itemExpiry, id: "field-expiry") {
+            SecretValue(value: revealed.map { $0.expiry ?? "" }, mask: "••/••")
+        }
+        ItemRow(
+            label: PassStrings.itemCvc, id: "field-cvc", copyLabel: PassStrings.itemCopyCvc,
+            copy: { await copySecret(item, label: PassStrings.itemCvc) { $0.cvc } }
+        ) {
+            SecretValue(value: revealed.map { $0.cvc ?? "" }, mask: "•••")
+        }
+    }
 
-        HStack(alignment: .top, spacing: Tokens.Spacing.l) {
-            ReadOnlyField(label: PassStrings.itemExpiry, value: revealed?.expiry ?? maskedValue, monospaced: true)
-                .accessibilityIdentifier("field-expiry")
-            ReadOnlyField(label: PassStrings.itemCvc, value: revealed?.cvc ?? maskedValue, monospaced: true) {
-                CopyIconButton(label: PassStrings.itemCopyCvc) {
-                    await copySecret(item, label: PassStrings.itemCvc) { $0.cvc }
+    private func textRow(_ label: String, _ value: String, id: String) -> some View {
+        ItemRow(label: label, id: id) { PropertyText(value, placeholder: PassStrings.commonDash) }
+    }
+
+    /// One of the item's own fields, after its type's, in their order. They're
+    /// sealed with the item, labels included, so they show once it's revealed.
+    /// A `hidden` value stays masked until revealed on its own and copies as a
+    /// secret; the others copy plainly. A link, an email address and a phone
+    /// number open, as on a company's page.
+    private func customRow(_ item: PassItem, field: PassCustomField, id: String) -> some View {
+        let hidden = field.knownKind == .hidden
+        let masked = hidden && !shownHidden.contains(field.id)
+        let href = PassLogic.customFieldHref(kind: field.kind, value: field.value)
+        return ItemRow(
+            label: field.label, id: id,
+            onTap: href.map { target in { UIApplication.shared.open(target) } },
+            toggle: hidden && !field.value.isEmpty ? .init(shown: !masked, id: "\(id)-reveal") { toggleHidden(field) } : nil,
+            copyLabel: PassStrings.customFieldsCopy(field: field.label),
+            copy: field.value.isEmpty ? nil : {
+                if hidden {
+                    return await copySecret(item, label: field.label) { $0.customFields.first { $0.id == field.id }?.value }
                 }
-                .accessibilityIdentifier("field-cvc-copy")
+                PassClipboard.copyPlain(field.value)
+                toast.show(PassStrings.itemCopied(field: field.label))
+                return true
             }
-            .accessibilityIdentifier("field-cvc")
-        }
-
-        notesAndApps
-    }
-
-    /// A revealed item's notes, and a login's Android apps, when there are any.
-    @ViewBuilder private var notesAndApps: some View {
-        if let notes = revealed?.notes, !notes.isEmpty {
-            ReadOnlyField(label: PassStrings.itemNotes, value: notes, multiline: true)
-                .accessibilityIdentifier("field-notes")
-        }
-        if let apps = revealed?.apps, !apps.isEmpty {
-            ReadOnlyField(label: PassStrings.itemApps, value: apps.joined(separator: "\n"), multiline: true)
+        ) {
+            if hidden {
+                SecretValue(value: masked && !field.value.isEmpty ? nil : field.value)
+            } else {
+                PropertyText(PassLogic.customFieldText(field), placeholder: PassStrings.commonDash, link: href != nil)
+            }
         }
     }
 
-    // MARK: - Custom fields
-
-    /// The item's own fields, after its type's, in their order. They're
-    /// sealed with the item, labels included, so they show once it's
-    /// revealed. Before that, an item made from a template (which most likely
-    /// has some) says so; any other item shows nothing, since there's no
-    /// knowing until the reveal.
-    @ViewBuilder private func customFields(_ item: PassItem) -> some View {
+    /// That the item has more to show: one made from a template most likely has fields of its own.
+    @ViewBuilder private func customFieldsHint(_ item: PassItem) -> some View {
         if PassLogic.showsCustomFieldsHint(item, revealed: revealed != nil) {
             Text(PassStrings.customFieldsRevealHint)
-                .font(.inter(.footnote))
+                .font(.inter(size: 12))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Tokens.Spacing.l)
                 .accessibilityIdentifier("item-custom-fields-hint")
-        } else if let fields = revealed?.customFields, !fields.isEmpty {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
-                Text(PassStrings.customFieldsTitle)
-                    .font(.inter(.subheadline, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(Array(fields.enumerated()), id: \.element.id) { index, field in
-                    customFieldRow(item, field: field, index: index)
-                }
-            }
         }
     }
 
-    /// One custom field: its label over its value, with what can be done
-    /// with it. A `hidden` value stays masked until revealed and copies as a
-    /// secret; the others copy plainly. An empty one shows a dash and nothing else.
-    @ViewBuilder private func customFieldRow(_ item: PassItem, field: PassCustomField, index: Int) -> some View {
-        let id = "item-custom-field-\(index)"
-        let kind = field.knownKind
-        if field.value.isEmpty {
-            ReadOnlyField(label: field.label, value: "")
-                .accessibilityIdentifier(id)
+    private func text(_ value: String, label: String, edit: (() -> Void)?) -> some View {
+        PropertyText(value, placeholder: placeholder(label, edit: edit))
+    }
+
+    /// An empty field's words: "Set username…" where a tap edits it, else a dash.
+    private func placeholder(_ label: String, edit: (() -> Void)?) -> String {
+        edit == nil ? PassStrings.commonDash : PassStrings.itemSetField(label: label)
+    }
+
+    private func eye(_ item: PassItem, id: String) -> ItemRowToggle {
+        ItemRowToggle(shown: revealed != nil, id: id) { toggleReveal(item) }
+    }
+
+    // MARK: - Passkeys
+
+    /// A login's passkeys (PASS-013), read-only: the site, the account and
+    /// when it was made. They come with the reveal. The phone never holds a
+    /// passkey's key and can't use, add or delete one; the browser extension
+    /// signs in with them.
+    @ViewBuilder private func passkeys(_ item: PassItem) -> some View {
+        if let list = revealed?.passkeys {
+            ForEach(Array(list.enumerated()), id: \.element.id) { index, passkey in
+                HStack(spacing: Tokens.Spacing.m) {
+                    IconTile(icon: "lucide-key-round", color: PassColors.brand)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(passkey.userName.isEmpty ? passkey.rpId : passkey.userName)
+                            .font(.inter(.callout, weight: .medium))
+                            .foregroundStyle(Tokens.Palette.foreground)
+                            .lineLimit(1)
+                        Text([
+                            passkey.userName.isEmpty ? nil : passkey.rpId,
+                            PassStrings.passkeysCreated(date: PassLogic.formatPasskeyDate(passkey.createdAt)),
+                        ].compactMap { $0 }.joined(separator: " · "))
+                            .font(.inter(.footnote))
+                            .foregroundStyle(Tokens.Palette.mutedForeground)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.vertical, 2)
+                .platformRow(last: false)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("item-passkey-\(index)")
+            }
+            passkeysNote(PassStrings.passkeysNote)
         } else {
-            let masked = kind == .hidden && !shownHidden.contains(field.id)
-            ReadOnlyField(
-                label: field.label,
-                value: masked ? maskedValue : PassLogic.customFieldText(field),
-                monospaced: kind == .hidden,
-                multiline: !masked && (kind == .multiline || kind == .hidden),
-                spokenValue: masked ? PassStrings.itemHidden : nil
-            ) {
-                if kind == .hidden {
-                    FieldIconButton(
-                        systemImage: masked ? "eye" : "eye.slash",
-                        label: masked ? PassStrings.itemShow : PassStrings.itemHide
-                    ) {
-                        toggleHidden(field)
-                    }
-                    .accessibilityIdentifier("\(id)-reveal")
+            VStack(alignment: .leading, spacing: 4) {
+                ItemRow(
+                    label: PassStrings.passkeysTitle, id: "item-passkeys",
+                    onTap: { toggleReveal(item) }, toggle: eye(item, id: "item-passkeys-toggle")
+                ) {
+                    SecretValue(value: nil)
                 }
-                if let href = PassLogic.customFieldHref(kind: field.kind, value: field.value) {
-                    customFieldAction(kind, href: href)
-                        .accessibilityIdentifier("\(id)-open")
-                }
-                CopyIconButton(label: PassStrings.customFieldsCopy(field: field.label)) {
-                    if kind == .hidden {
-                        return await copySecret(item, label: field.label) { fields in
-                            fields.customFields.first { $0.id == field.id }?.value
-                        }
-                    }
-                    PassClipboard.copyPlain(field.value)
-                    toast.show(PassStrings.itemCopied(field: field.label))
-                    return true
-                }
-                .accessibilityIdentifier("\(id)-copy")
             }
-            .accessibilityIdentifier(id)
+            .propertyRows()
+            .listRowInsets(EdgeInsets())
+            .plainListRow()
+            passkeysNote(PassStrings.passkeysRevealHint)
         }
     }
 
-    /// Open a link, write an email or call: the action a url, email or phone field has.
-    private func customFieldAction(_ kind: CustomFieldKind, href: URL) -> some View {
-        let (symbol, label): (String, String) = {
-            switch kind {
-            case .email: return ("envelope", PassStrings.customFieldsSendEmail)
-            case .phone: return ("phone", PassStrings.customFieldsCall)
-            default: return ("arrow.up.right.square", PassStrings.customFieldsOpenLink)
+    private func passkeysNote(_ words: String) -> some View {
+        Text(words)
+            .font(.inter(size: 12))
+            .foregroundStyle(Tokens.Palette.mutedForeground)
+            .listRowInsets(EdgeInsets(top: Tokens.Spacing.s, leading: Tokens.Spacing.l, bottom: Tokens.Spacing.s, trailing: Tokens.Spacing.l))
+            .plainListRow()
+    }
+
+    // MARK: - Secrets
+
+    /// Reveal every field (after a confirmation), or hide them again and drop them.
+    private func toggleReveal(_ item: PassItem) {
+        if revealed != nil {
+            hideAll()
+            return
+        }
+        guard !revealing else { return }
+        Task {
+            guard await env.lock.confirm(reason: PassStrings.lockRevealPrompt) else { return }
+            revealing = true
+            defer { revealing = false }
+            do {
+                revealed = try await store.reveal(vaultID: item.vaultID, itemID: item.id)
+            } catch {
+                toast.show(passErrorMessage(error as? APIError))
             }
-        }()
-        return FieldIconButton(systemImage: symbol, label: label) {
-            UIApplication.shared.open(href)
         }
     }
 
@@ -347,141 +411,156 @@ struct ItemView: View {
         }
     }
 
-    // MARK: - Passkeys
+    private var copier: ItemCopier { ItemCopier(env: env, store: store, toast: toast) }
 
-    /// A login's passkeys (PASS-013), read-only: the site, the account and
-    /// when it was made. They come with the reveal, so before it a login the
-    /// list says has one only says so. The phone never holds a passkey's key
-    /// and can't use, add or delete one; the browser extension signs in with them.
-    @ViewBuilder private func passkeys(_ item: PassItem) -> some View {
-        if PassLogic.showsPasskeysHint(item, revealed: revealed != nil) {
-            Text(PassStrings.passkeysRevealHint)
-                .font(.inter(.footnote))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .accessibilityIdentifier("item-passkeys-hint")
-        } else if let list = revealed?.passkeys, !list.isEmpty {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-                Text(PassStrings.passkeysTitle)
-                    .font(.inter(.subheadline, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(Array(list.enumerated()), id: \.element.id) { index, passkey in
-                    passkeyRow(passkey)
-                        .accessibilityIdentifier("item-passkey-\(index)")
+    private func copySecret(_ item: PassItem, label: String, pick: (PassFields) -> String?) async -> Bool {
+        await copier.secret(item, label: label, revealed: revealed, pick: pick)
+    }
+}
+
+private enum ItemTab: String {
+    case details, passkeys, history
+}
+
+// MARK: - Rows
+
+/// The eye on a masked row.
+private struct ItemRowToggle {
+    let shown: Bool
+    let id: String
+    var label = PassStrings.itemShow
+    let run: () -> Void
+}
+
+/// A `PropertyRow` for a value that can be shown and copied: a tap on the row
+/// does `onTap`, or else copies, and the icons at its end say what they do. The
+/// copy icon turns into a green check for a moment after a copy.
+private struct ItemRow<Value: View>: View {
+    let label: String
+    let id: String
+    var onTap: (() -> Void)?
+    var toggle: ItemRowToggle?
+    var copyLabel = PassStrings.commonCopy
+    /// Returns whether something was copied.
+    var copy: (() async -> Bool)?
+    @ViewBuilder let value: () -> Value
+
+    @State private var copied = false
+    @State private var busy = false
+
+    var body: some View {
+        PropertyRow(label: label, tag: id, onTap: onTap ?? (copy == nil ? nil : copyNow), value: value) {
+            if toggle != nil || copy != nil {
+                HStack(spacing: 0) {
+                    if let toggle {
+                        button(toggle.shown ? "lucide-eye-off" : "lucide-eye", toggle.shown ? PassStrings.itemHide : toggle.label, toggle.id, action: toggle.run)
+                    }
+                    if copy != nil {
+                        button(copied ? "lucide-check" : "lucide-copy", copyLabel, "\(id)-copy", tint: copied ? PassColors.copied : Tokens.Palette.mutedForeground, action: copyNow)
+                    }
                 }
-                Text(PassStrings.passkeysNote)
-                    .font(.inter(.footnote))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                // The last icon ends at the page's margin; its tap area runs into it.
+                .padding(.trailing, -12)
             }
-            .accessibilityIdentifier("item-passkeys")
+        }
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            if !Task.isCancelled { copied = false }
         }
     }
 
-    /// One passkey: its site over the account it signs in as, and when it was made.
-    private func passkeyRow(_ passkey: PassPasskey) -> some View {
-        HStack(alignment: .top, spacing: Tokens.Spacing.m) {
-            Image(systemName: "person.badge.key")
-                .font(.system(size: 15))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .padding(.top, 2)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(passkey.rpId)
-                    .font(.inter(.subheadline, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                if !passkey.userName.isEmpty {
-                    Text(passkey.userName)
-                        .font(.inter(.footnote))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
-                }
-                Text(PassStrings.passkeysCreated(date: PassLogic.formatPasskeyDate(passkey.createdAt)))
-                    .font(.inter(.caption))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+    private func button(_ icon: String, _ label: String, _ id: String, tint: Color = Tokens.Palette.mutedForeground, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            LucideIcon(name: icon, size: 20)
+                .foregroundStyle(tint)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .padding(.vertical, 10)
-        .modifier(InputBox())
-        .accessibilityElement(children: .combine)
-    }
-
-    /// The platform's footer line: type, vault, when it changed and its version, and the audit note.
-    private func meta(_ item: PassItem, vault: PassVault?) -> some View {
-        let changed = PassStrings.itemUpdatedMeta(time: formatAgo(item.updatedAt), version: "\(item.version)")
-        let line = [vault.map(vaultLabel), changed].compactMap { $0 }.joined(separator: " · ")
-        return VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                NeutralBadge(typeLabel(item.kind))
-                Text(line)
-            }
-            Text(PassStrings.itemAuditNote)
-        }
-        .font(.inter(.caption))
-        .foregroundStyle(Tokens.Palette.mutedForeground)
-    }
-
-    private func revealButton(_ item: PassItem, id: String) -> some View {
-        FieldIconButton(
-            systemImage: revealed == nil ? "eye" : "eye.slash",
-            label: revealed == nil ? PassStrings.itemShow : PassStrings.itemHide
-        ) {
-            toggleReveal(item)
-        }
-        .disabled(revealing)
+        .buttonStyle(.borderless)
+        .accessibilityLabel(label)
         .accessibilityIdentifier(id)
     }
 
-    // MARK: - Secrets
-
-    /// Reveal every field (after a confirmation), or hide them again and drop them.
-    private func toggleReveal(_ item: PassItem) {
-        if revealed != nil {
-            hideAll()
-            return
-        }
+    private func copyNow() {
+        guard !busy, let copy else { return }
+        busy = true
         Task {
-            guard await env.lock.confirm(reason: PassStrings.lockRevealPrompt) else { return }
-            revealing = true
-            defer { revealing = false }
-            do {
-                revealed = try await store.reveal(vaultID: item.vaultID, itemID: item.id)
-            } catch {
-                toast.show(passErrorMessage(error as? APIError))
+            if await copy() { copied = true }
+            busy = false
+        }
+    }
+}
+
+/// A secret: dots of one size while it is masked (`value` nil), else the value
+/// with its digits in blue and its symbols in amber. A number or a date stays plain.
+private struct SecretValue: View {
+    static let mask = "••••••••••"
+
+    let value: String?
+    var mask = SecretValue.mask
+    private let size = PropertyText.size
+
+    var body: some View {
+        if let value {
+            Group {
+                if value.isEmpty {
+                    Text(PassStrings.commonDash)
+                } else if value.contains(where: \.isLetter) {
+                    Text(coloured(value))
+                } else {
+                    Text(verbatim: value)
+                }
+            }
+            .font(.system(size: size, weight: .medium, design: .monospaced))
+            .foregroundStyle(value.isEmpty ? Tokens.Palette.mutedForeground : Tokens.Palette.foreground)
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            HStack(spacing: 4) {
+                ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
+                    switch mark {
+                    case "•": Circle().frame(width: 7, height: 7).frame(height: size * 1.2)
+                    case " ": Color.clear.frame(width: 3, height: 6)
+                    default: Text(verbatim: mark).font(.system(size: size, weight: .medium, design: .monospaced))
+                    }
+                }
+            }
+            .foregroundStyle(Tokens.Palette.foreground)
+            .accessibilityElement()
+            .accessibilityLabel(PassStrings.itemHidden)
+        }
+    }
+
+    /// The mask in its dots, its gaps and what it does show ("4444"), which stays one word.
+    private var marks: [String] {
+        mask.reduce(into: []) { marks, character in
+            if let last = marks.last, !"• ".contains(character), last != "•", last != " " {
+                marks[marks.count - 1] = last + String(character)
+            } else {
+                marks.append(String(character))
             }
         }
     }
 
-    /// Copies a secret. Read from the revealed fields when they're on
-    /// screen; otherwise fetched, copied and dropped, so the field stays masked.
-    private func copySecret(_ item: PassItem, label: String, pick: (PassFields) -> String?) async -> Bool {
-        guard await env.lock.confirm(reason: PassStrings.lockCopyPrompt) else { return false }
-        let source: PassFields
-        if let revealed {
-            source = revealed
-        } else {
-            do {
-                source = try await store.reveal(vaultID: item.vaultID, itemID: item.id)
-            } catch {
-                toast.show(passErrorMessage(error as? APIError))
-                return false
+    private func coloured(_ value: String) -> AttributedString {
+        value.reduce(into: AttributedString()) { text, character in
+            var part = AttributedString(String(character))
+            if character.isNumber {
+                part.foregroundColor = PassColors.digit
+            } else if !character.isLetter, !character.isWhitespace {
+                part.foregroundColor = PassColors.symbol
             }
+            text += part
         }
-        guard let value = pick(source), !value.isEmpty else { return false }
-        PassClipboard.copySecret(value)
-        store.recordCopy(vaultID: item.vaultID, itemID: item.id)
-        toast.show(PassStrings.itemCopiedSecret(field: label))
-        return true
     }
 }
 
 /// The current 2FA code, minted by the server (PASS-007: the seed stays in
 /// the vault) and fetched only when asked for, as on the platform: every
 /// fetch is written to the vault's trail, so there's no polling. The code
-/// shows with a countdown, then hides; it's dropped when the app goes to the
-/// background.
-private struct TotpField: View {
+/// shows with a ring that runs out with it, then hides; it's dropped when the
+/// app goes to the background.
+private struct CodeRow: View {
     let store: PassStore
     let item: PassItem
     let onCopy: (String) async -> Bool
@@ -494,48 +573,37 @@ private struct TotpField: View {
 
     var body: some View {
         let left = code.map { PassLogic.secondsUntil($0.expiresAt, now: now) } ?? 0
-        Group {
-            if let code, left > 0 {
+        let shown = left > 0 ? code : nil
+        ItemRow(
+            label: PassStrings.itemTotp, id: "field-totp",
+            onTap: shown == nil ? show : nil,
+            toggle: shown == nil ? .init(shown: false, id: "show-totp", label: PassStrings.itemShowCode, run: show) : nil,
+            copyLabel: PassStrings.itemCopyCode,
+            copy: shown.map { current in { await onCopy(current.code) } }
+        ) {
+            if let shown {
                 HStack(spacing: Tokens.Spacing.s) {
-                    Text(PassLogic.formatTotpCode(code.code))
-                        .font(.system(size: 18, weight: .semibold, design: .monospaced))
-                        .tracking(2)
+                    Text(PassLogic.formatTotpCode(shown.code))
+                        .font(.system(size: PropertyText.size, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Tokens.Palette.foreground)
-                    Text(PassStrings.itemTotpExpires(left))
-                        .font(.inter(.caption))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                    countdown(left: left, period: code.period)
-                    CopyIconButton(label: PassStrings.itemCopyCode) { await onCopy(code.code) }
-                        .accessibilityIdentifier("field-totp-copy")
+                        .fixedSize()
+                    ring(left: left, period: shown.period)
                 }
+            } else if loading {
+                ProgressView().controlSize(.small)
+            } else if let failure {
+                Text(failure)
+                    .font(.inter(size: 14))
+                    .foregroundStyle(Tokens.Status.danger)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                HStack(spacing: Tokens.Spacing.s) {
-                    Button(action: show) {
-                        HStack(spacing: 6) {
-                            if loading {
-                                ProgressView().controlSize(.mini)
-                            } else {
-                                Image(systemName: "checkmark.shield").font(.system(size: 13))
-                            }
-                            Text(PassStrings.itemShowCode)
-                        }
-                    }
-                    .buttonStyle(.platformOutline)
-                    .disabled(loading)
-                    .accessibilityIdentifier("show-totp")
-                    if code != nil {
-                        Text(PassStrings.itemTotpExpired).font(.inter(.caption)).foregroundStyle(Tokens.Palette.mutedForeground)
-                    }
-                    if let failure {
-                        Text(failure).font(.inter(.caption)).foregroundStyle(Tokens.Status.danger)
-                    }
-                }
+                SecretValue(value: nil, mask: "••• •••")
             }
         }
         .task(id: code?.expiresAt) {
             // Ticks while a code is on screen, then stops.
-            guard let shown = code else { return }
-            while !Task.isCancelled, PassLogic.secondsUntil(shown.expiresAt) > 0 {
+            guard let current = code else { return }
+            while !Task.isCancelled, PassLogic.secondsUntil(current.expiresAt) > 0 {
                 try? await Task.sleep(for: .milliseconds(500))
                 now = Date()
             }
@@ -546,19 +614,27 @@ private struct TotpField: View {
         }
     }
 
-    /// The countdown bar: how much of the code's period is left.
-    private func countdown(left: Int, period: Int) -> some View {
-        let fraction = min(1, max(0, Double(left) / Double(max(period, 1))))
-        return Capsule()
-            .fill(Tokens.Palette.muted)
-            .frame(width: 64, height: 4)
-            .overlay(alignment: .leading) {
-                Capsule().fill(Tokens.Palette.primary).frame(width: 64 * fraction, height: 4)
-            }
-            .accessibilityHidden(true)
+    /// How many of the code's seconds are left.
+    private func ring(left: Int, period: Int) -> some View {
+        ZStack {
+            Circle().stroke(Tokens.Palette.border, lineWidth: 2)
+            Circle()
+                .trim(from: 0, to: min(1, Double(left) / Double(max(period, 1))))
+                .stroke(left <= 5 ? Tokens.Status.danger : PassColors.brand, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(.linear(duration: 0.5), value: left)
+            Text("\(left)")
+                .font(.inter(size: 9, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Tokens.Palette.foreground)
+        }
+        .frame(width: 22, height: 22)
+        .accessibilityElement()
+        .accessibilityLabel(PassStrings.itemTotpExpires(left))
     }
 
     private func show() {
+        guard !loading else { return }
         Task {
             failure = nil
             loading = true
@@ -569,6 +645,129 @@ private struct TotpField: View {
             } catch {
                 code = nil
                 failure = (error as? APIError)?.isNetwork == true ? PassStrings.itemTotpOffline : PassStrings.itemTotpFailed
+            }
+        }
+    }
+}
+
+// MARK: - History
+
+/// The item's saved versions, newest first, and bringing one back. Restoring
+/// saves the old version as a new one, so nothing is lost by it.
+private struct ItemHistory: View {
+    let store: PassStore
+    let item: PassItem
+    /// A version came back: show the item as it is now.
+    let onRestored: () -> Void
+
+    @Environment(ToastCenter.self) private var toast
+    @State private var versions: [PassItemVersion]?
+    @State private var failure: String?
+    @State private var attempt = 0
+    @State private var asked: PassItemVersion?
+    @State private var restoring = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let versions {
+                ForEach(versions) { version in
+                    row(version, last: version.id == versions.last?.id)
+                }
+                Text(PassStrings.historyRestoreNote)
+                    .font(.inter(size: 12))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Tokens.Spacing.xl)
+            } else if let failure {
+                Text(failure)
+                    .font(.inter(size: 14))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(PassStrings.commonTryAgain) {
+                    self.failure = nil
+                    attempt += 1
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .padding(.top, Tokens.Spacing.m)
+                .accessibilityIdentifier("history-retry")
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, Tokens.Spacing.l)
+            }
+        }
+        .propertyRows()
+        .task(id: "\(item.version) \(attempt)") {
+            do {
+                versions = try await store.versions(vaultID: item.vaultID, itemID: item.id)
+            } catch {
+                guard !Task.isCancelled else { return }
+                versions = nil
+                failure = (error as? APIError)?.isNetwork == true ? PassStrings.errorsOffline : PassStrings.historyLoadFailed
+            }
+        }
+        .alert(
+            asked.map { "\(title($0)) · v\($0.version)" } ?? "",
+            isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }),
+            presenting: asked
+        ) { version in
+            Button(PassStrings.commonCancel, role: .cancel) {}
+            Button(PassStrings.historyRestore) { restore(version) }
+                .accessibilityIdentifier("confirm-restore")
+        } message: { _ in
+            Text(PassStrings.historyRestoreNote)
+        }
+    }
+
+    private func row(_ version: PassItemVersion, last: Bool) -> some View {
+        let current = version.version == item.version
+        return RecordTimelineRow(
+            title: title(version),
+            note: current ? "v\(version.version) (\(PassStrings.historyCurrent))" : "v\(version.version)",
+            detail: formatAgo(version.createdAt),
+            last: last,
+            tag: "history-\(version.version)"
+        ) {
+            if !current {
+                Button { asked = version } label: {
+                    Text(PassStrings.historyRestore)
+                        .font(.inter(size: 13, weight: .medium))
+                        .foregroundStyle(Tokens.Palette.foreground)
+                        .padding(.horizontal, 12)
+                        .frame(height: 32)
+                        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium, style: .continuous).strokeBorder(Tokens.Palette.border, lineWidth: 1))
+                        .contentShape(Rectangle().inset(by: -6))
+                }
+                .buttonStyle(.borderless)
+                .disabled(restoring)
+                .accessibilityIdentifier("restore-\(version.version)")
+            }
+        }
+    }
+
+    private func title(_ version: PassItemVersion) -> String {
+        switch version.action {
+        case "created": PassStrings.historyActionsCreated
+        case "updated": PassStrings.historyActionsUpdated
+        case "restored": PassStrings.historyActionsRestored
+        case "deleted": PassStrings.historyActionsDeleted
+        default: version.action
+        }
+    }
+
+    private func restore(_ version: PassItemVersion) {
+        guard !restoring else { return }
+        restoring = true
+        Task {
+            defer { restoring = false }
+            do {
+                try await store.restore(vaultID: item.vaultID, itemID: item.id, version: version.version)
+                toast.show(PassStrings.historyRestored)
+                onRestored()
+            } catch {
+                let failed = error as? APIError
+                toast.show(failed?.isNetwork == true ? PassStrings.errorsOffline : PassStrings.historyRestoreFailed)
             }
         }
     }

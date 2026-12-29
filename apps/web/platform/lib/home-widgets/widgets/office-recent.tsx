@@ -14,7 +14,7 @@ interface OfficeFile {
 }
 
 function useOfficeRows<T extends OfficeFile>(
-  query: { data?: T[]; isLoading: boolean },
+  query: { data?: T[]; isLoading: boolean; isError: boolean },
   maxCount: number,
   href: (file: T) => string,
 ) {
@@ -22,7 +22,7 @@ function useOfficeRows<T extends OfficeFile>(
   const rows = byNewest(query.data ?? [], (f) => f.updatedAt)
     .slice(0, maxCount)
     .map((f) => ({ id: f.id, title: f.name || t.weldsuiteHome.cards.untitled, meta: shortDate(f.updatedAt), href: href(f) }));
-  return { rows, isLoading: query.isLoading };
+  return { rows, isLoading: query.isLoading, isError: query.isError };
 }
 
 export const welddocsRecentWidget = listWidget({

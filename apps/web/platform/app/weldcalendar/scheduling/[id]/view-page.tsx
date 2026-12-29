@@ -26,18 +26,21 @@ import {
   TimeGridInner,
   AvailabilityBlock,
 } from '@/app/weldcalendar/components/calendar-shared';
+import { AllDayRow } from '@/app/weldcalendar/components/all-day-row';
 import { getTranslations } from '@/lib/i18n';
 import { WEEK_STARTS_ON, useTimeFormat } from '@/app/weldcalendar/lib/calendar-format';
 import type { TimeFormat } from '@/app/weldcalendar/lib/calendar-format';
 import { getCalendarDateRange } from '@/app/weldcalendar/lib/date-range';
 import { timedEventsForDay } from '@/app/weldcalendar/lib/event-days';
+import { blockClockMinutes, layoutDayTimedEvents, timedBlockHorizontalStyle, MIN_BLOCK_PX, type TimedPlacement } from '@/app/weldcalendar/lib/timed-layout';
+import { eventTextColor } from '@/app/weldcalendar/lib/event-text-color';
 import { applyEventFilters } from '@/app/weldcalendar/lib/event-filters';
 import { bookingConflictEvents } from '@/app/weldcalendar/lib/booking-conflicts';
 import { bookableRangesForDay } from '@/app/weldcalendar/lib/booking-availability';
 import { buildEventFilterConfigs } from '@/app/weldcalendar/lib/event-filter-configs';
 import type { TimedSegment } from '@/app/weldcalendar/lib/event-days';
 import { EVENT_TYPE_COLORS } from '@/app/weldcalendar/lib/event-form-schema';
-import { formatEventTimeRange } from '@/app/weldcalendar/lib/schedule';
+import { formatBlockTimeRange } from '@/app/weldcalendar/lib/schedule';
 import { EventDialog } from '@/app/weldcalendar/components/event-dialog';
 import { EventDetailPanel, EVENT_PANEL_WIDTH } from '@/app/weldcalendar/components/calendar-view';
 import { isEditableTarget, isEscapeHandledElsewhere } from '@/app/weldcalendar/lib/escape-guard';
@@ -359,6 +362,14 @@ export default function BookingPageViewPage() {
       {/* Week view */}
       <div className="flex-1 flex flex-col min-h-0">
         <WeekDayHeader days={weekDays} />
+        <AllDayRow
+          days={weekDays}
+          events={events}
+          getColor={eventColor}
+          onSelectEvent={openEvent}
+          allDayLabel={t.calendarView.allDay}
+          autoScheduledLabel={t.viewExtras.autoScheduled}
+        />
 
         <TimeGridScroll ref={containerRef}>
           <TimeGridInner days={weekDays}>
@@ -366,6 +377,8 @@ export default function BookingPageViewPage() {
 
             {weekDays.map((day) => {
               const blocks = getAvailabilityBlocks(day);
+              const dayEvents = timedEventsForDay(events, day);
+              const placements = layoutDayTimedEvents(dayEvents, hourHeight);
               const isTodayCol = format(day, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd');
               return (
                 <div key={day.toISOString()} className="border-r border-border last:border-r-0 relative">
@@ -385,11 +398,12 @@ export default function BookingPageViewPage() {
                       slotHint={t.bookingView.clickToSchedule}
                     />
                   ))}
-                  {timedEventsForDay(events, day).map(({ event, segment }) => (
+                  {dayEvents.map(({ event, segment }, index) => (
                     <ScheduledEvent
                       key={event.id}
                       event={event}
                       segment={segment}
+                      placement={placements[index]}
                       hourHeight={hourHeight}
                       color={eventColor(event)}
                       timeFormat={timeFormat}
@@ -460,6 +474,7 @@ export default function BookingPageViewPage() {
 function ScheduledEvent({
   event,
   segment,
+  placement,
   hourHeight,
   color,
   timeFormat,
@@ -467,26 +482,33 @@ function ScheduledEvent({
 }: Readonly<{
   event: CalendarEvent;
   segment: TimedSegment;
+  /** Its column among the events at the same time. */
+  placement: TimedPlacement;
   hourHeight: number;
   color: string;
   timeFormat: TimeFormat;
   onClick: () => void;
 }>) {
   const startHours = segment.start.getHours() + segment.start.getMinutes() / 60;
-  const durationHours = (segment.end.getTime() - segment.start.getTime()) / 3_600_000;
-  const heightPx = Math.max(durationHours * hourHeight, 22);
+  const durationHours = blockClockMinutes(segment) / 60;
+  const heightPx = Math.max(durationHours * hourHeight, MIN_BLOCK_PX);
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="absolute left-[3px] right-[3px] rounded-[6px] px-2.5 py-1.5 text-white text-[12px] leading-tight overflow-hidden hover:brightness-95 transition-[filter] z-[2] border border-white/10 text-left flex flex-col items-start justify-start cursor-pointer"
-      style={{ backgroundColor: color, top: `${startHours * hourHeight}px`, height: `${heightPx}px` }}
+      className={cn(
+        'absolute rounded-[6px] text-[12px] leading-tight overflow-hidden hover:brightness-95 transition-[filter] z-[2] border border-white/10 text-left flex flex-col items-start justify-start cursor-pointer',
+        placement.columnCount > 1 ? 'px-1.5' : 'px-2.5',
+        // A half-hour block is one line high: no room for the usual padding.
+        heightPx > 30 ? 'py-1.5' : 'py-[3px]',
+      )}
+      style={{ ...timedBlockHorizontalStyle(placement), backgroundColor: color, color: eventTextColor(color), top: `${startHours * hourHeight}px`, height: `${heightPx}px` }}
     >
       <span className="font-semibold truncate block max-w-full">{event.title}</span>
       {heightPx > 30 && (
-        <span className="text-white/70 text-[12px] block mt-[3px]">
-          {formatEventTimeRange(segment.start, segment.end, timeFormat)}
+        <span className="text-[12px] block mt-[3px] truncate max-w-full">
+          {formatBlockTimeRange(segment.start, segment.end, timeFormat)}
         </span>
       )}
     </button>

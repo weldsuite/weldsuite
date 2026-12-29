@@ -104,7 +104,7 @@ function loaded(rows: HelpdeskReportScheduleDto[]) {
   state.query = { data: rows, isLoading: false, isError: false, refetch: () => Promise.resolve() };
 }
 
-const ALL = ['settings:create', 'settings:update', 'settings:delete'];
+const ALL = ['settings:update', 'settings:manage'];
 
 beforeEach(() => {
   state.permissions = new Set(ALL);
@@ -264,7 +264,7 @@ describe('DeskReportSchedulesPage actions', () => {
     expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('hides the create action in the empty state without settings:create', () => {
+  it('hides the create action in the empty state without settings:manage', () => {
     state.permissions = new Set();
     loaded([]);
     render(<DeskReportSchedulesPage />);

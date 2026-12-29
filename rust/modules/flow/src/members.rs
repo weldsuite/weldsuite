@@ -16,24 +16,29 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use http::HeaderMap;
 use sea_orm::prelude::BigDecimal;
+use sea_orm::sea_query::extension::postgres::PgExpr;
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QuerySelect,
+    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, PaginatorTrait,
+    QueryFilter, QueryOrder, QuerySelect,
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
-use time::PrimitiveDateTime;
+use time::{PrimitiveDateTime, Time};
 use weldsuite_catalogs::entity_events::{
     PROJECT_MEMBER_ADDED, PROJECT_MEMBER_REMOVED, PROJECT_MEMBER_UPDATED,
 };
 use weldsuite_catalogs::permission_keys::{PROJECTS_DELETE, PROJECTS_READ, PROJECTS_UPDATE};
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{PgPool, is_unique_violation, orm, utc_now};
+use weldsuite_events::iso_timestamp;
+use weldsuite_flow_domain::js::{math_round, number_value};
 use weldsuite_kit::validation::{Field, Issues, Presence, js_trim};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_schema::tenant::{project_members, projects, workspace_members};
+use weldsuite_schema::tenant::{project_members, projects, tasks, time_entries, workspace_members};
 
+use crate::time_entries::minutes_sum;
 use crate::{Caller, FlowState, Query, Refusal, Reply, now, outside, reply, row_json, validate};
 
 /// `project_members`, inserted from a row object: Postgres converts each
@@ -47,6 +52,9 @@ const OWNER_CHANGE_DENIED: &str = "Only a project owner can grant or revoke the 
 const LAST_OWNER: &str = "A project needs at least one owner";
 const NOT_A_WORKSPACE_MEMBER: &str = "User is not an active member of this workspace";
 const ALREADY_MEMBER: &str = "User is already a member of this project";
+
+/// How many of a member's tasks their page lists as recent activity.
+const RECENT_TASKS: u64 = 10;
 
 const ROLES: [&str; 4] = ["owner", "admin", "member", "viewer"];
 
@@ -408,9 +416,105 @@ async fn by_user(caller: Caller, Path((project_id, user_id)): Path<(String, Stri
     }
 }
 
-async fn stats() -> Response {
-    Data(json!({ "tasksAssigned": 0, "tasksCompleted": 0, "hoursLogged": 0, "overdue": 0 }))
-        .into_response()
+async fn stats(caller: Caller, Path((project_id, user_id)): Path<(String, String)>) -> Response {
+    let access = match caller.access(&project_id).await {
+        Ok(access) => access,
+        Err(error) => return outside(Err(error.into())),
+    };
+    if !access.may_access() {
+        return ApiError::forbidden()
+            .with_message(PROJECT_DENIED)
+            .into_response();
+    }
+    // Someone else's hours are the project admins' to read, as on the timesheet.
+    let with_hours = access.is_admin || caller.user_id == user_id;
+    match member_stats(&caller.db, &project_id, &user_id, with_hours).await {
+        Ok(stats) => Data(stats).into_response(),
+        Err(error) => Refusal::from(error).respond("Failed to fetch project member"),
+    }
+}
+
+/// What the member has on the project: the live tasks they are assigned to
+/// (as the assignee or one of the assignees), how many of those are done or
+/// past their due date, the ones that changed last, and the hours they
+/// logged (`null` unless `with_hours`).
+async fn member_stats(
+    db: &PgPool,
+    project_id: &str,
+    user_id: &str,
+    with_hours: bool,
+) -> Result<Value, DbErr> {
+    use tasks::Column;
+    let assigned = Condition::all()
+        .add(Column::ProjectId.eq(project_id))
+        .add(Column::DeletedAt.is_null())
+        .add(
+            Condition::any()
+                .add(Column::AssigneeId.eq(user_id))
+                .add(PgExpr::contains(
+                    Expr::col((tasks::Entity, Column::AssigneeIds)),
+                    json!([user_id]),
+                )),
+        );
+    let db = &orm(db);
+    let today = utc_now().replace_time(Time::MIDNIGHT);
+    let count = |filter: Condition| {
+        tasks::Entity::find()
+            .filter(assigned.clone())
+            .filter(filter)
+            .count(db)
+    };
+    let total = count(Condition::all()).await?;
+    let completed = count(Condition::all().add(Column::Status.eq("done"))).await?;
+    let overdue = count(
+        Condition::all()
+            .add(Column::Status.is_not_in(["done", "cancelled"]))
+            .add(Column::DueDate.lt(today)),
+    )
+    .await?;
+    let recent: Vec<(String, String, String, PrimitiveDateTime)> = tasks::Entity::find()
+        .select_only()
+        .columns([Column::Id, Column::Title, Column::Status, Column::UpdatedAt])
+        .filter(assigned.clone())
+        .order_by_desc(Column::UpdatedAt)
+        .order_by_desc(Column::Id)
+        .limit(RECENT_TASKS)
+        .into_tuple()
+        .all(db)
+        .await?;
+    let hours = if with_hours {
+        use time_entries::Column;
+        let minutes: Option<f64> = time_entries::Entity::find()
+            .select_only()
+            .column_as(minutes_sum(), "minutes")
+            .filter(Column::ProjectId.eq(project_id))
+            .filter(Column::UserId.eq(user_id))
+            .filter(Column::DeletedAt.is_null())
+            .into_tuple()
+            .one(db)
+            .await?;
+        number_value(math_round(minutes.unwrap_or(0.0) / 60.0 * 100.0) / 100.0)
+    } else {
+        Value::Null
+    };
+    let recent: Vec<Value> = recent
+        .into_iter()
+        .map(|(id, title, status, updated_at)| {
+            json!({
+                "id": id,
+                "title": title,
+                "status": status,
+                "updatedAt": iso_timestamp(updated_at.assume_utc()),
+            })
+        })
+        .collect();
+    Ok(json!({
+        "tasksAssigned": total,
+        "tasksCompleted": completed,
+        "hoursLogged": hours,
+        "overdue": overdue,
+        "recentTasks": recent,
+    }))
 }
 
 // ── POST / ──────────────────────────────────────────────────────────────────
@@ -859,4 +963,158 @@ async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
         .await,
         "Failed to fetch project member",
     )
+}
+
+#[cfg(test)]
+#[allow(
+    clippy::disallowed_methods,
+    reason = "test fixtures are written in SQL"
+)]
+mod tests {
+    use super::*;
+
+    async fn insert_project(db: &PgPool, id: &str) {
+        sqlx::query(
+            "insert into projects (id, name, created_at, updated_at) \
+             values ($1, $1, now(), now())",
+        )
+        .bind(id)
+        .execute(db)
+        .await
+        .expect("project");
+    }
+
+    /// `task` is status, due date, updated, deleted.
+    async fn insert_task(
+        db: &PgPool,
+        id: &str,
+        project: &str,
+        assignees: &[&str],
+        task: (&str, &str, &str, bool),
+    ) {
+        let (status, due, updated, deleted) = task;
+        sqlx::query(
+            "insert into tasks (id, project_id, title, status, assignee_id, assignee_ids, \
+             due_date, updated_at, deleted_at, type, position) \
+             values ($1, $2, $3, $4, $5, $6, $7::timestamp, $8::timestamp, \
+             case when $9 then now()::timestamp end, 'task', 0)",
+        )
+        .bind(id)
+        .bind(project)
+        .bind(format!("Task {}", &id[..3]))
+        .bind(status)
+        .bind(assignees[0])
+        .bind((assignees.len() > 1).then(|| json!(assignees)))
+        .bind(due)
+        .bind(updated)
+        .bind(deleted)
+        .execute(db)
+        .await
+        .expect("task");
+    }
+
+    async fn insert_entry(
+        db: &PgPool,
+        id: &str,
+        project: &str,
+        user: &str,
+        minutes: i32,
+        deleted: bool,
+    ) {
+        sqlx::query(
+            "insert into time_entries (id, project_id, user_id, date, duration, billable, \
+             status, deleted_at) values ($1, $2, $3, current_date, $4, true, 'draft', \
+             case when $5 then now()::timestamp end)",
+        )
+        .bind(id)
+        .bind(project)
+        .bind(user)
+        .bind(minutes)
+        .bind(deleted)
+        .execute(db)
+        .await
+        .expect("time entry");
+    }
+
+    /// The figures on the real tenant schema (`WELDSUITE_TEST_TENANT_URL`);
+    /// skipped without one. Every row belongs to a project of its own, so a
+    /// shared database is fine.
+    #[tokio::test]
+    async fn stats_count_the_members_tasks_and_hours_on_the_project() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 2).expect("tenant pool");
+        let tag = generate_id("").replace('_', "");
+        let id = |key: &str| -> String { format!("{key}_{tag}").chars().take(30).collect() };
+        let (user, other, here, elsewhere) = (id("usr"), id("oth"), id("prh"), id("pre"));
+        for project in [&here, &elsewhere] {
+            insert_project(&db, project).await;
+        }
+
+        let (past, future) = ("2020-01-01", "2999-01-01");
+        let (user, other) = (user.as_str(), other.as_str());
+        for (key, project, assignees, task) in [
+            (
+                "lat",
+                &here,
+                &[user][..],
+                ("todo", past, "2026-10-03", false),
+            ),
+            ("don", &here, &[user], ("done", past, "2026-10-02", false)),
+            (
+                "shr",
+                &here,
+                &[other, user],
+                ("in_progress", future, "2026-10-04", false),
+            ),
+            ("oth", &here, &[other], ("todo", past, "2026-10-05", false)),
+            ("del", &here, &[user], ("todo", past, "2026-10-05", true)),
+            (
+                "els",
+                &elsewhere,
+                &[user],
+                ("todo", past, "2026-10-05", false),
+            ),
+        ] {
+            insert_task(&db, &id(key), project, assignees, task).await;
+        }
+        for (key, project, member, minutes, deleted) in [
+            ("en1", &here, user, 90, false),
+            ("en2", &here, user, 25, false),
+            ("en3", &here, user, 60, true),
+            ("en4", &here, other, 60, false),
+            ("en5", &elsewhere, user, 60, false),
+        ] {
+            insert_entry(&db, &id(key), project, member, minutes, deleted).await;
+        }
+
+        let stats = member_stats(&db, &here, user, true).await.expect("stats");
+        assert_eq!(stats["tasksAssigned"], 3);
+        assert_eq!(stats["tasksCompleted"], 1);
+        assert_eq!(stats["overdue"], 1);
+        assert_eq!(stats["hoursLogged"], json!(1.92));
+        let recent: Vec<&str> = stats["recentTasks"]
+            .as_array()
+            .expect("recent tasks")
+            .iter()
+            .filter_map(|task| task["title"].as_str())
+            .collect();
+        assert_eq!(recent, ["Task shr", "Task lat", "Task don"]);
+        assert_eq!(
+            stats["recentTasks"][0]["updatedAt"],
+            "2026-10-04T00:00:00.000Z"
+        );
+
+        // Without the right to see their hours, and without any work.
+        let hidden = member_stats(&db, &here, user, false).await.expect("stats");
+        assert_eq!(hidden["hoursLogged"], Value::Null);
+        let nobody = member_stats(&db, &here, &id("nob"), true)
+            .await
+            .expect("stats");
+        assert_eq!(nobody["tasksAssigned"], 0);
+        assert_eq!(nobody["hoursLogged"], json!(0));
+        assert_eq!(nobody["recentTasks"], json!([]));
+    }
 }

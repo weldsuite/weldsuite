@@ -789,7 +789,7 @@ export function ImportTasksDialog({ open, onOpenChange, projectId }: Readonly<Im
                     <ChevronsUpDown className="h-4 w-4 text-muted-foreground shrink-0" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[--radix-dropdown-menu-trigger-width]">
+                <DropdownMenuContent align="end" className="w-(--radix-dropdown-menu-trigger-width)">
                   <DropdownMenuItem onClick={handleDownloadTemplateXlsx}>
                     <FileSpreadsheet className="h-4 w-4 mr-0.5" />
                     {t.projects.settings.importFormatExcel}

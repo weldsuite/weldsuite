@@ -6,11 +6,14 @@ import {
   isWellFormedOp,
   toHtml,
   toPlainText,
+  type ChipObject,
   type Content,
   type DocModel,
   type Fragment,
   type ListDef,
+  type ObjectData,
   type ParaProps,
+  type StoryContent,
 } from '@weldsuite/docs-engine';
 
 /** What a copy puts on the clipboard. */
@@ -26,20 +29,37 @@ export const FRAGMENT_TYPE = 'web application/x-welddocs+json';
 const MARKER = /<!--welddocs:([A-Za-z0-9+/=]+)-->/;
 
 /** [from, to) of a story as clipboard data: HTML and text for other apps, the fragment itself for WeldDocs. */
-export function copyFragment(doc: DocModel, story: string, from: number, to: number): ClipboardPayload {
-  const content = doc.extract(story, from, to);
+export function copyFragment(doc: DocModel, story: string, from: number, to: number, chipText?: ChipText): ClipboardPayload {
+  return copyContent(doc, doc.extract(story, from, to), chipText);
+}
+
+/** What a chip says to the person copying it. */
+type ChipText = (chip: ChipObject) => string;
+
+/** Content taken out of a document as clipboard data. */
+export function copyContent(doc: DocModel, content: Content, chipText: ChipText = (chip) => chip.label): ClipboardPayload {
   const lists: Record<string, ListDef> = {};
   for (const [, props] of content.paras ?? []) addList(doc, props, lists);
   for (const s of Object.values(content.stories ?? {})) for (const [, props] of s.paras ?? []) addList(doc, props, lists);
   const fragment: Fragment = Object.keys(lists).length ? { content, lists } : { content };
   const json = JSON.stringify(fragment);
-  const html = toHtml({ content, lists, styles: doc.styles });
+  // Other apps get the names on the chips; WeldDocs gets the references alone.
+  const named = withChipNames(content, chipText);
+  const html = toHtml({ content: named, lists, styles: doc.styles });
   return {
     // The fragment rides along in a comment too, for browsers that drop custom types.
     html: `<!--welddocs:${toBase64(json)}-->${html}`,
-    text: toPlainText({ content, lists }),
+    text: toPlainText({ content: named, lists }),
     json,
   };
+}
+
+function withChipNames(content: Content, chipText: ChipText): Content {
+  const name = <T extends StoryContent>(story: T): T =>
+    story.objects ? { ...story, objects: story.objects.map(([at, o]) => [at, o.kind === 'chip' ? { ...o, label: chipText(o) } : o] as [number, ObjectData]) } : story;
+  const out = name(content);
+  if (content.stories) out.stories = Object.fromEntries(Object.entries(content.stories).map(([id, story]) => [id, name(story)]));
+  return out;
 }
 
 function addList(doc: DocModel, props: ParaProps, lists: Record<string, ListDef>): void {
@@ -104,4 +124,14 @@ function fromBase64(b64: string): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The pictures of a paste that is nothing but pictures: a screenshot, a copied
+ * image. A copy with text (cells from Excel, say) often has a picture of
+ * itself along; the text is what is pasted then.
+ */
+export function pastedImages(data: Pick<DataTransfer, 'files' | 'getData'>): File[] {
+  if (data.getData('text/plain').trim() || data.getData(FRAGMENT_TYPE)) return [];
+  return Array.from(data.files ?? []).filter((file) => file.type.startsWith('image/'));
 }

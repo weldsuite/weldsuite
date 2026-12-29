@@ -91,8 +91,9 @@ function formatRelative(dateStr: string | null | undefined, st: Translate): stri
   return date.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric' });
 }
 
-function recordChatName(chat: Pick<RecordChatListItem, 'entityDisplayName' | 'name'>): string {
-  return chat.entityDisplayName || chat.name || '';
+/** What the record is called; a record without a name reads "Unknown", so the row always says something. */
+function recordChatName(chat: Pick<RecordChatListItem, 'entityDisplayName' | 'name'>, st: Translate): string {
+  return chat.entityDisplayName?.trim() || chat.name?.trim() || st('sweep.shared.unknown');
 }
 
 /** The record's picture when the chat carries one, otherwise its type's icon. */
@@ -343,7 +344,7 @@ export default function RecordChatsPage() {
     (chat: RecordChatListItem) => {
       const info = getRecordChatTypeInfo(chat.entityType);
       const TypeIcon = info?.icon ?? MessagesSquare;
-      const name = recordChatName(chat);
+      const name = recordChatName(chat, st);
       const unread = chat.isFollowing && isUnreadRecordChat(chat);
       const mentions = chat.unreadMentionCount ?? 0;
 

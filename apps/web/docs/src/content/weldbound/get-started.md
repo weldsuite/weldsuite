@@ -92,6 +92,12 @@ A hard bounce means the address does not exist. A complaint means the recipient 
 
 Every recipient of a campaign counts once. Test emails and confirmation emails do not count. When a campaign has more recipients than today's limit leaves, the rest goes out on the following days.
 
+### Monthly allowance
+
+Your plan includes a number of campaign emails each month, for the whole workspace. You see what you used on the **Sending status** tab, and as **Campaign emails** under [Monthly allowances](/settings/billing-and-credits#monthly-allowances). The count starts again on the first of the month.
+
+On a plan that stops at its allowance, a campaign that is still going out pauses when the allowance is used up. **Resume** it when the next month starts, or upgrade your plan. A campaign with more recipients than you have emails left cannot be scheduled.
+
 ### Automatic pauses
 
 WeldBound watches every campaign while it goes out. Once 500 emails are delivered, a campaign pauses itself when more than 5% of them hard-bounce or more than 0.3% of recipients complain. The campaign shows why it paused.

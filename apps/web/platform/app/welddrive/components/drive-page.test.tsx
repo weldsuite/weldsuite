@@ -41,6 +41,8 @@ const server = vi.hoisted(() => ({
   folders: [] as unknown[],
   trash: { files: [] as unknown[], folders: [] as unknown[] },
   shared: { files: [] as unknown[], folders: [] as unknown[] },
+  /** What duplicating a folder answers. */
+  duplicated: {} as unknown,
   /** Calls that fail, and with what. */
   fails: {} as Record<string, unknown>,
   calls: [] as unknown[][],
@@ -70,6 +72,30 @@ vi.mock('@/hooks/use-file-upload', () => ({
 vi.mock('@/app/weldsign/start/send-for-signature-item', () => ({ SendFileForSignatureItem: () => null }));
 vi.mock('./share-dialog', () => ({
   ShareDialog: ({ target }: { target: { kind: string } | null }) => (target ? <p>Sharing a {target.kind}</p> : null),
+}));
+vi.mock('@weldsuite/permissions/react', async (original) => ({ ...(await original<object>()), useCan: () => true }));
+vi.mock('@/app/weldsheets/store/use-sheet-store', () => ({
+  useSheetMutations: () => ({
+    create: {
+      isPending: false,
+      mutateAsync: async (input: unknown) => {
+        server.calls.push(['sheet', input]);
+        if (server.fails.sheet) throw server.fails.sheet;
+        return { id: 'sht_1' };
+      },
+    },
+  }),
+}));
+vi.mock('@/app/weldboard/store/use-board-store', () => ({
+  useBoardMutations: () => ({
+    create: {
+      isPending: false,
+      mutateAsync: async (input: unknown) => {
+        server.calls.push(['board', input]);
+        return { id: 'brd_1' };
+      },
+    },
+  }),
 }));
 vi.mock('@/app/weldsheets/use-sheet-files', () => ({ useOpenInWeldSheets: () => null }));
 vi.mock('@/app/welddocs/use-doc-files', () => ({ canOpenInWeldDocs: () => false, useOpenInWeldDocs: () => null }));
@@ -101,8 +127,10 @@ vi.mock('@/lib/api/use-app-api', () => {
     ),
     folders: Object.assign(
       Object.fromEntries(['create', 'update', 'delete', 'shares'].map((n) => [n, call(`folders.${n}`)])),
-      { listAll: call('folders.listAll', () => ({ success: true, data: server.folders })) },
+      { listAll: call('folders.listAll', () => ({ success: true, data: server.folders })), duplicate: call('folders.duplicate', () => ({ data: server.duplicated })) },
     ),
+    sheets: { create: call('sheets.create') },
+    boards: { create: call('boards.create') },
     drive: {
       all: list,
       shared: call('drive.shared', () => ({ data: server.shared })),
@@ -320,6 +348,58 @@ describe('the open folder', () => {
   });
 });
 
+describe('where a deep folder is', () => {
+  beforeEach(() => {
+    server.folders = [folder('a', 'Clients'), folder('b', 'Acme', 'a'), folder('c', '2026', 'b'), folder('d', 'Q4', 'c')];
+    server.files = [];
+  });
+
+  it('names the folder around it, which opens it', async () => {
+    const onFolderChange = vi.fn();
+    show({ folderId: 'd', onFolderChange });
+    const path = within(await screen.findByRole('navigation', { name: words.page.path.label }));
+    expect(path.getByText('Q4')).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(path.getByRole('button', { name: '2026' }));
+    expect(onFolderChange).toHaveBeenLastCalledWith('c');
+  });
+
+  it('lists the folders further up in a menu', async () => {
+    const onFolderChange = vi.fn();
+    show({ folderId: 'd', onFolderChange });
+    await userEvent.click(await screen.findByRole('button', { name: words.page.path.more }));
+    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual(['Clients', 'Acme']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Clients' }));
+    expect(onFolderChange).toHaveBeenLastCalledWith('a');
+  });
+});
+
+describe('the New menu', () => {
+  const pick = async (name: string) => {
+    await userEvent.click(await screen.findByTestId('welddrive-new-btn'));
+    await userEvent.click(await screen.findByRole('menuitem', { name }));
+  };
+
+  it('starts a spreadsheet and a board in the open folder', async () => {
+    show({ folderId: 'd1' });
+    await screen.findByText('Lease.pdf');
+    await pick(words.page.newSpreadsheet);
+    await waitFor(() => expect(server.navigate).toHaveBeenCalledWith({ to: '/weldsheets/$sheetId', params: { sheetId: 'sht_1' } }));
+    expect(called('sheet')).toEqual([[expect.objectContaining({ folderId: 'd1' })]]);
+    await pick(words.page.newWhiteboard);
+    await waitFor(() => expect(server.navigate).toHaveBeenCalledWith({ to: '/weldboard/$boardId', params: { boardId: 'brd_1' } }));
+    expect(called('board')).toEqual([[expect.objectContaining({ folderId: 'd1' })]]);
+  });
+
+  it('says when a spreadsheet could not be made', async () => {
+    server.fails.sheet = new Error('down');
+    show();
+    await row('Offer.pdf');
+    await pick(words.page.newSpreadsheet);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(words.toasts.failedToCreateSpreadsheet));
+    expect(server.navigate).not.toHaveBeenCalled();
+  });
+});
+
 describe('Shared with me', () => {
   it('opens a shared folder in My Drive', async () => {
     server.shared = { files: [file('s1', 'Handbook.pdf')], folders: [folder('s2', 'Team')] };
@@ -381,6 +461,13 @@ describe('the grid', () => {
     expect(await screen.findByRole('button', { name: 'Lease.pdf' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Offer.pdf' })).not.toBeInTheDocument();
     expect(window.localStorage.getItem('welddrive:view')).toBe('grid');
+  });
+
+  it('shows the size and date under a file', async () => {
+    server.files = [file('f1', 'Offer.pdf', { fileSize: 2048 })];
+    window.localStorage.setItem('welddrive:view', 'grid');
+    show();
+    expect(await screen.findByRole('button', { name: 'Offer.pdf' })).toHaveTextContent('2 KB · Dec 5, 2026');
   });
 
   it('offers restoring and emptying in the trash', async () => {
@@ -454,8 +541,32 @@ describe('what a selection offers', () => {
     fireEvent.click(await row('Marketing'));
     fireEvent.click(await row('Offer.pdf'), { ctrlKey: true });
     await userEvent.click(bar(words.page.selection.delete)!);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('2');
+    expect(called('files.delete')).toEqual([]);
+    await userEvent.click(within(dialog).getByRole('button', { name: words.confirmDialog.moveToTrash.confirmLabel }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(words.toasts.itemFailed));
     expect(toast.success).toHaveBeenCalledWith(words.toasts.itemMovedToTrash);
+  });
+
+  it('duplicates a folder with what is in it, each document through its module', async () => {
+    server.duplicated = {
+      folder: folder('d9', 'Copy'),
+      filesCopied: 2,
+      filesFailed: 0,
+      documents: [
+        { kind: 'sheet', id: 'sht_1', name: 'Budget', folderId: 'd9' },
+        { kind: 'board', id: 'brd_1', name: 'Ideas', folderId: 'd9' },
+      ],
+    };
+    server.fails = { 'boards.create': new Error('boom') };
+    show();
+    fireEvent.contextMenu(await row('Marketing'));
+    await userEvent.click(await screen.findByRole('menuitem', { name: words.page.actions.duplicate }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(words.toasts.folderDuplicated));
+    expect(called('folders.duplicate')).toEqual([[expect.any(String), { name: words.folderActions.copyNameSuffix.replace('{name}', 'Marketing') }]]);
+    expect(called('sheets.create')).toEqual([[{ name: 'Budget', folderId: 'd9', copyFromSheetId: 'sht_1' }]]);
+    expect(toast.warning).toHaveBeenCalledWith(words.toasts.itemNotCopied);
   });
 
   it('restores or deletes for good in the trash', async () => {
@@ -541,6 +652,7 @@ describe('Details', () => {
     await userEvent.click(screen.getByText('describe'));
     expect(called('files.update')).toEqual([['f1', { description: 'Signed copy' }]]);
     await userEvent.click(bar(words.page.selection.delete)!);
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: words.confirmDialog.moveToTrash.confirmLabel }));
     await waitFor(() => expect(screen.queryByText(words.fileDetail.fields.mime)).not.toBeInTheDocument());
   });
 });

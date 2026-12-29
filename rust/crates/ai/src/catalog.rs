@@ -124,11 +124,12 @@ pub enum Task {
     Rerank,
     Transcribe,
     Ocr,
+    Speak,
 }
 
 impl Task {
     /// In `recommended`'s order.
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Classify,
         Self::Evaluate,
         Self::Sentiment,
@@ -140,6 +141,7 @@ impl Task {
         Self::Rerank,
         Self::Transcribe,
         Self::Ocr,
+        Self::Speak,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -155,6 +157,7 @@ impl Task {
             Self::Rerank => "rerank",
             Self::Transcribe => "transcribe",
             Self::Ocr => "ocr",
+            Self::Speak => "speak",
         }
     }
 
@@ -163,19 +166,19 @@ impl Task {
     }
 
     /// A chat completion (every task but embeddings, reranking,
-    /// transcription and OCR).
+    /// speech and OCR).
     pub fn is_chat(self) -> bool {
         !matches!(
             self,
-            Self::Embed | Self::Rerank | Self::Transcribe | Self::Ocr
+            Self::Embed | Self::Rerank | Self::Transcribe | Self::Ocr | Self::Speak
         )
     }
 
     /// Served only by the install provider, whatever a workspace chose:
-    /// embeddings (vectors of two models can't share an index) and speech to
-    /// text (Mistral only).
+    /// embeddings (vectors of two models can't share an index) and speech,
+    /// both ways (Mistral only).
     pub fn install_only(self) -> bool {
-        matches!(self, Self::Embed | Self::Transcribe)
+        matches!(self, Self::Embed | Self::Transcribe | Self::Speak)
     }
 }
 
@@ -208,6 +211,7 @@ pub enum Capability {
     Stream,
     Embed,
     Stt,
+    Tts,
     Ocr,
     /// Drives a desktop from screenshots: WeldAgent's `computer_use` tool in
     /// the sandbox (`weldsuite-sandbox`) is offered only to a model with it.
@@ -215,7 +219,7 @@ pub enum Capability {
 }
 
 impl Capability {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Tools,
         Self::JsonSchema,
         Self::FileInput,
@@ -223,6 +227,7 @@ impl Capability {
         Self::Stream,
         Self::Embed,
         Self::Stt,
+        Self::Tts,
         Self::Ocr,
         Self::ComputerUse,
     ];
@@ -236,6 +241,7 @@ impl Capability {
             Self::Stream => "stream",
             Self::Embed => "embed",
             Self::Stt => "stt",
+            Self::Tts => "tts",
             Self::Ocr => "ocr",
             Self::ComputerUse => "computer_use",
         }
@@ -261,7 +267,8 @@ pub enum Feature {
     Meet,
     /// WeldChat: transcripts of voice and video clips.
     Chat,
-    /// WeldCall: transcripts and summaries of recorded calls.
+    /// WeldCall: transcripts and summaries of recorded calls, and the voice
+    /// agent that answers the phone.
     Call,
     Assistant,
     Agents,

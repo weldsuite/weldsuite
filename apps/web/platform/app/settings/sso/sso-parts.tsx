@@ -39,14 +39,15 @@ export function StepCard({ step, title, description, done = false, badge, childr
         <div aria-hidden="true" className="my-2 w-px flex-1 bg-border group-last/step:hidden" />
       </div>
       <div className="min-w-0 flex-1 pb-10 group-last/step:pb-0">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+          {/* A long badge (the provider's name) goes under the text instead of crushing it. */}
+          <div className="min-w-0 flex-1 basis-72">
             <h2 id={headingId} className="text-base font-semibold">
               {title}
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
           </div>
-          {badge}
+          {badge && <div className="flex max-w-full min-w-0 [&>*]:min-w-0 [&>*]:whitespace-normal [&>*]:break-words">{badge}</div>}
         </div>
         <div className="mt-4 space-y-4">{children}</div>
       </div>

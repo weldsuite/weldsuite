@@ -68,6 +68,7 @@ final class CallManager {
     @ObservationIgnored private var listenTask: Task<Void, Never>?
     @ObservationIgnored private var roomTask: Task<Void, Never>?
     @ObservationIgnored private var watchTask: Task<Void, Never>?
+    @ObservationIgnored private var rejoinTask: Task<Void, Never>?
     @ObservationIgnored private var connectingTimeout: Task<Void, Never>?
     @ObservationIgnored private var startedAt: Date?
     @ObservationIgnored private var latchSince: Date?
@@ -414,6 +415,8 @@ final class CallManager {
         minimized = false
         leaving = false
         status = .connecting
+        // The phone's own timeout would turn the screen black and lock the phone in the middle of the call.
+        UIApplication.shared.isIdleTimerDisabled = true
         self.audioFromCallKit = audioFromCallKit
         activeChannelCalls[new.channelID] = ActiveChannelCall(callID: new.callID, callType: new.callType)
         // CallKit set the audio up for a call it answered.
@@ -486,11 +489,13 @@ final class CallManager {
         let isReconnecting = room.isReconnecting
         if reconnecting != isReconnecting { reconnecting = isReconnecting }
         if room.isDisconnected {
-            // A dropped connection comes back by itself (`reconnecting`); this is a leave.
-            Task { await leaveCall() }
+            // A dropped connection comes back by itself (`reconnecting`); this
+            // is a leave, or a connection LiveKit gave up on.
+            if room.isLost { rejoin(from: room) } else { Task { await leaveCall() } }
             return
         }
         refreshTiles(room)
+        watchEar()
         let now = Date()
         let present = room.hasOthers
         if !peerJoined {
@@ -523,6 +528,57 @@ final class CallManager {
         if let startedAt {
             let elapsed = Int(now.timeIntervalSince(startedAt))
             if elapsed != seconds { seconds = elapsed }
+        }
+    }
+
+    /// LiveKit gave up on the connection (a long phone call, no network, the
+    /// app asleep) while the call goes on: back into it with a fresh token,
+    /// the microphone and camera as they were. The call screen says
+    /// "Reconnecting" meanwhile.
+    private func rejoin(from old: CallRoom) {
+        guard let current = session else { return }
+        reconnecting = true
+        peerGoneSince = nil
+        watchTask?.cancel()
+        rejoinTask?.cancel()
+        rejoinTask = Task { [weak self] in
+            await old.disconnect()
+            for wait in CallRecovery.rejoinDelays {
+                try? await Task.sleep(for: wait)
+                guard !Task.isCancelled, let self, self.session?.callID == current.callID else { return }
+                do {
+                    guard let url = await self.liveKit.url() else { continue }
+                    let joined = try await self.api.join(current.callID)
+                    let next = CallRoom()
+                    try await next.connect(url: url, token: joined.authToken)
+                    guard !Task.isCancelled, self.session?.callID == current.callID else {
+                        await next.disconnect()
+                        return
+                    }
+                    self.room = next
+                    await next.setMicrophone(enabled: self.micEnabled)
+                    if self.cameraEnabled { await next.setCamera(enabled: true) }
+                    guard !Task.isCancelled, self.room === next else { return }
+                    self.reconnecting = false
+                    self.watch(next, callID: current.callID)
+                    return
+                } catch let error as APIError where CallRecovery.isFinal(status: error.status) {
+                    // The call ended meanwhile.
+                    break
+                } catch {
+                    continue
+                }
+            }
+            guard !Task.isCancelled, let self, self.session?.callID == current.callID else { return }
+            await self.leaveCall()
+        }
+    }
+
+    /// Held to the ear, the proximity sensor turns the screen off, as in a phone call.
+    private func watchEar() {
+        let atTheEar = !minimized && !cameraEnabled && CallAudio.isOnEarpiece
+        if UIDevice.current.isProximityMonitoringEnabled != atTheEar {
+            UIDevice.current.isProximityMonitoringEnabled = atTheEar
         }
     }
 
@@ -601,6 +657,10 @@ final class CallManager {
         roomTask = nil
         watchTask?.cancel()
         watchTask = nil
+        rejoinTask?.cancel()
+        rejoinTask = nil
+        UIApplication.shared.isIdleTimerDisabled = false
+        UIDevice.current.isProximityMonitoringEnabled = false
         connectingTimeout?.cancel()
         connectingTimeout = nil
         sounds.stopRingback()

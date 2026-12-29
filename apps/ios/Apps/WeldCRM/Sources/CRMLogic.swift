@@ -98,6 +98,8 @@ struct Day: Hashable, Comparable, Sendable, CustomStringConvertible {
     }
 
     static var today: Day { Day(Date()) }
+    /// Today in the workspace's time zone, for task dates.
+    static var workspaceToday: Day { Day(Date(), calendar: .workspace) }
 
     /// `2026-12-03`, as the server takes a day.
     var description: String {
@@ -189,7 +191,7 @@ enum CRMLogic {
         return matchesSearch && (status == nil || task.status == status)
     }
 
-    static func sectionFor(_ task: CRMTask, today: Day = .today, calendar: Calendar = .current) -> TaskSection {
+    static func sectionFor(_ task: CRMTask, today: Day = .workspaceToday, calendar: Calendar = .workspace) -> TaskSection {
         if task.completed { return .completed }
         guard let due = dueDay(task.dueDate, calendar: calendar) else { return .noDate }
         if due == today { return .today }
@@ -200,7 +202,7 @@ enum CRMLogic {
     }
 
     /// The task list's sections in order, the empty ones left out.
-    static func groupTasks(_ tasks: [CRMTask], today: Day = .today, calendar: Calendar = .current) -> [TaskGroup] {
+    static func groupTasks(_ tasks: [CRMTask], today: Day = .workspaceToday, calendar: Calendar = .workspace) -> [TaskGroup] {
         let groups = Dictionary(grouping: tasks) { sectionFor($0, today: today, calendar: calendar) }
         return TaskSection.allCases.compactMap { section in
             guard let items = groups[section], !items.isEmpty else { return nil }
@@ -209,7 +211,7 @@ enum CRMLogic {
     }
 
     /// Open tasks due today or earlier, the oldest first: Home's "Today".
-    static func dueToday(_ tasks: [CRMTask], today: Day = .today, calendar: Calendar = .current) -> [CRMTask] {
+    static func dueToday(_ tasks: [CRMTask], today: Day = .workspaceToday, calendar: Calendar = .workspace) -> [CRMTask] {
         let open = tasks.filter { task in
             guard !task.completed, let due = dueDay(task.dueDate, calendar: calendar) else { return false }
             return due <= today
@@ -226,17 +228,28 @@ enum CRMLogic {
 
     // MARK: Dates
 
-    /// The day a due date falls on, on the phone's calendar.
-    static func dueDay(_ value: String?, calendar: Calendar = .current) -> Day? {
+    /// The day a task's due date falls on, in the workspace's time zone. A
+    /// timestamp at UTC midnight is a day sent without a time: that day.
+    static func dueDay(_ value: String?, calendar: Calendar = .workspace) -> Day? {
         guard let trimmed = text(value) else { return nil }
         if trimmed.count == 10 { return Day(iso: trimmed) }
-        return WeldDate.parse(trimmed).map { Day($0, calendar: calendar) }
+        return WeldDate.parse(trimmed).map { Day($0, calendar: WorkspaceClock.calendar(forDayOf: $0, otherwise: calendar)) }
     }
 
-    /// A due date as the Expo app sends it: noon on that day, local time, as a timestamp.
-    static func dueDateString(_ day: Day, calendar: Calendar = .current) -> String {
+    /// A task's due date as the server takes it: noon on that day in the workspace, as a timestamp.
+    static func dueDateString(_ day: Day, calendar: Calendar = .workspace) -> String {
         let noon = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)) ?? day.date(in: calendar)
         return WeldDate.timestampString(noon)
+    }
+
+    /// The day a deal closes, on the phone's calendar, as the web reads it on the browser's.
+    static func closeDay(_ value: String?) -> Day? {
+        dueDay(value, calendar: .current)
+    }
+
+    /// A deal's closing date as the server takes it: noon on that day on the phone's calendar.
+    static func closeDateString(_ day: Day) -> String {
+        dueDateString(day, calendar: .current)
     }
 
     static func dayFromToday(_ offset: Int, today: Day = .today, calendar: Calendar = .current) -> Day {

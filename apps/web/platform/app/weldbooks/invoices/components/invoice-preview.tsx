@@ -22,6 +22,7 @@ import { invoicePaperSize, type InvoicePdfEntity } from '@/lib/weldbooks/invoice
 import { buildInvoiceDocumentData } from '@/lib/weldbooks/invoice-template-data';
 import { useCountryLabel } from '@/lib/weldbooks/use-country-label';
 import { useInvoiceDocumentLabels } from '@/lib/weldbooks/use-invoice-template-labels';
+import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 
 interface PreviewAddress {
@@ -94,7 +95,7 @@ function draftInvoice(
       invoiceId: invoice?.id ?? 'draft',
       description: item.description ?? '',
       quantity: String(quantity),
-      unitPrice: money(unitPrice),
+      unitPrice: String(unitPrice),
       unit: item.unit || null,
       discountPercent: discount ? String(discount) : null,
       taxRateId: item.taxRateId ?? null,
@@ -167,6 +168,7 @@ export function InvoicePreview(props: Readonly<InvoicePreviewProps>) {
   const { data: entity } = useAccountingEntity(entityId);
   const { data: templates } = useInvoiceTemplates(entityId);
   const documentLabels = useInvoiceDocumentLabels();
+  const { language } = useI18n();
   const countryName = useCountryLabel();
 
   // Typing stays responsive: the preview catches up once React has a moment.
@@ -202,9 +204,10 @@ export function InvoicePreview(props: Readonly<InvoicePreviewProps>) {
     } catch {
       return [];
     }
-    // The label objects are rebuilt every render; the stable input and the template drive the preview.
+    // The label objects are rebuilt every render; the stable input, the template, the language and the
+    // date format (its formatter is stable until the chosen style changes) drive the preview.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deferred, document, pdfEntity]);
+  }, [deferred, document, pdfEntity, documentLabels.formatDate, language]);
 
   const paper = PAPER_SIZES[document.paperSize] ?? PAPER_SIZES.a4;
   const aspect = `${paper.width} / ${paper.height}`;

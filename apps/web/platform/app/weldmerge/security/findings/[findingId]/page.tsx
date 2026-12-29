@@ -3,7 +3,6 @@ import { ExternalLink, Loader2, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid, type FieldGridField } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { MergeFindingSkeleton } from '@/app/weldmerge/skeletons';
@@ -15,6 +14,9 @@ import {
   useMergeFinding,
   useUpdateMergeFinding,
 } from '@/hooks/queries/use-merge-security-queries';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { RecordLoadError } from '@/components/shared/record-load-error';
+import { formatMediumDate } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useParams, useRouter } from '@/lib/router';
 import { LinkIssuePopover } from '../../../components/link-issue-popover';
@@ -23,7 +25,7 @@ import { DismissDialog, type DismissValues } from '../../components/dismiss-dial
 import { ExplainPanel } from '../../components/explain-panel';
 import { FindingStatusBadge, KnownExploitedBadge, MergeSeverityBadge } from '../../components/security-badges';
 import { SecurityGate } from '../../components/security-gate';
-import { FINDINGS_PATH, findingSubject, formatLocation, percent, safeHref } from '../../lib/security';
+import { FINDINGS_PATH, SECURITY_PATH, findingSubject, formatLocation, percent, safeHref } from '../../lib/security';
 
 /** One finding: the advisory or rule, where it is, its history, triage, issue and AI help. */
 export default function WeldMergeFindingPage() {
@@ -41,14 +43,16 @@ function FindingDetailView() {
   const router = useRouter();
   const { findingId } = useParams() as { findingId: string };
   const query = useMergeFinding(findingId);
+  useBreadcrumbs([
+    { label: tm.breadcrumb.home, href: '/weldmerge' },
+    { label: tm.security.title, href: SECURITY_PATH },
+    { label: tm.security.findings.title, href: FINDINGS_PATH },
+    ...(query.data ? [{ label: query.data.title }] : []),
+  ]);
 
   if (query.isLoading) return <MergeFindingSkeleton />;
   if (query.isError || !query.data) {
-    return (
-      <div className="p-6">
-        <ErrorState message={td.notFound} retryLabel={tm.retry} onRetry={() => void query.refetch()} />
-      </div>
-    );
+    return <RecordLoadError error={query.error} notFound={td.notFound} backHref={FINDINGS_PATH} backLabel={td.back} onRetry={() => void query.refetch()} />;
   }
   const finding = query.data;
 
@@ -312,7 +316,7 @@ function History({ finding }: Readonly<{ finding: MergeFindingDetail }>) {
   const { t, language } = useI18n();
   const td = t.weldmerge.security.detail;
   const ts = t.weldmerge.security;
-  const date = (iso: string) => new Date(iso).toLocaleDateString(language);
+  const date = (iso: string) => formatMediumDate(iso, language);
   const pr = finding.introducedByPullRequest;
   const prHref = safeHref(pr?.url);
   const prText = pr ? fill(td.introducedBy, { number: pr.number, title: pr.title }) : '';

@@ -19,14 +19,17 @@
  *
  * Only related tests run, not whole suites, to keep the scan short (ADR
  * OPS-010); a change to a module most of a workspace imports still runs most
- * of its tests. A changed file no test reaches is reported at 0%, as Sonar
+ * of its tests, which may not fit the time budget, and a run that is cut off
+ * writes no report at all. So the tests in the folders of the changed files run
+ * first, in every workspace before any wider run, with a report of their own
+ * that stays when the wider run times out; the scan adds the two together. A changed file no test reaches is reported at 0%, as Sonar
  * counts it anyway. A workspace with neither is skipped with a warning (Sonar
  * then counts its changed lines as uncovered). Failing tests don't stop the
  * scan: the run keeps what it covered, and the unit test jobs report the
  * failures.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,12 +87,25 @@ const remaining = end => Math.max(1_000, end - Date.now());
 // would otherwise be read as patterns.
 const globLiteral = file => file.replace(/[*?[\]{}()!+@]/g, String.raw`\$&`);
 
-/** The tests related to the changed files, with coverage of those files only. */
-function runVitest(dir, files, end) {
+/** The test files in the folders of the changed files, workspace-relative. */
+function testsBeside(dir, files) {
+  const folders = new Set(files.map(file => path.posix.dirname(file)));
+  return [...folders].flatMap(folder =>
+    readdirSync(path.join(repo, dir, folder))
+      .filter(name => /\.test\.[cm]?[jt]sx?$/.test(name))
+      .map(name => path.posix.join(folder, name)),
+  );
+}
+
+/**
+ * Vitest with coverage of the changed files only: the given test files, or
+ * without any the tests related to the changed files.
+ */
+function runVitest(dir, files, end, tests) {
   const args = [
     binOf(dir, 'vitest', 'vitest'),
-    'related',
-    '--run',
+    tests ? 'run' : 'related',
+    ...(tests ? [] : ['--run']),
     '--passWithNoTests',
     '--reporter=dot',
     `--testTimeout=${TEST_TIMEOUT_MS}`,
@@ -99,7 +115,7 @@ function runVitest(dir, files, end) {
     `--coverage.reportsDirectory=${REPORTS_DIR}`,
     '--coverage.reportOnFailure=true',
     ...files.map(file => `--coverage.include=${globLiteral(file)}`),
-    ...files,
+    ...(tests ?? files),
   ];
   return spawnSync(process.execPath, args, { cwd: path.join(repo, dir), stdio: 'inherit', timeout: remaining(end) });
 }
@@ -181,28 +197,56 @@ mkdirSync(path.join(repo, LCOV_DIR), { recursive: true });
 const deadline = Date.now() + BUDGET_MS;
 const reports = [];
 const notes = [];
-for (const [dir, { runner, files }] of byWorkspace) {
-  if (deadline - Date.now() < 60_000) {
-    notes.push(`${dir}: skipped, the coverage budget is used up`);
-    continue;
-  }
-  const what = runner === 'vitest' ? 'tests related to' : 'node --test suite for';
-  console.log(`\n── ${dir}: ${what} ${files.length} changed file(s) ──`);
-  const started = Date.now();
-  const run = runner === 'vitest' ? runVitest(dir, files, deadline) : runNodeTest(dir, deadline);
-  const took = `${Math.round((Date.now() - started) / 1000)}s`;
-  if (run.error) notes.push(`${dir}: ${run.error.code === 'ETIMEDOUT' ? 'timed out' : run.error.message} after ${took}`);
-  else if (run.status !== 0) notes.push(`${dir}: ${runner} exited with ${run.status} after ${took} (failing tests?)`);
-  else notes.push(`${dir}: ${took}`);
 
+/** Runs one suite and keeps its report, if it wrote one, for the scan. */
+function collect(dir, files, { label, suffix, run }) {
   const lcovPath = path.join(repo, dir, REPORTS_DIR, 'lcov.info');
+  // Never take an earlier run's report for this one's.
+  rmSync(lcovPath, { force: true });
+  console.log(`\n── ${dir}: ${label} ${files.length} changed file(s) ──`);
+  const started = Date.now();
+  const result = run();
+  const what = `${dir}: ${label} changed files`;
+  const took = `${Math.round((Date.now() - started) / 1000)}s`;
+  if (result.error) notes.push(`${what}: ${result.error.code === 'ETIMEDOUT' ? 'timed out' : result.error.message} after ${took}`);
+  else if (result.status !== 0) notes.push(`${what}: exited with ${result.status} after ${took} (failing tests?)`);
+  else notes.push(`${what}: ${took}`);
+
   if (!existsSync(lcovPath)) {
-    notes.push(`${dir}: no coverage report`);
-    continue;
+    notes.push(`${what}: no coverage report`);
+    return;
   }
-  const report = `${LCOV_DIR}/${dir.replaceAll('/', '_')}.info`;
+  const report = `${LCOV_DIR}/${dir.replaceAll('/', '_')}${suffix}.info`;
   writeFileSync(path.join(repo, report), changedRecords(readFileSync(lcovPath, 'utf8'), dir, files));
   reports.push(report);
+}
+
+/** Runs `run` unless the budget is all but gone, which it notes. */
+function withinBudget(dir, label, run) {
+  if (deadline - Date.now() < 60_000) notes.push(`${dir}: ${label} skipped, the coverage budget is used up`);
+  else run();
+}
+
+// The short runs of every workspace first, so that one whose wider run uses up
+// the budget doesn't leave the next without any report.
+for (const [dir, { runner, files }] of byWorkspace) {
+  if (runner === 'node') {
+    withinBudget(dir, 'node --test suite', () =>
+      collect(dir, files, { label: 'node --test suite for', suffix: '', run: () => runNodeTest(dir, deadline) }),
+    );
+    continue;
+  }
+  const beside = testsBeside(dir, files);
+  if (!beside.length) continue;
+  withinBudget(dir, 'tests beside changed files', () =>
+    collect(dir, files, { label: 'tests beside', suffix: '-beside', run: () => runVitest(dir, files, deadline, beside) }),
+  );
+}
+for (const [dir, { runner, files }] of byWorkspace) {
+  if (runner !== 'vitest') continue;
+  withinBudget(dir, 'tests related to changed files', () =>
+    collect(dir, files, { label: 'tests related to', suffix: '', run: () => runVitest(dir, files, deadline) }),
+  );
 }
 
 if (reports.length) {

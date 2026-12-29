@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 
 const avatar = vi.hoisted(() => ({ resolve: vi.fn() }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: avatar.resolve }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));

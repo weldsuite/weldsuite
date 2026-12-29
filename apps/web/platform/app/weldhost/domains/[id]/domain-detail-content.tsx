@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from '@/lib/router';
 import {
   Globe,
-  AlertTriangle,
   Trash2,
   Copy,
   ExternalLink,
@@ -21,10 +20,12 @@ import {
   Shield,
   Mail,
   CircleDot,
+  CornerUpRight,
   EllipsisVertical,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from '@/lib/utils';
+import { useConfirmDialog } from "@weldsuite/ui/components/confirm-dialog";
 import { Button } from "@weldsuite/ui/components/button";
 import { Badge } from "@weldsuite/ui/components/badge";
 import { Input } from "@weldsuite/ui/components/input";
@@ -45,6 +46,8 @@ import {
   useCreateDnsRecord,
   useUpdateDnsRecord,
   useDeleteDnsRecord,
+  useDomainForwardingAvailable,
+  useDomainCertificates,
   isDnsRecordLocked,
   getDnsRecordLocks,
   type HostDnsRecord,
@@ -55,14 +58,16 @@ import { getLocale } from '@weldsuite/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import {
   isExternalDomainRegistrar,
-  publicDomainRegistrar,
   type Domain,
   type ContactInput,
 } from '@weldsuite/core-api-client/schemas/domains';
 import type { DnsZone } from '@weldsuite/core-api-client/schemas/dns-zones';
 import { copyText } from '@/lib/clipboard';
+import { DomainCertificates } from '@/app/weldhost/components/domain-certificates';
+import { hasValidCertificate } from '@/app/weldhost/lib/certificates';
 import { UsedByWeldReachBadge } from '@/app/weldhost/components/used-by-weldreach-badge';
 import { DomainVerificationCard } from '@/components/objects/domain/domain-verification-card';
+import { dnsRecordProblems } from '@/app/weldhost/lib/dns-record-check';
 import { hostErrorMessage, isManagedByWeldReach } from '@/app/weldhost/lib/weldreach';
 import { isManagedDnsZone } from '@/app/weldhost/lib/dns-zone';
 import { asText } from '@weldsuite/text';
@@ -74,13 +79,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { DomainForwards } from '@/app/weldhost/components/domain-forwards';
 import { RemoveDomainDialog } from '@/app/weldhost/components/remove-domain-dialog';
 import { canRemoveDomain } from '@/app/weldhost/lib/domain-removal';
 import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
 import { canRenewDomain } from '@/app/weldhost/lib/domain-renewal';
+import {
+  daysUntilExpiry,
+  expiredLabel,
+  isDomainExpired,
+  lockReasonText,
+  registrarInSentence,
+  registrarLabel,
+  zoneStatusLabel,
+} from '@/app/weldhost/lib/domain-text';
+import { DomainExpiryNotice } from '@/app/weldhost/components/domain-expiry-notice';
 import { isFeatureAvailable } from '@/lib/edition';
 
 type DomainContact = Partial<ContactInput>;
+
+type DetailTab = 'dns' | 'forwarding' | 'certificates' | 'nameservers' | 'settings';
 
 interface DomainDetailContentProps {
   domain: Domain;
@@ -91,7 +109,7 @@ interface DomainDetailContentProps {
   onClose?: () => void;
   /** Help-docs preview only — initial tab / add-record form state for screenshots. */
   initialUiState?: {
-    activeTab?: 'dns' | 'nameservers' | 'settings';
+    activeTab?: DetailTab;
     showAddRecord?: boolean;
   };
 }
@@ -138,7 +156,13 @@ function parseRecordForm(form: FormData, td: ReturnType<typeof useI18n>['t']['ho
     }
     data.priority = priority;
   }
-  return data;
+  const [problem] = dnsRecordProblems({ type, name, value, hasPriority: priorityRaw !== '' }, td);
+  return problem ? { error: problem.message } : data;
+}
+
+/** The Forwarding tab, on an install that forwards domains. */
+function forwardingTabs(available: boolean, label: string): PageTab[] {
+  return available ? [{ id: 'forwarding', label, icon: CornerUpRight }] : [];
 }
 
 export function DomainDetailContent({
@@ -167,9 +191,7 @@ export function DomainDetailContent({
 
   const searchParams = useSearchParams();
   const [autoRenew, setAutoRenew] = useState(!!domain.autoRenew);
-  const [activeTab, setActiveTab] = useState<'dns' | 'nameservers' | 'settings'>(
-    initialUiState?.activeTab ?? 'dns',
-  );
+  const [activeTab, setActiveTab] = useState<DetailTab>(initialUiState?.activeTab ?? 'dns');
   const toggleAutoRenewMutation = useToggleAutoRenew();
   const [showAddRecord, setShowAddRecord] = useState(initialUiState?.showAddRecord ?? false);
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
@@ -179,12 +201,14 @@ export function DomainDetailContent({
   // Whether the zone is editable. Internally this is gated on having a
   // configured DNS provider; the UI never surfaces the provider name.
   const canManageDns = isManagedDnsZone(dnsZone);
+  const forwardingAvailable = useDomainForwardingAvailable();
 
   const isExternalDomain = isExternalDomainRegistrar(domain.registrar);
   const { can, isOwner } = usePermissions();
   const canRemove = (isOwner || can('domains:delete')) && canRemoveDomain(domain);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [renewOpen, setRenewOpen] = useState(false);
+  const { confirm, confirmDialog } = useConfirmDialog();
   const canRenew =
     (isOwner || can('domains:update')) && canRenewDomain(domain) && isFeatureAvailable('domain-purchase');
   const status = statusPill[domain.status] ?? statusPill.active;
@@ -212,18 +236,21 @@ export function DomainDetailContent({
     }
   }, [searchParams, domain.id, td]);
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /** The switch saves at once: a domain must not expire because a second button was missed. */
+  const handleAutoRenewChange = async (enabled: boolean) => {
+    setAutoRenew(enabled);
     try {
-      await toggleAutoRenewMutation.mutateAsync({ domainId: domain.id, enabled: autoRenew });
+      await toggleAutoRenewMutation.mutateAsync({ domainId: domain.id, enabled });
+      toast.success(td.settingsSaved);
     } catch {
+      setAutoRenew(!enabled);
       toast.error(td.failedToSaveSettings);
     }
   };
 
-  const copyToClipboard = (text: string) => {
+  const copyToClipboard = useCallback((text: string) => {
     copyText(text, () => toast.success(td.copiedToClipboard));
-  };
+  }, [td]);
 
   const handleAddRecord = async (formData: FormData) => {
     const parsed = parseRecordForm(formData, td);
@@ -256,28 +283,36 @@ export function DomainDetailContent({
   }, [td, tw, domain.id, updateDnsRecord]);
 
   const handleDeleteRecord = useCallback(async (record: HostDnsRecord) => {
-    if (!window.confirm(td.deleteConfirm.replace('{type}', record.type).replace('{name}', record.name))) return;
+    const confirmed = await confirm({
+      title: td.deleteConfirm.replace('{type}', record.type).replace('{name}', record.name),
+      confirmLabel: t.common.actions.delete,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteDnsRecord.mutateAsync({ id: record.id, domainId: domain.id });
       toast.success(td.dnsRecordDeleted);
     } catch (err) {
       toast.error(hostErrorMessage(err, td.failedToDeleteRecord, tw));
     }
-  }, [td, tw, domain.id, deleteDnsRecord]);
+  }, [td, tw, t, confirm, domain.id, deleteDnsRecord]);
 
   const tabs: PageTab[] = [
     { id: 'dns', label: td.dnsRecords, icon: ListCollapse, count: dnsRecords.length },
+    ...forwardingTabs(forwardingAvailable, t.host.domainForwards.tab),
+    { id: 'certificates', label: td.certificates.tab, icon: ShieldCheck },
     { id: 'nameservers', label: td.nameservers, icon: Server },
     { id: 'settings', label: td.settings, icon: SettingsIcon },
   ];
 
   // ---- EntityList config for the DNS records tab ----
   const dnsHeaderColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'type', header: td.type, width: 'w-[80px]' },
-    { id: 'name', header: td.name, width: 'flex-1 min-w-0' },
-    { id: 'value', header: td.value, width: 'flex-1 min-w-0' },
-    { id: 'ttl', header: td.ttl, width: 'w-[80px]' },
-    { id: 'status', header: td.status, width: 'w-[160px]' },
+    { id: 'type', header: td.type, width: 'w-[80px] shrink-0' },
+    { id: 'name', header: td.name, width: 'hidden flex-1 min-w-0 @[760px]/list:block' },
+    { id: 'value', header: td.value, width: 'hidden flex-1 min-w-0 @[760px]/list:block' },
+    { id: 'ttl', header: td.ttl, width: 'flex-1 @[760px]/list:w-[80px] @[760px]/list:flex-none' },
+    // Over the Edit and delete buttons, which need no heading.
+    { id: 'actions', header: '', width: 'w-[70px] shrink-0' },
   ], [td]);
 
   const dnsFilterConfigs: FilterConfig[] = useMemo(() => [
@@ -332,11 +367,11 @@ export function DomainDetailContent({
             </div>
             <div className="space-y-2">
               <Label>{td.name}</Label>
-              <Input name="name" defaultValue={record.name} required />
+              <Input name="name" defaultValue={record.name} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
             </div>
             <div className="space-y-2">
               <Label>{td.value}</Label>
-              <Input name="value" defaultValue={record.value} required />
+              <Input name="value" defaultValue={record.value} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
             </div>
             <div className="space-y-2">
               <Label>{td.ttl}</Label>
@@ -363,7 +398,7 @@ export function DomainDetailContent({
     const managedByWeldReach = isManagedByWeldReach(record);
     const locked = locks.length > 0 || managedByWeldReach;
     // The mail records of a domain connected to WeldReach are read-only like a lock.
-    const lockReasons = managedByWeldReach ? [tw.recordManagedHint] : locks.map((l) => l.reason);
+    const lockReasons = managedByWeldReach ? [tw.recordManagedHint] : locks.map((l) => lockReasonText(l, t.host));
     const lockTooltip = lockReasons.join('\n\n');
     // Locks are system-managed only (added when other modules depend on the
     // record). Users can never lock or unlock from the UI — they only see
@@ -381,7 +416,10 @@ export function DomainDetailContent({
     return (
       <div
         key={record.id}
-        className="flex items-center gap-4 px-4 py-3 border-b border-border/70 group hover:bg-muted/50"
+        // One line per record where all five columns fit. In a narrower list the
+        // type, TTL and actions share the first line, with the name and the value
+        // in full on lines of their own.
+        className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-border/70 px-4 py-3 hover:bg-muted/50 @[760px]/list:flex-nowrap"
       >
         {/* Type */}
         <div className="w-[80px] flex-shrink-0">
@@ -391,9 +429,15 @@ export function DomainDetailContent({
         </div>
 
         {/* Name */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium font-mono text-foreground truncate">{record.name}</span>
+        <div className="order-3 min-w-0 basis-full @[760px]/list:order-none @[760px]/list:flex-1 @[760px]/list:basis-0">
+          {/* The label goes to the next line rather than over the value. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span
+              className="min-w-0 max-w-full break-all font-mono text-sm font-medium text-foreground @[760px]/list:truncate"
+              title={record.name}
+            >
+              {record.name}
+            </span>
             {locked && (
               <span
                 className={cn(
@@ -408,23 +452,40 @@ export function DomainDetailContent({
             )}
           </div>
           {locked && (
-            <p className="text-xs text-muted-foreground mt-1 truncate">{lockReasons[0]}</p>
+            <p className="mt-1 text-xs text-muted-foreground @[760px]/list:truncate">{lockReasons[0]}</p>
           )}
         </div>
 
         {/* Value */}
-        <div className="flex-1 min-w-0">
-          <span className="text-sm text-muted-foreground font-mono truncate block">{record.value}</span>
+        <div className="order-4 min-w-0 basis-full @[760px]/list:order-none @[760px]/list:flex-1 @[760px]/list:basis-0">
+          <div className="flex min-w-0 items-start gap-1 @[760px]/list:items-center">
+            <span
+              className="min-w-0 break-all font-mono text-sm text-muted-foreground @[760px]/list:truncate"
+              title={record.value}
+            >
+              {record.value}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 shrink-0 p-0"
+              onClick={() => copyToClipboard(record.value)}
+              aria-label={td.copyValue}
+              title={td.copyValue}
+            >
+              <Copy className="h-3.5 w-3.5 text-muted-foreground" />
+            </Button>
+          </div>
           {record.priority !== null && record.priority !== undefined && (
             <span className="text-xs text-muted-foreground">{td.priority}: {record.priority}</span>
           )}
         </div>
 
         {/* TTL */}
-        <div className="w-[80px] flex-shrink-0 text-sm text-muted-foreground">{record.ttl}s</div>
+        <div className="order-1 flex-1 text-sm text-muted-foreground @[760px]/list:order-none @[760px]/list:w-[80px] @[760px]/list:flex-none">{record.ttl}s</div>
 
         {/* Actions */}
-        <div className="w-[160px] flex-shrink-0 flex items-center justify-end gap-1">
+        <div className="order-2 flex shrink-0 items-center justify-end gap-1 @[760px]/list:order-none @[760px]/list:w-[126px]">
           {canManageDns && (
             <>
               <Button
@@ -459,7 +520,9 @@ export function DomainDetailContent({
     deleteDnsRecord.isPending,
     handleUpdateRecord,
     handleDeleteRecord,
+    copyToClipboard,
     td,
+    t.host,
     tw,
   ]);
 
@@ -623,11 +686,11 @@ export function DomainDetailContent({
                         </div>
                         <div className="space-y-2">
                           <Label>{td.name}</Label>
-                          <Input name="name" placeholder={domain.fullDomain || '@'} required />
+                          <Input name="name" placeholder={domain.fullDomain || '@'} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
                         </div>
                         <div className="space-y-2">
                           <Label>{td.value}</Label>
-                          <Input name="value" placeholder={td.ipOrHostname} required />
+                          <Input name="value" placeholder={td.ipOrHostname} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
                         </div>
                         <div className="space-y-2">
                           <Label>{td.ttl}</Label>
@@ -649,54 +712,62 @@ export function DomainDetailContent({
                     </form>
                   )}
 
-                  <EntityList<HostDnsRecord>
-                    items={dnsRecords}
-                    isLoading={false}
-                    error={null}
-                    headerColumns={dnsHeaderColumns}
-                    filters={dnsFilterConfigs}
-                    maxFilters={3}
-                    applyFilters={dnsApplyFilters}
-                    renderRow={renderDnsRow}
-                    searchPlaceholder={td.searchDnsRecords}
-                    searchFields={['name', 'value', 'type']}
-                    emptyStateClassName="pb-24"
-                    createButton={
-                      canManageDns
-                        ? {
-                            label: td.addRecord,
-                            onClick: () => { setEditingRecordId(null); setShowAddRecord(true); },
-                          }
-                        : undefined
-                    }
-                    emptyState={{
-                      icon: (
-                        <EmptyStateIllustration>
-                          <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="22" y="32" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
-                            <rect x="22" y="52" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
-                            <rect x="22" y="72" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
-                            <circle cx="32" cy="39" r="2.5" className="fill-gray-300 dark:fill-white/30" />
-                            <circle cx="32" cy="59" r="2.5" className="fill-gray-300 dark:fill-white/30" />
-                            <circle cx="32" cy="79" r="2.5" className="fill-gray-300 dark:fill-white/30" />
-                          </svg>
-                        </EmptyStateIllustration>
-                      ),
-                      title: td.noDnsRecordsTitle,
-                      description: canManageDns
-                        ? td.noDnsRecordsDescription
-                        : td.noDnsRecordsNoZone,
-                      action: canManageDns
-                        ? { label: td.addRecord, onClick: () => { setEditingRecordId(null); setShowAddRecord(true); } }
-                        : undefined,
-                    }}
-                    noResultsState={{
-                      title: td.noMatchingRecordsTitle,
-                      description: td.noMatchingRecordsDescription,
-                    }}
-                  />
+                  <div className="@container/list w-full min-w-0">
+                    <EntityList<HostDnsRecord>
+                      items={dnsRecords}
+                      isLoading={false}
+                      error={null}
+                      headerColumns={dnsHeaderColumns}
+                      filters={dnsFilterConfigs}
+                      maxFilters={3}
+                      applyFilters={dnsApplyFilters}
+                      renderRow={renderDnsRow}
+                      searchPlaceholder={td.searchDnsRecords}
+                      searchFields={['name', 'value', 'type']}
+                      emptyStateClassName="pb-24"
+                      createButton={
+                        canManageDns
+                          ? {
+                              label: td.addRecord,
+                              onClick: () => { setEditingRecordId(null); setShowAddRecord(true); },
+                            }
+                          : undefined
+                      }
+                      emptyState={{
+                        icon: (
+                          <EmptyStateIllustration>
+                            <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <rect x="22" y="32" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
+                              <rect x="22" y="52" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
+                              <rect x="22" y="72" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
+                              <circle cx="32" cy="39" r="2.5" className="fill-gray-300 dark:fill-white/30" />
+                              <circle cx="32" cy="59" r="2.5" className="fill-gray-300 dark:fill-white/30" />
+                              <circle cx="32" cy="79" r="2.5" className="fill-gray-300 dark:fill-white/30" />
+                            </svg>
+                          </EmptyStateIllustration>
+                        ),
+                        title: td.noDnsRecordsTitle,
+                        description: canManageDns
+                          ? td.noDnsRecordsDescription
+                          : td.noDnsRecordsNoZone,
+                        action: canManageDns
+                          ? { label: td.addRecord, onClick: () => { setEditingRecordId(null); setShowAddRecord(true); } }
+                          : undefined,
+                      }}
+                      noResultsState={{
+                        title: td.noMatchingRecordsTitle,
+                        description: td.noMatchingRecordsDescription,
+                      }}
+                    />
+                  </div>
                 </div>
               )}
+
+              {/* Forwarding Tab */}
+              {activeTab === 'forwarding' && (
+                <DomainForwards domainId={domain.id} domainName={domainName} hasZone={canManageDns} />
+              )}
+              {activeTab === 'certificates' && <DomainCertificates domainId={domain.id} />}
 
               {/* Nameservers Tab */}
               {activeTab === 'nameservers' && (
@@ -723,14 +794,14 @@ export function DomainDetailContent({
                             <p className="text-sm text-muted-foreground">
                               {isExternalDomain
                                 ? td.nameserversExternal
-                                    .replace('{registrar}', domain.registrar || 'your registrar')
+                                    .replace('{registrar}', registrarInSentence(domain.registrar, t.host))
                                     .replace('{domain}', domainName)
                                 : td.nameserversAuthoritative}
                             </p>
                             {zoneStatus && (
                               <p className="text-xs text-muted-foreground mt-1">
                                 {td.zoneStatus}{' '}
-                                <span className="font-medium capitalize">{zoneStatus}</span>
+                                <span className="font-medium">{zoneStatusLabel(zoneStatus, t.host)}</span>
                                 {zoneStatus === 'pending' && ` ${td.zonePending}`}
                               </p>
                             )}
@@ -774,45 +845,30 @@ export function DomainDetailContent({
               {/* Settings Tab */}
               {activeTab === 'settings' && (
                 <div className="space-y-6">
-                  <form onSubmit={handleSaveSettings} className="space-y-6">
-                    <div className="flex items-center justify-between p-4 rounded-lg border">
-                      <div>
-                        <p className="font-medium">{td.autoRenewalTitle}</p>
-                        <p className="text-sm text-muted-foreground mt-0.5">
-                          {isExternalDomain
-                            ? td.autoRenewalNotAvailable
-                            : td.autoRenewalDescription}
-                        </p>
-                      </div>
-                      <Switch
-                        // An external domain renews at its own registrar, never here: off.
-                        checked={!isExternalDomain && autoRenew}
-                        onCheckedChange={setAutoRenew}
-                        disabled={isExternalDomain}
-                      />
+                  <div className="flex items-center justify-between gap-4 p-4 rounded-lg border">
+                    <div>
+                      <p className="font-medium">{td.autoRenewalTitle}</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        {isExternalDomain
+                          ? td.autoRenewalNotAvailable
+                          : td.autoRenewalDescription}
+                      </p>
                     </div>
+                    <Switch
+                      aria-label={td.autoRenewalTitle}
+                      // An external domain renews at its own registrar, never here: off.
+                      checked={!isExternalDomain && autoRenew}
+                      onCheckedChange={(enabled) => void handleAutoRenewChange(enabled)}
+                      disabled={isExternalDomain || toggleAutoRenewMutation.isPending}
+                    />
+                  </div>
 
-                    {!isExternalDomain && (
-                      <div className="flex justify-end">
-                        <Button type="submit" disabled={toggleAutoRenewMutation.isPending}>
-                          {toggleAutoRenewMutation.isPending ? td.saving : td.saveSettings}
-                        </Button>
-                      </div>
-                    )}
-                  </form>
-
-                  {!isExternalDomain && !autoRenew && domain.expiresAt && (
-                    <div className="p-4 rounded-lg border border-yellow-200 bg-yellow-50">
-                      <div className="flex gap-3">
-                        <AlertTriangle className="h-5 w-5 text-yellow-600 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-medium text-yellow-900">{td.autoRenewalDisabledTitle}</p>
-                          <p className="text-sm text-yellow-800 mt-1">
-                            {td.autoRenewalDisabledDescription.replace('{date}', new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale())))}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                  {!isExternalDomain && !toggleAutoRenewMutation.isPending && (
+                    <DomainExpiryNotice
+                      domain={domain}
+                      autoRenew={autoRenew}
+                      onRenew={canRenew ? () => setRenewOpen(true) : undefined}
+                    />
                   )}
                 </div>
               )}
@@ -838,6 +894,7 @@ export function DomainDetailContent({
           </div>
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }
@@ -853,11 +910,6 @@ function fmtDate(value: string | undefined | null): string {
   if (!value) return '—';
   // The app's language, as the domain list and the rest of WeldSuite use; not the browser's.
   return new Date(value).toLocaleDateString(getIntlLocale(getLocale()), { year: 'numeric', month: 'short', day: 'numeric' });
-}
-
-function daysUntil(value: string | undefined | null): number | null {
-  if (!value) return null;
-  return Math.floor((new Date(value).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 }
 
 type StatusKind = 'ok' | 'warn' | 'err' | 'muted';
@@ -905,9 +957,10 @@ function DomainSidebarDetails({
 }>) {
   const { t } = useI18n();
   const tc = t.host.common;
+  const { data: certificates } = useDomainCertificates(domain.id);
 
   const fullDomain = domain.fullDomain || `${domain.name}.${domain.tld}`;
-  const days = daysUntil(domain.expiresAt);
+  const days = daysUntilExpiry(domain.expiresAt);
   const statusKind = domainStatusKind(domain.status);
   // Its own registrar renews and locks an external domain, not WeldSuite.
   const isExternal = isExternalDomainRegistrar(domain.registrar);
@@ -919,8 +972,8 @@ function DomainSidebarDetails({
 
   let expiryBadge: React.ReactNode = null;
   if (days !== null) {
-    if (days < 0) {
-      expiryBadge = <StatusPill kind="err">{td.expiredDaysAgo.replace('{days}', String(Math.abs(days)))}</StatusPill>;
+    if (isDomainExpired({ expiresAt: domain.expiresAt })) {
+      expiryBadge = <StatusPill kind="err">{expiredLabel(days, t.host)}</StatusPill>;
     } else if (days < 30) {
       expiryBadge = <StatusPill kind="warn">{td.daysLeft.replace('{days}', String(days))}</StatusPill>;
     } else {
@@ -959,7 +1012,7 @@ function DomainSidebarDetails({
         </div>
         <div className="flex items-center gap-3">
           <Building2 className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm text-foreground">{publicDomainRegistrar(domain.registrar)}</span>
+          <span className="text-sm text-foreground">{registrarLabel(domain.registrar, t.host)}</span>
         </div>
       </div>
 
@@ -968,7 +1021,7 @@ function DomainSidebarDetails({
         <h3 className="text-sm font-medium text-foreground">{td.statusSection}</h3>
         <div className="flex items-center gap-3">
           <CircleDot className="h-4 w-4 text-muted-foreground" />
-          <StatusPill kind={statusKind}>{domain.status}</StatusPill>
+          <StatusPill kind={statusKind}>{t.host.domainsList[(statusPill[domain.status] ?? statusPill.active).labelKey]}</StatusPill>
         </div>
         {days !== null && (
           <div className="flex items-center gap-3">
@@ -979,7 +1032,7 @@ function DomainSidebarDetails({
         {dnsZone?.status && (
           <div className="flex items-start gap-3">
             <span className="text-sm text-muted-foreground w-24 flex-shrink-0">{td.zone}</span>
-            <span className="text-sm text-foreground capitalize">{dnsZone.status}</span>
+            <span className="text-sm text-foreground">{zoneStatusLabel(dnsZone.status, t.host)}</span>
           </div>
         )}
         {dnsZone?.provider && (
@@ -1034,7 +1087,7 @@ function DomainSidebarDetails({
         <div className="flex items-center gap-3">
           <ShieldCheck className="h-4 w-4 text-muted-foreground" />
           <span className="text-sm text-muted-foreground w-32">{td.ssl}</span>
-          <YesNo enabled={!!domain.sslEnabled} td={tc} />
+          <YesNo enabled={hasValidCertificate(certificates)} td={tc} />
         </div>
         <div className="flex items-center gap-3">
           <Mail className="h-4 w-4 text-muted-foreground" />

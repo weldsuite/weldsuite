@@ -22,6 +22,7 @@ import { accounting } from './accounting';
 import { weldstash } from './weldstash';
 import { commerce } from './commerce';
 import { crm } from './crm';
+import { crmInbox } from './crm-inbox';
 import { projects } from './projects';
 import { task } from './task';
 import { helpdesk } from './helpdesk';
@@ -41,6 +42,7 @@ import { welddata } from './welddata';
 import { weldpass } from './weldpass';
 import { weldsheets } from './weldsheets';
 import { sheetData } from './sheet-data';
+import { liveBlocks } from './live-blocks';
 import { weldsign } from './weldsign';
 import { weldpanel } from './weldpanel';
 import { weldmerge } from './weldmerge';
@@ -87,11 +89,13 @@ import { flowFinance } from './flow-finance';
 import { flowClosing } from './flow-closing';
 import { flowAgile } from './flow-agile';
 import { flowAgileBacklog } from './flow-agile-backlog';
+import { flowReleases } from './flow-releases';
 import { flowAgileSprints } from './flow-agile-sprints';
 import { flowPortfolio } from './flow-portfolio';
 import { projectPortal } from './project-portal';
 import { formsPortal } from './forms-portal';
 import { weldphotos } from './weldphotos';
+import { weldvpn } from './weldvpn';
 import { weldslides } from './weldslides';
 import { weldslidesPresent } from './weldslides-present';
 import { weldslidesFiles } from './weldslides-files';
@@ -131,6 +135,7 @@ export const en = {
   weldstash,
   commerce,
   crm,
+  crmInbox,
   projects,
   task,
   helpdesk,
@@ -150,6 +155,7 @@ export const en = {
   weldpass,
   weldsheets,
   sheetData,
+  liveBlocks,
   weldsign,
   weldpanel,
   weldmerge,
@@ -195,11 +201,13 @@ export const en = {
   flowClosing,
   flowAgile,
   flowAgileBacklog,
+  flowReleases,
   flowAgileSprints,
   flowPortfolio,
   projectPortal,
   formsPortal,
   weldphotos,
+  weldvpn,
   weldslides,
   weldslidesPresent,
   weldslidesFiles,

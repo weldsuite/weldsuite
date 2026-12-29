@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RefreshCw, Star, Trash2 } from 'lucide-react';
+import { Globe, RefreshCw, Star, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { addFormDomainSchema, type AddFormDomainInput, type FormDomain, type FormDomainDnsRecord, type FormDomainsConfig } from '@weldsuite/app-api-client/schemas/weldforms';
@@ -23,17 +23,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import {
+  formDomainDnsConflicts,
   formDomainErrorCode,
   useAddFormDomain,
   useFormDomains,
   useFormDomainsConfig,
   useForms,
   useMakeFormDomainPrimary,
+  usePublishFormDomainDns,
   useRefreshFormDomain,
   useRemoveFormDomain,
   useUpdateFormDomain,
 } from '@/hooks/queries/use-weldforms-queries';
+import { ImageUrlField } from '@/app/weldforms/components/media-fields';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 import { Section } from './settings-section';
 
 type DomainStrings = ReturnType<typeof useI18n>['t']['weldforms']['workspaceSettings']['domains'];
@@ -57,6 +61,14 @@ function useDomainErrorMessage() {
         return td.errorUnavailable;
       case 'DOMAIN_NOT_ACTIVE':
         return td.errorNotActive;
+      case 'PLAN_REQUIRED':
+        return td.planRequired;
+      case 'DNS_CONFLICT':
+        return td.errorDnsConflict;
+      case 'DNS_NOT_MANAGED':
+        return td.errorDnsNotManaged;
+      case 'DNS_WRITE_FAILED':
+        return td.errorDnsWrite;
       default:
         return td.errorGeneric;
     }
@@ -110,7 +122,15 @@ export function DomainsSection({ canManage }: Readonly<{ canManage: boolean }>) 
           ))}
         </ul>
       )}
-      {canManage && <AddDomainForm atLimit={list.length >= config.data.maxDomains} maxDomains={config.data.maxDomains} />}
+      {canManage && config.data.planAllows && <AddDomainForm atLimit={list.length >= config.data.maxDomains} maxDomains={config.data.maxDomains} />}
+      {canManage && !config.data.planAllows && (
+        <InfoBanner variant="info">
+          <p>{td.planRequired}</p>
+          <Link href="/settings/billing" className="font-medium underline underline-offset-2">
+            {td.seePlans}
+          </Link>
+        </InfoBanner>
+      )}
     </Section>
   );
 }
@@ -146,8 +166,9 @@ function AddDomainForm({ atLimit, maxDomains }: Readonly<{ atLimit: boolean; max
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      await add.mutateAsync({ hostname: values.hostname.trim().toLowerCase() });
-      toast.success(td.added);
+      const { data } = await add.mutateAsync({ hostname: values.hostname.trim().toLowerCase() });
+      const inPlace = data.dnsRecords.every((record) => record.satisfied);
+      toast.success(inPlace ? td.addedReady : td.added);
       reset();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -201,11 +222,13 @@ function DomainCard({ domain, canManage }: Readonly<{ domain: FormDomain; canMan
   const td = t.weldforms.workspaceSettings.domains;
   const errorMessage = useDomainErrorMessage();
   const refresh = useRefreshFormDomain();
+  const publishDns = usePublishFormDomainDns();
   const makePrimary = useMakeFormDomainPrimary();
   const update = useUpdateFormDomain();
   const remove = useRemoveFormDomain();
   const forms = useForms({ status: 'published' });
   const [removing, setRemoving] = useState(false);
+  const [conflicts, setConflicts] = useState<string[]>([]);
 
   const status = statusBadge(domain, td);
   const ssl = sslBadge(domain, td);
@@ -222,6 +245,26 @@ function DomainCard({ domain, canManage }: Readonly<{ domain: FormDomain; canMan
     }
   }
 
+  async function setDns() {
+    try {
+      await publishDns.mutateAsync(domain.id);
+      setConflicts([]);
+      toast.success(td.dnsSet);
+    } catch (err) {
+      setConflicts(formDomainDnsConflicts(err));
+      toast.error(errorMessage(err));
+    }
+  }
+
+  async function saveFavicon(url: string | undefined) {
+    try {
+      await update.mutateAsync({ id: domain.id, faviconUrl: url ?? null });
+      toast.success(td.faviconSaved);
+    } catch (err) {
+      toast.error(formDomainErrorCode(err) === 'VALIDATION_ERROR' ? td.errorFavicon : errorMessage(err));
+    }
+  }
+
   return (
     <li className="space-y-3 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -231,6 +274,12 @@ function DomainCard({ domain, canManage }: Readonly<{ domain: FormDomain; canMan
         {ssl && <SoftBadge tone={ssl.tone}>{ssl.label}</SoftBadge>}
         {canManage && (
           <div className="ms-auto flex flex-wrap gap-1">
+            {domain.weldHostDomainId && domain.dnsRecords.some((record) => !record.satisfied) && (
+              <Button type="button" variant="outline" size="sm" disabled={publishDns.isPending} onClick={() => void setDns()}>
+                <Globe className="size-4" />
+                {td.setDns}
+              </Button>
+            )}
             <Button type="button" variant="outline" size="sm" disabled={refresh.isPending} onClick={() => void run(() => refresh.mutateAsync(domain.id), td.checked)}>
               <RefreshCw className="size-4" />
               {td.checkNow}
@@ -257,6 +306,18 @@ function DomainCard({ domain, canManage }: Readonly<{ domain: FormDomain; canMan
         </InfoBanner>
       )}
 
+      {conflicts.length > 0 && (
+        <InfoBanner variant="warning" title={td.dnsConflictTitle}>
+          <ul className="space-y-1">
+            {conflicts.map((record) => (
+              <li key={record} className="break-all font-mono text-xs">
+                {record}
+              </li>
+            ))}
+          </ul>
+        </InfoBanner>
+      )}
+
       {domain.dnsRecords.length > 0 && <DnsRecordsTable hostname={domain.hostname} records={domain.dnsRecords} />}
 
       <FormField label={td.homeForm} htmlFor={`forms-domain-home-${domain.id}`} helpText={format(td.homeFormHelp, { url: domain.url })}>
@@ -278,6 +339,11 @@ function DomainCard({ domain, canManage }: Readonly<{ domain: FormDomain; canMan
           </SelectContent>
         </Select>
       </FormField>
+
+      <div>
+        <ImageUrlField label={td.favicon} value={domain.faviconUrl ?? undefined} onChange={(url) => void saveFavicon(url)} disabled={!canManage || update.isPending} />
+        <p className="mt-1.5 text-sm text-muted-foreground">{td.faviconHelp}</p>
+      </div>
 
       <ConfirmDialog
         open={removing}

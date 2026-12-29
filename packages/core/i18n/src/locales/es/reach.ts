@@ -80,6 +80,7 @@ export const reach = {
     prospects: 'Prospectos',
     inbox: 'Bandeja de entrada',
     mailboxes: 'Buzones y dominios',
+    analytics: 'Analítica',
     settings: 'Configuración',
     setup: 'Configurar',
   },
@@ -110,6 +111,7 @@ export const reach = {
   mailboxTypes: {
     google: 'Buzón de Google',
     shared: 'Buzón compartido',
+    connected: 'Buzón conectado',
   },
   common: {
     loading: 'Cargando…',
@@ -133,6 +135,13 @@ export const reach = {
     domainHasMailboxes: 'Este dominio aún tiene buzones. Elimínalos primero y después desconecta el dominio.',
     forbidden: 'No tienes permiso para hacer esto.',
     limitReached: 'Tu espacio de trabajo ha alcanzado su límite. Contacta con soporte para ampliarlo.',
+    consumerMailbox: 'Usa un buzón de tu propio dominio. Las direcciones personales, como gmail.com u outlook.com, no sirven para prospección.',
+    smtpPort: 'Usa el puerto 587 o 465 para el correo saliente.',
+    smtpLogin: 'El servidor de correo saliente rechazó este usuario y contraseña.',
+    smtpUnreachable: 'No pudimos conectar con el servidor de correo saliente. Comprueba su nombre y puerto.',
+    imapLogin: 'El servidor de correo entrante rechazó este usuario y contraseña.',
+    outsideEuOff: 'Este proveedor está fuera de la UE y está desactivado en tu espacio de trabajo. Un administrador puede activarlo en Ajustes, Servicios fuera de la UE.',
+    imapUnreachable: 'No pudimos conectar con el servidor de correo entrante. Comprueba su nombre.',
   },
   validation: {
     required: 'Este campo es obligatorio.',
@@ -232,7 +241,8 @@ export const reach = {
     },
     done: {
       title: 'Todo listo',
-      description: 'Los datos del remitente se han guardado. Ya puedes preparar prospectos y escribir tu primera campaña.',
+      description:
+        'Tus datos de remitente están guardados. Ahora conecta un buzón en Buzones y dominios. Después podrás preparar prospectos y escribir tu primera campaña.',
       finish: 'Ir al resumen',
       finishing: 'Finalizando…',
     },
@@ -242,7 +252,7 @@ export const reach = {
     description: 'Los dominios y buzones desde los que envían tus campañas.',
     domains: {
       title: 'Dominios',
-      description: 'Dominios de WeldHost conectados a WeldReach. Los buzones viven en ellos.',
+      description: 'Los dominios de tus buzones conectados.',
       empty: 'Aún no hay dominios conectados.',
       columns: {
         domain: 'Dominio',
@@ -270,9 +280,10 @@ export const reach = {
     },
     list: {
       title: 'Buzones',
-      description: 'Cada buzón envía desde su propia dirección. Un buzón nuevo se calienta durante al menos {days} días y necesita un {rate} % de entrega en bandeja de entrada antes de enviar campañas.',
+      description:
+        'Cada buzón envía desde su propia dirección. Un buzón nuevo empieza con 10 correos al día y aumenta a partir de ahí.',
       empty: 'Aún no hay buzones.',
-      noProvider: 'No hay ningún proveedor de buzones disponible, así que no se pueden crear buzones.',
+      emptyHint: 'Conecta un buzón que ya tengas para empezar a enviar campañas.',
       columns: {
         mailbox: 'Buzón',
         type: 'Tipo',
@@ -311,10 +322,38 @@ export const reach = {
     },
     actions: {
       delete: 'Eliminar',
+      newLogin: 'Introducir nuevos datos de acceso',
+    },
+    connect: {
+      open: 'Conectar buzón',
+      title: 'Conectar un buzón',
+      newLoginTitle: 'Nuevos datos de acceso de {email}',
+      description:
+        'WeldReach envía tus campañas desde este buzón y lee las respuestas. Primero comprobamos los datos de acceso y los guardamos cifrados.',
+      email: 'Correo electrónico',
+      firstName: 'Nombre',
+      lastName: 'Apellidos',
+      providerHint:
+        'Con Google Workspace, usa una contraseña de aplicación en lugar de la habitual. Microsoft 365 ya no acepta contraseñas para esto, así que sus buzones aún no se pueden conectar.',
+      useGoogle: 'Rellenar Google Workspace',
+      smtpHost: 'Servidor de correo saliente (SMTP)',
+      smtpPort: 'Puerto SMTP',
+      imapHost: 'Servidor de correo entrante (IMAP)',
+      imapHint: 'Leemos las respuestas por el puerto 993 sin marcar tu correo como leído.',
+      username: 'Usuario',
+      usernameHint: 'Déjalo vacío si es la dirección de correo.',
+      password: 'Contraseña',
+      passwordHint: 'Se usa para ambos servidores.',
+      submit: 'Comprobar y guardar',
+      checking: 'Comprobando los datos de acceso…',
+      connected: 'Buzón conectado.',
+      updated: 'Nuevos datos de acceso guardados.',
+      serverSaid: 'El servidor respondió: {answer}',
     },
     delete: {
       title: '¿Eliminar {email}?',
-      description: 'El buzón se elimina y deja de facturarse. Las campañas que lo usan continúan con sus otros buzones. Esta acción no se puede deshacer.',
+      description:
+        'WeldReach deja de usar este buzón y olvida sus datos de acceso. El buzón sigue existiendo en tu proveedor. Las campañas que lo usan continúan con sus otros buzones.',
       confirm: 'Eliminar buzón',
       deleted: 'Buzón eliminado.',
     },

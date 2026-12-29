@@ -11,7 +11,8 @@ import { sumPoints, type BacklogItem, type EpicItemGroup } from '@/app/weldflow/
 import type { ItemTypeNaming } from '@weldsuite/app-api-client/schemas/flow-agile';
 import { PointsChip } from '../../../tasks/backlog/_components/backlog-row';
 
-function useStatusLabel(): (status: string) => string {
+/** The name of an item's status. */
+export function useItemStatusLabel(): (status: string) => string {
   const { t } = useI18n();
   const labels = t.projects.tasks;
   const map: Record<string, string> = {
@@ -40,7 +41,7 @@ export function EpicItems({
 }: Readonly<{ groups: readonly EpicItemGroup[]; naming: ItemTypeNaming; featureLevel: boolean; onOpen: (item: BacklogItem) => void }>) {
   const { t, plural, format } = useI18n();
   const copy = t.flowAgileBacklog;
-  const statusLabel = useStatusLabel();
+  const statusLabel = useItemStatusLabel();
 
   return (
     <div className="space-y-4">

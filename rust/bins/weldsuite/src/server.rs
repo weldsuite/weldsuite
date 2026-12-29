@@ -818,11 +818,15 @@ mod tests {
         assert_eq!(body["backend"], "rust");
         assert_eq!(body["modules"][0], "core");
         // Every ported module but WeldMeet, which needs a video service this
-        // state hasn't configured, and WeldAgent, which needs an AI provider.
+        // state hasn't configured, WeldAgent, which needs an AI provider, and
+        // WeldVPN, which needs its control server.
         let ported = weldsuite_catalogs::api_modules()
             .iter()
             .filter(|m| {
-                m.rust && m.id != crate::edition::VIDEO_MODULE && m.id != crate::edition::AI_MODULE
+                m.rust
+                    && m.id != crate::edition::VIDEO_MODULE
+                    && m.id != crate::edition::AI_MODULE
+                    && m.id != crate::edition::VPN_MODULE
             })
             .count();
         assert_eq!(body["modules"].as_array().map(Vec::len), Some(ported));
@@ -948,6 +952,7 @@ mod tests {
                 url: Some("wss://lk.example.eu".to_owned()),
             },
             video_configured: true,
+            vpn_configured: false,
             live_editing: false,
             mail: crate::edition::MailOffer::default(),
             ai: Some(json!({
@@ -966,6 +971,7 @@ mod tests {
             google_calendar_sync: false,
             call_recording: false,
             call_inbound: false,
+            call_voice_agent: false,
             domain_purchase: false,
             mobile_min_versions: [("weldpass".to_owned(), "2.0.0".to_owned())]
                 .into_iter()
@@ -980,8 +986,8 @@ mod tests {
             json!({ "minVersions": { "weldpass": "2.0.0" } })
         );
         // Plans billed through Mollie (ADR BILL-014): billing is offered and
-        // the platform takes Mollie's flows; WeldReach inboxes are billed with
-        // the plan.
+        // the platform takes Mollie's flows; WeldReach mailboxes are never
+        // charged for.
         assert_eq!(body["billingProvider"], "mollie");
         let lacks_billing = body["unavailableFeatures"]
             .as_array()
@@ -990,7 +996,7 @@ mod tests {
         assert!(
             body["unavailableFeatures"]
                 .as_array()
-                .is_some_and(|lacks| !lacks.contains(&json!("reach-billing")))
+                .is_some_and(|lacks| lacks.contains(&json!("reach-billing")))
         );
         assert_eq!(body["env"]["VITE_MAPBOX_ACCESS_TOKEN"], "pk.eu");
         assert_eq!(body["videoProvider"], "livekit");

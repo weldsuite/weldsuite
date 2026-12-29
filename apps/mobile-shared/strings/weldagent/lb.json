@@ -120,7 +120,12 @@
     "empty": "Schéckt eng Noriicht, fir unzefänken",
     "creditsEmpty": "Äre Aarbechtsraum huet keng KI-Credits méi. Luet um Web op, fir weiderzechatten.",
     "aiUnavailable": "KI ass op dësem Server de Moment net verfügbar.",
-    "topUp": "Credits kucken"
+    "topUp": "Credits kucken",
+    "report": "Dës Äntwert mellen",
+    "reportMessage": "WeldSuite kritt dës Äntwert an dat, wat s du hei drënner schreifs. De Rescht vum Chat gëtt net geschéckt.",
+    "reportPlaceholder": "Wat stëmmt domat net? (fakultativ)",
+    "reportSend": "Meldung schécken",
+    "reportSent": "Merci. Mir kucken eis dës Äntwert un."
   },
   "visuals": {
     "kinds": {

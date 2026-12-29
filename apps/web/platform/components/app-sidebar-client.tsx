@@ -2,7 +2,9 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, usePathname, useRouter } from '@/lib/router';
 import { cn } from '@/lib/utils';
-import { Plus, Box } from 'lucide-react';
+import { Plus, Box, RotateCw } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
+import { GlideIndicator } from '@weldsuite/ui/components/glide-indicator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useI18n } from '@/lib/i18n/provider';
 import type { InstalledApp } from '@/lib/api/apps';
@@ -38,7 +40,7 @@ import { usePinnedTab } from '@/lib/desktop-chrome';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { isModuleOffered } from '@/lib/edition';
-import { WELDAGENT_RAIL_CODE, railAppHref, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
+import { WELDAGENT_RAIL_CODE, railAppHref, railIconInactiveClass, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
 import { useScrollEdgeFade } from '@/hooks/use-scroll-edge-fade';
 import { usePreviewInstalledAppsOverride } from '@/contexts/preview-installed-apps-context';
 
@@ -98,6 +100,15 @@ export function SidebarAppIcon({
   return <Icon className="h-6 w-6" />;
 }
 
+/** The open app's highlight; it glides along the rail to the next app. */
+function RailActiveMark({ isHomePage }: Readonly<{ isHomePage?: boolean }>) {
+  return (
+    <GlideIndicator
+      className={cn('absolute inset-0 -z-10 rounded-lg', isHomePage ? 'bg-white/15' : 'bg-gray-200/60 dark:bg-accent/60')}
+    />
+  );
+}
+
 interface SortableAppItemProps {
   app: InstalledApp;
   href: string;
@@ -134,20 +145,22 @@ function SortableAppItem({ app, href, icon, isActive, onClick, onHover, onHoverE
           // dnd-kit stamps role="button" on the node; the rail item navigates, so it stays a link.
           role={undefined}
           aria-label={app.name}
+          aria-current={isActive ? 'page' : undefined}
           onClick={onClick}
           onMouseEnter={onHover}
           onMouseLeave={onHoverEnd}
           onFocus={onHover}
           className={cn(
-            'group relative h-11.5 w-11.5 shrink-0 flex items-center justify-center rounded-lg transition-colors cursor-grab overflow-visible',
+            'group relative h-11.5 w-11.5 shrink-0 scroll-my-6 flex items-center justify-center rounded-lg transition-colors cursor-grab overflow-visible',
             isHomePage
               ? 'text-white/70 hover:text-white hover:bg-white/10'
               : 'hover:bg-accent hover:text-accent-foreground',
-            isActive && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60'),
+            isActive && isHomePage && 'text-white',
             isDragging && 'opacity-50 cursor-grabbing z-50'
           )}
         >
-          <span className={cn('transition-all', !isActive && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+          {isActive && !isDragging && <RailActiveMark isHomePage={isHomePage} />}
+          <span className={cn('transition-all', !isActive && railIconInactiveClass(app.appType))}>
             {icon}
           </span>
           <RailIconCorner badgeCount={badgeCount} showBeta={showBeta} />
@@ -164,9 +177,11 @@ interface AppSidebarClientProps {
   installedApps: InstalledApp[];
   /** The installed apps have loaded (not the empty list shown while they load). */
   appsLoaded?: boolean;
+  /** Set when the installed apps could not be loaded: tries again. */
+  onRetryApps?: () => void;
 }
 
-export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly<AppSidebarClientProps>) {
+export function AppSidebarClient({ installedApps, appsLoaded = false, onRetryApps }: Readonly<AppSidebarClientProps>) {
   const pathname = usePathname();
   const router = useRouter();
   // Plain <a> tags (dnd-kit needs the node) are outside the router's rewrite.
@@ -217,6 +232,14 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
 
   // Fades out the app list's edges that have apps scrolled out of view.
   const appsScrollRef = useScrollEdgeFade<HTMLDivElement>();
+
+  // The open app may be below the fold: bring its icon into view when it changes
+  // (and when the apps arrive), clear of the faded edge.
+  const openAppCode = orderedApps.find((app) => pathname.startsWith(railAppHref(app.appCode, app.appType)))?.appCode;
+  useEffect(() => {
+    if (!mounted || !openAppCode) return;
+    appsScrollRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [mounted, openAppCode, appsScrollRef]);
 
   // Update when the rail's apps change (e.g., new app installed), and once when
   // the saved order loads after the first render.
@@ -334,7 +357,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
                 isActive('/') && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60')
               )}
             >
-              <span className={cn('transition-all', !isActive('/') && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+              <span className={cn('transition-all', !isActive('/') && railIconInactiveClass())}>
                 <img
                   src="/assets/images/weldsuite/logo-light.png"
                   alt="WeldSuite"
@@ -357,8 +380,28 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
         <div
           ref={appsScrollRef}
           data-testid="app-sidebar-apps"
-          className="flex-1 min-h-0 w-full flex flex-col items-center gap-2 py-1 overflow-y-auto overflow-x-hidden app-rail-scroll"
+          data-glide
+          className="isolate flex-1 min-h-0 w-full flex flex-col items-center gap-2 py-1 overflow-y-auto overflow-x-hidden app-rail-scroll"
         >
+          {onRetryApps && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onRetryApps}
+                  aria-label={`${t.common.appsLoadFailed} ${t.common.actions.retry}`}
+                  className="h-11.5 w-11.5 shrink-0 rounded-lg text-destructive hover:text-destructive"
+                >
+                  <RotateCw className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>{t.common.appsLoadFailed}</p>
+                <p>{t.common.actions.retry}</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
           {mounted ? (
             <DndContext
               sensors={sensors}
@@ -437,7 +480,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
                           isActive(appPath) && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60')
                         )}
                       >
-                        <span className={cn('transition-all', !isActive(appPath) && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+                        <span className={cn('transition-all', !isActive(appPath) && railIconInactiveClass(app.appType))}>
                           {icon}
                         </span>
                         <RailIconCorner

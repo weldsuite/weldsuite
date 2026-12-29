@@ -205,7 +205,7 @@ export function VariableDialog({ open, onOpenChange, variable, mode = 'create' }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {mode === 'edit'
@@ -256,8 +256,9 @@ export function VariableDialog({ open, onOpenChange, variable, mode = 'create' }
                 {t.weldconnect.variables.dialog.scopeLabel} <span className="text-red-500">*</span>
               </Label>
               <Select value={scope} onValueChange={setScope} disabled={isPending}>
-                <SelectTrigger>
-                  <SelectValue />
+                <SelectTrigger id="scope">
+                  {/* The option's own two lines do not fit the trigger. */}
+                  <SelectValue>{t.weldconnect.variables.scopes[scope as Variable['scope']]}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="global">

@@ -4,12 +4,14 @@ import { useDeskWidget, useDeskWidgets, useCreateDeskWidget } from '@/hooks/quer
 import { ChatWidgetClient, type ChatWidgetClientHandle } from './client-page';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@weldsuite/ui/components/dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { ChevronLeft, Plus } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
+import { isNotFoundError } from '@/lib/api/is-not-found';
 import { useI18n } from '@/lib/i18n/provider';
 import { DeskWidgetEditorSkeleton } from '@/app/settings/apps/welddesk/skeletons';
 
@@ -20,7 +22,7 @@ interface WidgetEditPageProps {
 export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProps>) {
   const { t } = useI18n();
   const tw = t.helpdesk.chatWidget;
-  const { data, isLoading } = useDeskWidget(widgetId);
+  const { data, isLoading, error, refetch } = useDeskWidget(widgetId);
   const { data: widgetsListData } = useDeskWidgets();
   const createWidget = useCreateDeskWidget();
   const widgetCount = widgetsListData?.data?.length ?? 0;
@@ -45,6 +47,8 @@ export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProp
 
   if (isLoading) return <DeskWidgetEditorSkeleton />;
 
+  if (error && !data && !isNotFoundError(error)) return <ErrorState className="m-6" onRetry={() => void refetch()} />;
+
   if (!data?.data) {
     return (
       <div className="p-6 text-center">
@@ -61,7 +65,7 @@ export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProp
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-200 dark:border-border bg-white dark:bg-black">
+      <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-200 dark:border-border bg-background">
         {widgetCount > 1 && (
           <Link href="/settings/apps/welddesk/chat-widget">
             <Button variant="outline" size="sm" className="h-8 w-8 p-0">
@@ -78,10 +82,9 @@ export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProp
             {tw.addWidget}
           </Button>
           <Button
-            variant="ghost"
+            size="sm"
             onClick={() => clientRef.current?.save()}
             disabled={clientRef.current?.isSaving}
-            className="px-3.5 py-1.5 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-medium rounded-md hover:bg-gray-800 dark:hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {clientRef.current?.isSaving ? tw.saving : t.helpdesk.actions.save}
           </Button>

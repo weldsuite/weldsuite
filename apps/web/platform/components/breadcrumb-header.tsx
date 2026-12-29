@@ -19,6 +19,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { isModuleOffered } from '@/lib/edition';
 import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
@@ -230,24 +231,36 @@ export function BreadcrumbHeader({
         <div className="flex items-center gap-2 px-4 w-full relative z-10">
           <SidebarTrigger className="-ml-1 hidden md:flex" />
           <DesktopHistoryButtons />
-          <div className="ml-px mr-[8px] h-[19px] w-px bg-gray-200/70 dark:bg-secondary/70 hidden md:block shrink-0" />
+          <div className="ml-px mr-[8px] h-[19px] w-px bg-gray-200/70 dark:bg-secondary/70 hidden md:[button~&]:block shrink-0" />
           {/* Breadcrumb trail. With the search shown: capped on a wide header so it
               doesn't run into the centered search bar (448px wide), and on a
-              narrow one it takes the room the search and buttons leave and
-              truncates inside it. */}
+              narrow one it takes the room the buttons and the search (an icon
+              there) leave: the steps in between fold away, then the first one
+              shortens, and the page's own name last. */}
           {segments.length > 0 && (
-            <Breadcrumb className={cn("hidden md:flex min-w-0 overflow-hidden", !hideSearch ? "flex-1 @min-[1200px]:flex-none @min-[1200px]:max-w-[calc(50%-280px)]" : "max-w-[40%]")}>
+            <Breadcrumb className={cn("hidden md:flex min-w-0 overflow-hidden", !hideSearch ? "flex-1 @min-[1400px]:flex-none @min-[1400px]:max-w-[calc(50%-280px)]" : "max-w-[40%]")}>
               <BreadcrumbList className="flex-nowrap overflow-hidden">
                 {buildCrumbEntries(segments).map(({ segment, key: crumbKey, isFirst, isLast }) => {
-
+                  // On a narrow header the steps in between fold into "…".
+                  const folds = !isFirst && !isLast;
                   return (
                     // Key by href + label + occurrence counter: a crumb trail can
                     // legitimately repeat an href (e.g. home renders "WeldSuite"
                     // and "Home" both linking to "/"), and keying by href alone
                     // then collides → React "two children with the same key" warning.
                     <Fragment key={crumbKey}>
-                      {!isFirst && <BreadcrumbSeparator className="shrink-0" />}
-                      <BreadcrumbItem className={cn("min-w-0", isLast ? "max-w-[320px] shrink-0" : "shrink")}>
+                      {!isFirst && <BreadcrumbSeparator className={cn("shrink-0", folds && "@max-[900px]:hidden")} />}
+                      {isLast && segments.length > 2 && (
+                        <>
+                          <BreadcrumbItem className="shrink-0 @min-[900px]:hidden"><BreadcrumbEllipsis /></BreadcrumbItem>
+                          <BreadcrumbSeparator className="shrink-0 @min-[900px]:hidden" />
+                        </>
+                      )}
+                      <BreadcrumbItem
+                        className={cn(isLast ? "min-w-0 max-w-[320px] shrink" : "shrink-[8]", folds && "@max-[900px]:hidden")}
+                        // Shortens well before the current page does, but always keeps enough to be recognised.
+                        style={isLast ? undefined : { minWidth: `${Math.min(segment.label.length, 9)}ch` }}
+                      >
                         {isLast || !segment.href ? (
                           <CurrentCrumb label={segment.label} asHeading={isLast && !pageHasOwnH1} />
                         ) : (
@@ -263,9 +276,9 @@ export function BreadcrumbHeader({
             </Breadcrumb>
           )}
           {/* Centered over the header when it is wide enough, otherwise in the row
-              at a width that follows the header (140px to 448px). */}
+              at a width that follows the header (270px to 448px), or as an icon. */}
           {!hideSearch && (
-            <div className="hidden md:block w-[clamp(140px,30cqw,448px)] shrink-0 @min-[1200px]:absolute @min-[1200px]:left-1/2 @min-[1200px]:-translate-x-1/2 @min-[1200px]:w-[448px]">
+            <div className="hidden md:block w-9 @min-[900px]:w-[clamp(140px,30cqw,448px)] shrink-0 @min-[1400px]:absolute @min-[1400px]:left-1/2 @min-[1400px]:-translate-x-1/2 @min-[1400px]:w-[448px]">
               <CommandPaletteTrigger />
             </div>
           )}

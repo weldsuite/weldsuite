@@ -214,7 +214,7 @@ function ListTableEmptyBlock({
   emptyMessage: React.ReactNode;
 }>) {
   if (!emptyState) {
-    return <div className="text-center text-muted-foreground py-8">{emptyMessage}</div>;
+    return <div className="text-center text-sm text-muted-foreground py-8">{emptyMessage}</div>;
   }
   return (
     <div className="flex flex-col items-center justify-center text-center px-6 py-16">
@@ -368,6 +368,7 @@ export function ListTable<T>({
           aria-label={rowLabelText}
           aria-labelledby={rowLabelText === undefined ? firstCellId : undefined}
           onClick={() => onRowClick(row)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       ) : null}
@@ -431,7 +432,7 @@ export function ListTable<T>({
           )}
           style={widthInlineStyle(col.width)}
         >
-          <span className="text-xs font-medium text-muted-foreground">{col.header}</span>
+          <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">{col.header}</span>
         </div>
       ))}
       {showActions ? <div className="w-[40px]" /> : null}

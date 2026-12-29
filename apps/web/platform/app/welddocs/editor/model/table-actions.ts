@@ -70,6 +70,7 @@ export function runTableAction(ctl: DocController, action: TableAction): void {
   if (!ctx || ctl.readOnly) return;
   const { tableId, row, col } = ctx;
   const doc = ctl.doc;
+  const picked = ctl.selectedCells()?.rect ?? { top: row, left: col, bottom: row, right: col };
   let op: Op;
   let next: { row: number; col: number } | null = { row, col };
   switch (action) {
@@ -118,7 +119,7 @@ export function runTableAction(ctl: DocController, action: TableAction): void {
       op = setHeaderRows(doc, tableId, ctx.headerRows > 0 ? 0 : 1);
       break;
     case 'clear':
-      op = clearCells(doc, tableId, row, col, row, col);
+      op = clearCells(doc, tableId, picked.top, picked.left, picked.bottom, picked.right);
       break;
   }
   // Where the caret goes: into the chosen cell once the op is applied, or after the table when it went.
@@ -133,12 +134,13 @@ export function runTableAction(ctl: DocController, action: TableAction): void {
   }
 }
 
-/** Cell formatting for the caret's cell (background, vertical alignment). */
+/** Cell formatting for the selected cells, or the caret's (background, vertical alignment). */
 export function formatCell(ctl: DocController, patch: Parameters<typeof formatCells>[6]): void {
   const ctx = tableContext(ctl);
   if (!ctx) return;
   const a = mergeAnchor(ctl.doc.tables.get(ctx.tableId)!, ctx.row, ctx.col);
-  ctl.apply(formatCells(ctl.doc, ctx.tableId, a.row, a.col, a.row, a.col, patch));
+  const { top, left, bottom, right } = ctl.selectedCells()?.rect ?? { top: a.row, left: a.col, bottom: a.row, right: a.col };
+  ctl.apply(formatCells(ctl.doc, ctx.tableId, top, left, bottom, right, patch));
 }
 
 export function formatCurrentTable(ctl: DocController, patch: Parameters<typeof formatTable>[1]): void {

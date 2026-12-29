@@ -158,6 +158,8 @@ fn app(master: &PgPool, tenant: &PgPool, billing: &Arc<Billing>) -> Router {
         tenants: None,
         billing: Some(Arc::clone(billing) as Arc<dyn DomainBilling>),
         notifier: Notifier::default(),
+        forwarding: None,
+        certificates: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

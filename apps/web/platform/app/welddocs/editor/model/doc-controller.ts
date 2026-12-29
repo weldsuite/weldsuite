@@ -15,16 +15,20 @@ import {
   caretAt,
   caretRect,
   cellOf,
+  cellStoryAt,
   clearFormatting,
   commonParagraphStyle,
   deleteBackward,
   deleteForward,
   deleteSelection,
   findAll,
+  findTable,
   footnoteStoryId,
   formatParagraphs,
   formatText,
   headerSection,
+  isRecordChip,
+  liveReferences,
   headerStoryId,
   hitTest,
   indent,
@@ -55,6 +59,7 @@ import {
   selectionRange,
   sectionAt,
   selectionRects,
+  tableCellRects,
   setLink,
   setResolved,
   setSectionAt,
@@ -73,6 +78,8 @@ import {
   updateToc,
   wordAt,
   type Affinity,
+  type CellRect,
+  type ChipObject,
   type CommentText,
   type DocPeer,
   type DocPresence,
@@ -84,7 +91,10 @@ import {
   type Fragment,
   type HeaderKind,
   type ListKind,
+  type LiveObjectType,
   type Match,
+  type ObjectData,
+  type RecordChipType,
   type Op,
   type PageLayout,
   type Reviewer,
@@ -98,7 +108,9 @@ import {
   type TextMeasurer,
   type TextStylePatch,
 } from '@weldsuite/docs-engine';
-import { copyFragment, readClipboard, type ClipboardPayload } from './clipboard';
+import { zoomBesideCards } from './canvas-layout';
+import { cellRangeBetween, cellStories, cellsContent, rangeRect, wholeCell, type CellRange } from './cell-range';
+import { copyContent, copyFragment, readClipboard, type ClipboardPayload } from './clipboard';
 import { leaveCell, moveToCell } from './table-actions';
 
 /** Editing, suggesting (edits become suggestions), or viewing (no edits, by choice). */
@@ -110,6 +122,14 @@ const TYPING_GROUP_MS = 1500;
 /** Up and Down look this far (points) past the caret's line for the next one: across the space between paragraphs. */
 const MAX_PARAGRAPH_GAP = 72;
 const GAP_STEP = 2;
+/** Heights of a live block, points: when inserted, and how far it can be dragged. */
+const LIVE_START_HEIGHT = 220;
+export const LIVE_MIN_HEIGHT = 80;
+const LIVE_MAX_HEIGHT = 2000;
+/** Room the paragraph of a live block takes besides the block. */
+const LIVE_LINE_ROOM = 24;
+/** The pill around a chip's text. */
+const CHIP_PAD = 6;
 
 export type Movement = 'char' | 'word' | 'line' | 'lineEdge' | 'paragraph' | 'page' | 'document';
 
@@ -152,6 +172,8 @@ export class DocController {
   layout: DocLayout;
   pages: PageLayout[] = [];
   selection: DocSelection = caretAt(BODY, 0);
+  /** Cells of a table selected together (dragged over, or Shift-clicked); `selection` is then where the drag started. */
+  private cellRange: CellRange | null = null;
   /** Which line a caret at a soft wrap belongs to. */
   affinity: Affinity = 'forward';
   /** Formatting toggled with a caret (Ctrl+B with nothing selected): applies to what is typed next. */
@@ -175,6 +197,8 @@ export class DocController {
   showVersions = false;
   /** The document has a version history (a workspace document, not the preview). */
   versionsAvailable = false;
+  /** Records and live data show in the document (a workspace document, not the preview). */
+  liveAvailable = false;
   /** The discussion picked among the comment cards. */
   activeThread: string | null = null;
   /** Where the caret was when a picked card was let go: its own discussion counts as picked again once the caret moves. */
@@ -182,7 +206,9 @@ export class DocController {
   /** A new comment being written, on this range. */
   draft: DocSelection | null = null;
   private threadCache: { version: number; threads: Thread[] } | null = null;
-  zoom = 1;
+  /** Set once someone picks a zoom; until then the pages follow the room there is ({@link zoom}). */
+  private pickedZoom: number | null = null;
+  private canvasWidth = 0;
   showRuler = true;
   showOutline = false;
   /** Bumped on every change; the React snapshot. */
@@ -190,7 +216,7 @@ export class DocController {
   /** Bumped when the content changed (not just the selection). */
   contentVersion = 0;
   find: { query: string; options: FindOptions; matches: Match[]; index: number } | null = null;
-  dialog: 'pageSetup' | 'wordCount' | 'link' | 'shortcuts' | 'image' | null = null;
+  dialog: 'pageSetup' | 'wordCount' | 'link' | 'shortcuts' | 'image' | 'record' | null = null;
   /** The right-click menu, at a point of the window. */
   contextMenu: { x: number; y: number } | null = null;
   printing = false;
@@ -212,7 +238,7 @@ export class DocController {
     readonly options: ControllerOptions = {},
   ) {
     this.doc = toModel(source);
-    this.layout = new DocLayout(this.doc, { measurer: options.measurer ?? browserMeasurer() });
+    this.layout = this.layoutOf(this.doc);
     this.pages = this.layout.update();
   }
 
@@ -283,6 +309,28 @@ export class DocController {
   /** Edits become suggestions. */
   get suggesting(): boolean {
     return this.editMode === 'suggesting' && !this.readOnly;
+  }
+
+  /** A layout measured as the pages are; `chips` false leaves chips their stored text (a file's copy). */
+  layoutOf(doc: DocModel, chips = true): DocLayout {
+    return new DocLayout(doc, {
+      measurer: this.options.measurer ?? browserMeasurer(),
+      ...(chips ? { chipText: (chip: ChipObject) => this.chipText?.(chip) ?? null } : {}),
+    });
+  }
+
+  /** What record chips show, as this person may see the records; null for a chip's stored text. */
+  private chipText: ((chip: ChipObject) => string | null) | null = null;
+
+  /** What a chip shows this person. */
+  private readonly chipName = (chip: ChipObject): string => this.chipText?.(chip) ?? chip.label;
+
+  setChipText(fn: (chip: ChipObject) => string | null): void {
+    this.chipText = fn;
+    // Only a document with chips is measured again.
+    if (!liveReferences(this.doc).chips.length) return;
+    this.layout.invalidateAll();
+    this.relayout();
   }
 
   /** Web fonts finished loading: measure everything again. */
@@ -369,6 +417,7 @@ export class DocController {
       }
     }
     this.selection = this.clampSelection(mapSelection(this.selection, op));
+    if (!this.selectedCells()) this.cellRange = null;
     this.layout.stale();
     this.relayout();
   }
@@ -376,10 +425,10 @@ export class DocController {
   /** The document was replaced (a fresh copy from the room). Undo history no longer applies. */
   replaceDocument(doc: DocModel): void {
     this.doc = doc;
-    this.layout = new DocLayout(doc, { measurer: this.options.measurer ?? browserMeasurer() });
+    this.layout = this.layoutOf(doc);
     this.undoStack = [];
     this.redoStack = [];
-    this.selection = this.clampSelection(this.selection);
+    this.setSelectionQuietly(this.clampSelection(this.selection));
     this.relayout();
   }
 
@@ -435,6 +484,60 @@ export class DocController {
 
   private setSelectionQuietly(sel: DocSelection): void {
     this.selection = sel;
+    this.cellRange = null;
+  }
+
+  /** The cells selected together, and their table; null when text (or a caret in one cell) is. */
+  selectedCells(): { table: string; rect: CellRect } | null {
+    const rect = this.cellRange && rangeRect(this.doc, this.cellRange);
+    return rect ? { table: this.cellRange!.table, rect } : null;
+  }
+
+  /** Something is selected: text, or cells of a table. */
+  get hasSelection(): boolean {
+    return !!this.selectedCells() || !isCollapsed(this.selection);
+  }
+
+  /** What formatting is for: the selection, or everything in each selected cell. */
+  private targets(): DocSelection[] {
+    const cells = this.selectedCells();
+    return cells ? cellStories(this.doc, cells.table, cells.rect).map((story) => wholeCell(this.doc, story)) : [this.selection];
+  }
+
+  /** The selection the toolbar describes: the first selected cell with text in it, or the selection itself. */
+  private get described(): DocSelection {
+    const targets = this.targets();
+    return targets.find((sel) => !isCollapsed(sel)) ?? targets[0] ?? this.selection;
+  }
+
+  /** Applies an edit to every target, as one step; selected cells stay selected. */
+  private applyToTargets(edit: (sel: DocSelection) => Op, options: { keepPending?: boolean } = {}): void {
+    const range = this.cellRange;
+    this.apply(batch(this.targets().map(edit)), options);
+    this.cellRange = range;
+    if (range) this.emit();
+  }
+
+  /** Selects the cells from the one the selection is in to the one of `story`; false when that is not another cell of the table. */
+  private selectCellsTo(story: string): boolean {
+    const range = cellRangeBetween(this.doc, this.selection.story, story);
+    if (!range) return false;
+    const { anchor } = this.selection;
+    this.setSelection({ story: this.selection.story, anchor, head: anchor });
+    this.cellRange = range;
+    this.emit();
+    return true;
+  }
+
+  /** Empties the selected cells (Delete); false when none are selected together. */
+  private emptyCells(typing = false): boolean {
+    const cells = this.selectedCells();
+    if (!cells) return false;
+    const targets = this.targets().filter((sel) => !isCollapsed(sel));
+    const op = batch(targets.map((sel) => (this.suggesting ? suggestDelete(this.doc, sel, this.reviewer, -1) : deleteSelection(this.doc, sel)).op));
+    const first = cellStories(this.doc, cells.table, cells.rect)[0];
+    this.apply({ op, selection: first ? caretAt(first, 0) : this.selection }, { typing });
+    return true;
   }
 
   private clampSelection(sel: DocSelection): DocSelection {
@@ -513,7 +616,8 @@ export class DocController {
   /**
    * The position a line (or a page) above or below the caret, at the same x.
    * Without Shift it may be in another story of the page's flow (between the
-   * body and its table cells); a selection stays in its story.
+   * body and its table cells); a selection stays in its story, and takes a
+   * table on its way whole.
    */
   private vertical(dir: 1 | -1, byPage: boolean, extend: boolean): CaretSpot | null {
     const sel = this.selection;
@@ -550,10 +654,20 @@ export class DocController {
       const hit = hitTest(this.layout, pageIndex, x, y + dir * gap);
       if (!hit) return null;
       if (hit.story === sel.story && hit.pos === sel.head) continue;
-      const reachable = hit.story === sel.story || (!extend && inFlow(hit.story) && inFlow(sel.story));
-      return reachable ? { story: hit.story, pos: hit.pos, affinity: hit.affinity } : null;
+      const spot = extend ? this.extendTo(hit, dir) : hit;
+      // Extending over a table can end where the selection already does.
+      if (extend && spot?.pos === sel.head) continue;
+      const reachable = spot?.story === sel.story || (!extend && inFlow(hit.story) && inFlow(sel.story));
+      return spot && reachable ? { story: spot.story, pos: spot.pos, affinity: spot.affinity } : null;
     }
     return null;
+  }
+
+  /** Where Shift takes a selection that runs to `hit`: a cell of a table in its own story takes it past the whole table. */
+  private extendTo(hit: CaretSpot, dir: 1 | -1): CaretSpot {
+    const { story } = this.selection;
+    const past = pastTable(this.doc, hit.story, story, dir);
+    return past === null ? hit : { story, pos: past, affinity: 'forward' };
   }
 
   /** A click on a page: places the caret (or extends with Shift); a double click selects a word, a triple click the paragraph. */
@@ -568,6 +682,7 @@ export class DocController {
       this.setSelection({ story: hit.story, anchor: this.selection.anchor, head: hit.pos }, hit.affinity);
       return;
     }
+    if (options.extend && this.selectCellsTo(hit.story)) return;
     if (options.detail === 2) {
       const w = wordAt(story, hit.pos);
       this.setSelection({ story: hit.story, anchor: w.from, head: w.to });
@@ -581,11 +696,15 @@ export class DocController {
     this.setSelection(caretAt(hit.story, hit.pos), hit.affinity);
   }
 
-  /** Dragging with the button down extends the selection (within the story it started in). */
+  /** Dragging with the button down extends the selection: within the story it started in, or over the cells of its table. */
   dragTo(page: number, x: number, y: number): void {
     const hit = hitTest(this.layout, page, x, y);
-    if (!hit || hit.story !== this.selection.story) return;
-    if (hit.pos === this.selection.head) return;
+    if (!hit) return;
+    if (hit.story !== this.selection.story) {
+      this.selectCellsTo(hit.story);
+      return;
+    }
+    if (hit.pos === this.selection.head && !this.cellRange) return;
     this.setSelection({ story: hit.story, anchor: this.selection.anchor, head: hit.pos }, hit.affinity);
   }
 
@@ -631,11 +750,14 @@ export class DocController {
 
   type(text: string): void {
     this.lastTyped = Date.now();
+    // One undo step with the first character typed over the cells.
+    this.emptyCells(true);
     if (this.suggesting) this.apply(suggestText(this.doc, this.selection, text, this.reviewer, this.pending), { typing: true });
     else this.apply(insertText(this.doc, this.selection, text, this.pending), { typing: true });
   }
 
   backspace(word = false): void {
+    if (this.emptyCells()) return;
     const unit = word ? 'word' : 'char';
     const edit = this.suggesting ? suggestDeleteChar(this.doc, this.selection, this.reviewer, -1) : deleteBackward(this.doc, this.selection, unit);
     if (isNoop(edit.op)) this.setSelection(edit.selection);
@@ -643,6 +765,7 @@ export class DocController {
   }
 
   deleteForward(word = false): void {
+    if (this.emptyCells()) return;
     const unit = word ? 'word' : 'char';
     const edit = this.suggesting ? suggestDeleteChar(this.doc, this.selection, this.reviewer, 1) : deleteForward(this.doc, this.selection, unit);
     if (isNoop(edit.op)) this.setSelection(edit.selection);
@@ -689,19 +812,21 @@ export class DocController {
 
   /** The resolved formatting at the caret (for the toolbar). */
   textStyle(): TextStyle & { font: string; size: number } {
-    return resolvedStyleAt(this.doc, this.selection, this.pending);
+    return resolvedStyleAt(this.doc, this.described, this.pending);
   }
 
   paragraph(): ParaProps {
-    return resolvedParagraphAt(this.doc, this.selection);
+    return resolvedParagraphAt(this.doc, this.described);
   }
 
   paragraphStyle(): string | null {
-    return commonParagraphStyle(this.doc, this.selection);
+    return commonParagraphStyle(this.doc, this.described);
   }
 
   isActive(key: 'bold' | 'italic' | 'underline' | 'strike' | 'smallCaps' | 'allCaps'): boolean {
-    return allHave(this.doc, this.selection, key, this.pending);
+    const filled = this.targets().filter((sel) => !isCollapsed(sel));
+    if (!this.selectedCells() || !filled.length) return allHave(this.doc, this.selection, key, this.pending);
+    return filled.every((sel) => allHave(this.doc, sel, key, null));
   }
 
   toggle(key: 'bold' | 'italic' | 'underline' | 'strike'): void {
@@ -717,18 +842,18 @@ export class DocController {
   /** Character formatting: the selection, or what is typed next at a caret. */
   setTextStyle(patch: TextStylePatch): void {
     if (this.readOnly) return;
-    if (isCollapsed(this.selection)) {
+    if (!this.hasSelection) {
       const next: Record<string, unknown> = { ...this.pending };
       for (const [k, v] of Object.entries(patch)) next[k] = v === null ? undefined : v;
       this.pending = next as TextStyle;
       this.emit();
       return;
     }
-    this.apply(formatText(this.selection, patch));
+    this.applyToTargets((sel) => formatText(sel, patch));
   }
 
   setParagraph(patch: ParaPatch): void {
-    this.apply(formatParagraphs(this.doc, this.selection, patch), { keepPending: true });
+    this.applyToTargets((sel) => formatParagraphs(this.doc, sel, patch), { keepPending: true });
   }
 
   setParagraphStyle(style: string): void {
@@ -736,16 +861,16 @@ export class DocController {
   }
 
   toggleList(kind: ListKind): void {
-    this.apply(toggleList(this.doc, this.selection, kind));
+    this.applyToTargets((sel) => toggleList(this.doc, sel, kind));
   }
 
   indent(delta: 1 | -1): void {
-    this.apply(indent(this.doc, this.selection, delta));
+    this.applyToTargets((sel) => indent(this.doc, sel, delta));
   }
 
   clearFormatting(): void {
     this.pending = null;
-    this.apply(clearFormatting(this.doc, this.selection));
+    this.applyToTargets((sel) => clearFormatting(this.doc, sel));
   }
 
   /** The link under a point of a page, if there is one. */
@@ -782,6 +907,52 @@ export class DocController {
     this.apply(insertObject(this.doc, this.selection, { kind: 'hr' }, true));
   }
 
+  /** Puts a record in the text as a chip, with a space to type on after it. */
+  insertRecord(ref: { kind: RecordChipType; id: string }): void {
+    if (this.readOnly) return;
+    this.apply(insertObject(this.doc, this.selection, { kind: 'chip', type: ref.kind, ref: ref.id, label: '' }));
+    this.type(' ');
+  }
+
+  /** Adds a live block under the caret's line and selects it, so its source can be picked. */
+  insertLive(type: LiveObjectType): void {
+    if (this.readOnly || this.selection.story !== BODY) return;
+    const height = Math.min(LIVE_START_HEIGHT, this.maxLiveHeight);
+    const edit = insertObject(this.doc, this.selection, { kind: 'live', id: newId(), type, source: '', height }, true);
+    // The block, then the mark that ends its paragraph.
+    const pos = edit.selection.head - 2;
+    this.apply({ op: edit.op, selection: { story: BODY, anchor: pos, head: pos + 1 } });
+  }
+
+  /** The tallest a live block may be: what one page's column holds with the line it stands on. */
+  get maxLiveHeight(): number {
+    if (this.doc.props.pageless) return LIVE_MAX_HEIGHT;
+    const s = this.section;
+    return Math.max(LIVE_MIN_HEIGHT, Math.min(LIVE_MAX_HEIGHT, s.pageHeight - s.marginTop - s.marginBottom - LIVE_LINE_ROOM));
+  }
+
+  /** The record chip the selection covers exactly, if it covers one. */
+  chipAtSelection(): { chip: ChipObject; pos: number } | null {
+    const { from, to } = selectionRange(this.selection);
+    if (to - from !== 1) return null;
+    const story = this.doc.stories.get(this.selection.story);
+    if (story?.charAt(from) !== OBJECT) return null;
+    const data = story.attrAt(from) as ObjectData | undefined;
+    return data?.kind === 'chip' && isRecordChip(data) ? { chip: data, pos: from } : null;
+  }
+
+  /** The record chip under a point of a page. */
+  chipAt(page: number, x: number, y: number): { story: string; pos: number; chip: ChipObject } | null {
+    const p = this.pages[page];
+    if (!p) return null;
+    for (const it of pageDisplay(this.layout, p)) {
+      if (it.kind !== 'text' || !it.chip || !isRecordChip(it.chip)) continue;
+      const inside = x >= it.x - CHIP_PAD && x <= it.x + it.width + CHIP_PAD && y >= it.baseline - it.ascent && y <= it.baseline + it.descent;
+      if (inside) return { story: it.story, pos: it.start, chip: it.chip };
+    }
+    return null;
+  }
+
   insertColumnBreak(): void {
     this.apply(insertObject(this.doc, this.selection, { kind: 'columnBreak' }));
   }
@@ -815,16 +986,16 @@ export class DocController {
   }
 
   /**
-   * The image under a point of a page (the topmost). Images behind the text
+   * The image or live block under a point of a page (the topmost). Images behind the text
    * are left to the text over them; they are selected from the keyboard.
    */
-  imageAt(page: number, x: number, y: number): { story: string; pos: number } | null {
+  boxAt(page: number, x: number, y: number): { story: string; pos: number } | null {
     const p = this.pages[page];
     if (!p) return null;
     const items = pageDisplay(this.layout, p);
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i]!;
-      if (it.kind !== 'image' || it.image.wrap === 'behind') continue;
+      if (it.kind !== 'live' && (it.kind !== 'image' || it.image.wrap === 'behind')) continue;
       if (x >= it.x && x <= it.x + it.width && y >= it.y && y <= it.y + it.height) return { story: it.story, pos: it.pos };
     }
     return null;
@@ -870,9 +1041,26 @@ export class DocController {
     this.apply({ type: 'setDocProps', patch: { pageless: pageless || null } }, { keepPending: true });
   }
 
+  /**
+   * How large the pages are drawn. Until a zoom is picked that is 100%, or
+   * less where the comment cards would otherwise not fit beside the pages.
+   */
+  get zoom(): number {
+    if (this.pickedZoom !== null) return this.pickedZoom;
+    if (!this.canvasWidth || !this.cardsShown()) return 1;
+    return zoomBesideCards(this.canvasWidth, Math.max(...this.pages.map((p) => p.width)));
+  }
+
   setZoom(zoom: number): void {
-    this.zoom = Math.max(0.25, Math.min(4, zoom));
+    this.pickedZoom = Math.max(0.25, Math.min(4, zoom));
     this.emit();
+  }
+
+  /** The view tells how wide the area is that the pages are in. */
+  setCanvasWidth(width: number): void {
+    const before = this.zoom;
+    this.canvasWidth = width;
+    if (this.zoom !== before) this.emit();
   }
 
   setView(patch: { showRuler?: boolean; showOutline?: boolean }): void {
@@ -893,14 +1081,19 @@ export class DocController {
   // ---------------------------------------------------------------- clipboard
 
   copy(): ClipboardPayload | null {
+    const cells = this.selectedCells();
+    if (cells) {
+      const content = cellsContent(this.doc, cells.table, cells.rect);
+      return content && copyContent(this.doc, content, this.chipName);
+    }
     if (isCollapsed(this.selection)) return null;
     const { from, to } = selectionRange(this.selection);
-    return copyFragment(this.doc, this.selection.story, from, to);
+    return copyFragment(this.doc, this.selection.story, from, to, this.chipName);
   }
 
   cut(): ClipboardPayload | null {
     const payload = this.copy();
-    if (payload && !this.readOnly) this.apply(this.suggesting ? suggestDelete(this.doc, this.selection, this.reviewer, -1) : deleteSelection(this.doc, this.selection));
+    if (payload && !this.readOnly && !this.emptyCells()) this.apply(this.suggesting ? suggestDelete(this.doc, this.selection, this.reviewer, -1) : deleteSelection(this.doc, this.selection));
     return payload;
   }
 
@@ -1132,11 +1325,19 @@ export class DocController {
   // ---------------------------------------------------------------- information
 
   stats(selectionOnly = false): DocumentStats {
+    const cells = this.selectedCells();
+    if (selectionOnly && cells) {
+      return textStats(
+        cellStories(this.doc, cells.table, cells.rect)
+          .map((story) => textWithTables(this.doc, story, 0, this.doc.stories.get(story)!.length))
+          .join(''),
+      );
+    }
     if (selectionOnly && !isCollapsed(this.selection)) {
       const { from, to } = selectionRange(this.selection);
-      return textStats(this.doc.stories.get(this.selection.story)!.text(from, to));
+      return textStats(textWithTables(this.doc, this.selection.story, from, to));
     }
-    return textStats(this.doc.body.text());
+    return textStats(textWithTables(this.doc, BODY, 0, this.doc.body.length));
   }
 
   /** Headings in the body, for the outline. */
@@ -1161,6 +1362,8 @@ export class DocController {
   }
 
   selectionRects() {
+    const cells = this.selectedCells();
+    if (cells) return tableCellRects(this.layout, cells.table, new Set(cellStories(this.doc, cells.table, cells.rect)));
     const { from, to } = selectionRange(this.selection);
     return selectionRects(this.layout, this.selection.story, from, to);
   }
@@ -1211,6 +1414,55 @@ function toModel(source: DocSnapshot | DocModel | null): DocModel {
 }
 
 /** The body and its table cells: one flow of text the caret moves through with the arrow keys. */
+/**
+ * The text of a range with that of the tables in it, each cell as paragraphs
+ * of its own. The cells a merged cell covers do not show, so they are left out.
+ */
+function textWithTables(doc: DocModel, storyId: string, from: number, to: number): string {
+  const story = doc.stories.get(storyId)!;
+  let out = story.text(from, to);
+  story.forEachAttr(from, to, (pos, attr) => {
+    const object = attr as ObjectData;
+    if (story.charAt(pos) !== OBJECT || object.kind !== 'table') return;
+    const table = doc.tables.get(object.id);
+    if (!table) return;
+    const cells = new Set<string>();
+    for (let row = 0; row < table.rows.length; row++) {
+      for (let col = 0; col < table.cols.length; col++) {
+        const cell = cellStoryAt(doc, object.id, row, col);
+        if (cell) cells.add(cell);
+      }
+    }
+    for (const id of cells) {
+      const cell = doc.stories.get(id);
+      if (cell) out += PARA + textWithTables(doc, id, 0, cell.length);
+    }
+  });
+  return out;
+}
+
+/**
+ * Where a selection in `story` goes that meets the table `cell` is in: just
+ * past the table (after it going down, before it going up). Null when that
+ * is not a table of the story.
+ */
+function pastTable(doc: DocModel, cell: string, story: string, dir: 1 | -1): number | null {
+  let at = cell;
+  while (at !== story) {
+    const ref = cellOf(doc, at);
+    const where = ref && findTable(doc, ref.tableId);
+    if (!where) return null;
+    // A table in a cell of this one: look at the table around it.
+    if (where.story !== story) {
+      at = where.story;
+      continue;
+    }
+    // The table has a paragraph of its own: its mark goes along.
+    return dir > 0 ? Math.min(where.pos + 2, doc.stories.get(story)!.length - 1) : where.pos;
+  }
+  return null;
+}
+
 function inFlow(story: string): boolean {
   return story === BODY || story.startsWith('cell:');
 }

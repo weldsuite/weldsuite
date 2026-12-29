@@ -21,7 +21,7 @@ import { MemberAvatar } from '@/components/member-avatar';
 import { getAvatarColor } from '@/components/shared/conversation-list';
 import { useUser } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
-import { formatLocalized } from '@/lib/i18n/date-locale';
+import { formatMediumDateNow } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { DESK_PRIORITIES, useDeskAttributeOptions, type DeskPriority } from '@/hooks/queries/use-desk-queries';
@@ -123,9 +123,9 @@ function refusalMessage(refusals: ProblemLabels['refusals'], err: unknown, fallb
   return known ?? deskLinkErrorMessage(err) ?? fallback;
 }
 
-const shortDate = (iso: string) => formatLocalized(new Date(iso), 'd MMM yyyy');
+const shortDate = (iso: string) => formatMediumDateNow(iso);
 
-/** The milestones the problem has reached, under its author's name: "Logged · Known error since 3 Dec 2026". */
+/** The milestones the problem has reached, under its author's name: "Logged · Known error since Dec 3, 2026". */
 function milestones(problem: DeskProblem, fields: ProblemLabels['detail']['fields']): string {
   return [
     fields.created,
@@ -345,7 +345,7 @@ export function ProblemDetail({ problemId, onClose }: Readonly<ProblemDetailProp
             type="button"
             variant="ghost"
             size="icon"
-            className="-ml-1 flex-shrink-0 rounded-md p-1.5 transition-colors hover:bg-gray-100 md:hidden"
+            className="-ml-1 flex-shrink-0 rounded-md p-1.5 transition-colors hover:bg-gray-100 @4xl/list-detail:hidden"
             onClick={onClose}
             aria-label={i18n.common.actions.close}
           >

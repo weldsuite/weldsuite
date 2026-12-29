@@ -63,8 +63,8 @@ impl PageFilters<'_> {
         if let Some(search) = self.search {
             all = all.add(
                 Condition::any()
-                    .add(pages::Column::Name.like(search))
-                    .add(pages::Column::Slug.like(search)),
+                    .add(pages::Column::Name.ilike(search))
+                    .add(pages::Column::Slug.ilike(search)),
             );
         }
         if let Some((at, id)) = self.cursor {
@@ -130,7 +130,7 @@ pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response 
         .get("search")
         .and_then(Value::as_str)
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(weldsuite_kit::contains_pattern);
     let cursor_text = q
         .get("cursor")
         .and_then(Value::as_str)

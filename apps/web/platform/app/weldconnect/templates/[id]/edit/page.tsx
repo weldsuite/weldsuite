@@ -1,5 +1,7 @@
 
+import { LayoutTemplate } from 'lucide-react';
 import { useParams } from '@/lib/router';
+import { RecordLoadError } from '@/components/shared/record-load-error';
 import { ConnectTemplateEditorSkeleton } from '@/app/weldconnect/skeletons';
 import { useTemplate } from '@/hooks/queries/use-automation-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -13,7 +15,7 @@ export default function TemplateEditPage() {
   const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
 
-  const { data: templateResult, isLoading: isTemplateLoading } = useTemplate(id);
+  const { data: templateResult, isLoading: isTemplateLoading, error, refetch } = useTemplate(id);
   const { data: emailAccounts, isLoading: isEmailAccountsLoading } = useEmailAccounts();
   const { data: workspaceMembers, isLoading: isMembersLoading } = useEditorWorkspaceMembers();
 
@@ -27,9 +29,14 @@ export default function TemplateEditPage() {
 
   if (!template) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <p className="text-muted-foreground">{t.weldconnect.templateEditorPage.templateNotFound}</p>
-      </div>
+      <RecordLoadError
+        error={error}
+        icon={LayoutTemplate}
+        notFound={t.weldconnect.templateEditorPage.templateNotFound}
+        backHref="/weldconnect/templates"
+        backLabel={t.weldconnect.templateEditorPage.back}
+        onRetry={() => void refetch()}
+      />
     );
   }
 

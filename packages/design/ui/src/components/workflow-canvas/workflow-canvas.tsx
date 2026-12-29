@@ -9,7 +9,10 @@ import {
   useNodesState,
   useEdgesState,
   addEdge,
+  useNodesInitialized,
   useReactFlow,
+  useStore,
+  useStoreApi,
   type Connection,
   type Edge,
   type Node,
@@ -23,7 +26,7 @@ import { TriggerNode } from './trigger-node';
 import { ActionNode, PlaceholderNode } from './action-node';
 import { ConditionNode, ConditionBranchNode } from './condition-node';
 import { SubAgentNode } from './sub-agent-node';
-import { workflowToFlow, autoLayoutNodes, getNodeHeight, getNodeWidth, getTotalNodeHeight, toSlotPosition, NODE_HEIGHT, NODE_WIDTH, type FlowNodeData } from './flow-utils';
+import { workflowToFlow, autoLayoutNodes, pushMainFlowBelowBranches, getNodeHeight, getNodeWidth, getTotalNodeHeight, toSlotPosition, NODE_HEIGHT, NODE_WIDTH, type FlowNodeData } from './flow-utils';
 import type { WorkflowStep, TriggerConfig, WorkflowCanvasLabels, VariableItem } from './types';
 import { useUiLabels } from '../../providers/ui-labels-provider';
 import { ZoomControls } from '@weldsuite/ui/components/zoom-controls';
@@ -227,6 +230,57 @@ function computeAlignmentGuides(
 
 /** Tooltips of the canvas's zoom controls. */
 export type CanvasControlsLabels = Pick<Required<WorkflowCanvasLabels>, 'zoomIn' | 'zoomOut' | 'resetLayout'>;
+
+/** Space above the trigger when a flow opens at its start. */
+const START_MARGIN = 48;
+
+/**
+ * Where a flow that is taller than the canvas opens: at its trigger, centred.
+ * `null` when it fits, and the regular fit centres the whole flow.
+ */
+export function startViewport(
+  flow: { y: number; height: number },
+  trigger: { x: number; width: number },
+  pane: { width: number; height: number },
+  zoom: number,
+): { x: number; y: number; zoom: number } | null {
+  if (pane.height === 0 || flow.height * zoom + START_MARGIN <= pane.height) return null;
+  return {
+    x: pane.width / 2 - (trigger.x + trigger.width / 2) * zoom,
+    y: START_MARGIN - flow.y * zoom,
+    zoom,
+  };
+}
+
+/**
+ * Opens a flow taller than the canvas at its first node: the initial fit centres
+ * on the middle, with the start out of view. Exported with `CanvasControls`, for
+ * the same other canvases.
+ */
+export function StartAtNode({ id }: Readonly<{ id: string }>) {
+  const { getNodes, getNodesBounds, getViewport, setViewport } = useReactFlow();
+  const store = useStoreApi();
+  const initialized = useNodesInitialized();
+  // Nodes that bring their size are ready before the canvas is: wait for its height and the first fit, whose zoom is kept.
+  const fitted = useStore((state) => state.height > 0 && !state.fitViewQueued);
+  const placed = useRef(false);
+
+  useEffect(() => {
+    if (!initialized || !fitted || placed.current) return;
+    const frame = requestAnimationFrame(() => {
+      placed.current = true;
+      const nodes = getNodes();
+      const start = nodes.find((node) => node.id === id);
+      if (!start) return;
+      const { width, height } = store.getState();
+      const viewport = startViewport(getNodesBounds(nodes), getNodesBounds([start]), { width, height }, getViewport().zoom);
+      if (viewport) void setViewport(viewport);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [id, initialized, fitted, getNodes, getNodesBounds, getViewport, setViewport, store]);
+
+  return null;
+}
 
 /**
  * The canvas's zoom in / zoom out / fit buttons, bottom right. Exported for
@@ -443,6 +497,8 @@ function WorkflowCanvasInner({
     );
 
     let finalNodes = needsLayout ? autoLayoutNodes(positionedNodes, newEdges) : positionedNodes;
+    const hasNewStep = newStepNodes.some((n) => !currentNodes.some((existing) => existing.id === n.id));
+    if (hasNewStep) finalNodes = pushMainFlowBelowBranches(finalNodes);
     let finalEdges: Edge[] = [...newEdges];
 
     if (showAddPlaceholder) {
@@ -646,6 +702,7 @@ function WorkflowCanvasInner({
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="currentColor" className="!text-muted-foreground/30" />
         <AlignmentGuidesOverlay guides={alignmentGuides} />
+        <StartAtNode id="trigger" />
         <CanvasControls onResetLayout={handleResetLayout} labels={labels} />
       </ReactFlow>
     </div>

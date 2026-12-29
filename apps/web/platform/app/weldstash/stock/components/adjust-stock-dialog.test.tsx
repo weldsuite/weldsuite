@@ -1,10 +1,14 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+const adjust = vi.hoisted(() => vi.fn());
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
-  useAdjustWeldstashStock: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useWeldstashProduct: () => ({}),
+  useWeldstashWarehouse: () => ({}),
+  useAdjustWeldstashStock: () => ({ mutateAsync: adjust, isPending: false }),
   useWeldstashProducts: () => ({ data: { data: [{ id: 'p1', name: 'Widget', sku: 'W-1' }] } }),
   useWeldstashWarehouses: () => ({
     data: {
@@ -35,5 +39,26 @@ describe('AdjustStockDialog', () => {
     await user.click(triggers[1]);
     expect(await screen.findByRole('option', { name: 'Own warehouse' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Odoo warehouse' })).not.toBeInTheDocument();
+  });
+
+  it('saves without a unit cost or lot number, which are optional', async () => {
+    adjust.mockResolvedValue({});
+    const user = userEvent.setup();
+    render(<AdjustStockDialog open onOpenChange={vi.fn()} />);
+    const [product, warehouse] = screen.getAllByRole('combobox');
+    await user.click(product!);
+    await user.click(await screen.findByRole('option', { name: /Widget/ }));
+    await user.click(warehouse!);
+    await user.click(await screen.findByRole('option', { name: 'Own warehouse' }));
+    const quantity = screen.getByLabelText('Quantity change');
+    await user.clear(quantity);
+    await user.type(quantity, '4');
+    await user.type(screen.getByLabelText('Reason'), 'Stock take');
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(adjust).toHaveBeenCalledTimes(1));
+    const sent = adjust.mock.calls[0]![0];
+    expect(sent).toMatchObject({ productId: 'p1', warehouseId: 'w_own', delta: 4, reason: 'Stock take' });
+    expect(sent.unitCost).toBeUndefined();
+    expect(sent.lotNumber).toBeUndefined();
   });
 });

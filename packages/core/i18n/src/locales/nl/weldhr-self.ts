@@ -46,7 +46,7 @@ export const weldhrSelf = {
         locationDenied: 'Toegang tot je locatie is geblokkeerd. Sta dit voor deze site toe in je browserinstellingen om in of uit te klokken.',
         locationUnavailable: 'Je locatie kon niet worden bepaald. Ga naar een plek met beter bereik en probeer het opnieuw.',
         locationUnsupported: 'Deze browser kan je locatie niet delen, dus je kunt hier niet in- of uitklokken.',
-        locationRequired: 'Je workspace controleert je locatie als je in- of uitklokt.',
+        locationRequired: 'Je werkruimte controleert je locatie als je in- of uitklokt.',
       },
       kpis: {
         openTasks: 'Openstaande taken',
@@ -268,6 +268,7 @@ export const weldhrSelf = {
         descriptionPlaceholder: 'Waar was deze uitgave voor?',
         receipt: 'Bonnetje (optioneel)',
         receiptHint: 'JPEG, PNG, WebP of PDF, maximaal 10 MB.',
+        removeReceipt: 'Bestand verwijderen',
         submit: 'Declaratie indienen',
         submitting: 'Indienen…',
         submittedToast: 'Declaratie ingediend',

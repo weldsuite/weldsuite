@@ -157,6 +157,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
     <Tabs value={tab} onValueChange={(next) => setTab(next as 'funnel' | 'correlation')} className="h-full gap-0">
     <ReportLayout
       draft={draft}
+      saved={saved}
       title={tf.title}
       actions={
         <>

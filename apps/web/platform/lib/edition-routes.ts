@@ -48,9 +48,10 @@ export const CORE_INTEGRATION_PAGES: readonly string[] = [
   'odoo',
   // Payments: apps read Square through /v1/square.
   'square',
-  // Providers workflow steps use; Slack and Google Calendar share their page.
+  // Providers workflow steps use; Slack, Google Calendar and GitHub share their page.
   'slack',
   'google-calendar',
+  'github',
   'gmail',
   'google-sheets',
 ];
@@ -80,7 +81,6 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   ['/settings/apps/phone-numbers/port', { modules: ['call'], feature: 'phone-number-purchase' }],
   ['/settings/apps/phone-numbers', { modules: ['call'] }],
   // WeldMail pages whose API is a feature the Kubernetes editions lack.
-  ['/weldmail/ai', { modules: ['mail'], feature: 'mail-ai' }],
   // The click-time link check (`POST /api/mail-messages/:id/link-check`), Rust only.
   ['/weldmail/link', { modules: ['mail'], feature: 'mail-threat-protection' }],
   ['/weldmail/domains', { modules: ['mail'], feature: 'mail-domains' }],
@@ -93,10 +93,11 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   // whatever the workspace has installed: the OAuth return page, the store,
   // accounting and ERP connectors (`/api/connectors`), and the providers
   // workflow steps use (`/api/workflow-integrations`). Slack's page shows its
-  // helpdesk channel only where `integration-sync` runs, Google Calendar's its
-  // calendar sync only with `google-calendar-sync`.
+  // helpdesk channel and GitHub's its WeldFlow repositories only where
+  // `integration-sync` runs, Google Calendar's its calendar sync only with
+  // `google-calendar-sync`.
   ...CORE_INTEGRATION_PAGES.map((page) => [`/settings/integrations/${page}`, {}] as const),
-  // The other integrations (CRM sync, Discord, GitHub) need `integration-sync`,
+  // The other integrations (CRM sync, Discord) need `integration-sync`,
   // which the Kubernetes editions lack.
   ['/settings/integrations/', { feature: 'integration-sync' }],
   // The old WeldConnect return URLs: core too.

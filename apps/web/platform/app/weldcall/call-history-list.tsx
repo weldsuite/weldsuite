@@ -3,12 +3,12 @@
  *
  * This is the EntityList (header columns, direction/status/recording filters,
  * date grouping, the per-call row, and the empty state) shared by BOTH:
- *   - the full-page WeldCall history view (`call-intelligence-client.tsx`)
+ *   - the full-page WeldCall history view (`history/page.tsx`)
  *   - the Calls tab inside the CRM object panels (`calls-tab.tsx`)
  *
  * Keeping the list here means the two surfaces never drift: change a column,
  * a badge tone, or the row layout once and both update. Page-level chrome
- * (breadcrumbs, stats, the `min-h-screen` shell) stays in the page wrapper;
+ * (breadcrumbs, the scrolling box) stays in the page wrapper;
  * the tab supplies its own container. Everything visual about a call row is
  * defined here.
  */
@@ -39,7 +39,7 @@ import {
   Trash2,
   Play,
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { isThisYear } from 'date-fns';
 import { useCall } from '@/contexts/call-context';
 import { TabEmptyIllustration } from '@/components/objects/_shared/tab-empty-state';
 import {
@@ -50,6 +50,8 @@ import {
   type ActiveFilter,
 } from '@/components/entity-list';
 import { cn } from '@/lib/utils';
+import { formatLocalized, formatMediumDateNow, formatShortDateNow } from '@/lib/i18n/date-locale';
+import { formatPhoneNumber } from '@/lib/phone-format';
 import type { VoipCall } from '@/lib/api/domains/call-intelligence';
 
 export function formatCallDuration(seconds?: number) {
@@ -64,86 +66,9 @@ export function formatCallDuration(seconds?: number) {
   return `${mins}m ${secs}s`;
 }
 
-interface PhoneFormatRule {
-  prefix: string;
-  accepts: (length: number) => boolean;
-  format: (cleaned: string) => string;
-}
-
-// Country-specific grouping rules, checked in order. `format` receives the
-// cleaned number including its leading "+" and country code.
-const PHONE_FORMAT_RULES: readonly PhoneFormatRule[] = [
-  {
-    prefix: '+1',
-    accepts: (length) => length === 12,
-    format: (c) => `+1 (${c.slice(2, 5)}) ${c.slice(5, 8)}-${c.slice(8)}`,
-  },
-  {
-    prefix: '+44',
-    accepts: (length) => length >= 12,
-    format: (c) => {
-      const national = c.slice(3);
-      if (national.startsWith('7')) {
-        return `+44 ${national.slice(0, 4)} ${national.slice(4, 7)} ${national.slice(7)}`;
-      }
-      return `+44 ${national.slice(0, 2)} ${national.slice(2, 6)} ${national.slice(6)}`;
-    },
-  },
-  {
-    prefix: '+31',
-    accepts: (length) => length >= 11,
-    format: (c) => {
-      const national = c.slice(3);
-      if (national.startsWith('6')) {
-        return `+31 6 ${national.slice(1, 5)} ${national.slice(5)}`;
-      }
-      return `+31 ${national.slice(0, 2)} ${national.slice(2, 5)} ${national.slice(5)}`;
-    },
-  },
-  {
-    prefix: '+49',
-    accepts: (length) => length >= 12,
-    format: (c) => {
-      const national = c.slice(3);
-      if (national.startsWith('1')) {
-        return `+49 ${national.slice(0, 3)} ${national.slice(3, 7)} ${national.slice(7)}`;
-      }
-      return `+49 ${national.slice(0, 2)} ${national.slice(2, 6)} ${national.slice(6)}`;
-    },
-  },
-  {
-    prefix: '+33',
-    accepts: (length) => length === 12,
-    format: (c) => {
-      const national = c.slice(3);
-      return `+33 ${national.slice(0, 1)} ${national.slice(1, 3)} ${national.slice(3, 5)} ${national.slice(5, 7)} ${national.slice(7)}`;
-    },
-  },
-  {
-    prefix: '+32',
-    accepts: (length) => length >= 11,
-    format: (c) => {
-      const national = c.slice(3);
-      return `+32 ${national.slice(0, 3)} ${national.slice(3, 5)} ${national.slice(5, 7)} ${national.slice(7)}`;
-    },
-  },
-];
-
-function formatGenericInternational(cleaned: string): string {
-  const countryCode = cleaned.slice(0, cleaned.length > 12 ? 3 : 2);
-  const rest = cleaned.slice(countryCode.length);
-  const groups = rest.match(/.{1,4}/g) || [];
-  return `${countryCode} ${groups.join(' ')}`;
-}
-
-export function formatPhoneNumber(number: string): string {
-  if (!number) return '';
-  const cleaned = number.replace(/[^\d+]/g, '');
-
-  const rule = PHONE_FORMAT_RULES.find((r) => cleaned.startsWith(r.prefix) && r.accepts(cleaned.length));
-  if (rule) return rule.format(cleaned);
-  if (cleaned.startsWith('+') && cleaned.length > 7) return formatGenericInternational(cleaned);
-  return number;
+/** "Dec 27", with the year once it is no longer this one. */
+function formatCallDay(date: Date): string {
+  return isThisYear(date) ? formatShortDateNow(date) : formatMediumDateNow(date);
 }
 
 // Status configuration — color/bg tokens only; labels come from `weldmeet.weldcall.callHistory.status`
@@ -193,7 +118,36 @@ export interface CallHistoryListProps {
   showPhoneSettings?: boolean;
   /** Overrides the empty state's default viewport-sized, centred box. */
   emptyStateClassName?: string;
+  /**
+   * With `onSearchChange` the search runs on the server: `calls` are already
+   * the calls that match `searchQuery`.
+   */
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  /** More calls can be loaded; `onLoadMore` runs when the end of the list comes into view. */
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
 }
+
+/**
+ * The columns, shared by the headings and the rows. The numbers take the room
+ * there is; what doesn't fit beside them is left out, least important first,
+ * by the width of the list itself (it also sits in narrow panels). In the
+ * narrowest list the two numbers share one column. Widths are in px: a
+ * formatted number needs about 130.
+ */
+const COLUMN = {
+  direction: 'w-[100px] shrink-0 @max-[620px]/calls:w-4 @max-[620px]/calls:overflow-hidden',
+  from: 'min-w-0 flex-1 truncate',
+  to: 'min-w-0 flex-1 truncate @max-[530px]/calls:hidden',
+  duration: 'w-[80px] shrink-0 @max-[830px]/calls:hidden',
+  recording: 'w-[90px] shrink-0 @max-[930px]/calls:hidden',
+  status: 'w-[100px] shrink-0 @max-[740px]/calls:hidden',
+  date: 'w-[160px] shrink-0 whitespace-nowrap @max-[420px]/calls:w-[80px] @max-[420px]/calls:whitespace-normal',
+} as const;
+
+const PHONE_NUMBER_CLASS = 'block truncate font-mono text-sm text-gray-700 dark:text-muted-foreground';
 
 export function CallHistoryList({
   calls,
@@ -201,6 +155,11 @@ export function CallHistoryList({
   isLoading = false,
   showPhoneSettings = true,
   emptyStateClassName,
+  searchQuery,
+  onSearchChange,
+  hasMore,
+  isLoadingMore,
+  onLoadMore,
 }: Readonly<CallHistoryListProps>) {
   const router = useRouter();
   const { setIsDialerOpen } = useCall();
@@ -337,13 +296,13 @@ export function CallHistoryList({
 
   // Header columns
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'direction', header: tc.columns.direction, width: 'w-[120px]' },
-    { id: 'from', header: tc.columns.from, width: 'w-[180px]' },
-    { id: 'to', header: tc.columns.to, width: 'flex-1' },
-    { id: 'duration', header: tc.columns.duration, width: 'w-[120px]' },
-    { id: 'recording', header: tc.columns.recording, width: 'w-[100px]' },
-    { id: 'status', header: tc.columns.status, width: 'w-[120px]' },
-    { id: 'date', header: tc.columns.date, width: 'w-[170px]' },
+    { id: 'direction', header: tc.columns.direction, width: COLUMN.direction },
+    { id: 'from', header: tc.columns.from, width: COLUMN.from },
+    { id: 'to', header: tc.columns.to, width: COLUMN.to },
+    { id: 'duration', header: tc.columns.duration, width: COLUMN.duration },
+    { id: 'recording', header: tc.columns.recording, width: COLUMN.recording },
+    { id: 'status', header: tc.columns.status, width: COLUMN.status },
+    { id: 'date', header: tc.columns.date, width: COLUMN.date },
   ], [tc]);
 
   // Row renderer
@@ -356,39 +315,45 @@ export function CallHistoryList({
         type="button"
         aria-label={`${tc.actions.viewDetails}: ${call.fromNumberFormatted || formatPhoneNumber(call.fromNumber || '')}`}
         onClick={() => handleCallClick(call)}
+        data-row-overlay=""
         className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
       {/* Direction */}
-      <div className="w-[120px] flex items-center gap-2">
+      <div className={cn(COLUMN.direction, 'flex items-center gap-2')}>
         {call.direction?.toLowerCase() === 'inbound' ? (
-          <PhoneIncoming className="h-4 w-4 text-green-600" />
+          <PhoneIncoming className="h-4 w-4 shrink-0 text-green-600" />
         ) : (
-          <PhoneOutgoing className="h-4 w-4 text-blue-600" />
+          <PhoneOutgoing className="h-4 w-4 shrink-0 text-blue-600" />
         )}
         <span className="text-sm">{callDirectionLabel(call.direction, tw.direction)}</span>
       </div>
 
       {/* From */}
-      <div className="w-[180px]">
-        <span className="font-mono text-sm text-gray-700 dark:text-muted-foreground">
+      <div className={COLUMN.from}>
+        <span className={PHONE_NUMBER_CLASS}>
           {call.fromNumberFormatted || formatPhoneNumber(call.fromNumber || '')}
+        </span>
+        {/* Both numbers in one column where there is no room for two. */}
+        <span className={cn(PHONE_NUMBER_CLASS, 'hidden @max-[530px]/calls:block')}>
+          <span aria-hidden="true">→ </span>
+          {call.toNumberFormatted || formatPhoneNumber(call.toNumber || '')}
         </span>
       </div>
 
       {/* To */}
-      <div className="flex-1">
-        <span className="font-mono text-sm text-gray-700 dark:text-muted-foreground">
+      <div className={COLUMN.to}>
+        <span className={PHONE_NUMBER_CLASS}>
           {call.toNumberFormatted || formatPhoneNumber(call.toNumber || '')}
         </span>
       </div>
 
       {/* Duration */}
-      <div className="w-[120px] text-sm font-mono text-gray-500 dark:text-muted-foreground">
+      <div className={cn(COLUMN.duration, 'whitespace-nowrap text-sm font-mono text-gray-500 dark:text-muted-foreground')}>
         <span>{formatCallDuration(call.duration)}</span>
       </div>
 
       {/* Recording */}
-      <div className="w-[100px]">
+      <div className={COLUMN.recording}>
         {call.isRecorded ? (
           <span className="-translate-y-[1.5px] inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950">
             {tc.recordingBadge}
@@ -401,7 +366,7 @@ export function CallHistoryList({
       </div>
 
       {/* Status */}
-      <div className="w-[120px]">
+      <div className={COLUMN.status}>
         {(() => {
           const statusKey = call.status?.toLowerCase() || '';
           const status = callStatusConfig[statusKey];
@@ -420,18 +385,20 @@ export function CallHistoryList({
       </div>
 
       {/* Date */}
-      <div className="w-[170px]">
+      <div className={COLUMN.date}>
         {call.initiatedAt ? (
           <span className="text-sm tabular-nums">
-            {format(new Date(call.initiatedAt), 'yyyy-MM-dd HH:mm')}
+            {/* The time goes under the day where there is no room beside it. */}
+            <span className="whitespace-nowrap">{formatCallDay(new Date(call.initiatedAt))},</span>{' '}
+            <span className="whitespace-nowrap">{formatLocalized(new Date(call.initiatedAt), 'p')}</span>
           </span>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="text-muted-foreground">—</span>
         )}
       </div>
 
       {/* Actions */}
-      <div className="relative w-[40px] flex justify-end">
+      <div className="relative w-[40px] shrink-0 @max-[420px]/calls:w-[28px] flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent" onClick={(e) => e.stopPropagation()}>
@@ -474,7 +441,7 @@ export function CallHistoryList({
   ), [handleCallClick, tc, tw, canLink, canDelete]);
 
   return (
-    <>
+    <div className="@container/calls">
     <EntityList<VoipCall>
       items={calls}
       isLoading={isLoading}
@@ -487,6 +454,11 @@ export function CallHistoryList({
       renderRow={renderCallRow}
       searchPlaceholder={tc.searchPlaceholder}
       searchFields={['fromNumber', 'toNumber', 'fromNumberFormatted', 'toNumberFormatted']}
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+      hasMore={hasMore}
+      isLoadingMore={isLoadingMore}
+      onLoadMore={onLoadMore}
       actionButtons={
         showPhoneSettings ? (
           <Button variant="outline" size="sm" className="h-8 shadow-none text-muted-foreground" asChild>
@@ -551,6 +523,6 @@ export function CallHistoryList({
         if (dialog) await handleDelete(dialog.call);
       }}
     />
-    </>
+    </div>
   );
 }

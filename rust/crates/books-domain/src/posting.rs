@@ -161,6 +161,15 @@ pub type WriteFuture<'c> = Pin<Box<dyn Future<Output = Result<(), DbErr>> + Send
 pub type AlsoWrite =
     Box<dyn for<'c> FnOnce(&'c mut PgConnection, &'c Posted) -> WriteFuture<'c> + Send>;
 
+/// Marks a [`refused`] error.
+const REFUSED: &str = "refused: ";
+
+/// A reason an [`AlsoWrite`] can't go ahead: the entry rolls back, and
+/// [`post_journal_entry`] answers it as [`PostError::Posting`].
+pub(crate) fn refused(message: &str) -> DbErr {
+    DbErr::Custom(format!("{REFUSED}{message}"))
+}
+
 /// `PostJournalEntryInput`.
 #[derive(Default)]
 pub struct PostJournalEntryInput {
@@ -680,6 +689,7 @@ pub async fn post_journal_entry(
             for (key, value) in &tax.extra {
                 row.insert(key.clone(), value.clone());
             }
+            crate::oss::mark(&mut row);
             TAX_LINES.values(&row)
         })
         .collect();
@@ -726,6 +736,11 @@ pub async fn post_journal_entry(
                 entry_number: number,
                 already_posted: true,
             });
+        }
+        if let PostError::Database(DbErr::Custom(message)) = &error
+            && let Some(reason) = message.strip_prefix(REFUSED)
+        {
+            return Err(PostError::Posting(reason.to_owned()));
         }
         return Err(error);
     }

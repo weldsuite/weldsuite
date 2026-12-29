@@ -2,6 +2,7 @@
  * WeldDesk webchat query hooks — apps/workers/app-api `/api/desk/*`.
  */
 
+import { useCallback } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 
@@ -138,6 +139,8 @@ export interface DeskMessage {
   pending?: 'sending' | 'failed';
   /** Client-only: correlates an optimistic message with its server copy. */
   clientId?: string;
+  /** Client-only: the stored messages an optimistic one is known not to be (`withUnsentMessages`). */
+  otherIds?: string[];
 }
 
 export interface DeskWidgetBranding {
@@ -309,15 +312,67 @@ export function useDeskConversations(filters: DeskConversationFilters, sort?: De
   });
 }
 
+const REPLY_MUTATION = [...deskKeys.all, 'reply'] as const;
+
+function isSameReply(unsent: DeskMessage, message: DeskMessage): boolean {
+  const body = unsent.body?.trim();
+  return (
+    !!body &&
+    message.body?.trim() === body &&
+    message.kind === unsent.kind &&
+    message.authorType === 'agent' &&
+    message.authorId === unsent.authorId
+  );
+}
+
+/**
+ * The messages of a fresh read, with the agent's own that the server does not
+ * have: one that failed stays until it is sent again or removed, one on its
+ * way stays "sending". One left "sending" without a request behind it (the tab
+ * was closed or reloaded meanwhile) counts as failed.
+ *
+ * A failed one can have reached the server after all, when only the answer got
+ * lost. It has when the read holds the same reply in a message that was not
+ * there when it was sent (`otherIds`), and that the server did not confirm as
+ * another reply. The stored copy can come in before the request fails, so it
+ * stays a candidate until then. Times are not compared: the browser's clock and
+ * the server's can differ.
+ */
+export function withUnsentMessages(
+  fetched: DeskMessage[],
+  shown: DeskMessage[],
+  isSending: (clientId: string) => boolean,
+): DeskMessage[] {
+  // The next read no longer tells which messages were confirmed, so `otherIds` keeps them.
+  const taken = new Set(shown.filter((m) => !m.pending && m.clientId).map((m) => m.id));
+  const unsent = shown.flatMap((message): DeskMessage[] => {
+    if (!message.pending || !message.clientId) return [];
+    const others = new Set([...(message.otherIds ?? []), ...taken]);
+    if (isSending(message.clientId)) return [{ ...message, otherIds: [...others] }];
+    const arrived = fetched.find((m) => !others.has(m.id) && isSameReply(message, m));
+    if (!arrived) return [{ ...message, pending: 'failed', otherIds: [...others] }];
+    taken.add(arrived.id);
+    return [];
+  });
+  return unsent.length > 0 ? [...fetched, ...unsent] : fetched;
+}
+
 export function useDeskConversation(id: string, enabled = true) {
   const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
   return useQuery({
     queryKey: deskKeys.conversationDetail(id),
     queryFn: async () => {
       const client = await getClient();
-      return client.get<{ data: DeskConversation & { messages: DeskMessage[] } }>(
-        `/desk/conversations/${id}?include=messages`,
-      );
+      const res = await client.get<DeskDetailData>(`/desk/conversations/${id}?include=messages`);
+      // Read after the answer is in, so a message sent meanwhile counts too.
+      const shown = qc.getQueryData<DeskDetailData>(deskKeys.conversationDetail(id))?.data.messages ?? [];
+      const isSending = (clientId: string) =>
+        qc.isMutating({
+          mutationKey: REPLY_MUTATION,
+          predicate: (mutation) => (mutation.state.variables as { clientId?: string } | undefined)?.clientId === clientId,
+        }) > 0;
+      return { ...res, data: { ...res.data, messages: withUnsentMessages(res.data.messages ?? [], shown, isSending) } };
     },
     enabled: !!id && enabled,
   });
@@ -452,6 +507,7 @@ export function useReplyToDeskConversation() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: REPLY_MUTATION,
     mutationFn: async ({ id, data }: { id: string; data: DeskReplyInput; authorId?: string; clientId?: string }) => {
       const client = await getClient();
       return client.post<{
@@ -476,10 +532,12 @@ export function useReplyToDeskConversation() {
         metadata: optimisticMetadata(data),
         pending: 'sending',
       };
-      patchDetailMessages(qc, id, (messages) => [
-        ...messages.filter((m) => m.clientId !== clientId),
-        optimistic,
-      ]);
+      patchDetailMessages(qc, id, (messages) => {
+        // Sent again: what was not there the first time can still be this reply.
+        const earlier = messages.find((m) => m.clientId === clientId);
+        const otherIds = earlier?.otherIds ?? messages.filter((m) => !m.pending).map((m) => m.id);
+        return [...messages.filter((m) => m.clientId !== clientId), { ...optimistic, otherIds }];
+      });
     },
     onSuccess: (result, { id, clientId }) => {
       const { conversation, message } = result.data;
@@ -504,6 +562,18 @@ export function useReplyToDeskConversation() {
       );
     },
   });
+}
+
+/** Takes a message that failed to send off the thread. */
+export function useDiscardDeskMessage() {
+  const qc = useQueryClient();
+  return useCallback(
+    (message: DeskMessage) =>
+      patchDetailMessages(qc, message.conversationId, (messages) =>
+        messages.filter((m) => !m.pending || m.clientId !== message.clientId),
+      ),
+    [qc],
+  );
 }
 
 /**

@@ -39,6 +39,7 @@ use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{PROJECT_TASK_DELETED, PROJECT_TASK_UPDATED};
 use weldsuite_db::{PgPool, js_row, orm, utc_now, utc_timestamp};
 use weldsuite_flow_domain::day_bounds::{DayBounds, workspace_day_bounds};
+use weldsuite_flow_domain::hr_tasks::{hr_task_source, hr_tasks_open_to, may_open_hr_task};
 use weldsuite_flow_domain::js::contains_pattern;
 use weldsuite_flow_domain::stage::task_status_aliases;
 use weldsuite_flow_domain::task_tree::{MAX_SUBTASK_DEPTH, soft_delete_task_tree};
@@ -253,7 +254,15 @@ pub(crate) async fn task_access(
         return Ok(TaskAccess::NotFound);
     };
     let Some(project_id) = project_id.filter(|p| !p.is_empty()) else {
-        return Ok(TaskAccess::Ok);
+        // A task from WeldHR stays with the people on it; to anyone else it
+        // isn't there.
+        return Ok(
+            if may_open_hr_task(&caller.db, &caller.user_id, id).await? {
+                TaskAccess::Ok
+            } else {
+                TaskAccess::NotFound
+            },
+        );
     };
     let allowed = if write {
         caller.can_write(&project_id).await?
@@ -368,6 +377,7 @@ struct ListQuery {
     sprint_id: Option<String>,
     /// EU and self-hosted only (FLOW-023).
     epic_id: Option<String>,
+    release_id: Option<String>,
     milestone_id: Option<String>,
     customer_id: Option<String>,
     contact_id: Option<String>,
@@ -405,6 +415,7 @@ fn read_list_query(issues: &mut Issues, f: &Map<String, Value>) -> ListQuery {
     let project_id = query_text(issues, f, "projectId");
     let sprint_id = query_text(issues, f, "sprintId");
     let epic_id = query_text(issues, f, "epicId");
+    let release_id = query_text(issues, f, "releaseId");
     let milestone_id = query_text(issues, f, "milestoneId");
     let customer_id = query_text(issues, f, "customerId");
     let contact_id = query_text(issues, f, "contactId");
@@ -458,6 +469,7 @@ fn read_list_query(issues: &mut Issues, f: &Map<String, Value>) -> ListQuery {
         project_id,
         sprint_id,
         epic_id,
+        release_id,
         milestone_id,
         customer_id,
         contact_id,
@@ -540,7 +552,15 @@ macro_rules! task_list_filters {
             " and ($32::text is null or t.source_type = $32)",
             " and ($33::text is null or t.source_id = $33)",
             // EU and self-hosted only (FLOW-023): an epic's or feature's items.
-            " and ($34::text is null or t.epic_id = $34)"
+            " and ($34::text is null or t.epic_id = $34)",
+            // A release's items; `releaseId=none`: items in no release.
+            " and ($36::text is null or (case when $36 = 'none' then t.release_id is null",
+            " else t.release_id = $36 end))",
+            // A task from WeldHR only for the people on it, unless it sits in
+            // a project (`weldsuite_flow_domain::hr_tasks`).
+            " and (t.source_type is distinct from 'hr_checklist_task' or t.project_id is not null",
+            " or t.assignee_id = $35 or t.reporter_id = $35",
+            " or t.assignee_ids::jsonb @> to_jsonb(array[$35::text]))"
         )
     };
 }
@@ -567,7 +587,7 @@ macro_rules! due_bucket {
 macro_rules! cursor_on {
     ($col:literal) => {
         concat!(
-            "(case when $37 = 'asc' then (case when cur.",
+            "(case when $39 = 'asc' then (case when cur.",
             $col,
             " is null then (t.",
             $col,
@@ -604,13 +624,13 @@ macro_rules! cursor_on {
 macro_rules! order_on {
     ($name:literal, $col:literal) => {
         concat!(
-            "(case when $36 = '",
+            "(case when $38 = '",
             $name,
-            "' and $37 = 'asc' then t.",
+            "' and $39 = 'asc' then t.",
             $col,
-            " end) asc, (case when $36 = '",
+            " end) asc, (case when $38 = '",
             $name,
-            "' and $37 = 'desc' then t.",
+            "' and $39 = 'desc' then t.",
             $col,
             " end) desc, "
         )
@@ -618,6 +638,7 @@ macro_rules! order_on {
 }
 
 struct ListParams {
+    viewer: String,
     project_id: Option<String>,
     scoped: bool,
     ids: Vec<String>,
@@ -633,7 +654,7 @@ struct ListParams {
     due_to: Option<String>,
 }
 
-/// Binds `$1`–`$34` (the filters) on a query.
+/// Binds `$1`–`$36` (the filters) on a query.
 macro_rules! bind_filters {
     ($query:expr, $q:expr, $p:expr) => {{
         let bound = |ms: Option<i64>| ms.and_then(weldsuite_flow_domain::js::iso_from_millis);
@@ -672,6 +693,8 @@ macro_rules! bind_filters {
             .bind(present(&$q.source_type))
             .bind(present(&$q.source_id))
             .bind(present(&$q.epic_id))
+            .bind(&$p.viewer)
+            .bind(present(&$q.release_id))
     }};
 }
 
@@ -689,10 +712,10 @@ fn json_list(id: &str) -> String {
 fn search_number(search: &str) -> Option<i64> {
     let trimmed = weldsuite_kit::validation::js_trim(search);
     let trimmed = trimmed.strip_prefix('#').unwrap_or(trimmed);
-    let trimmed = if trimmed.len() >= 5 && trimmed[..5].eq_ignore_ascii_case("task-") {
-        &trimmed[5..]
-    } else {
-        trimmed
+    // Checked: byte 5 can fall inside a letter ("André").
+    let trimmed = match trimmed.split_at_checked(5) {
+        Some((head, number)) if head.eq_ignore_ascii_case("task-") => number,
+        _ => trimmed,
     };
     if trimmed.is_empty() || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
         return None;
@@ -738,6 +761,7 @@ async fn list_tasks(state: &FlowState, caller: &Caller, q: &ListQuery) -> Reply 
     .filter(|id| !id.is_empty());
     let parent = q.parent_task_id.clone().filter(|p| !p.is_empty());
     let params = ListParams {
+        viewer: caller.user_id.clone(),
         top_level: parent.is_none() && project_id.is_some(),
         project_id,
         scoped,
@@ -854,7 +878,7 @@ struct ListPage<'a> {
     offset: i64,
 }
 
-/// The page of tasks (`$35`–`$40`: the cursor row, the sort, the paging).
+/// The page of tasks (`$37`–`$42`: the cursor row, the sort, the paging).
 #[allow(
     clippy::disallowed_methods,
     reason = "the task list stays one statement: a recursive CTE finds parents of matching \
@@ -872,12 +896,12 @@ async fn list_rows(
             "with cur as (select id, title, status, priority, assignee_id,",
             " date_trunc('milliseconds', due_date) as due_date,",
             " date_trunc('milliseconds', created_at) as created_at, position",
-            " from tasks where id = $35)",
+            " from tasks where id = $37)",
             " select ",
             task_json!("t"),
             " from tasks t where ",
             task_list_filters!(),
-            " and ($35::text is null or exists (select 1 from cur where (case $36",
+            " and ($37::text is null or exists (select 1 from cur where (case $38",
             " when 'title' then ",
             cursor_on!("title"),
             " when 'status' then ",
@@ -901,10 +925,10 @@ async fn list_rows(
             order_on!("assignee", "assignee_id"),
             order_on!("createdAt", "created_at"),
             order_on!("position", "position"),
-            "(case when $38 then t.id end) desc,",
-            " (case when not $38 then t.created_at end) asc,",
-            " (case when not $38 then t.id end) asc",
-            " limit $39 offset $40"
+            "(case when $40 then t.id end) desc,",
+            " (case when not $40 then t.created_at end) asc,",
+            " (case when not $40 then t.id end) asc",
+            " limit $41 offset $42"
         )),
         q,
         params
@@ -967,6 +991,10 @@ async fn detail(
         {
             return Err(Refusal::forbidden(TASK_PROJECT_DENIED));
         }
+        if !may_open_hr_task(db, &caller.user_id, &id).await? {
+            return Err(Refusal::not_found("Task", &id));
+        }
+        let hr_source = hr_task_source(db, &row, &caller.user_id).await?;
         let enriched = enrich(&state, db, caller.request_master(), vec![row]).await?;
         let mut task = hydrate(db, enriched).await?.pop().unwrap_or(Value::Null);
         let counts = subtask_counts(db, std::slice::from_ref(&id)).await?;
@@ -976,6 +1004,9 @@ async fn detail(
             map.insert("subtaskCount".to_owned(), json!(total));
             map.insert("completedSubtaskCount".to_owned(), json!(done));
             map.insert("attachments".to_owned(), Value::Array(attachments));
+            if let Some(source) = hr_source {
+                map.insert("hrSource".to_owned(), source);
+            }
         }
         Ok(Data(task).into_response())
     }
@@ -1157,6 +1188,7 @@ async fn add_attachment(
                 entity_id: Some(id.clone()),
                 metadata: None,
                 uploaded_by_id: user,
+                general_access: None,
             },
             &now(),
         )
@@ -1314,7 +1346,8 @@ async fn reorder(
             .column(Task::ProjectId)
             .column(Task::Position)
             .filter(Task::Id.is_in(task_ids.iter().map(String::as_str)))
-            .filter(Task::DeletedAt.is_null());
+            .filter(Task::DeletedAt.is_null())
+            .filter(hr_tasks_open_to(&caller.user_id));
         if let Some(project_id) = &project_id {
             select = select.filter(Task::ProjectId.eq(project_id));
         }
@@ -1500,6 +1533,7 @@ async fn move_into(state: &FlowState, caller: &Caller, id: &str, dest: &str) -> 
             .col_expr(Task::MilestoneId, Expr::value(Option::<String>::None))
             .col_expr(Task::DeliverableId, Expr::value(Option::<String>::None))
             .col_expr(Task::EpicId, Expr::value(Option::<String>::None))
+            .col_expr(Task::ReleaseId, Expr::value(Option::<String>::None))
             .col_expr(Task::StageId, Expr::value(reset_stage.clone()))
             .col_expr(Task::Status, Expr::value(&reset_status))
             .col_expr(Task::Key, Expr::value(Option::<String>::None))
@@ -1622,6 +1656,8 @@ mod tests {
         assert_eq!(search_number(" TASK-42 "), Some(42));
         assert_eq!(search_number("#7"), Some(7));
         assert_eq!(search_number("abc"), None);
+        // The fifth byte is inside the letter é.
+        assert_eq!(search_number("André"), None);
     }
 
     #[test]

@@ -58,7 +58,7 @@ describe("AI catalog", () => {
     }
   });
 
-  it("serves every task but rerank on Mistral, and embeddings and transcription only there", () => {
+  it("serves every task but rerank on Mistral, and embeddings and speech only there", () => {
     for (const task of AI_TASKS) {
       expect(taskModel("mistral", task, "free") !== null, task).toBe(
         task !== "rerank",
@@ -67,6 +67,7 @@ describe("AI catalog", () => {
     for (const provider of ["anthropic", "openai", "compat"] as const) {
       expect(taskModel(provider, "embed", "free")).toBeNull();
       expect(taskModel(provider, "transcribe", "quality")).toBeNull();
+      expect(taskModel(provider, "speak", "free")).toBeNull();
     }
   });
 
@@ -196,6 +197,12 @@ describe("page and minute prices", () => {
         audioSeconds: 600,
       }),
     ).toBeCloseTo(0.035, 10);
+  });
+
+  it("prices speech per character", () => {
+    expect(
+      providerCostUsd("mistral/voxtral-mini-tts-3-0", { inputTokens: 1000 }),
+    ).toBeCloseTo(0.013, 10);
   });
 
   it("leaves token-priced models' cost alone, pages or not", () => {

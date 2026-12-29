@@ -51,11 +51,11 @@ where
 fn filters(query: Option<&str>) -> Condition {
     let mut condition = Condition::all();
     if let Some(search) = query_set(query, "search") {
-        let pattern = format!("%{search}%");
+        let pattern = weldsuite_kit::contains_pattern(&search);
         condition = condition.add(
             Condition::any()
-                .add(adjustments::Column::Reason.like(pattern.as_str()))
-                .add(adjustments::Column::Notes.like(pattern.as_str())),
+                .add(adjustments::Column::Reason.ilike(pattern.as_str()))
+                .add(adjustments::Column::Notes.ilike(pattern.as_str())),
         );
     }
     for (key, column) in [

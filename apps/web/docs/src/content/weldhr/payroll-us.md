@@ -21,7 +21,7 @@ An employee whose work state isn't supported gets an error in the pay run. Local
 
 ## Employer details
 
-When you add or edit a US employer in **Settings → Entities** → **Payroll employers**:
+When you add or edit a US employer in **Settings → Bookkeeping & payroll** → **Payroll employers**:
 
 | Field | What to enter |
 | --- | --- |

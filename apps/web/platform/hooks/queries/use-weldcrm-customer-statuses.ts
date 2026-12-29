@@ -133,7 +133,8 @@ export const STATUS_STYLE_MAP: Record<string, { color: string; bg: string }> = {
   green: { color: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-950' },
   gray: { color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
   red: { color: 'text-red-700 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
-  zinc: { color: 'text-zinc-700 dark:text-zinc-400', bg: 'bg-zinc-50 dark:bg-zinc-950' },
+  // zinc-950 is the page itself in dark mode: the label would read as a black box.
+  zinc: { color: 'text-zinc-700 dark:text-zinc-300', bg: 'bg-zinc-100 dark:bg-zinc-700' },
   orange: { color: 'text-orange-700 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-950' },
   amber: { color: 'text-amber-700 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950' },
   yellow: { color: 'text-yellow-700 dark:text-yellow-400', bg: 'bg-yellow-50 dark:bg-yellow-950' },

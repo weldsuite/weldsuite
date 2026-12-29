@@ -26,7 +26,7 @@ struct WeldId {
 }
 
 impl WeldId {
-    fn new(master: PgPool, domain: &str) -> Self {
+    fn new(master: PgPool, domain: &str, per_day: u64) -> Self {
         let pkcs8 = EcdsaKeyPair::generate_pkcs8(
             &ECDSA_P256_SHA256_FIXED_SIGNING,
             &aws_lc_rs::rand::SystemRandom::new(),
@@ -46,7 +46,9 @@ impl WeldId {
         let verifier = SessionVerifier::oidc_with_jwks(for_this_api(&sessions), &jwks.to_string())
             .expect("verifier");
         Self {
-            router: address_book_router(AddressBook::with_verifier(master, domain, verifier)),
+            router: address_book_router(AddressBook::with_verifier(
+                master, domain, per_day, verifier,
+            )),
             key: EncodingKey::from_ec_der(pkcs8.as_ref()),
         }
     }
@@ -96,8 +98,8 @@ async fn only_weldid_itself_may_ask() {
     let master = sqlx::postgres::PgPoolOptions::new()
         .connect_lazy("postgres://weldsuite:x@127.0.0.1:1/master")
         .expect("url");
-    let weldid = WeldId::new(master.clone(), "x.test");
-    let other_key = WeldId::new(master, "x.test").token(SUBJECT, AUDIENCE);
+    let weldid = WeldId::new(master.clone(), "x.test", 1);
+    let other_key = WeldId::new(master, "x.test", 1).token(SUBJECT, AUDIENCE);
     let refused = [
         None,
         Some("nonsense".to_owned()),
@@ -145,7 +147,7 @@ async fn an_address_from_choosing_to_recovering() {
     .execute(&master)
     .await
     .expect("a personal plan on sale");
-    let weldid = WeldId::new(master, domain);
+    let weldid = WeldId::new(master.clone(), domain, 2);
     let email = "anna.devries@book.newaddr.test";
     let user = format!("usr_{}", weldsuite_kit::random_string(20, "abcdefghjk"));
 
@@ -185,6 +187,36 @@ async fn an_address_from_choosing_to_recovering() {
     let old = weldid.call("recover", with(&code)).await;
     assert_eq!(old["userId"], Value::Null);
     assert_eq!(weldid.call("recover", with(&next)).await["userId"], user);
+
+    // Two a day here: the second sign-up is the last, and a claim that was
+    // let go doesn't count.
+    let second = json!({ "name": "second.one" });
+    weldid.call("claim", second.clone()).await;
+    assert_eq!(weldid.call("offer", json!({})).await["available"], false);
+    let third = json!({ "name": "third.one" });
+    let (status, _) = weldid.call_with(Some(&token), "claim", third.clone()).await;
+    assert_eq!(status, 403);
+    weldid
+        .call(
+            "release",
+            json!({ "email": "second.one@book.newaddr.test" }),
+        )
+        .await;
+    assert_eq!(weldid.call("offer", json!({})).await["available"], true);
+    // The first one was yesterday: there is room for two again.
+    sqlx::query(
+        "update personal_addresses set created_at = now() - interval '25 hours' where email = $1",
+    )
+    .bind(email)
+    .execute(&master)
+    .await
+    .expect("yesterday");
+    weldid.call("claim", second).await;
+    assert_eq!(
+        weldid.call("claim", third).await["email"],
+        "third.one@book.newaddr.test"
+    );
+    assert_eq!(weldid.call("offer", json!({})).await["available"], false);
 
     // Never an address elsewhere.
     let elsewhere = json!({ "email": "anna@example.com", "userId": user });

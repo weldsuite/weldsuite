@@ -93,7 +93,7 @@ export function TeamMemberPanelHeader({ profile, onClose, isSelf }: Readonly<Tea
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3 w-3" />
               {localTime}
-              {tzOffset && <span className="text-muted-foreground/70">({tzOffset})</span>}
+              {tzOffset && <span className="text-muted-foreground">({tzOffset})</span>}
             </span>
             {status === 'busy' && (
               <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-medium text-orange-900 dark:bg-orange-500/20 dark:text-orange-200">

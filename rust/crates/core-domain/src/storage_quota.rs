@@ -26,6 +26,7 @@
 //! - **Failure.** When the plan or the sum can't be read, the upload is
 //!   allowed and logged, as a metered use is (ADR BILL-017).
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -43,8 +44,9 @@ use weldsuite_schema::master::{billing_payments, workspaces};
 use weldsuite_schema::tenant::pending_uploads::{self, Column as P};
 
 use crate::meters::workspace_seats;
-use crate::plan_catalogue::load_plan_allowances;
+use crate::plan_catalogue::{PlanAllowances, load_plan_allowances};
 use crate::plan_extras::load_extra_room;
+use crate::plan_limits::WorkspacePlan;
 use crate::storage_notice::look_soon;
 
 /// How long a sum is reused before the rows are added up again.
@@ -157,6 +159,31 @@ impl StorageFull {
 /// from the plan on every call, so an upgrade works at once.
 pub async fn storage_limit(master: &PgPool, workspace_id: &str) -> Result<Option<i64>, DbErr> {
     let (plan, allowances) = load_plan_allowances(master, workspace_id).await?;
+    limit_of(master, workspace_id, &plan, &allowances).await
+}
+
+/// [`storage_limit`] and the plan's slug, as if the plans in `planned` (by
+/// slug) already stated those GB per seat: who a limit would stop, before it
+/// is on the plan.
+pub async fn planned_storage_limit(
+    master: &PgPool,
+    workspace_id: &str,
+    planned: &BTreeMap<String, i64>,
+) -> Result<(Option<String>, Option<i64>), DbErr> {
+    let (plan, mut allowances) = load_plan_allowances(master, workspace_id).await?;
+    if let Some(gb) = plan.slug.as_ref().and_then(|slug| planned.get(slug)) {
+        allowances.file_storage_gb_per_seat = Some(*gb);
+    }
+    let limit = limit_of(master, workspace_id, &plan, &allowances).await?;
+    Ok((plan.slug, limit))
+}
+
+async fn limit_of(
+    master: &PgPool,
+    workspace_id: &str,
+    plan: &WorkspacePlan,
+    allowances: &PlanAllowances,
+) -> Result<Option<i64>, DbErr> {
     let trial_gb = match allowances.trial_file_storage_gb {
         Some(gb) if before_first_payment(master, workspace_id).await? => Some(gb),
         _ => None,
@@ -164,7 +191,7 @@ pub async fn storage_limit(master: &PgPool, workspace_id: &str) -> Result<Option
     let Some(per_seat) = allowances.file_storage_gb_per_seat else {
         return Ok(trial_gb.map(|gb| gb.saturating_mul(BYTES_PER_GB)));
     };
-    let seats = workspace_seats(master, workspace_id, &plan).await?;
+    let seats = workspace_seats(master, workspace_id, plan).await?;
     let extra = load_extra_room(master, workspace_id, Some(&plan.features)).await?;
     let plan_gb = per_seat
         .saturating_mul(seats)

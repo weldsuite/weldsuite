@@ -1802,3 +1802,222 @@ async fn a_receive_with_a_key_in_flight_waits_for_it() {
     assert_eq!(line_units(&db, &line).await, (2, 0));
     assert_eq!(fx.adjustments(&product).await, 1);
 }
+
+/// Searching the stock list keeps the buckets whose product matches by name,
+/// SKU or barcode, whatever the case, and counts only those (TASK-927).
+#[tokio::test]
+async fn stock_is_searched_by_its_product() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db.clone(), ALL);
+    let fx = Fx::new(&db);
+    let warehouse = fx.warehouse("wh", false).await;
+    let helmet = fx.product("p1", false).await;
+    let gloves = fx.product("p2", false).await;
+    for (id, name, barcode) in [
+        (&helmet, "Safety Helmet 100%", fx.id("871")),
+        (&gloves, "Work gloves", fx.id("872")),
+    ] {
+        sqlx::query("update products set name = $2, barcode = $3 where id = $1")
+            .bind(id)
+            .bind(name)
+            .bind(barcode)
+            .execute(&db)
+            .await
+            .expect("name the product");
+        let (status, body) = h
+            .call(
+                "POST",
+                "/inventory/adjust",
+                Some(json!({
+                    "productId": id, "warehouseId": warehouse, "delta": 3, "reason": "Stock take",
+                })),
+            )
+            .await;
+        assert!(status.is_success(), "{body}");
+    }
+    let sku = format!("sku-{gloves}").to_lowercase();
+    let barcode = fx.id("872");
+    for (search, expected) in [
+        ("", vec![&gloves, &helmet]),
+        ("helmet", vec![&helmet]),
+        ("100%25", vec![&helmet]),
+        ("%25", vec![&helmet]),
+        (sku.as_str(), vec![&gloves]),
+        (barcode.as_str(), vec![&gloves]),
+        ("nothing", vec![]),
+    ] {
+        let (status, body) = h
+            .call(
+                "GET",
+                &format!("/inventory?warehouseId={warehouse}&search={search}"),
+                None,
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let mut found: Vec<&str> = body["data"]
+            .as_array()
+            .expect("rows")
+            .iter()
+            .filter_map(|row| row["productId"].as_str())
+            .collect();
+        found.sort_unstable();
+        let mut expected: Vec<&str> = expected.into_iter().map(String::as_str).collect();
+        expected.sort_unstable();
+        assert_eq!(found, expected, "search {search:?}");
+        assert_eq!(
+            body["pagination"]["totalCount"],
+            expected.len(),
+            "{search:?}"
+        );
+    }
+}
+
+/// An edit changes only what it names, and `null` clears the email address
+/// and the lead time (TASK-933, TASK-946).
+#[tokio::test]
+async fn a_supplier_edit_keeps_its_status_and_currency() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db.clone(), ALL);
+    let (status, body) = h
+        .call(
+            "POST",
+            "/wms-suppliers",
+            Some(json!({
+                "name": "Vis en Zonen", "email": "info@vis.example", "currency": "EUR",
+                "isActive": false, "defaultLeadTimeDays": 5,
+            })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let id = body["data"]["id"].as_str().expect("id").to_owned();
+    let path = format!("/wms-suppliers/{id}");
+    let (status, body) = h
+        .call(
+            "PATCH",
+            &path,
+            Some(json!({ "name": "Vis", "email": null, "defaultLeadTimeDays": null })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (_, body) = h.call("GET", &path, None).await;
+    let supplier = &body["data"];
+    assert_eq!(supplier["name"], "Vis");
+    assert_eq!(supplier["currency"], "EUR");
+    assert_eq!(supplier["isActive"], false);
+    assert_eq!(supplier["status"], "inactive");
+    assert!(supplier["email"].is_null(), "{supplier}");
+    assert!(supplier["defaultLeadTimeDays"].is_null(), "{supplier}");
+}
+
+/// The body the "New purchase order" screen sends, and what the list then
+/// shows while the lines change.
+#[tokio::test]
+async fn a_new_order_takes_dates_and_keeps_its_totals() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db.clone(), ALL);
+    let (status, body) = h
+        .call(
+            "POST",
+            "/purchase-orders",
+            Some(json!({
+                "supplierName": "Vis", "expectedDate": "2027-01-15T00:00:00.000Z",
+                "orderDate": null, "currency": "EUR", "shippingTotal": 10, "discountTotal": 0,
+            })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let id = body["data"]["id"].as_str().expect("id").to_owned();
+    let path = format!("/purchase-orders/{id}");
+    let items = format!("{path}/items");
+    let order = async || h.call("GET", &path, None).await.1["data"].clone();
+
+    let created = order().await;
+    assert_eq!(created["expectedDate"], "2027-01-15T00:00:00.000Z");
+    assert_eq!(created["total"], "10.00");
+    let number = created["poNumber"].as_str().expect("a number");
+    assert!(number.starts_with("PO-"), "{number}");
+
+    let line = json!({ "name": "Lamp", "quantityOrdered": 2, "unitPrice": 7.5, "taxPercent": 20 });
+    let (status, body) = h.call("POST", &items, Some(line)).await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let line = format!("{items}/{}", body["data"]["id"].as_str().expect("line id"));
+    let with_line = order().await;
+    assert_eq!(with_line["total"], "28.00");
+    assert_eq!(with_line["itemCount"], 1);
+
+    let (status, _) = h
+        .call("PATCH", &line, Some(json!({ "quantityOrdered": 1 })))
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(order().await["total"], "19.00");
+
+    let edit = json!({ "shippingTotal": 0, "discountTotal": 4, "expectedDate": null });
+    let (status, body) = h.call("PATCH", &path, Some(edit)).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let edited = order().await;
+    assert_eq!(edited["total"], "5.00");
+    assert!(edited["expectedDate"].is_null(), "{edited}");
+
+    let (status, _) = h.call("DELETE", &line, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(order().await["itemCount"], 0);
+}
+
+#[tokio::test]
+async fn an_order_refuses_a_bad_date_and_a_negative_amount() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db, ALL);
+    for (key, value) in [
+        ("expectedDate", json!("next week")),
+        ("orderDate", json!("")),
+        ("shippingTotal", json!(-1)),
+        ("discountTotal", json!("-0.01")),
+        ("discountTotal", json!("a lot")),
+    ] {
+        let (status, body) = h
+            .call("POST", "/purchase-orders", Some(json!({ key: value })))
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["error"]["issues"][0]["path"], json!([key]), "{body}");
+    }
+}
+
+#[tokio::test]
+async fn a_putaway_completed_twice_lands_its_stock_once() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let h = harness(db.clone(), ALL);
+    let product = fx.product("p", false).await;
+    let warehouse = fx.warehouse("w", false).await;
+    let location = fx.location("loc", &warehouse).await;
+    let (status, body) = h
+        .call(
+            "POST",
+            "/putaway",
+            Some(json!({ "warehouseId": warehouse, "productId": product, "quantity": 3 })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let task = body["data"]["id"].as_str().expect("task").to_owned();
+
+    let path = format!("/putaway/{task}/complete");
+    let done = || h.call("PATCH", &path, Some(json!({ "locationId": location })));
+    let (first, second) = tokio::join!(done(), done());
+    let mut statuses = [first.0, second.0];
+    statuses.sort();
+    assert_eq!(statuses, [StatusCode::OK, StatusCode::CONFLICT]);
+    assert_eq!(fx.on_hand(&product, &warehouse).await, 3);
+    // The product's own total follows.
+    let total: i32 = sqlx::query_scalar("select inventory_quantity from products where id = $1")
+        .bind(&product)
+        .fetch_one(&db)
+        .await
+        .expect("product");
+    assert_eq!(total, 3);
+
+    // A completed task is not started again.
+    let (status, _) = h
+        .call("PATCH", &format!("/putaway/{task}/start"), None)
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+}

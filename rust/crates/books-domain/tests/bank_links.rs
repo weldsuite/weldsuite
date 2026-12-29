@@ -14,9 +14,13 @@
 
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use weldsuite_books_domain::bank_categorize::{Categorize, categorize};
 use weldsuite_books_domain::bank_matching::{
-    DifferenceAccount, DocumentShare, reconcile_to_documents, score_line_for_document, unreconcile,
+    DifferenceAccount, DocumentShare, find_matches, line_currency, reconcile_to_documents,
+    score_line_for_document, unreconcile,
 };
+use weldsuite_books_domain::payments::{AllocationInput, RecordPaymentInput, record_payment};
+use weldsuite_books_domain::posting::PostError;
 use weldsuite_books_domain::tables::BANK_TRANSACTIONS;
 use weldsuite_db::master_pool;
 use weldsuite_kit::generate_id;
@@ -294,4 +298,132 @@ async fn one_transfer_settles_two_invoices_and_books_the_shortfall() {
             .await
             .expect("payment");
     assert_eq!((amount.as_str(), partial), ("120.00", Some(true)));
+}
+
+/// £150 open is not €150 in: an invoice in another currency than the bank
+/// line's is not suggested for it and can't be settled with it.
+#[tokio::test]
+async fn an_invoice_in_another_currency_is_not_settled_at_face_value() {
+    let Ok(tenant_url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = master_pool(&tenant_url, 2).expect("tenant pool");
+    let (entity, bank, _) = company(&db).await;
+    let acme = customer(&db).await;
+    let pounds = invoice(&db, &entity, &acme, "UK-2026-001", "150.00").await;
+    let euros = invoice(&db, &entity, &acme, "NL-2026-001", "150.00").await;
+    for (id, currency) in [(&pounds, "GBP"), (&euros, "EUR")] {
+        sqlx::query("update invoices set currency = $2 where id = $1")
+            .bind(id)
+            .bind(currency)
+            .execute(&db)
+            .await
+            .expect("currency");
+    }
+    let line = bank_line(&db, &entity, &bank, "150.00", "Acme Trading").await;
+    assert_eq!(line_currency(&db, &line).await.expect("currency"), "EUR");
+
+    let suggested: Vec<String> = find_matches(&db, &line, None)
+        .await
+        .expect("matches")
+        .into_iter()
+        .map(|s| s.entity_id)
+        .collect();
+    assert!(suggested.contains(&euros), "{suggested:?}");
+    assert!(!suggested.contains(&pounds), "{suggested:?}");
+
+    let refused = reconcile_to_documents(&db, None, &line, &[share(&pounds, 150.0)], None, None)
+        .await
+        .expect_err("pounds can't be paid with euros at face value");
+    assert!(refused.to_string().contains("is in GBP"), "{refused}");
+    assert_eq!(invoice_state(&db, &pounds).await.1, "150.00");
+
+    // The other way round: a line on a pound account doesn't pay a euro invoice.
+    sqlx::query("update bank_accounts set currency = 'GBP' where id = $1")
+        .bind(&bank)
+        .execute(&db)
+        .await
+        .expect("pound account");
+    let line = bank_line(&db, &entity, &bank, "150.00", "Acme Trading").await;
+    let refused = reconcile_to_documents(&db, None, &line, &[share(&euros, 150.0)], None, None)
+        .await
+        .expect_err("euros can't be paid with pounds at face value");
+    assert!(refused.to_string().contains("is in EUR"), "{refused}");
+    assert_eq!(invoice_state(&db, &euros).await.1, "150.00");
+}
+
+/// Two people (or a match by hand and the automatic one) booking the same
+/// money: the second is refused and leaves nothing behind.
+#[tokio::test]
+async fn the_same_money_is_booked_once() {
+    let Ok(tenant_url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = master_pool(&tenant_url, 4).expect("tenant pool");
+    let (entity, bank, costs) = company(&db).await;
+    let acme = customer(&db).await;
+    let first = invoice(&db, &entity, &acme, "BT-2026-001", "100.00").await;
+    let second = invoice(&db, &entity, &acme, "BT-2026-002", "100.00").await;
+    let entries = async || -> i64 {
+        sqlx::query_scalar("select count(*) from journal_entries where entity_id = $1")
+            .bind(&entity)
+            .fetch_one(&db)
+            .await
+            .expect("entries")
+    };
+
+    // Both read the line while it was still open.
+    let line = bank_line(&db, &entity, &bank, "100.00", "Payment").await;
+    reconcile_to_documents(&db, None, &line, &[share(&first, 100.0)], None, None)
+        .await
+        .expect("the first match");
+    let again =
+        reconcile_to_documents(&db, None, &line, &[share(&second, 100.0)], None, None).await;
+    assert!(
+        matches!(&again, Err(PostError::Posting(m)) if m.contains("already reconciled")),
+        "{:?}",
+        again.err()
+    );
+    let split = categorize(
+        &db,
+        &line,
+        Categorize {
+            category_account_id: &costs,
+            contact_id: None,
+            tax_rate_id: None,
+            auto: false,
+            user_id: None,
+        },
+    )
+    .await;
+    assert!(split.is_err(), "a booked line is not categorized as well");
+    assert_eq!(invoice_state(&db, &second).await.1, "100.00");
+    assert_eq!(entries().await, 1);
+
+    // Two payments of the whole invoice at the same moment.
+    let pay = || {
+        record_payment(
+            &db,
+            None,
+            RecordPaymentInput {
+                entity_id: entity.clone(),
+                received: true,
+                amount: 100.0,
+                date: "2026-11-21".to_owned(),
+                bank_account_id: Some(bank.clone()),
+                allocations: vec![AllocationInput {
+                    invoice_id: Some(second.clone()),
+                    bill_id: None,
+                    amount: 100.0,
+                }],
+                ..RecordPaymentInput::default()
+            },
+        )
+    };
+    let (one, two) = tokio::join!(pay(), pay());
+    assert!(one.is_ok() != two.is_ok(), "one of the two is refused");
+    assert_eq!(invoice_state(&db, &second).await.1, "0.00");
+    assert_eq!(entries().await, 2);
 }

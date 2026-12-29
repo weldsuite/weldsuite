@@ -237,6 +237,7 @@ async fn reply(
                 keyring: &keyring,
                 transport: transport.as_deref().unwrap_or(&NoTransport),
                 now: &clock,
+                links: None,
             };
             let message = inbox::send_reply(
                 &deps,

@@ -669,10 +669,10 @@ export function SectionCardSkeleton({
         )}
       >
         <div className="min-w-0 flex-1 space-y-1">
-          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-40" />
           {description && <Skeleton className="h-4 w-64 max-w-full" />}
         </div>
-        {action && <Skeleton className="h-8 w-24" />}
+        {action && <Skeleton className={cn('h-8 w-24', !description && '-my-2')} />}
       </CardHeader>
       <CardContent className={contentClassName}>{children ?? <SkeletonText lines={lines} />}</CardContent>
     </Card>

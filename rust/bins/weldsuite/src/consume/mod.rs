@@ -47,7 +47,7 @@
 //!   MAIL-011). Dead letters go to `MAIL_SENDING_EVENTS_DLQ`.
 //!
 //! - **WeldPanel's rows** `PANEL_EVENTS` (`panel.events.v1.<ws>`) and
-//!   `PANEL_STATE` (`panel.{identities,people,groups,replays}.v1.<ws>`),
+//!   `PANEL_STATE` (`panel.{identities,people,groups,replays,bots}.v1.<ws>`),
 //!   which the collector publishes to, when `S3_BUCKET_PANEL` is set: the
 //!   `panel-writer` subscriber commits them to WeldPanel's Iceberg tables
 //!   (`lake_writer`, ADR EVT-019), one replica per table under a Valkey
@@ -72,6 +72,7 @@ mod analytics_writer;
 mod config;
 mod dmarc;
 pub(crate) mod lake_writer;
+mod panel_crm;
 mod panel_state;
 
 use std::process::ExitCode;
@@ -103,9 +104,9 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    ANALYTICS, BOL_SYNC, BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
-    MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE,
-    REACH_WARMUP_SEND,
+    ANALYTICS, BOL_SYNC, BOOKS_INSTALLMENTS, BOOKS_OCR, BOUND_SEND, CRM_SIGNALS, HR_TASKS,
+    MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC, MailSendingEventsConfig, PANEL_STATE,
+    PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE, REACH_WARMUP_SEND,
 };
 pub(crate) use config::{ConsumeConfig, MailInboundConfig};
 
@@ -230,6 +231,51 @@ pub(crate) fn bol_sync_spec(config: &ConsumeConfig) -> ConsumerSpec {
     }
 }
 
+/// How the `crm-signals` subscriber consumes the hub (ADR CRM-010): new
+/// events only, and one worker so two events about one customer don't race.
+pub(crate) fn crm_signals_spec(config: &ConsumeConfig) -> ConsumerSpec {
+    ConsumerSpec {
+        durable: CRM_SIGNALS.to_owned(),
+        description: "WeldSuite signals for the WeldCRM Inbox (CRM-010, Rust only)".to_owned(),
+        filter_subject: filter_subject(weldsuite_crm::CRM_SIGNALS_TOPICS, &config.subject_prefix),
+        ack_wait: Duration::from_secs(120),
+        batch_size: 50,
+        dead_letter_subject: format!("{}-dlq.{CRM_SIGNALS}", config.subject_prefix),
+        ..moneybird_sync_spec(config)
+    }
+}
+
+/// How the `hr-tasks` subscriber consumes the hub: new events only, and one
+/// worker, so quick toggles of one task land in order.
+pub(crate) fn hr_tasks_spec(config: &ConsumeConfig) -> ConsumerSpec {
+    ConsumerSpec {
+        durable: HR_TASKS.to_owned(),
+        description: "WeldSuite WeldFlow tasks to WeldHR checklists (Rust only)".to_owned(),
+        filter_subject: filter_subject(weldsuite_hr::HR_TASKS_TOPICS, &config.subject_prefix),
+        dead_letter_subject: format!("{}-dlq.{HR_TASKS}", config.subject_prefix),
+        batch_wait: Duration::from_secs(1),
+        ..moneybird_sync_spec(config)
+    }
+}
+
+/// The `crm-signals` subscriber, narrowed to its topics.
+fn crm_signals_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    master: &PgPool,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, _) = connector_ports(config, services);
+    Arc::new(Routed::new(
+        weldsuite_crm::CRM_SIGNALS_TOPICS,
+        Arc::new(weldsuite_crm::CrmSignalsSubscriber::new(
+            Arc::clone(tenants),
+            master.clone(),
+            events,
+        )),
+    ))
+}
+
 /// The publisher and HTTP client of a subscriber that talks to a connector.
 fn connector_ports(
     config: &ConsumeConfig,
@@ -263,6 +309,22 @@ fn bol_sync_handler(
             Arc::clone(tenants),
             config.keyring.clone(),
             http,
+            events,
+        )),
+    ))
+}
+
+/// The `hr-tasks` subscriber, narrowed to its topics.
+fn hr_tasks_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, _) = connector_ports(config, services);
+    Arc::new(Routed::new(
+        weldsuite_hr::HR_TASKS_TOPICS,
+        Arc::new(weldsuite_hr::HrTasksSubscriber::new(
+            Arc::clone(tenants),
             events,
         )),
     ))
@@ -374,6 +436,48 @@ fn books_ocr_handler(
         weldsuite_books_purchases::BOOKS_OCR_TOPICS,
         Arc::new(subscriber),
     )))
+}
+
+/// How the `books-installments` consumer reads the hub (WeldBooks, Rust only):
+/// new `project_milestone:completed` events, one worker so a milestone's
+/// installments are drafted one after another.
+pub(crate) fn books_installments_spec(config: &ConsumeConfig) -> ConsumerSpec {
+    ConsumerSpec {
+        durable: BOOKS_INSTALLMENTS.to_owned(),
+        description: "WeldBooks installments of a completed milestone (Rust only)".to_owned(),
+        filter_subject: filter_subject(
+            weldsuite_books_sales::INSTALLMENT_TOPICS,
+            &config.subject_prefix,
+        ),
+        ack_wait: Duration::from_secs(120),
+        batch_size: 5,
+        workers: 1,
+        dead_letter_subject: format!("{}-dlq.{BOOKS_INSTALLMENTS}", config.subject_prefix),
+        ..books_ocr_spec(config)
+    }
+}
+
+/// The `books-installments` consumer, narrowed to its topic.
+fn books_installments_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    master: &PgPool,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, http) = connector_ports(config, services);
+    let mut books = weldsuite_books_domain::http::BooksState::new(events);
+    books.master = Some(master.clone());
+    books.keyring = config.keyring.clone();
+    books.http = http;
+    books.realtime.clone_from(&services.realtime);
+    books.env = crate::routes::books::books_env();
+    Arc::new(Routed::new(
+        weldsuite_books_sales::INSTALLMENT_TOPICS,
+        Arc::new(weldsuite_books_sales::InstallmentsSubscriber::new(
+            Arc::clone(tenants),
+            books,
+        )),
+    ))
 }
 
 /// How the `mail-inbound` subscriber consumes its stream: one message at a
@@ -758,6 +862,7 @@ async fn panel_state(
             valkey,
             config.valkey_cache_prefix.clone(),
         )),
+        events: connector_ports(config, services).0,
         settings,
     });
     Ok((applier, lease))
@@ -866,6 +971,7 @@ fn handlers(
                 Arc::new(weldsuite_connect::EntityWorkflowsSubscriber::new(
                     Arc::clone(tenants),
                     Some(runs),
+                    master.clone(),
                 ))
             }
             // WeldAgent: runs the agents subscribed to an event. Only with AI
@@ -1168,6 +1274,22 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             bol_sync_handler(&config, &tenants, &services),
         )
     });
+    let crm_signals = config
+        .subscribers
+        .iter()
+        .any(|s| s == CRM_SIGNALS)
+        .then(|| {
+            (
+                crm_signals_spec(&config),
+                crm_signals_handler(&config, &tenants, &master, &services),
+            )
+        });
+    let hr_tasks = config.subscribers.iter().any(|s| s == HR_TASKS).then(|| {
+        (
+            hr_tasks_spec(&config),
+            hr_tasks_handler(&config, &tenants, &services),
+        )
+    });
     let moneybird_sync = config
         .subscribers
         .iter()
@@ -1185,6 +1307,16 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
         .then(|| books_ocr_handler(&config, &tenants, &master, &services))
         .flatten()
         .map(|handler| (books_ocr_spec(&config), handler));
+    let books_installments = config
+        .subscribers
+        .iter()
+        .any(|s| s == BOOKS_INSTALLMENTS)
+        .then(|| {
+            (
+                books_installments_spec(&config),
+                books_installments_handler(&config, &tenants, &master, &services),
+            )
+        });
     let mail_sending_events = if config.subscribers.iter().any(|s| s == MAIL_SENDING_EVENTS) {
         Some((
             mail_sending_events_spec(&config.mail_sending_events),
@@ -1330,7 +1462,28 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             stopping.clone(),
         )));
     }
-    for (spec, handler) in [moneybird_sync, bol_sync].into_iter().flatten() {
+    for (spec, handler) in [moneybird_sync, bol_sync, crm_signals, hr_tasks]
+        .into_iter()
+        .flatten()
+    {
+        let consumer = ensure_consumer(bus.context(), &spec).await?;
+        tracing::info!(
+            consumer = spec.durable,
+            filter = spec.filter_subject,
+            max_deliver = spec.max_deliver(),
+            workers = spec.workers,
+            "consume: consuming"
+        );
+        names.push(spec.durable.clone());
+        tasks.push(tokio::spawn(run_consumer(
+            bus.context().clone(),
+            consumer,
+            Arc::new(spec),
+            handler,
+            stopping.clone(),
+        )));
+    }
+    if let Some((spec, handler)) = books_installments {
         let consumer = ensure_consumer(bus.context(), &spec).await?;
         tracing::info!(
             consumer = spec.durable,

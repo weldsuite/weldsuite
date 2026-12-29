@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Check, ChevronDown, Trash2 } from 'lucide-react';
 import { normalizeAppCode } from '@weldsuite/permissions';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Label } from '@weldsuite/ui/components/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
@@ -20,6 +20,7 @@ import {
   isWidgetEnabled,
   isWidgetOffered,
   widgetAppIcon,
+  widgetApps,
   type NullableSlot,
 } from '@/lib/home-widgets/registry';
 import { WIDGET_MODULES, type HomeWidgetDefinition, type HomeWidgetSlot, type WidgetId, type WidgetModule } from '@/lib/home-widgets/types';
@@ -78,7 +79,7 @@ function SlotEditor({
   const installed = installedApps ? new Set(installedApps.map((app) => appCodeOf(app.appCode))) : null;
   const isPickable = (w: HomeWidgetDefinition) =>
     isWidgetOffered(w) &&
-    (ALWAYS_INSTALLED.has(w.module) || !installed || installed.has(appCodeOf(w.module)) || w.id === value?.widgetId);
+    (ALWAYS_INSTALLED.has(w.module) || !installed || widgetApps(w).some((app) => installed.has(appCodeOf(app))) || w.id === value?.widgetId);
 
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const pickerId = React.useId();
@@ -190,7 +191,7 @@ function SlotEditor({
           </>
         ) : (
           <div className="rounded-md border border-dashed bg-muted/20 px-4 py-8 text-center text-sm text-muted-foreground">
-            {tH.settingsPage.pickAWidget}
+            {tH.settingsPage.previewEmpty}
           </div>
         )}
       </CardContent>
@@ -254,7 +255,7 @@ export default function WeldsuiteSettingsForm() {
         <SlotEditor slotIndex={1} value={slots[1]} onChange={setSlot(1)} />
       </div>
 
-      <FloatingSaveBar
+      <SettingsSaveBar
         dirty={dirty}
         saving={update.isPending}
         onSave={handleSave}

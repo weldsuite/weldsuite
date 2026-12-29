@@ -238,7 +238,7 @@ function LedgerAccountDetailsTab({ account, t }: Readonly<{ account: Account; t:
   }
 
   return (
-    <div className="p-4 space-y-5">
+    <div className="space-y-5 p-4 [--property-label-width:140px]">
       <Section title={ta.accountDetails}>
         <InfoRow
           icon={Hash}

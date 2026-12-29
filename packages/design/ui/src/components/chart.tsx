@@ -105,7 +105,14 @@ ${colorConfig
   )
 }
 
+// Recharts' own layers only draw inside a chart from the same copy of Recharts.
+// Apps build their charts themselves, so this package and the apps that use it
+// stay on one major version; with two, the tooltip and legend draw nothing.
 const ChartTooltip = RechartsPrimitive.Tooltip
+
+/** Recharts hands over the values as they are in the chart's rows. */
+type TooltipValue = number | string | ReadonlyArray<number | string>
+type TooltipName = number | string
 
 function ChartTooltipContent({
   active,
@@ -121,8 +128,13 @@ function ChartTooltipContent({
   color,
   nameKey,
   labelKey,
-}: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
-  React.ComponentProps<"div"> & {
+}: Partial<
+  Pick<
+    RechartsPrimitive.TooltipContentProps<TooltipValue, TooltipName>,
+    "active" | "payload" | "label" | "labelFormatter" | "labelClassName" | "formatter"
+  >
+> &
+  Pick<React.ComponentProps<"div">, "className" | "color"> & {
     hideLabel?: boolean
     hideIndicator?: boolean
     indicator?: "line" | "dot" | "dashed"
@@ -252,7 +264,10 @@ function ChartTooltipContent({
   )
 }
 
-const ChartLegend = RechartsPrimitive.Legend
+/** Lists the series in the order the chart draws them; Recharts sorts them by name. */
+function ChartLegend(props: React.ComponentProps<typeof RechartsPrimitive.Legend>) {
+  return <RechartsPrimitive.Legend itemSorter={null} {...props} />
+}
 
 function ChartLegendContent({
   className,
@@ -261,7 +276,7 @@ function ChartLegendContent({
   verticalAlign = "bottom",
   nameKey,
 }: React.ComponentProps<"div"> &
-  Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
+  Pick<RechartsPrimitive.DefaultLegendContentProps, "payload" | "verticalAlign"> & {
     hideIcon?: boolean
     nameKey?: string
   }) {

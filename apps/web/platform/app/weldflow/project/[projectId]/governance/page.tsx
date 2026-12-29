@@ -1,5 +1,3 @@
-import { getLocale } from '@weldsuite/i18n';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FileText, Plus, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -10,8 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import { useParams } from '@/lib/router';
+import { parseCalendarDay } from '@/lib/calendar-day';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { SubNavToolbar } from '@/app/weldflow/components/sub-nav';
@@ -86,7 +86,8 @@ function useCopy() {
 }
 
 function dateText(iso: string | null | undefined): string {
-  return iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '-';
+  const day = parseCalendarDay(iso);
+  return day ? formatLocalized(day, 'MMM d') : '-';
 }
 
 /**
@@ -407,7 +408,7 @@ function ReportEditor({ id, manage, onGone, onOpen }: Readonly<{ id: string; man
   // A draft says how fresh its data is; a published report when it was frozen.
   let headerNote = '';
   if (!draft) headerNote = fill(copy.report.frozen, { date: dateText(report.publishedAt) });
-  else if (report.snapshot) headerNote = fill(copy.report.asOf, { date: new Date(report.snapshot.asOf).toLocaleString(getIntlLocale(getLocale())) });
+  else if (report.snapshot) headerNote = fill(copy.report.asOf, { date: formatLocalized(new Date(report.snapshot.asOf), 'MMM d, p') });
 
   return (
     <div className="flex flex-col">

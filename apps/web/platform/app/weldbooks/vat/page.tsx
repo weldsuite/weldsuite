@@ -8,6 +8,7 @@ import { WeldbooksListSkeleton } from '@/app/weldbooks/skeletons';
 import { useAccountingVatReturns, useCalculateVatReturn } from '@/hooks/queries/use-accounting-queries';
 import { accountingApi, type IcpDeclaration } from '@/lib/api/domains/weldbooks';
 import { Button } from '@weldsuite/ui/components/button';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import {
   Dialog,
   DialogContent,
@@ -36,8 +37,11 @@ import {
 } from '@/components/objects/vat-return/vat-return-model';
 import { PreprodBadge } from '@/components/accounting/digipoort-filing';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
+import { usesEuKor } from '@/lib/weldbooks/eu-kor';
+import { korActiveOn, type KorSettings } from '@/lib/weldbooks/nl-invoice';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -50,6 +54,7 @@ import {
   type ReturnPeriod,
   type ReturnPeriodType,
 } from './return-periods';
+import { MissingOrderVat } from './components/missing-order-vat';
 import { ReturnPeriodFields } from './components/return-period-fields';
 
 interface VatReturnRow {
@@ -76,9 +81,10 @@ function periodErrorText(
 }
 
 export default function VatReturnsPage() {
-  const { formatMoney: fmt, formatDate } = useWeldbooksFormat();
+  const { formatMoney: fmt, formatDate, today, entity } = useWeldbooksFormat();
   const { features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
-  const { data, isLoading } = useAccountingVatReturns();
+  const returnsQuery = useAccountingVatReturns();
+  const { data, isLoading } = returnsQuery;
   const calculateMutation = useCalculateVatReturn();
   // Each return opens in the shared object panel (type 'vat_return'), the
   // same panel/fullscreen shell as WeldCRM companies, synced to `?stack=`.
@@ -113,11 +119,12 @@ export default function VatReturnsPage() {
     }
   }, [showIcp, dialogMode]);
 
-  const { data: icpData } = useQuery({
+  const icpQuery = useQuery({
     queryKey: ['accounting', 'icp-declarations', entityId],
     enabled: showIcp && Boolean(entityId),
     queryFn: () => accountingApi.listIcpDeclarations(),
   });
+  const icpData = icpQuery.data;
 
   const calculateIcp = useMutation({
     mutationFn: (payload: Record<string, unknown>) => accountingApi.calculateIcpDeclaration(payload),
@@ -136,6 +143,9 @@ export default function VatReturnsPage() {
   });
 
   const td = t.weldbooksNl.digipoort;
+  const tk = t.weldbooksNl.kor.vat;
+  // Under the small-business scheme there is no VAT return to file.
+  const kor = features.smallBusinessScheme ? (entity?.jurisdictionSettings?.kor as KorSettings | undefined) : undefined;
 
   // A refused filing answers with the reason (the Belastingdienst's, or Digipoort's): show it as it is.
   const fileIcp = useMutation({
@@ -387,13 +397,35 @@ export default function VatReturnsPage() {
   return (
     // One scroll for the whole page: the two lists keep their natural height instead of shrinking into clipped regions.
     <div className="h-full min-h-0 overflow-y-auto">
+      {korActiveOn(kor, today()) ? (
+        <div className="px-4 pt-4">
+          <InfoBanner variant="info" data-testid="kor-no-return">
+            {kor?.endDate ? tk.until.replace('{date}', formatDate(kor.endDate)) : tk.active}
+          </InfoBanner>
+        </div>
+      ) : null}
+      <MissingOrderVat />
+      <p className="flex flex-wrap items-baseline gap-x-2 px-4 pt-4 text-sm">
+        <span className="text-muted-foreground">{t.weldbooksNl.oss.description}</span>
+        <Link href="/weldbooks/vat/oss" className="font-medium underline underline-offset-2">
+          {t.weldbooksNl.oss.open}
+        </Link>
+      </p>
+      {usesEuKor(entity) ? (
+        <p className="px-4 pt-2 text-sm">
+          <Link href="/weldbooks/vat/eu-kor" className="font-medium underline underline-offset-2">
+            {t.weldbooksNl.euKor.statement.open}
+          </Link>
+        </p>
+      ) : null}
       {/* BTW-aangiftes */}
       <div className="flex-none shrink-0">
-      {showIcp ? <h2 className="px-4 pt-4 text-sm font-semibold sm:px-6">{tv.returnsTitle}</h2> : null}
+      {showIcp ? <h2 className="px-4 pt-6 pb-2 text-sm font-semibold">{tv.returnsTitle}</h2> : null}
       <WeldbooksEntityList<VatReturnRow>
         emptyStateClassName="min-h-0 py-10"
         items={returns}
         isLoading={false}
+        load={returnsQuery}
         columns={returnColumns}
         onRowClick={(vr) => openPanel({ type: 'vat_return', id: vr.id })}
         getRowLabel={(vr) => vr.periodLabel || periodRange(vr.periodStart, vr.periodEnd)}
@@ -420,7 +452,7 @@ export default function VatReturnsPage() {
       {/* EC Sales List (ICP) — only where the jurisdiction has it */}
       {showIcp ? (
         <div className="flex-none shrink-0">
-          <div className="px-4 pt-6 sm:px-6">
+          <div className="px-4 pt-6 pb-2">
             <h2 className="text-sm font-semibold">{tv.icpTitle}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{tv.icpDesc}</p>
           </div>
@@ -428,6 +460,7 @@ export default function VatReturnsPage() {
             emptyStateClassName="min-h-0 py-10"
             items={icpDeclarations}
             isLoading={false}
+            load={icpQuery}
             columns={icpColumns}
             filters={icpFilters}
             applyFilters={(rows, active) => applyPillFilters(rows, active, { status: (d) => d.status })}

@@ -13,6 +13,7 @@ import {
   formatUsagePeriod,
   meterHint,
   meterLabel,
+  meterModeNote,
   meterPercent,
   meterTone,
   type MeterTone,
@@ -100,6 +101,7 @@ function MeterRow({
   const hint = meterHint(ts, usage.meter);
   const used = formatMeterUsed(ts, usage, intl);
   const percent = meterPercent(usage);
+  const modeNote = meterModeNote(ts, usage);
   const thenTokens = formatThenTokens(ts, usage.meter, allowances, intl);
 
   return (
@@ -128,7 +130,7 @@ function MeterRow({
         </p>
       ) : null}
       {thenTokens ? <p className="text-xs text-muted-foreground">{thenTokens}</p> : null}
-      {usage.mode === 'shadow' ? <p className="text-xs text-muted-foreground">{ts.shadowNote}</p> : null}
+      {modeNote ? <p className="text-xs text-muted-foreground">{modeNote}</p> : null}
     </div>
   );
 }

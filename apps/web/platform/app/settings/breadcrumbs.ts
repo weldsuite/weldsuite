@@ -26,6 +26,7 @@ const BREADCRUMB_LABEL_OVERRIDES: Record<string, string> = {
   weldboard: 'WeldBoard',
   weldslides: 'WeldSlides',
   weldphotos: 'WeldPhotos',
+  weldvpn: 'WeldVPN',
   weldsign: 'WeldSign',
   weldpanel: 'WeldPanel',
   weldmerge: 'WeldMerge',
@@ -43,6 +44,26 @@ const BREADCRUMB_LABEL_OVERRIDES: Record<string, string> = {
   weldcall: 'WeldCall',
 };
 
+// The integrations' own names, by their page's path segment.
+const INTEGRATION_NAMES: Record<string, string> = {
+  attio: 'Attio',
+  'crm-sync': 'CRM sync',
+  discord: 'Discord',
+  github: 'GitHub',
+  gmail: 'Gmail',
+  'google-calendar': 'Google Calendar',
+  'google-sheets': 'Google Sheets',
+  hubspot: 'HubSpot',
+  'mcp-servers': 'MCP servers',
+  moneybird: 'Moneybird',
+  picqer: 'Picqer',
+  salesforce: 'Salesforce',
+  shopify: 'Shopify',
+  slack: 'Slack',
+  square: 'Square',
+  woocommerce: 'WooCommerce',
+};
+
 // The translated `t.settings.menu` titles the breadcrumbs reuse.
 export interface BreadcrumbMenuLabels {
   profile: string;
@@ -50,7 +71,6 @@ export interface BreadcrumbMenuLabels {
   notifications: string;
   shortcuts: string;
   security: string;
-  privacy: string;
   teamMembers: string;
   plans: string;
   billing: string;
@@ -63,6 +83,8 @@ export interface BreadcrumbMenuLabels {
   outsideEu: string;
   customFields: string;
   objectTemplates: string;
+  customObjects: string;
+  desktopApp: string;
   integrations: string;
   phoneNumbers: string;
   entities: string;
@@ -73,12 +95,11 @@ export interface BreadcrumbMenuLabels {
   editInvoiceTemplate: string;
   activityLog: string;
   dataExport: string;
-  advanced: string;
   apps: string;
 }
 
 // URL segment -> translated sidebar title, so the breadcrumb says what the
-// sidebar says ("API Keys", not "Api keys"; "general" is the legacy alias of
+// sidebar says ("API keys", not "Api keys"; "general" is the legacy alias of
 // the business settings page).
 function getSegmentLabels(menu: BreadcrumbMenuLabels): Record<string, string> {
   return {
@@ -86,8 +107,9 @@ function getSegmentLabels(menu: BreadcrumbMenuLabels): Record<string, string> {
     notifications: menu.notifications,
     shortcuts: menu.shortcuts,
     security: menu.security,
-    privacy: menu.privacy,
     team: menu.teamMembers,
+    'custom-objects': menu.customObjects,
+    desktop: menu.desktopApp,
     plans: menu.plans,
     billing: menu.billing,
     business: menu.businessSettings,
@@ -106,7 +128,6 @@ function getSegmentLabels(menu: BreadcrumbMenuLabels): Record<string, string> {
     'legal-entities': menu.legalEntities,
     activity: menu.activityLog,
     export: menu.dataExport,
-    advanced: menu.advanced,
     apps: menu.apps,
   };
 }
@@ -137,8 +158,8 @@ const PATHS_WITHOUT_PAGE = new Set(['/settings/apps']);
 function isIdSegment(pathParts: string[], i: number): boolean {
   // An entity's: Settings > Entities > Edit entity.
   if (pathParts[1] === 'entities') return i === 2 && pathParts[3] === 'edit';
-  // A legal entity's: Settings > Legal entities (the page names the entity).
-  if (pathParts[1] === 'legal-entities') return i === 2;
+  // A legal entity's, role's or custom object's, until its page has told the name (`useSettingsPageName`).
+  if (['legal-entities', 'roles', 'custom-objects'].includes(pathParts[1])) return i === 2;
   // A bank account's payment-run settings: Settings > Apps > WeldBooks > Payment runs.
   if (pathParts[2] === 'weldbooks' && pathParts[3] === 'payment-runs') return i === 4;
   // A chat widget's: Settings > Apps > WeldDesk > Chat widget.
@@ -167,6 +188,7 @@ function segmentLabel(
   return (
     pageLabels['/' + pathParts.slice(0, i + 1).join('/')] ??
     entityLabels[key] ??
+    (pathParts[1] === 'integrations' && i === 2 ? INTEGRATION_NAMES[key] : undefined) ??
     getSegmentLabels(menu)[key] ??
     BREADCRUMB_LABEL_OVERRIDES[key] ??
     part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' ')
@@ -196,9 +218,9 @@ export function buildBreadcrumbSegments(
   if (templateTrail) return [...segments, ...templateTrail];
 
   for (let i = 1; i < pathParts.length; i++) {
-    if (isIdSegment(pathParts, i)) continue;
-    const label = segmentLabel(pathParts, i, menu, pageLabels);
     const href = '/' + pathParts.slice(0, i + 1).join('/');
+    if (!pageLabels[href] && isIdSegment(pathParts, i)) continue;
+    const label = segmentLabel(pathParts, i, menu, pageLabels);
     if (i === pathParts.length - 1 || PATHS_WITHOUT_PAGE.has(href)) {
       segments.push({ label });
     } else {

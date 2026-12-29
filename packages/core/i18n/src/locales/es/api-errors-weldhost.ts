@@ -1,9 +1,17 @@
 // WeldHost's domain checkout and renewal through Mollie (ADR HOST-009;
 // rust/modules/host/src/domains/purchase.rs, rust/modules/core-billing/src/domains.rs)
 // and WeldMail's records in a WeldHost zone (ADR MAIL-019;
-// rust/modules/mail/src/routes/mail_domains/weldhost.rs),
+// rust/modules/mail/src/routes/mail_domains/weldhost.rs)
+// and the check of a DNS record (rust/crates/host-domain/src/record_check.rs)
+// and domain forwarding (rust/modules/host/src/forwards.rs),
 // merged with the other api-errors*.ts by scripts/rust-i18n.ts.
 export const apiErrors: Record<string, string> = {
+  "Enter a record name such as www, or @ for the domain itself.": "Introduce un nombre de registro como www, o @ para el propio dominio.",
+  "A records need an IPv4 address, such as 203.0.113.7.": "Un registro A necesita una dirección IPv4, como 203.0.113.7.",
+  "AAAA records need an IPv6 address, such as 2001:db8::1.": "Un registro AAAA necesita una dirección IPv6, como 2001:db8::1.",
+  "{0} records need a hostname, such as mail.example.com.": "Un registro {0} necesita un nombre de host, como mail.example.com.",
+  "SRV records need a priority, weight, port and hostname, such as 10 5 5060 sip.example.com.": "Un registro SRV necesita prioridad, peso, puerto y nombre de host, como 10 5 5060 sip.example.com.",
+  "CAA records need a flag, a tag and a value, such as 0 issue letsencrypt.org.": "Un registro CAA necesita un indicador, una etiqueta y un valor, como 0 issue letsencrypt.org.",
   "All domains in the cart must use the same currency": "Todos los dominios del carrito deben usar la misma moneda",
   "Buying domains is not available on this install": "La compra de dominios no está disponible en esta instalación",
   "Domain {0} is not available for registration": "El dominio {0} no está disponible para registrarse",
@@ -22,4 +30,17 @@ export const apiErrors: Record<string, string> = {
   "The price has changed. Check the new total before you pay.": "El precio ha cambiado. Revisa el nuevo total antes de pagar.",
   "Failed to fetch the renewal price": "No se pudo obtener el precio de renovación",
   "Email on your own domain isn't included in plans for private use. Use a WeldMail address instead.": "El correo en tu propio dominio no está incluido en los planes para uso privado. Usa una dirección de WeldMail en su lugar.",
+  "Domain forwarding isn't available on this install.": "La redirección de dominios no está disponible en esta instalación.",
+  "DNS records already point this address somewhere else": "Ya hay registros DNS que apuntan esta dirección a otro sitio",
+  "This address is already in use for a forward or another app": "Esta dirección ya se usa para una redirección u otra app",
+  "This target leads back to the address it forwards": "Este destino lleva de vuelta a la dirección que redirige",
+  "This address isn't part of the domain": "Esta dirección no pertenece al dominio",
+  "A domain can forward at most {0} addresses": "Un dominio puede redirigir como máximo {0} direcciones",
+  "The forward's certificate and route could not be removed": "No se pudieron eliminar el certificado y la ruta de la redirección",
+  "Failed to list domain forwards": "No se pudieron obtener las redirecciones",
+  "Failed to add the domain forward": "No se pudo añadir la redirección",
+  "Failed to update the domain forward": "No se pudo actualizar la redirección",
+  "Failed to check the domain forward": "No se pudo comprobar la redirección",
+  "Failed to remove the domain forward": "No se pudo eliminar la redirección",
+  "Domain forward": "Redirección de dominio",
 };

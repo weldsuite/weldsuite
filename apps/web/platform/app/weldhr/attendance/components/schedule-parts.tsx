@@ -1,12 +1,12 @@
 /** Attendance → Schedule: the pieces the day, week and month views share. */
 
 import type { CSSProperties, ReactNode } from 'react';
-import { format } from 'date-fns';
 import { ArrowRight, Search } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrShift } from '@weldsuite/app-api-client/domains/weldhr';
 import { formatClockCompact, formatClockRange, type TimeFormat } from '@/app/weldcalendar/lib/calendar-format';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { cn } from '@/lib/utils';
 import { formatDate } from '../../components/shared';
 import { shiftColor, timeOffColor, type TimeOff } from './schedule-model';
@@ -92,7 +92,7 @@ export function ShiftBlock({
 
 /** "Tue 17 Nov" */
 function shortDay(isoDate: string): string {
-  return format(new Date(`${isoDate}T12:00:00`), 'EEE d MMM');
+  return formatLocalized(new Date(`${isoDate}T12:00:00`), 'EEE d MMM');
 }
 
 /**

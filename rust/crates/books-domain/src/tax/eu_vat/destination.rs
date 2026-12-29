@@ -7,18 +7,18 @@
 //! carts; an invoice built from an order). `calculate_document_tax` itself
 //! keeps its rate-table, US, India and Brazil behaviour.
 
-use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use sqlx::PgConnection;
 use weldsuite_db::{OrmConn, PgPool};
 use weldsuite_ports::OutboundHttp;
-use weldsuite_schema::tenant::{entities, legal_entity_registrations as registrations};
+use weldsuite_schema::tenant::entities;
 
 use super::decide::{
-    self, BuyerVat, DestinationInput, DestinationLine, EuVatResult, SupplyKind, ZeroRatedGross,
+    self, BuyerVat, DestinationInput, DestinationLine, EuTreatment, EuVatLine, EuVatResult,
+    SupplyKind, ZeroRatedGross,
 };
-use super::rates::{self, RateError};
+use super::rates::{self, RateError, VatCategory};
 use crate::tax::{CalculatedDocumentTax, CalculatedLine, TaxError};
 
 /// Why an EU destination calculation failed. Every variant is an error the
@@ -113,39 +113,6 @@ async fn seller_country(conn: &mut PgConnection, entity_id: &str) -> Result<Stri
     }
 }
 
-/// Whether the entity has a live `oss` registration on `date`.
-async fn oss_registered(
-    conn: &mut PgConnection,
-    entity_id: &str,
-    date: &str,
-) -> Result<bool, DbErr> {
-    use sea_orm::ExprTrait as _;
-    let day = || Expr::val(date).cast_as("date");
-    let found: Option<String> = registrations::Entity::find()
-        .select_only()
-        .column(registrations::Column::Id)
-        .filter(
-            Condition::all()
-                .add(registrations::Column::EntityId.eq(entity_id))
-                .add(registrations::Column::Type.eq("oss"))
-                .add(registrations::Column::DeletedAt.is_null())
-                .add(
-                    Condition::any()
-                        .add(registrations::Column::ValidFrom.is_null())
-                        .add(Expr::col(registrations::Column::ValidFrom).lte(day())),
-                )
-                .add(
-                    Condition::any()
-                        .add(registrations::Column::ValidTo.is_null())
-                        .add(Expr::col(registrations::Column::ValidTo).gte(day())),
-                ),
-        )
-        .into_tuple()
-        .one(&OrmConn::new(conn))
-        .await?;
-    Ok(found.is_some())
-}
-
 /// What VIES says about the buyer, for a sale to another member state.
 async fn buyer_vat(
     conn: &mut PgConnection,
@@ -219,7 +186,28 @@ pub async fn calculate_eu_destination_tax_on(
     // Monaco is French VAT territory: its buyers hold French VAT numbers.
     let territory = rates::territory(buyer_country);
     let vat = buyer_vat(conn, http, &seller, &territory, args.buyer_vat_number).await?;
-    let oss = oss_registered(conn, args.entity_id, date).await?;
+    let oss = crate::oss::registered_on(&OrmConn::new(conn), args.entity_id, date).await?;
+    // Under the Dutch small-business scheme the seller's own VAT is not charged.
+    let (treatment, _) = decide::decide_treatment(&seller, buyer_country, vat, oss);
+    let own_vat = matches!(
+        treatment,
+        EuTreatment::Domestic | EuTreatment::SellerRateCrossBorder
+    );
+    let exempt: Vec<DestinationLine>;
+    let lines =
+        if own_vat && crate::kor::active_on(&OrmConn::new(conn), args.entity_id, date).await? {
+            exempt = args
+                .lines
+                .iter()
+                .map(|line| DestinationLine {
+                    category: VatCategory::Exempt,
+                    ..*line
+                })
+                .collect();
+            &exempt
+        } else {
+            args.lines
+        };
     Ok(decide::calculate(&DestinationInput {
         seller_country: &seller,
         buyer_country,
@@ -229,7 +217,7 @@ pub async fn calculate_eu_destination_tax_on(
         prices_include_vat: args.prices_include_vat,
         supply: args.supply,
         zero_rated_gross: args.zero_rated_gross,
-        lines: args.lines,
+        lines,
     })?)
 }
 
@@ -251,28 +239,44 @@ fn rate_text(rate_bps: u32) -> String {
 }
 
 impl EuVatResult {
+    /// The `taxRateId` of a line taxed under the One-Stop Shop.
+    fn oss_rate_id(&self, line: &EuVatLine, supply: SupplyKind) -> Option<String> {
+        if self.treatment != EuTreatment::Oss || line.rate_bps == 0 {
+            return None;
+        }
+        let country = self.rate_country.as_deref()?;
+        crate::oss::OssRate::for_line(country, line.category, supply).map(|rate| rate.id())
+    }
+
     /// The result as the shape invoices use (`CalculatedDocumentTax`), for
     /// an invoice built from an order. `discount_total_minor` is what the
-    /// lines were already reduced by (informational, as on invoices).
-    pub fn to_calculated(&self, discount_total_minor: i64) -> CalculatedDocumentTax {
-        let mut breakdown: Vec<(u32, i64, i64)> = Vec::new();
+    /// lines were already reduced by (informational, as on invoices). A line
+    /// under the One-Stop Shop gets its `oss:` rate id, so it reaches the tax
+    /// ledger and the OSS return.
+    pub fn to_calculated(
+        &self,
+        discount_total_minor: i64,
+        supply: SupplyKind,
+    ) -> CalculatedDocumentTax {
+        let mut breakdown: Vec<(u32, Option<String>, i64, i64)> = Vec::new();
         for line in &self.lines {
+            let id = self.oss_rate_id(line, supply);
             match breakdown
                 .iter_mut()
-                .find(|(rate, _, _)| *rate == line.rate_bps)
+                .find(|(rate, of, _, _)| *rate == line.rate_bps && *of == id)
             {
-                Some((_, net, tax)) => {
+                Some((_, _, net, tax)) => {
                     *net += line.net_minor;
                     *tax += line.tax_minor;
                 }
-                None => breakdown.push((line.rate_bps, line.net_minor, line.tax_minor)),
+                None => breakdown.push((line.rate_bps, id, line.net_minor, line.tax_minor)),
             }
         }
         let tax_breakdown: Vec<Value> = breakdown
             .into_iter()
-            .map(|(rate, net, tax)| {
+            .map(|(rate, id, net, tax)| {
                 let mut row = json!({
-                    "taxRateId": "",
+                    "taxRateId": id.clone().unwrap_or_default(),
                     "taxRateName": match &self.rate_country {
                         Some(country) => format!("VAT {}% {country}", rate_text(rate)),
                         None => format!("VAT {}%", rate_text(rate)),
@@ -281,6 +285,9 @@ impl EuVatResult {
                     "taxableAmount": amount_number(net),
                     "taxAmount": amount_number(tax),
                 });
+                if id.is_some() {
+                    row["taxCategoryCode"] = Value::String(crate::oss::CATEGORY.to_owned());
+                }
                 if let Some(code) = self.reverse_charge_category {
                     row["taxCategoryCode"] = Value::String(code.to_owned());
                 }
@@ -301,7 +308,7 @@ impl EuVatResult {
                     line_total: money(line.net_minor),
                     line_total_with_tax: money(line.gross_minor),
                     tax_amount: money(line.tax_minor),
-                    tax_rate_id: None,
+                    tax_rate_id: self.oss_rate_id(line, supply),
                     tax_rate: Some(rate_text(line.rate_bps)),
                     tax_code: self.reverse_charge_category.map(str::to_owned),
                 })

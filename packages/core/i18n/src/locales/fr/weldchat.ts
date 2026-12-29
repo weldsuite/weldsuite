@@ -224,6 +224,7 @@ export const weldchat = {
     rename: 'Renommer',
   },
   channelHeader: {
+    backToList: 'Retour aux discussions',
     showMemberDetails: 'Afficher les détails des membres',
     showMembers: 'Afficher les membres',
     bookmarks: 'Favoris',
@@ -687,7 +688,8 @@ export const weldchat = {
     decline: 'Refuser',
   },
   dm: {
-    selectConversation: 'Sélectionnez une conversation ou démarrez-en une nouvelle',
+    selectTitle: 'Sélectionnez une conversation',
+    selectDescription: 'Choisissez-en une dans la liste ou démarrez-en une nouvelle.',
     conversationNotFound: 'Conversation introuvable',
     channelNotFound: 'Canal introuvable',
     invitationPending: 'Cette personne n’a pas encore accepté son invitation. Vous pourrez lui écrire dès qu’elle aura rejoint.',
@@ -727,6 +729,7 @@ export const weldchat = {
     channelHeader: 'Canal',
     whenHeader: 'Quand',
     typeLabel: 'Type',
+    groupBy: 'Grouper par',
     groupByType: 'Type',
     groupByNone: 'Aucun',
     otherGroup: 'Autre',
@@ -824,6 +827,7 @@ export const weldchat = {
     noLinkedEntity: 'Aucune entité liée.',
   },
   bookmarksGroupBy: {
+    groupBy: 'Grouper par',
     channel: 'Canal',
     none: 'Aucun',
   },

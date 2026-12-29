@@ -47,7 +47,7 @@ function DraftMediaThumb({
           className="h-full w-full object-cover"
         />
       ) : (
-        <div className="flex h-full min-h-28 w-full items-center justify-center text-muted-foreground/40">
+        <div className="flex h-full min-h-28 w-full items-center justify-center text-muted-foreground">
           <ImageIcon className="h-8 w-8" />
         </div>
       )}

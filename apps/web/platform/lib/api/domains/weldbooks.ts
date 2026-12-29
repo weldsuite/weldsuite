@@ -849,6 +849,33 @@ interface CursorListResponse<T> {
   pagination: { totalCount: number; hasMore: boolean; cursor: string | null };
 }
 
+/** One date coming up in the books. `title` and `reference` are data (a customer, a number, a US filing). */
+export interface DueDateItem {
+  kind: 'invoice' | 'vat_return' | 'oss_return' | 'eu_kor_return' | 'tax';
+  /** Null for a VAT period nobody calculated yet. */
+  id: string | null;
+  title: string | null;
+  reference: string | null;
+  amount: string | null;
+  currency: string | null;
+  /** VAT and OSS returns only, as are the period's first and last day (YYYY-MM-DD). */
+  periodType: 'monthly' | 'quarterly' | 'yearly' | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  /** YYYY-MM-DD. */
+  dueDate: string;
+  overdue: boolean;
+}
+
+/** What falls due in the books from today through `until` (`GET /accounting-due-dates`), and what is late. */
+export interface DueDates {
+  today: string;
+  until: string;
+  /** Late sales invoices as one figure; null without any, or when the caller may not read invoices. */
+  overdueInvoices: { count: number; amount: string | null; currency: string; oldestDueDate: string } | null;
+  items: DueDateItem[];
+}
+
 /** What needs a person in the books, one entry per kind, most urgent first (`GET /accounting-todo`). */
 export const TODO_KINDS = [
   'vat_return',
@@ -927,6 +954,9 @@ function getReport<T>(name: ReportName, query: ReportQuery = {}) {
 export const accountingApi = {
   // Dashboard
   getDashboard: () => weldbooksApi.get<ApiResponse<Dashboard>>('/accounting-dashboard'),
+
+  // The dates coming up: invoices due, VAT returns, US tax deadlines
+  getDueDates: (days: number) => weldbooksApi.get<ApiResponse<DueDates>>(`/accounting-due-dates${buildQuery({ days })}`),
 
   // To process (edition feature `books-todo`)
   getTodoSummary: () => weldbooksApi.get<ApiResponse<TodoSummary>>('/accounting-todo/summary'),

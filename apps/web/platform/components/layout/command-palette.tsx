@@ -17,6 +17,8 @@ import { useOrganization, useAuth } from '@/lib/auth';
 import { checkAppPermission } from '@weldsuite/permissions';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { ArrowRight, Loader2, Search } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
+import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { isWeldbooksHrefVisible } from '@/lib/weldbooks/jurisdiction-menu';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
@@ -24,10 +26,12 @@ import { usePathname, useRouter } from '@/lib/router';
 import { appFromPathname } from '@/lib/apps/current-app';
 import { stripWorkspacePrefix } from '@/lib/workspace-url';
 import { isHrefOffered } from '@/lib/edition-routes';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useGlobalSearch } from '@/hooks/queries/use-global-search-queries';
 import { useTheme } from '@/hooks/use-theme';
-import { getAppLucideIcon } from '@/lib/apps/app-registry';
+import { WELDAGENT_RAIL_CODE } from '@/lib/apps/rail-apps';
+import { SidebarAppIcon } from '@/components/app-sidebar-client';
 import { isDesktop } from '@/lib/desktop';
 import { RESULT_TYPE_ICON, resultTypeLabel } from '@/lib/search/result-types';
 import { paletteRecordGroups, paletteRecordTarget } from '@/lib/search/palette-records';
@@ -67,6 +71,8 @@ import {
   visibleCommands,
   type PaletteCommand,
   type PaletteGroup,
+  type InstalledAppRef,
+  type PaletteIcon,
 } from './palette-commands';
 
 type Listener = () => void;
@@ -125,12 +131,13 @@ export function CommandPaletteTrigger({ className }: { className?: string }) {
       onClick={() => openCommandPalette()}
       className={
         className ??
-        'flex h-9 w-full items-center gap-2 rounded-[10px] border border-input bg-transparent px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground'
+        // On a narrow header only the magnifier, so the page's name keeps its place.
+        'flex h-9 w-full items-center justify-center gap-2 rounded-[10px] border border-input bg-transparent text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground @min-[900px]:justify-start @min-[900px]:px-3'
       }
     >
       <Search className="h-4 w-4 shrink-0" />
-      <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-      <span className="flex items-center gap-0.5">
+      <span className={cn('min-w-0 flex-1 truncate text-left', !className && '@max-[900px]:hidden')}>{label}</span>
+      <span className={cn('flex items-center gap-0.5', !className && '@max-[900px]:hidden')}>
         {shortcutKeyLabels(bindingKeys(HOTKEYS.openCommandPalette.binding)).map((label) =>
           label === '⌘' ? (
             <Kbd key={label} className="text-base flex items-center justify-center pt-0.5">{label}</Kbd>
@@ -141,6 +148,27 @@ export function CommandPaletteTrigger({ className }: { className?: string }) {
       </span>
     </button>
   );
+}
+
+/** An app's logo at the size of a command's icon, the one the rail shows. */
+const appLogoIcons = new Map<string, PaletteIcon>();
+function appLogoIcon({ appCode, appType, icon }: InstalledAppRef): PaletteIcon {
+  const key = `${appType ?? 'system'}:${appCode}:${icon ?? ''}`;
+  let Logo = appLogoIcons.get(key);
+  if (!Logo) {
+    Logo = function AppLogoIcon({ className }) {
+      return (
+        <span
+          aria-hidden="true"
+          className={cn('flex size-4 shrink-0 items-center justify-center [&_img]:size-4 [&_svg]:size-4', className)}
+        >
+          <SidebarAppIcon appCode={appCode} name="" appType={appType} icon={icon} />
+        </span>
+      );
+    };
+    appLogoIcons.set(key, Logo);
+  }
+  return Logo;
 }
 
 const GROUP_ORDER: PaletteGroup[] = ['actions', 'navigation', 'settings'];
@@ -157,6 +185,7 @@ export function CommandPalette() {
   const permissions = usePermissions();
   const { data: installedApps = [] } = useInstalledApps();
   const { resolvedTheme, setTheme } = useTheme();
+  const personal = usePersonalWorkspace();
   const { open: openEntitySheet } = useEntitySheet();
   const { open: openObjectPanel } = useObjectPanel();
   const newTabRef = useRef(false);
@@ -197,6 +226,7 @@ export function CommandPalette() {
     appCode: app.appCode,
     name: app.name,
     appType: app.appType,
+    icon: app.icon,
   }));
   const installedCodes = new Set(installed.map((app) => app.appCode));
   // Bank lines, contacts and inbox documents are searched only when a request names them.
@@ -247,11 +277,12 @@ export function CommandPalette() {
       appName: (code) => appNames.get(code),
     }),
     ...extraNavigationCommands(t),
-    ...navigationCommandsForApps(installed, pagesFor, getAppLucideIcon, canSee),
-    ...agentNavigationCommands(t),
+    ...navigationCommandsForApps(installed, pagesFor, appLogoIcon, canSee),
+    ...agentNavigationCommands(t, appLogoIcon({ appCode: WELDAGENT_RAIL_CODE, name: t.navigation.aiAgents })),
     ...settingsCommands(t, installedCodes, {
       includeDesktop: isDesktop(),
       canManageObjects: canSee('weldobjects:manage'),
+      personal,
     }),
   ];
   const commands = visibleCommands(allCommands, query);
@@ -267,7 +298,8 @@ export function CommandPalette() {
   const hasRecords = recordGroups.length > 0;
 
   const showSearching = trimmed.length >= 2 && isFetching && !hasRecords;
-  const showEmpty = commands.length === 0 && !hasRecords && !showSearching && trimmed.length > 0;
+  const searchFailed = trimmed.length >= 2 && !isFetching && (usual.isError || books.isError);
+  const showEmpty = commands.length === 0 && !hasRecords && !showSearching && !searchFailed && trimmed.length > 0;
   const showRecents = trimmed.length === 0 && recents.length > 0;
 
   const close = useCallback(() => {
@@ -367,7 +399,8 @@ export function CommandPalette() {
       <DialogContent
         data-testid="command-palette"
         showCloseButton={false}
-        className="top-[50%] left-[50%] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-0 overflow-hidden p-0 sm:max-w-xl"
+        // Held at the top, not centred: the list shrinks while typing, and the field must not move with it.
+        className="top-[max(1rem,15vh)] left-[50%] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">{copy.title}</DialogTitle>
         <DialogDescription className="sr-only">{copy.description}</DialogDescription>
@@ -468,6 +501,22 @@ export function CommandPalette() {
                 </CommandGroup>
               );
             })}
+
+            {searchFailed && (
+              <div role="alert" className="flex flex-col items-center gap-3 px-6 py-6 text-center text-sm">
+                <p>{t.common.searchFailed}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (usual.isError) void usual.refetch();
+                    if (books.isError) void books.refetch();
+                  }}
+                >
+                  {t.common.actions.retry}
+                </Button>
+              </div>
+            )}
 
             {showSearching && (
               <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">

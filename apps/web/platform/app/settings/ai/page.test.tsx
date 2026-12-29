@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { AiProviderState, AiSettings } from '@weldsuite/app-api-client/schemas/ai-settings';
 
 const permissions = vi.hoisted(() => ({ granted: new Set<string>() }));
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({
     can: (permission: string) => permissions.granted.has(permission),
@@ -311,5 +312,31 @@ describe('AiSettingsPage per feature', () => {
         mail: { provider: 'anthropic', model: 'anthropic/claude-sonnet-5-5' },
       },
     });
+  });
+});
+
+describe('AiSettingsPage who allowed a provider', () => {
+  const allowed = (enabledByName: string | null) => {
+    settings = makeSettings({
+      providers: [
+        MISTRAL,
+        { ...CLAUDE, enabled: true, keySource: 'weldsuite', enabledBy: 'user_01ABC', enabledByName, enabledAt: '2026-11-13T10:00:00.000Z' },
+      ],
+    });
+  };
+
+  it('names the person', async () => {
+    allowed('Ada Admin');
+    render();
+    const claude = await screen.findByTestId('ai-provider-anthropic');
+    expect(within(claude).getByText(/Ada Admin/)).toBeInTheDocument();
+  });
+
+  it('gives only the date for someone who left, never their id', async () => {
+    allowed(null);
+    render();
+    const claude = await screen.findByTestId('ai-provider-anthropic');
+    expect(within(claude).getByText(/2026/)).toBeInTheDocument();
+    expect(claude).not.toHaveTextContent('user_01ABC');
   });
 });

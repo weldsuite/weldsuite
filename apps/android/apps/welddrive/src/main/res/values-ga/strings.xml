@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Gan aon chomhad go fóill</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Comhaid</string>
+    <string name="welddrive_browser_filter">Scag</string>
+    <string name="welddrive_browser_filter_all">Gach</string>
     <string name="welddrive_browser_folder_empty">Tá an fillteán seo folamh</string>
     <string name="welddrive_browser_folders">Fillteáin</string>
     <string name="welddrive_browser_grid_view">Radharc greille</string>

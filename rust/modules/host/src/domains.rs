@@ -26,6 +26,7 @@ use time::{Duration, OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{
     DNS_ZONE_CREATED, DOMAIN_CREATED, DOMAIN_DELETED, DOMAIN_UPDATED, DOMAIN_USE_EXTERNAL,
 };
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::{Field, Format, Issues, Number, Presence, Text, js_date_iso};
@@ -61,8 +62,8 @@ mod purchase;
 pub use purchase::settle_domain_payment;
 pub(crate) use purchase::{
     MAX_RENEWAL_ATTEMPTS, RENEW_GRACE, RENEW_WINDOW, RENEWAL_RETRY, RenewError, RenewOutcome,
-    Warning, charge_and_renew, metadata_number, metadata_text, refresh_domain_payment, renewal_for,
-    retry_paid_registrations, warn_admins,
+    Warning, charge_and_renew, metadata_number, metadata_text, notify_admins,
+    refresh_domain_payment, renewal_for, retry_paid_registrations, warn_admins, workspace_locale,
 };
 
 const STATUSES: [&str; 5] = ["active", "pending", "expired", "suspended", "cancelled"];
@@ -127,6 +128,10 @@ where
         .route(
             "/{id}/renewal-price",
             get(renewal_price).route_layer(need("domains:read")),
+        )
+        .route(
+            "/{id}/certificates",
+            get(crate::certificates::list).route_layer(need("domains:read")),
         )
         .route(
             "/{id}/verify-nameservers",
@@ -1327,7 +1332,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
         let search = query
             .search
             .filter(|s| !s.is_empty())
-            .map(|s| format!("%{s}%"));
+            .map(|s| weldsuite_kit::contains_pattern(&s));
         let status = query
             .status
             .filter(|s| !s.is_empty() && s != "all")
@@ -1338,8 +1343,8 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
             if let Some(search) = &search {
                 select = select.filter(
                     Condition::any()
-                        .add(domains::Column::FullDomain.like(search.as_str()))
-                        .add(domains::Column::Name.like(search.as_str())),
+                        .add(domains::Column::FullDomain.ilike(search.as_str()))
+                        .add(domains::Column::Name.ilike(search.as_str())),
                 );
             }
             if let Some(status) = status {
@@ -1724,6 +1729,7 @@ async fn remove(
             .filter(domains::Column::Id.eq(&id))
             .exec(&orm(&caller.db))
             .await?;
+        crate::forwards::drop_domain(&state, &caller, &id).await;
         caller.publish(&state, DOMAIN_DELETED, &id, &domain_event(&id, &existing));
         Ok(NoContent.into_response())
     }
@@ -2157,6 +2163,7 @@ async fn verify_nameservers(
 async fn verify_ownership(
     State(state): State<HostState>,
     caller: Caller,
+    room: PlanRoom,
     Path(id): Path<String>,
 ) -> Response {
     let providers = caller.providers(&state);
@@ -2227,6 +2234,11 @@ async fn verify_ownership(
                 .with_message(format!("{DNS_PROVIDER_LABEL} integration is not configured."))
                 .into_response());
         };
+        if take_over.is_none()
+            && let Err(refused) = room.for_one_more(Count::DnsZones).await
+        {
+            return Ok(refused.into_response());
+        }
         let label = DNS_PROVIDER_LABEL;
         let zone = match dns.create_zone(&full).await {
             Ok(zone) => zone,

@@ -128,6 +128,17 @@ export const EDITION_FEATURES = [
    */
   'call-inbound',
   /**
+   * An AI agent that answers calls on carrier numbers. Unavailable until the
+   * operator switches it on, on an AI provider that speaks: the route editor
+   * then doesn't offer it on those numbers.
+   */
+  'call-voice-agent',
+  /**
+   * Reporting a WeldAgent reply to WeldSuite (the mobile app's "Report this
+   * reply", which Google Play asks for). Offered on WeldSuite's own install only.
+   */
+  'agent-reply-reports',
+  /**
    * WeldChat clip transcripts (`POST /api/chat-clips/:channelId`): a background
    * job sends the voice or video clip to the install's speech-to-text model and
    * charges the workspace's credits. Unavailable without an AI provider.
@@ -200,8 +211,10 @@ export const EDITION_FEATURES = [
   'panel-analytics',
   /**
    * The third-party integrations the Kubernetes editions don't offer yet: the
-   * CRM sync (Attio, HubSpot, Salesforce), Slack, Discord and GitHub. Their
-   * entries under Settings › Integrations are hidden. Not WeldConnect's store
+   * CRM sync (Attio, HubSpot, Salesforce), Discord, Slack's helpdesk channel
+   * and GitHub's repository sync. Attio, HubSpot, Salesforce and Discord are
+   * hidden under Settings › Integrations; the Slack and GitHub pages stay with
+   * only the connection workflows use. Not WeldConnect's store
    * and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer): the
    * Rust backend runs their syncs, webhooks, catch-up and Moneybird push, so
    * their pages stay (`lib/edition-routes.ts`). Not Google Calendar's sync

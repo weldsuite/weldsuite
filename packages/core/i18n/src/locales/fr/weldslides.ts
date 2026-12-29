@@ -7,6 +7,7 @@ export const weldslides = {
   home: {
     startNew: 'Commencer une nouvelle présentation',
     blank: 'Présentation vierge',
+    blankHint: 'Une diapositive vide',
     newDeck: 'Nouvelle présentation',
     emptyTitle: 'Aucune présentation pour le moment',
     emptyDescription: 'Créez une présentation pour commencer : pitchs, bilans, formations et propositions.',
@@ -677,7 +678,6 @@ export const weldslides = {
     none: 'Aucune',
     bottom: 'Bas',
     top: 'Haut',
-    left: 'Gauche',
     right: 'Droite',
   },
   tableTools: {
@@ -941,6 +941,7 @@ export const weldslides = {
     loadFailed: 'Impossible de charger la charte graphique.',
     retry: 'Réessayer',
     invalidColor: 'Utilisez six chiffres hexadécimaux, par exemple 4F46E5.',
+    general: 'Général',
   },
   templateCategories: {
     business: 'Entreprise',

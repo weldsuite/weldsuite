@@ -131,7 +131,7 @@ export function VisualActivity({ visual, labels, onAsk }: Readonly<VisualActivit
         <section key={day.key || 'undated'} className="relative">
           {day.label && (
             <div className={cn('flex items-center gap-3', index === 0 ? 'pb-2 pt-2' : 'pb-2 pt-8')}>
-              <span className="whitespace-nowrap text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-muted-foreground">
+              <span className="whitespace-nowrap text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 {day.label}
               </span>
               <div className="h-px flex-1 bg-gray-100 dark:bg-border" />

@@ -47,7 +47,7 @@ interface CreditNoteRow {
 export default function CreditNotesPage() {
   const [search, setSearch] = useState('');
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingInvoices({
+  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingInvoices({
     type: 'credit_note',
     search,
     status: pillValue(activeFilters, 'status'),
@@ -127,6 +127,7 @@ export default function CreditNotesPage() {
     <WeldbooksEntityList<CreditNoteRow>
       items={creditNotes}
       isLoading={isLoading}
+      load={{ isError, refetch }}
       columns={columns}
       hasMore={hasNextPage}
       isLoadingMore={isFetchingNextPage}

@@ -397,7 +397,8 @@ export function ProvidersSection({
               connections={all.filter((connection) => connection.provider === provider)}
               canManage={canManage}
               busy={starting === provider}
-              onConnect={(target) => void start(target)}
+              // With GitHub connected already, this adds another organisation: straight to GitHub's install page.
+              onConnect={(target) => void start(target, { reconnect: all.some((connection) => connection.provider === target) })}
               onConnectSelfManaged={() => setGitlabDialog({ open: true, host: null })}
               onReconnect={reconnect}
               onDisconnect={setDisconnecting}
@@ -419,18 +420,21 @@ export function ProvidersSection({
             </Button>
           )}
         </div>
-        <ListTable
-          columns={columns}
-          data={repositories.data ?? []}
-          // Framed like the other settings lists, and kept as a table (frame and
-          // column headers) with one line inside when there is nothing to list.
-          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
-          rowKey={(repo) => repo.id}
-          actions={actions}
-          emptyMessage={<span className="text-sm">{tr.empty}</span>}
-          headerWhenEmpty
-          dense
-        />
+        {/* Every row has a team picker and switches: on a phone the table scrolls sideways at a width they fit in. */}
+        <div className="overflow-x-auto rounded-lg border">
+          <ListTable
+            columns={columns}
+            data={repositories.data ?? []}
+            // Framed like the other settings lists, and kept as a table (frame and
+            // column headers) with one line inside when there is nothing to list.
+            className="min-w-[46rem] [&>*:last-child]:border-b-0"
+            rowKey={(repo) => repo.id}
+            actions={actions}
+            emptyMessage={<span className="text-sm">{tr.empty}</span>}
+            headerWhenEmpty
+            dense
+          />
+        </div>
       </div>
 
       <AddRepositoriesDialog

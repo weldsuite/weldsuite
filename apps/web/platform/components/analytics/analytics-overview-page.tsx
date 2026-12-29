@@ -15,15 +15,17 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { KpiRow, type KpiRowItem } from '@weldsuite/ui/components/kpi-row';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
-import { useAnalyticsOverview } from '@/hooks/queries/use-analytics-queries';
+import { useAnalyticsOverview, type AnalyticsFilters } from '@/hooks/queries/use-analytics-queries';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { AnalyticsBreakdownCard } from './analytics-breakdown-card';
 import {
   formatDay,
   formatDayRange,
   formatKpiValue,
   isEmptyValue,
+  namesTimeZone,
 } from './analytics-format';
 import { dimensionLabel, metricLabel } from './analytics-labels';
 import { AnalyticsSeriesCard } from './analytics-series-card';
@@ -52,9 +54,13 @@ export interface AnalyticsOverviewPageProps {
   icons?: Readonly<Record<string, ComponentType<{ className?: string }>>>;
   /** A line under a KPI's value, per metric id, after the change and the other currencies. */
   kpiHints?: Readonly<Record<string, ReactNode>>;
-  /** Draws a series its own way; return `undefined` for the standard line chart. */
+  /** Narrows every number, by the name the app's route reads (`{ ownerId }`). */
+  filters?: AnalyticsFilters;
+  /** The controls of `filters`, before the range picker. */
+  filterControls?: ReactNode;
+  /** Draws a series its own way; return `undefined` for the standard line chart, `null` to leave it out. */
   renderSeries?: (series: AnalyticsSeries, context: AnalyticsRenderContext) => ReactNode | undefined;
-  /** Draws a breakdown its own way; return `undefined` for the standard ranked bars. */
+  /** Draws a breakdown its own way; return `undefined` for the standard ranked bars, `null` to leave it out. */
   renderBreakdown?: (breakdown: AnalyticsBreakdown, context: AnalyticsRenderContext) => ReactNode | undefined;
 }
 
@@ -81,14 +87,18 @@ export function AnalyticsOverviewPage({
   title,
   icons,
   kpiHints,
+  filters,
+  filterControls,
   renderSeries,
   renderBreakdown,
 }: Readonly<AnalyticsOverviewPageProps>) {
   const { t } = useI18n();
   const { intlLocale: locale } = useDateLocale();
+  // Draws the amounts again once the person's number format is known.
+  useWorkspaceFormat();
   const ta = t.analytics;
   const { range, compare, setRange, setCompare } = useAnalyticsRangeState();
-  const { data, isPending, isFetching, refetch } = useAnalyticsOverview(apiPrefix, { range, compare });
+  const { data, isPending, isFetching, refetch } = useAnalyticsOverview(apiPrefix, { range, compare, filters });
 
   const presets = useMemo(
     () => ANALYTICS_RANGE_PRESETS.map((value) => ({ value, label: ta.ranges[value] })),
@@ -96,13 +106,16 @@ export function AnalyticsOverviewPage({
   );
 
   const controls = (
-    <AnalyticsRangePicker
-      value={range}
-      onValueChange={setRange}
-      presets={presets}
-      compare={compare}
-      onCompareChange={setCompare}
-    />
+    <>
+      {filterControls}
+      <AnalyticsRangePicker
+        value={range}
+        onValueChange={setRange}
+        presets={presets}
+        compare={compare}
+        onCompareChange={setCompare}
+      />
+    </>
   );
 
   const shell = (body: Partial<Parameters<typeof AnalyticsOverview>[0]>) => (
@@ -129,14 +142,13 @@ export function AnalyticsOverviewPage({
 
   const { range: answered } = data;
   const previous = answered.previous;
-  const rangeText = formatDayRange(locale, answered.from, answered.to);
-  const description = previous
-    ? fillTemplate(ta.descriptionCompare, {
-        range: rangeText,
-        previous: formatDayRange(locale, previous.from, previous.to),
-        timeZone: answered.timeZone,
-      })
-    : fillTemplate(ta.description, { range: rangeText, timeZone: answered.timeZone });
+  const days = formatDayRange(locale, answered.from, answered.to);
+  const rangeText = previous
+    ? fillTemplate(ta.rangeCompare, { range: days, previous: formatDayRange(locale, previous.from, previous.to) })
+    : days;
+  const description = namesTimeZone(answered.timeZone)
+    ? fillTemplate(ta.description, { range: rangeText, timeZone: answered.timeZone })
+    : rangeText;
 
   const asOf = <AsOfStamp asOf={data.asOf} onRefresh={() => void refetch()} refreshing={isFetching} />;
 
@@ -169,6 +181,7 @@ export function AnalyticsOverviewPage({
 
   const seriesCards = data.series.map((series) => {
     const custom = renderSeries?.(series, context(series.metric));
+    if (custom === null) return null;
     if (custom !== undefined) return <div key={`s:${series.metric}`}>{custom}</div>;
     const metric = metricFor(series.metric);
     return (
@@ -187,6 +200,7 @@ export function AnalyticsOverviewPage({
   const breakdownCards = data.breakdowns.map((breakdown) => {
     const key = `b:${breakdown.metric}:${breakdown.dimension}`;
     const custom = renderBreakdown?.(breakdown, context(breakdown.metric));
+    if (custom === null) return null;
     if (custom !== undefined) return <div key={key}>{custom}</div>;
     return (
       <AnalyticsBreakdownCard

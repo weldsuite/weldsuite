@@ -567,7 +567,13 @@
       "campaign_emails": "epistulae expeditionum",
       "sign_requests": "petitiones subscriptionum",
       "workflow_runs": "cursus fluxuum operis",
-      "form_responses": "responsa formularum"
+      "form_responses": "responsa formularum",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "\"{workspace}\" 80% {meter} sui hoc mense consumpsit",

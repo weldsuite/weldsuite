@@ -14,6 +14,7 @@
 //! TypeScript worker's; its tests run against this crate in the `docs`
 //! conformance suite (`rust/conformance/suites.json`).
 
+mod record_views;
 mod records;
 mod routes;
 mod versions;
@@ -84,6 +85,7 @@ where
                 .route_layer(gate.require([DOCS_CREATE]))
                 .layer(DefaultBodyLimit::max(CREATE_BODY_LIMIT)),
         )
+        .route("/records", post(record_views::resolve).route_layer(read()))
         .route("/{id}", get(routes::detail).route_layer(read()))
         .route("/{id}", patch(routes::update).route_layer(update()))
         .route(

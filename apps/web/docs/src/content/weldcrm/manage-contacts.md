@@ -19,10 +19,12 @@ Each opens a table of records. Click a row to open the record in a side panel wi
 ## Add a person
 
 1. On **People**, click **New person**.
-2. Fill in the fields in the **Add person** dialog. A person needs at least a first name, a last name or an email address.
+2. Fill in the fields in the **New person** dialog. A person needs at least a first name, a last name or an email address.
 3. Click **Create person**.
 
-{% figure src="/images/help/weldcrm-add-person.png" alt="Add person dialog filled in for Taylor Brooks with an email address, a direct phone number and the job title Head of Operations, with Create person at the bottom" caption="The Add person dialog, filled in for a new contact." /%}
+{% figure src="/images/help/weldcrm-add-person.png" alt="Add person dialog filled in for Taylor Brooks with an email address, a direct phone number and the job title Head of Operations, with Create person at the bottom" caption="The dialog, filled in for a new contact." /%}
+
+{% screenshot shows="the New person dialog filled in for a new contact" /%}
 
 If someone with the same email address is already in WeldCRM, the dialog says so and offers **Open existing person** instead of making a duplicate.
 
@@ -48,7 +50,7 @@ A new company starts with the status Prospect. To add people to it, open the com
 Each workspace can look up 100 Dutch companies a day. When that's used up, or a register can't be reached, fill in the details by hand.
 
 {% callout title="Which fields the dialogs show" %}
-The fields in **Add person** and **Add company** come from your object templates. An admin can change them in **Settings → Object Templates**, and add fields of your own in **Settings → Custom Fields**.
+The fields in **New person** and **Add company** come from your object templates. An admin can change them in **Settings → Object templates**, and add fields of your own in **Settings → Custom fields**.
 {% /callout %}
 
 ---
@@ -71,6 +73,10 @@ WeldCRM adds the people your team works with by itself, so nobody has to click *
 - **WeldMail**: people you email, and people who reply to an email you sent. Someone who only writes in is not added until you answer.
 - **WeldMeet**: people outside your workspace you invite to a WeldMeet meeting.
 - **WeldDesk**: customers an agent has replied to in WeldDesk.
+- **WeldSign**: people you send a document to sign. With a signing order, each signer is added when it is their turn. People who only get a copy are not added.
+- **WeldForms**: people who submit a form with their email address: a verified one, or the answer to the form's first email or contact question. A form with its own WeldCRM integration follows that integration instead.
+- **WeldCalendar**: people who book a time on a booking page. The guests they bring are not added.
+- **WeldPanel**: users of your product or website, once WeldPanel knows their email address. This source is off until an admin turns it on. Anonymous visitors and bots are never added.
 
 Colleagues, your own email domains and automated senders such as `noreply@` are never added. Turn on **Also add their company** to link each person to the company of their email domain (jan@acme.com goes to Acme, which is created if it isn't in WeldCRM yet). Free email addresses such as gmail.com never become a company.
 

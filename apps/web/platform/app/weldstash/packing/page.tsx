@@ -17,6 +17,7 @@ import {
 } from '@/hooks/queries/use-weldstash-queries';
 import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { CreateLabelsDialog } from '../shipping/components/create-labels-dialog';
 import { buildPickListColumns } from '../pick-lists/config/pick-list-columns';
 
@@ -42,6 +43,7 @@ function PackingPageContent() {
     return [...a, ...b];
   }, [completed.data, packed.data]);
 
+  const failed = [completed, packed].filter((query) => query.isError && !query.data);
   const columns = useMemo(() => buildPickListColumns(), []);
 
   const markShipped = async () => {
@@ -60,14 +62,28 @@ function PackingPageContent() {
     <PanelEntityList<WeldstashPickList>
       items={rows}
       isLoading={completed.isLoading || packed.isLoading}
+      // Half a list would hide work that is ready to pack or ship, so either failing first load says so.
+      error={failed.length > 0 ? failed[0]?.error : null}
+      onRetry={() => {
+        for (const query of failed) void query.refetch();
+      }}
       columns={[
         ...columns,
         {
           id: 'actions',
           header: '',
-          width: canCreateLabels ? 'w-[420px]' : 'w-[280px]',
+          // A second line of the row until the list has room for the buttons beside the columns.
+          width: canCreateLabels
+            ? 'order-last basis-full @[1200px]/list:order-none @[1200px]/list:w-[420px] @[1200px]/list:shrink-0 @[1200px]/list:basis-auto'
+            : 'order-last basis-full @[1060px]/list:order-none @[1060px]/list:w-[280px] @[1060px]/list:shrink-0 @[1060px]/list:basis-auto',
+          headerClassName: canCreateLabels ? 'hidden @[1200px]/list:block' : 'hidden @[1060px]/list:block',
           render: (row) => (
-            <div className="flex justify-end gap-2">
+            <div
+              className={cn(
+                'flex flex-wrap gap-2',
+                canCreateLabels ? '@[1200px]/list:justify-end' : '@[1060px]/list:justify-end',
+              )}
+            >
               {row.status === 'completed' ? (
                 <Button
                   size="sm"
@@ -75,7 +91,7 @@ function PackingPageContent() {
                   onClick={(e) => {
                     e.stopPropagation();
                     pack.mutate(row.id, {
-                      onSuccess: () => toast.success(t.packing.pack),
+                      onSuccess: () => toast.success(t.packing.toastPacked.replace('{number}', row.pickListNumber)),
                       onError: (err) => toast.error((err as Error).message),
                     });
                   }}
@@ -125,6 +141,7 @@ function PackingPageContent() {
       ]}
       onRowClick={(row) => openObjectPanel({ type: 'pick-list', id: row.id })}
       objectPanel={{ type: 'pick-list' }}
+      rowClassName={canCreateLabels ? 'flex-wrap @[1200px]/list:flex-nowrap' : 'flex-wrap @[1060px]/list:flex-nowrap'}
       emptyState={{
         icon: (
           <EmptyStateIllustration>

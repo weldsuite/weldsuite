@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import type { ObjectTemplate, ObjectTemplateEntityType } from '@weldsuite/app-api-client/schemas/object-templates';
 import { Button } from '@weldsuite/ui/components/button';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import {
   Table,
   TableBody,
@@ -64,11 +66,12 @@ export function ObjectTemplatesManager() {
   const [entityOpen, setEntityOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ObjectTemplate | null>(null);
+  const [deleting, setDeleting] = useState<ObjectTemplate | null>(null);
   const [search, setSearch] = useState('');
 
   // "All" shows every object type's templates at once (no entityType filter).
   const isAll = selectedEntity === ALL_ENTITY;
-  const { data: templates, isLoading } = useObjectTemplates(
+  const { data: templates, isLoading, isError, refetch } = useObjectTemplates(
     isAll ? undefined : (selectedEntity as ObjectTemplateEntityType),
   );
   const createMutation = useCreateObjectTemplate();
@@ -142,10 +145,12 @@ export function ObjectTemplatesManager() {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async () => {
+    if (!deleting) return;
     try {
-      await deleteMutation.mutateAsync(id);
+      await deleteMutation.mutateAsync(deleting.id);
       toast.success(tot.messages.deleted);
+      setDeleting(null);
     } catch {
       toast.error(tot.messages.deleteFailed);
     }
@@ -264,21 +269,21 @@ export function ObjectTemplatesManager() {
                 rows.map((tpl) => (
                   <TableRow key={tpl.id} className="group h-[50px]">
                     <TableCell>
-                      <div className="flex flex-col">
+                      <div className="flex max-w-[280px] flex-col">
                         <span className="text-sm font-medium flex items-center gap-1.5">
                           {isAll && (() => {
                             const Icon = getRegistration(tpl.entityType)?.icon;
-                            return Icon ? <Icon className="h-3.5 w-3.5 text-muted-foreground" /> : null;
+                            return Icon ? <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : null;
                           })()}
-                          {tpl.name}
+                          <span className="truncate" title={tpl.name}>{tpl.name}</span>
                         </span>
                         {tpl.description && (
-                          <span className="text-xs text-muted-foreground">{tpl.description}</span>
+                          <span className="truncate text-xs text-muted-foreground" title={tpl.description}>{tpl.description}</span>
                         )}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm font-mono text-muted-foreground">{tpl.slug}</span>
+                      <span className="block max-w-[180px] truncate font-mono text-sm text-muted-foreground" title={tpl.slug}>{tpl.slug}</span>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
@@ -317,7 +322,7 @@ export function ObjectTemplatesManager() {
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                              onClick={() => handleDelete(tpl.id)}
+                              onClick={() => setDeleting(tpl)}
                               className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400"
                             >
                               <Trash2 className="h-4 w-4 mr-0.5 text-red-500" />
@@ -329,7 +334,14 @@ export function ObjectTemplatesManager() {
                     </TableCell>
                   </TableRow>
                 ))}
-              {!isLoading && rows.length === 0 && (
+              {isError && !templates && (
+                <TableRow>
+                  <TableCell colSpan={4}>
+                    <ErrorState onRetry={() => void refetch()} className="border-0 bg-transparent" />
+                  </TableCell>
+                </TableRow>
+              )}
+              {templates && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
                     <p className="text-sm text-muted-foreground">
@@ -354,6 +366,18 @@ export function ObjectTemplatesManager() {
         onSubmit={handleSubmit}
         isPending={isPending}
         selectableEntity={isAll}
+      />
+
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title={tot.deleteDialog.title.replace('{name}', deleting?.name ?? '')}
+        description={tot.deleteDialog.description}
+        confirmLabel={tot.menu.delete}
+        variant="destructive"
+        onConfirm={handleDelete}
       />
     </div>
   );

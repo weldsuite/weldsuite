@@ -682,6 +682,7 @@ export const weldmeet = {
     unknown: 'Unknown',
   },
   historyPage: {
+    loadFailed: 'Your meetings could not be loaded',
     searchPlaceholder: 'Search meetings...',
     recorded: 'Recorded',
     noMeetings: 'No past meetings',
@@ -990,6 +991,7 @@ export const weldmeet = {
     appNotInstalled: 'App not installed',
   },
   upcomingPage: {
+    loadFailed: 'Your meetings could not be loaded',
     searchPlaceholder: 'Search meetings...',
     noMeetings: 'No upcoming meetings',
     noMeetingsHint: 'Schedule a meeting or start an instant call',

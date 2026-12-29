@@ -1,7 +1,6 @@
 
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, type ComponentProps, type ReactNode } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
-import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -34,7 +33,6 @@ import {
   Loader2,
   Paperclip,
   Upload,
-  Github,
   CircleDashed,
   SignalHigh,
   Tag,
@@ -51,7 +49,6 @@ import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import type { Task } from '@/hooks/use-crm-tasks';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { toast } from 'sonner';
-import { useLinkedRepos } from '@/hooks/queries/use-github-queries';
 import { getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { RepeatConfigMenu, repeatLabel, type RepeatFrequency, type RepeatUnit } from '@/components/tasks/repeat-config';
@@ -204,7 +201,8 @@ interface TaskDialogProps {
     assigneeIds?: string[];
     /** `null` = the user cleared the due date (`undefined` would be dropped by JSON and keep the stored one). */
     dueDate?: Date | null;
-    duration?: number;
+    /** `null` = no duration any more. */
+    duration?: number | null;
     linkedCompany?: { id: string; name: string } | null;
     linkedPerson?: { id: string; name: string } | null;
     /** The labels picked in the dialog; `[]` = none (the caller must send it, not skip it). */
@@ -466,7 +464,7 @@ function DetailRow({ icon: Icon, label, children, className, ...props }: Readonl
 
 /** A row's value when nothing is set: "None", "Never", "Unassigned". */
 function EmptyValue({ children }: Readonly<{ children: ReactNode }>) {
-  return <span className="truncate text-muted-foreground/70">{children}</span>;
+  return <span className="truncate text-muted-foreground">{children}</span>;
 }
 
 function StatusPopover({
@@ -1216,54 +1214,6 @@ function RepeatPopover({
   );
 }
 
-/** GitHub: "Also create on GitHub" checkbox (only when the project has outbound-capable linked repos). */
-function GithubCreateOption({
-  outboundRepos,
-  createOnGithub,
-  selectedRepoLinkId,
-  onCreateOnGithubChange,
-  onRepoLinkChange,
-}: Readonly<{
-  outboundRepos: Array<{ id: string; repoFullName: string }>;
-  createOnGithub: boolean;
-  selectedRepoLinkId: string | null;
-  onCreateOnGithubChange: (value: boolean) => void;
-  onRepoLinkChange: (id: string | null) => void;
-}>) {
-  const t = getTranslations('settings');
-  const github = t.integrations.github;
-  return (
-    <div className="flex items-center gap-1.5">
-      <Checkbox
-        id="create-on-github"
-        checked={createOnGithub}
-        onCheckedChange={(checked) => {
-          onCreateOnGithubChange(!!checked);
-          if (!checked) onRepoLinkChange(null);
-          else if (outboundRepos.length === 1) onRepoLinkChange(outboundRepos[0].id);
-        }}
-        className="h-3.5 w-3.5"
-      />
-      <label htmlFor="create-on-github" className="flex items-center gap-1 text-xs text-muted-foreground cursor-pointer select-none">
-        <Github className="h-3 w-3" />
-        {github.taskForm.alsoCreateOnGithub}
-      </label>
-      {createOnGithub && outboundRepos.length > 1 && (
-        <select
-          value={selectedRepoLinkId ?? ''}
-          onChange={(e) => onRepoLinkChange(e.target.value || null)}
-          className="h-6 text-xs border border-border rounded px-1 bg-background text-foreground ml-1"
-        >
-          <option value="">{github.taskForm.pickRepo}</option>
-          {outboundRepos.map((r) => (
-            <option key={r.id} value={r.id}>{r.repoFullName}</option>
-          ))}
-        </select>
-      )}
-    </div>
-  );
-}
-
 // Stable default so the record-search effect does not see a new array every render.
 const NO_PEOPLE: NonNullable<TaskDialogProps['availablePeople']> = [];
 
@@ -1325,9 +1275,6 @@ export function TaskDialog({
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [assigneePopoverOpen, setAssigneePopoverOpen] = useState(false);
   const [isSearchingRecords, setIsSearchingRecords] = useState(false);
-  // GitHub integration state
-  const [createOnGithub, setCreateOnGithub] = useState(false);
-  const [selectedGithubRepoLinkId, setSelectedGithubRepoLinkId] = useState<string | null>(null);
 
   const buttonContainerRef = useRef<HTMLDivElement>(null);
   const titleTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -1401,16 +1348,6 @@ export function TaskDialog({
     entityType: 'task',
     onError: (error) => toast.error(error),
   });
-
-  // GitHub: only fetch linked repos when we have a projectId (WeldFlow context) and creating a new task.
-  // We pass a sentinel value when disabled so the hook key doesn't conflict.
-  const { data: linkedReposResult } = useLinkedRepos(projectId && !editingTask ? projectId : undefined);
-  const allLinkedRepos = linkedReposResult?.data ?? [];
-  // Only show the checkbox for repos that can push outbound (outbound or bidirectional)
-  const outboundRepos = allLinkedRepos.filter(
-    (r) => r.projectId === projectId && (r.syncDirection === 'outbound' || r.syncDirection === 'bidirectional'),
-  );
-  const showGithubCheckbox = !!projectId && !editingTask && outboundRepos.length > 0;
 
   // Sync contentEditable div from description state
   const syncDescriptionToDiv = useCallback((md: string) => {
@@ -1599,8 +1536,6 @@ export function TaskDialog({
     setRepeatInterval(1);
     setRepeatUnit('days');
     setSelectedLabels([]);
-    setCreateOnGithub(false);
-    setSelectedGithubRepoLinkId(null);
     if (descriptionRef.current) descriptionRef.current.innerHTML = '';
   };
 
@@ -1650,6 +1585,7 @@ export function TaskDialog({
         ...common,
         description: finalDescription,
         dueDate: dueDate ?? null,
+        duration,
         labels: selectedLabels,
         repeat: common.repeat ?? null,
         assigneeIds: assigneeList,
@@ -1657,11 +1593,6 @@ export function TaskDialog({
         linkedPerson: linked.person,
       });
     } else {
-      // TODO (GitHub: task_mo35kz3u7abmh1uo): plumb `createOnGithub` and `githubRepoLinkId` through
-      // the task mutation payload once core-api task creation accepts these fields.
-      // When createOnGithub is true, the core-api should create a GitHub issue via the
-      // outbound sync trigger. See follow-up task filed: "GitHub: plumb `createOnGithub` through
-      // task mutation + trigger outbound sync".
       onSave({
         ...common,
         assigneeId: assigneeList[0] || undefined,
@@ -1709,6 +1640,7 @@ export function TaskDialog({
       <DialogContent
         className="sm:max-w-[760px] p-0 gap-0 overflow-hidden"
         showCloseButton={false}
+        confirmDiscard
         onOpenAutoFocus={(e) => {
           // Focus the task name field when the dialog opens.
           e.preventDefault();
@@ -1743,7 +1675,7 @@ export function TaskDialog({
                 }}
                 onKeyDown={(e) => handleKeyDown(e, true)}
                 placeholder={tCrm.taskDialog.placeholderTaskName}
-                className="w-full text-base font-medium border-none outline-none bg-transparent placeholder:text-gray-400 resize-none overflow-y-auto max-h-[200px] block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
+                className="w-full text-base font-medium border-none outline-none bg-transparent placeholder:text-muted-foreground resize-none overflow-y-auto max-h-[200px] block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
                 rows={1}
               />
             </div>
@@ -1778,7 +1710,7 @@ export function TaskDialog({
                   className="h-full w-full text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent overflow-y-auto max-h-[350px] min-h-[120px] leading-5 break-words whitespace-pre-wrap [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700 [&_img]:max-w-full [&_img]:max-h-[200px] [&_img]:rounded-md [&_img]:my-1 [&_img]:block [&_a]:text-primary [&_a]:underline"
                 />
                 {!description && (
-                  <span className="pointer-events-none absolute left-0 top-0 text-sm text-gray-400 leading-5">
+                  <span className="pointer-events-none absolute left-0 top-0 text-sm text-muted-foreground leading-5">
                     {tCrm.taskDialog.placeholderDescription}
                   </span>
                 )}
@@ -1890,18 +1822,6 @@ export function TaskDialog({
               >
                 {isUploading ? <Loader2 className="size-3.5 animate-spin text-muted-foreground" /> : <EmptyValue>{tCrm.taskDialog.addFiles}</EmptyValue>}
               </DetailRow>
-
-              {showGithubCheckbox && (
-                <div className="flex min-h-11 items-center border-b border-border px-4 py-2">
-                  <GithubCreateOption
-                    outboundRepos={outboundRepos}
-                    createOnGithub={createOnGithub}
-                    selectedRepoLinkId={selectedGithubRepoLinkId}
-                    onCreateOnGithubChange={setCreateOnGithub}
-                    onRepoLinkChange={setSelectedGithubRepoLinkId}
-                  />
-                </div>
-              )}
             </div>
 
             <div className="mt-auto flex h-12 items-center justify-end gap-3 border-t border-border px-4">

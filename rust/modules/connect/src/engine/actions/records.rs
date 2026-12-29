@@ -241,10 +241,8 @@ fn get<'v>(value: &'v Value, path: &[&str]) -> Value {
 
 // ── customer.ts ─────────────────────────────────────────────────────────────
 
-pub(super) async fn create_customer(
-    inputs: &Map<String, Value>,
-    ctx: &ActionCtx<'_>,
-) -> ActionResult {
+/// `customerFields(inputs)`.
+fn customer_fields(inputs: &Map<String, Value>) -> Result<Map<String, Value>, ActionError> {
     let name =
         text(inputs, "name").ok_or_else(|| ActionError::fatal("Customer name is required"))?;
     let email = text(inputs, "email");
@@ -255,12 +253,20 @@ pub(super) async fn create_customer(
             "Customer email \"{email}\" is not valid"
         )));
     }
-    let mut customer = Map::new();
-    customer.insert("name".into(), json!(name));
-    put(&mut customer, "email", email);
-    put(&mut customer, "phone", text(inputs, "phone"));
-    put(&mut customer, "website", text(inputs, "website"));
-    put(&mut customer, "notes", text(inputs, "notes"));
+    let mut fields = Map::new();
+    fields.insert("name".into(), json!(name));
+    put(&mut fields, "email", email);
+    for key in ["phone", "website", "notes", "status"] {
+        put(&mut fields, key, text(inputs, key));
+    }
+    Ok(fields)
+}
+
+pub(super) async fn create_customer(
+    inputs: &Map<String, Value>,
+    ctx: &ActionCtx<'_>,
+) -> ActionResult {
+    let customer = customer_fields(inputs)?;
     let mut body = Map::new();
     body.insert("workspaceId".into(), json!(ctx.info.workspace_id));
     body.insert("userId".into(), json!(ctx.info.user_id));
@@ -601,7 +607,7 @@ pub(super) async fn create_task(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>
     let project = get(&task, &["projectId"]);
     let url = match &project {
         Value::String(p) if !p.is_empty() => {
-            json!(format!("/weldflow/task/{}", js_string(Some(&id))))
+            json!(ctx.app_link(&format!("/weldflow/task/{}", js_string(Some(&id)))))
         }
         _ => Value::Null,
     };
@@ -613,4 +619,19 @@ pub(super) async fn create_task(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>
         "title": get(&task, &["title"]),
         "url": url,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_company_gets_the_status_of_the_step() {
+        let inputs = json!({ "name": "Acme", "email": "info@acme.test", "status": "prospect" });
+        let fields = customer_fields(inputs.as_object().expect("an object")).expect("valid");
+        assert_eq!(
+            Value::Object(fields),
+            json!({ "name": "Acme", "email": "info@acme.test", "status": "prospect" })
+        );
+    }
 }

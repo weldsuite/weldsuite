@@ -68,11 +68,13 @@
 mod ai_summaries;
 mod analysis_routes;
 mod annotations;
+mod bot_marks;
 mod cohorts;
 pub mod collector;
 mod comments;
 mod crm_links;
 mod crm_match;
+mod crm_person_usage;
 mod dashboards;
 mod definitions;
 mod domain;
@@ -142,8 +144,8 @@ use weldsuite_ports::{DynCache, DynRealtimePublisher, DynSystemMail, OutboundHtt
 
 pub use analysis_routes::{insights_router, metric_tree_values_router, usage_router};
 pub use collector::{
-    Bundles, BusSink, CacheRateLimiter, CacheSalt, CacheUsage, CollectorState, EventSink,
-    GeoDatabase, Limit, PanelBucketReplays, RateLimiter, RequestCollector, SaltSource,
+    AsnDatabase, Bundles, BusSink, CacheRateLimiter, CacheSalt, CacheUsage, CollectorState,
+    EventSink, GeoDatabase, Limit, PanelBucketReplays, RateLimiter, RequestCollector, SaltSource,
     ScriptBundle, UsageCounter,
 };
 pub use domain::plan_replay_tier;
@@ -272,6 +274,13 @@ where
             post(projects::rotate_token).route_layer(manage()),
         )
         .route("/{id}/install", get(projects::install).route_layer(read()))
+        // Visitors marked by hand: part of what the project collects.
+        .route(
+            "/{id}/bot-marks",
+            get(bot_marks::list)
+                .put(bot_marks::set)
+                .route_layer(manage()),
+        )
         // Secret keys sit under their project (`routes/keys`).
         .route(
             "/{id}/keys",

@@ -11,6 +11,7 @@ use base64::Engine;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
+use weldsuite_connect_domain::github_connections::installation_of_owner;
 use weldsuite_db::{Keyring, orm, utc_now};
 use weldsuite_ports::{HttpRequest, HttpResponse, OutboundHttp};
 use weldsuite_schema::tenant::{workflow_integrations as integrations, workspace_members};
@@ -272,6 +273,17 @@ async fn valid_token(
     kind: &str,
     id: Option<&str>,
 ) -> Result<String, ActionError> {
+    valid_token_for(ctx, kind, id, None).await
+}
+
+/// [`valid_token`]; for GitHub, that of the installation on `owner` when the
+/// workspace connected that organisation too, else the linked one's.
+async fn valid_token_for(
+    ctx: &ActionCtx<'_>,
+    kind: &str,
+    id: Option<&str>,
+    owner: Option<&str>,
+) -> Result<String, ActionError> {
     assert_owner_still_member(ctx).await?;
     let row = resolve_integration(ctx, kind, id).await?;
     let row_type = row.type_.clone();
@@ -305,6 +317,14 @@ async fn valid_token(
                 "Integration type \"{row_type}\" declares app_installation auth but has no token minter wired up"
             )));
         }
+        #[allow(clippy::cast_possible_truncation)]
+        let mut installation = installation as i64;
+        if let Some(owner) = owner {
+            installation = installation_of_owner(ctx.db, owner)
+                .await
+                .map_err(|e| ActionError::database(&e))?
+                .unwrap_or(installation);
+        }
         let http = ctx
             .deps
             .http
@@ -314,11 +334,10 @@ async fn valid_token(
             app_id: app_id.clone(),
             private_key: private_key.clone(),
         };
-        #[allow(clippy::cast_possible_truncation)]
         return weldsuite_connect_domain::github_app::installation_token(
             &http,
             &creds,
-            installation as i64,
+            installation,
             true,
         )
         .await
@@ -1467,7 +1486,13 @@ pub(super) async fn github_create_issue(
     if title.is_empty() {
         return Err(ActionError::fatal("GitHub issue title is required"));
     }
-    let token = valid_token(ctx, "github", integration_id(inputs).as_deref()).await?;
+    let token = valid_token_for(
+        ctx,
+        "github",
+        integration_id(inputs).as_deref(),
+        Some(&owner),
+    )
+    .await?;
     let mut body = json!({ "title": title });
     if let Some(text) = text_if(inputs.get("body")) {
         body["body"] = json!(text);
@@ -1516,7 +1541,13 @@ pub(super) async fn github_create_comment(
     if body.is_empty() {
         return Err(ActionError::fatal("GitHub comment body is required"));
     }
-    let token = valid_token(ctx, "github", integration_id(inputs).as_deref()).await?;
+    let token = valid_token_for(
+        ctx,
+        "github",
+        integration_id(inputs).as_deref(),
+        Some(&owner),
+    )
+    .await?;
     let response = send(
         ctx,
         github_request(

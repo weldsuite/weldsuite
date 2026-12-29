@@ -97,6 +97,8 @@ import {
 import type { TranslationsType } from '@/lib/i18n/types';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
 import { isHrefOffered, isRouteOffered } from '@/lib/edition-routes';
+import { isSettingsPathOffered } from '@/lib/personal-settings';
+import type { PersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { withCreateIntent } from '@/hooks/use-create-intent';
 import { menuPermissionAllows, type MenuPermission } from './menu-permission';
 import { MODULE_CONFIGS } from './module-sidebar-configs';
@@ -143,6 +145,7 @@ export interface InstalledAppRef {
   appCode: string;
   name: string;
   appType?: 'system' | 'user' | 'object';
+  icon?: string;
 }
 
 export interface SidebarPage {
@@ -266,7 +269,8 @@ export function pagesForModule(
 export function navigationCommandsForApps(
   apps: InstalledAppRef[],
   pagesForApp: (appCode: string) => SidebarPage[],
-  iconForApp: (appCode: string) => PaletteIcon,
+  /** The app's own logo, as the rail shows it. */
+  iconForApp: (app: InstalledAppRef) => PaletteIcon,
   canSee: CommandAccess['canSee'],
 ): PaletteCommand[] {
   const commands: PaletteCommand[] = [];
@@ -294,8 +298,7 @@ export function navigationCommandsForApps(
       group: 'navigation',
       showWhenEmpty: true,
       href: root,
-      // A hook-built sidebar's first page ("My tasks", "Overview") doesn't stand for the app.
-      icon: (!CUSTOM_SIDEBAR_PAGES[app.appCode] && rootPage?.icon) || iconForApp(app.appCode),
+      icon: iconForApp(app),
     });
 
     const seenPages = new Set<string>();
@@ -562,7 +565,7 @@ export function actionCommands(
 }
 
 /** WeldAgent, listed after the installed apps like on the rail (when the edition offers it). */
-export function agentNavigationCommands(t: TranslationsType): PaletteCommand[] {
+export function agentNavigationCommands(t: TranslationsType, icon: PaletteIcon = Bot): PaletteCommand[] {
   if (!isModuleOffered('agent')) return [];
   return [
     {
@@ -573,7 +576,7 @@ export function agentNavigationCommands(t: TranslationsType): PaletteCommand[] {
       group: 'navigation',
       showWhenEmpty: true,
       href: '/agents',
-      icon: Bot,
+      icon,
     },
   ];
 }
@@ -606,7 +609,7 @@ export function extraNavigationCommands(t: TranslationsType): PaletteCommand[] {
 export function settingsCommands(
   t: TranslationsType,
   installed: ReadonlySet<string>,
-  opts?: { includeDesktop?: boolean; canManageObjects?: boolean },
+  opts?: { includeDesktop?: boolean; canManageObjects?: boolean; personal?: PersonalWorkspace },
 ): PaletteCommand[] {
   const menu = t.settings.menu;
   const search = t.settings.search;
@@ -657,7 +660,7 @@ export function settingsCommands(
     },
     {
       id: 'settings-team',
-      title: menu.teamMembers,
+      title: opts?.personal?.isPersonal ? menu.members : menu.teamMembers,
       subtitle: settingsTitle,
       keywords: `${menu.teamMembers} ${search.teamMembers} invite members`,
       href: '/settings/team',
@@ -705,7 +708,7 @@ export function settingsCommands(
     },
     {
       id: 'settings-business',
-      title: menu.businessSettings,
+      title: opts?.personal?.isPersonal ? menu.workspaceDetails : menu.businessSettings,
       subtitle: settingsTitle,
       keywords: `${menu.businessSettings} ${search.businessSettings} company`,
       href: '/settings/business',
@@ -816,6 +819,7 @@ export function settingsCommands(
     { code: 'welddesk', title: search.helpdeskSettings, keywords: `${search.helpdeskSettings} ${search.configureHelpdesk}`, href: '/settings/apps/welddesk' },
     { code: 'welddrive', title: 'WeldDrive', keywords: 'welddrive drive files public links share externally password settings', href: '/settings/apps/welddrive' },
     { code: 'weldmail', title: 'WeldMail', keywords: `weldmail ${search.mailAccounts} ${search.manageMailAccounts} labels signatures`, href: '/settings/apps/weldmail' },
+    { code: 'weldmeet', title: 'WeldMeet', keywords: 'weldmeet meetings guests names blocked words settings', href: '/settings/apps/weldmeet' },
     { code: 'weldcommerce', title: 'WeldCommerce', keywords: 'weldcommerce commerce orders order numbers prefix currency settings', href: '/settings/apps/weldcommerce' },
     { code: 'weldstash', title: 'WeldStash', keywords: 'weldstash warehouse replenishment reorder forecast sales history import settings', href: '/settings/apps/weldstash' },
     { code: 'weldmerge', title: 'WeldMerge', keywords: 'weldmerge git providers repositories teams labels settings', href: '/settings/apps/weldmerge' },
@@ -846,9 +850,9 @@ export function settingsCommands(
     });
   }
 
-  // Edition flags (4.F3): only settings pages this deployment serves.
+  // Edition flags (4.F3): only settings pages this deployment serves. Private people find only their own.
   return links
-    .filter((link) => !link.href || isRouteOffered(link.href))
+    .filter((link) => !link.href || (isRouteOffered(link.href) && isSettingsPathOffered(link.href, opts?.personal)))
     .map((link) => ({
       ...link,
       group: 'settings' as const,

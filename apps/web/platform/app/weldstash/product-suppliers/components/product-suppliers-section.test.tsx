@@ -27,6 +27,7 @@ vi.mock('@/hooks/queries/use-purchasing-queries', () => ({
   useCreateProductSupplier: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashSupplier: () => ({}),
   useWeldstashSuppliers: () => ({ data: { data: [{ id: 'sup_9', name: 'Fresh Supplier' }] } }),
   useWeldstashProducts: () => ({ data: { data: [{ id: 'prod_9', name: 'Fresh Product', sku: null }] } }),
 }));

@@ -142,6 +142,7 @@ export const navigation = {
     },
     weldcrm: {
       myTasks: 'Mis tareas',
+      inbox: 'Bandeja de entrada',
       companies: 'Empresas',
       people: 'Personas',
       notes: 'Notas',
@@ -152,6 +153,7 @@ export const navigation = {
       overview: 'Resumen',
       campaigns: 'Campañas',
       accounts: 'Cuentas publicitarias',
+      analytics: 'Analítica',
     },
     weldcommerce: {
       overview: 'Resumen',
@@ -160,6 +162,7 @@ export const navigation = {
       orders: 'Pedidos',
       discounts: 'Descuentos',
       onlineStore: 'Tienda online',
+      analytics: 'Analítica',
     },
     weldstash: {
       overview: 'Resumen',
@@ -176,6 +179,7 @@ export const navigation = {
       analytics: 'Analítica',    },
     welddata: {
       findLeads: 'Buscar leads',
+      analytics: 'Analítica',
     },
     weldpass: {
       passwords: 'Contraseñas',
@@ -216,6 +220,8 @@ export const navigation = {
       frustration: 'Frustración',
       projects: 'Proyectos',
       lexicon: 'Léxico',
+      bots: 'Bots',
+      events: 'Eventos',
       live: 'En directo',
       settings: 'Configuración',
       groups: {
@@ -238,12 +244,18 @@ export const navigation = {
       releases: 'Versiones',
       security: 'Seguridad',
       settings: 'Configuración',
+      analytics: 'Analítica',
     },
     weldphotos: {
       photos: 'Fotos',
       albums: 'Álbumes',
       favorites: 'Favoritos',
       trash: 'Papelera',
+    },
+    weldvpn: {
+      mine: 'Mi conexión',
+      offices: 'Oficinas',
+      devices: 'Dispositivos',
     },
     weldslides: {
       presentations: 'Presentaciones',
@@ -289,6 +301,7 @@ export const navigation = {
       payrollEmployees: 'Empleados en nómina',
       filings: 'Presentaciones',
       payrollSettings: 'Configuración de la nómina',
+      analytics: 'Analítica',
       groups: {
         myHr: 'Mis RR. HH.',
         team: 'Equipo',
@@ -300,7 +313,7 @@ export const navigation = {
     weldhost: {
       myDomains: 'Mis dominios',
       registerDomain: 'Registrar dominio',
-      externalDomains: 'Dominios externos',
+      externalDomains: 'Añadir dominio externo',
     },
     weldconnect: {
       overview: 'Resumen',
@@ -346,11 +359,22 @@ export const navigation = {
       upcoming: 'Próximas',
       history: 'Historial',
       people: 'Personas',
+      analytics: 'Analítica',
+    },
+    weldcalendar: {
+      analytics: 'Analítica',
+    },
+    weldknow: {
+      analytics: 'Analítica',
+    },
+    weldchat: {
+      analytics: 'Analítica',
     },
     weldcall: {
       newCall: 'Nueva llamada',
       history: 'Historial',
       people: 'Personas',
+      analytics: 'Analítica',
     },
     welddrive: {
       myDrive: 'Mi Drive',
@@ -437,6 +461,40 @@ export const navigation = {
     },
   },
   appstore: {
+    // The one-line descriptions on the app cards, by app code. English is the store catalog's.
+    descriptions: {
+      weldcrm: 'Guarda tus clientes, contactos y negocios en un solo lugar, con cada correo, llamada y reunión a su lado.',
+      welddesk: 'Responde a los correos y chats de tus clientes desde una bandeja compartida y ofréceles un centro de ayuda con respuestas.',
+      weldmail: 'El correo de tu equipo en una sola bandeja, junto a los clientes, negocios y tickets de los que trata cada mensaje.',
+      weldflow: 'Planifica proyectos con tareas, sprints y tableros, y mira quién trabaja en qué y para cuándo.',
+      weldconnect: 'Automatiza el trabajo que repites una y otra vez conectando tus aplicaciones, para que cada paso inicie el siguiente.',
+      weldhost: 'Compra y gestiona tus dominios, configura registros DNS y reenvía direcciones de correo, todo desde tu espacio de trabajo.',
+      welddrive: 'Todos los archivos que tu equipo sube en WeldSuite, juntos en carpetas que puedes buscar y compartir.',
+      weldknow: 'Escribe cómo trabaja tu equipo en páginas que puedes anidar, enlazar y buscar, para que todos encuentren respuestas rápido.',
+      weldchat: 'Habla con tu equipo en canales, mensajes directos e hilos, e inicia una llamada rápida cuando sea más fácil.',
+      weldcalendar: 'Consulta tus reuniones, plazos y trabajo planificado en un solo calendario y deja que otros reserven tiempo contigo.',
+      weldmeet: 'Haz videollamadas en tu navegador y recibe después una grabación, una transcripción y un breve resumen.',
+      weldcommerce: 'Mantén un solo catálogo de productos y una sola lista de pedidos para tu tienda online y todos los demás lugares donde vendes.',
+      weldads: 'Crea campañas publicitarias, fija su presupuesto y ponlas en pausa o en marcha, con todas tus cuentas publicitarias en una lista.',
+      weldbooks: 'Lleva tu contabilidad en un solo lugar: envía facturas, paga las de compra, concilia pagos bancarios y presenta el IVA.',
+      weldcall: 'Haz y recibe llamadas de empresa en tu navegador y encuentra cada llamada en el cliente al que pertenece.',
+      social: 'Planifica tus publicaciones en redes sociales en un solo calendario y publícalas en todas tus cuentas en el momento adecuado.',
+      weldpass: 'Comparte contraseñas de forma segura con tu equipo y mantén los secretos de tus aplicaciones cifrados y sincronizados con tu alojamiento.',
+      weldsheets: 'Trabajad juntos en hojas de cálculo, con las fórmulas y el formato que ya conoces de Excel.',
+      welddocs: 'Escribid documentos juntos en tiempo real, con tablas, imágenes y números de página, y abre tus archivos de Word.',
+      weldslides: 'Crea presentaciones con temas y animaciones, presenta con notas del orador y abre archivos de PowerPoint.',
+      weldsign: 'Envía documentos para firmarlos en línea y recíbelos firmados, con un registro de cada paso del camino.',
+      weldpanel: 'Mira cómo usa la gente tu web o aplicación, dónde abandona y en qué hace clic, con repeticiones de sesiones.',
+      weldinsights: 'Un panel con las cifras principales de cada aplicación de WeldSuite que usas, junto al periodo anterior.',
+      weldboard: 'Esboza ideas en grupo en una pizarra online con notas adhesivas, formas y plantillas listas para usar.',
+      weldphotos: 'Guarda tus fotos y vídeos juntos por fecha y comparte álbumes con las personas de tu espacio de trabajo.',
+      weldvpn: 'Accede a la red de tu oficina desde casa o de viaje, en tus propios ordenadores.',
+      weldmerge: 'Sigue los pull requests y las incidencias de todos tus proveedores de Git en una sola bandeja, junto a tu propio gestor.',
+      weldhr: 'Lleva el control de tus empleados, sus turnos y sus ausencias, y da a cada uno su propia página Mi RR. HH.',
+      weldreach: 'Envía campañas de correo en frío a nuevos prospectos y gestionad todas las respuestas juntos. Disponible bajo solicitud.',
+      weldforms: 'Crea formularios y encuestas, compártelos con un enlace o en tu web y envía las respuestas a tu CRM.',
+      weldagent: 'Configura agentes de IA que trabajan por ti en todo tu espacio de trabajo y pregúntales lo que quieras desde cualquier página.',
+    },
     title: 'App Store',
     categories: 'Categorías',
     categoryCustomers: 'Clientes',
@@ -509,5 +567,7 @@ export const navigation = {
     clearFilters: 'Borrar filtros',
     status: 'Estado',
     notInstalled: 'No instalada',
+    versionLabel: 'Versión {version}',
+    assignFailed: '{name} está instalada, pero no se pudo asignar a todos los miembros. Puedes dar acceso en Ajustes, Equipo.',
   },
 };

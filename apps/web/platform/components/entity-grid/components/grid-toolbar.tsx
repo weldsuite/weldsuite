@@ -45,9 +45,10 @@ import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
 import { useGridContext } from '../context';
-import type { GridColumnDef, GridFilter } from '../types';
+import type { GridColumnDef, GridExportView, GridFilter } from '../types';
 import {
   coerceFilterValue,
+  filterGridRows,
   filterValueList,
   getFilterOperators,
   isSelectFilterColumn,
@@ -58,8 +59,8 @@ import {
 interface GridToolbarProps {
   onCreateEntity?: () => void;
   onImport?: () => void;
-  onExportCSV?: () => Promise<void>;
-  onExportExcel?: () => Promise<void>;
+  onExportCSV?: (view: GridExportView<unknown>) => Promise<void>;
+  onExportExcel?: (view: GridExportView<unknown>) => Promise<void>;
   createButtonLabel?: string;
   isExporting?: boolean;
   searchValue?: string;
@@ -106,11 +107,20 @@ export function GridToolbar({
   // sibling buttons + let the search field expand to the full row on mobile.
   const [searchOpen, setSearchOpen] = useState(!!searchValue);
 
+  const exportView = (): GridExportView<unknown> => ({
+    columns: visibleColumns,
+    filterRows: (rows) => filterGridRows(rows, filters, columns),
+    // A filter still being built (no value yet) lets every row through: it does not count.
+    filterFields: filters
+      .filter((f) => f.operator && (!operatorNeedsValue(f.operator) || filterValueList(f.value).length > 0))
+      .map((f) => f.field),
+  });
+
   const handleExportCSV = async () => {
     if (onExportCSV) {
       setIsExporting(true);
       try {
-        await onExportCSV();
+        await onExportCSV(exportView());
       } finally {
         setIsExporting(false);
       }
@@ -121,7 +131,7 @@ export function GridToolbar({
     if (onExportExcel) {
       setIsExporting(true);
       try {
-        await onExportExcel();
+        await onExportExcel(exportView());
       } finally {
         setIsExporting(false);
       }
@@ -204,7 +214,8 @@ export function GridToolbar({
           {!hideFilter && (
             <GridFilterPills
               filters={filters}
-              columns={visibleColumns}
+              columns={columns}
+              addableColumns={visibleColumns}
               onFiltersChange={setFilters}
               maxFilters={5}
             />
@@ -243,10 +254,9 @@ export function GridToolbar({
                       setColumns(columns.map(c => ({ ...c, visible: true })));
                       toast.success(t('sweep.entities.allFieldsShown'));
                     }}
-                    className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
                   >
-                    <Trash2 className="h-4 w-4 text-red-600" />
-                    {t('sweep.entities.clearAll')}
+                    <Eye className="h-4 w-4" />
+                    {t('sweep.entities.showAllFields')}
                   </DropdownMenuItem>
                 </>
               )}
@@ -364,11 +374,15 @@ function getOperatorLabels(
 function GridFilterPills<TEntity>({
   filters,
   columns,
+  addableColumns,
   onFiltersChange,
   maxFilters = 5,
 }: Readonly<{
   filters: GridFilter[];
+  /** Every column: a filter keeps its name and options when its column is hidden. */
   columns: GridColumnDef<TEntity>[];
+  /** The columns a new filter can be on. */
+  addableColumns: GridColumnDef<TEntity>[];
   onFiltersChange: (filters: GridFilter[]) => void;
   maxFilters?: number;
 }>) {
@@ -648,7 +662,7 @@ function GridFilterPills<TEntity>({
           className="w-56 max-h-[300px] overflow-y-auto p-1 data-[state=closed]:!animate-none data-[state=closed]:!duration-0"
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
-          {columns
+          {addableColumns
             .filter((col) => !col.isEnrichField)
             .map((col) => (
               <FilterMenuItem key={col.id} onClick={() => addFilter(col.id)}>

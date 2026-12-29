@@ -19,12 +19,14 @@ test.describe('WeldMail · inbox interactions', () => {
   test('Compose button is visible and labelled', async ({ page }) => {
     await page.goto('/weldmail/inbox');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
+    // The old address goes on to a mailbox's inbox, or to setup without one.
+    await page.waitForURL(/\/weldmail\/(setup|[^/]+\/inbox)/);
 
     // The inline compose button is rendered inside the email-list panel.
     // It may be absent when the workspace has no mail account (redirected to
     // /weldmail/setup) — handle both cases gracefully.
     const url = page.url();
-    if (/\/weldmail\/setup/.test(url) || /\/weldmail\/inbox/.test(url) === false) {
+    if (/\/weldmail\/setup/.test(url)) {
       // Workspace has no mail account — setup page shown instead.
       await expect(page.getByRole('button', { name: /connect outlook/i })).toBeVisible({
         timeout: 10_000,
@@ -46,6 +48,8 @@ test.describe('WeldMail · inbox interactions', () => {
   test('Search input is present in the inbox', async ({ page }) => {
     await page.goto('/weldmail/inbox');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
+    // The old address goes on to a mailbox's inbox, or to setup without one.
+    await page.waitForURL(/\/weldmail\/(setup|[^/]+\/inbox)/);
 
     const url = page.url();
     if (/\/weldmail\/setup/.test(url)) {
@@ -114,20 +118,6 @@ test.describe('WeldMail · inbox compose route', () => {
     // Compose surface should be visible.
     await expect(page).toHaveURL(/\/weldmail\/inbox\/compose/);
   });
-});
-
-// ---------------------------------------------------------------------------
-// AI feature views
-// ---------------------------------------------------------------------------
-
-test.describe('WeldMail · AI features', () => {
-  for (const ai of ['smart-reply', 'summary'] as const) {
-    test(`/weldmail/ai/${ai} renders`, async ({ page }) => {
-      await page.goto(`/weldmail/ai/${ai}`);
-      await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
-      await expect(page).toHaveURL(new RegExp(`/weldmail/ai/${ai}`));
-    });
-  }
 });
 
 // ---------------------------------------------------------------------------

@@ -43,6 +43,11 @@ pub struct Model {
     #[sea_orm(column_type = "String(StringLen::N(30))")]
     #[serde(rename = "epicId", skip_serializing_if = "Option::is_none")]
     pub epic_id: Option<String>,
+    /// The release this item ships in, its fix version (`project_releases`).
+    /// At most one. Left out of answers while null.
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "releaseId", skip_serializing_if = "Option::is_none")]
+    pub release_id: Option<String>,
     #[sea_orm(column_type = "String(StringLen::N(255))")]
     #[serde(rename = "stageId")]
     pub stage_id: Option<String>,
@@ -305,6 +310,17 @@ pub const DDL: Table = Table {
             name: "tasks_deliverable_idx",
             columns: &[IndexColumn {
                 expression: "deliverable_id",
+                is_expression: false,
+                asc: true,
+            }],
+            unique: false,
+            method: "btree",
+            filter: None,
+        },
+        Index {
+            name: "tasks_release_idx",
+            columns: &[IndexColumn {
+                expression: "release_id",
                 is_expression: false,
                 asc: true,
             }],

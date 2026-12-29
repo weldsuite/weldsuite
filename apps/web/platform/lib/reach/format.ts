@@ -1,10 +1,12 @@
 /**
- * Number, money and date formatting for WeldReach screens, in the UI language.
+ * Number, money and date formatting for WeldReach screens, in the UI language
+ * (dates and times by the user's own format preferences).
  */
 
 import { useMemo } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { localeConfig } from '@/lib/i18n/locales';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 
 export interface ReachFormat {
   locale: string;
@@ -72,5 +74,6 @@ export function createReachFormat(locale: string): ReachFormat {
 export function useReachFormat(): ReachFormat {
   const { language } = useI18n();
   const locale = localeConfig[language]?.intlLocale ?? 'en-US';
-  return useMemo(() => createReachFormat(locale), [locale]);
+  const { date, dateTime } = usePreferredDateTime();
+  return useMemo(() => ({ ...createReachFormat(locale), date, dateTime }), [locale, date, dateTime]);
 }

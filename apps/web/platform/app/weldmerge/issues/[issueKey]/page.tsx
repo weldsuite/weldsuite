@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { MergeRecordSkeleton } from '@/app/weldmerge/skeletons';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
@@ -16,6 +15,8 @@ import {
   useMergeIssue,
   useUpdateMergeIssue,
 } from '@/hooks/queries/use-weldmerge-queries';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { RecordLoadError } from '@/components/shared/record-load-error';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useParams, useRouter } from '@/lib/router';
 import { IssueComments } from '../../components/issue-comments';
@@ -64,6 +65,11 @@ export default function WeldMergeIssuePage() {
   const remove = useDeleteMergeIssue();
 
   const issue = query.data;
+  useBreadcrumbs([
+    { label: tm.breadcrumb.home, href: '/weldmerge' },
+    { label: tm.issues.title, href: '/weldmerge/issues' },
+    { label: issue?.key ?? issueKey },
+  ]);
   const creatorName = useMemberName(issue?.creatorUserId);
 
   const [title, setTitle] = useState('');
@@ -79,7 +85,7 @@ export default function WeldMergeIssuePage() {
 
   if (query.isLoading) return <MergeRecordSkeleton />;
   if (query.isError || !issue) {
-    return <ErrorState message={tm.issues.notFound} retryLabel={tm.retry} onRetry={() => void query.refetch()} />;
+    return <RecordLoadError error={query.error} notFound={tm.issues.notFound} backHref="/weldmerge/issues" backLabel={ti.backToIssues} onRetry={() => void query.refetch()} />;
   }
 
   const save = (input: Parameters<typeof update.mutate>[0]['input']) =>
@@ -141,7 +147,9 @@ export default function WeldMergeIssuePage() {
                 if (event.key === 'Escape') setTitle(issue.title);
               }}
               aria-label={ti.titleLabel}
-              className="h-auto border-transparent bg-transparent px-1 text-2xl font-semibold shadow-none hover:border-input md:text-2xl"
+              // As wide as the title, up to the room the page has.
+              size={Math.max(24, title.length + 2)}
+              className="h-auto w-auto max-w-full border-transparent bg-transparent px-1 text-2xl font-semibold shadow-none hover:border-input md:text-2xl"
             />
           ) : (
             issue.title

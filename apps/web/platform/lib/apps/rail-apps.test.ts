@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { InstalledApp } from '@/lib/api/apps';
-import { WELDAGENT_RAIL_CODE, orderRailApps, railAppHref, rememberRailAppCodes, withAgentRailApp } from './rail-apps';
+import { WELDAGENT_RAIL_CODE, orderRailApps, railAppHref, railIconInactiveClass, rememberRailAppCodes, withAgentRailApp } from './rail-apps';
 
 function installed(appCode: string, displayOrder: number): InstalledApp {
   return {
@@ -14,6 +14,15 @@ function installed(appCode: string, displayOrder: number): InstalledApp {
     appType: 'system',
   };
 }
+
+describe('railIconInactiveClass', () => {
+  it('turns the logos into one silhouette in dark mode, but not a WeldApp its own image', () => {
+    expect(railIconInactiveClass('system')).toContain('dark:invert');
+    expect(railIconInactiveClass()).toContain('dark:invert');
+    expect(railIconInactiveClass('user')).not.toContain('dark:invert');
+    expect(railIconInactiveClass('user')).toContain('grayscale');
+  });
+});
 
 describe('railAppHref', () => {
   it('sends WeldAgent to /agents', () => {

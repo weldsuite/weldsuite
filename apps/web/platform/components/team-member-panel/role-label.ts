@@ -18,3 +18,23 @@ export function getRoleLabel(role: string): string {
       return role.startsWith('role_') ? 'Custom role' : 'Member';
   }
 }
+
+const SYSTEM_TIERS = ['OWNER', 'ADMIN', 'MEMBER', 'VIEWER'];
+
+/**
+ * The role a member has, as the role picker knows it: the tier (`ADMIN`) for a
+ * system role, the row's id for a custom one. A member can carry the id of a
+ * system role too (someone invited as Admin does), which is the tier, not a
+ * custom role.
+ */
+export function memberRoleValue(
+  member: Readonly<{ role?: string; roleId?: string | null }> | null | undefined,
+  workspaceRoles: ReadonlyArray<Readonly<{ id: string; name: string; isSystemRole: boolean }>>,
+): string {
+  const tier = member?.role || 'MEMBER';
+  if (!member?.roleId) return tier;
+  const role = workspaceRoles.find((candidate) => candidate.id === member.roleId);
+  if (!role?.isSystemRole) return member.roleId;
+  const name = role.name.toUpperCase();
+  return SYSTEM_TIERS.includes(name) ? name : tier;
+}

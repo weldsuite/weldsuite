@@ -11,7 +11,7 @@
  * which hand-rolled its own fixed positioning, expand animation, tab strip
  * and chat layout and therefore drifted visually from every other panel.
  *
- * Tabs: Details · DNS · Nameservers · Settings · History. The DNS tab is the
+ * Tabs: Details · DNS · Forwarding · Nameservers · Settings · History. The DNS tab is the
  * real thing — create / edit / delete records at the DNS host via
  * `/api/dns-records` (see `domain-dns-tab.tsx`).
  */
@@ -66,16 +66,19 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
+import { DomainCertificates } from '@/app/weldhost/components/domain-certificates';
+import { hasValidCertificate } from '@/app/weldhost/lib/certificates';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import {
   isExternalDomainRegistrar,
-  publicDomainRegistrar,
   type Domain,
 } from '@weldsuite/core-api-client/schemas/domains';
 import {
   useDnsRecords,
   useDnsZones,
   useDomain,
+  useDomainForwardingAvailable,
+  useDomainCertificates,
   useRefreshZoneStatus,
   useToggleAutoRenew,
 } from '@/hooks/queries/use-host-queries';
@@ -84,9 +87,19 @@ import { DomainVerificationCard } from './domain-verification-card';
 import { getDomainTabs, type DomainTab } from './domain-tabs';
 import { useDeleteDomain } from './use-domain-data';
 import { usePreviewHelpDocsUiState } from '@/app/preview/help-docs/preview-help-docs-context';
+import { DomainForwards } from '@/app/weldhost/components/domain-forwards';
 import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
 import { UsedByWeldReachBadge } from '@/app/weldhost/components/used-by-weldreach-badge';
 import { canRenewDomain } from '@/app/weldhost/lib/domain-renewal';
+import {
+  daysUntilExpiry,
+  expiredLabel,
+  isDomainExpired,
+  registrarInSentence,
+  registrarLabel,
+  zoneStatusLabel,
+} from '@/app/weldhost/lib/domain-text';
+import { DomainExpiryNotice } from '@/app/weldhost/components/domain-expiry-notice';
 import { isManagedDnsZone } from '@/app/weldhost/lib/dns-zone';
 import { hostErrorMessage } from '@/app/weldhost/lib/weldreach';
 
@@ -124,13 +137,6 @@ async function copyToClipboard(text: string, td: DomainDetailTranslations): Prom
   } catch {
     toast.error(td.copyFailed);
   }
-}
-
-function daysUntil(value: string | null | undefined): number | null {
-  if (!value) return null;
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
-  return Math.floor((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 }
 
 // ─── Header ────────────────────────────────────────────────────────────────
@@ -324,7 +330,9 @@ function DomainDetailsTab({
   zoneProvider?: string | null;
   td: DomainDetailTranslations;
 }>) {
-  const days = daysUntil(domain.expiresAt);
+  const days = daysUntilExpiry(domain.expiresAt);
+  const { t } = useI18n();
+  const expired = isDomainExpired({ expiresAt: domain.expiresAt });
   const statusLabel = useDomainStatusLabel(domain.status);
   return (
     <div className="p-4 space-y-1">
@@ -355,7 +363,7 @@ function DomainDetailsTab({
       <PropertyRow
         icon={Building2}
         label={td.registrar}
-        value={publicDomainRegistrar(domain.registrar)}
+        value={registrarLabel(domain.registrar, t.host)}
         readOnly
       />
       <PropertyRow
@@ -375,13 +383,13 @@ function DomainDetailsTab({
         renderValue={(value) => (
           <span className="flex flex-wrap items-center gap-2">
             <span className="tabular-nums text-foreground">{value}</span>
-            {days !== null && days < 0 && (
+            {days !== null && expired && (
               <span className={cn(PILL, 'gap-1 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950')}>
                 <AlertTriangle className="h-3 w-3" />
-                {td.expiredDaysAgo.replace('{days}', String(Math.abs(days)))}
+                {expiredLabel(days, t.host)}
               </span>
             )}
-            {days !== null && days >= 0 && days < 30 && (
+            {days !== null && !expired && days < 30 && (
               <span className={cn(PILL, 'gap-1 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950')}>
                 <Clock className="h-3 w-3" />
                 {td.daysLeft.replace('{days}', String(days))}
@@ -403,9 +411,8 @@ function DomainDetailsTab({
         <PropertyRow
           icon={Server}
           label={td.zone}
-          value={zoneStatus}
+          value={zoneStatusLabel(zoneStatus, t.host)}
           readOnly
-          renderValue={(value) => <span className="capitalize text-foreground">{value}</span>}
         />
       )}
       {zoneProvider && (
@@ -453,6 +460,7 @@ function DomainNameserversTab({
   zoneStatus?: string | null;
   td: DomainDetailTranslations;
 }>) {
+  const { t } = useI18n();
   const isExternal = isExternalDomainRegistrar(domain.registrar);
   const fullDomain = domain.fullDomain || `${domain.name}.${domain.tld}`;
 
@@ -478,13 +486,13 @@ function DomainNameserversTab({
         <p className="mt-1 text-sm text-muted-foreground">
           {isExternal
             ? td.nameserversExternal
-                .replace('{registrar}', domain.registrar || '')
+                .replace('{registrar}', registrarInSentence(domain.registrar, t.host))
                 .replace('{domain}', fullDomain)
             : td.nameserversAuthoritative}
         </p>
         {zoneStatus && (
           <p className="mt-2 text-xs text-muted-foreground">
-            {td.zoneStatus} <span className="font-medium capitalize">{zoneStatus}</span>
+            {td.zoneStatus} <span className="font-medium">{zoneStatusLabel(zoneStatus, t.host)}</span>
             {zoneStatus === 'pending' && ` ${td.zonePending}`}
           </p>
         )}
@@ -524,14 +532,18 @@ function DomainNameserversTab({
 function DomainSettingsTab({
   domain,
   canUpdate,
+  onRenew,
   td,
 }: Readonly<{
   domain: Domain;
   canUpdate: boolean;
+  /** Left out when the domain cannot be renewed here. */
+  onRenew?: () => void;
   td: DomainDetailTranslations;
 }>) {
   const [autoRenew, setAutoRenew] = useState(!!domain.autoRenew);
   const toggleAutoRenew = useToggleAutoRenew();
+  const { data: certificates } = useDomainCertificates(domain.id);
   const isExternal = isExternalDomainRegistrar(domain.registrar);
 
   // Server state wins whenever the record refetches (e.g. after a failed
@@ -573,25 +585,13 @@ function DomainSettingsTab({
         />
       </div>
 
-      {!isExternal && !autoRenew && domain.expiresAt && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/40">
-          <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
-            {td.autoRenewalDisabledTitle}
-          </p>
-          <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
-            {td.autoRenewalDisabledDescription.replace(
-              '{date}',
-              formatDate(domain.expiresAt) ?? '',
-            )}
-          </p>
-        </div>
-      )}
+      {!isExternal && <DomainExpiryNotice domain={domain} autoRenew={autoRenew} onRenew={onRenew} />}
 
       {/* Registry-managed flags. Read-only here: they're changed through the
           registrar flows (SSL provisioning, privacy add-on, transfer unlock),
           not by flipping a switch in this panel. */}
       <div className="space-y-1 pt-1">
-        <FlagRow icon={ShieldCheck} label={td.ssl} enabled={!!domain.sslEnabled} td={td} />
+        <FlagRow icon={ShieldCheck} label={td.ssl} enabled={hasValidCertificate(certificates)} td={td} />
         <FlagRow
           icon={Mail}
           label={td.emailForwarding}
@@ -692,6 +692,8 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
   // Only poll the DNS host for domains that actually have a zone there.
   useRefreshZoneStatus(id, zoneIsManageable);
 
+  const forwardingAvailable = useDomainForwardingAvailable();
+
   const recordsQuery = useDnsRecords(id, !!zone);
   const records = useMemo(() => recordsQuery.data?.data?.records ?? [], [recordsQuery.data]);
 
@@ -728,12 +730,14 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
       getDomainTabs({
         details: td.details,
         dns: td.dnsRecords,
+        forwarding: forwardingAvailable ? t.host.domainForwards.tab : undefined,
+        certificates: td.certificates.tab,
         nameservers: td.nameservers,
         settings: td.settings,
         history: td.historyTab,
         dnsCount: records.length || undefined,
       }),
-    [td, records.length],
+    [td, t.host.domainForwards.tab, forwardingAvailable, records.length],
   );
 
   // DNS is the primary management surface for a domain — open there unless
@@ -840,6 +844,16 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
             initialShowAddRecord={previewUi?.initialShowAddRecord}
           />
         )}
+        {domain && activeTab === 'forwarding' && (
+          <div className="p-4">
+            <DomainForwards domainId={domain.id} domainName={fullDomain} hasZone={zoneIsManageable} />
+          </div>
+        )}
+        {domain && activeTab === 'certificates' && (
+          <div className="p-4">
+            <DomainCertificates domainId={domain.id} />
+          </div>
+        )}
         {domain && activeTab === 'nameservers' && (
           <DomainNameserversTab
             domain={domain}
@@ -849,7 +863,12 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
           />
         )}
         {domain && activeTab === 'settings' && (
-          <DomainSettingsTab domain={domain} canUpdate={canUpdateDomain} td={td} />
+          <DomainSettingsTab
+            domain={domain}
+            canUpdate={canUpdateDomain}
+            onRenew={canRenew ? () => setRenewOpen(true) : undefined}
+            td={td}
+          />
         )}
         {domain && activeTab === 'history' && (
           <EntityAuditPanel entityType="domain" entityId={domain.id} />

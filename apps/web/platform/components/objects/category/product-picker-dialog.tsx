@@ -21,6 +21,7 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { shiftClickLabel, withRangeSelected } from '@/lib/range-selection';
 import { useWeldstashProducts } from '@/hooks/queries/use-weldstash-queries';
+import { ProductThumbnail } from '@/components/objects/product/product-thumbnail';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { plural } from '@/lib/i18n/plural';
 import { cn } from '@/lib/utils';
@@ -131,19 +132,7 @@ export function ProductPickerDialog({
                     onCheckedChange={() => toggle(p.id)}
                     {...checkboxProps(p.id)}
                   />
-                  {p.featuredImageUrl ? (
-                    // Up to 50 rows in a scroll box: load the thumbnails as they scroll into view.
-                    <img
-                      src={p.featuredImageUrl}
-                      alt=""
-                      width={32}
-                      height={32}
-                      loading="lazy"
-                      className="h-8 w-8 shrink-0 rounded object-cover bg-muted"
-                    />
-                  ) : (
-                    <span className="h-8 w-8 shrink-0 rounded bg-muted" aria-hidden="true" />
-                  )}
+                  <ProductThumbnail url={p.featuredImageUrl} />
                   <span className="min-w-0 flex-1 truncate text-sm">
                     {p.name}
                     {p.sku && <span className="text-muted-foreground"> · {p.sku}</span>}

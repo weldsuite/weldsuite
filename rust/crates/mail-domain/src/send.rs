@@ -1389,12 +1389,22 @@ pub fn collapse_whitespace(text: &str) -> String {
     out
 }
 
+/// The recipients a sender chose for a reply.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ReplyRecipients {
+    pub to: Vec<String>,
+    pub cc: Vec<String>,
+}
+
 /// `ReplyInput`.
 #[derive(Debug, Clone, Default)]
 pub struct ReplyInput {
     pub body: Option<String>,
     pub html_body: Option<String>,
     pub reply_all: bool,
+    /// Exactly who the reply goes to, when the sender changed the recipients;
+    /// none to derive them from the original and `reply_all`.
+    pub recipients: Option<ReplyRecipients>,
     pub attachments: Vec<SendAttachmentInput>,
     pub idempotency_key: Option<String>,
     /// Reply as an email group the mailbox belongs to; see [`SendInput::from_address`].
@@ -1462,14 +1472,17 @@ pub async fn reply_and_persist(
     };
 
     let as_group = requested_from(&mailbox, data.from_address.as_deref());
-    let (to_list, cc_list) = reply_recipients(
-        Some(&from),
-        Some(&to),
-        cc.as_ref(),
-        &mailbox,
-        as_group.as_deref(),
-        data.reply_all,
-    );
+    let (to_list, cc_list) = match &data.recipients {
+        Some(chosen) => (chosen.to.clone(), chosen.cc.clone()),
+        None => reply_recipients(
+            Some(&from),
+            Some(&to),
+            cc.as_ref(),
+            &mailbox,
+            as_group.as_deref(),
+            data.reply_all,
+        ),
+    };
     let mut refs: Vec<String> = references
         .as_ref()
         .and_then(Value::as_array)
@@ -1495,7 +1508,12 @@ pub async fn reply_and_persist(
         idempotency_key: data.idempotency_key.clone(),
         from_address: data.from_address.clone(),
     };
-    let kind = if source.as_deref() == Some("sent") {
+    // Only mail back to the people of the original is an answer.
+    let added = data
+        .recipients
+        .as_ref()
+        .is_some_and(|chosen| adds_people(chosen, &[Some(&from), Some(&to), cc.as_ref()]));
+    let kind = if source.as_deref() == Some("sent") || added {
         OutboundKind::NewThread
     } else {
         OutboundKind::Reply
@@ -1557,6 +1575,35 @@ pub async fn send_draft_and_persist(
     let result = send_and_persist(deps, org, user_id, &draft.account_id, &input, opts).await?;
     crate::drafts::soft_delete_draft(deps.db, draft_id).await?;
     Ok(result)
+}
+
+/// The addresses in a stored From (one) or To/Cc (a list).
+fn addresses_of(value: Option<&Value>) -> Vec<String> {
+    let people = match value {
+        Some(Value::Array(people)) => people.as_slice(),
+        Some(person) => std::slice::from_ref(person),
+        None => &[],
+    };
+    people
+        .iter()
+        .filter_map(|person| person.get("email").and_then(Value::as_str))
+        .map(|email| email.trim().to_owned())
+        .collect()
+}
+
+/// Whether the sender chose someone the original (its From, To and Cc) didn't
+/// have.
+fn adds_people(chosen: &ReplyRecipients, original: &[Option<&Value>]) -> bool {
+    let known: Vec<String> = original
+        .iter()
+        .flat_map(|value| addresses_of(*value))
+        .map(|address| address.to_lowercase())
+        .collect();
+    chosen
+        .to
+        .iter()
+        .chain(&chosen.cc)
+        .any(|address| !known.contains(&address.trim().to_lowercase()))
 }
 
 /// `replyRecipients(original, mailbox, replyAll)`: who a reply goes to, as
@@ -1804,6 +1851,25 @@ mod tests {
             Some("Info@Test.dev"),
             reply_all,
         )
+    }
+
+    #[test]
+    fn a_reply_to_someone_new_is_not_an_answer() {
+        let from = json!({ "email": "sender@example.com" });
+        let to = addrs(&["me@test.dev", "teammate@example.com"]);
+        let original = [Some(&from), Some(&to), None];
+        let chosen = |to: &[&str], cc: &[&str]| ReplyRecipients {
+            to: to.iter().map(|e| (*e).to_owned()).collect(),
+            cc: cc.iter().map(|e| (*e).to_owned()).collect(),
+        };
+        assert!(!adds_people(
+            &chosen(&["Sender@Example.com"], &["teammate@example.com"]),
+            &original
+        ));
+        assert!(adds_people(
+            &chosen(&["sender@example.com"], &["new@example.com"]),
+            &original
+        ));
     }
 
     #[test]

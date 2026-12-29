@@ -9,13 +9,13 @@ export const weldhrAdmin = {
       departments: 'Departments',
       leaveTypes: 'Leave types',
       workLocations: 'Work locations',
+      customFields: 'Custom fields',
       selfService: 'Self-service',
       paySchedules: 'Pay schedules',
     },
 
     selfService: {
       title: 'My HR self-service',
-      permissionsTitle: 'What employees can do',
       description: 'What employees can do for themselves in My HR. Reporting sick is always possible.',
       clockIn: 'Employees can clock in and out',
       leaveRequests: 'Employees can request leave',

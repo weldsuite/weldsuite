@@ -567,7 +567,13 @@
       "campaign_emails": "kampanjskih e-poštnih sporočil",
       "sign_requests": "zahtevkov za podpis",
       "workflow_runs": "zagonov poteka dela",
-      "form_responses": "odgovorov na obrazce"
+      "form_responses": "odgovorov na obrazce",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "»{workspace}« je ta mesec porabil 80 % kvote: {meter}",

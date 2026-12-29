@@ -1,4 +1,6 @@
 
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { useParams, usePathname, useRouter, useSearchParams } from '@/lib/router';
 import { useState, useEffect, useCallback, useRef, useMemo, type ComponentProps } from 'react';
 
@@ -47,7 +49,7 @@ import {
 } from 'lucide-react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { toast } from 'sonner';
-import { TASK_DELETED_EVENT } from '@/components/objects/task/use-task-data';
+import { TASK_DELETED_EVENT, TASKS_CHANGED_EVENT } from '@/components/objects/task/use-task-data';
 import { tasksApi, membersApi, stagesApi, labelsApi } from '@/app/weldflow/lib/api-client';
 import {
   Dialog,
@@ -77,6 +79,7 @@ import { FilterPills } from '@/components/entity-list';
 import type { FilterConfig, ActiveFilter } from '@/components/entity-list';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatShortDateNow } from '@/lib/i18n/date-locale';
+import { ListLoadError } from '@/app/weldflow/components/list-load-error';
 import { useStageLabel } from '@/app/weldflow/lib/stage-labels';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { buildStatusToStageId } from '@/app/weldflow/lib/stage-resolution';
@@ -86,6 +89,7 @@ import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { useProjectDelivery, useUpdateProjectDelivery, useProjectSprints } from '@/hooks/queries/use-flow-agile-queries';
 import { TaskTypeBadge } from '@/components/weldflow/agile/task-type-badge';
 import { SprintBar } from './_components/sprint-bar';
+import { dueDateBounds, localDay } from '@/app/weldflow/lib/due-date';
 import { defaultSprintId } from '@/app/weldflow/lib/sprint-metrics';
 import { WIP_LIMIT_MAX } from '@weldsuite/app-api-client/schemas/flow-agile';
 import { FlowProjectBoardSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
@@ -206,9 +210,10 @@ function mapTaskToFeature(
   task: RawPipelineTask,
   statusToStageId: Map<string, string> | undefined,
   fallbacks: FeatureFallbacks,
+  taskDates: TaskDates,
 ): TaskFeature {
-  const startDate = task.startDate ? new Date(task.startDate) : new Date();
-  const endDate = task.dueDate ? new Date(task.dueDate) : new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const startDate = taskDates.read(task.startDate) ?? taskDates.now();
+  const endDate = taskDates.read(task.dueDate) ?? new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 
   const resolvedColumn =
     (task.stageId && statusToStageId?.get(task.stageId)) ||
@@ -260,9 +265,11 @@ function DroppableStage({ id, children, containerRef }: Readonly<{ id: string; c
     if (isOver && stageRef.current) {
       const rect = stageRef.current.getBoundingClientRect();
       const containerBottom = containerRef?.current ? containerRef.current.getBoundingClientRect().bottom : undefined;
+      // A scrolled column starts above the board: the highlight starts where the board does.
+      const boardTop = stageRef.current.closest('[data-board-scroll]')?.getBoundingClientRect().top ?? rect.top;
       setOverlayStyle({
         position: 'fixed',
-        top: rect.top - 16,
+        top: Math.max(rect.top, boardTop),
         left: rect.left - 8,
         width: rect.width + 16,
         bottom: containerBottom !== undefined ? window.innerHeight - containerBottom : 0,
@@ -278,12 +285,13 @@ function DroppableStage({ id, children, containerRef }: Readonly<{ id: string; c
         stageRef.current = node;
       }}
       className={cn(
-        "group flex flex-col w-full h-full rounded-t-lg rounded-b-md relative transition-colors duration-200",
+        "group flex flex-col w-full flex-1 rounded-t-lg rounded-b-md relative transition-colors duration-200",
         isOver && "!rounded-none"
       )}
+      data-over={isOver}
     >
       {isOver && <div className="!bg-blue-100 dark:!bg-blue-300 pointer-events-none z-10" style={overlayStyle} />}
-      <div className="relative z-20">{children}</div>
+      <div className="relative z-20 flex flex-1 flex-col">{children}</div>
     </div>
   );
 }
@@ -306,7 +314,7 @@ function SortableStage({ id, disabled, children }: Readonly<{ id: string; disabl
     <div
       ref={setNodeRef}
       style={style}
-      className={cn("flex-shrink-0 w-[240px] relative overflow-visible", isDragging && "opacity-50 z-50")}
+      className={cn("flex-shrink-0 w-[240px] relative flex flex-col overflow-visible", isDragging && "opacity-50 z-50")}
     >
       {children}
     </div>
@@ -398,7 +406,7 @@ function TaskCard({ feature, isDragging, onClick, availableLabels = [], canWrite
           fallbackClassName={
             feature.owner
               ? 'text-[9px] bg-cyan-500 text-white'
-              : 'text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground'
+              : 'text-[9px] bg-gray-100 text-gray-600 dark:bg-secondary dark:text-muted-foreground'
           }
         />
         <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
@@ -443,7 +451,7 @@ function TaskCard({ feature, isDragging, onClick, availableLabels = [], canWrite
           <span className="text-sm text-gray-600 dark:text-muted-foreground">
             {feature.duration != null
               ? formatDuration(feature.duration)
-              : `${feature.estimatedHours}h`}
+              : `${Number(feature.estimatedHours)}h`}
           </span>
         </div>
       )}
@@ -463,7 +471,7 @@ function TaskCard({ feature, isDragging, onClick, availableLabels = [], canWrite
 
       {/* Footer: comments, attachments */}
       {((feature.commentsCount ?? 0) > 0 || (feature.attachmentsCount ?? 0) > 0) && (
-        <div className="flex items-center gap-3 text-gray-400 mt-2.5">
+        <div className="flex items-center gap-3 text-muted-foreground mt-2.5">
           {(feature.commentsCount ?? 0) > 0 && (
             <div className="flex items-center gap-1 text-xs">
               <MessageSquare className="h-3 w-3" />
@@ -517,7 +525,7 @@ function StageCount({ count, limit }: Readonly<{ count: number; limit?: number }
   const { t, format } = useI18n();
   if (limit === undefined) {
     return (
-      <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[16px] h-[16px] flex items-center justify-center rounded-[5px]">
+      <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[16px] h-[16px] px-0.5 shrink-0 flex items-center justify-center rounded-[5px]">
         {count}
       </span>
     );
@@ -529,10 +537,10 @@ function StageCount({ count, limit }: Readonly<{ count: number; limit?: number }
       <span
         title={format(copy.limitLabel, { count, limit })}
         className={cn(
-          'flex h-[16px] min-w-[16px] items-center justify-center rounded-[5px] border px-1 font-mono text-[10px] tabular-nums',
+          'flex h-[16px] min-w-[16px] shrink-0 items-center justify-center rounded-[5px] border px-1 font-mono text-[10px] tabular-nums',
           warn
             ? 'border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300'
-            : 'border-gray-200 bg-gray-100 text-gray-400 dark:border-border dark:bg-secondary',
+            : 'border-gray-200 bg-gray-100 text-gray-600 dark:border-border dark:bg-secondary dark:text-muted-foreground',
         )}
       >
         {format(copy.count, { count, limit })}
@@ -564,6 +572,7 @@ function PipelineStageHeader({ stage, taskCount, wipLimit, canWrite, onAddTask, 
   const { t } = useI18n();
   const stageLabel = useStageLabel();
   const [isOpen, setIsOpen] = useState(false);
+  const label = stageLabel(stage.name, stage.systemStatus);
   const headerRef = useRef<HTMLDivElement>(null);
   const [dropdownWidth, setDropdownWidth] = useState(0);
 
@@ -572,20 +581,21 @@ function PipelineStageHeader({ stage, taskCount, wipLimit, canWrite, onAddTask, 
   }, [isOpen]);
 
   return (
-    <div className="mb-0">
+    // Stays at the top while the cards scroll under it.
+    <div className="sticky top-0 z-30 bg-white pt-4 dark:bg-background group-data-[over=true]:bg-blue-100 dark:group-data-[over=true]:bg-blue-300">
       <div
         ref={headerRef}
         className={cn(
-          "flex items-center justify-between mb-1 rounded-md px-1 py-1 -mx-1 transition-colors group",
+          "flex items-center justify-between gap-1 mb-1 rounded-md px-1 py-1 -mx-1 transition-colors group",
           isOpen ? "bg-gray-100 dark:bg-secondary" : "hover:bg-gray-100 dark:hover:bg-secondary"
         )}
       >
         {canWrite ? (
           <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center gap-2 ml-1 h-auto p-0">
-                <div className="w-3 h-3 rounded" style={{ backgroundColor: stage.color }} />
-                <h3 className="font-medium text-sm text-gray-900 dark:text-foreground">{stageLabel(stage.name, stage.systemStatus)}</h3>
+              <Button variant="ghost" className="flex min-w-0 shrink items-center gap-2 ml-1 h-auto p-0">
+                <div className="w-3 h-3 shrink-0 rounded" style={{ backgroundColor: stage.color }} />
+                <h3 className="min-w-0 truncate font-medium text-sm text-gray-900 dark:text-foreground" title={label}>{label}</h3>
                 <StageCount count={taskCount} limit={wipLimit} />
               </Button>
             </DropdownMenuTrigger>
@@ -621,9 +631,9 @@ function PipelineStageHeader({ stage, taskCount, wipLimit, canWrite, onAddTask, 
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <div className="flex items-center gap-2 ml-1">
-            <div className="w-3 h-3 rounded" style={{ backgroundColor: stage.color }} />
-            <h3 className="font-medium text-sm text-gray-900 dark:text-foreground">{stageLabel(stage.name, stage.systemStatus)}</h3>
+          <div className="flex min-w-0 items-center gap-2 ml-1">
+            <div className="w-3 h-3 shrink-0 rounded" style={{ backgroundColor: stage.color }} />
+            <h3 className="min-w-0 truncate font-medium text-sm text-gray-900 dark:text-foreground" title={label}>{label}</h3>
             <StageCount count={taskCount} limit={wipLimit} />
           </div>
         )}
@@ -631,7 +641,8 @@ function PipelineStageHeader({ stage, taskCount, wipLimit, canWrite, onAddTask, 
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:bg-gray-200 dark:hover:bg-accent"
+            aria-label={t.projects.pipeline.addTask}
+            className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-gray-400 hover:bg-gray-200 dark:hover:bg-accent"
             onClick={onAddTask}
           >
             <Plus className="h-3 w-3" />
@@ -660,7 +671,9 @@ function matchesAssigneeFilter(feature: TaskFeature, filter: ActiveFilter): bool
 }
 
 function matchesDueFilter(feature: TaskFeature, filter: ActiveFilter): boolean {
-  const dueDate = feature.endAt.toISOString().split('T')[0];
+  // Without a due date `endAt` is a placeholder, which no date filter matches.
+  if (!feature.hasDueDate) return false;
+  const dueDate = localDay(feature.endAt);
   if (filter.operator === 'is') return dueDate === filter.value;
   if (filter.operator === 'before') return dueDate < filter.value;
   if (filter.operator === 'after') return dueDate > filter.value;
@@ -790,6 +803,7 @@ function BoardSprintBar({
 
 export function PipelineView({ projectId, sprintId = null, embedded = false, onSprintChange }: Readonly<PipelineViewProps>) {
   const { t, format, plural } = useI18n();
+  const taskDates = useTaskDates();
   const stageLabel = useStageLabel();
   const { canWrite, isAdmin } = useProjectPermissions();
   const { can } = usePermissions();
@@ -909,7 +923,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
       }
       if (tasksResult.success && tasksResult.data) {
         const tasks = tasksResult.data as RawPipelineTask[];
-        setFeatures(tasks.map((task) => mapTaskToFeature(task, statusToStageId, featureFallbacks)));
+        setFeatures(tasks.map((task) => mapTaskToFeature(task, statusToStageId, featureFallbacks, taskDates)));
       } else {
         setError(tasksResult.error || t.projects.pipeline.failedToLoadData);
       }
@@ -926,7 +940,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
     // below, and keying it on the translation object would re-fetch on every
     // locale switch instead of just re-translating the (rare) error string.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, activeSprintId]);
+  }, [projectId, activeSprintId, taskDates]);
 
   useEffect(() => { void loadData(); }, [loadData]);
 
@@ -944,6 +958,25 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
   }, []);
 
   const statusToStageId = useMemo(() => buildStatusToStageId(columns), [columns]);
+
+  // A task changed in the task panel: load the cards again, without dimming the board.
+  useEffect(() => {
+    let latest = 0;
+    const onChanged = async () => {
+      const refresh = ++latest;
+      const result = await tasksApi.listAllPages(projectId, activeSprintId ? { sprintId: activeSprintId } : undefined);
+      // A newer change or another sprint has its own answer coming.
+      if (refresh !== latest || !result.success || !result.data) return;
+      const tasks = result.data as RawPipelineTask[];
+      setFeatures(tasks.map((task) => mapTaskToFeature(task, statusToStageId, featureFallbacks, taskDates)));
+    };
+    const listener = () => void onChanged();
+    window.addEventListener(TASKS_CHANGED_EVENT, listener);
+    return () => {
+      latest = -1;
+      window.removeEventListener(TASKS_CHANGED_EVENT, listener);
+    };
+  }, [projectId, activeSprintId, statusToStageId, featureFallbacks, taskDates]);
 
   // Filtered features
   const filteredFeatures = useMemo(() => {
@@ -1006,7 +1039,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
   const showNextRecurringTask = async (nextTaskId: string) => {
     const next = await tasksApi.get(projectId, nextTaskId);
     if (next.success && next.data) {
-      setFeatures(prev => [...prev, mapTaskToFeature(next.data as RawPipelineTask, statusToStageId, featureFallbacks)]);
+      setFeatures(prev => [...prev, mapTaskToFeature(next.data as RawPipelineTask, statusToStageId, featureFallbacks, taskDates)]);
       toast.success(t.projects.pipeline.nextRecurringCreated);
     }
   };
@@ -1145,12 +1178,12 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
         status: targetStage?.systemStatus ?? targetStageId,
         priority: data.priority,
         assigneeIds: resolvedIds,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: taskDates.write(data.dueDate),
         duration: data.duration,
       });
       if (result.success && result.data) {
         const newTask = result.data;
-        setFeatures(prev => [...prev, mapTaskToFeature(newTask, statusToStageId, featureFallbacks)]);
+        setFeatures(prev => [...prev, mapTaskToFeature(newTask, statusToStageId, featureFallbacks, taskDates)]);
         setShowCreateDialog(false);
         toast.success(t.projects.pipeline.taskCreated);
       } else {
@@ -1270,7 +1303,8 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
     const columnTasks = filteredFeatures.filter(f => f.column === columnId);
     const taskCount = columnTasks.length;
     const calcType = columnCalculations[columnId] || 'count';
-    const overdueTasks = columnTasks.filter(t => t.endAt < new Date()).length;
+    const { startOfToday } = dueDateBounds(taskDates.now());
+    const overdueTasks = columnTasks.filter(t => t.hasDueDate && t.endAt < startOfToday).length;
     const assigned = columnTasks.filter(t => t.owner).length;
     const unassigned = columnTasks.filter(t => !t.owner).length;
 
@@ -1279,7 +1313,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
       case 'overdue': return <span><span className="font-medium">{overdueTasks}</span> {t.projects.pipeline.overdue}</span>;
       case 'assigned': return <span><span className="font-medium">{assigned}</span> {t.projects.pipeline.assigned}</span>;
       case 'unassigned': return <span><span className="font-medium">{unassigned}</span> {t.projects.pipeline.unassignedLabel}</span>;
-      case 'none': return <span className="text-gray-400">-</span>;
+      case 'none': return <span className="text-muted-foreground">-</span>;
       default: return <span><span className="font-medium">{taskCount}</span> {plural(taskCount, t.projects.pipeline.taskUnit)}</span>;
     }
   };
@@ -1333,6 +1367,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
                   variant="outline"
                   size="sm"
                   className={cn("h-8 w-8 p-0 flex-shrink-0 transition-opacity duration-200", searchOpen && "opacity-0 pointer-events-none absolute")}
+                  aria-label={t.projects.pipeline.searchTasks}
                   onClick={() => setSearchOpen(true)}
                 >
                   <Search className="h-4 w-4" />
@@ -1371,20 +1406,22 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
         <DndContext sensors={sensors} collisionDetection={customCollisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <div
             ref={stagesScrollRef}
-            className="flex gap-4 flex-1 overflow-x-auto overflow-y-visible gantt-scroll pb-0"
-            style={{ padding: '16px 16px' }}
+            data-board-scroll
+            className="min-h-0 flex-1 overflow-auto gantt-scroll"
             onScroll={(e) => {
               if (calculationScrollRef.current) calculationScrollRef.current.scrollLeft = e.currentTarget.scrollLeft;
             }}
           >
+            {/* As tall as the longest column, so every column name can stay in view to the end. */}
+            <div className="flex min-h-full w-max gap-4 px-4 pb-4">
             <SortableContext items={columns.map(s => `sortable-stage-${s.id}`)} strategy={horizontalListSortingStrategy}>
               {columns.map((column, colIdx) => {
                 const stageFeatures = filteredFeatures.filter(f => f.column === column.id);
                 return (
                   <SortableStage key={column.id} id={column.id} disabled={!canWrite}>
-                    <div className="flex flex-col h-full overflow-visible">
+                    <div className="flex flex-1 flex-col overflow-visible">
                       <DroppableStage id={column.id} containerRef={containerRef}>
-                        <div className="flex flex-col h-full">
+                        <div className="flex flex-1 flex-col">
                           <PipelineStageHeader
                             stage={column}
                             taskCount={stageFeatures.length}
@@ -1426,7 +1463,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
                 );
               })}
             </SortableContext>
-
+            </div>
           </div>
 
           <DragOverlay dropAnimation={{ duration: 150, easing: 'ease-out' }}>
@@ -1473,7 +1510,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
       >
         <div
           ref={calculationScrollRef}
-          className="flex gap-4 h-11 overflow-x-auto overflow-y-hidden scrollbar-hidden px-6 py-0"
+          className="flex gap-4 h-11 overflow-x-auto overflow-y-hidden scrollbar-hidden px-4 py-0"
           onScroll={(e) => {
             if (stagesScrollRef.current) stagesScrollRef.current.scrollLeft = e.currentTarget.scrollLeft;
           }}
@@ -1482,7 +1519,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
             <div key={`calc-${column.id}`} className="flex-shrink-0 w-[240px]">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="w-full h-11 flex items-center px-2 hover:bg-gray-50 dark:hover:bg-secondary/30 transition-colors cursor-pointer text-sm text-gray-500 dark:text-muted-foreground text-left outline-none rounded-none justify-start">
+                  <Button variant="ghost" className="-mx-2 h-11 w-[calc(100%+1rem)] flex items-center px-2 hover:bg-gray-50 dark:hover:bg-secondary/30 transition-colors cursor-pointer text-sm text-gray-500 dark:text-muted-foreground text-left outline-none rounded-none justify-start">
                     {getCalculationDisplay(column.id)}
                   </Button>
                 </DropdownMenuTrigger>
@@ -1542,7 +1579,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
             }
           }
           if (data.priority) updateData.priority = data.priority;
-          if (data.dueDate !== undefined) updateData.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+          if (data.dueDate !== undefined) updateData.dueDate = taskDates.write(data.dueDate ?? null);
           if (data.duration !== undefined) updateData.duration = data.duration;
           if (data.labels !== undefined) updateData.labels = data.labels;
           if (data.repeat !== undefined) updateData.repeat = data.repeat;
@@ -1561,7 +1598,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
                 ...(updateData.priority && { priority: updateData.priority }),
                 ...(updateData.dueDate !== undefined && {
                   hasDueDate: !!updateData.dueDate,
-                  ...(updateData.dueDate && { endAt: new Date(updateData.dueDate) }),
+                  ...(updateData.dueDate && { endAt: taskDates.read(updateData.dueDate) }),
                 }),
                 ...(updateData.labels !== undefined && { labels: updateData.labels }),
               });
@@ -1631,6 +1668,7 @@ const ALL_OPEN = 'all';
  * the next planned one.
  */
 export default function Page() {
+  const { t } = useI18n();
   const params = useParams();
   const projectId = params.projectId as string;
   const pathname = usePathname();
@@ -1655,6 +1693,11 @@ export default function Page() {
   // Wait for the delivery setting and the sprint list, so the board loads once, for the right sprint.
   const waiting = delivery.isLoading || (delivery.usesSprints && sprints.isLoading);
   if (waiting) return <FlowProjectBoardSkeleton />;
+  // Without the sprint list the board can't tell which sprint to show. Mounting it anyway
+  // asks for the list again, which put this page back to loading, over and over.
+  if (delivery.usesSprints && sprints.isError && !sprints.data) {
+    return <ListLoadError message={t.projects.pipeline.failedToLoadData} retryLabel={t.projects.tasks.retry} onRetry={() => void sprints.refetch()} />;
+  }
 
   return (
     <div className="h-full min-h-0 flex flex-col">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AiFeatureState, AiSettings } from '@weldsuite/app-api-client/schemas/ai-settings';
-import { draftToUpdate, featureChoices, overrideToValue, valueToOverride } from './ai-view';
+import { draftToUpdate, featureChoices, modelName, overrideToValue, valueToOverride } from './ai-view';
 
 const META = {
   provider: 'mistral',
@@ -109,5 +109,19 @@ describe('draftToUpdate', () => {
     ).toEqual({
       featureOverrides: { mail: null },
     });
+  });
+});
+
+describe('modelName', () => {
+  it('writes a model id as a name', () => {
+    expect(modelName('anthropic/claude-opus-5-5')).toBe('Claude Opus 5.5');
+    expect(modelName('google/gemini-2.5-pro')).toBe('Gemini 2.5 Pro');
+    expect(modelName('mistral/mistral-embed')).toBe('Mistral Embed');
+    expect(modelName('openai/gpt-5')).toBe('GPT 5');
+    expect(modelName('mistral/mistral-large-2512')).toBe('Mistral Large 2512');
+  });
+
+  it('keeps a name that is already written out', () => {
+    expect(modelName('Mistral Medium')).toBe('Mistral Medium');
   });
 });

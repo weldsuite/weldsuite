@@ -16,8 +16,9 @@ import { Label } from '@weldsuite/ui/components/label';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useCurrentMember } from '@/hooks/use-current-member';
 import { useI18n } from '@/lib/i18n/provider';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 
-export function WorkspaceNameSection() {
+export function WorkspaceNameSection({ description }: Readonly<{ description?: string }> = {}) {
   const { t } = useI18n();
   const ts = t.settings.generalSettings.workspaceName;
   const { organization } = useOrganization();
@@ -55,8 +56,9 @@ export function WorkspaceNameSection() {
 
   return (
     <div>
+      <UnsavedChangesGuard dirty={canEdit && isDirty} />
       <h3 className="text-lg font-semibold mb-1">{ts.title}</h3>
-      <p className="text-sm text-muted-foreground mb-4">{ts.description}</p>
+      <p className="text-sm text-muted-foreground mb-4">{description ?? ts.description}</p>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1.5 min-w-0 flex-1">
@@ -67,6 +69,12 @@ export function WorkspaceNameSection() {
             id="workspace-name-input"
             value={value}
             onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+              // Saves the name, not the form this section sits in.
+              e.preventDefault();
+              void handleSave();
+            }}
             placeholder={ts.placeholder}
             disabled={!canEdit || saving}
             maxLength={255}

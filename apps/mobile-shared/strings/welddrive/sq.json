@@ -44,6 +44,8 @@
     "sortSize": "Madhësia",
     "listView": "Pamja si listë",
     "gridView": "Pamja me rrjetë",
+    "filter": "Filtro",
+    "filterAll": "Të gjitha",
     "empty": "Ende pa skedarë",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Kjo dosje është bosh",

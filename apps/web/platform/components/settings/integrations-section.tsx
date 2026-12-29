@@ -14,6 +14,7 @@ import { useGithubConnection } from '@/hooks/queries/use-github-queries'
 import { useConnectorCatalog } from '@/hooks/queries/use-connector-queries'
 import { useWorkflowIntegrations } from '@/hooks/queries/use-workflow-integration-queries'
 import { LISTED_WORKFLOW_PROVIDERS, liveConnection, workflowProviderIconUrl } from '@/app/settings/integrations/workflow/providers'
+import { isFeatureAvailable } from '@/lib/edition'
 import { isRouteOffered } from '@/lib/edition-routes'
 import { EmptyState } from "@weldsuite/ui/components/empty-state"
 import { OutsideEuBadge } from '@/components/outside-eu/outside-eu-notice'
@@ -254,7 +255,8 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
         src="https://icons.duckduckgo.com/ip3/squareup.com.ico"
         // i18n-ignore: brand name
         alt="Square"
-        className="h-6 w-6 rounded-[4px]"
+        // The logo is black: on the dark tile it needs its own light ground.
+        className="h-6 w-6 rounded-[4px] dark:bg-white dark:p-px"
         loading="lazy"
       />
     ),
@@ -328,8 +330,10 @@ function matchesIntegrationFilter(
 
 export function IntegrationsSection() {
   const router = useRouter()
-  const { t } = useI18n()
+  const { t, format } = useI18n()
   const list = t.settings.integrations.list
+  // Without the repository sync, GitHub is only the connection workflows use.
+  const githubWithoutSync = format(t.settings.integrations.workflowConnections.sectionDescription, { provider: 'GitHub' })
   const categoryLabel = (category: string) => {
     const key = CATEGORY_LABEL_KEYS[category]
     return key ? list.categories[key] : category
@@ -382,15 +386,17 @@ export function IntegrationsSection() {
       if (def.id === 'discord') connected = discordConnected
       else if (def.id === 'slack') connected = slackConnected || workflowConnected('slack')
       else if (def.id === 'mcp_servers') connected = mcpCount > 0
-      else if (def.id === 'github') connected = githubConnected
+      else if (def.id === 'github') connected = (isFeatureAvailable('integration-sync') && githubConnected) || workflowConnected('github')
       else if (def.id === 'google_calendar') connected = isProviderConnected(def.id) || workflowConnected('google_calendar')
       else if (CONNECTOR_IDS.has(def.id)) connected = connectorConnected(def.id)
       else if (['attio', 'salesforce', 'hubspot'].includes(def.id)) connected = isProviderConnected(def.id)
       else connected = workflowConnected(def.id)
       const { descriptionKey, ...rest } = def
-      return { ...rest, description: list.descriptions[descriptionKey], connected }
+      const description =
+        def.id === 'github' && !isFeatureAvailable('integration-sync') ? githubWithoutSync : list.descriptions[descriptionKey]
+      return { ...rest, description, connected }
     })
-  }, [integrationConnectionsResult, channelIntegrationsResult, githubConnectionResult, connectorCatalogResult, workflowConnectionsResult, list])
+  }, [integrationConnectionsResult, channelIntegrationsResult, githubConnectionResult, connectorCatalogResult, workflowConnectionsResult, list, githubWithoutSync])
 
   const filterConfigs = React.useMemo<FilterConfig[]>(() => {
     const label = (category: string) => {
@@ -552,11 +558,6 @@ export function IntegrationsSection() {
                       onMouseLeave={() => setHoveredIntegration(null)}
                       onClick={() => router.push(integration.href || `/settings/integrations/${integration.id}`)}
                     >
-                      {integration.connected && hoveredIntegration !== integration.id && (
-                        <Badge className="absolute top-3 right-3 rounded bg-blue-100 text-blue-600 border-transparent dark:bg-blue-950 dark:text-blue-400">
-                          {list.connected}
-                        </Badge>
-                      )}
                       {hoveredIntegration === integration.id && (
                         <ChevronRight className="absolute top-5 right-4 z-10 h-4 w-4 text-muted-foreground" />
                       )}
@@ -565,13 +566,18 @@ export function IntegrationsSection() {
                           <span className="w-10 h-10 rounded-[0.625rem] bg-white dark:bg-background border border-gray-200 dark:border-border flex items-center justify-center shrink-0">
                             {integration.icon}
                           </span>
-                          <span className="block relative top-px">
-                            <span className="flex items-center gap-1.5 mb-px">
-                              <span className="block text-[0.9375rem] font-semibold text-foreground m-0">
+                          <span className="block relative top-px min-w-0 flex-1 pr-5">
+                            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mb-px">
+                              <span className="block min-w-0 text-[0.9375rem] font-semibold text-foreground m-0 break-words">
                                 {integration.name}
                               </span>
                               {/* EU edition: the data leaves the EU (ADR OPS-026). */}
                               <OutsideEuBadge code={integration.id} />
+                              {integration.connected && (
+                                <Badge className="rounded bg-blue-100 text-blue-600 border-transparent dark:bg-blue-950 dark:text-blue-400">
+                                  {list.connected}
+                                </Badge>
+                              )}
                             </span>
                             <span className="block text-xs text-muted-foreground m-0">
                               {categoryLabel(integration.category)}

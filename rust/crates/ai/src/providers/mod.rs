@@ -14,6 +14,7 @@
 //!   model instead, falling back to Mistral OCR.
 //! - `embeddings`: `POST /v1/embeddings` (`mistral-embed`).
 //! - `transcription`: `/audio/transcriptions` (Voxtral).
+//! - `speech`: `/audio/speech` (Voxtral TTS).
 //!
 //! A transport failure (no connection, a timeout) counts as a refusal too,
 //! like a 5xx. Logs and traces carry the workspace, feature, provider, model,
@@ -23,6 +24,7 @@ mod anthropic;
 mod embeddings;
 mod mistral_ocr;
 mod openai_compat;
+mod speech;
 mod sse;
 mod transcription;
 
@@ -45,8 +47,8 @@ use crate::policy::{self, Route, Target};
 use crate::settings;
 use crate::types::{
     Audio, ChatRequest, ChatResponse, ChatStream, Document, EmbedResponse, FinishReason,
-    JsonSchema, Message, OcrPage, OcrResponse, Part, Role, Served, StreamEvent, ToolCall,
-    TranscribeResponse, Usage,
+    JsonSchema, Message, OcrPage, OcrResponse, Part, Role, Served, SpeakResponse, Speech,
+    StreamEvent, ToolCall, TranscribeResponse, Usage,
 };
 use crate::{Ai, AiCall};
 
@@ -57,6 +59,8 @@ use self::sse::{SseEvent, SseParser};
 pub const CHAT_TIMEOUT: Duration = Duration::from_secs(120);
 /// OCR's and transcription's overall limit.
 pub const LONG_TIMEOUT: Duration = Duration::from_secs(300);
+/// Speech's limit: somebody is on the phone, waiting for it.
+const SPEECH_TIMEOUT: Duration = Duration::from_secs(20);
 /// How often a 429 is retried on the same target before falling back.
 const MAX_RETRIES: u32 = 2;
 /// The longest a `Retry-After` is honoured.
@@ -953,6 +957,63 @@ pub(crate) async fn transcribe(
                     text: answer.text,
                     segments: answer.segments,
                     duration_seconds: answer.duration_seconds,
+                    served: served(route, index, target),
+                    credits,
+                });
+            }
+            Err(error) => {
+                if !falls_back(ai, call, target, &error).await {
+                    return Err(error);
+                }
+                last = Some(error);
+            }
+        }
+    }
+    Err(last.unwrap_or(AiError::Unavailable))
+}
+
+pub(crate) async fn speak(
+    ai: &Ai,
+    call: &AiCall,
+    route: &Route,
+    speech: Speech,
+) -> Result<SpeakResponse, AiError> {
+    // Priced per character, counted as input tokens (`billing-rates.ts`).
+    let usage = Usage {
+        input_tokens: i64::try_from(speech.text.chars().count()).unwrap_or(i64::MAX),
+        ..Usage::default()
+    };
+    let mut last = None;
+    for (index, target) in route.targets().enumerate() {
+        if target.provider.api() != Api::OpenaiCompatible {
+            return Err(AiError::Unavailable);
+        }
+        let attempt = async {
+            let key = credentials(ai, call, target).await?;
+            let _permit = ai.permit(call, target).await;
+            let started = Instant::now();
+            let http = authed(
+                HttpRequest::json(
+                    "POST",
+                    url(ai.config(), target.provider, "/audio/speech")?,
+                    &speech::speech_body(target, &speech),
+                ),
+                target.provider,
+                key.as_deref(),
+            );
+            let response = send(ai.http(), target.provider, http, SPEECH_TIMEOUT).await?;
+            let spoken = speech::parse_speech(target.provider, &response.json())?;
+            log_call(call, target, usage, started);
+            Ok::<_, AiError>(spoken)
+        }
+        .await;
+        match attempt {
+            Ok((wav, duration_seconds)) => {
+                let cost = billing::provider_cost_usd(&target.model, usage, 0, 0.0);
+                let credits = billing::charge(ai.config(), call, target, cost, usage).await;
+                return Ok(SpeakResponse {
+                    wav,
+                    duration_seconds,
                     served: served(route, index, target),
                     credits,
                 });

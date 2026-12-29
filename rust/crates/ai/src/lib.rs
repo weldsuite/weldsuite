@@ -53,6 +53,7 @@ pub mod policy;
 pub mod providers;
 pub mod settings;
 pub mod types;
+pub mod wav;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -69,8 +70,8 @@ pub use policy::{EffectivePolicy, Route, Target};
 pub use settings::{OwnKeyStatus, UsageReport, WorkspaceAiSettings};
 pub use types::{
     Audio, ChatRequest, ChatResponse, ChatStream, Document, EmbedResponse, FinishReason,
-    JsonSchema, Message, OcrPage, OcrResponse, Part, Role, Served, StreamEvent, ToolCall,
-    ToolChoice, ToolDef, TranscribeResponse, Usage,
+    JsonSchema, Message, OcrPage, OcrResponse, Part, Role, Served, SpeakResponse, Speech,
+    StreamEvent, ToolCall, ToolChoice, ToolDef, TranscribeResponse, Usage,
 };
 
 /// One AI call's context: who asks, for what, and where its settings and
@@ -387,6 +388,13 @@ impl Ai {
     ) -> Result<TranscribeResponse, AiError> {
         let route = self.route(call).await?;
         providers::transcribe(self, call, &route, audio).await
+    }
+
+    /// Text to speech, always on the install provider (Voxtral on EU): a mono
+    /// 16-bit WAV. Charged per character.
+    pub async fn speak(&self, call: &AiCall, speech: Speech) -> Result<SpeakResponse, AiError> {
+        let route = self.route(call).await?;
+        providers::speak(self, call, &route, speech).await
     }
 
     /// The workspace's effective policy, as `GET /api/ai-settings` answers it.

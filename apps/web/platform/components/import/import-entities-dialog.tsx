@@ -60,7 +60,7 @@ import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/al
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { Dropzone } from '@weldsuite/ui/components/dropzone';
 import { coerceScalar, type ImportValueType } from './import-value';
-import { readImportRows } from './import-file';
+import { readImportRows } from '@/lib/read-import-rows';
 import { asText } from '@weldsuite/text';
 
 export interface ImportFieldDef {
@@ -702,7 +702,7 @@ export function ImportEntitiesDialog({
                     <ChevronsUpDown className="h-4 w-4 text-muted-foreground shrink-0" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[--radix-dropdown-menu-trigger-width]">
+                <DropdownMenuContent align="end" className="w-(--radix-dropdown-menu-trigger-width)">
                   <DropdownMenuItem onClick={() => handleDownloadTemplate('xlsx')}>
                     <FileSpreadsheet className="h-4 w-4 mr-0.5" />
                     {/* i18n-ignore: file format name */}

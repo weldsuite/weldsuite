@@ -6,6 +6,14 @@ export const projects = {
       label: 'Ticket',
       value: 'From ticket #{number}',
     },
+    // A task of a WeldHR checklist names it and links back.
+    fromHr: {
+      label: 'WeldHR',
+      onboarding: 'Onboarding of {name}',
+      offboarding: 'Offboarding of {name}',
+      ownOnboarding: 'Your onboarding',
+      ownOffboarding: 'Your offboarding',
+    },
 
     dashboard: {
       title: 'Dashboard',
@@ -1649,6 +1657,11 @@ export const projects = {
       milestoneRenameFailed: 'Failed to rename milestone',
       milestoneDateUpdated: 'Milestone date updated',
       milestoneDateUpdateFailed: 'Failed to update milestone date',
+      completeMilestone: 'Mark as completed',
+      reopenMilestone: 'Reopen',
+      milestoneCompleted: 'Milestone completed',
+      milestoneReopened: 'Milestone reopened',
+      milestoneStatusFailed: 'Failed to update milestone',
       milestoneCreated: 'Milestone created',
       milestoneCreateFailed: 'Failed to create milestone',
       milestoneAdded: 'Milestone added',
@@ -2158,6 +2171,8 @@ export const projects = {
       customFieldsLabel: 'Custom fields',
       changeColorTitle: 'Change color',
       changeIconTitle: 'Change icon',
+      appearanceColor: 'Color',
+      appearanceIcon: 'Icon',
       // Status options
       statusPlanning: 'Planning',
       statusActive: 'Active',
@@ -2494,6 +2509,7 @@ export const projects = {
       breadcrumbProjects: 'WeldFlow',
       breadcrumbAllProjects: 'All Projects',
       // status options
+      statusPlanning: 'Planning',
       statusOnTrack: 'On Track',
       statusAtRisk: 'At Risk',
       statusOffTrack: 'Off Track',

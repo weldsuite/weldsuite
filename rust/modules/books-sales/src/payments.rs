@@ -159,9 +159,9 @@ impl PaymentFilters<'_> {
         if let Some(term) = self.term {
             condition = condition.add(
                 Condition::any()
-                    .add(payments::Column::Reference.like(term))
-                    .add(payments::Column::CheckNumber.like(term))
-                    .add(payments::Column::Notes.like(term)),
+                    .add(payments::Column::Reference.ilike(term))
+                    .add(payments::Column::CheckNumber.ilike(term))
+                    .add(payments::Column::Notes.ilike(term)),
             );
         }
         if let Some(from) = self.from {
@@ -192,9 +192,9 @@ async fn list_payments(caller: &Caller) -> Reply {
         Some("false") => Some(false),
         _ => None,
     };
-    let term = q
-        .present("search")
-        .map(|s| format!("%{}%", weldsuite_books_domain::jurisdictions::js_trim(s)));
+    let term = q.present("search").map(|s| {
+        weldsuite_kit::contains_pattern(weldsuite_books_domain::jurisdictions::js_trim(s))
+    });
     let from = q.present("from").map(js_timestamp).transpose()?;
     let to = q.present("to").map(js_timestamp).transpose()?;
     let filters = PaymentFilters {

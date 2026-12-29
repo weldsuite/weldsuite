@@ -34,6 +34,7 @@ import {
   useRetryResponseAction,
   useVersionDefinitions,
 } from '@/hooks/queries/use-weldforms-results-queries';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 import { errorMessage } from './form-gate';
 import { formatDuration } from './insights-tab';
 import { answerText } from './response-cells';
@@ -82,14 +83,14 @@ function DrawerBody({
   response,
   onDeleted,
 }: Readonly<{ form: FormDetail; response: FormResponseDetail; onDeleted: () => void }>) {
-  const { t, format, language } = useI18n();
+  const { t, format } = useI18n();
   const tr = t.weldformsResults.results;
   const td = tr.drawer;
   const dash = t.weldformsResults.common.noValue;
   const definitions = useVersionDefinitions(form.id, [response.versionId]);
   const definition = definitions.get(response.versionId);
   const fields = definition ? fieldsOf(definition) : [];
-  const dateTime = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
+  const { dateTime } = usePreferredDateTime();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const remove = useDeleteFormResponse(form.id);
   const retry = useRetryResponseAction(form.id);
@@ -184,8 +185,8 @@ function DrawerBody({
       <Section title={td.metadata}>
         <Rows
           rows={[
-            [td.started, dateTime.format(new Date(response.startedAt))],
-            [td.submitted, response.submittedAt ? dateTime.format(new Date(response.submittedAt)) : dash],
+            [td.started, dateTime(response.startedAt)],
+            [td.submitted, response.submittedAt ? dateTime(response.submittedAt) : dash],
             [td.duration, formatDuration(response.durationMs, tr.insights.durationFormat, format) ?? dash],
             [td.source, meta.source ?? dash],
             [td.device, meta.device ?? dash],

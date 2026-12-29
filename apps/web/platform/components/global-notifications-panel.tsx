@@ -3,15 +3,20 @@ import { useMemo } from 'react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Check, CheckCheck, Trash2, X, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { CountBadge } from '@weldsuite/ui/components/count-badge';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { DRAWER_TITLE_CLASS, DrawerHeader, DrawerHeaderButton } from '@/components/layout/drawer-header';
 import { FloatingDrawer } from '@/components/layout/floating-drawer';
 import { getAvatarColor } from '@/components/shared/conversation-list/utils';
 import {
   useUnifiedNotifications,
   type UnifiedNotification,
 } from '@/contexts/unified-notification-context';
+import { isEndedCallRing, withoutMissedRings } from '@/lib/notifications/ended-calls';
 import { useNotificationStore } from '@/lib/notifications/notification-store';
 import { notificationActorUserId } from '@/lib/notifications/actor-user-id';
 import { Link } from '@/lib/router';
@@ -68,7 +73,7 @@ function mapCategoryToType(category: string): NotificationType {
 }
 
 // Transform UnifiedNotification to DisplayNotification
-function transformNotification(notification: UnifiedNotification): DisplayNotification {
+function transformNotification(notification: UnifiedNotification, endedCallTitle: (caller: string, video: boolean) => string): DisplayNotification {
   // Server hydrates the actor (workspace member or contact) per notification
   // type. For legacy rows or system events `actor` may be null — we fall back
   // to initials, no avatar.
@@ -82,13 +87,17 @@ function transformNotification(notification: UnifiedNotification): DisplayNotifi
       : undefined;
   const href = notification.actionUrl ? webHrefForAction(notification.actionUrl) : undefined;
 
+  // A call that stopped ringing is no longer one to answer.
+  const caller = typeof data.callerName === 'string' ? data.callerName : actor?.name;
+  const endedCall = isEndedCallRing(notification, Date.now());
+
   return {
     id: notification.id,
     type: mapCategoryToType(notification.category),
     notificationType: notification.notificationType,
     entityId: notification.entityId,
-    title: notification.title,
-    description: notification.body || undefined,
+    title: endedCall && caller ? endedCallTitle(caller, data.callType === 'video') : notification.title,
+    description: endedCall ? undefined : notification.body || undefined,
     timestamp: new Date(notification.createdAt),
     read: notification.isRead ?? false,
     // Edition flags (4.F3): no link into a module this deployment doesn't serve.
@@ -147,6 +156,8 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
     notifications: rawNotifications,
     unreadCount,
     isLoading,
+    loadFailed,
+    refresh,
     hasMore,
     loadMore,
     markAsRead: markAsReadAction,
@@ -156,8 +167,15 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
 
   // Transform notifications from the hook
   const notifications = useMemo(
-    () => rawNotifications.map(transformNotification),
-    [rawNotifications]
+    () =>
+      withoutMissedRings(rawNotifications).map((notification) =>
+        transformNotification(notification, (caller, video) =>
+          format(video ? tn.pastVideoCall : tn.pastVoiceCall, { name: caller }),
+        ),
+      ),
+    // `isOpen`: a call that rang when the panel was last open has ended by now.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rawNotifications, format, tn, isOpen]
   );
 
   // Build a userId → display-name map so `<@user_xxx>` tokens in notification
@@ -244,45 +262,49 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
       skipAnimation={skipAnimation}
       data-testid="notifications-panel"
     >
-      {/* Panel Header — 53px, the same height as the WeldAgent panel's header. */}
-      <div className="flex h-[53px] flex-shrink-0 items-center px-4 border-b border-gray-200 dark:border-border bg-white dark:bg-background">
-        <div className="flex w-full items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-gray-900 dark:text-foreground">{tn.title}</span>
-            {/* How many notifications are unread; renders nothing at 0. */}
-            <CountBadge count={unreadCount} />
-
-            {isLoading && <Loader2 className="h-3 w-3 animate-spin text-gray-400" />}
-          </div>
-          {/* 28px icon buttons, the size of the WeldAgent panel's header buttons. */}
-          <div className="flex items-center gap-0.5">
-            <Button
-              variant="ghost"
-              size="sm"
+      <DrawerHeader
+        actions={
+          <>
+            <DrawerHeaderButton
               onClick={handleMarkAllAsRead}
               disabled={unreadCount === 0}
-              className="h-7 w-7 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-md transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
               title={tn.markAllAsRead}
               aria-label={tn.markAllAsRead}
             >
               <CheckCheck className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="h-7 w-7 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-md transition-all"
-              aria-label={tn.closePanel}
-            >
+            </DrawerHeaderButton>
+            <DrawerHeaderButton onClick={onClose} aria-label={tn.closePanel}>
               <X className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
+            </DrawerHeaderButton>
+          </>
+        }
+      >
+        <span className={cn('px-1.5', DRAWER_TITLE_CLASS)}>{tn.title}</span>
+        {/* How many notifications are unread; renders nothing at 0. */}
+        <CountBadge count={unreadCount} />
+        {isLoading && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+      </DrawerHeader>
 
       {/* Notifications List */}
       <div className="flex-1 overflow-y-auto">
-        {notifications.length === 0 ? (
+        {loadFailed && !isLoading && (
+          <ErrorState className="m-3" message={tn.loadFailed} onRetry={() => void refresh()} />
+        )}
+        {/* Not loaded yet (the first page is still to come): no word on whether there are any. */}
+        {notifications.length === 0 && (isLoading || hasMore) && !loadFailed && (
+          <ScreenSkeleton inline className="space-y-4 p-4">
+            {['a', 'b', 'c', 'd'].map((row) => (
+              <div key={row} className="flex items-start gap-2.5">
+                <Skeleton className="size-7 shrink-0 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-3/5" />
+                  <Skeleton className="h-3 w-4/5" />
+                </div>
+              </div>
+            ))}
+          </ScreenSkeleton>
+        )}
+        {notifications.length === 0 && !isLoading && !hasMore && !loadFailed && (
           <div className="flex flex-col items-center justify-center py-12 text-center px-4">
             <p className="text-[13px] font-medium text-gray-900 dark:text-foreground">
               {tn.empty}
@@ -291,7 +313,8 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
               {tn.emptyHint}
             </p>
           </div>
-        ) : (
+        )}
+        {notifications.length > 0 && (
           <div>
             {notifications.map((notification) => {
               const hasUnread = !notification.read;
@@ -339,13 +362,13 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
                             'text-[13px] truncate mt-0.5',
                             hasUnread
                               ? 'text-gray-500 dark:text-muted-foreground'
-                              : 'text-gray-400 dark:text-muted-foreground'
+                              : 'text-muted-foreground'
                           )}
                         >
                           {renderContentWithMentions(notification.description, membersMap)}
                         </div>
                       )}
-                      <div className="text-[11.5px] text-gray-400 dark:text-muted-foreground mt-1">
+                      <div className="text-[11.5px] text-muted-foreground mt-1">
                         {formatTimestamp(notification.timestamp)}
                       </div>
                       {isAccessRequest && notification.entityId && (

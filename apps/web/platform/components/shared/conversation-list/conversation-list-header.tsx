@@ -27,12 +27,14 @@ export function ConversationListHeader({
   action,
 }: Readonly<ConversationListHeaderProps>) {
   const t = useTranslations();
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpened, setSearchOpen] = useState(false);
+  // A search that is already there when the list is drawn shows, without taking the caret.
+  const searchOpen = searchOpened || searchQuery !== '';
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
-  }, [searchOpen]);
+    if (searchOpened) searchInputRef.current?.focus();
+  }, [searchOpened]);
 
   return (
     <div className="flex items-center justify-between gap-2 px-4 h-[53px] border-b border-border flex-shrink-0">

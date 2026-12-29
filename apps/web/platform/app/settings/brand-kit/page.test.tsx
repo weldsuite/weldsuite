@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   auth: { getToken: async () => 'token' },
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: strings } = await import('@weldsuite/i18n/locales/en');
   return { useI18n: () => ({ t: strings, language: 'en' }) };

@@ -16,6 +16,9 @@ import {
 } from '@weldsuite/ui/components/context-menu';
 import { cn } from '@/lib/utils';
 import { preventShiftClickTextSelection, releaseMouseFocus } from '@/lib/range-selection';
+import { toCalendarDay } from '@/lib/calendar-day';
+import { CalendarDayText } from '@/components/calendar-day-text';
+import { RatingControl } from '@/components/custom-fields/rating-control';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { MemberSelect } from '@/components/team/member-select';
 import { gridRowHeight } from '../utils/row-height';
@@ -45,7 +48,7 @@ interface GridCellProps<TEntity> {
   column: GridColumnDef<TEntity>;
   isFirstColumn: boolean;
   isPopoverOpen: boolean;
-  /** The row's selection checkbox, shown in the first column. */
+  /** The row's selection checkbox, shown in the name column. */
   isRowSelected: boolean;
 }
 
@@ -116,7 +119,7 @@ const CellWrapper: React.FC<{
 
   if (onClick && !hasControls) {
     return (
-      <button type="button" aria-label={label} onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
+      <button type="button" data-row-overlay="" aria-label={label} onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
         <span style={CELL_CONTENT_STYLE}>{children}</span>
       </button>
     );
@@ -129,6 +132,7 @@ const CellWrapper: React.FC<{
           type="button"
           aria-label={label}
           onClick={onClick}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
         />
       )}
@@ -161,21 +165,12 @@ interface FavoriteButtonProps<TEntity> {
 
 function FavoriteButton<TEntity>({ entity, entityId, field, name }: Readonly<FavoriteButtonProps<TEntity>>) {
   const t = useTranslations();
-  const { patchOptimisticUpdate, updateEntity } = useGridRowContext<TEntity>();
+  const { updateRow } = useGridRowContext<TEntity>();
   const isFavorite = !!(entity as Record<string, unknown>)[field];
 
-  const setFavorite = (next: boolean) => {
-    patchOptimisticUpdate(entityId, { [field]: next } as Partial<TEntity>);
-  };
-
-  const toggleFavorite = async (e: React.MouseEvent) => {
+  const toggleFavorite = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const newVal = !(entity as Record<string, unknown>)[field];
-    setFavorite(newVal);
-    const result = await updateEntity(entityId, { [field]: newVal });
-    if (!result.success) {
-      setFavorite(!newVal);
-    }
+    void updateRow(entityId, { [field]: !isFavorite } as Partial<TEntity>);
   };
 
   return (
@@ -218,12 +213,14 @@ function FavoriteButton<TEntity>({ entity, entityId, field, name }: Readonly<Fav
 interface CompanyCellProps<TEntity> {
   entity: TEntity;
   column: GridColumnDef<TEntity>;
+  isFirstColumn: boolean;
   compact: boolean;
   isRowSelected: boolean;
 }
 
-// Render company/name column (special case - first column with avatar)
-function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readonly<CompanyCellProps<TEntity>>) {
+// The company/name column: the row's checkbox, avatar, link and context menu.
+// They belong to the column, so they move along when the user moves it.
+function CompanyCell<TEntity>({ entity, column, isFirstColumn, compact, isRowSelected }: Readonly<CompanyCellProps<TEntity>>) {
   const t = useTranslations();
   const { config, setRowSelected, selectRowRange, openRow } = useGridRowContext<TEntity>();
   const entityId = config.getEntityId(entity);
@@ -239,7 +236,7 @@ function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readon
   const cell = (
     <CellWrapper
       onClick={() => openRow(entity)}
-      isFirstColumn
+      isFirstColumn={isFirstColumn}
       compact={compact}
       label={name}
       hasControls
@@ -302,6 +299,8 @@ interface CellRenderCtx {
   currencyCode?: string | null;
   /** `location` cells holding one part (City / State / Country). */
   locationPart?: GridColumnDef<unknown>['locationPart'];
+  /** Stars of a `rating` cell. */
+  maxRating?: number;
   isFirstColumn: boolean;
   compact: boolean;
   isEditing: boolean;
@@ -454,7 +453,7 @@ const NUMBER_CELLS: Record<NumberCellType, NumberCellSpec> = {
     Editor: CurrencyEditor,
     className: 'text-[14px] font-medium text-foreground',
     display: (v, currencyCode) => {
-      if (typeof v !== 'number' || v <= 0) return null;
+      if (typeof v !== 'number') return null;
       return currencyCode ? formatMoneyCompact(v, currencyCode) : formatCurrency(v, { compact: true });
     },
   },
@@ -474,14 +473,14 @@ function renderNumberCell(type: NumberCellType, ctx: CellRenderCtx) {
       renderEditor={() =>
         type === 'currency' ? (
           <CurrencyEditor
-            value={typeof value === 'number' && value > 0 ? value : ''}
+            value={typeof value === 'number' ? value : ''}
             onCommit={ctx.commitNumber}
             onCancel={ctx.handleCancel}
             currency={currencySymbol(ctx.currencyCode)}
           />
         ) : (
           <Editor
-            value={typeof value === 'number' && value > 0 ? value : ''}
+            value={typeof value === 'number' ? value : ''}
             onCommit={ctx.commitNumber}
             onCancel={ctx.handleCancel}
           />
@@ -557,6 +556,20 @@ function renderStarCell(ctx: CellRenderCtx) {
   );
 }
 
+function renderRatingCell(ctx: CellRenderCtx) {
+  return (
+    <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
+      <RatingControl
+        def={{ config: { maxRating: ctx.maxRating } }}
+        value={ctx.value}
+        isSaving={!ctx.canEdit}
+        onChange={ctx.persistValue}
+        className="flex items-center gap-0.5"
+      />
+    </CellWrapper>
+  );
+}
+
 function renderStaticSelectValue(value: string | null | undefined, selectConfig: GridColumnDef<unknown>['selectConfig']) {
   if (!value) return null;
   const config = selectConfig?.[value];
@@ -579,7 +592,7 @@ function renderSelectCell(multi: boolean, ctx: CellRenderCtx) {
     return (
       <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
         {multi ? (
-          <span className="flex items-center gap-1 flex-wrap">
+          <span className="flex items-center gap-1">
             {((ctx.value as string[] | undefined) || []).map((v) => (
               <React.Fragment key={v}>{renderStaticSelectValue(v, ctx.selectConfig)}</React.Fragment>
             ))}
@@ -641,11 +654,9 @@ function renderCheckboxCell(ctx: CellRenderCtx) {
 
 function renderDateCell(ctx: CellRenderCtx) {
   if (!ctx.canEdit) {
-    const date = ctx.value ? new Date(ctx.value as string) : null;
-    const text = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(getIntlLocale(getLocale())) : null;
     return (
       <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
-        {text ? <span className="text-[14px] text-foreground tabular-nums truncate">{text}</span> : null}
+        <CalendarDayText value={ctx.value} className="text-[14px] text-foreground tabular-nums truncate" />
       </CellWrapper>
     );
   }
@@ -733,6 +744,8 @@ function renderCellByType(type: GridColumnDef<unknown>['type'], ctx: CellRenderC
   switch (type) {
     case 'checkbox':
       return renderCheckboxCell(ctx);
+    case 'rating':
+      return renderRatingCell(ctx);
     case 'star':
       return renderStarCell(ctx);
     case 'email':
@@ -803,7 +816,7 @@ export const GridCell = React.memo(function GridCell<TEntity>({
     if (isLocalOnly) {
       updateCustomFieldValue(entityId, column.id, newValue);
     } else {
-      void updateEntityField(entityId, column.id, newValue?.toISOString() || null);
+      void updateEntityField(entityId, column.id, newValue ? toCalendarDay(newValue) : null);
     }
   };
 
@@ -822,14 +835,16 @@ export const GridCell = React.memo(function GridCell<TEntity>({
   };
 
   const commitNumber = (finalValue: unknown) => {
-    const newValue = Number.parseFloat(asText(finalValue ?? '')) || 0;
-    const rangeError = numberRangeError(newValue, column, t);
+    // An empty cell has no number: it stays empty, and clearing one removes it.
+    const parsed = Number.parseFloat(asText(finalValue ?? ''));
+    const newValue = Number.isFinite(parsed) ? parsed : null;
+    const rangeError = newValue === null ? null : numberRangeError(newValue, column, t);
     if (rangeError) {
       toast.error(rangeError);
       setEditingCellValue(null);
       return;
     }
-    if (newValue !== value) persistValue(newValue);
+    if (newValue !== (value ?? null)) persistValue(newValue);
     setEditingCellValue(null);
   };
 
@@ -853,8 +868,16 @@ export const GridCell = React.memo(function GridCell<TEntity>({
     );
   }
 
-  if (column.type === 'company' && isFirstColumn) {
-    return <CompanyCell entity={entity} column={column} compact={compact} isRowSelected={isRowSelected} />;
+  if (column.type === 'company') {
+    return (
+      <CompanyCell
+        entity={entity}
+        column={column}
+        isFirstColumn={isFirstColumn}
+        compact={compact}
+        isRowSelected={isRowSelected}
+      />
+    );
   }
 
   return renderCellByType(column.type, {
@@ -865,6 +888,7 @@ export const GridCell = React.memo(function GridCell<TEntity>({
     allowClear: column.allowClear,
     currencyCode: column.getCurrency?.(entity),
     locationPart: column.locationPart,
+    maxRating: column.maxRating,
     isFirstColumn,
     compact,
     isEditing,

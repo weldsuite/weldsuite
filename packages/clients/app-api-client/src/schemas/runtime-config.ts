@@ -55,6 +55,7 @@ export const API_MODULE_IDS = [
   'forms',
   'slides',
   'photos',
+  'vpn',
   'bound',
 ] as const;
 

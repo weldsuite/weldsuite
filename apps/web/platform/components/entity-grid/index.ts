@@ -11,6 +11,7 @@ export type {
   GridColumnDef,
   EntityGridConfig,
   EntityGridActions,
+  GridExportView,
   GridPaginationState,
   
   

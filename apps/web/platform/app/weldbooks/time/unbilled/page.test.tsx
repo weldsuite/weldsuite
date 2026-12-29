@@ -60,6 +60,7 @@ const vanDijk = {
   customer: { contactId: 'prt_1', name: 'Van Dijk Architecten' },
   hours: '12.5',
   amount: '1187.50',
+  costAmount: '0.00',
   currency: 'EUR',
   projects: [
     {
@@ -67,6 +68,8 @@ const vanDijk = {
       name: 'Renovatie kantoor',
       hours: '12.5',
       amount: '1187.50',
+      costAmount: '0.00',
+      costs: [],
       entries: [entry('te_1', '2026-11-24', 'Eva', '4'), entry('te_2', '2026-11-25', 'Tom', '4.5'), entry('te_3', '2026-11-26', 'Eva', '4')],
     },
   ],
@@ -75,8 +78,9 @@ const acme = {
   customer: { contactId: 'prt_2', name: 'Acme Logistics BV' },
   hours: '6',
   amount: '570.00',
+  costAmount: '0.00',
   currency: 'EUR',
-  projects: [{ projectId: 'prj_2', name: 'Warehouse signage', hours: '6', amount: '570.00', entries: [entry('te_9', '2026-11-20', 'Eva', '6')] }],
+  projects: [{ projectId: 'prj_2', name: 'Warehouse signage', hours: '6', amount: '570.00', costAmount: '0.00', costs: [], entries: [entry('te_9', '2026-11-20', 'Eva', '6')] }],
 };
 
 function serve(customers: unknown[] = [vanDijk, acme], extra: (path: string) => unknown = () => undefined) {
@@ -130,8 +134,44 @@ describe('Unbilled time: the customers and their hours', () => {
     const boxes = within(table).getAllByRole('checkbox');
     expect(boxes).toHaveLength(4);
     for (const box of boxes) expect(box).toBeChecked();
-    expect(screen.getByText('3 of 3 hours selected')).toBeInTheDocument();
+    expect(screen.getByText('3 of 3 entries selected')).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith('/accounting-time/unbilled');
+  });
+
+  it('takes a cost along only once it is ticked, and invoices costs without hours', async () => {
+    const user = userEvent.setup();
+    const cost = { source: 'bill', id: 'bli_1', date: '2026-11-20', description: 'Hosting', amount: '50.00' };
+    serve([{ ...vanDijk, hours: '0', amount: '0.00', costAmount: '50.00', projects: [{ ...vanDijk.projects[0], entries: [], costs: [cost] }] }]);
+    api.post.mockResolvedValue({ data: { id: 'inv_1' } });
+    renderWithProviders(<UnbilledTimePage />);
+    const box = await screen.findByRole('checkbox', { name: 'Select the cost of d:2026-11-20, Hosting' });
+    expect(box).not.toBeChecked();
+    expect(screen.getByRole('button', { name: copy.createInvoice })).toBeDisabled();
+    await user.click(box);
+    expect(screen.getByText('Renovatie kantoor · Hosting · 20 Nov')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: copy.createInvoice }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith('/invoices/from-time', {
+        timeEntryIds: [],
+        costs: [{ source: 'bill', id: 'bli_1' }],
+        grouping: 'task',
+      }),
+    );
+  });
+
+  it('asks only for the hours of the chosen period, and for all of them again once it is cleared', async () => {
+    const user = userEvent.setup();
+    serve();
+    renderWithProviders(<UnbilledTimePage />);
+    await screen.findByRole('table');
+    await user.click(screen.getByRole('button', { name: copy.periodFrom }));
+    const days = await screen.findByRole('grid');
+    await user.click(within(days).getAllByRole('button').find((day) => day.textContent === '15')!);
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith(expect.stringMatching(/unbilled\?from=\d{4}-\d{2}-15$/)));
+    api.get.mockClear();
+    await user.click(screen.getByRole('button', { name: copy.periodClear }));
+    expect(screen.queryByRole('button', { name: copy.periodClear })).not.toBeInTheDocument();
+    expect(await screen.findByRole('table')).toBeInTheDocument();
   });
 
   it('shows another customer’s hours when it is picked, and opens on the customer the address names', async () => {
@@ -208,7 +248,7 @@ describe('Unbilled time: the preview of the invoice lines', () => {
     await user.click(within(table).getByRole('checkbox', { name: 'Select the hours of d:2026-11-25, Tom' }));
     const section = (await screen.findByRole('heading', { name: copy.previewTitle })).closest('section') as HTMLElement;
     expect(within(section).getByText('Renovatie kantoor · 24–26 Nov · 8 h')).toBeInTheDocument();
-    expect(screen.getByText('2 of 3 hours selected')).toBeInTheDocument();
+    expect(screen.getByText('2 of 3 entries selected')).toBeInTheDocument();
     expect(within(section).getByText('8 h', { selector: 'dd' })).toBeInTheDocument();
   });
 
@@ -223,7 +263,7 @@ describe('Unbilled time: the preview of the invoice lines', () => {
     expect(screen.getByRole('button', { name: copy.addToDraft })).toBeDisabled();
 
     await user.click(within(table).getByRole('checkbox', { name: 'Select all hours of Renovatie kantoor' }));
-    expect(await screen.findByText('3 of 3 hours selected')).toBeInTheDocument();
+    expect(await screen.findByText('3 of 3 entries selected')).toBeInTheDocument();
   });
 
   it('regroups per person, per activity and per entry like the server does', async () => {
@@ -365,7 +405,7 @@ describe('Unbilled time: adding to an existing draft', () => {
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/invoices/from-time', {
         timeEntryIds: ['te_1', 'te_2', 'te_3'],
-        grouping: 'project',
+        grouping: 'task',
         invoiceId: 'inv_d2',
       }),
     );

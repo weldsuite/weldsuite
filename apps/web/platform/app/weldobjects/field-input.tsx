@@ -15,8 +15,11 @@ import {
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { calendarDayInputValue } from '@/lib/calendar-day';
 import type { CustomFieldDefinition } from '@/hooks/use-custom-fields';
 import { asText } from '@weldsuite/text';
+import { MemberSelect } from '@/components/team/member-select';
+import { FileFieldControl } from '@/components/custom-fields/file-field';
 
 /**
  * One form control per custom-field type.
@@ -28,17 +31,22 @@ import { asText } from '@weldsuite/text';
  */
 
 interface FieldInputProps {
+  /** Id of the control, which the field's label names. */
+  id?: string;
   field: CustomFieldDefinition;
   value: unknown;
   onChange: (value: unknown) => void;
   disabled?: boolean;
+  /** A file is on its way: the form waits with saving. */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
-export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldInputProps>) {
+export function FieldInput({ id, field, value, onChange, disabled, onUploadingChange }: Readonly<FieldInputProps>) {
   switch (field.fieldType) {
     case 'textarea':
       return (
         <Textarea
+          id={id}
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
@@ -50,6 +58,7 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
     case 'currency':
       return (
         <Input
+          id={id}
           type="number"
           value={value === null || value === undefined ? '' : asText(value)}
           // Empty string clears the value rather than becoming NaN — the API
@@ -89,6 +98,7 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
     case 'boolean':
       return (
         <Checkbox
+          id={id}
           checked={!!value}
           onCheckedChange={(checked) => onChange(!!checked)}
           disabled={disabled}
@@ -98,10 +108,10 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
     case 'date':
       return (
         <Input
+          id={id}
           type="date"
-          // Values arrive as ISO timestamps; <input type="date"> wants the date
-          // part only.
-          value={typeof value === 'string' ? value.slice(0, 10) : ''}
+          // Values can arrive as ISO timestamps; <input type="date"> wants the day.
+          value={calendarDayInputValue(value)}
           onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)}
           disabled={disabled}
         />
@@ -114,7 +124,7 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
           onValueChange={(next) => onChange(next === '__clear__' ? null : next)}
           disabled={disabled}
         >
-          <SelectTrigger>
+          <SelectTrigger id={id}>
             <SelectValue placeholder="—" />
           </SelectTrigger>
           <SelectContent>
@@ -166,6 +176,7 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
     case 'email':
       return (
         <Input
+          id={id}
           type="email"
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
@@ -176,6 +187,7 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
     case 'url':
       return (
         <Input
+          id={id}
           type="url"
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
@@ -187,6 +199,7 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
     case 'phone':
       return (
         <Input
+          id={id}
           type="tel"
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
@@ -194,9 +207,33 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
         />
       );
 
+    case 'user_ref':
+      return (
+        <MemberSelect
+          id={id}
+          value={asText(value ?? '')}
+          onChange={(userId) => onChange(userId || null)}
+          allowClear={!field.required}
+          disabled={disabled}
+        />
+      );
+
+    case 'file':
+      return (
+        <FileFieldControl
+          id={id}
+          label={field.name}
+          value={value}
+          onChange={onChange}
+          onUploadingChange={onUploadingChange}
+          disabled={disabled}
+        />
+      );
+
     default:
       return (
         <Input
+          id={id}
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
@@ -211,14 +248,25 @@ export function FieldRow({
   value,
   onChange,
   disabled,
-}: Readonly<FieldInputProps>) {
+  onUploadingChange,
+}: Readonly<Omit<FieldInputProps, 'id'>>) {
+  const id = React.useId();
+  // These are a row of buttons: nothing for a label to point at.
+  const isGroup = field.fieldType === 'rating' || field.fieldType === 'multi_select';
   return (
     <div className="space-y-1.5">
-      <Label className="flex items-center gap-1 text-sm">
+      <Label htmlFor={isGroup ? undefined : id} className="flex items-center gap-1 text-sm">
         {field.name}
         {field.required ? <span className="text-destructive">*</span> : null}
       </Label>
-      <FieldInput field={field} value={value} onChange={onChange} disabled={disabled} />
+      <FieldInput
+        id={id}
+        field={field}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        onUploadingChange={onUploadingChange}
+      />
       {field.description ? (
         <p className="text-xs text-muted-foreground">{field.description}</p>
       ) : null}

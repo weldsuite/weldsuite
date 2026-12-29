@@ -68,7 +68,18 @@ If they visited more than one of your projects, the card shows each project.
 
 The card only reads from WeldPanel. Nothing is written to WeldCRM, and no CRM person is created for a visitor. It shows when WeldPanel is installed and you can see user profiles. A person who never visited gets no card.
 
-A WeldCRM company has a **Product usage** tab the same way: the WeldPanel groups that belong with it, each with its events and people over the last 30 days, its recent activity and its most active people.
+### The Product usage tab
+
+The person also has a **Product usage** tab, for the last 26 weeks (or less, when your plan keeps events for a shorter time). For each of their users it shows:
+
+- a square for every day: the darker the square, the more they did that day. Point at a square to see the day and the number of events. Days follow your own time zone;
+- **First seen**, **Last seen**, and the number of **Visits** and **Events**;
+- their **Top pages** and **Top events**;
+- their **Latest visits**, with **Watch recording** when the visit was recorded and you can see recordings.
+
+Their visits also appear in the person's **Activity** tab, one line per visit, between the emails, calls and notes. Nothing is stored in WeldCRM: when you erase a user in WeldPanel, their visits disappear there too.
+
+A WeldCRM company has a **Product usage** tab too: the WeldPanel groups that belong with it, each with its events and people over the last 30 days, its recent activity and its most active people.
 
 ---
 

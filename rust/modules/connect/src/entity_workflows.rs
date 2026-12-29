@@ -26,6 +26,8 @@ pub struct EntityWorkflowsSubscriber {
     tenants: Arc<dyn Tenants>,
     /// `env.EXECUTE_WORKFLOW`; without it every event is skipped.
     runs: Option<Arc<dyn WorkflowRuns>>,
+    /// The master database, for the due index of schedules and polls.
+    master: PgPool,
 }
 
 impl std::fmt::Debug for EntityWorkflowsSubscriber {
@@ -234,8 +236,16 @@ async fn matches(
 }
 
 impl EntityWorkflowsSubscriber {
-    pub fn new(tenants: Arc<dyn Tenants>, runs: Option<Arc<dyn WorkflowRuns>>) -> Self {
-        Self { tenants, runs }
+    pub fn new(
+        tenants: Arc<dyn Tenants>,
+        runs: Option<Arc<dyn WorkflowRuns>>,
+        master: PgPool,
+    ) -> Self {
+        Self {
+            tenants,
+            runs,
+            master,
+        }
     }
 
     /// `handleEntityWorkflowMessage(event, env)`.
@@ -268,6 +278,18 @@ impl EntityWorkflowsSubscriber {
                 return Disposition::retry(format!("cannot resolve the workspace: {error}"));
             }
         };
+        // First, so that a workflow can also start on its own change.
+        if event.entity_type == "workflow"
+            && let Err(error) = crate::resync::resync(
+                &tenant.db,
+                &self.master,
+                &tenant.workspace_id,
+                &event.entity_id,
+            )
+            .await
+        {
+            return Disposition::retry(format!("cannot sync the workflow's triggers: {error}"));
+        }
         match dispatch(&tenant.db, runs.as_ref(), &event, &workspace_id).await {
             Ok(()) => Disposition::Ack,
             Err(error) => Disposition::retry(error.to_string()),

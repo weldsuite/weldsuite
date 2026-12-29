@@ -53,7 +53,7 @@ export default function RecurringInvoicesPage() {
   const { open: openPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldbooks/recurring');
 
-  const { data, isLoading } = useAccountingRecurringInvoices();
+  const { data, isLoading, isError, refetch } = useAccountingRecurringInvoices();
   const raw = useMemo(() => (data?.data ?? []) as unknown as RecurringInvoice[], [data]);
   // The list endpoint returns only `contactId`.
   const contactNames = useAccountingContactNames(raw.map((rec) => rec.contactId));
@@ -152,6 +152,7 @@ export default function RecurringInvoicesPage() {
     <WeldbooksEntityList<RecurringRow>
       items={items}
       isLoading={isLoading}
+      load={{ isError, refetch }}
       columns={columns}
       groups={groups}
       onRowClick={(item) => openPanel({ type: 'recurring_invoice', id: item.id })}

@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Spjall krefst inneignar og vinnusvæðið þitt á enga eftir. Fylltu á til að hefja spjall.</string>
     <string name="weldagent_chat_new_title">Nýtt spjall</string>
     <string name="weldagent_chat_pick_agent">Hver á að svara?</string>
+    <string name="weldagent_chat_report">Tilkynna þetta svar</string>
+    <string name="weldagent_chat_report_message">WeldSuite fær þetta svar og það sem þú skrifar hér að neðan. Restin af spjallinu er ekki send.</string>
+    <string name="weldagent_chat_report_placeholder">Hvað er að því? (valfrjálst)</string>
+    <string name="weldagent_chat_report_send">Senda tilkynningu</string>
+    <string name="weldagent_chat_report_sent">Takk. Við skoðum þetta svar.</string>
     <string name="weldagent_chat_title">Spjall</string>
     <string name="weldagent_chat_top_up">Skoða inneign</string>
     <string name="weldagent_chat_your_agents">Fulltrúarnir þínir</string>

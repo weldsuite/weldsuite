@@ -11,13 +11,13 @@ const m = vi.hoisted(() => ({
   updateSettings: vi.fn(),
   team: { data: undefined as unknown, isLoading: false },
   createMember: vi.fn(),
-  updateMember: vi.fn(),
   deleteMember: vi.fn(),
   directory: { data: undefined as unknown, isLoading: false },
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@tanstack/react-router', () => ({
   useSearch: () => ({ tab: m.tab }),
   useNavigate: () => m.navigate,
@@ -34,7 +34,6 @@ vi.mock('@/hooks/queries/use-social-queries', () => ({
   useUpdateSocialSettings: () => ({ mutateAsync: m.updateSettings, isPending: false }),
   useSocialTeam: () => m.team,
   useCreateSocialTeamMember: () => ({ mutateAsync: m.createMember, isPending: false }),
-  useUpdateSocialTeamMember: () => ({ mutateAsync: m.updateMember, isPending: false }),
   useDeleteSocialTeamMember: () => ({ mutate: m.deleteMember, isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({ useWorkspaceMemberDirectory: () => m.directory }));
@@ -151,7 +150,7 @@ describe('WeldSocial general settings', () => {
 
 describe('WeldSocial team settings', () => {
   const members = [
-    { id: 'm1', userId: 'user_ada', name: 'Ada', email: 'ada@example.com', role: 'admin' },
+    { id: 'm1', userId: 'user_ada', name: 'Ada', email: 'ada@example.com', role: 'contributor' },
     { id: 'm2', userId: 'user_bob', name: '', email: 'bob@example.com', role: 'viewer' },
   ];
   const directory = [
@@ -167,7 +166,6 @@ describe('WeldSocial team settings', () => {
     m.team = { data: { data: members }, isLoading: false };
     m.directory = { data: { data: directory }, isLoading: false };
     m.createMember.mockResolvedValue({});
-    m.updateMember.mockResolvedValue({});
   });
 
   it('shows a spinner while loading', () => {
@@ -182,16 +180,17 @@ describe('WeldSocial team settings', () => {
     expect(screen.getByText(ts.team.noTeamMembers)).toBeTruthy();
   });
 
-  it('lists members with their role', () => {
+  // The role restricted nothing: workspace permissions decide who may write and approve posts.
+  it('lists members without a role', () => {
     render(<SocialTeamSettings />);
     expect(screen.getByText('Ada')).toBeTruthy();
     expect(screen.getByText('ada@example.com')).toBeTruthy();
     expect(screen.getByText('bob@example.com')).toBeTruthy();
-    expect(screen.getByText(ts.team.roles.admin)).toBeTruthy();
-    expect(screen.getByText(ts.team.roles.viewer)).toBeTruthy();
+    expect(screen.queryByText(/contributor|viewer/i)).toBeNull();
+    expect(screen.getByText(ts.team.permissionsHint)).toBeTruthy();
   });
 
-  it('invites a workspace member with their userId and the chosen role', async () => {
+  it('invites a workspace member with their userId', async () => {
     render(<SocialTeamSettings />);
     await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
     const dialog = await screen.findByRole('dialog');
@@ -199,10 +198,10 @@ describe('WeldSocial team settings', () => {
     expect(save.disabled).toBe(true);
     await userEvent.click(within(dialog).getByText('Cleo'));
     expect(save.disabled).toBe(false);
-    fireEvent.change(within(dialog).getByLabelText('select'), { target: { value: 'manager' } });
+    expect(within(dialog).queryByLabelText('select')).toBeNull();
     await userEvent.click(save);
     await waitFor(() =>
-      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_cleo', name: 'Cleo', email: 'cleo@example.com', role: 'manager' }),
+      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_cleo', name: 'Cleo', email: 'cleo@example.com' }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
@@ -215,19 +214,6 @@ describe('WeldSocial team settings', () => {
     expect(offered()).toEqual(['Cleocleo@example.com', 'Dandan@example.com']);
     await userEvent.type(within(dialog).getByPlaceholderText('sweep.miscA.socialTeam.searchMembers'), 'dan@');
     expect(offered()).toEqual(['Dandan@example.com']);
-  });
-
-  it('edits only the role of a member', async () => {
-    render(<SocialTeamSettings />);
-    const card = screen.getByText('Ada').closest('[data-slot="card"]') as HTMLElement;
-    await userEvent.click(within(card).getAllByRole('button')[0]!);
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(ts.team.changeRole)).toBeTruthy();
-    expect(within(dialog).getByText('Ada')).toBeTruthy();
-    expect(within(dialog).queryByPlaceholderText('sweep.miscA.socialTeam.searchMembers')).toBeNull();
-    fireEvent.change(within(dialog).getByLabelText('select'), { target: { value: 'editor' } });
-    await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
-    await waitFor(() => expect(m.updateMember).toHaveBeenCalledWith({ id: 'm1', role: 'editor' }));
   });
 
   it('keeps the dialog open and toasts when saving fails', async () => {
@@ -246,7 +232,7 @@ describe('WeldSocial team settings', () => {
   it('removes a member', async () => {
     render(<SocialTeamSettings />);
     const card = screen.getByText('Ada').closest('[data-slot="card"]') as HTMLElement;
-    await userEvent.click(within(card).getAllByRole('button')[1]!);
+    await userEvent.click(within(card).getByRole('button', { name: ts.team.removeMember }));
     expect(m.deleteMember).toHaveBeenCalledWith('m1');
   });
 });
@@ -287,7 +273,7 @@ describe('WeldSocial invite picker', () => {
     await userEvent.click(within(dialog).getByText('user_bare'));
     await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
     await waitFor(() =>
-      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_bare', name: undefined, email: undefined, role: 'editor' }),
+      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_bare', name: undefined, email: undefined }),
     );
   });
 });

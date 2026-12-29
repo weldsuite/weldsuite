@@ -18,7 +18,7 @@ WeldCRM holds the companies and people you work with, the deals you are chasing 
 - **Import and export** companies and people as CSV or Excel files.
 - **Plan follow-ups** as tasks linked to a record, and see yours in **My Tasks**.
 - **Send email sequences**: a series of emails and waits that runs by itself for each person you enrol.
-- **Add people automatically** from WeldMail, WeldMeet and WeldDesk.
+- **Add people automatically** from WeldMail, WeldMeet, WeldDesk, WeldSign, WeldForms, WeldCalendar and, if you turn it on, WeldPanel.
 - **See how sales are going** in Analytics: deals won, win rate, sales cycle, the open pipeline and new leads.
 
 ---
@@ -47,8 +47,9 @@ WeldCRM settings (customer statuses, auto-add and task scheduling) are in **Sett
 | [Pipelines and deals](/weldcrm/sales-pipeline) | Create pipelines, set up stages and move deals to won or lost |
 | [Tasks and notes](/weldcrm/tasks-and-notes) | My Tasks, notes and follow-ups on a record |
 | [Sequences](/weldcrm/sequences) | Automated email series for the people you enrol |
+| [Inbox](/weldcrm/inbox) | Customers that need attention, each with a suggested next step |
 | [Analytics](/weldcrm/analytics) | Won deals, win rate, sales cycle, open pipeline and new leads over a range |
-| [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add and task scheduling |
+| [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add, the Inbox and task scheduling |
 
 {% callout title="Quotes are made in WeldBooks" %}
 WeldCRM has no quotes of its own. Make quotes in [WeldBooks](/weldbooks); they use the same companies and people.

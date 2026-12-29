@@ -10,13 +10,18 @@ publish.workspace = true
 
 [dependencies]
 weldsuite-i18n = { workspace = true }
+# The app's Analytics overview (ADR EVT-023).
+weldsuite-analytics = { workspace = true }
+weldsuite-hr-domain = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-books-domain = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-core-domain = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-emails = { workspace = true }
+weldsuite-calendar-domain = { workspace = true }
 weldsuite-events = { workspace = true }
+weldsuite-flow-domain = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-legal-entities = { workspace = true }
 weldsuite-notifications = { workspace = true }
@@ -24,6 +29,7 @@ weldsuite-payroll-domain = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-pipeline = { workspace = true }
 weldsuite-ports = { workspace = true }
+weldsuite-subscribers = { workspace = true }
 axum = { workspace = true, features = ["json", "multipart", "query"] }
 bytes = { workspace = true }
 icu_collator = { workspace = true }
@@ -39,6 +45,7 @@ weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+tower = { workspace = true, features = ["util"] }
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
 
 [lints]

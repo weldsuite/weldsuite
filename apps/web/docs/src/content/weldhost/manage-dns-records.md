@@ -6,7 +6,7 @@ description: A step-by-step guide to adding DNS records for your website and ema
 Add, edit and delete DNS records for a domain that is already connected in WeldHost. {% .lead %}
 
 {% callout title="Before you start" %}
-Your domain must be connected, with its nameservers pointing at WeldHost, before records can be added and take effect. See the [WeldHost overview](/weldhost) if the **DNS Records** tab is not ready yet.
+Your domain must be connected, with its nameservers pointing at WeldHost, before records can be added and take effect. See the [WeldHost overview](/weldhost) if the **DNS records** tab is not ready yet.
 {% /callout %}
 
 ---
@@ -14,25 +14,25 @@ Your domain must be connected, with its nameservers pointing at WeldHost, before
 ## Open the DNS records
 
 1. Open **WeldHost** in WeldSuite.
-2. Go to **My Domains**.
+2. Go to **My domains**.
 3. Click the domain you want to configure.
-4. Open the **DNS Records** tab.
+4. Open the **DNS records** tab.
 
-{% figure src="/images/help/dns-navigation.png" alt="Navigate to the DNS records of a domain" caption="Open My Domains, pick your domain, then switch to the DNS Records tab." /%}
+{% figure src="/images/help/dns-navigation.png" alt="Navigate to the DNS records of a domain" caption="Open My domains, pick your domain, then switch to the DNS records tab." /%}
 
-You see the records with their type, name, value and TTL, a search box and type filters. For more room, choose **Open full page** in the panel's menu, or **Manage Domain** in the row menu of the domains list.
+You see the records with their type, name, value and TTL, a search box and type filters. For more room, choose **Open full page** in the panel's menu, or **Manage domain** in the row menu of the domains list.
 
 ---
 
 ## Add a record
 
-{% video src="/videos/help/weldhost-manage-dns-records.mp4" poster="/videos/help/weldhost-manage-dns-records.jpg" title="How to add a DNS record" caption="Select your domain, open the DNS Records tab, click Add Record, fill in type, name and value, then save." /%}
+{% video src="/videos/help/weldhost-manage-dns-records.mp4" poster="/videos/help/weldhost-manage-dns-records.jpg" title="How to add a DNS record" caption="Select your domain, open the DNS records tab, click Add record, fill in type, name and value, then save." /%}
 
-1. Click **Add Record**.
+1. Click **Add record**.
 2. Choose a **Type**.
 3. Enter the **Name**: `@` for the domain itself (for example `example.com`), or a prefix such as `www` or `mail`.
 4. Enter the **Value**: an IP address, a hostname or text, depending on the type.
-5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400.
+5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400. Records with the same type and name share one TTL, so a record you add next to an existing one takes the TTL that is already there.
 6. For **MX** and **SRV** records, set the **Priority** (0 to 65535).
 7. Save the record.
 

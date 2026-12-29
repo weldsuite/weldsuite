@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ApiError } from '@weldsuite/api-client';
 
+vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
+  useOutsideEuServices: () => ({ data: undefined }),
+  useOutsideEuServiceFor: () => null,
+  useOutsideEuSwitchedOff: () => false,
+}));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
   const { interpolate } = await import('@weldsuite/i18n/provider');
@@ -10,6 +16,9 @@ vi.mock('@/lib/i18n/provider', async () => {
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
+vi.mock('@/hooks/use-personal-workspace', () => ({
+  usePersonalWorkspace: () => ({ isPersonal: false, hasMembers: true, hasAi: true }),
+}));
 vi.mock('sonner', () => ({ toast }));
 const connect = vi.hoisted(() => ({ mutateAsync: vi.fn() }));
 vi.mock('@/hooks/queries/use-integration-queries', () => ({

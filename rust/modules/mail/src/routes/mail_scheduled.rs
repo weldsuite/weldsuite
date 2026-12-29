@@ -43,8 +43,8 @@ use crate::routes::mail_attachments::refresh_count;
 use crate::routes::mail_labels::NO_ACCESS;
 use crate::routes::mail_messages::message_json;
 use crate::scheduled::{
-    SEND_AS_GROUP, ScheduledPatch, ScheduledRuns, apply_scheduled_patch, deliver, load_scheduled,
-    now_millis, run_params,
+    SEND_AS_GROUP, ScheduledPatch, ScheduledRuns, Sending, apply_scheduled_patch, claim, deliver,
+    delivery_run, is_being_sent, load_scheduled, now_millis, run_params,
 };
 use crate::send::{
     EMAIL, RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
@@ -90,7 +90,7 @@ where
 fn scheduled_error(code: &str, message: &str) -> MailError {
     match code {
         "ACCOUNT_NOT_FOUND" | "MESSAGE_NOT_FOUND" => MailError::not_found(message, None),
-        "NOT_SCHEDULED" => MailError::conflict(message),
+        "NOT_SCHEDULED" | "ALREADY_SENDING" => MailError::conflict(message),
         "SEND_AS_NOT_ALLOWED" => MailError::Response(Box::new(
             (
                 StatusCode::FORBIDDEN,
@@ -570,10 +570,26 @@ async fn schedule(
             &data.account_id,
             &scheduled_iso,
         );
-        let run = runs.create(&message_id, &params).await.map_err(|error| {
-            tracing::error!("[mail-scheduled] could not start the run: {error}");
-            MailError::api(ApiError::internal().with_message("Failed to schedule email"))
-        })?;
+        let run = match runs.create(&message_id, &params).await {
+            Ok(run) => run,
+            Err(error) => {
+                tracing::error!("[mail-scheduled] could not start the run: {error}");
+                // Nothing would ever send it: it must not stay in Scheduled.
+                apply_scheduled_patch(
+                    &caller.db,
+                    &message_id,
+                    ScheduledPatch {
+                        send_status: Some("cancelled"),
+                        soft_delete: true,
+                        ..ScheduledPatch::default()
+                    },
+                )
+                .await?;
+                return Err(MailError::api(
+                    ApiError::internal().with_message("Failed to schedule email"),
+                ));
+            }
+        };
         apply_scheduled_patch(
             &caller.db,
             &message_id,
@@ -620,7 +636,14 @@ async fn reach(caller: &Caller, id: &str) -> MailResult<String> {
     Ok(account)
 }
 
-/// The scheduled row, or `MESSAGE_NOT_FOUND` / `NOT_SCHEDULED`.
+/// The refusal while a scheduled message goes out: a second Send now, or a
+/// cancel or reschedule that comes too late.
+fn being_sent() -> MailError {
+    scheduled_error("ALREADY_SENDING", "This email is already being sent")
+}
+
+/// The scheduled row, or `MESSAGE_NOT_FOUND` / `NOT_SCHEDULED` /
+/// `ALREADY_SENDING`.
 async fn scheduled_row(caller: &Caller, id: &str) -> MailResult<crate::scheduled::ScheduledRow> {
     let Some(message) = load_scheduled(&caller.db, id).await? else {
         return Err(scheduled_error("MESSAGE_NOT_FOUND", "Message not found"));
@@ -631,12 +654,15 @@ async fn scheduled_row(caller: &Caller, id: &str) -> MailResult<crate::scheduled
             "Message is not in scheduled state",
         ));
     }
+    if is_being_sent(message.trigger_run_id.as_deref(), now_millis()) {
+        return Err(being_sent());
+    }
     Ok(message)
 }
 
 /// `terminateWorkflow(env, instanceId)`.
 async fn terminate(runs: Option<&Arc<dyn ScheduledRuns>>, run: Option<&str>) {
-    if let (Some(runs), Some(run)) = (runs, run) {
+    if let (Some(runs), Some(run)) = (runs, delivery_run(run)) {
         runs.terminate(run).await;
     }
 }
@@ -757,13 +783,17 @@ async fn reschedule(
 }
 
 /// `restoreSchedule`: a fresh run at the original time, or a minute from now.
+/// Without one the message keeps the run it had.
 async fn restore_schedule(
     caller: &Caller,
     runs: Option<&Arc<dyn ScheduledRuns>>,
     org: &str,
     message: &crate::scheduled::ScheduledRow,
 ) {
-    let Some(runs) = runs else { return };
+    let Some(runs) = runs else {
+        release(caller, message).await;
+        return;
+    };
     let original = message
         .scheduled_for
         .as_deref()
@@ -791,6 +821,19 @@ async fn restore_schedule(
         tracing::error!(
             "[mail-scheduled] could not restore the schedule after a failed send-now: {error}"
         );
+        release(caller, message).await;
+    }
+}
+
+/// Take back the claim of a Send now that failed: the message is scheduled as
+/// it was.
+async fn release(caller: &Caller, message: &crate::scheduled::ScheduledRow) {
+    let patch = ScheduledPatch {
+        trigger_run_id: Some(message.trigger_run_id.clone()),
+        ..ScheduledPatch::default()
+    };
+    if let Err(error) = apply_scheduled_patch(&caller.db, &message.id, patch).await {
+        tracing::error!(%error, "[mail-scheduled] could not release a failed send-now");
     }
 }
 
@@ -819,6 +862,13 @@ async fn send_now(
         Ok(message) => message,
         Err(error) => return error.respond("Failed to send email immediately"),
     };
+    match claim(&caller.db, &message, Sending::Now).await {
+        Ok(true) => {}
+        Ok(false) => return being_sent().respond("Failed to send email immediately"),
+        Err(error) => {
+            return MailError::Database(error).respond("Failed to send email immediately");
+        }
+    }
     let runs = caller.bindings.scheduled_runs(&state);
     terminate(runs.as_ref(), message.trigger_run_id.as_deref()).await;
     let crm_access = caller.crm_access();

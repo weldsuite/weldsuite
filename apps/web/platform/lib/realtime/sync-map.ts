@@ -170,12 +170,15 @@ export const platformSyncMap: EntitySyncMap = {
   project_message: { invalidate: [projectKeys.all] },
   project_whiteboard: { invalidate: [projectKeys.all] },
   // A milestone's name and status show on the RAID items linked to it.
-  project_milestone: inv(projectKeys.all, raidKeys.all), // replaces the stale 'milestone' topic
+  // Completing one also makes the installments planned at it due.
+  project_milestone: inv(projectKeys.all, raidKeys.all, ['accounting', 'time-billing']), // replaces the stale 'milestone' topic
+  project_installment: inv(['accounting', 'time-billing']),
   // RAID log (project control): items, the matrix and the links between items,
   // tasks and milestones all live under the RAID query root.
   project_raid_item: inv(raidKeys.all),
   project_control_link: inv(raidKeys.all),
   project_sprint: inv(projectKeys.all),
+  project_release: inv(projectKeys.all),
   // Project-scoped tasks publish as `project_task` (not `task`). Invalidate
   // My Tasks (`['task']`) as well as project boards + the object panel so
   // cross-screen sync covers every task surface. The RAID root too: an item's
@@ -277,7 +280,8 @@ export const platformSyncMap: EntitySyncMap = {
   customer_list: inv(['lists'], ['crm', 'lists']),
   pipeline: inv(['crm', 'pipelines']),
   pipeline_stage: inv(['crm', 'pipeline-stages']),
-  custom_field: inv(['settings', 'custom-fields'], ['settings', 'custom-fields-all']),
+  // WeldHR reads its employees' fields through its own routes.
+  custom_field: inv(['settings', 'custom-fields'], ['settings', 'custom-fields-all'], ['weldhr']),
   object_template: inv(['object-templates']),
   enrich_field: inv(['enrich-fields']),
   sequence: inv(['sequences']),
@@ -289,8 +293,10 @@ export const platformSyncMap: EntitySyncMap = {
   ),
   meeting_bot_session: inv(['crm', 'call-intelligence', 'meeting-bot']),
   customer_status: inv(['weldcrm', 'customer-statuses']),
-  // WeldCRM's settings (auto-add): `crmSettingsKeys.all` in use-crm-settings-queries.
-  crm_settings: inv(['crm-settings']),
+  // WeldCRM's settings: `crmSettingsKeys.all` in use-crm-settings-queries, and the Inbox, which shows the kinds that are on.
+  crm_settings: inv(['crm-settings'], ['crm-signals']),
+  // The WeldCRM Inbox: `crmSignalKeys.all` in use-crm-signals-queries.
+  crm_signal: inv(['crm-signals']),
   // Shared topic name across CRM + WeldFlow analytics — invalidate both roots.
   analytics_report: inv(['crm', 'analytics'], ['projects', 'analytics']),
   analytics_chart: inv(['projects', 'analytics']),
@@ -310,6 +316,7 @@ export const platformSyncMap: EntitySyncMap = {
     ['accounting', 'reports'],
     ['accounting', 'customers', 'detail'],
     ['accounting', 'time-billing'],
+    ['accounting', 'due-dates'],
   ),
   bill: inv(
     ['accounting', 'bills'],
@@ -324,6 +331,7 @@ export const platformSyncMap: EntitySyncMap = {
     ['accounting', 'bills'],
     ['accounting', 'dashboard'],
     ['accounting', 'customers', 'detail'],
+    ['accounting', 'due-dates'],
   ),
   account: inv(['accounting', 'accounts']),
   accounting_contact: inv(['accounting', 'customers']),
@@ -339,7 +347,7 @@ export const platformSyncMap: EntitySyncMap = {
   reconciliation_rule: inv(['accounting', 'reconciliation-rules']),
   recurring_invoice: inv(['accounting', 'recurring']),
   tax_rate: inv(['accounting', 'tax-rates']),
-  vat_return: inv(['accounting', 'vat-returns']),
+  vat_return: inv(['accounting', 'vat-returns'], ['accounting', 'due-dates']),
   // KvK annual reports (`annualReportKeys`): the list and the open report.
   annual_report: inv(['accounting', 'annual-reports']),
   accounting_entity: inv(['accounting', 'entities']),
@@ -374,7 +382,7 @@ export const platformSyncMap: EntitySyncMap = {
     ['accounting', 'exemption-certificates'],
     ['accounting', 'sales-tax-center'],
   ),
-  tax_return: inv(['accounting', 'sales-tax-center'], ['accounting', 'tax-calendar']),
+  tax_return: inv(['accounting', 'sales-tax-center'], ['accounting', 'tax-calendar'], ['accounting', 'due-dates']),
   form_1099_filing: inv(['accounting', 'form-1099']),
   w9_request: inv(['accounting', 'form-1099'], ['accounting', 'customers']),
   bank_connection: inv(['accounting', 'bank-feeds'], ['accounting', 'bank-accounts'], ['accounting', 'bank-transactions']),
@@ -556,7 +564,9 @@ export const platformSyncMap: EntitySyncMap = {
   // An email group (ADR MAIL-017): the groups list and the From picker's send-as choices.
   mail_group: inv(['mail', 'groups']),
   mail_label: inv(['mail', 'labels']),
+  mail_security_settings: inv(['mail', 'security']),
   mail_signature: inv(['mail', 'signatures']),
+  email_follow_up: inv(['mail']),
   email_rule: inv(['mail', 'rules']),
   email_template: inv(['mail', 'templates']),
 
@@ -566,6 +576,8 @@ export const platformSyncMap: EntitySyncMap = {
   meeting: { invalidate: [weldmeetKeys.all] },
   meeting_session: { invalidate: [weldmeetKeys.all] },
   meeting_message: inv(['meeting-chat']),
+  // WeldMeet's settings: `meetingSettingsKeys.all` in use-meeting-settings-queries.
+  meeting_settings: inv(['meeting-settings']),
   // DB waitlist CRUD (portal / admin). Live admit UI is RealtimeKit
   // participants.waitlisted — provisional weldmeet root for catalog completeness.
   meeting_waitlist: inv(weldmeetKeys.all),
@@ -603,6 +615,7 @@ export const platformSyncMap: EntitySyncMap = {
   // hostKeys: domains / dashboard / nested dns under domains/:id/dns.
   // VoIP uses phoneNumberKeys + portingKeys (not under hostKeys).
   domain: inv(['host', 'domains'], ['host', 'dashboard']),
+  domain_forward: inv(['host', 'domains']),
   domain_transfer: inv(['host']),
   dns_record: inv(['host']),
   dns_zone: inv(['host']),
@@ -647,6 +660,9 @@ export const platformSyncMap: EntitySyncMap = {
   // WeldPhotos: photoKeys in use-photo-queries.ts. An album event also changes which photos are seen.
   photo: inv(['weldphotos']),
   photo_album: inv(['weldphotos']),
+  // WeldVPN: vpnKeys in use-vpn-queries.ts.
+  vpn_office: inv(['weldvpn']),
+  vpn_device: inv(['weldvpn']),
   brand_kit: inv(['brand-kit']),
   // A connected table added, changed or removed: the data sources panel.
   sheet_data_source: inv(['weldsheets', 'data-sources']),

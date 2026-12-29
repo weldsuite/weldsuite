@@ -44,8 +44,10 @@ const APP_NAMES: Record<string, string> = {
   weldboard: 'WeldBoard',
   weldslides: 'WeldSlides',
   weldphotos: 'WeldPhotos',
+  weldvpn: 'WeldVPN',
   weldhr: 'WeldHR',
   weldcall: 'WeldCall',
+  weldagent: 'WeldAgent',
 };
 
 /** Display name of a first-party app code, or null for a code that isn't one. */
@@ -61,6 +63,8 @@ export const installedAppsKeys = {
   byOrg: (orgId: string | null | undefined) => ['installed-apps', orgId ?? 'none'] as const,
 };
 
+const noRefetch = () => undefined;
+
 /**
  * Client-side hook to fetch installed apps.
  * Fetches app codes from the worker API and constructs InstalledApp objects.
@@ -68,7 +72,7 @@ export const installedAppsKeys = {
 export function useInstalledApps() {
   const previewApps = usePreviewInstalledAppsOverride();
   if (previewApps) {
-    return { data: previewApps, isLoading: false };
+    return { data: previewApps, isLoading: false, isError: false, refetch: noRefetch };
   }
 
   // Reads from app-api (the new unified backend) rather than the legacy
@@ -194,5 +198,8 @@ export function useInstalledApps() {
     data,
     isLoading:
       systemAppsQuery.isLoading || userAppsQuery.isLoading || customObjectsQuery.isLoading,
+    // Failed with nothing to show: not the same as a workspace without apps.
+    isError: systemAppsQuery.isError && !systemAppsQuery.data,
+    refetch: systemAppsQuery.refetch,
   };
 }

@@ -52,6 +52,7 @@ use crate::forms::{
     load_row, set_access, update_form,
 };
 use crate::input;
+use crate::paths;
 use crate::publishing::{
     close_form, discard_changes, get_version, list_versions, publish_form, reopen_form,
 };
@@ -170,6 +171,10 @@ where
         .route(
             "/forms/{id}/access",
             put(replace_access).route_layer(need(FORMS_UPDATE)),
+        )
+        .route(
+            "/forms/{id}/path",
+            put(set_path).route_layer(need(FORMS_PUBLISH)),
         )
         .route(
             "/forms/{id}/subscription",
@@ -466,6 +471,29 @@ async fn replace_access(
                 &form_event_data(&loaded.form),
             );
             Ok(Data(listed).into_response())
+        }
+        .await,
+    )
+}
+
+/// `{ path: string | null }`: the form's address on the workspace's domains.
+async fn set_path(
+    member: Member,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    answer(
+        async {
+            let path = input::json(&headers, &body, input::set_path)?;
+            let loaded = load_form(&member, &id, Some(Need::Publish)).await?;
+            paths::set_path(&member.ctx, &loaded.form, path).await?;
+            member.publish(
+                FORM_UPDATED,
+                text(&loaded.form, "id"),
+                &form_event_data(&loaded.form),
+            );
+            Ok(Data(detail_for(&member, &loaded, &loaded.form).await?).into_response())
         }
         .await,
     )

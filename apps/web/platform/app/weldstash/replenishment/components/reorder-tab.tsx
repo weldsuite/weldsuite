@@ -20,12 +20,14 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { plural } from '@/lib/i18n/plural';
 import { useDismissPlan, useInfinitePlans } from '@/hooks/queries/use-replenishment-queries';
-import { useWeldstashSuppliers } from '@/hooks/queries/use-weldstash-queries';
+import { useWeldstashSuppliersById } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate, formatMoney, formatNumber } from '../../lib/numbers';
+import { NarrowDetails, labelled } from '../../components/narrow-details';
 import { OdooManagedBadge } from '../../components/odoo-managed-badge';
-import { addDays, effectiveQuantity, groupBySupplier, lineValue, quantityHint, todayUtc, urgencyOf } from '../lib/reorder';
+import { addDays, effectiveQuantity, formatTotals, groupBySupplier, lineValue, quantityHint, todayUtc, totalsByCurrency, urgencyOf } from '../lib/reorder';
 import { CreateOrdersDialog } from './create-orders-dialog';
 import { EMPTY_PLAN_FILTERS, PlanFilters, planFilterQuery, type PlanFilterState } from './plan-filters';
 
@@ -38,16 +40,47 @@ interface ReorderTabProps {
   onOpenSettings: () => void;
 }
 
+/**
+ * The quantity to order for a row. Emptied, it counts as 0 but stays empty
+ * until the field is left, so a new number isn't typed behind a zero.
+ */
+function OrderQuantityInput({
+  label,
+  value,
+  disabled,
+  onChange,
+}: Readonly<{ label: string; value: number; disabled: boolean; onChange: (value: number) => void }>) {
+  const [emptied, setEmptied] = useState(false);
+  return (
+    <Input
+      type="number"
+      min="0"
+      step="1"
+      className="h-7 w-20 text-right tabular-nums"
+      aria-label={label}
+      value={emptied ? '' : value}
+      disabled={disabled}
+      onChange={(e) => {
+        const typed = e.target.value;
+        const next = Math.max(0, Math.floor(Number(typed)));
+        setEmptied(typed === '');
+        onChange(Number.isFinite(next) ? next : 0);
+      }}
+      onBlur={() => setEmptied(false)}
+    />
+  );
+}
+
 export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabProps>) {
   const t = getTranslations('weldstashReplenishment').reorder;
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const { can } = usePermissions();
   const [filters, setFilters] = useState<PlanFilterState>(EMPTY_PLAN_FILTERS);
   const search = useDebounce(filters.search, 300);
   const query = useMemo(() => ({ needsReorder: true, limit: 200, ...planFilterQuery(filters, search) }), [filters, search]);
   const plansQuery = useInfinitePlans(query);
   const dismiss = useDismissPlan();
-  const suppliers = useWeldstashSuppliers({ limit: 100 });
 
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [edits, setEdits] = useState<Record<string, number>>({});
@@ -55,12 +88,13 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
 
   const plans = useMemo(() => plansQuery.data?.pages.flatMap((page) => page.data ?? []) ?? [], [plansQuery.data]);
   const today = todayUtc();
-  const supplierRows = suppliers.data?.data;
-  const minimumOrderValues = useMemo(
-    () => Object.fromEntries((supplierRows ?? []).map((s) => [s.id, s.minimumOrderValue])),
-    [supplierRows],
-  );
   const selectedPlans = plans.filter((p) => selected.has(p.id));
+  // Only of the suppliers about to be ordered from: a workspace can have more than one request returns.
+  const suppliers = useWeldstashSuppliersById(selectedPlans.flatMap((p) => (p.supplierId ? [p.supplierId] : [])));
+  const minimumOrderValues = useMemo(
+    () => Object.fromEntries([...suppliers.values()].map((s) => [s.id, s.minimumOrderValue])),
+    [suppliers],
+  );
   const hasFilters = Object.keys(planFilterQuery(filters, search)).length > 0;
   const canOrder = can('purchase_orders:create');
   const canDismiss = can('inventory:update');
@@ -82,7 +116,6 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
   const groups: ListTableGroup<ReplenishmentPlan>[] = groupBySupplier(plans).map((group, index) => {
     const ids = group.plans.map((p) => p.id);
     const allSelected = ids.every((id) => selected.has(id));
-    const value = group.plans.reduce((sum, p) => sum + lineValue(p, effectiveQuantity(p, edits)), 0);
     return {
       id: group.supplierId ?? 'none',
       sortOrder: index,
@@ -99,7 +132,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
           <span className="font-medium">{group.supplierName ?? t.noSupplier}</span>
           {group.supplierId ? (
             <span className="text-xs font-normal text-muted-foreground tabular-nums">
-              {formatMoney(value, group.plans[0]?.currency, locale)}
+              {formatTotals(totalsByCurrency(group.plans, edits), locale)}
             </span>
           ) : (
             <span className="text-xs font-normal text-muted-foreground">{t.noSupplierHint}</span>
@@ -116,7 +149,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
           {
             id: 'select',
             header: '',
-            width: 'w-[36px]',
+            width: 'w-[36px] shrink-0',
             cell: (row: ReplenishmentPlan) => (
               <Checkbox
                 checked={selected.has(row.id)}
@@ -132,6 +165,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
     {
       id: 'product',
       header: t.columns.product,
+      width: 'flex-1 min-w-0 @[768px]/list:min-w-[170px]',
       cell: (row) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-medium">
@@ -139,28 +173,29 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
             {row.variantName && <span className="font-normal text-muted-foreground"> · {row.variantName}</span>}
           </span>
           {row.productSku && <span className="truncate text-xs text-muted-foreground">{row.productSku}</span>}
+          <NarrowDetails items={[labelled(t.columns.runsOut, formatDate(row.stockoutDate, locale)), row.warehouseName]} />
         </span>
       ),
     },
     {
       id: 'warehouse',
       header: t.columns.warehouse,
-      width: 'w-[140px]',
+      width: 'w-[130px] shrink-0 hidden @[880px]/list:flex',
       cell: (row) => (
         <span className="flex min-w-0 flex-col items-start gap-0.5">
-          <span className="truncate">{row.warehouseName}</span>
+          <span className="max-w-full truncate">{row.warehouseName}</span>
           {row.warehouseManagedByConnectionId && <OdooManagedBadge />}
         </span>
       ),
     },
-    { id: 'available', header: t.columns.available, width: 'w-[80px]', align: 'right', accessor: (row) => row.onHand - row.allocated },
-    { id: 'incoming', header: t.columns.incoming, width: 'w-[80px]', align: 'right', accessor: (row) => row.incoming },
-    { id: 'perDay', header: t.columns.perDay, width: 'w-[70px]', align: 'right', accessor: (row) => formatNumber(row.avgDailyDemand, 1, locale) },
-    { id: 'cover', header: t.columns.cover, width: 'w-[80px]', align: 'right', accessor: (row) => formatNumber(row.daysOfCover, 0, locale) },
+    { id: 'available', header: t.columns.available, width: 'w-[80px] shrink-0 hidden @[768px]/list:flex', align: 'right', accessor: (row) => row.onHand - row.allocated },
+    { id: 'incoming', header: t.columns.incoming, width: 'w-[80px] shrink-0 hidden @[1190px]/list:flex', align: 'right', accessor: (row) => row.incoming },
+    { id: 'perDay', header: t.columns.perDay, width: 'w-[70px] shrink-0 hidden @[1480px]/list:flex', align: 'right', accessor: (row) => formatNumber(row.avgDailyDemand, 1, locale) },
+    { id: 'cover', header: t.columns.cover, width: 'w-[80px] shrink-0 hidden @[1095px]/list:flex', align: 'right', accessor: (row) => formatNumber(row.daysOfCover, 0, locale) },
     {
       id: 'runsOut',
       header: t.columns.runsOut,
-      width: 'w-[130px]',
+      width: 'w-[170px] shrink-0 hidden @[768px]/list:flex',
       cell: (row) => {
         const urgency = urgencyOf(row, today);
         return (
@@ -173,29 +208,22 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
         );
       },
     },
-    { id: 'reorderPoint', header: t.columns.reorderPoint, width: 'w-[80px]', align: 'right', accessor: (row) => row.reorderPoint ?? '' },
+    { id: 'reorderPoint', header: t.columns.reorderPoint, width: 'w-[80px] shrink-0 hidden @[1395px]/list:flex', align: 'right', accessor: (row) => row.reorderPoint ?? '' },
     {
       id: 'suggested',
       header: t.columns.suggested,
-      width: 'w-[110px]',
+      width: 'w-[88px] shrink-0 @[768px]/list:w-[110px]',
       align: 'right',
       cell: (row) => {
         const quantity = effectiveQuantity(row, edits);
         const hint = quantityHint(row, quantity);
         return (
           <span className="flex flex-col items-end gap-0.5">
-            <Input
-              type="number"
-              min="0"
-              step="1"
-              className="h-7 w-20 text-right tabular-nums"
-              aria-label={t.quantityFor.replace('{product}', row.productName ?? '')}
+            <OrderQuantityInput
+              label={t.quantityFor.replace('{product}', row.productName ?? '')}
               value={quantity}
               disabled={!canOrder}
-              onChange={(e) => {
-                const value = e.target.value === '' ? 0 : Math.max(0, Math.floor(Number(e.target.value)));
-                setEdits((current) => ({ ...current, [row.id]: Number.isFinite(value) ? value : 0 }));
-              }}
+              onChange={(value) => setEdits((current) => ({ ...current, [row.id]: value }))}
             />
             {hint && (
               <span className="text-[11px] text-amber-600 dark:text-amber-400">
@@ -209,14 +237,14 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
     {
       id: 'unitCost',
       header: t.columns.unitCost,
-      width: 'w-[90px]',
+      width: 'w-[90px] shrink-0 hidden @[1300px]/list:flex',
       align: 'right',
       accessor: (row) => (row.unitCost ? formatMoney(row.unitCost, row.currency, locale) : ''),
     },
     {
       id: 'value',
       header: t.columns.value,
-      width: 'w-[100px]',
+      width: 'w-[100px] shrink-0 hidden @[1000px]/list:flex',
       align: 'right',
       cell: (row) => (
         <span className="tabular-nums">{row.unitCost ? formatMoney(lineValue(row, effectiveQuantity(row, edits)), row.currency, locale) : ''}</span>
@@ -234,7 +262,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
     }
   };
 
-  const valueOfSelection = selectedPlans.reduce((sum, p) => sum + lineValue(p, effectiveQuantity(p, edits)), 0);
+  const valueOfSelection = formatTotals(totalsByCurrency(selectedPlans, edits), locale);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -246,7 +274,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
               <span className="text-sm text-muted-foreground tabular-nums">
                 {plural(selectedPlans.length, t.selected, getLocale()).replace(
                   '{value}',
-                  formatMoney(valueOfSelection, selectedPlans[0]?.currency, locale),
+                  valueOfSelection,
                 )}
               </span>
             )}
@@ -294,24 +322,27 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
                 </InfoBanner>
               </div>
             )}
-            <ListTable<ReplenishmentPlan>
-              columns={columns}
-              data={plans}
-              rowKey={(row) => row.id}
-              onRowClick={(row) => onOpenPlan(row.id)}
-              rowLabel={(row) => row.productName ?? row.id}
-              groups={groups}
-              dense
-              actions={
-                canDismiss
-                  ? SNOOZE_DAYS.map((days) => ({
-                      id: `snooze-${days}`,
-                      label: t.snooze.replace('{days}', String(days)),
-                      onClick: (row: ReplenishmentPlan) => void snooze(row, days),
-                    }))
-                  : undefined
-              }
-            />
+            <div className="@container/list">
+              <ListTable<ReplenishmentPlan>
+                columns={columns}
+                data={plans}
+                rowKey={(row) => row.id}
+                onRowClick={(row) => onOpenPlan(row.id)}
+                rowLabel={(row) => row.productName ?? row.id}
+                groups={groups}
+                dense
+                columnGap="gap-2 @[768px]/list:gap-4"
+                actions={
+                  canDismiss
+                    ? SNOOZE_DAYS.map((days) => ({
+                        id: `snooze-${days}`,
+                        label: t.snooze.replace('{days}', String(days)),
+                        onClick: (row: ReplenishmentPlan) => void snooze(row, days),
+                      }))
+                    : undefined
+                }
+              />
+            </div>
             {plansQuery.hasNextPage && (
               <div className="flex justify-center p-4">
                 <Button variant="outline" size="sm" disabled={plansQuery.isFetchingNextPage} onClick={() => void plansQuery.fetchNextPage()}>

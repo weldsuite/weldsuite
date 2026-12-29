@@ -75,6 +75,7 @@ export const meetPortal: typeof en = {
     workspaceOnly: 'Seuls les membres de cet espace de travail peuvent rejoindre cette réunion. Connectez-vous pour la rejoindre.',
     inviteOnly: "Seules les personnes invitées peuvent rejoindre cette réunion. Demandez à l'organisateur d'inviter cette adresse e-mail.",
     locked: "L'organisateur a verrouillé cette réunion. Demandez-lui de la déverrouiller.",
+    nameNotAllowed: "Ce nom ne peut pas être utilisé dans cette réunion. Saisissez un autre nom.",
     cancelledTitle: 'Réunion annulée',
     cancelled: "L'organisateur a annulé cette réunion.",
     completedTitle: 'Cette réunion est terminée',

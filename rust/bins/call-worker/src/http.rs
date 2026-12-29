@@ -7,7 +7,7 @@ use std::sync::{
 
 use axum::{
     Json, Router,
-    extract::{Path, Request, State},
+    extract::{DefaultBodyLimit, Path, Request, State},
     http::{StatusCode, header::AUTHORIZATION},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -16,8 +16,14 @@ use axum::{
 
 use crate::{
     manager::{Manager, ManagerError},
-    protocol::{ErrorBody, GatherRequest, JoinRequest, JoinResponse, PlayRequest, RoomsResponse},
+    protocol::{
+        ConverseRequest, ErrorBody, GatherRequest, JoinRequest, JoinResponse, PlayRequest,
+        RoomsResponse,
+    },
 };
+
+/// The largest `converse` or `play`: about two minutes of speech at 24 kHz in base64.
+const MAX_SPOKEN_BODY: usize = 8 * 1024 * 1024;
 
 #[derive(Clone)]
 pub(crate) struct AppState {
@@ -88,7 +94,14 @@ pub(crate) fn router(state: AppState) -> Router {
     let v1 = Router::new()
         .route("/rooms", get(list_rooms))
         .route("/rooms/{room}", put(join).delete(leave))
-        .route("/rooms/{room}/play", post(play))
+        .route(
+            "/rooms/{room}/play",
+            post(play).layer(DefaultBodyLimit::max(MAX_SPOKEN_BODY)),
+        )
+        .route(
+            "/rooms/{room}/converse",
+            post(converse).layer(DefaultBodyLimit::max(MAX_SPOKEN_BODY)),
+        )
         .route("/rooms/{room}/gather", post(gather))
         .route("/rooms/{room}/stop", post(stop))
         .route_layer(middleware::from_fn_with_state(
@@ -142,6 +155,17 @@ async fn gather(
     state
         .manager
         .gather(&room, request)
+        .map(|()| StatusCode::NO_CONTENT)
+}
+
+async fn converse(
+    State(state): State<AppState>,
+    Path(room): Path<String>,
+    Json(request): Json<ConverseRequest>,
+) -> Result<StatusCode, ManagerError> {
+    state
+        .manager
+        .converse(&room, request)
         .map(|()| StatusCode::NO_CONTENT)
 }
 
@@ -353,6 +377,8 @@ mod tests {
             ("play", "play-audio.json"),
             ("gather", "gather.json"),
             ("gather", "gather-silent.json"),
+            ("converse", "converse.json"),
+            ("converse", "converse-silent.json"),
         ] {
             let (status, _) = call(
                 &app,

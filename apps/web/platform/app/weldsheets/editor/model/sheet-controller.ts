@@ -11,6 +11,7 @@ import {
   localizeFormula,
   MAX_ROWS,
   normalize,
+  numberToText,
   parseInput,
   Sheet,
   transform,
@@ -1066,9 +1067,15 @@ export class SheetController {
       return formatValue(v, code || dateInputCode(this.options.locale), this.options.locale).text;
     }
     if (fmt && formatCategory(fmt) === 'percent') {
-      return `${formatValue(v * 100, 'General', this.options.locale).text}%`;
+      return `${this.plainNumber(v * 100)}%`;
     }
-    return formatValue(v, 'General', this.options.locale).text;
+    return this.plainNumber(v);
+  }
+
+  /** A number with all its digits: General shortens a barcode to 4.00638E+12, which would be written back on an edit. */
+  private plainNumber(v: number): string {
+    const text = Number.isSafeInteger(v) ? String(v) : numberToText(v);
+    return text.replace('.', this.options.locale.decimal);
   }
 
   beginEdit(opts: { text?: string; origin?: 'cell' | 'bar' } = {}): void {

@@ -1,9 +1,10 @@
 
-import React, { useState, useTransition } from 'react';
+import React, { useState } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCreateAnalyticsChart, useAnalyticsChartPreview, type AnalyticsChart } from '@/hooks/queries/use-helpdesk-queries';
 import { renderChart, displayPoints } from '../[id]/_components/report-view-client';
+import { reportErrorMessage } from '../lib/report-errors';
 import { isCategoryMetric } from '../lib/report-labels';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -21,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { toast } from 'sonner';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 import {
@@ -218,8 +220,8 @@ export default function HelpdeskAnalyticsBuilderPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reportId = searchParams.get('reportId');
-  const [isPending] = useTransition();
   const createChartMutation = useCreateAnalyticsChart();
+  const isPending = createChartMutation.isPending;
   const { t } = useI18n();
   const ta = t.helpdesk.analyticsReports;
   const tp = t.helpdesk.analyticsBuilderPreview;
@@ -386,18 +388,21 @@ export default function HelpdeskAnalyticsBuilderPage() {
             router.push(`/welddesk/reports/custom/${reportId}`);
           }
         },
+        onError: (error) => toast.error(reportErrorMessage(error, ta.failedToAddChart, ta.changesNotAllowed)),
       }
     );
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50/50 dark:bg-background/50">
+    <div className="flex h-full flex-col overflow-y-auto lg:h-screen lg:flex-row lg:overflow-hidden bg-gray-50/50 dark:bg-background/50">
 
       {/* Center - Preview */}
-      <div className="flex-1 flex flex-col relative overflow-visible">
+      <div className="flex shrink-0 flex-col relative overflow-visible lg:shrink lg:min-w-0 lg:flex-1">
         <div className="w-full h-full flex flex-col overflow-visible">
+          {/* On a phone the picker and the label are a row above the preview; beside the settings they float over it. */}
+          <div className="flex items-center justify-between gap-2 px-4 pt-4 lg:contents">
           {/* Chart Type Selector - Top Left */}
-          <div className="absolute top-6 left-6 z-10">
+          <div className="lg:absolute lg:top-6 lg:left-6 z-10">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-9 px-3 bg-white dark:bg-background border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-background shadow-none focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-gray-200 focus-visible:border-gray-200 data-[state=open]:border-gray-300">
@@ -428,13 +433,14 @@ export default function HelpdeskAnalyticsBuilderPage() {
           </div>
 
           {/* Preview Label - Top Right */}
-          <div className="absolute top-6 right-6 z-10 pointer-events-none">
+          <div className="lg:absolute lg:top-6 lg:right-6 z-10 pointer-events-none">
             <Button variant="secondary" size="sm" className="pointer-events-none">
               {t.helpdesk.analyticsReports.preview}
             </Button>
           </div>
+          </div>
 
-          <div className="flex-1 flex items-center justify-center p-8 overflow-visible">
+          <div className="flex-1 flex items-center justify-center p-4 lg:p-8 overflow-visible">
             <div className="w-full max-w-3xl relative z-20 overflow-visible">
                 <Card className="border-gray-200/50 dark:border-border/50 shadow-none overflow-visible">
                   <CardHeader className="pb-3">
@@ -771,28 +777,10 @@ export default function HelpdeskAnalyticsBuilderPage() {
       </div>
 
       {/* Right Sidebar - Settings */}
-      <div className="w-[360px] bg-white dark:bg-background border-l border-gray-200/50 dark:border-border/50 flex flex-col overflow-hidden">
+      <div className="flex shrink-0 flex-col bg-white dark:bg-background border-t lg:w-[360px] lg:overflow-hidden lg:border-t-0 lg:border-l border-gray-200/50 dark:border-border/50">
         {/* Header */}
         <div className="px-5 py-4 border-b border-gray-100 dark:border-border/50 flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-foreground">{t.helpdesk.analyticsReports.chartConfiguration}</h2>
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => router.push('/welddesk/reports/custom')}
-                variant="outline"
-                size="sm"
-              >
-                {t.helpdesk.analyticsReports.close}
-              </Button>
-              <Button
-                onClick={handleSave}
-                size="sm"
-                disabled={!selectedEntity || !selectedMetric || !chartTitle || !reportId || isPending}
-              >
-                {isPending ? t.helpdesk.analyticsReports.addingChart : t.helpdesk.analyticsReports.addChart}
-              </Button>
-            </div>
-          </div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-foreground">{t.helpdesk.analyticsReports.chartConfiguration}</h2>
         </div>
 
         {/* Scrollable Content */}
@@ -1260,6 +1248,24 @@ export default function HelpdeskAnalyticsBuilderPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Footer: stays at the bottom while the settings scroll */}
+        <div className="px-5 py-3 border-t border-gray-100 dark:border-border/50 flex-shrink-0 flex items-center justify-end gap-2">
+          <Button
+            onClick={() => router.push('/welddesk/reports/custom')}
+            variant="outline"
+            size="sm"
+          >
+            {t.helpdesk.analyticsReports.close}
+          </Button>
+          <Button
+            onClick={handleSave}
+            size="sm"
+            disabled={!selectedEntity || !selectedMetric || !chartTitle || !reportId || isPending}
+          >
+            {isPending ? t.helpdesk.analyticsReports.addingChart : t.helpdesk.analyticsReports.addChart}
+          </Button>
         </div>
       </div>
     </div>

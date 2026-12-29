@@ -5,7 +5,7 @@ description: Invite teammates, choose their role, give them access to apps, and 
 
 Invite people to your workspace, then decide which apps they can open and what they can do there. {% .lead %}
 
-{% figure src="/images/help/settings-team-members.png" alt="Settings Team Members page listing members with their roles, the Invite Member button and one pending invitation" caption="Team Members lists everyone in the workspace with their role, and the invitations not accepted yet." /%}
+{% figure src="/images/help/settings-team-members.png" alt="Settings Team members page listing members with their roles, the Invite Member button and one pending invitation" caption="Team Members lists everyone in the workspace with their role, and the invitations not accepted yet." /%}
 
 You need to be an owner or admin to invite people and change roles.
 
@@ -13,7 +13,7 @@ You need to be an owner or admin to invite people and change roles.
 
 ## Invite a teammate
 
-1. Open **Settings** → **Team Members**.
+1. Open **Settings** → **Team members**.
 2. Click **Invite Member**. The **Invite Team Members** dialog opens.
 3. Enter their **Email** and **Name**, and choose a **Role**.
 4. To invite more people at once, click **Add another** and fill in the next row.
@@ -48,14 +48,14 @@ Every member has one workspace role.
 | **Viewer** | Viewing workspace content, without changing it. |
 | **Custom roles** | Exactly the permissions you give the role. |
 
-The **Team Members** list also marks two special kinds of member:
+The **Team members** list also marks two special kinds of member:
 
 - **Guest**: an external guest from WeldChat. A guest only sees the channels they are invited to.
 - **Employee**: someone who only uses My HR and WeldChat. When WeldHR is installed, you can invite people with the role **Employee (My HR + chat only)**.
 
 ### Change someone's role
 
-1. Open **Settings** → **Team Members** and click the member.
+1. Open **Settings** → **Team members** and click the member.
 2. Choose a new **Workspace Role**.
 
 ---
@@ -64,7 +64,7 @@ The **Team Members** list also marks two special kinds of member:
 
 Owners and admins automatically have access to every installed app. Everyone else needs the app assigned:
 
-1. Open **Settings** → **Team Members** and click the member.
+1. Open **Settings** → **Team members** and click the member.
 2. Under **App Access**, switch each app **On** or **Off**.
 
 You can also give access to everyone at once when you install an app, or to everyone with a role. See [Install apps](/getting-started/install-apps#give-your-team-access).
@@ -75,7 +75,7 @@ You can also give access to everyone at once when you install an app, or to ever
 
 Create a role when the built-in ones don't fit, for example "Support agent" or "Bookkeeper". A workspace can have up to 10 roles.
 
-1. Open **Settings** → **Roles & Permissions** and click **Create Role**.
+1. Open **Settings** → **Roles & permissions** and click **Create Role**.
 2. Enter a **Role Name** and a **Description**.
 3. Optionally pick a role under **Copy Permissions From (Optional)** to start from its permissions.
 4. Click **Create Role**.
@@ -86,7 +86,7 @@ Create a role when the built-in ones don't fit, for example "Support agent" or "
 
 Permissions are set per app. Some objects appear in several apps: companies, for example, show up in WeldCRM, WeldDesk and WeldMail, so you can let a role see companies in WeldCRM but not in WeldDesk.
 
-1. Open **Settings** → **Roles & Permissions** and click the role.
+1. Open **Settings** → **Roles & permissions** and click the role.
 2. Pick an app, or **Workspace** for settings that don't belong to one app.
 3. Tick **Members with this role can open** the app.
 4. For each object, choose what the role can do: **View**, **Create**, **Edit**, **Delete** or **Manage**.
@@ -108,7 +108,7 @@ Per-app permissions decide what someone can see and do inside each app's screens
 
 Give one person a permission their role doesn't have, or take one away, without changing the role.
 
-1. Open **Settings** → **Team Members** and click the member.
+1. Open **Settings** → **Team members** and click the member.
 2. Open the **Permissions** tab and pick an app.
 3. Click a permission to change it for this member only. A permission the role doesn't give becomes allowed; one it does give becomes denied. Click again to go back to the role's setting.
 4. Click **Save**. **Reset overrides** removes all of this member's exceptions.
@@ -119,7 +119,7 @@ A denied permission always wins, even if the role allows it.
 
 ## Remove someone
 
-1. Open **Settings** → **Team Members**.
+1. Open **Settings** → **Team members**.
 2. Open the menu on the member's row and choose **Remove Member**.
 3. Confirm with **Remove**.
 

@@ -254,6 +254,8 @@ impl Workspace {
             "scheduledDeletionAt": self.scheduled_deletion_at,
             // `personal` for private people, null for work.
             "audience": self.audience,
+            // Private by that, or by its plan alone.
+            "isPersonal": self.audience(plan) == Audience::Personal,
             // Waiting for its trial, a workspace shows the trial screen, not
             // the lock screen, though its deletion is scheduled already.
             "isLocked": self.scheduled_deletion_at.is_some() && !self.trial_available(),

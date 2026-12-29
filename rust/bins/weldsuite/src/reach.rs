@@ -144,8 +144,21 @@ pub(crate) fn send_engine(
     events: EntityEventPublisher,
     flags: Arc<dyn DynFlagSource>,
 ) -> SendEngine {
+    SendEngine {
+        master,
+        tenants: send_tenants(workspaces),
+        keyring,
+        transport: Arc::new(weldsuite_reach::LettreSmtp),
+        events,
+        flags,
+        link_domain: weldsuite_reach::weldsuite_reach_domain::unsubscribe::LinkDomain::from_env(),
+    }
+}
+
+/// Opens a workspace's tenant by `workspaces.id`.
+pub(crate) fn send_tenants(workspaces: &Arc<Workspaces>) -> SendTenants {
     let workspaces = Arc::clone(workspaces);
-    let tenants: SendTenants = Arc::new(move |reference: String| {
+    Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
             let tenant = workspaces
@@ -157,14 +170,18 @@ pub(crate) fn send_engine(
                 clerk_org_id: tenant.clerk_org_id,
             })
         })
-    });
-    SendEngine {
-        master,
-        tenants,
-        keyring,
-        transport: Arc::new(weldsuite_reach::LettreSmtp),
-        events,
-        flags,
+    })
+}
+
+/// IMAP to the workspaces' own mailboxes; `None` (logged) when the platform's
+/// certificate roots can't be read.
+pub(crate) fn imap_connector() -> Option<Arc<dyn weldsuite_ports::ImapConnector>> {
+    match weldsuite_adapters_oss::AsyncImapConnector::new() {
+        Ok(imap) => Some(Arc::new(imap)),
+        Err(error) => {
+            tracing::error!(%error, "reach: no IMAP, so no mailbox can be connected");
+            None
+        }
     }
 }
 

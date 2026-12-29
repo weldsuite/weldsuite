@@ -9,6 +9,9 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+# The app's Analytics overview (ADR EVT-023).
+weldsuite-analytics = { workspace = true }
+weldsuite-meet-domain = { workspace = true }
 weldsuite-ai = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
@@ -42,6 +45,7 @@ weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+tower = { workspace = true, features = ["util"] }
 # The native WeldMeet apps' API file, held against the routes
 # (tests/openapi_contract.rs).
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }

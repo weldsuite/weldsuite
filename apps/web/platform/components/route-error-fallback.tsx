@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, RefreshCw, WifiOff } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { DevErrorDetails } from '@/components/root-error-fallback';
-import { useStaleChunkReloadState } from '@/hooks/use-hold-stale-chunk-reload';
-import { isStaleChunkError, reloadForStaleChunk } from '@/lib/chunk-reload';
+import { useStaleChunkRecovery } from '@/hooks/use-hold-stale-chunk-reload';
+import { reloadToUpdate } from '@/lib/chunk-reload';
 import { useI18n } from '@/lib/i18n/provider';
 import { log } from '@/lib/logger';
 
@@ -15,37 +15,52 @@ import { log } from '@/lib/logger';
  * stay up. (The root route's <RootErrorFallback/> replaces the whole app.)
  *
  * A page whose code was removed by a redeploy reloads into the new build, or,
- * while a call is live, says so and reloads once the call has ended.
+ * while a call is live or there is no connection, says so and reloads after.
  */
 export function RouteErrorFallback({ error, info, reset }: Readonly<ErrorComponentProps>) {
   const { t } = useI18n();
   const router = useRouter();
-  const stale = isStaleChunkError(error);
-  const { held } = useStaleChunkReloadState();
-  // The tab reloaded moments ago and the page is still missing: the new build
-  // is broken, so show the error instead of waiting for a reload.
-  const [brokenBuild, setBrokenBuild] = useState(false);
+  const { recovery, retry } = useStaleChunkRecovery(error);
+  const failed = recovery === 'none' || recovery === 'broken';
 
   useEffect(() => {
-    if (stale) {
-      if (reloadForStaleChunk() !== 'suppressed') return;
-      setBrokenBuild(true);
-    }
+    if (!failed) return;
     log.error('Unhandled route error', {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
       componentStack: info?.componentStack,
     });
-  }, [error, info, stale]);
+  }, [error, info, failed]);
 
-  if (stale && !brokenBuild) {
-    if (!held) {
-      return (
-        <div className="flex h-full min-h-[50vh] items-center justify-center p-6">
-          <p className="text-muted-foreground">{t.common.rootError.updating}</p>
-        </div>
-      );
-    }
+  if (recovery === 'updating') {
+    return (
+      <div className="flex h-full min-h-[50vh] items-center justify-center p-6">
+        <p className="text-muted-foreground">{t.common.rootError.updating}</p>
+      </div>
+    );
+  }
+
+  if (recovery === 'offline') {
+    return (
+      <div className="flex h-full min-h-[50vh] items-center justify-center p-6">
+        <EmptyState
+          icon={WifiOff}
+          title={t.common.offline.title}
+          description={t.common.offline.page}
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button variant="outline" onClick={() => router.history.back()}>
+                {t.common.actions.back}
+              </Button>
+              <Button onClick={retry}>{t.common.rootError.tryAgain}</Button>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
+
+  if (recovery === 'waiting') {
     return (
       <div className="flex h-full min-h-[50vh] items-center justify-center p-6">
         <EmptyState
@@ -57,7 +72,7 @@ export function RouteErrorFallback({ error, info, reset }: Readonly<ErrorCompone
               <Button variant="outline" onClick={() => router.history.back()}>
                 {t.common.actions.back}
               </Button>
-              <Button onClick={() => window.location.reload()}>{t.common.appUpdate.reloadNow}</Button>
+              <Button onClick={() => void reloadToUpdate()}>{t.common.appUpdate.reloadNow}</Button>
             </div>
           }
         />

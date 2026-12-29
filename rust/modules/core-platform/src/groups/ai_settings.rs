@@ -31,7 +31,7 @@
 //! routed to (`available: false`) until a working key is saved. Enabling a
 //! provider outside the EU emails the workspace owners.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use axum::Router;
@@ -52,7 +52,7 @@ use weldsuite_ai::{
 use weldsuite_catalogs::entity_events::{
     AI_PROVIDER_KEY_REMOVED, AI_PROVIDER_KEY_SET, AI_SETTINGS_UPDATED,
 };
-use weldsuite_db::orm;
+use weldsuite_db::{PgPool, orm};
 use weldsuite_emails::ai::{ProviderEnabled, provider_enabled};
 use weldsuite_emails::{EmailBrand, EmailLocale, SystemEmail, send_system_email};
 use weldsuite_kit::validation::json_body;
@@ -61,6 +61,7 @@ use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::master::workspaces;
 use weldsuite_schema::tenant::workspace_members;
 
+use crate::members::member_names;
 use crate::{Caller, CorePlatformState, PlatformError, PlatformResult, answer, now};
 
 /// The permission that opens every write, the key status and the usage.
@@ -115,15 +116,37 @@ fn key_provider(config: &AiConfig, raw: &str) -> PlatformResult<ProviderId> {
     Ok(provider)
 }
 
-/// The settings page's view of the workspace: the effective policy, the key
-/// status of every provider with a stored key (only for `ai:manage`), and
-/// `canManage`.
-fn view(config: &AiConfig, settings: &WorkspaceAiSettings, can_manage: bool) -> Value {
+/// The names of the members who switched a provider on, by user id.
+async fn enabled_by_names(db: &PgPool, settings: &WorkspaceAiSettings) -> HashMap<String, String> {
+    let ids = settings
+        .providers
+        .values()
+        .filter_map(|setting| setting.enabled_by.clone())
+        .collect();
+    member_names(db, ids).await
+}
+
+/// The settings page's view of the workspace: the effective policy, the name
+/// behind each `enabledBy`, the key status of every provider with a stored
+/// key (only for `ai:manage`), and `canManage`.
+fn view(
+    config: &AiConfig,
+    settings: &WorkspaceAiSettings,
+    names: &HashMap<String, String>,
+    can_manage: bool,
+) -> Value {
     let policy = policy::effective(config, settings);
     let providers: Vec<Value> = policy
         .providers
         .into_iter()
         .map(|mut provider| {
+            let name = provider["enabledBy"]
+                .as_str()
+                .and_then(|id| names.get(id))
+                .cloned();
+            if let (Some(name), Value::Object(map)) = (name, &mut provider) {
+                map.insert("enabledByName".to_owned(), Value::String(name));
+            }
             if can_manage
                 && let Some(id) = provider["id"].as_str().and_then(ProviderId::parse)
                 && let Some(key) = settings.own_keys.get(&id)
@@ -158,7 +181,8 @@ async fn current_view(
         ai.settings(&caller.db, &caller.workspace_id).await
     }
     .map_err(ai_error)?;
-    Ok(view(ai.config(), &settings, caller.can(MANAGE)))
+    let names = enabled_by_names(&caller.db, &settings).await;
+    Ok(view(ai.config(), &settings, &names, caller.can(MANAGE)))
 }
 
 // ── GET / ───────────────────────────────────────────────────────────────────
@@ -486,7 +510,13 @@ async fn update(
             if !outside_eu.is_empty() {
                 notify_owners(&state, &caller, &outside_eu).await;
             }
-            let view = view(ai.config(), &applied.settings_with_keys(&current), true);
+            let names = enabled_by_names(&caller.db, &applied.settings).await;
+            let view = view(
+                ai.config(),
+                &applied.settings_with_keys(&current),
+                &names,
+                true,
+            );
             Ok(Data(view).into_response())
         }
         .await,
@@ -1057,8 +1087,18 @@ mod tests {
                 last_checked_at: None,
             },
         );
-        let manager = view(&eu(), &settings, true);
-        let member = view(&eu(), &settings, false);
+        settings.providers.insert(
+            ProviderId::Anthropic,
+            ProviderSetting {
+                enabled: true,
+                key_source: KeySource::Own,
+                enabled_by: Some("user_1".to_owned()),
+                enabled_at: Some("2026-12-10T10:00:00.000Z".to_owned()),
+            },
+        );
+        let names = HashMap::from([("user_1".to_owned(), "Ada Admin".to_owned())]);
+        let manager = view(&eu(), &settings, &names, true);
+        let member = view(&eu(), &settings, &names, false);
         let key_of = |view: &Value| {
             view["providers"]
                 .as_array()
@@ -1071,6 +1111,22 @@ mod tests {
         };
         assert_eq!(key_of(&manager).expect("key")["hint"], "sk-…a1b2");
         assert_eq!(key_of(&member), None);
+        // Who switched it on is shown by name; an unknown id stays without one.
+        let name_in = |view: &Value| {
+            view["providers"]
+                .as_array()
+                .expect("providers")
+                .iter()
+                .find(|p| p["id"] == "anthropic")
+                .expect("anthropic")
+                .get("enabledByName")
+                .cloned()
+        };
+        assert_eq!(name_in(&member), Some(json!("Ada Admin")));
+        assert_eq!(
+            name_in(&view(&eu(), &settings, &HashMap::new(), false)),
+            None
+        );
         assert_eq!(manager["canManage"], true);
         assert_eq!(member["canManage"], false);
         assert_eq!(member["installProvider"], "mistral");

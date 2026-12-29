@@ -22,6 +22,9 @@ export const weldobjects = {
     noFieldsTitle: 'No fields yet',
     noFieldsBody: 'Add at least one field before creating a {object}.',
     addFields: 'Add fields',
+    open: 'Open',
+    deletedMany: '{count} records deleted',
+    search: 'Search {objects}…',
   },
 
   // Record detail (/objects/:slug/:recordId)
@@ -37,6 +40,15 @@ export const weldobjects = {
     backToList: 'Back to {objects}',
     noRelated: 'Nothing linked yet',
     unlink: 'Unlink',
+    unlinkRecord: 'Unlink {record}',
+    unlinkTitle: 'Unlink {record}?',
+    unlinkBody: 'This only removes the link. The other record is not deleted.',
+    linkRecord: 'Link a record',
+    linkRecordTo: 'Link a record: {relationship}',
+    linkSearch: 'Search records…',
+    linkSearching: 'Searching…',
+    linkTypeToSearch: 'Type to search',
+    linkNoResults: 'No records found',
   },
 
   // Create / edit record form
@@ -47,6 +59,14 @@ export const weldobjects = {
     cancel: 'Cancel',
     save: 'Save',
     saving: 'Saving…',
+  },
+
+  // A File field, in every form and panel
+  fileField: {
+    attach: 'Attach file',
+    remove: 'Remove {name}',
+    uploading: 'Uploading…',
+    uploadFailed: 'Could not upload {name}',
   },
 
   // Object creation dialog
@@ -107,8 +127,15 @@ export const weldobjects = {
     deleteObject: 'Delete {object}',
     deleteObjectTitle: 'Delete {object}?',
     deleteObjectBody:
-      'This permanently removes {records} record(s), {fields} field(s) and {relations} relationship(s).',
+      'This permanently removes {records}, {fields} and {relations}.',
     deleteObjectConfirm: 'Delete everything',
+    deleteCounts: {
+      records: { one: '{count} record', other: '{count} records' },
+      fields: { one: '{count} field', other: '{count} fields' },
+      relations: { one: '{count} relationship', other: '{count} relationships' },
+    },
+    deleteCounting: 'Counting what will be removed…',
+    deleteCountFailed: 'Could not count what will be removed.',
     objectDeleted: 'Object deleted',
     deleteFieldTitle: 'Delete field?',
     deleteFieldBody: 'Values stored in “{field}” will be removed from every record.',
@@ -172,6 +199,8 @@ export const weldobjects = {
     deleteFailed: 'Could not delete',
     updateFailed: 'Could not update record',
     unlinkFailed: 'Could not unlink record',
+    linkFailed: 'Could not link record',
+    deletePartial: '{deleted} deleted, {failed} could not be deleted',
     createObjectFailed: 'Could not create object',
   },
 };

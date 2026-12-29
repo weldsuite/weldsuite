@@ -52,6 +52,8 @@ export interface ConversationListProps {
   contextMenuItems?: (item: ConversationItem) => ReactNode;
   onLabelDrop?: (item: ConversationItem, labelData: { name: string; accountIds?: string[] }) => void;
   error?: string | null;
+  /** Shows "Try again" under the error. */
+  onRetry?: () => void;
   currentPage?: number;
   totalPages?: number;
   totalCount?: number;
@@ -68,11 +70,15 @@ export interface ConversationListProps {
    * data set, not just the page that is loaded).
    */
   onSearchChange?: (query: string) => void;
+  /** The search text, when the caller keeps it (with `onSearchChange`): still there when the list is drawn anew. */
+  searchValue?: string;
+  /** Start with the selected row in view: for a list that is drawn anew when a row is opened. */
+  startAtSelected?: boolean;
   /** Leave out the "N unread" chip under a multi-message row (the unread dot stays). */
   hideUnreadCount?: boolean;
   /** How many letters a row's avatar shows at most (2 by default; WeldMail shows 1). */
   avatarInitials?: 1 | 2;
-  /** How many lines a row's subject takes (1 by default; WeldChat's last message has 2, kept even when it is short). */
+  /** How many lines a row's subject takes (1 by default; WeldChat's last message has up to 2). */
   subjectLines?: 1 | 2;
 }
 
@@ -92,7 +98,7 @@ export interface ConversationListItemProps {
   hideUnreadCount?: boolean;
   /** How many letters the avatar shows at most (2 by default). */
   avatarInitials?: 1 | 2;
-  /** How many lines the subject takes (1 by default); with 2 both are kept, even for a short one. */
+  /** How many lines the subject takes at most (1 by default). */
   subjectLines?: 1 | 2;
   /**
    * A control at the row's bottom right, such as Pick up on a waiting call. It sits

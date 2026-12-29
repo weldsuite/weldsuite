@@ -28,13 +28,16 @@ mod apuracao;
 mod brazil;
 mod digipoort;
 mod ecd;
+mod eu_kor;
 mod filing;
 mod fiscal;
 mod gst;
 mod icp_declarations;
 mod message;
 mod nl;
+mod order_vat;
 mod orm_bridge;
+mod oss;
 mod vat_checks;
 mod vat_returns;
 

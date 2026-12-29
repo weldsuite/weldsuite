@@ -1,7 +1,10 @@
 /**
- * WeldDesk voice agents — Telnyx AI Assistants for inbound phone.
+ * WeldDesk voice agents: the AI agents that answer inbound calls. On carrier
+ * numbers the server runs them itself (edition feature `call-voice-agent`),
+ * with a voice to choose; on Telnyx numbers each is a Telnyx AI assistant.
  */
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2, Loader2 } from 'lucide-react';
@@ -9,6 +12,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -21,6 +25,7 @@ import {
 } from '@weldsuite/ui/components/dialog';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
+import { isFeatureAvailable } from '@/lib/edition';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
@@ -38,6 +43,22 @@ export interface DeskVoiceAgent {
   voice: string | null;
 }
 
+/** The voices an agent can have: Mistral's ids (https://docs.mistral.ai/studio/audio/text-to-speech/voices). */
+const VOICES = [
+  { id: 'voice_3145', name: 'Lotte', language: 'nl-NL' },
+  { id: 'voice_3160', name: 'Willem', language: 'nl-NL' },
+  { id: 'voice_3157', name: 'Wouter', language: 'nl-BE' },
+  { id: 'voice_478', name: 'Sheila', language: 'en-US' },
+  { id: 'voice_485', name: 'Rob', language: 'en-US' },
+  { id: 'voice_1787', name: 'Mary', language: 'en-GB' },
+  { id: 'voice_1788', name: 'David', language: 'en-GB' },
+  { id: 'voice_592', name: 'Marie', language: 'fr-FR' },
+  { id: 'voice_483', name: 'Elena', language: 'es-ES' },
+] as const;
+
+/** "The voice of the language": Radix items cannot be empty. */
+const DEFAULT_VOICE = '__default__';
+
 export default function VoiceAgentsPage() {
   const { t, format } = useI18n();
   const tv = t.helpdesk.voiceAgentsPage;
@@ -47,7 +68,9 @@ export default function VoiceAgentsPage() {
     greeting: tv.defaultGreeting,
     enabled: true,
     forwardToE164: '',
+    voice: '',
   };
+  const picksVoice = isFeatureAvailable('call-voice-agent');
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -55,7 +78,7 @@ export default function VoiceAgentsPage() {
   const [form, setForm] = useState(emptyForm);
   const [deleteTarget, setDeleteTarget] = useState<DeskVoiceAgent | null>(null);
 
-  const { data: agents = [], isLoading } = useQuery({
+  const { data: agents = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['desk', 'phone', 'agents'],
     queryFn: async () => {
       const client = await getClient();
@@ -73,6 +96,7 @@ export default function VoiceAgentsPage() {
         greeting: form.greeting.trim() || null,
         enabled: form.enabled,
         forwardToE164: form.forwardToE164.trim() || null,
+        ...(picksVoice ? { voice: form.voice || null } : {}),
       };
       if (editing) {
         return client.patch<{ data: DeskVoiceAgent }>(`/desk/phone/agents/${editing.id}`, payload);
@@ -116,6 +140,7 @@ export default function VoiceAgentsPage() {
       greeting: agent.greeting ?? '',
       enabled: agent.enabled,
       forwardToE164: agent.forwardToE164 ?? '',
+      voice: agent.voice ?? '',
     });
     setOpen(true);
   };
@@ -151,7 +176,10 @@ export default function VoiceAgentsPage() {
           <span className="text-sm text-muted-foreground">—</span>
         ),
     },
-    {
+  ];
+  // Only where an agent is a Telnyx assistant is there anything to be in sync with.
+  if (agents.some((agent) => agent.telnyxAssistantId)) {
+    columns.push({
       id: 'sync',
       header: tv.columns.sync,
       width: 'w-[130px]',
@@ -160,8 +188,8 @@ export default function VoiceAgentsPage() {
           {agent.telnyxAssistantId ? tv.syncedToTelnyx : tv.notSynced}
         </span>
       ),
-    },
-  ];
+    });
+  }
 
   const actions: ListTableAction<DeskVoiceAgent>[] = [
     { id: 'edit', label: t.common.actions.edit, icon: Pencil, onClick: openEdit },
@@ -175,6 +203,24 @@ export default function VoiceAgentsPage() {
       onClick: (agent) => setDeleteTarget(agent),
     },
   ];
+
+  let listContent = (
+    <ListTable
+      columns={columns}
+      data={agents}
+      // Framed like the other settings lists, and kept as a table (frame and
+      // column headers) with one line inside when there is nothing to list.
+      className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+      rowKey={(agent) => agent.id}
+      onRowClick={openEdit}
+      rowLabel={(agent) => format(tv.editAria, { name: agent.name })}
+      actions={actions}
+      emptyMessage={<span className="text-sm">{tv.emptyTitle}</span>}
+      headerWhenEmpty
+    />
+  );
+  if (isLoading) listContent = <SettingsTabListSkeleton header={false} />;
+  else if (isLoadingError) listContent = <ErrorState onRetry={() => void refetch()} />;
 
   return (
     <div className="h-full overflow-auto bg-background">
@@ -200,23 +246,7 @@ export default function VoiceAgentsPage() {
           .
         </p>
 
-        {isLoading ? (
-          <SettingsTabListSkeleton header={false} />
-        ) : (
-          <ListTable
-            columns={columns}
-            data={agents}
-            // Framed like the other settings lists, and kept as a table (frame and
-            // column headers) with one line inside when there is nothing to list.
-            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
-            rowKey={(agent) => agent.id}
-            onRowClick={openEdit}
-            rowLabel={(agent) => format(tv.editAria, { name: agent.name })}
-            actions={actions}
-            emptyMessage={<span className="text-sm">{tv.emptyTitle}</span>}
-            headerWhenEmpty
-          />
-        )}
+        {listContent}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -251,6 +281,30 @@ export default function VoiceAgentsPage() {
                 onChange={(e) => setForm((f) => ({ ...f, systemPrompt: e.target.value }))}
               />
             </div>
+            {picksVoice && (
+              <div className="space-y-2">
+                <Label htmlFor="va-voice">{tv.voice}</Label>
+                <Select
+                  value={form.voice || DEFAULT_VOICE}
+                  onValueChange={(v) => setForm((f) => ({ ...f, voice: v === DEFAULT_VOICE ? '' : v }))}
+                >
+                  <SelectTrigger id="va-voice">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={DEFAULT_VOICE}>{tv.voiceDefault}</SelectItem>
+                    {VOICES.map((voice) => (
+                      <SelectItem key={voice.id} value={voice.id}>
+                        {voice.name} ({t.helpdesk.phoneSettings.languages[voice.language]})
+                      </SelectItem>
+                    ))}
+                    {form.voice && !VOICES.some((voice) => voice.id === form.voice) && (
+                      <SelectItem value={form.voice}>{form.voice}</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="va-forward">{tv.transferToLabel}</Label>
               <Input

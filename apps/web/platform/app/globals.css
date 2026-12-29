@@ -73,6 +73,11 @@
   --border: color-mix(in oklch, var(--shell-chrome) 92%, var(--foreground));
 }
 
+/* The browser draws these fields' own icon and picker: without this they stay black on the dark field. */
+.dark input:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week']) {
+  color-scheme: dark;
+}
+
 .dark {
   /* Attio dark theme — exact palette from app.attio.com
      black-50  #101113  primary-background  (sidebar / outer chrome)
@@ -424,6 +429,9 @@
 }
 
 @theme inline {
+  /* Leaves fast, settles softly. Also MOTION_EASE in @weldsuite/ui/lib/motion. */
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --font-outfit: 'Outfit', ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -580,6 +588,57 @@
 
 .sticky-note-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(156, 163, 175, 0.6);
+}
+
+/* ---- Menus, popovers and dialogs ----
+ * They settle in softly and leave quicker than they came, so closing one never
+ * keeps anyone waiting. The library sets which way they move; this is only
+ * their timing. Exits keep their end state until they are removed: without
+ * that the last frame can flash the open one. */
+:is(
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='popover-content'],
+  [data-slot='hover-card-content'],
+  [data-slot='select-content']
+) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-smooth);
+}
+:is(
+  [data-slot='dialog-content'],
+  [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='alert-dialog-overlay']
+) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-smooth);
+}
+:is(
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='popover-content'],
+  [data-slot='hover-card-content'],
+  [data-slot='select-content'],
+  [data-slot='dialog-content'],
+  [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='alert-dialog-overlay']
+)[data-state='closed'] {
+  animation-duration: 120ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+/* A button gives a little under the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='button']:not(:disabled):active {
+    scale: 0.97;
+  }
 }
 
 /* ---- Task completion animation ---- */
@@ -1002,8 +1061,22 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
   width: 100% !important;
   min-width: 0 !important;
 }
-.bn-container .bn-editor [data-content-type="table"] table col:last-child {
-  width: auto !important;
+@media (min-width: 768px) {
+  .bn-container .bn-editor [data-content-type="table"] table col:last-child {
+    width: auto !important;
+  }
+}
+/* On a phone that would squeeze every column to a few letters. There a table
+   keeps the width of its columns (120px for one that was never resized),
+   spans at least the text's width, and scrolls sideways in its wrapper. */
+@media (max-width: 767px) {
+  html .bn-container .bn-editor [data-content-type="table"] table {
+    width: max-content !important;
+    min-width: 100% !important;
+  }
+  .bn-container .bn-editor [data-content-type="table"] table col {
+    width: 120px;
+  }
 }
 
 /* BlockNote table row/column drag handles. The shadcn variant renders them
@@ -1065,4 +1138,73 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
   to {
     opacity: 1;
   }
+}
+
+/* A form whose main buttons sit in the bottom right corner: messages show above
+   them. A message under the mouse stays open, so one that landed on the button
+   just clicked kept the next step's button covered. */
+:root:has([data-bottom-right-actions]) [data-sonner-toaster][data-y-position='bottom'] {
+  --offset-bottom: 140px !important;
+}
+
+/* Printing a page (or saving it as PDF): the page itself, without the menus,
+   the header and the drawers around it. On screen the shell is exactly as high
+   as the window and its panes scroll; on paper everything takes its full
+   height, so a long list goes on over as many sheets as it needs. Pages with a
+   print version of their own (WeldDocs, bank statement reports) hide the shell
+   as a whole. */
+@media print {
+  html,
+  body,
+  :has(> [data-app-shell]),
+  [data-app-shell],
+  [data-app-shell] :has(#main-content),
+  #main-content,
+  #main-content :has([data-module-content]) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  [data-app-shell] :is([data-testid="app-sidebar"], [data-slot="sidebar"]),
+  header:is([data-slot="app-header"], [data-slot="breadcrumb-header"], [data-slot="mobile-header"]),
+  [data-drawers],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  /* A pane that scrolls can't be split over sheets, and one as high as the
+     window would stop after the first. Text that is cut off on purpose stays so. */
+  #main-content
+    :is(
+      [class*="overflow-auto"],
+      [class*="overflow-y-auto"],
+      [class*="overflow-scroll"],
+      [class*="overflow-y-scroll"],
+      [style*="overflow"],
+      .overflow-hidden:is(.h-full, .flex-col, .min-h-0)
+    ) {
+    overflow: visible !important;
+  }
+  #main-content :is([class*="h-screen"], [class*="100vh"], [class*="100dvh"], .h-dvh) {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+  }
+}
+
+/*
+ * Buttons that only show while the pointer is over their row show for the
+ * keyboard too: Tab must not land on something invisible.
+ */
+:is(button, a, [role='button']).opacity-0:not(.pointer-events-none):focus-visible,
+.opacity-0:not(.pointer-events-none):has(:is(button, a, [role='button']):focus-visible) {
+  opacity: 1;
 }

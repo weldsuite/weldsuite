@@ -7,6 +7,7 @@
 //!   POST   /profile/reject                       → turns the automatic match down
 //!   DELETE /profile?projectId&kind&groupType&key → removes the link or the rejection (204)
 //!   GET    /people/:crmPersonId                  → the person's users, with recent events and recordings
+//!   GET    /people/:crmPersonId/usage?timezone   → what each of them did per day ([`crate::crm_person_usage`])
 //!   GET    /companies/:crmCompanyId?days         → the company's groups, with their activity
 //!
 //! A profile's record is its `linked` row in `panel_crm_links`; else its
@@ -61,7 +62,7 @@ use crate::schemas_gen::PANEL_GROUP_TYPE;
 use crate::{Caller, PanelState, unexpected};
 
 /// Projects a WeldCRM record's activity is looked up in, oldest first.
-const MAX_PROJECTS: usize = 25;
+pub(crate) const MAX_PROJECTS: usize = 25;
 /// Tracked users shown on a WeldCRM person, most recently seen first.
 const MAX_PEOPLE: usize = 10;
 /// Groups shown on a WeldCRM company, most recently seen first.
@@ -206,7 +207,7 @@ pub(crate) struct ProfileId {
 }
 
 impl ProfileId {
-    fn person(project_id: &str, user_id: &str) -> Self {
+    pub(crate) fn person(project_id: &str, user_id: &str) -> Self {
         Self {
             project_id: project_id.to_owned(),
             kind: PanelKind::Person,
@@ -215,7 +216,7 @@ impl ProfileId {
         }
     }
 
-    fn group(project_id: &str, group_type: &str, key: &str) -> Self {
+    pub(crate) fn group(project_id: &str, group_type: &str, key: &str) -> Self {
         Self {
             project_id: project_id.to_owned(),
             kind: PanelKind::Group,
@@ -257,14 +258,14 @@ impl ProfileId {
 
 /// How a profile came to its record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Source {
+pub(crate) enum Source {
     Manual,
     Email,
     Property,
 }
 
 impl Source {
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Manual => "manual",
             Self::Email => "email",
@@ -430,10 +431,21 @@ pub(crate) async fn resolve(
     match_with: Option<&str>,
     scope: Option<&CrmScope>,
 ) -> Result<Resolved, DbErr> {
+    resolve_in(&caller.db, &caller.workspace_id, profile, match_with, scope).await
+}
+
+/// [`resolve`] without a caller.
+async fn resolve_in(
+    db: &PgPool,
+    workspace_id: &str,
+    profile: &ProfileId,
+    match_with: Option<&str>,
+    scope: Option<&CrmScope>,
+) -> Result<Resolved, DbErr> {
     let crm = profile.kind.crm();
-    let row = stored_row(&caller.db, &caller.workspace_id, profile).await?;
+    let row = stored_row(db, workspace_id, profile).await?;
     if let Some(row) = row.as_ref().filter(|row| row.status == LINKED) {
-        match load_record(&caller.db, crm, &row.crm_id, scope).await? {
+        match load_record(db, crm, &row.crm_id, scope).await? {
             Found::Visible(record) => {
                 return Ok(Resolved {
                     record: Some(record),
@@ -449,7 +461,7 @@ pub(crate) async fn resolve(
     let (Some(scope), Some(value)) = (scope, match_with) else {
         return Ok(Resolved::default());
     };
-    let Some(found) = automatic(&caller.db, profile.kind, value, scope).await? else {
+    let Some(found) = automatic(db, profile.kind, value, scope).await? else {
         return Ok(Resolved::default());
     };
     if row
@@ -470,7 +482,7 @@ pub(crate) async fn resolve(
 }
 
 /// The project state, or the 503 of an install without one.
-fn require_state(
+pub(crate) fn require_state(
     caller: &Caller,
     state: &PanelState,
 ) -> Result<Arc<dyn PanelProjectState>, Failure> {
@@ -500,12 +512,13 @@ async fn match_property(
 /// match-property value. `Ok(None)` for a user the project state does not
 /// know; `Some(None)` when there is nothing to match on.
 async fn profile_match_value(
-    caller: &Caller,
+    db: &PgPool,
+    workspace_id: &str,
     project_state: &dyn PanelProjectState,
     profile: &ProfileId,
 ) -> Result<Option<Option<String>>, Failure> {
     let project = ProjectRef {
-        workspace_id: &caller.workspace_id,
+        workspace_id,
         project_id: &profile.project_id,
     };
     match profile.kind {
@@ -514,7 +527,7 @@ async fn profile_match_value(
             .await?
             .map(|person| person.email)),
         PanelKind::Group => {
-            let property = match_property(&caller.db, &profile.project_id, &profile.group_type);
+            let property = match_property(db, &profile.project_id, &profile.group_type);
             let group = project_state.get_group(project, &profile.group_type, &profile.key);
             let (property, group) = futures_util::join!(property, group);
             let value = match (property?, group?) {
@@ -524,6 +537,62 @@ async fn profile_match_value(
             Ok(Some(value))
         }
     }
+}
+
+/// The WeldCRM record a profile belongs with, whoever may see it: for the
+/// usage check ([`crate::monitor`]) and an erasure, which no member asks for.
+pub(crate) async fn record_of(
+    db: &PgPool,
+    workspace_id: &str,
+    project_state: &dyn PanelProjectState,
+    profile: &ProfileId,
+) -> Result<Option<CrmRecord>, Failure> {
+    let match_with = profile_match_value(db, workspace_id, project_state, profile)
+        .await?
+        .flatten();
+    let everyone = CrmScope::everything();
+    let resolved = resolve_in(
+        db,
+        workspace_id,
+        profile,
+        match_with.as_deref(),
+        Some(&everyone),
+    )
+    .await?;
+    Ok(resolved.record)
+}
+
+/// The project's group types that can lead to a WeldCRM company: with a
+/// match property, or with a group someone linked.
+pub(crate) async fn linkable_group_types(
+    db: &PgPool,
+    workspace_id: &str,
+    project_id: &str,
+) -> Result<Vec<String>, DbErr> {
+    let conn = &orm(db);
+    let mut types: Vec<String> = panel_group_types::Entity::find()
+        .select_only()
+        .column(panel_group_types::Column::GroupType)
+        .filter(panel_group_types::Column::ProjectId.eq(project_id))
+        .filter(panel_group_types::Column::CrmMatchProperty.is_not_null())
+        .into_tuple()
+        .all(conn)
+        .await?;
+    let linked: Vec<String> = links::Entity::find()
+        .select_only()
+        .distinct()
+        .column(links::Column::GroupType)
+        .filter(links::Column::WorkspaceId.eq(workspace_id))
+        .filter(links::Column::ProjectId.eq(project_id))
+        .filter(links::Column::PanelKind.eq(PanelKind::Group.as_str()))
+        .filter(links::Column::Status.eq(LINKED))
+        .into_tuple()
+        .all(conn)
+        .await?;
+    types.extend(linked);
+    types.sort();
+    types.dedup();
+    Ok(types)
 }
 
 /// The group profile's WeldCRM company (`crmCompany`), as [`resolve`] finds it.
@@ -559,7 +628,9 @@ async fn profile_view(
     profile: &ProfileId,
 ) -> Result<Option<Value>, Failure> {
     let crm = profile.kind.crm();
-    let Some(match_with) = profile_match_value(caller, project_state, profile).await? else {
+    let Some(match_with) =
+        profile_match_value(&caller.db, &caller.workspace_id, project_state, profile).await?
+    else {
         return Ok(None);
     };
     let scope = crm_scope(caller, permissions, crm);
@@ -715,6 +786,9 @@ async fn write_row(
         PANEL_CRM_LINK_CREATED
     };
     publish(caller, state, event, &row);
+    if status == LINKED {
+        crate::monitor::watch_usage(caller, state, &profile.project_id).await;
+    }
     Ok(row)
 }
 
@@ -846,15 +920,15 @@ pub(crate) async fn clear(
 // ---------------------------------------------------------------------------
 
 /// A tracked user of a WeldCRM person.
-struct FoundPerson {
-    project_id: String,
-    person: Person,
-    source: Source,
+pub(crate) struct FoundPerson {
+    pub(crate) project_id: String,
+    pub(crate) person: Person,
+    pub(crate) source: Source,
 }
 
 /// The tracked users of a WeldCRM person: linked ones, then those whose
 /// automatic match the person is, most recently seen first.
-async fn people_of(
+pub(crate) async fn people_of(
     caller: &Caller,
     project_state: &dyn PanelProjectState,
     projects: &[(String, String)],
@@ -943,6 +1017,27 @@ async fn people_of(
     Ok(found)
 }
 
+/// The WeldCRM person and what the caller may see of people, or the answer to
+/// give instead: 404 for a person they cannot see.
+pub(crate) async fn open_crm_person(
+    caller: &Caller,
+    permissions: &Permissions,
+    id: &str,
+) -> Result<(CrmRecord, CrmScope), Box<Response>> {
+    if caller.workspace_id.is_empty() {
+        return Err(Box::new(ApiError::org_required().into_response()));
+    }
+    let not_found = || Box::new(ApiError::not_found("Person", Some(id)).into_response());
+    let Some(scope) = crm_scope(caller, permissions, CrmKind::Person) else {
+        return Err(not_found());
+    };
+    match load_record(&caller.db, CrmKind::Person, id, Some(&scope)).await {
+        Ok(Found::Visible(record)) => Ok((record, scope)),
+        Ok(Found::Hidden | Found::Gone) => Err(not_found()),
+        Err(error) => Err(Box::new(unexpected(&error, "load the CRM person"))),
+    }
+}
+
 /// `GET /people/:crmPersonId`.
 pub(crate) async fn person_activity(
     State(state): State<PanelState>,
@@ -950,20 +1045,9 @@ pub(crate) async fn person_activity(
     permissions: Permissions,
     Path(crm_person_id): Path<String>,
 ) -> Response {
-    if caller.workspace_id.is_empty() {
-        return ApiError::org_required().into_response();
-    }
-    let scope = crm_scope(&caller, &permissions, CrmKind::Person);
-    let crm_person =
-        match load_record(&caller.db, CrmKind::Person, &crm_person_id, scope.as_ref()).await {
-            Ok(Found::Visible(record)) => record,
-            Ok(Found::Hidden | Found::Gone) => {
-                return ApiError::not_found("Person", Some(&crm_person_id)).into_response();
-            }
-            Err(error) => return unexpected(&error, "load the CRM person"),
-        };
-    let Some(scope) = scope else {
-        return ApiError::not_found("Person", Some(&crm_person_id)).into_response();
+    let (crm_person, scope) = match open_crm_person(&caller, &permissions, &crm_person_id).await {
+        Ok(opened) => opened,
+        Err(response) => return *response,
     };
     let include_sessions = permissions.has_any(&[PANEL_RECORDINGS_READ]);
     let deps = QueryDeps::new(&caller, &state);

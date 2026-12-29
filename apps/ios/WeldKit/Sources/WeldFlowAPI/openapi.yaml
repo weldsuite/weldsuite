@@ -8,7 +8,8 @@ info:
     in apps/mobile-shared/README.md for what apps already on phones can read.
 
     Checked against the server in rust/modules/flow/tests/openapi_contract.rs
-    (projects, tasks, labels, members, time tracking) and
+    (projects, tasks, epics, sprints, board columns, labels, members, time
+    tracking) and
     rust/modules/board/tests/weldflow_openapi_contract.rs (a project's
     whiteboards).
 
@@ -100,6 +101,11 @@ paths:
           in: query
           schema:
             type: string
+        - name: sprintId
+          in: query
+          description: Only this sprint's tasks; `none` for tasks in no sprint.
+          schema:
+            type: string
         - name: pageSize
           in: query
           schema:
@@ -128,6 +134,77 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks/epics:
+    get:
+      operationId: listEpics
+      summary: |
+        A project's epics and features, each with the roll-up of its items.
+      parameters:
+        - name: projectId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The epics, in their own order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpicList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sprints:
+    get:
+      operationId: listSprints
+      summary: |
+        A project's sprints, newest first. At most one is `active`.
+      parameters:
+        - name: projectId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: planned, active, completed or cancelled.
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The sprints.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SprintList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/project-pipeline-stages:
+    get:
+      operationId: listProjectStages
+      summary: |
+        The columns of a project's board, left to right.
+      parameters:
+        - name: projectId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The stages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StageList'
         default:
           $ref: '#/components/responses/Error'
   /api/my-tasks:
@@ -630,10 +707,39 @@ components:
           type: integer
         progress:
           type: string
+        settings:
+          allOf:
+            - $ref: '#/components/schemas/ProjectSettings'
+          nullable: true
         createdAt:
           type: string
         updatedAt:
           type: string
+    ProjectSettings:
+      type: object
+      description: The project's settings; the apps read how it delivers.
+      properties:
+        delivery:
+          allOf:
+            - $ref: '#/components/schemas/DeliverySettings'
+          nullable: true
+    DeliverySettings:
+      type: object
+      description: |
+        How a project delivers. `approach` is tasklist, predictive, scrum,
+        kanban or hybrid; absent for a project that never chose one, which is
+        a task list.
+      properties:
+        approach:
+          type: string
+        itemTypes:
+          type: object
+          properties:
+            naming:
+              type: string
+              description: What a story is called, pbi or story.
+            featureLevel:
+              type: boolean
     ProjectList:
       type: object
       required: [data, pagination]
@@ -712,6 +818,20 @@ components:
         type:
           type: string
           nullable: true
+        storyPoints:
+          type: integer
+          nullable: true
+        epicId:
+          type: string
+          nullable: true
+          description: The epic or feature that holds the task.
+        sprintId:
+          type: string
+          nullable: true
+        stageId:
+          type: string
+          nullable: true
+          description: The board column; without one the task sits in the first column of its status.
         progress:
           type: string
         labels:
@@ -782,6 +902,98 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/Task'
+    Epic:
+      type: object
+      description: An epic or a feature, with what its items add up to.
+      required: [id, title, type, items, done, points, donePoints]
+      properties:
+        id:
+          type: string
+        number:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        type:
+          type: string
+          description: epic or feature.
+        epicId:
+          type: string
+          nullable: true
+        items:
+          type: integer
+        done:
+          type: integer
+        points:
+          type: integer
+        donePoints:
+          type: integer
+    EpicList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Epic'
+    Sprint:
+      type: object
+      required: [id, projectId, name, status]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        name:
+          type: string
+        goal:
+          type: string
+          nullable: true
+        status:
+          type: string
+          description: planned, active, completed or cancelled.
+        startDate:
+          type: string
+          nullable: true
+        endDate:
+          type: string
+          nullable: true
+    SprintList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sprint'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Stage:
+      type: object
+      description: |
+        A column of a project's board. `systemStatus` is the task status it
+        stands for; more than one column can share one.
+      required: [id, name, position, systemStatus]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+        position:
+          type: integer
+        systemStatus:
+          type: string
+    StageList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
     TaskArrayResponse:
       type: object
       required: [data]
@@ -838,6 +1050,9 @@ components:
           type: string
         status:
           type: string
+        stageId:
+          type: string
+          description: The board column to move to; the task takes that column's status.
         priority:
           type: string
         startDate:

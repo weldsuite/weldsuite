@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { ConnectorCatalogEntry, ConnectorConnection } from '@/hooks/queries/use-connector-queries';
@@ -13,7 +13,12 @@ vi.mock('@/lib/i18n/provider', async () => {
 
 const mocks = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
-  catalog: { data: undefined as { data: unknown[] } | undefined, isLoading: false },
+  catalog: { data: undefined, isLoading: false } as {
+    data: { data: unknown[] } | undefined;
+    isLoading: boolean;
+    isError?: boolean;
+    refetch?: () => void;
+  },
   disconnect: { mutate: vi.fn(), isPending: false },
   permissions: { canAny: vi.fn(() => true), isLoading: false },
   consume: vi.fn(),
@@ -132,6 +137,16 @@ describe('EcommerceConnectorSettingsPage', () => {
     expect(screen.queryByText(tc.title)).not.toBeInTheDocument();
   });
 
+  it('says that loading failed, not that the integration does not exist here (TASK-982)', () => {
+    const refetch = vi.fn();
+    mocks.catalog = { data: undefined, isLoading: false, isError: true, refetch };
+    renderPage('picqer');
+    expect(screen.queryByText(en.settings.integrations.list.noneOfferedTitle)).not.toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(refetch).toHaveBeenCalled();
+    mocks.catalog = { data: undefined, isLoading: false };
+  });
+
   it('says the integration is not offered when the catalog lacks the provider', () => {
     mocks.catalog.data = { data: [entry('shopify')] };
     renderPage('odoo');
@@ -154,7 +169,8 @@ describe('EcommerceConnectorSettingsPage', () => {
     mocks.catalog.data = { data: [entry('picqer')] };
     renderPage('picqer');
     expect(screen.getByRole('region', { name: en.settings.integrations.picqer.title })).toHaveAttribute('data-connected', 'false');
-    expect(screen.getByText(tc.noStores)).toBeInTheDocument();
+    // A warehouse program has accounts, no stores.
+    expect(screen.getByText(tc.noAccounts)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: tc.connect }));
     expect(screen.getByRole('dialog', { name: 'connect' })).toHaveTextContent('picqer');
     fireEvent.click(screen.getByText('close-connect'));

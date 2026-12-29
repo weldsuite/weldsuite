@@ -7,8 +7,10 @@
 //! runs the Rust engine on the same input and compares.
 //!
 //! It needs `WELDSUITE_TEST_TENANT_URL` (a tenant database built by
-//! `scripts/rust-test-db.ts`) and skips without it. Regenerate the fixtures
-//! with `pnpm rust:connect-engine-fixtures`.
+//! `scripts/rust-test-db.ts`) and skips without it. The worker is gone, so
+//! the fixtures are edited by hand now: a deal's `created` event carries its
+//! `stageId`, which the worker's never did, and a chat message's preview names
+//! the people it mentions.
 
 #![allow(
     clippy::disallowed_methods,
@@ -378,10 +380,13 @@ async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_doma
         // The worker's tests bind no push.
         push_http: None,
         runs: Some(Arc::clone(&runs) as Arc<dyn WorkflowRuns>),
-        env: Arc::new(HashMap::from([(
-            "TELNYX_API_KEY".to_owned(),
-            "telnyx-key".to_owned(),
-        )])),
+        env: Arc::new(HashMap::from([
+            ("TELNYX_API_KEY".to_owned(), "telnyx-key".to_owned()),
+            (
+                "PUBLIC_APP_URL".to_owned(),
+                "https://app.acme.test".to_owned(),
+            ),
+        ])),
         events: weldsuite_events::EntityEventPublisher::new(
             Some(Arc::clone(&bus) as Arc<dyn weldsuite_ports::DynEventBus>),
             weldsuite_events::TaskTracker::new(),
@@ -391,6 +396,7 @@ async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_doma
             transport: Some(Arc::clone(&mail) as Arc<dyn weldsuite_ports::MailTransport>),
             ..weldsuite_mail_domain::outbound::OutboundBindings::default()
         },
+        doh: None,
         assignment: None,
         merge: None,
         ai: None,

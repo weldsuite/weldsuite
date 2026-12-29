@@ -4,7 +4,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('@/lib/i18n/provider', () => ({
@@ -24,6 +24,7 @@ vi.mock('@/lib/i18n/provider', () => ({
           pageAfterCall: 'This page needs the new version.',
           reloadNow: 'Reload now',
         },
+        offline: { title: "You're offline", page: 'This page opens once you are connected again.' },
       },
     },
   }),
@@ -38,28 +39,38 @@ vi.mock('@/lib/logger', () => ({
 }));
 
 import { RouteErrorFallback } from './route-error-fallback';
-import { holdStaleChunkReload } from '@/lib/chunk-reload';
+import { checkConnection, holdStaleChunkReload } from '@/lib/chunk-reload';
 
 const STALE = new TypeError('Failed to fetch dynamically imported module: https://app.weldsuite.org/assets/page-abc.js');
 const originalLocation = window.location;
 let reload: ReturnType<typeof vi.fn>;
 let release: (() => void) | null = null;
+let serverAnswers = true;
 
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
+  serverAnswers = true;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => {
+      if (!serverAnswers) throw new TypeError('Failed to fetch');
+      return new Response(null, { status: 200 });
+    }),
+  );
   reload = vi.fn();
   Object.defineProperty(window, 'location', { configurable: true, value: { ...originalLocation, reload } });
 });
 
-afterEach(() => {
+afterEach(async () => {
   // Ending the call runs the waiting reload after a grace period: run it now,
   // while location.reload is still the mock.
   vi.useFakeTimers();
   release?.();
   release = null;
-  vi.runAllTimers();
+  await vi.runAllTimersAsync();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
 });
 
@@ -69,11 +80,24 @@ function renderFallback(error: Error, reset = vi.fn()) {
 }
 
 describe('RouteErrorFallback', () => {
-  it('reloads into the new build when no call is live', () => {
+  it('reloads into the new build when no call is live', async () => {
     renderFallback(STALE);
     expect(screen.getByText('Updating to the latest version…')).toBeInTheDocument();
-    expect(reload).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(logError).not.toHaveBeenCalled();
+  });
+
+  it('stays in the app without a connection, and reloads once it is back (TASK-851)', async () => {
+    serverAnswers = false;
+    renderFallback(STALE);
+    expect(await screen.findByText("You're offline")).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
+
+    serverAnswers = true;
+    await act(async () => {
+      await checkConnection();
+    });
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 
   it('waits for the call to end, and offers to reload now', async () => {
@@ -85,7 +109,7 @@ describe('RouteErrorFallback', () => {
     expect(reload).not.toHaveBeenCalled();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reload now' }));
-    expect(reload).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 
   it('shows other errors inside the shell, with a retry', async () => {

@@ -1,6 +1,6 @@
 /** WeldHR employee directory: search, department filter, status groups, cursor-paginated list, "New employee". */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { Users } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -14,7 +14,16 @@ import { useHrDepartments, useHrEmployees } from '@/hooks/queries/use-weldhr-que
 import { cn } from '@/lib/utils';
 import { HR_COL, HrListContainer, emptyIcon, useHrBreadcrumbs } from '../components/page-kit';
 import { EmployeeAvatar, StatusBadge, formatDate } from '../components/shared';
+import { EmployeeColumnsMenu, customFiltersOf, useEmployeeCustomFields } from './components/custom-field-columns';
+import { ExportEmployeesButton } from './components/export-employees';
 import { CreateEmployeeDialog } from './components/create-employee-dialog';
+
+/**
+ * With custom columns the list keeps the room its own columns have, and
+ * scrolls sideways for the rest. A phone doesn't show custom columns.
+ */
+const CUSTOM_COLUMNS_CLASS =
+  '@2xl:overflow-x-auto @2xl:[&>*]:min-w-[calc(min(100cqw,960px)+var(--custom-columns)*146px)]';
 
 export default function WeldHrEmployeesPage() {
   const t = useTranslations();
@@ -34,21 +43,25 @@ export default function WeldHrEmployeesPage() {
   useCreateIntent(() => setCreating(true), { ready: canCreate });
 
   const { data: departments } = useHrDepartments();
+  const custom = useEmployeeCustomFields();
   const departmentId = filters.find((f) => f.field === 'department')?.value;
+  // As text, so that a pill without a value yet doesn't ask the server again.
+  const customFilter = JSON.stringify(customFiltersOf(filters));
 
   useEffect(() => {
     setCursor(undefined);
-  }, [debouncedSearch, departmentId]);
+  }, [debouncedSearch, departmentId, customFilter]);
 
-  const params = useMemo(
+  /** What the list and its export ask for. */
+  const query = useMemo(
     () => ({
       search: debouncedSearch || undefined,
       departmentId: departmentId || undefined,
-      limit: 25,
-      cursor,
+      customFilter: JSON.parse(customFilter) as string[],
     }),
-    [debouncedSearch, departmentId, cursor],
+    [debouncedSearch, departmentId, customFilter],
   );
+  const params = useMemo(() => ({ ...query, limit: 25, cursor }), [query, cursor]);
 
   const { data, isLoading, isFetching, error } = useHrEmployees(params);
 
@@ -66,6 +79,7 @@ export default function WeldHrEmployeesPage() {
       label: t('weldhr.employees.filters.departmentLabel'),
       options: (departments ?? []).map((dep) => ({ value: dep.id, label: dep.name })),
     },
+    ...custom.filterConfigs,
   ];
 
   // Employee status is a closed enum (no catch-all group needed, unlike an
@@ -89,23 +103,24 @@ export default function WeldHrEmployeesPage() {
           <EmployeeAvatar name={emp.displayName} src={emp.avatarUrl} userId={emp.userId} className="h-6 w-6 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block min-w-0 truncate font-medium">{emp.displayName}</span>
-            {/* Narrow list (phone): the job title, status and start date stack under the name. */}
-            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground @4xl:hidden">
-              {emp.jobTitle && <span className="min-w-0 truncate">{emp.jobTitle}</span>}
-              <span className="@lg:hidden">
+            {/* Under the name, so it always has the whole column. In a narrow list (phone) the job title,
+                status and start date stack here too. */}
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              {emp.jobTitle && <span className="min-w-0 truncate @min-[896px]:hidden">{emp.jobTitle}</span>}
+              <span className="@min-[512px]:hidden">
                 <StatusBadge group="employee" status={emp.status} />
               </span>
-              {emp.startDate && <span className="tabular-nums text-foreground @lg:hidden">{formatDate(emp.startDate)}</span>}
+              {emp.startDate && <span className="tabular-nums text-foreground @min-[512px]:hidden">{formatDate(emp.startDate)}</span>}
+              {!emp.userId && (
+                <span
+                  className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
+                  title={t('weldhr.employees.table.notLinkedHint')}
+                >
+                  {t('weldhr.employees.table.notLinked')}
+                </span>
+              )}
             </span>
           </span>
-          {!emp.userId && (
-            <span
-              className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
-              title={t('weldhr.employees.table.notLinkedHint')}
-            >
-              {t('weldhr.employees.table.notLinked')}
-            </span>
-          )}
         </span>
       ),
     },
@@ -139,6 +154,7 @@ export default function WeldHrEmployeesPage() {
       width: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[110px]'),
       render: (emp) => <span className={cn('block truncate tabular-nums', !emp.startDate && 'text-muted-foreground')}>{formatDate(emp.startDate)}</span>,
     },
+    ...custom.columns,
   ];
 
   const createButton = canCreate ? { label: t('weldhr.employees.newEmployee'), onClick: () => setCreating(true) } : undefined;
@@ -146,7 +162,9 @@ export default function WeldHrEmployeesPage() {
   return (
     <>
       <HrListContainer>
+        <div style={{ '--custom-columns': custom.columns.length } as CSSProperties}>
         <PanelEntityList<HrEmployeeListItem>
+          listClassName={custom.columns.length > 0 ? CUSTOM_COLUMNS_CLASS : undefined}
           items={rows}
           isLoading={isLoading && rows.length === 0}
           error={error as Error | null}
@@ -161,6 +179,12 @@ export default function WeldHrEmployeesPage() {
           onSearchChange={setSearch}
           searchPlaceholder={t('weldhr.employees.searchPlaceholder')}
           createButton={createButton}
+          actionButtons={
+            <>
+              <EmployeeColumnsMenu custom={custom} />
+              <ExportEmployeesButton query={query} fields={custom.fields} />
+            </>
+          }
           hasMore={hasMore}
           isLoadingMore={isFetching}
           onLoadMore={() => setCursor(data?.pagination?.cursor ?? undefined)}
@@ -171,6 +195,7 @@ export default function WeldHrEmployeesPage() {
             action: createButton,
           }}
         />
+        </div>
       </HrListContainer>
 
       {creating && <CreateEmployeeDialog onClose={() => setCreating(false)} />}

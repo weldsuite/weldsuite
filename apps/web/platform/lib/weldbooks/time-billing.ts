@@ -3,14 +3,14 @@
  * so the preview next to the entries is what the invoice will hold. It mirrors
  * `group_lines` in `rust/modules/books-sales/src/time_billing.rs`: one line per
  * group of the grouping and per rate, projects together, oldest group first
- * inside a project, the description `project · who or what · dates · hours h`.
+ * inside a project, the description `project · who or what · dates · hours h` (`u` in Dutch).
  *
  * The server sums exact minutes; the entries carry hours rounded to two
  * decimals, so a line's quantity can differ from the invoice's in the fourth
  * decimal. The description, the grouping and the rates are the same.
  */
 import { localeConfig, resolveLanguage, type Language } from '@weldsuite/i18n/locales';
-import type { TimeGrouping, UnbilledCustomer, UnbilledEntry } from '@/lib/api/domains/weldbooks-time-billing';
+import type { CostRef, TimeGrouping, UnbilledCost, UnbilledCustomer, UnbilledEntry } from '@/lib/api/domains/weldbooks-time-billing';
 
 /** An entry with the project it belongs to, as the grouping needs it. */
 export interface TimedEntry extends UnbilledEntry {
@@ -29,6 +29,8 @@ export interface PreviewLine {
   /** `quantity × unitPrice`, rounded to cents. */
   amount: number;
   entryIds: string[];
+  /** The cost the line bills, when it isn't hours. */
+  costKey?: string;
 }
 
 /** A language the server writes line texts in: any of the forty (`rust/catalogs/i18n`). */
@@ -119,6 +121,11 @@ export function hoursText(hours: number, locale: LineLocale): string {
   return trimmed(hours, 2).replace('.', decimalSeparator(locale));
 }
 
+/** The unit after the hours, as the server writes it (`hour_unit` in `time_billing.rs`): Dutch says `u`. */
+function hourUnit(locale: LineLocale): string {
+  return locale === 'nl' ? 'u' : 'h';
+}
+
 /** The entries of every project of one customer row, with their project. */
 export function entriesOf(customer: UnbilledCustomer): TimedEntry[] {
   return customer.projects.flatMap((project) =>
@@ -135,6 +142,8 @@ function subKey(entry: TimedEntry, grouping: TimeGrouping): string {
   switch (grouping) {
     case 'project':
       return '';
+    case 'task':
+      return entry.taskId ?? '';
     case 'person':
       return entry.userId;
     case 'activity':
@@ -148,7 +157,8 @@ function lineDescription(list: readonly TimedEntry[], grouping: TimeGrouping, lo
   const first = list[0]!;
   const dates = list.map((entry) => entry.date).sort((a, b) => a.localeCompare(b));
   const parts: string[] = [first.projectName];
-  if (grouping === 'person') parts.push(first.userName);
+  if (grouping === 'task' && first.taskTitle) parts.push(first.taskTitle);
+  else if (grouping === 'person') parts.push(first.userName);
   else if (grouping === 'activity' && first.activity) parts.push(first.activity);
   parts.push(dateRange(dates[0]!, dates[dates.length - 1]!, locale));
   if (grouping === 'entry') {
@@ -156,7 +166,7 @@ function lineDescription(list: readonly TimedEntry[], grouping: TimeGrouping, lo
     if (detail) parts.push(detail);
   }
   const hours = list.reduce((sum, entry) => sum + Number(entry.hours), 0);
-  return [...parts.filter((part) => part !== ''), `${hoursText(hours, locale)} h`].join(' · ');
+  return [...parts.filter((part) => part !== ''), `${hoursText(hours, locale)} ${hourUnit(locale)}`].join(' · ');
 }
 
 /** The entries as invoice lines, as the server groups them. */
@@ -216,9 +226,43 @@ export interface TimeTotals {
 /** Hours and value of the lines, which is what the invoice will hold before VAT. */
 export function previewTotals(lines: readonly PreviewLine[]): TimeTotals {
   return {
-    hours: Number(trimmed(lines.reduce((sum, line) => sum + line.quantity, 0), 4)),
+    hours: Number(trimmed(lines.reduce((sum, line) => sum + (line.costKey ? 0 : line.quantity), 0), 4)),
     amount: Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100,
   };
+}
+
+/** A cost with the project it belongs to. */
+export interface ProjectCost extends UnbilledCost {
+  projectId: string;
+  projectName: string;
+}
+
+/** Tells a bill line from an expense claim with the same id. */
+export function costKey(cost: CostRef): string {
+  return `${cost.source}:${cost.id}`;
+}
+
+/** The costs of every project of one customer row, with their project. */
+export function costsOf(customer: UnbilledCustomer): ProjectCost[] {
+  return customer.projects.flatMap((project) =>
+    project.costs.map((cost) => ({ ...cost, projectId: project.projectId, projectName: project.name })),
+  );
+}
+
+/** The costs as invoice lines, as the server's `cost_lines` makes them: one each, at what they cost. */
+export function costLines(costs: readonly ProjectCost[], locale: LineLocale): PreviewLine[] {
+  return costs.map((cost) => ({
+    projectId: cost.projectId,
+    projectName: cost.projectName,
+    description: [cost.projectName, cost.description.trim(), dateRange(cost.date, cost.date, locale)]
+      .filter((part) => part !== '')
+      .join(' · '),
+    quantity: 1,
+    unitPrice: Number(cost.amount),
+    amount: Number(cost.amount),
+    entryIds: [],
+    costKey: costKey(cost),
+  }));
 }
 
 /** Whether any entry will be invoiced at zero for want of a rate. */

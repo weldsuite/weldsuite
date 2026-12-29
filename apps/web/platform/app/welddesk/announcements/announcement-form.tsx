@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 import { Loader2, Trash } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
@@ -23,6 +24,7 @@ import { SettingRow } from '@weldsuite/ui/components/settings-layout';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 import { CompanyMultiPicker } from '@/app/welddesk/components/company-multi-picker';
 import {
   useCreateDeskAnnouncement,
@@ -82,7 +84,11 @@ export function AnnouncementForm({ announcement }: Readonly<AnnouncementFormProp
   const create = useCreateDeskAnnouncement();
   const update = useUpdateDeskAnnouncement();
   const remove = useDeleteDeskAnnouncement();
-  const [form, setForm] = useState<FormState>(() => initialState(announcement));
+  const [saved] = useState<FormState>(() => initialState(announcement));
+  const [form, setForm] = useState(saved);
+  // Set once it is saved or deleted: then there is nothing left to lose.
+  const [leaving, setLeaving] = useState(false);
+  const dirty = !leaving && JSON.stringify(form) !== JSON.stringify(saved);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const saving = create.isPending || update.isPending;
@@ -97,6 +103,12 @@ export function AnnouncementForm({ announcement }: Readonly<AnnouncementFormProp
     const until = fromLocalInput(form.expiresAt);
     if (from && until && Date.parse(until) <= Date.parse(from)) return a.expiresBeforePublished;
     return null;
+  };
+
+  const leave = () => {
+    // At once, so the guard no longer holds the page when the router moves on.
+    flushSync(() => setLeaving(true));
+    router.push(BASE);
   };
 
   const submit = async (event: FormEvent) => {
@@ -125,7 +137,7 @@ export function AnnouncementForm({ announcement }: Readonly<AnnouncementFormProp
         await create.mutateAsync(body);
         toast.success(a.created);
       }
-      router.push(BASE);
+      leave();
     } catch {
       setError(a.saveFailed);
     }
@@ -136,7 +148,7 @@ export function AnnouncementForm({ announcement }: Readonly<AnnouncementFormProp
     try {
       await remove.mutateAsync(announcement.id);
       toast.success(a.deleted);
-      router.push(BASE);
+      leave();
     } catch {
       toast.error(a.deleteFailed);
     }
@@ -144,6 +156,7 @@ export function AnnouncementForm({ announcement }: Readonly<AnnouncementFormProp
 
   return (
     <DetailPage className="mx-auto max-w-3xl">
+      <UnsavedChangesGuard dirty={dirty} />
       <form onSubmit={(e) => void submit(e)} className="space-y-6" data-testid="announcement-form">
         <DetailHeader
           title={announcement ? a.editAnnouncement : a.newAnnouncement}
@@ -154,13 +167,14 @@ export function AnnouncementForm({ announcement }: Readonly<AnnouncementFormProp
           }
           actions={
             <>
+              {dirty && <span className="text-sm text-muted-foreground">{t.common.unsavedChanges.badge}</span>}
               {announcement && canDelete && (
-                <Button type="button" variant="outline" onClick={() => setConfirmDelete(true)}>
+                <Button type="button" variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>
                   <Trash className="mr-1.5 h-4 w-4" />
                   {a.delete}
                 </Button>
               )}
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" size="sm" disabled={saving}>
                 {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                 {saving ? a.saving : submitLabel}
               </Button>

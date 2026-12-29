@@ -3,13 +3,13 @@ package com.weldsuite.weldflow
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import kotlin.math.max
 import kotlin.math.roundToInt
+import org.weldsuite.core.WorkspaceClock
 
 /**
  * WeldFlow's rules, free of Android so they are unit-tested: the paging
@@ -26,6 +26,12 @@ object FlowLogic {
 
     /** Tasks per page, in a project and in My tasks. */
     const val TASKS_PAGE = 50
+
+    /** Tasks per page of the sprint board, which loads the whole sprint: the API's cap. */
+    const val SPRINT_PAGE = 200
+
+    /** Most pages the sprint board loads. */
+    const val SPRINT_MAX_PAGES = 10
 
     /** Whiteboards of a project: one page of up to this many. */
     const val BOARDS_LIMIT = 100
@@ -73,6 +79,9 @@ object FlowLogic {
     val LABEL_COLORS = listOf("#ef4444", "#f97316", "#f59e0b", "#22c55e", "#3b82f6", "#8b5cf6", "#ec4899", "#6b7280")
     const val DEFAULT_LABEL_COLOR = "#3b82f6"
 
+    /** The colour of a board column without one, as the platform's. */
+    const val STAGE_RGB = 0x94A3B8
+
     /** Zoom steps of the board viewer: 1 is the board fitted to the screen's width. */
     val BOARD_ZOOMS = listOf(1.0, 1.5, 2.0, 3.0, 4.0)
 
@@ -90,28 +99,15 @@ object FlowLogic {
 
     // ── dates ───────────────────────────────────────────────────────────────
 
-    /**
-     * A task's or project's date as a day on the phone's calendar: a bare
-     * `yyyy-MM-dd` as it is, a timestamp at UTC midnight (a day the web
-     * stored as an instant) as that day, any other timestamp on the phone's
-     * own calendar. Null for null, empty or anything else.
-     */
-    fun day(text: String?, zone: ZoneId = ZoneId.systemDefault()): LocalDate? {
-        val value = text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (value.length == 10) return runCatching { LocalDate.parse(value) }.getOrNull()
-        val instant = runCatching { OffsetDateTime.parse(value).toInstant() }.getOrNull()
-            ?: runCatching { Instant.parse(value) }.getOrNull()
-            ?: return runCatching { LocalDate.parse(value.take(10)) }.getOrNull()
-        val utc = instant.atOffset(ZoneOffset.UTC)
-        return if (utc.toLocalTime() == LocalTime.MIDNIGHT) utc.toLocalDate() else instant.atZone(zone).toLocalDate()
-    }
+    /** A task's or project's date as a day in the workspace's time zone ([WorkspaceClock.day]). */
+    fun day(text: String?, zone: ZoneId = WorkspaceClock.zone): LocalDate? = WorkspaceClock.day(text, zone)
 
     /**
      * Whether a task is overdue: its due day has passed, and it isn't done or
      * cancelled. The server's `dueDateBucket=overdue` rule, so a row and the
      * Overdue count agree.
      */
-    fun isOverdue(dueDate: String?, status: String?, today: LocalDate = LocalDate.now()): Boolean {
+    fun isOverdue(dueDate: String?, status: String?, today: LocalDate = WorkspaceClock.today()): Boolean {
         if (status == "done" || status == "cancelled") return false
         val due = day(dueDate) ?: return false
         return due.isBefore(today)
@@ -406,6 +402,7 @@ object FlowLogic {
             "time" -> FlowRoute.Time
             "settings" -> if (parts.getOrNull(1) == "privacy") FlowRoute.Privacy else FlowRoute.Settings
             "project" -> parts.getOrNull(1).id()?.takeIf { parts.size == 2 }?.let { FlowRoute.Project(it) }
+            "sprint" -> parts.getOrNull(1).id()?.takeIf { parts.size == 2 }?.let { FlowRoute.SprintBoard(it) }
             "boards" -> parts.getOrNull(1).id()?.takeIf { parts.size == 2 }?.let { FlowRoute.Boards(it) }
             "board" -> parts.getOrNull(1).id()?.takeIf { parts.size == 2 }
                 ?.let { FlowRoute.Board(it, params["name"]?.takeIf { name -> name.isNotBlank() }, params["legacy"] == "1") }
@@ -425,6 +422,84 @@ object FlowLogic {
             else -> null
         }
     }
+
+    /** A task status in its current spelling: older tasks and columns hold `in_review`. */
+    fun taskStatusKey(status: String): String = if (status == "in_review") "review" else status
+
+    // ── agile ───────────────────────────────────────────────────────────────
+
+    /**
+     * A task's stored `type` as an item type, by the platform's rules: a task
+     * with a parent is a subtask, a feature without the feature level is a
+     * story, and an empty or unknown type is a task.
+     */
+    fun itemType(task: TaskItem, delivery: Delivery): ItemType {
+        if (task.parentTaskId != null) return ItemType.Subtask
+        return when (task.type?.trim()?.lowercase()) {
+            "epic" -> ItemType.Epic
+            "feature" -> if (delivery.featureLevel) ItemType.Feature else ItemType.Story
+            "story", "pbi", "user_story", "requirement" -> ItemType.Story
+            "bug" -> ItemType.Bug
+            "spike" -> ItemType.Spike
+            "subtask" -> ItemType.Subtask
+            else -> ItemType.Task
+        }
+    }
+
+    /** The letter of an item type's badge: a story is P (PBI) or U (user story). */
+    fun itemTypeLetter(type: ItemType, delivery: Delivery): String =
+        if (type == ItemType.Story && delivery.userStories) "U" else type.letter
+
+    /** The column an item is in: its own, else the first one of its status. */
+    fun stageOf(item: TaskItem, stages: List<Stage>): Stage? =
+        stages.firstOrNull { it.id == item.stageId } ?: stages.firstOrNull { taskStatusKey(it.status) == taskStatusKey(item.status) }
+
+    /**
+     * The sprint's items in the board's columns. An item sits in its own
+     * column, else in the first one of its status, else in the first column
+     * (a cancelled one is left out then). A cancelled column shows only while
+     * it holds something. [userId] keeps only that person's items.
+     */
+    fun boardColumns(board: SprintBoard, userId: String? = null): List<BoardColumn> {
+        val first = board.stages.firstOrNull() ?: return emptyList()
+        val byColumn = board.items
+            .filter { userId == null || userId == it.assigneeId || userId in it.assigneeIds }
+            .groupBy { item ->
+                stageOf(item, board.stages)?.id ?: first.id.takeIf { item.status != "cancelled" }
+            }
+        return board.stages
+            .map { BoardColumn(it, byColumn[it.id].orEmpty()) }
+            .filter { it.stage.status != "cancelled" || it.items.isNotEmpty() }
+    }
+
+    /** What is done of the sprint, cancelled items left out. */
+    fun sprintProgress(items: List<TaskItem>): SprintProgress {
+        val counted = items.filter { it.status != "cancelled" }
+        val done = counted.filter { it.status == "done" }
+        val total = counted.sumOf { it.storyPoints ?: 0 }
+        return if (total > 0) SprintProgress(done.sumOf { it.storyPoints ?: 0 }, total, inPoints = true) else SprintProgress(done.size, counted.size, inPoints = false)
+    }
+
+    /** Which day of the sprint it is (from 1) of how many; null without dates. */
+    fun sprintDay(sprint: Sprint, today: LocalDate = WorkspaceClock.today()): Pair<Int, Int>? {
+        val start = day(sprint.startDate) ?: return null
+        val end = day(sprint.endDate)?.takeIf { !it.isBefore(start) } ?: return null
+        val total = ChronoUnit.DAYS.between(start, end).toInt() + 1
+        return (ChronoUnit.DAYS.between(start, today).toInt() + 1).coerceIn(1, total) to total
+    }
+
+    /** Whether a column still has the English name the server gives a new project's: it then shows in the app's language. */
+    fun isDefaultStage(stage: Stage): Boolean = stage.name.trim().lowercase() == DEFAULT_STAGE_NAMES[taskStatusKey(stage.status)]
+
+    private val DEFAULT_STAGE_NAMES = mapOf(
+        "backlog" to "backlog",
+        "todo" to "to do",
+        "in_progress" to "in progress",
+        "review" to "in review",
+        "testing" to "testing",
+        "done" to "done",
+        "cancelled" to "cancelled",
+    )
 
     // ── status ──────────────────────────────────────────────────────────────
 

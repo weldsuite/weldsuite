@@ -6,13 +6,14 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect, Select};
 use time::PrimitiveDateTime;
 use weldsuite_analytics::catalogue::Polarity;
+use weldsuite_analytics::grouped::count_all;
 use weldsuite_analytics::metric::{Metric, MetricAnswer, MetricQuery};
 use weldsuite_analytics::tally::{DurationTally, Item, empty, group, moment, naive, within};
 use weldsuite_analytics::{AnalyticsError, MetricKind, MetricSpec};
 use weldsuite_db::orm;
 use weldsuite_schema::tenant::pick_lists::{Column, Entity};
 
-use super::{StashAnalytics, aggregated, count_all, filter, labels, sees_all};
+use super::{StashAnalytics, aggregated, filter, labels, sees_all};
 
 /// A pick list metric's dimensions: its warehouse and who picked it.
 const DIMENSIONS: &[&str] = &["warehouse", "picker"];
@@ -91,7 +92,6 @@ impl Metric<StashAnalytics> for PickListsCompleted {
         Ok(aggregated(
             &ctx.db,
             query,
-            &PICK_LISTS_COMPLETED,
             completed(query),
             count_all(),
             AT_SQL,

@@ -20,8 +20,8 @@ use serde_json::{Map, Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{
-    CHAT_CHANNEL_CREATED, CHAT_CHANNEL_JOINED, CHAT_CHANNEL_LEFT, CHAT_CHANNEL_UPDATED,
-    CHAT_MESSAGE_CREATED,
+    CHAT_CHANNEL_ARCHIVED, CHAT_CHANNEL_CREATED, CHAT_CHANNEL_DELETED, CHAT_CHANNEL_JOINED,
+    CHAT_CHANNEL_LEFT, CHAT_CHANNEL_UPDATED, CHAT_MESSAGE_CREATED,
 };
 use weldsuite_chat_domain::agents::{agent_viewer_for, inaccessible_agent_ids};
 use weldsuite_chat_domain::entity::{self, can_post_in_record_chat};
@@ -33,6 +33,7 @@ use weldsuite_chat_domain::policy::merge_agent_room_policy;
 use weldsuite_chat_domain::publish::object;
 use weldsuite_chat_domain::text::build_message_preview;
 use weldsuite_chat_domain::{can_access_channel, is_channel_moderator, unreadable_record_chat_ids};
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_db::{orm, utc_timestamp};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -289,7 +290,7 @@ async fn list_inner(
     let search = q
         .get("search")
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(s));
     let mut filters = Condition::all()
         .add(chat_channels::Column::DeletedAt.is_null())
         .add(
@@ -304,7 +305,7 @@ async fn list_inner(
         filters = filters.add(chat_channels::Column::Type.is_in(types.iter().map(String::as_str)));
     }
     if let Some(search) = &search {
-        filters = filters.add(chat_channels::Column::Name.like(search.as_str()));
+        filters = filters.add(chat_channels::Column::Name.ilike(search.as_str()));
     }
     let db = orm(&caller.db);
     let mut rows = chat_channels::Entity::find().filter(filters.clone());
@@ -778,6 +779,19 @@ async fn update_inner(
         .exec(&orm(&caller.db))
         .await?;
     let updated = channel_row(&caller.db, id).await?;
+    let archived = update.get("isArchived") == Some(&Value::Bool(true))
+        && existing["isArchived"] != Value::Bool(true);
+    let row = updated.as_ref().unwrap_or(&existing);
+    caller.publish(
+        state,
+        if archived {
+            CHAT_CHANNEL_ARCHIVED
+        } else {
+            CHAT_CHANNEL_UPDATED
+        },
+        id,
+        &json!({ "id": id, "name": row["name"], "type": row["type"] }),
+    );
     Caller::realtime(state)
         .channel_updated(id, Value::Object(update))
         .await;
@@ -868,6 +882,7 @@ async fn remove_one(
         Caller::realtime(&state)
             .channel_updated(&id, json!({ "deleted": true }))
             .await;
+        caller.publish(&state, CHAT_CHANNEL_DELETED, &id, &json!({ "id": id }));
         Ok(NoContent.into_response())
     }
     .await;
@@ -877,6 +892,7 @@ async fn remove_one(
 /// `GET /:channelId/messages`: top-level messages, `before` older, `after` newer.
 async fn list_messages(
     caller: Caller,
+    history: PlanHistory,
     Path(id): Path<String>,
     RawQuery(raw): RawQuery,
 ) -> Response {
@@ -927,7 +943,11 @@ async fn list_messages(
         let top_level = chat_messages::Entity::find()
             .filter(Column::ChannelId.eq(&id))
             .filter(Column::DeletedAt.is_null())
-            .filter(Column::ParentId.is_null());
+            .filter(
+                Condition::all()
+                    .add(Column::ParentId.is_null())
+                    .add_option(history.shown(History::Chat, Column::CreatedAt)),
+            );
         let page_query = if let Some(after) = after.as_deref() {
             let mut rows = top_level;
             if let Some(at) = cursor_of(after).await? {

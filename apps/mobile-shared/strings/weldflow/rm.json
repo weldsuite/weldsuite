@@ -49,6 +49,16 @@
     "low": "Bass",
     "none": "Nagin"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Funcziun",
+    "pbi": "PBI",
+    "story": "User story",
+    "bug": "Bug",
+    "task": "Incumbensa",
+    "spike": "Spike",
+    "subtask": "Sutincumbensa"
+  },
   "tabs": {
     "home": "Entschatta",
     "projects": "Projects",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Naginas incumbensas",
     "noTasksDescription": "Quest project n'ha naginas incumbensas correspundentas al filter tschernì.",
     "newTask": "Nova incumbensa"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} fin {end}",
+    "day": "Di {day} da {total}",
+    "goal": "Finamira: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Tuts",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} punct",
+      "other": "{count} puncts"
+    },
+    "move": "Spustar",
+    "moveItem": "Move {title}",
+    "moveTo": "Spustar tar",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tavlas alvas",
@@ -191,7 +224,10 @@
     "labelExists": "In'etichetta cun quest num exista gia.",
     "labelCreateFailed": "L'etichetta n'ha betg pudì vegnir creada",
     "createSubmit": "Crear ina incumbensa",
-    "saveSubmit": "Memorisar las midadas"
+    "saveSubmit": "Memorisar las midadas",
+    "type": "Tip",
+    "epic": "Epic",
+    "points": "Story points"
   },
   "time": {
     "title": "Temp",

@@ -263,7 +263,7 @@ Import the CSS once in your app entry (`main.tsx`). Inside WeldSuite the bridge 
 
 **Entity list (panel chrome):** `EntityList`, `PanelEntityList`, `FilterPills`, `EmptyStateIllustration` — searchable rows with optional edit/delete menu, filters, groups, infinite scroll. Controlled `searchQuery` / `onSearchChange` skips client-side filtering when you already filter on the server.
 
-**Entity grid (the platform's record list):** `EntityGrid` draws a list the way WeldCRM's People and Companies do: a toolbar with Sort and Filter on the left and search, Export and New on the right; the name in the first column with a checkbox and an avatar (`showAvatar` or `getEntityAvatar`); statuses as coloured pills (`selectConfig`); single-click editing (text, number, select, checkbox); CSV export; infinite scroll. Pass `filterConfigs`, `activeFilters` and `onFiltersChange` for the platform's filter pills, `activeEntityId` to outline the record whose panel is open, and `emptyState` for an empty list. No router or URL coupling: pass `searchValue` / `onSearchChange`, and set `serverSearch` when the host already filtered. Every label can be translated (`labels`, `filterLabels`).
+**Entity grid (the platform's record list):** `EntityGrid` draws a list the way WeldCRM's People and Companies do: a toolbar with Sort and Filter on the left and search, Export and New on the right; the name in the first column with a checkbox and an avatar (`showAvatar` or `getEntityAvatar`); statuses as coloured pills (`selectConfig`); single-click editing (text, number, select, checkbox); CSV export; infinite scroll. Pass `filterConfigs`, `activeFilters` and `onFiltersChange` for the platform's filter pills, `activeEntityId` to outline the record whose panel is open, and `emptyState` for an empty list. No router or URL coupling: pass `searchValue` / `onSearchChange`, and set `serverSearch` when the host already filtered. Every label can be translated (`labels`, `filterLabels`). The toolbar adapts to the grid's own width: in a narrow grid (a phone, or beside a record panel) Export shows its icon only, and an open search field and the active filters each take a line of their own.
 
 **Record panel:** `SplitView` puts a list beside a `DetailPanel` (400px, full screen on phones; Escape closes it). Inside: `DetailPanelHeader` (avatar, title, `PanelButton` actions, previous, next and close), `Tabs` / `TabList` / `Tab` / `TabPanel` (the platform's underlined tabs, arrow-key navigation, counts), and `PropertyList` / `PropertyGroup` / `PropertyRow` for the label-and-value rows of a record's details. `Avatar` and `StatusPill` match the grid's.
 
@@ -294,6 +294,8 @@ Import the CSS once in your app entry (`main.tsx`). Inside WeldSuite the bridge 
   <EntityGrid config={config} actions={actions} entities={clients} activeEntityId={client?.id} />
 </SplitView>
 ```
+
+**Touch screens:** with a coarse pointer the kit's fields use 16px text, so iPhones don't zoom in on them, and the grid's controls take taps on about 44 by 44 pixels.
 
 ## License
 

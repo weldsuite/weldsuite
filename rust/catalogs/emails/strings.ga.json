@@ -274,10 +274,16 @@
     },
     "kicker": "Úsáid",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "ríomhphoist feachtais",
       "emails": "ríomhphoist",
       "form_responses": "freagraí foirme",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "iarratais shínithe",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "rith sreafaí oibre"
     },
     "near": {

@@ -19,7 +19,8 @@ import { useCan } from '@weldsuite/permissions/react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
-import { Command, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@weldsuite/ui/components/command';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@weldsuite/ui/components/dropdown-menu';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -79,6 +80,8 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
   const canOrder = recipients.length > 1;
   const ordered = canOrder && envelope.signingOrderEnabled;
   const [editingId, setEditingId] = useState<string | null>(null);
+  /** Who is about to be removed: asked first, because their fields go with them. */
+  const [removing, setRemoving] = useState<SignRecipientDto | null>(null);
 
   const swap = (a: SignRecipientDto, b: SignRecipientDto) => {
     mutations.update.mutate({ recipientId: a.id, input: { routingOrder: b.routingOrder } });
@@ -150,7 +153,7 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
                     position={ordered ? i + 1 : null}
                     editable={editable}
                     onEdit={() => setEditingId(recipient.id)}
-                    onRemove={() => mutations.remove.mutate(recipient.id)}
+                    onRemove={() => setRemoving(recipient)}
                     onMoveUp={ordered && i > 0 ? () => swap(recipient, recipients[i - 1]!) : undefined}
                     onMoveDown={ordered && i < recipients.length - 1 ? () => swap(recipient, recipients[i + 1]!) : undefined}
                   />
@@ -162,6 +165,19 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
       )}
 
       {editable ? <AddRecipient envelope={envelope} capabilities={capabilities} /> : recipients.length === 0 && <p className="text-sm text-muted-foreground">{tr.empty}</p>}
+
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={tr.removeTitle}
+        description={format(tr.removeDescription, { name: removing ? labelOf(removing) : '' })}
+        confirmLabel={tr.remove}
+        variant="destructive"
+        onConfirm={() => {
+          if (removing) mutations.remove.mutate(removing.id, { onError: (err) => toast.error(apiErrorMessage(err)) });
+          setRemoving(null);
+        }}
+      />
     </div>
   );
 }
@@ -276,10 +292,13 @@ function RecipientAvatar({ label, email, color, small = false }: Readonly<{ labe
 
 const labelOf = (recipient: SignRecipientDto) => recipient.name || recipient.email || '';
 
-/** The list's columns. Language and identity check show when the list is wide enough for them. */
+/**
+ * The list's columns. Language and identity check show when the list is wide
+ * enough for them; on a phone the email stands under the name instead.
+ */
 const COLUMN = {
   name: 'min-w-0 flex-1',
-  email: 'w-[200px] @max-[560px]:w-[150px]',
+  email: 'w-[200px] @max-[560px]:w-[150px] @max-[440px]:hidden',
   role: 'w-[110px]',
   language: 'w-[90px] @max-[760px]:hidden',
   check: 'w-[150px] @max-[760px]:hidden',
@@ -360,7 +379,12 @@ function RecipientRow({ recipient, color, position, editable, onEdit, onRemove, 
           </span>
         )}
         <RecipientAvatar label={label} email={recipient.email} color={color} small />
-        <span className="truncate text-sm font-medium text-foreground">{label}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-foreground">{label}</span>
+          {recipient.name && recipient.email && (
+            <span className="hidden truncate text-xs text-muted-foreground @max-[440px]:block">{recipient.email}</span>
+          )}
+        </span>
         <SignatureLevelBadge level={recipient.signatureLevel} />
         {/* A request made from a template keeps the role each person fills. */}
         {recipient.roleName && (
@@ -686,7 +710,8 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
       <PopoverContent align="start" className="w-[340px] p-0">
         <Command shouldFilter={false}>
           <CommandInput value={query} onValueChange={setQuery} placeholder={canReadPeople ? tr.search : tr.searchTeammates} />
-          <CommandList>
+          {/* The last row stays in view under the people, who scroll behind it. */}
+          <CommandList className="scroll-pb-12">
             {contacts.length > 0 && (
               <CommandGroup heading={tr.contacts}>
                 {contacts.map((candidate) => (
@@ -701,8 +726,7 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
                 ))}
               </CommandGroup>
             )}
-            {(contacts.length > 0 || teammates.length > 0) && <CommandSeparator />}
-            <CommandGroup>
+            <CommandGroup className={cn('sticky bottom-0 bg-popover', (contacts.length > 0 || teammates.length > 0) && 'border-t')}>
               <CommandItem value="new-recipient" onSelect={() => choose(newDraft(search))}>
                 <UserPlus />
                 <span className="truncate">{search ? format(tr.newNamed, { query: search }) : tr.newRecipient}</span>

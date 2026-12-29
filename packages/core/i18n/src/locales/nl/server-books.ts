@@ -19,6 +19,23 @@ export const serverStrings = {
       body: "De terugkerende factuur heeft factuur {number} gemaakt, maar die kon niet naar de klant worden gemaild. {reason}"
     }
   },
+  /** What the project's manager is told about an installment that is due ("ready" or "waiting"). */
+  installments: {
+    ready: {
+      title: "Conceptfactuur klaar: {name}",
+      body: "Termijn {name} van {project} is aan de beurt. Controleer de conceptfactuur en verstuur die."
+    },
+    waiting: {
+      title: "Termijn {name} kan nog niet worden gefactureerd",
+      body: "De termijn is aan de beurt voor {project}, maar er is geen conceptfactuur. {reason}"
+    },
+    blocked: {
+      noCustomer: "Stel eerst de klant van het project in.",
+      notBillable: "Het project is niet factureerbaar.",
+      noPrice: "Stel eerst de prijs van het project in.",
+      noEntity: "De juridische entiteit bestaat niet meer."
+    }
+  },
   statement: {
     title: "Overzicht openstaande posten",
     invoice: "Factuur",

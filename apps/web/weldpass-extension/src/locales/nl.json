@@ -540,8 +540,23 @@
   "toolBreachBody": {
     "message": "Zie of je logins in een datalek zijn opgedoken."
   },
-  "comingSoon": {
-    "message": "Binnenkort"
+  "healthLeaked": {
+    "message": "Gelekt"
+  },
+  "breachLeaked": {
+    "message": "Gelekte wachtwoorden"
+  },
+  "breachNone": {
+    "message": "Geen van je wachtwoorden staat in een bekend datalek."
+  },
+  "breachNoneYet": {
+    "message": "Tot nu toe geen gelekte wachtwoorden gevonden."
+  },
+  "breachOff": {
+    "message": "Je werkruimte controleert wachtwoorden niet op lekken. Een beheerder kan dit in WeldSuite aanzetten, onder Diensten buiten de EU."
+  },
+  "breachIncomplete": {
+    "message": "Niet elk wachtwoord kon worden gecontroleerd. Probeer het later opnieuw."
   },
   "healthChecked": {
     "message": "Gecontroleerd"

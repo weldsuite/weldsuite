@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr';
+import type { HrCustomField, HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr';
 
 const updateAsync = vi.fn();
 const deleteAsync = vi.fn();
@@ -11,8 +11,11 @@ const permissions = new Set<string>();
 let employee: HrEmployeeDetail;
 /** How the employee query answers: loaded, still loading, or failed. */
 let queryState: 'loaded' | 'loading' | 'failed' = 'loaded';
+let customFields: Partial<HrCustomField>[] = [];
 let departments: Array<{ id: string; name: string }> = [];
 let colleagues: Array<{ id: string; displayName: string }> = [];
+/** Past the first page: only a search finds them. */
+let laterColleagues: typeof colleagues = [];
 
 vi.mock('@/components/object-panel', async () => ({
   ...(await import('@/components/objects/_shared/object-panel-test-mock')),
@@ -36,8 +39,14 @@ vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   }),
   useUpdateHrEmployee: () => ({ mutateAsync: updateAsync, isPending: false }),
   useDeleteHrEmployee: () => ({ mutateAsync: deleteAsync, isPending: false }),
+  useHrCustomFields: () => ({ data: customFields }),
+  useUploadHrCustomFieldFile: () => ({ mutateAsync: vi.fn() }),
+  useDownloadHrCustomFieldFile: () => ({ mutateAsync: vi.fn() }),
   useHrDepartments: () => ({ data: departments }),
-  useHrEmployees: () => ({ data: { data: colleagues } }),
+  useHrEmployees: ({ search }: { search?: string }) => ({
+    data: { data: search ? laterColleagues.filter((c) => c.displayName.toLowerCase().includes(search)) : colleagues },
+    isFetching: false,
+  }),
 }));
 // The tab bodies and dialogs that come from WeldHR have tests of their own.
 vi.mock('@/app/weldhr/components/employee-tabs/attendance-tab', () => ({ EmployeeAttendanceTab: () => null }));
@@ -52,7 +61,6 @@ vi.mock('@/app/weldhr/employees/components/edit-employee-dialog', () => ({
   ),
 }));
 vi.mock('@/app/weldhr/employees/components/workspace-account-row', () => ({ EmployeeWorkspaceAccountRow: () => null }));
-vi.mock('@/components/custom-fields/custom-fields-sidebar-section', () => ({ CustomFieldsSidebarSection: () => null }));
 
 import { HrEmployeePanel, dateOrderProblem } from './hr-employee-panel';
 import { panelOpen } from '@/components/objects/_shared/object-panel-test-mock';
@@ -110,8 +118,10 @@ describe('HrEmployeePanel', () => {
     refetch.mockReset();
     toastError.mockReset();
     queryState = 'loaded';
+    customFields = [];
     departments = [];
     colleagues = [];
+    laterColleagues = [];
     panelOpen.mockReset();
     permissions.clear();
     employee = makeEmployee();
@@ -128,14 +138,39 @@ describe('HrEmployeePanel', () => {
     // Inline editors on the rows, as on a company.
     expect(screen.getByRole('button', { name: 'First name' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Job title' })).toBeInTheDocument();
-    expect(screen.getByText('Set Job title…')).toBeInTheDocument();
+    expect(screen.getByText('Set job title…')).toBeInTheDocument();
+  });
+
+  it('shows the custom fields in their sections and edits only what the viewer may', async () => {
+    permissions.add('employees:update');
+    customFields = [
+      { id: 'cf_1', name: 'Shirt size', slug: 'shirt', fieldType: 'text', group: 'Clothing', config: {} },
+      { id: 'cf_2', name: 'Locker', slug: 'locker', fieldType: 'text', group: null, config: {} },
+      { id: 'cf_3', name: 'Not for them', slug: 'hidden', fieldType: 'text', group: null, config: {} },
+    ];
+    employee = makeEmployee({
+      customFields: { shirt: 'L', locker: '12' },
+      customFieldAccess: { shirt: 'edit', locker: 'view' },
+    });
+    renderPanel();
+
+    expect(within(screen.getByRole('region', { name: 'Clothing' })).getByText('L')).toBeInTheDocument();
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Locker' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Not for them')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Shirt size' }));
+    await userEvent.clear(screen.getByDisplayValue('L'));
+    await userEvent.keyboard('XL{Enter}');
+    // Only the field that changed: the others are not theirs to send.
+    expect(updateAsync).toHaveBeenCalledWith({ id: 'hremp_ann', customFields: { shirt: 'XL' } });
   });
 
   it('is read-only for a member who may not update employees', () => {
     renderPanel();
 
     expect(screen.queryByRole('button', { name: 'First name' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Set Job title…')).not.toBeInTheDocument();
+    expect(screen.queryByText('Set job title…')).not.toBeInTheDocument();
     expect(screen.getByText('Ann')).toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
@@ -268,6 +303,19 @@ describe('HrEmployeePanel', () => {
       Object.defineProperty(window, 'location', { configurable: true, value: location });
     }
     expect(hrefs).toEqual(['mailto:ann@example.com', 'tel:+31201234567']);
+  });
+
+  it('finds a manager past the first page by searching', async () => {
+    permissions.add('employees:update');
+    employee = makeEmployee({ managerId: 'hremp_boss', managerName: 'Bea Boss' });
+    laterColleagues = [{ id: 'hremp_zoe', displayName: 'Zoe Zwart' }];
+    const user = userEvent.setup();
+    renderPanel();
+
+    await user.click(screen.getByRole('button', { name: 'Manager' }));
+    await user.type(screen.getByRole('combobox'), 'zoe');
+    await user.click(await screen.findByRole('option', { name: 'Zoe Zwart' }));
+    expect(updateAsync).toHaveBeenCalledWith({ id: 'hremp_ann', managerId: 'hremp_zoe' });
   });
 
   it('keeps the current manager pickable when the candidate list does not hold them', async () => {

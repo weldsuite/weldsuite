@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatWeldbooksMoney } from './format-money';
+import { formatWeldbooksMoney, formatWeldbooksUnitPrice } from './format-money';
 
 describe('formatWeldbooksMoney', () => {
   it('formats INR with the Indian rupee symbol', () => {
@@ -37,5 +37,12 @@ describe('formatWeldbooksMoney', () => {
   it('treats null/undefined amounts as zero', () => {
     const formatted = formatWeldbooksMoney(null, 'INR', 'en-IN');
     expect(formatted).toMatch(/₹|INR/);
+  });
+});
+
+describe('formatWeldbooksUnitPrice', () => {
+  it('keeps the decimals below a cent, and adds none to a price in cents', () => {
+    expect(formatWeldbooksUnitPrice('0.1250', 'USD', 'en-US')).toBe('$0.125');
+    expect(formatWeldbooksUnitPrice('10.0000', 'USD', 'en-US')).toBe('$10.00');
   });
 });

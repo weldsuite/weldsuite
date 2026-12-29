@@ -1,7 +1,8 @@
 //! What an inbound route may say on a number that runs on the media server
 //! (provider `didww`, TASK-400), against one on Telnyx. The media server has
-//! no text to speech and no AI voice agent, so a menu there needs its
-//! recorded prompt and `ai_agent` is refused; a forward dials out over the
+//! no text to speech of its own, so a menu there needs its
+//! recorded prompt, and `ai_agent` is refused unless the server runs its own
+//! AI agents (`inbound_agent`); a forward dials out over the
 //! outbound trunk, so its target must be one the rate card allows. The route
 //! save (`desk_phone::upsert_route`) runs these on the normalised options.
 
@@ -57,12 +58,18 @@ fn choices(options: Option<&Value>) -> impl Iterator<Item = &Value> {
 }
 
 /// The refusals for a number on the media server: `ai_agent` as the route's
-/// action or as a menu choice, and a menu without its recorded prompt.
-pub(crate) fn check_route(action: &str, options: Option<&Value>) -> Result<(), Box<Response>> {
-    if action == "ai_agent" {
+/// action or as a menu choice where the server runs no AI agents
+/// (`voice_agents`), and a menu without its recorded prompt.
+pub(crate) fn check_route(
+    action: &str,
+    options: Option<&Value>,
+    voice_agents: bool,
+) -> Result<(), Box<Response>> {
+    if action == "ai_agent" && !voice_agents {
         return Err(Box::new(not_supported(None)));
     }
     if action == "menu"
+        && !voice_agents
         && let Some(choice) = choices(options).find(|choice| choice["action"] == "ai_agent")
     {
         return Err(Box::new(not_supported(choice["digit"].as_str())));
@@ -152,22 +159,22 @@ mod tests {
         let menu = json!({ "menu": { "prompt": "Press 1.", "choices": [
             { "digit": "1", "action": "voicemail" },
         ] } });
-        let refused = check_route("menu", Some(&menu)).expect_err("no clip");
+        let refused = check_route("menu", Some(&menu), false).expect_err("no clip");
         assert_eq!(code(&refused), StatusCode::UNPROCESSABLE_ENTITY);
         assert_eq!(body(*refused).await["error"]["code"], "PROMPT_REQUIRED");
         let clip = json!({ "menu": { "promptAudioKey": "m.wav", "choices": [
             { "digit": "1", "action": "voicemail" },
         ] } });
-        assert!(check_route("menu", Some(&clip)).is_ok());
+        assert!(check_route("menu", Some(&clip), false).is_ok());
         // The other actions need no prompt.
         for action in ["agents", "voicemail", "forward", "hangup"] {
-            assert!(check_route(action, None).is_ok(), "{action}");
+            assert!(check_route(action, None, false).is_ok(), "{action}");
         }
     }
 
     #[tokio::test]
     async fn ai_agents_are_refused_as_route_and_as_choice() {
-        let refused = check_route("ai_agent", None).expect_err("route");
+        let refused = check_route("ai_agent", None, false).expect_err("route");
         let json = body(*refused).await;
         assert_eq!(json["error"]["code"], "ROUTE_NOT_SUPPORTED");
         assert!(json["error"]["details"].is_null());
@@ -175,10 +182,13 @@ mod tests {
             { "digit": "1", "action": "agents" },
             { "digit": "3", "action": "ai_agent", "voiceAgentId": "dva_1" },
         ] } });
-        let refused = check_route("menu", Some(&menu)).expect_err("choice");
+        let refused = check_route("menu", Some(&menu), false).expect_err("choice");
         let json = body(*refused).await;
         assert_eq!(json["error"]["code"], "ROUTE_NOT_SUPPORTED");
         assert_eq!(json["error"]["details"], json!({ "digit": "3" }));
+        // A server that runs AI agents takes both.
+        assert!(check_route("ai_agent", None, true).is_ok());
+        assert!(check_route("menu", Some(&menu), true).is_ok());
     }
 
     #[test]

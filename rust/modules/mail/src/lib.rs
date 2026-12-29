@@ -144,6 +144,7 @@ where
         .merge(routes::mail_attachments::routes(state.clone(), gate))
         .merge(routes::mail_drafts::routes(state.clone(), gate))
         .merge(routes::mail_snooze::routes(state.clone(), gate))
+        .merge(routes::mail_follow_ups::routes(state.clone(), gate))
         .merge(routes::mail_threads::routes(state.clone(), gate))
         .merge(routes::mail_templates::routes(state.clone(), gate))
         .merge(routes::mail_rules::routes(state.clone(), gate))
@@ -156,6 +157,7 @@ where
         .merge(routes::mail_ai::routes(state.clone(), gate))
         .merge(routes::mail_analytics::routes(state.clone(), gate))
         .merge(routes::mail_link_check::routes(state.clone(), gate))
+        .merge(routes::mail_security::routes(state.clone(), gate))
         .merge(routes::mail_messages::routes(state, gate))
 }
 

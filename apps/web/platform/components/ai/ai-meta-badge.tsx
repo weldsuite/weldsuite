@@ -19,10 +19,12 @@ export function AiMetaBadge({
   ai,
   className,
   hideIcon,
+  quiet,
 }: Readonly<{
   ai: Pick<AiMeta, 'provider' | 'region'> | null | undefined;
   className?: string;
   hideIcon?: boolean;
+  quiet?: boolean;
 }>) {
   const { t } = useI18n();
   const providerName = useAiProviderName();
@@ -35,6 +37,7 @@ export function AiMetaBadge({
       regionLabel={regionLabel}
       className={className}
       hideIcon={hideIcon}
+      quiet={quiet}
     />
   );
 }

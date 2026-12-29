@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   tab: undefined as string | undefined,
+  leaks: { data: undefined as unknown, isLoading: false, isError: false, refetch: vi.fn() },
   navigate: vi.fn(),
   templates: { data: [] as unknown, isLoading: false, isError: false, refetch: vi.fn() },
   createTemplate: vi.fn(),
@@ -65,7 +66,11 @@ vi.mock('@weldsuite/i18n/client', async () => {
     },
   };
 });
+vi.mock('@/components/outside-eu/outside-eu-notice', () => ({
+  OutsideEuNotice: ({ services }: { services: string[] }) => <div data-testid="outside-eu">{services.join()}</div>,
+}));
 vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
+  useWeldPassWorkspaceLeaks: () => m.leaks,
   useWeldPassTemplates: () => m.templates,
   useCreateWeldPassTemplate: () => ({ mutateAsync: m.createTemplate, isPending: false }),
   useUpdateWeldPassTemplate: () => ({ mutateAsync: m.updateTemplate, isPending: false }),
@@ -421,5 +426,40 @@ describe('WeldPass settings page', () => {
         screen.queryByRole('button', { name: tt.deleteLabel.replace('{name}', 'Router') }),
       ).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('the leaked passwords tab', () => {
+  const counts = { leakCheck: 'on', members: 8, affectedMembers: 3, checked: 40, leaked: 5 };
+
+  beforeEach(() => {
+    m.canManage = true;
+    m.tab = 'leaks';
+    m.leaks = { data: counts, isLoading: false, isError: false, refetch: vi.fn() };
+  });
+
+  it('counts the people and logins affected, and names the service', () => {
+    render(<WeldPassSettingsPage />);
+    expect(screen.getByText(ts.leaks.members).parentElement).toHaveTextContent('3');
+    expect(screen.getByText('of 8 with a saved password')).toBeInTheDocument();
+    expect(screen.getByText(ts.leaks.logins).parentElement).toHaveTextContent('5');
+    expect(screen.getByTestId('outside-eu')).toHaveTextContent('haveibeenpwned');
+  });
+
+  it('shows no counts while the check is off, and says when it is incomplete', () => {
+    m.leaks.data = { ...counts, leakCheck: 'off' };
+    const { rerender } = render(<WeldPassSettingsPage />);
+    expect(screen.getByText(ts.leaks.off)).toBeInTheDocument();
+    expect(screen.queryByText(ts.leaks.members)).toBeNull();
+    m.leaks = { ...m.leaks, data: { ...counts, leakCheck: 'incomplete' } };
+    rerender(<WeldPassSettingsPage />);
+    expect(screen.getByText(ts.leaks.incomplete)).toBeInTheDocument();
+  });
+
+  it('is only for people who manage passwords', () => {
+    m.canManage = false;
+    render(<WeldPassSettingsPage />);
+    expect(screen.queryByText(ts.leaks.members)).toBeNull();
+    expect(screen.getByRole('switch', { name: ts.offline.switchLabel })).toBeInTheDocument();
   });
 });

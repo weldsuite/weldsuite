@@ -393,29 +393,8 @@ pub(crate) fn read_bill(issues: &mut Issues, body: &Map<String, Value>, partial:
     };
     // `z.union([z.string(), z.number()]).transform(trim).refine(...)`: the
     // refinement settles after every synchronous check.
-    let mut rate_refused = false;
-    bill.exchange_rate = match issues.string_or_number(body, "exchangeRate", Presence::Nullish) {
-        Field::Set(value) => {
-            let text = match &value {
-                Value::Number(n) => {
-                    weldsuite_books_domain::js::number_text(n.as_f64().unwrap_or(f64::NAN))
-                }
-                other => weldsuite_books_domain::jurisdictions::js_trim(
-                    other.as_str().unwrap_or_default(),
-                )
-                .to_owned(),
-            };
-            let n = weldsuite_kit::validation::js_number(&text);
-            if text.is_empty() || !n.is_finite() || n <= 0.0 {
-                rate_refused = true;
-                Field::Absent
-            } else {
-                Field::Set(text)
-            }
-        }
-        Field::Null => Field::Null,
-        Field::Absent => Field::Absent,
-    };
+    let (rate, rate_refused) = exchange_rate(issues, body);
+    bill.exchange_rate = rate;
     bill.external_reference = text(issues, "externalReference", optional, None, Some(255));
     bill.reference = text(issues, "reference", optional, None, Some(255));
     bill.notes = text(issues, "notes", optional, None, None);
@@ -431,12 +410,38 @@ pub(crate) fn read_bill(issues: &mut Issues, body: &Map<String, Value>, partial:
         _ => None,
     };
     if rate_refused {
-        issues.custom(
-            "exchangeRate",
-            "The exchange rate must be a number above zero",
-        );
+        issues.custom("exchangeRate", EXCHANGE_RATE_MESSAGE);
     }
     bill
+}
+
+/// `exchangeRateSchema`'s message.
+const EXCHANGE_RATE_MESSAGE: &str = "The exchange rate must be a number above zero";
+
+/// The typed `exchangeRate` (text or a number, trimmed) and whether it was
+/// refused: anything but a number above zero.
+fn exchange_rate(issues: &mut Issues, body: &Map<String, Value>) -> (Field<String>, bool) {
+    match issues.string_or_number(body, "exchangeRate", Presence::Nullish) {
+        Field::Set(value) => {
+            let text = match &value {
+                Value::Number(n) => {
+                    weldsuite_books_domain::js::number_text(n.as_f64().unwrap_or(f64::NAN))
+                }
+                other => weldsuite_books_domain::jurisdictions::js_trim(
+                    other.as_str().unwrap_or_default(),
+                )
+                .to_owned(),
+            };
+            let n = weldsuite_kit::validation::js_number(&text);
+            if text.is_empty() || !n.is_finite() || n <= 0.0 {
+                (Field::Absent, true)
+            } else {
+                (Field::Set(text), false)
+            }
+        }
+        Field::Null => (Field::Null, false),
+        Field::Absent => (Field::Absent, false),
+    }
 }
 
 /// `recordBillPaymentSchema` (`POST /:id/record-payment`).
@@ -449,6 +454,8 @@ pub(crate) struct BillPaymentBody {
     pub bank_account_id: Option<String>,
     pub bank_transaction_id: Option<String>,
     pub notes: Option<String>,
+    /// A foreign-currency bill: the rate of the payment.
+    pub exchange_rate: Option<String>,
 }
 
 pub(crate) fn read_bill_payment(
@@ -462,6 +469,10 @@ pub(crate) fn read_bill_payment(
     let bank = issues.text(body, "bankAccountId", Presence::Optional, None, None);
     let transaction = issues.text(body, "bankTransactionId", Presence::Optional, None, None);
     let notes = issues.text(body, "notes", Presence::Optional, None, None);
+    let (rate, rate_refused) = exchange_rate(issues, body);
+    if rate_refused {
+        issues.custom("exchangeRate", EXCHANGE_RATE_MESSAGE);
+    }
     Some(BillPaymentBody {
         amount: amount.into_option()?,
         date: date.into_option()?,
@@ -470,5 +481,37 @@ pub(crate) fn read_bill_payment(
         bank_account_id: bank.into_option(),
         bank_transaction_id: transaction.into_option(),
         notes: notes.into_option(),
+        exchange_rate: rate.into_option(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn payment(rate: &Value) -> (Option<BillPaymentBody>, bool) {
+        let body = json!({ "amount": "500.00", "date": "2026-11-20", "exchangeRate": rate });
+        let mut issues = Issues::default();
+        let read = read_bill_payment(&mut issues, body.as_object().expect("object"));
+        (read, issues.is_empty())
+    }
+
+    #[test]
+    fn a_bill_payment_takes_the_typed_exchange_rate() {
+        for rate in [json!("1.25"), json!(1.25), json!(" 1.25 ")] {
+            let (read, valid) = payment(&rate);
+            assert!(valid, "{rate}");
+            assert_eq!(
+                read.expect("payment").exchange_rate.as_deref(),
+                Some("1.25")
+            );
+        }
+        let (read, valid) = payment(&Value::Null);
+        assert!(valid);
+        assert_eq!(read.expect("payment").exchange_rate, None);
+        for rate in [json!("0"), json!("-1"), json!("abc")] {
+            assert!(!payment(&rate).1, "{rate}");
+        }
+    }
 }

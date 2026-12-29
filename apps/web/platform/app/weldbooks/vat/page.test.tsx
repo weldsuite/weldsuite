@@ -21,9 +21,9 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useCalculateVatReturn: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/use-current-accounting-entity', () => ({ useCurrentAccountingEntity: () => ({ entityId: 'ent_1' }) }));
-const jurisdiction = vi.hoisted(() => ({ icp: false }));
+const jurisdiction = vi.hoisted(() => ({ icp: false, euKor: undefined as unknown, kor: undefined as undefined | { enabled: boolean; startDate: string; endDate?: string } }));
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
-  useCurrentJurisdiction: () => ({ features: { vatReturn: true, icp: jurisdiction.icp }, isResolved: true, isError: false }),
+  useCurrentJurisdiction: () => ({ features: { vatReturn: true, icp: jurisdiction.icp, smallBusinessScheme: true }, isResolved: true, isError: false }),
 }));
 vi.mock('@/lib/edition', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/edition')>();
@@ -35,8 +35,15 @@ vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({
     formatMoney: (value: number | null | undefined) => `€${Number(value ?? 0).toFixed(2)}`,
     formatDate: (value: string | null | undefined) => (value ? `date:${value}` : ''),
+    today: () => '2026-10-12',
+    entity: { jurisdictionSettings: { kor: jurisdiction.kor, euKor: jurisdiction.euKor } },
   }),
 }));
+vi.mock('@/lib/router', async () => {
+  const { HrefLink } = await import('../invoices/components/test-utils');
+  return { Link: HrefLink };
+});
+vi.mock('./components/missing-order-vat', () => ({ MissingOrderVat: () => <div data-testid="missing-order-vat" /> }));
 vi.mock('./gst-return-page', () => ({ default: () => null }));
 vi.mock('./br-apuracao-page', () => ({ default: () => null }));
 
@@ -49,9 +56,35 @@ describe('VatReturnsPage', () => {
   beforeEach(() => {
     panelOpen.mockReset();
     jurisdiction.icp = false;
+    jurisdiction.kor = undefined;
+    jurisdiction.euKor = undefined;
     returns.data = [
       { id: 'vr_1', periodType: 'quarterly', periodStart: '2026-01-01', periodEnd: '2026-03-31', periodLabel: 'Q1 2026', status: 'calculated' },
     ];
+  });
+
+  it('links to the EU-KOR statement for a company that uses it', () => {
+    const { unmount } = renderWithProviders(<VatReturnsPage />);
+    expect(screen.getByRole('link', { name: 'OSS return' })).toHaveAttribute('href', '/weldbooks/vat/oss');
+    expect(screen.queryByRole('link', { name: 'EU-KOR turnover statement' })).not.toBeInTheDocument();
+    unmount();
+    jurisdiction.euKor = { startDate: '2026-01-01', countries: [{ country: 'DE' }] };
+    renderWithProviders(<VatReturnsPage />);
+    expect(screen.getByRole('link', { name: 'EU-KOR turnover statement' })).toHaveAttribute('href', '/weldbooks/vat/eu-kor');
+  });
+
+  it('says that no return is due under the small-business scheme, and until when', () => {
+    jurisdiction.kor = { enabled: true, startDate: '2026-01-01' };
+    const { unmount } = renderWithProviders(<VatReturnsPage />);
+    expect(screen.getByTestId('kor-no-return')).toHaveTextContent('no VAT return is due');
+    unmount();
+    jurisdiction.kor = { enabled: true, startDate: '2026-01-01', endDate: '2026-11-01' };
+    const ending = renderWithProviders(<VatReturnsPage />);
+    expect(screen.getByTestId('kor-no-return')).toHaveTextContent('until date:2026-11-01');
+    ending.unmount();
+    jurisdiction.kor = { enabled: true, startDate: '2026-01-01', endDate: '2026-10-01' };
+    renderWithProviders(<VatReturnsPage />);
+    expect(screen.queryByTestId('kor-no-return')).not.toBeInTheDocument();
   });
 
   it('lists the returns with their period, type and status', () => {

@@ -1,4 +1,5 @@
 import { eachDayOfInterval, isWeekend, startOfDay } from 'date-fns';
+import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 
 /** Hours per working day assumed for a scheduled task that has no estimate. */
 export const DEFAULT_TASK_HOURS_PER_DAY = 2;
@@ -20,12 +21,6 @@ export interface TaskLoad {
   weekendOnly: boolean;
 }
 
-function parseDate(value: string | null | undefined): Date | null {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
 /**
  * Spread a task's estimated hours over the working days (Mon-Fri) of its date range.
  *
@@ -35,9 +30,9 @@ function parseDate(value: string | null | undefined): Date | null {
  *   separately instead of inventing a week of work starting today.
  * - A task with one date counts for that day only.
  */
-export function spreadTaskLoad(input: TaskLoadInput, now: Date = new Date()): TaskLoad {
-  const start = parseDate(input.startDate);
-  const due = parseDate(input.dueDate);
+export function spreadTaskLoad(input: TaskLoadInput, taskDates: TaskDates = viewerTaskDates, now: Date = taskDates.now()): TaskLoad {
+  const start = taskDates.read(input.startDate);
+  const due = taskDates.read(input.dueDate);
   if (!start && !due) {
     return { scheduled: false, startAt: now, endAt: now, hoursPerDay: 0, weekendOnly: false };
   }

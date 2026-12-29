@@ -31,6 +31,13 @@ function Tile({ label, value, tone }: Readonly<{ label: string; value: string; t
   );
 }
 
+/** Over, under or on budget. Without a budget the budget tile says so, or this one where amounts are hidden. */
+function VerdictTile({ kind, value, budgetShown }: Readonly<{ kind: ReturnType<typeof financeVerdict>['kind']; value: string; budgetShown: boolean }>) {
+  const copy = useI18n().t.flowClosing.close.finance;
+  if (kind !== 'none') return <Tile label={copy.verdict[kind]} value={value} tone={verdictTone(kind)} />;
+  return budgetShown ? null : <Tile label={copy.budget} value={copy.verdict.none} />;
+}
+
 /** Final cost against the budget. Without finance access only the verdict and the percentage show. */
 export function FinanceCard() {
   const { t, language, format } = useI18n();
@@ -39,7 +46,7 @@ export function FinanceCard() {
   const finance = checklist.finance;
   const locale = intlLocaleOf(language);
   const verdict = financeVerdict(finance);
-  const money = (value: string | number | null) => formatMoney(value, finance.currency, locale);
+  const money = (value: string | number | null) => formatMoney(value, finance.currency ?? 'EUR', locale);
 
   const showVerdictAmount = verdict.kind !== 'none' && finance.amountsVisible;
   const verdictValue = [
@@ -69,16 +76,12 @@ export function FinanceCard() {
           <>
             <Tile
               label={finance.baseline ? format(copy.budgetBaseline, { version: finance.baseline.version }) : copy.budget}
-              value={money(finance.budget)}
+              value={finance.budget === null ? copy.verdict.none : money(finance.budget)}
             />
             <Tile label={copy.actual} value={money(finance.actual)} />
           </>
         ) : null}
-        <Tile
-          label={copy.verdict[verdict.kind]}
-          value={verdictValue || '—'}
-          tone={verdictTone(verdict.kind)}
-        />
+        <VerdictTile kind={verdict.kind} value={verdictValue || '—'} budgetShown={finance.amountsVisible} />
         <Tile
           label={copy.goLive}
           value={

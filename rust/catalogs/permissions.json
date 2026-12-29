@@ -323,6 +323,13 @@
       ]
     },
     {
+      "code": "weldvpn",
+      "label": "WeldVPN",
+      "objects": [
+        "vpn"
+      ]
+    },
+    {
       "code": "weldsign",
       "label": "WeldSign",
       "objects": [
@@ -1329,7 +1336,19 @@
       "permissions": [
         {
           "key": "reports:read",
-          "label": "View reports"
+          "label": "View reports, fiscal periods and VAT returns"
+        },
+        {
+          "key": "reports:create",
+          "label": "Create fiscal periods, annual reports and VAT returns"
+        },
+        {
+          "key": "reports:update",
+          "label": "Close periods and file annual reports and VAT returns"
+        },
+        {
+          "key": "reports:delete",
+          "label": "Delete fiscal periods, annual reports and VAT returns"
         },
         {
           "key": "reports:manage",
@@ -1755,6 +1774,27 @@
           "description": "Only their own.",
           "key": "photos:delete",
           "label": "Delete photos"
+        }
+      ]
+    },
+    {
+      "key": "vpn",
+      "label": "Office networks (WeldVPN)",
+      "permissions": [
+        {
+          "description": "The offices they may reach and their own devices.",
+          "key": "vpn:read",
+          "label": "View WeldVPN"
+        },
+        {
+          "description": "Add and remove their own computers and phones.",
+          "key": "vpn:connect",
+          "label": "Connect devices"
+        },
+        {
+          "description": "Add offices and gateways, choose who may reach an office, and remove any device.",
+          "key": "vpn:manage",
+          "label": "Administer WeldVPN"
         }
       ]
     },
@@ -3621,6 +3661,9 @@
         "customers:update",
         "customers:delete",
         "reports:read",
+        "reports:create",
+        "reports:update",
+        "reports:delete",
         "reports:manage",
         "tickets:read",
         "tickets:create",
@@ -3927,6 +3970,9 @@
         "photos:create",
         "photos:update",
         "photos:delete",
+        "vpn:read",
+        "vpn:connect",
+        "vpn:manage",
         "sign_envelopes:read",
         "sign_envelopes:create",
         "sign_envelopes:update",
@@ -4259,6 +4305,8 @@
         "photos:create",
         "photos:update",
         "photos:delete",
+        "vpn:read",
+        "vpn:connect",
         "sign_envelopes:read",
         "sign_envelopes:create",
         "sign_envelopes:update",

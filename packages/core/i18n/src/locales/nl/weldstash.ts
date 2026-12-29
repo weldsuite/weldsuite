@@ -10,6 +10,16 @@ export const weldstash = {
     inactive: 'Inactief',
     draft: 'Concept',
   },
+  /** The status of a pick list. */
+  pickListStatus: {
+    pending: 'In afwachting',
+    assigned: 'Toegewezen',
+    in_progress: 'Bezig',
+    completed: 'Afgerond',
+    packed: 'Ingepakt',
+    shipped: 'Verzonden',
+    cancelled: 'Geannuleerd',
+  },
   images: {
     label: 'Afbeeldingen',
     add: 'Afbeeldingen toevoegen',
@@ -63,7 +73,8 @@ export const weldstash = {
     newTitle: 'Nieuw product',
     editTitle: 'Product bewerken',
     searchPlaceholder: 'Producten zoeken…',
-    empty: 'Nog geen producten. Maak uw eerste aan.',
+    empty: 'Nog geen producten. Maak je eerste aan.',
+    emptyDescription: 'Producten zijn de artikelen die je op voorraad hebt. Voeg er een toe om de voorraad per magazijn te volgen.',
     confirmDelete: 'Dit product verwijderen?',
     toastCreated: 'Product aangemaakt',
     toastUpdated: 'Product bijgewerkt',

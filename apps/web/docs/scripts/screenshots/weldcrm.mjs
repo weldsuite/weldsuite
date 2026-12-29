@@ -1,5 +1,5 @@
 // WeldCRM: the People table (weldcrm/index.md), the Add person dialog
-// (weldcrm/manage-contacts.md), a pipeline board (weldcrm/sales-pipeline.md)
+// (weldcrm/manage-contacts.md), the Inbox (weldcrm/inbox.md), a pipeline board (weldcrm/sales-pipeline.md)
 // and the Analytics overview (weldcrm/analytics.md).
 // The fixtures come from the support videos (`../videos/weldcrm-*.mjs`);
 // `extend` adds more people and deals, in euros and with EU phone numbers.
@@ -186,6 +186,7 @@ const pipelineRoutes = extend(pipelineVideo.mockRoutes, [...shared, ['GET /api/o
 const isoDay = (d) => daysAgo(d).slice(0, 10)
 const eur = (euros) => ({ kind: 'money', totals: euros ? [{ currency: 'EUR', minor: Math.round(euros * 100) }] : [] })
 const count = (value) => ({ kind: 'count', value })
+const share = (numerator, denominator) => ({ kind: 'ratio', numerator, denominator, value: numerator / denominator })
 const change = (direction, percent, good) => ({ direction, percent, good })
 
 /** A catalogue entry, as the overview lists it. */
@@ -201,6 +202,8 @@ const wonByDay = [0, 0, 4800, 0, 0, 0, 0, 9800, 0, 0, 0, 0, 0, 0, 6200, 0, 0, 0,
 const wonBefore = [0, 0, 0, 5600, 0, 0, 0, 0, 0, 7900, 0, 0, 0, 0, 0, 0, 11800, 0, 0, 0, 0, 0, 6400, 0, 0, 0, 0, 9500, 0, 0]
 const leadsByDay = [2, 3, 1, 0, 0, 4, 2, 3, 2, 1, 0, 0, 3, 2, 4, 3, 2, 0, 0, 3, 2, 3, 4, 2, 0, 0, 3, 4, 3, 5]
 const leadsBefore = [1, 2, 2, 0, 0, 3, 2, 1, 2, 2, 0, 0, 2, 3, 1, 2, 2, 0, 0, 2, 3, 2, 1, 2, 0, 0, 2, 3, 2, 3]
+const dealsWonByDay = wonByDay.map((v) => (v ? 1 : 0)).map((v, i) => ([7, 14, 24].includes(i) ? v + 1 : v))
+const dealsLostByDay = wonByDay.map((_, i) => ([4, 11, 17, 24, 27].includes(i) ? 1 : 0))
 const day = (i) => isoDay(29 - i)
 const dayBefore = (i) => isoDay(59 - i)
 const points = (values, at, value) => values.map((v, i) => ({ start: at(i), value: value(v) }))
@@ -221,6 +224,8 @@ const analyticsOverview = {
   metrics: [
     metric('crm.won_value', 'crm.wonValue', 'money', { buckets: ['day', 'week', 'month'], dimensions: ['owner', 'pipeline'], headline: true }),
     metric('crm.deals_won', 'crm.dealsWon', 'count', { buckets: ['day', 'week', 'month'], headline: true }),
+    metric('crm.deals_lost', 'crm.dealsLost', 'count', { polarity: 'lower_is_better', buckets: ['day', 'week', 'month'] }),
+    metric('crm.stage_conversion', 'crm.stageConversion', 'ratio', { dimensions: ['stage'] }),
     metric('crm.win_rate', 'crm.winRate', 'ratio', { headline: true }),
     metric('crm.average_deal_size', 'crm.averageDealSize', 'money'),
     metric('crm.open_pipeline_value', 'crm.openPipelineValue', 'money', { dimensions: ['stage', 'owner', 'pipeline'], compare: false }),
@@ -256,6 +261,8 @@ const analyticsOverview = {
   ],
   series: [
     { metric: 'crm.won_value', bucket: 'day', points: points(wonByDay, day, eur), previous: points(wonBefore, dayBefore, eur) },
+    { metric: 'crm.deals_won', bucket: 'day', points: points(dealsWonByDay, day, count), previous: null },
+    { metric: 'crm.deals_lost', bucket: 'day', points: points(dealsLostByDay, day, count), previous: null },
     { metric: 'crm.new_leads', bucket: 'day', points: points(leadsByDay, day, count), previous: points(leadsBefore, dayBefore, count) },
   ],
   breakdowns: [
@@ -268,6 +275,17 @@ const analyticsOverview = {
         row('stg_lead', 'Lead', eur(36000)),
         row('stg_proposal', 'Proposal', eur(24950)),
       ].sort((a, b) => b.value.totals[0].minor - a.value.totals[0].minor),
+      other: null,
+    },
+    {
+      metric: 'crm.stage_conversion',
+      dimension: 'stage',
+      rows: [
+        row('stg_lead', 'Lead', share(21, 34)),
+        row('stg_qualified', 'Qualified', share(16, 24)),
+        row('stg_proposal', 'Proposal', share(11, 19)),
+        row('stg_negotiation', 'Negotiation', share(9, 12)),
+      ],
       other: null,
     },
     {
@@ -309,7 +327,72 @@ const analyticsRoutes = extend(pipelineVideo.mockRoutes, [
   ['GET /api/crm-analytics/overview', () => ({ data: analyticsOverview })],
 ])
 
+// The Inbox (weldcrm/inbox.md), in the shape `GET /api/crm-signals` answers.
+function signal(n, kind, suggestedAction, days, about, company, source, facts = {}) {
+  const contact = (record) => record && {
+    id: record.id,
+    name: record.displayName,
+    firstName: record.firstName,
+    avatarUrl: null,
+    email: record.email,
+    phone: record.directPhone,
+    doNotCall: false,
+  }
+  return {
+    id: `csig_${n}`,
+    kind,
+    status: 'open',
+    facts,
+    suggestedAction,
+    action: null,
+    handledBy: null,
+    handledAt: null,
+    snoozedUntil: null,
+    raisedAt: daysAgo(days),
+    company: { id: `cmp_${n}`, name: company, avatarUrl: null, email: null, phone: null, doNotCall: false },
+    person: contact(about),
+    source,
+    canAct: true,
+  }
+}
+
+const signals = [
+  signal(1, 'reply_interested', 'open', 0, people[7], 'Laurent & Fils', {
+    type: 'reach_message', id: 'msg_1', details: { threadKey: 'thread-1' },
+  }, { label: 'meeting_request' }),
+  signal(2, 'invoice_overdue', 'email', 1, people[4], 'Marino Foods', {
+    type: 'invoice',
+    id: 'inv_1',
+    details: { number: '2026-0187', balanceDue: '2480.50', currency: 'EUR', dueDate: daysAgo(8) },
+  }),
+  signal(3, 'support_unhappy', 'task', 1, people[5], 'Vermeulen Retail', {
+    type: 'desk_conversation', id: 'conv_1', details: { number: 1204 },
+  }, { rating: 2 }),
+  signal(4, 'sign_stalled', 'call', 2, people[0], 'Northfield Studio', {
+    type: 'sign_envelope', id: 'env_1', details: { title: 'Annual support plan' },
+  }, { outcome: 'expired' }),
+  signal(6, 'usage_down', 'task', 2, null, 'Solberg Media', {
+    type: 'panel_project', id: 'pnp_1', details: { title: 'Atelier' },
+  }, { change: 46 }),
+  signal(5, 'support_late', 'open', 3, people[6], 'Petrova Trading', {
+    type: 'desk_conversation', id: 'conv_2', details: { number: 1198 },
+  }),
+]
+
+const inboxRoutes = extend(contactsVideo.mockRoutes, [
+  ...shared,
+  ['GET /api/crm-signals', () => list(signals)],
+  ['GET /api/crm-signals/count', () => ({ data: { open: signals.length } })],
+])
+
 export default [
+  moduleShot('weldcrm-inbox.png', '/weldcrm/inbox', 'text=Petrova Trading', {
+    selector: '[data-video-frame]',
+    mockRoutes: inboxRoutes,
+    steps: async (page) => {
+      await page.mouse.move(160, 800)
+    },
+  }),
   moduleShot('weldcrm-people.png', '/weldcrm/people', 'text=Hannah Whitfield', {
     selector: '[data-video-frame]',
     mockRoutes: peopleRoutes,

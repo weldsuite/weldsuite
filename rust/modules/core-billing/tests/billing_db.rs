@@ -44,7 +44,7 @@ use weldsuite_core_billing::numbers::stranded_numbers;
 use weldsuite_core_billing::period::Cycle;
 use weldsuite_core_billing::renewals::run_renewals;
 use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal, change_plan};
-use weldsuite_core_billing::trial;
+use weldsuite_core_billing::trial::{self, TrialMethod};
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, ConsumerMail, ConsumerMailKind, DomainChargeRequest, DomainLineInput,
@@ -1637,9 +1637,9 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
         cancel_url: None,
     };
 
-    // 1. The trial checkout: €0.02 by card, iDEAL or Bancontact (the least
-    // Bancontact takes), which saves a mandate.
-    let url = trial::checkout(&state, &master, None, &actor, &input(2))
+    // 1. The trial checkout by card: nothing is charged, and it saves a
+    // mandate.
+    let url = trial::checkout(&state, &master, None, &actor, &input(2), TrialMethod::Card)
         .await
         .expect("trial checkout");
     assert!(
@@ -1648,36 +1648,22 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
     );
     let first = mollie.last_created();
     assert_eq!(first["sequenceType"], "first");
-    assert_eq!(first["amount"]["value"], "0.02");
-    assert_eq!(
-        first["method"],
-        json!(["creditcard", "ideal", "bancontact"])
-    );
+    assert_eq!(first["amount"]["value"], "0.00");
+    assert_eq!(first["method"], json!(["creditcard"]));
     assert!(
         workspace(&master).await["status"].is_null(),
         "not before the payment"
     );
 
     // 2. The card is confirmed: two seats of Business, trialing for 14 days,
-    // the first charge at its end, the plan's credits, no invoice, and the
-    // €0.02 refunded, once.
+    // the first charge at its end, the plan's credits, no invoice, and
+    // nothing to refund.
     let t0 = datetime!(2026-12-10 09:00:00 UTC);
     assert_eq!(
         pay(&state, &mollie, "tr_billingdb1", t0).await,
         Settled::TrialStarted
     );
-    let refunds = mollie.refunds_of("tr_billingdb1");
-    assert_eq!(refunds.len(), 1, "{refunds:?}");
-    assert_eq!(refunds[0]["amount"]["value"], "0.02");
-    assert!(matches!(
-        pay(&state, &mollie, "tr_billingdb1", t0).await,
-        Settled::Recorded(_)
-    ));
-    assert_eq!(
-        mollie.refunds_of("tr_billingdb1").len(),
-        1,
-        "Mollie calling again refunds nothing more"
-    );
+    assert_eq!(mollie.refunds_of("tr_billingdb1").len(), 0);
     let ws = workspace(&master).await;
     assert_eq!(ws["plan"], PLAN);
     assert_eq!(ws["seats"], 2);
@@ -1704,7 +1690,7 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
 
     // 3. One trial per workspace.
     assert!(matches!(
-        trial::checkout(&state, &master, None, &actor, &input(2)).await,
+        trial::checkout(&state, &master, None, &actor, &input(2), TrialMethod::Card).await,
         Err(BillingError::Api(_))
     ));
 
@@ -1817,6 +1803,7 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one trial, checkout to second charge
 async fn a_trial_started_with_ideal_is_charged_by_direct_debit() {
     let Some((master, tenant)) = databases().await else {
         eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
@@ -1852,12 +1839,19 @@ async fn a_trial_started_with_ideal_is_charged_by_direct_debit() {
         success_url: None,
         cancel_url: None,
     };
-    trial::checkout(&state, &master, None, &actor, &input)
+    trial::checkout(&state, &master, None, &actor, &input, TrialMethod::Bank)
         .await
         .expect("trial checkout");
+    let first = mollie.last_created();
+    assert_eq!(first["amount"]["value"], "0.02");
+    assert_eq!(first["method"], json!(["ideal", "bancontact"]));
+    // A second tab, paid after the first.
+    trial::checkout(&state, &master, None, &actor, &input, TrialMethod::Bank)
+        .await
+        .expect("second checkout");
 
     // Paid with iDEAL: the trial starts on the SEPA Direct Debit mandate the
-    // payment left, and the €0.02 is refunded.
+    // payment left, and the €0.02 is kept, however often Mollie calls.
     let ideal =
         json!({ "consumerName": "Billing DB B.V.", "consumerAccount": "NL91ABNA0417164300" });
     let t0 = datetime!(2026-12-10 09:00:00 UTC);
@@ -1870,20 +1864,50 @@ async fn a_trial_started_with_ideal_is_charged_by_direct_debit() {
     let acc = account(&master).await;
     assert_eq!(acc["mandate_id"], "mdt_billingdb1");
     assert_eq!(acc["mandate_method"], "directdebit");
-    assert_eq!(mollie.refunds_of("tr_billingdb1").len(), 1);
+    assert!(matches!(
+        pay_by(&state, &mollie, "tr_billingdb1", t0, "ideal", &ideal).await,
+        Settled::Recorded(_)
+    ));
+    assert_eq!(mollie.refunds_of("tr_billingdb1").len(), 0);
+    // The second tab's started nothing: it goes back, once.
+    for _ in 0..2 {
+        assert!(matches!(
+            pay_by(&state, &mollie, "tr_billingdb2", t0, "ideal", &ideal).await,
+            Settled::Recorded(_)
+        ));
+    }
+    let refunds = mollie.refunds_of("tr_billingdb2");
+    assert_eq!(refunds.len(), 1, "{refunds:?}");
+    assert_eq!(refunds[0]["amount"]["value"], "0.02");
     assert!(
         issuer.issued.lock().expect("lock").is_empty(),
         "never invoiced"
     );
 
-    // The trial ends: the first charge goes on that mandate.
+    // Its reminder names the amount to be charged, less the €0.02.
+    run_renewals(&state, datetime!(2026-12-17 09:30:00 UTC)).await;
+    let reminders = trial_mails(&mailer);
+    assert_eq!(reminders[0].amount.as_deref(), Some("€ 60,48"));
+
+    // The trial ends: the first charge goes on that mandate, less the
+    // €0.02, and so does its invoice.
     let report = run_renewals(&state, datetime!(2026-12-24 09:30:00 UTC)).await;
     assert_eq!(report.charged, 1, "{report:?}");
     let charge = mollie.last_created();
     assert_eq!(charge["sequenceType"], "recurring");
     assert_eq!(charge["mandateId"], "mdt_billingdb1");
+    assert_eq!(charge["amount"]["value"], "60.48", "2 × €25 + 21% − €0.02");
+    {
+        let requests = issuer.issued.lock().expect("lock");
+        let invoiced = &requests[0].charge;
+        assert_eq!(
+            (invoiced.net, invoiced.tax, invoiced.gross),
+            (4998, 1050, 6048)
+        );
+        assert_eq!(invoiced.lines[1].kind, LineKind::TrialCredit);
+    }
     // The renewal is invoiced once paid, but the renewal job's retry of paid
-    // charges without an invoice leaves the trial's refunded €0.02 alone.
+    // charges without an invoice leaves the trial's €0.02 alone.
     assert_eq!(report.invoices_issued, 0, "{report:?}");
     assert!(
         issuer
@@ -1894,6 +1918,10 @@ async fn a_trial_started_with_ideal_is_charged_by_direct_debit() {
             .all(|request| request.payment_id != "tr_billingdb1"),
         "the trial payment is never invoiced"
     );
+
+    // Taken off once: the second charge is the full price.
+    run_renewals(&state, datetime!(2027-01-24 09:30:00 UTC)).await;
+    assert_eq!(mollie.last_created()["amount"]["value"], "60.50");
 
     reset(&master, &tenant).await;
 }
@@ -1934,7 +1962,7 @@ async fn a_cancelled_trial_ends_with_a_deletion_notice() {
         success_url: None,
         cancel_url: None,
     };
-    trial::checkout(&state, &master, None, &actor, &input)
+    trial::checkout(&state, &master, None, &actor, &input, TrialMethod::Bank)
         .await
         .expect("trial checkout");
     let t0 = datetime!(2026-12-10 09:00:00 UTC);
@@ -1959,6 +1987,10 @@ async fn a_cancelled_trial_ends_with_a_deletion_notice() {
     assert_eq!(report.ended, 1, "{report:?}");
     assert_eq!(report.charged, 0, "{report:?}");
     assert_eq!(mollie.created.lock().expect("lock").len(), sent);
+    // The €0.02 has no charge to come off, so it goes back.
+    let refunds = mollie.refunds_of("tr_billingdb1");
+    assert_eq!(refunds.len(), 1, "{refunds:?}");
+    assert_eq!(refunds[0]["amount"]["value"], "0.02");
     assert_eq!(workspace(&master).await["status"], "canceled");
     assert_eq!(
         scheduled_deletion(&master).await.as_deref(),
@@ -1978,6 +2010,7 @@ async fn a_cancelled_trial_ends_with_a_deletion_notice() {
     let report = run_renewals(&state, datetime!(2026-12-25 09:30:00 UTC)).await;
     assert_eq!(report.ended, 0, "{report:?}");
     assert_eq!(trial_mails(&mailer).len(), 1);
+    assert_eq!(mollie.refunds_of("tr_billingdb1").len(), 1);
 
     reset(&master, &tenant).await;
 }
@@ -2751,7 +2784,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
 
     // Not while the plan isn't on sale.
     on_sale(false).await;
-    let refused = free::start(&state, &master, &actor(WS), now).await;
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
     on_sale(true).await;
 
@@ -2762,7 +2795,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
         &[WS],
     )
     .await;
-    let refused = free::start(&state, &master, &actor(WS), now).await;
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
     exec(
         &master,
@@ -2771,7 +2804,8 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     )
     .await;
 
-    // Nor somebody who signed up with one of our own addresses.
+    // Nor somebody who signed up with one of our own addresses, while no
+    // codes can be texted and the install doesn't let them start without.
     exec(
         &master,
         "insert into personal_addresses (email, same_as, user_id)
@@ -2779,7 +2813,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
         &["user_billingdbf1"],
     )
     .await;
-    let refused = free::start(&state, &master, &actor(WS), now).await;
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
     exec(
         &master,
@@ -2788,7 +2822,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     )
     .await;
 
-    let plan = free::start(&state, &master, &actor(WS), now)
+    let plan = free::start(&state, &master, &actor(WS), None, now)
         .await
         .expect("on Free");
     let ws = workspace(&master).await;
@@ -2802,10 +2836,10 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     );
 
     // Already started, and a second workspace of the same person.
-    let again = free::start(&state, &master, &actor(WS), now).await;
+    let again = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(again).0, "FREE_UNAVAILABLE");
     seed_new_personal(&master, MOVED, "billing-db-second").await;
-    let second = free::start(&state, &master, &actor(MOVED), now).await;
+    let second = free::start(&state, &master, &actor(MOVED), None, now).await;
     assert_eq!(api_error(second).0, "FREE_ALREADY_USED");
     assert_eq!(first_unused_look(&master, MOVED).await, None);
 
@@ -2816,11 +2850,161 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
         &[WS],
     )
     .await;
-    free::start(&state, &master, &actor(MOVED), now)
+    free::start(&state, &master, &actor(MOVED), None, now)
         .await
         .expect("the only one");
 
     on_sale(false).await;
+    reset(&master, &tenant).await;
+}
+
+/// Keeps the texts instead of sending them.
+#[derive(Default)]
+struct Texts(Mutex<Vec<String>>);
+
+impl weldsuite_core_billing::TextMessages for Texts {
+    fn send<'a>(&'a self, _: &'a str, text: &'a str) -> BoxFuture<'a, Result<(), String>> {
+        self.0.lock().expect("lock").push(text.to_owned());
+        Box::pin(std::future::ready(Ok(())))
+    }
+}
+
+impl Texts {
+    fn last_code(&self) -> String {
+        let texts = self.0.lock().expect("lock");
+        let text = texts.last().expect("a text");
+        text.rsplit('#').next().expect("a code").to_owned()
+    }
+}
+
+/// The state with codes that go to [`Texts`].
+fn texting_state(master: &PgPool, tenant: &PgPool) -> (BillingState, Arc<Texts>) {
+    let texts = Arc::new(Texts::default());
+    let check = weldsuite_core_billing::PhoneCheck::new(
+        Arc::clone(&texts) as Arc<dyn weldsuite_core_billing::TextMessages>,
+        Arc::new(weldsuite_ports::MemoryCache::new()),
+        &weldsuite_kit::random_string(32, "0123456789abcdef"),
+        "https://app.weldsuite.test",
+        10,
+    );
+    let state = state(
+        master,
+        tenant,
+        &Arc::default(),
+        &Arc::default(),
+        &Arc::default(),
+        &Arc::default(),
+    )
+    .with_phone_check(Some(check));
+    (state, texts)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn somebody_with_an_address_of_ours_proves_a_number_for_free_once() {
+    const NUMBER: (&str, &str) = ("NL", "06 12345678");
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let (state, texts) = texting_state(&master, &tenant);
+    let clean = async || {
+        for statement in [
+            "delete from personal_addresses where user_id like 'user_billingdbf%'",
+            "delete from free_phone_numbers where user_id like 'user_billingdbf%'",
+        ] {
+            exec(&master, statement, &[]).await;
+        }
+    };
+    reset(&master, &tenant).await;
+    clean().await;
+    seed_plans(&master).await;
+    seed_personal_plans(&master).await;
+    seed_new_personal(&master, WS, "billing-db-test").await;
+    exec(
+        &master,
+        r#"update plans set is_active = true, features = '{"audience": "personal"}'
+            where slug = 'personal-free'"#,
+        &[],
+    )
+    .await;
+    let now = datetime!(2026-12-25 09:30:00 UTC);
+    let actor = |workspace_id: &str| Actor {
+        workspace_id: workspace_id.to_owned(),
+        user_id: Some("user_billingdbf1".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let locale = weldsuite_i18n::Locale::EN;
+
+    // With an email address there is nothing to prove, and no code to pay for.
+    let refused = free::send_code(&state, &master, &actor(WS), NUMBER, locale, now).await;
+    assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
+
+    exec(
+        &master,
+        "insert into personal_addresses (email, same_as, user_id)
+         values ('billing.dbtest@own.test', 'billingdbtest@own.test', $1)",
+        &["user_billingdbf1"],
+    )
+    .await;
+    // Being let in without a number is only for while no codes can be texted.
+    let lenient = state.clone().with_free_without_phone(true);
+    let refused = free::start(&lenient, &master, &actor(WS), None, now).await;
+    assert_eq!(api_error(refused).0, "FREE_PHONE_REQUIRED");
+    let without = lenient.with_phone_check(None);
+    let proof = free::proof(&without, &master, "user_billingdbf1").await;
+    assert_eq!(proof.expect("read"), free::Proof::None);
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
+    assert_eq!(api_error(refused).0, "FREE_PHONE_REQUIRED");
+
+    // Somebody else has the number: it is only said once the code is right.
+    free::send_code(&state, &master, &actor(WS), NUMBER, locale, now)
+        .await
+        .expect("sent");
+    let code = texts.last_code();
+    let hash = state
+        .phone_check
+        .as_ref()
+        .expect("on")
+        .number_hash("31612345678");
+    exec(
+        &master,
+        "insert into free_phone_numbers (number_hash, user_id) values ($1, 'user_billingdbf2')",
+        &[&hash],
+    )
+    .await;
+    let refused = free::start(&state, &master, &actor(WS), Some(&code), now).await;
+    assert_eq!(api_error(refused).0, "FREE_PHONE_USED");
+    assert!(workspace(&master).await["plan"].is_null());
+
+    // Their account is deleted: the number is free again.
+    weldsuite_core_domain::free_phones::release(&weldsuite_db::orm(&master), "user_billingdbf2")
+        .await
+        .expect("released");
+    let plan = free::start(&state, &master, &actor(WS), Some(&code), now)
+        .await
+        .expect("on Free");
+    assert_eq!(workspace(&master).await["plan"], json!(plan));
+
+    // Proved once is enough for their next workspace.
+    exec(
+        &master,
+        "update workspaces set deleted_at = now() where id = $1",
+        &[WS],
+    )
+    .await;
+    seed_new_personal(&master, MOVED, "billing-db-second").await;
+    free::start(&state, &master, &actor(MOVED), None, now)
+        .await
+        .expect("no code needed");
+
+    exec(
+        &master,
+        "update plans set is_active = false where slug = 'personal-free'",
+        &[],
+    )
+    .await;
+    clean().await;
     reset(&master, &tenant).await;
 }
 
@@ -3126,7 +3310,7 @@ async fn a_company_takes_no_personal_plan() {
         &[WS],
     )
     .await;
-    let trial = trial::checkout(&state, &master, None, &actor, &family).await;
+    let trial = trial::checkout(&state, &master, None, &actor, &family, TrialMethod::Bank).await;
     assert_eq!(api_error(trial).0, "PLAN_AUDIENCE");
 
     // A private person's new workspace has no plan either, and says so itself.
@@ -3140,9 +3324,9 @@ async fn a_company_takes_no_personal_plan() {
         plan_id: PLAN.to_owned(),
         ..family.clone()
     };
-    let trial = trial::checkout(&state, &master, None, &actor, &business).await;
+    let trial = trial::checkout(&state, &master, None, &actor, &business, TrialMethod::Bank).await;
     assert_eq!(api_error(trial).0, "PLAN_AUDIENCE");
-    trial::checkout(&state, &master, None, &actor, &family)
+    trial::checkout(&state, &master, None, &actor, &family, TrialMethod::Bank)
         .await
         .expect("a private person's trial of Family");
     reset(&master, &tenant).await;
@@ -3288,9 +3472,16 @@ async fn a_private_person_withdraws_from_a_trial_and_from_a_paid_plan() {
 
     // The trial runs until the withdrawal period is over: ordered on Tuesday
     // 2 February, the last day is the 16th, the first charge the 17th.
-    trial::checkout(&home.state, &master, None, &home.actor, &Private::input())
-        .await
-        .expect("trial checkout");
+    trial::checkout(
+        &home.state,
+        &master,
+        None,
+        &home.actor,
+        &Private::input(),
+        TrialMethod::Bank,
+    )
+    .await
+    .expect("trial checkout");
     let ordered = datetime!(2027-02-02 09:30:00 UTC);
     assert_eq!(
         pay(&home.state, &home.mollie, &home.last_payment(), ordered).await,
@@ -3299,23 +3490,25 @@ async fn a_private_person_withdraws_from_a_trial_and_from_a_paid_plan() {
     assert_eq!(workspace(&master).await["end"], "2027-02-17T07:00:00");
     let mail = home.last_mail();
     assert_eq!(mail.kind, ConsumerMailKind::TrialStarted);
-    assert_eq!(mail.amount.as_deref(), Some("€ 365,00"));
+    assert_eq!(mail.amount.as_deref(), Some("€ 364,98"), "less the €0.02");
     assert_eq!(mail.date, "17 februari 2027");
     assert_eq!(mail.withdraw_until.as_deref(), Some("16 februari 2027"));
     assert!(mail.yearly);
 
-    // Nothing is charged before it, and nothing was paid yet to give back.
+    // Nothing is charged before it, and only the €0.02 was paid to give back.
     let last_minute = datetime!(2027-02-16 22:59:00 UTC);
     assert_eq!(run_renewals(&home.state, last_minute).await.charged, 0);
     let (code, _) = api_error(home.withdraw(datetime!(2027-02-16 23:00:00 UTC)).await);
     assert_eq!(code, "WITHDRAWAL_CLOSED");
     let (code, _) = api_error(home.end_now(last_minute).await);
     assert_eq!(code, "END_NOW_UNAVAILABLE");
-    assert_eq!(home.withdraw(last_minute).await.expect("left").refund, 0);
+    let trial_payment = home.last_payment();
+    assert_eq!(home.withdraw(last_minute).await.expect("left").refund, 2);
+    assert_eq!(home.refunded(&trial_payment), ["0.02"]);
     assert!(home.on_free().await);
     let mail = home.last_mail();
     assert_eq!(mail.kind, ConsumerMailKind::Withdrawn);
-    assert_eq!(mail.amount, None);
+    assert_eq!(mail.amount.as_deref(), Some("€ 0,02"));
 
     // Bought at the checkout: paid at once, and given back in full.
     let bought = datetime!(2027-03-01 09:00:00 UTC);
@@ -3666,9 +3859,16 @@ async fn a_family_orders_lowers_and_withdraws_from_extras() {
             .await,
     );
     assert_eq!(code, "BAD_REQUEST", "no plan yet");
-    trial::checkout(&home.state, &master, None, &home.actor, &Private::input())
-        .await
-        .expect("trial checkout");
+    trial::checkout(
+        &home.state,
+        &master,
+        None,
+        &home.actor,
+        &Private::input(),
+        TrialMethod::Bank,
+    )
+    .await
+    .expect("trial checkout");
     let ordered = datetime!(2027-02-02 09:30:00 UTC);
     pay(&home.state, &home.mollie, &home.last_payment(), ordered).await;
     assert_eq!(home.storage_gb().await, 50);
@@ -3840,5 +4040,84 @@ async fn extras_on_a_yearly_plan_are_billed_every_month() {
     assert_eq!(set.scheduled.map(|(quantity, _)| quantity), Some(1));
     assert_eq!(home.refunded(&two).len(), 1);
     assert_eq!(set.refund, 346, "26 of 30 days, twice");
+    reset(&master, &tenant).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_company_pays_vat_on_top_of_extra_storage_and_has_no_withdrawal() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let before: Option<Value> = sqlx::query_scalar("select features from plans where id = $1")
+        .bind(PLAN)
+        .fetch_one(&master)
+        .await
+        .expect("features");
+    set_features(
+        &master,
+        Some(&json!({
+            "limits": { "fileStorageGbPerSeat": 1024 },
+            "extras": { "storage100": { "price": 500, "max": 10 } }
+        })),
+    )
+    .await;
+    let mollie = Arc::new(FakeMollie::default());
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
+    let state = state(
+        &master,
+        &tenant,
+        &mollie,
+        &Arc::new(CountingIssuer::default()),
+        &Arc::new(FakeInboxes::default()),
+        &Arc::new(RecordingMailer::default()),
+    );
+    subscribe(
+        &state,
+        &master,
+        &tenant,
+        &mollie,
+        datetime!(2026-11-14 10:00:00 UTC),
+    )
+    .await;
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let set = async |quantity: i64, now: OffsetDateTime| {
+        extras::set(
+            &state,
+            &master,
+            None,
+            &actor,
+            ExtraKind::Storage100,
+            quantity,
+            now,
+        )
+        .await
+        .expect("set")
+    };
+
+    // Ten days in: 20 of the 30 days, €5 × 20/30 = €3.33, + 21% = €4.03.
+    let ordered = set(1, datetime!(2026-11-24 09:00:00 UTC)).await;
+    assert_eq!((ordered.quantity, ordered.charged), (1, 403));
+    assert_eq!(mollie.last_created()["amount"]["value"], "4.03");
+    let gb = storage_limit(&master, WS)
+        .await
+        .expect("limit")
+        .expect("a limit")
+        / (1024 * 1024 * 1024);
+    assert_eq!(gb, 3 * 1024 + 100);
+
+    // The next day: it runs to the end of the month, nothing goes back.
+    let lowered = set(0, datetime!(2026-11-25 09:00:00 UTC)).await;
+    assert_eq!((lowered.quantity, lowered.refund), (1, 0));
+    assert!(lowered.scheduled.is_some());
+
+    set_features(&master, before.as_ref()).await;
     reset(&master, &tenant).await;
 }

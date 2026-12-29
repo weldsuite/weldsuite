@@ -21,6 +21,10 @@ enum FlowColors {
     static let purple = Color(light: 0x9333EA, dark: 0xC084FC)
     static let emerald = Color(light: 0x059669, dark: 0x34D399)
     static let orange = Color(light: 0xEA580C, dark: 0xFB923C)
+    static let green = Color(light: 0x16A34A, dark: 0x4ADE80)
+    static let violet = Color(light: 0x7C3AED, dark: 0xA78BFA)
+    static let pink = Color(light: 0xDB2777, dark: 0xF472B6)
+    static let amber = Color(light: 0xB45309, dark: 0xFBBF24)
     static let red = Color(light: 0xDC2626, dark: 0xF87171)
 }
 
@@ -88,6 +92,48 @@ func priorityName(_ priority: String) -> String {
     case "low": FlowStrings.priorityLow
     case "none": FlowStrings.priorityNone
     default: priority
+    }
+}
+
+/// The platform's colour for an item type.
+func itemTypeColor(_ type: ItemType) -> Color {
+    switch type {
+    case .epic: FlowColors.violet
+    case .feature: FlowColors.pink
+    case .story: FlowColors.green
+    case .bug: FlowColors.red
+    case .task: FlowColors.blue
+    case .spike: FlowColors.amber
+    case .subtask: FlowColors.gray
+    }
+}
+
+func itemTypeName(_ type: ItemType, delivery: Delivery) -> String {
+    switch type {
+    case .epic: FlowStrings.itemTypeEpic
+    case .feature: FlowStrings.itemTypeFeature
+    case .story: delivery.userStories ? FlowStrings.itemTypeStory : FlowStrings.itemTypePbi
+    case .bug: FlowStrings.itemTypeBug
+    case .task: FlowStrings.itemTypeTask
+    case .spike: FlowStrings.itemTypeSpike
+    case .subtask: FlowStrings.itemTypeSubtask
+    }
+}
+
+/// An item's type as a letter on a soft square, as on the platform; the type's name is what VoiceOver says.
+struct ItemTypeBadge: View {
+    let type: ItemType
+    let delivery: Delivery
+    var size: CGFloat = 20
+
+    var body: some View {
+        let color = itemTypeColor(type)
+        Text(FlowLogic.itemTypeLetter(type, delivery: delivery))
+            .font(.system(size: size * 0.55, weight: .bold))
+            .foregroundStyle(color)
+            .frame(width: size, height: size)
+            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: size * 0.25))
+            .accessibilityLabel(itemTypeName(type, delivery: delivery))
     }
 }
 
@@ -547,7 +593,7 @@ struct ProjectRow: View {
     }
 
     private var meta: String {
-        if showEndDate, let end = project.endDate { return FlowStrings.commonDueOn(date: longDate(end)) }
+        if showEndDate, let end = FlowLogic.day(project.endDate) { return FlowStrings.commonDueOn(date: longDate(end)) }
         return FlowStrings.commonTasksDone(done: String(project.completedTasks), total: String(project.totalTasks))
     }
 }
@@ -556,15 +602,24 @@ struct ProjectRow: View {
 struct TaskRow: View {
     let task: TaskItem
     let showProject: Bool
+    /// The project's delivery setting: with item types on, the row shows the type and the story points.
+    var delivery: Delivery?
+
+    private var agile: Delivery? { delivery.flatMap { $0.usesItemTypes ? $0 : nil } }
+    private var points: String? { agile == nil ? nil : task.storyPoints.map { FlowStrings.sprintPoints($0) } }
 
     var body: some View {
         RecordRow(
             title: task.title,
-            subtitle: FlowLogic.joinSubtitle(FlowLogic.taskNumber(task.number), second),
+            subtitle: FlowLogic.joinSubtitle(FlowLogic.taskNumber(task.number), points, second),
             meta: dueText(task.dueDate),
             metaColor: FlowLogic.isOverdue(task.dueDate, status: task.status) ? Tokens.Status.danger : nil
         ) {
-            IconTile(systemImage: "checkmark.square", tint: FlowColors.blue)
+            if let agile {
+                ItemTypeBadge(type: FlowLogic.itemType(task, delivery: agile), delivery: agile, size: 36)
+            } else {
+                IconTile(systemImage: "checkmark.square", tint: FlowColors.blue)
+            }
         } badge: {
             TaskStatusBadge(status: task.status)
         }

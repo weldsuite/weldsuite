@@ -3,6 +3,7 @@ import { useMemo, useCallback, useState } from 'react';
 import { Link, useRouter } from '@/lib/router';
 import {
   MoreVertical,
+  Plus,
   Eye,
   Settings,
   RefreshCcw,
@@ -29,11 +30,11 @@ import {
 } from '@/components/object-panel';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
-import { getLocale } from '@weldsuite/i18n';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { formatMediumDateNow } from '@/lib/i18n/date-locale';
+import { registrarLabel } from '../lib/domain-text';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useToggleAutoRenew } from '@/hooks/queries/use-host-queries';
-import { isExternalDomainRegistrar, publicDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
+import { isExternalDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
 import { UsedByWeldReachBadge } from '../components/used-by-weldreach-badge';
 import { RemoveDomainDialog } from '../components/remove-domain-dialog';
 import { canRemoveDomain } from '../lib/domain-removal';
@@ -74,10 +75,11 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
   const selectedDomainId =
     [...panelStack].reverse().find((handle) => handle.type === 'domain')?.id ?? null;
   // With the domain panel open the list keeps the domain and its status; the
-  // other columns pushed Status out of view (TASK-1433).
+  // other columns pushed Status out of view (TASK-1433). A narrow window drops
+  // them one by one, and below md the expiry date stands under the name.
   const panelOpen = selectedDomainId !== null;
   const wideOnly = useCallback((width: string) => (panelOpen ? 'hidden' : width), [panelOpen]);
-  const domainWidth = panelOpen ? 'flex-1 min-w-0' : 'flex-1 min-w-[200px]';
+  const domainWidth = 'flex-1 min-w-0';
   const canPurchase = isFeatureAvailable('domain-purchase');
   const toggleAutoRenew = useToggleAutoRenew();
   const { can, isOwner } = usePermissions();
@@ -167,11 +169,11 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
   // Header columns
   const headerColumns: HeaderColumn[] = useMemo(() => [
     { id: 'domain', header: tdl.columnDomain, width: domainWidth },
-    { id: 'tld', header: tdl.columnTld, width: wideOnly('w-[80px]') },
-    { id: 'registrar', header: tdl.columnRegistrar, width: wideOnly('w-[120px]') },
-    { id: 'features', header: tdl.columnFeatures, width: wideOnly('w-[100px]') },
-    { id: 'expires', header: tdl.columnExpires, width: wideOnly('w-[140px]') },
-    { id: 'status', header: tdl.columnStatus, width: 'w-[100px]' },
+    { id: 'tld', header: tdl.columnTld, width: wideOnly('hidden w-[80px] shrink-0 xl:block') },
+    { id: 'registrar', header: tdl.columnRegistrar, width: wideOnly('hidden w-[120px] shrink-0 xl:block') },
+    { id: 'features', header: tdl.columnFeatures, width: wideOnly('hidden w-[100px] shrink-0 lg:block') },
+    { id: 'expires', header: tdl.columnExpires, width: wideOnly('hidden w-[140px] shrink-0 md:block') },
+    { id: 'status', header: tdl.columnStatus, width: 'w-[100px] shrink-0' },
   ], [tdl, domainWidth, wideOnly]);
 
   // Render row
@@ -195,30 +197,36 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
           type="button"
           aria-label={fullDomain}
           onClick={() => openPanel({ type: 'domain', id: domain.id, initialTab: 'dns' })}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Domain */}
         <div className={cn(domainWidth, 'flex items-center gap-2')}>
-          <span className="text-sm font-medium text-gray-900 dark:text-foreground truncate">
-            {fullDomain}
-          </span>
+          <div className="min-w-0">
+            <span className="block truncate text-sm font-medium text-gray-900 dark:text-foreground">{fullDomain}</span>
+            {domain.expiresAt && (
+              <span className={cn('block truncate text-xs tabular-nums text-muted-foreground', !panelOpen && 'md:hidden')}>
+                {tdl.columnExpires} {formatMediumDateNow(domain.expiresAt)}
+              </span>
+            )}
+          </div>
           {domain.usedByWeldReach && <UsedByWeldReachBadge />}
         </div>
 
         {/* TLD */}
-        <div className={wideOnly('w-[80px]')}>
+        <div className={wideOnly('hidden w-[80px] shrink-0 xl:block')}>
           <span className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary">
             .{domain.tld}
           </span>
         </div>
 
         {/* Registrar */}
-        <div className={wideOnly('w-[120px]')}>
-          <span className="text-sm text-gray-500">{publicDomainRegistrar(domain.registrar)}</span>
+        <div className={wideOnly('hidden w-[120px] shrink-0 xl:block')}>
+          <span className="text-sm text-gray-500">{registrarLabel(domain.registrar, t.host)}</span>
         </div>
 
         {/* Features */}
-        <div className={wideOnly('w-[100px]')}>
+        <div className={wideOnly('hidden w-[100px] shrink-0 lg:block')}>
           {autoRenews && (
             <span className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950">
               {tdl.autoRenewBadge}
@@ -227,18 +235,18 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
         </div>
 
         {/* Expires */}
-        <div className={wideOnly('w-[140px]')}>
+        <div className={wideOnly('hidden w-[140px] shrink-0 md:block')}>
           {domain.expiresAt ? (
             <span className="text-sm tabular-nums">
-              {new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale()))}
+              {formatMediumDateNow(domain.expiresAt)}
             </span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
 
         {/* Status */}
-        <div className="w-[100px]">
+        <div className="w-[100px] shrink-0">
           <span
             className={cn(
               'inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none',
@@ -250,13 +258,13 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
         </div>
 
         {/* Actions */}
-        <div className="relative z-[1] w-[40px] flex justify-end">
+        <div className="relative z-[1] flex w-[40px] shrink-0 justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent"
+                className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent [@media(hover:none)]:opacity-100"
                 aria-label={t.common.actions.openMenu}
               >
                 <MoreVertical className="h-4 w-4" />
@@ -308,7 +316,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
         </div>
       </div>
     );
-  }, [selectedDomainId, openPanel, tdl, t, domainWidth, wideOnly, disableAutoRenew, toggleAutoRenew.isPending, mayDelete]);
+  }, [selectedDomainId, openPanel, tdl, t, domainWidth, wideOnly, disableAutoRenew, toggleAutoRenew.isPending, mayDelete, panelOpen]);
 
   return (
     <>
@@ -329,12 +337,16 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
         // Buying a domain is a Mollie payment registered at Realtime Register, which some editions lack.
         canPurchase
           ? { label: tdl.registerDomain, onClick: () => router.push('/weldhost/domains/register') }
-          : undefined
+          : { label: t.host.externalDomain.addButton, onClick: () => router.push('/weldhost/domains/external') }
       }
       actionButtons={
-        <Button variant="outline" onClick={() => router.push('/weldhost/domains/external')}>
-          {t.host.externalDomain.addButton}
-        </Button>
+        // The second way in; without domain purchase it is the create button itself.
+        canPurchase ? (
+          <Button variant="outline" size="sm" onClick={() => router.push('/weldhost/domains/external')}>
+            <Plus className="h-4 w-4" />
+            {t.host.externalDomain.addButton}
+          </Button>
+        ) : undefined
       }
       emptyState={{
         icon: (

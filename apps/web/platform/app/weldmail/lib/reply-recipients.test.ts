@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Mail } from '@/lib/api/types/apps/mail.types';
 import {
   buildReplyRecipients,
+  changedReplyRecipients,
   hasExtraReplyAllRecipients,
+  newestStoredMessage,
   OPTIMISTIC_ID_PREFIX,
   recipientsForReplyTo,
   resolveReplyTarget,
@@ -156,5 +158,46 @@ describe('recipientsForReplyTo', () => {
     expect(recipientsForReplyTo(thread, sara, placeholder, { all: false, selfEmail: SELF })).toEqual([
       'sara@plaid.com',
     ]);
+  });
+});
+
+describe('changedReplyRecipients', () => {
+  const incoming = mail({
+    fromEmail: 'sara@plaid.com',
+    to: [SELF, 'teammate@example.com'],
+    cc: ['watcher@example.com'],
+  });
+  const shown = buildReplyRecipients(incoming, { all: true, selfEmail: SELF });
+
+  it('leaves the recipients to the server while the To field is unchanged', () => {
+    expect(changedReplyRecipients(incoming, shown, { all: true, selfEmail: SELF })).toEqual({});
+    expect(changedReplyRecipients(incoming, ['Sara@Plaid.com'], { all: false, selfEmail: SELF })).toEqual({});
+  });
+
+  it('sends to exactly the people left in the To field, the original Cc still in Cc', () => {
+    expect(
+      changedReplyRecipients(incoming, ['sara@plaid.com', 'watcher@example.com'], { all: true, selfEmail: SELF }),
+    ).toEqual({ to: ['sara@plaid.com'], cc: ['watcher@example.com'] });
+  });
+
+  it('sends to an added or replaced person', () => {
+    expect(changedReplyRecipients(incoming, ['new@example.com'], { all: false, selfEmail: SELF })).toEqual({
+      to: ['new@example.com'],
+    });
+  });
+
+  it('puts the Cc people in To when nobody else is left', () => {
+    expect(changedReplyRecipients(incoming, ['watcher@example.com'], { all: true, selfEmail: SELF })).toEqual({
+      to: ['watcher@example.com'],
+    });
+  });
+});
+
+describe('newestStoredMessage', () => {
+  it('is the newest message, whichever one was opened, and never a placeholder', () => {
+    const opened = mail({ id: 'msg_1', date: new Date('2026-11-04T10:00:00Z') });
+    const reply = mail({ id: 'msg_2', date: new Date('2026-11-04T11:00:00Z') });
+    const placeholder = mail({ id: `${OPTIMISTIC_ID_PREFIX}1`, date: new Date('2026-11-04T12:00:00Z') });
+    expect(newestStoredMessage([opened, placeholder, reply])?.id).toBe('msg_2');
   });
 });

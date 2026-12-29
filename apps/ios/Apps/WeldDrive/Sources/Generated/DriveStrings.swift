@@ -63,6 +63,10 @@ enum DriveStrings {
     static var browserEmptyDescription: String { tr("browser.emptyDescription") }
     /// Files
     static var browserFiles: String { tr("browser.files") }
+    /// Filter
+    static var browserFilter: String { tr("browser.filter") }
+    /// All
+    static var browserFilterAll: String { tr("browser.filterAll") }
     /// This folder is empty
     static var browserFolderEmpty: String { tr("browser.folderEmpty") }
     /// Folders

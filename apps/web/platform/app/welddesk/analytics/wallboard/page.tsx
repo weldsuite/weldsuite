@@ -23,6 +23,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
 import { RankedBars, RankedBarsColumnHeadings, type RankedBarsColumns } from '@weldsuite/ui/components/ranked-bars';
+import { usePresence } from '@/contexts/presence-context';
 import { StatusDot } from '@weldsuite/ui/components/status-dot';
 import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -42,8 +43,8 @@ type ReportsT = ReturnType<typeof useI18n>['t']['helpdesk']['reports'];
 const ALL_TEAMS = '__all__';
 /** Realtime events refetch at most this often. */
 const REALTIME_REFETCH_MS = 2_000;
-/** The lists under the figures: two columns from `md`, as on the WeldPanel overview. */
-const LIST_GRID = 'grid gap-x-12 gap-y-14 md:grid-cols-2';
+/** The lists under the figures: two columns once the page itself is wide enough, whatever stands beside it. */
+const LIST_GRID = 'grid gap-x-12 gap-y-14 @3xl:grid-cols-2';
 
 /** The current time, ticking once a second so waits and countdowns run live. */
 function useNow(): number {
@@ -270,13 +271,18 @@ function TeamLoad({ teams, t }: Readonly<{ teams: DeskWallboard['teams']; t: Wal
   );
 }
 
-/** An agent's avatar with a dot for whether they take conversations: green, or amber when away. */
+/**
+ * An agent's avatar with their status dot, the same as everywhere else in the
+ * app. Amber too when they are here but take no conversations.
+ */
 function AgentAvatar({ agent }: Readonly<{ agent: DeskWallboard['agents'][number] }>) {
+  const { presenceMap } = usePresence();
+  const presence = presenceMap[agent.id]?.status ?? 'offline';
   return (
     <span className="relative flex">
       <MemberAvatar userId={agent.id} name={agent.name} className="size-5" fallbackClassName="text-[9px]" aria-hidden />
       <StatusDot
-        status={agent.away ? 'away' : 'online'}
+        status={agent.away && presence === 'online' ? 'away' : presence}
         size="sm"
         showTooltip
         className="absolute -right-0.5 -bottom-0.5 box-content"
@@ -399,11 +405,13 @@ export default function DeskWallboardPage() {
         )}
         <Figures data={data} now={now} t={tw} tr={tr} />
         {/* The tall SLA list on the left, the phone queue and the agents stacked beside it, the teams across the page. */}
-        <div className={LIST_GRID}>
-          <DueNext data={data} now={now} t={tw} tr={tr} />
-          <div className="space-y-14">
-            {data.phone && <PhoneBlock phone={data.phone} generatedAt={data.generatedAt} now={now} t={tw} tr={tr} />}
-            <AgentLoad agents={data.agents} t={tw} />
+        <div className="@container">
+          <div className={LIST_GRID}>
+            <DueNext data={data} now={now} t={tw} tr={tr} />
+            <div className="min-w-0 space-y-14">
+              {data.phone && <PhoneBlock phone={data.phone} generatedAt={data.generatedAt} now={now} t={tw} tr={tr} />}
+              <AgentLoad agents={data.agents} t={tw} />
+            </div>
           </div>
         </div>
         <TeamLoad teams={data.teams} t={tw} />

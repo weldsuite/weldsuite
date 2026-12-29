@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { ScreenSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { FilterPills } from './filter-pills';
 import { useIsMobile } from '../../hooks/use-is-mobile';
@@ -106,6 +107,7 @@ export function EntityList<T extends { id: string }>({
   items,
   isLoading,
   error,
+  onRetry,
 
   // Configuration
   columns,
@@ -167,6 +169,7 @@ export function EntityList<T extends { id: string }>({
 
   // Styling
   topBarClassName,
+  mobileToolbarClassName,
   listClassName,
   hideTopBar,
   emptyStateClassName,
@@ -179,6 +182,7 @@ export function EntityList<T extends { id: string }>({
   // would leave two of each in the page (two open popovers, doubled controls).
   const isMobile = useIsMobile();
   const l = useMeetLabels().entityList;
+  const retryLabel = useUiLabels().retry;
   const searchPlaceholder = searchPlaceholderProp ?? l.search;
   const [searchOpen, setSearchOpen] = useState(false);
   const [internalSearchQuery, setInternalSearchQuery] = useState('');
@@ -349,7 +353,7 @@ export function EntityList<T extends { id: string }>({
       className={cn(
         'flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-b border-border/70 sticky top-(--list-top) z-[9]',
         // Under the column headings, which phones and lists without columns don't have.
-        hasColumnHeadings && 'md:top-[calc(35px+var(--list-top))]',
+        hasColumnHeadings && 'md:top-[calc(35px+var(--list-top))] @max-md/list:top-(--list-top)',
       )}
       style={{ '--list-top': `${stickyOffset}px` } as React.CSSProperties}
     >
@@ -466,6 +470,11 @@ export function EntityList<T extends { id: string }>({
         <AlertCircle className="h-10 w-10 text-red-500 mb-4" />
         <p className="text-lg font-medium">{l.loadError}</p>
         <p className="text-muted-foreground">{l.loadErrorHint}</p>
+        {onRetry && (
+          <Button type="button" variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+            {retryLabel}
+          </Button>
+        )}
       </div>
     );
   }
@@ -474,9 +483,9 @@ export function EntityList<T extends { id: string }>({
     <div className="bg-background min-w-0 w-full overflow-x-hidden">
       {/* Top Bar */}
       {!hideTopBar && (
-      <div className={cn("flex items-center justify-between px-3 md:px-4 h-[53px] border-b border-border", topBarClassName)}>
+      <div className={cn("flex items-center justify-between gap-2 px-3 py-1.5 md:px-4 min-h-[53px] border-b border-border", topBarClassName)}>
         <div className="hidden md:flex items-center gap-2">
-          {!isMobile && !hideFilter && (
+          {!isMobile && !hideFilter && filterConfigs.length > 0 && (
             <FilterPills
               filters={activeFilters}
               filterConfigs={filterConfigs}
@@ -559,7 +568,12 @@ export function EntityList<T extends { id: string }>({
           get their own row under the search, instead of disappearing below md.
           It scrolls sideways when they don't fit. */}
       {isMobile && mobileToolbarRow && !hideTopBar && ((!hideFilter && filterConfigs.length > 0) || leftActionButtons) && (
-        <div className="md:hidden flex items-center gap-2 overflow-x-auto px-3 py-2 border-b border-border [&>*]:shrink-0">
+        <div
+          className={cn(
+            'md:hidden flex items-center gap-2 overflow-x-auto px-3 py-2 border-b border-border [&>*]:shrink-0',
+            mobileToolbarClassName,
+          )}
+        >
           {!hideFilter && filterConfigs.length > 0 && (
             <FilterPills
               filters={activeFilters}
@@ -573,9 +587,10 @@ export function EntityList<T extends { id: string }>({
       )}
 
       <ListFrame className={listClassName}>
-        {/* Table Header - hidden on mobile */}
+        {/* Table Header - hidden on mobile, and in a list that is a phone's width because panels
+            are open beside it (a `@container/list` wrapper) */}
         {hasColumnHeadings && (
-          <div className={cn("hidden md:flex items-center px-4 h-[35px] border-b border-border/70 sticky bg-background z-10", columnGap ?? 'gap-4')} style={{ top: stickyOffset }}>
+          <div className={cn("hidden md:flex @max-md/list:hidden items-center px-4 h-[35px] border-b border-border/70 sticky bg-background z-10", columnGap ?? 'gap-4')} style={{ top: stickyOffset }}>
             {(headerColumns || columns || []).map((column) => {
               const isSortable = 'sortable' in column && column.sortable && onSort;
               const isActive = sortState?.columnId === column.id;
@@ -606,7 +621,8 @@ export function EntityList<T extends { id: string }>({
                       {sortIcon}
                     </button>
                   ) : (
-                    <span className="text-xs font-medium text-muted-foreground">
+                    // A block, so its line is as high in a plain cell as in a flex one and all titles share a baseline.
+                    <span className="block text-xs font-medium text-muted-foreground">
                       {column.header}
                     </span>
                   )}
@@ -695,7 +711,8 @@ export function EntityList<T extends { id: string }>({
           {/* Empty state */}
           {items.length === 0 && emptyState && !hasNoResults && (
             <div className={cn("flex flex-col items-center justify-center text-center px-6 min-h-[calc(100dvh-260px)]", emptyStateClassName)}>
-              {emptyState.icon}
+              {/* A bare icon gets room above the title; an illustration brings its own. */}
+              {emptyState.icon && <div className="contents [&>svg]:mb-3">{emptyState.icon}</div>}
               <h3 className="text-[15px] font-semibold text-foreground mb-1.5">{emptyState.title}</h3>
               {/* `overflow-wrap:anywhere`: a long unbreakable token (an email address,
                   a URL) must wrap inside the column instead of being clipped by it. */}

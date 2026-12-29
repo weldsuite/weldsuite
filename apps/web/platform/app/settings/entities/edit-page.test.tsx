@@ -12,10 +12,12 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   canRevealTaxIds: true,
+  canReadLegalEntities: false,
   search: {} as { tab?: string },
   navigate: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@tanstack/react-router', () => ({
   useParams: () => ({ id: 'ent_us' }),
   useSearch: () => mocks.search,
@@ -28,7 +30,11 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
 vi.mock('@weldsuite/permissions/react', () => ({
-  useCan: (permission: string) => (permission === 'tax_ids:reveal' ? mocks.canRevealTaxIds : true),
+  useCan: (permission: string) => {
+    if (permission === 'tax_ids:reveal') return mocks.canRevealTaxIds;
+    if (permission === 'legal_entities:read') return mocks.canReadLegalEntities;
+    return true;
+  },
 }));
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useAccountingEntity: () => ({ data: mocks.entity, isLoading: false, isError: false, refetch: vi.fn() }),
@@ -256,8 +262,9 @@ describe('EditEntityPage (US entity)', () => {
       accountingMethod: 'cash',
       fiscalYearStart: 7,
       timezone: 'America/Chicago',
-      address: { line1: '1 Main St', city: 'Austin', state: 'TX', postalCode: '78701', country: 'US' },
     });
+    // The form knows fewer address fields than the company does, so an address nobody edited stays out of it.
+    expect(data).not.toHaveProperty('address');
     // Neither the EIN nor the state ID changed, and no SSN was typed.
     expect(data).not.toHaveProperty('taxIdentifiers');
     expect(data).not.toHaveProperty('ssn');
@@ -342,6 +349,49 @@ describe('EditEntityPage (US entity)', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mocks.updateEntity).toHaveBeenCalled());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('EditEntityPage (company details)', () => {
+  beforeEach(() => {
+    mocks.entity = usEntity;
+    mocks.search = {};
+    mocks.updateEntity.mockReset();
+    mocks.updateEntity.mockResolvedValue({ data: { ...usEntity } });
+  });
+
+  it('sends the address once it is edited', async () => {
+    const user = userEvent.setup();
+    render(<EditEntityPage />);
+    const city = screen.getByRole('textbox', { name: 'City' });
+    await user.clear(city);
+    await user.type(city, 'Dallas');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(mocks.updateEntity).toHaveBeenCalledTimes(1));
+    expect(mocks.updateEntity.mock.calls[0][0].data.address).toMatchObject({ city: 'Dallas', state: 'TX' });
+  });
+
+  it('sends people who can open the company to it, instead of offering a second address form', async () => {
+    mocks.canReadLegalEntities = true;
+    try {
+      const user = userEvent.setup();
+      render(<EditEntityPage />);
+      expect(screen.queryByRole('textbox', { name: 'City' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Website' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: en.accounting.entityEdit.openLegalEntity })).toHaveAttribute(
+        'href',
+        '/settings/legal-entities/$id',
+      );
+      await user.type(screen.getByLabelText('Doing business as (DBA)'), ' Inc');
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(mocks.updateEntity).toHaveBeenCalledTimes(1));
+      const { data } = mocks.updateEntity.mock.calls[0][0];
+      expect(data).not.toHaveProperty('address');
+      expect(data).not.toHaveProperty('website');
+      expect(data).not.toHaveProperty('email');
+    } finally {
+      mocks.canReadLegalEntities = false;
+    }
   });
 });
 

@@ -706,6 +706,7 @@ pub async fn execute_decided_approval_with(
         ),
         // The call was made by a model that had the desktop.
         computer_use: true,
+        usage: crate::tools::ToolUsage::new(tool_ctx.master.clone(), None, tool_ctx.ai.as_ref()),
     });
     let executed = crate::tools::execute_tool_with(&tool_ctx, sandbox.as_ref(), tool_name, &args)
         .await

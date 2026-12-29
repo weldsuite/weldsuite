@@ -75,7 +75,7 @@ export function AnnouncementDialog({ announcement, onClose }: Readonly<{ announc
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader className="mb-2">
           <DialogTitle>{announcement ? t('weldhr.announcements.editTitle') : t('weldhr.announcements.addTitle')}</DialogTitle>
         </DialogHeader>

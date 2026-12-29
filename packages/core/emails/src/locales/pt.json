@@ -567,7 +567,13 @@
       "campaign_emails": "e-mails de campanha",
       "sign_requests": "solicitações de assinatura",
       "workflow_runs": "execuções de fluxo de trabalho",
-      "form_responses": "respostas de formulário"
+      "form_responses": "respostas de formulário",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "\"{workspace}\" usou 80% de seus {meter} neste mês",

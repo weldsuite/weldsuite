@@ -9,6 +9,7 @@ import {
   AppWindow,
   AudioLines,
   Bookmark,
+  ChartColumn,
   CalendarDays,
   Codepen,
   Figma,
@@ -35,10 +36,14 @@ import {
   Smile,
   SquareCode,
   Table as TableIcon,
+  Table2,
+  Users,
   Video,
   Youtube,
   type LucideIcon,
 } from 'lucide-react';
+import type { LiveBlockType } from '@weldsuite/app-api-client/schemas/live-blocks';
+import { focusNextPicker } from '@/components/live-blocks/picker-focus';
 import type { EmbedProvider } from './blocks/embed-url';
 import type { SchemaEditor, SchemaPartialBlock } from './schema';
 import type { BlockEditorStrings as Strings } from './strings';
@@ -67,6 +72,8 @@ export interface SlashMenuOptions {
   /** BCP 47 tag used to format the date the "Date" command inserts. */
   locale: string;
   pageLinks?: PageLinkSource;
+  /** The live blocks this person may insert; none where the host does not offer them. */
+  liveBlocks?: readonly LiveBlockType[];
 }
 
 /** The character that opens the page-link menu. */
@@ -120,6 +127,7 @@ const LAYOUT: { group: GroupKey; keys: string[] }[] = [
     group: 'embeds',
     keys: ['embed', 'youtube', 'vimeo', 'loom', 'figma', 'googleDrive', 'googleMaps', 'codepen', 'miro'],
   },
+  { group: 'live', keys: ['crmList', 'panelChart', 'liveTable'] },
   { group: 'advanced', keys: ['tableOfContents', 'toggle_heading', 'toggle_heading_2', 'toggle_heading_3'] },
   { group: 'inline', keys: ['date', 'emoji'] },
 ];
@@ -136,7 +144,16 @@ const EMBED_ITEMS: { key: keyof Strings['slashMenu']['items'] & string; provider
   { key: 'miro', provider: 'miro', icon: Presentation, aliases: ['whiteboard', 'board'] },
 ];
 
-function customItems(editor: SchemaEditor, { strings, locale, pageLinks }: SlashMenuOptions): Map<string, MenuItem> {
+const LIVE_ITEMS: Record<LiveBlockType, { icon: LucideIcon; aliases: string[] }> = {
+  crmList: { icon: Users, aliases: ['live', 'companies', 'people', 'contacts', 'weldcrm'] },
+  panelChart: { icon: ChartColumn, aliases: ['live', 'insight', 'graph', 'analytics', 'report'] },
+  liveTable: { icon: Table2, aliases: ['data', 'sheet', 'object', 'records', 'weldsheets'] },
+};
+
+function customItems(
+  editor: SchemaEditor,
+  { strings, locale, pageLinks, liveBlocks = [] }: SlashMenuOptions,
+): Map<string, MenuItem> {
   const t = strings.slashMenu.items;
   const items = new Map<string, MenuItem>();
   const add = (key: string, item: Omit<MenuItem, 'key'>) => items.set(key, { key, ...item });
@@ -190,6 +207,17 @@ function customItems(editor: SchemaEditor, { strings, locale, pageLinks }: Slash
       icon: icon(embed.icon),
       aliases: embed.aliases,
       onItemClick: insert({ type: 'embed', props: { provider: embed.provider } }),
+    });
+  }
+  for (const type of liveBlocks) {
+    add(type, {
+      ...t[type],
+      icon: icon(LIVE_ITEMS[type].icon),
+      aliases: LIVE_ITEMS[type].aliases,
+      onItemClick: () => {
+        focusNextPicker();
+        insertOrUpdateBlockForSlashMenu(editor, { type: 'live', props: { type } });
+      },
     });
   }
   add('tableOfContents', {

@@ -70,6 +70,13 @@ export const DATE_PICKER_LABELS = {
   placeholder: "Pick a date",
 }
 
+export const DIALOG_LABELS = {
+  discardTitle: "Discard what you typed?",
+  discardDescription: "It is not saved yet. If you close this window now, it is lost.",
+  discard: "Discard",
+  keepEditing: "Keep editing",
+}
+
 export const DRAWER_FIELD_SETTINGS_LABELS = {
   visibleFields: "Visible fields",
   configureVisibleFields: "Configure visible fields",
@@ -267,6 +274,9 @@ export const WORKFLOW_CANVAS_LABELS = {
     },
     actionLabels: {
       send_email: "Send Email",
+      read_email: "Read Email",
+      reply_email: "Reply to Email",
+      read_web_pages: "Read Web Pages",
       http_request: "HTTP Request",
       delay: "Delay",
       condition: "Condition",
@@ -315,6 +325,9 @@ export const WORKFLOW_CANVAS_LABELS = {
     /** The type line on a step card, per action type. */
     categories: {
       send_email: "Email",
+      read_email: "Email",
+      reply_email: "Email",
+      read_web_pages: "Integrations",
       http_request: "Integrations",
       delay: "Flow control",
       condition: "Conditions",
@@ -489,6 +502,17 @@ export const WORKFLOW_CANVAS_LABELS = {
       resolved: "Resolved",
       link: "Link",
       tags: "Tags",
+      emailText: "Email Text",
+      emailConversation: "Conversation Text",
+      senderName: "Sender Name",
+      replyAddress: "Reply Address",
+      mailbox: "Mailbox",
+      emailCount: "Emails in Conversation",
+      emailsSent: "Emails Sent by Us",
+      hasAttachments: "Has Attachments",
+      isAutomatic: "Automatic Email",
+      pageText: "Page Text",
+      webPages: "Pages",
       customerId: "Customer ID",
       customerName: "Customer Name",
       customerEmail: "Customer Email",

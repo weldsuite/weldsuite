@@ -79,7 +79,7 @@ function PeriodStatusActions({
           data-testid={`fiscal-close-${period.name}`}
         >
           <Lock className="h-4 w-4" aria-hidden />
-          {tf.close}
+          <span className="@max-md/list:sr-only">{tf.close}</span>
         </Button>
       ) : null}
       {period.existingId && period.existingStatus === 'closed' ? (
@@ -91,7 +91,7 @@ function PeriodStatusActions({
           data-testid={`fiscal-reopen-${period.name}`}
         >
           <LockOpen className="h-4 w-4" aria-hidden />
-          {tf.reopen}
+          <span className="@max-md/list:sr-only">{tf.reopen}</span>
         </Button>
       ) : null}
     </>
@@ -111,33 +111,38 @@ function useFiscalColumns({
   const { t } = useI18n();
   const tf = t.weldbooksUs.assets.fiscal;
   const { formatDate } = useWeldbooksFormat();
+  const datesOf = (period: PlannedFiscalPeriod) => `${formatDate(period.startDate)} – ${formatDate(period.endDate)}`;
   return [
     {
       id: 'period',
       header: tf.columns.period,
-      width: 'min-w-[160px] flex-1 gap-2',
-      render: (period) => <RowTitle>{period.name}</RowTitle>,
+      width: 'min-w-0 flex-1 gap-2 @2xl/list:min-w-[160px]',
+      render: (period) => (
+        <div className="flex min-w-0 flex-col">
+          <RowTitle>{period.name}</RowTitle>
+          {/* A list too narrow for the dates column has them under the name. */}
+          <span className="truncate text-xs text-muted-foreground tabular-nums @4xl/list:hidden">{datesOf(period)}</span>
+        </div>
+      ),
     },
     {
       id: 'type',
       header: tf.columns.type,
-      width: 'w-[110px]',
+      width: 'hidden shrink-0 @5xl/list:flex w-[110px]',
       render: (period) => <RowText>{tf.types[period.type]}</RowText>,
     },
     {
       id: 'dates',
       header: tf.columns.dates,
-      width: 'w-[260px]',
-      render: (period) => (
-        <RowDate>{`${formatDate(period.startDate)} – ${formatDate(period.endDate)}`}</RowDate>
-      ),
+      width: 'hidden shrink-0 @4xl/list:flex w-[260px]',
+      render: (period) => <RowDate>{datesOf(period)}</RowDate>,
     },
     ...(weekBased
       ? [
           {
             id: 'weeks',
             header: tf.columns.weeks,
-            width: 'w-[80px]',
+            width: 'hidden shrink-0 @6xl/list:flex w-[80px]',
             render: (period: FiscalListRow) => <RowText className="tabular-nums">{period.weeks}</RowText>,
           },
         ]
@@ -145,7 +150,7 @@ function useFiscalColumns({
     {
       id: 'status',
       header: tf.columns.status,
-      width: 'w-[190px] gap-1.5',
+      width: 'shrink-0 w-[130px] gap-1.5 @4xl/list:w-[190px]',
       render: (period) => (
         <>
           <PeriodStatusChip period={period} />
@@ -162,7 +167,7 @@ function useFiscalColumns({
           {
             id: 'actions',
             header: tf.columns.actions,
-            width: 'w-[130px] justify-end',
+            width: 'shrink-0 w-[130px] justify-end',
             render: (period: FiscalListRow) => <PeriodStatusActions period={period} onChangeStatus={onChangeStatus} />,
           },
         ]
@@ -268,7 +273,7 @@ export function FiscalCalendarBody({
   return (
     <div>
       {data ? (
-        <div className="space-y-2 p-4 pb-0 sm:px-6">
+        <div className="space-y-2 px-4 py-3">
           <FiscalSummary data={data} weekBased={weekBased} />
         </div>
       ) : null}
@@ -279,6 +284,7 @@ export function FiscalCalendarBody({
         columns={columns}
         leftActionButtons={leftActionButtons}
         actionButtons={actionButtons}
+        wrapToolbar
         filters={filterConfigs}
         applyFilters={(rows, active) => applyPillFilters(rows, active, { type: (row) => row.type, status: periodStanding })}
         searchFields={['name']}
@@ -295,7 +301,7 @@ export function FiscalCalendarBody({
       />
 
       {generated ? (
-        <p className="px-4 py-3 text-sm text-muted-foreground sm:px-6" data-testid="fiscal-generated">
+        <p className="px-4 py-3 text-sm text-muted-foreground" data-testid="fiscal-generated">
           {fill(tf.generatedSummary, { created: generated.created.length, skipped: generated.skipped.length })}
         </p>
       ) : null}
@@ -324,9 +330,9 @@ export function FiscalYearControls({
   const { t } = useI18n();
   const tf = t.weldbooksUs.assets.fiscal;
   return (
-    <>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       <Select value={String(fiscalYear)} onValueChange={(value) => onYearChange(Number(value))}>
-        <SelectTrigger id="fiscal-year" className="h-8 w-32" aria-label={tf.fiscalYear} title={tf.fiscalYearHelp}>
+        <SelectTrigger id="fiscal-year" size="sm" className="w-32" aria-label={tf.fiscalYear} title={tf.fiscalYearHelp}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -349,7 +355,7 @@ export function FiscalYearControls({
           {tf.includeYear}
         </Label>
       </div>
-    </>
+    </div>
   );
 }
 

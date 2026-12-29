@@ -62,6 +62,11 @@
     <string name="weldagent_chat_needs_credits">Pokalbiams reikia kreditų, o jūsų darbo erdvėje jų nebeliko. Papildykite kreditus, kad pradėtumėte pokalbį.</string>
     <string name="weldagent_chat_new_title">Naujas pokalbis</string>
     <string name="weldagent_chat_pick_agent">Kas turėtų atsakyti?</string>
+    <string name="weldagent_chat_report">Pranešti apie šį atsakymą</string>
+    <string name="weldagent_chat_report_message">„WeldSuite“ gauna šį atsakymą ir tai, ką parašysi žemiau. Likusi pokalbio dalis nesiunčiama.</string>
+    <string name="weldagent_chat_report_placeholder">Kas su juo negerai? (neprivaloma)</string>
+    <string name="weldagent_chat_report_send">Siųsti pranešimą</string>
+    <string name="weldagent_chat_report_sent">Ačiū. Peržiūrėsime šį atsakymą.</string>
     <string name="weldagent_chat_title">Pokalbis</string>
     <string name="weldagent_chat_top_up">Peržiūrėti kreditus</string>
     <string name="weldagent_chat_your_agents">Jūsų agentai</string>

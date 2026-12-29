@@ -22,7 +22,7 @@ WeldCall makes phone calls from your browser. You call from a phone number your 
 
 ## Before your first call
 
-WeldCall needs a phone number to call from. A workspace admin gets one in **Settings** → **Phone Numbers**; see [Phone numbers](/weldcall/phone-numbers). Until there is one, WeldCall shows "Connect a phone number first" with a **Configure number** button.
+WeldCall needs a phone number to call from. A workspace admin gets one in **Settings** → **Phone numbers**; see [Phone numbers](/weldcall/phone-numbers). Until there is one, WeldCall shows "Connect a phone number first" with a **Configure number** button.
 
 ---
 
@@ -30,9 +30,10 @@ WeldCall needs a phone number to call from. A workspace admin gets one in **Sett
 
 | Page | What it shows |
 | --- | --- |
-| **New Call** | Start a call, and the call you're on |
+| **New call** | Start a call, and the call you're on |
 | **History** | Every call made from your workspace that you can see |
 | **People** | The people in your CRM who have a phone number, with their call statistics |
+| **Analytics** | How many calls there are, how long they take and how many are missed |
 
 ---
 
@@ -55,6 +56,7 @@ Each phone number also has a monthly price, which is billed with your plan. See 
 | [Make calls](/weldcall/make-calls) | The dialer, calling people from your CRM, and the controls during a call |
 | [Call history](/weldcall/call-history) | Find past calls, filter them and open a call's details |
 | [Phone numbers](/weldcall/phone-numbers) | Get a number, registration with the carrier, calls to your numbers, and managing them |
+| [Analytics](/weldcall/analytics) | Calls, talk time, answered and missed calls |
 
 ---
 

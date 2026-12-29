@@ -118,6 +118,7 @@ function makeEditor({ settings = {}, canEdit = true, access = 'workspace', permi
       closesAt: null,
       responseLimit: null,
       closedMessage: null,
+      pageTitle: null,
       allowedEmbedDomains: [],
       ...settings,
     },
@@ -375,6 +376,15 @@ describe('WeldForms form Settings tab', () => {
       setup({ canEdit: false }, 'responses');
       expect(screen.getByRole('spinbutton')).toBeDisabled();
       expect(screen.getByRole('textbox')).toBeDisabled();
+    });
+
+    it('keeps a page title and clears it to none', () => {
+      setup({ settings: { pageTitle: 'T' } }, 'page');
+      const title = screen.getByLabelText(ts.pageTitle);
+      fireEvent.change(title, { target: { value: 'Talk to Acme' } });
+      expect(patchSettings).toHaveBeenCalledWith({ pageTitle: 'Talk to Acme' });
+      fireEvent.change(title, { target: { value: '' } });
+      expect(patchSettings).toHaveBeenCalledWith({ pageTitle: null });
     });
   });
 

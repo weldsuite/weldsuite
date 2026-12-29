@@ -9,6 +9,8 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+# The app's Analytics overview (ADR EVT-023).
+weldsuite-analytics = { workspace = true }
 weldsuite-ai = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
@@ -41,6 +43,7 @@ weldsuite-schema = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 tower = { workspace = true, features = ["util"] }
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
+weldsuite-testkit = { workspace = true }
 
 [lints]
 workspace = true

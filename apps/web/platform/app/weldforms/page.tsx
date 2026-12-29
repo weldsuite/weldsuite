@@ -76,6 +76,16 @@ function emptyListText(
   return { title: th.emptyTitle, description: aiAvailable ? th.emptyDescription : th.emptyDescriptionNoAi };
 }
 
+/** Shared by the header and the rows; only the name shrinks, or the two stop lining up. A narrow list drops the dates. */
+const COLUMN_WIDTHS = {
+  name: 'min-w-0 flex-1',
+  status: 'w-[136px] shrink-0 @[640px]/list:w-[210px]',
+  responses: 'hidden w-[100px] shrink-0 @[480px]/list:block',
+  lastResponse: 'hidden w-[130px] shrink-0 @[1100px]/list:block',
+  updated: 'hidden w-[130px] shrink-0 @[760px]/list:block',
+  created: 'hidden w-[130px] shrink-0 @[920px]/list:block',
+} as const;
+
 export default function WeldFormsHome() {
   const { t } = useI18n();
   const th = t.weldforms.home;
@@ -148,12 +158,12 @@ export default function WeldFormsHome() {
 
   const headerColumns: HeaderColumn[] = useMemo(
     () => [
-      { id: 'name', header: th.columns.name, width: 'flex-1 min-w-[240px]', sortable: true },
-      { id: 'status', header: th.columns.status, width: 'w-[200px]' },
-      { id: 'responses', header: th.responses, width: 'w-[110px]', sortable: true },
-      { id: 'lastResponse', header: th.lastResponse, width: 'hidden xl:block w-[140px]' },
-      { id: 'updated', header: th.columns.updated, width: 'w-[140px]', sortable: true },
-      { id: 'created', header: th.columns.created, width: 'hidden lg:block w-[140px]', sortable: true },
+      { id: 'name', header: th.columns.name, width: COLUMN_WIDTHS.name, sortable: true },
+      { id: 'status', header: th.columns.status, width: COLUMN_WIDTHS.status },
+      { id: 'responses', header: th.responses, width: COLUMN_WIDTHS.responses, sortable: true },
+      { id: 'lastResponse', header: th.lastResponse, width: COLUMN_WIDTHS.lastResponse },
+      { id: 'updated', header: th.columns.updated, width: COLUMN_WIDTHS.updated, sortable: true },
+      { id: 'created', header: th.columns.created, width: COLUMN_WIDTHS.created, sortable: true },
     ],
     [th],
   );
@@ -168,26 +178,26 @@ export default function WeldFormsHome() {
     return (
       <div key={form.id} className="group relative flex cursor-pointer items-center gap-4 border-b border-gray-200/70 px-4 py-3 hover:bg-gray-50 dark:border-border dark:hover:bg-secondary/50">
         <RowOverlayButton label={title} onClick={() => router.push(`/weldforms/${form.id}/edit`)} />
-        <div className="min-w-[240px] flex-1">
+        <div className={COLUMN_WIDTHS.name}>
           <p className="truncate text-sm font-medium text-gray-900 dark:text-foreground">{title}</p>
         </div>
-        <div className="w-[200px]">
+        <div className={COLUMN_WIDTHS.status}>
           <FormStatusBadge status={form.status} hasUnpublishedChanges={form.hasUnpublishedChanges} />
         </div>
-        <div className="w-[110px]">
+        <div className={COLUMN_WIDTHS.responses}>
           <span className="text-sm tabular-nums">{form.responseCount}</span>
         </div>
-        <div className="hidden w-[140px] xl:block">
+        <div className={COLUMN_WIDTHS.lastResponse}>
           <span className={form.lastResponseAt ? 'text-sm tabular-nums' : 'text-sm text-muted-foreground'}>{form.lastResponseAt ? formatMediumDateNow(form.lastResponseAt) : th.never}</span>
         </div>
-        <div className="w-[140px]">
+        <div className={COLUMN_WIDTHS.updated}>
           <span className="text-sm tabular-nums">{formatMediumDateNow(form.updatedAt)}</span>
         </div>
-        <div className="hidden w-[140px] lg:block">
+        <div className={COLUMN_WIDTHS.created}>
           <span className="text-sm tabular-nums">{formatMediumDateNow(form.createdAt)}</span>
         </div>
         {/* h-7 holds the task row's 53px height on rows without a menu too. */}
-        <div className="relative z-[1] flex h-7 w-[40px] items-center justify-end">
+        <div className="relative z-[1] flex h-7 w-[40px] shrink-0 items-center justify-end">
           {(canCreate || canUpdate || canDelete) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -238,7 +248,7 @@ export default function WeldFormsHome() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* The toolbar's left side is hidden on small screens; the folder picker shows here instead. */}
         <div className="border-b px-3 py-2 md:hidden">{folderMenu}</div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="@container/list min-h-0 flex-1 overflow-y-auto">
           {query.error && !query.data ? (
             <ErrorState message={t.weldforms.loadFailed} onRetry={() => void query.refetch()} retryLabel={t.common.actions.retry} />
           ) : (

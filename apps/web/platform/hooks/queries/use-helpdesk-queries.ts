@@ -5,8 +5,10 @@ import { getTranslations } from '@/lib/i18n';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { Helpdesk } from '@/lib/api/types/apps/helpdesk.types';
 import type { AuditLogEntry } from '@weldsuite/ui/components/audit-timeline';
+import type { ArticleFeedbackCounts, ArticleFeedbackInput } from '@weldsuite/core-api-client/schemas/articles';
 import { asText } from '@weldsuite/text';
 import { isFeatureAvailable } from '@/lib/edition';
+import { fetchAllPages, type CursorPage } from '@/lib/api/cursor-paging';
 
 interface HelpcenterSettingsData {
   id?: string;
@@ -276,26 +278,16 @@ export function useTicket(id: string, enabled = true) {
 // Queries — Articles
 // =============================================================================
 
-export function useArticles(filters?: {
-  search?: string;
-  folderId?: string;
-  status?: string;
-  visibility?: string;
-  /** `'1'`: originals only, not their language versions. */
-  originals?: string;
-  limit?: number;
-  cursor?: string;
-}) {
+/** Every article that passes the filters, page after page: for the article tree, which nests and counts them itself. */
+export function useAllArticles(filters: { search?: string; status?: string; originals?: string } = {}) {
   const { getClient } = useAppApiClient();
   return useQuery({
-    queryKey: helpdeskKeys.articleList(filters),
+    queryKey: [...helpdeskKeys.articleList(filters), 'all'],
     queryFn: async () => {
       const client = await getClient();
-      const query = buildQueryString(filters || {});
-      return client.get<{
-        data: Helpdesk.Article[];
-        pagination: { totalCount: number; hasMore: boolean; cursor: string | null };
-      }>(`/articles${query}`);
+      return fetchAllPages<Helpdesk.Article>((cursor) =>
+        client.get<CursorPage<Helpdesk.Article>>(`/articles${buildQueryString({ ...filters, limit: 100, cursor })}`),
+      );
     },
   });
 }
@@ -681,6 +673,20 @@ export function useUpdateArticle() {
       qc.invalidateQueries({ queryKey: helpdeskKeys.articles() });
       qc.invalidateQueries({ queryKey: helpdeskKeys.articleDetail(variables.id) });
     },
+  });
+}
+
+/** A teammate's "Was this article helpful?" answer: counted on the article, whatever its status. */
+export function useArticleFeedback(id: string) {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (helpful: boolean) => {
+      const client = await getClient();
+      return client.post<{ data: ArticleFeedbackCounts }>(`/articles/${id}/feedback`, { helpful } satisfies ArticleFeedbackInput);
+    },
+    // The article's own page too: its key starts with this one.
+    onSuccess: () => qc.invalidateQueries({ queryKey: helpdeskKeys.articles() }),
   });
 }
 
@@ -1363,6 +1369,58 @@ export function useDeleteAnalyticsReport() {
   });
 }
 
+/** Renames a report. The pages that show its name have the new one when this resolves. */
+export function useUpdateAnalyticsReport() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ reportId, ...data }: { reportId: string; title: string; description: string }) => {
+      const client = await getClient();
+      await client.patch(`/helpdesk-analytics/${reportId}`, data);
+    },
+    onSuccess: (_result, { reportId }) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsReport(reportId) }),
+        qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsReports() }),
+      ]),
+  });
+}
+
+/** Saves where the charts of a report are. The report has the new places when this resolves. */
+export function useUpdateAnalyticsChartLayouts() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      reportId,
+      layouts,
+    }: {
+      reportId: string;
+      layouts: Array<{ chartId: string; layout: AnalyticsChart['layout'] }>;
+    }) => {
+      const client = await getClient();
+      await client.patch(`/helpdesk-analytics/reports/${reportId}/layouts`, { layouts });
+    },
+    onSuccess: (_result, { reportId }) =>
+      qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsCharts(reportId) }),
+  });
+}
+
+export function useDeleteAnalyticsChart() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ chartId }: { reportId: string; chartId: string }) => {
+      const client = await getClient();
+      await client.delete(`/helpdesk-analytics/charts/${chartId}`);
+    },
+    onSuccess: (_result, { reportId }) => {
+      void qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsReports() });
+      return qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsCharts(reportId) });
+    },
+  });
+}
+
 export function useDuplicateAnalyticsReport() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
@@ -2033,7 +2091,7 @@ export function useNewsArticle(id: string, enabled = true) {
 // through the unified client, and api-worker deleted both (commit 44a93606e),
 // so they 404 today. They are now pointed at the live `/articles` +
 // `/article-folders` routes — the same ones this file already wraps as
-// `useArticles` / `useArticle` / `useCreateArticle` / `useHelpdeskFolders`.
+// `useAllArticles` / `useArticle` / `useCreateArticle` / `useHelpdeskFolders`.
 //
 // This block is retained rather than deleted because `app/welddesk/help/*`
 // still imports every hook below; collapsing the duplication means repointing
@@ -2196,19 +2254,6 @@ export interface TicketTypeField {
   conditions?: TicketTypeFieldCondition[];
 }
 
-interface TicketTypeState {
-  key: string;
-  label: string;
-  customerLabel: string;
-}
-
-export interface TicketTypeStateGroup {
-  groupKey: 'submitted' | 'in_progress' | 'waiting_on_customer' | 'resolved';
-  groupLabel: string;
-  customerGroupLabel: string;
-  states: TicketTypeState[];
-}
-
 export interface TicketTypeConfig {
   id: string;
   name: string;
@@ -2217,7 +2262,6 @@ export interface TicketTypeConfig {
   color?: string;
   category?: string;
   fields: TicketTypeField[];
-  states?: TicketTypeStateGroup[];
   defaultPriority?: string;
   defaultAssigneeId?: string;
   defaultDepartmentId?: string;

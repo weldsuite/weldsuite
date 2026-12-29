@@ -10,6 +10,10 @@ const state = vi.hoisted(() => ({
   locale: 'en' as 'en' | 'nl',
 }));
 
+const personal = vi.hoisted(() => ({ isPersonal: false }));
+vi.mock('@/hooks/use-personal-workspace', () => ({
+  usePersonalWorkspace: () => ({ isPersonal: personal.isPersonal, hasMembers: true, hasAi: true }),
+}));
 vi.mock('@/hooks/queries/use-mail-sending-queries', () => ({
   useMailSendingUsage: () => state.query,
 }));
@@ -155,6 +159,16 @@ describe('MailSendingLimitsSettingsPage', () => {
 
     expect(screen.getByText(tl.coldCappedTitle)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: tl.requestWeldReach })).toHaveAttribute('href', '/appstore/weldreach');
+  });
+
+  it('does not point private people at WeldReach, which their plans lack', () => {
+    personal.isPersonal = true;
+    state.query = { data: usage({ coldOutreachCapped: true }), isLoading: false };
+    render(<MailSendingLimitsSettingsPage />);
+    personal.isPersonal = false;
+
+    expect(screen.getByText(tl.coldCappedTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: tl.requestWeldReach })).toBeNull();
   });
 
   it('reads in Dutch', () => {

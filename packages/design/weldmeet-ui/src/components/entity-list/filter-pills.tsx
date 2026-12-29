@@ -8,7 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
-import { Check, Search } from 'lucide-react';
+import { Check, Loader2, Search } from 'lucide-react';
 import {
   FilterAddButton,
   FilterButton,
@@ -19,6 +19,7 @@ import {
   FilterPillLabel,
   FilterPillRemove,
 } from '@weldsuite/ui/components/filter-button';
+import { formatDateOnly } from '@weldsuite/ui/lib/date-only';
 import type { ActiveFilter, FilterConfig } from './types';
 import type { MeetLabels } from '../../labels/meet-labels';
 import { formatLabel } from '../../tools/labels';
@@ -172,11 +173,7 @@ export function FilterPills({
     if (config?.getDisplayValue) return config.getDisplayValue(filter.value);
     if (config?.filterType === 'boolean') return filter.value === 'true' ? l.yes : l.no;
     if (config?.filterType === 'date') {
-      try {
-        return new Date(filter.value).toLocaleDateString(locale);
-      } catch {
-        return filter.value;
-      }
+      return formatDateOnly(filter.value, locale);
     }
     const option = config?.options.find((o) => o.value === filter.value);
     return option?.label || filter.value;
@@ -257,6 +254,11 @@ export function FilterPills({
     setEditingOperatorIndex(null);
     setEditingFilterIndex(null);
     onFiltersChange(filters.filter((_, i) => i !== index));
+  };
+
+  const searchValues = (config: FilterConfig | undefined, query: string) => {
+    setValueSearchQuery(query);
+    config?.onSearchChange?.(query);
   };
 
   // Generic value picker — used by each pill's value popover.
@@ -346,14 +348,15 @@ export function FilterPills({
         );
 
       default: {
-        if (!config?.options || config.options.length === 0) {
+        // Options searched on the server keep their search box when a search finds nothing.
+        if (!config?.options || (config.options.length === 0 && !config.onSearchChange)) {
           return (
             <div className="px-2 py-3 text-sm text-muted-foreground text-center">
               {l.noOptions}
             </div>
           );
         }
-        const filtered = config.searchable
+        const filtered = config.searchable && !config.onSearchChange
           ? config.options.filter((o) =>
               o.label.toLocaleLowerCase(locale).includes(valueSearchQuery.toLocaleLowerCase(locale)),
             )
@@ -367,7 +370,7 @@ export function FilterPills({
                 <input
                   autoFocus
                   value={valueSearchQuery}
-                  onChange={(e) => setValueSearchQuery(e.target.value)}
+                  onChange={(e) => searchValues(config, e.target.value)}
                   placeholder={l.search}
                   className="flex-1 text-[13px] bg-transparent outline-none placeholder:text-muted-foreground"
                 />
@@ -376,7 +379,7 @@ export function FilterPills({
             <div className={config.searchable ? 'max-h-[200px] overflow-y-auto p-1' : ''}>
               {filtered.length === 0 ? (
                 <div className="px-2 py-3 text-xs text-muted-foreground text-center">
-                  {l.noResults}
+                  {config.isSearching ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : l.noResults}
                 </div>
               ) : (
                 filtered.map((option) => (
@@ -384,7 +387,7 @@ export function FilterPills({
                     key={option.value}
                     onClick={() => {
                       onSelect(option.value);
-                      setValueSearchQuery('');
+                      searchValues(config, '');
                     }}
                   >
                     <span>{option.label}</span>
@@ -465,7 +468,7 @@ export function FilterPills({
                 ) {
                   setTextInputValue(filter.value || '');
                 }
-                if (!open) setValueSearchQuery('');
+                if (!open) searchValues(config, '');
               }}
             >
               <PopoverTrigger asChild>

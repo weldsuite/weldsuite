@@ -167,30 +167,34 @@ pub(crate) async fn mark_read(
     user_id: &str,
 ) -> Result<Value, DbErr> {
     let orm = orm(db);
-    let all: Vec<String> = messages::Entity::find()
+    // Only what is unread: opening a channel with a long history must not
+    // read all of it every time.
+    let already_read = Query::select()
+        .column(reads::Column::MessageId)
+        .from(reads::Entity)
+        .and_where(reads::Column::ChannelId.eq(channel_id))
+        .and_where(reads::Column::UserId.eq(user_id))
+        .to_owned();
+    let unread: Vec<String> = messages::Entity::find()
+        .select_only()
+        .column(messages::Column::Id)
+        .filter(messages::Column::ChannelId.eq(channel_id))
+        .filter(messages::Column::DeletedAt.is_null())
+        .filter(messages::Column::Id.not_in_subquery(already_read))
+        .order_by_desc(messages::Column::CreatedAt)
+        .into_tuple()
+        .all(&orm)
+        .await?;
+    let latest: Option<String> = messages::Entity::find()
         .select_only()
         .column(messages::Column::Id)
         .filter(messages::Column::ChannelId.eq(channel_id))
         .filter(messages::Column::DeletedAt.is_null())
         .order_by_desc(messages::Column::CreatedAt)
         .into_tuple()
-        .all(&orm)
+        .one(&orm)
         .await?;
-    let existing: Vec<String> = reads::Entity::find()
-        .select_only()
-        .column(reads::Column::MessageId)
-        .filter(reads::Column::ChannelId.eq(channel_id))
-        .filter(reads::Column::UserId.eq(user_id))
-        .into_tuple()
-        .all(&orm)
-        .await?;
-    let unread: Vec<String> = all
-        .iter()
-        .filter(|id| !existing.contains(id))
-        .cloned()
-        .collect();
     let at = utc_now();
-    let latest = all.first().cloned();
     let previous: Option<Option<PrimitiveDateTime>> = members::Entity::find()
         .select_only()
         .column(members::Column::LastReadAt)

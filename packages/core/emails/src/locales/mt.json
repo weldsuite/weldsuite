@@ -567,7 +567,13 @@
       "campaign_emails": "emails tal-kampanji",
       "sign_requests": "talbiet ta' firma",
       "workflow_runs": "eżekuzzjonijiet ta' flussi tax-xogħol",
-      "form_responses": "risposti tal-formoli"
+      "form_responses": "risposti tal-formoli",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "\"{workspace}\" uża 80% mill-{meter} tiegħu dan ix-xahar",

@@ -4,6 +4,7 @@ import type { DeskAssignmentSettings } from '@/hooks/queries/use-desk-queries';
 import { getTranslations } from '@/lib/i18n';
 import DeskAssignmentSettingsPage from './page';
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => {} }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

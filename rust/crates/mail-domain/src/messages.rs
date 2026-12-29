@@ -459,7 +459,11 @@ pub async fn enrich_sender_contacts(db: &PgPool, rows: &mut [Value]) -> Result<(
             people::Column::LastName,
             people::Column::AvatarUrl,
         ])
-        .filter(people::Column::Email.is_in(senders))
+        // Addresses are stored as they were typed.
+        .filter(sea_orm::ExprTrait::is_in(
+            Expr::expr(Func::lower(Expr::col(people::Column::Email))),
+            senders,
+        ))
         .filter(people::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&conn)

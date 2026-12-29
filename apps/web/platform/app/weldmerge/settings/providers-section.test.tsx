@@ -7,6 +7,7 @@ import type { MergeRepositoryDto } from '@weldsuite/app-api-client/schemas/weldm
 import { ProvidersSection } from './providers-section';
 
 const state = vi.hoisted(() => ({
+  connect: vi.fn(),
   flag: true,
   can: { connections: true, security: true },
   connections: { isLoading: false, isError: false, data: [] as unknown[], refetch: vi.fn() },
@@ -44,8 +45,12 @@ vi.mock('@/hooks/queries/use-weldmerge-sync-queries', () => ({
   useConnectMergeGitlab: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useImportMergeIssues: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
-vi.mock('./use-provider-connect', () => ({ useProviderConnect: () => ({ connect: vi.fn() }) }));
-vi.mock('./provider-card', () => ({ ProviderCard: () => null }));
+vi.mock('./use-provider-connect', () => ({ useProviderConnect: () => ({ connect: state.connect }) }));
+vi.mock('./provider-card', () => ({
+  ProviderCard: ({ provider, onConnect }: { provider: string; onConnect: (provider: string) => void }) => (
+    <button type="button" onClick={() => onConnect(provider)}>{`connect ${provider}`}</button>
+  ),
+}));
 vi.mock('./add-repositories-dialog', () => ({ AddRepositoriesDialog: () => null }));
 vi.mock('../components/gitlab-token-dialog', () => ({ GitlabTokenDialog: () => null }));
 
@@ -83,6 +88,7 @@ const openRowActions = async (user: ReturnType<typeof userEvent.setup>, row: str
 };
 
 beforeEach(() => {
+  state.connect.mockReset().mockResolvedValue(undefined);
   state.flag = true;
   state.can = { connections: true, security: true };
   state.connections = { isLoading: false, isError: false, data: [], refetch: vi.fn() };
@@ -97,6 +103,21 @@ beforeEach(() => {
   state.toast.success.mockClear();
   state.toast.error.mockClear();
   state.toast.message.mockClear();
+});
+
+describe('ProvidersSection connect', () => {
+  it('adopts the first GitHub installation, and goes to GitHub for another organisation', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ProvidersSection installed={false} />);
+    await user.click(screen.getByRole('button', { name: 'connect github' }));
+    expect(state.connect).toHaveBeenLastCalledWith('github', { reconnect: false });
+    unmount();
+
+    state.connections.data = [{ id: 'mcn_1', provider: 'github', status: 'active', accountLogin: 'acme' }];
+    render(<ProvidersSection installed={false} />);
+    await user.click(screen.getByRole('button', { name: 'connect github' }));
+    expect(state.connect).toHaveBeenLastCalledWith('github', { reconnect: true });
+  });
 });
 
 describe('ProvidersSection repository security', () => {

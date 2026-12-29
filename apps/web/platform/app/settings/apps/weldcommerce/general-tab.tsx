@@ -9,7 +9,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -22,6 +22,7 @@ import {
   useUpdateCommerceSettings,
   type CommerceSettings,
 } from '@/hooks/queries/use-commerce-orders-queries';
+import { CurrencySelect } from '@/components/currency-select';
 import { getTranslations } from '@/lib/i18n';
 import { apiErrorInfo } from '@/app/weldcommerce/lib/orders';
 import { errorMessage, fill } from '@/app/weldcommerce/lib/text';
@@ -104,7 +105,7 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
         <form onSubmit={save} noValidate className="max-w-2xl space-y-10">
           <fieldset disabled={!canUpdate} className="space-y-10 border-0 p-0">
             <SettingsSection title={t.sectionNumbering} description={t.sectionNumberingDescription}>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid items-start gap-4 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="orderNumberPrefix"
@@ -151,14 +152,7 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
                   <FormItem className="sm:max-w-xs">
                     <FormLabel>{t.currency}</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        onChange={(event) => field.onChange(event.target.value.toUpperCase())}
-                        maxLength={3}
-                        autoComplete="off"
-                        spellCheck={false}
-                        className="uppercase"
-                      />
+                      <CurrencySelect {...field} />
                     </FormControl>
                     <FormDescription>{t.currencyHint}</FormDescription>
                     <FormMessage />
@@ -171,7 +165,7 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
       </Form>
 
       {canUpdate && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           dirty={hasChanges}
           saving={update.isPending}
           onSave={() => void save()}

@@ -38,6 +38,7 @@ use weldsuite_catalogs::entity_events::{
     BANK_CONNECTION_CREATED, BANK_CONNECTION_DELETED, BANK_CONNECTION_SYNCED,
     BANK_CONNECTION_UPDATED,
 };
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::orm;
 use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Format, Issues, Presence, Text};
@@ -296,6 +297,7 @@ async fn link_session(
     caller: Caller,
     State(state): State<BooksState>,
     step_up: StepUpGuard,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -307,8 +309,12 @@ async fn link_session(
         Ok(None) => return ApiError::internal().into_response(),
         Err(refusal) => return refusal.respond(""),
     };
+    if input.mode == "create"
+        && let Err(refused) = room.for_one_more(Count::BankFeeds).await
+    {
+        return refused.into_response();
+    }
     let result = async {
-        // Billing is off here: a new connection is never above the plan.
         let session = feeds::create_link_session(
             &feed_context(&caller, &state),
             LinkSessionArgs {

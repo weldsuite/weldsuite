@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 import { CommerceStoreMenusSkeleton } from '@/app/weldcommerce/skeletons';
 import { useDeleteStoreMenu, useSaveStoreMenu, useStoreMenus, type OnlineStoreSite, type StoreMenu } from '@/hooks/queries/use-online-store-queries';
 import { getTranslations } from '@/lib/i18n';
@@ -111,11 +112,25 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
   const [selected, setSelected] = useState<string>('main');
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<StoreMenu | null>(null);
+  const [dirty, setDirty] = useState(false);
+  // What waits for "leave without saving?": another menu, or a new one.
+  const [leavingTo, setLeavingTo] = useState<{ handle: string } | 'new' | null>(null);
   const rows = menus.data?.data ?? [];
   const menu = rows.find((candidate) => candidate.handle === selected) ?? rows[0];
 
   if (menus.isPending) return <CommerceStoreMenusSkeleton />;
   if (menus.isError) return <ErrorState message={t.loadFailed} onRetry={() => void menus.refetch()} />;
+
+  const go = (target: { handle: string } | 'new') => {
+    if (target === 'new') setCreating(true);
+    else setSelected(target.handle);
+  };
+  /** Opens another menu, or the dialog for a new one; first asks when the open one has unsaved changes. */
+  const leaveFor = (target: { handle: string } | 'new') => {
+    if (target !== 'new' && target.handle === menu?.handle) return;
+    if (dirty) setLeavingTo(target);
+    else go(target);
+  };
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -131,7 +146,7 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
   };
 
   return (
-    <div className="grid gap-6 md:grid-cols-[14rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
       <nav aria-label={t.list} className="space-y-2">
         <ul className="space-y-1">
           {rows.map((candidate) => (
@@ -139,7 +154,7 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
               <button
                 type="button"
                 aria-current={candidate.handle === menu?.handle ? 'true' : undefined}
-                onClick={() => setSelected(candidate.handle)}
+                onClick={() => leaveFor(candidate)}
                 className={cn(
                   'w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
                   candidate.handle === menu?.handle && 'bg-accent font-medium',
@@ -152,7 +167,7 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
           ))}
         </ul>
         {permissions.canUpdate && (
-          <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => setCreating(true)}>
+          <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => leaveFor('new')}>
             <Plus className="size-4" aria-hidden="true" />
             {t.new}
           </Button>
@@ -163,7 +178,7 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
           <>
             {permissions.canUpdate ? (
               // A fresh form per menu, and after each save of it.
-              <MenuEditor key={`${menu.handle}:${menu.updatedAt ?? ''}`} siteId={site.id} menu={menu} />
+              <MenuEditor key={`${menu.handle}:${menu.updatedAt ?? ''}`} siteId={site.id} menu={menu} onDirtyChange={setDirty} />
             ) : (
               <p className="text-sm text-muted-foreground">{getTranslations('commerce').onlineStore.editor.readOnly}</p>
             )}
@@ -190,6 +205,22 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
           }}
         />
       )}
+      <UnsavedChangesGuard dirty={dirty} />
+      <ConfirmDialog
+        open={leavingTo !== null}
+        onOpenChange={(open) => {
+          if (!open) setLeavingTo(null);
+        }}
+        title={common.unsavedChanges.title}
+        description={common.unsavedChanges.description}
+        variant="destructive"
+        confirmLabel={common.unsavedChanges.leave}
+        cancelLabel={common.unsavedChanges.stay}
+        onConfirm={() => {
+          if (leavingTo) go(leavingTo);
+          setLeavingTo(null);
+        }}
+      />
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => {

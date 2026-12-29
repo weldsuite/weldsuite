@@ -149,6 +149,23 @@ describe('visibleCommands', () => {
     expect(settingsCommands(en, new Set(['social'])).map((command) => command.href)).toContain('/settings/apps/social');
   });
 
+  it('finds only their own settings pages for private people', () => {
+    const codes = new Set(['weldmail']);
+    const company = settingsCommands(en, codes, { canManageObjects: true }).map((command) => command.href);
+    const family = settingsCommands(en, codes, {
+      canManageObjects: true,
+      personal: { isPersonal: true, hasMembers: true, hasAi: true },
+    });
+    const hrefs = family.map((command) => command.href);
+    expect(company).toEqual(expect.arrayContaining(['/settings/roles', '/settings/api-keys', '/settings/custom-objects']));
+    expect(hrefs).toEqual(expect.arrayContaining(['/settings/team', '/settings/billing', '/settings/export', '/settings/apps/weldmail']));
+    for (const href of ['/settings/roles', '/settings/sso', '/settings/api-keys', '/settings/webhooks', '/settings/custom-objects', '/settings/integrations', '/settings/activity']) {
+      expect(hrefs).not.toContain(href);
+    }
+    expect(titles(family)).toContain('Workspace details');
+    expect(titles(family)).not.toContain('Business Settings');
+  });
+
   it('requires every word in the query to match', () => {
     const commands = settingsCommands(en, new Set());
     expect(visibleCommands(commands, 'team members').some((command) => command.href === '/settings/team')).toBe(true);

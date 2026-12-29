@@ -159,6 +159,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- /* The server's own Service, as the worker reaches it: the recorded greetings it fetches are at this address. */}}
 - name: CALL_SERVER_URL
   value: {{ printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port | quote }}
+{{- if (.Values.config.telephony | default dict).voiceAgents }}
+- name: CALL_VOICE_AGENT_ENABLED
+  value: "true"
+{{- end }}
 {{- end }}
 {{- with (.Values.config.telephony | default dict).didww }}
 {{- with .callbackBaseUrl }}
@@ -176,6 +180,18 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- with .authUrl }}
 - name: DIDWW_AUTH_URL
   value: {{ . | toString | quote }}
+{{- end }}
+{{- with (.sms | default dict).sender }}
+- name: DIDWW_SMS_SENDER
+  value: {{ . | toString | quote }}
+{{- end }}
+{{- with (.sms | default dict).freeCodesPerDay }}
+- name: FREE_PHONE_CODES_PER_DAY
+  value: {{ int . | quote }}
+{{- end }}
+{{- if .freeWithoutPhone }}
+- name: FREE_WITHOUT_PHONE
+  value: "true"
 {{- end }}
 {{- end }}
 {{- with .Values.config.auth }}
@@ -339,6 +355,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- include "weldsuite.panelDomainsEnv" . }}
 {{- include "weldsuite.storefrontEnv" . }}
 {{- include "weldsuite.formsDomainsEnv" . }}
+{{- include "weldsuite.domainForwardingEnv" . }}
 {{- with .Values.config.jobs }}
 {{- $ingressUrl := include "weldsuite.restate.ingressUrl" $ }}
 {{- $adminUrl := include "weldsuite.restate.adminUrl" $ }}
@@ -374,6 +391,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- with .Values.config.mail.personalAddressDomain }}
 - name: WELDMAIL_PERSONAL_DOMAIN
   value: {{ . | quote }}
+{{- end }}
+{{- with .Values.config.mail.personalAddressesPerDay }}
+- name: WELDMAIL_PERSONAL_PER_DAY
+  value: {{ int . | quote }}
 {{- end }}
 {{- with .Values.config.mail.dmarcReportsAddress }}
 - name: MAIL_DMARC_REPORTS_ADDRESS
@@ -450,6 +471,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- fail "config.billing.metersEnforce must be true, false or a comma-separated list of meter keys" }}
 {{- end }}
 - name: METERS_ENFORCE
+  value: {{ . | toString | quote }}
+{{- end }}
+{{- with .countsEnforce }}
+{{- if not (regexMatch "^(true|false|[a-z_]+(,[a-z_]+)*)$" (toString .)) }}
+{{- fail "config.billing.countsEnforce must be true, false or a comma-separated list of count keys" }}
+{{- end }}
+- name: COUNTS_ENFORCE
   value: {{ . | toString | quote }}
 {{- end }}
 {{- if not (kindIs "bool" (.unusedFreeDeletion | default false)) }}
@@ -597,6 +625,11 @@ exists, and needs only the databases.
 - name: BOUND_LINK_KEY
   valueFrom:
     {{- include "weldsuite.secretKeyRef" (dict "root" . "key" "BOUND_LINK_KEY" "optional" true) | nindent 4 }}
+{{- end }}
+{{- /* WeldReach's link domain: with it, cold emails carry an unsubscribe link and the one-click header. */}}
+{{- with .Values.reach.linkDomain }}
+- name: REACH_LINK_DOMAIN
+  value: {{ . | quote }}
 {{- end }}
 {{- end }}
 
@@ -864,7 +897,18 @@ names of any kind: the custom-domains Role, RoleBinding and admission policy
 (templates/custom-domains.yaml) and the service-account token.
 */}}
 {{- define "weldsuite.customDomains.enabled" -}}
-{{- if or (eq (include "weldsuite.panelDomains.enabled" .) "true") (eq (include "weldsuite.storefrontDomains.enabled" .) "true") (eq (include "weldsuite.formsDomains.enabled" .) "true") }}true{{ end }}
+{{- if or (eq (include "weldsuite.panelDomains.enabled" .) "true") (eq (include "weldsuite.storefrontDomains.enabled" .) "true") (eq (include "weldsuite.formsDomains.enabled" .) "true") (eq (include "weldsuite.domainForwarding.enabled" .) "true") }}true{{ end }}
+{{- end }}
+
+{{- /*
+WeldHost's domain forwarding (config.host.forwarding): "true" when it is on
+with the ingress load balancer's addresses (templates/service.yaml fails
+without them).
+*/}}
+{{- define "weldsuite.domainForwarding.enabled" -}}
+{{- with .Values.config.host.forwarding }}
+{{- if and .enabled .addresses }}true{{ end }}
+{{- end }}
 {{- end }}
 
 {{- /*
@@ -886,7 +930,8 @@ issuerKind, admissionPolicy }: the component label the server's objects of
 that kind carry (keep in step with the profiles in Rust: LABELS in
 rust/modules/panel/src/monitor/cert_manager.rs, the storefront Profile in
 rust/bins/weldsuite/src/storefront.rs, the forms Profile in
-rust/bins/weldsuite/src/forms_domains.rs), and their issuer.
+rust/bins/weldsuite/src/forms_domains.rs, the forwards' Profile in
+rust/bins/weldsuite/src/domain_forwards.rs), and their issuer.
 */}}
 {{- define "weldsuite.customDomains.profiles" -}}
 {{- $profiles := list }}
@@ -903,6 +948,11 @@ rust/bins/weldsuite/src/forms_domains.rs), and their issuer.
 {{- if eq (include "weldsuite.formsDomains.enabled" .) "true" }}
 {{- with .Values.formsPortal.customDomains }}
 {{- $profiles = append $profiles (dict "component" "forms-domain" "issuer" .issuerRef.name "issuerKind" .issuerRef.kind "admissionPolicy" (.admissionPolicy | default dict).enabled) }}
+{{- end }}
+{{- end }}
+{{- if eq (include "weldsuite.domainForwarding.enabled" .) "true" }}
+{{- with .Values.config.host.forwarding }}
+{{- $profiles = append $profiles (dict "component" "domain-forward" "issuer" .issuerRef.name "issuerKind" .issuerRef.kind "admissionPolicy" (.admissionPolicy | default dict).enabled) }}
 {{- end }}
 {{- end }}
 {{- toJson $profiles }}
@@ -1007,6 +1057,42 @@ to the forms portal's Service.
   value: {{ .issuerRef.kind | quote }}
 {{- with .dnsResolver }}
 - name: FORMS_DNS_RESOLVER
+  value: {{ . | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- /*
+config.host.forwarding as the FORWARD_* settings every pod running the binary
+reads (rust/bins/weldsuite/src/domain_forwards.rs): the server's routes and
+the domain-forwards job both check hosts. The redirect service's own address
+(FORWARD_LISTEN) is the server's alone (templates/deployment.yaml).
+*/}}
+{{- define "weldsuite.domainForwardingEnv" -}}
+{{- if eq (include "weldsuite.domainForwarding.enabled" .) "true" }}
+{{- with .Values.config.host.forwarding }}
+- name: FORWARD_DOMAINS
+  value: "cert-manager"
+- name: FORWARD_ADDRESSES
+  value: {{ join "," .addresses | quote }}
+- name: FORWARD_DOMAINS_NAMESPACE
+  value: {{ $.Release.Namespace | quote }}
+- name: FORWARD_DOMAINS_SERVICE
+  value: {{ include "weldsuite.fullname" $ | quote }}
+{{- /* The redirect service's listener, never the platform's port (templates/service.yaml). */}}
+- name: FORWARD_DOMAINS_SERVICE_PORT
+  value: "forward"
+{{- with (.ingressClassName | default $.Values.ingress.className) }}
+- name: FORWARD_DOMAINS_INGRESS_CLASS
+  value: {{ . | quote }}
+{{- end }}
+- name: FORWARD_DOMAINS_ISSUER
+  value: {{ .issuerRef.name | quote }}
+- name: FORWARD_DOMAINS_ISSUER_KIND
+  value: {{ .issuerRef.kind | quote }}
+{{- with .dnsResolver }}
+- name: FORWARD_DNS_RESOLVER
   value: {{ . | quote }}
 {{- end }}
 {{- end }}

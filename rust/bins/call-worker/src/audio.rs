@@ -137,6 +137,24 @@ pub(crate) fn decode_wav(bytes: &[u8]) -> Result<Pcm, AudioError> {
     Ok(resample_linear(&samples, spec.sample_rate, OUTPUT_RATE).into())
 }
 
+/// A mono 16-bit WAV of `samples` at `rate`.
+pub(crate) fn encode_wav(samples: &[i16], rate: u32) -> Result<Vec<u8>, AudioError> {
+    let spec = hound::WavSpec {
+        channels: 1,
+        sample_rate: rate,
+        bits_per_sample: 16,
+        sample_format: hound::SampleFormat::Int,
+    };
+    let failed = |e: hound::Error| AudioError::Wav(e.to_string());
+    let mut cursor = Cursor::new(Vec::with_capacity(44 + samples.len() * 2));
+    let mut writer = hound::WavWriter::new(&mut cursor, spec).map_err(failed)?;
+    for sample in samples {
+        writer.write_sample(*sample).map_err(failed)?;
+    }
+    writer.finalize().map_err(failed)?;
+    Ok(cursor.into_inner())
+}
+
 /// Linear interpolation from `from` Hz to `to` Hz.
 pub(crate) fn resample_linear(input: &[i16], from: u32, to: u32) -> Vec<i16> {
     if from == to || input.is_empty() {

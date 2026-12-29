@@ -47,6 +47,8 @@ delete from time_entries where user_id = 'user_openapi_contract_flow';
 delete from active_timers where user_id = 'user_openapi_contract_flow';
 delete from tasks where project_id in ('proj_contract_flow', 'proj_contract_flow_old');
 delete from project_members where project_id in ('proj_contract_flow', 'proj_contract_flow_old');
+delete from sprints where project_id = 'proj_contract_flow';
+delete from project_pipeline_stages where project_id = 'proj_contract_flow';
 delete from project_labels where name like 'Contract flow %';
 delete from workspace_members where id = 'wm_contract_flow';
 delete from projects where id in ('proj_contract_flow', 'proj_contract_flow_old');
@@ -63,6 +65,13 @@ values
      '2026-11-01', '2026-12-31', true, now(), now()),
     ('proj_contract_flow_old', 'Contract flow archive', null, null, 'On Hold', null,
      null, null, true, now() - interval '1 day', now() - interval '1 day');
+update projects set settings = '{"delivery": {"approach": "scrum", "sprintLengthDays": 14,
+    "itemTypes": {"naming": "pbi", "featureLevel": false, "enabled": ["epic", "story", "bug", "task"]},
+    "wipLimits": {}, "definitionOfDone": []}}'::jsonb where id = 'proj_contract_flow';
+insert into sprints (id, project_id, name, goal, status, start_date, end_date) values
+    ('spr_contract_flow', 'proj_contract_flow', 'Sprint 1', 'Ship the homepage', 'active',
+     '2026-11-30', '2026-12-13'),
+    ('spr_contract_flow_next', 'proj_contract_flow', 'Sprint 2', null, 'planned', null, null);
 insert into workspace_members (id, user_id, email, name, role, status, member_type) values
     ('wm_contract_flow', 'user_openapi_contract_flow', 'flo@example.test', 'Flo Contract',
      'MEMBER', 'ACTIVE', 'INTERNAL');
@@ -83,6 +92,10 @@ values
      990002, 'done', 'low', null, null, null, null, null, null),
     ('task_contract_flow_c', 'proj_contract_flow', 'task_contract_flow_a', 'Pick the photos', null,
      990003, 'todo', 'medium', 'user_openapi_contract_flow', null, null, null, null, null);
+insert into tasks (id, project_id, title, number, status, priority, type) values
+    ('task_contract_flow_e', 'proj_contract_flow', 'The new website', 990004, 'todo', 'medium', 'epic');
+update tasks set type = 'story', story_points = 5, epic_id = 'task_contract_flow_e',
+    sprint_id = 'spr_contract_flow' where id = 'task_contract_flow_a';
 insert into time_entries (id, project_id, task_id, user_id, date, duration, description) values
     ('time_contract_flow_a', 'proj_contract_flow', 'task_contract_flow_a',
      'user_openapi_contract_flow', '2026-11-30', 90, 'Wireframes'),
@@ -342,6 +355,86 @@ async fn weldflow_answers_what_the_native_apps_read() {
         )
         .await;
     assert_eq!(ids(&done), ["task_contract_flow_b"], "{done}");
+
+    // The active sprint's board: how the project delivers, its sprint, the
+    // columns, the sprint's items with their epic, and an item moved to
+    // another column, which gives it that column's status.
+    assert_eq!(
+        project["data"]["settings"]["delivery"]["approach"], "scrum",
+        "{project}"
+    );
+    let sprints = contract
+        .success(
+            &app,
+            "listSprints",
+            &[],
+            &[("projectId", PROJECT), ("status", "active"), ("limit", "1")],
+            None,
+        )
+        .await;
+    assert_eq!(ids(&sprints), ["spr_contract_flow"], "{sprints}");
+    contract
+        .success(&app, "listSprints", &[], &[("projectId", PROJECT)], None)
+        .await;
+    let stages = contract
+        .success(
+            &app,
+            "listProjectStages",
+            &[],
+            &[("projectId", PROJECT)],
+            None,
+        )
+        .await;
+    let review = stages["data"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|stage| stage["systemStatus"] == "review")
+        .and_then(|stage| stage["id"].as_str())
+        .unwrap_or_else(|| panic!("no review stage: {stages}"))
+        .to_owned();
+    let epics = contract
+        .success(&app, "listEpics", &[], &[("projectId", PROJECT)], None)
+        .await;
+    assert_eq!(epics["data"][0]["points"], 5, "{epics}");
+    contract
+        .success(
+            &app,
+            "updateTask",
+            &[("id", PARENT)],
+            &[],
+            Some(&json!({ "stageId": review })),
+        )
+        .await;
+    let board = contract
+        .success(
+            &app,
+            "listProjectTasks",
+            &[],
+            &[
+                ("projectId", PROJECT),
+                ("sprintId", "spr_contract_flow"),
+                ("pageSize", "200"),
+                ("limit", "200"),
+            ],
+            None,
+        )
+        .await;
+    assert_eq!(ids(&board), [PARENT], "{board}");
+    let item = &board["data"][0];
+    assert_eq!(item["status"], "review", "{item}");
+    assert_eq!(item["stageId"], review.as_str(), "{item}");
+    assert_eq!(item["storyPoints"], 5, "{item}");
+    assert_eq!(item["epicId"], "task_contract_flow_e", "{item}");
+    contract
+        .success(
+            &app,
+            "updateTaskStatus",
+            &[("id", PARENT)],
+            &[],
+            Some(&json!({ "status": "in_progress" })),
+        )
+        .await;
 
     // My tasks: open ones a page at a time, overdue, a search, a status.
     let mine = contract
@@ -621,6 +714,9 @@ async fn weldflow_answers_what_the_native_apps_read() {
         "listProjects",
         "getProject",
         "listProjectTasks",
+        "listEpics",
+        "listSprints",
+        "listProjectStages",
         "listMyTasks",
         "getTask",
         "listSubtasks",

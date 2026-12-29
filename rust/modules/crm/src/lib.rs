@@ -30,6 +30,9 @@ mod record_chat;
 mod schema;
 mod sequences;
 mod settings;
+mod signal_events;
+mod signal_sweep;
+mod signals;
 
 use std::sync::Arc;
 
@@ -91,6 +94,8 @@ pub struct CrmState {
 
 pub use record_chat::ServiceBinding;
 pub use sequences::{JobsSequenceRuns, RequestSequenceRuns, RunStart, SequenceRuns};
+pub use signal_events::{CRM_SIGNALS_TOPICS, CrmSignalsSubscriber};
+pub use signal_sweep::{SignalSweepTick, SweepTenants, run_signal_sweep};
 pub use weldsuite_company_lookup::CompanyLookup;
 pub use weldsuite_crm_domain::sequence_run::{
     EXECUTE_SEQUENCE_JOB, ExecuteSequenceJob, SEQUENCE_RESUME_EVENT, TenantDatabases,
@@ -107,6 +112,9 @@ where
     Q: PermissionQueries + 'static,
 {
     let need = |key: &'static str| gate.require([key]);
+    // A signal is about a company, a person or both.
+    let see_records = || gate.require([keys::COMPANIES_READ, keys::PEOPLE_READ]);
+    let change_records = || gate.require([keys::COMPANIES_UPDATE, keys::PEOPLE_UPDATE]);
     Router::new()
         // Activities
         .route(
@@ -272,7 +280,7 @@ where
             "/customer-sequences/{customerId}",
             get(sequences::customer_sequences).route_layer(need(keys::CONTACTS_READ)),
         )
-        // CRM settings (Rust only: auto-add)
+        // CRM settings (Rust only: auto-add, the Inbox's kinds)
         .route(
             "/crm-settings",
             get(settings::read).route_layer(need(keys::PEOPLE_READ)),
@@ -280,6 +288,35 @@ where
         .route(
             "/crm-settings",
             put(settings::update).route_layer(need(keys::SETTINGS_MANAGE)),
+        )
+        // The Inbox's signals (Rust only)
+        .route(
+            "/crm-signals",
+            get(signals::list).route_layer(see_records()),
+        )
+        .route(
+            "/crm-signals/count",
+            get(signals::count).route_layer(see_records()),
+        )
+        .route(
+            "/crm-signals/{id}/act",
+            post(signals::act).route_layer(change_records()),
+        )
+        .route(
+            "/crm-signals/{id}/dismiss",
+            post(signals::dismiss).route_layer(change_records()),
+        )
+        .route(
+            "/crm-signals/{id}/snooze",
+            post(signals::snooze).route_layer(change_records()),
+        )
+        .route(
+            "/crm-signals/{id}/mute",
+            post(signals::mute).route_layer(change_records()),
+        )
+        .route(
+            "/crm-signals/{id}/reopen",
+            post(signals::reopen).route_layer(change_records()),
         )
         // Customer statuses
         .route(
@@ -353,6 +390,10 @@ where
         .route(
             "/lists/{id}",
             delete(lists::remove).route_layer(need(keys::COMPANIES_DELETE)),
+        )
+        .route(
+            "/lists/{id}/records",
+            get(lists::live_records).route_layer(need(keys::COMPANIES_READ)),
         )
         .route(
             "/lists/{id}/members",

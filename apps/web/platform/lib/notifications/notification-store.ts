@@ -19,6 +19,8 @@ interface NotificationState {
 
   // Loading states
   isLoading: boolean;
+  /** The last load failed. */
+  loadFailed: boolean;
   hasMore: boolean;
 
   // Actions
@@ -38,6 +40,7 @@ interface NotificationState {
   ) => void;
   setWorkspace: (workspaceId: string) => void;
   setLoading: (loading: boolean) => void;
+  setLoadFailed: (failed: boolean) => void;
   setHasMore: (hasMore: boolean) => void;
   clearNotifications: () => void;
   reset: () => void;
@@ -51,6 +54,7 @@ export const useNotificationStore = create<NotificationState>()(
       unreadCount: 0,
       workspaceId: null,
       isLoading: false,
+      loadFailed: false,
       hasMore: true,
 
       // Add a new notification (from real-time)
@@ -158,6 +162,8 @@ export const useNotificationStore = create<NotificationState>()(
       // Set loading state
       setLoading: (loading) => set({ isLoading: loading }),
 
+      setLoadFailed: (failed) => set({ loadFailed: failed }),
+
       // Set hasMore for pagination
       setHasMore: (hasMore) => set({ hasMore }),
 
@@ -176,6 +182,7 @@ export const useNotificationStore = create<NotificationState>()(
           unreadCount: 0,
           workspaceId: null,
           isLoading: false,
+          loadFailed: false,
           hasMore: true,
         }),
     }),

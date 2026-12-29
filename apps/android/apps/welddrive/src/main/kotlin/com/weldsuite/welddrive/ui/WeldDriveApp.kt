@@ -1,5 +1,6 @@
 package com.weldsuite.welddrive.ui
 
+import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,7 @@ import org.weldsuite.ui.Toaster
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
+import org.weldsuite.ui.platformPagesWork
 import org.weldsuite.ui.tagged
 
 /** A tab is a graph of its own, so each one keeps the folder it was left in. */
@@ -65,7 +67,6 @@ private enum class Tab(
     val root: String,
     val source: DriveSource,
     @StringRes val label: Int,
-    @StringRes val title: Int,
     @DrawableRes val icon: Int,
     val empty: EmptyText,
 ) {
@@ -73,14 +74,12 @@ private enum class Tab(
         "files",
         DriveSource.Folder(null),
         R.string.welddrive_tabs_files,
-        R.string.welddrive_browser_my_drive,
         R.drawable.lucide_folder,
         EmptyText(R.drawable.lucide_folder_open, R.string.welddrive_browser_empty, R.string.welddrive_browser_empty_description),
     ),
     Recent(
         "recent",
         DriveSource.Recent,
-        R.string.welddrive_tabs_recent,
         R.string.welddrive_tabs_recent,
         R.drawable.lucide_clock,
         EmptyText(R.drawable.lucide_clock, R.string.welddrive_browser_no_recent, R.string.welddrive_browser_no_recent_description),
@@ -89,7 +88,6 @@ private enum class Tab(
         "starred",
         DriveSource.Starred,
         R.string.welddrive_tabs_starred,
-        R.string.welddrive_tabs_starred,
         R.drawable.lucide_star,
         EmptyText(R.drawable.lucide_star, R.string.welddrive_browser_no_starred, R.string.welddrive_browser_no_starred_description),
     ),
@@ -97,7 +95,6 @@ private enum class Tab(
         "shared",
         DriveSource.Shared,
         R.string.welddrive_tabs_shared,
-        R.string.welddrive_browser_shared_with_me,
         R.drawable.lucide_users,
         EmptyText(R.drawable.lucide_users, R.string.welddrive_browser_nothing_shared, R.string.welddrive_browser_nothing_shared_description),
     );
@@ -185,13 +182,14 @@ private fun DriveNavigation(application: WeldDriveApplication, session: SessionS
         NavHost(nav, startDestination = Tab.Files.graph, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             Tab.entries.forEach { tab ->
                 navigation(startDestination = tab.root, route = tab.graph) {
-                    composable(tab.root) { TabScreen(drive, tab.source, tab.title, tab.empty) }
+                    composable(tab.root) { TabScreen(drive, tab.source, tab.empty) }
                     composable("${tab.root}/folder/{id}") { FolderScreen(drive, it.arguments?.getString("id").orEmpty()) }
                 }
             }
             composable("search") { SearchScreen(drive) }
             composable("trash") { TrashScreen(drive) }
             composable("settings") { SettingsScreen(drive, application.appearance, onSwitchWorkspace) }
+            composable("page/{path}") { EditorScreen(drive, it.arguments?.getString("path").orEmpty()) }
             composable("file/{id}") { PreviewScreen(drive, it.arguments?.getString("id").orEmpty()) }
             listOf("file" to false, "folder" to true).forEach { (kind, isFolder) ->
                 composable("details/$kind/{id}") { DetailsScreen(drive, isFolder, it.arguments?.getString("id").orEmpty()) }
@@ -205,13 +203,18 @@ private fun DriveNavigation(application: WeldDriveApplication, session: SessionS
 private fun navigator(nav: NavHostController): DriveNavigator {
     fun kind(item: DriveItem) = if (item is DriveFolder) "folder" else "file"
     fun go(route: String) = nav.navigate(route) { launchSingleTop = true }
+    // The tab the person is in; from the search, Files.
+    fun tab() = Tab.entries.firstOrNull { tab -> nav.currentDestination?.hierarchy?.any { it.route == tab.graph } == true } ?: Tab.Files
     return DriveNavigator(
-        folder = { id ->
-            // In the tab the person is in; from the search, in Files.
-            val tab = Tab.entries.firstOrNull { tab -> nav.currentDestination?.hierarchy?.any { it.route == tab.graph } == true } ?: Tab.Files
-            nav.navigate("${tab.root}/folder/$id")
+        folder = { id -> nav.navigate("${tab().root}/folder/$id") },
+        myDrive = {
+            if (tab() != Tab.Files) {
+                show(nav, Tab.Files)
+                nav.popBackStack(Tab.Files.root, inclusive = false)
+            }
         },
         file = { go("file/$it") },
+        page = { go("page/${Uri.encode(it)}") },
         details = { go("details/${kind(it)}/${it.id}") },
         share = { go("share/${kind(it)}/${it.id}") },
         search = { go("search") },
@@ -231,7 +234,7 @@ private fun follow(drive: Drive, nav: NavHostController, route: DriveRoute) {
     when (route) {
         is DriveRoute.File -> drive.go.file(route.id)
         is DriveRoute.Folder -> drive.go.folder(route.id)
-        is DriveRoute.Web -> drive.openWeb(route.path)
+        is DriveRoute.Web -> if (platformPagesWork()) drive.go.page(route.path) else drive.openWeb(route.path)
         DriveRoute.Shared -> show(nav, Tab.Shared)
     }
 }

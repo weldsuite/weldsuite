@@ -24,6 +24,7 @@ import {
   type BrFiscalView,
 } from '@/lib/weldbooks/br-contact';
 import { useI18n } from '@/lib/i18n/provider';
+import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { BrContactSection } from './br-contact-section';
 import type { ContactPrefill } from './contact-prefill';
 import {
@@ -341,7 +342,8 @@ interface ContactFormProps {
   /** A new contact starts from these (what the quick add dialog had typed). */
   prefill?: ContactPrefill;
   isPending: boolean;
-  onSubmit: (payload: ContactPayload) => void | Promise<void>;
+  /** `allowLeave` is called before leaving the page for the saved contact, so nothing asks about unsaved work. */
+  onSubmit: (payload: ContactPayload, allowLeave: () => void) => void | Promise<void>;
   onCancel: () => void;
 }
 
@@ -545,6 +547,8 @@ export function ContactForm({ mode, contact, defaultRole = 'customer', prefill, 
     resetOptions: { keepDirtyValues: true },
   });
 
+  const { allowLeave, leaveDialog } = useLeaveGuard(() => form.getValues());
+
   // The type is chosen while the contact has no CRM identity yet: always when adding.
   const choosesIdentity = mode === 'add' || !contact?.kind;
   const isCompany = form.watch('kind') === 'company';
@@ -561,7 +565,7 @@ export function ContactForm({ mode, contact, defaultRole = 'customer', prefill, 
   const showBanking = usesIban || !!contact?.iban || !!contact?.bic;
 
   const submit = (values: ContactFormValues) =>
-    onSubmit(buildContactPayload(values, { mode, contact, choosesIdentity, brazilianBooks, brazilianContact, scope }));
+    onSubmit(buildContactPayload(values, { mode, contact, choosesIdentity, brazilianBooks, brazilianContact, scope }), allowLeave);
 
   return (
     <FormProvider {...form}>
@@ -581,6 +585,7 @@ export function ContactForm({ mode, contact, defaultRole = 'customer', prefill, 
         <NotesCard />
         <FormActions mode={mode} role={form.watch('role')} isPending={isPending} onCancel={onCancel} />
       </form>
+      {leaveDialog}
     </FormProvider>
   );
 }

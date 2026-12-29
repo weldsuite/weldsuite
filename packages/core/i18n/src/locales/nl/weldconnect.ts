@@ -15,10 +15,10 @@ export const weldconnect = {
     loadError: 'Laden van dashboardgegevens mislukt. Probeer het opnieuw.',
     retry: 'Opnieuw proberen',
     periods: {
-      today: 'Vandaag',
-      weekly: 'Deze week',
-      monthly: 'Deze maand',
-      yearly: 'Dit jaar',
+      today: 'Laatste 24 uur',
+      weekly: 'Laatste 7 dagen',
+      monthly: 'Laatste 30 dagen',
+      yearly: 'Laatste 12 maanden',
     },
     figures: {
       activeWorkflows: 'Actieve workflows',
@@ -36,12 +36,12 @@ export const weldconnect = {
   workflows: {
     title: 'Workflows',
     workflow: 'Workflow',
-    newWorkflow: 'Nieuwe Workflow',
-    createWorkflow: 'Workflow Aanmaken',
+    newWorkflow: 'Nieuwe workflow',
+    createWorkflow: 'Workflow aanmaken',
     noWorkflows: 'Nog geen workflows',
-    noWorkflowsDescription: 'Maak uw eerste workflow aan om te beginnen.',
+    noWorkflowsDescription: 'Maak je eerste workflow aan om te beginnen.',
     noResults: 'Geen workflows gevonden',
-    noResultsDescription: 'We konden geen workflows vinden die overeenkomen met uw filter.',
+    noResultsDescription: 'We konden geen workflows vinden die overeenkomen met je filter.',
     statuses: {
       active: 'Actief',
       paused: 'Gepauzeerd',
@@ -89,7 +89,7 @@ export const weldconnect = {
     },
     resetDefaults: {
       title: 'Terugzetten naar standaard workflows',
-      description: 'Hierdoor worden alle standaard workflows verwijderd en opnieuw aangemaakt met hun originele instellingen. Aangepaste workflows die u hebt gemaakt worden niet beïnvloed.',
+      description: 'Hierdoor worden alle standaard workflows verwijderd en opnieuw aangemaakt met hun originele instellingen. Aangepaste workflows die je hebt gemaakt worden niet beïnvloed.',
       confirmLabel: 'Standaarden herstellen',
     },
     toasts: {
@@ -108,7 +108,7 @@ export const weldconnect = {
     },
     deleteConfirm: {
       title: '{entityLabel} verwijderen',
-      description: 'Weet u zeker dat u deze {entityLabel} wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
+      description: 'Weet je zeker dat je deze {entityLabel} wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
       confirmLabel: 'Verwijderen',
     },
     bulk: {
@@ -117,7 +117,7 @@ export const weldconnect = {
       clear: 'Wissen',
       delete: 'Verwijderen',
       confirmTitle: '{count} {entityLabel} verwijderen',
-      confirmDescription: 'Weet u zeker dat u deze {count} {entityLabel} wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
+      confirmDescription: 'Weet je zeker dat je deze {count} {entityLabel} wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
       confirmLabel: 'Verwijderen',
       deleted: '{count} {entityLabel} verwijderd',
       deleteFailed: 'Verwijderen van {entityLabel} mislukt',
@@ -128,10 +128,10 @@ export const weldconnect = {
   // Workflow formulier
   workflowForm: {
     basicInformation: 'Basisinformatie',
-    basicInformationDescription: 'Definieer de basisdetails van uw workflow',
+    basicInformationDescription: 'Definieer de basisdetails van je workflow',
     nameLabel: 'Naam workflow',
     namePlaceholder: 'bijv. Orderafhandeling Workflow',
-    nameDescription: 'Een beschrijvende naam voor uw workflow',
+    nameDescription: 'Een beschrijvende naam voor je workflow',
     descriptionLabel: 'Beschrijving',
     descriptionPlaceholder: 'Beschrijf wat deze workflow doet...',
     descriptionDescription: 'Optionele beschrijving van het doel van de workflow',
@@ -183,7 +183,7 @@ export const weldconnect = {
     filters: 'Filters',
     searchPlaceholder: 'Acties zoeken...',
     noActions: 'Geen acties gevonden',
-    noActionsHint: 'Pas uw filters of zoektermen aan',
+    noActionsHint: 'Pas je filters of zoektermen aan',
     inputs: '{count} invoer',
     outputs: '{count} uitvoer',
     usageCount: '{count} keer gebruikt',
@@ -225,7 +225,7 @@ export const weldconnect = {
   // Triggers
   triggers: {
     title: 'Workflow Triggers',
-    subtitle: 'Configureer wanneer en hoe uw workflows moeten worden uitgevoerd',
+    subtitle: 'Configureer wanneer en hoe je workflows moeten worden uitgevoerd',
     searchPlaceholder: 'Triggers zoeken...',
     stats: {
       totalTriggerTypes: 'Totaal triggertypen',
@@ -277,7 +277,7 @@ export const weldconnect = {
     },
     howToUse: {
       title: 'Triggers gebruiken',
-      subtitle: 'Leer hoe u triggers kunt configureren voor uw workflows',
+      subtitle: 'Leer hoe je triggers kunt configureren voor je workflows',
       schedule: {
         title: 'Schema-triggers',
         description: 'Voer workflows uit op een schema met cron-expressies of intervallen. Ideaal voor dagelijkse rapporten, opruimtaken of regelmatige gegevenssynchronisaties.',
@@ -303,7 +303,7 @@ export const weldconnect = {
     noExecutions: 'Nog geen uitvoeringen',
     noExecutionsDescription: 'Voer een workflow uit om de uitvoeringsgeschiedenis hier te zien.',
     noResults: 'Geen uitvoeringen gevonden',
-    noResultsDescription: 'We konden geen uitvoeringen vinden die overeenkomen met uw filter.',
+    noResultsDescription: 'We konden geen uitvoeringen vinden die overeenkomen met je filter.',
     searchPlaceholder: 'Uitvoeringen zoeken...',
     refresh: 'Vernieuwen',
     justNow: 'Zojuist',
@@ -428,7 +428,7 @@ export const weldconnect = {
     retryOf: 'Herhaling van',
     testRun: 'Testrun',
     notFoundTitle: 'Uitvoering niet gevonden',
-    notFoundDescription: 'Deze uitvoering bestaat niet of u hebt er geen toegang toe.',
+    notFoundDescription: 'Deze uitvoering bestaat niet of je hebt er geen toegang toe.',
     loadErrorTitle: 'Deze uitvoering kon niet worden geladen',
     loadErrorDescription: 'Er ging iets mis bij het ophalen van de uitvoering. Probeer het opnieuw.',
     tryAgain: 'Opnieuw proberen',
@@ -497,7 +497,7 @@ export const weldconnect = {
     newTemplate: 'Nieuw Sjabloon',
     searchPlaceholder: 'Sjablonen zoeken...',
     noTemplates: 'Geen sjablonen gevonden',
-    noTemplatesDescription: 'We konden geen sjablonen vinden die overeenkomen met uw filter.',
+    noTemplatesDescription: 'We konden geen sjablonen vinden die overeenkomen met je filter.',
     useTemplate: 'Sjabloon gebruiken',
     useThisTemplate: 'Dit sjabloon gebruiken',
     creating: 'Aanmaken...',
@@ -587,16 +587,16 @@ export const weldconnect = {
   variables: {
     title: 'Variabelen & Geheimen',
     description: 'Workflowvariabelen en versleutelde geheimen beheren',
-    createVariable: 'Variabele aanmaken',
+    createVariable: 'Nieuwe variabele',
     noVariables: 'Geen variabelen gevonden',
-    noVariablesDescription: 'Klik op "Variabele aanmaken" om er een toe te voegen',
+    noVariablesDescription: 'Klik op "Nieuwe variabele" om er een toe te voegen',
     searchPlaceholder: 'Variabelen zoeken...',
     clear: 'Wissen',
     allVariables: 'Alle variabelen',
     actionsLabel: 'Acties',
     viewWorkflow: 'Workflow bekijken',
     deleteConfirmTitle: 'Variabele verwijderen',
-    deleteConfirm: 'Weet u zeker dat u "{name}" wilt verwijderen?',
+    deleteConfirm: 'Weet je zeker dat je "{name}" wilt verwijderen?',
     counts: {
       global: 'Globaal',
       workflow: 'Workflow',
@@ -630,7 +630,7 @@ export const weldconnect = {
       deleteFailed: 'Verwijderen van variabele mislukt',
     },
     dialog: {
-      createTitle: 'Variabele aanmaken',
+      createTitle: 'Nieuwe variabele',
       editTitle: 'Variabele bewerken: {name}',
       createDescription: 'Maak een nieuwe variabele of geheim aan voor gebruik in workflows.',
       editDescription: 'Werk de naam, waarde of beschrijving van de variabele bij. Let op: het bereik kan na aanmaken niet worden gewijzigd.',
@@ -648,7 +648,7 @@ export const weldconnect = {
       newValueLabel: 'Nieuwe waarde (optioneel)',
       valuePlaceholder: 'Voer variabelewaarde in',
       valueEditPlaceholder: 'Leeg laten om huidige waarde te behouden',
-      valueHint: 'Voer alleen een nieuwe waarde in als u deze wilt bijwerken',
+      valueHint: 'Voer alleen een nieuwe waarde in als je deze wilt bijwerken',
       confirmValueLabel: 'Waarde bevestigen',
       confirmValuePlaceholder: 'Voer waarde opnieuw in ter bevestiging',
       valuesMismatch: 'Waarden komen niet overeen',
@@ -681,9 +681,9 @@ export const weldconnect = {
 
   variablesClient: {
     emptyTitle: 'Nog geen variabelen',
-    emptyDescription: 'Maak variabelen en geheimen aan om ze in uw workflows te hergebruiken.',
+    emptyDescription: 'Maak variabelen en geheimen aan om ze in je workflows te hergebruiken.',
     noResultsTitle: 'Geen variabelen gevonden',
-    noResultsDescription: 'Pas uw zoekopdracht of filters aan.',
+    noResultsDescription: 'Pas je zoekopdracht of filters aan.',
   },
 
   // Webhooks
@@ -747,8 +747,8 @@ export const weldconnect = {
     },
     confirms: {
       deleteTitle: 'Webhook verwijderen',
-      delete: 'Weet u zeker dat u deze webhook wilt verwijderen?',
-      rotateSecret: 'Weet u zeker dat u het geheim voor "{name}" wilt roteren? Het oude geheim werkt onmiddellijk niet meer.',
+      delete: 'Weet je zeker dat je deze webhook wilt verwijderen?',
+      rotateSecret: 'Weet je zeker dat je het geheim voor "{name}" wilt roteren? Het oude geheim werkt onmiddellijk niet meer.',
     },
     toasts: {
       created: 'Webhook succesvol aangemaakt',
@@ -762,23 +762,89 @@ export const weldconnect = {
     },
     usageGuide: {
       title: 'Hoe webhooks te gebruiken',
-      description: 'Leer hoe u webhooks integreert met uw externe systemen',
+      description: 'Leer hoe je webhooks integreert met je externe systemen',
       step1Title: 'Kopieer de webhook-URL',
-      step1Desc: 'Gebruik de URL om POST-verzoeken te verzenden vanuit uw externe systeem',
+      step1Desc: 'Gebruik de URL om POST-verzoeken te verzenden vanuit je externe systeem',
       step2Title: 'Voeg het geheim toe voor validatie',
       step2Desc: 'Voeg het geheim toe als X-Webhook-Signature-header voor beveiliging',
       step3Title: 'Verstuur JSON-payload',
-      step3Desc: 'Voeg uw gegevens als JSON toe aan de verzoektekst om workflows te activeren',
+      step3Desc: 'Voeg je gegevens als JSON toe aan de verzoektekst om workflows te activeren',
     },
   },
 
   // Webhook detail
+  // The entity-event trigger's pickers (components/workflow-editor/lib/entity-event-labels.ts)
+  entityEventLabels: {
+    event: '{entity}: {event}',
+    categories: {
+      Projects: 'Projecten',
+      Helpdesk: 'Helpdesk',
+      Accounting: 'Boekhouding',
+      Forms: 'Formulieren',
+    },
+    entities: {
+      company: 'Bedrijf',
+      person: 'Persoon',
+      opportunity: 'Deal',
+      project: 'Project',
+      project_task: 'Taak',
+      ticket: 'Ticket',
+      invoice: 'Factuur',
+      merge_issue: 'Merge-issue',
+      merge_pull_request: 'Merge-pull request',
+      merge_release: 'Merge-release',
+      merge_finding: 'Merge-bevinding',
+      merge_scan: 'Merge-scan',
+      form_response: 'Formulierantwoord',
+      bound_subscription: 'Abonnement',
+      bound_campaign: 'Campagne',
+    },
+    events: {
+      created: 'aangemaakt',
+      updated: 'bijgewerkt',
+      deleted: 'verwijderd',
+      archived: 'gearchiveerd',
+      unarchived: 'uit archief gehaald',
+      won: 'gewonnen',
+      lost: 'verloren',
+      stage_changed: 'fase gewijzigd',
+      closed: 'gesloten',
+      completed: 'afgerond',
+      rescheduled: 'verplaatst',
+      assigned: 'toegewezen',
+      status_changed: 'status gewijzigd',
+      tagged: 'getagd',
+      priority_changed: 'prioriteit gewijzigd',
+      paid: 'betaald',
+      overdue: 'te laat',
+      emailed: 'gemaild',
+      viewed: 'bekeken',
+      reminded: 'herinnering verstuurd',
+      agent_assigned: 'agent toegewezen',
+      merged: 'samengevoegd',
+      shipped: 'uitgebracht',
+      fixed: 'opgelost',
+      dismissed: 'afgewezen',
+      reopened: 'heropend',
+      failed: 'mislukt',
+      submitted: 'ingezonden',
+      subscribed: 'aangemeld',
+      confirmed: 'bevestigd',
+      unsubscribed: 'afgemeld',
+      cleaned: 'adres opgeschoond',
+      complained: 'klacht ontvangen',
+      sent: 'verzonden',
+    },
+  },
   webhookDetail: {
+    back: 'Terug naar webhooks',
+    copyUrl: 'Webhook-URL kopiëren',
+    copyCurl: 'cURL-verzoek kopiëren',
     triggersWorkflow: 'Activeert workflow: {name}',
     notConnected: 'Niet verbonden met een workflow',
     openInEditor: 'Openen in editor',
     managedNotice: 'Deze URL hoort bij de webhooktrigger van de workflow. Wijzig of verwijder hem via die trigger in de workfloweditor.',
-    legacyNotice: 'Deze webhook is niet gekoppeld aan een trigger van zijn workflow. Voeg een webhooktrigger toe aan de workflow voor een URL die u daar kunt beheren, en verwijder deze dan.',
+    legacyNotice: 'Deze webhook is niet gekoppeld aan een trigger van zijn workflow. Voeg een webhooktrigger toe aan de workflow voor een URL die je daar kunt beheren, en verwijder deze dan.',
     signature: {
       title: 'Handtekening',
       required: 'Verplicht: elk verzoek moet de HMAC-SHA256 van de body, met het webhookgeheim als sleutel, meesturen in de header {header}.',
@@ -836,8 +902,8 @@ export const weldconnect = {
     },
     confirms: {
       deleteTitle: 'Webhook verwijderen',
-      delete: 'Weet u zeker dat u deze webhook wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
-      rotateSecret: 'Weet u zeker dat u het webhookgeheim wilt roteren? Het oude geheim werkt onmiddellijk niet meer.',
+      delete: 'Weet je zeker dat je deze webhook wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
+      rotateSecret: 'Weet je zeker dat je het webhookgeheim wilt roteren? Het oude geheim werkt onmiddellijk niet meer.',
     },
     toasts: {
       deleted: 'Webhook succesvol verwijderd',
@@ -861,12 +927,12 @@ export const weldconnect = {
     notLinked: 'Niet gekoppeld aan een trigger',
     goToWorkflows: 'Naar workflows',
     noResultsTitle: 'Geen webhooks gevonden',
-    noResultsDescription: 'Pas uw zoekopdracht of filters aan.',
+    noResultsDescription: 'Pas je zoekopdracht of filters aan.',
   },
 
   // Analyses
   analytics: {
-    title: 'Analysedashboard',
+    title: 'Analyses',
     subtitle: 'Workflowprestatiemetrieken en uitvoeringsinzichten. Testruns tellen niet mee.',
     errorLog: {
       title: 'Foutenlogboek',
@@ -1109,7 +1175,7 @@ export const weldconnect = {
   // Dialoog actie toevoegen
   addActionDialog: {
     title: 'Actie toevoegen',
-    description: 'Selecteer een actie om aan uw workflow toe te voegen',
+    description: 'Selecteer een actie om aan je workflow toe te voegen',
     allActions: 'Alle acties',
     searchPlaceholder: 'Acties zoeken...',
     noActionsFound: 'Geen acties gevonden',
@@ -1128,9 +1194,9 @@ export const weldconnect = {
     configureTitle: '{name} configureren',
     actionName: 'Actienaam',
     actionNamePlaceholder: 'Voer een naam in voor deze actie...',
-    actionNameHint: 'Een beschrijvende naam om deze actie in uw workflow te identificeren',
+    actionNameHint: 'Een beschrijvende naam om deze actie in je workflow te identificeren',
     actionSettings: 'Actie-instellingen',
-    defaultDescription: 'Stel deze actie in voor uw workflow',
+    defaultDescription: 'Stel deze actie in voor je workflow',
     cancel: 'Annuleren',
     saveChanges: 'Wijzigingen opslaan',
     toasts: {
@@ -1145,9 +1211,9 @@ export const weldconnect = {
     addTrigger: 'Trigger toevoegen',
     editTrigger: 'Trigger bewerken',
     dialogDescription: 'Configureer wanneer deze workflow moet worden geactiveerd',
-    addFirstTrigger: 'Uw eerste trigger toevoegen',
+    addFirstTrigger: 'Je eerste trigger toevoegen',
     noTriggersTitle: 'Geen triggers geconfigureerd',
-    noTriggersDescription: 'Voeg een trigger toe om te definiëren wanneer deze workflow moet worden uitgevoerd. U kunt schema\'s, entiteitsgebeurtenissen, webhooks of handmatige triggers gebruiken.',
+    noTriggersDescription: 'Voeg een trigger toe om te definiëren wanneer deze workflow moet worden uitgevoerd. Je kunt schema\'s, entiteitsgebeurtenissen, webhooks of handmatige triggers gebruiken.',
     enabled: 'Ingeschakeld',
     disabled: 'Uitgeschakeld',
     toasts: {
@@ -1159,7 +1225,7 @@ export const weldconnect = {
       saveFailed: 'Opslaan van trigger mislukt',
     },
     confirms: {
-      deleteTrigger: 'Weet u zeker dat u deze trigger wilt verwijderen?',
+      deleteTrigger: 'Weet je zeker dat je deze trigger wilt verwijderen?',
     },
   },
 
@@ -1225,6 +1291,9 @@ export const weldconnect = {
       'merge.comment_on_issue': { name: 'WeldMerge: reageren op issue', description: 'Een reactie toevoegen aan een WeldMerge-issue' },
       create_conversation: { name: 'Inboxgesprek openen', description: 'Open een gesprek in de WeldDesk-inbox, of voeg toe aan het gesprek met hetzelfde externe id' },
       parse_alert: { name: 'Alert uitlezen', description: 'Zet een alert van Splunk, Datadog of Grafana om in ticketvelden: prioriteit, status en een extern id' },
+      read_email: { name: 'E-mail lezen', description: 'Een e-mail lezen die in een mailbox binnenkwam, met het gesprek' },
+      reply_email: { name: 'E-mail beantwoorden', description: 'Een e-mail beantwoorden vanuit de mailbox waar die binnenkwam' },
+      read_web_pages: { name: 'Webpagina’s lezen', description: 'De tekst en links van een of meer webpagina’s lezen' },
       set_variable: { name: 'Variabele instellen', description: 'Een waarde opslaan voor later gebruik' },
       transform_data: { name: 'Data transformeren', description: 'Data omzetten en koppelen' },
       condition: { name: 'Conditie', description: 'Vertakken op basis van een voorwaarde' },
@@ -1255,15 +1324,15 @@ export const weldconnect = {
   // foutteksten worden ook hergebruikt door de "Genereren met AI"-dialoog in
   // de workflow-editor (zie `generateWithAi` hieronder).
   builderChat: {
-    placeholderDescribe: 'Beschrijf wat u wilt automatiseren…',
+    placeholderDescribe: 'Beschrijf wat je wilt automatiseren…',
     errors: {
       insufficientCredits: {
         title: 'Geen AI-credits meer',
-        body: 'Uw werkruimte heeft geen AI-credits meer. U kunt deze workflow handmatig voltooien in de visuele editor.',
+        body: 'Je werkruimte heeft geen AI-credits meer. Je kunt deze workflow handmatig voltooien in de visuele editor.',
       },
       default: {
         title: 'De assistent heeft een probleem ondervonden',
-        body: 'Er is iets misgegaan. U kunt handmatig verdergaan in de visuele editor.',
+        body: 'Er is iets misgegaan. Je kunt handmatig verdergaan in de visuele editor.',
       },
     },
   },
@@ -1282,13 +1351,13 @@ export const weldconnect = {
     successToast: 'AI-concept geladen — controleer de trigger en stappen en sla daarna op',
     replaceConfirm: {
       title: 'Huidige workflow vervangen?',
-      description: 'Deze workflow heeft al een trigger of stappen. Een nieuw concept genereren vervangt deze. Er wordt niets opgeslagen totdat u op Opslaan klikt.',
+      description: 'Deze workflow heeft al een trigger of stappen. Een nieuw concept genereren vervangt deze. Er wordt niets opgeslagen totdat je op Opslaan klikt.',
       confirm: 'Vervangen',
       cancel: 'Annuleren',
     },
     errors: {
       permission: {
-        body: 'U heeft geen toestemming om workflows te genereren met AI.',
+        body: 'Je hebt geen toestemming om workflows te genereren met AI.',
       },
     },
   },
@@ -1365,7 +1434,7 @@ export const weldconnect = {
       passOutputHint: 'Laat de stappen de stapresultaten van de afgeronde run gebruiken (Triggerdata in de variabelenkiezer)',
     },
     webhook: {
-      hint: 'Er wordt een unieke webhook-URL gegenereerd wanneer u deze trigger opslaat. U kunt deze URL gebruiken om de workflow te activeren vanuit externe services.',
+      hint: 'Er wordt een unieke webhook-URL gegenereerd wanneer je deze trigger opslaat. Je kunt deze URL gebruiken om de workflow te activeren vanuit externe services.',
     },
     manual: {
       hint: 'Deze workflow kan alleen handmatig worden geactiveerd vanaf de workflowpagina of via de API.',
@@ -1396,7 +1465,7 @@ export const weldconnect = {
       },
     },
     api: {
-      hint: 'Deze workflow kan worden geactiveerd via de WeldConnect API met uw workspace-referenties.',
+      hint: 'Deze workflow kan worden geactiveerd via de WeldConnect API met je workspace-referenties.',
     },
     validation: {
       selectEntityAndEvent: 'Selecteer een entiteitstype en een gebeurtenis',
@@ -1512,6 +1581,8 @@ export const weldconnect = {
       afterSucceeds: 'Nadat "{name}" is geslaagd',
       afterFails: 'Nadat "{name}" is mislukt',
       afterFinishes: 'Nadat "{name}" is afgerond',
+      // Takes the place of "{name}", quotes included, while no workflow is chosen
+      anotherWorkflow: 'een andere workflow',
       feedNew: 'Nieuw op {host}',
       feedAll: 'Nieuw of gewijzigd op {host}',
       delay: 'Wacht {duration}',
@@ -1616,7 +1687,7 @@ export const weldconnect = {
         archived: 'Webhook staat uit: de workflow is gearchiveerd',
         disabled: 'Webhook is uitgeschakeld',
       },
-      webhookNoUrl: 'Er wordt een unieke webhook-URL gegenereerd wanneer u deze workflow opslaat.',
+      webhookNoUrl: 'Er wordt een unieke webhook-URL gegenereerd wanneer je deze workflow opslaat.',
       webhookSignatureLabel: 'Handtekening vereisen',
       webhookSignatureHint: 'Standaard uitgeschakeld — de ongokbare URL is de credential. Schakel dit in om bij elke aanroep ook een geldige HMAC-handtekening (X-Webhook-Signature-header) te vereisen.',
       manualHint: 'Deze workflow kan alleen handmatig worden geactiveerd.',
@@ -1647,6 +1718,8 @@ export const weldconnect = {
       settingsLabel: 'Instellingen',
       deleteStep: 'Stap verwijderen',
       addStepAfterCondition: 'Stap toevoegen na deze voorwaarde',
+      deleteBranchTitle: 'Deze stap en alles eronder verwijderen?',
+      deleteBranchDescription: 'De stappen in de vertakkingen worden ook verwijderd: {steps}.',
       addStepAfterLoop: 'Stap toevoegen na deze lus',
       requiredFieldsTitle: 'Nog invullen',
       requiredFieldsHint: 'Vul deze velden in zodat deze stap kan draaien:',
@@ -1665,6 +1738,8 @@ export const weldconnect = {
       workflowDetails: 'Workflowdetails',
       checklist: 'Controlelijst',
       checklistDescription: 'Zorg dat alle problemen zijn opgelost voor publicatie',
+      sequenceChecklistDescription: 'Zorg dat alle problemen zijn opgelost voordat je de reeks start',
+      noStepsYet: 'Er zijn nog geen stappen. Voeg de eerste stap toe.',
       selectTrigger: 'Trigger selecteren',
       triggerBadge: 'Trigger',
       triggerNeedsConfig: 'Deze trigger moet nog worden geconfigureerd',
@@ -1673,7 +1748,8 @@ export const weldconnect = {
       allStepsConfigured: 'Alle stappen geconfigureerd',
       helpfulResources: 'Handige bronnen',
       documentation: 'Documentatie',
-      documentationHint: 'Leer hoe u workflows instelt',
+      documentationHint: 'Leer hoe je workflows instelt',
+      sequenceDocumentationHint: 'Leer hoe je reeksen instelt',
     },
     subAgentDialog: {
       addSubAgent: 'Sub-agent toevoegen',
@@ -1684,7 +1760,7 @@ export const weldconnect = {
       nameLabel: 'Naam',
       descriptionLabel: 'Omschrijving',
       systemPromptLabel: 'Systeemprompt',
-      systemPromptPlaceholder: 'U bent een behulpzame agent...',
+      systemPromptPlaceholder: 'Je bent een behulpzame agent...',
       modelLabel: 'Model',
       inheritFromParent: 'Overnemen van bovenliggend element',
       temperatureLabel: 'Temperatuur',
@@ -1711,6 +1787,7 @@ export const weldconnect = {
     saving: 'Opslaan...',
     save: 'Opslaan',
     addStep: 'Stap toevoegen',
+    stepSettings: 'Instellingen van de stap',
     cancel: 'Annuleren',
     selectStep: 'Selecteer een stap om te bewerken of klik op + om een nieuwe stap toe te voegen',
     stepType: 'Type: {type}',
@@ -1757,6 +1834,9 @@ export const weldconnect = {
       'merge.comment_on_issue': 'WeldMerge',
       create_conversation: 'Gesprekken',
       parse_alert: 'Gesprekken',
+      read_email: 'E-mail',
+      reply_email: 'E-mail',
+      read_web_pages: 'Integraties',
       send_notification: 'Meldingen',
       run_script: 'Scripts',
       ai_generate: 'AI',
@@ -1871,6 +1951,7 @@ export const weldconnect = {
   // Sjabloon-editor pagina
   templateEditorPage: {
     templateNotFound: 'Sjabloon niet gevonden',
+    back: 'Terug naar sjablonen',
   },
 
   // Flow-editor knooppuntlabels / bediening
@@ -1887,7 +1968,7 @@ export const weldconnect = {
     zoomOut: 'Uitzoomen',
     resetLayout: 'Indeling herstellen',
     setupRequired: 'Configuratie vereist',
-    lockedTriggerSummary: 'Persoon toegevoegd aan sequentie',
+    lockedTriggerSummary: 'Persoon toegevoegd aan reeks',
     selectTrigger: 'Trigger selecteren',
     triggerLabels: {
       trigger: 'Trigger',
@@ -1932,6 +2013,9 @@ export const weldconnect = {
       'merge.comment_on_issue': 'WeldMerge: reageren op issue',
       create_conversation: 'Inboxgesprek openen',
       parse_alert: 'Alert uitlezen',
+      read_email: 'E-mail lezen',
+      reply_email: 'E-mail beantwoorden',
+      read_web_pages: 'Webpagina’s lezen',
       send_notification: 'Melding verzenden',
       run_script: 'Script uitvoeren',
       ai_generate: 'AI genereren',
@@ -2304,6 +2388,10 @@ export const weldconnect = {
     mergeComment: 'Reactie',
     boundEmail: 'E-mailadres',
     boundConsentNote: 'Toestemmingsnotitie',
+    emailToRead: 'Te lezen e-mail',
+    emailToAnswer: 'Te beantwoorden e-mail',
+    replyText: 'Tekst van het antwoord',
+    webPages: 'Webpagina’s',
     mergeFinding: 'Bevinding',
     mergeFindingAction: 'Actie',
     mergeFindingReason: 'Reden',
@@ -2413,6 +2501,20 @@ export const weldconnect = {
         urgent: 'Urgent',
       },
       outputHint: 'Levert de titel, het bericht, de prioriteit, de status (open of closed) en een extern id voor de volgende stap, bijvoorbeeld Inboxgesprek openen.',
+    },
+    // ReadEmailForm, ReplyEmailForm and ReadWebPagesForm
+    mailWebFields: {
+      emailIdDesc: 'Het bericht-ID van de e-mail. Bij een workflow die start op een nieuwe e-mail is dit het record-ID.',
+      replySubject: 'Onderwerp (optioneel)',
+      replySubjectDesc: 'Laat leeg om het onderwerp van de e-mail te houden.',
+      replyTextDesc: 'Platte tekst. Gaat naar het antwoordadres van de e-mail, in hetzelfde gesprek, en blijft bewaard onder Verzonden.',
+      ownerHint: 'Gebruikt de toegang van de eigenaar van de workflow tot WeldMail. De eigenaar heeft toegang tot de mailbox nodig.',
+      automaticHint: 'Onbestelbaar- en afwezigheidsberichten worden nooit beantwoord.',
+      urlsDesc: 'Eén adres per regel, maximaal 8. Een pagina die niet gelezen kan worden, stopt de workflow niet.',
+      maxCharacters: 'Tekens per pagina',
+      maxCharactersDesc: 'Hoeveel tekst van elke pagina bewaard blijft. Standaard 6000, maximaal 20000.',
+      readOutputHint: 'Levert het onderwerp, de tekst, het hele gesprek, het antwoordadres en hoeveel e-mails al vanuit de mailbox zijn verzonden.',
+      pagesOutputHint: 'Levert de tekst van alle pagina’s samen, en per pagina de titel, tekst en links.',
     },
     to: 'Aan',
     subject: 'Onderwerp',
@@ -2553,6 +2655,13 @@ export const weldconnect = {
     // PostChatMessageForm required-field labels (flat, read by validation.ts)
     chatChannel: 'Kanaal',
     chatMessage: 'Bericht',
+    githubRepository: 'Repository',
+    githubIssueNumber: 'Issue-/PR-nummer',
+    spreadsheet: 'Spreadsheet',
+    columnValues: 'Kolomwaarden',
+    sheetRow: 'Rijnummer of zoekkolom',
+    eventStart: 'Start',
+    eventEnd: 'Einde',
     assignmentStrategy: 'Toewijzingsstrategie',
     strategies: {
       specific_agent: 'Specifieke agent',
@@ -2748,7 +2857,7 @@ export const weldconnect = {
     },
     placeholderText: 'Plaatsaanduidingstekst (optioneel)',
     fieldsToCollect: 'Te verzamelen velden',
-    fieldsToCollectDesc: 'Selecteer welke velden u de klant wilt vragen',
+    fieldsToCollectDesc: 'Selecteer welke velden je de klant wilt vragen',
     skipIfKnown: 'Overslaan als al bekend',
     skipIfKnownDesc: 'Sla deze stap over als het e-mailadres van de klant al in het gesprek staat',
     enabled: 'Ingeschakeld',
@@ -2785,12 +2894,12 @@ export const weldconnect = {
     createButton: 'Nieuwe {entityLabel}',
     createButtonAlt: '{entityLabel} aanmaken',
     emptyTitle: 'Nog geen {entityLabel}',
-    emptyDescriptionDefault: 'Begin met kant-en-klare standaard workflows, of maak uw eigen.',
-    emptyDescriptionWorkflow: 'Maak uw eerste workflow aan om uw processen te automatiseren.',
-    emptyDescriptionEntity: 'Maak uw eerste {entityLabel} aan om uw processen te automatiseren.',
+    emptyDescriptionDefault: 'Begin met kant-en-klare standaard workflows, of maak je eigen.',
+    emptyDescriptionWorkflow: 'Maak je eerste workflow aan om je processen te automatiseren.',
+    emptyDescriptionEntity: 'Maak je eerste {entityLabel} aan om je processen te automatiseren.',
     loadDefaultsButton: 'Standaard workflows laden',
     noResultsTitle: 'Geen {entityLabel} gevonden',
-    noResultsDescription: 'We konden geen {entityLabel} vinden die overeenkomen met uw filter.',
+    noResultsDescription: 'We konden geen {entityLabel} vinden die overeenkomen met je filter.',
   },
 
   // Recente activiteitentabel — activiteitstype-labels en inline strings

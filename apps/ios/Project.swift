@@ -109,7 +109,7 @@ let weldPassAutofill: Target = .target(
     ]) { _, new in new }),
     // The app's generated strings, so the extension speaks English and Dutch too.
     sources: ["Apps/WeldPassAutofill/Sources/**", "Apps/WeldPass/Sources/Generated/PassStrings.swift"],
-    resources: ["Apps/WeldPass/Resources/Localizable.xcstrings"],
+    resources: ["Apps/WeldPassAutofill/Resources/**", "Apps/WeldPass/Resources/Localizable.xcstrings"],
     entitlements: .dictionary(weldPassEntitlements),
     settings: .settings(base: weldPassVersionSettings.merging(["SWIFT_VERSION": "5.0"]) { _, new in new })
 )

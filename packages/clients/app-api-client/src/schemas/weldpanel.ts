@@ -51,6 +51,8 @@ export const panelSettingsSchema = z.object({
   recordingSampleRate: z.number().min(0).max(1),
   excludedUrls: z.array(panelUrlPatternSchema).max(50),
   ipFilters: z.array(z.string().trim().min(1).max(64)).max(50),
+  /** Visits by bots are kept out of every report and listed apart. */
+  botFilter: z.boolean(),
   aiEnabled: z.boolean(),
 });
 export type PanelSettings = z.infer<typeof panelSettingsSchema>;
@@ -83,6 +85,14 @@ export const updatePanelProjectSettingsSchema = z
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' });
 export type UpdatePanelProjectSettingsInput = z.input<typeof updatePanelProjectSettingsSchema>;
 
+/** Marks a visitor as a bot, or as not one, by hand; null takes the mark back. `panel_projects:manage`. */
+export const setPanelBotMarkSchema = z.object({
+  /** An anonymous id or a user id. */
+  visitorId: z.string().min(1).max(255),
+  mark: z.enum(['bot', 'not_bot']).nullable(),
+});
+export type SetPanelBotMarkInput = z.input<typeof setPanelBotMarkSchema>;
+
 // ---------------------------------------------------------------------------
 // Outputs
 // ---------------------------------------------------------------------------
@@ -99,6 +109,13 @@ export interface PanelProjectDto {
   createdByUserId: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** A visitor marked by hand: `bot: false` means "not a bot". */
+export interface PanelBotMark {
+  id: string;
+  bot: boolean;
+  at: string;
 }
 
 /** The install panel: snippets for this project and whether events have arrived. */

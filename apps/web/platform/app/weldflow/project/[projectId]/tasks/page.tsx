@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useParams } from '@/lib/router';
 import { TasksClient } from './tasks-client';
 import { useInfiniteProjectTasks, type ProjectTaskFilters } from '@/hooks/queries/use-projects-queries';
-import { useDebounce } from '@/hooks/use-debounce';
+import { useTaskListUrlState } from '@/app/weldflow/hooks/use-task-list-url-state';
 import { useI18n } from '@/lib/i18n/provider';
 import { ListLoadError } from '@/app/weldflow/components/list-load-error';
 import type { ActiveFilter, SortState } from '@/components/entity-list';
@@ -65,12 +65,15 @@ function sortStateToServer(state: SortState | null): Pick<ProjectTaskFilters, 's
 export default function TasksPage() {
   const params = useParams();
   const projectId = params.projectId as string;
+  // Another project starts with its own search, not with the one typed here.
+  return <ProjectTasks key={projectId} projectId={projectId} />;
+}
+
+function ProjectTasks({ projectId }: Readonly<{ projectId: string }>) {
   const { t } = useI18n();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
+  const { searchQuery, setSearchQuery, debouncedSearch, activeFilters, setActiveFilters } = useTaskListUrlState();
   const [sortState, setSortState] = useState<SortState | null>(null);
-  const debouncedSearch = useDebounce(searchQuery, 250);
 
   const filters = useMemo<ProjectTaskFilters>(() => ({
     search: debouncedSearch || undefined,

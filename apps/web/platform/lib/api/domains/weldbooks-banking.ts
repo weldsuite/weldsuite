@@ -458,6 +458,8 @@ export interface RecordBillPaymentInput {
   bankAccountId?: string;
   bankTransactionId?: string;
   notes?: string;
+  /** Foreign-currency bill: the rate of the payment (foreign units per base unit); left out = the rate of the payment date. */
+  exchangeRate?: string;
 }
 
 // ============================================================================

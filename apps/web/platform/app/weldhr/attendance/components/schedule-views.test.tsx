@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   employees: [] as HrEmployee[],
   leave: [] as HrLeaveRequest[],
   absences: [] as HrAbsence[],
+  absencePeriod: undefined as unknown,
 }));
 
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
@@ -35,9 +36,12 @@ vi.mock('@/components/entity-list', () => ({ FilterPills: () => null }));
 vi.mock('./shift-dialog', () => ({ ShiftDialog: () => <div role="dialog" /> }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useHrShifts: () => ({ data: mocks.shifts, isLoading: false, error: null }),
-  useHrEmployees: () => ({ data: { data: mocks.employees }, isLoading: false }),
+  useAllHrEmployees: () => ({ data: { data: mocks.employees }, isLoading: false }),
   useHrLeaveRequests: () => ({ data: mocks.leave }),
-  useHrAbsences: () => ({ data: { data: mocks.absences } }),
+  useAllHrAbsences: (period: unknown) => {
+    mocks.absencePeriod = period;
+    return { data: { data: mocks.absences } };
+  },
   useDeleteHrShift: () => ({ mutateAsync: vi.fn() }),
 }));
 
@@ -239,6 +243,8 @@ describe('ScheduleTab', () => {
     wrap(<ScheduleTab />);
     expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument();
     expect(screen.getByText('Sick')).toBeInTheDocument();
+    // Only the sickness of the week on screen is asked for, so older weeks aren't cut off by newer reports.
+    expect(mocks.absencePeriod).toEqual({ from: '2026-11-16', to: '2026-11-22' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Show Wednesday 18 November' }));
     expect(screen.getByRole('heading', { name: 'Wednesday 18 November 2026' })).toBeInTheDocument();
@@ -295,6 +301,25 @@ describe('ScheduleWeekView rows', () => {
     expect(screen.getByRole('button', { name: /13:00 – 17:00/ })).toBeInTheDocument();
     expect(screen.queryByText('Early')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /more/ })).not.toBeInTheDocument();
+  });
+
+  it('keeps the name of a leave readable above a shift on the same day', () => {
+    // Julia is on leave Wednesday to Friday, with one shift on Wednesday and two on Thursday.
+    const handlers = renderWeekWith([
+      shift('w1', 'e2', at(18, 9), at(18, 17), { workType: 'Cashier' }),
+      shift('t1', 'e2', at(19, 8), at(19, 12)),
+      shift('t2', 'e2', at(19, 13), at(19, 17)),
+    ]);
+    const bar = screen.getByTitle(/^Holiday: /);
+    const block = screen.getByRole('button', { name: /09:00 – 17:00/ });
+    const cell = block.closest<HTMLElement>('[role="cell"]')!;
+    // The bar ends above the line the shift sits on, at the bottom of the cell.
+    const barEnd = parseFloat(bar.style.top) + parseFloat(bar.style.height);
+    const shiftTop = parseFloat(cell.style.height) - 1 - parseFloat(cell.style.padding) - parseFloat(block.style.height);
+    expect(barEnd).toBeLessThanOrEqual(shiftTop);
+
+    fireEvent.click(screen.getByRole('button', { name: '+1 more' }));
+    expect(handlers.onOpenDay).toHaveBeenCalledWith('2026-11-19');
   });
 
   it('keeps an add button in the corner of a day that has a shift or a leave bar', () => {

@@ -2,16 +2,18 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, Link2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
+import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { SegmentedControl } from '@weldsuite/ui/components/segmented-control';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useParams } from '@/lib/router';
-import { cn } from '@/lib/utils';
+import { ChoiceSelect } from '@/app/weldflow/components/choice-select';
 import { useI18n } from '@/lib/i18n/provider';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { useProjectSchedule, useUpdateScheduleSettings } from '@/hooks/queries/use-project-schedule-queries';
 import { ZOOMS, filterRows, type RowFilter, type Zoom } from './_lib/gantt';
 import { fill } from './_lib/format';
-import { AddDependencyDialog, FIELD_CLASS } from './_components/add-dependency-dialog';
+import { AddDependencyDialog } from './_components/add-dependency-dialog';
 import { GanttChart } from './_components/gantt-chart';
 import { KpiStrip } from './_components/kpi-strip';
 import { TaskPanel } from './_components/task-panel';
@@ -63,47 +65,42 @@ export default function DependenciesPage() {
   const toggleAuto = (next: boolean) => settings.mutate({ autoSchedule: next }, { onError: () => toast.error(copy.states.settingsFailed) });
 
   return (
-    <div className="grid gap-4">
+    <div className="@container grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div role="group" aria-label={copy.toolbar.zoomLabel} className="inline-flex overflow-hidden rounded-md border">
-          {ZOOMS.map((level) => (
-            <button
-              key={level}
-              type="button"
-              aria-pressed={zoom === level}
-              onClick={() => setZoom(level)}
-              className={cn(
-                'px-3 py-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                zoom === level ? 'bg-primary text-primary-foreground' : 'bg-background hover:bg-muted',
-              )}
-            >
-              {copy.toolbar[level]}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          ariaLabel={copy.toolbar.zoomLabel}
+          value={zoom}
+          onChange={setZoom}
+          options={ZOOMS.map((level) => ({ value: level, label: copy.toolbar[level] }))}
+        />
         <label className="flex items-center gap-2 text-sm">
           {copy.toolbar.filterLabel}
-          <select className={cn(FIELD_CLASS, 'w-auto')} value={filter} onChange={(event) => setFilter(event.target.value as RowFilter)}>
-            <option value="all">{copy.toolbar.filterAll}</option>
-            <option value="critical">{copy.toolbar.filterCritical}</option>
-            {data.deliverables.map((deliverable) => (
-              <option key={deliverable.id} value={`deliverable:${deliverable.id}`}>
-                {fill(copy.toolbar.filterDeliverable, { code: deliverable.code })}
-              </option>
-            ))}
-          </select>
+          <ChoiceSelect
+            size="sm"
+            className="w-auto"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: 'all', label: copy.toolbar.filterAll },
+              { value: 'critical', label: copy.toolbar.filterCritical },
+              ...data.deliverables.map((deliverable) => ({
+                value: `deliverable:${deliverable.id}` as RowFilter,
+                label: fill(copy.toolbar.filterDeliverable, { code: deliverable.code }),
+              })),
+            ]}
+          />
         </label>
         <label className="flex items-center gap-2 text-sm" title={copy.toolbar.autoScheduleHint}>
           <Switch checked={data.settings.autoSchedule} disabled={!mayConfigure || settings.isPending} onCheckedChange={toggleAuto} />
           {copy.toolbar.autoSchedule}
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-primary" checked={showCritical} onChange={(event) => setShowCritical(event.target.checked)} />
+          <Checkbox checked={showCritical} onCheckedChange={(checked) => setShowCritical(checked === true)} />
           {copy.toolbar.showCritical}
         </label>
         <div className="flex-1" />
         {mayEdit && (
-          <Button type="button" variant="outline" onClick={() => setDialog({ open: true, predecessorId: undefined, successorId: selectedId ?? undefined })}>
+          <Button type="button" variant="outline" size="sm" onClick={() => setDialog({ open: true, predecessorId: undefined, successorId: selectedId ?? undefined })}>
             <Link2 aria-hidden className="size-4" />
             {copy.toolbar.addDependency}
           </Button>
@@ -118,7 +115,7 @@ export default function DependenciesPage() {
           {data.tasks.length === 0 ? copy.chart.empty : copy.chart.emptyFiltered}
         </div>
       ) : (
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
           <GanttChart schedule={data} rows={rows} zoom={zoom} showCritical={showCritical} selectedId={selectedId} onSelect={setSelectedId} />
           <TaskPanel projectId={projectId} schedule={data} task={selected} canWrite={mayEdit} onAddLink={(initial) => setDialog({ open: true, ...initial })} />
         </div>

@@ -300,6 +300,8 @@ export function HostEntityFormLayout({
       */}
       <aside
         data-testid="host-purchase-summary"
+        // Messages show above its buttons (globals.css).
+        data-bottom-right-actions=""
         className="hidden @4xl:flex w-[340px] @6xl:w-[400px] shrink-0 min-h-0 h-full bg-background border-l border-border flex-col"
       >
         <div className="flex-1 overflow-y-auto">

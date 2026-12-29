@@ -16,6 +16,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import org.weldsuite.core.WorkspaceClock
 
 /** A form's problem with one field, as the Expo app's `validation.ts` names them. */
 enum class FieldError { REQUIRED, INVALID_EMAIL, INVALID_DATE, INVALID_NUMBER, INVALID_URL, INVALID_EMPLOYEES }
@@ -103,7 +104,7 @@ object CrmLogic {
         return matchesSearch && (status == null || task.status == status)
     }
 
-    fun sectionFor(task: CrmTask, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): TaskSection {
+    fun sectionFor(task: CrmTask, today: LocalDate = WorkspaceClock.today(), zone: ZoneId = WorkspaceClock.zone): TaskSection {
         if (task.completed) return TaskSection.COMPLETED
         val due = dueDay(task.dueDate, zone) ?: return TaskSection.NO_DATE
         return when {
@@ -116,13 +117,13 @@ object CrmLogic {
     }
 
     /** The task list's sections in order, the empty ones left out. */
-    fun groupTasks(tasks: List<CrmTask>, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): List<Pair<TaskSection, List<CrmTask>>> {
+    fun groupTasks(tasks: List<CrmTask>, today: LocalDate = WorkspaceClock.today(), zone: ZoneId = WorkspaceClock.zone): List<Pair<TaskSection, List<CrmTask>>> {
         val groups = tasks.groupBy { sectionFor(it, today, zone) }
         return TaskSection.entries.mapNotNull { section -> groups[section]?.takeIf { it.isNotEmpty() }?.let { section to it } }
     }
 
     /** Open tasks due today or earlier, the oldest first: Home's "Today". */
-    fun dueToday(tasks: List<CrmTask>, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): List<CrmTask> =
+    fun dueToday(tasks: List<CrmTask>, today: LocalDate = WorkspaceClock.today(), zone: ZoneId = WorkspaceClock.zone): List<CrmTask> =
         tasks.filter { task ->
             val due = dueDay(task.dueDate, zone)
             !task.completed && due != null && !due.isAfter(today)
@@ -130,16 +131,18 @@ object CrmLogic {
 
     // --- Dates -----------------------------------------------------------
 
-    /** The day a due date falls on, on the phone's calendar. */
-    fun dueDay(value: String?, zone: ZoneId = ZoneId.systemDefault()): LocalDate? {
-        val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (text.length == 10) return WeldDate.day(text)
-        return WeldDate.parse(text, zone)?.atZone(zone)?.toLocalDate()
-    }
+    /** The day a task's due date falls on, in the workspace's time zone ([WorkspaceClock.day]). */
+    fun dueDay(value: String?, zone: ZoneId = WorkspaceClock.zone): LocalDate? = WorkspaceClock.day(value, zone)
 
-    /** A due date as the Expo app sends it: noon on that day, local time, as a timestamp. */
-    fun dueDateString(day: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String =
+    /** A task's due date as the server takes it: noon on that day in the workspace, as a timestamp. */
+    fun dueDateString(day: LocalDate, zone: ZoneId = WorkspaceClock.zone): String =
         WeldDate.timestampString(day.atTime(LocalTime.NOON).atZone(zone).toInstant())
+
+    /** The day a deal closes, on the phone's calendar, as the web reads it on the browser's. */
+    fun closeDay(value: String?): LocalDate? = dueDay(value, ZoneId.systemDefault())
+
+    /** A deal's closing date as the server takes it: noon on that day on the phone's calendar. */
+    fun closeDateString(day: LocalDate): String = dueDateString(day, ZoneId.systemDefault())
 
     fun dayFromToday(offset: Long, today: LocalDate = LocalDate.now()): LocalDate = today.plusDays(offset)
 

@@ -1,8 +1,9 @@
 
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Link } from '@/lib/router';
 import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
 import { ListSkeleton, ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import type { ConversationListProps } from './types';
@@ -44,6 +45,7 @@ export function ConversationList({
   contextMenuItems,
   onLabelDrop,
   error,
+  onRetry,
   currentPage = 1,
   totalPages = 1,
   totalCount = 0,
@@ -54,13 +56,18 @@ export function ConversationList({
   footer,
   header,
   onSearchChange,
+  searchValue,
+  startAtSelected = false,
   hideUnreadCount,
   avatarInitials,
   subjectLines,
 }: Readonly<ConversationListProps>) {
   const t = useTranslations();
   const resolvedEmptyMessage = emptyMessage ?? t('sweep.shared.noConversationsFound');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [ownSearch, setOwnSearch] = useState('');
+  const searchQuery = searchValue ?? ownSearch;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const placedRef = useRef(!startAtSelected);
 
   // Filter items by search (unless the caller runs the search itself)
   const filteredItems = items.filter((item) => {
@@ -86,6 +93,19 @@ export function ConversationList({
   const grouped = groupByDate(sortedItems);
   const isEmpty = sortedItems.length === 0;
 
+  // Once, with the first rows: after that the scroll is the reader's.
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (placedRef.current || isEmpty || !box) return;
+    placedRef.current = true;
+    const row = box.querySelector('[aria-current="true"]');
+    if (!row) return;
+    const rowRect = row.getBoundingClientRect();
+    const boxRect = box.getBoundingClientRect();
+    if (rowRect.top >= boxRect.top && rowRect.bottom <= boxRect.bottom) return;
+    box.scrollTop += rowRect.top - boxRect.top - (boxRect.height - rowRect.height) / 2;
+  }, [isEmpty]);
+
   let listContent: React.ReactNode;
   if (error) {
     listContent = (
@@ -95,6 +115,11 @@ export function ConversationList({
         </div>
         <p className="text-sm font-medium text-red-600 mb-1">{t('sweep.shared.failedToLoadMessages')}</p>
         <p className="text-xs text-gray-500 dark:text-muted-foreground max-w-xs text-center">{error}</p>
+        {onRetry && (
+          <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+            {t('common.actions.retry')}
+          </Button>
+        )}
       </div>
     );
   } else if (isLoading && isEmpty) {
@@ -144,7 +169,7 @@ export function ConversationList({
         filterContent={filterContent}
         searchQuery={searchQuery}
         onSearchChange={(query) => {
-          setSearchQuery(query);
+          setOwnSearch(query);
           onSearchChange?.(query);
         }}
         searchPlaceholder={searchPlaceholder}
@@ -158,6 +183,7 @@ export function ConversationList({
 
       {/* List */}
       <div
+        ref={scrollRef}
         className="flex-1 overflow-y-auto px-1 md:px-0"
       >
         {header}

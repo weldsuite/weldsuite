@@ -92,14 +92,18 @@ If an invoice can't be finalized, for example because business details are missi
 Billable hours your team tracks in [WeldFlow](/weldflow) show up in WeldBooks until they are on an invoice.
 
 1. Go to **Sales** → **Unbilled time**. You see the customers with unbilled hours.
-2. Choose a customer and tick the hours to invoice.
-3. Under **Group the invoice lines**, choose **Per project**, **Per person**, **Per activity** or **Every entry**.
+2. Choose a customer and tick the hours to invoice. Set **From** and **To** to see only the hours of a period.
+3. Under **Group the invoice lines**, choose **Per task**, **Per project**, **Per person**, **Per activity** or **Every entry**.
 4. Check the invoice lines in the preview.
 5. Click **Create invoice**, or **Add to an existing draft** to add the lines to a draft invoice of the same customer.
 
 Each line shows where its hourly rate comes from: the time entry, the project or the team member. Hours without a rate are invoiced at zero until you set one on the project. VAT is added when the invoice is made.
 
-Each hour is invoiced once. Once hours are on an invoice, WeldFlow marks them **Invoiced** and they can't be changed there. To release them, credit the invoice.
+### Costs of a project
+
+Under **Costs** are the lines of approved supplier bills and the approved expense claims that belong to the customer's projects. Tick the ones your customer pays for; each becomes a line of its own. A bill counts without VAT, an expense claim at the amount claimed. Change the price on the draft to add a markup.
+
+Each hour and each cost is invoiced once. Once hours are on an invoice, WeldFlow marks them **Invoiced** and they can't be changed there. To release them, delete the draft or credit the whole invoice.
 
 ---
 

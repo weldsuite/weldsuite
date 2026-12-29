@@ -22,6 +22,7 @@ const env = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('sonner', () => ({ toast: env.toast }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => env.permissions.has(permission) }),
@@ -33,6 +34,7 @@ vi.mock('@/hooks/queries/use-replenishment-queries', () => ({
   useDeleteSalesHistoryImport: () => ({ mutateAsync: env.remove, isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashWarehouse: () => ({}),
   useWeldstashWarehouses: () => ({ data: { data: [{ id: 'w1', name: 'Main' }] } }),
 }));
 vi.mock('./import-wizard', () => ({

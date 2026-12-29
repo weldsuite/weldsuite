@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react';
 import type { DisplayItem, ImageObject } from '@weldsuite/docs-engine';
 import { useI18n } from '@/lib/i18n/provider';
 import type { DocController } from './model/doc-controller';
-import { deleteImage, imageSize, patchImage, resizeImage, type SelectedImage } from './model/image-actions';
+import { deleteObject, imageSize, patchObject, resizeImage, type SelectedImage } from './model/image-actions';
 
 type ImageItem = Extract<DisplayItem, { kind: 'image' }>;
 
@@ -41,7 +41,7 @@ export function ImageOverlay({ controller, item, target, ptPerPx }: { controller
       setMoved(null);
       const d = delta(ev);
       if (Math.abs(d.dx) + Math.abs(d.dy) < 1) return;
-      patchImage(controller, target, { offsetX: Math.max(0, Math.round((target.image.offsetX ?? 0) + d.dx)), offsetY: Math.max(0, Math.round((target.image.offsetY ?? 0) + d.dy)) });
+      patchObject(controller, target, { offsetX: Math.max(0, Math.round((target.image.offsetX ?? 0) + d.dx)), offsetY: Math.max(0, Math.round((target.image.offsetY ?? 0) + d.dy)) });
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -101,7 +101,7 @@ export function ImageOverlay({ controller, item, target, ptPerPx }: { controller
           <select
             aria-label={ti.wrap}
             value={wrap}
-            onChange={(e) => patchImage(controller, target, { wrap: e.target.value === 'inline' ? null : (e.target.value as ImageObject['wrap']) })}
+            onChange={(e) => patchObject(controller, target, { wrap: e.target.value === 'inline' ? null : (e.target.value as ImageObject['wrap']) })}
             className="h-7 rounded border bg-background px-1"
           >
             {wraps.map((w) => (
@@ -115,7 +115,7 @@ export function ImageOverlay({ controller, item, target, ptPerPx }: { controller
             placeholder={ti.altPlaceholder}
             value={alt}
             onChange={(e) => setAlt(e.target.value)}
-            onBlur={() => alt !== (target.image.alt ?? '') && patchImage(controller, target, { alt: alt.trim() || null })}
+            onBlur={() => alt !== (target.image.alt ?? '') && patchObject(controller, target, { alt: alt.trim() || null })}
             className="h-7 w-44 rounded border bg-background px-1"
           />
           <button
@@ -123,13 +123,13 @@ export function ImageOverlay({ controller, item, target, ptPerPx }: { controller
             className="h-7 rounded px-2 hover:bg-accent"
             onClick={() =>
               void imageSize(target.image.src).then((size) => {
-                if (size) patchImage(controller, target, { width: size.width * 0.75, height: size.height * 0.75 });
+                if (size) patchObject(controller, target, { width: size.width * 0.75, height: size.height * 0.75 });
               })
             }
           >
             {ti.resetSize}
           </button>
-          <button type="button" aria-label={ti.delete} className="flex h-7 w-7 items-center justify-center rounded hover:bg-accent" onClick={() => deleteImage(controller, target)}>
+          <button type="button" aria-label={ti.delete} className="flex h-7 w-7 items-center justify-center rounded hover:bg-accent" onClick={() => deleteObject(controller, target)}>
             <Trash2 className="size-4" />
           </button>
         </div>

@@ -52,6 +52,17 @@ export const welddrive = {
   sidebar: {
     folders: 'Carpetas',
   },
+  /** A document opened in the full-screen or project editor that couldn't be read. */
+  documentLoadFailed: 'No se pudo cargar este documento. No ha cambiado nada en él. Vuelve a intentarlo en un momento.',
+
+  documentStatus: {
+    saving: 'Guardando…',
+    saved: 'Guardado',
+    notSaved: 'Sin guardar',
+    saveAgain: 'Guardar de nuevo',
+    leftUnsaved: 'No se pudieron guardar tus últimos cambios en el documento',
+  },
+
   toolbar: {
     back: 'Atrás',
     sort: 'Ordenar',
@@ -61,7 +72,7 @@ export const welddrive = {
     layout: 'Diseño',
     grid: 'Cuadrícula',
     list: 'Lista',
-    newFolder: 'Nueva Carpeta',
+    newFolder: 'Nueva carpeta',
     upload: 'Subir',
     searchFiles: 'Buscar archivos...',
     dateModified: 'Fecha de modificación',
@@ -77,10 +88,14 @@ export const welddrive = {
     newButton: 'Nuevo',
     fileUpload: 'Subir archivo',
     folderUpload: 'Subir carpeta',
-    newFolder: 'Nueva Carpeta',
+    newFolder: 'Nueva carpeta',
     newSpreadsheet: 'Nueva hoja de cálculo',
     newDocument: 'Nuevo documento',
     newWhiteboard: 'Nueva pizarra',
+    path: {
+      label: 'Ruta de la carpeta',
+      more: 'Mostrar las carpetas superiores',
+    },
     openFullScreen: 'Abrir en pantalla completa',
     untitledDocument: 'Documento sin título',
     emptyTrash: 'Vaciar papelera',
@@ -208,7 +223,7 @@ export const welddrive = {
     searchPlaceholder: 'Buscar archivos...',
   },
   createFolder: {
-    title: 'Nueva Carpeta',
+    title: 'Nueva carpeta',
     folderName: 'Nombre de carpeta',
     placeholder: 'Carpeta sin título',
     cancel: 'Cancelar',
@@ -359,8 +374,7 @@ export const welddrive = {
     myDrive: 'Mi Drive',
   },
   share: {
-    title: 'Compartir documento',
-    titleFolder: 'Compartir carpeta',
+    title: 'Compartir «{name}»',
     descriptionFile: 'Añade compañeros y elige qué pueden hacer con este archivo.',
     descriptionFolder: 'Añade compañeros y elige qué pueden hacer con esta carpeta y todo su contenido.',
     addPeople: 'Añade personas por nombre o correo',
@@ -513,6 +527,7 @@ export const welddrive = {
     failedToDownloadFile: 'No se pudo descargar el archivo',
     fileHasNoDownloadUrl: 'El archivo no tiene URL de descarga',
     failedToCreateDocument: 'No se pudo crear el documento',
+    failedToCreateSpreadsheet: 'No se pudo crear la hoja de cálculo',
     uploadFailed: 'No se pudo subir {name}',
     fileTooLarge: '{name} es demasiado grande. Un archivo puede tener hasta {size}.',
     movedToMyDrive: 'Movido a Mi Drive',
@@ -536,6 +551,9 @@ export const welddrive = {
     onlyDriveFilesDeleted: 'Solo se pueden eliminar archivos de Drive',
     movedToTrash: 'Movido a la papelera',
     failedToMoveToTrash: 'No se pudo mover a la papelera',
+    duplicatingFolder: 'Duplicando {name}…',
+    itemNotCopied: 'No se pudo copiar 1 elemento',
+    itemsNotCopied: 'No se pudieron copiar {count} elementos',
     folderDuplicated: 'Carpeta duplicada',
     failedToDuplicateFolder: 'No se pudo duplicar la carpeta',
     fileRestored: 'Archivo restaurado',
@@ -585,6 +603,8 @@ export const welddrive = {
     moveToTrash: {
       title: 'Mover a la papelera',
       description: '"{name}" se moverá a la papelera. Puedes restaurarlo más tarde desde la papelera.',
+      descriptionOne: 'El elemento seleccionado se moverá a la papelera. Puedes restaurarlo más tarde desde la papelera.',
+      descriptionMany: 'Los {count} elementos seleccionados se moverán a la papelera. Puedes restaurarlos más tarde desde la papelera.',
       confirmLabel: 'Mover a la papelera',
     },
     renameFile: {

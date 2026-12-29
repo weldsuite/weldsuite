@@ -31,7 +31,7 @@ use weldsuite_books_domain::http::{
     BooksState, Caller, Query, Refusal, Reply, created, json_of, no_content, now, ok, paged, reply,
     validate,
 };
-use weldsuite_books_domain::js::{parse_float, parse_int, to_fixed};
+use weldsuite_books_domain::js::{parse_float, parse_int, round_money, to_fixed};
 use weldsuite_books_domain::posting::{
     PostError, ReverseArgs, assert_accounts_active, assert_dimensions_belong_to_entity,
     assert_projects_exist, post_draft_journal_entry, reverse_journal_entry,
@@ -373,7 +373,8 @@ async fn create(
             c + parse_float(or_text(&line.credit, "0")),
         )
     });
-    if (total_debit - total_credit).abs() > 0.01 {
+    // To the cent, as posting asks: a draft a cent off could never be posted.
+    if (round_money(total_debit) - round_money(total_credit)).abs() >= 0.005 {
         return Refusal::bad_request(format!(
             "Journal entry is not balanced. Total debit: {}, total credit: {}",
             to_fixed(total_debit, 2),

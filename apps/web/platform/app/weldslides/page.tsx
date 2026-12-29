@@ -47,6 +47,7 @@ export default function WeldSlidesHome() {
         <NewFileStrip
           title={th.startNew}
           blankLabel={th.blank}
+          blankHint={th.blankHint}
           importLabel={th.importFile}
           importHint={th.importHint}
           accept={IMPORT_ACCEPT}

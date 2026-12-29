@@ -3,8 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import {
+  DEFAULT_LOW_STOCK_THRESHOLD,
   createProductSchema,
   type CreateProductInput,
+  type UpdateProductInput,
   type WeldstashProduct,
 } from '@weldsuite/core-api-client/schemas/weldstash';
 import { useCreateWeldstashProduct, useUpdateWeldstashProduct } from '@/hooks/queries/use-weldstash-queries';
@@ -16,12 +18,13 @@ import { Textarea } from '@weldsuite/ui/components/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { toast } from 'sonner';
+import { CurrencySelect } from '@/components/currency-select';
 import { getTranslations } from '@/lib/i18n';
 import { isVatCategory } from '@/app/weldcommerce/lib/vat';
 import {
   CURRENCY_CODE,
+  clearableNumber,
   formSchemaOptions,
-  currencyInput,
   optionalNumber,
   optionalText,
 } from '../../lib/form';
@@ -43,6 +46,17 @@ const productFormSchema = createProductSchema.extend({
 });
 
 type FormValues = z.input<typeof productFormSchema>;
+
+const FALLBACK_CURRENCY = 'EUR';
+
+/** What an edit emptied, in the API's terms: what a form leaves out is kept, so clearing has to be said. */
+function clearedFields(product: WeldstashProduct, values: FormValues, images: ProductImage[]): UpdateProductInput {
+  return {
+    ...(!values.sku && product.sku ? { sku: '' } : {}),
+    ...(values.costPrice === undefined && product.costPrice != null ? { costPrice: null } : {}),
+    ...(images.length === 0 && product.images?.length ? { images: [], featuredImageUrl: null } : {}),
+  };
+}
 
 /**
  * Create + edit form for a product. With the list on the simple table there is
@@ -86,23 +100,24 @@ export function ProductDialog({
           status: (product.status as 'active' | 'inactive' | 'draft') ?? 'active',
           brand: product.brand ?? undefined,
           vendor: product.vendor ?? undefined,
-          lowStockThreshold: product.lowStockThreshold ?? undefined,
+          lowStockThreshold: product.lowStockThreshold ?? null,
           trackInventory: product.trackInventory ?? undefined,
           featuredImageUrl: product.featuredImageUrl ?? undefined,
           images: product.images ?? undefined,
           vatCategory: isVatCategory(product.vatCategory) ? product.vatCategory : undefined,
         }
-      : { name: '', price: 0, status: 'active', currency: defaults.currency ?? undefined, vatCategory: showVatCategory ? 'standard' : undefined },
+      : { name: '', price: 0, status: 'active', lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD, currency: defaults.currency ?? undefined, vatCategory: showVatCategory ? 'standard' : undefined },
   });
   const { errors } = form.formState;
 
   // A new product is priced in the workspace's currency, not the database's
-  // USD default. The entities may arrive after the form mounted; a currency
-  // the person already typed is kept.
+  // USD default; without a legal entity that is EUR, as for a purchase order.
+  // The entities may arrive after the form mounted; a currency the person
+  // already typed is kept.
   useEffect(() => {
-    if (isEdit || !defaults.currency) return;
-    if (!form.getValues('currency')) form.setValue('currency', defaults.currency);
-  }, [isEdit, defaults.currency, form]);
+    if (isEdit || defaults.isLoading) return;
+    if (!form.getValues('currency')) form.setValue('currency', defaults.currency ?? FALLBACK_CURRENCY);
+  }, [isEdit, defaults.isLoading, defaults.currency, form]);
 
   // The sales tax fields are not form inputs: `product-tax.ts` keeps their state
   // and works out which of them to send, so a save that doesn't touch them
@@ -134,9 +149,7 @@ export function ProductDialog({
       };
       const parsed = createProductSchema.parse(withMedia) as CreateProductInput;
       if (isEdit && product) {
-        // A blank SKU is "not given" to the form; on an edit that means the
-        // person cleared it, which the API takes as an empty string.
-        const data = !values.sku && product.sku ? { ...parsed, sku: '' } : parsed;
+        const data: UpdateProductInput = { ...parsed, ...clearedFields(product, values, images) };
         await update.mutateAsync({ id: product.id, data });
         toast.success(t.products.toastUpdated);
       } else {
@@ -162,7 +175,7 @@ export function ProductDialog({
             <Input id="name" aria-invalid={!!errors.name || undefined} {...form.register('name')} />
             <FieldError className="text-xs" errors={[errors.name]} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="sku">{t.fields.sku}</Label>
               <Input id="sku" aria-invalid={!!errors.sku || undefined} {...form.register('sku', optionalText)} />
@@ -174,7 +187,7 @@ export function ProductDialog({
               <FieldError className="text-xs" errors={[errors.barcode]} />
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="price">{t.fields.price}</Label>
               <Input
@@ -201,20 +214,17 @@ export function ProductDialog({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="currency">{t.fields.currency}</Label>
-              <Input
+              <CurrencySelect
                 id="currency"
-                maxLength={3}
-                autoComplete="off"
-                className="uppercase"
-                placeholder={defaults.currency ?? undefined}
+                value={form.watch('currency') ?? ''}
                 aria-invalid={!!errors.currency || undefined}
-                {...form.register('currency', currencyInput)}
+                onChange={(event) => form.setValue('currency', event.target.value, { shouldDirty: true, shouldValidate: true })}
               />
               {/* The schema's own check has no message; the map would say "not valid". */}
               <FieldError className="text-xs">{errors.currency ? t.validation.currencyCode : null}</FieldError>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="brand">{t.fields.brand}</Label>
               <Input id="brand" aria-invalid={!!errors.brand || undefined} {...form.register('brand')} />
@@ -228,7 +238,7 @@ export function ProductDialog({
                 min="0"
                 step="1"
                 aria-invalid={!!errors.lowStockThreshold || undefined}
-                {...form.register('lowStockThreshold', optionalNumber)}
+                {...form.register('lowStockThreshold', clearableNumber)}
               />
               <FieldError className="text-xs" errors={[errors.lowStockThreshold]} />
             </div>

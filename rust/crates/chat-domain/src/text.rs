@@ -10,6 +10,7 @@ use regex::Regex;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm};
+use weldsuite_notifications::strip_markdown;
 use weldsuite_schema::tenant::{weldagent_agents, workspace_members};
 
 /// `String.prototype.trim()`.
@@ -48,6 +49,9 @@ static OPEN_TOKEN_AT_END: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"<@[^>]*$").expect("the open token pattern compiles"));
 
 const PREVIEW_MAX_LENGTH: usize = 100;
+/// How much of a message its preview is built from. Far more than is shown,
+/// and it bounds the marker scan on a very long message.
+const PREVIEW_SOURCE_LENGTH: usize = 4000;
 const UNKNOWN_MENTION_LABEL: &str = "unknown";
 const REPLY_SNIPPET_LENGTH: usize = 200;
 
@@ -97,11 +101,16 @@ fn mention_label(body: &str, names: &HashMap<String, String>) -> String {
         .unwrap_or_else(|| UNKNOWN_MENTION_LABEL.to_owned())
 }
 
-/// `formatMessagePreview`: tokens as `@Name`, inline files dropped, runs of
-/// spaces folded, at most 100 characters.
+/// `formatMessagePreview`: markdown markers taken out (the lists that show a
+/// preview print it as plain text), tokens as `@Name`, inline files dropped,
+/// runs of spaces folded, at most 100 characters. The markers go before the
+/// names come in, so a name keeps its own characters, and before the cut, so
+/// no half of a pair stays behind.
 #[allow(clippy::implicit_hasher)]
 pub fn format_message_preview(content: &str, names: &HashMap<String, String>) -> String {
-    let without_files = FILE_TOKEN.replace_all(content, "");
+    let head = js_prefix(content, PREVIEW_SOURCE_LENGTH);
+    let plain = strip_markdown(&head);
+    let without_files = FILE_TOKEN.replace_all(&plain, "");
     let labelled = MENTION_TOKEN.replace_all(&without_files, |caps: &regex::Captures<'_>| {
         format!("@{}", mention_label(&caps[1], names))
     });
@@ -277,6 +286,27 @@ mod tests {
             "@unknown @everyone"
         );
         let long = "x".repeat(120);
+        assert_eq!(
+            format_message_preview(&long, &names),
+            format!("{}...", "x".repeat(100))
+        );
+    }
+
+    #[test]
+    fn previews_leave_out_markdown_markers() {
+        let mut names = HashMap::new();
+        names.insert("user_1".to_owned(), "_Ann_".to_owned());
+        assert_eq!(
+            format_message_preview("**Routine Maintenance**\nStarts at *22:00*", &names),
+            "Routine Maintenance\nStarts at 22:00"
+        );
+        // A name is not markdown, and neither are a sum or a file name.
+        assert_eq!(
+            format_message_preview("**<@user_1>** 2 * 3 * 4 in my_file_name", &names),
+            "@_Ann_ 2 * 3 * 4 in my_file_name"
+        );
+        // Bold that runs past the cut leaves no opening marks.
+        let long = format!("**{}**", "x".repeat(120));
         assert_eq!(
             format_message_preview(&long, &names),
             format!("{}...", "x".repeat(100))

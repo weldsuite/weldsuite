@@ -1,6 +1,6 @@
+import { useRef, type MouseEvent } from 'react';
 import { toast } from 'sonner';
 import { ChevronLeft, Loader2, PanelRight } from 'lucide-react';
-import { useRouter } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
 import { Button } from '@weldsuite/ui/components/button';
 import { HeaderIconButton } from '@weldsuite/ui/components/header-icon-button';
@@ -15,23 +15,30 @@ interface ConversationHeaderProps {
   /** The loaded timeline; the call button reads the caller's number from it. */
   messages?: readonly DeskMessage[];
   liveCall?: boolean;
+  /** Back to the list; its button shows only while the list is hidden (`DeskSplitLayout`). */
+  onBack: () => void;
   /** The customer details panel beside the thread is showing; with `onToggleDetails` the header shows its toggle. */
   detailsOpen?: boolean;
   onToggleDetails?: () => void;
 }
 
-export function ConversationHeader({ conversation, messages, liveCall = false, detailsOpen = false, onToggleDetails }: Readonly<ConversationHeaderProps>) {
+export function ConversationHeader({ conversation, messages, liveCall = false, onBack, detailsOpen = false, onToggleDetails }: Readonly<ConversationHeaderProps>) {
   const t = getTranslations('deskInbox2');
-  const router = useRouter();
   const manage = useManageDeskConversation();
   const isClosed = conversation.state === 'closed';
 
-  const toggleClose = async () => {
+  // A double click is one click: the second one would close and reopen, or send the change twice.
+  const busyRef = useRef(false);
+  const toggleClose = async (event: MouseEvent) => {
+    if (busyRef.current || event.detail > 1) return;
+    busyRef.current = true;
     try {
       await manage.mutateAsync({ id: conversation.id, data: { action: isClosed ? 'open' : 'close' } });
       toast.success(isClosed ? t.header.reopenSuccess : t.header.closeSuccess);
     } catch {
       toast.error(t.header.manageError);
+    } finally {
+      busyRef.current = false;
     }
   };
 
@@ -43,8 +50,8 @@ export function ConversationHeader({ conversation, messages, liveCall = false, d
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden p-1.5 -ml-1 hover:bg-gray-100 dark:hover:bg-secondary rounded-md transition-colors flex-shrink-0"
-          onClick={() => router.push('/welddesk/inbox')}
+          className="@4xl/list-detail:hidden p-1.5 -ml-1 hover:bg-gray-100 dark:hover:bg-secondary rounded-md transition-colors flex-shrink-0"
+          onClick={onBack}
           aria-label={t.header.backToList}
         >
           <ChevronLeft className="h-5 w-5 text-gray-600 dark:text-muted-foreground" />
@@ -72,7 +79,7 @@ export function ConversationHeader({ conversation, messages, liveCall = false, d
           variant={isClosed ? 'outline' : 'default'}
           size="sm"
           className="h-8"
-          onClick={() => void toggleClose()}
+          onClick={(event) => void toggleClose(event)}
           disabled={manage.isPending}
           data-testid="desk-inbox-close"
         >

@@ -10,6 +10,7 @@
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
+use weldsuite_core_domain::service_rates::{self, Service, ServiceUse};
 use weldsuite_db::orm;
 use weldsuite_mail_domain::access::MailPrincipal;
 use weldsuite_mail_domain::outbound::{
@@ -139,7 +140,7 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
         return Err(ActionError::fatal("Email subject is required"));
     }
 
-    // `id, email, display_name, is_default` of the first five live mailboxes.
+    // `id, email, display_name, is_default` of the live mailboxes.
     let accounts: Vec<(String, String, Option<String>, Option<bool>)> =
         mail_accounts::Entity::find()
             .select_only()
@@ -151,7 +152,6 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
             ])
             .filter(mail_accounts::Column::Status.eq(MailAccountStatus::Active))
             .filter(mail_accounts::Column::DeletedAt.is_null())
-            .limit(5)
             .into_tuple()
             .all(&orm(ctx.db))
             .await
@@ -353,6 +353,28 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
     }
 }
 
+/// The messages a carrier counts for `body`: 160 characters in one, 153 in
+/// each of several; 70 and 67 once a character is outside the basic Latin
+/// set (GSM 03.38, counted here as ASCII and its accented letters).
+fn sms_segments(body: &str) -> i64 {
+    const GSM_ACCENTED: &str = "£¥èéùìòÇØøÅåÆæßÉ¡ÄÖÑÜ§¿äöñüà€";
+    let basic = body
+        .chars()
+        .all(|c| (c.is_ascii() && c != '`') || GSM_ACCENTED.contains(c));
+    let (length, single, part) = if basic {
+        let escaped = body.chars().filter(|c| "^{}[]~\\|€".contains(*c));
+        (body.chars().count() + escaped.count(), 160, 153)
+    } else {
+        (body.encode_utf16().count(), 70, 67)
+    };
+    let segments = if length <= single {
+        1
+    } else {
+        length.div_ceil(part)
+    };
+    i64::try_from(segments).unwrap_or(i64::MAX)
+}
+
 pub(super) async fn send_sms(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -> ActionResult {
     let to = first_text(&[inputs.get("to"), inputs.get("phoneNumber")]);
     let body = first_text(&[inputs.get("body"), inputs.get("message")]);
@@ -374,6 +396,19 @@ pub(super) async fn send_sms(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -
     }
     if let Some(profile) = inputs.get("messagingProfileId").filter(|v| truthy(v)) {
         payload["messaging_profile_id"] = json!(as_text(Some(profile)));
+    }
+    let sms = ServiceUse {
+        workspace_ref: &ctx.info.workspace_id,
+        service: Service::Sms,
+        quantity: sms_segments(&body),
+        idempotency_key: "",
+    };
+    if let Some(master) = &ctx.deps.master
+        && !service_rates::can_pay(master, sms).await
+    {
+        return Err(ActionError::plain(
+            "Not enough credits to send this text message",
+        ));
     }
     let http =
         ctx.deps.http.clone().unwrap_or_else(|| {
@@ -400,9 +435,44 @@ pub(super) async fn send_sms(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -
             response.status
         )));
     }
+    if let Some(master) = &ctx.deps.master {
+        // The carrier's id of the message; without one, the step of the run.
+        let key = data
+            .pointer("/data/id")
+            .and_then(Value::as_str)
+            .map_or_else(
+                || {
+                    let item = ctx.loop_scope.map_or(0, |(_, index)| index);
+                    format!("{}:{}:{item}", ctx.info.execution_id, ctx.step_id)
+                },
+                str::to_owned,
+            );
+        let sms = ServiceUse {
+            idempotency_key: &key,
+            ..sms
+        };
+        service_rates::charge_done(master, sms).await;
+    }
     let mut out = json!({ "sent": true, "status": "queued" });
     if let Some(id) = data.pointer("/data/id") {
         out["id"] = id.clone();
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sms_segments;
+
+    #[test]
+    fn a_text_message_counts_in_carrier_segments() {
+        assert_eq!(sms_segments("Hello"), 1);
+        assert_eq!(sms_segments(&"a".repeat(160)), 1);
+        assert_eq!(sms_segments(&"a".repeat(161)), 2);
+        assert_eq!(sms_segments(&"é".repeat(307)), 3);
+        assert_eq!(sms_segments(&"€".repeat(80)), 1);
+        assert_eq!(sms_segments(&"€".repeat(81)), 2);
+        assert_eq!(sms_segments(&"ł".repeat(70)), 1);
+        assert_eq!(sms_segments(&"ł".repeat(71)), 2);
+    }
 }

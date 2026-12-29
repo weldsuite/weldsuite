@@ -14,8 +14,8 @@
 //! of `entities` already handles them (the row as Drizzle returns it).
 
 use sea_orm::{
-    ColumnTrait, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder,
-    QuerySelect, RelationDef,
+    ColumnTrait, ConnectionTrait, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter,
+    QueryOrder, QuerySelect, RelationDef,
 };
 use serde_json::{Map, Value};
 use time::Date;
@@ -308,6 +308,15 @@ pub async fn load_entity_lock_dates(
     db: &PgPool,
     entity_id: &str,
 ) -> Result<Option<EntityLockDates>, DbErr> {
+    entity_lock_dates_on(&orm(db), entity_id).await
+}
+
+/// [`load_entity_lock_dates`] on a `SeaORM` connection (`OrmConn` in a
+/// transaction).
+pub async fn entity_lock_dates_on<C: ConnectionTrait>(
+    db: &C,
+    entity_id: &str,
+) -> Result<Option<EntityLockDates>, DbErr> {
     /// The lock dates of `entities` and of its extension (`x_`).
     #[derive(FromQueryResult)]
     struct Row {
@@ -339,7 +348,7 @@ pub async fn load_entity_lock_dates(
         .join(JoinType::LeftJoin, extension())
         .filter(E::Id.eq(entity_id))
         .into_model::<Row>()
-        .one(&orm(db))
+        .one(db)
         .await?;
     Ok(row.map(|row| EntityLockDates {
         sales_lock_date: prefer_text(day_text(row.x_sales), day_text(row.sales)),

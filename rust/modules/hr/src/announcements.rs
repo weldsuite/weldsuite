@@ -13,8 +13,8 @@ use axum::routing::{delete, get, patch, post};
 use http::HeaderMap;
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, EntityTrait, JoinType, PaginatorTrait, QueryFilter, QueryOrder,
-    QuerySelect,
+    ActiveValue::Set, ColumnTrait, EntityTrait, FromQueryResult, JoinType, PaginatorTrait,
+    QueryFilter, QueryOrder, QuerySelect, RelationDef,
 };
 use serde_json::{Value, json};
 use time::OffsetDateTime;
@@ -23,6 +23,7 @@ use weldsuite_catalogs::entity_events::{
 };
 use weldsuite_catalogs::permission_keys::{
     ANNOUNCEMENTS_CREATE, ANNOUNCEMENTS_DELETE, ANNOUNCEMENTS_READ, ANNOUNCEMENTS_UPDATE,
+    EMPLOYEES_READ,
 };
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Issues, Presence, Text};
@@ -30,11 +31,12 @@ use weldsuite_kit::{Created, Data, NoContent, generate_id};
 use weldsuite_notifications::{NewNotification, create_and_deliver};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{
-    hr_announcement_reads as reads, hr_announcements as announcements, hr_departments,
+    hr_announcement_reads as reads, hr_announcements as announcements, hr_departments, hr_employees,
 };
 
 use crate::departments::{department_lineage, employees_in_departments};
 use crate::employees::{display_name_of, no_row, require_employee, to_json};
+use crate::entity_scope::Scope;
 use crate::fields::{Fields, short_text};
 use crate::{
     Caller, HrError, HrResult, HrState, hr_json, js_trim, locale_compare, member_names, now, text,
@@ -402,6 +404,42 @@ async fn remove(State(state): State<HrState>, caller: Caller, Path(id): Path<Str
     Ok(NoContent.into_response())
 }
 
+/// What the read list shows of an employee next to the name.
+#[derive(Debug, FromQueryResult)]
+struct ReaderDetail {
+    id: String,
+    user_id: Option<String>,
+    avatar_url: Option<String>,
+    department_name: Option<String>,
+}
+
+/// The [`ReaderDetail`]s of the employees in `scope`, by id.
+async fn reader_details(
+    db: &PgPool,
+    scope: &Scope,
+) -> Result<HashMap<String, ReaderDetail>, HrError> {
+    let department: RelationDef = hr_employees::Entity::belongs_to(hr_departments::Entity)
+        .from(hr_employees::Column::DepartmentId)
+        .to(hr_departments::Column::Id)
+        .into();
+    let rows: Vec<ReaderDetail> = hr_employees::Entity::find()
+        .select_only()
+        .columns([
+            hr_employees::Column::Id,
+            hr_employees::Column::UserId,
+            hr_employees::Column::AvatarUrl,
+        ])
+        .column_as(hr_departments::Column::Name, "department_name")
+        .join(JoinType::LeftJoin, department)
+        .filter(hr_employees::Column::DeletedAt.is_null())
+        .filter(hr_employees::Column::Status.ne("terminated"))
+        .filter(scope.condition(hr_employees::Column::LegalEntityId))
+        .into_model()
+        .all(&orm(db))
+        .await?;
+    Ok(rows.into_iter().map(|row| (row.id.clone(), row)).collect())
+}
+
 async fn reads(caller: Caller, Path(id): Path<String>) -> HrResult {
     let db = &caller.db;
     let row = require_announcement(db, &id).await?;
@@ -417,12 +455,22 @@ async fn reads(caller: Caller, Path(id): Path<String>) -> HrResult {
         .into_iter()
         .map(|(employee, at)| (employee, js_timestamptz(at)))
         .collect();
+    // Department and photo are employee data: only for whoever may read it.
+    let details = if caller.can(EMPLOYEES_READ) {
+        reader_details(db, &caller.workspace_scope().await?).await?
+    } else {
+        HashMap::new()
+    };
     let mut out: Vec<Value> = audience
         .iter()
         .map(|e| {
+            let detail = details.get(text(e, "id"));
             json!({
                 "employeeId": e["id"],
                 "employeeName": display_name_of(e),
+                "departmentName": detail.and_then(|d| d.department_name.as_deref()),
+                "avatarUrl": detail.and_then(|d| d.avatar_url.as_deref()),
+                "userId": detail.and_then(|d| d.user_id.as_deref()),
                 "readAt": read_at.get(text(e, "id")).cloned().unwrap_or(Value::Null),
             })
         })

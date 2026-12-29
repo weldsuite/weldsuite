@@ -23,6 +23,7 @@ import {
   currentSignatureId,
   isSignatureBlockOf,
   pickDefaultSignature,
+  rememberSignatures,
   signatureBlockHtml,
   signaturesForAccount,
   userWrittenText,
@@ -56,6 +57,8 @@ const pickedEditors = new WeakSet<HTMLElement>();
 export function useComposeSignature({ editorRef, accountId, autoInsert, onChange, session }: UseComposeSignatureOptions) {
   const { data, refetch } = useMailSignatures({ usable: true });
   const loaded = data !== undefined;
+  // An opened draft holds a signature that was put in earlier.
+  useEffect(() => rememberSignatures(data?.data ?? []), [data]);
   const signatures = signaturesForAccount(data?.data ?? [], accountId);
   const writing = autoInsert !== null;
 

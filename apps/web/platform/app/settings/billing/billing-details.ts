@@ -5,6 +5,7 @@
  */
 
 import { isFreeSlug } from '@/components/settings/plan-features';
+import { countryName } from '@/components/address/countries';
 import type { BillingSubscriptionResponse } from '@/lib/api/domains/billing';
 
 /** The billing-details form, every field a string (empty = not set). */
@@ -82,10 +83,22 @@ export function toBillingDetailsPayload(values: BillingDetails) {
   };
 }
 
-/** One line for the Billing details card: address line 1, city, country. */
-export function formatBillingAddress(details: Pick<BillingDetails, 'addressLine1' | 'city' | 'country'>): string {
+/** One line for the Billing details card: the whole address, with the country's name in the UI language. */
+export function formatBillingAddress(
+  details: Pick<BillingDetails, 'addressLine1' | 'addressLine2' | 'postalCode' | 'city' | 'state' | 'country'>,
+  language: string,
+): string {
   if (!details.addressLine1) return '';
-  return [details.addressLine1, details.city, details.country].filter(Boolean).join(', ');
+  const place = [details.postalCode, details.city].filter(Boolean).join(' ');
+  return [
+    details.addressLine1,
+    details.addressLine2,
+    place,
+    details.state,
+    details.country && countryName(details.country, language),
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 /**

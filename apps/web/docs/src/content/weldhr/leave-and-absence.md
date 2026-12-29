@@ -81,7 +81,7 @@ Employees can always report sick themselves in **My HR**. To report for them:
 2. Choose the **Employee** and the **First sick day**.
 3. Under **Absence on the first day**, choose a full or half day.
 4. Leave **Last sick day** empty while they are still absent.
-5. Optionally add a **Note**, and click **Submit**.
+5. Optionally add a **Note**, and click **Report sick**.
 
 ### Report recovery
 

@@ -124,7 +124,7 @@ fn date_compare(text: &str, op: fn(Expr, Expr) -> Expr) -> Expr {
 }
 
 /// `coalesce(sum(duration), 0)::float8`.
-fn minutes_sum() -> Expr {
+pub(crate) fn minutes_sum() -> Expr {
     cast_as(
         Func::coalesce([
             Expr::from(Func::sum(Expr::col((
@@ -426,10 +426,7 @@ fn read_entry(
         "duration",
         issues.string_or_number(fields, "duration", required),
     );
-    put(
-        "description",
-        string(issues, "description", Presence::Optional),
-    );
+    put("description", string(issues, "description", task_presence));
     put("activity", string(issues, "activity", Presence::Optional));
     let billable = boolean(issues, "billable");
     put("billable", billable);
@@ -437,8 +434,9 @@ fn read_entry(
         "rate",
         issues.string_or_number(fields, "rate", Presence::Optional),
     );
-    put("startTime", string(issues, "startTime", Presence::Optional));
-    put("endTime", string(issues, "endTime", Presence::Optional));
+    // Null on a PATCH clears them: hours typed instead of clock times.
+    put("startTime", string(issues, "startTime", task_presence));
+    put("endTime", string(issues, "endTime", task_presence));
     put("location", string(issues, "location", Presence::Optional));
     let is_remote = boolean(issues, "isRemote");
     put("isRemote", is_remote);

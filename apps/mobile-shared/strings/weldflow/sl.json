@@ -49,6 +49,16 @@
     "low": "Nizka",
     "none": "Brez"
   },
+  "itemType": {
+    "epic": "Epik",
+    "feature": "Funkcionalnost",
+    "pbi": "PBI",
+    "story": "Uporabniška zgodba",
+    "bug": "Napaka",
+    "task": "Naloga",
+    "spike": "Spike",
+    "subtask": "Podnaloga"
+  },
   "tabs": {
     "home": "Domov",
     "projects": "Projekti",
@@ -113,6 +123,31 @@
     "noTasksTitle": "Brez nalog",
     "noTasksDescription": "Ta projekt nima nalog, ki bi ustrezale izbranemu filtru.",
     "newTask": "Nova naloga"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} do {end}",
+    "day": "Dan {day} od {total}",
+    "goal": "Cilj: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Vsi",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} točka",
+      "two": "{count} točki",
+      "few": "{count} točke",
+      "other": "{count} točk"
+    },
+    "move": "Premakni",
+    "moveItem": "Move {title}",
+    "moveTo": "Premakni v",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Table",
@@ -199,7 +234,10 @@
     "labelExists": "Oznaka s tem imenom že obstaja.",
     "labelCreateFailed": "Oznake ni bilo mogoče ustvariti",
     "createSubmit": "Ustvari nalogo",
-    "saveSubmit": "Shrani spremembe"
+    "saveSubmit": "Shrani spremembe",
+    "type": "Vrsta",
+    "epic": "Epik",
+    "points": "Točke zgodbe"
   },
   "time": {
     "title": "Čas",

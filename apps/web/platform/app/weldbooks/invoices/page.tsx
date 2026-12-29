@@ -17,6 +17,7 @@ import { daysOverdue, isOpenForPayment, isUndelivered, viewCount } from '@/lib/w
 import { NewCreditNoteDialog } from './components/new-credit-note-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useI18n } from '@/lib/i18n/provider';
+import { openBalance } from '@/lib/weldbooks/open-balance';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { applyExclusions, pillValue } from '@/lib/weldbooks/list-filters';
 import { INVOICE_VIEWS, isOpenInvoice, useFillFilteredList } from '@/lib/weldbooks/list-views';
@@ -72,7 +73,7 @@ export default function InvoicesPage() {
   // A new invoice is written on its own page, next to a live preview of the PDF.
   const newInvoice = () => router.push('/weldbooks/invoices/add');
   // `type=invoice` is every invoice that is not a credit note; Show → Credit notes lists those instead.
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingInvoices({
+  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingInvoices({
     type: show === 'credit_notes' ? 'credit_note' : 'invoice',
     search,
     status: pillValue(activeFilters, 'status'),
@@ -229,6 +230,7 @@ export default function InvoicesPage() {
     <WeldbooksEntityList<InvoiceRow>
       items={invoices}
       isLoading={isLoading}
+      load={{ isError, refetch }}
       columns={columns}
       groups={groups}
       hasMore={hasNextPage}
@@ -297,7 +299,7 @@ function salesListColumns(tl: ListCopy, formatMoney: (value: string | number | n
       id: 'balanceDue',
       header: tl.colBalance,
       width: 'hidden shrink-0 @5xl/list:flex w-[110px]',
-      render: (inv) => <RowAmount>{formatMoney(inv.balanceDue, inv.currency)}</RowAmount>,
+      render: (inv) => <RowAmount>{formatMoney(openBalance(inv), inv.currency)}</RowAmount>,
     },
     {
       id: 'daysOverdue',

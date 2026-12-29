@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { ImagePlus, Loader2 } from 'lucide-react';
+import { ImagePlus, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { usePermissions } from '@weldsuite/permissions/react';
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ import {
   useUpdateSocialPost,
   useCreateSocialMedia,
   useCreateSocialApproval,
+  usePublishSocialPost,
 } from '@/hooks/queries/use-social-queries';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import type { SocialAccount, SocialMedia } from '@weldsuite/app-api-client/domains/social';
@@ -41,7 +43,8 @@ import {
   zonedWallClockToInstant,
   TIMEZONES,
 } from '@/lib/timezones';
-import { isMediaUrl, toastError } from '../lib/feedback';
+import { isConnected, isMediaUrl, toastError } from '../lib/feedback';
+import { AddAccountDialog } from './add-account-dialog';
 
 interface SocialPost {
   id: string;
@@ -53,6 +56,8 @@ interface SocialPost {
   scheduledAt?: string | null;
   timezone?: string | null;
   status?: string | null;
+  /** When it was approved, as long as that approval counts. */
+  approvedAt?: string | null;
 }
 
 interface ComposerDialogProps {
@@ -68,6 +73,34 @@ function mediaKindFromMime(mimeType: string, fileName: string): 'image' | 'video
   return 'image';
 }
 
+const sameIds = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
+
+/** The same ids, in any order. */
+const sameIdSet = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
+
+/** The accounts of a post; their order means nothing. */
+function targetIds(post: SocialPost): string[] {
+  return post.targetAccountIds?.length ? post.targetAccountIds : (post.accountIds ?? []);
+}
+
+/**
+ * Whether the post's approval still covers what is in the composer: it was approved, and the text, media and
+ * accounts are what they were (another time is fine). The server applies the same rule
+ * (`rust/crates/core-domain/src/social_approval.rs`).
+ */
+function approvalStands(
+  post: SocialPost | null | undefined,
+  now: { content: string; accountIds: string[]; mediaIds: string[] },
+): boolean {
+  if (!post?.approvedAt) return false;
+  return (
+    now.content === (post.content ?? '') &&
+    sameIds(now.mediaIds, post.mediaIds ?? []) &&
+    sameIdSet(now.accountIds, targetIds(post))
+  );
+}
+
 export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds }: Readonly<ComposerDialogProps>) {
   const { t, format } = useI18n();
   const st = useTranslations();
@@ -80,6 +113,8 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
   const [timezone, setTimezone] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
   const [showUrlField, setShowUrlField] = useState(false);
+  const [addingAccount, setAddingAccount] = useState(false);
+  const { can } = usePermissions();
 
   const { data: accountsData } = useSocialAccounts();
   const { data: mediaData } = useSocialMedia();
@@ -90,6 +125,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
   const updatePost = useUpdateSocialPost();
   const createMedia = useCreateSocialMedia();
   const createApproval = useCreateSocialApproval();
+  const publishPost = usePublishSocialPost();
   const { uploadFile, isUploading } = useFileUpload({
     folder: 'social-media',
     entityType: 'social',
@@ -143,11 +179,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
   useEffect(() => {
     if (editPost) {
       setContent(editPost.content || '');
-      setSelectedAccountIds(
-        editPost.targetAccountIds?.length
-          ? editPost.targetAccountIds
-          : (editPost.accountIds || []),
-      );
+      setSelectedAccountIds(targetIds(editPost));
       setSelectedMediaIds(editPost.mediaIds || []);
       const postTimezone = editPost.timezone || fallbackTimezoneRef.current;
       if (editPost.scheduledAt) {
@@ -240,7 +272,31 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
     }
   };
 
-  const approvalRequired = Boolean(settingsData?.data?.defaultApprovalRequired);
+  const publishes = accounts.some(isConnected);
+  const canPublishNow =
+    can('posts:update') && accounts.some((account) => isConnected(account) && selectedAccountIds.includes(account.id));
+
+  /** Save the post, then have it published within a minute. */
+  const handlePublishNow = async () => {
+    try {
+      let postId = editPost?.id;
+      if (postId) {
+        await updatePost.mutateAsync({ id: postId, ...buildPostData('draft') });
+      } else {
+        const res = await createPost.mutateAsync(buildPostData('draft'));
+        postId = res.data.id;
+      }
+      await publishPost.mutateAsync(postId);
+      toast.success(t.social.publishing.publishStarted);
+      onOpenChange(false);
+    } catch (err) {
+      toastError(t.social.publishing.publishFailed, err);
+    }
+  };
+
+  const approvalRequired =
+    Boolean(settingsData?.data?.defaultApprovalRequired) &&
+    !approvalStands(editPost, { content, accountIds: selectedAccountIds, mediaIds: selectedMediaIds });
 
   /** Save with the planned time + open an approval request. */
   const handleSubmitForApproval = async () => {
@@ -338,6 +394,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
     createPost.isPending ||
     updatePost.isPending ||
     createApproval.isPending ||
+    publishPost.isPending ||
     createMedia.isPending ||
     isUploading;
 
@@ -356,9 +413,17 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
           <div className="space-y-1.5">
             <Label>{t.social.accounts.connectedAccounts}</Label>
             {accounts.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {st('sweep.miscA.composerDialog.noAccountsHint')}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm text-muted-foreground">
+                  {st('sweep.miscA.composerDialog.noAccountsHint')}
+                </p>
+                {can('posts:create') && (
+                  <Button type="button" variant="outline" size="sm" onClick={() => setAddingAccount(true)}>
+                    <Plus className="mr-1.5 h-4 w-4" />
+                    {t.social.accounts.addAccount}
+                  </Button>
+                )}
+              </div>
             ) : (
               <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border p-2">
                 {accounts.map((account: SocialAccount) => {
@@ -381,7 +446,11 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
                       />
                       <SocialPlatformIcon platform={account.platform} colored className="h-4 w-4" />
                       <span className="min-w-0 flex-1 truncate text-sm">{named}</span>
-                      <span className="shrink-0 text-xs text-muted-foreground">{platformName}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {publishes && !isConnected(account)
+                          ? `${platformName} · ${t.social.publishing.planning}`
+                          : platformName}
+                      </span>
                     </label>
                   );
                 })}
@@ -542,6 +611,11 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
           >
             {t.social.posts.saveDraft}
           </Button>
+          {!scheduleMode && !approvalRequired && canPublishNow && (
+            <Button onClick={() => void handlePublishNow()} disabled={isLoading || !content}>
+              {t.social.publishing.publishNow}
+            </Button>
+          )}
           {scheduleMode && approvalRequired && (
             <Button
               variant="secondary"
@@ -571,6 +645,11 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
             </Button>
           )}
         </DialogFooter>
+        <AddAccountDialog
+          open={addingAccount}
+          onOpenChange={setAddingAccount}
+          onAdded={(id) => toggleAccount(id, true)}
+        />
       </DialogContent>
     </Dialog>
   );

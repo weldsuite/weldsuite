@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Anc naginas datotecas</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Datotecas</string>
+    <string name="welddrive_browser_filter">Filtrar</string>
+    <string name="welddrive_browser_filter_all">Tut</string>
     <string name="welddrive_browser_folder_empty">Quest ordinatur è void</string>
     <string name="welddrive_browser_folders">Mappas</string>
     <string name="welddrive_browser_grid_view">Vista da grillia</string>

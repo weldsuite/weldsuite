@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import {
@@ -24,6 +25,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
+import { linkSlug } from './object-slug';
 import { useI18n } from '@/lib/i18n/provider';
 import {
   useCustomObjectLinks,
@@ -37,14 +39,6 @@ import {
 const CARDINALITIES = ['many_to_one', 'one_to_many', 'many_to_many', 'one_to_one'] as const;
 const ON_DELETE = ['set_null', 'cascade', 'restrict'] as const;
 
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_|_$/g, '')
-    .slice(0, 50);
-}
-
 /**
  * Relationship editor for one custom object.
  *
@@ -53,10 +47,10 @@ function slugify(value: string): string {
  * single stored id can do. That's why `entity_ref` isn't offered in the field
  * editor for custom objects.
  */
-export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
+export function LinksSection({ object, canChange = true }: Readonly<{ object: CustomObject; canChange?: boolean }>) {
   const { t: i18n } = useI18n();
   const t = i18n.weldobjects;
-  const { data: links } = useCustomObjectLinks(object.id);
+  const { data: links, isError, refetch } = useCustomObjectLinks(object.id);
   const { data: targets } = useLinkTargets();
   const createLink = useCreateCustomObjectLink();
   const deleteLink = useDeleteCustomObjectLink();
@@ -87,15 +81,13 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
     setOnDelete('set_null');
   }, [dialogOpen]);
 
-  // Default the two panel headings from the chosen target, since that's what
-  // they almost always should say.
-  React.useEffect(() => {
-    if (!targetEntityKey) return;
-    const label = targetLabelFor(targetEntityKey);
-    setTargetLabel((prev) => prev || label);
+  /** The panel headings follow the chosen target until one is typed. */
+  function chooseTarget(entityKey: string) {
+    const automatic = targetLabel === '' || targetLabel === targetLabelFor(targetEntityKey);
+    setTargetEntityKey(entityKey);
+    if (automatic) setTargetLabel(targetLabelFor(entityKey));
     setSourceLabel((prev) => prev || object.labelPlural);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetEntityKey]);
+  }
 
   async function handleCreate() {
     if (!targetEntityKey || !targetLabel.trim() || !sourceLabel.trim()) return;
@@ -103,7 +95,7 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
     try {
       await createLink.mutateAsync({
         objectId: object.id,
-        slug: slugify(targetLabel),
+        slug: linkSlug(targetLabel),
         targetEntityKey,
         cardinality,
         sourceLabel: sourceLabel.trim(),
@@ -146,6 +138,8 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
     },
   ];
 
+  if (isError && !links) return <ErrorState onRetry={() => void refetch()} />;
+
   const actions: ListTableAction<CustomObjectLink>[] = [
     {
       id: 'delete',
@@ -158,12 +152,14 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button size="sm" onClick={() => setDialogOpen(true)}>
-          <Plus />
-          {t.links.add}
-        </Button>
-      </div>
+      {canChange && (
+        <div className="flex justify-end">
+          <Button size="sm" onClick={() => setDialogOpen(true)}>
+            <Plus />
+            {t.links.add}
+          </Button>
+        </div>
+      )}
 
       <ListTable
         columns={columns}
@@ -172,7 +168,7 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
         // column headers) with one line inside when there is nothing to list.
         className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(link) => link.id}
-        actions={actions}
+        actions={canChange ? actions : undefined}
         emptyMessage={<span className="text-sm">{t.links.emptyTitle}</span>}
         headerWhenEmpty
       />
@@ -189,7 +185,7 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label>{t.links.target}</Label>
-              <Select value={targetEntityKey} onValueChange={setTargetEntityKey}>
+              <Select value={targetEntityKey} onValueChange={chooseTarget}>
                 <SelectTrigger>
                   <SelectValue placeholder={t.links.targetPlaceholder} />
                 </SelectTrigger>

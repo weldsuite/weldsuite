@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { ChangeControlResponse } from '@weldsuite/app-api-client/domains/flow-approvals';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSetChangeControl, useSetProjectSponsor } from '@/hooks/queries/use-flow-approvals-queries';
+import { intlLocaleOf } from '@/app/weldflow/project/[projectId]/raid/_lib/locale';
+import { numberFieldText, parseLocaleNumber } from '@/lib/i18n/parse-number';
 import type { MemberOption } from '@/app/weldflow/_approvals/use-member-names';
 
 const NO_SPONSOR = '__none__';
@@ -29,32 +31,34 @@ interface RulesFormProps {
 
 /** The approval rules of a project: the two limits, the change board and the sponsor. */
 export function RulesForm({ projectId, control, members, canEdit, onClose }: Readonly<RulesFormProps>) {
-  const { t, format } = useI18n();
+  const { t, format, language } = useI18n();
+  const intlLocale = intlLocaleOf(language);
   const copy = t.flowApprovals.changes.rules;
   const save = useSetChangeControl(projectId);
   const setSponsor = useSetProjectSponsor(projectId);
   const nameOf = (userId: string) => members.find((member) => member.userId === userId)?.name ?? userId;
 
   const schema = z.object({
-    costLimit: z.coerce.number<number>({ error: copy.costRequired }).min(0, copy.costRequired),
+    // Typed text, in the notation of the user's language: 5.000 is five thousand in Dutch.
+    costLimit: z.string().refine((value) => (parseLocaleNumber(value, intlLocale) ?? -1) >= 0, copy.costRequired),
     scheduleLimitDays: z.coerce.number<number>({ error: copy.daysRequired }).int(copy.daysRequired).min(0, copy.daysRequired),
     boardMemberIds: z.array(z.string()),
   });
   type Values = z.infer<typeof schema>;
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { costLimit: control.changeControl.costLimit, scheduleLimitDays: control.changeControl.scheduleLimitDays, boardMemberIds: control.changeControl.boardMemberIds },
+    defaultValues: { costLimit: numberFieldText(control.changeControl.costLimit, intlLocale), scheduleLimitDays: control.changeControl.scheduleLimitDays, boardMemberIds: control.changeControl.boardMemberIds },
   });
   useEffect(() => {
-    form.reset({ costLimit: control.changeControl.costLimit, scheduleLimitDays: control.changeControl.scheduleLimitDays, boardMemberIds: control.changeControl.boardMemberIds });
-  }, [control, form]);
+    form.reset({ costLimit: numberFieldText(control.changeControl.costLimit, intlLocale), scheduleLimitDays: control.changeControl.scheduleLimitDays, boardMemberIds: control.changeControl.boardMemberIds });
+  }, [control, form, intlLocale]);
 
   const board = form.watch('boardMemberIds');
   const errors = form.formState.errors;
 
   const submit = form.handleSubmit(async (values) => {
     try {
-      await save.mutateAsync({ costLimit: values.costLimit, scheduleLimitDays: values.scheduleLimitDays, boardMemberIds: values.boardMemberIds });
+      await save.mutateAsync({ costLimit: parseLocaleNumber(values.costLimit, intlLocale) ?? 0, scheduleLimitDays: values.scheduleLimitDays, boardMemberIds: values.boardMemberIds });
       toast.success(copy.saved);
       onClose();
     } catch {
@@ -72,7 +76,7 @@ export function RulesForm({ projectId, control, members, canEdit, onClose }: Rea
             <label className="text-sm font-medium" htmlFor="rule-cost">
               {format(copy.costLimit, { currency: control.currency ?? '' }).trim()}
             </label>
-            <Input id="rule-cost" type="number" step="any" disabled={!canEdit} {...form.register('costLimit')} />
+            <Input id="rule-cost" inputMode="decimal" disabled={!canEdit} {...form.register('costLimit')} />
             {errors.costLimit ? <p role="alert" className="text-xs text-destructive">{errors.costLimit.message}</p> : null}
           </div>
           <div className="space-y-1">

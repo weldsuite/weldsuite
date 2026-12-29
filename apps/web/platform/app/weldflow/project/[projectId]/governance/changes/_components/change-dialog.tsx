@@ -12,6 +12,7 @@ import { Textarea } from '@weldsuite/ui/components/textarea';
 import type { ChangeRequest } from '@weldsuite/app-api-client/domains/flow-approvals';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCreateChangeRequest, useUpdateChangeRequest } from '@/hooks/queries/use-flow-approvals-queries';
+import { intlLocaleOf } from '@/app/weldflow/project/[projectId]/raid/_lib/locale';
 import { useProjectMilestones } from '@/hooks/queries/use-project-control-queries';
 import { changeBodyFrom, changeFormFrom, changeFormSchema, emptyChangeForm, type ChangeFormValues } from './change-form';
 
@@ -28,27 +29,28 @@ interface ChangeDialogProps {
 
 /** Create or edit a change request: its words, its impact and the plan and scope changes. */
 export function ChangeDialog({ projectId, currency, change, open, onOpenChange, onSaved }: Readonly<ChangeDialogProps>) {
-  const { t, format } = useI18n();
+  const { t, format, language } = useI18n();
+  const intlLocale = intlLocaleOf(language);
   const copy = t.flowApprovals.changes;
   const create = useCreateChangeRequest();
   const update = useUpdateChangeRequest();
   const milestones = useProjectMilestones(projectId, open);
   const form = useForm<ChangeFormValues>({
-    resolver: zodResolver(changeFormSchema({ titleRequired: copy.form.titleRequired, numberInvalid: copy.form.numberInvalid })),
+    resolver: zodResolver(changeFormSchema({ titleRequired: copy.form.titleRequired, numberInvalid: copy.form.numberInvalid }, intlLocale)),
     defaultValues: emptyChangeForm(),
   });
   const moves = useFieldArray({ control: form.control, name: 'milestoneMoves' });
   const adds = useFieldArray({ control: form.control, name: 'addDeliverables' });
 
   useEffect(() => {
-    if (open) form.reset(change ? changeFormFrom(change) : emptyChangeForm());
-  }, [open, change, form]);
+    if (open) form.reset(change ? changeFormFrom(change, intlLocale) : emptyChangeForm());
+  }, [open, change, form, intlLocale]);
 
   const pending = create.isPending || update.isPending;
   const errors = form.formState.errors;
 
   const submit = form.handleSubmit(async (values) => {
-    const body = changeBodyFrom(values, change ?? undefined);
+    const body = changeBodyFrom(values, intlLocale, change ?? undefined);
     try {
       const saved = change ? await update.mutateAsync({ id: change.id, ...body }) : await create.mutateAsync({ projectId, ...body });
       toast.success(copy.form.saved);
@@ -153,7 +155,6 @@ export function ChangeDialog({ projectId, currency, change, open, onOpenChange, 
                 <Plus aria-hidden />
                 {copy.form.addDeliverable}
               </Button>
-              <p className="text-xs text-muted-foreground">{copy.form.deliverablesGap}</p>
             </fieldset>
           </div>
           <DialogFooter className="border-t px-6 py-4">

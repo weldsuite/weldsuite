@@ -1,4 +1,5 @@
 import {
+  ChartLine,
   ChartNoAxesGantt,
   SquareActivity,
   Building,
@@ -36,6 +37,7 @@ export interface PersonTab extends ObjectPanelTabDescriptor {
     | 'files'
     | 'forms'
     | 'finance'
+    | 'usage'
     | 'audit';
   defaultVisibleInPanel?: boolean;
   defaultVisibleInFullscreen?: boolean;
@@ -59,10 +61,15 @@ export const PERSON_TABS: PersonTabSpec[] = [
   { id: 'forms', icon: FileText, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   // WeldBooks contact page: only where the edition has it and the member can read invoices, see `personTabs`.
   { id: 'finance', icon: Wallet, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  // The person's WeldPanel users (ADR PANEL-017): only where WeldPanel runs and profiles are readable, see `personTabs`.
+  { id: 'usage', icon: ChartLine, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   { id: 'audit', icon: History, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
 ];
 
-/** The tabs a member gets: Finance only where the edition has the WeldBooks contact page and invoices are readable. */
-export function personTabs(showFinance: boolean): PersonTabSpec[] {
-  return showFinance ? PERSON_TABS : PERSON_TABS.filter((tab) => tab.id !== 'finance');
+/**
+ * The tabs a member gets: Finance only where the edition has the WeldBooks contact page and invoices are readable,
+ * Product usage only where WeldPanel's users can be shown.
+ */
+export function personTabs(showFinance: boolean, showUsage = false): PersonTabSpec[] {
+  return PERSON_TABS.filter((tab) => (tab.id !== 'finance' || showFinance) && (tab.id !== 'usage' || showUsage));
 }

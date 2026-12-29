@@ -14,7 +14,7 @@ export const createWmsSupplierSchema = z.object({
 
   // Primary contact
   contactName: z.string().max(255).optional(),
-  email: z.string().email().max(255).optional(),
+  email: z.string().email().max(255).nullish(),
   phone: z.string().max(50).optional(),
   website: z.string().max(255).optional(),
 
@@ -28,14 +28,17 @@ export const createWmsSupplierSchema = z.object({
 
   // Financial
   paymentTerms: z.string().max(100).optional(),
-  currency: z.string().max(3).default('USD'),
+  // No default here: the update schema is this one made partial, and Zod fills
+  // defaults in there too, so an edit would reset what it never mentioned. The
+  // server defaults a new supplier to USD and active.
+  currency: z.string().max(3).optional(),
   taxId: z.string().max(50).nullish(),
 
   // Lead time / MOV
-  defaultLeadTimeDays: z.number().int().optional(),
+  defaultLeadTimeDays: z.number().int().nullish(),
 
   // Status
-  isActive: z.boolean().default(true),
+  isActive: z.boolean().optional(),
   rating: z.number().int().min(1).max(5).optional(),
   notes: z.string().optional(),
 

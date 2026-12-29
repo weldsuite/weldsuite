@@ -1,10 +1,11 @@
 /** Settings → Entities — the WeldBooks legal entities (the Accounting tab). */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
+import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Pencil, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -14,8 +15,9 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { useAccountingJurisdictions } from '@/hooks/queries/use-accounting-queries';
 import { localToday } from '@/lib/weldbooks/format';
+import { korActiveOn, switchedKor, type KorSettings } from '@/lib/weldbooks/nl-invoice';
 import { DEFAULT_TERMINOLOGY } from '@/lib/weldbooks/jurisdiction';
-import { RowChip, RowText, RowTitle } from '@/components/accounting/weldbooks-row-cells';
+import { RowText, RowTitle } from '@/components/accounting/weldbooks-row-cells';
 import { weldbooksApi } from '@/lib/api/weldbooks-client';
 import { useI18n } from '@/lib/i18n/provider';
 
@@ -34,13 +36,13 @@ interface EntityRow {
     registrationNumber?: string;
   } | null;
   jurisdictionSettings?: {
-    kor?: { enabled?: boolean; startDate?: string };
+    kor?: KorSettings;
     [key: string]: unknown;
   } | null;
 }
 
 export function AccountingEntitiesTab() {
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const te = t.accounting.entities;
@@ -69,9 +71,7 @@ export function AccountingEntitiesTab() {
     mutationFn: async ({ entity, enabled }: { entity: EntityRow; enabled: boolean }) => {
       const jurisdictionSettings = {
         ...entity.jurisdictionSettings,
-        kor: enabled
-          ? { enabled: true, startDate: localToday() }
-          : { enabled: false },
+        kor: switchedKor(entity.jurisdictionSettings?.kor, enabled, localToday()),
       };
       await weldbooksApi.patch(`/accounting-entities/${entity.id}`, { jurisdictionSettings });
       return enabled;
@@ -94,16 +94,18 @@ export function AccountingEntitiesTab() {
       // The legal name sits under the title: a column of its own does not fit the settings width.
       cell: (e) => (
         <div className="min-w-0">
-          <RowTitle
-            chips={
-              <>
-                {e.isDefault ? <RowChip tone="indigo">{te.badgeDefault}</RowChip> : null}
-                {e.isActive === false ? <RowChip tone="gray">{te.badgeInactive}</RowChip> : null}
-              </>
-            }
-          >
-            {e.name}
-          </RowTitle>
+          <div className="flex min-w-0 items-center gap-2">
+            <RowTitle
+              chips={
+                <>
+                  {e.isDefault ? <SoftBadge tone="success">{te.badgeDefault}</SoftBadge> : null}
+                  {e.isActive === false ? <SoftBadge tone="neutral">{te.badgeInactive}</SoftBadge> : null}
+                </>
+              }
+            >
+              {e.name}
+            </RowTitle>
+          </div>
           {e.legalName ? <RowText className="text-xs">{e.legalName}</RowText> : null}
         </div>
       ),
@@ -111,7 +113,9 @@ export function AccountingEntitiesTab() {
     {
       id: 'jurisdiction',
       header: te.colJurisdiction,
-      width: 'w-[150px]',
+      width: 'w-[130px]',
+      // Narrow tables (a phone) keep the name, the switch and the menu.
+      className: 'hidden @lg:flex',
       cell: (e) => (
         <div className="min-w-0">
           <RowText>{`${e.jurisdictionCode} · ${e.baseCurrency}`}</RowText>
@@ -122,7 +126,8 @@ export function AccountingEntitiesTab() {
     {
       id: 'taxIds',
       header: te.colTaxIds,
-      width: 'w-[170px]',
+      width: 'min-w-[170px] flex-1',
+      className: 'hidden @xl:flex',
       cell: (e) => {
         const terminology = jurisdictionOf(e)?.terminology ?? DEFAULT_TERMINOLOGY;
         const parts = [
@@ -131,11 +136,15 @@ export function AccountingEntitiesTab() {
             ? `${tt.registrationId[terminology.registrationId]}: ${e.taxIdentifiers.registrationNumber}`
             : null,
         ].filter((part): part is string => part !== null);
-        const text = parts.join(' · ');
+        // One under the other: side by side the second was cut off.
         return (
-          <RowText className="text-xs">
-            {text ? <span title={text}>{text}</span> : null}
-          </RowText>
+          <div className="min-w-0">
+            {parts.map((part) => (
+              <RowText key={part} className="text-xs">
+                <span title={part}>{part}</span>
+              </RowText>
+            ))}
+          </div>
         );
       },
     },
@@ -145,14 +154,14 @@ export function AccountingEntitiesTab() {
           {
             id: 'kor',
             header: te.colKor,
-            width: 'w-[110px]',
+            width: 'w-[64px] @lg:w-[110px]',
             cell: (e: EntityRow) =>
               jurisdictionOf(e)?.features.smallBusinessScheme ? (
-                <div title={e.jurisdictionSettings?.kor?.enabled ? te.korEnabled : te.korDisabled}>
+                <div title={korActiveOn(e.jurisdictionSettings?.kor, localToday()) ? te.korEnabled : te.korDisabled}>
                   <Switch
                     aria-label={te.colKor}
                     onClick={(ev) => ev.stopPropagation()}
-                    checked={e.jurisdictionSettings?.kor?.enabled ?? false}
+                    checked={korActiveOn(e.jurisdictionSettings?.kor, localToday())}
                     disabled={!canUpdate || korMutation.isPending}
                     onCheckedChange={(enabled) => korMutation.mutate({ entity: e, enabled })}
                   />
@@ -184,7 +193,7 @@ export function AccountingEntitiesTab() {
         data={rows}
         // Like the other settings lists: framed, and kept as a table with one
         // line inside when there is nothing to list.
-        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        className="@container overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(e) => e.id}
         rowLabel={(e) => e.name}
         onRowClick={openEntity}

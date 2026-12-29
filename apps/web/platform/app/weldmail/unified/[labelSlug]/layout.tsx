@@ -132,7 +132,8 @@ export default function UnifiedLabelLayout({
   );
 
   const totalCount = Math.max(0, serverTotalCount - hiddenCount);
-  const error = threadsQuery.isError ? t.mail.unifiedLayout.failedToLoadConversations : null;
+  // Only a first load that failed: a list already shown stays.
+  const error = threadsQuery.isLoadingError ? t.mail.unifiedLayout.failedToLoadConversations : null;
 
   const refetchThreads = useCallback(() => {
     void threadsQuery.refetch();
@@ -204,6 +205,7 @@ export default function UnifiedLabelLayout({
         accountId="unified"
         folder={labelSlug}
         error={error}
+        onRetry={refetchThreads}
         totalCount={totalCount}
         hasNextPage={Boolean(threadsQuery.hasNextPage)}
         isFetchingNextPage={threadsQuery.isFetchingNextPage}

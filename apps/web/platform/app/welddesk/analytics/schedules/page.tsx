@@ -41,9 +41,8 @@ export default function DeskReportSchedulesPage() {
   const { t } = useI18n();
   const ts = t.helpdesk.reportSchedules;
   const tr = t.helpdesk.reports;
-  const canCreate = useCan('settings:create');
+  const canManage = useCan('settings:manage');
   const canUpdate = useCan('settings:update');
-  const canDelete = useCan('settings:delete');
   const { data, isLoading, isError, refetch } = useDeskReportSchedules();
   const update = useUpdateDeskReportSchedule();
   const send = useSendDeskReportSchedule();
@@ -170,7 +169,7 @@ export default function DeskReportSchedulesPage() {
               <Send className="h-4 w-4" aria-hidden />
             </Button>
           )}
-          {canDelete && (
+          {canManage && (
             <Button
               variant="ghost"
               size="icon"
@@ -185,7 +184,7 @@ export default function DeskReportSchedulesPage() {
     },
   ];
 
-  const createButton = canCreate ? (
+  const createButton = canManage ? (
     <Button size="sm" onClick={() => setEditing({ schedule: null })}>
       <Plus className="mr-2 h-4 w-4" aria-hidden />
       {ts.create}

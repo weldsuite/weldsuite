@@ -1,9 +1,10 @@
 //! WeldAds: the workspace's ad platform connections (`/api/ad-connections`,
-//! listed and disconnected), the ad accounts they hold (`/api/ad-accounts`)
-//! and the campaigns on them (`/api/ad-campaigns`), created and edited in
-//! WeldSuite.
+//! listed and disconnected), the ad accounts they hold or people added by hand
+//! (`/api/ad-accounts`) and the campaigns on them (`/api/ad-campaigns`), created
+//! and edited in WeldSuite, with an analytics overview (`/api/ads-analytics`).
 
 mod accounts;
+mod analytics;
 mod campaigns;
 mod connections;
 mod orm_bridge;
@@ -36,6 +37,9 @@ use weldsuite_permissions::{PermissionGate, PermissionQueries};
 #[derive(Clone, Debug)]
 pub struct AdsState {
     pub events: EntityEventPublisher,
+    /// The master database, for the plan's analytics allowances; without
+    /// one, the free plan's.
+    pub master: Option<PgPool>,
 }
 
 /// The WeldAds routes, relative to `/api`, to merge behind the session,
@@ -50,13 +54,22 @@ where
     let accounts_update = || gate.require([AD_ACCOUNTS_UPDATE]);
     let campaigns_read = || gate.require([AD_CAMPAIGNS_READ]);
     Router::new()
+        .nest("/ads-analytics", analytics::routes(gate))
         .route(
             "/ad-accounts",
             get(accounts::list).route_layer(accounts_read()),
         )
         .route(
+            "/ad-accounts",
+            post(accounts::create).route_layer(accounts_update()),
+        )
+        .route(
             "/ad-accounts/{id}",
             patch(accounts::update).route_layer(accounts_update()),
+        )
+        .route(
+            "/ad-accounts/{id}",
+            delete(accounts::remove).route_layer(accounts_update()),
         )
         .route(
             "/ad-campaigns",

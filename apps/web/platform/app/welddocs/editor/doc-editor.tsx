@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { DocHeader, type DocStatus } from '../doc/doc-chrome';
+import { DocRecords } from '../doc/doc-records';
 import { SuggestionsPanel } from './comments-panel';
 import { DocDialogs } from './dialogs';
 import { FindBar } from './find-bar';
@@ -54,12 +55,15 @@ export function DocEditor({
       <ReturnFocusContext.Provider value={controller.returnFocus}>
         <TooltipGroup>
           <div className="flex h-full min-h-0 flex-col bg-background">
-            <DocHeader name={name} canRename={canRename} onRename={onRename} status={status} menus={<Menubar controller={controller} name={name} />}>
-              {headerExtra}
-              <ModeMenu controller={controller} />
-              {share}
-            </DocHeader>
-            <Toolbar controller={controller} />
+            {/* The width the header and toolbar lay out by. */}
+            <div className="@container/editor shrink-0">
+              <DocHeader name={name} canRename={canRename} onRename={onRename} status={status} menus={<Menubar controller={controller} name={name} />}>
+                {headerExtra}
+                <ModeMenu controller={controller} />
+                {share}
+              </DocHeader>
+              <Toolbar controller={controller} />
+            </div>
             {controller.showRuler && !controller.doc.props.pageless && <Ruler controller={controller} scrollRef={scrollRef} />}
             <div className="flex min-h-0 flex-1">
               {controller.showOutline && <Outline controller={controller} />}
@@ -76,6 +80,7 @@ export function DocEditor({
             </div>
           </div>
           <DocDialogs controller={controller} />
+          {controller.liveAvailable && <DocRecords controller={controller} />}
           {controller.printing && <PrintView controller={controller} />}
         </TooltipGroup>
       </ReturnFocusContext.Provider>

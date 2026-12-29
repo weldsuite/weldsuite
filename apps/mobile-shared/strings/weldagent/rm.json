@@ -120,7 +120,12 @@
     "empty": "Trametter ina missiva per cumenzar",
     "creditsEmpty": "Voss spazi da lavur n'ha nagins credits AI pli. Chargiai sin il web per cuntinuar a chattar.",
     "aiUnavailable": "L'AI n'è ussa betg disponibla sin quest server.",
-    "topUp": "Mussar ils credits"
+    "topUp": "Mussar ils credits",
+    "report": "Annunziar questa resposta",
+    "reportMessage": "WeldSuite survegn questa resposta e quai che ti scrivas sutvart. Il rest dal chat na vegn betg tramess.",
+    "reportPlaceholder": "Tge na va betg ben cun ella? (facultativ)",
+    "reportSend": "Trametter l'annunzia",
+    "reportSent": "Grazia. Nus guardain questa resposta."
   },
   "visuals": {
     "kinds": {

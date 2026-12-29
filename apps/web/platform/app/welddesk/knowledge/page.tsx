@@ -1,7 +1,7 @@
 
 import { useSearchParams } from '@/lib/router';
 import { KnowledgeClient } from "./knowledge-client";
-import { useArticles, type KnowledgeArticle } from '@/hooks/queries/use-helpdesk-queries';
+import { useAllArticles, type KnowledgeArticle } from '@/hooks/queries/use-helpdesk-queries';
 
 interface RawArticle {
   id: string;
@@ -25,9 +25,9 @@ export default function KnowledgePage() {
   const search = searchParams.get('search') || undefined;
   const status = searchParams.get('status') || undefined;
 
-  // One row per article: language versions open from the article's editor.
-  const { data, isLoading } = useArticles({
-    limit: 100,
+  // One row per article: language versions open from the article's editor. All of
+  // them, as the tree searches and counts what it was given.
+  const { data, isLoading, error, refetch } = useAllArticles({
     search,
     status,
     originals: '1',
@@ -55,6 +55,8 @@ export default function KnowledgePage() {
     <KnowledgeClient
       items={items}
       isLoading={isLoading}
+      error={data ? null : error}
+      onRetry={() => void refetch()}
     />
   );
 }

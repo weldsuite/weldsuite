@@ -285,7 +285,9 @@ fn custom_field_match(entity_type: &str, custom: &CustomFilter) -> SelectStateme
 
 /// Built-in sortable columns: grid key → (sort family, column).
 /// `text` sorts `lower(col::text)`; the rest sort the column itself.
-pub const COMPANY_SORTS: [(&str, &str); 20] = [
+/// `amount` sorts the figure of a stored money object, `address` a part of the
+/// primary address.
+pub const COMPANY_SORTS: [(&str, &str); 35] = [
     ("name", "text"),
     ("email", "text"),
     ("phone", "text"),
@@ -306,6 +308,21 @@ pub const COMPANY_SORTS: [(&str, &str); 20] = [
     ("lastContactDate", "time"),
     ("nextFollowUpDate", "time"),
     ("createdAt", "time"),
+    ("recordId", "text"),
+    ("companyName", "text"),
+    ("description", "text"),
+    ("location.city", "address"),
+    ("location.state", "address"),
+    ("location.country", "address"),
+    ("angellistUrl", "text"),
+    ("facebookUrl", "text"),
+    ("instagramUrl", "text"),
+    ("linkedinUrl", "text"),
+    ("twitterHandle", "text"),
+    ("twitterFollowerCount", "int"),
+    ("annualRevenue", "amount"),
+    ("fundingRaised", "amount"),
+    ("foundationDate", "time"),
 ];
 
 /// A custom field's value of the listed company, for a sort by it:
@@ -344,6 +361,22 @@ fn custom_sort_value(
     )
 }
 
+/// A part of the primary address, lower-cased; an empty one sorts as none.
+fn address_part(path: &str) -> Expr {
+    Expr::cust(format!(
+        "nullif(lower(\"companies\".\"primary_address\" {path}), '')"
+    ))
+}
+
+/// The figure of a stored money object (`{ amount, currency }`); whatever is
+/// not a number sorts as none, so one odd row can't fail the list.
+fn amount(column: &str) -> Expr {
+    let figure = format!("\"companies\".\"{column}\" ->> 'amount'");
+    Expr::cust(format!(
+        "case when ({figure}) ~ '^-?[0-9]+([.][0-9]+)?$' then ({figure})::numeric end"
+    ))
+}
+
 /// The column a built-in company sort orders by: `lower(col::text)` for
 /// the `text` family, the column itself for the rest.
 fn company_sort_value(key: &str, family: &str) -> Option<Expr> {
@@ -369,6 +402,26 @@ fn company_sort_value(key: &str, family: &str) -> Option<Expr> {
         "lastContactDate" => C::LastContactDate,
         "nextFollowUpDate" => C::NextFollowUpDate,
         "createdAt" => C::CreatedAt,
+        "recordId" => C::Id,
+        "companyName" => C::Name,
+        "description" => C::Description,
+        "angellistUrl" => C::AngellistUrl,
+        "facebookUrl" => C::FacebookUrl,
+        "instagramUrl" => C::InstagramUrl,
+        "linkedinUrl" => C::LinkedinUrl,
+        "twitterHandle" => C::TwitterHandle,
+        "twitterFollowerCount" => C::TwitterFollowerCount,
+        "foundationDate" => C::FoundationDate,
+        "location.city" => return Some(address_part("->> 'city'")),
+        "location.state" => {
+            return Some(Expr::expr(Func::coalesce([
+                address_part("->> 'state'"),
+                address_part("->> 'province'"),
+            ])));
+        }
+        "location.country" => return Some(address_part("->> 'country'")),
+        "annualRevenue" => return Some(amount("annual_revenue")),
+        "fundingRaised" => return Some(amount("funding_raised")),
         _ => return None,
     };
     Some(sort_value(column, family))
@@ -893,11 +946,13 @@ impl CompanyPerson {
 }
 
 /// `listCompanyPeople(db, companyId, ownerScope)`: the company's people
-/// links with the live person's card, primary first.
+/// links with the live person's card, primary first. With `person_owner`,
+/// only the people that member owns.
 pub async fn list_company_people(
     db: &PgPool,
     company_id: &str,
     scope: Option<&str>,
+    person_owner: Option<&str>,
 ) -> DomainResult<Vec<Value>> {
     use person_companies::Column as Pc;
     if scope.is_some() && get_company(db, company_id, scope).await?.is_none() {
@@ -936,6 +991,10 @@ pub async fn list_company_people(
         )
         .filter(Pc::CompanyId.eq(company_id))
         .filter(people::Column::DisplayName.is_not_null())
+        .filter(
+            Condition::all()
+                .add_option(person_owner.map(|owner| people::Column::OwnerId.eq(owner))),
+        )
         .order_by_desc(Pc::IsPrimary)
         .order_by_desc(Pc::CreatedAt)
         .into_model()

@@ -122,7 +122,7 @@ export function ApprovalDetail({ row, nameOf, me, canManage, onClose }: Readonly
             type="button"
             variant="ghost"
             size="icon"
-            className="-ml-1 flex-shrink-0 rounded-md p-1.5 transition-colors hover:bg-gray-100 md:hidden"
+            className="-ml-1 flex-shrink-0 rounded-md p-1.5 transition-colors hover:bg-gray-100 @4xl/list-detail:hidden"
             onClick={onClose}
             aria-label={i18n.common.actions.close}
           >

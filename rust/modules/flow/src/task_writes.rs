@@ -232,7 +232,7 @@ fn read_create(issues: &mut Issues, f: &Map<String, Value>, raw: &Js) -> Update 
     put(&mut d, "estimatedHours", hours);
     let duration = number(issues, f, "duration", optional, false);
     put(&mut d, "duration", duration);
-    let points = number(issues, f, "storyPoints", optional, false);
+    let points = number(issues, f, "storyPoints", optional, true);
     put(&mut d, "storyPoints", points);
     for key in ["labels", "tags"] {
         let field = strings(issues, f, key, optional);
@@ -266,10 +266,13 @@ fn read_create(issues: &mut Issues, f: &Map<String, Value>, raw: &Js) -> Update 
 }
 
 /// The agile fields of a task (EU and self-hosted only, FLOW-023), after
-/// the shared ones: its epic or feature, and its acceptance criteria.
+/// the shared ones: its epic or feature, its release, and its
+/// acceptance criteria.
 fn read_agile_fields(issues: &mut Issues, f: &Map<String, Value>, d: &mut Update) {
     let epic = text(issues, f, "epicId", Presence::Nullish, Some(30));
     put(d, "epicId", epic);
+    let release = text(issues, f, "releaseId", Presence::Nullish, Some(30));
+    put(d, "releaseId", release);
     let criteria = text(
         issues,
         f,
@@ -324,7 +327,7 @@ fn read_update(issues: &mut Issues, f: &Map<String, Value>, raw: &Js) -> Update 
     }
     let duration = number(issues, f, "duration", nullish, false);
     put(&mut d, "duration", duration);
-    let points = number(issues, f, "storyPoints", nullish, false);
+    let points = number(issues, f, "storyPoints", nullish, true);
     put(&mut d, "storyPoints", points);
     for key in ["labels", "tags"] {
         let field = strings(issues, f, key, optional);
@@ -378,6 +381,7 @@ fn references(data: &Update, with_parent: bool) -> TaskReferences {
         sprint_id: get("sprintId"),
         milestone_id: get("milestoneId"),
         deliverable_id: get("deliverableId"),
+        release_id: get("releaseId"),
         stage_id: get("stageId"),
         parent_task_id: if with_parent {
             get("parentTaskId")
@@ -393,6 +397,7 @@ fn row_references(row: &Value) -> TaskReferences {
         sprint_id: get("sprintId"),
         milestone_id: get("milestoneId"),
         deliverable_id: get("deliverableId"),
+        release_id: get("releaseId"),
         stage_id: get("stageId"),
         parent_task_id: get("parentTaskId"),
     }
@@ -695,7 +700,7 @@ async fn write_columns(db: &PgPool, id: &str, update: &Update, claim: bool) -> R
 }
 
 /// The task columns a body may write, by key.
-const WRITABLE: [(&str, Task, Written); 30] = [
+const WRITABLE: [(&str, Task, Written); 31] = [
     ("title", Task::Title, Written::Text),
     ("description", Task::Description, Written::Text),
     ("status", Task::Status, Written::Text),
@@ -734,6 +739,7 @@ const WRITABLE: [(&str, Task, Written); 30] = [
     ("assigneeIds", Task::AssigneeIds, Written::Json),
     // EU and self-hosted only (FLOW-023).
     ("epicId", Task::EpicId, Written::Text),
+    ("releaseId", Task::ReleaseId, Written::Text),
     (
         "acceptanceCriteria",
         Task::AcceptanceCriteria,
@@ -1281,7 +1287,7 @@ pub(crate) async fn dependencies(
 // ── PATCH /:id ──────────────────────────────────────────────────────────────
 
 /// `PATCHABLE_TASK_COLUMNS`, and the agile fields (EU and self-hosted only).
-const PATCHABLE: [&str; 26] = [
+const PATCHABLE: [&str; 27] = [
     "title",
     "description",
     "status",
@@ -1307,6 +1313,7 @@ const PATCHABLE: [&str; 26] = [
     "repeat",
     "customFields",
     "epicId",
+    "releaseId",
     "acceptanceCriteria",
 ];
 
@@ -1541,6 +1548,9 @@ async fn patch_task(state: &FlowState, caller: &Caller, id: &str, body: &Update)
         || matches!(data.get("epicId"), Some(Js::String(epic)) if epic.is_empty())
     {
         data.set("epicId", Js::Null);
+    }
+    if matches!(data.get("releaseId"), Some(Js::String(release)) if release.is_empty()) {
+        data.set("releaseId", Js::Null);
     }
 
     let mut update = build_update(&data)?;

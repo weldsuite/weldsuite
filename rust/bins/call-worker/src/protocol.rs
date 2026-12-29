@@ -44,12 +44,14 @@ pub(crate) enum ToneName {
     Beep,
 }
 
-/// What to play: a generated tone, or recorded audio the worker fetches.
+/// What to play: a generated tone, recorded audio the worker fetches, or audio
+/// that comes with the command (a WAV in base64: a reply that is spoken once).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub(crate) enum Source {
     Tone { name: ToneName },
     Audio { url: String },
+    Inline { wav: String },
 }
 
 /// `POST /v1/rooms/{room}/play`.
@@ -81,6 +83,21 @@ pub(crate) struct GatherRequest {
     pub(crate) tries: u32,
 }
 
+/// `POST /v1/rooms/{room}/converse`: speak, then hear what the caller says.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ConverseRequest {
+    pub(crate) command_id: String,
+    #[serde(default)]
+    pub(crate) prompt: Option<Source>,
+    /// Silence that ends what the caller is saying.
+    pub(crate) end_silence_ms: u32,
+    /// The longest the caller is listened to.
+    pub(crate) max_utterance_ms: u32,
+    /// How long to wait for the caller to begin once the prompt is over.
+    pub(crate) no_speech_ms: u32,
+}
+
 fn one() -> u32 {
     1
 }
@@ -106,6 +123,13 @@ pub(crate) enum GatherReason {
     Valid,
     Timeout,
     Invalid,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum UtteranceReason {
+    Speech,
+    Silence,
 }
 
 /// Why the worker left a room.
@@ -141,6 +165,17 @@ pub(crate) enum EventBody {
         /// `null` unless the reason is `valid`.
         digits: Option<String>,
         reason: GatherReason,
+    },
+    /// A `converse` is over.
+    Utterance {
+        command_id: String,
+        reason: UtteranceReason,
+        /// What the caller said, a 16 kHz mono 16-bit WAV in base64; `null`
+        /// when they said nothing.
+        audio: Option<String>,
+        duration_ms: u64,
+        /// The caller spoke before the prompt was over.
+        interrupted: bool,
     },
     Left {
         reason: LeftReason,
@@ -274,6 +309,19 @@ mod tests {
     }
 
     #[test]
+    fn converse_requests_parse() {
+        let c: ConverseRequest = serde_json::from_str(&read("converse.json")).expect("converse");
+        assert!(matches!(c.prompt, Some(Source::Inline { .. })));
+        assert_eq!(
+            (c.end_silence_ms, c.max_utterance_ms, c.no_speech_ms),
+            (700, 25_000, 8_000)
+        );
+        let silent: ConverseRequest =
+            serde_json::from_str(&read("converse-silent.json")).expect("silent");
+        assert!(silent.prompt.is_none());
+    }
+
+    #[test]
     fn defaults_fill_the_optional_fields() {
         let g: GatherRequest =
             serde_json::from_str(r#"{"commandId":"c","timeoutMs":1000}"#).expect("minimal gather");
@@ -315,6 +363,8 @@ mod tests {
             "event-gather-done-valid.json",
             "event-gather-done-timeout.json",
             "event-gather-done-invalid.json",
+            "event-utterance-speech.json",
+            "event-utterance-silence.json",
             "event-left.json",
             "event-error.json",
         ] {
@@ -377,6 +427,10 @@ mod tests {
             "play-audio.json",
             "gather.json",
             "gather-silent.json",
+            "converse.json",
+            "converse-silent.json",
+            "event-utterance-speech.json",
+            "event-utterance-silence.json",
             "stop.json",
             "rooms-response.json",
             "event-joined.json",

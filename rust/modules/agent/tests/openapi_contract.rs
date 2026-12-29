@@ -30,6 +30,7 @@ use weldsuite_kit::openapi_contract::Contract;
 use weldsuite_permissions::{
     MemberRow, PermissionGate, PermissionQueries, Permissions, ResolvedPermissions,
 };
+use weldsuite_ports::RecordingSystemMail;
 
 const USER: &str = "user_openapi_contract_weldagent";
 const WORKSPACE: &str = "ws_openapi_contract_weldagent";
@@ -63,6 +64,7 @@ const AGENT_OPERATIONS: &[&str] = &[
     "listConversationMessages",
     "completeConversationTurn",
     "autoTitleConversation",
+    "reportAgentMessage",
 ];
 
 struct NoQueries;
@@ -110,7 +112,7 @@ fn ai() -> Ai {
 /// The module's `/api` routes behind the session, tenant and permission
 /// layers, for a member who reads, builds, runs and chats with agents, and
 /// reads leads (which the test grants its agent).
-fn app(tenant: &PgPool) -> Router {
+fn app(tenant: &PgPool, mail: Arc<RecordingSystemMail>) -> Router {
     let state = weldsuite_agent::AgentState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         ai: Some(ai()),
@@ -122,6 +124,7 @@ fn app(tenant: &PgPool) -> Router {
         realtime: None,
         push_http: None,
         cache: None,
+        report_mail: Some(mail),
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {
@@ -189,7 +192,8 @@ async fn agents_runs_and_chats_are_what_the_weldagent_apps_read() {
     };
     let tenant = master_pool(&url, 2).expect("tenant pool");
     sqlx::raw_sql(CLEAN).execute(&tenant).await.expect("clean");
-    let app = app(&tenant);
+    let mail = Arc::new(RecordingSystemMail::new());
+    let app = app(&tenant, mail.clone());
     let contract = Contract::load("weldagent");
 
     // agent/new
@@ -382,6 +386,43 @@ async fn agents_runs_and_chats_are_what_the_weldagent_apps_read() {
         messages["data"].as_array().is_some_and(|m| m.len() >= 3),
         "{messages}"
     );
+
+    // Reporting the reply mails it to WeldSuite; the person's own message is
+    // not one to report.
+    let reply = completed["data"]["assistantMessage"]["id"]
+        .as_str()
+        .expect("the reply's id")
+        .to_owned();
+    let reported = contract
+        .success(
+            &app,
+            "reportAgentMessage",
+            &[("conversationId", &conversation), ("messageId", &reply)],
+            &[],
+            Some(&json!({ "comment": "This is <rude>" })),
+        )
+        .await;
+    assert_eq!(reported["data"]["reported"], true, "{reported}");
+    let sent = mail.sent();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(sent[0].to[0].email, "support@weldsuite.eu");
+    assert!(sent[0].text.contains("This is <rude>"), "{}", sent[0].text);
+    assert!(sent[0].text.contains(&reply), "{}", sent[0].text);
+    assert!(sent[0].html.contains("&lt;rude&gt;"), "{}", sent[0].html);
+    let own = accepted["data"]["userMessage"]["id"]
+        .as_str()
+        .expect("the message's id");
+    let refused = contract
+        .failure(
+            &app,
+            "reportAgentMessage",
+            &[("conversationId", &conversation), ("messageId", own)],
+            Some(&json!({})),
+        )
+        .await;
+    assert_eq!(refused.status, 404);
+    assert_eq!(mail.sent().len(), 1);
+
     let titled = contract
         .success(
             &app,

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   plans: vi.fn(),
   startTrial: vi.fn(),
   startFree: vi.fn(),
+  sendFreeCode: vi.fn(),
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   saveSettings: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBillingPlans: () => mocks.plans(),
   useBillingVat: (enabled: boolean, question: unknown) => mocks.vat(enabled, question),
   useStartFreePlan: () => ({ mutateAsync: mocks.startFree, isPending: false, isSuccess: false }),
+  useSendFreeCode: () => ({ mutateAsync: mocks.sendFreeCode, isPending: false }),
   useStartTrial: () => ({ mutateAsync: mocks.startTrial, isPending: false, isSuccess: false }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
@@ -147,7 +149,7 @@ describe('StartTrialGate', () => {
 
   it('says nothing is paid today, what is charged when, and when the workspace is deleted', () => {
     renderGate();
-    expect(screen.getByText(/We check it with €0\.02 and refund it right away/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Card/ })).toBeChecked();
     expect(screen.getByText('Then €105.27 per month.')).toBeInTheDocument();
     expect(screen.getByText(/^Cancel anytime before /)).toBeInTheDocument();
     expect(screen.getByText('Due today').nextElementSibling).toHaveTextContent('€0.00');
@@ -301,7 +303,7 @@ describe('StartTrialGate', () => {
 
   it('names the payment methods a trial starts with', () => {
     renderGate();
-    expect(screen.getByText(/^Card, iDEAL or Bancontact\./)).toBeInTheDocument();
+    expect(screen.getByText(/^Card, iDEAL or Bancontact,/)).toBeInTheDocument();
   });
 
   it('starts the trial with the chosen plan, seats and cycle and redirects to Mollie', async () => {
@@ -312,7 +314,17 @@ describe('StartTrialGate', () => {
     await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
 
     await waitFor(() => expect(window.location.href).toBe('https://www.mollie.com/checkout/card'));
-    expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_starter', seats: 3, cycle: 'monthly' });
+    expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_starter', seats: 3, cycle: 'monthly', method: 'card' });
+  });
+
+  it('shows the €0.02 due today for iDEAL or Bancontact, and starts the trial with it', async () => {
+    mocks.startTrial.mockResolvedValue({ url: 'https://www.mollie.com/checkout/ideal' });
+    const user = userEvent.setup();
+    renderGate();
+    await user.click(screen.getByRole('radio', { name: /iDEAL or Bancontact €0\.02 today, taken off your first payment/ }));
+    expect(screen.getByText('Due today').nextElementSibling).toHaveTextContent('€0.02');
+    await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+    await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith(expect.objectContaining({ method: 'bank' })));
   });
 
   it('sits below dialogs, so the step-up and usage dialogs open over it', () => {
@@ -473,6 +485,41 @@ describe('StartTrialGate', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(message);
     });
 
+    it('asks somebody with an address of ours for a texted code first', async () => {
+      mocks.plans.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: { plans: [plan('personal-free', 'Free', 0, 0), plan('personal-plus', 'Plus', 500, 1)], freePhone: { countries: ['NL', 'BE'] } },
+      });
+      mocks.sendFreeCode.mockResolvedValue(undefined);
+      mocks.startFree
+        .mockRejectedValueOnce(new ApiError("That code isn't right. Check the message and try again.", 400, 'FREE_PHONE_CODE_WRONG'))
+        .mockResolvedValue({ planId: 'plan_personal-free' });
+      renderGate('choose', 'personal');
+      await userEvent.click(screen.getByRole('button', { name: 'Continue with Free' }));
+      expect(mocks.startFree).not.toHaveBeenCalled();
+
+      const dialog = await screen.findByRole('dialog', { name: 'Confirm your mobile number' });
+      await userEvent.selectOptions(within(dialog).getByLabelText('Country'), 'BE');
+      await userEvent.type(within(dialog).getByLabelText('Mobile number'), '0470 12 34 56');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Text me a code' }));
+      expect(mocks.sendFreeCode).toHaveBeenCalledWith({ number: '0470 12 34 56', country: 'BE' });
+
+      const code = await within(dialog).findByLabelText('Code');
+      expect(code).toHaveAttribute('autocomplete', 'one-time-code');
+      await userEvent.type(code, '111111{Enter}');
+      expect(await within(dialog).findByText(/That code isn't right/)).toBeInTheDocument();
+      expect(code).toBeInvalid();
+      await userEvent.clear(code);
+      await userEvent.type(code, '123456{Enter}');
+      expect(mocks.startFree).toHaveBeenLastCalledWith('123456');
+
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Send a new code' }));
+      expect(mocks.sendFreeCode).toHaveBeenCalledTimes(2);
+      expect(await within(dialog).findByText(/The one before no longer works/)).toBeInTheDocument();
+      expect(mocks.startTrial).not.toHaveBeenCalled();
+    });
+
     it('is not offered to a company, nor while the plan is not listed', () => {
       renderGate();
       expect(screen.queryByRole('button', { name: 'Continue with Free' })).not.toBeInTheDocument();
@@ -509,7 +556,7 @@ describe('StartTrialGate', () => {
       expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€24.00');
 
       await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
-      await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly' }));
+      await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly', method: 'card' }));
     });
 
     it('has a private person order with a button that mentions paying, from the first payment on', async () => {

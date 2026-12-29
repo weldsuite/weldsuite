@@ -27,7 +27,8 @@ The **Overview** page shows:
 - the time clock, with **Clock in** and **Clock out**, when clocking in is allowed;
 - their leave balances and upcoming shifts;
 - open tasks, coaching and evaluations to acknowledge, the latest evaluation and milestones achieved;
-- their profile and the client accounts they work for.
+- their profile and the client accounts they work for;
+- the [custom fields](/weldhr/employees#custom-fields) HR shares with them. Where HR allows it, they fill these in themselves.
 
 If the workspace requires a work location, the browser asks for the employee's location when they clock in or out, see [Attendance and shifts](/weldhr/attendance#work-locations). Records clocked in My HR wait for approval by HR.
 
@@ -41,7 +42,7 @@ If the workspace requires a work location, the browser asks for the employee's l
 | **Expenses** | On **Declarations**, click **New declaration** to claim an expense with a receipt, or withdraw one that hasn't been decided yet. **Payouts** shows what is still to come and what was paid out. |
 | **Schedule** | **Shifts** shows planned shifts, as a list or a calendar. **Open shifts** lists shifts that still need people: click **Sign up**, or **Withdraw** a sign-up. **Hours** shows their clock-in records. Use **Period** to look further back. |
 | **Payroll** | Appears once the employee is on payroll. **To do** lists what payroll still needs, such as a bank account or a signed tax form. **Payslips** has every payslip as a PDF, with new ones marked **New**. Also **Annual statements**, **Payroll details** (numbers masked) and **Tax forms** to **Sign** or **Change**. |
-| **Tasks** | Their onboarding and offboarding checklist tasks. Tick a task to mark it done. |
+| **Tasks** | Their onboarding and offboarding checklist tasks. Tick a task to mark it done. Their own tasks also appear in [My Tasks](/weldflow/my-tasks) in WeldFlow; done in one is done in the other. |
 | **Performance** | Coaching notes, evaluations, KPIs and milestones. Click **Acknowledge** to let HR know they have read a coaching note or evaluation, with an optional comment. |
 | **Announcements** | News from HR, with pinned items first. Click **Mark as read** after reading. |
 

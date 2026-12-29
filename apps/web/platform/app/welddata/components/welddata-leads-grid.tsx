@@ -17,6 +17,8 @@ import type {
   WelddataColumn,
   WelddataLead,
 } from '@weldsuite/app-api-client/schemas/welddata';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
@@ -132,12 +134,25 @@ function GridSkeleton() {
  */
 export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<WelddataLeadsGridProps>) {
   const t = useTranslations();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { intlLocale } = useDateLocale();
   const router = useRouter();
   const { open: openObjectPanel } = useObjectPanel();
   const cacheLead = useSetAtom(welddataLeadCacheAtom);
 
-  const { data: leadsResp, isLoading: leadsLoading } = useWelddataLeads(listId);
+  const {
+    leads,
+    totalCount,
+    isLoading: leadsLoading,
+    isLoadingError: leadsFailed,
+    refetch: refetchLeads,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useWelddataLeads(listId);
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   const { data: columns } = useWelddataColumns(listId);
   const { data: cells } = useWelddataCells(listId);
   const convertLead = useConvertLead();
@@ -181,7 +196,6 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
     }
   }
 
-  const leads = useMemo(() => leadsResp?.data ?? [], [leadsResp]);
   const displayLeads = useRowsWithCompanyLogos(leads, leadLogoDomain);
 
   // The lead panel reads leads from this cache, so the panel's previous / next
@@ -200,14 +214,15 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
   // How many cells the pending run choice would touch: total vs only-missing
   // (everything not already in a `done` state).
   const runCounts = useMemo(() => {
-    const total = leads.length;
+    // The run covers the whole list, also the leads that are not loaded yet.
+    const total = totalCount;
     if (!runChoice) return { total, missing: total };
     let done = 0;
     for (const lead of leads) {
       if (cellMap[`${runChoice.columnId}:${lead.id}`]?.status === 'done') done++;
     }
     return { total, missing: total - done };
-  }, [runChoice, leads, cellMap]);
+  }, [runChoice, leads, totalCount, cellMap]);
 
   const convertOne = useCallback(async (lead: WelddataLead) => {
     try {
@@ -266,14 +281,19 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
   }, [enrichColumns, runCell, listId, t]);
 
   const handleDeleteColumn = useCallback(async (column: WelddataColumn) => {
-    if (!confirm(t('welddata.enrich.deleteConfirm', { name: column.name }))) return;
+    const confirmed = await confirm({
+      title: t('welddata.enrich.deleteConfirm', { name: column.name }),
+      confirmLabel: t('common.actions.delete'),
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteColumn.mutateAsync({ id: column.id, listId });
       toast.success(t('welddata.toasts.columnDeleted'));
     } catch {
       toast.error(t('welddata.toasts.runFailed'));
     }
-  }, [t, deleteColumn, listId]);
+  }, [t, confirm, deleteColumn, listId]);
 
   const renderEnrichmentCell = useCallback((column: WelddataColumn, lead: WelddataLead) => {
     const cell = cellMap[`${column.id}:${lead.id}`];
@@ -308,12 +328,12 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
         </span>
       ) : (
         // Ran successfully but came back empty — say so rather than a bare dash.
-        <span className="text-[13px] text-muted-foreground/60 animate-in fade-in duration-300">
+        <span className="text-[13px] text-muted-foreground animate-in fade-in duration-300">
           {t(emptyCellLabelKey(column, cell))}
         </span>
       );
     } else {
-      content = <span className="text-xs text-muted-foreground/40">{t('welddata.enrich.empty')}</span>;
+      content = <span className="text-xs text-muted-foreground">{t('welddata.enrich.empty')}</span>;
     }
 
     // Double-click anywhere in the cell content opens the full-detail dialog
@@ -440,15 +460,17 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
       },
       onBulkDelete: async (ids) => {
         let ok = 0;
+        let failed = 0;
         for (const id of ids) {
           try {
             await removeLead.mutateAsync({ id, listId });
             ok++;
           } catch {
-            /* keep going */
+            failed++;
           }
         }
-        if (ok > 0) toast.success(t('welddata.toasts.leadRemoved'));
+        if (failed > 0) toast.error(t('crm.companiesGrid.removeFromListPartial', { succeeded: ok, failed }));
+        else toast.success(t('crm.companiesGrid.removeFromListSuccess', { count: ok }));
       },
       bulkActions: [
         {
@@ -547,6 +569,14 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
     [config, listId, t, openAddToCrmList, convertOne, enrichColumns.length, removeLead, router, runRow],
   );
 
+  if (leadsFailed) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => void refetchLeads()} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 min-h-0">
@@ -563,7 +593,17 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
               config={config2}
               actions={actions}
               entities={displayLeads}
-              pagination={{ page: 1, pageSize: leads.length || 50, totalCount: leads.length, totalPages: 1 }}
+              pagination={{ page: 1, pageSize: leads.length || 50, totalCount, totalPages: 1, hasMore: hasNextPage }}
+              onLoadMore={handleLoadMore}
+              hasMore={hasNextPage}
+              isFetchingMore={isFetchingNextPage}
+              toolbarActions={
+                <output className="whitespace-nowrap text-[13px] tabular-nums text-muted-foreground">
+                  {leads.length < totalCount
+                    ? t('welddata.listsPage.loadedCount', { loaded: leads.length, total: totalCount })
+                    : t('welddata.listsPage.leadCount', { count: totalCount })}
+                </output>
+              }
               listName={listName}
               objectPanel={{ type: 'welddata-lead' }}
             />
@@ -672,6 +712,7 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

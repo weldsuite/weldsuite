@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { DatePicker } from '@weldsuite/ui/components/date-picker';
 import { FolderKanban, Trash2 } from 'lucide-react';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { cn } from '@/lib/utils';
 import { coloredSquareColors, coloredSquareIcons, findColoredSquareIconByLabel } from '@/components/app-sidebar-layout';
 import { projectsApi } from '@/app/weldflow/lib/api-client';
@@ -16,6 +17,7 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useRouter } from '@/lib/router';
 import { DeleteProjectDialog } from '@/app/weldflow/components/delete-project-dialog';
 import { useI18n } from '@/lib/i18n/provider';
+import { BillingSection } from './billing-section';
 import { BudgetSection } from './budget-section';
 import { useCustomFields } from '@/hooks/use-custom-fields';
 import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fields-sidebar-section';
@@ -28,6 +30,7 @@ interface GeneralSectionProps {
 export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionProps>) {
   const { t } = useI18n();
   const router = useRouter();
+  const taskDates = useTaskDates();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const STATUS_OPTIONS = [
@@ -62,10 +65,14 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
   const { data: customFieldDefs } = useCustomFields('project');
   // A ref, not state: renaming must not re-run the autosave effect below.
   const originalNameRef = useRef('');
+  // Track when the initial project data has been loaded so the first render
+  // (which just sets the form state from the API) doesn't trigger an auto-save.
+  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    hasLoadedRef.current = false;
     void projectsApi.get(projectId).then((res) => {
       if (cancelled) return;
       if (res.success && res.data) {
@@ -77,7 +84,7 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
         // canonical option so the select is never blank.
         setStatus(p.status ? normalizeProjectStatus(p.status) : 'Planning');
         setPriority(p.priority || 'medium');
-        setDueDate(p.endDate ? new Date(p.endDate) : undefined);
+        setDueDate(taskDates.read(p.endDate));
         setColor(p.color || undefined);
         setIconLabel(p.icon || undefined);
         setCustomFields(p.customFields ?? undefined);
@@ -88,17 +95,14 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
     });
     return () => { cancelled = true; };
     // `t` intentionally excluded — this effect should only re-fetch when the
-    // project changes, not re-run (and re-fetch) on every locale switch.
+    // project (or the time zone of its dates) changes, not re-run (and re-fetch)
+    // on every locale switch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId]);
+  }, [projectId, taskDates]);
 
   const SelectedIcon = useMemo(() => {
     return (iconLabel && findColoredSquareIconByLabel(iconLabel)) || FolderKanban;
   }, [iconLabel]);
-
-  // Track when the initial project data has been loaded so the first render
-  // (which just sets the form state from the API) doesn't trigger an auto-save.
-  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
     if (loading || !isAdmin) return;
@@ -120,7 +124,8 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
           description: description.trim(),
           status,
           priority,
-          endDate: dueDate ? dueDate.toISOString() : undefined,
+          // `null` clears it: JSON drops `undefined`, and the old date would stay.
+          endDate: taskDates.write(dueDate ?? null),
           color: color ?? undefined,
           icon: iconLabel ?? undefined,
         };
@@ -239,8 +244,9 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
 
           <div className="space-y-2">
             <Label className="text-[13px]">{t.projects.settings.appearanceLabel}</Label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-4">
               {/* Color square — click to choose color */}
+              <div className="flex flex-col items-center gap-1">
               <Popover open={colorOpen} onOpenChange={setColorOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -276,8 +282,11 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
                   </div>
                 </PopoverContent>
               </Popover>
+              <span className="text-xs text-muted-foreground">{t.projects.settings.appearanceColor}</span>
+              </div>
 
               {/* Icon square — click to choose icon */}
+              <div className="flex flex-col items-center gap-1">
               <Popover open={iconOpen} onOpenChange={setIconOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -319,6 +328,8 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
                   </div>
                 </PopoverContent>
               </Popover>
+              <span className="text-xs text-muted-foreground">{t.projects.settings.appearanceIcon}</span>
+              </div>
             </div>
           </div>
 
@@ -326,6 +337,7 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
           <div className="space-y-2">
             <Label className="text-[13px]">{t.projects.settings.customFieldsLabel}</Label>
             <CustomFieldsSidebarSection
+              key={projectId}
               entityType="project"
               values={customFields}
               onSave={handleSaveCustomFields}
@@ -337,6 +349,7 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
 
         {/* Amounts are for the people who manage the project, who are also who may change them. */}
         {isAdmin && <BudgetSection projectId={projectId} />}
+        {isAdmin && <BillingSection projectId={projectId} />}
 
         {isAdmin && (
           <p className="text-xs text-muted-foreground" role="status" aria-live="polite">

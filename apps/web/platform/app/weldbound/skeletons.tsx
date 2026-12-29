@@ -68,7 +68,7 @@ function WizardStepsSkeleton() {
  */
 export function BoundCampaignEditorSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-[1600px]">
+    <ScreenSkeleton className="mx-auto w-full max-w-[1600px]">
       <div className="min-h-0 flex-1 space-y-5 overflow-hidden p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <Skeleton className="h-8 w-64" />

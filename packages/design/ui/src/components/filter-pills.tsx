@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
+import { formatDateOnly } from '@weldsuite/ui/lib/date-only';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { useUiLabels, type UiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
@@ -27,6 +28,11 @@ export interface FilterConfig {
   options: FilterOption[];
   filterType?: 'select' | 'text' | 'number' | 'date' | 'boolean';
   searchable?: boolean;
+  /**
+   * The conditions to offer, when the list can't answer all of the type's (a
+   * server filter without "is not"). With one, picking it is skipped.
+   */
+  operators?: string[];
   getDisplayValue?: (value: string) => string;
 }
 
@@ -45,6 +51,11 @@ export interface FilterPillsProps {
 }
 
 // ---------------------------------------------------------------------------
+
+function getOperators(config: FilterConfig | undefined, labels: UiLabels['filterPills']['operators']) {
+  const operators = getOperatorsForType(config?.filterType, labels);
+  return config?.operators ? operators.filter((o) => config.operators?.includes(o.value)) : operators;
+}
 
 function getOperatorsForType(
   filterType: FilterConfig['filterType'],
@@ -80,6 +91,55 @@ function getOperatorsForType(
   }
 }
 
+/** A whole date: typing a year passes through 0002, 0020 and 0202 first. */
+function isWholeDate(value: string): boolean {
+  return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value);
+}
+
+/**
+ * The date of a filter. A day picked in the calendar applies right away; a
+ * typed one waits for Enter or Apply, since the field already reports a date
+ * after the first digit of the year.
+ */
+function DateFilterInput({
+  initialValue,
+  applyLabel,
+  onApply,
+}: Readonly<{ initialValue: string; applyLabel: string; onApply: (value: string) => void }>) {
+  const [draft, setDraft] = React.useState(initialValue);
+  const typing = React.useRef(false);
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (isWholeDate(draft)) onApply(draft);
+      }}
+    >
+      <Input
+        autoFocus
+        type="date"
+        value={draft}
+        onKeyDown={() => {
+          typing.current = true;
+        }}
+        onPointerDown={() => {
+          typing.current = false;
+        }}
+        onChange={(e) => {
+          const next = e.target.value;
+          setDraft(next);
+          if (!typing.current && isWholeDate(next)) onApply(next);
+        }}
+        className="h-8 text-sm"
+      />
+      <Button type="submit" size="sm" className="w-full mt-2 h-7 text-xs" disabled={!isWholeDate(draft)}>
+        {applyLabel}
+      </Button>
+    </form>
+  );
+}
+
 /**
  * Declarative filter pills: renders a chip per active filter (with field →
  * operator → value popovers) and an "Add filter" button/menu.
@@ -107,7 +167,10 @@ export function FilterPills({
     const newIndex = filters.length;
     const newId = `filter-${++filterIdCounter.current}`;
     const config = filterConfigs.find((c) => c.field === field);
-    const defaultOperator = config?.filterType === 'boolean' ? 'is' : '';
+    // Nothing to choose from: go straight to the value.
+    const choices = config?.filterType === 'boolean' ? ['is'] : config?.operators;
+    const onlyOperator = choices?.length === 1 ? choices[0] : undefined;
+    const defaultOperator = onlyOperator ?? '';
 
     setEditingOperatorIndex(null);
     setEditingFilterIndex(null);
@@ -120,7 +183,7 @@ export function FilterPills({
         { id: newId, field, operator: defaultOperator, value: '' },
       ]);
       requestAnimationFrame(() => {
-        if (config?.filterType === 'boolean') {
+        if (onlyOperator) {
           setEditingFilterIndex(newIndex);
         } else {
           setEditingOperatorIndex(newIndex);
@@ -173,11 +236,7 @@ export function FilterPills({
     if (config?.getDisplayValue) return config.getDisplayValue(filter.value);
     if (config?.filterType === 'boolean') return filter.value === 'true' ? labels.yes : labels.no;
     if (config?.filterType === 'date') {
-      try {
-        return new Date(filter.value).toLocaleDateString(locale);
-      } catch {
-        return filter.value;
-      }
+      return formatDateOnly(filter.value, locale);
     }
     const option = config?.options.find((o) => o.value === filter.value);
     return option?.label || filter.value;
@@ -185,7 +244,7 @@ export function FilterPills({
 
   const getOperatorLabel = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
-    const operators = getOperatorsForType(config?.filterType, labels.operators);
+    const operators = getOperators(config, labels.operators);
     return operators.find((o) => o.value === filter.operator)?.label || filter.operator;
   };
 
@@ -258,14 +317,10 @@ export function FilterPills({
       case 'date':
         return (
           <div className="p-2">
-            <Input
-              autoFocus
-              type="date"
-              value={filter.value || ''}
-              onChange={(e) => {
-                if (e.target.value) updateFilterValue(index, e.target.value);
-              }}
-              className="h-8 text-sm"
+            <DateFilterInput
+              initialValue={filter.value}
+              applyLabel={labels.apply}
+              onApply={(value) => updateFilterValue(index, value)}
             />
           </div>
         );
@@ -372,7 +427,7 @@ export function FilterPills({
     <div className="flex items-center gap-2">
       {filters.map((filter, index) => {
         const config = getFilterConfig(filter.field);
-        const operators = getOperatorsForType(config?.filterType, labels.operators);
+        const operators = getOperators(config, labels.operators);
 
         return (
           <div

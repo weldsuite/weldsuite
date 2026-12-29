@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   subscription: vi.fn(),
+  subscriptionFailed: vi.fn(),
+  refetch: vi.fn(),
   updateSeats: vi.fn(),
   cancel: vi.fn(),
   withdraw: vi.fn(),
@@ -65,7 +67,10 @@ vi.mock('sonner', () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError, info: mocks.toastInfo },
 }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
-  useSubscription: () => ({ data: mocks.subscription() ?? fixtures.subscription, isLoading: false }),
+  useSubscription: () =>
+    mocks.subscriptionFailed()
+      ? { data: undefined, isLoading: false, isError: true, refetch: mocks.refetch }
+      : { data: mocks.subscription() ?? fixtures.subscription, isLoading: false },
   useInvoices: () => ({ data: fixtures.invoices, isLoading: false }),
   usePlanLimits: () => ({ data: fixtures.limits, isLoading: false }),
   usePhoneSubscription: () => ({ data: undefined }),
@@ -141,6 +146,16 @@ describe('BillingSettingsPage (Mollie edition)', () => {
     vi.unstubAllGlobals();
   });
 
+  it('says so when the subscription cannot be read, without drawing what asks again (TASK-860)', async () => {
+    mocks.subscriptionFailed.mockReturnValue(true);
+    const user = userEvent.setup();
+    renderPage();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('payment methods')).toBeNull();
+    await user.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(mocks.refetch).toHaveBeenCalledTimes(1);
+  });
+
   it('renders the Mollie subscription, invoices and credit balance', async () => {
     renderPage();
 
@@ -168,6 +183,53 @@ describe('BillingSettingsPage (Mollie edition)', () => {
       expect(screen.getByText('€3.10')).toBeInTheDocument();
     });
     expect(screen.getByText(/^credits \(€[\d,.]+\)$/)).toBeInTheDocument();
+  });
+
+  it('names the type of a phone number, however the carrier writes it', async () => {
+    const number = { countryCode: 'NL', monthlyPriceTokens: 310 };
+    mocks.get.mockImplementation((path: string) =>
+      Promise.resolve({
+        data:
+          path === '/billing/phone-numbers'
+            ? [
+                { ...number, id: 'vpn_1', phoneNumber: '+31201234567', numberType: 'toll_free' },
+                { ...number, id: 'vpn_2', phoneNumber: '+31201234568', numberType: null },
+              ]
+            : [],
+      }),
+    );
+    renderPage();
+
+    const types = 'settings.phoneNumbers.newNumber.search.types';
+    expect(await screen.findByRole('row', { name: /\+31201234567/ })).toHaveTextContent(`${types}.tollFree`);
+    expect(screen.getByRole('row', { name: /\+31201234568/ })).toHaveTextContent(`${types}.local`);
+  });
+
+  it('shows a domain that ran out as expired, and warns for one that ends soon', async () => {
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+    mocks.get.mockImplementation((path: string) =>
+      Promise.resolve({
+        data:
+          path === '/billing/domains'
+            ? [
+                { id: 'dom_1', fullDomain: 'ended.test', status: 'active', expiresAt: inDays(-3) },
+                { id: 'dom_2', fullDomain: 'soon.test', status: 'active', expiresAt: inDays(10) },
+                { id: 'dom_3', fullDomain: 'later.test', status: 'pending_transfer', expiresAt: inDays(300) },
+              ]
+            : [],
+      }),
+    );
+    renderPage();
+
+    const ended = await screen.findByRole('row', { name: /ended\.test/ });
+    expect(ended).toHaveTextContent(ts.domainStatuses.expired);
+    expect(ended).not.toHaveTextContent(ts.expiringDoon);
+    const soon = screen.getByRole('row', { name: /soon\.test/ });
+    expect(soon).toHaveTextContent(ts.domainStatuses.active);
+    expect(soon).toHaveTextContent(ts.expiringDoon);
+    const later = screen.getByRole('row', { name: /later\.test/ });
+    expect(later).toHaveTextContent(ts.domainStatuses.pendingTransfer);
+    expect(later).not.toHaveTextContent(ts.expiringDoon);
   });
 
   it('hands an invoice link click to the invoice document handler', async () => {
@@ -370,6 +432,24 @@ describe("a private person's plan", () => {
     mocks.cancel.mockResolvedValue({ success: true });
     mocks.withdraw.mockResolvedValue({ success: true, refund: 1000 });
     mocks.endNow.mockResolvedValue({ success: true, refund: 5000 });
+  });
+
+  it('cancels at the end of the period only once confirmed', async () => {
+    personal({});
+    const user = userEvent.setup();
+    renderPage();
+    const askToCancel = async () => {
+      await user.click(screen.getByRole('button', { name: ts.cancelSubscription }));
+      return screen.findByRole('dialog', { name: ts.cancelSubscription });
+    };
+    await askToCancel();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mocks.cancel).not.toHaveBeenCalled();
+
+    const dialog = await askToCancel();
+    await user.click(within(dialog).getByRole('button', { name: ts.cancelSubscription }));
+    await waitFor(() => expect(mocks.cancel).toHaveBeenCalledOnce());
   });
 
   it('withdraws from the contract after a second step, apart from cancelling', async () => {

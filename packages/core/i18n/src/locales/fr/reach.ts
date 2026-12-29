@@ -80,6 +80,7 @@ export const reach = {
     prospects: 'Prospects',
     inbox: 'Boîte de réception',
     mailboxes: 'Boîtes mail et domaines',
+    analytics: 'Analyse',
     settings: 'Paramètres',
     setup: 'Configuration',
   },
@@ -110,6 +111,7 @@ export const reach = {
   mailboxTypes: {
     google: 'Boîte Google',
     shared: 'Boîte partagée',
+    connected: 'Boîte connectée',
   },
   common: {
     loading: 'Chargement…',
@@ -133,6 +135,13 @@ export const reach = {
     domainHasMailboxes: 'Ce domaine a encore des boîtes mail. Supprimez-les d’abord, puis déconnectez le domaine.',
     forbidden: "Vous n'avez pas l'autorisation d'effectuer cette action.",
     limitReached: 'Votre espace de travail a atteint sa limite. Contactez le support pour la relever.',
+    consumerMailbox: 'Utilisez une boîte mail de votre propre domaine. Les adresses personnelles, comme gmail.com ou outlook.com, ne peuvent pas servir à la prospection.',
+    smtpPort: 'Utilisez le port 587 ou 465 pour le courrier sortant.',
+    smtpLogin: 'Le serveur de courrier sortant a refusé ce nom d’utilisateur et ce mot de passe.',
+    smtpUnreachable: 'Impossible de joindre le serveur de courrier sortant. Vérifiez son nom et son port.',
+    imapLogin: 'Le serveur de courrier entrant a refusé ce nom d’utilisateur et ce mot de passe.',
+    outsideEuOff: 'Ce fournisseur est situé hors de l’UE et désactivé pour votre espace de travail. Un administrateur peut l’activer dans Paramètres, Services hors de l’UE.',
+    imapUnreachable: 'Impossible de joindre le serveur de courrier entrant. Vérifiez son nom.',
   },
   validation: {
     required: 'Ce champ est obligatoire.',
@@ -232,7 +241,8 @@ export const reach = {
     },
     done: {
       title: 'Tout est prêt',
-      description: 'Vos informations d’expéditeur sont enregistrées. Vous pouvez maintenant préparer vos prospects et rédiger votre première campagne.',
+      description:
+        'Vos coordonnées d’expéditeur sont enregistrées. Connectez maintenant une boîte mail dans Boîtes mail et domaines. Vous pourrez ensuite préparer vos prospects et rédiger votre première campagne.',
       finish: 'Aller à l’aperçu',
       finishing: 'Finalisation…',
     },
@@ -242,7 +252,7 @@ export const reach = {
     description: 'Les domaines et les boîtes mail depuis lesquels vos campagnes sont envoyées.',
     domains: {
       title: 'Domaines',
-      description: 'Domaines WeldHost connectés à WeldReach. Les boîtes mail y sont hébergées.',
+      description: 'Les domaines de vos boîtes mail connectées.',
       empty: 'Aucun domaine connecté pour l’instant.',
       columns: {
         domain: 'Domaine',
@@ -270,9 +280,10 @@ export const reach = {
     },
     list: {
       title: 'Boîtes mail',
-      description: 'Chaque boîte mail envoie depuis sa propre adresse. Une nouvelle boîte mail se préchauffe pendant au moins {days} jours et doit atteindre {rate} % de placement en boîte de réception avant d’envoyer des campagnes.',
+      description:
+        'Chaque boîte mail envoie depuis sa propre adresse. Une nouvelle boîte mail commence à 10 e-mails par jour, puis augmente progressivement.',
       empty: 'Aucune boîte mail pour l’instant.',
-      noProvider: 'Aucun fournisseur de boîtes mail n’est disponible : impossible de créer des boîtes mail.',
+      emptyHint: 'Connectez une boîte mail que vous avez déjà pour envoyer des campagnes.',
       columns: {
         mailbox: 'Boîte mail',
         type: 'Type',
@@ -311,10 +322,38 @@ export const reach = {
     },
     actions: {
       delete: 'Supprimer',
+      newLogin: 'Saisir de nouveaux identifiants',
+    },
+    connect: {
+      open: 'Connecter une boîte mail',
+      title: 'Connecter une boîte mail',
+      newLoginTitle: 'Nouveaux identifiants pour {email}',
+      description:
+        'WeldReach envoie vos campagnes depuis cette boîte mail et lit les réponses. Nous vérifions d’abord les identifiants, puis les enregistrons chiffrés.',
+      email: 'Adresse e-mail',
+      firstName: 'Prénom',
+      lastName: 'Nom',
+      providerHint:
+        'Avec Google Workspace, utilisez un mot de passe d’application au lieu de votre mot de passe habituel. Microsoft 365 n’accepte plus les mots de passe pour cet usage : ses boîtes mail ne peuvent pas encore être connectées.',
+      useGoogle: 'Remplir pour Google Workspace',
+      smtpHost: 'Serveur de courrier sortant (SMTP)',
+      smtpPort: 'Port SMTP',
+      imapHost: 'Serveur de courrier entrant (IMAP)',
+      imapHint: 'Nous lisons les réponses sur le port 993 sans marquer vos messages comme lus.',
+      username: 'Nom d’utilisateur',
+      usernameHint: 'Laissez vide s’il s’agit de l’adresse e-mail.',
+      password: 'Mot de passe',
+      passwordHint: 'Utilisé pour les deux serveurs.',
+      submit: 'Vérifier et enregistrer',
+      checking: 'Vérification des identifiants…',
+      connected: 'Boîte mail connectée.',
+      updated: 'Nouveaux identifiants enregistrés.',
+      serverSaid: 'Le serveur a répondu : {answer}',
     },
     delete: {
       title: 'Supprimer {email} ?',
-      description: 'La boîte mail est supprimée et sa facturation s’arrête. Les campagnes qui l’utilisent continuent avec leurs autres boîtes mail. Cette action est irréversible.',
+      description:
+        'WeldReach n’utilise plus cette boîte mail et oublie ses identifiants. La boîte mail reste chez votre fournisseur. Les campagnes qui l’utilisent continuent avec leurs autres boîtes mail.',
       confirm: 'Supprimer la boîte mail',
       deleted: 'Boîte mail supprimée.',
     },

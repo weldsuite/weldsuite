@@ -68,9 +68,11 @@ function DayRow({
   };
 
   return (
-    <div className="flex items-start gap-4 py-3">
-      <div className="flex items-center gap-3 w-32 pt-1">
+    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-4">
+      {/* As high as the time fields, so the day, the fields and the button share a centre line. */}
+      <div className="flex h-9 w-32 shrink-0 items-center gap-3">
         <Switch
+          aria-label={day.label}
           checked={hours.isOpen}
           disabled={disabled}
           onCheckedChange={(checked) =>
@@ -86,8 +88,8 @@ function DayRow({
       </div>
 
       {hours.isOpen ? (
-        <div className="flex-1 space-y-2">
-          <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Input
               type="time"
               value={hours.openTime || '09:00'}
@@ -103,15 +105,15 @@ function DayRow({
               onChange={(e) => onChange({ ...hours, closeTime: e.target.value })}
               className="w-24 [&::-webkit-calendar-picker-indicator]:hidden"
             />
-            <Button variant="outline" size="sm" onClick={addBreak} className="ml-2 shadow-none h-[36px]" disabled={disabled}>
+            <Button variant="outline" size="sm" onClick={addBreak} className="shadow-none h-9 sm:ml-2" disabled={disabled}>
               <Plus className="h-3 w-3" />
               {t('sweep.shared.break')}
             </Button>
           </div>
 
           {hours.breaks?.map((brk, i) => (
-            <div key={getBreakKey(brk)} className="flex items-center gap-2 relative">
-              <span className="text-xs text-muted-foreground absolute right-full mr-2 whitespace-nowrap">{t('sweep.shared.breakLabel')}</span>
+            <div key={getBreakKey(brk)} className="relative flex flex-wrap items-center gap-2">
+              <span className="w-full text-xs text-muted-foreground whitespace-nowrap sm:absolute sm:right-full sm:mr-2 sm:w-auto">{t('sweep.shared.breakLabel')}</span>
               <Input
                 type="time"
                 value={brk.start}
@@ -127,14 +129,14 @@ function DayRow({
                 onChange={(e) => updateBreak(i, 'end', e.target.value)}
                 className="w-24 [&::-webkit-calendar-picker-indicator]:hidden"
               />
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => removeBreak(i)} disabled={disabled}>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => removeBreak(i)} disabled={disabled} aria-label={t('sweep.shared.removeBreak')}>
                 <X className="h-3.5 w-3.5" />
               </Button>
             </div>
           ))}
         </div>
       ) : (
-        <span className="text-sm text-muted-foreground pt-1">{t('sweep.shared.notWorking')}</span>
+        <span className="flex min-h-9 items-center text-sm text-muted-foreground">{t('sweep.shared.notWorking')}</span>
       )}
     </div>
   );

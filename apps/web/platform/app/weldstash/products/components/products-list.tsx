@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Package } from 'lucide-react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -14,6 +15,8 @@ import { ProductDialog } from './product-dialog';
 interface ProductsListProps {
   products: WeldstashProduct[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
   onLoadMore?: () => void;
@@ -24,6 +27,8 @@ interface ProductsListProps {
 export function ProductsList({
   products,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
   onLoadMore,
@@ -31,7 +36,9 @@ export function ProductsList({
   isFetchingMore,
 }: Readonly<ProductsListProps>) {
   const t = getTranslations('weldstash');
+  const ts = getTranslations('common');
   const deleteMut = useDeleteWeldstashProduct();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { open: openObjectPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldstash/products');
 
@@ -42,7 +49,12 @@ export function ProductsList({
   const columns = useMemo(() => buildWeldstashProductColumns(), []);
 
   const handleDelete = async (product: WeldstashProduct) => {
-    if (!confirm(t.products.confirmDelete)) return;
+    const confirmed = await confirm({
+      title: t.products.confirmDelete,
+      confirmLabel: ts.actions.delete,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteMut.mutateAsync(product.id);
       toast.success(t.products.toastDeleted);
@@ -56,6 +68,8 @@ export function ProductsList({
       <PanelEntityList<WeldstashProduct>
         items={products}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         onRowClick={(p) => openObjectPanel({ type: 'product', id: p.id })}
         objectPanel={{ type: 'product' }}
@@ -75,7 +89,7 @@ export function ProductsList({
             </EmptyStateIllustration>
           ),
           title: t.products.empty,
-          description: t.products.searchPlaceholder,
+          description: t.products.emptyDescription,
           action: { label: t.products.newButton, onClick: () => setCreateOpen(true) },
         }}
       />
@@ -88,6 +102,7 @@ export function ProductsList({
           product={editing}
         />
       )}
+      {confirmDialog}
     </>
   );
 }

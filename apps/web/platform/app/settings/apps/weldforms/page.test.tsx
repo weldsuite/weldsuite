@@ -22,8 +22,11 @@ const m = vi.hoisted(() => ({
   makePrimary: vi.fn(),
   updateDomain: vi.fn(),
   removeDomain: vi.fn(),
+  publishDns: vi.fn(),
+  uploadMedia: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('sonner', () => ({ toast: { success: m.toastSuccess, error: m.toastError } }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => m.canManage }));
 vi.mock('@/lib/i18n/provider', async () => {
@@ -47,8 +50,12 @@ vi.mock('@/hooks/queries/use-weldforms-queries', () => ({
   useMakeFormDomainPrimary: () => ({ mutateAsync: m.makePrimary, isPending: false }),
   useUpdateFormDomain: () => ({ mutateAsync: m.updateDomain, isPending: false }),
   useRemoveFormDomain: () => ({ mutateAsync: m.removeDomain, isPending: false }),
+  usePublishFormDomainDns: () => ({ mutateAsync: m.publishDns, isPending: false }),
+  useUploadFormMedia: () => ({ mutateAsync: m.uploadMedia, isPending: false }),
+  formDomainDnsConflicts: (err: unknown) => (err as { records?: string[] }).records ?? [],
   formDomainErrorCode: (err: unknown) => (err as { code?: string }).code ?? null,
 }));
+vi.mock('@/lib/router', () => ({ Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => m.domainsAvailable }));
 vi.mock('@/app/weldforms/components/form-preview', () => ({ FormPreview: () => <div>form preview</div> }));
 vi.mock('@/app/weldforms/components/theme-tokens-editor', () => ({
@@ -98,13 +105,13 @@ describe('WeldForms settings page', () => {
     m.updateSettings.mockResolvedValue({});
     m.domainsAvailable = false;
     m.config = {
-      data: { available: true, cnameTarget: 'edge.weldsuite.org', apexAddresses: [], portalUrl: 'https://forms.weldsuite.org', maxDomains: 3 },
+      data: { available: true, planAllows: true, cnameTarget: 'edge.weldsuite.org', apexAddresses: [], portalUrl: 'https://forms.weldsuite.org', maxDomains: 3 },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
     };
     m.domains = { data: [], isLoading: false, error: null, refetch: vi.fn() };
-    m.addDomain.mockResolvedValue({});
+    m.addDomain.mockResolvedValue({ data: { dnsRecords: [{ satisfied: false }] } });
     m.refreshDomain.mockResolvedValue({});
     m.makePrimary.mockResolvedValue({});
     m.updateDomain.mockResolvedValue({});
@@ -294,6 +301,8 @@ describe('WeldForms settings page', () => {
       lastCheckedAt: null,
       verifiedAt: null,
       homeFormPublicId: null,
+      faviconUrl: null as string | null,
+      weldHostDomainId: null as string | null,
       url: 'https://forms.acme.com',
       dnsRecords: [
         { type: 'TXT', name: '_weld-verify.forms.acme.com', value: 'weld-verify=abc', purpose: 'ownership', satisfied: true },
@@ -309,7 +318,7 @@ describe('WeldForms settings page', () => {
 
     it('says so when the install has custom domains switched off', () => {
       m.domainsAvailable = true;
-      m.config = { ...m.config, data: { available: false, cnameTarget: null, apexAddresses: [], portalUrl: '', maxDomains: 0 } };
+      m.config = { ...m.config, data: { available: false, planAllows: true, cnameTarget: null, apexAddresses: [], portalUrl: '', maxDomains: 0 } };
       render(<WeldFormsSettingsPage />);
       expect(screen.getByText(td.unavailable)).toBeTruthy();
       expect(screen.queryByRole('button', { name: td.add })).toBeNull();
@@ -338,6 +347,66 @@ describe('WeldForms settings page', () => {
       await userEvent.click(screen.getByRole('button', { name: td.add }));
       await waitFor(() => expect(m.addDomain).toHaveBeenCalledWith({ hostname: 'forms.acme.com' }));
       expect(m.toastSuccess).toHaveBeenCalledWith(td.added);
+    });
+
+    it('says so when WeldHost already set the records', async () => {
+      m.domainsAvailable = true;
+      m.addDomain.mockResolvedValue({ data: { dnsRecords: [{ satisfied: true }, { satisfied: true }] } });
+      render(<WeldFormsSettingsPage />);
+      await userEvent.type(screen.getByLabelText(td.addLabel), 'forms.acme.com');
+      await userEvent.click(screen.getByRole('button', { name: td.add }));
+      await waitFor(() => expect(m.toastSuccess).toHaveBeenCalledWith(td.addedReady));
+    });
+
+    it('points to the plans instead of the form when the plan has no custom domains', () => {
+      m.domainsAvailable = true;
+      m.config = { ...m.config, data: { ...(m.config.data as object), planAllows: false } };
+      m.domains = { ...m.domains, data: [domain] };
+      render(<WeldFormsSettingsPage />);
+      expect(screen.getByText(td.planRequired)).toBeTruthy();
+      expect(screen.getByRole('link', { name: td.seePlans }).getAttribute('href')).toBe('/settings/billing');
+      expect(screen.queryByRole('button', { name: td.add })).toBeNull();
+      expect(screen.getByRole('heading', { name: 'forms.acme.com' })).toBeTruthy();
+    });
+
+    it('sets the DNS records in WeldHost, and lists what is in the way', async () => {
+      m.domainsAvailable = true;
+      m.domains = { ...m.domains, data: [{ ...domain, weldHostDomainId: 'dom_1' }] };
+      m.publishDns.mockRejectedValueOnce({ code: 'DNS_CONFLICT', records: ['A forms.acme.com 192.0.2.1'] });
+      m.publishDns.mockResolvedValueOnce({});
+      render(<WeldFormsSettingsPage />);
+      await userEvent.click(screen.getByRole('button', { name: td.setDns }));
+      await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(td.errorDnsConflict));
+      expect(screen.getByText('A forms.acme.com 192.0.2.1')).toBeTruthy();
+      await userEvent.click(screen.getByRole('button', { name: td.setDns }));
+      await waitFor(() => expect(m.toastSuccess).toHaveBeenCalledWith(td.dnsSet));
+      expect(m.publishDns).toHaveBeenCalledWith('fd_1');
+      expect(screen.queryByText('A forms.acme.com 192.0.2.1')).toBeNull();
+    });
+
+    it('offers WeldHost only for a domain it keeps with records missing', () => {
+      m.domainsAvailable = true;
+      const satisfied = domain.dnsRecords.map((record) => ({ ...record, satisfied: true }));
+      m.domains = { ...m.domains, data: [domain, { ...domain, id: 'fd_2', hostname: 'b.acme.com', weldHostDomainId: 'dom_1', dnsRecords: satisfied }] };
+      render(<WeldFormsSettingsPage />);
+      expect(screen.queryByRole('button', { name: td.setDns })).toBeNull();
+    });
+
+    it('saves and removes the tab icon', async () => {
+      m.domainsAvailable = true;
+      m.domains = { ...m.domains, data: [domain] };
+      m.uploadMedia.mockResolvedValue({ url: 'https://files.acme.com/icon.png', contentType: 'image/png' });
+      const { container, unmount } = render(<WeldFormsSettingsPage />);
+      await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['x'], 'icon.png', { type: 'image/png' }));
+      await waitFor(() => expect(m.updateDomain).toHaveBeenCalledWith({ id: 'fd_1', faviconUrl: 'https://files.acme.com/icon.png' }));
+      expect(m.toastSuccess).toHaveBeenCalledWith(td.faviconSaved);
+      unmount();
+
+      m.domains = { ...m.domains, data: [{ ...domain, faviconUrl: 'https://files.acme.com/icon.png' }] };
+      render(<WeldFormsSettingsPage />);
+      // The domain's own Remove comes first.
+      await userEvent.click(screen.getAllByRole('button', { name: en.weldforms.media.remove })[1]!);
+      await waitFor(() => expect(m.updateDomain).toHaveBeenCalledWith({ id: 'fd_1', faviconUrl: null }));
     });
 
     it('maps a server error code to a message', async () => {
@@ -399,7 +468,7 @@ describe('WeldForms settings page', () => {
       expect(m.domains.refetch).not.toHaveBeenCalled();
       unmount();
 
-      m.config = { ...m.config, data: { available: true, cnameTarget: null, apexAddresses: ['203.0.113.10'], portalUrl: '', maxDomains: 3 }, error: null };
+      m.config = { ...m.config, data: { available: true, planAllows: true, cnameTarget: null, apexAddresses: ['203.0.113.10'], portalUrl: '', maxDomains: 3 }, error: null };
       m.domains = { ...m.domains, error: new Error('x') };
       render(<WeldFormsSettingsPage />);
       await userEvent.click(screen.getByRole('button', { name: en.common.actions.retry }));
@@ -408,7 +477,7 @@ describe('WeldForms settings page', () => {
 
     it('explains apex records and a missing target, and stops adding at the limit', () => {
       m.domainsAvailable = true;
-      m.config = { ...m.config, data: { available: true, cnameTarget: null, apexAddresses: ['203.0.113.10'], portalUrl: '', maxDomains: 1 } };
+      m.config = { ...m.config, data: { available: true, planAllows: true, cnameTarget: null, apexAddresses: ['203.0.113.10'], portalUrl: '', maxDomains: 1 } };
       m.domains = { ...m.domains, data: [domain] };
       render(<WeldFormsSettingsPage />);
       expect(screen.getByText(td.howToNoTarget)).toBeTruthy();

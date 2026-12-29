@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { ObjectPanelHost } from '@/components/object-panel';
 import { DrawerHost } from './drawer-host';
+import { usePageEntrance } from './use-page-entrance';
 
 interface ModuleContentProps {
   children: React.ReactNode;
@@ -44,20 +45,45 @@ const ON_BACKGROUND_STYLE = {
   '--background': 'var(--shell-panel)',
 } as React.CSSProperties;
 
+/**
+ * An object panel and a drawer side by side can leave the page a strip too
+ * narrow to read: headings on top of each other, buttons cut off.
+ *
+ * - From `lg`, a page beside an object panel (a `<dialog>`) keeps 320px; the
+ *   panel gives up its own width for it, down to 320px.
+ * - Below `xl` there is no room for page, panel and drawer together. While both
+ *   are open the panel takes the page's place and the page waits behind it at
+ *   its full width (its scroll position kept) until one of them closes.
+ */
+const SHARED_ROOM = {
+  panel: cn(
+    'lg:[&>dialog]:min-w-80 lg:[&>dialog]:shrink',
+    'md:max-xl:group-has-[[data-drawers]>*]/row:[&>dialog]:min-w-0 md:max-xl:group-has-[[data-drawers]>*]/row:[&>dialog]:flex-1',
+  ),
+  content: cn(
+    'lg:group-has-[>dialog]/panels:min-w-80',
+    'md:max-xl:group-has-[>dialog]/panels:group-has-[[data-drawers]>*]/row:invisible',
+    'md:max-xl:group-has-[>dialog]/panels:group-has-[[data-drawers]>*]/row:absolute',
+    'md:max-xl:group-has-[>dialog]/panels:group-has-[[data-drawers]>*]/row:inset-0',
+  ),
+};
+
 export function ModuleContent({ children, className, aside }: Readonly<ModuleContentProps>) {
+  const pageRef = usePageEntrance<HTMLDivElement>();
   return (
-    <div className="flex min-h-0 flex-1" style={ON_BACKGROUND_STYLE}>
-      <div className="flex min-w-0 flex-1">
+    <div className="group/row flex min-h-0 flex-1" style={ON_BACKGROUND_STYLE}>
+      <div className={cn('group/panels relative flex min-w-0 flex-1', SHARED_ROOM.panel)}>
         <div
+          ref={pageRef}
           data-module-content
-          className={cn('flex min-w-0 flex-1 flex-col overflow-hidden bg-background', className)}
+          className={cn('flex min-w-0 flex-1 flex-col overflow-hidden bg-background', SHARED_ROOM.content, className)}
         >
           {children}
         </div>
         {aside}
         <ObjectPanelHost />
       </div>
-      <div className="flex shrink-0 empty:hidden">
+      <div data-drawers className="flex shrink-0 empty:hidden">
         <DrawerHost />
       </div>
     </div>

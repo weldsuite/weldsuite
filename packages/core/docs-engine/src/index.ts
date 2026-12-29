@@ -43,6 +43,8 @@ export { validateContent, validateOp } from './ops/validate';
 export { createDocClient, createDocRoom, docsAdapter, restoreDocRoom } from './collab/adapter';
 export type { DocClientOptions, DocPresence, DocRoomOptions, DocsAdapter } from './collab/adapter';
 
+export { liveReferences, snapshotLive } from './serialize/snapshot-live';
+export type { LiveSnapshot, LiveSnapshotSource } from './serialize/snapshot-live';
 export { inlineText, toBlocks } from './serialize/blocks';
 export type { Block, BlockTree, Inline, ParagraphBlock, TableBlock, TableCellBlock, WriteSource } from './serialize/blocks';
 export { toPlainText } from './serialize/text';
@@ -60,7 +62,7 @@ export { DocLayout } from './layout/document-layout';
 export type { DocLayoutOptions } from './layout/document-layout';
 export { CachedMeasurer, CanvasMeasurer, MetricsMeasurer, cssFont, fontKey, isWide } from './layout/measure';
 export type { FontMetrics, FontSpec, TextMeasurer } from './layout/measure';
-export { caretRect, hitTest, lineBounds, selectionRects, tableColumnEdges, xOfOffset } from './layout/geometry';
+export { caretRect, hitTest, lineBounds, selectionRects, tableCellRects, tableColumnEdges, xOfOffset } from './layout/geometry';
 export type { Affinity, CaretRect, ColumnEdge, HitResult, SelectionRect } from './layout/geometry';
 export { FLOAT_GAP, isFloating } from './layout/floats';
 export { DEFAULT_CELL_PADDING, cellContentOffset, cellHeight, layoutTable } from './layout/table';
@@ -129,6 +131,7 @@ export {
   cellOf,
   cellStoryAt,
   clearCells,
+  coverMerges,
   deleteDims,
   deleteTable,
   distributeColumns,

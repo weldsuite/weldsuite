@@ -56,7 +56,6 @@ export const weldpanel = {
   },
 
   home: {
-    title: 'Analyse',
     description: 'Zie hoe mensen je website of app gebruiken, en bekijk wat ze deden.',
     newProject: 'Nieuw project',
     emptyTitle: 'Nog geen projecten',
@@ -243,6 +242,8 @@ export const weldpanel = {
       'Verkeer van deze IP-adressen of CIDR-bereiken wordt genegeerd, bijvoorbeeld je kantoor. Adressen worden vergeleken en nooit opgeslagen.',
     ipFiltersPlaceholder: '203.0.113.0/24',
     ipFiltersNone: 'Er zijn geen IP-adressen uitgesloten.',
+    botFilterLabel: 'Bots weglaten',
+    botFilterDescription: 'Zoekmachines, monitoringtools, browsers die door een programma worden bestuurd en ander geautomatiseerd bezoek blijven buiten elk rapport en de opnames, en staan in plaats daarvan op de pagina Bots. Ze tellen niet mee voor je abonnement.',
     readOnlyNote: 'Alleen mensen die WeldPanel-projecten mogen beheren, kunnen deze instellingen wijzigen.',
     save: 'Instellingen opslaan',
     saving: 'Opslaan…',

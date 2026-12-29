@@ -63,6 +63,11 @@ export const ACTION_REQUIRED_FIELDS: Record<string, RequiredRule[]> = {
     { labelKey: 'subject', isMissing: (c) => isBlank(c.subject) },
     { labelKey: 'body', isMissing: (c) => isBlank(c.body) },
   ],
+  read_email: [{ labelKey: 'emailToRead', isMissing: (c) => isBlank(c.emailId) }],
+  reply_email: [
+    { labelKey: 'emailToAnswer', isMissing: (c) => isBlank(c.emailId) },
+    { labelKey: 'replyText', isMissing: (c) => isBlank(c.body) },
+  ],
   send_notification: [
     { labelKey: 'title', isMissing: (c) => isBlank(c.title) },
     { labelKey: 'recipient', isMissing: (c) => isEmptyArray(c.userIds) },
@@ -76,6 +81,47 @@ export const ACTION_REQUIRED_FIELDS: Record<string, RequiredRule[]> = {
   // `method` is not required: the form pre-selects GET and the engine sends GET
   // when none is stored, so a step without one is complete.
   http_request: [{ labelKey: 'url', isMissing: (c) => isBlank(c.url) }],
+
+  read_web_pages: [{ labelKey: 'webPages', isMissing: (c) => (Array.isArray(c.urls) ? c.urls.length === 0 : isBlank(c.urls)) }],
+
+  // --- Connected apps ------------------------------------------------------
+  // The same fields the server checks before it activates a workflow
+  // (`required_fields` in rust/modules/connect/src/mvp.rs).
+  'slack.post_message': [
+    { labelKey: 'chatChannel', isMissing: (c) => isBlank(c.channel) },
+    { labelKey: 'chatMessage', isMissing: (c) => isBlank(c.text) },
+  ],
+  'github.create_issue': [
+    { labelKey: 'githubRepository', isMissing: (c) => isBlank(c.repo) },
+    { labelKey: 'title', isMissing: (c) => isBlank(c.title) },
+  ],
+  'github.create_comment': [
+    { labelKey: 'githubRepository', isMissing: (c) => isBlank(c.repo) },
+    { labelKey: 'githubIssueNumber', isMissing: (c) => isBlank(c.issueNumber) },
+    { labelKey: 'mergeComment', isMissing: (c) => isBlank(c.body) },
+  ],
+  'google_sheets.append_row': [
+    { labelKey: 'spreadsheet', isMissing: (c) => isBlank(c.spreadsheetId) },
+    { labelKey: 'columnValues', isMissing: (c) => isEmptyObject(c.columnMapping) },
+  ],
+  'google_sheets.update_row': [
+    { labelKey: 'spreadsheet', isMissing: (c) => isBlank(c.spreadsheetId) },
+    {
+      labelKey: 'sheetRow',
+      isMissing: (c) => isBlank(c.rowNumber) && (isBlank(c.lookupColumn) || isBlank(c.lookupValue)),
+    },
+    { labelKey: 'columnValues', isMissing: (c) => isEmptyObject(c.columnMapping) },
+  ],
+  'gmail.send_email': [
+    { labelKey: 'to', isMissing: (c) => isBlank(c.to) },
+    { labelKey: 'subject', isMissing: (c) => isBlank(c.subject) },
+    { labelKey: 'body', isMissing: (c) => isBlank(c.body) },
+  ],
+  'google_calendar.create_event': [
+    { labelKey: 'title', isMissing: (c) => isBlank(c.summary) },
+    { labelKey: 'eventStart', isMissing: (c) => isBlank(c.startDateTime) },
+    { labelKey: 'eventEnd', isMissing: (c) => isBlank(c.endDateTime) },
+  ],
 
   // --- Data ----------------------------------------------------------------
   create_customer: [{ labelKey: 'customerName', isMissing: (c) => isBlank(c.name) }],

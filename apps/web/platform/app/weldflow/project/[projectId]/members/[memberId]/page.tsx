@@ -42,11 +42,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Button } from '@weldsuite/ui/components/button';
 import { PersonDetailLayout } from '@/components/person-detail';
 import { toast } from 'sonner';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { membersApi } from '@/app/weldflow/lib/api-client';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { FlowProjectMemberSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
@@ -71,7 +73,8 @@ interface ProjectMember {
 interface MemberStats {
   tasksAssigned: number;
   tasksCompleted: number;
-  hoursLogged: number;
+  /** Null when only the project admins may see this member's hours. */
+  hoursLogged: number | null;
   recentTasks: { id: string; title: string; status: string; updatedAt?: string }[];
 }
 
@@ -134,6 +137,7 @@ function ActivityLog({ recentTasks }: Readonly<{ recentTasks: MemberStats['recen
 
 export default function MemberDetailPage() {
   const { t } = useI18n();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const params = useParams();
   const router = useRouter();
   const { user } = useUser();
@@ -143,6 +147,8 @@ export default function MemberDetailPage() {
   const { isAdmin } = useProjectPermissions();
 
   const [member, setMember] = useState<ProjectMember | null>(null);
+  const memberName = member?.user?.name || member?.user?.email || '';
+  useBreadcrumbs([{ label: memberName }], { enabled: !!memberName });
   const [stats, setStats] = useState<MemberStats>({ tasksAssigned: 0, tasksCompleted: 0, hoursLogged: 0, recentTasks: [] });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -208,7 +214,12 @@ export default function MemberDetailPage() {
       return;
     }
 
-    if (!confirm(t.projects.members.confirmRemoveMember.replace('{name}', member.user?.name || t.projects.members.unknown))) return;
+    const confirmed = await confirm({
+      title: t.projects.members.confirmRemoveMember.replace('{name}', member.user?.name || t.projects.members.unknown),
+      confirmLabel: t.common.actions.remove,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
 
     const result = await membersApi.remove(projectId, member.userId);
 
@@ -351,10 +362,10 @@ export default function MemberDetailPage() {
           stats: [
             { label: t.projects.members.tasksAssigned, value: stats.tasksAssigned },
             { label: t.projects.members.tasksCompleted, value: stats.tasksCompleted },
-            { label: t.projects.members.estHours, value: stats.hoursLogged },
+            { label: t.projects.dashboard.hoursLogged, value: stats.hoursLogged ?? '–' },
           ],
           tabs: [
-            { id: 'activity', label: t.projects.members.recentActivity, content: <ActivityLog recentTasks={stats.recentTasks} /> },
+            { id: 'activity', label: t.projects.members.recentActivity, content: <ActivityLog recentTasks={stats.recentTasks ?? []} /> },
           ],
           defaultTab: 'activity',
         }}
@@ -420,6 +431,7 @@ export default function MemberDetailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </>
   );
 }

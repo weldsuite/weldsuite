@@ -289,6 +289,11 @@ export interface MailDmarcSourceEventData {
   mark: 'mine' | 'not_mine' | null;
 }
 
+export interface MailSecuritySettingsEventData {
+  id: string;
+  phishingProtection: 'relaxed' | 'standard' | 'strict';
+}
+
 // ===========================================================================
 // Accounting
 // ===========================================================================
@@ -459,6 +464,17 @@ export interface EmailForwardEventData {
   status?: string | null;
 }
 
+/** A forward of a WeldHost domain, with the host names it answers on. */
+export interface DomainForwardEventData {
+  id: string;
+  domainId: string;
+  hostnames: string[];
+  targetUrl: string;
+  statusCode: number;
+  keepPath: boolean;
+  status: string;
+}
+
 export interface DomainTransferEventData {
   id: string;
   domainName: string;
@@ -624,6 +640,19 @@ export interface PhotoEventData {
 /** No name: an album may be private. */
 export interface PhotoAlbumEventData {
   id: string;
+}
+
+/** No addresses: these reach the whole workspace. */
+export interface VpnOfficeEventData {
+  id: string;
+  name: string;
+}
+
+/** `approved` names the approval, `removed` the device. */
+export interface VpnDeviceEventData {
+  id: string;
+  /** The office it is a gateway of; null for a person's device. */
+  officeId: string | null;
 }
 
 /** What a connected table lists; never the records themselves. */
@@ -1033,6 +1062,7 @@ export interface EntityEventData {
   mail_draft: MailDraftEventData;
   mail_folder: MailFolderEventData;
   mail_label: MailLabelEventData;
+  mail_security_settings: MailSecuritySettingsEventData;
   mail_signature: MailSignatureEventData;
   mail_group: MailGroupEventData;
   email_rule: MailRuleEventData;
@@ -1067,6 +1097,7 @@ export interface EntityEventData {
   dns_record: DnsRecordEventData;
   dns_zone: DnsZoneEventData;
   email_forward: EmailForwardEventData;
+  domain_forward: DomainForwardEventData;
   domain_transfer: DomainTransferEventData;
   voip_phone_number: VoipPhoneNumberEventData;
   voip_registration: VoipRegistrationEventData;
@@ -1093,6 +1124,9 @@ export interface EntityEventData {
   // WeldPhotos
   photo: PhotoEventData;
   photo_album: PhotoAlbumEventData;
+  // WeldVPN
+  vpn_office: VpnOfficeEventData;
+  vpn_device: VpnDeviceEventData;
   // WeldBoard
   board: BoardEventData;
   board_version: BoardVersionEventData;

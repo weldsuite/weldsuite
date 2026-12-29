@@ -107,7 +107,7 @@ export const weldbooksUsSalesTaxCenter = {
 
   // -- Overview --------------------------------------------------------------
   overview: {
-    title: 'Sales Tax Center',
+    title: 'Sales tax center',
     subtitle: 'Returns, due dates and what you owe, by state agency.',
     allReturns: 'All returns',
     nexusMonitor: 'Nexus monitor',

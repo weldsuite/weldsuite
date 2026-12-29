@@ -37,6 +37,25 @@ async fn a_query_needs_reports_read_and_the_recordings_list_recordings_read() {
         "Missing permission: panel_recordings:read"
     );
     assert_eq!(app.engine.query_count(), 0);
+
+    // Raw events and bots' visits name visitors: `panel_people:read` too.
+    for kind in ["events", "bots"] {
+        let app = panel(lazy_pool())
+            .permissions(&without(keys::PANEL_PEOPLE_READ))
+            .build();
+        let (status, body) = app
+            .post(
+                "/panel/query",
+                &json!({ "kind": kind, "projectId": "pnp_1" }),
+            )
+            .await;
+        assert_error(status, &body, StatusCode::FORBIDDEN, "FORBIDDEN");
+        assert_eq!(
+            body["error"]["message"],
+            "Missing permission: panel_people:read"
+        );
+        assert_eq!(app.engine.query_count(), 0);
+    }
 }
 
 #[tokio::test]

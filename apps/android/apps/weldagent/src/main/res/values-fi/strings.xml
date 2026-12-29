@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Keskustelut vaativat krediittejä, eikä työtilassasi ole niitä jäljellä. Lisää krediittejä aloittaaksesi keskustelun.</string>
     <string name="weldagent_chat_new_title">Uusi keskustelu</string>
     <string name="weldagent_chat_pick_agent">Kenen pitäisi vastata?</string>
+    <string name="weldagent_chat_report">Ilmoita tästä vastauksesta</string>
+    <string name="weldagent_chat_report_message">WeldSuite saa tämän vastauksen ja sen, mitä kirjoitat alle. Muuta keskustelua ei lähetetä.</string>
+    <string name="weldagent_chat_report_placeholder">Mikä siinä on vialla? (valinnainen)</string>
+    <string name="weldagent_chat_report_send">Lähetä ilmoitus</string>
+    <string name="weldagent_chat_report_sent">Kiitos. Tutkimme tämän vastauksen.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Näytä krediitit</string>
     <string name="weldagent_chat_your_agents">Agenttisi</string>

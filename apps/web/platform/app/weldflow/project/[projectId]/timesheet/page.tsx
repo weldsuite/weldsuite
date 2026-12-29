@@ -1,8 +1,11 @@
 
 import { useState, useEffect, useMemo, useCallback, useId, useRef } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useParams } from '@/lib/router';
-import { formatLocalized as format } from '@/lib/i18n/date-locale';
+import { addDays } from 'date-fns';
+import { formatDayRangeNow, formatLocalized as format } from '@/lib/i18n/date-locale';
+import { combineDateAndTime, endsNextDay, minutesFromRange, resolveEntryMinutes, runsOvernight, type EntryTimes } from './entry-duration';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import {
@@ -219,38 +222,6 @@ function formatTimer(seconds: number): string {
   return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 }
 
-/**
- * Minutes between two "HH:mm" clock times, or null when either is missing or
- * the range is not positive. An end before the start is rejected rather than
- * wrapped past midnight — the entry is anchored to a single calendar date.
- */
-function minutesFromRange(start: string, end: string): number | null {
-  if (!start || !end) return null;
-  const [sh, sm] = start.split(':').map(Number);
-  const [eh, em] = end.split(':').map(Number);
-  if ([sh, sm, eh, em].some((n) => !Number.isFinite(n))) return null;
-  const minutes = eh * 60 + em - (sh * 60 + sm);
-  return minutes > 0 ? minutes : null;
-}
-
-/** "HH:mm" on the given date as an ISO string, or undefined when unset. */
-function combineDateAndTime(date: Date, time: string): string | undefined {
-  if (!time) return undefined;
-  const [h, m] = time.split(':').map(Number);
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return undefined;
-  const combined = new Date(date);
-  combined.setHours(h, m, 0, 0);
-  return combined.toISOString();
-}
-
-/** Entry length in minutes: the clock range wins, else the hours/minutes inputs. */
-function resolveEntryMinutes(hours: string, minutes: string, startTime: string, endTime: string): number {
-  return (
-    minutesFromRange(startTime, endTime) ??
-    (Number.parseInt(hours || '0', 10) || 0) * 60 + (Number.parseInt(minutes || '0', 10) || 0)
-  );
-}
-
 function formatDurationLabel(total: number, emptyLabel: string): string {
   const h = Math.floor(total / 60);
   const m = total % 60;
@@ -346,22 +317,17 @@ function BillableToggle({ billable, onToggle }: Readonly<{ billable: boolean; on
 }
 
 function DurationPopover({
-  hours,
-  minutes,
-  startTime,
-  endTime,
+  times,
   onHoursChange,
   onMinutesChange,
 }: Readonly<{
-  hours: string;
-  minutes: string;
-  startTime: string;
-  endTime: string;
+  times: EntryTimes;
   onHoursChange: (value: string) => void;
   onMinutesChange: (value: string) => void;
 }>) {
   const tt = useI18n().t.projects.projectTimesheets;
-  const derivedFromRange = minutesFromRange(startTime, endTime) !== null;
+  const { hours, minutes } = times;
+  const derivedFromRange = minutesFromRange(times) !== null;
   const idPrefix = useId();
   return (
     <Popover>
@@ -375,7 +341,7 @@ function DurationPopover({
               'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800',
           )}
         >
-          {formatDurationLabel(resolveEntryMinutes(hours, minutes, startTime, endTime), tt.durationFieldLabel)}
+          {formatDurationLabel(resolveEntryMinutes(times), tt.durationFieldLabel)}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-3" align="start">
@@ -384,10 +350,9 @@ function DurationPopover({
             <label htmlFor={`${idPrefix}-hours`} className="text-xs font-medium text-muted-foreground">{tt.hoursLabel}</label>
             <Input
               id={`${idPrefix}-hours`}
-              type="number"
-              min="0"
-              max="24"
-              step="1"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
               placeholder="0"
               value={hours}
               onChange={(e) => onHoursChange(e.target.value)}
@@ -400,10 +365,9 @@ function DurationPopover({
             <label htmlFor={`${idPrefix}-minutes`} className="text-xs font-medium text-muted-foreground">{tt.minutesLabel}</label>
             <Input
               id={`${idPrefix}-minutes`}
-              type="number"
-              min="0"
-              max="59"
-              step="1"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
               placeholder="0"
               value={minutes}
               onChange={(e) => onMinutesChange(e.target.value)}
@@ -423,17 +387,16 @@ function DurationPopover({
 }
 
 function TimeRangePopover({
-  startTime,
-  endTime,
+  times,
   onStartTimeChange,
   onEndTimeChange,
 }: Readonly<{
-  startTime: string;
-  endTime: string;
+  times: EntryTimes;
   onStartTimeChange: (value: string) => void;
   onEndTimeChange: (value: string) => void;
 }>) {
   const tt = useI18n().t.projects.projectTimesheets;
+  const { startTime, endTime } = times;
   const hasBoth = !!startTime && !!endTime;
   const idPrefix = useId();
   const label = hasBoth ? `${startTime} – ${endTime}` : startTime || endTime || tt.startEndRange;
@@ -475,7 +438,7 @@ function TimeRangePopover({
             />
           </div>
         </div>
-        {hasBoth && minutesFromRange(startTime, endTime) === null && (
+        {hasBoth && minutesFromRange(times) === null && (
           <p className="mt-2 text-xs text-destructive">{tt.endAfterStart}</p>
         )}
         {(startTime || endTime) && (
@@ -1135,7 +1098,7 @@ function AddEntryDialog({
   showAddDialog,
   setShowAddDialog,
   editingEntryId,
-  setEditingEntryId,
+  onClose,
   setShowCreateTaskDialog,
   newEntryDescription,
   setNewEntryDescription,
@@ -1143,13 +1106,10 @@ function AddEntryDialog({
   setNewEntryTaskId,
   newEntryTaskName,
   setNewEntryTaskName,
-  newEntryHours,
+  entryTimes,
   setNewEntryHours,
-  newEntryMinutes,
   setNewEntryMinutes,
-  newEntryStartTime,
   setNewEntryStartTime,
-  newEntryEndTime,
   setNewEntryEndTime,
   newEntryRoundTo,
   setNewEntryRoundTo,
@@ -1165,7 +1125,8 @@ function AddEntryDialog({
   showAddDialog: boolean;
   setShowAddDialog: (open: boolean) => void;
   editingEntryId: string | null;
-  setEditingEntryId: (id: string | null) => void;
+  /** The dialog was closed without saving. */
+  onClose: () => void;
   setShowCreateTaskDialog: (open: boolean) => void;
   newEntryDescription: string;
   setNewEntryDescription: (value: string) => void;
@@ -1173,13 +1134,10 @@ function AddEntryDialog({
   setNewEntryTaskId: (value: string) => void;
   newEntryTaskName: string;
   setNewEntryTaskName: (value: string) => void;
-  newEntryHours: string;
+  entryTimes: EntryTimes;
   setNewEntryHours: (value: string) => void;
-  newEntryMinutes: string;
   setNewEntryMinutes: (value: string) => void;
-  newEntryStartTime: string;
   setNewEntryStartTime: (value: string) => void;
-  newEntryEndTime: string;
   setNewEntryEndTime: (value: string) => void;
   newEntryRoundTo: string;
   setNewEntryRoundTo: (value: string) => void;
@@ -1193,7 +1151,7 @@ function AddEntryDialog({
   otherMinutesOnDay: number;
 }>) {
   const st = useTranslations();
-  const entryMinutes = resolveEntryMinutes(newEntryHours, newEntryMinutes, newEntryStartTime, newEntryEndTime);
+  const entryMinutes = resolveEntryMinutes(entryTimes);
   const projectedDayMinutes = otherMinutesOnDay + entryMinutes;
   const exceedsDayLimit = entryMinutes > 0 && projectedDayMinutes > MAX_DAY_MINUTES;
   const isLongDay = entryMinutes > 0 && !exceedsDayLimit && projectedDayMinutes > LONG_DAY_MINUTES;
@@ -1206,10 +1164,10 @@ function AddEntryDialog({
 
   return (
     <Dialog open={showAddDialog} onOpenChange={(open) => {
-      setShowAddDialog(open);
-      if (!open) setEditingEntryId(null);
+      if (open) setShowAddDialog(true);
+      else onClose();
     }}>
-      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false} confirmDiscard>
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-border">
           <DialogTitle className="text-base font-semibold">{editingEntryId ? tt.editTimeEntry : tt.logTime}</DialogTitle>
@@ -1217,7 +1175,8 @@ function AddEntryDialog({
             variant="ghost"
             size="icon"
             className="h-6 w-6 translate-x-[4px] hover:ring-[3px] hover:ring-accent dark:hover:ring-accent"
-            onClick={() => setShowAddDialog(false)}
+            onClick={onClose}
+            aria-label={st('common.actions.close')}
           >
             <X className="h-3.5 w-3.5 !text-gray-500 dark:!text-gray-400" strokeWidth={2.5} />
           </Button>
@@ -1235,15 +1194,11 @@ function AddEntryDialog({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                const hasDuration =
-                  !!newEntryHours ||
-                  !!newEntryMinutes ||
-                  minutesFromRange(newEntryStartTime, newEntryEndTime) !== null;
-                if (hasDuration && selectedDate && !isSubmitting) handleAddEntry();
+                if (entryMinutes > 0 && selectedDate && !isSubmitting) handleAddEntry();
               }
             }}
             placeholder={st('sweep.weldflow.timesheetPage.addDescriptionPlaceholder')}
-            className="w-full pl-0 pr-4 py-0 m-0 text-sm font-medium border-none outline-none bg-transparent placeholder:text-gray-400 resize-none overflow-y-auto max-h-[200px] min-h-[20px] leading-5 align-top block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
+            className="w-full pl-0 pr-4 py-0 m-0 text-sm font-medium border-none outline-none bg-transparent placeholder:text-muted-foreground resize-none overflow-y-auto max-h-[200px] min-h-[20px] leading-5 align-top block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
             rows={1}
             ref={focusOnMount}
           />
@@ -1266,7 +1221,7 @@ function AddEntryDialog({
                 variant="ghost"
                 className={cn(
                   'w-full text-left text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent block break-words truncate leading-5 min-h-[20px] h-auto p-0 font-normal justify-start',
-                  !newEntryTaskName && 'text-gray-400',
+                  !newEntryTaskName && 'text-muted-foreground',
                 )}
               >
                 {newEntryTaskName || tt.linkTaskOptional}
@@ -1373,10 +1328,7 @@ function AddEntryDialog({
           <div className="flex items-center gap-1 flex-wrap min-w-0 flex-shrink py-2.5">
                 {/* Duration (hours + minutes) */}
                 <DurationPopover
-                  hours={newEntryHours}
-                  minutes={newEntryMinutes}
-                  startTime={newEntryStartTime}
-                  endTime={newEntryEndTime}
+                  times={entryTimes}
                   onHoursChange={setNewEntryHours}
                   onMinutesChange={setNewEntryMinutes}
                 />
@@ -1384,8 +1336,7 @@ function AddEntryDialog({
                 {/* Start / end clock times. Optional — leave blank to log a
                     bare duration. Setting both drives the duration instead. */}
                 <TimeRangePopover
-                  startTime={newEntryStartTime}
-                  endTime={newEntryEndTime}
+                  times={entryTimes}
                   onStartTimeChange={setNewEntryStartTime}
                   onEndTimeChange={setNewEntryEndTime}
                 />
@@ -1434,10 +1385,9 @@ function AddEntryDialog({
               <div className="flex items-center gap-2 flex-shrink-0 py-2.5">
                 {(() => {
                   const missing: string[] = [];
-                  const mins = resolveEntryMinutes(newEntryHours, newEntryMinutes, newEntryStartTime, newEntryEndTime);
-                  if (!mins) missing.push(tt.durationFieldLabel);
+                  if (!entryMinutes) missing.push(tt.durationFieldLabel);
                   if (!selectedDate) missing.push(tt.dateLabel);
-                  const disabled = isSubmitting || !mins || !selectedDate || exceedsDayLimit;
+                  const disabled = isSubmitting || !entryMinutes || !selectedDate || exceedsDayLimit;
                   const btn = (
                     <Button
                       size="sm"
@@ -1520,7 +1470,7 @@ function StartTimerDialog({
 
   return (
     <Dialog open={showTimerDialog} onOpenChange={setShowTimerDialog}>
-      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false} confirmDiscard>
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-border">
           <DialogTitle className="text-base font-semibold">{tt.startTimer}</DialogTitle>
@@ -1529,6 +1479,7 @@ function StartTimerDialog({
             size="icon"
             className="h-6 w-6"
             onClick={() => setShowTimerDialog(false)}
+            aria-label={st('common.actions.close')}
           >
             <X className="h-3.5 w-3.5" />
           </Button>
@@ -1550,7 +1501,7 @@ function StartTimerDialog({
               }
             }}
             placeholder={st('sweep.weldflow.timesheetPage.addDescriptionPlaceholder')}
-            className="w-full text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent placeholder:text-gray-400 resize-none overflow-y-auto max-h-[200px] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
+            className="w-full text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent placeholder:text-muted-foreground resize-none overflow-y-auto max-h-[200px] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
             rows={2}
             ref={focusOnMount}
           />
@@ -1697,12 +1648,21 @@ export default function TimesheetPage() {
   // from them and the hours/minutes inputs become read-only mirrors.
   const [newEntryStartTime, setNewEntryStartTime] = useState('');
   const [newEntryEndTime, setNewEntryEndTime] = useState('');
+  const [newEntryOvernight, setNewEntryOvernight] = useState(false);
+  const entryTimes: EntryTimes = {
+    hours: newEntryHours,
+    minutes: newEntryMinutes,
+    startTime: newEntryStartTime,
+    endTime: newEntryEndTime,
+    overnight: newEntryOvernight,
+  };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [deletingEntryId, setDeletingEntryId] = useState<string | null>(null);
   const [entryToDelete, setEntryToDelete] = useState<TimeEntry | null>(null);
 
   const { t: i18n } = useI18n();
+  const taskDates = useTaskDates();
   const tt = i18n.projects.projectTimesheets;
   const tInvoiced = i18n.weldbooksContactPage.flow.invoicedTip;
   const st = useTranslations();
@@ -1983,16 +1943,12 @@ export default function TimesheetPage() {
     const submitDate = selectedDate;
 
     // Clock times win when both are supplied — the duration inputs mirror them.
-    const rangeMinutes = minutesFromRange(newEntryStartTime, newEntryEndTime);
-    if (newEntryStartTime && newEntryEndTime && rangeMinutes === null) {
+    if (newEntryStartTime && newEntryEndTime && minutesFromRange(entryTimes) === null) {
       toast.error(tt.endAfterStart);
       return;
     }
 
-    const totalMinutesRaw =
-      rangeMinutes ??
-      (Number.parseInt(newEntryHours || '0', 10) || 0) * 60 +
-        (Number.parseInt(newEntryMinutes || '0', 10) || 0);
+    const totalMinutesRaw = resolveEntryMinutes(entryTimes);
     if (!totalMinutesRaw) return;
 
     let totalMinutes = totalMinutesRaw;
@@ -2000,7 +1956,8 @@ export default function TimesheetPage() {
     // Round time if enabled
     if (newEntryRoundTo !== 'none') {
       const roundToMinutes = Number.parseInt(newEntryRoundTo);
-      totalMinutes = Math.round(totalMinutes / roundToMinutes) * roundToMinutes;
+      // At least one step: a short call never rounds down to nothing.
+      totalMinutes = Math.max(roundToMinutes, Math.round(totalMinutes / roundToMinutes) * roundToMinutes);
     }
 
     // Mirror of the API's 24h/day cap (it also counts entries from other
@@ -2025,26 +1982,23 @@ export default function TimesheetPage() {
         durationMinutes: totalMinutes,
         isBillable: newEntryBillable,
         startTime: combineDateAndTime(submitDate, newEntryStartTime),
-        endTime: combineDateAndTime(submitDate, newEntryEndTime),
+        endTime: combineDateAndTime(submitDate, newEntryEndTime, endsNextDay(entryTimes) ? 1 : 0),
       };
       const result = editingEntryId
-        ? await timeEntriesApi.update(projectId, editingEntryId, payload)
+        ? await timeEntriesApi.update(projectId, editingEntryId, {
+            ...payload,
+            // `null`, not `undefined`: JSON drops that, and the old value stayed.
+            taskId: payload.taskId ?? null,
+            description: payload.description ?? null,
+            startTime: payload.startTime ?? null,
+            endTime: payload.endTime ?? null,
+          })
         : await timeEntriesApi.create(projectId, payload);
 
       if (result.success) {
         toast.success(editingEntryId ? st('sweep.weldflow.timesheetPage.timeEntryUpdated') : st('sweep.weldflow.timesheetPage.timeEntryCreated'));
         setShowAddDialog(false);
-        setEditingEntryId(null);
-        setNewEntryTaskId('');
-        setNewEntryTaskName('');
-        setNewEntryHours('');
-        setNewEntryMinutes('');
-        setNewEntryDescription('');
-        setNewEntryBillable(true);
-        setNewEntryRoundTo('none');
-        setNewEntryStartTime('');
-        setNewEntryEndTime('');
-        setSelectedDate(null);
+        resetEntryForm();
         void loadData();
       } else if (result.status === 409) {
         // Approved and invoiced entries are locked server-side. Nothing was applied locally;
@@ -2061,6 +2015,28 @@ export default function TimesheetPage() {
     }
   };
 
+  const resetEntryForm = () => {
+    setEditingEntryId(null);
+    setNewEntryTaskId('');
+    setNewEntryTaskName('');
+    setNewEntryHours('');
+    setNewEntryMinutes('');
+    setNewEntryDescription('');
+    setNewEntryBillable(true);
+    setNewEntryRoundTo('none');
+    setNewEntryStartTime('');
+    setNewEntryEndTime('');
+    setNewEntryOvernight(false);
+    setSelectedDate(null);
+  };
+
+  // Closing an edit drops it, so the next Log time starts a new, empty entry
+  // instead of changing the one that was open. A new entry's draft is kept.
+  const closeEntryDialog = () => {
+    setShowAddDialog(false);
+    if (editingEntryId) resetEntryForm();
+  };
+
   // Open add dialog in edit mode for an existing entry
   const openEditDialog = (entry: TimeEntry) => {
     setEditingEntryId(entry.id);
@@ -2073,6 +2049,7 @@ export default function TimesheetPage() {
     setNewEntryBillable(entry.billable);
     setNewEntryStartTime(entry.startTime ? format(new Date(entry.startTime), 'HH:mm') : '');
     setNewEntryEndTime(entry.endTime ? format(new Date(entry.endTime), 'HH:mm') : '');
+    setNewEntryOvernight(runsOvernight(entry.startTime, entry.endTime));
     setSelectedDate(new Date(entry.date));
     setShowAddDialog(true);
   };
@@ -2143,8 +2120,9 @@ export default function TimesheetPage() {
         const roundTo = Number.parseInt(timerRoundTo);
         const rounded = Math.max(roundTo, Math.round(durationMinutes / roundTo) * roundTo);
         if (rounded !== durationMinutes) {
-          durationMinutes = rounded;
-          await timeEntriesApi.update(projectId, entry.id, { durationMinutes: rounded });
+          const result = await timeEntriesApi.update(projectId, entry.id, { durationMinutes: rounded });
+          // Say what was logged: the time as it ran when the rounding was refused.
+          if (result.success) durationMinutes = rounded;
         }
       }
 
@@ -2186,7 +2164,7 @@ export default function TimesheetPage() {
         status: (data.status as 'todo' | 'in_progress' | 'done') ?? 'todo',
         priority: data.priority ?? 'medium',
         assigneeId: data.assigneeId ?? data.assigneeIds?.[0] ?? undefined,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: taskDates.write(data.dueDate),
       });
 
       if (result.success && result.data) {
@@ -2212,14 +2190,7 @@ export default function TimesheetPage() {
     const endOfWeek = new Date(currentWeekStart);
     endOfWeek.setDate(currentWeekStart.getDate() + 6);
 
-    const startMonth = format(currentWeekStart, 'MMM');
-    const endMonth = format(endOfWeek, 'MMM');
-    const year = currentWeekStart.getFullYear();
-
-    if (startMonth === endMonth) {
-      return `${startMonth} ${currentWeekStart.getDate()} - ${endOfWeek.getDate()}, ${year}`;
-    }
-    return `${startMonth} ${currentWeekStart.getDate()} - ${endMonth} ${endOfWeek.getDate()}, ${year}`;
+    return formatDayRangeNow(currentWeekStart, endOfWeek, { year: true });
   }, [currentWeekStart]);
 
   // Month display
@@ -2342,8 +2313,9 @@ export default function TimesheetPage() {
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 h-[53px] border-b border-border bg-background">
-        <div className="flex items-center gap-2">
+      <div className="@container shrink-0 border-b border-border bg-background">
+      <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-4 py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {/* Mine / Team — only for project managers and owners. */}
           {canSeeTeam && (
             <div className="flex items-center rounded-md border border-border p-0.5">
@@ -2373,7 +2345,7 @@ export default function TimesheetPage() {
 
           {/* Filter Pills — the grid's own filters; the team view has none yet. */}
           {!showTeamView && (
-            <div className="hidden md:flex items-center">
+            <div className="hidden @2xl:flex items-center">
               <FilterPills
                 filters={activeFilters}
                 filterConfigs={filterConfigs}
@@ -2412,6 +2384,7 @@ export default function TimesheetPage() {
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0"
+              aria-label={st('projects.recentProjects.previous')}
               onClick={viewMode === 'week' ? goToPreviousWeek : goToPreviousMonth}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -2420,6 +2393,7 @@ export default function TimesheetPage() {
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0"
+              aria-label={st('projects.recentProjects.next')}
               onClick={viewMode === 'week' ? goToNextWeek : goToNextMonth}
             >
               <ChevronRight className="h-4 w-4" />
@@ -2434,12 +2408,12 @@ export default function TimesheetPage() {
                 size="sm"
                 className="h-8 gap-1.5 px-1 shadow-none font-medium text-sm -ml-2"
               >
-                <span className="hidden md:inline">
+                <span className="hidden @4xl:inline">
                   {viewMode === 'week' ? weekRangeDisplay : monthDisplay}
                 </span>
-                <span className="md:hidden">
+                <span className="@4xl:hidden">
                   {viewMode === 'week'
-                    ? `${format(currentWeekStart, 'MMM d')} - ${format(new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000), 'd')}`
+                    ? formatDayRangeNow(currentWeekStart, addDays(currentWeekStart, 6))
                     : format(currentMonth, 'MMM yyyy')
                   }
                 </span>
@@ -2491,7 +2465,7 @@ export default function TimesheetPage() {
           </Popover>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           <TimesheetSearchBox
             searchOpen={searchOpen}
             setSearchOpen={setSearchOpen}
@@ -2511,11 +2485,12 @@ export default function TimesheetPage() {
                 size="sm"
                 variant="default"
                 className="h-8 shadow-none"
+                aria-label={tt.stop}
                 onClick={stopTimerAndSave}
                 disabled={stopTimerMutation.isPending}
               >
                 <Square className="h-3.5 w-3.5 mr-1 fill-current" />
-                <span className="hidden md:inline">{tt.stop}</span>
+                <span className="hidden @4xl:inline">{tt.stop}</span>
               </Button>
               <Button
                 size="sm"
@@ -2534,10 +2509,11 @@ export default function TimesheetPage() {
               size="sm"
               variant="outline"
               className="h-8 shadow-none"
+              aria-label={tt.startTimer}
               onClick={() => setShowTimerDialog(true)}
             >
               <Play className="h-3.5 w-3.5 mr-1" />
-              <span className="hidden md:inline">{tt.startTimer}</span>
+              <span className="hidden @4xl:inline">{tt.startTimer}</span>
             </Button>
           )}
 
@@ -2545,15 +2521,17 @@ export default function TimesheetPage() {
           <Button
             size="sm"
             className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 shadow-none"
+            aria-label={st('sweep.weldflow.timesheetPage.logTime')}
             onClick={() => {
               setSelectedDate(new Date());
               setShowAddDialog(true);
             }}
           >
             <Plus className="h-4 w-4 mr-0.5" />
-            <span className="hidden md:inline">{st('sweep.weldflow.timesheetPage.logTime')}</span>
+            <span className="hidden @4xl:inline">{st('sweep.weldflow.timesheetPage.logTime')}</span>
           </Button>
         </div>
+      </div>
       </div>
 
       {showTeamView ? (
@@ -2589,7 +2567,7 @@ export default function TimesheetPage() {
         showAddDialog={showAddDialog}
         setShowAddDialog={setShowAddDialog}
         editingEntryId={editingEntryId}
-        setEditingEntryId={setEditingEntryId}
+        onClose={closeEntryDialog}
         setShowCreateTaskDialog={setShowCreateTaskDialog}
         newEntryDescription={newEntryDescription}
         setNewEntryDescription={setNewEntryDescription}
@@ -2597,13 +2575,10 @@ export default function TimesheetPage() {
         setNewEntryTaskId={setNewEntryTaskId}
         newEntryTaskName={newEntryTaskName}
         setNewEntryTaskName={setNewEntryTaskName}
-        newEntryHours={newEntryHours}
+        entryTimes={entryTimes}
         setNewEntryHours={setNewEntryHours}
-        newEntryMinutes={newEntryMinutes}
         setNewEntryMinutes={setNewEntryMinutes}
-        newEntryStartTime={newEntryStartTime}
         setNewEntryStartTime={setNewEntryStartTime}
-        newEntryEndTime={newEntryEndTime}
         setNewEntryEndTime={setNewEntryEndTime}
         newEntryRoundTo={newEntryRoundTo}
         setNewEntryRoundTo={setNewEntryRoundTo}

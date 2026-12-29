@@ -1,8 +1,8 @@
 /**
  * What to draw on a page, in page coordinates (points from the top-left):
  * text runs on their baselines, rectangles (highlights, shading, cell
- * backgrounds), lines (borders, rules, the footnote separator), images and
- * list markers. The editor's DOM renderer and the PDF writer both draw from
+ * backgrounds), lines (borders, rules, the footnote separator), images, live
+ * blocks and list markers. The editor's DOM renderer and the PDF writer both draw from
  * this, so the screen and the export agree.
  */
 
@@ -12,7 +12,7 @@ import { isFloating } from './floats';
 import { caretRect } from './geometry';
 import type { CellLayout, FloatLayout, LineLayout, PageArea, PageLayout, ParagraphLayout, PlacedItem, RunLayout, RunStyle, TableLayout } from './types';
 import type { BorderLine } from '../model/styles';
-import type { FieldObject, ImageObject } from '../model/objects';
+import type { ChipObject, FieldObject, ImageObject, LiveObject } from '../model/objects';
 
 export type DisplayItem =
   | {
@@ -30,6 +30,8 @@ export type DisplayItem =
       /** Document positions of the run. */
       start: number;
       end: number;
+      /** The chip this is the text of. */
+      chip?: ChipObject;
     }
   | { kind: 'rect'; x: number; y: number; width: number; height: number; fill: string; radius?: number }
   | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; width: number; color: string; style?: BorderLine['style'] }
@@ -41,6 +43,17 @@ export type DisplayItem =
       height: number;
       image: ImageObject;
       /** Where its object character is (to select it by clicking). */
+      story: string;
+      pos: number;
+    }
+  | {
+      /** A live block's box; what is in it is loaded and drawn by whoever shows the page. */
+      kind: 'live';
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      live: LiveObject;
       story: string;
       pos: number;
     }
@@ -211,6 +224,10 @@ function drawObject(ctx: Ctx, run: RunLayout, obj: NonNullable<RunLayout['object
     if (!isFloating(obj)) ctx.out.push({ kind: 'image', x: rx, y: baseline - obj.height, width: obj.width, height: obj.height, image: obj, story: place.story, pos: place.start });
     return;
   }
+  if (obj.kind === 'live') {
+    ctx.out.push({ kind: 'live', x: rx, y: baseline - obj.height, width: run.width, height: obj.height, live: obj, story: place.story, pos: place.start });
+    return;
+  }
   if (run.text === undefined) return;
   const style = run.style;
   const metrics = ctx.dl.measurer.metrics(style.font);
@@ -220,7 +237,7 @@ function drawObject(ctx: Ctx, run: RunLayout, obj: NonNullable<RunLayout['object
     ctx.out.push({ kind: 'rect', x: rx, y: bl - metrics.ascent - 1, width: run.width, height: metrics.ascent + metrics.descent + 2, fill: '#e8eaed', radius: (metrics.ascent + metrics.descent) / 2 });
   }
   const pad = chip ? 6 : 0;
-  ctx.out.push({ kind: 'text', x: rx + pad, baseline: bl, text, style, width: run.width - 2 * pad, ascent: metrics.ascent, descent: metrics.descent, ...place });
+  ctx.out.push({ kind: 'text', x: rx + pad, baseline: bl, text, style, width: run.width - 2 * pad, ascent: metrics.ascent, descent: metrics.descent, ...place, ...(chip ? { chip: obj } : {}) });
 }
 
 function fieldText(ctx: Ctx, field: FieldObject): string {

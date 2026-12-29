@@ -16,16 +16,18 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
 import { asText } from '@weldsuite/text';
+import { formSchemaOptions } from '../../lib/form';
+import { useProductDefaults } from '../../lib/use-product-defaults';
 
 type FormValues = z.input<typeof createWmsSupplierSchema>;
 
 /**
- * `valueAsNumber` yields NaN for an empty input, which an optional Zod number
- * rejects — blocking submit with no visible cause. Map blank to undefined.
+ * `register` options for a field that may stay blank but does not accept an
+ * empty string: a new supplier leaves it out, an edit clears it.
  */
-const optionalNumber = {
-  setValueAs: (v: unknown) => (v === '' || v == null ? undefined : Number(v)),
-};
+const blankAs = (blank: null | undefined, convert: (v: string) => unknown = (v) => v) => ({
+  setValueAs: (v: unknown) => (v == null || asText(v).trim() === '' ? blank : convert(asText(v).trim())),
+});
 
 /**
  * Only `name` rendered an error before, so a failure on any other field left
@@ -51,8 +53,11 @@ export function SupplierDialog({
   const create = useCreateWeldstashSupplier();
   const update = useUpdateWeldstashSupplier();
 
+  const defaults = useProductDefaults();
+  const blank = isEdit ? null : undefined;
+
   const form = useForm<FormValues>({
-    resolver: zodResolver(createWmsSupplierSchema),
+    resolver: zodResolver(createWmsSupplierSchema, formSchemaOptions()),
     defaultValues: supplier
       ? {
           name: supplier.name,
@@ -77,7 +82,8 @@ export function SupplierDialog({
         await update.mutateAsync({ id: supplier.id, data: parsed });
         toast.success(ts.weldstash.suppliers.toastUpdated);
       } else {
-        await create.mutateAsync(parsed);
+        // The form has no currency field: a new supplier gets the workspace's own.
+        await create.mutateAsync(defaults.currency ? { ...parsed, currency: defaults.currency } : parsed);
         toast.success(ts.weldstash.suppliers.toastCreated);
       }
       onOpenChange(false);
@@ -96,7 +102,7 @@ export function SupplierDialog({
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="name">{t.fields.name}</Label>
               <Input id="name" {...form.register('name')} />
@@ -108,7 +114,7 @@ export function SupplierDialog({
               <FieldError message={errors.code?.message} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="contactName">{t.fields.contact}</Label>
               <Input id="contactName" {...form.register('contactName')} />
@@ -119,15 +125,15 @@ export function SupplierDialog({
               <Input
                 id="defaultLeadTimeDays"
                 type="number"
-                {...form.register('defaultLeadTimeDays', optionalNumber)}
+                {...form.register('defaultLeadTimeDays', blankAs(blank, Number))}
               />
               <FieldError message={errors.defaultLeadTimeDays?.message} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="email">{t.fields.email}</Label>
-              <Input id="email" type="email" {...form.register('email')} />
+              <Input id="email" type="email" {...form.register('email', blankAs(blank))} />
               <FieldError message={errors.email?.message} />
             </div>
             <div className="grid gap-1.5">
@@ -136,7 +142,7 @@ export function SupplierDialog({
               <FieldError message={errors.phone?.message} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="city">{t.fields.city}</Label>
               <Input id="city" {...form.register('city')} />
@@ -157,7 +163,7 @@ export function SupplierDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {ts.actions.cancel}
             </Button>
-            <Button type="submit" disabled={form.formState.isSubmitting}>
+            <Button type="submit" disabled={form.formState.isSubmitting || (!isEdit && defaults.isLoading)}>
               {isEdit ? ts.actions.save : ts.actions.create}
             </Button>
           </DialogFooter>

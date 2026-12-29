@@ -26,6 +26,28 @@ export function getBrowserTimezone(): string {
   }
 }
 
+const zoneFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/** One formatter per zone: making one is slow, and a task list asks for every row. */
+function zoneFormatter(timeZone: string): Intl.DateTimeFormat {
+  let formatter = zoneFormatters.get(timeZone);
+  if (!formatter) {
+    // `en-US` on purpose: only the numeric parts are read back, never shown.
+    formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hour12: false,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    zoneFormatters.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
 /**
  * Offset of `timeZone` from UTC at `instant`, in milliseconds (east positive).
  *
@@ -34,17 +56,7 @@ export function getBrowserTimezone(): string {
  * RangeError on an unknown zone, which is what the callers below catch.
  */
 function zoneOffsetMs(instant: Date, timeZone: string): number {
-  // `en-US` on purpose: only the numeric parts are read back, never shown.
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hour12: false,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).formatToParts(instant);
+  const parts = zoneFormatter(timeZone).formatToParts(instant);
 
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((p) => p.type === type)?.value ?? 0);

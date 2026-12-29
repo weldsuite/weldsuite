@@ -75,9 +75,9 @@ function UnbilledTile({ contactId, summary, loading }: Readonly<{ contactId: str
   return (
     <KpiCardLink
       label={copy.unbilled}
-      value={hasUnbilled ? copy.hours.replace('{hours}', formatNumber(unbilled?.hours)) : copy.noUnbilled}
+      value={hasUnbilled ? copy.hours.replace('{hours}', formatNumber(unbilled?.hours)) : formatMoney(0)}
       loading={loading}
-      hint={hasUnbilled && unbilled ? `${formatMoney(unbilled.amount, unbilled.currency)} · ${copy.invoiceIt}` : undefined}
+      hint={hasUnbilled && unbilled ? `${formatMoney(unbilled.amount, unbilled.currency)} · ${copy.invoiceIt}` : copy.noUnbilled}
       icon={hasUnbilled ? Hourglass : Clock}
       href={hasUnbilled ? `/weldbooks/time/unbilled?customerId=${encodeURIComponent(contactId)}` : undefined}
     />

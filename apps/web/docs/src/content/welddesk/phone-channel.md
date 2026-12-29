@@ -13,7 +13,7 @@ Calls to the numbers you get in WeldCall don't use Telnyx: you take them in the 
 
 ## Get a phone number
 
-Phone numbers belong to the workspace and are managed in **Settings** → **Phone Numbers**. See [Phone numbers](/weldcall/phone-numbers).
+Phone numbers belong to the workspace and are managed in **Settings** → **Phone numbers**. See [Phone numbers](/weldcall/phone-numbers).
 
 1. Get a number there.
 2. Go to **Settings** → **Apps** → **WeldDesk** → **Phone**. Your numbers are listed, each with what happens when someone calls.
@@ -40,7 +40,7 @@ If the page says numbers can't be bought or ported on this edition yet, you can 
 
 3. Fill in the details and click **Save route**.
 
-A number without a route hangs up, unless it's a WeldCall number assigned to a member: that one rings the member, then takes a voicemail. You need permission to manage settings to change a route.
+A number without a route hangs up, unless it's a WeldCall number assigned to a member: that one rings the member, then takes a voicemail. See [Assign a number to a member](/weldcall/phone-numbers#assign-a-number-to-a-member). You need permission to manage settings to change a route.
 
 On a WeldCall number, **AI voice agent** isn't offered yet, as a route or as a menu choice. **Forward to a number** only takes a number WeldCall can call; another number is refused with "This destination is not available".
 

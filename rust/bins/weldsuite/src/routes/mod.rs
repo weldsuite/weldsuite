@@ -152,6 +152,10 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     } else {
         router
     };
+    let router = match vpn_state(state) {
+        Some(vpn) => router.nest("/vpn", weldsuite_vpn::router(vpn, &state.permissions)),
+        None => router,
+    };
     let router = if mounts("know") {
         let know = weldsuite_know::KnowState {
             events: state.infra.events.clone(),
@@ -416,6 +420,7 @@ fn connect(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 events: state.infra.events.clone(),
                 master: Some(state.workspaces.master().clone()),
                 outbound: deployment_outbound(state),
+                doh: Some(weldsuite_mail::send::reqwest_doh()),
                 assignment: Some(desk_assignment_router()),
                 merge: integrations::merge_workflow_actions(state),
                 // The `ai_generate` / `ai_classify` steps.
@@ -619,10 +624,11 @@ pub(crate) fn integrations_webhook_http() -> Option<Arc<dyn weldsuite_subscriber
     .clone()
 }
 
-/// WeldAds' handle on the app: its events.
+/// WeldAds' handle on the app: its events and the master database.
 fn ads_state(state: &AppState) -> weldsuite_ads::AdsState {
     weldsuite_ads::AdsState {
         events: state.infra.events.clone(),
+        master: Some(state.workspaces.master().clone()),
     }
 }
 
@@ -911,6 +917,11 @@ pub(crate) fn agent_state(state: &AppState) -> weldsuite_agent::AgentState {
         // ticket tools' notices.
         push_http: shared_outbound(),
         cache: state.infra.cache.clone(),
+        // Reported replies go to WeldSuite from its own install only
+        // (`crate::edition::AGENT_REPLY_REPORTS_FEATURE`).
+        report_mail: (state.edition.edition == crate::edition::Edition::Eu)
+            .then(|| state.infra.mail.clone())
+            .flatten(),
     }
 }
 
@@ -1058,6 +1069,12 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
                 state.infra.panel_events_subject.clone(),
             )) as Arc<dyn weldsuite_panel::EventSink>
         }),
+        bots: bus.map(|bus| {
+            Arc::new(weldsuite_panel::BusSink::new(
+                Arc::clone(bus),
+                weldsuite_adapters_oss::PANEL_BOTS_SUBJECT,
+            )) as Arc<dyn weldsuite_panel::EventSink>
+        }),
         chunks: bus.map(|bus| {
             Arc::new(weldsuite_panel::BusSink::replay_chunks(
                 Arc::clone(bus),
@@ -1100,7 +1117,8 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
         bundles,
         state.trusted_proxies,
     )
-    .with_geoip(geoip);
+    .with_geoip(geoip)
+    .with_networks(visitor_networks(state));
     // panel-api's public share routes (`/public/panel/share`) sit beside the
     // collector's, outside `api_cors()`: they answer CORS themselves.
     let prefixed = weldsuite_panel::collector::router(collector.clone())
@@ -1126,6 +1144,38 @@ fn visitor_geoip(state: &AppState) -> Option<Arc<weldsuite_panel::GeoDatabase>> 
         return None;
     }
     GEOIP.get_or_init(|| panel_geoip().map(Arc::new)).clone()
+}
+
+/// The image's copy of DB-IP's IP to ASN Lite (CC BY 4.0), the default of
+/// `PANEL_ASN_FILE`.
+const PANEL_ASN_FILE: &str = "/srv/geoip/dbip-asn-lite.mmdb";
+
+/// The pod's network database, which the bot filter finds data centres in
+/// (ADR PANEL-018): the MaxMind DB file `PANEL_ASN_FILE` names (an ASN
+/// layout), the image's DB-IP file by default, none with `off`. Read once,
+/// where analytics is on.
+fn visitor_networks(state: &AppState) -> Option<Arc<weldsuite_panel::AsnDatabase>> {
+    static NETWORKS: std::sync::OnceLock<Option<Arc<weldsuite_panel::AsnDatabase>>> =
+        std::sync::OnceLock::new();
+    state.infra.panel_files.as_ref()?;
+    NETWORKS
+        .get_or_init(|| {
+            let configured = std::env::var("PANEL_ASN_FILE").unwrap_or_default();
+            let path = match configured.trim() {
+                "off" => return None,
+                "" => PANEL_ASN_FILE,
+                path => path,
+            };
+            weldsuite_panel::AsnDatabase::open(path)
+                .inspect_err(|error| {
+                    tracing::warn!(
+                        "WeldPanel can't tell data centres apart: {path}: {error}. Its bot filter goes without"
+                    );
+                })
+                .ok()
+                .map(Arc::new)
+        })
+        .clone()
 }
 
 /// The collector's geo database: the MaxMind DB file `PANEL_GEOIP_FILE`
@@ -1267,6 +1317,8 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
             .map(crate::billing::phone_number_billing),
         recordings: state.infra.files.clone(),
         ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
+        voice_agent: weldsuite_call::voice_agent_enabled(&|name: &str| std::env::var(name).ok())
+            && state.ai.as_ref().is_some_and(|ai| ai.config().speaks()),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         worker: shared_outbound().and_then(|http| {
             weldsuite_video_rooms::HttpCallWorker::from_env(|name| std::env::var(name).ok(), http)
@@ -1335,6 +1387,52 @@ fn didww_client() -> Option<weldsuite_didww::Didww> {
         .clone()
 }
 
+/// WeldVPN's control server, once for the process; `None` unless it is
+/// configured (`WELDVPN_*`). A key that doesn't import already stopped the
+/// start (`crate::edition`).
+fn vpn_control() -> Option<weldsuite_vpn_control::VpnControl> {
+    static CONTROL: OnceLock<Option<weldsuite_vpn_control::VpnControl>> = OnceLock::new();
+    CONTROL
+        .get_or_init(|| {
+            let settings =
+                weldsuite_vpn_control::Settings::from_lookup(&|name| std::env::var(name).ok())
+                    .ok()
+                    .flatten()?;
+            Some(weldsuite_vpn_control::VpnControl::new(
+                settings,
+                shared_outbound()?,
+            ))
+        })
+        .clone()
+}
+
+/// WeldVPN's state; `None` where it isn't served: without its control
+/// server, the cache devices wait in, or the platform that confirms them.
+fn vpn_state(state: &AppState) -> Option<weldsuite_vpn::VpnState> {
+    if !mounts(crate::edition::VPN_MODULE) {
+        return None;
+    }
+    let app_url = std::env::var("PUBLIC_APP_URL").ok()?;
+    let app_url = app_url.trim().trim_end_matches('/');
+    if app_url.is_empty() {
+        return None;
+    }
+    Some(weldsuite_vpn::VpnState {
+        events: state.infra.events.clone(),
+        control: vpn_control()?,
+        cache: state.infra.cache.clone()?,
+        app_url: app_url.to_owned(),
+    })
+}
+
+/// `/api/vpn/enrol/*` and `/api/vpn/jwks.json`, before authentication.
+fn vpn_public(state: &AppState) -> Router<AppState> {
+    match vpn_state(state) {
+        Some(vpn) => Router::new().nest("/api/vpn", weldsuite_vpn::public_router(vpn)),
+        None => Router::new(),
+    }
+}
+
 /// WeldReach (`weldsuite-reach`): reach-api's `/api/reach/*`, behind the
 /// `weldreach` app-access gate.
 fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
@@ -1347,6 +1445,29 @@ fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     )
 }
 
+/// WeldReach's unsubscribe page (`/public/reach/unsubscribe/{token}`), ahead
+/// of the session: the signed token in the email is the credential.
+fn reach_public(state: &AppState) -> Router<AppState> {
+    if !mounts("reach") {
+        return Router::new();
+    }
+    weldsuite_reach::public_router(weldsuite_reach::UnsubscribePages {
+        keyring: reach_keyring(),
+        tenants: crate::reach::send_tenants(&state.workspaces),
+        events: state.infra.events.clone(),
+    })
+}
+
+/// The field keys: the mailbox logins, and the signature of the unsubscribe
+/// links.
+fn reach_keyring() -> weldsuite_db::Keyring {
+    let key = |name: &str| std::env::var(name).ok().filter(|k| !k.is_empty());
+    weldsuite_db::Keyring {
+        v1: key("DATABASE_ENCRYPTION_KEY"),
+        v2: key("DATABASE_ENCRYPTION_KEY_V2"),
+    }
+}
+
 /// WeldReach's handle on the app: events, the master database (app access,
 /// routes, the warmup pool, the due index), DNS-over-HTTPS, the files (raw
 /// replies) and the field keys.
@@ -1357,25 +1478,15 @@ fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
         master: Some(master.clone()),
         http: shared_outbound(),
         files: file_stores(state),
-        keyring: weldsuite_db::Keyring {
-            v1: std::env::var("DATABASE_ENCRYPTION_KEY")
-                .ok()
-                .filter(|k| !k.is_empty()),
-            v2: std::env::var("DATABASE_ENCRYPTION_KEY_V2")
-                .ok()
-                .filter(|k| !k.is_empty()),
-        },
+        keyring: reach_keyring(),
+        link_domain: weldsuite_reach::weldsuite_reach_domain::unsubscribe::LinkDomain::from_env(),
         smtp: Some(Arc::new(weldsuite_reach::LettreSmtp)),
+        imap: crate::reach::imap_connector(),
         access_gate: Some({
             Arc::new(weldsuite_pipeline::AppAccessGate::new(
                 master,
                 weldsuite_reach::weldsuite_reach_domain::schemas::WELDREACH_APP_CODE,
             ))
-        }),
-        // With plans billed through Mollie, inboxes ride on the plan's charge
-        // (ADR BILL-014); otherwise they are provisioned unbilled.
-        inbox_billing: crate::billing::billing_state(state).map(|billing| {
-            crate::billing::reach_inbox_billing(billing, Arc::clone(&state.workspaces))
         }),
     }
 }
@@ -1509,11 +1620,72 @@ impl weldsuite_ports::DynOutboundHttp for NoOutbound {
     }
 }
 
-/// WeldSocial's handle on the app: events.
+/// WeldSocial's handle on the app: events, and publishing where an app at a
+/// network is set up.
 fn social_state(state: &AppState) -> weldsuite_social::SocialState {
     weldsuite_social::SocialState {
         events: state.infra.events.clone(),
+        publishing: social_publishing(state.workspaces.master()),
     }
+}
+
+/// WeldSuite's apps at the social networks (ADR SOC-009), from
+/// `SOCIAL_META_APP_ID` and `SOCIAL_META_APP_SECRET` (Facebook, Instagram)
+/// and `SOCIAL_LINKEDIN_CLIENT_ID` and `SOCIAL_LINKEDIN_CLIENT_SECRET`. None
+/// without any of them: accounts are then added by hand, for planning.
+pub(crate) fn social_publishing(
+    master: &weldsuite_db::PgPool,
+) -> Option<Arc<weldsuite_social::Publishing>> {
+    let env = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
+    let app = |id: &str, secret: &str| {
+        env(id)
+            .zip(env(secret))
+            .map(|(id, secret)| weldsuite_social::AppKeys { id, secret })
+    };
+    let meta = app("SOCIAL_META_APP_ID", "SOCIAL_META_APP_SECRET");
+    let linkedin = app("SOCIAL_LINKEDIN_CLIENT_ID", "SOCIAL_LINKEDIN_CLIENT_SECRET");
+    if meta.is_none() && linkedin.is_none() {
+        return None;
+    }
+    let public_url = env("PUBLIC_URL");
+    let (Some(public_url), Some(state_secret), Some(http), Some(media_http)) = (
+        public_url,
+        env("INTERNAL_API_SECRET"),
+        shared_outbound(),
+        connect_http(),
+    ) else {
+        tracing::warn!("WeldSocial publishing is off: it needs PUBLIC_URL and INTERNAL_API_SECRET");
+        return None;
+    };
+    Some(Arc::new(weldsuite_social::Publishing {
+        keyring: weldsuite_db::Keyring {
+            v1: env("DATABASE_ENCRYPTION_KEY"),
+            v2: env("DATABASE_ENCRYPTION_KEY_V2"),
+        },
+        app_url: env("PUBLIC_APP_URL").unwrap_or_else(|| public_url.clone()),
+        public_url,
+        state_secret,
+        meta,
+        linkedin,
+        http,
+        media_http,
+        master: master.clone(),
+    }))
+}
+
+/// The address the social networks send a member back to, ahead of the
+/// session: its signed state says whose connection it is.
+fn social_public(state: &AppState) -> Router<AppState> {
+    let publishing = mounts("social")
+        .then(|| social_publishing(state.workspaces.master()))
+        .flatten();
+    publishing.map_or_else(Router::new, |publishing| {
+        weldsuite_social::public_router(weldsuite_social::SocialPublicState {
+            events: state.infra.events.clone(),
+            workspaces: Arc::clone(&state.workspaces),
+            publishing,
+        })
+    })
 }
 
 /// WeldMeet (`weldsuite-meet`): meet-api's `/api/meetings`,
@@ -1709,6 +1881,9 @@ fn deployment_outbound(state: &AppState) -> weldsuite_mail_domain::outbound::Out
 /// - `MAIL_SMTP_URL`: the relay customer mail goes through, under its own
 ///   identity (not `SMTP_URL`, which is system mail's). Unset: sends answer
 ///   503, as the workers do without `SEND_EMAIL`.
+/// - `SMTP_URL`: the relay for what the modules send from WeldSuite's own
+///   address (calendar and meeting invitations, booking mail, desk reports).
+///   Unset: those go through `MAIL_SMTP_URL`.
 /// - the ledgers on Valkey (`VALKEY_URL`, keys under
 ///   `VALKEY_LEDGER_PREFIX`, default `weldsuite:outbound:`), or in this
 ///   process without it (one replica's worth); `MAIL_DAILY_QUOTA` arms the
@@ -1780,11 +1955,15 @@ fn mail_outbound_with(
     static OUTBOUND: OnceLock<(OutboundBindings, Arc<StoreLedger>)> = OnceLock::new();
     OUTBOUND.get_or_init(|| {
         let read = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
-        let transport = read("MAIL_SMTP_URL").and_then(|url| {
-            weldsuite_adapters_oss::SmtpMailTransport::from_url(&url)
-                .inspect_err(|error| tracing::error!(%error, "MAIL_SMTP_URL is not a relay URL"))
-                .ok()
-        });
+        let relay = |name: &str| {
+            read(name).and_then(|url| {
+                weldsuite_adapters_oss::SmtpMailTransport::from_url(&url)
+                    .inspect_err(|error| tracing::error!(%error, "{name} is not a relay URL"))
+                    .ok()
+                    .map(|relay| Arc::new(relay) as Arc<dyn weldsuite_ports::MailTransport>)
+            })
+        };
+        let transport = relay("MAIL_SMTP_URL");
         if transport.is_none() {
             tracing::warn!("MAIL_SMTP_URL is not set: customer mail cannot be sent");
         }
@@ -1812,7 +1991,8 @@ fn mail_outbound_with(
             clock: clock::system_clock(),
         }));
         let bindings = OutboundBindings {
-            transport: transport.map(|t| Arc::new(t) as Arc<dyn weldsuite_ports::MailTransport>),
+            transport,
+            system: relay("SMTP_URL"),
             ledger: Some(
                 Arc::clone(&ledger) as Arc<dyn weldsuite_mail_domain::outbound::OutboundLedger>
             ),
@@ -2291,8 +2471,11 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(calendar_public(state))
         .merge(chat_public(state))
         .merge(bound_public(state))
+        .merge(reach_public(state))
+        .merge(vpn_public(state))
         .merge(books::public(state))
         .merge(commerce_public(state))
+        .merge(social_public(state))
         .merge(host::public(state))
         .merge(flow_public(state))
         .merge(slides_public(state))
@@ -3180,6 +3363,7 @@ fn core_team_state(state: &AppState) -> weldsuite_core_team::CoreTeamState {
         mail: state.infra.mail.clone(),
         // A plan's member limit only where plans can be bought (Mollie).
         plan_seat_limits: state.edition.plan_billing,
+        vpn: vpn_control(),
     }
 }
 
@@ -3257,6 +3441,10 @@ fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         .nest(
             "/chat-activity",
             weldsuite_chat::activity(chat.clone(), gate),
+        )
+        .nest(
+            "/chat-analytics",
+            weldsuite_chat::analytics(chat.clone(), gate),
         )
         .nest("/chat-clips", weldsuite_chat::clips(chat.clone(), gate))
         .nest(

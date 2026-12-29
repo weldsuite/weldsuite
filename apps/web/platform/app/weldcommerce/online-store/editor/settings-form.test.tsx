@@ -8,14 +8,30 @@ const env = vi.hoisted(() => ({
   pages: { data: { data: [] as unknown[] }, isPending: false },
   categories: { data: { data: [] as unknown[] }, isPending: false },
   products: { data: { data: [] as unknown[] }, isPending: false },
+  categoryParams: vi.fn(),
+  productParams: vi.fn(),
 }));
 
 vi.mock('@/hooks/queries/use-online-store-queries', () => ({
   useStoreMenus: () => env.menus,
   useStorePages: () => env.pages,
 }));
-vi.mock('@/hooks/queries/use-commerce-queries', () => ({ useCommerceCategories: () => env.categories }));
-vi.mock('@/hooks/queries/use-weldstash-queries', () => ({ useWeldstashProducts: () => env.products }));
+vi.mock('@/hooks/queries/use-commerce-queries', () => ({
+  useCommerceCategories: (params: unknown) => {
+    env.categoryParams(params);
+    return env.categories;
+  },
+  useCommerceCategoriesByIds: (ids: string[]) => ids.map((id) => ({ data: { data: { id, name: `Category ${id}`, path: null } } })),
+}));
+vi.mock('@/hooks/queries/use-commerce-orders-queries', () => ({
+  useProductsByIds: (ids: string[]) => ids.map((id) => ({ data: { data: { id, name: `Product ${id}`, sku: null } } })),
+}));
+vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashProducts: (params: unknown) => {
+    env.productParams(params);
+    return env.products;
+  },
+}));
 
 import { SettingsForm } from './settings-form';
 
@@ -117,6 +133,30 @@ describe('SettingsForm', () => {
     await user.click(screen.getByRole('combobox', { name: 'Category' }));
     await user.click(await screen.findByRole('option', { name: 'Shoes' }));
     expect(onChange).toHaveBeenLastCalledWith('category', 'cat_1');
+  });
+
+  it('searches the catalogue on the server and keeps the name of a choice that is not listed', async () => {
+    const definitions = [
+      { id: 'category', type: 'category', label: 'Category', default: '' },
+      { id: 'products', type: 'products', label: 'Products', default: [] },
+    ].map((definition) => ({ ...definition, label: { en: definition.label } })) as unknown as Parameters<typeof SettingsForm>[0]['definitions'];
+    renderForm('hero', { category: 'cat_900', products: ['prod_1', 'prod_900'] }, { definitions });
+    const user = userEvent.setup();
+
+    const category = screen.getByRole('combobox', { name: 'Category' });
+    expect(category.textContent).toContain('Category cat_900');
+    await user.click(category);
+    await user.type(screen.getByPlaceholderText('Search categories…'), 'boots');
+    await waitFor(() => expect(env.categoryParams).toHaveBeenLastCalledWith({ limit: 100, search: 'boots' }));
+    // What the server answers is shown as it is, whatever the text.
+    expect(screen.getByRole('option', { name: 'Shoes' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByText('Product prod_900')).toBeTruthy();
+    await user.click(screen.getByRole('combobox', { name: /Blue sneaker/ }));
+    await user.type(screen.getByPlaceholderText('Search products…'), 'cap');
+    await waitFor(() => expect(env.productParams).toHaveBeenLastCalledWith({ limit: 100, status: 'active', search: 'cap' }));
+    expect(screen.getByRole('option', { name: /Blue sneaker/ })).toBeTruthy();
   });
 
   it('shows the field errors of a refused save on their fields', () => {

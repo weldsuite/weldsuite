@@ -1,7 +1,9 @@
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useState } from 'react';
 import { useRouter } from '@/lib/router';
 import { useLists, useCreateList, useDeleteList } from '@/hooks/queries/use-lists-queries';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -27,9 +29,10 @@ import { plural } from '@/lib/i18n/plural';
 export default function CompanyListsPage() {
   const t = useTranslations();
   const router = useRouter();
-  const { data, isPending } = useLists('company');
+  const { data, isPending, isError, refetch } = useLists('company');
   const create = useCreateList();
   const del = useDeleteList();
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const [isNewOpen, setIsNewOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -37,6 +40,13 @@ export default function CompanyListsPage() {
   // `isPending`, not `isLoading`: the latter is false while the persisted
   // query cache restores, which flashed "no lists yet" before they appeared.
   if (isPending) return <CrmCompanyListsSkeleton />;
+  if (isError && !data) {
+    return (
+      <div className="p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
   const lists = data?.data ?? [];
 
   const handleCreate = async () => {
@@ -58,15 +68,15 @@ export default function CompanyListsPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+    <div className="w-full space-y-6 p-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold flex items-center gap-2">
             <Building2 className="h-5 w-5" /> {t('sweep.weldcrm.companyLists.title')}
           </h1>
           <p className="text-sm text-muted-foreground">{t('sweep.weldcrm.companyLists.subtitle')}</p>
         </div>
-        <Button onClick={() => setIsNewOpen(true)}>
+        <Button className="shrink-0" onClick={() => setIsNewOpen(true)}>
           <Plus className="h-4 w-4 mr-1" /> {t('sweep.weldcrm.companyLists.newList')}
         </Button>
       </div>
@@ -93,7 +103,7 @@ export default function CompanyListsPage() {
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{list.description}</p>
                     )}
                     <div className="flex items-center gap-2 mt-2">
-                      <Badge variant="secondary" className="text-xs">{list.type}</Badge>
+                      <Badge variant="secondary" className="text-xs">{t(list.type === 'smart' ? 'sweep.weldcrm.companyLists.typeDynamic' : 'sweep.weldcrm.companyLists.typeStatic')}</Badge>
                       {typeof list.memberCount === 'number' && (
                         <Badge variant="outline" className="text-xs">{plural(list.memberCount, { one: t('sweep.weldcrm.companyLists.memberCountOne'), other: t('sweep.weldcrm.companyLists.memberCountOther') }, getLocale())}</Badge>
                       )}
@@ -105,10 +115,14 @@ export default function CompanyListsPage() {
                     className="h-7 w-7"
                     onClick={async (e) => {
                       e.stopPropagation();
-                      if (confirm(t('sweep.weldcrm.companyLists.deleteConfirm', { name: list.name }))) {
-                        await del.mutateAsync(list.id);
-                        toast.success(t('sweep.weldcrm.companyLists.deleteSuccess'));
-                      }
+                      const confirmed = await confirm({
+                        title: t('sweep.weldcrm.companyLists.deleteConfirm', { name: list.name }),
+                        confirmLabel: t('common.actions.delete'),
+                        variant: 'destructive',
+                      });
+                      if (!confirmed) return;
+                      await del.mutateAsync(list.id);
+                      toast.success(t('sweep.weldcrm.companyLists.deleteSuccess'));
                     }}
                   >
                     <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -146,6 +160,7 @@ export default function CompanyListsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

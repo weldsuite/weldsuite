@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod';
+import { selectOptionSchema } from './custom-fields';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
 const isoDateTime = z.string().datetime({ offset: true });
@@ -106,6 +107,7 @@ export const createHrEmployeeSchema = z.object({
   weeklyHours: z.number().min(0).max(168).nullable().optional(),
   /** Work locations this employee may clock in at; null or empty is any of them. */
   workLocationIds: z.array(id).max(50).nullable().optional(),
+  /** Only the fields sent change; `null` clears one. */
   customFields: z.record(z.string(), z.unknown()).optional(),
   /** Requires `employees:sensitive`; ignored with a 403 otherwise. */
   sensitive: hrEmployeeSensitiveSchema.optional(),
@@ -131,15 +133,89 @@ export const listHrAvailableMembersQuerySchema = z.object({
   limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 
+/** The most `customFilter`s one request takes. */
+export const HR_CUSTOM_FILTERS_MAX = 10;
+
 export const listHrEmployeesQuerySchema = z.object({
   search: z.string().max(200).optional(),
   status: z.string().max(200).optional(),
   departmentId: id.optional(),
   managerId: id.optional(),
   companyId: id.optional(),
+  /** `<slug>:<value>` of a custom field; an employee matches all of them. */
+  customFilter: z.array(z.string().max(500)).max(HR_CUSTOM_FILTERS_MAX).optional(),
   limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().max(60).optional(),
 });
+
+// ---------------------------------------------------------------------------
+// Custom fields of employees
+// ---------------------------------------------------------------------------
+
+/** The field types the HR team can pick from. */
+export const HR_CUSTOM_FIELD_TYPES = [
+  'text',
+  'textarea',
+  'number',
+  'date',
+  'single_select',
+  'multi_select',
+  'boolean',
+  'file',
+  'user_ref',
+  'email',
+  'phone',
+  'url',
+  'currency',
+  'rating',
+] as const;
+export const hrCustomFieldTypeSchema = z.enum(HR_CUSTOM_FIELD_TYPES);
+export type HrCustomFieldType = z.infer<typeof hrCustomFieldTypeSchema>;
+
+export const hrCustomFieldLevelSchema = z.enum(['none', 'view', 'edit']);
+export type HrCustomFieldLevel = z.infer<typeof hrCustomFieldLevelSchema>;
+
+/**
+ * What each audience may do with a field: the employee's own manager, the
+ * employee in My HR, and everyone else who can open the employee records. HR
+ * always sees and edits every field.
+ */
+export const hrCustomFieldAccessSchema = z.object({
+  manager: hrCustomFieldLevelSchema,
+  employee: hrCustomFieldLevelSchema,
+  others: hrCustomFieldLevelSchema,
+});
+export type HrCustomFieldAccess = z.infer<typeof hrCustomFieldAccessSchema>;
+
+const hrCustomFieldConfigSchema = z.object({
+  min: z.number().nullable().optional(),
+  max: z.number().nullable().optional(),
+  step: z.number().nullable().optional(),
+  maxRating: z.number().nullable().optional(),
+  currency: z.string().max(3).nullable().optional(),
+});
+
+export const createHrCustomFieldSchema = z.object({
+  name: shortText(100).min(1),
+  slug: z.string().min(1).max(100).regex(/^[a-z0-9_]+$/),
+  fieldType: hrCustomFieldTypeSchema,
+  description: z.string().max(500).nullable().optional(),
+  /** The section of the profile it is shown in. */
+  group: shortText(100).nullable().optional(),
+  required: z.boolean().optional(),
+  options: z.array(selectOptionSchema).max(200).optional(),
+  config: hrCustomFieldConfigSchema.optional(),
+  /** Left out: HR only. */
+  access: hrCustomFieldAccessSchema.optional(),
+});
+export type CreateHrCustomFieldInput = z.input<typeof createHrCustomFieldSchema>;
+
+/** The slug and the type stay as they were made. */
+export const updateHrCustomFieldSchema = createHrCustomFieldSchema
+  .omit({ slug: true, fieldType: true })
+  .partial()
+  .extend({ archived: z.boolean().optional() });
+export type UpdateHrCustomFieldInput = z.input<typeof updateHrCustomFieldSchema>;
 
 // ---------------------------------------------------------------------------
 // Client assignments
@@ -298,7 +374,8 @@ export const setHrLeaveAllowanceSchema = z.object({
   employeeId: id,
   leaveTypeId: id,
   year: z.number().int().min(2000).max(2100),
-  days: z.number().min(0).max(366),
+  /** `null` takes the employee's own allowance away: back to the leave type's default. */
+  days: z.number().min(0).max(366).nullable(),
 });
 
 export const createHrLeaveRequestSchema = z.object({

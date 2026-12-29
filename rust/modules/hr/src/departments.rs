@@ -20,7 +20,8 @@ use weldsuite_kit::{Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{hr_departments, hr_employees};
 
-use crate::employees::{no_row, require_employee, to_json};
+use crate::employees::{display_name, no_row, require_employee, to_json};
+use crate::entity_scope::Scope;
 use crate::fields::{Fields, change, color, id, short_text, text_max};
 use crate::{Caller, HrError, HrResult, HrState, hr_json, js_trim, text};
 
@@ -58,6 +59,11 @@ async fn list(caller: Caller) -> HrResult {
         .all(db)
         .await?;
     let by_department: HashMap<Option<String>, i64> = counts.into_iter().collect();
+    let heads: Vec<&str> = rows
+        .iter()
+        .filter_map(|row| row.head_employee_id.as_deref())
+        .collect();
+    let head_names = employee_names(&caller.db, &heads, &caller.workspace_scope().await?).await?;
     let rows: Vec<Value> = rows
         .into_iter()
         .map(|row| {
@@ -66,13 +72,51 @@ async fn list(caller: Caller) -> HrResult {
                 .get(&Some(text(&row, "id").to_owned()))
                 .copied()
                 .unwrap_or(0);
+            let head = row["headEmployeeId"]
+                .as_str()
+                .and_then(|id| head_names.get(id));
+            let head = json!(head);
             if let Some(map) = row.as_object_mut() {
                 map.insert("employeeCount".to_owned(), json!(count));
+                map.insert("headEmployeeName".to_owned(), head);
             }
             Ok(row)
         })
         .collect::<Result<_, HrError>>()?;
     Ok(Data(rows).into_response())
+}
+
+/// The display names of those of these employees in `scope`, by id; deleted
+/// ones are left out.
+async fn employee_names(
+    db: &PgPool,
+    ids: &[&str],
+    scope: &Scope,
+) -> Result<HashMap<String, String>, HrError> {
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let rows: Vec<(String, String, String, Option<String>)> = hr_employees::Entity::find()
+        .select_only()
+        .columns([
+            hr_employees::Column::Id,
+            hr_employees::Column::FirstName,
+            hr_employees::Column::LastName,
+            hr_employees::Column::PreferredName,
+        ])
+        .filter(hr_employees::Column::Id.is_in(ids.iter().copied()))
+        .filter(scope.condition(hr_employees::Column::LegalEntityId))
+        .filter(hr_employees::Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(id, first, last, preferred)| {
+            let name = display_name(&first, &last, preferred.as_deref());
+            (id, name)
+        })
+        .collect())
 }
 
 /// `requireDepartment(db, id)`.

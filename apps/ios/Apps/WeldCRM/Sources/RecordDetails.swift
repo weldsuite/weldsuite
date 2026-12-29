@@ -502,7 +502,7 @@ struct RecordDetailsView: View {
 // MARK: - Object panel
 
 /// The Details tab as the platform's object panel has it (`company-panel.tsx`,
-/// `person-panel.tsx`): one `PropertyRow` per field in the panel's order, a
+/// `person-panel.tsx`): one `PropertyRow` (WeldUI) per field in the panel's order, a
 /// Lucide icon and the label in a 120-point column, the value beside it, an
 /// empty one as the muted "Set …" placeholder. A link opens (mail, phone,
 /// website); any other row opens the edit form (`onEdit`), where the platform
@@ -527,81 +527,79 @@ struct RecordPropertiesView: View {
                 ForEach(defs) { def in
                     let shown = customValueText(def, record.customFields[def.slug], members: members)
                     let text = shown == CRMStrings.commonDash ? "" : shown
-                    PropertyRow(icon: "lucide-file-text", label: def.name, tag: "custom-\(def.slug)", onTap: onEdit) {
+                    PropertyRow(label: def.name, tag: "custom-\(def.slug)", onTap: onEdit) {
                         valueText(text, label: def.name)
                     }
                 }
             }
         }
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.l)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .propertyRows()
     }
 
     @ViewBuilder
     private var companyRows: some View {
-        linkRow("lucide-globe", CRMStrings.recordsPanelWebsite, record.text(.website), tag: "detail-website") { RecordLinks.web($0) }
-        textRow("lucide-bookmark", CRMStrings.recordsPanelName, record.text(.name), tag: "detail-name")
-        linkRow("lucide-mail", CRMStrings.recordsPanelEmail, record.email, tag: "detail-email") { RecordLinks.email($0) }
-        linkRow("lucide-phone", CRMStrings.recordsPanelPhone, record.text(.phone), tag: "detail-phone") { RecordLinks.dial($0) }
-        linkRow("lucide-phone", CRMStrings.recordsPanelMobile, record.text(.mobile), tag: "detail-mobile") { RecordLinks.dial($0) }
-        memberRow("lucide-user", CRMStrings.recordsPanelOwner, record.ownerId, tag: "detail-owner")
-        memberRow("lucide-briefcase", CRMStrings.recordsPanelManager, record.accountManagerId, tag: "detail-account-manager")
+        linkRow(CRMStrings.recordsPanelWebsite, record.text(.website), tag: "detail-website") { RecordLinks.web($0) }
+        textRow(CRMStrings.recordsPanelName, record.text(.name), tag: "detail-name")
+        linkRow(CRMStrings.recordsPanelEmail, record.email, tag: "detail-email") { RecordLinks.email($0) }
+        linkRow(CRMStrings.recordsPanelPhone, record.text(.phone), tag: "detail-phone") { RecordLinks.dial($0) }
+        linkRow(CRMStrings.recordsPanelMobile, record.text(.mobile), tag: "detail-mobile") { RecordLinks.dial($0) }
+        memberRow(CRMStrings.recordsPanelOwner, record.ownerId, tag: "detail-owner")
+        memberRow(CRMStrings.recordsPanelManager, record.accountManagerId, tag: "detail-account-manager")
         tagsRow
-        textRow("lucide-building", CRMStrings.recordsPanelIndustry, record.text(.industry), tag: "detail-industry")
+        textRow(CRMStrings.recordsPanelIndustry, record.text(.industry), tag: "detail-industry")
         statusRow
-        textRow("lucide-receipt", CRMStrings.recordsPanelVat, record.text(.vatNumber), tag: "detail-vat-number")
-        textRow("lucide-diamond", CRMStrings.recordsPanelRegistrationNumber, record.text(.registrationNumber), tag: "detail-registration-number")
-        textRow("lucide-users", CRMStrings.recordsPanelEmployees, record.text(.employeeCount), tag: "detail-employee-count")
-        textRow("lucide-smile", CRMStrings.recordsPanelLifecycle, record.lifecycleStage == nil ? "" : lifecycleLabel(record.lifecycleStage), tag: "detail-lifecycle-stage")
-        textRow("lucide-languages", CRMStrings.recordsPanelLanguage, CRMLogic.languageName(record.language), tag: "detail-language")
-        textRow("lucide-map-pin", CRMStrings.recordsPanelAddress, CRMLogic.formatAddress(record.address), tag: "detail-address")
+        textRow(CRMStrings.recordsPanelVat, record.text(.vatNumber), tag: "detail-vat-number")
+        textRow(CRMStrings.recordsPanelRegistrationNumber, record.text(.registrationNumber), tag: "detail-registration-number")
+        textRow(CRMStrings.recordsPanelEmployees, record.text(.employeeCount), tag: "detail-employee-count")
+        textRow(CRMStrings.recordsPanelLifecycle, record.lifecycleStage == nil ? "" : lifecycleLabel(record.lifecycleStage), tag: "detail-lifecycle-stage")
+        textRow(CRMStrings.recordsPanelLanguage, CRMLogic.languageName(record.language), tag: "detail-language")
+        textRow(CRMStrings.recordsPanelAddress, CRMLogic.formatAddress(record.address), tag: "detail-address")
     }
 
     @ViewBuilder
     private var personRows: some View {
-        textRow("lucide-bookmark", CRMStrings.recordsPanelFirstName, record.text(.firstName), tag: "detail-first-name")
-        textRow("lucide-bookmark", CRMStrings.recordsPanelLastName, record.text(.lastName), tag: "detail-last-name")
-        textRow("lucide-briefcase", CRMStrings.recordsPanelTitle, record.text(.jobTitle), tag: "detail-job-title")
-        textRow("lucide-briefcase", CRMStrings.recordsPanelDepartment, record.text(.department), tag: "detail-department")
-        textRow("lucide-sticky-note", CRMStrings.recordsPanelNotes, record.text(.notes), tag: "detail-notes")
-        linkRow("lucide-mail", CRMStrings.recordsPanelEmail, record.email, tag: "detail-email") { RecordLinks.email($0) }
-        linkRow("lucide-phone", CRMStrings.recordsPanelPhone, record.text(.phone), tag: "detail-phone") { RecordLinks.dial($0) }
-        linkRow("lucide-phone", CRMStrings.recordsPanelMobile, record.text(.mobile), tag: "detail-mobile") { RecordLinks.dial($0) }
-        memberRow("lucide-user", CRMStrings.recordsPanelOwner, record.ownerId, tag: "detail-owner")
-        memberRow("lucide-briefcase", CRMStrings.recordsPanelManager, record.accountManagerId, tag: "detail-account-manager")
+        textRow(CRMStrings.recordsPanelFirstName, record.text(.firstName), tag: "detail-first-name")
+        textRow(CRMStrings.recordsPanelLastName, record.text(.lastName), tag: "detail-last-name")
+        textRow(CRMStrings.recordsPanelTitle, record.text(.jobTitle), tag: "detail-job-title")
+        textRow(CRMStrings.recordsPanelDepartment, record.text(.department), tag: "detail-department")
+        textRow(CRMStrings.recordsPanelNotes, record.text(.notes), tag: "detail-notes")
+        linkRow(CRMStrings.recordsPanelEmail, record.email, tag: "detail-email") { RecordLinks.email($0) }
+        linkRow(CRMStrings.recordsPanelPhone, record.text(.phone), tag: "detail-phone") { RecordLinks.dial($0) }
+        linkRow(CRMStrings.recordsPanelMobile, record.text(.mobile), tag: "detail-mobile") { RecordLinks.dial($0) }
+        memberRow(CRMStrings.recordsPanelOwner, record.ownerId, tag: "detail-owner")
+        memberRow(CRMStrings.recordsPanelManager, record.accountManagerId, tag: "detail-account-manager")
         tagsRow
         statusRow
-        textRow("lucide-smile", CRMStrings.recordsPanelLifecycle, record.lifecycleStage == nil ? "" : lifecycleLabel(record.lifecycleStage), tag: "detail-lifecycle-stage")
-        textRow("lucide-languages", CRMStrings.recordsPanelLanguage, CRMLogic.languageName(record.language), tag: "detail-language")
-        linkRow("lucide-external-link", CRMStrings.recordsPanelLinkedin, record.text(.linkedinUrl), tag: "detail-linkedin-url") { RecordLinks.web($0) }
-        textRow("lucide-map-pin", CRMStrings.recordsPanelAddress, CRMLogic.formatAddress(record.address), tag: "detail-address")
+        textRow(CRMStrings.recordsPanelLifecycle, record.lifecycleStage == nil ? "" : lifecycleLabel(record.lifecycleStage), tag: "detail-lifecycle-stage")
+        textRow(CRMStrings.recordsPanelLanguage, CRMLogic.languageName(record.language), tag: "detail-language")
+        linkRow(CRMStrings.recordsPanelLinkedin, record.text(.linkedinUrl), tag: "detail-linkedin-url") { RecordLinks.web($0) }
+        textRow(CRMStrings.recordsPanelAddress, CRMLogic.formatAddress(record.address), tag: "detail-address")
     }
 
-    private func textRow(_ icon: String, _ label: String, _ value: String, tag: String) -> some View {
-        PropertyRow(icon: icon, label: label, tag: tag, onTap: onEdit) {
+    private func textRow(_ label: String, _ value: String, tag: String) -> some View {
+        PropertyRow(label: label, tag: tag, onTap: onEdit) {
             valueText(value, label: label)
         }
     }
 
     /// Email, phone and website: the value opens it, as the platform's link does; empty, the row edits.
-    private func linkRow(_ icon: String, _ label: String, _ value: String, tag: String, url: @escaping (String) -> URL?) -> some View {
+    private func linkRow(_ label: String, _ value: String, tag: String, url: @escaping (String) -> URL?) -> some View {
         let link = value.trimmed.isEmpty ? nil : url(value)
-        return PropertyRow(icon: icon, label: label, tag: tag, onTap: link.map { target in { openURL(target) } } ?? onEdit) {
+        return PropertyRow(label: label, tag: tag, onTap: link.map { target in { openURL(target) } } ?? onEdit) {
             valueText(value, label: label, link: link != nil)
         }
     }
 
-    private func memberRow(_ icon: String, _ label: String, _ userId: String?, tag: String) -> some View {
+    private func memberRow(_ label: String, _ userId: String?, tag: String) -> some View {
         let name = recordMemberLabel(userId, members)
-        return PropertyRow(icon: icon, label: label, tag: tag, onTap: onEdit) {
+        return PropertyRow(label: label, tag: tag, onTap: onEdit) {
             if name.isEmpty {
                 placeholder(label)
             } else {
                 HStack(spacing: 6) {
-                    TableAvatar(initials: AvatarView.initials(of: name), size: 18)
+                    TableAvatar(initials: AvatarView.initials(of: name), size: 22)
                     Text(name)
-                        .font(.inter(size: 14))
+                        .font(.inter(size: PropertyText.size))
                         .foregroundStyle(Tokens.Palette.foreground)
                         .lineLimit(1)
                 }
@@ -610,7 +608,7 @@ struct RecordPropertiesView: View {
     }
 
     private var tagsRow: some View {
-        PropertyRow(icon: "lucide-tag", label: CRMStrings.recordsPanelTags, tag: "detail-tags", onTap: onEdit) {
+        PropertyRow(label: CRMStrings.recordsPanelTags, tag: "detail-tags", onTap: onEdit) {
             if record.tags.isEmpty {
                 placeholder(CRMStrings.recordsPanelTags)
             } else {
@@ -620,7 +618,7 @@ struct RecordPropertiesView: View {
     }
 
     private var statusRow: some View {
-        PropertyRow(icon: "lucide-flag", label: CRMStrings.recordsPanelStatus, tag: "detail-status", onTap: onEdit) {
+        PropertyRow(label: CRMStrings.recordsPanelStatus, tag: "detail-status", onTap: onEdit) {
             if let status = record.status, !status.isEmpty {
                 TableStatusChip(status: status, label: recordStatusLabel(status, statusOptions))
             } else {
@@ -629,70 +627,12 @@ struct RecordPropertiesView: View {
         }
     }
 
-    @ViewBuilder
     private func valueText(_ value: String, label: String, link: Bool = false) -> some View {
-        if value.trimmed.isEmpty {
-            placeholder(label)
-        } else {
-            Text(value)
-                .font(.inter(size: 14))
-                .foregroundStyle(link ? Tokens.Palette.inkLink : Tokens.Palette.foreground)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        PropertyText(value, placeholder: CRMStrings.recordsPanelSetField(label: label), link: link)
     }
 
     private func placeholder(_ label: String) -> some View {
-        Text(CRMStrings.recordsPanelSetField(label: label))
-            .font(.inter(size: 14))
-            .foregroundStyle(Tokens.Palette.mutedForeground.opacity(0.7))
-            .lineLimit(1)
-    }
-}
-
-/// One row of the panel: `[icon label | value]`, 120 points for the label,
-/// at least 32 high; the whole row is the tap target.
-struct PropertyRow<Value: View>: View {
-    let icon: String
-    let label: String
-    let tag: String
-    let onTap: () -> Void
-    @ViewBuilder let value: () -> Value
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(alignment: .center, spacing: 8) {
-                HStack(spacing: 8) {
-                    LucideIcon(icon)
-                        .font(.system(size: 16))
-                        .frame(width: 16, height: 16)
-                    Text(label)
-                        .font(.inter(size: 14))
-                        .lineLimit(1)
-                }
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .frame(width: 120, alignment: .leading)
-                value()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(minHeight: 32)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PropertyRowStyle())
-        .accessibilityElement(children: .combine)
-        .tagged(tag)
-    }
-}
-
-/// The row lights up under the finger, like the platform's hover box.
-struct PropertyRowStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .padding(.horizontal, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(configuration.isPressed ? Tokens.Palette.muted : Color.clear)
-            )
-            .padding(.horizontal, -8)
+        valueText("", label: label)
     }
 }
 
@@ -701,13 +641,13 @@ struct FlowTags: View {
     let tags: [String]
 
     var body: some View {
-        WrapLayout(spacing: 4) {
+        WrapLayout(spacing: 6) {
             ForEach(tags, id: \.self) { tag in
                 Text(tag)
-                    .font(.inter(size: 12, weight: .medium))
+                    .font(.inter(size: 14, weight: .medium))
                     .foregroundStyle(Tokens.Palette.foreground)
-                    .padding(.horizontal, 6)
-                    .frame(height: 20)
+                    .padding(.horizontal, 8)
+                    .frame(height: 26)
                     .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Tokens.Palette.border, lineWidth: 1))
             }
         }

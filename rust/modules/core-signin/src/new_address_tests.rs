@@ -12,6 +12,7 @@
 use http::StatusCode;
 use serde_json::{Value, json};
 use weldsuite_core_domain::altcha;
+use weldsuite_core_domain::personal_addresses::PER_DAY;
 use weldsuite_db::{PgPool, master_pool};
 use weldsuite_ports::{Prompt, SignInError};
 
@@ -30,6 +31,10 @@ fn password() -> String {
 }
 
 async fn setup(domain: &str) -> Option<(PgPool, Harness)> {
+    setup_with(domain, PER_DAY).await
+}
+
+async fn setup_with(domain: &str, per_day: u64) -> Option<(PgPool, Harness)> {
     let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
         eprintln!("skipped: WELDSUITE_TEST_MASTER_URL unset");
         return None;
@@ -48,7 +53,7 @@ async fn setup(domain: &str) -> Option<(PgPool, Harness)> {
     .execute(&master)
     .await
     .expect("a personal plan on sale");
-    let harness = harness_with(NewAddresses::new(master.clone(), domain, KEY));
+    let harness = harness_with(NewAddresses::new(master.clone(), domain, KEY, per_day));
     // Account ids no other test, or earlier run, has in the database.
     let numbers = weldsuite_kit::random_string(15, "123456789");
     harness
@@ -206,6 +211,22 @@ async fn a_name_is_refused_with_its_reason() {
         )
         .await;
     assert_eq!(typed.error(), "EMAIL_TAKEN");
+}
+
+#[tokio::test]
+async fn only_so_many_addresses_a_day() {
+    let Some((_, h)) = setup_with("limit.newaddr.test", 1).await else {
+        return;
+    };
+    assert_eq!(h.choose("firstone", &solved()).await.step(), "complete");
+    let offer = h.get("/new-address", None).await;
+    assert_eq!(offer.body["data"]["available"], json!(false));
+    // Whoever has an address can still recover it.
+    assert_eq!(offer.body["data"]["domain"], json!("limit.newaddr.test"));
+    assert_eq!(
+        h.choose("secondone", &solved()).await.error(),
+        "NEW_ADDRESS_UNAVAILABLE"
+    );
 }
 
 #[tokio::test]

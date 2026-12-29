@@ -5,8 +5,10 @@
 //!
 //! An order WeldCommerce priced with the EU VAT engine (`vat_treatment` set,
 //! ADR COM-014) is invoiced from its own lines, rates and treatment, not
-//! calculated again: the invoice cannot disagree with the order. A
-//! reverse-charge order carries the reverse-charge tax category.
+//! calculated again: the invoice cannot disagree with the order. Its VAT is
+//! linked to the entity's own rate ([`crate::order_vat`]). The invoice of a
+//! reverse-charge order carries the tax category of goods to a business in
+//! another EU country, and the VAT number the buyer ordered with.
 
 use axum::extract::{Path, State};
 use axum::response::Response;
@@ -21,6 +23,7 @@ use weldsuite_books_domain::fx::{RateQuery, draft_rate};
 use weldsuite_books_domain::guards::{AuditInput, change, write_accounting_audit};
 use weldsuite_books_domain::http::{BooksState, Caller, Refusal, created, now, reply};
 use weldsuite_books_domain::js;
+use weldsuite_books_domain::order_vat::SalesRates;
 use weldsuite_books_domain::roles::{PromoteTo, promote_accounting_role};
 use weldsuite_books_domain::sales_tax::document_tax::{
     DocumentContext, DocumentKind, IssueDate, load_sales_tax_entity, uses_sales_tax,
@@ -28,7 +31,7 @@ use weldsuite_books_domain::sales_tax::document_tax::{
 use weldsuite_books_domain::sales_tax::{allocate_cents, from_cents, to_cents};
 use weldsuite_books_domain::tables::{INVOICE_ITEMS, INVOICES};
 use weldsuite_books_domain::tax::eu_vat::{
-    EuTreatment, EuVatLine, EuVatResult, VatCategory, rates::is_eu_member,
+    EuTreatment, EuVatLine, EuVatResult, SupplyKind, VatCategory, rates::is_eu_member,
 };
 use weldsuite_books_domain::tax::{
     CalculatedDocumentTax, DocumentTaxItem, SupplyArgs, TaxArgs, calculate_document_tax,
@@ -42,6 +45,7 @@ use weldsuite_schema::tenant::{entities, order_items, orders, parties, products,
 use super::write::{runtime, tax_address};
 use super::{numeric_text, row_json};
 use crate::errors::SalesError;
+use crate::order_vat::{link, reverse_charge_number};
 use crate::persist::{
     calculate_draft_tax, engine_unavailable_warning, invoice_tax_columns, item_tax_columns, text,
 };
@@ -310,8 +314,17 @@ fn rebuilt_lines(order: &Value, items: &[Value]) -> Vec<OrderLine> {
 /// An order's own VAT as an invoice: its lines (net, so the invoice's tax
 /// is the order's) and the tax the order stored.
 struct StoredEuInvoice {
+    treatment: EuTreatment,
     lines: Vec<OrderLine>,
     calc: CalculatedDocumentTax,
+}
+
+/// The buyer's VAT number of a reverse-charge order. Of another order it can be
+/// one VIES rejected, and then the buyer was charged as a consumer.
+fn buyer_number(order: &Value) -> Option<&str> {
+    (text(order, "vatTreatment").and_then(EuTreatment::parse) == Some(EuTreatment::ReverseCharge))
+        .then(|| reverse_charge_number(text(order, "buyerVatNumber")))
+        .flatten()
 }
 
 /// `"21.00"` as 2100.
@@ -457,9 +470,11 @@ fn stored_eu_invoice(
             .then(|| weldsuite_books_domain::compliance::notice("NL_NOTICE_ICL")),
     };
     let discount = to_cents(money(text(order, "discountTotal")));
+    // The webshop sells goods.
     Some(StoredEuInvoice {
+        treatment,
         lines,
-        calc: result.to_calculated(discount),
+        calc: result.to_calculated(discount, SupplyKind::Goods),
     })
 }
 
@@ -616,8 +631,13 @@ pub(crate) async fn from_order(
         .into_tuple()
         .one(&orm(db))
         .await?;
-    if let Some(stored) = stored_eu_invoice(&order, &items, seller_country.as_deref().unwrap_or(""))
+    if let Some(mut stored) =
+        stored_eu_invoice(&order, &items, seller_country.as_deref().unwrap_or(""))
     {
+        let rates = SalesRates::load(db, &entity_id).await?;
+        if stored.treatment != EuTreatment::ReverseCharge || buyer_number(&order).is_some() {
+            link(&mut stored.calc, stored.treatment, &rates);
+        }
         let number = next_entity_number(db, &entity_id, SequenceType::Invoice)
             .await?
             .formatted;
@@ -694,6 +714,22 @@ pub(crate) async fn from_order(
         },
     )
     .await?;
+    // The date decides whether the seller charges VAT at all (the Dutch KOR).
+    let doc = DocumentContext {
+        kind: DocumentKind::Invoice,
+        document_id: None,
+        document_number: None,
+        contact_id: Some(contact_id.clone()),
+        issue_date: IssueDate::Instant(now()),
+        currency: text(&order, "currency").map(str::to_owned),
+        billing_address: billing.clone(),
+        shipping_address: shipping.clone(),
+        delivery_address: None,
+        ship_from_address: None,
+        marketplace_facilitated: None,
+        fiscal_data: None,
+        original_invoice_id: None,
+    };
     let mut args = TaxArgs::new(
         &entity_id,
         weldsuite_books_domain::tax::Direction::Sales,
@@ -701,6 +737,7 @@ pub(crate) async fn from_order(
     );
     args.buyer_country = country.as_deref();
     args.billing_province = province.as_deref();
+    args.document = (seller_country.as_deref() == Some("NL")).then_some(&doc);
     let args = args.with_gst(gst.as_ref());
     calc = calculate_document_tax(db, &args).await?;
     invoice_number = next_entity_number(db, &entity_id, SequenceType::Invoice)
@@ -815,6 +852,7 @@ async fn finish(
     invoice.insert("contactId".into(), json!(contact_id));
     invoice.insert("contactName".into(), or_null("customerName"));
     invoice.insert("contactEmail".into(), or_null("customerEmail"));
+    invoice.insert("contactTaxNumber".into(), json!(buyer_number(order)));
     invoice.insert("issueDate".into(), json!(at));
     invoice.insert("dueDate".into(), json!(due));
     invoice.insert("currency".into(), json!(currency));

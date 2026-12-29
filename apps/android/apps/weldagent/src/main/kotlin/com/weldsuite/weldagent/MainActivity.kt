@@ -8,6 +8,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.weldsuite.weldagent.ui.AiConsentGate
 import com.weldsuite.weldagent.ui.WeldAgentApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +35,9 @@ class MainActivity : FragmentActivity() {
             val appearance by application.appearance.value.collectAsStateWithLifecycle()
             WeldTheme(dark = appearance.isDark(isSystemInDarkTheme())) {
                 SessionGate(env = application.env, branding = branding) { ready ->
-                    WeldAgentApp(env = application.env, repository = application.repository, session = ready, appearance = application.appearance)
+                    AiConsentGate(env = application.env, personId = ready.person.id) {
+                        WeldAgentApp(env = application.env, repository = application.repository, session = ready, appearance = application.appearance)
+                    }
                 }
             }
         }

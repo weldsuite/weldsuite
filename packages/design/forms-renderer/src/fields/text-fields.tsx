@@ -56,6 +56,12 @@ export function TextField({ field, value, onChange, error, inputId, describedBy 
   );
 }
 
+/** The phone keyboard: the number pads of iOS have no minus, so a field that takes negative numbers gets the full keyboard. */
+function inputModeFor(field: FieldBlockOf<'number'>): 'text' | 'decimal' | 'numeric' {
+  if ((field.properties.min ?? 0) < 0) return 'text';
+  return field.properties.decimals > 0 ? 'decimal' : 'numeric';
+}
+
 /** Keeps the typed text (a trailing dot, a minus) while the stored answer is the parsed number. */
 export function NumberField({ field, value, onChange, error, inputId, describedBy }: FieldViewProps<FieldBlockOf<'number'>>) {
   const { labels } = useFieldEnv();
@@ -64,7 +70,8 @@ export function NumberField({ field, value, onChange, error, inputId, describedB
 
   // Follow outside changes (resume, reset) but not our own.
   useEffect(() => {
-    if (value !== lastEmitted.current) {
+    // Object.is: a half-typed number ("-", ".") is stored as NaN, which `!==` calls a change every time.
+    if (!Object.is(value, lastEmitted.current)) {
       lastEmitted.current = value;
       setText(typeof value === 'number' && Number.isFinite(value) ? String(value) : '');
     }
@@ -89,7 +96,7 @@ export function NumberField({ field, value, onChange, error, inputId, describedB
       id={inputId}
       className="wf-input"
       type="text"
-      inputMode={field.properties.decimals > 0 || (field.properties.min ?? 0) < 0 ? 'decimal' : 'numeric'}
+      inputMode={inputModeFor(field)}
       autoComplete="off"
       value={text}
       placeholder={labels.typeAnswer}

@@ -36,6 +36,7 @@ import { createDomainsApi } from '@weldsuite/core-api-client/domains/domains';
 import { createDnsZonesApi } from '@weldsuite/core-api-client/domains/dns-zones';
 import { createDnsRecordsApi } from '@weldsuite/core-api-client/domains/dns-records';
 import { createDomainTransfersApi } from '@weldsuite/core-api-client/domains/domain-transfers';
+import { createDomainForwardsApi } from '@weldsuite/core-api-client/domains/domain-forwards';
 import { createEmailForwardsApi } from '@weldsuite/core-api-client/domains/email-forwards';
 import { createFilesApi } from '@weldsuite/core-api-client/domains/files';
 import { createFoldersApi } from '@weldsuite/core-api-client/domains/folders';
@@ -53,11 +54,13 @@ import { createMailGroupsApi } from '@weldsuite/app-api-client/domains/mail-grou
 import { createMailRulesApi } from '@weldsuite/app-api-client/domains/mail-rules';
 import { createMailDomainsApi } from '@weldsuite/app-api-client/domains/mail-domains';
 import { createMailScheduledApi } from '@weldsuite/app-api-client/domains/mail-scheduled';
+import { createMailFollowUpsApi } from '@weldsuite/app-api-client/domains/mail-follow-ups';
 import { createMailSnoozeApi } from '@weldsuite/app-api-client/domains/mail-snooze';
 import { createMailSubscriptionsApi } from '@weldsuite/app-api-client/domains/mail-subscriptions';
 import { createMailSyncApi } from '@weldsuite/app-api-client/domains/mail-sync';
 import { createMailThreadsApi } from '@weldsuite/app-api-client/domains/mail-threads';
 import { createMailWeldMailApi } from '@weldsuite/app-api-client/domains/mail-weldmail';
+import { createMailSecurityApi } from '@weldsuite/app-api-client/domains/mail-security';
 import { createMailSendingApi } from '@weldsuite/app-api-client/domains/mail-sending';
 import { createMailAiApi } from '@weldsuite/app-api-client/domains/mail-ai';
 import { createAiApi } from '@weldsuite/app-api-client/domains/ai';
@@ -65,6 +68,8 @@ import { createAiSettingsApi } from '@weldsuite/app-api-client/domains/ai-settin
 import { createOutsideEuServicesApi } from '@weldsuite/app-api-client/domains/outside-eu-services';
 import { createMcpWorkspaceSelectionsApi } from '@weldsuite/app-api-client/domains/mcp-workspace-selections';
 import { createCrmSettingsApi } from '@weldsuite/app-api-client/domains/crm-settings';
+import { createCrmSignalsApi } from '@weldsuite/app-api-client/domains/crm-signals';
+import { createMeetingSettingsApi } from '@weldsuite/app-api-client/domains/meeting-settings';
 import { createWmsSuppliersApi } from '@weldsuite/app-api-client/domains/wms-suppliers';
 import { createProductSuppliersApi } from '@weldsuite/app-api-client/domains/product-suppliers';
 import { createPurchaseOrdersApi } from '@weldsuite/app-api-client/domains/purchase-orders';
@@ -88,9 +93,11 @@ import { createWeldHrApi } from '@weldsuite/app-api-client/domains/weldhr';
 import { createBoundApi } from '@weldsuite/app-api-client/domains/bound';
 import { createReachApi } from '@weldsuite/app-api-client/domains/reach';
 import { createSheetsApi } from '@weldsuite/app-api-client/domains/sheets';
+import { createLiveBlocksApi } from '@weldsuite/app-api-client/domains/live-blocks';
 import { createDocsApi } from '@weldsuite/app-api-client/domains/docs';
 import { createBoardsApi } from '@weldsuite/app-api-client/domains/boards';
 import { createPhotosApi } from '@weldsuite/app-api-client/domains/photos';
+import { createVpnApi } from '@weldsuite/app-api-client/domains/vpn';
 import { createBrandKitApi, createPresentationsApi } from '@weldsuite/app-api-client/domains/presentations';
 import { createWeldSignApi } from '@weldsuite/app-api-client/domains/weldsign';
 import { createWeldPanelApi } from '@weldsuite/app-api-client/domains/weldpanel';
@@ -218,6 +225,7 @@ export function useAppApi() {
       dnsZones: createDnsZonesApi(lazyClient),
       dnsRecords: createDnsRecordsApi(lazyClient),
       domainTransfers: createDomainTransfersApi(lazyClient),
+      domainForwards: createDomainForwardsApi(lazyClient),
       emailForwards: createEmailForwardsApi(lazyClient),
       files: createFilesApi(lazyClient),
       folders: createFoldersApi(lazyClient),
@@ -237,11 +245,13 @@ export function useAppApi() {
       mailRules: createMailRulesApi(lazyClient),
       mailDomains: createMailDomainsApi(lazyClient),
       mailScheduled: createMailScheduledApi(lazyClient),
+      mailFollowUps: createMailFollowUpsApi(lazyClient),
       mailSnooze: createMailSnoozeApi(lazyClient),
       mailSubscriptions: createMailSubscriptionsApi(lazyClient),
       mailSync: createMailSyncApi(lazyClient),
       mailThreads: createMailThreadsApi(lazyClient),
       mailWeldMail: createMailWeldMailApi(lazyClient),
+      mailSecurity: createMailSecurityApi(lazyClient),
       mailSending: createMailSendingApi(lazyClient),
       mailAi: createMailAiApi(lazyClient),
       wmsSuppliers: createWmsSuppliersApi(lazyClient),
@@ -281,6 +291,9 @@ export function useAppApi() {
       mcpWorkspaceSelections: createMcpWorkspaceSelectionsApi(lazyClient),
       // WeldCRM settings (Kubernetes editions): auto-add people and companies.
       crmSettings: createCrmSettingsApi(lazyClient),
+      // The WeldCRM Inbox: what happened around a customer, with a next step.
+      crmSignals: createCrmSignalsApi(lazyClient),
+      meetingSettings: createMeetingSettingsApi(lazyClient),
       // Reseller licensing: workspace-facing calls (managed billing, territory
       // requests, `/partner/me`). The portal itself is its own app
       // (apps/web/partner).
@@ -293,12 +306,16 @@ export function useAppApi() {
       reach: createReachApi(lazyClient),
       // WeldSheets records (sheets-api); a sheet's content goes over its room socket.
       sheets: createSheetsApi(lazyClient),
+      // Rows for the live blocks in documents: a CRM list, a sheet's connected table.
+      liveBlocks: createLiveBlocksApi(lazyClient),
       // WeldDocs records (docs-api); a document's content goes over its room socket.
       docs: createDocsApi(lazyClient),
       // WeldBoard records (board-api); a board's content goes over its room socket.
       boards: createBoardsApi(lazyClient),
       // WeldPhotos (rust/modules/photos); originals go up through the storage API.
       photos: createPhotosApi(lazyClient),
+      // WeldVPN (rust/modules/vpn): offices, people's devices and letting one in.
+      vpn: createVpnApi(lazyClient),
       // WeldSlides records (rust/modules/slides): decks, versions, publication, shows and AI; a deck's content goes over its room socket.
       presentations: createPresentationsApi(lazyClient),
       // The workspace brand kit (core-platform), used by WeldSlides first.

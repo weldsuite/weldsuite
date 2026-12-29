@@ -91,6 +91,10 @@ describe('the next reminder', () => {
   });
 });
 
+it('has no reminder for a credit note: the customer owes nothing', () => {
+  expect(nextReminder({ ...open, type: 'credit_note' }, settings)).toBeNull();
+});
+
 describe('what a final notice claims', () => {
   it('reads the total of the claim and whether it adds anything', () => {
     expect(claimTotal({ total: '1161.40', costsDue: true })).toBe('1161.40');

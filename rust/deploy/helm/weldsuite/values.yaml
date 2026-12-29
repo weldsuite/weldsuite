@@ -141,6 +141,13 @@ config:
       # On SIGTERM it stops taking new calls, tells the server it left its
       # rooms and exits within seconds; the server moves those calls on.
       terminationGracePeriodSeconds: 30
+    # AI agents that answer calls (CALL_VOICE_AGENT_ENABLED, TASK-445): a phone
+    # number can be routed to an AI agent, which speaks with the caller and
+    # transfers to a person. Needs the call worker above and Mistral as the AI
+    # provider (config.ai), whose speech and transcription models every minute
+    # of such a call uses, paid by the provider's account and charged to the
+    # workspace's credits. Off: the agent can't be chosen.
+    voiceAgents: false
     # Record calls on numbers with recording on (LIVEKIT_EGRESS_ENABLED): the
     # LiveKit server has an Egress recorder that writes into this install's
     # private bucket (S3_BUCKET_PRIVATE), as the Flux telephony layer's
@@ -163,6 +170,25 @@ config:
       # account; empty is the production API.
       apiBaseUrl: ""
       authUrl: ""
+      # Text messages over a DIDWW HTTP OUT trunk (its location Amsterdam).
+      # Used for one thing: somebody who signed up with an address of ours
+      # (config.mail.personalAddressDomain) proves a mobile number to start on
+      # the free plan of private people. Without a sender they choose a paid
+      # plan, unless freeWithoutPhone lets them in.
+      sms:
+        # The sender name DIDWW verified (DIDWW_SMS_SENDER), at most 11
+        # letters and digits. With it the Secret needs DIDWW_SMS_USERNAME,
+        # DIDWW_SMS_PASSWORD and FREE_PHONE_HASH_KEY.
+        sender: ""
+        # At most this many codes a day for the whole install
+        # (FREE_PHONE_CODES_PER_DAY): what texting can cost. 0 is the
+        # server's own limit, 300.
+        freeCodesPerDay: 0
+      # Until there is a sender: those people start on the free plan with
+      # nothing proved (FREE_WITHOUT_PHONE). Nothing then stops one person
+      # from having several, except mail.personalAddressesPerDay. With a
+      # sender it does nothing.
+      freeWithoutPhone: false
   # Who signs people in (ADR SEC-012): an OIDC provider (WeldID, Zitadel, or
   # the customer's own); oidc.issuer and oidc.audience are required. OIDC is
   # the only provider since Clerk sign-in was removed with the Global edition.
@@ -382,7 +408,8 @@ config:
     # the month the image was built, so each release brings the data of its
     # month; WeldPanel shows the attribution DB-IP asks for. Read only while
     # analytics is on (bucket above), into each server pod's memory: about
-    # 125 MB.
+    # 125 MB. The image's IP to ASN Lite, of the same release, tells the bot
+    # filter which network an address is in, for about 10 MB more.
     geoip:
       enabled: true
       # Another file in the City layout: a newer DB-IP City Lite
@@ -468,6 +495,10 @@ config:
     # ALTCHA_HMAC_KEY in the Secret; with WeldID, its chart's `newAddresses`
     # names this domain and <publicUrl>/api/weldid/new-addresses.
     personalAddressDomain: ""
+    # At most this many of those addresses in 24 hours, for the whole install
+    # (WELDMAIL_PERSONAL_PER_DAY). After that, sign-up says that none can be
+    # chosen right now. 0 is the server's own limit, 50.
+    personalAddressesPerDay: 0
     # DMARC aggregate reports for customers' mail domains (ADR MAIL-015): the
     # one address every suggested DMARC record names (dmarc@reports.<domain>
     # on the EU edition). Its domain's MX points at Haraka, and the operator
@@ -495,6 +526,37 @@ config:
   # registrar (deploy/hetzner README, "WeldHost DNS"). Empty: Hetzner's names.
   host:
     nameservers: []
+    # Domain forwarding: a domain or subdomain sent on to another address with
+    # a 301 or 302, with a certificate of its own. WeldHost writes A and AAAA
+    # records with `addresses` into the domain's zone; once they resolve, the
+    # server (and the domain-forwards job, every 10 minutes) creates a
+    # cert-manager Certificate (HTTP-01 through the ingress controller) and an
+    # Ingress to the redirect service, a listener of the server's on `port`
+    # (the machinery of config.panel.customDomains; objects weldforward-*,
+    # component domain-forward). The server's and domain-forwards' pods then
+    # get the service-account token. Needs cert-manager. Off: the platform
+    # says forwarding isn't available here.
+    forwarding:
+      enabled: false
+      port: 8792
+      # The ingress load balancer's public addresses, e.g. ["203.0.113.10",
+      # "2001:db8::10"]. Required with enabled.
+      addresses: []
+      # The certificates' issuer: one that solves HTTP-01 through the ingress
+      # controller.
+      issuerRef:
+        name: letsencrypt
+        kind: ClusterIssuer
+      # The Ingresses' class; empty: ingress.className (or the cluster's
+      # default class).
+      ingressClassName: ""
+      # The DNS-over-HTTPS endpoint (RFC 8484) the records are looked up at;
+      # empty: DNS4EU's, in the EU.
+      dnsResolver: ""
+      # The admission policy shared with the other custom domains
+      # (config.panel.customDomains.admissionPolicy).
+      admissionPolicy:
+        enabled: true
   # WeldForms: the respondent page's origin; form and invitation links are
   # <portalUrl>/f/<publicId> (empty: the first host of formsPortal.ingress when
   # the chart runs the portal, else https://forms.weldsuite.eu). The portal and
@@ -563,12 +625,21 @@ config:
     # left at each grant and gives an unpaid plan its tokens each month.
     walletRules: shadow
     # METERS_ENFORCE (ADR BILL-017): the usage meters (workflow runs, signature
-    # requests, emails, form responses) that charge and refuse past a plan's
-    # monthly allowance. Empty or false: every meter only counts (shadow), and
-    # WeldForms keeps stopping a plan that stops; true: all of them; or a
-    # comma-separated list of meter keys (emails,sign_requests). Load the
-    # plans' meters (scripts/pricing/2026-12-eu-meters.sql) first.
+    # requests, emails, campaign emails, form responses) that charge and refuse
+    # past a plan's monthly allowance. Empty or false: every meter only counts
+    # (shadow), and WeldForms and WeldBound keep stopping a plan that stops;
+    # true: all of them; or a comma-separated list of meter keys
+    # (emails,sign_requests). Load the plans' meters
+    # (scripts/pricing/2026-12-eu-meters.sql) first.
     metersEnforce: ""
+    # COUNTS_ENFORCE (ADR BILL-017): the plan's limits on how many of
+    # something a workspace has (email domains, shared mailboxes, DNS zones,
+    # active workflows, social profiles, warehouses, online stores, companies,
+    # bank connections) that refuse one more. Empty or false: only logged
+    # (shadow); true: all of them; or a comma-separated list of count keys
+    # (dns_zones,warehouses). What a workspace already has always stays. Load
+    # the plans' counts (scripts/pricing/2026-12-eu-counts.sql) first.
+    countsEnforce: ""
     # UNUSED_FREE_DELETION: warn the members of a private person's Free
     # workspace that nobody has used for ten months, twice, and delete it after
     # a year, in the workspace-deletion job. It deletes customer data for good:
@@ -794,6 +865,14 @@ config:
 #                                WeldBooks' entities connect the same way with this app: register
 #                                https://app.<domain>/public/weldbooks/mollie/callback as well
 #                                (both redirect URIs on the Connect app)
+#   SOCIAL_META_APP_ID           WeldSocial's app at Meta (Facebook Pages and Instagram; ADR
+#   SOCIAL_META_APP_SECRET       SOC-009), both or neither. Its redirect URI is
+#                                https://app.<domain>/api/social-accounts/callback/meta
+#   SOCIAL_LINKEDIN_CLIENT_ID    WeldSocial's app at LinkedIn (Pages; Community Management API),
+#   SOCIAL_LINKEDIN_CLIENT_SECRET  both or neither. Its redirect URI is
+#                                https://app.<domain>/api/social-accounts/callback/linkedin
+#                                Without an app its networks' accounts are added by hand, for
+#                                planning, and nothing is published
 #   BOOKS_DOCUMENT_TOKEN_SECRET  WeldBooks' document links and Mollie webhook references are signed
 #                                with it (optional: unset, derived from the field encryption key)
 #   APNS_KEY_ID / APNS_TEAM_ID / APNS_PRIVATE_KEY  WeldChat's call ring on iPhones: an APNs auth
@@ -814,6 +893,12 @@ config:
 #                                account's API key, and DIDWW_CALLBACK_SECRET the enabled callback
 #                                secret DIDWW signs its callbacks with (both or neither; optional:
 #                                unset, phone numbers can't be bought)
+#   DIDWW_SMS_USERNAME          text messages (config.telephony.didww.sms.sender): the HTTP OUT
+#                                trunk's login, with DIDWW_SMS_PASSWORD (required with a sender)
+#   FREE_PHONE_HASH_KEY         hashes the mobile numbers proved for the free plan: any random
+#                                value of 32 characters or more, never changed afterwards (with
+#                                another key every number can be used once more) (required with
+#                                config.telephony.didww.sms.sender)
 #   CALL_RING_SECRET            WeldChat: signs the ring token an incoming-call push carries, with
 #                                which the lock-screen or CallKit Decline ends the ring at
 #                                /public/chat-calls/decline without a session; any random value
@@ -1516,6 +1601,23 @@ boundPortal:
     # hosts default to it: [{ secretName: weldsuite-bound-tls }].
     tls: []
 
+# WeldReach's unsubscribe links: the host cold emails link to
+# (links.example.org), which the server gets as REACH_LINK_DOMAIN. Each email
+# then ends with an unsubscribe link and carries the RFC 8058 one-click header;
+# the server itself answers both at /public/reach/unsubscribe/<token>. Without
+# it, people unsubscribe by replying and no link is sent. The host appears in
+# every cold email, so give it a domain apart from the platform's and from
+# boundPortal's: a blocklist that names it should not drag those along.
+reach:
+  linkDomain: ""
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    # Its host is reach.linkDomain, and only /public/reach reaches the server.
+    # A tls entry's hosts default to it: [{ secretName: weldsuite-reach-tls }].
+    tls: []
+
 # The help site (apps/web/docs): the Markdoc guides with their screenshots and
 # videos, a Node container (ghcr.io/weldsuite/weldsuite-docs, `--target docs`
 # of rust/Dockerfile) released with the server's image. It calls nothing and
@@ -1822,7 +1924,9 @@ consume:
   replicaCount: 2
   # The subscribers to run; empty runs every ported one (audit, search-index,
   # webhooks, realtime, moneybird-sync: WeldBooks changes on to Moneybird,
-  # ADR INT-013, bol-sync: stock and shipments on to bol, and reach-send: WeldReach's sends, which the
+  # ADR INT-013, bol-sync: stock and shipments on to bol, crm-signals: what
+  # happened around a customer on to the WeldCRM Inbox, hr-tasks: WeldFlow tasks
+  # completed on to their WeldHR checklists, and reach-send: WeldReach's sends, which the
   # reach-send-sweep cron then queues on NATS; and reach-warmup-send and
   # reach-warmup-engage, which reach-warmup-dispatch queues; and bound-send:
   # WeldBound's campaign sends, which the bound-send-sweep cron queues).
@@ -2173,9 +2277,6 @@ mta:
       memory: 128Mi
     limits:
       memory: 512Mi
-  podDisruptionBudget:
-    enabled: true
-    maxUnavailable: 1
 
 # Spread pods over nodes and zones when the cluster has them.
 topologySpread:
@@ -2274,6 +2375,13 @@ cron:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 290
+    # WeldReach: reads the replies in the mailboxes workspaces connected, over
+    # IMAP (port 993 of their mail servers), for the workspaces the due index
+    # lists.
+    reach-reply-sweep:
+      enabled: true
+      schedule: "*/5 * * * *"
+      activeDeadlineSeconds: 1500
     # WeldReach: warmup progress of the mailboxes (warming, active, the daily
     # cap ramp, lapsed domains), for the workspaces the due index lists.
     reach-warmup-sweep:
@@ -2463,6 +2571,22 @@ cron:
       enabled: false
       schedule: "*/10 * * * *"
       activeDeadlineSeconds: 540
+    # WeldHost: the forwarded host names still pending (config.host.forwarding),
+    # checked from the master database alone: the DNS check, then the
+    # Certificate and Ingress once it resolves. Runs whenever forwarding is
+    # on, whatever this says.
+    domain-forwards:
+      enabled: false
+      schedule: "*/10 * * * *"
+      activeDeadlineSeconds: 540
+    # WeldHost: warns a workspace's admins when cert-manager can't renew the
+    # certificate of one of its own host names (forms, shops, WeldPanel
+    # collection, forwards), from the master tables and the Certificates alone. Runs
+    # whenever custom domains of any kind are on, whatever this says.
+    certificate-renewals:
+      enabled: false
+      schedule: "30 6 * * *"
+      activeDeadlineSeconds: 840
     # WeldForms: the automatic invitation reminders and the daily response
     # digest, for the workspaces the forms_reminders / forms_digest due index
     # lists. Do nothing while forms is not served.
@@ -2604,6 +2728,27 @@ cron:
       enabled: true
       schedule: "40 3 * * *"
       activeDeadlineSeconds: 3000
+    # WeldMail: "remind me if nobody replies" reminders that came due, for the
+    # workspaces the mail_follow_up due index lists.
+    mail-follow-ups:
+      enabled: true
+      schedule: "* * * * *"
+      activeDeadlineSeconds: 55
+    # WeldPass: the weekly check for leaked passwords at Have I Been Pwned,
+    # for the workspaces the pass_leak_check due index lists: on the EU
+    # edition those that switched the service on, else none without
+    # WELDPASS_BREACH_CHECK=true.
+    pass-leak-check:
+      enabled: true
+      schedule: "25 4 * * *"
+      activeDeadlineSeconds: 3000
+    # WeldSocial: publish the posts whose time has come, for the workspaces
+    # the social_publish due index lists. Nothing without SOCIAL_META_* or
+    # SOCIAL_LINKEDIN_* in the Secret.
+    social-publish:
+      enabled: true
+      schedule: "* * * * *"
+      activeDeadlineSeconds: 900
     # WeldMail: hard-delete mail that has been in Trash or Spam, or deleted,
     # for more than 30 days, for the workspaces the mail_purge due index
     # lists. A mailbox can keep its Trash and Spam (Settings, Apps,
@@ -2612,6 +2757,12 @@ cron:
       enabled: true
       schedule: "50 3 * * *"
       activeDeadlineSeconds: 3000
+    # WeldCRM: Inbox signals nobody handled in time expire, and handled ones go
+    # after 90 days, for the workspaces the crm_signals due index lists.
+    crm-signals-sweep:
+      enabled: true
+      schedule: "55 3 * * *"
+      activeDeadlineSeconds: 1800
     # WeldFlow: approval reminders and overdue notices, for the workspaces
     # the approval_due due index lists.
     flow-approval-due:

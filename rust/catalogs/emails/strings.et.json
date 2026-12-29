@@ -274,10 +274,16 @@
     },
     "kicker": "Kasutus",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "kampaaniakirja",
       "emails": "e-kirja",
       "form_responses": "vormi vastust",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "allkirjataotlust",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "töövoo käivitust"
     },
     "near": {

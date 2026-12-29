@@ -149,7 +149,7 @@ impl Ctx<'_> {
 }
 
 /// `taxRowsFor(taxLines, args)`: `tax_lines` properties, the zero rows left out.
-fn tax_rows_for(
+pub(crate) fn tax_rows_for(
     tax_lines: &[PostingTaxLine],
     entity_id: &str,
     source_type: &str,
@@ -192,6 +192,7 @@ fn tax_rows_for(
             ] {
                 row.insert(key.to_owned(), value);
             }
+            crate::oss::mark(&mut row);
             row
         })
         .collect()
@@ -225,7 +226,7 @@ async fn journal_entries_with_tax_lines(db: &PgPool, ids: &[String]) -> Result<V
         .await
 }
 
-async fn items_of(db: &PgPool, invoice: bool, id: &str) -> Result<Vec<Value>, DbErr> {
+pub(crate) async fn items_of(db: &PgPool, invoice: bool, id: &str) -> Result<Vec<Value>, DbErr> {
     if invoice {
         let rows = invoice_items::Entity::find()
             .filter(invoice_items::Column::InvoiceId.eq(id))
@@ -297,7 +298,7 @@ async fn credit_note_has_invoice_sign(db: &PgPool, journal_entry_id: &str) -> Re
 }
 
 /// `invoice.issueDate.toISOString().slice(0, 10)`.
-fn day_of(row: &Value, key: &str) -> String {
+pub(crate) fn day_of(row: &Value, key: &str) -> String {
     text(row, key)
         .and_then(|d| d.get(..10))
         .unwrap_or_default()

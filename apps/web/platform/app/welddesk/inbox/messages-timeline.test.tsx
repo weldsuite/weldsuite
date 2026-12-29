@@ -35,6 +35,7 @@ vi.mock('./message-avatar', () => ({
 }));
 // An email row as a stand-in: open or closed, newest or not, its toggle and its retry.
 vi.mock('./email-message-card', () => ({
+  messageDateLabel: () => 'Dec 20, 9:05 AM',
   EmailMessageCard: (props: {
     message: DeskMessage;
     authorName: string;
@@ -75,9 +76,9 @@ const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** The "HH:mm" an event row ends with, in the machine's timezone as the component formats it. */
+/** The time an event row ends with ("9:05 AM"), in the machine's timezone as the component formats it. */
 function clock(iso: string): string {
-  return format(new Date(iso), 'HH:mm');
+  return format(new Date(iso), 'p');
 }
 
 const members: DeskWorkspaceMember[] = [
@@ -158,6 +159,7 @@ interface RenderOptions {
 
 function renderTimeline(messages: DeskMessage[], options: RenderOptions = {}) {
   const onRetry = options.onRetry ?? vi.fn();
+  const onDiscard = vi.fn();
   const props = (next: DeskMessage[], extra: RenderOptions = {}) => ({
     conversation: extra.conversation ?? options.conversation ?? conversation(),
     messages: next,
@@ -165,11 +167,13 @@ function renderTimeline(messages: DeskMessage[], options: RenderOptions = {}) {
     typing: extra.typing ?? options.typing ?? [],
     visitorOnline: options.visitorOnline,
     onRetry,
+    onDiscard,
     footer: options.footer,
   });
   const view = render(<MessagesTimeline {...props(messages)} />);
   return {
     onRetry,
+    onDiscard,
     rerender: (next: DeskMessage[], extra: RenderOptions = {}) => view.rerender(<MessagesTimeline {...props(next, extra)} />),
   };
 }
@@ -282,11 +286,13 @@ describe('MessagesTimeline in a chat conversation', () => {
 
   it('offers to send a reply again when it was not sent', () => {
     const failed = message({ body: 'Refund sent', authorType: 'agent', authorId: 'user_ada', pending: 'failed' });
-    const { onRetry } = renderTimeline([failed]);
+    const { onRetry, onDiscard } = renderTimeline([failed]);
 
     expect(screen.getByText(/Not sent/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledWith(failed);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onDiscard).toHaveBeenCalledWith(failed);
   });
 
   it('says how long ago each message came in, and moves the clock on while the conversation is open', () => {
@@ -299,8 +305,8 @@ describe('MessagesTimeline in a chat conversation', () => {
       message({ body: 'Just now', createdAt: ago(30 * SECOND) }),
     ]);
 
-    // Older than a week: the date ("11 Dec").
-    expect(within(bubble('Ten days')).getByText(format(new Date(tenDays), 'd MMM'))).toBeInTheDocument();
+    // Older than a week: the date ("Dec 11").
+    expect(within(bubble('Ten days')).getByText(format(new Date(tenDays), 'MMM d'))).toBeInTheDocument();
     expect(within(bubble('Two days')).getByText('2d')).toBeInTheDocument();
     expect(within(bubble('Three hours')).getByText('3h')).toBeInTheDocument();
     expect(within(bubble('Four minutes')).getByText('4min')).toBeInTheDocument();
@@ -397,8 +403,8 @@ describe('MessagesTimeline event lines', () => {
 
     expect(screen.getByText(`Ada Lovelace assigned this to Ben Jansen · ${clock(named.createdAt)}`)).toBeInTheDocument();
     // A teammate no longer in the workspace: their id, and "Someone" for an actor nobody knows.
-    expect(screen.getByText(`Someone assigned this to user_gone · ${clock(unknown.createdAt)}`)).toBeInTheDocument();
-    expect(screen.getByText(`Ben Jansen assigned this to · ${clock(nobody.createdAt)}`)).toBeInTheDocument();
+    expect(screen.getByText(`Someone assigned this to a former member · ${clock(unknown.createdAt)}`)).toBeInTheDocument();
+    expect(screen.getByText(`Ben Jansen assigned this to Someone · ${clock(nobody.createdAt)}`)).toBeInTheDocument();
   });
 
   it('says when the conversation was assigned automatically', () => {
@@ -531,7 +537,7 @@ describe('MessagesTimeline ticket field changes', () => {
     renderTimeline([row]);
 
     const time = clock(row.createdAt);
-    const lines = within(screen.getByTestId('desk-inbox-attributes-event')).getAllByText(/· \d{2}:\d{2}$/);
+    const lines = within(screen.getByTestId('desk-inbox-attributes-event')).getAllByText(/· \d{1,2}:\d{2} [AP]M$/);
     expect(lines.map((line) => line.textContent)).toEqual([
       `Ada Lovelace set the type to Billing · ${time}`,
       `Ada Lovelace removed the type · ${time}`,
@@ -556,7 +562,7 @@ describe('MessagesTimeline ticket field changes', () => {
     renderTimeline([row]);
 
     const time = clock(row.createdAt);
-    const lines = within(screen.getByTestId('desk-inbox-attributes-event')).getAllByText(/· \d{2}:\d{2}$/);
+    const lines = within(screen.getByTestId('desk-inbox-attributes-event')).getAllByText(/· \d{1,2}:\d{2} [AP]M$/);
     expect(lines.map((line) => line.textContent)).toEqual([
       `Ada Lovelace added late · ${time}`,
       `Ada Lovelace removed refund · ${time}`,
@@ -577,7 +583,7 @@ describe('MessagesTimeline ticket field changes', () => {
     renderTimeline([row]);
 
     const time = clock(row.createdAt);
-    const lines = within(screen.getByTestId('desk-inbox-attributes-event')).getAllByText(/· \d{2}:\d{2}$/);
+    const lines = within(screen.getByTestId('desk-inbox-attributes-event')).getAllByText(/· \d{1,2}:\d{2} [AP]M$/);
     expect(lines.map((line) => line.textContent)).toEqual([
       `Ada Lovelace set Order number to A-1001 · ${time}`,
       `Ada Lovelace set vip to Yes · ${time}`,
@@ -599,6 +605,9 @@ describe('MessagesTimeline ticket field changes', () => {
 });
 
 describe('MessagesTimeline in an email conversation', () => {
+  const Timeline = (props: { conversation: DeskConversation; footer?: ReactNode }) => (
+    <MessagesTimeline messages={[]} members={members} typing={[]} onRetry={vi.fn()} onDiscard={vi.fn()} {...props} />
+  );
   const email = conversation({ channel: 'email' });
 
   it('shows the emails as rows, the latest and what follows it open, the earlier ones closed', () => {
@@ -654,10 +663,17 @@ describe('MessagesTimeline in an email conversation', () => {
     const closed = event('closed', {}, { createdAt: ago(MINUTE) });
     renderTimeline([latest, closed], { conversation: email });
 
-    const line = screen.getByText(`Ada Lovelace closed this conversation · ${clock(closed.createdAt)}`);
+    const line = screen.getByText('Ada Lovelace closed this conversation · Dec 20, 9:05 AM');
     expect(line.parentElement).toHaveClass('border-b');
     expect(emailRow(latest.id)).toHaveAttribute('data-newest', 'false');
     expect(emailRow(latest.id)).toHaveAttribute('data-expanded', 'true');
+  });
+
+  it('leaves no strip under a reply bar at the bottom', () => {
+    const { rerender } = render(<Timeline conversation={email} />);
+    expect(screen.getByTestId('desk-inbox-timeline')).toHaveClass('pb-2');
+    rerender(<Timeline conversation={email} footer={<p>Reply</p>} />);
+    expect(screen.getByTestId('desk-inbox-timeline')).not.toHaveClass('pb-2');
   });
 
   it('opens every row when the thread holds no email yet', () => {

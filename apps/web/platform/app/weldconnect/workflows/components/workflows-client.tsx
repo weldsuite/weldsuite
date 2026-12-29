@@ -41,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { useDeleteWorkflow, useUpdateWorkflow, useUpdateWorkflowStatus, useDuplicateWorkflow, useCreateWorkflow } from '@/hooks/queries/use-automation-queries';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter } from '@/components/entity-list';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { isUnsupportedWorkflowError } from '../../mvp';
 import { getTriggerLabel } from '../../trigger-labels';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
@@ -48,6 +49,14 @@ import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-s
 import { withRangeSelected } from '@/lib/range-selection';
 import { plural } from '@weldsuite/i18n/plural';
 import { getLocale } from '@weldsuite/i18n';
+
+/** Shared by the header and the rows; only the name shrinks, or the two stop lining up. A phone keeps the columns that tell the records apart. */
+const COLUMN_WIDTHS = {
+  name: 'flex-1 min-w-0 md:min-w-[100px]',
+  trigger: 'w-[150px] shrink-0 max-md:hidden @max-[500px]/workflows:hidden',
+  status: 'w-[110px] shrink-0',
+  lastModified: 'w-[120px] shrink-0 max-md:hidden @max-[700px]/workflows:hidden',
+} as const;
 
 interface Workflow {
   id: string;
@@ -192,16 +201,16 @@ function WorkflowRow({
           className="h-4 w-4"
         />
       </div>
-      <ConnectRowCell width="min-w-[250px] flex-1">
+      <ConnectRowCell width={COLUMN_WIDTHS.name}>
         <RowTitle>{name}</RowTitle>
       </ConnectRowCell>
-      <ConnectRowCell width="w-[150px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.trigger}>
         <StatusChip tone={triggerTone}>{triggerLabel}</StatusChip>
       </ConnectRowCell>
-      <ConnectRowCell width="w-[110px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.status}>
         <StatusChip status={status}>{statusLabel}</StatusChip>
       </ConnectRowCell>
-      <ConnectRowCell width="w-[120px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.lastModified}>
         <RowDate>{lastModified}</RowDate>
       </ConnectRowCell>
     </ConnectListRow>
@@ -296,7 +305,7 @@ function TriggerOptionButton({
       disabled={!!taken}
       onClick={() => onSelect(isSelected ? null : option)}
       className={cn(
-        'flex items-start gap-2.5 w-full py-2 px-2.5 rounded-lg transition-all text-left',
+        'h-auto w-full items-start justify-start gap-2.5 py-2 px-2.5 rounded-lg text-left whitespace-normal',
         stateClass,
       )}
     >
@@ -559,7 +568,7 @@ export function WorkflowsClient({
         toast.error(
           isUnsupportedWorkflowError(err)
             ? t.weldconnect.workflows.toasts.activateUnsupported
-            : t.weldconnect.workflows.toasts.activateFailed,
+            : (planLimitMessage(err) ?? t.weldconnect.workflows.toasts.activateFailed),
         );
       },
     });
@@ -724,10 +733,10 @@ export function WorkflowsClient({
   // Header columns. Like the task list, the first header starts at the left
   // edge, above the row checkbox; the flex column absorbs the checkbox width.
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: entityLabel, width: 'flex-1 min-w-[250px]' },
-    { id: 'trigger', header: t.weldconnect.workflows.columns.trigger, width: 'w-[150px]' },
-    { id: 'status', header: t.weldconnect.workflows.columns.status, width: 'w-[110px]' },
-    { id: 'lastModified', header: t.weldconnect.workflows.columns.lastModified, width: 'w-[120px]' },
+    { id: 'name', header: entityLabel, width: COLUMN_WIDTHS.name },
+    { id: 'trigger', header: t.weldconnect.workflows.columns.trigger, width: COLUMN_WIDTHS.trigger },
+    { id: 'status', header: t.weldconnect.workflows.columns.status, width: COLUMN_WIDTHS.status },
+    { id: 'lastModified', header: t.weldconnect.workflows.columns.lastModified, width: COLUMN_WIDTHS.lastModified },
   ], [entityLabel, t]);
 
   const rowOpenPath = useCallback((id: string) => `${basePath}/${id}/edit`, [basePath]);
@@ -982,6 +991,7 @@ export function WorkflowsClient({
         isLoading={false}
         error={null}
         headerColumns={headerColumns}
+        listClassName="@container/workflows"
         filters={filterConfigs}
         groups={groupConfigs}
         maxFilters={5}

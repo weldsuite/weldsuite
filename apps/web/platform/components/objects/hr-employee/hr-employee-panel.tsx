@@ -44,6 +44,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { useDebounce } from '@/hooks/use-debounce';
 import type { HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr';
 import {
   hrEmployeeStatusSchema,
@@ -72,11 +73,11 @@ import {
 } from '@/components/object-panel';
 import { EntityList, type ActiveFilter, type FilterConfig, type HeaderColumn } from '@/components/entity-list';
 import { applySelectFilters } from '@/lib/list-filters';
-import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fields-sidebar-section';
 import { ConfigureTabsSubmenu } from '@/components/objects/_shared/configure-tabs-submenu';
 import { LinkedRecordStatus } from '@/components/objects/_shared/linked-record-row';
 import { PropertyRow, StatusPropertyRow } from '@/components/objects/_shared/property-row';
 import { PanelRow, RecordLoadFailed } from '@/components/objects/_shared/record-panel-parts';
+import { setFieldPlaceholder } from '@/components/objects/_shared/set-field-placeholder';
 import { SelectPropertyRow, type SelectPropertyOption } from '@/components/objects/_shared/select-property-row';
 import {
   PeopleIllustration,
@@ -87,14 +88,18 @@ import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-
 import { useComposeSafe } from '@/contexts/compose-context';
 import {
   useDeleteHrEmployee,
+  useDownloadHrCustomFieldFile,
+  useHrCustomFields,
   useHrDepartments,
   useHrEmployee,
   useHrEmployees,
   useUpdateHrEmployee,
+  useUploadHrCustomFieldFile,
 } from '@/hooks/queries/use-weldhr-queries';
 import { EmployeeAttendanceTab } from '@/app/weldhr/components/employee-tabs/attendance-tab';
 import { EmployeeLeaveTab } from '@/app/weldhr/components/employee-tabs/leave-tab';
 import { EmployeePayrollTab } from '@/app/weldhr/components/employee-tabs/payroll-tab';
+import { HrCustomFieldRows } from '@/app/weldhr/components/custom-fields/custom-field-rows';
 import { errorMessage, formatDate } from '@/app/weldhr/components/shared';
 import { EditEmployeeDialog } from '@/app/weldhr/employees/components/edit-employee-dialog';
 import { isPhoneNumber } from '@/app/weldhr/employees/components/employee-field-rules';
@@ -293,26 +298,13 @@ function FieldRow({
 }
 
 /** A row picked from a fixed list: a picker, or its label read-only. */
-function ChoiceRow({
-  readOnly,
-  icon,
-  label,
-  value,
-  options,
-  onChange,
-}: Readonly<{
-  readOnly: boolean;
-  icon: ComponentProps<typeof SelectPropertyRow>['icon'];
-  label: string;
-  value: string | null | undefined;
-  options: SelectPropertyOption[];
-  onChange: (next: string | null) => void;
-}>) {
+function ChoiceRow({ readOnly, ...row }: Readonly<{ readOnly: boolean } & ComponentProps<typeof SelectPropertyRow>>) {
+  const { icon, label, value, valueLabel, options } = row;
   if (readOnly) {
-    const display = value ? (options.find((option) => option.value === value)?.label ?? value) : null;
+    const display = value ? (options.find((option) => option.value === value)?.label ?? valueLabel ?? value) : null;
     return <PanelRow icon={icon} label={label} value={display} />;
   }
-  return <SelectPropertyRow icon={icon} label={label} value={value} options={options} onChange={onChange} />;
+  return <SelectPropertyRow {...row} />;
 }
 
 function employeeStatusLabel(t: Translate, status: string): string {
@@ -329,8 +321,10 @@ function EmployeeDetailsTab({
   const updateMut = useUpdateHrEmployee();
   // Only the pickers need these lists; a read-only row shows the names on the record.
   const { data: departments } = useHrDepartments({ enabled: canUpdate });
-  const { data: managerCandidates } = useHrEmployees(
-    { limit: 200, status: MANAGER_STATUSES },
+  const [managerSearch, setManagerSearch] = useState('');
+  const managerQuery = useDebounce(managerSearch.trim(), 300);
+  const { data: managerCandidates, isFetching: managersLoading } = useHrEmployees(
+    { limit: 200, status: MANAGER_STATUSES, ...(managerQuery ? { search: managerQuery } : {}) },
     { enabled: canUpdate },
   );
 
@@ -366,12 +360,12 @@ function EmployeeDetailsTab({
     const options = (managerCandidates?.data ?? [])
       .filter((candidate) => candidate.id !== employee.id)
       .map((candidate) => ({ value: candidate.id, label: candidate.displayName }));
-    // The current manager stays pickable even when the list doesn't hold them.
-    if (employee.managerId && !options.some((option) => option.value === employee.managerId)) {
+    // The current manager is listed even when they are past the first page; a search shows only what it found.
+    if (!managerQuery && employee.managerId && !options.some((option) => option.value === employee.managerId)) {
       options.unshift({ value: employee.managerId, label: employee.managerName ?? employee.managerId });
     }
     return options;
-  }, [managerCandidates, employee.id, employee.managerId, employee.managerName]);
+  }, [managerCandidates, managerQuery, employee.id, employee.managerId, employee.managerName]);
 
   const employmentTypeOptions = useMemo<SelectPropertyOption[]>(
     () =>
@@ -474,7 +468,10 @@ function EmployeeDetailsTab({
         icon={UserRound}
         label={t('weldhr.employees.detail.fields.manager')}
         value={employee.managerId}
+        valueLabel={employee.managerName}
         options={managerOptions}
+        onSearchChange={setManagerSearch}
+        searching={managersLoading || managerSearch.trim() !== managerQuery}
         onChange={(next) => void save({ managerId: next })}
       />
       <ChoiceRow
@@ -512,6 +509,8 @@ function EmployeeDetailsTab({
         readOnly={readOnly}
         icon={Hash}
         label={t('weldhr.employees.detail.fields.employeeNumber')}
+        // The label is an abbreviation; the placeholder has room for the words.
+        placeholder={setFieldPlaceholder(t, t('weldhr.employees.detail.overview.employeeNumber'))}
         value={employee.employeeNumber}
         onSave={(next) => save({ employeeNumber: next })}
       />
@@ -605,14 +604,30 @@ function EmployeeDetailsTab({
       />
       {showWorkspaceAccount && <EmployeeWorkspaceAccountRow employee={employee} icon={CircleUser} />}
 
-      <CustomFieldsSidebarSection
-        entityType="employee"
-        values={employee.customFields}
-        onSave={(next) => save({ customFields: next })}
-        readOnly={readOnly}
-        layout="row"
-      />
+      <EmployeeCustomFields employee={employee} canUpdate={canUpdate} />
     </div>
+  );
+}
+
+/** The fields HR made that the viewer may see on this employee. */
+function EmployeeCustomFields({ employee, canUpdate }: Readonly<{ employee: HrEmployeeDetail; canUpdate: boolean }>) {
+  const { data: fields } = useHrCustomFields();
+  const updateMut = useUpdateHrEmployee();
+  const uploadMut = useUploadHrCustomFieldFile(employee.id);
+  const downloadMut = useDownloadHrCustomFieldFile(employee.id);
+  const access = employee.customFieldAccess ?? {};
+  const shown = (fields ?? []).filter((field) => access[field.slug]);
+  if (shown.length === 0) return null;
+  return (
+    <HrCustomFieldRows
+      fields={shown}
+      values={employee.customFields}
+      people={employee.customFieldPeople}
+      canEdit={(field) => canUpdate && access[field.slug] === 'edit'}
+      onSave={(slug, value) => updateMut.mutateAsync({ id: employee.id, customFields: { [slug]: value } })}
+      onUpload={uploadMut.mutateAsync}
+      onDownload={downloadMut.mutateAsync}
+    />
   );
 }
 

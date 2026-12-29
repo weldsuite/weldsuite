@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import type { BrandKit, BrandKitInput } from '@weldsuite/app-api-client/schemas/presentations';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
@@ -26,6 +26,9 @@ import { SettingsFormPageSkeleton } from '@/app/settings/skeletons';
 
 const SLOTS = ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'] as const;
 const VARIANTS = ['light', 'dark', 'icon'] as const;
+/** What each logo is judged on: these two stay light and dark in both themes. */
+const LOGO_GROUND: Record<(typeof VARIANTS)[number], string> = { light: 'bg-white', dark: 'bg-neutral-900', icon: 'bg-muted/40' };
+
 const HEX = /^[0-9A-Fa-f]{6}$/;
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 
@@ -130,7 +133,7 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
       </div>
       {ro && <InfoBanner variant="info">{tb.readOnly}</InfoBanner>}
 
-      <Section title={tb.name}>
+      <Section title={tb.general}>
         <FormField label={tb.name} htmlFor="brand-name">
           <Input id="brand-name" className="max-w-md" value={name} maxLength={200} placeholder={tb.namePlaceholder} disabled={ro} onChange={(e) => setName(e.target.value)} />
         </FormField>
@@ -154,7 +157,7 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
             return (
               <li key={variant} className="flex flex-col gap-2 rounded-lg border p-3">
                 <span className="text-sm font-medium">{tb.logoVariants[variant]}</span>
-                <span className={`flex h-20 items-center justify-center rounded border ${variant === 'dark' ? 'bg-neutral-900' : 'bg-muted/40'}`}>
+                <span className={`flex h-20 items-center justify-center rounded border ${LOGO_GROUND[variant]}`}>
                   {logo ? <LogoImage fileId={logo.fileId} /> : null}
                 </span>
                 {!ro && (
@@ -234,7 +237,7 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
         </div>
       ) : null}
       {!ro && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           formId="brand-kit"
           dirty={dirty}
           saving={save.isPending}

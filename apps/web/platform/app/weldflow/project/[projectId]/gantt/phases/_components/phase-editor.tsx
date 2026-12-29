@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import type { PhaseSummary, ScheduleDeliverable } from '@weldsuite/app-api-client/domains/project-schedule';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCreatePhase, useDeletePhase, useReorderPhases, useUpdatePhase } from '@/hooks/queries/use-project-schedule-queries';
+import { ChoiceSelect } from '@/app/weldflow/components/choice-select';
 import { FIELD_CLASS } from '../../dependencies/_components/add-dependency-dialog';
 import {
   CRITERION_KINDS,
@@ -16,8 +18,9 @@ import {
   emptyCriterion,
   moveItem,
   type CriterionDraft,
-  type CriterionKind,
 } from '../_lib/gates';
+
+const BANDS = ['low', 'medium', 'high', 'critical'] as const;
 
 interface PhaseDraft {
   /** Absent for a phase that does not exist yet. */
@@ -81,52 +84,53 @@ function CriterionRow({
   const { t } = useI18n();
   const copy = t.flowSchedule.phases.editor;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <select
-        aria-label={copy.criteria}
-        className={`${FIELD_CLASS} sm:w-64`}
+    // On a phone the kind and its field stack, with the bin beside them.
+    <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
+      <ChoiceSelect
+        ariaLabel={copy.criteria}
+        className="sm:w-64"
         value={draft.kind}
         disabled={locked}
-        onChange={(event) => onChange({ ...emptyCriterion(event.target.value as CriterionKind), text: draft.text })}
-      >
-        {CRITERION_KINDS.map((kind) => (
-          <option key={kind} value={kind}>
-            {copy.criterionKeys[kind]}
-          </option>
-        ))}
-      </select>
+        onChange={(next) => onChange({ ...emptyCriterion(next), text: draft.text })}
+        options={CRITERION_KINDS.map((kind) => ({ value: kind, label: copy.criterionKeys[kind] }))}
+      />
       {draft.kind === 'manual' && (
-        <input aria-label={copy.manualText} placeholder={copy.manualText} className={`${FIELD_CLASS} min-w-48 flex-1`} maxLength={500} value={draft.text} disabled={locked} onChange={(event) => onChange({ ...draft, text: event.target.value })} />
+        <input aria-label={copy.manualText} placeholder={copy.manualText} className={`${FIELD_CLASS} min-w-0 sm:flex-1`} maxLength={500} value={draft.text} disabled={locked} onChange={(event) => onChange({ ...draft, text: event.target.value })} />
       )}
       {(draft.kind === 'deliverable_tasks_done' || draft.kind === 'deliverable_accepted') && (
-        <select aria-label={copy.deliverable} className={`${FIELD_CLASS} min-w-40 flex-1`} value={draft.deliverableId} disabled={locked} onChange={(event) => onChange({ ...draft, deliverableId: event.target.value })}>
-          <option value="">{deliverables.length === 0 ? copy.noDeliverables : copy.pick}</option>
-          {deliverables.map((deliverable) => (
-            <option key={deliverable.id} value={deliverable.id}>
-              {`${deliverable.code} ${deliverable.title}`}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect
+          ariaLabel={copy.deliverable}
+          className="min-w-0 sm:flex-1"
+          value={draft.deliverableId}
+          disabled={locked}
+          placeholder={deliverables.length === 0 ? copy.noDeliverables : copy.pick}
+          onChange={(deliverableId) => onChange({ ...draft, deliverableId })}
+          options={deliverables.map((deliverable) => ({ value: deliverable.id, label: `${deliverable.code} ${deliverable.title}` }))}
+        />
       )}
       {draft.kind === 'decision_decided' && (
-        <select aria-label={copy.decision} className={`${FIELD_CLASS} min-w-40 flex-1`} value={draft.decisionId} disabled={locked} onChange={(event) => onChange({ ...draft, decisionId: event.target.value })}>
-          <option value="">{decisions.length === 0 ? copy.noDecisions : copy.pick}</option>
-          {decisions.map((decision) => (
-            <option key={decision.id} value={decision.id}>
-              {decision.label}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect
+          ariaLabel={copy.decision}
+          className="min-w-0 sm:flex-1"
+          value={draft.decisionId}
+          disabled={locked}
+          placeholder={decisions.length === 0 ? copy.noDecisions : copy.pick}
+          onChange={(decisionId) => onChange({ ...draft, decisionId })}
+          options={decisions.map((decision) => ({ value: decision.id, label: decision.label }))}
+        />
       )}
       {draft.kind === 'no_open_risk_above' && (
-        <select aria-label={copy.band} className={`${FIELD_CLASS} w-36`} value={draft.band} disabled={locked} onChange={(event) => onChange({ ...draft, band: event.target.value })}>
-          {(['low', 'medium', 'high', 'critical'] as const).map((band) => (
-            <option key={band} value={band}>
-              {copy.bands[band]}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect
+          ariaLabel={copy.band}
+          className="sm:w-36"
+          value={draft.band}
+          disabled={locked}
+          onChange={(band) => onChange({ ...draft, band })}
+          options={BANDS.map((band) => ({ value: band, label: copy.bands[band] }))}
+        />
       )}
+      </div>
       <Button type="button" variant="ghost" size="icon" aria-label={copy.removeCriterion} disabled={locked} onClick={onRemove}>
         <Trash2 aria-hidden className="size-4" />
       </Button>
@@ -245,11 +249,11 @@ export function PhaseEditor({ open, onOpenChange, projectId, phases, deliverable
                 </label>
                 <label className="grid gap-1 text-xs text-muted-foreground">
                   {copy.start}
-                  <input type="date" className={FIELD_CLASS} value={draft.start} onChange={(event) => change(draft.key, { start: event.target.value })} />
+                  <DateInput className={FIELD_CLASS} value={draft.start} onChange={(event) => change(draft.key, { start: event.target.value })} />
                 </label>
                 <label className="grid gap-1 text-xs text-muted-foreground">
                   {copy.end}
-                  <input type="date" className={FIELD_CLASS} value={draft.end} min={draft.start || undefined} onChange={(event) => change(draft.key, { end: event.target.value })} />
+                  <DateInput className={FIELD_CLASS} value={draft.end} min={draft.start || undefined} onChange={(event) => change(draft.key, { end: event.target.value })} />
                 </label>
                 {!draft.passed && (
                   <div className="flex gap-1">

@@ -2,6 +2,7 @@
 import { usePathname } from '@/lib/router';
 import { BreadcrumbHeader, type BreadcrumbSegment } from '@/components/breadcrumb-header';
 import { getTranslations } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/provider';
 import { useBookingPage } from '@/hooks/queries/use-calendar-queries';
 import { buildCalendarBreadcrumbs, schedulingPageIdFromPath } from '../lib/calendar-breadcrumbs';
 
@@ -12,6 +13,7 @@ interface CalendarHeaderProps {
 }
 
 export function CalendarHeader({ onWeldAgentToggle, onCalendarToggle, onNotificationsToggle }: Readonly<CalendarHeaderProps>) {
+  const { t: tAll } = useI18n();
   const t = getTranslations('weldcalendar');
   const pathname = usePathname();
 
@@ -27,6 +29,7 @@ export function CalendarHeader({ onWeldAgentToggle, onCalendarToggle, onNotifica
       bookingPage: t.misc.defaultBookingPage,
       details: t.bookingEditor.tabDetails,
       edit: t.bookingView.edit,
+      analytics: tAll.navigation.moduleSidebar.weldcalendar.analytics,
     },
   });
 

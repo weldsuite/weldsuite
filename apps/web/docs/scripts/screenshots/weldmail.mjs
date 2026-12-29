@@ -1,5 +1,6 @@
 // WeldMail: a conversation in the inbox (weldmail/index.md), a new message
-// in the compose window (weldmail/send-email.md), a conversation's AI summary
+// in the compose window (weldmail/send-email.md), a template that asks
+// for its values (weldmail/templates.md), a conversation's AI summary
 // (weldmail/ai.md) and the Analytics overview (weldmail/analytics.md). The fixtures come from the
 // support videos (`../videos/weldmail-*.mjs`); `extend` adds a fuller inbox.
 import replyVideo from '../videos/weldmail-reply-to-email.mjs'
@@ -95,6 +96,40 @@ const compose = extend(sendVideo.mockRoutes, [
   // Autosave keeps the message as a draft while it is written.
   ['POST /api/mail-drafts', () => ({ data: { id: 'drf_preview', accountId: ACCOUNT_ID } })],
   [/^PATCH \/api\/mail-drafts\/[^/]+$/, () => ({ data: { id: 'drf_preview', accountId: ACCOUNT_ID } })],
+])
+
+// A template with two variables of its own, picked in the compose window (weldmail/templates.md).
+const quoteTemplate = {
+  id: 'tpl_quote',
+  name: 'Quote follow-up',
+  subject: 'Your quote {{quote_number}}',
+  htmlContent: '<p>Hi {{first_name}},</p><p>Did you have time to look at quote {{quote_number}}? It is valid until {{due_date}}.</p>',
+  textContent: null,
+  variables: [{ name: 'quote_number', type: 'text' }, { name: 'due_date', type: 'text' }],
+  requiredVariables: null,
+  usageCount: 12,
+  isActive: true,
+}
+const templates = [
+  quoteTemplate,
+  { ...quoteTemplate, id: 'tpl_welcome', name: 'Welcome', subject: 'Welcome to Northwind, {{first_name}}', usageCount: 31 },
+  { ...quoteTemplate, id: 'tpl_visit', name: 'Directions to our office', subject: 'How to find us', usageCount: 8 },
+]
+const composeTemplate = extend(compose, [
+  [
+    'GET /api/mail-templates',
+    () => ({ data: templates, pagination: { totalCount: templates.length, hasMore: false, cursor: null } }),
+  ],
+  [
+    'POST /api/mail-templates/tpl_quote/render',
+    () => ({
+      data: {
+        subject: 'Your quote Q-2041',
+        htmlContent: '<p>Hi {{first_name}},</p><p>Did you have time to look at quote Q-2041? It is valid until 30 April.</p>',
+        textContent: null,
+      },
+    }),
+  ],
 ])
 
 // The Analytics overview (weldmail/analytics.md): the last 30 days, compared
@@ -240,7 +275,7 @@ const summary = extend(replyVideo.mockRoutes, [
     () => ({
       success: true,
       data: {
-        summary: 'Elena moves the deliveries to Tuesdays from next month, and Alex agreed as long as the truck arrives before 10:00. Elena confirmed that time. Alex still has to send the address of the loading dock by Friday, so the first route can be planned.',
+        summary: 'Elena moves the deliveries to Tuesdays from next month.\n- Alex agreed, and Elena confirmed the truck arrives before 10:00.\n- Alex still has to send the address of the loading dock by Friday.',
         messageCount: 4,
         createdAt: minutesAgo(20),
       },
@@ -264,7 +299,7 @@ export default [
     mockRoutes: summary,
     steps: async (page) => {
       await page.getByText(DELIVERY).first().click()
-      await page.getByRole('region', { name: 'Summary' }).getByText('Elena moves the deliveries').waitFor({ state: 'visible' })
+      await page.getByRole('region', { name: 'Summary' }).getByRole('paragraph').waitFor({ state: 'visible' })
       await page.mouse.move(1200, 900)
     },
   }),
@@ -283,6 +318,19 @@ export default [
         if (i > 0) await page.keyboard.press('Enter')
         if (line) await page.keyboard.type(line)
       }
+      await page.mouse.move(1200, 900)
+    },
+  }),
+  moduleShot('weldmail-template.png', `/weldmail/${ACCOUNT_ID}/inbox`, 'text=Invoice #1042 received', {
+    selector: '[data-video-frame]',
+    mockRoutes: composeTemplate,
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Compose', exact: true }).click()
+      await page.getByTestId('compose-body').waitFor({ state: 'visible' })
+      await page.getByRole('button', { name: 'Insert template' }).click()
+      await page.getByText('Quote follow-up').click()
+      await page.getByLabel('Quote number').fill('Q-2041')
+      await page.getByLabel('Due date').fill('30 April')
       await page.mouse.move(1200, 900)
     },
   }),

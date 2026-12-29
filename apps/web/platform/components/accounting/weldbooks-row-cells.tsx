@@ -77,10 +77,26 @@ export function statusTone(status: string | null | undefined): ChipTone {
 }
 
 /** The bold row title, with optional chips (number, frequency, …) after it. */
-export function RowTitle({ children, chips }: Readonly<{ children: ReactNode; chips?: ReactNode }>) {
+export function RowTitle({
+  children,
+  chips,
+  keepWhole = false,
+}: Readonly<{
+  children: ReactNode;
+  chips?: ReactNode;
+  /** For a short title that must never be cut, such as a check number: the chips give way. */
+  keepWhole?: boolean;
+}>) {
   return (
     <>
-      <span className="text-sm font-medium truncate min-w-0 text-gray-900 dark:text-foreground">{children}</span>
+      <span
+        className={cn(
+          'text-sm font-medium text-gray-900 dark:text-foreground',
+          keepWhole ? 'shrink-0 whitespace-nowrap' : 'min-w-0 truncate',
+        )}
+      >
+        {children}
+      </span>
       {chips}
     </>
   );
@@ -123,7 +139,7 @@ export function StatusChip({
   return (
     <span
       className={cn(
-        'inline-flex items-center whitespace-nowrap rounded px-2 py-0.5 text-[12px] font-medium',
+        'inline-flex max-w-full items-center whitespace-nowrap rounded px-2 py-0.5 text-[12px] font-medium',
         TONE_CLASSES[tone ?? statusTone(status)],
       )}
     >
@@ -134,7 +150,7 @@ export function StatusChip({
 
 /** The dash an empty cell shows. */
 export function EmptyCell() {
-  return <span className="text-sm text-gray-400">—</span>;
+  return <span className="text-sm text-muted-foreground">—</span>;
 }
 
 /** Muted secondary text; a dash when empty. */

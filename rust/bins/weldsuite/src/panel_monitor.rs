@@ -43,7 +43,13 @@ pub(crate) fn public_http() -> Option<OutboundHttp> {
 /// over a client that trusts only the cluster's CA (as WeldAgent's sandbox
 /// reaches it), the CNAME looked up with the public-only client.
 pub(crate) fn collector_domains() -> Option<Arc<dyn CollectorDomains>> {
-    static DOMAINS: OnceLock<Option<Arc<dyn CollectorDomains>>> = OnceLock::new();
+    cert_manager_domains().map(|domains| domains as Arc<dyn CollectorDomains>)
+}
+
+/// [`collector_domains`] as the adapter itself, whose certificates WeldHost
+/// reads.
+pub(crate) fn cert_manager_domains() -> Option<Arc<CertManagerDomains>> {
+    static DOMAINS: OnceLock<Option<Arc<CertManagerDomains>>> = OnceLock::new();
     DOMAINS
         .get_or_init(|| {
             let settings = match CertManagerSettings::from_env(|name| std::env::var(name).ok()) {
@@ -73,7 +79,7 @@ pub(crate) fn collector_domains() -> Option<Arc<dyn CollectorDomains>> {
                 namespace = %settings.namespace,
                 "custom collector domains through cert-manager"
             );
-            Some(Arc::new(CertManagerDomains::new(settings, kube, dns)) as Arc<dyn CollectorDomains>)
+            Some(Arc::new(CertManagerDomains::new(settings, kube, dns)))
         })
         .clone()
 }

@@ -26,6 +26,10 @@
 //!   [`CALL_INBOUND_FEATURE`], without the inbound trunk, the call worker and
 //!   the private bucket, and
 //!   [`CALL_TRANSCRIPTION_FEATURE`], without those or an AI provider;
+//!   [`CALL_VOICE_AGENT_FEATURE`], unless switched on
+//!   (`CALL_VOICE_AGENT_ENABLED`), with inbound calls and an AI provider that
+//!   speaks;
+//!   [`AGENT_REPLY_REPORTS_FEATURE`], outside WeldSuite's own install;
 //!   [`DOMAIN_PURCHASE_FEATURE`], without plan billing, Realtime Register,
 //!   its contact handle and Hetzner's DNS;
 //!   [`BOOKS_PUBLIC_LINK_FEATURE`], without the pay portal's address
@@ -251,6 +255,19 @@ pub(crate) const CALL_INBOUND_FEATURE: &str = "call-inbound";
 /// [`CALL_RECORDING_FEATURE`] or an AI provider; the route answers 503.
 pub(crate) const CALL_TRANSCRIPTION_FEATURE: &str = "call-transcription";
 
+/// WeldCall: an AI agent that answers calls on carrier numbers (TASK-445).
+/// Needs [`CALL_INBOUND_FEATURE`], an AI provider with speech (Mistral) and
+/// the operator's switch (`CALL_VOICE_AGENT_ENABLED=true`): every minute of
+/// it is transcribed, answered and spoken by paid models.
+pub(crate) const CALL_VOICE_AGENT_FEATURE: &str = "call-voice-agent";
+
+/// Reporting an agent's reply to WeldSuite
+/// (`POST /api/weldagent/conversations/:id/messages/:id/report`), which Google
+/// Play asks of an app that shows AI replies. Offered on WeldSuite's own
+/// install: on a customer's install the replies are the operator's, and
+/// nothing there is sent to WeldSuite. The route answers 503 without it.
+pub(crate) const AGENT_REPLY_REPORTS_FEATURE: &str = "agent-reply-reports";
+
 /// Whether the environment has everything [`CALL_INBOUND_FEATURE`] needs.
 fn call_inbound_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
     weldsuite_video_rooms::takes_inbound_calls(lookup)
@@ -328,9 +345,8 @@ pub(crate) const CREDIT_TOP_UP_FEATURE: &str = "credit-top-up";
 pub(crate) const BILLING_FEATURE: &str = "billing";
 
 /// WeldReach's inbox subscription: billing-worker's (Stripe) on Global. Here
-/// inboxes ride on the plan's Mollie charge where plans are billed through
-/// Mollie (`weldsuite_core_billing::addons`, ADR BILL-014); otherwise they are
-/// provisioned unbilled (ADR REACH-010).
+/// a workspace connects the mailboxes it already has, at no extra charge, so
+/// there is nothing to bill or to show.
 pub(crate) const REACH_BILLING_FEATURE: &str = "reach-billing";
 
 /// WeldAgent's sandbox, computer use and web browsing (the `computer:use` and
@@ -412,6 +428,9 @@ pub(crate) struct EditionConfig {
     /// The chosen video provider has its credentials
     /// (`weldsuite_video_rooms::configured`); without them WeldMeet is hidden.
     pub(crate) video_configured: bool,
+    /// WeldVPN's control server is configured (`WELDVPN_*`); without it
+    /// [`VPN_MODULE`] isn't offered.
+    pub(crate) vpn_configured: bool,
     /// A collab-rooms service is configured (`COLLAB_ROOMS_URLS`).
     pub(crate) live_editing: bool,
     /// What the deployment offers of WeldMail's addresses.
@@ -430,6 +449,9 @@ pub(crate) struct EditionConfig {
     pub(crate) call_recording: bool,
     /// Carrier numbers take inbound calls: [`CALL_INBOUND_FEATURE`].
     pub(crate) call_inbound: bool,
+    /// AI agents may answer calls: [`CALL_VOICE_AGENT_FEATURE`]. The switch;
+    /// `Config` turns it off again when the AI provider has no speech.
+    pub(crate) call_voice_agent: bool,
     /// Credits can be bought through Mollie: [`CREDIT_TOP_UP_FEATURE`].
     pub(crate) credit_top_up: bool,
     /// Plans are billed through Mollie (`BILLING_PROVIDER=mollie`):
@@ -505,6 +527,7 @@ impl Default for EditionConfig {
             public_env: BTreeMap::new(),
             video: ClientSettings::default(),
             video_configured: false,
+            vpn_configured: false,
             live_editing: false,
             mail: MailOffer::default(),
             ai: None,
@@ -512,6 +535,7 @@ impl Default for EditionConfig {
             google_calendar_sync: false,
             call_recording: false,
             call_inbound: false,
+            call_voice_agent: false,
             credit_top_up: false,
             plan_billing: false,
             sandbox: false,
@@ -529,6 +553,9 @@ impl Default for EditionConfig {
 /// The module that needs a video service: hidden from `/config.json`'s
 /// `modules` when none is configured.
 pub(crate) const VIDEO_MODULE: &str = "meet";
+
+/// WeldVPN: neither served nor offered without its control server.
+pub(crate) const VPN_MODULE: &str = "vpn";
 
 impl EditionConfig {
     /// `EDITION`, `PUBLIC_ENV` (a JSON object of strings, as the chart
@@ -566,6 +593,16 @@ impl EditionConfig {
                 false
             }
         };
+        if let Err(problem) = crate::billing::PhoneCheckSettings::from_lookup(lookup) {
+            problems.push(problem.to_owned());
+        }
+        let vpn_configured = match weldsuite_vpn_control::Settings::from_lookup(lookup) {
+            Ok(settings) => settings.is_some(),
+            Err(problem) => {
+                problems.push(problem);
+                false
+            }
+        };
         let digipoort = digipoort_offered(lookup, problems);
         let mobile_min_versions = lookup("MOBILE_MIN_VERSIONS")
             .filter(|raw| !raw.trim().is_empty())
@@ -589,11 +626,13 @@ impl EditionConfig {
                     .iter()
                     .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty())),
             call_inbound: call_inbound_configured(lookup),
+            call_voice_agent: weldsuite_call::voice_agent_enabled(lookup),
             edition,
             public_env,
             mobile_min_versions,
             video: weldsuite_video_rooms::client_settings(lookup),
             video_configured: weldsuite_video_rooms::configured(lookup),
+            vpn_configured,
             live_editing: lookup("COLLAB_ROOMS_URLS")
                 .is_some_and(|urls| urls.split(',').any(|url| !url.trim().is_empty())),
             mail,
@@ -669,8 +708,8 @@ impl EditionConfig {
         }
         if !self.plan_billing {
             features.push(BILLING_FEATURE);
-            features.push(REACH_BILLING_FEATURE);
         }
+        features.push(REACH_BILLING_FEATURE);
         if !self.sandbox {
             features.push(AGENT_SANDBOX_FEATURE);
         }
@@ -698,8 +737,14 @@ impl EditionConfig {
         if !self.call_inbound {
             features.push(CALL_INBOUND_FEATURE);
         }
+        if !(self.call_voice_agent && self.call_inbound && self.ai.is_some()) {
+            features.push(CALL_VOICE_AGENT_FEATURE);
+        }
         if !self.call_recording || self.ai.is_none() {
             features.push(CALL_TRANSCRIPTION_FEATURE);
+        }
+        if self.edition != Edition::Eu || self.ai.is_none() {
+            features.push(AGENT_REPLY_REPORTS_FEATURE);
         }
         if !self.domain_purchase {
             features.push(DOMAIN_PURCHASE_FEATURE);
@@ -718,10 +763,12 @@ impl EditionConfig {
 
     /// Whether `/config.json` offers `module`: WeldMeet only with a video
     /// service ([`VIDEO_MODULE`]), WeldAgent only with an AI provider
-    /// ([`AI_MODULE`]). The routes stay mounted either way.
+    /// ([`AI_MODULE`]); their routes stay mounted either way. WeldVPN only
+    /// with its control server ([`VPN_MODULE`]).
     pub(crate) fn offers(&self, module: &str) -> bool {
         (module != VIDEO_MODULE || self.video_configured)
             && (module != AI_MODULE || self.ai.is_some())
+            && (module != VPN_MODULE || self.vpn_configured)
     }
 }
 
@@ -865,7 +912,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 21
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 23
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1093,7 +1140,10 @@ mod tests {
             // engine or worker for inbound calls.
             CALL_RECORDING_FEATURE,
             CALL_INBOUND_FEATURE,
+            CALL_VOICE_AGENT_FEATURE,
             CALL_TRANSCRIPTION_FEATURE,
+            // Not WeldSuite's own install.
+            AGENT_REPLY_REPORTS_FEATURE,
             // No plan billing, registrar or DNS host.
             DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
@@ -1229,8 +1279,8 @@ mod tests {
         assert!(problems.is_empty(), "{problems:?}");
         assert!(on.plan_billing);
         assert!(!on.unavailable_features().contains(&BILLING_FEATURE));
-        // WeldReach inboxes ride on the plan's charge.
-        assert!(!on.unavailable_features().contains(&REACH_BILLING_FEATURE));
+        // A connected WeldReach mailbox is never charged for.
+        assert!(on.unavailable_features().contains(&REACH_BILLING_FEATURE));
         let mut body = json!({});
         on.describe(&mut body);
         assert_eq!(body["billingProvider"], "mollie");
@@ -1257,6 +1307,21 @@ mod tests {
         ]);
         assert!(problems.is_empty(), "{problems:?}");
         assert!(livekit.offers(VIDEO_MODULE));
+    }
+
+    #[test]
+    fn offers_weldvpn_only_with_its_control_server() {
+        let (none, _) = read(&[]);
+        assert!(!none.offers(VPN_MODULE));
+        // A key that doesn't import stops the start instead of the first use.
+        let (broken, problems) = read(&[
+            ("WELDVPN_API_URL", "http://weldvpn"),
+            ("WELDVPN_PUBLIC_URL", "https://vpn.example.eu"),
+            ("WELDVPN_SIGNING_KEY", "nonsense"),
+        ]);
+        assert!(!broken.offers(VPN_MODULE));
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(problems[0].contains("WELDVPN_SIGNING_KEY"), "{problems:?}");
     }
 
     #[test]
@@ -1584,6 +1649,25 @@ mod tests {
         assert!(problems.is_empty(), "{problems:?}");
         assert!(on.call_inbound);
         assert!(!on.unavailable_features().contains(&CALL_INBOUND_FEATURE));
+        // The AI agent has a switch of its own, and needs the AI.
+        assert!(
+            on.unavailable_features()
+                .contains(&CALL_VOICE_AGENT_FEATURE)
+        );
+        let mut switched = all.to_vec();
+        switched.push(("CALL_VOICE_AGENT_ENABLED", "true"));
+        let (mut agent, _) = read(&switched);
+        assert!(
+            agent
+                .unavailable_features()
+                .contains(&CALL_VOICE_AGENT_FEATURE)
+        );
+        agent.ai = Some(json!({}));
+        assert!(
+            !agent
+                .unavailable_features()
+                .contains(&CALL_VOICE_AGENT_FEATURE)
+        );
         // The recorder is its own switch.
         assert!(on.unavailable_features().contains(&CALL_RECORDING_FEATURE));
         for (missing, _) in all {
@@ -1670,7 +1754,9 @@ mod tests {
             &GOOGLE_CALENDAR_SYNC_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,
+            &CALL_VOICE_AGENT_FEATURE,
             &CALL_TRANSCRIPTION_FEATURE,
+            &AGENT_REPLY_REPORTS_FEATURE,
             &DOMAIN_PURCHASE_FEATURE,
             &REACH_BILLING_FEATURE,
             &CHAT_CALLS_FEATURE,

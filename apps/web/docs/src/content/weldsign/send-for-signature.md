@@ -70,7 +70,7 @@ Without a signing order, all signers get the email at once.
 1. Under **Fields**, choose the **Signer** the field is for. Each signer has their own colour.
 2. Pick a field type.
 3. Click on a page to place it. Press Esc to stop placing.
-4. Drag a field to move it, or drag its corner to resize it.
+4. Drag a field to move it, or drag its corner to resize it. With the keyboard, the arrow keys move the selected field and **Shift** with an arrow key resizes it.
 5. Click **Save**.
 
 | Field | What the signer does |

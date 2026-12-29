@@ -147,6 +147,10 @@ where
             "/{id}/data-sources/{source_id}/refresh",
             post(data_sources::refresh).route_layer(update()),
         )
+        .route(
+            "/{id}/data-sources/{source_id}/records",
+            get(data_sources::live_records).route_layer(read()),
+        )
         .with_state(state)
 }
 

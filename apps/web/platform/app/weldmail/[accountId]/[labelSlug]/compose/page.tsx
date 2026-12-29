@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { mailApi } from '../../../lib/api-client';
 import { useAppApi, useAppApiClient } from '@/lib/api/use-app-api';
 import type { MailDraftRow } from '@weldsuite/app-api-client/domains/mail-drafts';
@@ -18,6 +19,7 @@ import { useComposeSafe } from '@/contexts/compose-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { withPendingInput } from '@/app/weldmail/components/compose-recipients';
+import { useFollowUpAfterSend } from '@/app/weldmail/lib/use-follow-up-after-send';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import {
@@ -28,7 +30,11 @@ import {
   type MailAttachmentRef,
   type MailUploadClient,
 } from '@/app/weldmail/lib/upload-attachments';
+import { filesOfDraft, type ComposeFile } from '@/app/weldmail/lib/compose-file';
+import { forwardOfDraft, forwardRequest, type ForwardedOriginal } from '@/app/weldmail/lib/forwarded-original';
+import { ForwardedOriginalNote } from '@/app/weldmail/components/forwarded-original';
 import { formatLocalized } from '@/lib/i18n/date-locale';
+import { joinRecipientList, parseRecipientList } from '@/app/weldmail/lib/recipient-list';
 
 interface ComposePageProps {
   accountId?: string;
@@ -46,17 +52,18 @@ interface ComposeFormSnapshot {
   body: string;
   ccRecipients: string;
   bccRecipients: string;
-  attachedFiles: File[];
+  attachedFiles: ComposeFile[];
   scheduledTime: Date | null;
+  followUpDays: number | null;
   /** The group address chosen in From; empty = the mailbox itself. */
   fromAddress: string | null;
+  inReplyTo: string | undefined;
+  /** The message this mail forwards. */
+  forward: ForwardedOriginal | null;
 }
 
-const parseRecipients = (str: string): string[] =>
-  str.split(/[,;]/).map((e) => e.trim()).filter((e) => e.length > 0);
-
 const parseOptionalRecipients = (str: string): string[] | undefined =>
-  (str ? parseRecipients(str) : undefined);
+  (str ? parseRecipientList(str) : undefined);
 
 const attachmentsOrUndefined = (attachments: MailAttachmentRef[]): MailAttachmentRef[] | undefined =>
   (attachments.length > 0 ? attachments : undefined);
@@ -72,7 +79,7 @@ function getInitialComposeValues(composeContext: ComposeContextValue) {
     return { to: [] as string[], subject: '', body: '', cc: '', bcc: '' };
   }
   return {
-    to: data.to ? parseRecipients(data.to) : [],
+    to: data.to ? parseRecipientList(data.to) : [],
     subject: data.subject || '',
     body: data.body || '',
     cc: data.cc || '',
@@ -88,16 +95,22 @@ interface LoadedDraftFields {
   body?: string;
   inReplyTo?: string;
   fromAddress?: string;
+  attachedFiles: ComposeFile[];
+  /** Attachments compose can't show. */
+  otherAttachmentIds: string[];
+  forward: ForwardedOriginal | null;
 }
 
 function extractDraftFields(draft: MailDraftRow): LoadedDraftFields {
-  const fields: LoadedDraftFields = {};
+  // A draft made elsewhere may only have a text part; the editor needs markup.
+  const savedBody = draft.htmlBody || (draft.body ? plainTextToHtml(draft.body) : '');
+  const { forward, html: draftBody } = forwardOfDraft(draft, savedBody);
+  const { files, otherIds } = filesOfDraft(draft.attachmentIds);
+  const fields: LoadedDraftFields = { attachedFiles: files, otherAttachmentIds: otherIds, forward };
   if (draft.to && draft.to.length > 0) fields.to = draft.to;
   if (draft.subject) fields.subject = draft.subject;
-  if (draft.cc?.length) fields.cc = draft.cc.join(', ');
-  if (draft.bcc?.length) fields.bcc = draft.bcc.join(', ');
-  // A draft made elsewhere may only have a text part; the editor needs markup.
-  const draftBody = draft.htmlBody || (draft.body ? plainTextToHtml(draft.body) : '');
+  if (draft.cc?.length) fields.cc = joinRecipientList(draft.cc);
+  if (draft.bcc?.length) fields.bcc = joinRecipientList(draft.bcc);
   if (draftBody) fields.body = draftBody;
   if (draft.inReplyTo) fields.inReplyTo = draft.inReplyTo;
   if (draft.fromAddress) fields.fromAddress = draft.fromAddress;
@@ -114,6 +127,8 @@ interface DraftFieldSetters {
   setEditorContent: (html: string) => void;
   setInReplyTo: (id: string) => void;
   setFromAddress: (fromAddress: string | null) => void;
+  setAttachedFiles: (files: ComposeFile[]) => void;
+  setForward: (forward: ForwardedOriginal | null) => void;
 }
 
 function applyDraftFields(fields: LoadedDraftFields, setters: DraftFieldSetters) {
@@ -130,17 +145,28 @@ function applyDraftFields(fields: LoadedDraftFields, setters: DraftFieldSetters)
   if (fields.body) setters.setEditorContent(fields.body);
   if (fields.inReplyTo) setters.setInReplyTo(fields.inReplyTo);
   setters.setFromAddress(fields.fromAddress ?? null);
+  setters.setAttachedFiles(fields.attachedFiles);
+  setters.setForward(fields.forward);
 }
 
 // An opened draft keeps the signature it was saved with (or none).
-function composeSignatureMode(draftId: string | null, inReplyTo: string | undefined): SignatureMode | null {
+function composeSignatureMode(draftId: string | null, answers: boolean): SignatureMode | null {
   if (draftId) return null;
-  return inReplyTo ? 'reply' : 'new';
+  return answers ? 'reply' : 'new';
 }
 
 type DraftFormSnapshot = Pick<
   ComposeFormSnapshot,
-  'toRecipients' | 'toInput' | 'subject' | 'body' | 'ccRecipients' | 'bccRecipients' | 'fromAddress'
+  | 'toRecipients'
+  | 'toInput'
+  | 'subject'
+  | 'body'
+  | 'ccRecipients'
+  | 'bccRecipients'
+  | 'fromAddress'
+  | 'attachedFiles'
+  | 'inReplyTo'
+  | 'forward'
 >;
 
 // `editorHtml` is the live editor content. The form's `body` only follows it on
@@ -148,19 +174,20 @@ type DraftFormSnapshot = Pick<
 function buildDraftFields(
   form: DraftFormSnapshot,
   editorHtml: string | undefined,
-  inReplyTo: string | undefined,
 ): DraftFields {
   const html = editorHtml ?? form.body;
   const { body, htmlBody } = buildComposeBodies(html);
   return {
     subject: form.subject,
     to: withPendingInput(form.toRecipients, form.toInput),
-    cc: parseRecipients(form.ccRecipients),
-    bcc: parseRecipients(form.bccRecipients),
+    cc: parseRecipientList(form.ccRecipients),
+    bcc: parseRecipientList(form.bccRecipients),
     body,
     htmlBody,
-    inReplyTo,
+    inReplyTo: form.inReplyTo,
     fromAddress: form.fromAddress,
+    attachments: form.attachedFiles,
+    forward: form.forward,
     contentText: userWrittenText(html),
   };
 }
@@ -217,15 +244,16 @@ function useInitEditorFromContext(
   const hasInitializedFromContext = useRef(false);
   useEffect(() => {
     if (hasInitializedFromContext.current || draftId || !composeContext || !editorRef.current) return;
-    const { body } = composeContext.composeData;
-    // Nothing was handed over: no body to adopt and no floating panel to take over from.
-    if (!body && !composeContext.isComposeOpen) return;
+    const { body, to, subject, forward } = composeContext.composeData;
+    // Nothing was handed over: no mail to adopt and no floating panel to take over from.
+    if (!body && !to && !subject && !forward && !composeContext.isComposeOpen) return;
     hasInitializedFromContext.current = true;
     if (body) editorRef.current.innerHTML = body;
     // This page took over, so close the floating panel (but not if we're minimizing).
     // That holds for a compose without body text too: left open, the panel stays
-    // hidden behind its "expanding" flag and never comes back on Minimize.
-    if (composeContext.isComposeOpen && !isMinimizingRef.current) {
+    // hidden behind its "expanding" flag and never comes back on Minimize. Closing
+    // also clears what was handed over, so the next mail doesn't start with it.
+    if (!isMinimizingRef.current) {
       composeContext.closeCompose();
     }
   }, [composeContext, draftId, editorRef, isMinimizingRef]);
@@ -235,13 +263,18 @@ function useInitEditorFromContext(
 function useLoadDraft(
   draftId: string | null,
   onLoaded: (draft: MailDraftRow) => void,
-  onFailed: () => void,
-) {
+): { failed: boolean; retry: () => void } {
   const { mailDrafts } = useAppApi();
   const hasLoadedDraft = useRef(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!draftId || hasLoadedDraft.current) return;
+    // While the error is shown there is no form to load into; retry brings it back.
+    if (!draftId || failed || hasLoadedDraft.current) return;
     hasLoadedDraft.current = true;
+    const onFailed = () => {
+      hasLoadedDraft.current = false;
+      setFailed(true);
+    };
     // The API answers `{ data }` (no `success` flag) and rejects on failure.
     mailDrafts
       .get(draftId)
@@ -250,7 +283,8 @@ function useLoadDraft(
         else onFailed();
       })
       .catch(onFailed);
-  }, [draftId, mailDrafts, onLoaded, onFailed]);
+  }, [draftId, failed, mailDrafts, onLoaded]);
+  return { failed, retry: () => setFailed(false) };
 }
 
 // Generates a draft from a prompt. Resolves to whether it wrote something, which
@@ -325,6 +359,7 @@ function useComposeSend({
   const { t } = useI18n();
   const cp = t.mail.composePage;
   const notifySendError = useNotifySendError();
+  const followUpAfterSend = useFollowUpAfterSend();
   const router = useRouter();
   const { getClient } = useAppApiClient();
   const [isSending, setIsSending] = useState(false);
@@ -384,10 +419,12 @@ function useComposeSend({
         body,
         htmlBody,
         scheduledFor,
+        inReplyTo: form.inReplyTo,
         attachments: attachmentsOrUndefined(uploadedAttachments),
       });
       if (result.success) {
         toast.success(cp.emailScheduledFor.replace('{date}', formatLocalized(scheduledFor, 'PPp')));
+        await followUpAfterSend(result.data?.messageId, form.followUpDays, scheduledFor);
         await finishSend(`/weldmail/${accountId}/sent`);
       } else {
         notifySendError(result, cp.failedToScheduleEmail);
@@ -411,7 +448,7 @@ function useComposeSend({
       const uploadedAttachments = await uploadAttachmentsOrNotify(getClient);
       if (!uploadedAttachments) return;
 
-      const result = await mailApi.messages.send(accountId, {
+      const message = {
         fromAddress,
         to: toAddresses,
         cc: parseOptionalRecipients(form.ccRecipients),
@@ -420,10 +457,17 @@ function useComposeSend({
         body,
         htmlBody,
         attachments: attachmentsOrUndefined(uploadedAttachments),
-      });
+      };
+      const result = form.forward
+        ? await mailApi.messages.forward(accountId, form.forward.messageId, {
+            ...message,
+            ...forwardRequest(form.forward),
+          })
+        : await mailApi.messages.send(accountId, { ...message, inReplyTo: form.inReplyTo });
 
       if (result.success) {
         toast.success(cp.emailSentSuccessfully);
+        await followUpAfterSend(result.data?.messageId, form.followUpDays);
         await finishSend(`/weldmail/${accountId}/sent`);
       } else {
         notifySendError(result, cp.failedToSendEmail);
@@ -446,11 +490,12 @@ function useComposeSend({
       toast.error(cp.atLeastOneRecipient);
       return;
     }
-    if (!userWrittenText(editorHtml)) {
+    // A forward has the original to send and a file can go on its own: neither needs text.
+    if (!form.forward && form.attachedFiles.length === 0 && !userWrittenText(editorHtml)) {
       toast.error(cp.enterMessage);
       return;
     }
-    if (form.scheduledTime) {
+    if (form.scheduledTime && !form.forward) {
       await sendScheduled(toAddresses, bodies, form.scheduledTime);
       return;
     }
@@ -463,27 +508,31 @@ function useComposeSend({
 function useDraftActions({
   editorRef,
   form,
-  inReplyTo,
   autosave,
   onClose,
 }: {
   editorRef: React.RefObject<HTMLDivElement | null>;
   form: ComposeFormSnapshot;
-  inReplyTo: string | undefined;
   autosave: Pick<ReturnType<typeof useDraftAutosave>, 'saveNow'>;
   onClose: () => void;
 }) {
   const { t } = useI18n();
   const cp = t.mail.composePage;
 
-  // Creates the draft, or updates the one autosave already made.
+  const isSavingRef = useRef(false);
+
+  // Creates the draft, or updates the one autosave already made. The page only
+  // closes once the draft is saved: closing on a failure would lose the mail.
   const handleSaveDraft = async () => {
-    const saved = await autosave.saveNow(buildDraftFields(form, editorRef.current?.innerHTML, inReplyTo));
-    if (saved) {
-      toast.success(cp.draftSaved);
-    } else {
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    const saved = await autosave.saveNow(buildDraftFields(form, editorRef.current?.innerHTML));
+    isSavingRef.current = false;
+    if (!saved) {
       toast.error(cp.failedToSaveDraft);
+      return;
     }
+    toast.success(cp.draftSaved);
     onClose();
   };
 
@@ -513,8 +562,14 @@ export default function ComposePage(props: ComposePageProps = {}) {
   const [scheduledTime, setScheduledTime] = useState<Date | null>(
     () => composeContext?.composeData.scheduledTime ?? null,
   );
-  const [attachedFiles, setAttachedFiles] = useState<File[]>(
+  const [followUpDays, setFollowUpDays] = useState<number | null>(
+    () => composeContext?.composeData.followUpDays ?? null,
+  );
+  const [attachedFiles, setAttachedFiles] = useState<ComposeFile[]>(
     () => composeContext?.composeData.attachedFiles ?? [],
+  );
+  const [forward, setForward] = useState<ForwardedOriginal | null>(
+    () => (draftId ? null : composeContext?.composeData.forward) ?? null,
   );
 
   // Use URL params (most reliable) with compose context as fallback
@@ -525,6 +580,8 @@ export default function ComposePage(props: ComposePageProps = {}) {
   const [draftLoaded, setDraftLoaded] = useState(!draftId);
   const [inReplyTo, setInReplyTo] = useState<string | undefined>(inReplyToParam || composeContext?.composeData.inReplyTo || undefined);
   const isMinimizingRef = useRef(false);
+  // Kept here: taking over from the floating panel empties the shared compose state.
+  const [afterSend] = useState(() => composeContext?.composeData.onSent);
 
   useComposeContextSync({
     contextInReplyTo: composeContext?.composeData.inReplyTo,
@@ -548,8 +605,12 @@ export default function ComposePage(props: ComposePageProps = {}) {
     setBody(textareaRef.current.innerHTML);
   };
 
+  const autosave = useDraftAutosave({ accountId, initialDraftId: draftId, enabled: draftLoaded });
+
   const applyLoadedDraft = (draft: MailDraftRow) => {
-    applyDraftFields(extractDraftFields(draft), {
+    const fields = extractDraftFields(draft);
+    autosave.keepAttachmentIds(fields.otherAttachmentIds);
+    applyDraftFields(fields, {
       setToRecipients,
       setSubject,
       setCcRecipients,
@@ -559,13 +620,12 @@ export default function ComposePage(props: ComposePageProps = {}) {
       setEditorContent,
       setInReplyTo,
       setFromAddress,
+      setAttachedFiles,
+      setForward,
     });
     setDraftLoaded(true);
   };
-  const handleDraftLoadFailed = () => toast.error(t.mail.composePage.failedToLoadDraft);
-  useLoadDraft(draftId, applyLoadedDraft, handleDraftLoadFailed);
-
-  const autosave = useDraftAutosave({ accountId, initialDraftId: draftId, enabled: draftLoaded });
+  const draftLoad = useLoadDraft(draftId, applyLoadedDraft);
 
   const ai = useAiDraft({ accountId, inReplyTo, subject, onSubject: setSubject, onBody: setEditorContent });
 
@@ -587,15 +647,19 @@ export default function ComposePage(props: ComposePageProps = {}) {
     const currentBody = textareaRef.current?.innerHTML || body;
 
     const data = {
-      to: withPendingInput(toRecipients, toInput).join(', '),
+      to: joinRecipientList(withPendingInput(toRecipients, toInput)),
       subject,
       body: currentBody,
       cc: ccRecipients,
       bcc: bccRecipients,
       attachedFiles,
       scheduledTime,
+      followUpDays,
       accountId,
       fromAddress,
+      inReplyTo,
+      forward,
+      onSent: afterSend,
     };
     if (minimized) {
       // The minimized mail keeps the draft this page already made.
@@ -619,19 +683,24 @@ export default function ComposePage(props: ComposePageProps = {}) {
     bccRecipients,
     attachedFiles,
     scheduledTime,
+    followUpDays,
     fromAddress,
+    inReplyTo,
+    forward,
   };
   const { isSending, handleSend } = useComposeSend({
     accountId,
     returnUrl,
     editorRef: textareaRef,
     form,
-    onSent: autosave.discard,
+    onSent: async () => {
+      await autosave.discard();
+      afterSend?.();
+    },
   });
   const { handleSaveDraft } = useDraftActions({
     editorRef: textareaRef,
     form,
-    inReplyTo,
     autosave,
     onClose: handleClose,
   });
@@ -640,19 +709,26 @@ export default function ComposePage(props: ComposePageProps = {}) {
   // pre-filled form, or the draft that was just loaded) and is not saved.
   const { schedule: scheduleDraftSave } = autosave;
   const reportDraftChange = (editorHtml: string | undefined) =>
-    scheduleDraftSave(buildDraftFields(form, editorHtml, inReplyTo));
+    scheduleDraftSave(buildDraftFields(form, editorHtml));
   useEffect(() => {
     scheduleDraftSave(
       buildDraftFields(
-        { toRecipients, toInput, subject, body, ccRecipients, bccRecipients, fromAddress },
+        { toRecipients, toInput, subject, body, ccRecipients, bccRecipients, fromAddress, attachedFiles, inReplyTo, forward },
         textareaRef.current?.innerHTML,
-        inReplyTo,
       ),
     );
-  }, [scheduleDraftSave, draftLoaded, toRecipients, toInput, subject, body, ccRecipients, bccRecipients, inReplyTo, fromAddress]);
+  }, [scheduleDraftSave, draftLoaded, toRecipients, toInput, subject, body, ccRecipients, bccRecipients, inReplyTo, fromAddress, attachedFiles, forward]);
 
   // A body holding only the signature compose put in is not content.
-  const hasContent = Boolean(toRecipients.length > 0 || toInput || subject || userWrittenText(body) || bodyHasText);
+  const hasContent = Boolean(
+    toRecipients.length > 0 ||
+      toInput ||
+      subject ||
+      attachedFiles.length > 0 ||
+      forward ||
+      userWrittenText(body) ||
+      bodyHasText,
+  );
 
   // Deletes the mail and the draft saved from it, then leaves.
   const handleDiscard = async () => {
@@ -666,6 +742,20 @@ export default function ComposePage(props: ComposePageProps = {}) {
     handleClose();
   };
 
+
+  // An empty form here would look like the draft is gone, and nothing typed in it is kept.
+  if (draftLoad.failed) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <ErrorState
+          message={t.mail.composePage.failedToLoadDraft}
+          onRetry={draftLoad.retry}
+          retryLabel={t.common.actions.retry}
+          className="w-full max-w-sm"
+        />
+      </div>
+    );
+  }
 
   // The compose design is shared with the floating panel (ComposeSurface); this
   // page only supplies the message, the draft and the sending.
@@ -705,12 +795,26 @@ export default function ComposePage(props: ComposePageProps = {}) {
         reportDraftChange(html);
       }}
       onBodyBlur={setBody}
-      signatureMode={composeSignatureMode(draftId, inReplyTo)}
+      signatureMode={composeSignatureMode(draftId, Boolean(inReplyTo || forward))}
       attachedFiles={attachedFiles}
       onAttachedFilesChange={setAttachedFiles}
       scheduledTime={scheduledTime}
       onScheduledTimeChange={setScheduledTime}
-      isReply={!!inReplyTo}
+      followUpDays={followUpDays}
+      onFollowUpDaysChange={setFollowUpDays}
+      allowSchedule={!forward}
+      bodyExtras={
+        forward && (
+          <ForwardedOriginalNote
+            forward={forward}
+            showOriginalNote
+            onExcludeAttachment={(id) =>
+              setForward({ ...forward, excludedAttachmentIds: [...forward.excludedAttachmentIds, id] })
+            }
+          />
+        )
+      }
+      isReply={Boolean(inReplyTo && !forward)}
       onAiGenerate={ai.generateAiDraft}
       onSend={() => void handleSend()}
       isSending={isSending}

@@ -53,7 +53,7 @@ const storage: BillingExtraItem = {
 function show(items: BillingExtraItem[], more: Partial<BillingExtras> = {}, canManage = true) {
   render(
     <PlanExtras
-      extras={{ currency: 'EUR', nextChargeAt: '2027-04-01T09:00:00Z', unavailable: null, items, ...more }}
+      extras={{ currency: 'EUR', includesVat: true, nextChargeAt: '2027-04-01T09:00:00Z', unavailable: null, items, ...more }}
       withdrawUntil="2027-03-25T09:00:00Z"
       canManage={canManage}
       billingDetails={EMPTY_BILLING_DETAILS}
@@ -71,8 +71,18 @@ beforeEach(() => {
 });
 
 describe('PlanExtras', () => {
+  it('says that VAT comes on top of a business plan, and only there', async () => {
+    const user = show([{ ...storage, price: 500, quantity: 0, lower: [] }], { includesVat: false });
+    expect(screen.getByText('€5 a month each, excl. VAT')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Add/ }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByText(te.vatAdded)).toBeInTheDocument();
+    expect(dialog.queryByText(/incl\. VAT/)).toBeNull();
+  });
+
   it('orders with what is paid now and every month on the button', async () => {
     const user = show([member]);
+    expect(screen.getByText(/incl\. VAT/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: `${te.add}: ${te.member}` }));
     const dialog = await screen.findByRole('dialog', { name: te.member });
     await user.click(within(dialog).getByRole('button', { name: te.more }));

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, lazy, Suspense } from 'react';
+import { isGoneError } from '@/lib/api/is-gone-error';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useParams } from '@/lib/router';
@@ -70,7 +72,7 @@ export default function ChannelPage() {
   const { userId: currentUserId } = useAuth();
   // The preview mirror (`/preview/weldchat/*`) has no DM routes to hand over to.
   const inPreview = usePreviewMode() !== null;
-  const { data, isLoading, error: channelError } = useChannel(channelId);
+  const { data, isLoading, error: channelError, refetch } = useChannel(channelId);
   const queryClient = useQueryClient();
   const { mutate: markAsRead } = useMarkChannelAsRead();
   const { setActiveChannelId } = useChatContext();
@@ -165,6 +167,14 @@ export default function ChannelPage() {
   ]);
 
   if (isLoading || isDmChannel) return <ChatPageSkeleton />;
+
+  // Not loaded (the server is briefly away) is not the same as deleted.
+  if (!channel && !isGoneError(channelError))
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
 
   if (!channel)
     return (

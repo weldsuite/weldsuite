@@ -49,6 +49,16 @@
     "low": "Lágt",
     "none": "Ekkert"
   },
+  "itemType": {
+    "epic": "Þáttur",
+    "feature": "Eiginleiki",
+    "pbi": "PBI",
+    "story": "Notendasaga",
+    "bug": "Villa",
+    "task": "Verk",
+    "spike": "Spike",
+    "subtask": "Undirverk"
+  },
   "tabs": {
     "home": "Heim",
     "projects": "Verkefni",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Engin verk",
     "noTasksDescription": "Þetta verkefni hefur engin verk sem passa við valda síu.",
     "newTask": "Nýtt verk"
+  },
+  "sprint": {
+    "title": "Sprettur",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} til {end}",
+    "day": "Dagur {day} af {total}",
+    "goal": "Markmið: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Allir",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} stig",
+      "other": "{count} stig"
+    },
+    "move": "Færa",
+    "moveItem": "Move {title}",
+    "moveTo": "Færa í",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Teikniborð",
@@ -191,7 +224,10 @@
     "labelExists": "Merki með þessu nafni er þegar til.",
     "labelCreateFailed": "Ekki tókst að búa til merki",
     "createSubmit": "Búa til verk",
-    "saveSubmit": "Vista breytingar"
+    "saveSubmit": "Vista breytingar",
+    "type": "Tegund",
+    "epic": "Þáttur",
+    "points": "Sögustig"
   },
   "time": {
     "title": "Tími",

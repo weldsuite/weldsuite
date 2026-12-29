@@ -95,6 +95,8 @@ export const thirdParty = {
     embed: 'mistral/mistral-embed-2312',
     /** Voxtral Mini Transcribe 3 (public preview): `/v1/audio/transcriptions`. */
     transcribe: 'mistral/voxtral-mini-transcribe-3-0',
+    /** Voxtral Mini TTS 3: `/v1/audio/speech`, 39 languages, preset voices. */
+    speak: 'mistral/voxtral-mini-tts-3-0',
   },
 } as const;
 
@@ -134,6 +136,8 @@ export const recommended = {
    * `ai.nativeModel()`, since `ai.model()` reduces message content to text.
    */
   ocr: { free: workersAi.llama4Scout, quality: thirdParty.anthropic.haiku55 },
+  /** Text-to-speech: WeldCall's voice agent. Mistral only. */
+  speak: { free: thirdParty.mistral.speak, quality: thirdParty.mistral.speak },
 } as const;
 
 /** Flattened id list (for validation / model-picker UIs). */

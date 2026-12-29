@@ -19,7 +19,6 @@ import {
   AlertTriangle,
   Ban,
   MailX,
-  Paperclip,
   Eye,
   Copy,
   ExternalLink,
@@ -36,12 +35,13 @@ import {
   FileText,
   PenLine,
   BellOff,
+  ShieldAlert,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
 import { HeaderIconButton } from '@weldsuite/ui/components/header-icon-button';
 import { MemberAvatar } from '@/components/member-avatar';
-import { getAvatarColor } from '@/components/shared/conversation-list/utils';
+import { getAvatarColor, getLabelColor as getListLabelColor } from '@/components/shared/conversation-list/utils';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
@@ -59,7 +59,8 @@ import {
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { cn } from '@/lib/utils';
-import { formatLocalized } from '@/lib/i18n/date-locale';
+import { joinRecipientList, parseRecipientList } from '@/app/weldmail/lib/recipient-list';
+import { formatLocalized, formatMediumDateNow, formatShortDateNow } from '@/lib/i18n/date-locale';
 import { format, isThisYear, isToday } from 'date-fns';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
@@ -74,6 +75,7 @@ import { getNextThreadHref } from '@/app/weldmail/lib/next-thread';
 import { folderHidesOnArchive } from '@/app/weldmail/lib/optimistic-thread-list';
 import { mailApi } from '../lib/api-client';
 import { currentMailHref } from '../lib/mail-urls';
+import { MAIL_ACTION_EVENT, takeMailAction, type MailAction } from '../lib/mail-action';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { IsolatedHtmlContent } from './isolated-html-content';
 import {
@@ -99,6 +101,7 @@ import {
   useSnoozeEmail,
   useUnsnoozeEmail,
 } from '@/hooks/queries/use-mail-queries';
+import { useReportPhishing } from '@/hooks/queries/use-mail-security-queries';
 import { useSenderUnsubscribe } from '../hooks/use-sender-unsubscribe';
 import { MAIL_RULES_SETTINGS_HREF, writeRulePrefill } from '../lib/rule-prefill';
 import { useMuteToggle } from '../hooks/use-mute-toggle';
@@ -114,7 +117,9 @@ import {
   OPTIMISTIC_ID_PREFIX,
   addressListToEmails,
   addressToEmail,
+  changedReplyRecipients,
   hasExtraReplyAllRecipients,
+  newestStoredMessage,
   recipientsForReplyTo,
   resolveReplyTarget,
 } from '../lib/reply-recipients';
@@ -129,10 +134,16 @@ import {
   type SignatureMode,
 } from '../lib/signature';
 import { useComposeSignature } from './compose-signature';
-import { isAttachmentForwardable } from '../lib/attachment-scan';
+import { useDraftAutosave } from '../lib/use-draft-autosave';
+import type { DraftFields } from '../lib/draft-autosave';
+import type { ComposeFile } from '../lib/compose-file';
+import { forwardRequest, type ForwardedOriginal } from '../lib/forwarded-original';
+import { ForwardedOriginalNote } from './forwarded-original';
 import { AttachmentChip, type AttachmentChipData } from './attachment-chip';
 import { MailThreatBanner } from './mail-threat-banner';
 import { ThreadSummary } from './thread-summary';
+import { FollowUpNotice } from './follow-up-notice';
+import { useFollowUpAfterSend } from '../lib/use-follow-up-after-send';
 import { useSaveMailAttachment } from './use-save-mail-attachment';
 import type { Mail as MailTypes } from '@/lib/api/types/apps/mail.types';
 import { CustomerDetailPanel } from './customer-detail-panel';
@@ -181,22 +192,9 @@ function senderAddressOf(msg: EmailMessage): string {
   return msg.fromEmail || extractEmail(fromDisplayString(msg.from));
 }
 
-// Generate consistent label color based on label name
-function getLabelColor(labelName: string, labelData?: MailTypes.Label): string {
-  // Use stored color if available
-  if (labelData?.color?.startsWith('#')) {
-    return labelData.color;
-  }
-  // Generate consistent color from name
-  const colors = [
-    '#EF4444', '#F97316', '#EAB308', '#22C55E', '#14B8A6',
-    '#3B82F6', '#8B5CF6', '#EC4899',
-  ];
-  let hash = 0;
-  for (let i = 0; i < labelName.length; i++) {
-    hash = labelName.codePointAt(i)! + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
+// The color the menu on the left gives a label: its own, else one picked from its name.
+function getLabelColor(labelName: string, labelData?: Pick<MailTypes.Label, 'color'>): string {
+  return getListLabelColor(labelName, labelData?.color ? { [labelName]: labelData.color } : undefined);
 }
 
 // Lazy gap between the "From:", "Sent:", "To:" and "Subject:" quote-header labels.
@@ -272,12 +270,12 @@ function ThreadMessageContent({ threadMsg }: Readonly<{ threadMsg: EmailMessage 
     mainContent = isHtml ? (
       <IsolatedHtmlContent html={main} linkProtection={{ messageId: threadMsg.id }} />
     ) : (
-      <div className="whitespace-pre-wrap">{main}</div>
+      <div className="whitespace-pre-wrap wrap-anywhere">{main}</div>
     );
   } else if (threadMsg.bodyText) {
-    mainContent = <div className="whitespace-pre-wrap">{threadMsg.bodyText}</div>;
+    mainContent = <div className="whitespace-pre-wrap wrap-anywhere">{threadMsg.bodyText}</div>;
   } else {
-    mainContent = <div className="text-gray-400 italic">{t.mail.messageDetail.noContent}</div>;
+    mainContent = <div className="text-muted-foreground italic">{t.mail.messageDetail.noContent}</div>;
   }
 
   return (
@@ -301,7 +299,7 @@ function ThreadMessageContent({ threadMsg }: Readonly<{ threadMsg: EmailMessage 
                 {isHtml ? (
                   <IsolatedHtmlContent html={quoted} linkProtection={{ messageId: threadMsg.id }} />
                 ) : (
-                  <div className="whitespace-pre-wrap">{quoted}</div>
+                  <div className="whitespace-pre-wrap wrap-anywhere">{quoted}</div>
                 )}
               </div>
             )}
@@ -643,7 +641,7 @@ function DraftReplyCard({ draft, className, deleteButtonClassName, onOpen, onDel
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-xs text-muted-foreground">{format(new Date(draft.updatedAt), 'MMM d, h:mm a')}</span>
+          <span className="text-xs text-muted-foreground">{formatLocalized(new Date(draft.updatedAt), 'MMM d, p')}</span>
           <Button
             variant="ghost"
             onClick={(e) => {
@@ -703,12 +701,11 @@ function initialExpandedIds(thread: EmailMessage[], clickedId: string): Set<stri
 function MessageDate({ date }: Readonly<{ date: Date | undefined }>) {
   const value = date ?? new Date(0);
   // The time in the UI language's own clock, as the message list shows it.
-  let pattern = 'd MMM yyyy, p';
-  if (isToday(value)) pattern = 'p';
-  else if (isThisYear(value)) pattern = 'd MMM, p';
+  let label = formatLocalized(value, 'p');
+  if (!isToday(value)) label = `${isThisYear(value) ? formatShortDateNow(value) : formatMediumDateNow(value)}, ${label}`;
   return (
     <span className="mr-1 whitespace-nowrap text-[12px] text-muted-foreground" title={formatLocalized(value, 'PPpp')}>
-      {formatLocalized(value, pattern)}
+      {label}
     </span>
   );
 }
@@ -852,12 +849,12 @@ function MessageBodyContent({ messageId, mainContent, isHtml, bodyHtml, bodyText
     return isHtml ? (
       <IsolatedHtmlContent html={mainContent} linkProtection={{ messageId }} />
     ) : (
-      <div className="whitespace-pre-wrap">{mainContent}</div>
+      <div className="whitespace-pre-wrap wrap-anywhere">{mainContent}</div>
     );
   }
   if (bodyHtml) return <IsolatedHtmlContent html={bodyHtml} linkProtection={{ messageId }} />;
-  if (bodyText) return <div className="whitespace-pre-wrap">{bodyText}</div>;
-  return <div className="text-gray-400 italic">{t.mail.messageDetail.noContent}</div>;
+  if (bodyText) return <div className="whitespace-pre-wrap wrap-anywhere">{bodyText}</div>;
+  return <div className="text-muted-foreground italic">{t.mail.messageDetail.noContent}</div>;
 }
 
 function QuotedContent({ messageId, quotedContent, isHtml, showQuoted, onToggle }: Readonly<{
@@ -884,7 +881,7 @@ function QuotedContent({ messageId, quotedContent, isHtml, showQuoted, onToggle 
           {isHtml ? (
             <IsolatedHtmlContent html={quotedContent} linkProtection={{ messageId }} />
           ) : (
-            <div className="whitespace-pre-wrap">{quotedContent}</div>
+            <div className="whitespace-pre-wrap wrap-anywhere">{quotedContent}</div>
           )}
         </div>
       )}
@@ -910,7 +907,7 @@ function AttachmentsSection({ hasLoadedAttachments, otherAttachments }: Readonly
           </div>
         )
       ) : (
-        <div className="text-sm text-gray-400">{t.mail.messageDetail.loadingAttachments}</div>
+        <div className="text-sm text-muted-foreground">{t.mail.messageDetail.loadingAttachments}</div>
       )}
     </div>
   );
@@ -1046,41 +1043,6 @@ function ThreadMessageCard({
   );
 }
 
-/**
- * The forwarded message's own files, shown in the forward box so the sender
- * sees what goes along and can leave some out.
- */
-function ForwardedAttachmentChips({ attachments, onRemove }: Readonly<{
-  attachments: { id: string; fileName: string }[];
-  onRemove: (id: string) => void;
-}>) {
-  const { t } = useI18n();
-  return (
-    <div className="flex flex-wrap gap-1.5 px-3 pb-2">
-      {attachments.map((att) => (
-        <div
-          key={att.id}
-          className="flex items-center gap-1 rounded-md border border-border bg-muted px-2 py-1 text-xs max-w-[180px]"
-        >
-          <Paperclip className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
-          <span className="truncate">{att.fileName}</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-4 w-4 p-0 hover:bg-muted-foreground/20"
-            onClick={() => onRemove(att.id)}
-            title={t.mail.messageDetail.removeAttachment}
-            aria-label={t.mail.messageDetail.removeAttachment}
-          >
-            <X className="h-3 w-3" />
-          </Button>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function InlineAiBar({
   isAgentInline,
   inputRef,
@@ -1193,6 +1155,41 @@ interface MessageDetailProps {
 }
 
 /** The reply box's signature mode, and the session that re-arms it for each mail it opens for. */
+const BLANK_DRAFT: DraftFields = { subject: '', to: [], cc: [], bcc: [], body: '', htmlBody: '' };
+
+type ReplyMode = 'reply' | 'replyAll' | 'forward';
+
+function replyModeOf(isForwarding: boolean, isReplyingAll: boolean): ReplyMode {
+  if (isForwarding) return 'forward';
+  return isReplyingAll ? 'replyAll' : 'reply';
+}
+
+/** What the reply box forwards; nothing when it answers. */
+function forwardIn(mode: ReplyMode, original: ForwardedOriginal): ForwardedOriginal | null {
+  return mode === 'forward' ? original : null;
+}
+
+const MAIL_ACTION_MODES: Record<MailAction, ReplyMode> = {
+  reply: 'reply',
+  replyAll: 'replyAll',
+  forward: 'forward',
+  forwardAttachment: 'forward',
+};
+
+/** The reply box, for what runs outside a render. */
+interface ReplyBoxHandle {
+  report: () => void;
+  open: (target: EmailMessage, mode: ReplyMode, asAttachment?: boolean) => void;
+  /** Keeps what is written to another message as a draft; resolves to whether the box can be used. */
+  keep: (targetId: string) => Promise<boolean>;
+}
+
+/** "Re: " or "Fwd: " in front of a subject that doesn't have it yet. */
+function withSubjectPrefix(subject: string, forwarding: boolean): string {
+  if (forwarding) return /^fwd?:/i.test(subject) ? subject : `Fwd: ${subject}`; // i18n-ignore: reply and forward prefixes are mail convention
+  return /^re:/i.test(subject) ? subject : `Re: ${subject}`; // i18n-ignore: reply and forward prefixes are mail convention
+}
+
 function inlineSignature(isReplying: boolean, isForwarding: boolean, round: number, messageId: string | null) {
   let mode: SignatureMode | null = null;
   if (isForwarding) mode = 'forward';
@@ -1234,6 +1231,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const trashThreadMutation = useTrashThread();
   const markThreadAsSpamMutation = useMarkThreadAsSpam();
   const blockSenderMutation = useBlockSender();
+  const reportPhishingMutation = useReportPhishing();
   const deleteDraftMutation = useDeleteMailDraft();
   const generateAutoDraftMutation = useGenerateAutoDraft();
   const generateAIReplyMutation = useGenerateAIReply();
@@ -1249,8 +1247,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const [excludedForwardAttachmentIds, setExcludedForwardAttachmentIds] = useState<string[]>([]);
   const [replyToMessageId, setReplyToMessageId] = useState<string | null>(null);
   const [composeData, setComposeData] = useState({ to: '', subject: '', body: '' });
-  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const [attachedFiles, setAttachedFiles] = useState<ComposeFile[]>([]);
   const editorRef = useRef<HTMLDivElement>(null);
+  const replyBoxRef = useRef<ReplyBoxHandle | null>(null);
   // Counts reply boxes opened, so reopening one on the same message gets its signature again.
   const [composeRound, setComposeRound] = useState(0);
   const inline = inlineSignature(isReplying, isForwarding, composeRound, replyToMessageId);
@@ -1353,22 +1352,27 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     void fetchLabels();
   }, [accountId]);
 
+  // What the newest card's buttons and menu act on: the message that card shows,
+  // which is not always the one that was opened. A reply sent a moment ago has
+  // no server id yet; the newest stored message stands in for it.
+  const cardMessage = useMemo(() => newestStoredMessage([message, ...thread]) ?? message, [message, thread]);
+
   // Star and pin are server state: the STARRED / PINNED system labels (the
   // star also has its `isStarred` column). The override only bridges the
   // moment between the click and the refetch.
-  const serverStarred = isFlagged(message.isStarred, message.labels, 'STARRED');
+  const serverStarred = isFlagged(cardMessage.isStarred, cardMessage.labels, 'STARRED');
   const serverPinned = [message, ...thread].some((m) => hasLabel(m.labels, 'PINNED'));
   const [starOverride, setStarOverride] = useState<boolean | null>(null);
   const [pinOverride, setPinOverride] = useState<boolean | null>(null);
-  useEffect(() => setStarOverride(null), [message.id, serverStarred]);
+  useEffect(() => setStarOverride(null), [cardMessage.id, serverStarred]);
   useEffect(() => setPinOverride(null), [message.id, serverPinned]);
   const isStarred = starOverride ?? serverStarred;
   const isPinned = pinOverride ?? serverPinned;
 
   // Important works like the star: the IMPORTANT label plus the `isImportant` column.
-  const serverImportant = isFlagged(message.isImportant, message.labels, 'IMPORTANT');
+  const serverImportant = isFlagged(cardMessage.isImportant, cardMessage.labels, 'IMPORTANT');
   const [importantOverride, setImportantOverride] = useState<boolean | null>(null);
-  useEffect(() => setImportantOverride(null), [message.id, serverImportant]);
+  useEffect(() => setImportantOverride(null), [cardMessage.id, serverImportant]);
   const isImportant = importantOverride ?? serverImportant;
   const actionLabels = messageActionLabels(t.mail.messageDetail, { isStarred, isPinned, isImportant, inThread: Boolean(threadId) });
 
@@ -1442,9 +1446,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const { data: groupsData } = useMailGroups();
   const sendAsGroups = sendAsGroupsFor(groupsData?.data, accountId);
   const [fromChoice, setFromChoice] = useState<string | null | undefined>(undefined);
-  const answeredMessage = isForwarding
-    ? message
-    : resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
+  // The message the open box belongs to: what a reply answers, a forward sends on.
+  const answeredMessage = resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
   const composeFromAddress =
     fromChoice === undefined ? (groupToPreselect(groupsData?.data, accountId, [answeredMessage])?.email ?? null) : fromChoice;
   // Only a group this mailbox may really send as goes on the request.
@@ -1459,15 +1462,6 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     !!newestMessage?.hasAttachments,
   );
   const attachments = attachmentsData?.data || [];
-
-  // The files of the message being forwarded; they go along unless removed.
-  const { data: forwardAttachmentsData } = useMailAttachments(
-    message.id,
-    isForwarding && !!message.hasAttachments,
-  );
-  const forwardedAttachments = (forwardAttachmentsData?.data ?? []).filter(
-    (att) => !att.isInline && isAttachmentForwardable(att) && !excludedForwardAttachmentIds.includes(att.id),
-  );
 
   // Calendar invites (.ics) get a dedicated "Add to Weld Calendar" card; the
   // remaining attachments render as the usual download chips.
@@ -1492,37 +1486,6 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   })();
   const otherAttachments = attachments.filter((att) => !isIcsAttachment(att));
 
-  // Listen for context-menu reply/forward actions
-  useEffect(() => {
-    const handleMailAction = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.messageId && detail.messageId !== message.id && detail.messageId !== newestMessage.id) return;
-      const action = detail?.action;
-      if (action === 'reply' || action === 'replyAll') {
-        const allRecipients = action === 'replyAll';
-        setIsReplying(true);
-        setIsReplyingAll(allRecipients);
-        setIsForwarding(false);
-        setReplyToMessageId(newestMessage.id);
-        const to = recipientsForReplyTo(allThreadMessages, newestMessage, newestMessage, {
-          all: allRecipients,
-          selfEmail: accountEmail,
-        }).join(', ');
-        setComposeData({ to, subject: `Re: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
-      } else if (action === 'forward' || action === 'forwardAttachment') {
-        setIsForwarding(true);
-        setForwardAsAttachment(action === 'forwardAttachment');
-        setExcludedForwardAttachmentIds([]);
-        setIsReplying(false);
-        setIsReplyingAll(false);
-        setReplyToMessageId(newestMessage.id);
-        setComposeData({ to: '', subject: `Fwd: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
-      }
-    };
-    window.addEventListener('mail:action', handleMailAction);
-    return () => window.removeEventListener('mail:action', handleMailAction);
-  }, [message.id, message.subject, newestMessage, accountEmail, allThreadMessages]);
-
   const { main: mainContent, quoted: quotedContent } = parseMainContent(newestMessage.bodyHtml, newestMessage.bodyText);
   const isHtml = !!newestMessage.bodyHtml;
   const [showQuoted, setShowQuoted] = useState(false);
@@ -1540,7 +1503,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     });
   };
 
-  const addOptimisticMessage = (body: string, to: string, html?: string) => {
+  const addOptimisticMessage = (body: string, to: string[], html?: string) => {
     const optimisticMsg: EmailMessage = {
       id: `${OPTIMISTIC_ID_PREFIX}${Date.now()}`,
       messageId: '',
@@ -1550,7 +1513,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       // same name and avatar.
       from: optimisticReplyFrom(replyFrom, newestMessage.to?.[0]),
       fromEmail: replyFrom?.email || addressToEmail(newestMessage.to?.[0]),
-      to: [to],
+      to,
       cc: [],
       bcc: [],
       bodyText: body,
@@ -1580,16 +1543,18 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // The reply box's To row shows the addresses as chips (like compose); what
   // is still typed is kept apart and added when forwarding.
   const [replyToInput, setReplyToInput] = useState('');
-  const splitRecipients = (value: string) => value.split(/[,;]/).map((e) => e.trim()).filter((e) => e.length > 0);
-  const replyToList = useMemo(() => splitRecipients(composeData.to), [composeData.to]);
+  const [followUpDays, setFollowUpDays] = useState<number | null>(null);
+  const followUpAfterSend = useFollowUpAfterSend();
+  const replyToList = useMemo(() => parseRecipientList(composeData.to), [composeData.to]);
   const setReplyToList: React.Dispatch<React.SetStateAction<string[]>> = (action) =>
     setComposeData((prev) => {
-      const next = typeof action === 'function' ? action(splitRecipients(prev.to)) : action;
-      return { ...prev, to: next.join(', ') };
+      const next = typeof action === 'function' ? action(parseRecipientList(prev.to)) : action;
+      return { ...prev, to: joinRecipientList(next) };
     });
 
   const resetCompose = () => {
     setReplyToInput('');
+    setFollowUpDays(null);
     setIsReplying(false);
     setIsReplyingAll(false);
     setIsForwarding(false);
@@ -1600,7 +1565,96 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setFromChoice(undefined);
     setAttachedFiles([]);
     setComposeRound((round) => round + 1);
+    replyDraftStartedRef.current = false;
     if (editorRef.current) editorRef.current.innerHTML = '';
+  };
+
+  // The reply box saves a draft like a new mail does, from the first thing
+  // written in it. Just opening the box makes no draft.
+  const replyDraft = useDraftAutosave({ accountId, takesHandoff: false });
+  const replyDraftStartedRef = useRef(false);
+  const [replyHasContent, setReplyHasContent] = useState(false);
+  const isKeepingReplyRef = useRef(false);
+  const isReplyBoxOpen = (isReplying || isForwarding) && replyToMessageId !== null;
+  const replyMode = replyModeOf(isForwarding, isReplyingAll);
+  const composeForward = forwardIn(replyMode, {
+    messageId: answeredMessage.id,
+    asAttachment: forwardAsAttachment,
+    excludedAttachmentIds: excludedForwardAttachmentIds,
+  });
+  // The draft of the open box is the box itself, so it has no card next to it.
+  const draftReplies = drafts.filter((d) => !isReplyBoxOpen || d.id !== replyDraft.draftId);
+
+  const replyDraftFields = (): DraftFields => {
+    const html = editorRef.current?.innerHTML || '';
+    return {
+      subject: composeData.subject || message.subject,
+      to: withPendingInput(parseRecipientList(composeData.to), replyToInput),
+      cc: [],
+      bcc: [],
+      ...buildComposeBodies(html),
+      inReplyTo: answeredMessage.messageId || undefined,
+      fromAddress: sendAsAddress ?? null,
+      attachments: attachedFiles,
+      forward: composeForward,
+      contentText: userWrittenText(html),
+    };
+  };
+
+  // Reports the box to the autosave. Resolves to whether it holds something to
+  // keep: text, files, or the people a forward goes to (a reply's are filled in).
+  const reportReplyDraft = (): boolean => {
+    if (!isReplyBoxOpen) {
+      setReplyHasContent(false);
+      return false;
+    }
+    const fields = replyDraftFields();
+    const hasContent = Boolean(
+      fields.contentText?.trim() || attachedFiles.length > 0 || (isForwarding && fields.to.length > 0),
+    );
+    setReplyHasContent(hasContent);
+    if (!hasContent && !replyDraftStartedRef.current) return false;
+    if (!replyDraftStartedRef.current) {
+      replyDraftStartedRef.current = true;
+      replyDraft.schedule(BLANK_DRAFT);
+    }
+    // Emptied again before a draft was made: there is nothing to save.
+    replyDraft.schedule(hasContent || replyDraft.draftId ? fields : BLANK_DRAFT);
+    return hasContent;
+  };
+
+  /** The mail is out: the draft it was written in must leave Drafts. */
+  const finishReplyDraft = async () => {
+    await replyDraft.discard();
+    replyDraft.restart();
+  };
+
+  // Closes the box with what is in it kept as a draft. Resolves to false, with
+  // the box still open, when that failed.
+  const keepReplyAsDraft = async (): Promise<boolean> => {
+    if (!isReplyBoxOpen) return true;
+    if (isKeepingReplyRef.current) return false;
+    isKeepingReplyRef.current = true;
+    try {
+      if (reportReplyDraft()) {
+        if (!(await replyDraft.saveAndRestart(replyDraftFields()))) {
+          toast.error(t.mail.composePage.failedToSaveDraft);
+          return false;
+        }
+        toast.success(t.mail.composePage.draftSaved);
+      } else {
+        // Emptied by hand: a draft made earlier goes with it.
+        if ((await replyDraft.discard()) === 'failed') {
+          toast.error(t.mail.compose.failedToDiscardDraft);
+          return false;
+        }
+        replyDraft.restart();
+      }
+      cancelCompose();
+      return true;
+    } finally {
+      isKeepingReplyRef.current = false;
+    }
   };
 
   const uploadAttachedFiles = async (textContent: string, htmlContent: string) => {
@@ -1621,14 +1675,19 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const handleSendReply = async () => {
     if (isSending) return;
     const editorHtml = editorRef.current?.innerHTML || '';
-    if (!userWrittenText(editorHtml)) {
+    if (!userWrittenText(editorHtml) && attachedFiles.length === 0) {
       toast.error(t.mail.composePage.enterMessage);
       return;
     }
     // The text part keeps line breaks (between the reply and its signature too).
     // Both parts carry the quoted original, like any other mail client's reply;
     // the signature goes under the quote when it is set up to.
-    const replyTarget = resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
+    const replyTarget = answeredMessage;
+    const shownRecipients = withPendingInput(parseRecipientList(composeData.to), replyToInput);
+    if (shownRecipients.length === 0) {
+      toast.error(t.mail.composePage.atLeastOneRecipient);
+      return;
+    }
     const { body: textContent, htmlBody: htmlContent } = quoteWithSignature(
       editorHtml,
       signaturePositionIn(editorHtml, replySignatures),
@@ -1649,18 +1708,21 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     try {
       const attachments = await uploadAttachedFiles(textContent, htmlContent);
       if (attachments === null) return;
-      // Reply to the message the user picked: the server derives recipients
-      // and threading headers from it, so it must be the one the To field showed.
+      // Reply to the message the user picked: the server derives the threading
+      // headers from it, and the recipients too unless the user changed them.
       const result = await mailApi.messages.reply(accountId, replyTarget.id, {
         body: textContent,
         htmlBody: htmlContent,
         replyAll: isReplyingAll,
+        ...changedReplyRecipients(replyTarget, shownRecipients, { all: isReplyingAll, selfEmail: accountEmail }),
         fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
       });
       if (result.success) {
         toast.success(t.mail.messageDetail.replySent);
-        addOptimisticMessage(textContent, composeData.to, htmlContent);
+        void followUpAfterSend(result.data?.messageId, followUpDays);
+        addOptimisticMessage(textContent, shownRecipients, htmlContent);
+        await finishReplyDraft();
         resetCompose();
       } else {
         notifySendError(result, t.mail.messageDetail.failedToSendReply);
@@ -1674,7 +1736,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
 
   const handleSendForward = async () => {
     if (isSending) return;
-    const toAddresses = withPendingInput(splitRecipients(composeData.to), replyToInput);
+    const toAddresses = withPendingInput(parseRecipientList(composeData.to), replyToInput);
     if (toAddresses.length === 0) {
       toast.error(t.mail.composePage.atLeastOneRecipient);
       return;
@@ -1685,22 +1747,19 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     try {
       const attachments = await uploadAttachedFiles(textContent, htmlContent);
       if (attachments === null) return;
-      const result = await mailApi.messages.forward(accountId, message.id, {
+      const result = await mailApi.messages.forward(accountId, answeredMessage.id, {
         to: toAddresses,
         body: textContent || undefined,
         htmlBody: htmlContent || undefined,
         fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
-        excludeAttachmentIds:
-          excludedForwardAttachmentIds.length > 0 ? excludedForwardAttachmentIds : undefined,
-        asAttachment: forwardAsAttachment || undefined,
-        // The quoted "Date:" line is written in the sender's own time.
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        locale: navigator.language,
+        ...(composeForward ? forwardRequest(composeForward) : {}),
       });
       if (result.success) {
         toast.success(t.mail.messageDetail.emailForwarded);
-        addOptimisticMessage(textContent || `Forwarded: ${message.subject}`, composeData.to, htmlContent || undefined);
+        void followUpAfterSend(result.data?.messageId, followUpDays);
+        addOptimisticMessage(textContent || `Forwarded: ${answeredMessage.subject}`, toAddresses, htmlContent || undefined);
+        await finishReplyDraft();
         resetCompose();
       } else {
         notifySendError(result, t.mail.messageDetail.failedToForwardEmail);
@@ -1734,7 +1793,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     const next = !isStarred;
     setStarOverride(next);
     toggleStarMutation.mutate(
-      { id: message.id, isStarred: next },
+      { id: cardMessage.id, isStarred: next },
       {
         onSuccess: () =>
           toast.success(next ? t.mail.messageDetail.starAdded : t.mail.messageDetail.starRemoved),
@@ -1904,8 +1963,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     await handleMarkAsSpam();
   };
 
-  // The opened message's sender: the one the user is looking at when they block.
-  const senderEmail = (message.fromEmail || addressToEmail(message.from)).trim().toLowerCase();
+  // The sender the newest card shows: the one the user is looking at when they
+  // block or filter. Our own address (or a group we send as) is never offered.
+  const senderEmail = (newestMessage.fromEmail || addressToEmail(newestMessage.from)).trim().toLowerCase();
+  const isOwnMessage = [accountEmail, ...sendAsGroups.map((group) => group.email)].some(
+    (email) => email?.trim().toLowerCase() === senderEmail,
+  );
 
   /** Move a message that has no thread to Spam. False when the move failed. */
   const moveLoneMessageToSpam = async (): Promise<boolean> => {
@@ -1920,6 +1983,23 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const handleFilterLikeThis = () => {
     writeRulePrefill({ accountId, from: senderEmail });
     router.push(MAIL_RULES_SETTINGS_HREF);
+  };
+
+  const handleReportPhishing = () => {
+    reportPhishingMutation.mutate(cardMessage.id, {
+      onSuccess: ({ blockedSender }) => {
+        toast.success(
+          blockedSender
+            ? t.mail.messageDetail.phishingReported.replace('{email}', blockedSender)
+            : t.mail.messageDetail.phishingReportedForged,
+        );
+        window.dispatchEvent(new Event('mail:refresh'));
+        handleBackToList();
+      },
+      onError: () => {
+        toast.error(t.mail.messageDetail.failedToReportPhishing);
+      },
+    });
   };
 
   const handleBlockSender = () => {
@@ -1943,10 +2023,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   };
 
   const handleMarkAsRead = async (isRead: boolean) => {
-    const result = await mailApi.messages.update(accountId, message.id, { isRead });
+    const result = await mailApi.messages.update(accountId, cardMessage.id, { isRead });
     if (result.success) {
       toast.success(isRead ? t.mail.messageDetail.markedAsRead : t.mail.messageDetail.markedAsUnread);
       refreshSidebarBadges(queryClient);
+    } else {
+      toast.error(isRead ? t.mail.messageDetail.failedToMarkAsRead : t.mail.messageDetail.failedToMarkAsUnread);
     }
   };
 
@@ -1954,7 +2036,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     const next = !isImportant;
     setImportantOverride(next);
     toggleImportantMutation.mutate(
-      { id: message.id, isImportant: next },
+      { id: cardMessage.id, isImportant: next },
       {
         onSuccess: () =>
           toast.success(next ? t.mail.messageDetail.markedAsImportant : t.mail.messageDetail.markedAsNotImportant),
@@ -1996,6 +2078,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // Starring and marking important through the label picker must show in the
   // header star and the menu at once, like their own buttons do.
   const bridgeFlagLabel = (labelName: string, on: boolean) => {
+    if (cardMessage.id !== message.id) return;
     if (hasLabel([labelName], 'STARRED')) setStarOverride(on);
     else if (hasLabel([labelName], 'IMPORTANT')) setImportantOverride(on);
   };
@@ -2048,17 +2131,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   };
 
   const cancelCompose = () => {
-    setIsReplying(false);
-    setIsReplyingAll(false);
-    setIsForwarding(false);
-    setReplyToMessageId(null);
-    setComposeData({ to: '', subject: '', body: '' });
-    setFromChoice(undefined);
-    setAttachedFiles([]);
+    resetCompose();
     setIsAutoDraft(false);
     setInlineAiPrompt('');
-    setComposeRound((round) => round + 1);
-    if (editorRef.current) editorRef.current.innerHTML = '';
   };
 
   const closeInlineAi = () => {
@@ -2084,6 +2159,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         const editor = editorRef.current;
         if (result.success && result.body && editor) {
           replaceBodyKeepingSignature(editor, formatAiBody(result.body));
+          replyBoxRef.current?.report();
           setIsAgentInline(false);
           toast.success(getSuccessMessage(editor));
         } else {
@@ -2109,46 +2185,45 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     t.mail.messageDetail.failedToGenerateContent,
   );
 
-  const minimizeComposeToPanel = () => {
-    const htmlContent = editorRef.current?.innerHTML || '';
-    const textContent = editorRef.current?.textContent || '';
-    composeContext?.openCompose({
-      to: composeData.to,
+  // What the reply box hands to the floating panel or the full-page compose. The
+  // draft it already made goes along, so there is never a second one.
+  const handOverReply = () => {
+    reportReplyDraft();
+    if (replyDraftStartedRef.current) replyDraft.handOff();
+    return {
+      to: joinRecipientList(withPendingInput(parseRecipientList(composeData.to), replyToInput)),
+      cc: '',
+      bcc: '',
       subject: composeData.subject || message.subject,
-      body: htmlContent || textContent,
+      body: editorRef.current?.innerHTML || '',
       inReplyTo: isReplying ? getReplyToRfcMessageId() : undefined,
+      forward: composeForward,
       accountId,
       fromAddress: sendAsAddress ?? null,
       attachedFiles,
-    }, currentMailHref());
+      scheduledTime: null,
+      followUpDays,
+      onSent: undefined,
+    };
+  };
+
+  const minimizeComposeToPanel = () => {
+    if (!composeContext) return;
+    composeContext.openCompose(handOverReply(), currentMailHref());
     cancelCompose();
   };
 
   const expandComposeToFullScreen = () => {
-    const htmlContent = editorRef.current?.innerHTML || '';
-    const textContent = editorRef.current?.textContent || '';
-    const rfcMessageId = isReplying ? getReplyToRfcMessageId() : undefined;
-    if (composeContext) {
-      composeContext.setPreviousUrl(currentMailHref());
-      composeContext.updateComposeData({
-        to: composeData.to,
-        subject: composeData.subject || message.subject,
-        body: htmlContent || textContent,
-        inReplyTo: rfcMessageId,
-        fromAddress: sendAsAddress ?? null,
-        attachedFiles,
-      });
-    }
+    if (!composeContext) return;
+    const data = handOverReply();
+    composeContext.setPreviousUrl(currentMailHref());
+    composeContext.updateComposeData(data);
     cancelCompose();
     // Pass inReplyTo and returnUrl via URL params for reliability
     const params = new URLSearchParams();
-    if (rfcMessageId) {
-      params.set('inReplyTo', rfcMessageId);
-    }
+    if (data.inReplyTo) params.set('inReplyTo', data.inReplyTo);
     params.set('returnUrl', currentMailHref());
-    const qs = params.toString();
-    const query = qs ? `?${qs}` : '';
-    router.push(`/weldmail/${accountId}/${folder}/compose${query}`);
+    router.push(`/weldmail/${accountId}/${folder}/compose?${params.toString()}`);
   };
 
   // AI island in the reply box: a draft of the reply (or forward note) with the
@@ -2168,6 +2243,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         return false;
       }
       replaceBodyKeepingSignature(editorRef.current, formatAiBody(body));
+      replyBoxRef.current?.report();
       return true;
     } catch (err) {
       if (!handleAiCreditsError(err)) toast.error(t.mail.floatingCompose.failedToGenerateContent);
@@ -2228,8 +2304,11 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           }
           onMinimize={minimizeComposeToPanel}
           onExpand={expandComposeToFullScreen}
-          onClose={cancelCompose}
-          closeTitle={t.mail.compose.discard}
+          // Closing keeps what was written as a draft, like a new mail.
+          onClose={() => void keepReplyAsDraft()}
+          closeTitle={replyHasContent ? t.mail.composePage.saveAndCloseDraft : undefined}
+          onDiscard={handleDiscardReply}
+          discardNeedsConfirm={replyHasContent}
           // A reply has no From row, unless this mailbox may answer as a group.
           showFromRow={sendAsGroups.length > 0}
           showSubjectRow={false}
@@ -2250,32 +2329,26 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           subject={composeData.subject}
           onSubjectChange={(subject) => setComposeData((prev) => ({ ...prev, subject }))}
           editorRef={editorRef}
-          onBodyInput={() => undefined}
+          onBodyInput={() => void reportReplyDraft()}
           onBodyBlur={() => undefined}
           signatureMode={null}
           attachedFiles={attachedFiles}
           onAttachedFilesChange={setAttachedFiles}
           scheduledTime={null}
           onScheduledTimeChange={() => undefined}
+          followUpDays={followUpDays}
+          onFollowUpDaysChange={setFollowUpDays}
           isReply={!isForwarding}
           onAiGenerate={handleReplyAiGenerate}
           onSend={() => void onSend()}
           isSending={isSending}
           bodyExtras={
-            <>
-              {isForwarding && forwardAsAttachment && (
-                <div className="flex items-center gap-1.5 px-4 pt-2 text-xs text-muted-foreground">
-                  <Paperclip className="h-3 w-3 flex-shrink-0" />
-                  <span className="truncate">{t.mail.messageDetail.forwardedAsAttachmentNote}</span>
-                </div>
-              )}
-              {isForwarding && !forwardAsAttachment && forwardedAttachments.length > 0 && (
-                <ForwardedAttachmentChips
-                  attachments={forwardedAttachments}
-                  onRemove={(id) => setExcludedForwardAttachmentIds((prev) => [...prev, id])}
-                />
-              )}
-            </>
+            composeForward && (
+              <ForwardedOriginalNote
+                forward={composeForward}
+                onExcludeAttachment={(id) => setExcludedForwardAttachmentIds((prev) => [...prev, id])}
+              />
+            )
           }
           footerOverride={
             isAutoDraft ? (
@@ -2289,7 +2362,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                 onEnter={handleEnterInlineAi}
                 onCreate={handleCreateInlineAi}
                 onEscape={closeInlineAi}
-                onCancel={isAgentInline ? closeInlineAi : cancelCompose}
+                onCancel={isAgentInline ? closeInlineAi : () => void keepReplyAsDraft()}
                 onInsert={insertInlineAi}
               />
             ) : undefined
@@ -2315,8 +2388,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   };
 
   const applyUserLabel = (labelName: string) => {
-    void mailApi.messages.update(accountId, message.id, {
-      labels: [...(message.labels || []), labelName],
+    void mailApi.messages.update(accountId, cardMessage.id, {
+      labels: [...(cardMessage.labels || []), labelName],
     }).then((result) => {
       if (result.success) {
         toast.success(t.mail.messageDetail.labelAddedNamed.replace('{label}', labelName));
@@ -2326,7 +2399,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     });
   };
 
-  const applyAutoDraft = (draft: { subject?: string; body?: string }) => {
+  const applyAutoDraft = async (draft: { subject?: string; body?: string }) => {
+    // Writing to another message in the meantime: that is kept as a draft first.
+    if (!(await (replyBoxRef.current?.keep(newestMessage.id) ?? true))) return;
     const wasAlreadyReplying = isReplying && replyToMessageId === newestMessage.id;
     setIsReplying(true);
     setIsReplyingAll(false);
@@ -2345,12 +2420,14 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     // If compose box was already open, update editor immediately
     if (wasAlreadyReplying && editorRef.current) {
       replaceBodyKeepingSignature(editorRef.current, formatAiBody(draft.body || ''));
+      replyBoxRef.current?.report();
       inlineAiInputRef.current?.focus();
     } else {
       // Wait for compose box to mount
       setTimeout(() => {
         if (editorRef.current) {
           replaceBodyKeepingSignature(editorRef.current, formatAiBody(draft.body || ''));
+          replyBoxRef.current?.report();
         }
         inlineAiInputRef.current?.focus();
       }, 150);
@@ -2365,7 +2442,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         accountId,
       });
       if (result.success && result.draft) {
-        applyAutoDraft(result.draft);
+        await applyAutoDraft(result.draft);
         toast.success(t.mail.messageDetail.draftUpdated);
       } else {
         toast.error(t.mail.messageDetail.failedToUpdateDraft);
@@ -2377,87 +2454,82 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     }
   };
 
-  const handleReplyToggle = () => {
-    const wasReplying = isReplying && !isReplyingAll && replyToMessageId === newestMessage.id;
-    setIsReplying(!wasReplying);
-    setIsReplyingAll(false);
-    setIsForwarding(false);
-    setReplyToMessageId(!wasReplying ? newestMessage.id : null);
-    if (!wasReplying) {
-      setComposeData({
-        to: replyRecipientsFor(newestMessage, false).join(', '),
-        subject: `Re: ${message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
-        body: '',
-      });
-    }
-  };
-
-  const handleReplyAllToggle = () => {
-    const wasReplyingAll = isReplying && isReplyingAll && replyToMessageId === newestMessage.id;
-    setIsReplying(!wasReplyingAll);
-    setIsReplyingAll(!wasReplyingAll);
-    setIsForwarding(false);
-    setReplyToMessageId(!wasReplyingAll ? newestMessage.id : null);
-    if (!wasReplyingAll) {
-      setComposeData({
-        to: replyRecipientsFor(newestMessage, true).join(', '),
-        subject: `Re: ${message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
-        body: '',
-      });
-    }
-  };
-
-  const handleForwardToggle = () => {
-    const wasForwarding = isForwarding && replyToMessageId === newestMessage.id;
-    setIsForwarding(!wasForwarding);
-    setForwardAsAttachment(false);
+  // Opens the box to answer a message. What was being written to another message
+  // is kept as a draft first; the same message is just answered another way.
+  const openReplyBox = async (target: EmailMessage, mode: ReplyMode, asAttachment = false) => {
+    if (replyToMessageId !== target.id && !(await keepReplyAsDraft())) return;
+    const forwarding = mode === 'forward';
+    const subject = target.subject || message.subject;
+    setIsReplying(!forwarding);
+    setIsReplyingAll(mode === 'replyAll');
+    setIsForwarding(forwarding);
+    setForwardAsAttachment(asAttachment);
     setExcludedForwardAttachmentIds([]);
-    setIsReplying(false);
-    setIsReplyingAll(false);
-    setReplyToMessageId(!wasForwarding ? newestMessage.id : null);
-    if (!wasForwarding) {
-      setComposeData({ to: '', subject: `Fwd: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
-    }
-  };
-
-  // The reply box's ↩▾ menu: answer the same message another way.
-  const switchComposeMode = (mode: 'reply' | 'replyAll' | 'forward') => {
-    const target = allThreadMessages.find((m) => m.id === replyToMessageId) ?? newestMessage;
-    if (mode !== 'forward') {
-      startThreadReply(target, mode === 'replyAll');
-      return;
-    }
-    setIsForwarding(true);
-    setForwardAsAttachment(false);
-    setExcludedForwardAttachmentIds([]);
-    setIsReplying(false);
-    setIsReplyingAll(false);
     setReplyToMessageId(target.id);
-    setComposeData({ to: '', subject: `Fwd: ${target.subject || message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
-  };
-
-  const startThreadReply = (threadMsg: EmailMessage, replyAll: boolean) => {
-    setIsReplying(true);
-    setIsReplyingAll(replyAll);
-    setIsForwarding(false);
-    setReplyToMessageId(threadMsg.id);
     setComposeData({
-      to: replyRecipientsFor(threadMsg, replyAll).join(', '),
-      subject: `Re: ${threadMsg.subject || message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
+      to: forwarding ? '' : replyRecipientsFor(target, mode === 'replyAll').join(', '),
+      subject: withSubjectPrefix(subject, forwarding),
       body: '',
     });
   };
+
+  // The buttons of the newest message: pressed again, they close the box.
+  const toggleReplyBox = (mode: ReplyMode) => {
+    const isOpen = isReplyBoxOpen && replyToMessageId === newestMessage.id && mode === replyMode;
+    if (isOpen) void keepReplyAsDraft();
+    else void openReplyBox(newestMessage, mode);
+  };
+
+  // The reply box's ↩▾ menu: answer the same message another way.
+  const switchComposeMode = (mode: ReplyMode) => {
+    void openReplyBox(allThreadMessages.find((m) => m.id === replyToMessageId) ?? newestMessage, mode);
+  };
+
+  // Deletes the reply and the draft saved from it.
+  const handleDiscardReply = async () => {
+    const result = await replyDraft.discard();
+    if (result === 'failed') {
+      toast.error(t.mail.compose.failedToDiscardDraft);
+      return;
+    }
+    replyDraft.restart();
+    if (result === 'deleted') toast.success(t.mail.compose.draftDiscarded);
+    cancelCompose();
+  };
+
+  // For what runs outside a render: listeners, and answers that arrive later.
+  useEffect(() => {
+    replyBoxRef.current = {
+      report: () => void reportReplyDraft(),
+      open: (target, mode, asAttachment) => void openReplyBox(target, mode, asAttachment),
+      keep: (targetId) => (replyToMessageId === targetId ? Promise.resolve(true) : keepReplyAsDraft()),
+    };
+  });
+  // Reply or Forward chosen in the list's right-click menu, maybe before this
+  // mail was on screen. After the effect above: it opens the box through the ref.
+  useEffect(() => {
+    const startRequestedAction = () => {
+      const action = takeMailAction([message.id, newestMessage.id]);
+      if (action) replyBoxRef.current?.open(newestMessage, MAIL_ACTION_MODES[action], action === 'forwardAttachment');
+    };
+    startRequestedAction();
+    window.addEventListener(MAIL_ACTION_EVENT, startRequestedAction);
+    return () => window.removeEventListener(MAIL_ACTION_EVENT, startRequestedAction);
+  }, [message.id, newestMessage]);
+  useEffect(() => {
+    replyBoxRef.current?.report();
+  }, [composeData, replyToInput, attachedFiles, isReplying, isForwarding, forwardAsAttachment, excludedForwardAttachmentIds, sendAsAddress]);
 
   return (
     <div className="h-full flex flex-col bg-white dark:bg-background overflow-hidden">
       {/* Top Header Bar with Subject and Actions */}
       <div className="flex items-center justify-between px-3 md:px-4 h-[53px] border-b border-gray-200 dark:border-border flex-shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          {/* Mobile back button */}
+          {/* Back button where the message takes the place of the list (MobileMailLayout) */}
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden p-1.5 -ml-1 hover:bg-gray-100 rounded-md transition-colors flex-shrink-0"
+            className="md:hidden md:@max-4xl/mail:inline-flex p-1.5 -ml-1 hover:bg-gray-100 rounded-md transition-colors flex-shrink-0"
             onClick={handleBackToList}
             aria-label={t.mail.messageDetail.backToList}
           >
@@ -2548,6 +2620,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         />
       )}
 
+      <FollowUpNotice accountId={accountId} threadId={threadId ?? message.id} />
+
       {/* Above the scroll area: the conversation opens on the clicked message, not on its top. */}
       <ThreadSummary messages={storedMessages} account={sendingAccount} />
 
@@ -2569,13 +2643,13 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                   onToggle={() => toggleThreadExpanded(threadMsg.id)}
                   onToggleStar={() => toggleThreadStar(threadMsg)}
                   onOpenContact={(email, name) => customerPanel?.openPanel(email, name)}
-                  onReply={() => startThreadReply(threadMsg, false)}
-                  onReplyAll={() => startThreadReply(threadMsg, true)}
+                  onReply={() => void openReplyBox(threadMsg, 'reply')}
+                  onReplyAll={() => void openReplyBox(threadMsg, 'replyAll')}
                 />
                 {/* Reply/Forward compose for this earlier message, right under it */}
                 {(isReplying || isForwarding) && replyToMessageId === threadMsg.id && renderComposeBox()}
                 {/* Draft replies to this earlier message */}
-                {drafts.filter(d => d.inReplyTo === threadMsg.messageId).map((draft) => (
+                {draftReplies.filter(d => d.inReplyTo === threadMsg.messageId).map((draft) => (
                   <DraftReplyCard
                     key={draft.id}
                     draft={draft}
@@ -2633,7 +2707,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
               <Button variant="ghost" size="icon" type="button" onClick={handleToggleStar} aria-label={actionLabels.star} title={actionLabels.star} className="size-7 text-muted-foreground">
                 <Star className={cn('size-4', isStarred && 'text-yellow-500 fill-yellow-500')} />
               </Button>
-              <Button variant="ghost" size="icon" type="button" onClick={handleReplyToggle} aria-label={t.mail.compose.reply} title={t.mail.compose.reply} className="size-7 text-muted-foreground">
+              <Button variant="ghost" size="icon" type="button" onClick={() => toggleReplyBox('reply')} aria-label={t.mail.compose.reply} title={t.mail.compose.reply} className="size-7 text-muted-foreground">
                 <Reply className="size-4" />
               </Button>
               <DropdownMenu>
@@ -2661,7 +2735,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                     {actionLabels.important}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => { copyText(message.id || '', () => toast.success(t.mail.messageDetail.messageIdCopied)); }}>
+                  <DropdownMenuItem onClick={() => { copyText(cardMessage.id || '', () => toast.success(t.mail.messageDetail.messageIdCopied)); }}>
                     <Copy className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.copyMessageId}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => {
@@ -2681,7 +2755,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                     downloads are unaffected; they go through
                     `/api/mail-attachments/:id/download` (see AttachmentsSection).
                   */}
-                  <DropdownMenuItem onClick={handleFilterLikeThis} disabled={!senderEmail}>
+                  <DropdownMenuItem onClick={handleFilterLikeThis} disabled={!senderEmail || isOwnMessage}>
                     <ListFilter className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.filterMessagesLikeThis}
                   </DropdownMenuItem>
                   <DropdownMenuSub>
@@ -2697,10 +2771,13 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                             key={l.id}
                             onClick={() => applyUserLabel(l.name)}
                           >
-                            {l.color && (
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: l.color }} />
-                            )}
-                            {l.name}
+                            {/* The dot the menu on the left gives this label, its own color or not. */}
+                            <span
+                              aria-hidden="true"
+                              className="mr-1 size-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: getLabelColor(l.name, { color: l.color ?? undefined }) }}
+                            />
+                            <span className="truncate">{l.name}</span>
                           </DropdownMenuItem>
                         ))
                       )}
@@ -2725,7 +2802,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                       <MailX className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.reportSpamAndUnsubscribe}
                     </DropdownMenuItem>
                   )}
-                  {senderEmail && (
+                  {!isOwnMessage && (
+                    <DropdownMenuItem onClick={handleReportPhishing} disabled={reportPhishingMutation.isPending}>
+                      <ShieldAlert className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.reportPhishing}
+                    </DropdownMenuItem>
+                  )}
+                  {senderEmail && !isOwnMessage && (
                     <DropdownMenuItem onClick={handleBlockSender} disabled={blockSenderMutation.isPending}>
                       <Ban className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.blockSender}
                     </DropdownMenuItem>
@@ -2793,7 +2875,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
             data-floating={actionBarFloating}
             className="sticky -bottom-px z-10 border-t border-transparent data-[floating=true]:border-border bg-white dark:bg-background px-3 md:px-4 py-3"
           >
-          <div className="flex items-center justify-start gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-2">
             {isFeatureAvailable('mail-ai') && (
               <Button
                 variant="ghost"
@@ -2807,7 +2889,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
             )}
             <Button
               variant="ghost"
-              onClick={handleReplyToggle}
+              onClick={() => toggleReplyBox('reply')}
               className="flex-1 md:flex-initial px-3 py-2 md:py-1.5 border border-gray-200 dark:border-border text-gray-600 dark:text-muted-foreground rounded-lg hover:bg-gray-50 dark:hover:bg-secondary transition-colors flex items-center justify-center gap-2"
             >
               <Reply className="h-4 w-4" />
@@ -2816,7 +2898,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
             {canReplyAll && (
               <Button
                 variant="ghost"
-                onClick={handleReplyAllToggle}
+                onClick={() => toggleReplyBox('replyAll')}
                 className="flex-1 md:flex-initial px-3 py-2 md:py-1.5 border border-gray-200 dark:border-border text-gray-600 dark:text-muted-foreground rounded-lg hover:bg-gray-50 dark:hover:bg-secondary transition-colors flex items-center justify-center gap-2"
               >
                 <ReplyAll className="h-4 w-4" />
@@ -2825,7 +2907,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
             )}
             <Button
               variant="ghost"
-              onClick={handleForwardToggle}
+              onClick={() => toggleReplyBox('forward')}
               className="flex-1 md:flex-initial px-3 py-2 md:py-1.5 border border-gray-200 dark:border-border text-gray-600 dark:text-muted-foreground rounded-lg hover:bg-gray-50 dark:hover:bg-secondary transition-colors flex items-center justify-center gap-2"
             >
               <Forward className="h-4 w-4" />
@@ -2838,7 +2920,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
 
         {/* Reply/Forward compose and draft replies for the newest message, at the bottom (Gmail) */}
         {(isReplying || isForwarding) && replyToMessageId === newestMessage.id && renderComposeBox()}
-        {drafts.filter(d => d.inReplyTo === newestMessage.messageId).map((draft) => (
+        {draftReplies.filter(d => d.inReplyTo === newestMessage.messageId).map((draft) => (
           <DraftReplyCard
             key={draft.id}
             draft={draft}
@@ -2862,9 +2944,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           onClose={() => customerPanel.closePanel()}
           onCompose={(email) => {
             customerPanel.closePanel();
-            setIsReplying(true);
-            setIsReplyingAll(false);
-            setComposeData({ to: email, subject: `Re: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
+            void openReplyBox(newestMessage, 'reply').then(() => setComposeData((prev) => ({ ...prev, to: email })));
           }}
           topOffset="117px"
         />

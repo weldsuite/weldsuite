@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import userEvent from '@testing-library/user-event';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { EntityGridActions, EntityGridConfig, GridColumnDef } from '../types';
+import type { EntityGridActions, EntityGridConfig, GridColumnDef, GridExportView } from '../types';
 import { GridProvider } from '../context';
 import { GridToolbar } from './grid-toolbar';
 
@@ -73,11 +75,11 @@ beforeAll(() => {
 
 const queryClient = new QueryClient();
 
-function renderToolbar() {
+function renderToolbar(props: Partial<ComponentProps<typeof GridToolbar>> = {}) {
   return render(
     <QueryClientProvider client={queryClient}>
       <GridProvider config={config} actions={actions} entities={entities}>
-        <GridToolbar />
+        <GridToolbar {...props} />
       </GridProvider>
     </QueryClientProvider>,
   );
@@ -136,5 +138,59 @@ describe('GridToolbar filter on a select column', () => {
     const list = await findValueList();
     fireEvent.click(within(list).getByText('VIP'));
     expect(await screen.findByRole('button', { name: 'Active, VIP' })).toBeInTheDocument();
+  });
+});
+
+describe('GridToolbar export', () => {
+  it('hands over the filters and the columns on screen', async () => {
+    const onExportCSV = vi.fn((_view: GridExportView<unknown>) => Promise.resolve());
+    const onExportExcel = vi.fn((_view: GridExportView<unknown>) => Promise.resolve());
+    renderToolbar({ onExportCSV, onExportExcel });
+    await addStatusFilter();
+    fireEvent.click(within(await findValueList()).getByText('VIP'));
+    await userEvent.keyboard('{Escape}');
+
+    for (const [format, handler] of [[/csv/i, onExportCSV], [/excel/i, onExportExcel]] as const) {
+      await userEvent.click(screen.getByRole('button', { name: 'sweep.entities.importExport' }));
+      await userEvent.click(await screen.findByRole('menuitem', { name: format }));
+      await waitFor(() => expect(handler).toHaveBeenCalledOnce());
+      const view = handler.mock.calls[0]![0];
+      expect(view.filterRows(entities)).toEqual([{ id: 'c', status: 'custom_vip' }]);
+      expect(view.filterFields).toEqual(['status']);
+      expect(view.columns.map((column) => column.id)).toEqual(['name', 'status']);
+    }
+  });
+
+  it('leaves out a filter that has no value yet', async () => {
+    const onExportCSV = vi.fn((_view: GridExportView<unknown>) => Promise.resolve());
+    renderToolbar({ onExportCSV });
+    await addStatusFilter();
+    await findValueList();
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'sweep.entities.importExport' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /csv/i }));
+    await waitFor(() => expect(onExportCSV).toHaveBeenCalledOnce());
+    expect(onExportCSV.mock.calls[0]![0].filterFields).toEqual([]);
+  });
+});
+
+describe('hiding the column a filter is on', () => {
+  it('keeps the name and the value of the filter, and offers to show every column again', async () => {
+    renderToolbar();
+    await addStatusFilter();
+    fireEvent.click(within(await findValueList()).getByText('Active'));
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /viewSettings/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Status' }));
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('button', { name: 'Active' })).toBeInTheDocument();
+    expect(screen.getByText('Status')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /viewSettings/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'sweep.entities.showAllFields' }));
+    await user.click(screen.getByRole('button', { name: /viewSettings/ }));
+    await screen.findByRole('menuitem', { name: 'Status' });
+    expect(screen.queryByRole('menuitem', { name: 'sweep.entities.showAllFields' })).not.toBeInTheDocument();
   });
 });

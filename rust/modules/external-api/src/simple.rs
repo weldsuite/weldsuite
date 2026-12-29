@@ -13,11 +13,13 @@ use http::HeaderMap;
 use sea_orm::TransactionTrait;
 use serde_json::{Map, Value};
 use weldsuite_catalogs::entity_events::EventName;
+use weldsuite_core_domain::plan_counts::Count;
+use weldsuite_core_domain::plan_history::History;
 use weldsuite_db::orm;
 use weldsuite_flow_domain::baselines::moves_agreed_budget;
 use weldsuite_kit::id::generate_id;
+use weldsuite_schema::tenant::chat_messages;
 
-use crate::ExternalApiState;
 use crate::chat_access::ChatObject;
 use crate::crud::{
     Answer, Caller, Fail, created, dates, flag, get_live, list_query, live_or_404, no_content, now,
@@ -27,6 +29,7 @@ use crate::list::{Filter, list_page_mapped};
 use crate::session::{conflict, not_found, require_scope};
 use crate::table::Table;
 use crate::zod::{self, Parsed, Z};
+use crate::{ExternalApiState, plan_history, room_for_one_more};
 
 /// A value a [`Prepare`] hook writes where the new row's id belongs (it is
 /// generated after the hook runs).
@@ -122,7 +125,11 @@ pub(crate) fn mount_with(
     let read = scope_name(spec.scope, "read");
     let write = scope_name(spec.scope, "write");
     let collection = scoped(
-        get(move |caller: Caller, RawQuery(raw): RawQuery| list(spec, access, caller, raw)),
+        get(
+            move |State(state): State<ExternalApiState>,
+                  caller: Caller,
+                  RawQuery(raw): RawQuery| list(spec, access, state, caller, raw),
+        ),
         read,
     )
     .merge(scoped(
@@ -177,13 +184,25 @@ pub(crate) fn filters(spec_filters: &[F], parsed: &Parsed) -> Value {
 async fn list(
     spec: &'static Simple,
     access: Option<ChatObject>,
+    state: ExternalApiState,
     caller: Caller,
     raw: Option<String>,
 ) -> Answer {
     let q = zod::query(spec.list, raw.as_deref())?;
     let filters = filters(spec.filters, &q);
     if let Some(access) = access {
-        let condition = (spec.filter)(&filters).add(access.listed(&caller, &q).await?);
+        let mut condition = (spec.filter)(&filters).add(access.listed(&caller, &q).await?);
+        if access == ChatObject::Messages {
+            let history = plan_history(&state, &caller).await;
+            condition = condition
+                .add_option(history.shown(History::Chat, chat_messages::Column::CreatedAt));
+        }
+        let page = list_query(&q);
+        let map = |row| spec.table.js(row);
+        return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
+    }
+    if spec.scope == "task_comments" {
+        let condition = (spec.filter)(&filters).add(crate::flow::comments_open_to(&caller));
         let page = list_query(&q);
         let map = |row| spec.table.js(row);
         return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
@@ -204,6 +223,9 @@ async fn detail(
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         access.read(&caller, spec.label, &row).await?;
         return ok(row);
+    }
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment(&caller, &id).await?;
     }
     if spec.stats == Stats::None {
         return get_live(&caller.db, spec.table, spec.label, &id).await;
@@ -243,8 +265,14 @@ async fn create(
 ) -> Answer {
     let parsed = zod::json(spec.create, &headers, &body)?;
     let mut body = parsed.body.clone();
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment_task(&caller, &body).await?;
+    }
     if let Some(access) = access {
         access.create(&caller, &mut body).await?;
+    }
+    if spec.scope == "social_accounts" {
+        room_for_one_more(&state, &caller, Count::SocialProfiles).await?;
     }
     let set = match spec.prepare {
         Some(prepare) => prepare(&caller, &mut body, true)?,
@@ -252,6 +280,13 @@ async fn create(
     };
     let mut own = coerce_dates(&mut body, spec.dates)?;
     own.extend_from_slice(set);
+    let mut stamps = None;
+    if spec.scope == "sprints" {
+        crate::flow::sprint_needs_project(&body)?;
+        let (sprint, dates) = crate::flow::stamp_sprint(&caller.db, None, &mut body).await?;
+        own.extend_from_slice(dates);
+        stamps = Some(sprint);
+    }
     let stamp = now();
     let id = generate_id(spec.prefix);
     for value in body.values_mut() {
@@ -282,6 +317,9 @@ async fn create(
             event_data(spec, &id, &row),
         );
     }
+    if let Some(stamps) = stamps {
+        crate::flow::publish_sprint_stamps(&state, &caller, &id, &row, stamps);
+    }
     created(row)
 }
 
@@ -296,6 +334,10 @@ async fn update(
 ) -> Answer {
     let parsed = zod::json(spec.update, &headers, &body)?;
     let mut body = parsed.body.clone();
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment(&caller, &id).await?;
+        crate::flow::guard_comment_task(&caller, &body).await?;
+    }
     if let Some(access) = access {
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         let writes = access.update(&caller, spec.label, &row, &mut body).await?;
@@ -315,6 +357,12 @@ async fn update(
     };
     let mut own = coerce_dates(&mut body, spec.dates)?;
     own.extend_from_slice(set);
+    let mut stamps = None;
+    if spec.scope == "sprints" {
+        let (sprint, dates) = crate::flow::stamp_sprint(&caller.db, Some(&id), &mut body).await?;
+        own.extend_from_slice(dates);
+        stamps = Some(sprint);
+    }
     let values = if spec.touch {
         with_updated(&body, &now())
     } else {
@@ -334,6 +382,9 @@ async fn update(
             event_data(spec, &id, &row),
         );
     }
+    if let Some(stamps) = stamps {
+        crate::flow::publish_sprint_stamps(&state, &caller, &id, &row, stamps);
+    }
     ok(row)
 }
 
@@ -347,6 +398,12 @@ async fn remove(
     if let Some(access) = access {
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         access.remove(&caller, spec.label, &row).await?;
+    }
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment(&caller, &id).await?;
+    }
+    if spec.scope == "sprints" {
+        return crate::flow::remove_sprint(&state, &caller, &id).await;
     }
     let removed = if spec.table.soft_delete {
         soft_delete(&caller.db, spec.table, &id).await?

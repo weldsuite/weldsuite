@@ -51,6 +51,12 @@ export const uiLibrary = {
   commentInput: {
     placeholder: 'Añadir un comentario...',
   },
+  dialog: {
+    discardTitle: '¿Descartar lo que has escrito?',
+    discardDescription: 'Aún no se ha guardado. Si cierras esta ventana ahora, se perderá.',
+    discard: 'Descartar',
+    keepEditing: 'Seguir editando',
+  },
   datePicker: {
     placeholder: 'Elige una fecha',
   },
@@ -228,6 +234,9 @@ export const uiLibrary = {
       },
       actionLabels: {
         send_email: 'Enviar correo',
+        read_email: 'Leer correo',
+        reply_email: 'Responder correo',
+        read_web_pages: 'Leer páginas web',
         http_request: 'Solicitud HTTP',
         delay: 'Espera',
         condition: 'Condición',
@@ -275,6 +284,9 @@ export const uiLibrary = {
     actionNode: {
       categories: {
         send_email: 'Correo',
+        read_email: 'Correo electrónico',
+        reply_email: 'Correo electrónico',
+        read_web_pages: 'Integraciones',
         http_request: 'Integraciones',
         delay: 'Control de flujo',
         condition: 'Condiciones',
@@ -455,6 +467,17 @@ export const uiLibrary = {
         resolved: 'Resuelto',
         link: 'Enlace',
         tags: 'Etiquetas',
+        emailText: 'Texto del correo',
+        emailConversation: 'Texto de la conversación',
+        senderName: 'Nombre del remitente',
+        replyAddress: 'Dirección de respuesta',
+        mailbox: 'Buzón',
+        emailCount: 'Correos en la conversación',
+        emailsSent: 'Correos enviados por nosotros',
+        hasAttachments: 'Tiene adjuntos',
+        isAutomatic: 'Correo automático',
+        pageText: 'Texto de las páginas',
+        webPages: 'Páginas',
         customerId: 'ID del cliente',
         customerName: 'Nombre del cliente',
         customerEmail: 'Correo del cliente',

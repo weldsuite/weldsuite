@@ -32,7 +32,7 @@ describe('planLimitsSchema', () => {
       'utf8',
     );
     const lists = [...script.matchAll(/'(\[[^']+\])'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as string[]);
-    expect(lists.map((list) => list.length)).toEqual([13, 8, 7]);
+    expect(lists.map((list) => list.length)).toEqual([14, 8, 7]);
     const apps = lists.flat();
     expect(new Set(apps).size).toBe(apps.length);
     expect(planLimitsSchema.strict().safeParse({ apps }).error).toBeUndefined();
@@ -57,6 +57,19 @@ describe('planLimitsSchema', () => {
         'sign_requests',
         'workflow_runs',
       ]);
+    }
+  });
+
+  it.each([
+    ['counts', '2026-12-eu-counts.sql'],
+    ['historyDays', '2026-12-eu-history.sql'],
+  ])('accepts every %s object its EU script writes', (key, file) => {
+    const script = readFileSync(new URL(`../../../../../scripts/pricing/${file}`, import.meta.url), 'utf8');
+    const rows = [...script.matchAll(/'(\{[^']+\})'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as object);
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(planLimitsSchema.strict().safeParse({ [key]: row }).error).toBeUndefined();
+      expect(Object.keys(row)).toEqual(Object.keys(rows[0] ?? {}));
     }
   });
 

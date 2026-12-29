@@ -1,4 +1,5 @@
-import { KpiGridSkeleton, ScreenSkeleton, TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
+import { DashboardPageSkeleton, KpiGridSkeleton, ScreenSkeleton, TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 
 /*
@@ -31,7 +32,7 @@ export function AdsOverviewSkeleton() {
   );
 }
 
-/** Ad accounts (`/weldads/accounts`): the title with Disconnect, then a bordered list of accounts with a switch. */
+/** Ad accounts (`/weldads/accounts`): the title with Add ad account, then a bordered list of accounts with a switch. */
 export function AdsAccountsSkeleton() {
   return (
     <ScreenSkeleton className="space-y-6 p-6">
@@ -59,6 +60,17 @@ export function AdsCampaignsSkeleton() {
       <div className="overflow-hidden rounded-lg border">
         <TableSkeleton columns={6} avatar={false} rows={6} />
       </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldads/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function AdsAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }

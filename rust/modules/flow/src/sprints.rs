@@ -11,7 +11,6 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use http::HeaderMap;
-use sea_orm::sea_query::Expr;
 use sea_orm::{
     ColumnTrait, Condition, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
 };
@@ -21,13 +20,15 @@ use weldsuite_catalogs::entity_events::{
     PROJECT_SPRINT_COMPLETED, PROJECT_SPRINT_CREATED, PROJECT_SPRINT_DELETED,
     PROJECT_SPRINT_STARTED, PROJECT_SPRINT_UPDATED,
 };
+use weldsuite_db::orm;
 use weldsuite_db::record::JsonTable;
-use weldsuite_db::{OrmConn, orm, utc_now};
+use weldsuite_flow_domain::agile::sprint_stamps;
+use weldsuite_flow_domain::agile_links::delete_sprint;
 use weldsuite_flow_domain::js::contains_pattern;
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_schema::tenant::{sprints, tasks};
+use weldsuite_schema::tenant::sprints;
 
 use crate::projects::{bindable, writable};
 use crate::{
@@ -303,8 +304,7 @@ async fn create_sprint(
     let id = generate_id("spr");
     let now = now();
     let status = data.get("status").and_then(Value::as_str);
-    let started = matches!(status, Some("active" | "completed"));
-    let completed = status == Some("completed");
+    let stamps = sprint_stamps(None, status.unwrap_or("planned"), false);
     // Every column named: a key the body sent (even as `null`), else the
     // insert's own default.
     let mut row = sprint_columns(&data, |key| {
@@ -317,8 +317,14 @@ async fn create_sprint(
     row.insert("id".to_owned(), json!(id));
     row.insert("created_at".to_owned(), json!(now));
     row.insert("updated_at".to_owned(), json!(now));
-    row.insert("started_at".to_owned(), json!(started.then_some(&now)));
-    row.insert("completed_at".to_owned(), json!(completed.then_some(&now)));
+    row.insert(
+        "started_at".to_owned(),
+        json!(stamps.stamp_started.then_some(&now)),
+    );
+    row.insert(
+        "completed_at".to_owned(),
+        json!(stamps.completed.then_some(&now)),
+    );
     SPRINTS.insert(&orm(&caller.db), row).await?;
     let status = match data.get("status") {
         None | Some(Value::Null) => json!("planned"),
@@ -331,10 +337,10 @@ async fn create_sprint(
         "status": status,
     });
     caller.publish(state, PROJECT_SPRINT_CREATED, &id, &event);
-    if started {
+    if stamps.started {
         caller.publish(state, PROJECT_SPRINT_STARTED, &id, &event);
     }
-    if completed {
+    if stamps.completed {
         caller.publish(state, PROJECT_SPRINT_COMPLETED, &id, &event);
     }
     Ok(Created(json!({ "id": id })).into_response())
@@ -389,7 +395,6 @@ async fn update_sprint(
     let Some((existing_project, existing_name, before, started_at)) = existing else {
         return Err(Refusal::not_found("Sprint", id));
     };
-    let has_started = started_at.is_some();
     if let Some(project) = existing_project.as_deref().filter(|p| !p.is_empty())
         && !caller.can_write(project).await?
     {
@@ -411,26 +416,14 @@ async fn update_sprint(
         Some(status) => status.clone(),
     };
     let after_text = after.as_str().unwrap_or_default();
-    let started = after_text == "active" && before != "active";
-    let completed = after_text == "completed" && before != "completed";
-    let mut set_started = started && !has_started;
-    let (set_completed, completed_at) = if completed {
-        if !has_started {
-            set_started = true;
-        }
-        (true, Some(now.as_str()))
-    } else if after_text != "completed" && before == "completed" {
-        (true, None)
-    } else {
-        (false, None)
-    };
+    let stamps = sprint_stamps(Some(&before), after_text, started_at.is_some());
     // A key the body leaves out keeps its column.
     let mut row = sprint_columns(&data, |_| None)?;
-    if set_started {
+    if stamps.stamp_started {
         row.insert("started_at".to_owned(), json!(now));
     }
-    if set_completed {
-        row.insert("completed_at".to_owned(), json!(completed_at));
+    if let Some(set) = stamps.stamp_completed {
+        row.insert("completed_at".to_owned(), json!(set.then_some(&now)));
     }
     row.insert("updated_at".to_owned(), json!(now));
     SPRINTS.update(&orm(db), id, row, true).await?;
@@ -440,10 +433,10 @@ async fn update_sprint(
     };
     let event = json!({ "id": id, "projectId": existing_project, "name": name, "status": after });
     caller.publish(state, PROJECT_SPRINT_UPDATED, id, &event);
-    if started {
+    if stamps.started {
         caller.publish(state, PROJECT_SPRINT_STARTED, id, &event);
     }
-    if completed {
+    if stamps.completed {
         caller.publish(state, PROJECT_SPRINT_COMPLETED, id, &event);
     }
     Ok(Data(json!({ "id": id })).into_response())
@@ -476,51 +469,15 @@ async fn remove(
             }
             // Its tasks go back to the backlog: the sprint's delete and their
             // unlinking in one transaction, then an update event per task.
-            let in_sprint: Vec<tasks::Model> = tasks::Entity::find()
-                .filter(tasks::Column::SprintId.eq(&id))
-                .filter(tasks::Column::DeletedAt.is_null())
-                .all(&orm(&caller.db))
-                .await?;
+            let in_sprint = delete_sprint(&caller.db, &id).await?;
             let unlinked: Vec<String> = in_sprint.iter().map(|task| task.id.clone()).collect();
-            let at = utc_now();
-            let (sprint_id, task_ids) = (id.clone(), unlinked.clone());
-            weldsuite_db::atomically_with(&caller.db, |tx| {
-                Box::pin(async move {
-                    let tx = OrmConn::new(tx);
-                    write_delete(&tx, &sprint_id, &task_ids, at).await
-                })
-            })
-            .await?;
             caller.publish(&state, PROJECT_SPRINT_DELETED, &id, &json!({ "id": id }));
-            crate::sprint_lifecycle::publish_moves(&state, &caller, &in_sprint, &unlinked, None);
+            crate::sprint_lifecycle::publish_moves(
+                &state, &caller, "sprintId", &in_sprint, &unlinked, None,
+            );
             Ok(NoContent.into_response())
         }
         .await,
         "Failed to delete sprint",
     )
-}
-
-/// The delete's writes, in one transaction: the sprint is soft-deleted and
-/// the tasks that were in it lose their sprint.
-async fn write_delete(
-    tx: &OrmConn<'_>,
-    sprint_id: &str,
-    task_ids: &[String],
-    at: PrimitiveDateTime,
-) -> Result<(), Refusal> {
-    sprints::Entity::update_many()
-        .col_expr(sprints::Column::DeletedAt, Expr::value(Some(at)))
-        .col_expr(sprints::Column::UpdatedAt, Expr::value(at))
-        .filter(sprints::Column::Id.eq(sprint_id))
-        .exec(tx)
-        .await?;
-    if !task_ids.is_empty() {
-        tasks::Entity::update_many()
-            .col_expr(tasks::Column::SprintId, Expr::value(Option::<String>::None))
-            .col_expr(tasks::Column::UpdatedAt, Expr::value(at))
-            .filter(tasks::Column::Id.is_in(task_ids.iter().map(String::as_str)))
-            .exec(tx)
-            .await?;
-    }
-    Ok(())
 }

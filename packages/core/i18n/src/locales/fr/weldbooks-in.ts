@@ -112,7 +112,10 @@ export const weldbooksIn = {
     unknownPlace: 'Inconnu',
     warnings: {
       unsplit_tax: 'La GST de {amount} a été comptabilisée à un taux de tranche sans répartition CGST/SGST/IGST, car le lieu de livraison n’était pas connu. Elle ne figure dans aucune des rubriques ci-dessous. Renseignez le lieu de livraison sur ces factures.',
-      missing_hsn: '{count} lignes de facture n’ont pas de code HSN/SAC. Ajoutez les codes avant de déposer le tableau 12.',
+      missing_hsn: {
+        one: '{count} ligne de facture n’a pas de code HSN/SAC. Ajoutez le code avant de déposer le tableau 12.',
+        other: '{count} lignes de facture n’ont pas de code HSN/SAC. Ajoutez les codes avant de déposer le tableau 12.',
+      },
       missing_place_of_supply: '{count} factures n’ont aucun lieu de livraison enregistré.',
       tax_on_other_documents: '{count} lignes du registre fiscal issues d’écritures comptables ou d’autres documents sont comprises dans les totaux, mais pas dans les tableaux de factures.',
     },

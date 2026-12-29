@@ -18,7 +18,12 @@ import {
 import {
   salesApi,
   type EmailTemplatesPatch,
+  type InvoiceFromDealInput,
   type InvoiceFromQuoteInput,
+  type KorPatch,
+  type EuKorPatch,
+  type KorStatusParams,
+  type OssStatusParams,
   type QuoteInput,
   type QuoteListParams,
   type ReminderSettingsPatch,
@@ -56,7 +61,14 @@ export const salesKeys = {
     list: (filters: QuoteListParams) => [...salesKeys.quotes.all, 'list', filters] as const,
     detail: (id: string) => [...salesKeys.quotes.all, 'detail', id] as const,
   },
+  /** Under the invoices, so whatever refreshes those (a send, a payment, realtime) refreshes a deal's too. */
+  dealInvoices: (dealId: string) => [...accountingKeys.invoices.all, 'deal', dealId] as const,
   emailTemplates: () => [...accountingKeys.settings(), 'email-templates'] as const,
+  oss: () => [...accountingKeys.all, 'oss'] as const,
+  euKor: () => [...accountingKeys.all, 'eu-kor'] as const,
+  /** Under the VAT returns: filing one changes what can still be added. */
+  orderVat: () => [...accountingKeys.vatReturns.all, 'order-vat'] as const,
+  kor: () => [...accountingKeys.settings(), 'kor'] as const,
   reminderSettings: () => [...accountingKeys.settings(), 'reminders'] as const,
   /**
    * The public link of a document: read from the server (`usePublicLink` in `use-weldbooks-contact-page-queries.ts`),
@@ -248,6 +260,29 @@ export function useInvoiceFromQuote() {
   });
 }
 
+/** The invoices of a WeldCRM deal, and what it can be invoiced from. */
+export function useDealInvoices(dealId: string, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: salesKeys.dealInvoices(dealId),
+    queryFn: async () => (await salesApi.getDealInvoices(dealId)).data,
+    enabled: (options.enabled ?? true) && Boolean(dealId),
+  });
+}
+
+/** Makes a draft invoice for a WeldCRM deal. */
+export function useInvoiceFromDeal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ dealId, input }: { dealId: string; input: InvoiceFromDealInput }) => salesApi.invoiceFromDeal(dealId, input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: salesKeys.quotes.all });
+      // The deal's customer may have become a WeldBooks contact.
+      void qc.invalidateQueries({ queryKey: accountingKeys.customers.all });
+      invalidateInvoices(qc);
+    },
+  });
+}
+
 // ============================================================================
 // Settings
 // ============================================================================
@@ -285,6 +320,110 @@ export function useUpdateReminderSettings() {
       qc.setQueryData(salesKeys.reminderSettings(), res.data);
       // The timelines and the cards read the workflow.
       void qc.invalidateQueries({ queryKey: TODO_QUERIES });
+    },
+  });
+}
+
+/** The entity's small-business scheme (KOR) and where its turnover stands on `date` (today without one). */
+export function useKorStatus(params: KorStatusParams = {}, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: [...salesKeys.kor(), params],
+    queryFn: async () => (await salesApi.getKor(params)).data,
+    enabled: options.enabled ?? true,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+}
+
+/** Booked webshop invoices whose VAT is missing from the VAT return. */
+export function useMissingOrderVat() {
+  return useQuery({
+    queryKey: salesKeys.orderVat(),
+    queryFn: async () => (await salesApi.getMissingOrderVat()).data.documents,
+  });
+}
+
+export function useAddMissingOrderVat() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await salesApi.addMissingOrderVat()).data,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: accountingKeys.vatReturns.all });
+      void qc.invalidateQueries({ queryKey: accountingKeys.invoices.all });
+    },
+  });
+}
+
+/** The entity's EU-KOR settings and this year's turnover per country against the limits. */
+export function useEuKorStatus() {
+  return useQuery({
+    queryKey: [...salesKeys.euKor(), 'status'],
+    queryFn: async () => (await salesApi.getEuKor()).data,
+  });
+}
+
+/** The EU-KOR turnover statement of a calendar quarter. */
+export function useEuKorStatement(year: number, quarter: number) {
+  return useQuery({
+    queryKey: [...salesKeys.euKor(), 'statement', year, quarter],
+    queryFn: async () => (await salesApi.getEuKorStatement(year, quarter)).data,
+  });
+}
+
+export function useUpdateEuKor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: EuKorPatch) => salesApi.updateEuKor(patch),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: salesKeys.euKor() });
+      // The invoice form reads the countries from the entity.
+      void qc.invalidateQueries({ queryKey: [...accountingKeys.all, 'entities'] });
+    },
+  });
+}
+
+export function useMarkEuKorFiled() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { year: number; quarter: number; filed: boolean }) => salesApi.markEuKorFiled(input),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: salesKeys.euKor() }),
+  });
+}
+
+/** Whether the entity is in the One-Stop Shop on `date`, the threshold, and the VAT rates of `country`. */
+export function useOssStatus(params: OssStatusParams = {}, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: [...salesKeys.oss(), 'status', params],
+    queryFn: async () => (await salesApi.getOss(params)).data,
+    enabled: options.enabled ?? true,
+    staleTime: 30_000,
+  });
+}
+
+/** The One-Stop Shop return of a calendar quarter. */
+export function useOssReturn(year: number, quarter: number) {
+  return useQuery({
+    queryKey: [...salesKeys.oss(), 'return', year, quarter],
+    queryFn: async () => (await salesApi.getOssReturn(year, quarter)).data,
+  });
+}
+
+export function useMarkOssFiled() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { year: number; quarter: number; filed: boolean }) => salesApi.markOssFiled(input),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: salesKeys.oss() }),
+  });
+}
+
+export function useUpdateKor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: KorPatch) => salesApi.updateKor(patch),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: salesKeys.kor() });
+      // The entities carry the scheme too: the switch in the list, the notes on an invoice.
+      void qc.invalidateQueries({ queryKey: [...accountingKeys.all, 'entities'] });
     },
   });
 }

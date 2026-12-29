@@ -27,6 +27,7 @@
 //!   an hourly job.
 
 mod drive;
+mod duplicate;
 mod files;
 mod folders;
 mod links;
@@ -200,6 +201,13 @@ where
         .route(
             "/{id}",
             delete(folders::remove).route_layer(need(FOLDERS_DELETE)),
+        )
+        // A copy makes folders and files: it needs both permissions.
+        .route(
+            "/{id}/duplicate",
+            post(duplicate::duplicate)
+                .route_layer(need(FILES_CREATE))
+                .route_layer(need(FOLDERS_CREATE)),
         )
         .route(
             "/{id}/shares",

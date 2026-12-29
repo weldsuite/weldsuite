@@ -9,8 +9,7 @@
 //! condition of the list, which is a filter (or the live-only condition)
 //! when the cursor row is gone; a passthrough body's `id` wins over the
 //! generated one in the row (the response and the event still carry the
-//! generated id); a body key that names a `date` timestamp makes Drizzle
-//! throw (the route's 500).
+//! generated id).
 
 use std::sync::Arc;
 
@@ -23,7 +22,7 @@ use http::HeaderMap;
 use sea_orm::sea_query::{Alias, Expr, Order};
 use sea_orm::{ColumnTrait, Condition, ConnectionTrait, DbBackend, DbErr, EntityTrait};
 use serde_json::{Map, Value, json};
-use time::PrimitiveDateTime;
+use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{
     EventName, PARCEL_BOX_CREATED, PARCEL_BOX_DELETED, PARCEL_BOX_UPDATED, PURCHASE_ORDER_CREATED,
     PURCHASE_ORDER_DELETED, PURCHASE_ORDER_UPDATED, SUPPLIER_CREATED, SUPPLIER_DELETED,
@@ -33,8 +32,9 @@ use weldsuite_catalogs::entity_events::{
     WMS_INVENTORY_MOVEMENT_CREATED, WMS_INVENTORY_MOVEMENT_DELETED, WMS_INVENTORY_MOVEMENT_UPDATED,
     WMS_LOCATION_CREATED, WMS_LOCATION_DELETED, WMS_LOCATION_UPDATED,
 };
-use weldsuite_db::{PgPool, orm};
-use weldsuite_kit::validation::{Issues, Presence, Text};
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
+use weldsuite_db::{PgPool, orm, utc_timestamp};
+use weldsuite_kit::validation::{Field, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{
@@ -46,6 +46,8 @@ use crate::args::{
     all_on, limit_plus_one, millis, page_list, pushed, sliced, table_count, table_rows,
 };
 use crate::js::{js_limit, number_text, query_param, query_set};
+use crate::po_number::generate_po_number;
+use crate::po_totals::recompute_po_totals;
 use crate::table::{Table, WriteError};
 use crate::{Caller, Refusal, StashState, internal, now, validate};
 
@@ -97,6 +99,8 @@ pub(crate) struct Crud {
     /// `error.notFound(c, '<resource>', id)`.
     pub(crate) resource: &'static str,
     pub(crate) id_prefix: &'static str,
+    /// What the plan limits the number of, checked before `POST /` adds one.
+    pub(crate) plan_count: Option<Count>,
     pub(crate) gates: Gates,
     pub(crate) messages: Messages,
     /// The create schema, or its `.partial()` for `PATCH /:id`: the body as
@@ -119,6 +123,12 @@ pub(crate) struct Crud {
     pub(crate) deleted: DeletedEvent,
 }
 
+impl Crud {
+    fn is_purchase_order(&self) -> bool {
+        self.table.name == crate::tables::PURCHASE_ORDERS.name
+    }
+}
+
 /// `orderBy(desc(t.createdAt), desc(t.id))`.
 const NEWEST_FIRST: &[(&str, Order)] = &[("created_at", Order::Desc), ("id", Order::Desc)];
 
@@ -139,8 +149,12 @@ where
         .route(
             "/",
             post(
-                move |state: State<StashState>, caller: Caller, headers: HeaderMap, body: Bytes| {
-                    create(crud, state, caller, headers, body)
+                move |state: State<StashState>,
+                      caller: Caller,
+                      room: PlanRoom,
+                      headers: HeaderMap,
+                      body: Bytes| {
+                    create(crud, state, caller, room, headers, body)
                 },
             )
             .route_layer(need(crud.gates.create)),
@@ -307,19 +321,53 @@ async fn detail(crud: Handler, caller: Caller, Path(id): Path<String>) -> Respon
     }
 }
 
+/// The body the route's schema lets through, its date columns checked.
+fn checked(crud: Handler, issues: &mut Issues, fields: &Body, partial: bool) -> Body {
+    let data = (crud.schema)(issues, fields, partial);
+    for prop in crud.table.bad_dates(&data) {
+        issues.custom(prop, "Invalid date");
+    }
+    data
+}
+
+/// A purchase order whose shipping or discount was written gets its total
+/// worked out again, unless the body brings the total itself.
+async fn keep_totals(crud: Handler, db: &PgPool, id: &str, data: &Body) -> Result<(), DbErr> {
+    let amounts = ["shippingTotal", "discountTotal"];
+    if crud.is_purchase_order()
+        && !data.contains_key("total")
+        && amounts.iter().any(|key| data.contains_key(*key))
+    {
+        recompute_po_totals(&orm(db), id, utc_timestamp(OffsetDateTime::now_utc())).await?;
+    }
+    Ok(())
+}
+
 async fn create(
     crud: Handler,
     State(state): State<StashState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let data = match validate(&headers, &body, |issues, fields| {
-        (crud.schema)(issues, fields, false)
+    let mut data = match validate(&headers, &body, |issues, fields| {
+        checked(crud, issues, fields, false)
     }) {
         Ok(data) => data,
         Err(refusal) => return refusal.respond(crud.messages.create),
     };
+    if let Some(count) = crud.plan_count
+        && let Err(refused) = room.for_one_more(count).await
+    {
+        return refused.into_response();
+    }
+    if crud.is_purchase_order() && !data.contains_key("poNumber") {
+        match generate_po_number(&orm(&caller.db)).await {
+            Ok(number) => data.insert("poNumber".to_owned(), json!(number)),
+            Err(error) => return internal(&error, crud.messages.create),
+        };
+    }
     let id = generate_id(crud.id_prefix);
     let now = now();
     let props = (crud.create)(&data, &id, &now);
@@ -334,6 +382,9 @@ async fn create(
     let trusted = ["id", "createdAt", "updatedAt"];
     if let Err(error) = table.insert(&caller.db, values, &trusted).await {
         return write_failed(&error, crud.messages.create);
+    }
+    if let Err(error) = keep_totals(crud, &caller.db, &id, &data).await {
+        return internal(&error, crud.messages.create);
     }
     caller.publish(&state, crud.created.0, &id, &(crud.created.1)(&id, &data));
     Created(json!({ "id": id })).into_response()
@@ -362,7 +413,7 @@ async fn update(
     body: Bytes,
 ) -> Response {
     let data = match validate(&headers, &body, |issues, fields| {
-        (crud.schema)(issues, fields, true)
+        checked(crud, issues, fields, true)
     }) {
         Ok(data) => data,
         Err(refusal) => return refusal.respond(crud.messages.update),
@@ -386,6 +437,9 @@ async fn update(
         .await
     {
         return write_failed(&error, crud.messages.update);
+    }
+    if let Err(error) = keep_totals(crud, &caller.db, &id, &data).await {
+        return internal(&error, crud.messages.update);
     }
     caller.publish(
         &state,
@@ -505,11 +559,11 @@ pub(crate) fn eq_slot<C: ColumnTrait>(
     query_set(query, name).map(|value| Condition::all().add(column.eq(value)))
 }
 
-/// `or(like(a, term), like(b, term)…)` on `%search%`, when `search` is set.
+/// `or(ilike(a, term), ilike(b, term)…)` on `%search%`, when `search` is set.
 pub(crate) fn search_slot<C: ColumnTrait>(query: Option<&str>, columns: &[C]) -> Option<Condition> {
-    let term = format!("%{}%", query_set(query, "search")?);
+    let term = weldsuite_kit::contains_pattern(&query_set(query, "search")?);
     Some(columns.iter().fold(Condition::any(), |any, column| {
-        any.add(column.like(term.as_str()))
+        any.add(column.ilike(term.as_str()))
     }))
 }
 
@@ -607,6 +661,7 @@ pub(crate) static BOXES: Crud = Crud {
     table: &crate::tables::BOXES,
     resource: "Box",
     id_prefix: "box",
+    plan_count: None,
     gates: Gates {
         read: "boxes:read",
         create: "boxes:create",
@@ -659,6 +714,7 @@ pub(crate) static WAREHOUSES: Crud = Crud {
     table: &crate::tables::WAREHOUSES,
     resource: "Warehouse",
     id_prefix: "wh",
+    plan_count: Some(Count::Warehouses),
     gates: Gates {
         read: "warehouses:read",
         create: "warehouses:create",
@@ -703,7 +759,7 @@ pub(crate) static WAREHOUSES: Crud = Crud {
 fn cycle_count_schema(issues: &mut Issues, body: &Body, _partial: bool) -> Body {
     issues.text_with(body, "warehouseId", Presence::Nullish, len(None, None));
     issues.text_with(body, "status", Presence::Optional, len(None, Some(30)));
-    issues.text_with(body, "scheduledDate", Presence::Optional, len(None, None));
+    issues.text_with(body, "scheduledDate", Presence::Nullish, len(None, None));
     issues.text_with(body, "countedBy", Presence::Optional, len(None, None));
     issues.text_with(body, "notes", Presence::Optional, len(None, None));
     body.clone()
@@ -713,6 +769,7 @@ pub(crate) static CYCLE_COUNTS: Crud = Crud {
     table: &crate::tables::CYCLE_COUNTS,
     resource: "Cycle count",
     id_prefix: "cc",
+    plan_count: None,
     gates: Gates {
         read: "inventory:read",
         create: "inventory:create",
@@ -759,9 +816,19 @@ fn purchase_order_schema(issues: &mut Issues, body: &Body, _partial: bool) -> Bo
     issues.text_with(body, "supplierId", Presence::Nullish, len(None, None));
     issues.text_with(body, "warehouseId", Presence::Nullish, len(None, None));
     issues.text_with(body, "status", Presence::Optional, len(None, Some(30)));
-    issues.text_with(body, "orderDate", Presence::Optional, len(None, None));
-    issues.text_with(body, "expectedDate", Presence::Optional, len(None, None));
+    issues.text_with(body, "orderDate", Presence::Nullish, len(None, None));
+    issues.text_with(body, "expectedDate", Presence::Nullish, len(None, None));
     issues.string_or_number(body, "total", Presence::Optional);
+    for key in ["shippingTotal", "discountTotal"] {
+        let amount = match issues.string_or_number(body, key, Presence::Optional) {
+            Field::Set(Value::String(text)) => text.parse().unwrap_or(f64::NAN),
+            Field::Set(value) => value.as_f64().unwrap_or(f64::NAN),
+            Field::Null | Field::Absent => 0.0,
+        };
+        if !amount.is_finite() || amount < 0.0 {
+            issues.custom(key, "Number must be greater than or equal to 0");
+        }
+    }
     issues.text_with(body, "currency", Presence::Optional, len(None, Some(10)));
     issues.text_with(body, "notes", Presence::Optional, len(None, None));
     body.clone()
@@ -771,6 +838,7 @@ pub(crate) static PURCHASE_ORDERS: Crud = Crud {
     table: &crate::tables::PURCHASE_ORDERS,
     resource: "Purchase order",
     id_prefix: "po",
+    plan_count: None,
     gates: Gates {
         read: "purchase_orders:read",
         create: "purchase_orders:create",
@@ -834,6 +902,7 @@ pub(crate) static INVENTORY_MOVEMENTS: Crud = Crud {
     table: &crate::tables::INVENTORY_MOVEMENTS,
     resource: "Inventory movement",
     id_prefix: "imv",
+    plan_count: None,
     gates: Gates {
         read: "inventory:read",
         create: "inventory:create",
@@ -962,6 +1031,7 @@ pub(crate) static WAREHOUSE_ZONES: Crud = Crud {
     table: &crate::tables::WAREHOUSE_ZONES,
     resource: "Warehouse zone",
     id_prefix: "zone",
+    plan_count: None,
     gates: Gates {
         read: "warehouses:read",
         create: "warehouses:create",
@@ -1235,6 +1305,7 @@ pub(crate) static WAREHOUSE_LOCATIONS: Crud = Crud {
     table: &crate::tables::WAREHOUSE_LOCATIONS,
     resource: "Warehouse location",
     id_prefix: "loc",
+    plan_count: None,
     gates: Gates {
         read: "locations:read",
         create: "locations:create",
@@ -1327,7 +1398,7 @@ fn supplier_schema(issues: &mut Issues, body: &Body, partial: bool) -> Body {
         body,
         &mut out,
         "email",
-        Presence::Optional,
+        Presence::Nullish,
         Text {
             format: Some(weldsuite_kit::validation::Format::Email),
             ..len(None, Some(255))
@@ -1422,7 +1493,7 @@ fn supplier_schema(issues: &mut Issues, body: &Body, partial: bool) -> Body {
         Presence::Nullish,
         len(None, Some(50)),
     );
-    issues.whole_number(body, "defaultLeadTimeDays", Presence::Optional, int);
+    issues.whole_number(body, "defaultLeadTimeDays", Presence::Nullish, int);
     keep(body, &mut out, "defaultLeadTimeDays");
     issues.boolean(body, "isActive", Presence::Optional);
     keep(body, &mut out, "isActive");
@@ -1527,6 +1598,7 @@ pub(crate) static SUPPLIERS: Crud = Crud {
     table: &crate::tables::SUPPLIERS,
     resource: "Supplier",
     id_prefix: "sup",
+    plan_count: None,
     gates: Gates {
         read: "suppliers:read",
         create: "suppliers:create",

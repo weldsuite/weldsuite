@@ -1,18 +1,22 @@
 import { z } from 'zod';
 import type { ChangeRequest, CreateChangeRequestInput } from '@weldsuite/app-api-client/domains/flow-approvals';
+import { numberFieldText, parseLocaleNumber } from '@/lib/i18n/parse-number';
 
 export interface ChangeFormCopy {
   titleRequired: string;
   numberInvalid: string;
 }
 
-/** The create/edit form. Numbers are typed text so an empty box means "no figure". */
-export function changeFormSchema(copy: ChangeFormCopy) {
+/**
+ * The create/edit form. Numbers are typed text, in the notation of the user's
+ * language (`intlLocale`), so an empty box means "no figure".
+ */
+export function changeFormSchema(copy: ChangeFormCopy, intlLocale: string) {
   const optionalNumber = (integer: boolean) =>
     z.string().refine((value) => {
       if (value.trim() === '') return true;
-      const n = Number(value);
-      return Number.isFinite(n) && (!integer || Number.isInteger(n));
+      const n = parseLocaleNumber(value, intlLocale);
+      return n !== null && (!integer || Number.isInteger(n));
     }, copy.numberInvalid);
   return z.object({
     title: z.string().trim().min(1, copy.titleRequired).max(255),
@@ -36,15 +40,15 @@ export function emptyChangeForm(): ChangeFormValues {
 }
 
 /** The form's starting values for an existing change. */
-export function changeFormFrom(change: ChangeRequest): ChangeFormValues {
+export function changeFormFrom(change: ChangeRequest, intlLocale: string): ChangeFormValues {
   const plan = (change.planChanges ?? {}) as { goLive?: string | null; budgetedHoursDelta?: number | null; milestones?: Array<{ milestoneId: string; to: string }> };
   const scope = (change.scopeChanges ?? {}) as { add?: Array<{ title: string }> };
   return {
     title: change.title,
     description: change.description ?? '',
-    costDelta: change.costDelta === null ? '' : String(Number(change.costDelta)),
-    hoursDelta: plan.budgetedHoursDelta ? String(plan.budgetedHoursDelta) : '',
-    scheduleDeltaDays: change.scheduleDeltaDays === null ? '' : String(change.scheduleDeltaDays),
+    costDelta: numberFieldText(change.costDelta, intlLocale),
+    hoursDelta: plan.budgetedHoursDelta ? numberFieldText(plan.budgetedHoursDelta, intlLocale) : '',
+    scheduleDeltaDays: numberFieldText(change.scheduleDeltaDays, intlLocale),
     goLive: plan.goLive ? isoDay(plan.goLive) : '',
     milestoneMoves: (plan.milestones ?? []).map((move) => ({ milestoneId: move.milestoneId, to: isoDay(move.to) })),
     addDeliverables: (scope.add ?? []).map((item) => ({ title: item.title })),
@@ -56,11 +60,11 @@ export function changeFormFrom(change: ChangeRequest): ChangeFormValues {
  * control for (made through the API) are kept from `existing`, so an edit does
  * not drop them.
  */
-export function changeBodyFrom(values: ChangeFormValues, existing?: Pick<ChangeRequest, 'planChanges' | 'scopeChanges'>): Omit<CreateChangeRequestInput, 'projectId'> {
+export function changeBodyFrom(values: ChangeFormValues, intlLocale: string, existing?: Pick<ChangeRequest, 'planChanges' | 'scopeChanges'>): Omit<CreateChangeRequestInput, 'projectId'> {
   const kept = (existing?.planChanges ?? {}) as { deliverables?: unknown[] };
   const keptScope = (existing?.scopeChanges ?? {}) as { remove?: string[]; add?: Array<Record<string, unknown>> };
   const milestones = values.milestoneMoves.map((move) => ({ milestoneId: move.milestoneId, to: dayIso(move.to) }));
-  const hoursDelta = Number(values.hoursDelta);
+  const hoursDelta = parseLocaleNumber(values.hoursDelta, intlLocale) ?? 0;
   const planChanges = {
     ...(values.goLive ? { goLive: dayIso(values.goLive) } : {}),
     ...(hoursDelta === 0 ? {} : { budgetedHoursDelta: hoursDelta }),
@@ -78,8 +82,8 @@ export function changeBodyFrom(values: ChangeFormValues, existing?: Pick<ChangeR
   return {
     title: values.title.trim(),
     description: values.description.trim() ? values.description.trim() : null,
-    costDelta: values.costDelta.trim() === '' ? null : Number(values.costDelta),
-    scheduleDeltaDays: values.scheduleDeltaDays.trim() === '' ? null : Number(values.scheduleDeltaDays),
+    costDelta: parseLocaleNumber(values.costDelta, intlLocale),
+    scheduleDeltaDays: parseLocaleNumber(values.scheduleDeltaDays, intlLocale),
     planChanges: Object.keys(planChanges).length > 0 ? (planChanges as never) : null,
     scopeChanges: Object.keys(scopeChanges).length > 0 ? (scopeChanges as never) : null,
   };

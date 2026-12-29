@@ -4,8 +4,8 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useChannels } from '@/hooks/queries/use-weldchat-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { ChatChannelsCard, type ChannelRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime, uiLocale } from '../common';
+import { ChatChannelsCard, LoadFailedCard, type ChannelRow } from '@/components/home/app-cards';
+import { retryFailed, useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldchatChannelsSchema = z.object({
@@ -53,6 +53,8 @@ function Render({ settings }: Readonly<{ settings: WeldchatChannelsSettings }>) 
   const res = useChannels();
   const apiRows = ((res.data as { data?: ApiChannel[] } | undefined)?.data ?? []) as ApiChannel[];
   const rows = apiRows.map((row) => mapChannel(row, tm)).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <ChatChannelsCard rows={rows} isLoading={res.isLoading} />;
 }
 

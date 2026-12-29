@@ -1047,6 +1047,7 @@ export const weldbooksUs = {
       lastSynced: 'Dernière synchronisation : {time}',
       neverSynced: 'Pas encore synchronisé',
       accessEnds: "L'accès à la banque se termine le {date}",
+      accessEnded: "L'accès à la banque a pris fin le {date}",
       accountsHeading: 'Comptes',
       linkedTo: 'Lié à {name}',
       notLinked: 'Non lié',
@@ -3631,7 +3632,7 @@ export const weldbooksUs = {
       reported: 'Déclaré',
       withheld: 'Retenu',
       filedOn: 'Déposé',
-      blockersTitle: '{n} bénéficiaires ne peuvent pas encore être déposés',
+      blockersTitle: { one: '{count} bénéficiaire ne peut pas encore être déposé', other: '{count} bénéficiaires ne peuvent pas encore être déposés' },
       blockersHelp: 'Corrigez-les sur la fiche du fournisseur et actualisez le dépôt, ou excluez-les du formulaire.',
       needsTin: 'TIN requis',
       needsAddress: 'adresse requise',
@@ -3695,7 +3696,7 @@ export const weldbooksUs = {
       replaced: 'Remplacé',
       noTin: 'Pas de TIN',
       total: 'Total',
-      adjusted: '{n} ajustements',
+      adjusted: { one: '{count} ajustement', other: '{count} ajustements' },
       withheld: 'Taxe retenue {amount}',
       fileDirect: 'Déposer directement auprès de {state}',
       status: {
@@ -4519,6 +4520,7 @@ export const weldbooksUs = {
       bankAccount: 'Compte bancaire',
       format: 'Format de fichier',
       formatDefault: 'Valeur par défaut du compte bancaire ({format})',
+      formatDefaultUnknown: 'Valeur par défaut du compte bancaire',
       from: 'Du',
       to: 'Au',
       datesInvalid: "Saisissez deux dates valides, la première n'étant pas postérieure à la seconde.",
@@ -5620,7 +5622,7 @@ export const weldbooksUs = {
   },
   settingsPage: {
     title: 'WeldBooks',
-    description: 'Dimensions, taux de taxe, taxe de vente et paiements fournisseurs d’une entité juridique.',
+    description: 'La façon dont WeldBooks comptabilise pour une entité juridique.',
     tabs: {
       dimensions: 'Dimensions',
       taxRates: 'Taux de taxe',

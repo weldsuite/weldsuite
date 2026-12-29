@@ -11,7 +11,7 @@ You need the **Define & manage custom objects** permission, which owners and adm
 
 ## Open the object builder
 
-Go to **Settings** → **Custom Objects**, or search for it in the command palette. For an object that is already active, you can also click **Object settings** in its sidebar.
+Go to **Settings** → **Custom objects**, or search for it in the command palette. For an object that is already active, you can also click **Object settings** in its sidebar.
 
 The list shows each object with its status (**Draft**, **Active** or **Disabled**) and how many fields and records it has.
 
@@ -76,7 +76,7 @@ A relationship links the object to another type of record, so related records sh
 
 Click **Activate** at the top of the page. You need at least one field first.
 
-The object now appears in the app rail for everyone who may view it. Give roles access to it in **Settings** → **Roles & Permissions**. See [Who can do what](/weldobjects#who-can-do-what).
+The object now appears in the app rail for everyone who may view it. Give roles access to it in **Settings** → **Roles & permissions**. See [Who can do what](/weldobjects#who-can-do-what).
 
 ---
 

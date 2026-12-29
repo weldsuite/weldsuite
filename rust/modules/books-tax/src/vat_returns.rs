@@ -61,6 +61,33 @@ where
             "/gst-worksheet",
             get(crate::gst::worksheet).route_layer(need("reports:read")),
         )
+        // The quarterly One-Stop Shop return, calculated on request.
+        .route(
+            "/oss",
+            get(crate::oss::read).route_layer(need("reports:read")),
+        )
+        .route(
+            "/oss/mark-filed",
+            post(crate::oss::mark_filed).route_layer(need("reports:update")),
+        )
+        // The quarterly turnover statement of the EU-KOR, likewise.
+        .route(
+            "/eu-kor",
+            get(crate::eu_kor::read).route_layer(need("reports:read")),
+        )
+        .route(
+            "/eu-kor/mark-filed",
+            post(crate::eu_kor::mark_filed).route_layer(need("reports:update")),
+        )
+        // Booked webshop VAT that is missing from the return.
+        .route(
+            "/order-vat",
+            get(crate::order_vat::read).route_layer(need("reports:read")),
+        )
+        .route(
+            "/order-vat",
+            post(crate::order_vat::add).route_layer(need("reports:update")),
+        )
         .route("/{id}", get(detail).route_layer(need("reports:read")))
         .route(
             "/calculate",
@@ -331,20 +358,24 @@ async fn calculate_return(caller: &Caller, state: &BooksState, data: PeriodBody)
             "This entity's jurisdiction has no Dutch VAT return. Use the tax return for its own jurisdiction.",
         ));
     }
-    if is_kor_active(
-        code.unwrap_or_default(),
-        entity.get("jurisdictionSettings"),
-        now_ms(),
-    ) {
-        return Err(Refusal::bad_request(
-            "This entity uses the kleineondernemersregeling (KOR) — no BTW-aangifte is due while KOR is active. Disable KOR in the entity settings if the exemption no longer applies.",
-        ));
-    }
     // `resolveNewPeriod`: one whole month, quarter or year, and no overlap
     // with another return of the entity; recalculating the same period is fine.
     let (start, end) = parse_period(&data.period_start, &data.period_end, &data.period_type)
         .map_err(Refusal::bad_request)?;
     let (start_at, end_at) = (timestamp_of_iso(&start)?, timestamp_of_iso(&end)?);
+    // A period is without a return when the KOR covers all of it.
+    let kor = |day: &str| {
+        is_kor_active(
+            code.unwrap_or_default(),
+            entity.get("jurisdictionSettings"),
+            js::js_date_millis(day).unwrap_or_else(now_ms),
+        )
+    };
+    if kor(&start) && kor(&end) {
+        return Err(Refusal::bad_request(
+            "This entity uses the kleineondernemersregeling (KOR) — no BTW-aangifte is due while KOR is active. Disable KOR in the entity settings if the exemption no longer applies.",
+        ));
+    }
     let periods: Vec<(PrimitiveDateTime, PrimitiveDateTime)> = vat_returns::Entity::find()
         .select_only()
         .column(vat_returns::Column::PeriodStart)

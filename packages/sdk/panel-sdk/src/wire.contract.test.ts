@@ -11,7 +11,7 @@ import * as deviceClass from '../../../domains/panel/src/device-class';
 import * as domain from '../../../domains/panel/src/wire';
 import { buildBatches } from './batch';
 import { createPanelServer } from './server';
-import { resetPage, setup } from './test/harness';
+import { defineOn, resetPage, setup } from './test/harness';
 import * as sdk from './wire';
 
 afterEach(resetPage);
@@ -74,6 +74,19 @@ describe('wire contract', () => {
     expect(batches.length).toBeGreaterThan(0);
     expect(batches[0].people).toHaveLength(8);
     for (const batch of batches) domain.eventBatchSchema.parse(batch);
+  });
+
+  it('says so when a program drives the browser, and nothing otherwise', async () => {
+    const people = setup();
+    await people.client.api.flush();
+    expect((await people.net.sent())[0].batch).not.toHaveProperty('automated');
+
+    resetPage();
+    defineOn(navigator, 'webdriver', true);
+    const { client, net } = setup();
+    await client.api.flush();
+    const [{ batch }] = await net.sent();
+    expect(domain.parseEventBatch(batch)).toMatchObject({ ok: true, batch: { automated: true } });
   });
 
   it('what the client sends passes the collector schema: consent, identity, profiles, frustration', async () => {

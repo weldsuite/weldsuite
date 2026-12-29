@@ -38,14 +38,16 @@ export default function AddBillPage() {
   const sourceDocument = useInboxDocument(fromDocument).data;
   const showOriginal = Boolean(fromDocument && sourceDocument?.fileKey);
 
-  const handleSubmit = (data: BillPayload) => {
+  const handleSubmit = (data: BillPayload, allowLeave: () => void) => {
     const payload: Record<string, unknown> = { ...data };
+    // The currency picked in the form wins; it starts as the document's, else the supplier's or the company's.
     const ocrCurrency = (prefillQuery.data?.data as BillPrefill | undefined)?.currency;
-    const currency = ocrCurrency || entityCurrency;
+    const currency = data.currency || ocrCurrency || entityCurrency;
     if (currency) payload.currency = currency;
     if (fromDocument) payload.sourceDocumentId = fromDocument;
     createBill.mutate(payload, {
       onSuccess: (res) => {
+        allowLeave();
         toast.success(tb.billCreated);
         // Back to the list with the new bill open in its side panel, like a new invoice.
         const createdId = res?.data?.id;

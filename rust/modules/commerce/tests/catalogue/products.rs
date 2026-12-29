@@ -110,3 +110,18 @@ async fn the_product_list_pages_newest_first() {
         .await;
     assert_eq!(filtered["pagination"]["totalCount"], 0);
 }
+
+#[tokio::test]
+async fn a_product_without_a_slug_gets_one_from_its_name() {
+    let Some(db) = tenant() else { return };
+    let app = app(db, ALL);
+    let body = json!({ "name": "Café Lámp 2" });
+    let mut slugs = Vec::new();
+    for _ in 0..2 {
+        let id = product(&app, &body).await;
+        let row = read(&app, &format!("/products/{id}")).await;
+        slugs.push(row["slug"].as_str().expect("slug").to_owned());
+    }
+    assert!(slugs[0].starts_with("cafe-lamp-2-"), "{slugs:?}");
+    assert_ne!(slugs[0], slugs[1]);
+}

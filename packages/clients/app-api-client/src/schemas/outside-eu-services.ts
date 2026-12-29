@@ -11,6 +11,7 @@ import { z } from 'zod';
 export const outsideEuServiceIdSchema = z.enum([
   'telnyx',
   'cloudflare',
+  'haveibeenpwned',
   'google',
   'microsoft',
   'slack',
@@ -26,6 +27,8 @@ export const outsideEuServiceIdSchema = z.enum([
   'notion',
   'airtable',
   'asana',
+  'meta-social',
+  'linkedin',
 ]);
 export type OutsideEuServiceId = z.infer<typeof outsideEuServiceIdSchema>;
 

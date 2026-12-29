@@ -13,6 +13,8 @@ import { StartPickingButton } from './start-picking-button';
 interface PickListsListProps {
   pickLists: WeldstashPickList[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
   onLoadMore?: () => void;
@@ -23,6 +25,8 @@ interface PickListsListProps {
 export function PickListsList({
   pickLists,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
   onLoadMore,
@@ -43,12 +47,11 @@ export function PickListsList({
       {
         id: 'actions',
         header: '',
-        width: 'w-[190px]',
-        render: (row: WeldstashPickList) => (
-          <div className="flex justify-end">
-            <StartPickingButton pickListId={row.id} status={row.status} />
-          </div>
-        ),
+        // A second line of the row (when there is a button) until the list has room for it beside the columns.
+        width:
+          'order-last basis-full empty:hidden @[970px]/list:empty:block @[970px]/list:order-none @[970px]/list:w-[190px] @[970px]/list:shrink-0 @[970px]/list:basis-auto @[970px]/list:text-right',
+        headerClassName: 'hidden @[970px]/list:block',
+        render: (row: WeldstashPickList) => <StartPickingButton pickListId={row.id} status={row.status} />,
       },
     ],
     [],
@@ -70,9 +73,12 @@ export function PickListsList({
       <PanelEntityList<WeldstashPickList>
         items={filtered}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         onRowClick={(row) => openObjectPanel({ type: 'pick-list', id: row.id })}
         objectPanel={{ type: 'pick-list' }}
+        rowClassName="flex-wrap @[970px]/list:flex-nowrap"
         searchQuery={search}
         onSearchChange={onSearchChange}
         searchPlaceholder={t.searchPlaceholder}
@@ -87,7 +93,7 @@ export function PickListsList({
             </EmptyStateIllustration>
           ),
           title: t.empty,
-          description: t.searchPlaceholder,
+          description: t.emptyDescription,
           action: createAction,
         }}
       />

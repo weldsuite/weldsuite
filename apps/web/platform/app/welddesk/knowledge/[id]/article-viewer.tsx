@@ -10,7 +10,9 @@ import {
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useArticleFeedback } from '@/hooks/queries/use-helpdesk-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { INLINE_CODE_CLASSES, renderInlineMarkdown } from '@/app/welddesk/lib/inline-markdown';
 import { formatLocalized } from '@/lib/i18n/date-locale';
@@ -191,31 +193,17 @@ export function ArticleViewer({ article }: Readonly<ArticleViewerProps>) {
   const router = useRouter();
   const [isHelpful, setIsHelpful] = useState<boolean | null>(null);
 
-  /**
-   * Record whether this article was helpful.
-   *
-   * TODO(welddesk-article-vote): NOT PERSISTED — the selection is local to this
-   * view and is lost on navigate. This needs `POST /api/articles/:id/vote` on
-   * app-api (incrementing helpdeskArticles.helpfulCount / notHelpfulCount);
-   * once that exists, call it here and restore a success/failure toast.
-   *
-   * It has never persisted: this posted to `/helpdesk/articles/:id/vote` on the
-   * legacy api-worker, whose helpdesk router mounts no `/articles` at all, so
-   * every click 404'd and showed the failure toast. app-api has no authenticated
-   * equivalent — the only vote route is
-   * `POST /public/helpcenter/articles/:id/feedback`, which is the unauthenticated
-   * public help-center surface (it resolves its tenant from the request host and
-   * only accepts `published` articles), so it cannot serve this internal viewer,
-   * which also shows drafts.
-   *
-   * The dead request is dropped rather than left pointing at api-worker: it kept
-   * the legacy client alive for a call that could only ever fail. No success
-   * toast is shown, because nothing is recorded — claiming otherwise would be
-   * worse than the silence.
-   */
+  const feedback = useArticleFeedback(article.id);
+
+  // One answer per visit: every one adds to the article's counts.
   const handleHelpful = (helpful: boolean) => {
-    setIsHelpful(helpful);
+    if (isHelpful !== null || feedback.isPending) return;
+    feedback.mutate(helpful, {
+      onSuccess: () => setIsHelpful(helpful),
+      onError: () => toast.error(t.helpdesk.knowledgeEditor.failedToRecordFeedback),
+    });
   };
+  const answered = isHelpful !== null || feedback.isPending;
 
   return (
     <div className="flex flex-col h-full bg-background">
@@ -233,14 +221,14 @@ export function ArticleViewer({ article }: Readonly<ArticleViewerProps>) {
         </div>
         <div className="flex items-center gap-2 ml-auto flex-shrink-0">
           <Badge className={cn(
-            "text-xs font-medium capitalize rounded-sm border-transparent",
+            "text-xs font-medium rounded-sm border-transparent",
             article.status === 'draft' && 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400',
             article.status === 'published' && 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400',
             article.status === 'archived' && 'bg-gray-50 text-gray-700 dark:bg-gray-900/20 dark:text-gray-400',
             article.status === 'review' && 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400',
             article.status === 'outdated' && 'bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400',
           )}>
-            {article.status}
+            {t.helpdesk.knowledge.statusLabels[article.status]}
           </Badge>
           <Button
             size="sm"
@@ -301,6 +289,8 @@ export function ArticleViewer({ article }: Readonly<ArticleViewerProps>) {
                 variant={isHelpful === true ? 'default' : 'outline'}
                 size="sm"
                 className="h-8"
+                aria-pressed={isHelpful === true}
+                aria-disabled={answered}
                 onClick={() => handleHelpful(true)}
               >
                 <ThumbsUp className="h-3.5 w-3.5 mr-1.5" />
@@ -310,17 +300,17 @@ export function ArticleViewer({ article }: Readonly<ArticleViewerProps>) {
                 variant={isHelpful === false ? 'destructive' : 'outline'}
                 size="sm"
                 className="h-8"
+                aria-pressed={isHelpful === false}
+                aria-disabled={answered}
                 onClick={() => handleHelpful(false)}
               >
                 <ThumbsDown className="h-3.5 w-3.5 mr-1.5" />
                 {t.helpdesk.helpArticles.no} {article.notHelpful !== undefined && `(${article.notHelpful})`}
               </Button>
             </div>
-            {isHelpful !== null && (
-              <p className="text-sm text-muted-foreground mt-4">
-                {t.helpdesk.knowledgeEditor.feedbackSubmitted}
-              </p>
-            )}
+            <output className="block text-sm text-muted-foreground mt-4 empty:hidden">
+              {isHelpful !== null && t.helpdesk.knowledgeEditor.feedbackSubmitted}
+            </output>
           </div>
         </article>
       </div>

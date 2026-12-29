@@ -445,6 +445,7 @@ export const weldmerge = {
       },
       connect: 'Conectar {provider}',
       connecting: 'Conectando…',
+      connectAnotherGithub: 'Conectar otra organización',
       connectSelfManaged: 'GitLab autogestionado',
       reconnect: 'Volver a conectar',
       reconnectHint: 'La conexión dejó de funcionar. Vuelve a conectar {provider} para mantener los pull requests sincronizados.',
@@ -628,6 +629,7 @@ export const weldmerge = {
       empty: 'No hay archivos modificados',
       emptyDescription: 'El proveedor no informa de cambios en este pull request.',
       loadFailed: 'No se pudieron cargar los cambios del proveedor.',
+      renamedOnly: 'Este archivo cambió de nombre. No cambió ninguna línea.',
       noPatch: 'Este diff es binario o demasiado grande para mostrarlo aquí. Ábrelo en el proveedor.',
       largeDiff: 'Diff grande, {count} líneas ocultas.',
       showDiff: 'Mostrar diff',
@@ -657,6 +659,8 @@ export const weldmerge = {
       cancel: 'Cancelar',
       pending: 'Pendiente',
       remove: 'Quitar borrador',
+      unplacedTitle: 'Comentarios pendientes en líneas que cambiaron',
+      unplacedDescription: 'El pull request cambió después de que los escribieras y sus líneas ya no están en el diff. Copia lo que aún necesites y quítalos; si no, el proveedor puede rechazar la revisión.',
     },
     conversation: {
       heading: 'Conversaciones',
@@ -750,7 +754,7 @@ export const weldmerge = {
         pullRequests: 'Pull requests',
         updated: 'Actualizado',
       },
-      pullRequestCount: '{count} pull requests',
+      pullRequestCountForms: { one: '{count} pull request', other: '{count} pull requests' },
       form: {
         title: 'Nueva versión',
         team: 'Equipo',
@@ -932,7 +936,7 @@ export const weldmerge = {
       },
       notFound: 'Este elemento ya no está disponible.',
       digestOpen: 'Abrir tu bandeja de entrada',
-      shippedPullRequests: '{count} pull requests',
+      shippedPullRequestsForms: { one: '{count} pull request', other: '{count} pull requests' },
       slash: {
         merge: 'Comparte una incidencia o un pull request en este canal',
         issue: 'Crea una incidencia de WeldMerge',

@@ -37,6 +37,9 @@ pub(super) async fn forward(
 ) -> Response {
     let input = validate(&headers, &body, |issues, object| {
         let to = emails(issues, object, "to", Presence::Required, Some(1));
+        let cc = emails(issues, object, "cc", Presence::Optional, None);
+        let bcc = emails(issues, object, "bcc", Presence::Optional, None);
+        let subject = issues.text(object, "subject", Presence::Optional, None, Some(998));
         let text = issues.text(object, "body", Presence::Optional, None, None);
         let html = issues.text(object, "htmlBody", Presence::Optional, None, None);
         let files = attachments(issues, object);
@@ -55,6 +58,9 @@ pub(super) async fn forward(
         let from_address = issues.text_with(object, "fromAddress", Presence::Nullish, EMAIL);
         ForwardInput {
             to: to.unwrap_or_default(),
+            cc,
+            bcc,
+            subject: optional_text(subject),
             body: optional_text(text),
             html_body: optional_text(html),
             attachments: files,

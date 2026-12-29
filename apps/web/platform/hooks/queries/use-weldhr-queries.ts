@@ -13,7 +13,8 @@
  */
 
 import { useCallback, useSyncExternalStore } from 'react';
-import { useMutation, useQueries, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
+import { fetchAllPages, type CursorPage } from '@/lib/api/cursor-paging';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { getHrLegalEntityId } from '@/lib/api/legal-entity-scope';
 import type {
@@ -28,6 +29,7 @@ import type {
 import type {
   CreateHrAbsenceInput,
   CreateHrAttendanceInput,
+  CreateHrCustomFieldInput,
   CreateHrDeclarationInput,
   CreateHrDepartmentInput,
   CreateHrEmployeeFromMemberInput,
@@ -55,6 +57,7 @@ import type {
   ReviewHrShiftRequestInput,
   UpdateHrAbsenceInput,
   UpdateHrAttendanceInput,
+  UpdateHrCustomFieldInput,
   UpdateHrDeclarationInput,
   UpdateHrEmployeeInput,
   UpdateHrSettingsInput,
@@ -75,6 +78,8 @@ export const weldhrKeys = {
   employees: (params: HrEmployeeListParams) => [...weldhrKeys.all, 'employees', params] as const,
   employee: (id: string) => [...weldhrKeys.all, 'employee', id] as const,
   sensitive: (id: string) => [...weldhrKeys.all, 'sensitive', id] as const,
+  customFields: () => [...weldhrKeys.all, 'custom-fields'] as const,
+  customFieldUsage: (id: string) => [...weldhrKeys.all, 'custom-field-usage', id] as const,
   departments: () => [...weldhrKeys.all, 'departments'] as const,
   shifts: (params: object) => [...weldhrKeys.all, 'shifts', params] as const,
   attendance: (params: object) => [...weldhrKeys.all, 'attendance', params] as const,
@@ -101,6 +106,11 @@ export const weldhrKeys = {
  */
 export function resetHrQueries(qc: QueryClient) {
   return qc.resetQueries({ queryKey: ['weldhr'] });
+}
+
+/** Where a list's next page starts; undefined on the last one. */
+function nextCursor(page: CursorPage<unknown>): string | undefined {
+  return page.pagination?.hasMore ? (page.pagination.cursor ?? undefined) : undefined;
 }
 
 /** Mutation hook that invalidates the whole WeldHR cache on success. */
@@ -140,6 +150,16 @@ export function useHrEmployees(params: HrEmployeeListParams = {}, opts: { enable
   });
 }
 
+/** Every employee that matches, for a screen that shows them all; a picker searches instead. */
+export function useAllHrEmployees(params: Omit<HrEmployeeListParams, 'limit' | 'cursor'> = {}) {
+  const { weldhr } = useAppApi();
+  return useQuery({
+    queryKey: [...weldhrKeys.employees(params), 'all'],
+    queryFn: () => fetchAllPages((cursor) => weldhr.listEmployees({ ...params, limit: 200, cursor })),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useHrEmployee(id: string | undefined) {
   const { weldhr } = useAppApi();
   return useQuery({
@@ -175,7 +195,7 @@ export function useCreateHrEmployeeFromMember() {
 }
 
 /** Workspace members who can still become an employee (active, INTERNAL or EMPLOYEE, unlinked). */
-export function useHrAvailableMembers(params: { search?: string; limit?: number } = {}, opts: { enabled?: boolean } = {}) {
+export function useHrAvailableMembers(params: { search?: string; userId?: string; limit?: number } = {}, opts: { enabled?: boolean } = {}) {
   const { weldhr } = useAppApi();
   return useQuery({
     queryKey: weldhrKeys.availableMembers(params),
@@ -211,6 +231,79 @@ export function useDeleteHrEmployee() {
 export function useUpdateHrEmployeeSensitive() {
   const { weldhr } = useAppApi();
   return useHrMutation(({ id, ...input }: HrEmployeeSensitiveInput & { id: string }) => weldhr.updateSensitive(id, input));
+}
+
+// ---------------------------------------------------------------------------
+// Custom fields
+// ---------------------------------------------------------------------------
+
+/** The custom fields of employees, archived ones too for whoever manages them. */
+export function useHrCustomFields(opts: { enabled?: boolean } = {}) {
+  const { weldhr } = useAppApi();
+  return useQuery({
+    queryKey: weldhrKeys.customFields(),
+    queryFn: () => weldhr.listCustomFields(),
+    select: (r) => r.data,
+    enabled: opts.enabled ?? true,
+  });
+}
+
+/** How many employees have something in the field; asked again every time. */
+export function useHrCustomFieldUsage(id: string) {
+  const { weldhr } = useAppApi();
+  return useQuery({
+    queryKey: weldhrKeys.customFieldUsage(id),
+    queryFn: () => weldhr.customFieldUsage(id),
+    select: (r) => r.data.employees,
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
+export function useCreateHrCustomField() {
+  const { weldhr } = useAppApi();
+  return useHrMutation((input: CreateHrCustomFieldInput) => weldhr.createCustomField(input));
+}
+
+export function useUpdateHrCustomField() {
+  const { weldhr } = useAppApi();
+  return useHrMutation(({ id, ...input }: UpdateHrCustomFieldInput & { id: string }) => weldhr.updateCustomField(id, input));
+}
+
+export function useDeleteHrCustomField() {
+  const { weldhr } = useAppApi();
+  return useHrMutation((id: string) => weldhr.deleteCustomField(id));
+}
+
+export function useReorderHrCustomFields() {
+  const { weldhr } = useAppApi();
+  return useHrMutation((ids: string[]) => weldhr.reorderCustomFields(ids));
+}
+
+export function useUploadHrCustomFieldFile(employeeId: string) {
+  const { weldhr } = useAppApi();
+  return useHrMutation(({ fieldId, file }: { fieldId: string; file: File }) =>
+    weldhr.uploadCustomFieldFile(employeeId, fieldId, file),
+  );
+}
+
+export function useDownloadHrCustomFieldFile(employeeId: string) {
+  const { weldhr } = useAppApi();
+  return useMutation<void, Error, { fieldId: string; fileName: string }>({
+    mutationFn: async ({ fieldId, fileName }) => {
+      const response = await weldhr.customFieldFile(employeeId, fieldId);
+      saveReceipt(await response.blob(), fileName);
+    },
+  });
+}
+
+/** Every employee the filters match, for the export. */
+export function useFetchAllHrEmployees() {
+  const { weldhr } = useAppApi();
+  return useMutation({
+    mutationFn: async (params: Omit<HrEmployeeListParams, 'cursor' | 'limit'>) =>
+      (await fetchAllPages((cursor) => weldhr.listEmployees({ ...params, limit: 200, cursor }))).data,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -334,6 +427,18 @@ export function useHrAttendance(params: HrAttendanceListParams) {
   });
 }
 
+/** The attendance list, page after page by its cursor: one request returns at most 200. */
+export function useInfiniteHrAttendance(params: Omit<HrAttendanceListParams, 'cursor'>) {
+  const { weldhr } = useAppApi();
+  return useInfiniteQuery({
+    queryKey: [...weldhrKeys.attendance(params), 'infinite'],
+    queryFn: ({ pageParam }) => weldhr.listAttendance({ ...params, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useHrAttendanceSummary(params: { from?: string; to?: string; employeeId?: string; companyId?: string }) {
   const { weldhr } = useAppApi();
   return useQuery({
@@ -424,7 +529,7 @@ export function useHrLeaveBalances(employeeId: string | undefined, year: number)
 
 export function useSetHrLeaveAllowance() {
   const { weldhr } = useAppApi();
-  return useHrMutation((input: { employeeId: string; leaveTypeId: string; year: number; days: number }) => weldhr.setLeaveAllowance(input));
+  return useHrMutation((input: { employeeId: string; leaveTypeId: string; year: number; days: number | null }) => weldhr.setLeaveAllowance(input));
 }
 
 export function useHrLeaveRequests(
@@ -466,11 +571,24 @@ export function useDeleteHrLeaveRequest() {
 // Sick reports (back office; an employee's own reports are under My HR below)
 // ---------------------------------------------------------------------------
 
-export function useHrAbsences(params: HrAbsenceListParams, opts: { enabled?: boolean } = {}) {
+/** The absences list, page after page by its cursor: one request returns at most 200. */
+export function useInfiniteHrAbsences(params: Omit<HrAbsenceListParams, 'cursor'>) {
+  const { weldhr } = useAppApi();
+  return useInfiniteQuery({
+    queryKey: [...weldhrKeys.absences(params), 'infinite'],
+    queryFn: ({ pageParam }) => weldhr.listAbsences({ ...params, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Every absence that touches a period, for a screen that draws them all. */
+export function useAllHrAbsences(period: { from: string; to: string }, opts: { enabled?: boolean } = {}) {
   const { weldhr } = useAppApi();
   return useQuery({
-    queryKey: weldhrKeys.absences(params),
-    queryFn: () => weldhr.listAbsences(params),
+    queryKey: [...weldhrKeys.absences(period), 'all'],
+    queryFn: () => fetchAllPages((cursor) => weldhr.listAbsences({ ...period, limit: 200, cursor })),
     placeholderData: keepPreviousData,
     enabled: opts.enabled ?? true,
   });
@@ -713,6 +831,32 @@ export function useMyHrOpenDeclarationReceipt() {
     mutationFn: async ({ id, receiptFileName }) => {
       const response = await weldhr.meDeclarationReceipt(id);
       saveReceipt(await response.blob(), receiptFileName ?? 'receipt');
+    },
+  });
+}
+
+/** The custom fields HR shares with the employee, with what is in them. */
+export function useMyHrCustomFields() {
+  const { weldhr } = useAppApi();
+  return useQuery({ queryKey: weldhrKeys.me('custom-fields'), queryFn: () => weldhr.meCustomFields(), select: (r) => r.data });
+}
+
+export function useMyHrUpdateCustomFields() {
+  const { weldhr } = useAppApi();
+  return useHrMutation((customFields: Record<string, unknown>) => weldhr.meUpdateCustomFields(customFields));
+}
+
+export function useMyHrUploadCustomFieldFile() {
+  const { weldhr } = useAppApi();
+  return useHrMutation(({ fieldId, file }: { fieldId: string; file: File }) => weldhr.meUploadCustomFieldFile(fieldId, file));
+}
+
+export function useMyHrDownloadCustomFieldFile() {
+  const { weldhr } = useAppApi();
+  return useMutation<void, Error, { fieldId: string; fileName: string }>({
+    mutationFn: async ({ fieldId, fileName }) => {
+      const response = await weldhr.meCustomFieldFile(fieldId);
+      saveReceipt(await response.blob(), fileName);
     },
   });
 }

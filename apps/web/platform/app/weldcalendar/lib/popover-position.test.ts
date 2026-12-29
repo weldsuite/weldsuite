@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { placeCardNearAnchor } from './popover-position';
+import { keepCardInView, placeCardNearAnchor } from './popover-position';
 
 const viewport = { width: 1440, height: 900 };
 const card = { width: 360, height: 420 };
@@ -50,5 +50,37 @@ describe('placeCardNearAnchor', () => {
       viewport,
     });
     expect(pos.y).toBe(8);
+  });
+});
+
+describe('placeCardNearAnchor beside a menu', () => {
+  it('does not put the card over the area left of minLeft', () => {
+    const anchor = { left: 500, top: 300, right: 700, bottom: 340 };
+    const card = { width: 360, height: 300 };
+    const viewport = { width: 1280, height: 800 };
+    expect(placeCardNearAnchor({ anchor, card, viewport }).x).toBe(132);
+    expect(placeCardNearAnchor({ anchor, card, viewport, minLeft: 240 }).x).toBe(708);
+  });
+});
+
+describe('keepCardInView', () => {
+  const viewportHeight = 800;
+
+  it('leaves a card that fits where it is', () => {
+    expect(keepCardInView({ y: 100, height: 400, cardBottomY: 150, viewportHeight })).toBe(100);
+  });
+
+  it('ends level with its event when it would run off the bottom', () => {
+    expect(keepCardInView({ y: 500, height: 400, cardBottomY: 560, viewportHeight })).toBe(160);
+  });
+
+  it('stays above the bottom edge when the event itself is below it', () => {
+    expect(keepCardInView({ y: 700, height: 400, cardBottomY: 900, viewportHeight })).toBe(392);
+  });
+
+  it('moves up again when the card grows', () => {
+    const y = keepCardInView({ y: 450, height: 420, cardBottomY: null, viewportHeight });
+    expect(y + 420).toBe(792);
+    expect(keepCardInView({ y, height: 560, cardBottomY: null, viewportHeight }) + 560).toBe(792);
   });
 });

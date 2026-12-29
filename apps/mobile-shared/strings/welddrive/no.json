@@ -44,6 +44,8 @@
     "sortSize": "Størrelse",
     "listView": "Listevisning",
     "gridView": "Rutenettvisning",
+    "filter": "Filtrer",
+    "filterAll": "Alle",
     "empty": "Ingen filer ennå",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Denne mappen er tom",

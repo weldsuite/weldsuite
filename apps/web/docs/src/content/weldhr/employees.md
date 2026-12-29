@@ -9,7 +9,7 @@ The **Employees** page is your staff directory. Each employee has a record with 
 
 ## Before you start
 
-An employee record belongs to a workspace member: the person's WeldSuite account. That link is what lets them use **My HR**. To add someone who isn't in the workspace yet, invite them first in **Settings** → **Team Members**, see [Team and permissions](/settings/team-and-permissions), or invite them from their employee record later.
+An employee record belongs to a workspace member: the person's WeldSuite account. That link is what lets them use **My HR**. To add someone who isn't in the workspace yet, invite them first in **Settings** → **Team members**, see [Team and permissions](/settings/team-and-permissions), or invite them from their employee record later.
 
 New employees join the legal entity selected at the top of the WeldHR sidebar. Switch the entity there first to add someone to another one.
 
@@ -38,17 +38,20 @@ New employees join the legal entity selected at the top of the WeldHR sidebar. S
 
 ## The employee list
 
-The list shows each employee's **Name**, **Job title**, **Department**, **Manager**, **Status** and **Start date**. Search by name or filter by **Department**.
+The list shows each employee's **Name**, **Job title**, **Department**, **Manager**, **Status** and **Start date**. Search by name or filter by **Department** or by one of your [custom fields](#custom-fields).
+
+- **Columns** adds your custom fields to the list. Everyone picks their own columns.
+- **Export** downloads the employees you see as a CSV file for Excel or another spreadsheet, custom fields included. A search or filter applies to the file too.
 
 An employee marked **Not in workspace** has no linked account yet, so they can't use My HR. Open the employee to link or invite them.
 
-{% figure src="/images/help/weldhr-employees.png" alt="The Employees list grouped by status, with one onboarding employee marked Not in workspace" caption="The Employees list groups people by status; Yusuf Demir has no linked account yet, so he is marked Not in workspace." /%}
+{% figure src="/images/help/weldhr-employees.png" alt="The Employees list grouped by status, with one onboarding employee marked Not in workspace" caption="The Employees list groups people by status; Yusuf Demir has no linked account yet, so he is marked Not in workspace. The Shirt size column is a custom field." /%}
 
 Click an employee to open their record. It has these tabs:
 
 | Tab | What it shows |
 | --- | --- |
-| **Details** | The record's fields. Click a field to change it. |
+| **Details** | The record's fields and your custom fields. Click a field to change it. |
 | **Direct reports** | The employees who have this person as their manager. |
 | **Personal** | Personal data, for people allowed to see it. |
 | **Attendance** | Their clock-in records. |
@@ -85,6 +88,43 @@ Personal data is encrypted at rest, and every view is logged. Only people whose 
 {% callout title="Payroll keeps its own details" %}
 Payroll uses its own payment details (BSN or SSN, bank account, home address), kept on the employee's **Payroll** tab. See [Set up and run payroll](/weldhr/payroll#payroll-employees).
 {% /callout %}
+
+---
+
+## Custom fields
+
+Add the fields your team needs to every employee record, such as a shirt size, a locker number or a parking permit. You need permission to manage employees.
+
+1. Go to **Settings → Apps → WeldHR** and open the **Custom fields** tab.
+2. Click **Add field**.
+3. Enter the **Name** and choose the **Type**: text, long text, number, date, dropdown (one or several answers), checkbox, file, person, email address, phone number, link, amount or rating. The type can't be changed later.
+4. For a dropdown, type the options. Press Enter to add the next one.
+5. Optionally, fill in:
+   - **Section**: fields with the same section are shown together on the employee record.
+   - **Help text**: shown under the field for whoever fills it in.
+   - **Required**: once filled in, the field can be changed but not emptied.
+6. Under **Who can see and edit it**, choose what each group may do. HR can always see and edit every field. A new field is for HR only until you change this.
+
+   | Group | Who that is |
+   | --- | --- |
+   | **Their manager** | The employee's own manager, if they can open employee records. |
+   | **The employee, in My HR** | The employee themselves, for their own record. |
+   | **Others with access to employee records** | Everyone else who can open employee records. |
+
+7. Click **Save**.
+
+{% figure src="/images/help/weldhr-custom-fields.png" alt="The Custom fields tab of the WeldHR settings, listing the fields with their type and who can see them" caption="Settings → Apps → WeldHR → Custom fields lists your fields, with their type and who can see and edit them." /%}
+
+Drag a field by its handle to change the order on the employee record.
+
+{% callout title="Not for personal data" %}
+Custom fields aren't encrypted. Keep ID numbers and bank details on the **Personal** tab, and don't record medical information in a custom field.
+{% /callout %}
+
+### Archive or delete a field
+
+- **Archive** hides the field everywhere and keeps what is in it. Archived fields are listed under the others, where **Restore** puts them back.
+- **Delete** erases the field with everything employees have in it, files included. WeldHR first shows how many employees have something in the field, and offers to archive it instead. Deleting can't be undone.
 
 ---
 

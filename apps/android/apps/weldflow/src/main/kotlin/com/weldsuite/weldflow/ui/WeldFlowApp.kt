@@ -89,6 +89,7 @@ private enum class Tab(val route: String, val label: Int, val icon: ImageVector,
 
 // Internal routes; the weldflow:// link shapes are parsed by FlowLogic.routeForLink.
 private const val PROJECT_ROUTE = "project/{projectId}"
+private const val SPRINT_ROUTE = "sprint/{projectId}"
 private const val BOARDS_ROUTE = "boards/{projectId}"
 private const val BOARD_ROUTE = "board/{boardId}?name={name}&legacy={legacy}"
 private const val TASK_ROUTE = "task/{projectId}/{taskId}"
@@ -211,6 +212,12 @@ private fun FlowNavigation(
                     ProjectScreen(env, viewModel(key = "project-$projectId") { ProjectViewModel(repository, projectId) }, projectId, back, open)
                 }
             }
+            composable(SPRINT_ROUTE) { backStack ->
+                val projectId = backStack.arguments?.getString("projectId").orEmpty()
+                key(projectId) {
+                    SprintScreen(env, viewModel(key = "sprint-$projectId") { SprintViewModel(repository, projectId) }, projectId, session.person.id, notify, back, open)
+                }
+            }
             composable(BOARDS_ROUTE) { backStack ->
                 val projectId = backStack.arguments?.getString("projectId").orEmpty()
                 key(projectId) {
@@ -291,6 +298,7 @@ private fun navigate(nav: NavHostController, route: FlowRoute) {
         FlowRoute.Settings -> push(SETTINGS_ROUTE)
         FlowRoute.Privacy -> push(PRIVACY_ROUTE)
         is FlowRoute.Project -> push("project/${e(route.projectId)}")
+        is FlowRoute.SprintBoard -> push("sprint/${e(route.projectId)}")
         is FlowRoute.Boards -> push("boards/${e(route.projectId)}")
         is FlowRoute.Board -> push(
             "board/${e(route.boardId)}?legacy=${route.legacy}" + (route.name?.let { "&name=${e(it)}" } ?: ""),

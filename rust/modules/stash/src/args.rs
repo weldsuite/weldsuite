@@ -8,7 +8,9 @@
 
 use axum::response::{IntoResponse, Response};
 use sea_orm::sea_query::SelectStatement;
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{
+    ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect,
+};
 use serde_json::Value;
 use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm};
@@ -127,7 +129,16 @@ pub(crate) async fn table_rows(
     table: &Table,
     select: &SelectStatement,
 ) -> Result<Vec<Value>, DbErr> {
-    let rows = table.entity.rows(&orm(db), select).await?;
+    table_rows_on(&orm(db), table, select).await
+}
+
+/// [`table_rows`] on a SeaORM connection (`OrmConn` in a transaction).
+pub(crate) async fn table_rows_on<C: ConnectionTrait>(
+    db: &C,
+    table: &Table,
+    select: &SelectStatement,
+) -> Result<Vec<Value>, DbErr> {
+    let rows = table.entity.rows(db, select).await?;
     Ok(rows.into_iter().map(|row| table.drizzle(row)).collect())
 }
 

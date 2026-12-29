@@ -809,6 +809,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
     let plan_due = period_end <= anchor_at + time::Duration::minutes(1);
     if plan_due && workspace.cancel_at_period_end {
         tx.commit().await?;
+        trial::refund_unbilled(state, &workspace).await;
         engine::end_subscription(state, master, &workspace_id, now).await?;
         return Ok(Some(Outcome::Ended));
     }
@@ -902,6 +903,9 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
     // The month on the grid, so a number paid past the anchor pays from there.
     let owed = numbers::owed(&OrmConn::new(&mut tx), &workspace, (due, next_anchor), due).await?;
     lines.append(&mut numbers::lines(&owed, next_anchor, language));
+    if plan_due && !lines.is_empty() {
+        lines.extend(trial::paid_at_start(&OrmConn::new(&mut tx), &workspace, language).await?);
+    }
 
     // Advance first (in this transaction): plan, period, anchor and numbers.
     numbers::mark_billed(&OrmConn::new(&mut tx), &owed, next_anchor).await?;

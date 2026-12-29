@@ -8,10 +8,12 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PromptDialog } from '@weldsuite/ui/components/prompt-dialog';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useAlbumMutations, usePhotoAlbum } from '@/hooks/queries/use-photo-queries';
 import { useWorkspaceMemberDirectory } from '@/hooks/queries/use-settings-queries';
+import { isGoneError } from '@/lib/api/is-gone-error';
 import { useI18n } from '@/lib/i18n/provider';
 import { PickPhotosDialog, ShareAlbumDialog, photoCount } from '../../components/album-dialogs';
 import { PageBar } from '../../components/page-bar';
@@ -67,7 +69,12 @@ function AlbumDialogs({ album, open, onClose }: Readonly<{ album: PhotoAlbum; op
         label={texts.name}
         defaultValue={album.name}
         onConfirm={async (name) => {
-          await update.mutateAsync({ id: album.id, input: { name: name.slice(0, 200) } }).catch(failed);
+          try {
+            await update.mutateAsync({ id: album.id, input: { name: name.slice(0, 200) } });
+          } catch {
+            failed();
+            return false;
+          }
         }}
       />
       <ConfirmDialog
@@ -95,7 +102,7 @@ export default function AlbumPage({ albumId }: Readonly<{ albumId: string }>) {
   const { t } = useI18n();
   const texts = t.weldphotos;
   const albumsLabel = t.navigation.moduleSidebar.weldphotos.albums;
-  const { data: album, isLoading } = usePhotoAlbum(albumId);
+  const { data: album, isLoading, error, refetch } = usePhotoAlbum(albumId);
   const canChange = useCan('photos:update');
   const { setDropAlbum } = usePhotoUpload();
   const [dialog, setDialog] = useState<OpenDialog>(null);
@@ -114,6 +121,9 @@ export default function AlbumPage({ albumId }: Readonly<{ albumId: string }>) {
   ]);
 
   if (isLoading) return <WeldPhotosSkeleton />;
+  if (!album && !isGoneError(error)) {
+    return <ErrorState message={texts.errors.load} onRetry={() => void refetch()} className="m-auto" />;
+  }
   if (!album) {
     return (
       <EmptyState

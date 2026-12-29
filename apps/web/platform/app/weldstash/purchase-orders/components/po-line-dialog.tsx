@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { useDebounce } from '@/hooks/use-debounce';
 import {
   useCreatePurchaseOrderLine,
@@ -35,6 +36,7 @@ interface PoLineDialogProps {
 export function PoLineDialog({ open, onOpenChange, orderId, currency, line }: Readonly<PoLineDialogProps>) {
   const t = getTranslations('weldstashPurchasing');
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const isEdit = !!line;
   const create = useCreatePurchaseOrderLine(orderId);
   const update = useUpdatePurchaseOrderLine(orderId);
@@ -174,7 +176,7 @@ export function PoLineDialog({ open, onOpenChange, orderId, currency, line }: Re
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
+            <div className="grid items-start gap-3 sm:grid-cols-[1fr_9rem]">
               <FormField
                 control={form.control}
                 name="name"
@@ -203,7 +205,7 @@ export function PoLineDialog({ open, onOpenChange, orderId, currency, line }: Re
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid items-start gap-3 sm:grid-cols-4">
               {numberField('quantityOrdered', t.lineForm.quantity, '1')}
               {numberField('unitPrice', t.lineForm.unitPrice, '0.01')}
               {numberField('discountPercent', t.lineForm.discountPercent, '0.01')}

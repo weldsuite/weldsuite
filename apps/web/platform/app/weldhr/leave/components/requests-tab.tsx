@@ -134,14 +134,14 @@ export function RequestsTab() {
         <div className="min-w-0">
           <p className="truncate font-medium">{r.employeeName}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground @4xl:hidden">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground @min-[896px]:hidden">
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: r.leaveTypeColor ?? '#94a3b8' }} />
             <span className="truncate">
               {r.leaveTypeName ?? '—'} · {formatDate(r.startDate)} – {formatDate(r.endDate)} ·{' '}
               <DayCount days={r.days} startDate={r.startDate} endDate={r.endDate} format={(days) => `${days}d`} />
             </span>
           </p>
-          <div className="mt-1 @lg:hidden">
+          <div className="mt-1 @min-[512px]:hidden">
             <StatusBadge group="leave" status={r.status} />
           </div>
         </div>

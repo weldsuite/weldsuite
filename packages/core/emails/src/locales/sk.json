@@ -567,7 +567,13 @@
       "campaign_emails": "e-mailov kampaní",
       "sign_requests": "žiadostí o podpis",
       "workflow_runs": "spustení pracovných postupov",
-      "form_responses": "odpovedí vo formulároch"
+      "form_responses": "odpovedí vo formulároch",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "„{workspace}“ využil(a) tento mesiac 80 % svojich {meter}",

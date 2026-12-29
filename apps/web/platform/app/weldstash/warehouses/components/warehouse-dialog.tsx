@@ -18,6 +18,7 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
+import { formSchemaOptions } from '../../lib/form';
 
 type FormValues = z.input<typeof createWarehouseSchema>;
 
@@ -37,7 +38,7 @@ export function WarehouseDialog({
   const update = useUpdateWeldstashWarehouse();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(createWarehouseSchema),
+    resolver: zodResolver(createWarehouseSchema, formSchemaOptions()),
     defaultValues: warehouse
       ? {
           name: warehouse.name,
@@ -80,7 +81,7 @@ export function WarehouseDialog({
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="name">{t.fields.name}</Label>
               <Input id="name" {...form.register('name')} />
@@ -97,7 +98,7 @@ export function WarehouseDialog({
             <Label htmlFor="addressLine1">{t.fields.address}</Label>
             <Input id="addressLine1" {...form.register('addressLine1')} />
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="city">{t.fields.city}</Label>
               <Input id="city" {...form.register('city')} />

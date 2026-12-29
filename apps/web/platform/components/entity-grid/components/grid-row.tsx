@@ -114,9 +114,9 @@ export const GridRow = React.memo(function GridRow<TEntity>({
               column={column}
               isFirstColumn={index === 0}
               isPopoverOpen={isCellPopoverOpen}
-              // Only the first cell shows the row's checkbox; the others
+              // Only the name cell shows the row's checkbox; the others
               // need not re-render when the row is ticked.
-              isRowSelected={index === 0 && isSelected}
+              isRowSelected={column.type === 'company' && isSelected}
             />
           </SelectableCell>
         );

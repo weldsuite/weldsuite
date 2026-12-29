@@ -3,6 +3,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { getTranslations } from '@/lib/i18n';
+import { pickLineStatusLabel } from '../lib/pick-list-status';
 import { buildConfirmInput, isLineResolved, type PickLine } from '../lib/picking';
 
 const TONES: Record<string, SoftTone> = {
@@ -44,7 +45,7 @@ export function PickLineCard({
   // A tick, a short pick and a skip are confirmed with the line's own SKU (or
   // the code already scanned for it); without either, only a scan can do it.
   const confirmable = buildConfirmInput(line, 0, { scanned: code }) !== null;
-  const statusLabel = (t.lineStatus as Record<string, string>)[status] ?? status;
+  const statusLabel = pickLineStatusLabel(status);
 
   return (
     <li

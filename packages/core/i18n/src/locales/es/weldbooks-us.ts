@@ -1047,6 +1047,7 @@ export const weldbooksUs = {
       lastSynced: 'Última sincronización {time}',
       neverSynced: 'Aún sin sincronizar',
       accessEnds: 'El acceso al banco termina el {date}',
+      accessEnded: 'El acceso al banco terminó el {date}',
       accountsHeading: 'Cuentas',
       linkedTo: 'Vinculada a {name}',
       notLinked: 'Sin vincular',
@@ -3631,7 +3632,7 @@ export const weldbooksUs = {
       reported: 'Declarado',
       withheld: 'Retenido',
       filedOn: 'Presentado',
-      blockersTitle: '{n} destinatarios aún no se pueden presentar',
+      blockersTitle: { one: '{count} destinatario aún no se puede presentar', other: '{count} destinatarios aún no se pueden presentar' },
       blockersHelp: 'Corrígelos en el proveedor y actualiza la presentación, o déjalos fuera del formulario.',
       needsTin: 'necesita un TIN',
       needsAddress: 'necesita una dirección',
@@ -3695,7 +3696,7 @@ export const weldbooksUs = {
       replaced: 'Sustituido',
       noTin: 'Sin TIN',
       total: 'Total',
-      adjusted: '{n} ajustes',
+      adjusted: { one: '{count} ajuste', other: '{count} ajustes' },
       withheld: 'Impuesto retenido {amount}',
       fileDirect: 'Presentar directamente en {state}',
       status: {
@@ -4519,6 +4520,7 @@ export const weldbooksUs = {
       bankAccount: 'Cuenta bancaria',
       format: 'Formato de archivo',
       formatDefault: 'Predeterminado de la cuenta bancaria ({format})',
+      formatDefaultUnknown: 'Predeterminado de la cuenta bancaria',
       from: 'Desde',
       to: 'Hasta',
       datesInvalid: 'Introduce dos fechas válidas, la primera no posterior a la segunda.',
@@ -5620,7 +5622,7 @@ export const weldbooksUs = {
   },
   settingsPage: {
     title: 'WeldBooks',
-    description: 'Dimensiones, tipos impositivos, impuesto sobre las ventas y pagos a proveedores de una entidad jurídica.',
+    description: 'Cómo contabiliza WeldBooks para una entidad jurídica.',
     tabs: {
       dimensions: 'Dimensiones',
       taxRates: 'Tipos impositivos',

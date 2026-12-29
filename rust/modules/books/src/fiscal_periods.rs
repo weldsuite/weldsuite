@@ -117,7 +117,7 @@ async fn list_periods(caller: &Caller, q: &Query) -> Reply {
     let db = orm(&caller.db);
     let entity = q.present("entityId");
     let status = q.present("status");
-    let search = q.present("search").map(|s| format!("%{s}%"));
+    let search = q.present("search").map(weldsuite_kit::contains_pattern);
     let cursor: Option<(PrimitiveDateTime, String)> = match q.present("cursor") {
         Some(id) => {
             let row: Option<(String, PrimitiveDateTime)> = fiscal_periods::Entity::find()
@@ -149,7 +149,7 @@ async fn list_periods(caller: &Caller, q: &Query) -> Reply {
         filters = filters.add(Column::Status.eq(status));
     }
     if let Some(search) = &search {
-        filters = filters.add(Column::Name.like(search.as_str()));
+        filters = filters.add(Column::Name.ilike(search.as_str()));
     }
     let mut select = fiscal_periods::Entity::find().filter(filters.clone());
     if let Some((at, id)) = &cursor {

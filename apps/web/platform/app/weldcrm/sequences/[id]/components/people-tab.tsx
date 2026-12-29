@@ -84,7 +84,7 @@ const statusIcons: Record<string, { icon: typeof CheckCircle2; color: string }> 
   paused: { icon: Pause, color: 'text-yellow-500' },
   failed: { icon: XCircle, color: 'text-red-500' },
   pending: { icon: CircleDot, color: 'text-purple-500' },
-  unenrolled: { icon: UserMinus, color: 'text-gray-400' },
+  unenrolled: { icon: UserMinus, color: 'text-muted-foreground' },
 };
 
 function getCustomerName(enrollment: SequenceEnrollment): string {
@@ -336,7 +336,7 @@ function TimelineEventRow({ event, isLast, enrolledLabel, timeLabel }: Readonly<
               <span className="text-[14px] font-medium text-foreground">{event.text}</span>
             )}
             <span className="flex-1" />
-            <span className="text-[12px] text-muted-foreground/60 flex-shrink-0">
+            <span className="text-[12px] text-muted-foreground flex-shrink-0">
               {timeLabel}
             </span>
           </div>
@@ -377,7 +377,7 @@ function TimelineEventRow({ event, isLast, enrolledLabel, timeLabel }: Readonly<
         <p className="flex-1 text-[14px] text-muted-foreground">
           {event.text}
         </p>
-        <span className="text-[12px] text-muted-foreground/60 flex-shrink-0 ml-3">
+        <span className="text-[12px] text-muted-foreground flex-shrink-0 ml-3">
           {timeLabel}
         </span>
       </div>
@@ -557,9 +557,15 @@ export function PeopleTab({
   };
 
   return (
-    <div className="flex h-full">
+    // Too narrow for both (a phone, an upright tablet): the opened person takes the list's place.
+    <div className="@container/people flex h-full">
       {/* Left panel — Recipients list */}
-      <div className="w-[419px] border-r border-border bg-white dark:bg-background flex flex-col flex-shrink-0 overflow-hidden">
+      <div
+        className={cn(
+          'w-full @3xl/people:w-[419px] @3xl/people:border-r border-border bg-white dark:bg-background flex-col flex-shrink-0 overflow-hidden',
+          selectedEnrollment ? 'hidden @3xl/people:flex' : 'flex',
+        )}
+      >
         {/* Header — matches mail conversation list header */}
         <div className="flex items-center justify-between gap-2 px-4 h-[53px] border-b border-border flex-shrink-0">
           <div className="flex items-center gap-2">
@@ -672,7 +678,7 @@ export function PeopleTab({
                 sequencePaused && (enrollment.status === 'active' || enrollment.status === 'pending');
               const statusKey = heldBySequence ? 'paused' : enrollment.status;
               const StatusIcon = statusIcons[statusKey]?.icon || CircleDot;
-              const statusColor = statusIcons[statusKey]?.color || 'text-gray-400';
+              const statusColor = statusIcons[statusKey]?.color || 'text-muted-foreground';
               const isSelected = selectedId === enrollment.id;
 
               return (
@@ -712,7 +718,7 @@ export function PeopleTab({
                         <span className="flex items-center gap-1.5 mt-px">
                           <StatusIcon className={cn('h-3 w-3 flex-shrink-0', statusColor)} />
                           <span
-                            className="text-[13px] text-gray-400 dark:text-muted-foreground truncate"
+                            className="text-[13px] text-muted-foreground truncate"
                             title={getStatusTitle(enrollment)}
                           >
                             {getStatusDescription(enrollment)}
@@ -766,12 +772,22 @@ export function PeopleTab({
       </div>
 
       {/* Right panel — Activity timeline */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className={cn('flex-1 flex-col overflow-hidden', selectedEnrollment ? 'flex' : 'hidden @3xl/people:flex')}>
         {selectedEnrollment ? (
           <>
             {/* Person header */}
             <div className="flex items-center justify-between px-6 border-b border-border h-[53px]">
               <div className="flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="-ml-3 h-8 w-8 @3xl/people:hidden"
+                  onClick={() => setSelectedId(null)}
+                  aria-label={t('common.actions.back')}
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </Button>
                 <Avatar className="w-7 h-7">
                   <AvatarFallback
                     className="text-white font-semibold text-[10px]"

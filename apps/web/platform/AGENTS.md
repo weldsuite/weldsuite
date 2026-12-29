@@ -81,6 +81,7 @@ from `@weldsuite/i18n`: add a label there, in `en`, `nl`, `es` and `fr`.
 | Stat tiles | `kpi-card` (`KpiGrid`, `KpiCard`); a tile that links: `@/components/kpi-card-link` |
 | Page shells | `page-layout` (`DashboardPage`, `DetailPage`, `DetailHeader`, `TabBody`), `settings-layout` (`SettingsPage`, `SettingsSection`, `SettingRow`), `section-card`, `list-detail-layout`, `page-tabs` |
 | Lists and detail panels | `list-table`, `entity-detail-panel` |
+| Highlight that glides to a list's active item | `glide-indicator` (`GlideIndicator`) |
 | Read-only label/value grid | `field-grid` (`FieldGrid`) |
 | "All …" filter dropdown | `filter-select` (`FilterSelect`) |
 | Number field | `number-input` (`NumberInput`) |
@@ -157,8 +158,8 @@ When you build a new app or add settings to an existing one:
 Settings of one record (a project's settings, a workflow's settings, a
 campaign's settings tab) are not app settings and stay with the record. So does
 everyday work that only sounds like configuration, such as opening and closing
-WeldBooks fiscal periods or the connected profiles WeldSocial posts to (their
-OAuth redirect URIs are registered on `/social/accounts`).
+WeldBooks fiscal periods or the accounts WeldSocial plans posts for
+(`/social/accounts`, added by hand, or connected where our app at the network is set up).
 
 ## Checks
 

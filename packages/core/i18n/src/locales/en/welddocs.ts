@@ -11,6 +11,7 @@ export const welddocs = {
   home: {
     startNew: 'Start a new document',
     blank: 'Blank document',
+    blankHint: 'An empty page',
     newDoc: 'New document',
     emptyTitle: 'No documents yet',
     emptyDescription: 'Create a document to start writing: reports, letters, notes and proposals.',
@@ -113,6 +114,7 @@ export const welddocs = {
   },
 
   toolbar: {
+    more: 'More',
     undo: 'Undo (Ctrl+Z)',
     redo: 'Redo (Ctrl+Y)',
     zoom: 'Zoom',
@@ -234,6 +236,33 @@ export const welddocs = {
     differentFirstPage: 'Different first page header and footer',
     ok: 'OK',
     cancel: 'Cancel',
+  },
+
+  records: {
+    insert: 'Person, company, deal or task…',
+    title: 'Insert a WeldSuite record',
+    search: 'Search',
+    hint: 'Search for people, companies, deals, tasks, projects and tickets. The name and status in the document stay up to date.',
+    empty: 'Nothing found.',
+    searchFailed: "The search didn't work. Try again.",
+    all: 'All',
+    kindsLabel: 'Type of record',
+    kinds: {
+      task: 'Task',
+      project: 'Project',
+      company: 'Company',
+      person: 'Person',
+      opportunity: 'Opportunity',
+      ticket: 'Ticket',
+    },
+    add: 'Insert',
+    open: 'Open',
+    unavailable: 'Not available',
+  },
+  live: {
+    insert: 'Live data',
+    resize: 'Change height',
+    delete: 'Delete block',
   },
 
   wordCount: {

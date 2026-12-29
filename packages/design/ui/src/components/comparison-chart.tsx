@@ -2,7 +2,7 @@
  * The line chart of Stripe's dashboard, on the shadcn chart container: the
  * period as a solid 2px line, the comparison as a dashed grey one, straight
  * segments (no smoothing, no area fill) and only the first and last x label,
- * pinned to the chart's edges.
+ * pinned to the chart's edges (one label when both read the same).
  *
  * - `hero` is a page's headline chart: no y axis and no grid, just the baseline.
  * - `card` is a dashboard card's chart: light horizontal grid lines with the
@@ -55,8 +55,7 @@ export interface ComparisonPoint {
 
 /**
  * What a click on the plot reports: the index of the point under the pointer,
- * empty for a click off the data. Recharts 2 (this library) and 3 (the
- * platform) both send it, so a handler written for either fits.
+ * empty for a click off the data.
  */
 export interface ChartClickState {
   activeTooltipIndex?: number | string | null;
@@ -71,9 +70,8 @@ export interface ChartLineBox {
 }
 
 /**
- * A line across the plot, which the chart draws itself. Recharts' own layers
- * (a `ReferenceLine` passed in) only work inside a chart from the same copy of
- * Recharts, and an app's copy is not this library's: they would draw nothing.
+ * A line across the plot, which the chart draws itself, so a caller needs no
+ * Recharts of its own to mark a date or a threshold.
  */
 export interface ChartReferenceLine {
   key: string;
@@ -93,6 +91,12 @@ function referenceLabel({ label, renderLabel }: ChartReferenceLine) {
   if (renderLabel) return (props: { viewBox?: ChartLineBox }) => renderLabel(props.viewBox ?? {});
   if (label) return { value: label, position: 'insideTopLeft' as const, fontSize: 11, fill: 'var(--muted-foreground)' };
   return undefined;
+}
+
+/** The end labels are pinned to the chart's edges; a lone point's sits under it, in the middle. */
+function tickAnchor(index: number, points: number): 'start' | 'middle' | 'end' {
+  if (points === 1) return 'middle';
+  return index === 0 ? 'start' : 'end';
 }
 
 export interface ComparisonChartProps {
@@ -163,6 +167,9 @@ export function ComparisonChart({
   } satisfies ChartConfig;
   const first = points[0]?.month;
   const last = points[points.length - 1]?.month;
+  // One point, or both ends in the same period ("Dec 27"): one label, not the same one twice.
+  const oneTick = first !== undefined && last !== undefined && (first === last || formatTick(first) === formatTick(last));
+  const xTicks = [first, oneTick ? undefined : last].filter((key) => key !== undefined);
   const hasComparison = points.some((p) => p.compareValue !== undefined);
   const card = variant === 'card';
   // A threshold counts as a value, so the grid's ticks reach it.
@@ -211,13 +218,13 @@ export function ComparisonChart({
         />
         <XAxis
           dataKey="month"
-          ticks={first && last ? [first, last] : []}
+          ticks={xTicks}
           interval={0}
           tickLine={false}
           // The hero's baseline is a grid line, so it sits on a pixel row like the card's.
           axisLine={false}
           tick={({ x, y, payload, index }: { x: number; y: number; payload: { value: string }; index: number }) => (
-            <text x={x} y={y + 14} textAnchor={index === 0 ? 'start' : 'end'} className={AXIS_LABEL}>
+            <text x={x} y={y + 14} textAnchor={tickAnchor(index, points.length)} className={AXIS_LABEL}>
               {formatTick(payload.value)}
             </text>
           )}

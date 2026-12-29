@@ -1,5 +1,6 @@
 "use client"
 
+import type { DateStyle } from "../lib/date-text"
 import * as React from "react"
 import type { Locale } from "date-fns"
 import {
@@ -12,6 +13,7 @@ import {
   COMMAND_LABELS,
   COMMENT_INPUT_LABELS,
   DATE_PICKER_LABELS,
+  DIALOG_LABELS,
   DRAWER_FIELD_SETTINGS_LABELS,
   DROPZONE_LABELS,
   ENTITY_DETAIL_PANEL_LABELS,
@@ -51,6 +53,8 @@ export interface UiLabels {
   locale: string
   /** date-fns locale for month and weekday names and relative times; US English when left out. */
   dateFnsLocale?: Locale
+  /** How date fields (`DateInput`) write a date: the user's own format and region. The language's way (`locale`) when left out. */
+  dateStyle?: DateStyle
   close: string
   search: string
   send: string
@@ -90,6 +94,7 @@ export interface UiLabels {
   command: typeof COMMAND_LABELS
   commentInput: typeof COMMENT_INPUT_LABELS
   datePicker: typeof DATE_PICKER_LABELS
+  dialog: typeof DIALOG_LABELS
   drawerFieldSettings: typeof DRAWER_FIELD_SETTINGS_LABELS
   dropzone: typeof DROPZONE_LABELS
   entityDetailPanel: typeof ENTITY_DETAIL_PANEL_LABELS
@@ -148,6 +153,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   command: COMMAND_LABELS,
   commentInput: COMMENT_INPUT_LABELS,
   datePicker: DATE_PICKER_LABELS,
+  dialog: DIALOG_LABELS,
   drawerFieldSettings: DRAWER_FIELD_SETTINGS_LABELS,
   dropzone: DROPZONE_LABELS,
   entityDetailPanel: ENTITY_DETAIL_PANEL_LABELS,
@@ -181,6 +187,7 @@ export const UI_LABEL_GROUPS = [
   "command",
   "commentInput",
   "datePicker",
+  "dialog",
   "drawerFieldSettings",
   "dropzone",
   "entityDetailPanel",

@@ -100,6 +100,7 @@ export const reach = {
     prospects: 'Prospects',
     inbox: 'Inbox',
     mailboxes: 'Mailboxes & domains',
+    analytics: 'Analytics',
     settings: 'Settings',
     setup: 'Set up',
   },
@@ -132,6 +133,7 @@ export const reach = {
   mailboxTypes: {
     google: 'Google inbox',
     shared: 'Shared inbox',
+    connected: 'Connected mailbox',
   },
   common: {
     loading: 'Loading…',
@@ -155,6 +157,13 @@ export const reach = {
     domainHasMailboxes: 'This domain still has mailboxes. Delete them first, then disconnect the domain.',
     forbidden: 'You do not have permission to do this.',
     limitReached: 'Your workspace has reached its limit. Contact support to raise it.',
+    consumerMailbox: 'Use a mailbox on your own domain. Personal addresses, such as gmail.com or outlook.com, cannot be used for outreach.',
+    smtpPort: 'Use port 587 or 465 for outgoing mail.',
+    smtpLogin: 'The outgoing mail server refused this username and password.',
+    smtpUnreachable: 'We could not reach the outgoing mail server. Check its name and port.',
+    imapLogin: 'The incoming mail server refused this username and password.',
+    outsideEuOff: 'This provider is outside the EU and is switched off for your workspace. An admin can switch it on under Settings, Services outside the EU.',
+    imapUnreachable: 'We could not reach the incoming mail server. Check its name.',
   },
   validation: {
     required: 'This field is required.',
@@ -262,7 +271,8 @@ export const reach = {
     },
     done: {
       title: 'You are all set',
-      description: 'Your sender details are saved. You can now prepare prospects and write your first campaign.',
+      description:
+        'Your sender details are saved. Next, connect a mailbox under Mailboxes & domains. Then you can prepare prospects and write your first campaign.',
       finish: 'Go to overview',
       finishing: 'Finishing…',
     },
@@ -274,7 +284,7 @@ export const reach = {
     description: 'The domains and mailboxes your campaigns send from.',
     domains: {
       title: 'Domains',
-      description: 'WeldHost domains connected to WeldReach. Mailboxes live on these.',
+      description: 'The domains of your connected mailboxes.',
       empty: 'No domains connected yet.',
       columns: {
         domain: 'Domain',
@@ -304,9 +314,9 @@ export const reach = {
     list: {
       title: 'Mailboxes',
       description:
-        'Each mailbox sends from its own address. A new mailbox warms up for at least {days} days and needs {rate}% inbox placement before it sends campaigns.',
+        'Each mailbox sends from its own address. A new mailbox starts with 10 emails a day and builds up from there.',
       empty: 'No mailboxes yet.',
-      noProvider: 'No mailbox provider is available, so mailboxes cannot be created.',
+      emptyHint: 'Connect a mailbox you already have to start sending campaigns.',
       columns: {
         mailbox: 'Mailbox',
         type: 'Type',
@@ -348,11 +358,38 @@ export const reach = {
     },
     actions: {
       delete: 'Delete',
+      newLogin: 'Enter a new login',
+    },
+    connect: {
+      open: 'Connect mailbox',
+      title: 'Connect a mailbox',
+      newLoginTitle: 'New login for {email}',
+      description:
+        'WeldReach sends your campaigns from this mailbox and reads the replies to them. We check the login first, and store it encrypted.',
+      email: 'Email address',
+      firstName: 'First name',
+      lastName: 'Last name',
+      providerHint:
+        'With Google Workspace, use an app password instead of your normal password. Microsoft 365 no longer accepts passwords for this, so its mailboxes cannot be connected yet.',
+      useGoogle: 'Fill in Google Workspace',
+      smtpHost: 'Outgoing mail server (SMTP)',
+      smtpPort: 'SMTP port',
+      imapHost: 'Incoming mail server (IMAP)',
+      imapHint: 'We read replies on port 993 and leave your mail marked as it was.',
+      username: 'Username',
+      usernameHint: 'Leave empty if it is the email address.',
+      password: 'Password',
+      passwordHint: 'Used for both servers.',
+      submit: 'Check and save',
+      checking: 'Checking the login…',
+      connected: 'Mailbox connected.',
+      updated: 'New login saved.',
+      serverSaid: 'The server answered: {answer}',
     },
     delete: {
       title: 'Delete {email}?',
       description:
-        'The mailbox is removed and billing for it stops. Campaigns that use it carry on with their other mailboxes. This cannot be undone.',
+        'WeldReach stops using this mailbox and forgets its login. The mailbox itself stays at your provider. Campaigns that use it carry on with their other mailboxes.',
       confirm: 'Delete mailbox',
       deleted: 'Mailbox deleted.',
     },

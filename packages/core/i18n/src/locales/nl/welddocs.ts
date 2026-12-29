@@ -11,6 +11,7 @@ export const welddocs = {
   home: {
     startNew: 'Een nieuw document beginnen',
     blank: 'Leeg document',
+    blankHint: 'Een lege pagina',
     newDoc: 'Nieuw document',
     emptyTitle: 'Nog geen documenten',
     emptyDescription: 'Maak een document om te beginnen met schrijven: rapporten, brieven, notities en voorstellen.',
@@ -113,6 +114,7 @@ export const welddocs = {
   },
 
   toolbar: {
+    more: 'Meer',
     undo: 'Ongedaan maken (Ctrl+Z)',
     redo: 'Opnieuw (Ctrl+Y)',
     zoom: 'Zoomen',
@@ -234,6 +236,33 @@ export const welddocs = {
     differentFirstPage: 'Andere kop- en voettekst op de eerste pagina',
     ok: 'OK',
     cancel: 'Annuleren',
+  },
+
+  records: {
+    insert: 'Persoon, bedrijf, verkoopkans of taak…',
+    title: 'WeldSuite-record invoegen',
+    search: 'Zoeken',
+    hint: 'Zoek naar personen, bedrijven, verkoopkansen, taken, projecten en tickets. De naam en status in het document blijven actueel.',
+    empty: 'Niets gevonden.',
+    searchFailed: 'Het zoeken is mislukt. Probeer het opnieuw.',
+    all: 'Alle',
+    kindsLabel: 'Soort record',
+    kinds: {
+      task: 'Taak',
+      project: 'Project',
+      company: 'Bedrijf',
+      person: 'Persoon',
+      opportunity: 'Verkoopkans',
+      ticket: 'Ticket',
+    },
+    add: 'Invoegen',
+    open: 'Openen',
+    unavailable: 'Niet beschikbaar',
+  },
+  live: {
+    insert: 'Live gegevens',
+    resize: 'Hoogte aanpassen',
+    delete: 'Blok verwijderen',
   },
 
   wordCount: {

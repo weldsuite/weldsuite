@@ -89,6 +89,7 @@
       "/api/company-logos",
       "/api/crm-analytics",
       "/api/crm-settings",
+      "/api/crm-signals",
       "/api/customer-sequences",
       "/api/customer-statuses",
       "/api/leads",
@@ -168,11 +169,13 @@
       "/api/mail-domains",
       "/api/mail-drafts",
       "/api/mail-folders",
+      "/api/mail-follow-ups",
       "/api/mail-groups",
       "/api/mail-labels",
       "/api/mail-messages",
       "/api/mail-rules",
       "/api/mail-scheduled",
+      "/api/mail-security",
       "/api/mail-sending",
       "/api/mail-signatures",
       "/api/mail-snooze",
@@ -224,6 +227,7 @@
       "/api/project-phases",
       "/api/project-pipeline-stages",
       "/api/project-raid",
+      "/api/project-releases",
       "/api/project-requests",
       "/api/project-schedule",
       "/api/project-scope",
@@ -256,6 +260,7 @@
       "/api/accounting-contacts",
       "/api/accounting-dashboard",
       "/api/accounting-documents",
+      "/api/accounting-due-dates",
       "/api/accounting-entities",
       "/api/accounting-exports",
       "/api/accounting-reports",
@@ -321,6 +326,7 @@
     "prefixes": [
       "/api/categories",
       "/api/commerce",
+      "/api/commerce-analytics",
       "/api/commerce-buyers",
       "/api/commerce-channels",
       "/api/commerce-company-settings",
@@ -379,6 +385,7 @@
     "prefixes": [
       "/api/dns-records",
       "/api/dns-zones",
+      "/api/domain-forwards",
       "/api/domain-transfers",
       "/api/domains",
       "/api/email-forwards",
@@ -400,6 +407,7 @@
     "prefixes": [
       "/api/booking-pages",
       "/api/bookings",
+      "/api/calendar-analytics",
       "/api/calendar-events",
       "/api/calendars",
       "/api/working-hours",
@@ -418,8 +426,10 @@
     "devPort": 8810,
     "id": "meet",
     "prefixes": [
+      "/api/meet-analytics",
       "/api/meeting-messages",
       "/api/meeting-sessions",
+      "/api/meeting-settings",
       "/api/meeting-waitlist",
       "/api/meetings",
       "/api/transcriptions",
@@ -444,6 +454,7 @@
       "/api/channel-members",
       "/api/channels",
       "/api/chat-activity",
+      "/api/chat-analytics",
       "/api/chat-bookmarks",
       "/api/chat-calls",
       "/api/chat-clips",
@@ -471,6 +482,7 @@
     "devPort": 8812,
     "id": "call",
     "prefixes": [
+      "/api/call-analytics",
       "/api/call-intelligence",
       "/api/calls",
       "/api/desk/phone",
@@ -617,7 +629,8 @@
     "prefixes": [
       "/api/ad-accounts",
       "/api/ad-campaigns",
-      "/api/ad-connections"
+      "/api/ad-connections",
+      "/api/ads-analytics"
     ],
     "rust": true,
     "rustOnly": false,
@@ -645,7 +658,8 @@
     "devPort": 8821,
     "id": "reach",
     "prefixes": [
-      "/api/reach"
+      "/api/reach",
+      "/public/reach"
     ],
     "rust": true,
     "rustOnly": false,
@@ -798,5 +812,19 @@
     "rust": true,
     "rustOnly": true,
     "worker": "photos-api"
+  },
+  {
+    "apps": [
+      "weldvpn"
+    ],
+    "binding": "VPN_API",
+    "devPort": 8832,
+    "id": "vpn",
+    "prefixes": [
+      "/api/vpn"
+    ],
+    "rust": true,
+    "rustOnly": true,
+    "worker": "vpn-api"
   }
 ]

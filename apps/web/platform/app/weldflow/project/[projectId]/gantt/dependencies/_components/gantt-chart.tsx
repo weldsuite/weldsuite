@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { ProjectSchedule, ScheduleTask } from '@weldsuite/app-api-client/domains/project-schedule';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
@@ -7,7 +7,9 @@ import {
   ROW_HEIGHT,
   arrowPath,
   buildTimeline,
+  dateOfDay,
   dayOf,
+  dayTicks,
   layoutBars,
   monthTicks,
   nonWorkingBands,
@@ -18,7 +20,8 @@ import {
 } from '../_lib/gantt';
 import { fill, intlLocaleOf, shortDate, taskLabel } from '../_lib/format';
 
-const TASK_COLUMN = 260;
+/** The names column: at most two fifths of the chart, so the bars always keep the larger part. */
+const TASK_COLUMN = 'clamp(120px, 40cqw, 260px)';
 
 interface GanttChartProps {
   schedule: ProjectSchedule;
@@ -69,24 +72,49 @@ export function GanttChart({ schedule, rows, zoom, showCritical, selectedId, onS
     [timeline, schedule.settings.workingDays, schedule.settings.holidays],
   );
   const ticks = useMemo(() => monthTicks(timeline), [timeline]);
+  const days = useMemo(() => dayTicks(timeline), [timeline]);
   const titleOf = useMemo(() => new Map(schedule.tasks.map((task) => [task.id, task])), [schedule.tasks]);
 
   const todayDay = Math.floor(Date.now() / 86_400_000);
+
+  // Opens at today with a little of the past before it, and again after a zoom.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    scroller.scrollLeft = Math.max(0, xOf(timeline, todayDay) - scroller.clientWidth * 0.2);
+    // Only on open and on zoom: an edit that moves the first day leaves the view where it is.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom]);
+
   const goLiveDay = schedule.goLive.date ? dayOf(schedule.goLive.date) : null;
   const height = rows.length * ROW_HEIGHT;
 
   return (
-    <section aria-label={copy.chartLabel} className="min-w-0 overflow-hidden rounded-lg border bg-card">
-      <div className="overflow-auto">
-        <div className="relative" style={{ width: TASK_COLUMN + timeline.width, minHeight: HEADER_HEIGHT + height }}>
+    <section aria-label={copy.chartLabel} className="@container min-w-0 overflow-hidden rounded-lg border bg-card">
+      <div ref={scrollRef} className="overflow-auto">
+        <div className="relative" style={{ width: `calc(${TASK_COLUMN} + ${timeline.width}px)`, minHeight: HEADER_HEIGHT + height }}>
           <div className="sticky top-0 z-20 flex border-b bg-muted/60 text-xs font-medium text-muted-foreground" style={{ height: HEADER_HEIGHT }}>
             <div className="sticky left-0 z-30 flex items-center border-r bg-muted px-3" style={{ width: TASK_COLUMN }}>
               {copy.chart.taskColumn}
             </div>
             <div className="relative" style={{ width: timeline.width }}>
-              {ticks.map((tick) => (
-                <div key={tick.day} className="absolute top-0 flex h-full items-center border-l pl-2" style={{ left: xOf(timeline, tick.day) }}>
+              {ticks.map((tick, index) => (
+                <div
+                  key={tick.day}
+                  className={cn('absolute top-0 flex items-center overflow-hidden whitespace-nowrap border-l pl-2', days.length > 0 ? 'h-1/2' : 'h-full')}
+                  style={{ left: xOf(timeline, tick.day), width: xOf(timeline, ticks[index + 1]?.day ?? timeline.endDay + 1) - xOf(timeline, tick.day) }}
+                >
                   {monthLabel(tick.month, locale)}
+                </div>
+              ))}
+              {days.map((day) => (
+                <div
+                  key={day}
+                  className={cn('absolute bottom-0 flex h-1/2 items-center justify-center font-normal tabular-nums', day === todayDay && 'font-semibold text-primary')}
+                  style={{ left: xOf(timeline, day), width: Math.max(timeline.pxPerDay, 20) }}
+                >
+                  {Number(dateOfDay(day).slice(8))}
                 </div>
               ))}
             </div>
@@ -221,7 +249,7 @@ export function GanttChart({ schedule, rows, zoom, showCritical, selectedId, onS
               )}
               {todayDay >= timeline.startDay && todayDay <= timeline.endDay && (
                 <div aria-hidden className="absolute top-0 border-l border-foreground/70" style={{ left: xOf(timeline, todayDay), height }}>
-                  <span className="absolute -top-4 left-1 text-[10px] text-muted-foreground">{copy.chart.today}</span>
+                  <span className="absolute left-1 top-px text-[9px] leading-none text-muted-foreground">{copy.chart.today}</span>
                 </div>
               )}
             </div>

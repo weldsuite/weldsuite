@@ -2,18 +2,22 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { toast } from 'sonner';
 import { caretRect, headerSection, isCollapsed, isSafeLink, pageDisplay, selectionRects, type DisplayItem, type PageLayout } from '@weldsuite/docs-engine';
 import { useI18n } from '@/lib/i18n/provider';
+import { publicLink } from '@/lib/workspace-url-rewrite';
 import { DocContextMenu } from '../context-menu';
+import { ChipBubble } from '../chip-bubble';
 import { ImageOverlay } from '../image-overlay';
-import { LinkBubble, LinkEditor } from '../link-popover';
+import { LiveBlocks } from '../live-blocks';
+import { LinkBubble, LinkEditor, type TextAnchor } from '../link-popover';
 import type { DocController } from '../model/doc-controller';
-import { FRAGMENT_TYPE } from '../model/clipboard';
-import { selectedImage } from '../model/image-actions';
+import { PX_PER_PT, canvasLayout } from '../model/canvas-layout';
+import { FRAGMENT_TYPE, pastedImages } from '../model/clipboard';
+import { useInsertImageFile } from '../use-insert-image-file';
+import { selectedImage, selectedLive } from '../model/image-actions';
 import { handleKey } from '../model/keyboard';
+import { recordPath } from '../model/records';
 import { PageContent } from './page-content';
 import { ColumnHandles } from './table-handles';
 
-/** Screen pixels per point at 100 %. */
-export const PX_PER_PT = 96 / 72;
 const PAGE_GAP = 12;
 const PAD_TOP = 16;
 /** Pages rendered above and below the visible ones. */
@@ -51,32 +55,6 @@ export function pagesHeight(tops: readonly number[]): number {
   return tops[tops.length - 1]! + PAD_TOP;
 }
 
-/** The comment cards beside the pages: how wide they are, and how far from the page. */
-export const CARDS_WIDTH = 300;
-export const CARDS_GAP = 24;
-/** Space kept between the pages or the cards and the canvas's edges. */
-const EDGE = 16;
-
-/**
- * Where things go across the canvas (the scrolled area) this wide, with the
- * widest page `maxWidth` wide: the pages centred, or moved left as far as
- * the comment cards on their right need (`cards`), as in Google Docs.
- */
-export function canvasLayout(canvasWidth: number, maxWidth: number, cards: boolean) {
-  const span = Math.max(canvasWidth, maxWidth + 2 * EDGE);
-  const centred = Math.max(EDGE, (span - maxWidth) / 2);
-  const left = cards ? Math.max(EDGE, Math.min(centred, canvasWidth - maxWidth - CARDS_GAP - CARDS_WIDTH - EDGE)) : centred;
-  const shift = centred - left;
-  return {
-    /** Where a page this wide starts. */
-    pageLeft: (width: number) => Math.max(EDGE, (span - width) / 2 - shift),
-    /** Where the comment cards start. */
-    cardsLeft: left + maxWidth + CARDS_GAP,
-    /** How wide the content is, cards included (wider than the canvas scrolls sideways). */
-    width: cards ? left + maxWidth + CARDS_GAP + CARDS_WIDTH + EDGE : maxWidth + 2 * EDGE,
-  };
-}
-
 /** Focus is on nothing, or in a toolbar drop-down or popover (a menu, the table grid, the colours). */
 export function focusIsNowhereOrInPopup(): boolean {
   const active = document.activeElement;
@@ -111,7 +89,10 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const update = () => setViewport({ top: el.scrollTop, height: el.clientHeight, width: el.clientWidth });
+    const update = () => {
+      setViewport({ top: el.scrollTop, height: el.clientHeight, width: el.clientWidth });
+      controller.setCanvasWidth(el.clientWidth);
+    };
     update();
     el.addEventListener('scroll', update, { passive: true });
     const ro = new ResizeObserver(update);
@@ -120,7 +101,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
       el.removeEventListener('scroll', update);
       ro.disconnect();
     };
-  }, [scrollRef]);
+  }, [scrollRef, controller]);
 
   const visible: number[] = [];
   for (let i = 0; i < pages.length; i++) {
@@ -226,7 +207,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
     // Double click in an empty top or bottom margin opens the header or footer.
     if (e.detail === 2 && openHeaderOrFooter(controller, pages[pageIndex]!, pageIndex, at.y)) return;
     if ((e.metaKey || e.ctrlKey) && e.detail === 1 && openLink(controller, at)) return;
-    if (e.detail === 1 && !e.shiftKey && selectImage(controller, at)) return;
+    if (e.detail === 1 && !e.shiftKey && selectObject(controller, at)) return;
     controller.clickAt(at.page, at.x, at.y, { extend: e.shiftKey, detail: e.detail });
     if (e.detail > 1) return;
     dragging.current = true;
@@ -240,7 +221,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
     e.preventDefault();
     inputRef.current?.focus({ preventScroll: true });
     const at = pageAt(e.clientX, e.clientY);
-    if (at && !selectImage(controller, at) && !insideSelection(controller, at)) controller.clickAt(at.page, at.x, at.y);
+    if (at && !selectObject(controller, at) && !insideSelection(controller, at)) controller.clickAt(at.page, at.x, at.y);
     controller.openContextMenu({ x: e.clientX, y: e.clientY });
   };
 
@@ -289,9 +270,17 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
     }
   };
 
+  const insertImageFile = useInsertImageFile(controller);
+
   const onPaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
     const data = e.clipboardData;
+    const images = pastedImages(data);
+    if (images.length > 0) {
+      pastePlain.current = false;
+      void insertImageFile(images);
+      return;
+    }
     controller.paste({ html: data.getData('text/html'), text: data.getData('text/plain'), json: data.getData(FRAGMENT_TYPE) }, pastePlain.current);
     pastePlain.current = false;
   };
@@ -369,6 +358,13 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
       {showLinkBubble && caretLink && caretPx && (
         <LinkBubble controller={controller} at={caretPx} url={caretLink.url} onDismiss={() => setDismissedLink(linkKey)} />
       )}
+      <SelectedChip
+        controller={controller}
+        rect={rects[0]}
+        place={(r) => ({ left: pageLeft(pages[r.page]!) + r.x * scale, top: tops[r.page]! + r.y * scale, height: r.height * scale })}
+        dismissed={dismissedLink}
+        onDismiss={setDismissedLink}
+      />
       {/* Kept at the caret for the browser's input methods; it takes no clicks,
           or the second click of a double click lands on it instead of the page. */}
       <textarea
@@ -403,6 +399,29 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
   );
 }
 
+type SelectionRect = ReturnType<DocController['selectionRects']>[number];
+
+interface SelectedChipProps {
+  controller: DocController;
+  /** The first box of the selection. */
+  rect: SelectionRect | undefined;
+  /** A box of a page in the scrolled area, in screen pixels. */
+  place: (rect: SelectionRect) => TextAnchor;
+  /** The bubble that was closed: hidden until the caret moves. */
+  dismissed: string | null;
+  onDismiss: (key: string) => void;
+}
+
+/** The bubble of the record chip that is selected, unless something else is open. */
+function SelectedChip({ controller, rect, place, dismissed, onDismiss }: Readonly<SelectedChipProps>) {
+  if (!rect || !controller.liveAvailable || controller.dialog || controller.contextMenu) return null;
+  const picked = controller.chipAtSelection();
+  if (!picked) return null;
+  const key = `chip:${controller.selection.story}:${picked.pos}`;
+  if (key === dismissed) return null;
+  return <ChipBubble controller={controller} at={place(rect)} chip={picked.chip} onDismiss={() => onDismiss(key)} />;
+}
+
 type PagePoint = { page: number; x: number; y: number };
 
 /** How far `y` is above `top` or below `bottom` (0 between them). */
@@ -428,8 +447,14 @@ function openHeaderOrFooter(controller: DocController, page: PageLayout, pageInd
   return false;
 }
 
-/** Ctrl+click: follows the link under the pointer (not the caret's): to a bookmark in the document, or a safe web address. */
+/** Ctrl+click: opens the record of the chip under the pointer, or follows the link (not the caret's): to a bookmark in the document, or a safe web address. */
 function openLink(controller: DocController, at: PagePoint): boolean {
+  const chip = controller.liveAvailable ? controller.chipAt(at.page, at.x, at.y) : null;
+  if (chip) {
+    const path = recordPath(chip.chip);
+    if (path) window.open(publicLink(path), '_blank', 'noopener,noreferrer');
+    return !!path;
+  }
   const url = controller.linkAt(at.page, at.x, at.y);
   if (!url || !isSafeLink(url)) return false;
   if (url.startsWith('#')) return controller.goToAnchor(url.slice(1));
@@ -437,11 +462,11 @@ function openLink(controller: DocController, at: PagePoint): boolean {
   return true;
 }
 
-/** A click on an image selects it (its object character). */
-function selectImage(controller: DocController, at: PagePoint): boolean {
-  const img = controller.imageAt(at.page, at.x, at.y);
-  if (!img) return false;
-  controller.setSelection({ story: img.story, anchor: img.pos, head: img.pos + 1 });
+/** A click on an image, a live block or a record chip selects it (its object character). */
+function selectObject(controller: DocController, at: PagePoint): boolean {
+  const hit = controller.boxAt(at.page, at.x, at.y) ?? controller.chipAt(at.page, at.x, at.y);
+  if (!hit) return false;
+  controller.setSelection({ story: hit.story, anchor: hit.pos, head: hit.pos + 1 });
   return true;
 }
 
@@ -571,9 +596,11 @@ function PageBox({
   const draftOnSelection = !!draft && draft.story === controller.selection.story && draft.anchor === controller.selection.anchor && draft.head === controller.selection.head;
   const headerParts = useMemo(() => (editingHeader ? splitHeaderItems(items) : null), [editingHeader, items]) ?? { area: [], rest: items };
   const bg = page.section.background ?? '#ffffff';
-  // The selected image, if it is drawn on this page.
+  // The selected image or live block, if it is drawn on this page.
   const target = selectedImage(controller);
   const imageItem = target ? items.find((i) => i.kind === 'image' && i.story === target.story && i.pos === target.pos) : undefined;
+  const live = selectedLive(controller);
+  const liveHere = !!live && items.some((i) => i.kind === 'live' && i.story === live.story && i.pos === live.pos);
   return (
     <div
       ref={refCallback}
@@ -604,10 +631,12 @@ function PageBox({
         <PeerMarks controller={controller} pageIndex={index} />
         {/* The text a comment is being written about shows in the comment's yellow alone. */}
         {!imageItem &&
+          !liveHere &&
           !draftOnSelection &&
           selection.map((r, i) => (
             <div key={`s${i}`} className="pointer-events-none absolute" style={{ left: `${r.x}pt`, top: `${r.y}pt`, width: `${r.width}pt`, height: `${r.height}pt`, background: 'rgba(66,133,244,0.3)' }} />
           ))}
+        <LiveBlocks controller={controller} items={items} selected={liveHere ? live : null} ptPerPx={1 / scale} />
         <ColumnHandles controller={controller} pageIndex={index} ptPerPx={1 / scale} label={labels.resizeColumn} />
         {imageItem?.kind === 'image' && target && <ImageOverlay controller={controller} item={imageItem} target={target} ptPerPx={1 / scale} />}
       </div>

@@ -10,20 +10,20 @@
 
 use base64::Engine;
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use weldsuite_books_domain::accounting_entity::upsert_accounting_entity_settings;
 use weldsuite_books_domain::http::{now, now_ms};
 use weldsuite_books_domain::js;
+use weldsuite_books_domain::oss;
 use weldsuite_db::{OrmConn, orm, utc_now};
 use weldsuite_schema::tenant::{entities, tax_lines, tax_rates};
 
 use crate::nl::{ReturnLine, escape_xml};
 use crate::orm_bridge::{column_text, date_of};
 
-/// `FILED_RETURN_STATUSES`.
-pub(crate) const FILED_STATUSES: [&str; 3] = ["filed", "submitted", "accepted"];
+pub(crate) use weldsuite_books_domain::order_vat_repair::FILED_STATUSES;
 
 /// `isUnfiledReturn(status)`.
 pub(crate) fn is_unfiled(status: &str) -> bool {
@@ -108,6 +108,15 @@ pub(crate) fn overlapping_period(
 pub(crate) struct PeriodLine {
     pub line: ReturnLine,
     pub contact_id: Option<String>,
+    /// The invoice, bill or other document it comes from.
+    pub source_id: Option<String>,
+}
+
+/// Not VAT of another EU country: that goes into the One-Stop Shop return.
+fn not_oss() -> Condition {
+    Condition::any()
+        .add(tax_lines::Column::TaxCategoryCode.is_null())
+        .add(tax_lines::Column::TaxCategoryCode.ne(oss::CATEGORY))
 }
 
 /// `loadTaxLinesForPeriod(db, entityId, start, end)`: by tax date, inclusive.
@@ -128,6 +137,7 @@ pub(crate) async fn load_period_lines(
         Option<String>,
         Option<String>,
         Option<Value>,
+        Option<String>,
     );
     let (start, end) = (date_of(start_day)?, date_of(end_day)?);
     let rows: Vec<Row> = tax_lines::Entity::find()
@@ -145,6 +155,7 @@ pub(crate) async fn load_period_lines(
         )
         .column(Column::ContactId)
         .column(tax_rates::Column::JurisdictionMetadata)
+        .column(Column::SourceId)
         .join(
             JoinType::LeftJoin,
             tax_lines::Entity::belongs_to(tax_rates::Entity)
@@ -155,26 +166,30 @@ pub(crate) async fn load_period_lines(
         .filter(Column::EntityId.eq(entity_id))
         .filter(Column::TaxDate.gte(start))
         .filter(Column::TaxDate.lte(end))
+        .filter(not_oss())
         .into_tuple()
         .all(&orm(db))
         .await?;
     Ok(rows
         .into_iter()
         .map(
-            |(category, direction, self_assessed, base, tax, contact_id, metadata)| PeriodLine {
-                line: ReturnLine {
-                    tax_category_code: category.unwrap_or_default(),
-                    direction: if direction == "purchase" || direction == "use" {
-                        "purchase".into()
-                    } else {
-                        "sales".into()
+            |(category, direction, self_assessed, base, tax, contact_id, metadata, source_id)| {
+                PeriodLine {
+                    line: ReturnLine {
+                        tax_category_code: category.unwrap_or_default(),
+                        direction: if direction == "purchase" || direction == "use" {
+                            "purchase".into()
+                        } else {
+                            "sales".into()
+                        },
+                        self_assessed,
+                        taxable_amount: js::numeric_text(base.as_deref()),
+                        tax_amount: js::numeric_text(tax.as_deref()),
+                        jurisdiction_metadata: metadata.filter(|m| !m.is_null()),
                     },
-                    self_assessed,
-                    taxable_amount: js::numeric_text(base.as_deref()),
-                    tax_amount: js::numeric_text(tax.as_deref()),
-                    jurisdiction_metadata: metadata.filter(|m| !m.is_null()),
-                },
-                contact_id,
+                    contact_id,
+                    source_id,
+                }
             },
         )
         .collect())
@@ -201,6 +216,7 @@ pub(crate) async fn file_period(
             .filter(tax_lines::Column::TaxDate.gte(start))
             .filter(tax_lines::Column::TaxDate.lte(end))
             .filter(tax_lines::Column::TaxReturnId.is_null())
+            .filter(not_oss())
             .exec(&db)
             .await?;
         if move_lock {

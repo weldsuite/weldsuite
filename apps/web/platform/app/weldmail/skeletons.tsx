@@ -198,7 +198,7 @@ export function MailSubscriptionsSkeleton() {
 /** Scheduled mail (`/weldmail/scheduled`): title, two summary tiles and the cards. */
 export function MailScheduledSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-6xl space-y-6 p-6">
+    <ScreenSkeleton className="mx-auto w-full max-w-6xl space-y-6 p-6">
       <PageHeaderSkeleton actions={0} />
       <KpiGridSkeleton count={2} className="md:grid-cols-2" />
       <CardGridSkeleton count={3} icon={false} lines={2} className="sm:grid-cols-1 md:grid-cols-1" />
@@ -209,7 +209,7 @@ export function MailScheduledSkeleton() {
 /** Search (`/weldmail/search`): title, the search box with its filter pills, then results. */
 export function MailSearchSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-6xl p-6">
+    <ScreenSkeleton className="mx-auto w-full max-w-6xl p-6">
       <Skeleton className="mb-4 h-8 w-40" />
       <Skeleton className="mb-4 h-9 w-full" />
       <div className="mb-6 flex gap-2">
@@ -218,34 +218,6 @@ export function MailSearchSkeleton() {
         <Skeleton className="h-8 w-24" />
       </div>
       <Skeleton className="h-24 w-full" />
-    </ScreenSkeleton>
-  );
-}
-
-/** AI summary (`/weldmail/ai/summary`): title row with its button, then the summary cards. */
-export function MailAiSummarySkeleton() {
-  return (
-    <ScreenSkeleton className="mx-auto max-w-4xl space-y-6 p-6">
-      <PageHeaderSkeleton />
-      <CardGridSkeleton count={3} icon={false} lines={3} className="sm:grid-cols-1 md:grid-cols-1" />
-    </ScreenSkeleton>
-  );
-}
-
-/** Smart reply (`/weldmail/ai/smart-reply`): title, summary tiles, the email list beside the suggested replies. */
-export function MailSmartReplySkeleton() {
-  return (
-    <ScreenSkeleton className="mx-auto max-w-7xl space-y-6 p-6">
-      <PageHeaderSkeleton />
-      <KpiGridSkeleton />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-lg border">
-          <ListSkeleton rows={4} lines={3} />
-        </div>
-        <div className="overflow-hidden rounded-lg border">
-          <ListSkeleton rows={3} avatar={false} lines={3} />
-        </div>
-      </div>
     </ScreenSkeleton>
   );
 }

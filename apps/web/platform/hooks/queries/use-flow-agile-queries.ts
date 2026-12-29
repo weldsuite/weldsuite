@@ -1,24 +1,27 @@
 /**
  * WeldFlow agile hooks: a project's delivery model, its sprints (with start,
- * complete and report), epic roll-ups, the agile fields of a task, and sprint
+ * complete and report), its releases, epic roll-ups, the agile fields of a task, and sprint
  * retros. Rust only: every query is off where `flow-agile` is unavailable.
  *
  * Every key sits under `projectKeys.all`, which `lib/realtime/sync-map.ts`
- * invalidates for `project_sprint`, `project_task` and `project_lesson`
+ * invalidates for `project_sprint`, `project_release`, `project_task` and `project_lesson`
  * events, so other people's changes show up too.
  */
 
 import { useMemo } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client';
 import type {
   CompleteSprintInput,
+  CreateReleaseInput,
   CreateRetroCardInput,
   CreateSprintInput,
   DeliverySettings,
   DeliverySettingsInput,
+  PutOutReleaseInput,
   StartSprintInput,
   TaskAgileInput,
+  UpdateReleaseInput,
   UpdateRetroCardInput,
   UpdateSprintInput,
 } from '@weldsuite/app-api-client/domains/flow-agile';
@@ -35,7 +38,10 @@ export const agileKeys = {
   sprints: (projectId: string) => [...agileKeys.root(projectId), 'sprints'] as const,
   sprint: (projectId: string, sprintId: string) => [...agileKeys.sprints(projectId), sprintId] as const,
   report: (projectId: string, sprintId: string) => [...agileKeys.sprint(projectId, sprintId), 'report'] as const,
+  flow: (projectId: string, from: string, to: string) => [...agileKeys.root(projectId), 'flow', from, to] as const,
   epics: (projectId: string) => [...agileKeys.root(projectId), 'epics'] as const,
+  releases: (projectId: string) => [...agileKeys.root(projectId), 'releases'] as const,
+  release: (projectId: string, releaseId: string) => [...agileKeys.releases(projectId), releaseId] as const,
   retro: (projectId: string, sprintId: string) => [...agileKeys.sprint(projectId, sprintId), 'retro'] as const,
 };
 
@@ -57,9 +63,12 @@ function retryUnlessClientError(failureCount: number, error: unknown): boolean {
 export function useProjectDelivery(projectId: string): DeliveryModel & { isLoading: boolean } {
   const query = useProject(projectId);
   const settings = query.data?.data?.settings;
+  // `isLoading` is false while the saved cache is being restored after a reload,
+  // which read as "no agile delivery" and sent the Backlog and epics to the List.
+  const isLoading = projectId !== '' && query.isPending;
   return useMemo(
-    () => ({ ...deliveryModel(settings, isAgileAvailable()), isLoading: query.isLoading }),
-    [settings, query.isLoading],
+    () => ({ ...deliveryModel(settings, isAgileAvailable()), isLoading }),
+    [settings, isLoading],
   );
 }
 
@@ -136,6 +145,19 @@ export function useSprintReport(projectId: string, sprintId: string | null | und
   });
 }
 
+/** Cycle time and cumulative flow over a period (`YYYY-MM-DD`); the last answer stays while another period loads. */
+export function useFlowReport(projectId: string, { from, to }: { from: string; to: string }, enabled = true) {
+  const { flowAgile } = useAppApi();
+  return useQuery({
+    queryKey: agileKeys.flow(projectId, from, to),
+    queryFn: () => flowAgile.getFlowReport(projectId, { from, to }),
+    select: (res) => res.data,
+    placeholderData: keepPreviousData,
+    enabled: !!projectId && enabled && isAgileAvailable(),
+    retry: retryUnlessClientError,
+  });
+}
+
 /** Refresh everything a sprint or task change can move: the project's lists and the task panel. */
 function useInvalidateProject(projectId: string) {
   const qc = useQueryClient();
@@ -207,7 +229,7 @@ export function useProjectEpics(projectId: string, enabled = true) {
   });
 }
 
-/** Type, sprint, epic, story points or acceptance criteria of one task. */
+/** Type, sprint, epic, release, story points or acceptance criteria of one task. */
 export function useUpdateTaskAgile(projectId: string) {
   const { flowAgile } = useAppApi();
   const invalidate = useInvalidateProject(projectId);
@@ -230,6 +252,80 @@ export function useBulkUpdateTaskAgile(projectId: string) {
       }
     },
     onSettled: invalidate,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Releases
+// ---------------------------------------------------------------------------
+
+/** The project's releases with their progress, newest first. */
+export function useProjectReleases(projectId: string, enabled = true) {
+  const { flowAgile } = useAppApi();
+  return useQuery({
+    queryKey: agileKeys.releases(projectId),
+    queryFn: () => flowAgile.listReleases(projectId),
+    select: (res) => res.data,
+    enabled: !!projectId && enabled && isAgileAvailable(),
+    retry: retryUnlessClientError,
+  });
+}
+
+/** One release with its items and their merged pull requests. */
+export function useProjectRelease(projectId: string, releaseId: string) {
+  const { flowAgile } = useAppApi();
+  return useQuery({
+    queryKey: agileKeys.release(projectId, releaseId),
+    queryFn: () => flowAgile.getRelease(releaseId),
+    select: (res) => res.data,
+    enabled: !!releaseId && isAgileAvailable(),
+    retry: retryUnlessClientError,
+  });
+}
+
+export function useCreateRelease(projectId: string) {
+  const { flowAgile } = useAppApi();
+  const invalidate = useInvalidateProject(projectId);
+  return useMutation({
+    mutationFn: (input: Omit<CreateReleaseInput, 'projectId'>) => flowAgile.createRelease({ ...input, projectId }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateRelease(projectId: string) {
+  const { flowAgile } = useAppApi();
+  const invalidate = useInvalidateProject(projectId);
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateReleaseInput }) => flowAgile.updateRelease(id, input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteRelease(projectId: string) {
+  const { flowAgile } = useAppApi();
+  const invalidate = useInvalidateProject(projectId);
+  return useMutation({
+    mutationFn: (id: string) => flowAgile.deleteRelease(id),
+    onSuccess: invalidate,
+  });
+}
+
+/** Release a planned release: its notes, and where the unfinished items go. */
+export function usePutOutRelease(projectId: string) {
+  const { flowAgile } = useAppApi();
+  const invalidate = useInvalidateProject(projectId);
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: PutOutReleaseInput }) => flowAgile.putOutRelease(id, input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReopenRelease(projectId: string) {
+  const { flowAgile } = useAppApi();
+  const invalidate = useInvalidateProject(projectId);
+  return useMutation({
+    mutationFn: (id: string) => flowAgile.reopenRelease(id),
+    onSuccess: invalidate,
   });
 }
 

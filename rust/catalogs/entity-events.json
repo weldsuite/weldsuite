@@ -41,7 +41,9 @@
     "completed"
   ],
   "ad_account": [
-    "updated"
+    "created",
+    "updated",
+    "deleted"
   ],
   "ad_campaign": [
     "created",
@@ -337,6 +339,10 @@
   "crm_settings": [
     "updated"
   ],
+  "crm_signal": [
+    "created",
+    "updated"
+  ],
   "custom_field": [
     "created",
     "updated",
@@ -426,6 +432,13 @@
     "use_external",
     "use_internal"
   ],
+  "domain_forward": [
+    "created",
+    "updated",
+    "deleted",
+    "verified",
+    "failed"
+  ],
   "domain_transfer": [
     "created",
     "updated",
@@ -443,6 +456,11 @@
     "email_sent",
     "email_scheduled",
     "reply_sent"
+  ],
+  "email_follow_up": [
+    "created",
+    "cancelled",
+    "due"
   ],
   "email_forward": [
     "created",
@@ -904,6 +922,9 @@
     "updated",
     "deleted"
   ],
+  "mail_security_settings": [
+    "updated"
+  ],
   "mail_signature": [
     "created",
     "updated",
@@ -938,6 +959,9 @@
     "deleted",
     "started",
     "completed"
+  ],
+  "meeting_settings": [
+    "updated"
   ],
   "meeting_waitlist": [
     "created",
@@ -1353,6 +1377,11 @@
     "updated",
     "deleted"
   ],
+  "project_installment": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "project_label": [
     "created",
     "updated",
@@ -1400,6 +1429,12 @@
     "escalated",
     "converted",
     "closed"
+  ],
+  "project_release": [
+    "created",
+    "updated",
+    "deleted",
+    "released"
   ],
   "project_request": [
     "created",
@@ -1835,6 +1870,15 @@
     "rejected"
   ],
   "voip_registration": [
+    "created",
+    "updated",
+    "deleted"
+  ],
+  "vpn_device": [
+    "approved",
+    "removed"
+  ],
+  "vpn_office": [
     "created",
     "updated",
     "deleted"

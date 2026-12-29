@@ -7,11 +7,13 @@
 //! OpenAI-compatible chat completion (`/chat/completions`), an Anthropic
 //! message (`/messages`), either as server-sent events when the request
 //! streams, a Mistral OCR answer (`/ocr`), embeddings (`/embeddings`), a
-//! transcription (`/audio/transcriptions`) or a model list (`/models`). With
+//! transcription (`/audio/transcriptions`), speech (`/audio/speech`) or a model list (`/models`). With
 //! nothing queued it answers the text `ok`.
 
 use std::sync::{Arc, Mutex};
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use serde_json::{Value, json};
 use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
@@ -252,6 +254,10 @@ fn answer(url: &str, request: &Value, reply: Reply) -> HttpResponse {
             "segments": [{ "start": 0.0, "end": 60.0, "text": text }],
             "usage": { "prompt_audio_seconds": 60 },
         }))
+    } else if path.ends_with("/audio/speech") {
+        // A tenth of a second, whatever the text.
+        let wav = crate::wav::encode(&[1000; 2400], 24_000);
+        json_response(&json!({ "audio_data": BASE64.encode(wav) }))
     } else if path.ends_with("/models") {
         json_response(&json!({ "data": [] }))
     } else {

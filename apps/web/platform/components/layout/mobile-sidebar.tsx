@@ -9,6 +9,7 @@ import {
   ArrowLeftRight,
   LogOut,
   Check,
+  RotateCw,
  Box } from 'lucide-react';
 import {
   Sheet,
@@ -23,6 +24,7 @@ import {
   CollapsibleTrigger,
 } from '@weldsuite/ui/components/collapsible';
 import { useMobileNav } from '@/contexts/mobile-nav-context';
+import { useMenuPathname } from '@/hooks/use-menu-pathname';
 import { cn } from '@/lib/utils';
 import type { InstalledApp } from '@/lib/api/apps';
 import { useI18n } from '@/lib/i18n/provider';
@@ -42,7 +44,7 @@ import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon'
 import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { ColoredSquareIcon } from '@/components/layout/colored-square-icon';
 import { isModuleOffered } from '@/lib/edition';
-import { orderRailApps, railAppHref } from '@/lib/apps/rail-apps';
+import { orderRailApps, railAppHref, railIconInactiveClass } from '@/lib/apps/rail-apps';
 import { useSidebarAppOrder } from '@/hooks/queries/use-ui-preference';
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -51,6 +53,8 @@ const iconMap: Record<string, React.ReactNode> = {
 
 interface MobileSidebarProps {
   installedApps: InstalledApp[];
+  /** Set when the installed apps could not be loaded: tries again. */
+  onRetryApps?: () => void;
 }
 
 interface RailIconProps {
@@ -98,8 +102,10 @@ function RailAppIcon({ appCode, name, icon, appType }: Readonly<RailIconProps>) 
   return <Icon className="h-6 w-6" />;
 }
 
-export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
+export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSidebarProps>) {
   const pathname = usePathname();
+  // Nothing in the module's menu is open on a page that does not exist.
+  const menuPathname = useMenuPathname();
   const router = useRouter();
   const { t } = useI18n();
   const st = useTranslations();
@@ -124,12 +130,14 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
   const isDark = resolvedTheme === 'dark';
   const [showWorkspaces, setShowWorkspaces] = React.useState(false);
   const activeAppRef = React.useRef<HTMLButtonElement>(null);
+  const activeItemRef = React.useRef<HTMLButtonElement>(null);
 
-  // Scroll active app icon into view when the menu opens
+  // Scroll the active app icon and the open page's menu item into view when the menu opens
   React.useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
         activeAppRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        activeItemRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
       }, 150);
       return () => clearTimeout(timer);
     }
@@ -149,14 +157,14 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
 
   const isMenuItemActive = (href: string) => {
     const allMenuItems = moduleMenuItems.flatMap((g) => g.items);
-    const isExactMatch = pathname === href;
+    const isExactMatch = menuPathname === href;
     const isChildRoute =
-      pathname?.startsWith(href + '/') &&
+      menuPathname.startsWith(href + '/') &&
       !allMenuItems.some(
         (otherItem) =>
           otherItem.href !== href &&
           otherItem.href.length > href.length &&
-          (pathname === otherItem.href || pathname?.startsWith(otherItem.href + '/'))
+          (menuPathname === otherItem.href || menuPathname.startsWith(otherItem.href + '/'))
       );
     return isExactMatch || isChildRoute;
   };
@@ -180,6 +188,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
     showBeta?: boolean;
     refIfActive?: boolean;
     grayscaleWhenInactive?: boolean;
+    appType?: RailIconProps['appType'];
     dashedBorder?: boolean;
   }) => {
     const {
@@ -191,6 +200,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
       showBeta,
       refIfActive,
       grayscaleWhenInactive = true,
+      appType,
       dashedBorder,
     } = params;
     return (
@@ -200,7 +210,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
         onClick={onClick}
         title={title}
         className={cn(
-          'group relative h-12 w-12 flex items-center justify-center rounded-lg transition-colors flex-shrink-0 overflow-visible',
+          'group relative h-12 w-12 p-0 [&_svg]:!size-6 flex items-center justify-center rounded-lg transition-colors flex-shrink-0 overflow-visible',
           'hover:bg-accent hover:text-accent-foreground',
           isActive && 'bg-gray-200/60 dark:bg-accent/60',
           dashedBorder && 'border border-dashed border-gray-300 dark:border-border'
@@ -208,8 +218,8 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
       >
         <span
           className={cn(
-            'transition-all',
-            grayscaleWhenInactive && !isActive && 'grayscale opacity-60'
+            'shrink-0 transition-all',
+            grayscaleWhenInactive && !isActive && railIconInactiveClass(appType)
           )}
         >
           {children}
@@ -220,17 +230,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
   };
 
   let moduleHeader: React.ReactNode;
-  if (moduleInfo?.logo && (isDark ? moduleInfo.logo.textDark : moduleInfo.logo.textLight)) {
-    moduleHeader = (
-      <img
-        src={isDark ? moduleInfo.logo.textDark : moduleInfo.logo.textLight}
-        alt={moduleInfo.name}
-        width={320}
-        height={80}
-        className={moduleInfo.logo.textClassName || 'h-auto w-[140px]'}
-      />
-    );
-  } else if (moduleInfo) {
+  if (moduleInfo) {
     moduleHeader = (
       <>
         {moduleInfo.logo ? (
@@ -282,6 +282,14 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
             ),
           })}
 
+          {onRetryApps && renderRailButton({
+            isActive: false,
+            onClick: onRetryApps,
+            title: `${t.common.appsLoadFailed} ${t.common.actions.retry}`,
+            grayscaleWhenInactive: false,
+            children: <RotateCw className="h-5 w-5 text-destructive" />,
+          })}
+
           {/* Installed Apps, WeldAgent included */}
           {railApps.map((app) => {
             const appPath = railAppHref(app.appCode, app.appType);
@@ -295,6 +303,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
                   refIfActive: true,
                   badgeCount: getBadgeCount(app.appCode),
                   showBeta,
+                  appType: app.appType,
                   children: <RailAppIcon appCode={app.appCode} name={app.name} icon={app.icon} appType={app.appType} />,
                 })}
               </React.Fragment>
@@ -328,7 +337,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
               {moduleMenuItems.map((group, groupIndex) => (
                 <div key={group.groupKey ?? `${group.group}:${groupIndex}`}>
                   {group.group && (
-                    <h3 className="mb-2 px-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <h3 className="mb-2 px-2 text-xs font-medium text-sidebar-foreground/70">
                       {group.group}
                     </h3>
                   )}
@@ -410,10 +419,12 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
                       return (
                         <Button
                           key={item.href}
+                          ref={isActive ? activeItemRef : undefined}
+                          aria-current={isActive ? 'page' : undefined}
                           variant="ghost"
                           onClick={() => handleMenuItemClick(item.href)}
                           className={cn(
-                            'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left',
+                            'w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left',
                             'hover:bg-accent hover:text-accent-foreground',
                             isActive && 'bg-accent text-accent-foreground font-medium'
                           )}
@@ -448,7 +459,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
             <Button
               variant="ghost"
               onClick={() => setShowWorkspaces(!showWorkspaces)}
-              className="w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
+              className="w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
             >
               <ArrowLeftRight className="h-4 w-4" />
               <span className="flex-1 truncate">{organization?.name || st('sweep.shared.workspace')}</span>
@@ -487,7 +498,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
             <Button
               variant="ghost"
               onClick={() => { setIsOpen(false); openSettings(); }}
-              className="w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
+              className="w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
             >
               <Settings className="h-4 w-4" />
               <span>{st('sweep.shared.settings')}</span>
@@ -497,7 +508,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
             <Button
               variant="ghost"
               onClick={() => { setIsOpen(false); signOut({ redirectUrl: '/auth/login' }); }}
-              className="w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground text-red-600 dark:text-red-400"
+              className="w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground text-red-600 dark:text-red-400"
             >
               <LogOut className="h-4 w-4" />
               <span>{st('sweep.shared.signOut')}</span>

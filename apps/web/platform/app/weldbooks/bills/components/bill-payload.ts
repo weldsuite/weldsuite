@@ -1,5 +1,5 @@
 import { cleanPostalAddress, type PostalAddress } from '@/components/address/postal-address';
-import { cleanTaxRateId } from '@/lib/weldbooks/document-tax';
+import { lineRatePayload } from '@/lib/weldbooks/document-tax';
 import { amountOrUndefined, amountString, dimensionPayload } from '@/lib/weldbooks/document-tax-form';
 import { exchangeRatePayload } from '@/lib/weldbooks/currencies';
 import {
@@ -77,7 +77,7 @@ export interface BillPayload {
     discountPercent?: string;
     /** null = no tax; never an empty string or placeholder. */
     taxRateId: string | null;
-    /** US: the sales tax percentage the vendor charged. */
+    /** US: the sales tax percentage the vendor charged. Elsewhere: a line's percentage without a rate of the list. */
     taxRate?: string;
     accountId?: string;
     taxCode?: string | null;
@@ -111,11 +111,13 @@ export interface BillPayloadOptions {
  * The create / update body of a bill. A VAT / GST entity sends its rate ids as
  * before. A US entity sends the sales tax the vendor charged as a rate on the
  * line (part of its cost), the tax code and the "accrue use tax" flag; the
- * use tax itself is the server's calculation. On edit an emptied address is
- * sent so the stored one is cleared.
+ * use tax itself is the server's calculation. On edit an emptied address or
+ * text is sent so the stored one is cleared.
  */
 export function buildBillPayload(values: BillFormShape, options: BillPayloadOptions): BillPayload {
   const { mode, salesTax, form1099 } = options;
+  // The API keeps a text that is left out, so on edit an emptied one goes as ''.
+  const emptied = mode === 'edit' ? '' : undefined;
   const vendorAddress = cleanPostalAddress(values.vendorAddress);
   const delivery = values.deliveryDifferent ? cleanPostalAddress(values.deliveryAddress) : undefined;
 
@@ -123,9 +125,9 @@ export function buildBillPayload(values: BillFormShape, options: BillPayloadOpti
     contactId: values.contactId,
     issueDate: values.issueDate,
     dueDate: values.dueDate,
-    externalReference: values.externalReference || undefined,
-    notes: values.notes || undefined,
-    internalNotes: values.internalNotes || undefined,
+    externalReference: values.externalReference || emptied,
+    notes: values.notes || emptied,
+    internalNotes: values.internalNotes || emptied,
     ...(values.currency ? { currency: values.currency } : {}),
     ...exchangeRatePayload(values.exchangeRate, options.resetExchangeRate),
     vendorAddress: vendorAddress ?? (mode === 'edit' ? {} : undefined),
@@ -137,14 +139,14 @@ export function buildBillPayload(values: BillFormShape, options: BillPayloadOpti
       unitPrice: amountString(item.unitPrice, '0'),
       unit: item.unit || undefined,
       discountPercent: amountOrUndefined(item.discountPercent),
-      taxRateId: salesTax ? null : cleanTaxRateId(item.taxRateId),
       ...(salesTax
         ? {
+            taxRateId: null,
             taxRate: amountOrUndefined(item.vendorTaxRate),
             taxCode: item.taxCode || null,
             accrueUseTax: Boolean(item.accrueUseTax),
           }
-        : {}),
+        : lineRatePayload(item.taxRateId)),
       accountId: item.accountId || undefined,
       ...(form1099 ? { form1099Box: item.form1099Box || null } : {}),
       ...(options.br ? brLinePayload(item) : {}),

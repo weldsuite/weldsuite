@@ -1385,6 +1385,14 @@ Turn it on after "Turning it on" (outbound calls work), test cluster first:
    and the server's log the call starting. Call again and let it ring out to
    hear the voicemail prompt.
 
+6. **AI agents** (optional): `config.telephony.voiceAgents: true` lets a
+   workspace route a number to an AI agent that speaks with the caller. It
+   needs `callWorker.enabled` and Mistral as the AI provider, and every minute
+   uses its speech and transcription models: check the price before turning it
+   on. Check: `/config.json` no longer lists `call-voice-agent` under
+   `unavailableFeatures`; route a number to an agent, call it, ask something
+   the help center answers and ask for a person.
+
 What goes wrong:
 
 - **486 after about 25 seconds**: LiveKit accepted the call and nothing joined
@@ -1838,6 +1846,18 @@ the `customer` pool the same way, and publish the records on the domain
 itself instead of on `*.`: its MX, SPF, DKIM and DMARC. On WeldID, set the
 same domain and `https://app.<domain>/api/weldid/new-addresses` as
 `newAddresses` in WeldID's chart, after the server runs with the setting.
+
+These people can start on the free plan of private people once they prove a
+mobile number with a texted code (`config.telephony.didww.sms`). At DIDWW,
+have the sender name verified, make an HTTP OUT trunk that may use it, and
+allow only the cluster's egress addresses on it. Put the trunk's login and a
+new `FREE_PHONE_HASH_KEY` in the Secret, then set `sender`. Without it they
+choose a paid plan, or start with nothing proved while
+`config.telephony.didww.freeWithoutPhone` is on.
+
+At most 50 of these addresses are handed out in 24 hours
+(`config.mail.personalAddressesPerDay`); after that, sign-up asks for an
+email address the person has.
 
 Check with a message to a Gmail and an Outlook address ("Show original":
 SPF, DKIM and DMARC `pass`, the PTR name in the first `Received`) and with

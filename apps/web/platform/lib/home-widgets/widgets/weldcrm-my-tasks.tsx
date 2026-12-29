@@ -6,8 +6,8 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useActivities } from '@/hooks/queries/use-activities-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { CrmCard, type CrmTaskRow, type CrmTaskStatus, type CrmTaskPriority } from '@/components/home/app-cards';
-import { uiLocale } from '../common';
+import { CrmCard, LoadFailedCard, type CrmTaskRow, type CrmTaskStatus, type CrmTaskPriority } from '@/components/home/app-cards';
+import { uiLocale, retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldcrmMyTasksSchema = z.object({
@@ -72,6 +72,8 @@ function Render({ settings }: Readonly<{ settings: WeldcrmMyTasksSettings }>) {
   });
   const apiRows = ((res.data as { data?: ApiActivity[] } | undefined)?.data ?? []) as ApiActivity[];
   const rows = apiRows.map(mapActivity).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <CrmCard rows={rows} isLoading={res.isLoading} />;
 }
 

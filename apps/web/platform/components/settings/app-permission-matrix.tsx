@@ -67,7 +67,16 @@ function actionOf(key: string, object: string): string {
   return key.slice(idx + marker.length) || 'read';
 }
 
-function toMatrixObject(obj: ObjectDefinition): MatrixObject {
+type Translate = (key: string) => string;
+
+/** The object's name in the user's language; the catalog's English for one without a translation. */
+function objectNameOf(obj: ObjectDefinition, t: Translate): string {
+  const path = `settings.roles.objects.${obj.key}`;
+  const name = t(path);
+  return name && name !== path ? name : obj.label;
+}
+
+function toMatrixObject(obj: ObjectDefinition, t: Translate): MatrixObject {
   const perAction: MatrixObject['perAction'] = {};
   const extras: MatrixPermission[] = [];
   const all: MatrixPermission[] = [];
@@ -85,11 +94,11 @@ function toMatrixObject(obj: ObjectDefinition): MatrixObject {
       extras.push(perm);
     }
   }
-  return { object: obj.key, objectName: obj.label, perAction, extras, all };
+  return { object: obj.key, objectName: objectNameOf(obj, t), perAction, extras, all };
 }
 
-function toSection(id: string, app: string | null, label: string, objects: ObjectDefinition[]): PermissionSection {
-  const matrix = objects.map(toMatrixObject);
+function toSection(id: string, app: string | null, label: string, objects: ObjectDefinition[], t: Translate): PermissionSection {
+  const matrix = objects.map((object) => toMatrixObject(object, t));
   return { id, app, label, objects: matrix, keys: matrix.flatMap((o) => o.all.map((p) => p.key)) };
 }
 
@@ -109,9 +118,9 @@ export function usePermissionSections(installedAppCodes?: readonly string[]): Pe
         : null;
     const apps = catalog.apps
       .filter((entry) => !installed || installed.has(entry.app))
-      .map((entry) => toSection(entry.app, entry.app, entry.label, entry.objects));
+      .map((entry) => toSection(entry.app, entry.app, entry.label, entry.objects, t));
     return [
-      toSection(WORKSPACE_SECTION_ID, null, t('sweep.settings.appPermissions.workspace'), catalog.workspace),
+      toSection(WORKSPACE_SECTION_ID, null, t('sweep.settings.appPermissions.workspace'), catalog.workspace, t),
       ...apps,
     ];
   }, [installedKey, t]);
@@ -227,11 +236,11 @@ export function PermissionMatrixTable({
             <TableRow>
               <TableHead className={cn('w-[220px]', headText)}>{t('sweep.settings.roleDetail.object')}</TableHead>
               {STANDARD_ACTIONS.map((action) => (
-                <TableHead key={action} className={cn('w-[90px] text-center', headText)}>
+                <TableHead key={action} className={cn('w-[76px] text-center', headText)}>
                   {actionLabels[action]}
                 </TableHead>
               ))}
-              {hasExtras && <TableHead className={headText}>{t('sweep.settings.roleDetail.other')}</TableHead>}
+              {hasExtras && <TableHead className={cn('min-w-[180px]', headText)}>{t('sweep.settings.roleDetail.other')}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody className="[&_tr]:border-border/70">
@@ -253,14 +262,14 @@ export function PermissionMatrixTable({
                         {perm ? (
                           renderCell(perm, object, actionLabels[action])
                         ) : (
-                          <span className="text-muted-foreground/40 text-sm select-none">—</span>
+                          <span className="text-muted-foreground text-sm select-none">—</span>
                         )}
                       </div>
                     </TableCell>
                   );
                 })}
                 {hasExtras && (
-                  <TableCell className="py-2">
+                  <TableCell className="whitespace-normal py-2">
                     <div className="flex flex-wrap gap-x-4 gap-y-1">
                       {object.extras.map((perm) => (
                         <React.Fragment key={perm.key}>{renderExtra(perm, object)}</React.Fragment>
@@ -304,4 +313,14 @@ export function extraActionLabel(action: string, t?: (key: string) => string): s
     if (label && label !== path) return label;
   }
   return humanizeAction(action);
+}
+
+/**
+ * Label for one of an object's extras. Two permissions with the same action
+ * (the agent computer's `computer:use` and `browser:use`) are named by their
+ * whole key, so each control says what it is for.
+ */
+export function extraPermissionLabel(perm: MatrixPermission, object: MatrixObject, t?: (key: string) => string): string {
+  const sameAction = object.extras.filter((other) => other.action === perm.action).length > 1;
+  return extraActionLabel(sameAction ? perm.key : perm.action, t);
 }

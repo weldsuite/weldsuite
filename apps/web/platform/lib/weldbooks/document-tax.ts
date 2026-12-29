@@ -88,6 +88,44 @@ export function cleanTaxRateId(value: string | null | undefined): string | null 
 }
 
 /**
+ * A line can hold a percentage without a rate of the company's list (a webshop
+ * order, an import, a quote): the pickers show it as an option of its own,
+ * under this prefix, so that an edit keeps the VAT of the line.
+ */
+const PERCENTAGE_PREFIX = 'percentage:';
+
+/** What a stored line has in the rate picker: its rate, else its bare percentage, else null (no tax). */
+export function storedLineRate(line: { taxRateId?: string | null; taxRate?: string | number | null }): string | null {
+  if (line.taxRateId) return line.taxRateId;
+  const percentage = Number(line.taxRate ?? 0);
+  return Number.isFinite(percentage) && percentage > 0 ? `${PERCENTAGE_PREFIX}${percentage}` : null;
+}
+
+/** The percentage of a picker value that is a bare one; null for a rate of the list and for no tax. */
+export function barePercentage(value: string | null | undefined): string | null {
+  return value?.startsWith(PERCENTAGE_PREFIX) ? value.slice(PERCENTAGE_PREFIX.length) : null;
+}
+
+/** The bare percentages among a document's stored lines, as options for the picker. */
+export function barePercentageOptions(
+  lines: ReadonlyArray<{ taxRateId?: string | null; taxRate?: string | number | null }> | undefined,
+): { id: string; rate: string }[] {
+  const options = new Map<string, { id: string; rate: string }>();
+  for (const line of lines ?? []) {
+    const id = storedLineRate(line);
+    const rate = barePercentage(id);
+    if (id && rate) options.set(id, { id, rate });
+  }
+  return [...options.values()];
+}
+
+/** The rate a line is saved (and previewed) with: the id of a rate, or a bare percentage without one. */
+export function lineRatePayload(value: string | null | undefined): { taxRateId: string | null; taxRate?: string } {
+  const percentage = barePercentage(value);
+  return percentage ? { taxRateId: null, taxRate: percentage } : { taxRateId: cleanTaxRateId(value) };
+}
+
+/**
  * True when a tax override is complete: an amount and a reason. An override
  * with an amount and no reason is a form error and is left out of the preview.
  */
@@ -107,7 +145,7 @@ function previewItem(line: TaxFormLine, kind: TaxDocumentKind, salesTax: boolean
   };
 
   if (!salesTax) {
-    item.taxRateId = cleanTaxRateId(line.taxRateId);
+    Object.assign(item, lineRatePayload(line.taxRateId));
     if (line.ncm) item.ncm = line.ncm;
     if (line.cfop) item.cfop = line.cfop;
     if (line.fiscalData) item.fiscalData = line.fiscalData;

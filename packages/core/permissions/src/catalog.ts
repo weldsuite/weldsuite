@@ -272,7 +272,19 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
   objectPermissions('journal',       'Journal Entries',      ['read', 'create', 'update', 'delete', 'manage']),
   objectPermissions('accounts',      'Accounts',             ['read', 'create', 'update', 'delete', 'manage']),
   objectPermissions('banking',       'Banking',              ['read', 'create', 'update', 'delete', 'manage']),
-  objectPermissions('reports',       'Reports',              ['read', 'manage']),
+  // Fiscal periods, annual reports, VAT returns, ICP declarations and exchange
+  // rates are gated on these too, so the labels name them.
+  {
+    key: 'reports',
+    label: 'Reports',
+    permissions: [
+      { key: 'reports:read', label: 'View reports, fiscal periods and VAT returns' },
+      { key: 'reports:create', label: 'Create fiscal periods, annual reports and VAT returns' },
+      { key: 'reports:update', label: 'Close periods and file annual reports and VAT returns' },
+      { key: 'reports:delete', label: 'Delete fiscal periods, annual reports and VAT returns' },
+      { key: 'reports:manage', label: 'Manage reports' },
+    ],
+  },
   // Sales tax agencies, rates, returns, exemption certificates and 1099s.
   {
     key: 'taxes',
@@ -437,6 +449,23 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
       { key: 'photos:create', label: 'Add photos' },
       { key: 'photos:update', label: 'Edit photos and albums', description: 'Change their own photos, and make and share albums.' },
       { key: 'photos:delete', label: 'Delete photos', description: 'Only their own.' },
+    ],
+  },
+
+  // ── Office networks (WeldVPN) ─────────────────────────────────────────
+  // These open the app. Which office someone reaches is set per office
+  // (vpn:manage), never by a role.
+  {
+    key: 'vpn',
+    label: 'Office networks (WeldVPN)',
+    permissions: [
+      { key: 'vpn:read', label: 'View WeldVPN', description: 'The offices they may reach and their own devices.' },
+      { key: 'vpn:connect', label: 'Connect devices', description: 'Add and remove their own computers and phones.' },
+      {
+        key: 'vpn:manage',
+        label: 'Administer WeldVPN',
+        description: 'Add offices and gateways, choose who may reach an office, and remove any device.',
+      },
     ],
   },
 
@@ -1080,6 +1109,8 @@ const LEGACY_ADMIN_PERMISSIONS: string[] = [
   'presentations:delete', 'presentations:share', 'presentations:manage',
   // WeldPhotos — their own photos and what others share; an admin sees no more
   'photos:read', 'photos:create', 'photos:update', 'photos:delete',
+  // WeldVPN — admins also run offices, gateways and everyone's devices (vpn:manage)
+  'vpn:read', 'vpn:connect', 'vpn:manage',
   // WeldSign — admins also see every envelope and edit the settings (sign_envelopes:manage)
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void', 'sign_envelopes:manage',
@@ -1245,6 +1276,8 @@ const LEGACY_MEMBER_PERMISSIONS: string[] = [
   'presentations:delete', 'presentations:share',
   // WeldPhotos — their own photos and the albums shared with them
   'photos:read', 'photos:create', 'photos:update', 'photos:delete',
+  // WeldVPN — connect their own devices to the offices opened to them
+  'vpn:read', 'vpn:connect',
   // WeldSign — send and track their own signature requests; shared templates are read-only
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void',

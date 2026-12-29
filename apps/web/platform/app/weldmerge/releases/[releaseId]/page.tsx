@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { MergeRecordSkeleton } from '@/app/weldmerge/skeletons';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -14,6 +13,8 @@ import {
   useRefreshMergeRelease,
   useShipMergeRelease,
 } from '@/hooks/queries/use-weldmerge-across-queries';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { RecordLoadError } from '@/components/shared/record-load-error';
 import { useI18n } from '@/lib/i18n/provider';
 import { useParams, useRouter } from '@/lib/router';
 import { fill, relativeTime } from '../../lib/format';
@@ -46,10 +47,15 @@ export default function WeldMergeReleasePage() {
   const [publishing, setPublishing] = useState(false);
 
   const release = query.data;
+  useBreadcrumbs([
+    { label: tm.breadcrumb.home, href: '/weldmerge' },
+    { label: tr.title, href: '/weldmerge/releases' },
+    ...(release ? [{ label: release.name }] : []),
+  ]);
 
   if (query.isLoading) return <MergeRecordSkeleton />;
   if (query.isError || !release) {
-    return <ErrorState message={td.notFound} retryLabel={tm.retry} onRetry={() => void query.refetch()} />;
+    return <RecordLoadError error={query.error} notFound={td.notFound} backHref="/weldmerge/releases" backLabel={td.back} onRetry={() => void query.refetch()} />;
   }
 
   const draft = release.status === 'draft';

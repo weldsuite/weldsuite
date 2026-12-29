@@ -191,6 +191,38 @@ describe('fields step on a request', () => {
     expect(api.weldsign.templates.replaceFields).not.toHaveBeenCalled();
   });
 
+  describe('saving by itself', () => {
+    /** Places a signature field for the only signer. */
+    async function placeField(user: ReturnType<typeof userEvent.setup>) {
+      renderStep(detail({ recipientList: [ann] }));
+      await user.click(screen.getByRole('button', { name: tf.types.signature }));
+      fireEvent(screen.getByTestId('page').firstElementChild!, new MouseEvent('pointerdown', { bubbles: true, clientX: 120, clientY: 160 }));
+    }
+
+    it('saves shortly after a change, keeps the field selected, and updates it on the next save', async () => {
+      api.weldsign.replaceFields.mockImplementation(async (_id: string, body: { fields: SignFieldDto[] }) => ({ data: body.fields.map((f) => ({ ...f, id: 'sgf_9' })) }));
+      const user = userEvent.setup();
+      await placeField(user);
+      await waitFor(() => expect(api.weldsign.replaceFields).toHaveBeenCalledTimes(1), { timeout: 4000 });
+      await waitFor(() => expect(screen.queryByText(tf.unsaved)).toBeNull());
+
+      await user.click(screen.getByRole('switch'));
+      await user.click(screen.getByRole('button', { name: tf.save }));
+      await waitFor(() => expect(api.weldsign.replaceFields).toHaveBeenCalledTimes(2));
+      expect(api.weldsign.replaceFields.mock.calls[1]![1].fields).toEqual([expect.objectContaining({ id: 'sgf_9', required: false })]);
+    }, 10_000);
+
+    it('asks before the tab closes while something is unsaved, and saves it', async () => {
+      api.weldsign.replaceFields.mockResolvedValue({ data: [] });
+      const user = userEvent.setup();
+      await placeField(user);
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      await waitFor(() => expect(api.weldsign.replaceFields).toHaveBeenCalledTimes(1));
+    });
+  });
+
   describe('when the request changes elsewhere', () => {
     const view = (step: SignEnvelopeDetail, client: QueryClient) => (
       <QueryClientProvider client={client}>
@@ -224,5 +256,37 @@ describe('fields step on a request', () => {
       rerender(view(detail({ recipientList: [ann], fields: [field] }), client));
       expect(onPage()).toHaveLength(1);
     });
+  });
+});
+
+describe('fields with the keyboard', () => {
+  const field = { id: 'fld_1', documentId: doc.id, recipientId: ann.id, type: 'signature', page: 0, x: 100, y: 100, width: 160, height: 40, required: true, label: null } as unknown as SignFieldDto;
+  const box = () => within(screen.getByTestId('page')).getByRole('button', { name: tf.types.signature });
+  const place = () => ({ left: Number.parseFloat(box().style.left), top: Number.parseFloat(box().style.top), width: Number.parseFloat(box().style.width) });
+
+  it('moves with the arrow keys, and resizes with Shift', () => {
+    renderStep(detail({ recipientList: [ann], fields: [field] }));
+    const before = place();
+    fireEvent.keyDown(box(), { key: 'ArrowRight' });
+    expect(place().left).toBeGreaterThan(before.left);
+    fireEvent.keyDown(box(), { key: 'ArrowUp' });
+    expect(place().top).toBeLessThan(before.top);
+    fireEvent.keyDown(box(), { key: 'ArrowRight', shiftKey: true });
+    expect(place().width).toBeGreaterThan(before.width);
+    expect(screen.getByText(tf.keyboardHint)).toBeInTheDocument();
+  });
+
+  it('stays put when the request can no longer be changed', () => {
+    renderStep(detail({ recipientList: [ann], fields: [field] }), false);
+    const before = place();
+    fireEvent.keyDown(box(), { key: 'ArrowRight' });
+    expect(place()).toEqual(before);
+  });
+
+  it('is placed from a button under the page, and has the focus then', async () => {
+    renderStep(detail({ recipientList: [ann] }));
+    await userEvent.click(screen.getByRole('button', { name: tf.types.signature }));
+    await userEvent.click(screen.getByRole('button', { name: 'Place on page 1' }));
+    expect(box()).toHaveFocus();
   });
 });

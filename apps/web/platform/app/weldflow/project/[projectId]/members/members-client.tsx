@@ -4,6 +4,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useUser } from '@/lib/auth';
 import { MemberAvatar } from '@/components/member-avatar';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -103,6 +104,7 @@ export function MembersClient({
   isAdmin,
 }: Readonly<MembersClientProps>) {
   const { t, plural } = useI18n();
+  const { confirm, confirmDialog } = useConfirmDialog();
   useBreadcrumbs([
     { label: t.projects.members.projects, href: '/weldflow' },
     { label: t.projects.members.title },
@@ -210,7 +212,12 @@ export function MembersClient({
       );
       return;
     }
-    if (!confirm(t.projects.members.confirmRemoveMember.replace('{name}', userName))) return;
+    const confirmed = await confirm({
+      title: t.projects.members.confirmRemoveMember.replace('{name}', userName),
+      confirmLabel: t.common.actions.remove,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
 
     const result = await membersApi.remove(projectId, userId);
     if (result.success) {
@@ -278,8 +285,8 @@ export function MembersClient({
     role.charAt(0).toUpperCase() + role.slice(1);
 
   return (
-    <div className="max-w-3xl">
-      <div className="flex items-center justify-end mb-4 gap-2">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex min-h-[53px] shrink-0 items-center justify-end gap-2 border-b border-border px-3 py-1.5 md:px-4">
         <FilterPills
           filters={activeFilters}
           filterConfigs={filterConfigs}
@@ -334,7 +341,8 @@ export function MembersClient({
         )}
       </div>
 
-      <div className="rounded-md border border-border/70 overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 md:px-4">
+        <div className="rounded-md border border-border/70 overflow-hidden">
         <Table>
           <TableHeader className="[&_tr]:border-border/70">
             <TableRow>
@@ -426,6 +434,7 @@ export function MembersClient({
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       <TeamMemberDetailsPanel
@@ -596,6 +605,7 @@ export function MembersClient({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

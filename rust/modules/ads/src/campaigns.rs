@@ -66,18 +66,8 @@ fn js_slice_to<T>(mut rows: Vec<T>, end: f64) -> Vec<T> {
     rows
 }
 
-/// One of the list's filters, in the order the route builds them.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Filter {
-    Live,
-    Account,
-    Status,
-    SyncStatus,
-    Search,
-}
-
 /// `GET /api/ad-campaigns`: the live campaigns with their account, most
-/// recently updated first, paged by a cursor on `(created_at, id)`.
+/// recently updated first, paged by a cursor on `(updated_at, id)`.
 pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let query = query_values(query.as_deref());
     let param = |name: &str| query_param(&query, name).filter(|value| !value.is_empty());
@@ -91,7 +81,7 @@ pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response 
     let account = param("adAccountId");
     let status = param("status");
     let sync_status = param("syncStatus");
-    let search = param("search").map(|search| format!("%{search}%"));
+    let search = param("search").map(|search| weldsuite_kit::contains_pattern(&search));
     let cursor_id = param("cursor");
 
     match list_page(
@@ -161,17 +151,13 @@ impl CampaignRow {
     }
 }
 
-/// The keyset operands: the cursor campaign's `createdAt` as JavaScript read
-/// it (milliseconds) and its id.
+/// The keyset operands, in the list's order: the cursor campaign's
+/// `updated_at` and its id.
 type Cursor = (PrimitiveDateTime, String);
 
-/// The filters the list and its count share; `live` is
-/// `isNull(adCampaigns.deletedAt)`.
-fn filtered(live: bool, [account, status, sync_status, search]: [Option<String>; 4]) -> Condition {
-    let mut all = Condition::all();
-    if live {
-        all = all.add(ad_campaigns::Column::DeletedAt.is_null());
-    }
+/// The live campaigns the filters keep: what the list shows and counts.
+fn filtered([account, status, sync_status, search]: [Option<String>; 4]) -> Condition {
+    let mut all = Condition::all().add(ad_campaigns::Column::DeletedAt.is_null());
     if let Some(account) = account {
         all = all.add(ad_campaigns::Column::AdAccountId.eq(account));
     }
@@ -182,18 +168,18 @@ fn filtered(live: bool, [account, status, sync_status, search]: [Option<String>;
         all = all.add(ad_campaigns::Column::SyncStatus.eq(sync_status));
     }
     if let Some(search) = search {
-        all = all.add(ad_campaigns::Column::Name.like(search));
+        all = all.add(ad_campaigns::Column::Name.ilike(search));
     }
     all
 }
 
-/// `or(lt(createdAt, at), and(eq(createdAt, at), lt(id, id)))`.
+/// What comes after the cursor in the list's order.
 fn before((at, id): Cursor) -> Condition {
     Condition::any()
-        .add(ad_campaigns::Column::CreatedAt.lt(at))
+        .add(ad_campaigns::Column::UpdatedAt.lt(at))
         .add(
             Condition::all()
-                .add(ad_campaigns::Column::CreatedAt.eq(at))
+                .add(ad_campaigns::Column::UpdatedAt.eq(at))
                 .add(ad_campaigns::Column::Id.lt(id)),
         )
 }
@@ -201,75 +187,36 @@ fn before((at, id): Cursor) -> Condition {
 async fn list_page(
     caller: &Caller,
     limit: f64,
-    [account, status, sync_status, search]: [Option<String>; 4],
+    filters: [Option<String>; 4],
     cursor_id: Option<String>,
 ) -> Result<Response, DbErr> {
     let db = orm(&caller.db);
-    let mut cursor: Option<Cursor> = None;
-    if let Some(id) = &cursor_id {
-        let found: Option<(PrimitiveDateTime, String)> = ad_campaigns::Entity::find()
-            .select_only()
-            .columns([ad_campaigns::Column::CreatedAt, ad_campaigns::Column::Id])
-            .filter(ad_campaigns::Column::Id.eq(id))
-            .into_tuple()
-            .one(&db)
-            .await?;
-        cursor = found
-            .map(|(created_at, id)| (weldsuite_db::utc_timestamp(created_at.assume_utc()), id));
-    }
-
-    // The count takes the filters without the cursor's condition, which the
-    // route does by dropping the last condition whenever a cursor was given:
-    // with an unknown cursor that is the last filter.
-    let mut counted: Vec<Filter> = vec![Filter::Live];
-    for (filter, value) in [
-        (Filter::Account, &account),
-        (Filter::Status, &status),
-        (Filter::SyncStatus, &sync_status),
-        (Filter::Search, &search),
-    ] {
-        if value.is_some() {
-            counted.push(filter);
+    let cursor: Option<Cursor> = match cursor_id {
+        Some(id) => {
+            ad_campaigns::Entity::find()
+                .select_only()
+                .columns([ad_campaigns::Column::UpdatedAt, ad_campaigns::Column::Id])
+                .filter(ad_campaigns::Column::Id.eq(id))
+                .into_tuple()
+                .one(&db)
+                .await?
         }
-    }
-    if cursor_id.is_some() && cursor.is_none() {
-        counted.pop();
-    }
-    let counts = |filter: Filter, value: &Option<String>| {
-        if counted.contains(&filter) {
-            value.clone()
-        } else {
-            None
-        }
+        None => None,
     };
 
     // `limit + 1` rows; Drizzle leaves out a limit that is not a number >= 0.
     let probe = limit + 1.0;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let sql_limit = (probe >= 0.0).then_some(probe as u64);
-    let mut conditions = filtered(
-        true,
-        [
-            account.clone(),
-            status.clone(),
-            sync_status.clone(),
-            search.clone(),
-        ],
-    );
+    let listed = filtered(filters);
+    let mut conditions = listed.clone();
     if let Some(cursor) = cursor {
         conditions = conditions.add(before(cursor));
     }
     let found = page(&db, conditions, sql_limit).await?;
+    // The whole list, whichever page this is.
     let total = ad_campaigns::Entity::find()
-        .filter(filtered(
-            counted.contains(&Filter::Live),
-            [
-                counts(Filter::Account, &account),
-                counts(Filter::Status, &status),
-                counts(Filter::SyncStatus, &sync_status),
-                counts(Filter::Search, &search),
-            ],
-        ))
+        .filter(listed)
         .count(&db)
         .await?;
 
@@ -381,9 +328,15 @@ enum Kind {
     Choice(&'static [&'static str]),
 }
 
-/// `z.number().int().positive().optional()`.
-fn budget(issues: &mut Issues, fields: &Map<String, Value>, key: &str) -> Field<i64> {
-    let field = issues.whole_number(fields, key, Presence::Optional, Number::default());
+/// `z.number().int().positive()`, optional (and in an edit also `null`, which
+/// takes the budget away).
+fn budget(
+    issues: &mut Issues,
+    fields: &Map<String, Value>,
+    key: &str,
+    presence: Presence,
+) -> Field<i64> {
+    let field = issues.whole_number(fields, key, presence, Number::default());
     if let Some(number) = fields.get(key).and_then(Value::as_f64)
         && number <= 0.0
     {
@@ -407,14 +360,16 @@ fn nullish(fields: &Map<String, Value>, key: &str) -> bool {
     matches!(fields.get(key), None | Some(Value::Null))
 }
 
+const BUDGET_REQUIRED: &str = "Either dailyBudget or lifetimeBudget is required";
+
 /// The fields a campaign is created or edited with.
 struct CampaignInput {
     ad_account_id: Option<String>,
     name: Option<String>,
     objective: Option<String>,
     status: Option<String>,
-    daily_budget: Option<i64>,
-    lifetime_budget: Option<i64>,
+    daily_budget: Field<i64>,
+    lifetime_budget: Field<i64>,
 }
 
 /// `createSchema`.
@@ -444,14 +399,11 @@ fn create_input(headers: &HeaderMap, body: &Bytes) -> Result<CampaignInput, Box<
             status: issues
                 .choice(fields, "status", Presence::Optional, &STATUSES)
                 .into_option(),
-            daily_budget: budget(issues, fields, "dailyBudget").into_option(),
-            lifetime_budget: budget(issues, fields, "lifetimeBudget").into_option(),
+            daily_budget: budget(issues, fields, "dailyBudget", Presence::Optional),
+            lifetime_budget: budget(issues, fields, "lifetimeBudget", Presence::Optional),
         };
         if !aborted && nullish(fields, "dailyBudget") && nullish(fields, "lifetimeBudget") {
-            issues.custom(
-                "dailyBudget",
-                "Either dailyBudget or lifetimeBudget is required",
-            );
+            issues.custom("dailyBudget", BUDGET_REQUIRED);
         }
         input
     })
@@ -463,8 +415,10 @@ fn patch_input(headers: &HeaderMap, body: &Bytes) -> Result<CampaignInput, Box<R
         let aborted = aborts(fields, false, "name", Kind::Text)
             || aborts(fields, false, "objective", Kind::Choice(&OBJECTIVES))
             || aborts(fields, false, "status", Kind::Choice(&STATUSES))
-            || aborts(fields, false, "dailyBudget", Kind::Number)
-            || aborts(fields, false, "lifetimeBudget", Kind::Number);
+            || (!nullish(fields, "dailyBudget")
+                && aborts(fields, false, "dailyBudget", Kind::Number))
+            || (!nullish(fields, "lifetimeBudget")
+                && aborts(fields, false, "lifetimeBudget", Kind::Number));
         let input = CampaignInput {
             ad_account_id: None,
             name: issues
@@ -481,18 +435,14 @@ fn patch_input(headers: &HeaderMap, body: &Bytes) -> Result<CampaignInput, Box<R
             status: issues
                 .choice(fields, "status", Presence::Optional, &STATUSES)
                 .into_option(),
-            daily_budget: budget(issues, fields, "dailyBudget").into_option(),
-            lifetime_budget: budget(issues, fields, "lifetimeBudget").into_option(),
+            daily_budget: budget(issues, fields, "dailyBudget", Presence::Nullish),
+            lifetime_budget: budget(issues, fields, "lifetimeBudget", Presence::Nullish),
         };
-        let nothing = [
-            "name",
-            "objective",
-            "status",
-            "dailyBudget",
-            "lifetimeBudget",
-        ]
-        .iter()
-        .all(|key| nullish(fields, key));
+        let nothing = ["name", "objective", "status"]
+            .iter()
+            .all(|key| nullish(fields, key))
+            && !fields.contains_key("dailyBudget")
+            && !fields.contains_key("lifetimeBudget");
         if !aborted && nothing {
             issues.custom_root("At least one field is required");
         }
@@ -586,8 +536,8 @@ async fn create_campaign(caller: &Caller, input: &CampaignInput) -> Result<Value
             input.status.clone().unwrap_or_else(|| "PAUSED".to_owned()),
         )),
         objective: Set(input.objective.clone()),
-        daily_budget: Set(budget_int(input.daily_budget)?),
-        lifetime_budget: Set(budget_int(input.lifetime_budget)?),
+        daily_budget: Set(budget_int(&input.daily_budget)?),
+        lifetime_budget: Set(budget_int(&input.lifetime_budget)?),
         currency: Set(currency),
         sync_status: Set(AdCampaignSyncStatus::Local),
         sync_error: Set(None),
@@ -602,10 +552,11 @@ async fn create_campaign(caller: &Caller, input: &CampaignInput) -> Result<Value
 
 /// A budget as the `integer` column takes it (`$n::int`): one out of its
 /// range is the statement's error.
-fn budget_int(budget: Option<i64>) -> Result<Option<i32>, WriteError> {
+fn budget_int(budget: &Field<i64>) -> Result<Option<i32>, WriteError> {
     budget
+        .as_set()
         .map(|budget| {
-            i32::try_from(budget).map_err(|_| {
+            i32::try_from(*budget).map_err(|_| {
                 WriteError::Message("error returned from database: integer out of range")
             })
         })
@@ -644,25 +595,52 @@ pub(crate) async fn update(
     }
 }
 
+/// Whether an edit takes a campaign's last budget away.
+fn budgetless(
+    daily: &Field<i64>,
+    stored_daily: Option<i32>,
+    lifetime: &Field<i64>,
+    stored_lifetime: Option<i32>,
+) -> bool {
+    let left = |field: &Field<i64>, stored: Option<i32>| match field {
+        Field::Absent => stored.is_some(),
+        Field::Null => false,
+        Field::Set(_) => true,
+    };
+    (*daily == Field::Null || *lifetime == Field::Null)
+        && !left(daily, stored_daily)
+        && !left(lifetime, stored_lifetime)
+}
+
 async fn update_campaign(
     caller: &Caller,
     id: &str,
     input: &CampaignInput,
 ) -> Result<Value, WriteError> {
-    let account_id: Option<String> = ad_campaigns::Entity::find()
+    let campaign: Option<(String, Option<i32>, Option<i32>)> = ad_campaigns::Entity::find()
         .select_only()
         .column(ad_campaigns::Column::AdAccountId)
+        .column(ad_campaigns::Column::DailyBudget)
+        .column(ad_campaigns::Column::LifetimeBudget)
         .filter(ad_campaigns::Column::Id.eq(id))
         .filter(ad_campaigns::Column::DeletedAt.is_null())
         .into_tuple()
         .one(&orm(&caller.db))
         .await?;
-    let Some(account_id) = account_id else {
+    let Some((account_id, stored_daily, stored_lifetime)) = campaign else {
         return Err(WriteError::Message("Ad campaign not found"));
     };
     writable_account(caller, &account_id).await?;
-    let daily_budget = budget_int(input.daily_budget)?;
-    let lifetime_budget = budget_int(input.lifetime_budget)?;
+    let daily_budget = budget_int(&input.daily_budget)?;
+    let lifetime_budget = budget_int(&input.lifetime_budget)?;
+    if budgetless(
+        &input.daily_budget,
+        stored_daily,
+        &input.lifetime_budget,
+        stored_lifetime,
+    ) {
+        return Err(WriteError::Message(BUDGET_REQUIRED));
+    }
     // `coalesce(new, column)`: a field the body leaves out keeps its value.
     let mut update = ad_campaigns::Entity::update_many();
     if let Some(name) = &input.name {
@@ -677,11 +655,14 @@ async fn update_campaign(
     if let Some(status) = &input.status {
         update = update.col_expr(ad_campaigns::Column::Status, Expr::val(status.as_str()));
     }
-    if let Some(budget) = daily_budget {
-        update = update.col_expr(ad_campaigns::Column::DailyBudget, Expr::val(budget));
+    if !input.daily_budget.is_absent() {
+        update = update.col_expr(ad_campaigns::Column::DailyBudget, Expr::val(daily_budget));
     }
-    if let Some(budget) = lifetime_budget {
-        update = update.col_expr(ad_campaigns::Column::LifetimeBudget, Expr::val(budget));
+    if !input.lifetime_budget.is_absent() {
+        update = update.col_expr(
+            ad_campaigns::Column::LifetimeBudget,
+            Expr::val(lifetime_budget),
+        );
     }
     let rows = update
         .col_expr(
@@ -704,4 +685,37 @@ async fn update_campaign(
         .next()
         .ok_or(WriteError::Message("Ad campaign not found"))?;
     serde_json::to_value(row).map_err(|error| WriteError::Database(json_error(error)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_edit_cannot_take_the_last_budget_away() {
+        let (absent, null) = (Field::<i64>::Absent, Field::<i64>::Null);
+        assert!(budgetless(&null, Some(100), &absent, None));
+        assert!(budgetless(&null, Some(100), &null, Some(200)));
+        assert!(!budgetless(&null, Some(100), &absent, Some(200)));
+        assert!(!budgetless(&null, Some(100), &Field::Set(300), None));
+        // A campaign without budgets of its own can still be renamed.
+        assert!(!budgetless(&absent, None, &absent, None));
+    }
+
+    #[test]
+    fn an_edit_reads_null_as_no_budget() {
+        let read = |body: &'static str| {
+            let mut headers = HeaderMap::new();
+            headers.insert("content-type", "application/json".parse().expect("header"));
+            patch_input(&headers, &Bytes::from_static(body.as_bytes()))
+        };
+        let input = read(r#"{"dailyBudget":null,"lifetimeBudget":500}"#)
+            .unwrap_or_else(|_| panic!("a valid edit"));
+        assert_eq!(input.daily_budget, Field::Null);
+        assert_eq!(input.lifetime_budget, Field::Set(500));
+        assert!(read(r#"{"dailyBudget":null}"#).is_ok());
+        assert!(read(r#"{"dailyBudget":0}"#).is_err());
+        assert!(read(r#"{"name":null}"#).is_err());
+        assert!(read("{}").is_err());
+    }
 }

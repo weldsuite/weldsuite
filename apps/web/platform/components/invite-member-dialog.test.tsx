@@ -122,9 +122,7 @@ describe('InviteMemberDialog member limit states', () => {
 describe('InviteMemberDialog in a private workspace', () => {
   const tg = ti.guardian;
   const send = () => fireEvent.click(screen.getByRole('button', { name: 'Send 1 Invite' }));
-  const fill = async () => {
-    // The role is chosen once the roles have loaded; typing waits for it.
-    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('Member'));
+  const fill = () => {
     fireEvent.change(screen.getByPlaceholderText(en.common.labels.email), { target: { value: 'noor@example.test' } });
     fireEvent.change(screen.getByPlaceholderText(en.common.labels.name), { target: { value: 'Noor' } });
   };
@@ -133,7 +131,10 @@ describe('InviteMemberDialog in a private workspace', () => {
     mocks.invite.mockResolvedValue({});
     respond({ limit: 6, current: 1, atLimit: false, planName: 'Family', asksAge: true });
     renderDialog();
-    await fill();
+    // Everyone joins as a member: there is no role to choose.
+    await screen.findByRole('radio', { name: tg.child });
+    expect(screen.queryByRole('combobox')).toBeNull();
+    fill();
 
     send();
     expect(toast.error).toHaveBeenCalledWith(tg.ageMissing);
@@ -159,11 +160,63 @@ describe('InviteMemberDialog in a private workspace', () => {
     mocks.invite.mockResolvedValue({});
     respond({ limit: 6, current: 1, atLimit: false, planName: 'Starter' });
     renderDialog();
-    await fill();
+    // The role is chosen once the roles have loaded; typing waits for it.
+    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('Member'));
+    fill();
     expect(screen.queryByRole('radio')).toBeNull();
     send();
     await waitFor(() =>
       expect(mocks.invite).toHaveBeenCalledWith({ email: 'noor@example.test', name: 'Noor', roleId: 'role_member' }),
     );
+  });
+});
+
+describe('InviteMemberDialog half-filled rows (TASK-969)', () => {
+  const room = { limit: 10, current: 1, atLimit: false, planName: 'Starter' };
+
+  const fill = (row: number, email: string, name: string) => {
+    fireEvent.change(screen.getAllByPlaceholderText(en.common.labels.email)[row], { target: { value: email } });
+    fireEvent.change(screen.getAllByPlaceholderText(en.common.labels.name)[row], { target: { value: name } });
+  };
+  const send = () => fireEvent.click(document.querySelector('button[type="submit"]')!);
+
+  async function openWithTwoRows() {
+    respond(room);
+    const onOpenChange = renderDialog();
+    await screen.findAllByText('Member');
+    fireEvent.click(screen.getByRole('button', { name: ti.addAnother }));
+    return onOpenChange;
+  }
+
+  it('sends nothing and says which row misses a name', async () => {
+    const onOpenChange = await openWithTwoRows();
+    fill(0, 'ann@example.com', 'Ann');
+    fill(1, 'bob@example.com', '');
+    send();
+    expect(await screen.findByText(ti.missing.name)).toBeInTheDocument();
+    expect(mocks.invite).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('leaves an empty row out', async () => {
+    mocks.invite.mockResolvedValue({});
+    const onOpenChange = await openWithTwoRows();
+    fill(0, 'ann@example.com', 'Ann');
+    send();
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(mocks.invite).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the invitations that failed in the window', async () => {
+    mocks.invite.mockImplementation(({ email }: { email: string }) =>
+      email === 'bob@example.com' ? Promise.reject(new Error('Already a member')) : Promise.resolve({}),
+    );
+    const onOpenChange = await openWithTwoRows();
+    fill(0, 'ann@example.com', 'Ann');
+    fill(1, 'bob@example.com', 'Bob');
+    send();
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getAllByPlaceholderText(en.common.labels.email).map((el) => (el as HTMLInputElement).value)).toEqual(['bob@example.com']);
   });
 });

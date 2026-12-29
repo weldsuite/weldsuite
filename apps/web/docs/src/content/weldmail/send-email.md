@@ -1,6 +1,6 @@
 ---
 title: Send and reply to email
-description: Read conversations, write new mail, reply and forward, attach files and schedule a message for later in WeldMail.
+description: Read conversations, write new mail, reply and forward, attach files, schedule a message for later and get a reminder when nobody replies in WeldMail.
 ---
 
 Read your mail as conversations, write new messages, and answer from the conversation itself. {% .lead %}
@@ -35,6 +35,30 @@ When you click a link in a message, WeldMail checks it first. A link that is kno
 
 A message whose sender calls itself a well-known company, such as a bank, PayPal or Microsoft, but that was not sent from that company's own verified domain is probably phishing. WeldMail moves it to **Spam** and shows a red **This message is probably phishing** banner that names the domain it really came from. Don't click its links, open its attachments or reply with passwords, codes or payment details.
 
+WeldMail also looks for other signs of phishing and shows a **Be careful with this message** banner that says what is wrong:
+
+- the name of a colleague or contact, on an address that isn't theirs
+- a domain that looks like yours, such as `acrne.com` for `acme.com`
+- your own domain, on mail that failed the check that proves it
+- a reply address on another domain than the sender's
+- a link that shows one address and opens another
+- a file that can run a program, contain macros or open a web page
+- a sender one of your colleagues reported
+
+One sign gives a warning, except a different reply address: newsletters and booking sites use those too, so it only counts together with another sign. When the signs together make phishing almost certain, the banner turns red and the message goes to **Spam**.
+
+To report a message, open its menu and choose **Report phishing**. WeldMail moves it to **Spam**, blocks the sender in that mailbox and warns your colleagues about later mail from the address. If the address was forged or belongs to your own workspace, the message moves but nobody is blocked. Reported the wrong message? Choose **Not spam** in **Spam** to undo it.
+
+If someone you know keeps getting the warning, such as a colleague who writes from a private address, make a [rule](/weldmail/organize-mail#rules) for that address with **never send to spam**.
+
+An owner or admin sets how strict the checks are in **Settings → Apps → WeldMail**, on the **Security** tab:
+
+| Level | What it does |
+| --- | --- |
+| **Relaxed** | Shows a warning, but never moves mail to **Spam** for these signs |
+| **Standard** | Shows a warning, and moves mail to **Spam** when it is almost certainly phishing. This is the default. |
+| **Strict** | Moves mail to **Spam** at the first strong sign, and also points out weaker signs and senders who never wrote to you before |
+
 The arrow next to the recipients shows the message's details. Under **Security** you see the sender checks: SPF, DKIM and DMARC. **Sender not verified** means none of them passed, so anyone could have sent the message under that name. WeldMail moves such mail to **Spam** too: nearly every real sender passes at least one of these checks. If a message you expected lands there, open it in **Spam** and choose **Not spam**: WeldMail moves it back and remembers the sender for that mailbox, so their next messages aren't moved to **Spam** again. That doesn't cover a message that fails DMARC, which means someone else may be sending under the address, or one that poses as a well-known company: those can still land in **Spam**.
 
 This doesn't apply to someone you are already writing with: a reply in an existing conversation stays where it is.
@@ -68,7 +92,7 @@ A reply you leave unfinished is kept as a draft under the message it answers. Cl
 
 {% figure src="/images/help/weldmail-compose.png" alt="Compose email panel with From set to Alex Morgan, jamie.rivera@example.com in To, the subject Project kickoff next week and a short message, with Send email at the bottom right" caption="A new message with a recipient, subject and text, ready to send." /%}
 
-The toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.
+The toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files, inserts an [email template](/weldmail/templates) and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.
 
 WeldMail saves your message as a draft while you write. Close it with **Save and close draft** to finish it later from **Drafts**, or **Delete draft** to throw it away.
 
@@ -94,6 +118,19 @@ Drafts cannot hold attachments yet. When you cancel a scheduled message with att
 
 ---
 
+## Get a reminder when nobody replies
+
+1. Write a new message, a reply or a forward as usual.
+2. Click the bell, **Remind me if nobody replies**, in the toolbar.
+3. Pick after how many days, from 1 to 30. For a scheduled message the days count from when it goes out.
+4. Send or schedule the message.
+
+If nobody has answered by then, you get a notification and the conversation comes back to the top of your **Inbox**. A reply cancels the reminder. Automatic answers, such as an out-of-office message, do not count as a reply.
+
+The open conversation shows when your reminder comes. Click **Remove reminder** there to drop it. Reminders are your own: in a shared mailbox, colleagues do not see yours, but the conversation comes back to the inbox for everyone.
+
+---
+
 ## When a message is not sent
 
 If WeldMail cannot send a message, it tells you why and keeps the message open, so nothing you wrote is lost. The most common reasons are a [sending limit](/weldmail/sending-limits), a recipient address that does not exist, or an address on your own domain whose DNS records are not verified yet. See [Use your own domain](/weldmail/custom-domain).
@@ -104,4 +141,5 @@ If WeldMail cannot send a message, it tells you why and keeps the message open, 
 
 - [Organize your mail](/weldmail/organize-mail)
 - [Signatures](/weldmail/signatures)
+- [Email templates](/weldmail/templates)
 - [WeldMail AI](/weldmail/ai)

@@ -41,6 +41,30 @@ const CASES: DomainCase<ReturnType<typeof createFlowAgileApi>>[] = [
     expected: { method: 'POST', path: '/sprints/s1/complete', body: {} },
   },
   { name: 'getSprintReport', call: (c) => c.getSprintReport('s1'), expected: { method: 'GET', path: '/sprints/s1/report' } },
+  {
+    name: 'getFlowReport',
+    call: (c) => c.getFlowReport('p1', { from: '2026-12-01', to: '2026-12-28' }),
+    expected: { method: 'GET', path: '/project-analytics/projects/p1/flow?from=2026-12-01&to=2026-12-28' },
+  },
+  { name: 'listReleases', call: (c) => c.listReleases('p1'), expected: { method: 'GET', path: '/project-releases?projectId=p1' } },
+  { name: 'getRelease', call: (c) => c.getRelease('r1'), expected: { method: 'GET', path: '/project-releases/r1' } },
+  {
+    name: 'createRelease',
+    call: (c) => c.createRelease({ projectId: 'p1', name: '2.4' }),
+    expected: { method: 'POST', path: '/project-releases', body: { projectId: 'p1', name: '2.4' } },
+  },
+  {
+    name: 'updateRelease',
+    call: (c) => c.updateRelease('r1', { targetDate: null }),
+    expected: { method: 'PATCH', path: '/project-releases/r1', body: { targetDate: null } },
+  },
+  { name: 'deleteRelease', call: (c) => c.deleteRelease('r1'), expected: { method: 'DELETE', path: '/project-releases/r1' } },
+  {
+    name: 'putOutRelease',
+    call: (c) => c.putOutRelease('r1', { moveUnfinishedTo: null }),
+    expected: { method: 'POST', path: '/project-releases/r1/release', body: { moveUnfinishedTo: null } },
+  },
+  { name: 'reopenRelease', call: (c) => c.reopenRelease('r1'), expected: { method: 'POST', path: '/project-releases/r1/reopen', body: {} } },
   { name: 'listEpics', call: (c) => c.listEpics('p1'), expected: { method: 'GET', path: '/tasks/epics?projectId=p1' } },
   {
     name: 'updateTaskAgile',

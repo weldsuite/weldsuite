@@ -8,7 +8,8 @@
  *  - `PAYMENT_METHOD_REQUIRED` (402): creating a mailbox needs a card on file;
  *  - `PAID_PLAN_REQUIRED`, `PAYMENT_OUTSTANDING`, `PAYMENT_FAILED` (402): where
  *    inboxes ride on the plan's Mollie charge (EU), what stops a new one;
- *  - `DOMAIN_HAS_MAILBOXES` (409): a domain cannot be disconnected yet.
+ *  - `DOMAIN_HAS_MAILBOXES` (409): a domain cannot be disconnected yet;
+ *  - what stops a mailbox from being connected (`CONNECT_REFUSALS`).
  */
 
 import { isApiError } from '@weldsuite/api-client';
@@ -54,6 +55,25 @@ export function isDomainHasMailboxesError(err: unknown): boolean {
   return apiErrorCode(err) === 'DOMAIN_HAS_MAILBOXES';
 }
 
+/** Why `POST /mailboxes` refused, by code: the key of its message under `reach.errors`. */
+const CONNECT_REFUSALS: Readonly<Record<string, string>> = {
+  CONSUMER_MAILBOX: 'consumerMailbox',
+  SMTP_PORT_NOT_SUPPORTED: 'smtpPort',
+  SMTP_LOGIN_FAILED: 'smtpLogin',
+  SMTP_UNREACHABLE: 'smtpUnreachable',
+  IMAP_LOGIN_FAILED: 'imapLogin',
+  IMAP_UNREACHABLE: 'imapUnreachable',
+  MAILBOX_LIMIT_REACHED: 'limitReached',
+  DOMAIN_LIMIT_REACHED: 'limitReached',
+  OUTSIDE_EU_SERVICE_OFF: 'outsideEuOff',
+};
+
+/** What the mail server itself answered, when it refused a login. */
+export function mailServerAnswer(err: unknown): string | null {
+  const server = apiErrorDetails<{ server?: unknown }>(err)?.server;
+  return typeof server === 'string' && server.trim() !== '' ? server.trim() : null;
+}
+
 /** A message for a toast or inline banner. Unknown codes fall back to the server's own message. */
 export function reachErrorMessage(err: unknown, t: Translate): string {
   if (isPaymentMethodRequiredError(err)) return t('reach.errors.paymentMethodRequired');
@@ -61,6 +81,8 @@ export function reachErrorMessage(err: unknown, t: Translate): string {
   if (apiErrorCode(err) === 'PAYMENT_OUTSTANDING') return t('reach.errors.paymentOutstanding');
   if (apiErrorCode(err) === 'PAYMENT_FAILED') return t('reach.errors.paymentFailed');
   if (isDomainHasMailboxesError(err)) return t('reach.errors.domainHasMailboxes');
+  const refusal = CONNECT_REFUSALS[apiErrorCode(err) ?? ''];
+  if (refusal) return t(`reach.errors.${refusal}`);
   if (isApiError(err)) {
     if (err.status === 403 && !isAppAccessRequiredError(err)) return t('reach.errors.forbidden');
     if (err.message && err.message !== 'Request failed') return err.message;

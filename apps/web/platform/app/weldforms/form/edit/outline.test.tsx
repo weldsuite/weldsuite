@@ -49,6 +49,9 @@ function fakeEditor(definition: FormDefinition, over: Partial<FormEditor> = {}):
     editDefinition: vi.fn((recipe: (d: FormDefinition) => FormDefinition) => {
       fake.definition = recipe(fake.definition);
     }),
+    removeWithUndo: vi.fn((recipe: (d: FormDefinition) => FormDefinition) => {
+      fake.definition = recipe(fake.definition);
+    }),
     ...over,
   };
   return fake as unknown as FormEditor;

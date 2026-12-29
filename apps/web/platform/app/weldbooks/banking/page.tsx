@@ -29,7 +29,7 @@ import { UndepositedFundsCallout } from './components/undeposited-funds-callout'
 
 export default function BankAccountsPage() {
   const [createOpen, setCreateOpen] = useState(false);
-  const { data, isLoading } = useBankAccounts();
+  const { data, isLoading, isError, refetch } = useBankAccounts();
   // Each account opens in the shared object panel (type 'bank_account'), the
   // same panel/fullscreen shell as WeldCRM companies, synced to `?stack=`.
   const { open: openPanel } = useObjectPanel();
@@ -165,6 +165,7 @@ export default function BankAccountsPage() {
       <WeldbooksEntityList<UsBankAccount>
         items={accounts}
         isLoading={isLoading || awaitingProviders}
+        load={{ isError, refetch }}
         columns={columns}
         onRowClick={(a) => openPanel({ type: 'bank_account', id: a.id })}
         getRowLabel={(a) => a.name}

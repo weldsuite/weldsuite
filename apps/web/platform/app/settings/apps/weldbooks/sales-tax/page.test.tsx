@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn() }));
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@/lib/api/weldbooks-client', () => ({ weldbooksApi: api, setWeldbooksEntityId: vi.fn() }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, params, children, ...rest }: { to: string; params?: Record<string, string>; children: React.ReactNode; className?: string }) => (
@@ -107,7 +108,7 @@ describe('SalesTaxEngineSettingsPage', () => {
   it('is only for a US entity', () => {
     jurisdiction.salesTax = false;
     renderWithProviders(<SalesTaxEngineSettingsPage />);
-    expect(screen.getByText(/isn't available for/)).toBeInTheDocument();
+    expect(screen.getByText(/not available for/)).toBeInTheDocument();
     expect(api.get).not.toHaveBeenCalled();
   });
 });

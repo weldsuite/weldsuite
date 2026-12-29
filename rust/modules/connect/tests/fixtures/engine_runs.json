@@ -4203,6 +4203,7 @@
               "ownerId": "user_owner",
               "pipelineId": "default",
               "stage": "prospecting",
+              "stageId": "stg_open",
               "status": "open"
             },
             "entityId": "<id:opp>",
@@ -4415,7 +4416,7 @@
                 "projectId": "prj_launch",
                 "taskId": "<id:task>",
                 "title": "Onboard Acme",
-                "url": "/weldflow/task/<id:task>"
+                "url": "https://app.acme.test/w/org_test/weldflow/task/<id:task>"
               }
             },
             "started": true,
@@ -4509,7 +4510,7 @@
           ],
           [
             {
-              "last_message_preview": "Deal won, <@user_approver>!",
+              "last_message_preview": "Deal won, @Ann!",
               "message_count": 1
             }
           ],
@@ -4589,7 +4590,7 @@
         "notifications": [
           {
             "action_url": "/weldchat/chan_general?messageId=<id:msg>",
-            "body": "Deal won, <@user_approver>!",
+            "body": "Deal won, @Ann!",
             "category": "weldchat",
             "data": null,
             "entity_id": "<id:msg>",
@@ -4900,7 +4901,7 @@
                 "authorName": "Flow wf_records",
                 "channelId": "chan_general",
                 "messageId": "<id:msg>",
-                "preview": "Deal won, <@user_approver>!"
+                "preview": "Deal won, @Ann!"
               },
               "event": "mention",
               "topic": "chat.user.user_approver",
@@ -4920,7 +4921,7 @@
                 "actionUrl": "/weldchat/chan_general?messageId=<id:msg>",
                 "actorId": "user_owner",
                 "actorType": "user",
-                "body": "Deal won, <@user_approver>!",
+                "body": "Deal won, @Ann!",
                 "category": "weldchat",
                 "createdAt": "<ts>",
                 "entityId": "<id:msg>",
@@ -5222,7 +5223,7 @@
               "projectId": "prj_launch",
               "taskId": "<id:task>",
               "title": "Onboard Acme",
-              "url": "/weldflow/task/<id:task>"
+              "url": "https://app.acme.test/w/org_test/weldflow/task/<id:task>"
             },
             "retry_count": 0,
             "status": "completed",

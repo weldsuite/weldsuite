@@ -17,6 +17,7 @@
 //! the SeaORM entities of `weldsuite-schema` (ADR DATA-019).
 
 mod access;
+mod analytics;
 mod favorites;
 mod live;
 mod pages;
@@ -102,6 +103,7 @@ where
             "/spaces/{id}/leave",
             post(spaces::leave).route_layer(read()),
         )
+        .nest("/analytics", analytics::routes(gate))
         // Pages
         .route("/pages/tree", get(pages::tree).route_layer(read()))
         .route("/trash", get(pages::trash).route_layer(read()))

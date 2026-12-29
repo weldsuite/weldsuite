@@ -33,6 +33,7 @@ use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::permission_keys::{GENERAL_READ, GENERAL_UPDATE};
 use weldsuite_core_domain::audit_privacy::{hidden_entries, hide_names, names_match};
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence, js_trim, query_values};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
@@ -205,6 +206,8 @@ struct Filters {
     search: Option<String>,
     start: Option<String>,
     end: Option<String>,
+    /// What the plan shows of the log.
+    shown: Option<Expr>,
 }
 
 fn filters(query: &Map<String, Value>) -> Result<Filters, String> {
@@ -242,14 +245,18 @@ fn filters(query: &Map<String, Value>) -> Result<Filters, String> {
         search,
         start,
         end,
+        shown: None,
     })
 }
 
-async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
+async fn list(caller: Caller, history: PlanHistory, RawQuery(query): RawQuery) -> Response {
     let query = query_values(query.as_deref());
     let paging = paging(&query);
     let filters = match filters(&query) {
-        Ok(filters) => filters,
+        Ok(filters) => Filters {
+            shown: history.shown(History::AuditLog, audit_logs::Column::CreatedAt),
+            ..filters
+        },
         Err(message) => return ApiError::bad_request(message).into_response(),
     };
     let mut after: Option<(PrimitiveDateTime, String)> = None;
@@ -397,6 +404,7 @@ fn filtered(filters: &Filters, search: Option<Condition>) -> Select<audit_logs::
     }
     // `$n::timestamp`: Postgres reads the ISO text as before.
     let at = |text: &String| sea_orm::ExprTrait::cast_as(Expr::value(text.clone()), "timestamp");
+    condition = condition.add_option(filters.shown.clone());
     if let Some(start) = &filters.start {
         condition = condition.add(sea_orm::ExprTrait::gte(Expr::col(A::CreatedAt), at(start)));
     }
@@ -450,6 +458,7 @@ fn js_number(number: f64) -> Value {
 
 async fn history(
     caller: Caller,
+    plan: PlanHistory,
     Path((entity_type, entity_id)): Path<(String, String)>,
     RawQuery(query): RawQuery,
 ) -> Response {
@@ -458,7 +467,11 @@ async fn history(
     let limit = supplied(&query, "limit").map_or(100.0, |t| js_min(parse_int(&t), 200.0));
     let rows = audit_logs::Entity::find()
         .filter(audit_logs::Column::EntityType.eq(&entity_type))
-        .filter(audit_logs::Column::EntityId.eq(&entity_id))
+        .filter(
+            Condition::all()
+                .add(audit_logs::Column::EntityId.eq(&entity_id))
+                .add_option(plan.shown(History::AuditLog, audit_logs::Column::CreatedAt)),
+        )
         .order_by_desc(audit_logs::Column::CreatedAt)
         .order_by_desc(audit_logs::Column::Id)
         .limit(sql_limit(limit).map(|n| u64::try_from(n).unwrap_or(0)))

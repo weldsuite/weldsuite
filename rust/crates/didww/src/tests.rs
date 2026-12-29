@@ -628,3 +628,68 @@ async fn ids_never_reach_a_path_unchecked() {
     assert!(matches!(error, DidwwError::BadResponse(_)));
     assert!(recorded.requests.lock().expect("lock").is_empty());
 }
+
+fn sms_settings(name: &str) -> Option<String> {
+    match name {
+        "DIDWW_SMS_SENDER" => Some("WeldSuite".to_owned()),
+        "DIDWW_SMS_USERNAME" => Some("trunk".to_owned()),
+        "DIDWW_SMS_PASSWORD" => Some(["pass", "word"].concat()),
+        _ => None,
+    }
+}
+
+#[test]
+fn text_messages_are_off_without_a_sender_and_refuse_half_a_login() {
+    use crate::sms::SmsSettings;
+    assert_eq!(SmsSettings::from_lookup(&|_| None), Ok(None));
+    assert!(matches!(
+        SmsSettings::from_lookup(&sms_settings),
+        Ok(Some(_))
+    ));
+    for without in ["DIDWW_SMS_USERNAME", "DIDWW_SMS_PASSWORD"] {
+        let half = |name: &str| (name != without).then(|| sms_settings(name)).flatten();
+        assert!(SmsSettings::from_lookup(&half).is_err(), "{without}");
+    }
+    let long = |name: &str| match name {
+        "DIDWW_SMS_SENDER" => Some("WeldSuite Codes".to_owned()),
+        name => sms_settings(name),
+    };
+    assert!(SmsSettings::from_lookup(&long).is_err());
+}
+
+#[tokio::test]
+async fn a_text_message_goes_over_the_trunk_once() {
+    use crate::sms::{SmsError, SmsSettings, SmsTrunk};
+    let recorded = Arc::new(Recorded {
+        requests: Mutex::default(),
+        answers: Mutex::new(vec![answer(201, &json!({})), answer(429, &json!({}))]),
+    });
+    let trunk = SmsTrunk::new(
+        SmsSettings::from_lookup(&sms_settings)
+            .expect("valid")
+            .expect("on"),
+        OutboundHttp(Arc::clone(&recorded) as Arc<dyn DynOutboundHttp>),
+    );
+    trunk.send("31612345678", "hello").await.expect("taken on");
+    assert!(matches!(
+        trunk.send("31612345678", "hello").await,
+        Err(SmsError::Refused(429))
+    ));
+
+    let requests = recorded.requests.lock().expect("lock");
+    assert_eq!(requests.len(), 2, "never sent again by itself");
+    assert_eq!(
+        requests[0].url,
+        "https://eu.sms-out.didww.com/outbound_messages"
+    );
+    assert_eq!(
+        header(&requests[0], "authorization"),
+        Some("Basic dHJ1bms6cGFzc3dvcmQ=")
+    );
+    let body: Value =
+        serde_json::from_slice(requests[0].body.as_deref().expect("body")).expect("JSON");
+    assert_eq!(
+        body["data"]["attributes"],
+        json!({ "destination": "31612345678", "source": "WeldSuite", "content": "hello" })
+    );
+}

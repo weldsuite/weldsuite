@@ -4,8 +4,9 @@
 use std::collections::{BTreeSet, HashMap};
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use weldsuite_analytics::labels::member_names;
 use weldsuite_db::{PgPool, orm};
-use weldsuite_schema::tenant::{crm_pipeline_stages, crm_pipelines, workspace_members};
+use weldsuite_schema::tenant::{crm_pipeline_stages, crm_pipelines};
 
 /// The key of a row without a value (a lead nobody owns). The platform
 /// shows its own word for it; the label is for the API.
@@ -22,7 +23,7 @@ pub(crate) async fn labels(
     keys: &[String],
 ) -> Result<HashMap<String, String>, DbErr> {
     let mut labels = match dimension {
-        "owner" => owners(db, keys).await?,
+        "owner" => member_names(db, keys).await?,
         "stage" => stages(db, keys).await?,
         "pipeline" => pipelines(db, keys).await?,
         _ => HashMap::new(),
@@ -31,42 +32,6 @@ pub(crate) async fn labels(
         labels.insert(NONE.to_owned(), "Not set".to_owned());
     }
     Ok(labels)
-}
-
-/// Members by user id: their name, else their e-mail address.
-async fn owners(db: &PgPool, keys: &[String]) -> Result<HashMap<String, String>, DbErr> {
-    let ids: Vec<&str> = keys
-        .iter()
-        .map(String::as_str)
-        .filter(|key| *key != NONE)
-        .collect();
-    if ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let rows: Vec<(String, Option<String>, Option<String>)> = workspace_members::Entity::find()
-        .select_only()
-        .columns([
-            workspace_members::Column::UserId,
-            workspace_members::Column::Name,
-            workspace_members::Column::Email,
-        ])
-        .filter(workspace_members::Column::UserId.is_in(ids))
-        .into_tuple()
-        .all(&orm(db))
-        .await?;
-    let mut names = HashMap::new();
-    for (user_id, name, email) in rows {
-        let label = [name, email]
-            .into_iter()
-            .flatten()
-            .map(|text| text.trim().to_owned())
-            .find(|text| !text.is_empty());
-        if let Some(label) = label {
-            // A member listed twice (left and rejoined) keeps the first name.
-            names.entry(user_id).or_insert(label);
-        }
-    }
-    Ok(names)
 }
 
 /// Pipelines by id; the default pipeline's name for `default`.

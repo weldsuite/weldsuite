@@ -1,6 +1,8 @@
 
 import { useParams } from '@/lib/router';
-import { useAvailableApps, useCanManageApps, type AvailableApp } from '@/hooks/queries/use-settings-queries';
+import { BreadcrumbHeader } from '@/components/breadcrumb-header';
+import { ModuleContent } from '@/components/layout/module-content';
+import { isListedInStore, useAvailableApps, useCanManageApps, type AvailableApp } from '@/hooks/queries/use-settings-queries';
 import { AppDetailClient } from './app-detail-client';
 import { AppStoreNoAccess } from '../appstore-no-access';
 import { getConsolidatedCategory } from '../app-categories';
@@ -42,23 +44,26 @@ export default function AppDetailPage() {
   }
 
   const group = getConsolidatedCategory(app.category, app.code);
-  const otherApps = (apps || []).filter((other: AvailableApp) => other.code !== app.code && getConsolidatedCategory(other.category, other.code) === group).slice(0, 6);
+  const otherApps = (apps || []).filter((other: AvailableApp) => isListedInStore(other) && other.code !== app.code && getConsolidatedCategory(other.category, other.code) === group).slice(0, 6);
 
   return (
-    <div className="w-full h-full bg-background flex flex-col">
-      <AppDetailClient
-        key={app.code}
-        app={app}
-        canManage={canManage ?? false}
-        otherApps={otherApps}
-        content={{
-          overview: app.overview || null,
-          features: app.features || [],
-          howItWorks: app.howItWorks || [],
-          version: app.version || '1.0.0',
-          releasedAt: app.releasedAt ?? null,
-        }}
-      />
+    <div className="w-full h-full bg-background flex flex-col overflow-hidden">
+      <BreadcrumbHeader segments={[{ label: t.appstore.title, href: '/appstore' }, { label: app.name }]} />
+      <ModuleContent>
+        <AppDetailClient
+          key={app.code}
+          app={app}
+          canManage={canManage ?? false}
+          otherApps={otherApps}
+          content={{
+            overview: app.overview || null,
+            features: app.features || [],
+            howItWorks: app.howItWorks || [],
+            version: app.version || '1.0.0',
+            releasedAt: app.releasedAt ?? null,
+          }}
+        />
+      </ModuleContent>
     </div>
   );
 }

@@ -8,7 +8,7 @@
  * - Stock:      /inventory, /inventory/adjust, /inventory-movements
  */
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type {
   WeldstashListQuery,
@@ -29,6 +29,7 @@ import type {
 import { createPickListsApi, type ConfirmPickInput, type PickListItemRow } from '@weldsuite/app-api-client/domains/pick-lists';
 import type { DataResponse, ListResponse } from '@weldsuite/core-api-client/types';
 import { buildQueryString } from '@weldsuite/core-api-client/types';
+import { fetchAllPages } from '@/lib/api/cursor-paging';
 import { randomSuffix } from '@/lib/random';
 
 // ============================================================================
@@ -264,6 +265,25 @@ export function useWeldstashSupplier(id: string, enabled = true) {
   });
 }
 
+/** These suppliers, by id: for a screen that needs a field of the few it shows, however many there are. */
+export function useWeldstashSuppliersById(ids: readonly string[]): ReadonlyMap<string, WmsSupplier> {
+  const { getClient } = useAppApiClient();
+  return useQueries({
+    queries: [...new Set(ids)].map((id) => ({
+      queryKey: weldstashKeys.supplier(id),
+      queryFn: async () => {
+        const client = await getClient();
+        return client.get<DataResponse<WmsSupplier>>(`/wms-suppliers/${id}`);
+      },
+    })),
+    combine: suppliersById,
+  });
+}
+
+function suppliersById(results: Array<{ data?: DataResponse<WmsSupplier> }>): ReadonlyMap<string, WmsSupplier> {
+  return new Map(results.flatMap(({ data }) => (data ? [[data.data.id, data.data] as const] : [])));
+}
+
 export function useCreateWeldstashSupplier() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
@@ -313,6 +333,19 @@ export function useWeldstashWarehouses(params?: WeldstashListQuery) {
       const client = await getClient();
       const qs = buildQueryString((params ?? { limit: 25 }) as Record<string, unknown>);
       return client.get<ListResponse<WeldstashWarehouse>>(`/warehouses${qs}`);
+    },
+  });
+}
+/** Every warehouse, for looking one up by id; a picker searches instead. */
+export function useAllWeldstashWarehouses() {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: [...weldstashKeys.warehouses(), 'all'],
+    queryFn: async () => {
+      const client = await getClient();
+      return fetchAllPages<WeldstashWarehouse>((cursor) =>
+        client.get<ListResponse<WeldstashWarehouse>>(`/warehouses${buildQueryString({ limit: 100, cursor })}`),
+      );
     },
   });
 }
@@ -379,6 +412,21 @@ export function useWeldstashStock(params?: ListStockQuery) {
       const qs = buildQueryString((params ?? { limit: 50 }) as Record<string, unknown>);
       return client.get<ListResponse<WeldstashStockRow>>(`/inventory${qs}`);
     },
+  });
+}
+
+/** All stock rows of one product, so they add up to its total. */
+export function useAllWeldstashProductStock(productId: string) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: [...weldstashKeys.stock(), 'product', productId],
+    queryFn: async () => {
+      const client = await getClient();
+      return fetchAllPages<WeldstashStockRow>((cursor) =>
+        client.get<ListResponse<WeldstashStockRow>>(`/inventory${buildQueryString({ limit: 100, productId, cursor })}`),
+      );
+    },
+    enabled: !!productId,
   });
 }
 

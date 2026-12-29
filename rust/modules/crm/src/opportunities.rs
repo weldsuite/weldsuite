@@ -256,12 +256,12 @@ fn list_filters(
         );
     }
     if let Some(search) = param("search") {
-        let term = format!("%{search}%");
+        let term = weldsuite_kit::contains_pattern(&search);
         filters = filters.add(
             Condition::any()
-                .add(Column::Name.like(term.as_str()))
-                .add(Column::CustomerName.like(term.as_str()))
-                .add(Column::Description.like(term)),
+                .add(Column::Name.ilike(term.as_str()))
+                .add(Column::CustomerName.ilike(term.as_str()))
+                .add(Column::Description.ilike(term)),
         );
     }
     filters

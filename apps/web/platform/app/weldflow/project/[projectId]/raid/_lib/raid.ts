@@ -6,6 +6,7 @@
 
 import { differenceInCalendarDays } from 'date-fns';
 import type { ActiveFilter } from '@weldsuite/ui/components/filter-pills';
+import { parseCalendarDay } from '@/lib/calendar-day';
 import { RAID_STATUSES } from '@weldsuite/app-api-client/schemas/project-control';
 import type {
   LinkedObject,
@@ -206,8 +207,8 @@ export function initialsOf(name: string): string {
 
 /** A date as "27 Oct" (this year) or "27 Oct 2026". */
 export function formatShortDate(iso: string | null, intlLocale: string, now: Date = new Date()): string {
-  if (!iso) return '';
-  const date = new Date(iso);
+  const date = parseCalendarDay(iso);
+  if (!date) return '';
   const sameYear = date.getFullYear() === now.getFullYear();
   return new Intl.DateTimeFormat(intlLocale, {
     day: 'numeric',

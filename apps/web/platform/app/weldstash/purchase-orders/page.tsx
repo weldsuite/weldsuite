@@ -15,11 +15,14 @@ import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useRouter } from '@/lib/router';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useDeletePurchaseOrder, useInfinitePurchaseOrders } from '@/hooks/queries/use-purchasing-queries';
-import { useWeldstashSuppliers, useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import { useAllWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate, formatMoney } from '../lib/numbers';
+import { NarrowDetails } from '../components/narrow-details';
 import { OdooManagedBadge } from '../components/odoo-managed-badge';
+import { SupplierPicker, TOOLBAR_PICKER_CLASS, WarehousePicker } from '../components/record-pickers';
 import { PoFormDialog } from './components/po-form-dialog';
 import { PoStatusBadge } from './components/po-status-badge';
 import { isSentToOdoo, purchaseOrderActions } from './lib/po-actions';
@@ -27,6 +30,7 @@ import { isSentToOdoo, purchaseOrderActions } from './lib/po-actions';
 function PurchaseOrdersContent() {
   const t = getTranslations('weldstashPurchasing');
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const router = useRouter();
   const { can } = usePermissions();
   const purchasing = isFeatureAvailable('stash-replenishment');
@@ -52,8 +56,7 @@ function PurchaseOrdersContent() {
   const hasFilters = Object.keys(filters).length > 1;
 
   const orders = useInfinitePurchaseOrders(filters);
-  const suppliers = useWeldstashSuppliers({ limit: 100 });
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
+  const warehouses = useAllWeldstashWarehouses();
   const deleteOrder = useDeletePurchaseOrder();
 
   const rows = useMemo(() => orders.data?.pages.flatMap((page) => page.data ?? []) ?? [], [orders.data]);
@@ -68,35 +71,46 @@ function PurchaseOrdersContent() {
     {
       id: 'poNumber',
       header: t.columns.poNumber,
-      width: 'w-[170px]',
-      cell: (row) => <span className="font-medium">{row.poNumber}</span>,
+      width: 'flex-1 min-w-0 @[768px]/list:w-[170px] @[768px]/list:flex-none',
+      cell: (row) => (
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate font-medium">{row.poNumber}</span>
+          <NarrowDetails items={[formatMoney(row.total, row.currency, locale), row.supplierName]} />
+        </span>
+      ),
     },
-    { id: 'supplier', header: t.columns.supplier, accessor: (row) => row.supplierName ?? '' },
+    {
+      id: 'supplier',
+      header: t.columns.supplier,
+      width: 'flex-1 min-w-[140px] hidden @[768px]/list:flex',
+      accessor: (row) => row.supplierName ?? '',
+    },
     {
       id: 'warehouse',
       header: t.columns.warehouse,
+      width: 'flex-1 min-w-[140px] hidden @[1100px]/list:flex',
       cell: (row) => {
         const warehouse = row.warehouseId ? warehouseById.get(row.warehouseId) : undefined;
         return (
-          <span className="flex items-center gap-2">
-            <span className="truncate">{row.warehouseName ?? warehouse?.name ?? ''}</span>
+          <span className="flex min-w-0 max-w-full items-center gap-2">
+            <span className="min-w-0 truncate">{row.warehouseName ?? warehouse?.name ?? ''}</span>
             {warehouse?.managedByConnectionId && <OdooManagedBadge />}
           </span>
         );
       },
     },
-    { id: 'status', header: t.columns.status, width: 'w-[120px]', cell: (row) => <PoStatusBadge status={row.status} /> },
+    { id: 'status', header: t.columns.status, width: 'w-[120px] shrink-0', cell: (row) => <PoStatusBadge status={row.status} /> },
     {
       id: 'expected',
       header: t.columns.expected,
-      width: 'w-[130px]',
+      width: 'w-[130px] shrink-0 hidden @[860px]/list:flex',
       accessor: (row) => formatDate(row.expectedDate, locale),
     },
-    { id: 'lines', header: t.columns.lines, width: 'w-[70px]', align: 'right', accessor: (row) => row.itemCount ?? 0 },
+    { id: 'lines', header: t.columns.lines, width: 'w-[70px] shrink-0 hidden @[945px]/list:flex', align: 'right', accessor: (row) => row.itemCount ?? 0 },
     {
       id: 'total',
       header: t.columns.total,
-      width: 'w-[130px]',
+      width: 'w-[130px] shrink-0 hidden @[768px]/list:flex',
       align: 'right',
       cell: (row) => <span className="tabular-nums">{formatMoney(row.total, row.currency, locale)}</span>,
     },
@@ -131,19 +145,19 @@ function PurchaseOrdersContent() {
           ariaLabel={t.filters.status}
           options={PURCHASE_ORDER_STATUSES.map((s) => ({ value: s, label: (t.status as Record<string, string>)[s] ?? s }))}
         />
-        <FilterSelect
+        <SupplierPicker
+          className={TOOLBAR_PICKER_CLASS}
           value={supplierId}
-          onChange={setSupplierId}
-          allLabel={t.filters.allSuppliers}
-          ariaLabel={t.filters.supplier}
-          options={(suppliers.data?.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+          onChange={(id) => setSupplierId(id || undefined)}
+          emptyLabel={t.filters.allSuppliers}
+          aria-label={t.filters.supplier}
         />
-        <FilterSelect
+        <WarehousePicker
+          className={TOOLBAR_PICKER_CLASS}
           value={warehouseId}
-          onChange={setWarehouseId}
-          allLabel={t.filters.allWarehouses}
-          ariaLabel={t.filters.warehouse}
-          options={(warehouseRows ?? []).map((w) => ({ value: w.id, label: w.name }))}
+          onChange={(id) => setWarehouseId(id || undefined)}
+          emptyLabel={t.filters.allWarehouses}
+          aria-label={t.filters.warehouse}
         />
         <div className="ml-auto">
           {canCreate && (
@@ -168,43 +182,45 @@ function PurchaseOrdersContent() {
         )}
         {!orders.isLoading && !orders.isError && (
           <>
-            <ListTable<PurchaseOrder>
-              columns={columns}
-              data={rows}
-              rowKey={(row) => row.id}
-              onRowClick={(row) => router.push(`/weldstash/purchase-orders/${row.id}`)}
-              rowLabel={(row) => row.poNumber}
-              actions={[
-                {
-                  id: 'delete',
-                  label: t.detail.delete,
-                  icon: Trash2,
-                  variant: 'destructive',
-                  onClick: (row) => setDeleting(row),
-                  hidden: (row) =>
-                    !purchaseOrderActions({
-                      status: row.status,
-                      totalQuantityReceived: row.totalQuantityReceived ?? 0,
-                      sentToOdoo: isSentToOdoo(row.metadata),
-                      warehouseManagedInOdoo: false,
-                      purchasing,
-                      canUpdate,
-                      canDelete,
-                    }).delete,
-                },
-              ]}
-              emptyState={
-                hasFilters
-                  ? undefined
-                  : {
-                      icon: <ClipboardList className="size-10 text-muted-foreground/60" strokeWidth={1.5} />,
-                      title: t.empty.title,
-                      description: canCreate ? t.empty.description : t.empty.noPermission,
-                      action: canCreate ? { label: t.newOrder, onClick: () => setCreateOpen(true) } : undefined,
-                    }
-              }
-              emptyMessage={t.empty.filtered}
-            />
+            <div className="@container/list">
+              <ListTable<PurchaseOrder>
+                columns={columns}
+                data={rows}
+                rowKey={(row) => row.id}
+                onRowClick={(row) => router.push(`/weldstash/purchase-orders/${row.id}`)}
+                rowLabel={(row) => row.poNumber}
+                actions={[
+                  {
+                    id: 'delete',
+                    label: t.detail.delete,
+                    icon: Trash2,
+                    variant: 'destructive',
+                    onClick: (row) => setDeleting(row),
+                    hidden: (row) =>
+                      !purchaseOrderActions({
+                        status: row.status,
+                        totalQuantityReceived: row.totalQuantityReceived ?? 0,
+                        sentToOdoo: isSentToOdoo(row.metadata),
+                        warehouseManagedInOdoo: false,
+                        purchasing,
+                        canUpdate,
+                        canDelete,
+                      }).delete,
+                  },
+                ]}
+                emptyState={
+                  hasFilters
+                    ? undefined
+                    : {
+                        icon: <ClipboardList className="size-10 text-muted-foreground/60" strokeWidth={1.5} />,
+                        title: t.empty.title,
+                        description: canCreate ? t.empty.description : t.empty.noPermission,
+                        action: canCreate ? { label: t.newOrder, onClick: () => setCreateOpen(true) } : undefined,
+                      }
+                }
+                emptyMessage={t.empty.filtered}
+              />
+            </div>
             {orders.hasNextPage && (
               <div className="flex justify-center p-4">
                 <Button variant="outline" size="sm" disabled={orders.isFetchingNextPage} onClick={() => void orders.fetchNextPage()}>

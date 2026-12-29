@@ -25,7 +25,7 @@ import { batchFileName, batchStatus } from './pay-model';
 const STATUS_TONE: Record<BatchStatus, SoftTone> = { exported: 'neutral', cancelled: 'danger', completed: 'success' };
 
 export function BatchCard({ batch }: Readonly<{ batch: PaymentBatch }>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tb = t.weldbooksReceipts.pay.batches;
   const tp = t.weldbooksReceipts.pay;
   const { formatMoney, formatDate } = useWeldbooksFormat();
@@ -59,8 +59,8 @@ export function BatchCard({ batch }: Readonly<{ batch: PaymentBatch }>) {
 
   return (
     <li data-testid={`batch-${batch.id}`}>
-      <Card>
-        <CardContent className="space-y-3 py-4">
+      <Card className="py-4">
+        <CardContent className="space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 space-y-0.5">
               <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -68,14 +68,14 @@ export function BatchCard({ batch }: Readonly<{ batch: PaymentBatch }>) {
                 <SoftBadge tone={STATUS_TONE[status]}>{tb.status[status]}</SoftBadge>
               </p>
               <p className="text-xs text-muted-foreground tabular-nums">
-                {tb.summary.replace('{count}', String(batch.paymentCount)).replace('{amount}', formatMoney(batch.totalAmount, 'EUR'))}
+                {plural(batch.paymentCount, tb.summary).replace('{amount}', formatMoney(batch.totalAmount, 'EUR'))}
                 {' · '}
                 {tb.executes.replace('{date}', formatDate(batch.executionDate))}
                 {batch.bankAccountName ? ` · ${batch.bankAccountName}` : ''}
               </p>
               {status !== 'cancelled' ? (
                 <p className="text-xs text-muted-foreground">
-                  {tb.paid.replace('{paid}', String(batch.paidBillCount)).replace('{total}', String(batch.billCount))}
+                  {plural(batch.billCount, tb.paid).replace('{paid}', String(batch.paidBillCount))}
                 </p>
               ) : null}
             </div>

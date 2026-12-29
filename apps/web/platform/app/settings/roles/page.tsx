@@ -25,8 +25,12 @@ import type { Role } from '@/lib/api/types/rbac.types';
 import { CreateRoleDialog } from '@/components/settings/create-role-dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
+import { roleDisplayDescription, roleDisplayName } from '@/app/settings/roles/system-role';
 import { SettingsListPageSkeleton } from '@/app/settings/skeletons';
+
+type Translate = ReturnType<typeof useTranslations>;
 
 function matchesRoleFilter(role: Role, filter: ActiveFilter): boolean {
   if (!filter.value || filter.field !== 'kind') return true;
@@ -35,16 +39,16 @@ function matchesRoleFilter(role: Role, filter: ActiveFilter): boolean {
   return true;
 }
 
-function matchesRoleSearch(role: Role, query: string): boolean {
+function matchesRoleSearch(role: Role, query: string, t: Translate): boolean {
   if (!query) return true;
-  const haystack = [role.name, role.description].filter(Boolean).join(' ').toLowerCase();
+  const haystack = [roleDisplayName(role, t), roleDisplayDescription(role, t)].filter(Boolean).join(' ').toLowerCase();
   return haystack.includes(query);
 }
 
-function applyRoleFilters(list: Role[], filters: ActiveFilter[], searchQuery: string): Role[] {
+function applyRoleFilters(list: Role[], filters: ActiveFilter[], searchQuery: string, t: Translate): Role[] {
   const q = searchQuery.trim().toLowerCase();
   return list.filter(
-    (role) => filters.every((filter) => matchesRoleFilter(role, filter)) && matchesRoleSearch(role, q),
+    (role) => filters.every((filter) => matchesRoleFilter(role, filter)) && matchesRoleSearch(role, q, t),
   );
 }
 
@@ -52,7 +56,8 @@ export default function RolesSettingsPage() {
   const t = useTranslations();
   const router = useRouter();
   const [loading, setLoading] = React.useState(true);
-  const [roles, setRoles] = React.useState<Role[]>([]);
+  /** Null until the list has been loaded once. */
+  const [loadedRoles, setRoles] = React.useState<Role[] | null>(null);
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
   const [deletingRole, setDeletingRole] = React.useState<Role | null>(null);
   // Roles are read and written entirely via app-api.
@@ -77,8 +82,8 @@ export default function RolesSettingsPage() {
   ], [t]);
 
   const filterRoles = React.useCallback(
-    (list: Role[]) => applyRoleFilters(list, activeFilters, searchQuery),
-    [activeFilters, searchQuery],
+    (list: Role[]) => applyRoleFilters(list, activeFilters, searchQuery, t),
+    [activeFilters, searchQuery, t],
   );
 
   const loadRoles = React.useCallback(async () => {
@@ -121,8 +126,26 @@ export default function RolesSettingsPage() {
     return <SettingsListPageSkeleton />;
   }
 
-  const systemRoles = filterRoles(roles.filter((r) => r.isSystemRole));
-  const customRoles = filterRoles(roles.filter((r) => !r.isSystemRole));
+  if (!loadedRoles) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('settings.roles.title')}</h1>
+          <p className="text-muted-foreground">{t('settings.roles.description')}</p>
+        </div>
+        <ErrorState
+          message={t('sweep.settings.roles.loadFailed')}
+          onRetry={() => {
+            setLoading(true);
+            void loadRoles();
+          }}
+        />
+      </div>
+    );
+  }
+
+  const systemRoles = filterRoles(loadedRoles.filter((r) => r.isSystemRole));
+  const customRoles = filterRoles(loadedRoles.filter((r) => !r.isSystemRole));
   const visibleCount = systemRoles.length + customRoles.length;
 
   return (
@@ -165,12 +188,12 @@ export default function RolesSettingsPage() {
 
       {/* Roles table */}
       <div className="border rounded-lg overflow-hidden">
-        <Table>
+        <Table className="min-w-[560px] table-fixed">
           <TableHeader className="[&_tr]:border-border/70">
             <TableRow>
-              <TableHead className="text-[13.5px]">{t('sweep.settings.roles.table.role')}</TableHead>
+              <TableHead className="w-[38%] text-[13.5px]">{t('sweep.settings.roles.table.role')}</TableHead>
               <TableHead className="text-[13.5px]">{t('sweep.settings.roles.table.description')}</TableHead>
-              <TableHead className="text-right text-[13.5px]">{t('sweep.settings.roles.table.members')}</TableHead>
+              <TableHead className="w-24 text-right text-[13.5px]">{t('sweep.settings.roles.table.members')}</TableHead>
               <TableHead className="w-12 text-[13.5px]" />
             </TableRow>
           </TableHeader>
@@ -183,17 +206,17 @@ export default function RolesSettingsPage() {
               >
                 <TableCell className="py-2">
                   <div className="flex items-center gap-2">
-                    <Link href={`/settings/roles/${role.id}`} onClick={(e) => e.stopPropagation()} className="font-medium focus-visible:underline focus-visible:outline-none">{role.name}</Link>
+                    <Link href={`/settings/roles/${role.id}`} onClick={(e) => e.stopPropagation()} className="min-w-0 truncate font-medium focus-visible:underline focus-visible:outline-none" title={roleDisplayName(role, t)}>{roleDisplayName(role, t)}</Link>
                     {role.name === 'Owner' && (
-                      <Crown className="h-3.5 w-3.5 text-amber-500" />
+                      <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                     )}
-                    <span className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-secondary text-secondary-foreground">
+                    <span className="inline-flex shrink-0 items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-secondary text-secondary-foreground">
                       {t('settings.roles.system')}
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className="py-2 text-muted-foreground">
-                  {role.description || '—'}
+                <TableCell className="whitespace-normal py-2 text-muted-foreground">
+                  <span className="line-clamp-2 break-words">{roleDisplayDescription(role, t) || '—'}</span>
                 </TableCell>
                 <TableCell className="py-2 text-right tabular-nums">
                   {role.memberCount}
@@ -227,10 +250,12 @@ export default function RolesSettingsPage() {
                 onClick={() => router.push(`/settings/roles/${role.id}`)}
               >
                 <TableCell className="py-2">
-                  <Link href={`/settings/roles/${role.id}`} onClick={(e) => e.stopPropagation()} className="font-medium focus-visible:underline focus-visible:outline-none">{role.name}</Link>
+                  <div className="flex">
+                    <Link href={`/settings/roles/${role.id}`} onClick={(e) => e.stopPropagation()} className="min-w-0 truncate font-medium focus-visible:underline focus-visible:outline-none" title={roleDisplayName(role, t)}>{roleDisplayName(role, t)}</Link>
+                  </div>
                 </TableCell>
-                <TableCell className="py-2 text-muted-foreground">
-                  {role.description || '—'}
+                <TableCell className="whitespace-normal py-2 text-muted-foreground">
+                  <span className="line-clamp-2 break-words">{roleDisplayDescription(role, t) || '—'}</span>
                 </TableCell>
                 <TableCell className="py-2 text-right tabular-nums">
                   {role.memberCount}
@@ -282,7 +307,7 @@ export default function RolesSettingsPage() {
       <CreateRoleDialog
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}
-        roles={roles}
+        roles={loadedRoles}
         onRoleCreated={() => {
           setShowCreateDialog(false);
           loadRoles();

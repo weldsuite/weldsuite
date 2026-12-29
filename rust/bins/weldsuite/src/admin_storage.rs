@@ -78,7 +78,8 @@ impl StorageCommand {
             Some(other) => return Err(format!("unknown storage action {other}")),
             None => {
                 return Err(
-                    "storage needs an action: trash, raw-mail or deleted-workspaces".to_owned(),
+                    "storage needs an action: databases, used, trash, raw-mail or deleted-workspaces"
+                        .to_owned(),
                 );
             }
         };
@@ -106,7 +107,7 @@ fn failed(what: &str, error: impl std::fmt::Display) -> StaffError {
 }
 
 /// `1.5 GB`, as storage is billed (powers of ten).
-fn size(bytes: u64) -> String {
+pub(crate) fn size(bytes: u64) -> String {
     let mut unit = "B";
     let mut scale = 1_u64;
     for (next, factor) in [
@@ -132,7 +133,7 @@ fn configuration() -> StaffResult<Config> {
 
 /// The live workspaces to look at: the one named, or every one with a
 /// database.
-async fn targets(master: &PgPool, workspace: Option<&str>) -> StaffResult<Vec<String>> {
+pub(crate) async fn targets(master: &PgPool, workspace: Option<&str>) -> StaffResult<Vec<String>> {
     if let Some(workspace) = workspace {
         let found = find_workspace(master, workspace).await?;
         if found.deleted {

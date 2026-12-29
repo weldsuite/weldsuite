@@ -122,7 +122,12 @@
     "empty": "Envie uma mensagem para começar",
     "creditsEmpty": "Seu espaço de trabalho está sem créditos de IA. Recarregue na web para continuar conversando.",
     "aiUnavailable": "A IA não está disponível neste servidor no momento.",
-    "topUp": "Ver créditos"
+    "topUp": "Ver créditos",
+    "report": "Denunciar esta resposta",
+    "reportMessage": "A WeldSuite recebe esta resposta e o que escreveres abaixo. O resto do chat não é enviado.",
+    "reportPlaceholder": "O que há de errado com ela? (opcional)",
+    "reportSend": "Enviar denúncia",
+    "reportSent": "Obrigado. Vamos analisar esta resposta."
   },
   "visuals": {
     "kinds": {

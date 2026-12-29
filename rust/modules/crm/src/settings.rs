@@ -3,17 +3,22 @@
 //! platform hides the tab there (`crm-auto-add` in
 //! `GLOBAL_UNAVAILABLE_FEATURES`).
 //!
-//! Today they are auto-add ([`weldsuite_crm_domain::auto_add`]):
+//! They are auto-add ([`weldsuite_crm_domain::auto_add`]) and the kinds of
+//! signal the Inbox shows ([`weldsuite_crm_domain::signals`]):
 //! `{ autoAdd: { enabled, createCompanies, sources: { email, meetings,
-//! helpdesk } } }`. A PUT changes only the keys it gives.
+//! helpdesk, signatures, forms, bookings, panel } }, signals: { kinds:
+//! { invoice_overdue, … }, usagePeople } }`. A PUT changes only the keys it gives.
 
 use axum::body::Bytes;
 use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use serde_json::{Value, json};
+use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events::CRM_SETTINGS_UPDATED;
 use weldsuite_crm_domain::auto_add::{self, Patch, Settings};
+use weldsuite_crm_domain::signals::usage::{self, Wake};
+use weldsuite_crm_domain::signals::{self, Kind};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{Data, generate_id};
 
@@ -21,8 +26,41 @@ use crate::{Caller, CrmState, answer, validate};
 
 const LOG: &str = "crm-settings";
 
-fn view(settings: &Settings) -> Value {
-    json!({ "autoAdd": settings.to_json() })
+fn view(auto_add: &Settings, signals: &signals::Settings) -> Value {
+    json!({ "autoAdd": auto_add.to_json(), "signals": signals.to_json() })
+}
+
+/// The PUT body's `signals`: the kinds it gives, and usage of people.
+fn signals_patch_of(
+    issues: &mut Issues,
+    fields: &serde_json::Map<String, Value>,
+) -> signals::Patch {
+    issues
+        .nested(fields, "signals", Presence::Optional, |issues, section| {
+            let usage_people = issues
+                .boolean(section, "usagePeople", Presence::Optional)
+                .into_option();
+            let kinds = issues
+                .nested(section, "kinds", Presence::Optional, |issues, kinds| {
+                    Kind::ALL
+                        .into_iter()
+                        .filter_map(|kind| {
+                            issues
+                                .boolean(kinds, kind.as_str(), Presence::Optional)
+                                .into_option()
+                                .map(|on| (kind, on))
+                        })
+                        .collect()
+                })
+                .into_option()
+                .unwrap_or_default();
+            signals::Patch {
+                kinds,
+                usage_people,
+            }
+        })
+        .into_option()
+        .unwrap_or_default()
 }
 
 /// The PUT body's `autoAdd`; a body without it changes nothing.
@@ -47,11 +85,16 @@ fn patch_of(issues: &mut Issues, fields: &serde_json::Map<String, Value>) -> Pat
                                 .boolean(sources, key, Presence::Optional)
                                 .into_option()
                         };
-                        (
-                            source(issues, "email"),
-                            source(issues, "meetings"),
-                            source(issues, "helpdesk"),
-                        )
+                        Patch {
+                            email: source(issues, "email"),
+                            meetings: source(issues, "meetings"),
+                            helpdesk: source(issues, "helpdesk"),
+                            signatures: source(issues, "signatures"),
+                            forms: source(issues, "forms"),
+                            bookings: source(issues, "bookings"),
+                            panel: source(issues, "panel"),
+                            ..Patch::default()
+                        }
                     },
                 )
                 .into_option()
@@ -59,9 +102,7 @@ fn patch_of(issues: &mut Issues, fields: &serde_json::Map<String, Value>) -> Pat
             Patch {
                 enabled,
                 create_companies,
-                email: sources.0,
-                meetings: sources.1,
-                helpdesk: sources.2,
+                ..sources
             }
         })
         .into_option()
@@ -72,7 +113,8 @@ fn patch_of(issues: &mut Issues, fields: &serde_json::Map<String, Value>) -> Pat
 pub(crate) async fn read(caller: Caller) -> Response {
     let result = async {
         let settings = auto_add::load_settings(&caller.db).await?;
-        Ok(Data(view(&settings)).into_response())
+        let shown = signals::load_settings(&caller.db).await?;
+        Ok(Data(view(&settings, &shown)).into_response())
     }
     .await;
     answer(result, LOG, "Failed to fetch CRM settings")
@@ -86,10 +128,23 @@ pub(crate) async fn update(
     body: Bytes,
 ) -> Response {
     let result = async {
-        let patch = validate(&headers, &body, patch_of)?;
+        let (patch, shown) = validate(&headers, &body, |issues, fields| {
+            (patch_of(issues, fields), signals_patch_of(issues, fields))
+        })?;
         let (settings, row_id) =
             auto_add::save_settings(&caller.db, &patch, &generate_id("ws")).await?;
-        let data = view(&settings);
+        let shown = if shown.is_empty() {
+            signals::load_settings(&caller.db).await?
+        } else {
+            let saved = signals::save_settings(&caller.db, &shown, &row_id).await?.0;
+            // The usage check may have had nothing to look at until now.
+            if let Some(master) = caller.master.as_ref().or(state.master.as_ref()) {
+                let workspace = Wake::Workspace(&caller.workspace_id);
+                usage::wake(master, workspace, OffsetDateTime::now_utc()).await;
+            }
+            saved
+        };
+        let data = view(&settings, &shown);
         caller.publish(&state, CRM_SETTINGS_UPDATED, &row_id, &data);
         Ok(Data(data).into_response())
     }
@@ -123,6 +178,47 @@ mod tests {
                 ..Patch::default()
             })
         );
+    }
+
+    #[test]
+    fn a_signals_patch_takes_the_kinds_given() {
+        let read = |body: &Value| {
+            let mut issues = Issues::default();
+            let patch = issues
+                .object(body)
+                .map(|fields| signals_patch_of(&mut issues, fields));
+            issues.finish().is_ok().then_some(patch).flatten()
+        };
+        assert_eq!(read(&json!({})), Some(signals::Patch::default()));
+        assert_eq!(
+            read(&json!({ "signals": { "kinds": { "support_late": false } } })),
+            Some(signals::Patch {
+                kinds: vec![(Kind::SupportLate, false)],
+                usage_people: None,
+            })
+        );
+        assert_eq!(
+            read(&json!({ "signals": { "usagePeople": true } })).and_then(|p| p.usage_people),
+            Some(true)
+        );
+        assert_eq!(
+            read(&json!({ "signals": { "kinds": { "support_late": 0 } } })),
+            None
+        );
+    }
+
+    #[test]
+    fn a_patch_takes_every_source() {
+        for source in auto_add::Source::ALL {
+            let body = json!({ "autoAdd": { "sources": { source.key(): true } } });
+            let patch = read_patch(&body).expect("a valid patch");
+            assert_ne!(patch, Patch::default(), "{}", source.key());
+            let on = Settings::default().merged(&Patch {
+                enabled: Some(true),
+                ..patch
+            });
+            assert!(on.covers(source), "{}", source.key());
+        }
     }
 
     #[test]

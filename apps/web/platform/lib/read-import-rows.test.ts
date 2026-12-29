@@ -63,13 +63,20 @@ describe('readImportRows', () => {
       const [row] = readImportRows(
         xlsx([
           ['phone', 'hours', 'due'],
-          ['+919740822531', 12.5, new Date(Date.UTC(2026, 9, 13))],
+          ['+919740822531', 12.5, new Date(2026, 9, 13)],
         ]),
       );
       expect(row!.phone).toBe('+919740822531');
       expect(row!.hours).toBe('12.5');
-      // A formatted date, not the 46308 serial behind it.
-      expect(row!.due).toMatch(/^\d{1,2}\/\d{1,2}\/26$/);
+      expect(row!.due).toBe('2026-10-13');
+    });
+
+    it.each(['m/d/yy', 'dd-mm-yyyy', 'd mmmm yyyy'])('reads a date shown as %s as the day in the cell', (format) => {
+      const sheet = XLSX.utils.aoa_to_sheet([['start', 'due'], [46115, 46115.4375]]);
+      sheet.A2!.z = format;
+      sheet.B2!.z = `${format} h:mm`;
+      const file = XLSX.write({ SheetNames: ['Tasks'], Sheets: { Tasks: sheet } }, { type: 'array', bookType: 'xlsx' });
+      expect(readImportRows(file as ArrayBuffer)).toEqual([{ start: '2026-04-03', due: '2026-04-03 10:30' }]);
     });
   });
 });

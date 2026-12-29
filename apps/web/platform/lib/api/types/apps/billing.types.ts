@@ -144,6 +144,10 @@ export namespace Billing {
     apps?: string[] | null;
     /** Credits included per seat each month. */
     includedCreditsPerSeat?: number | null;
+    /** File storage per seat; `null` when the plan states no limit. */
+    fileStorageGbPerSeat?: number | null;
+    /** Requests a minute on the public API; `null` when the plan states no limit. */
+    apiRequestsPerMinute?: number | null;
   }
 
   // ==========================================

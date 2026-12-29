@@ -15,12 +15,15 @@
 //!   checks it. A callback is only a hint: the receiver reads the resource
 //!   back before it acts.
 //!
+//! Text messages ([`sms`]) go over a trunk with a login of its own.
+//!
 //! Money is kept as DIDWW's decimal strings; the caller converts to tokens.
 
 pub mod api;
 pub mod callback;
 mod jsonapi;
 mod limiter;
+pub mod sms;
 #[cfg(test)]
 mod tests;
 

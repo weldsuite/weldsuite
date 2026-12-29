@@ -124,7 +124,12 @@
     "empty": "Pošljite sporočilo, da začnete",
     "creditsEmpty": "Vašemu delovnemu prostoru so zmanjkali krediti za umetno inteligenco. Dopolnite jih v spletu, da lahko nadaljujete klepet.",
     "aiUnavailable": "Umetna inteligenca na tem strežniku trenutno ni na voljo.",
-    "topUp": "Ogled kreditov"
+    "topUp": "Ogled kreditov",
+    "report": "Prijavi ta odgovor",
+    "reportMessage": "WeldSuite prejme ta odgovor in to, kar napišeš spodaj. Preostanek klepeta se ne pošlje.",
+    "reportPlaceholder": "Kaj je z njim narobe? (neobvezno)",
+    "reportSend": "Pošlji prijavo",
+    "reportSent": "Hvala. Ta odgovor bomo pregledali."
   },
   "visuals": {
     "kinds": {

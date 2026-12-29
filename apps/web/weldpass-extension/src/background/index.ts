@@ -87,7 +87,7 @@ function handlePage(message: PageRequest): Promise<unknown> {
     case 'vaults:list':
       return worker.passwords().then(async (api) => (await api.listVaults()).data);
     case 'health:get':
-      return worker.passwords().then(async (api) => (await api.passwordHealth()).data);
+      return worker.passwords().then(async (api) => (await api.passwordHealth({ leaks: true })).data);
     case 'notifications:list':
       return worker.passwords().then(async (api) => {
         const [list, unread] = await Promise.all([

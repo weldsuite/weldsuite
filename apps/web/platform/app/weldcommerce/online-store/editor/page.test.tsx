@@ -34,6 +34,7 @@ vi.mock('@/lib/router', () => ({
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/settings">{children}</a>,
+  useBlocker: () => ({ status: 'idle' }),
 }));
 vi.mock('@/hooks/queries/use-online-store-queries', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/queries/use-online-store-queries')>();
@@ -112,6 +113,19 @@ describe('OnlineStoreEditorPage', () => {
     await waitFor(() => expect(screen.getByText('All changes saved')).toBeTruthy());
     // The preview reloads the draft, addressed to its own origin.
     expect(postMessage).toHaveBeenCalledWith({ source: 'weldsuite-storefront', type: 'refresh' }, 'https://webshop.weldshop.eu');
+  });
+
+  it('shows one panel at a time on a phone, and the settings of what is selected', async () => {
+    const user = userEvent.setup();
+    render(<OnlineStoreEditorPage />);
+    const panels = screen.getByRole('group', { name: 'Panel' });
+    const shown = () => ['Sections', 'Settings'].filter((name) => !screen.getByRole('complementary', { name }).classList.contains('hidden'));
+    expect(shown()).toEqual(['Sections']);
+    await user.click(screen.getByRole('button', { name: 'Hero' }));
+    expect(shown()).toEqual(['Settings']);
+    await user.click(within(panels).getByRole('radio', { name: 'Preview' }));
+    expect(shown()).toEqual([]);
+    expect(screen.getByRole('main').classList.contains('hidden')).toBe(false);
   });
 
   it('undoes an edit from the top bar', async () => {

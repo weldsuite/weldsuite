@@ -229,6 +229,7 @@ pub static TABLES: &[SnapshotTable] = &[
     SnapshotTable::of::<tenant::project_documents::Entity>("project_document"),
     SnapshotTable::of::<tenant::project_files::Entity>("project_file"),
     SnapshotTable::of::<tenant::project_goals::Entity>("project_goal"),
+    SnapshotTable::of::<tenant::project_installments::Entity>("project_installment"),
     SnapshotTable::of::<tenant::project_labels::Entity>("project_label"),
     SnapshotTable::of::<tenant::project_lessons::Entity>("project_lesson"),
     SnapshotTable::of::<tenant::project_members::Entity>("project_member"),
@@ -237,6 +238,7 @@ pub static TABLES: &[SnapshotTable] = &[
     SnapshotTable::of::<tenant::project_phases::Entity>("project_phase"),
     SnapshotTable::of::<tenant::project_pipeline_stages::Entity>("project_pipeline_stage"),
     SnapshotTable::of::<tenant::project_raid_items::Entity>("project_raid_item"),
+    SnapshotTable::of::<tenant::project_releases::Entity>("project_release"),
     SnapshotTable::of::<tenant::project_requests::Entity>("project_request"),
     SnapshotTable::of::<tenant::project_scope::Entity>("project_scope"),
     SnapshotTable::of::<tenant::sprints::Entity>("project_sprint"),
@@ -503,6 +505,10 @@ pub static SKIPPED: &[(&str, Skip)] = &[
         "crm_settings",
         Skip::Settings("the crm key of workspace_settings.custom_settings"),
     ),
+    (
+        "crm_signal",
+        Skip::NoRecords("crm_signals, suggestions deleted 90 days after they were handled"),
+    ),
     ("customer", Skip::AliasOf("company")),
     // welddesk
     ("conversation", Skip::AliasOf("helpdesk_conversation")),
@@ -545,6 +551,10 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     ("time_entry", Skip::AliasOf("project_time_entry")),
     // weldforms
     (
+        "domain_forward",
+        Skip::NotInTheTenant("the master domain_forwards"),
+    ),
+    (
         "form_domain",
         Skip::NotInTheTenant("the master forms_custom_domains"),
     ),
@@ -555,13 +565,25 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     ),
     // weldmail
     (
+        "email_follow_up",
+        Skip::Private("mail_follow_ups, a person's own reminders"),
+    ),
+    (
         "mail_dmarc_source",
         Skip::OtherId("mail_dmarc_sources, by mail domain id and source key"),
+    ),
+    (
+        "mail_security_settings",
+        Skip::Settings("system_settings, one row"),
     ),
     // weldmeet
     (
         "meeting_bot_session",
         Skip::Unpublished("meeting_bot_sessions are written without events"),
+    ),
+    (
+        "meeting_settings",
+        Skip::Settings("the weldmeet key of workspace_settings.custom_settings"),
     ),
     // weldmerge
     (
@@ -602,6 +624,15 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     ("wms_inventory", Skip::AliasOf("inventory")),
     ("wms_order", Skip::AliasOf("order")),
     ("wms_product", Skip::AliasOf("product")),
+    // weldvpn
+    (
+        "vpn_device",
+        Skip::NoTable("devices live on the VPN server, which is their only store"),
+    ),
+    (
+        "vpn_office",
+        Skip::NoTable("offices live on the VPN server, which is their only store"),
+    ),
     // workspace
     (
         "ai_provider_key",

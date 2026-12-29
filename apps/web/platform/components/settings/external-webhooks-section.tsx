@@ -18,6 +18,9 @@ import {
 import { Button } from "@weldsuite/ui/components/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@weldsuite/ui/components/table"
 import { Badge } from "@weldsuite/ui/components/badge"
+import { ErrorState } from "@weldsuite/ui/components/error-banner"
+import { ReadOnlyNotice } from "@/components/settings/read-only-notice"
+import { useMayChange } from "@/hooks/use-may-change"
 import {
   Dialog,
   DialogContent,
@@ -40,6 +43,8 @@ import {
 } from "@weldsuite/ui/components/dropdown-menu"
 import { cn } from "@/lib/utils"
 import { useI18n } from "@/lib/i18n/provider"
+import { formatDateTimeNow } from "@/lib/i18n/date-time"
+import { createQuietTranslator, entityTypeLabel } from "@/app/settings/activity/activity-format"
 import { ExpandingSearchInput } from "@/components/settings/expanding-search-input"
 import { FilterPills, type ActiveFilter, type FilterConfig } from "@/components/entity-list"
 import { getLocale } from "@weldsuite/i18n"
@@ -59,15 +64,7 @@ import {
 
 function formatDate(dateString: string | null) {
   if (!dateString) return null
-  const date = new Date(dateString)
-  const isCurrentYear = date.getFullYear() === new Date().getFullYear()
-  return date.toLocaleString("en-US", {
-    ...(isCurrentYear ? {} : { year: "numeric" }),
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
+  return formatDateTimeNow(new Date(dateString))
 }
 
 function statusBadgeClasses(status: string) {
@@ -102,6 +99,8 @@ interface EventPickerProps {
 }
 
 function EventPicker({ events, selected, onToggle }: Readonly<EventPickerProps>) {
+  const { t } = useI18n()
+  const tr = React.useMemo(() => createQuietTranslator(t), [t])
   const groups = React.useMemo(() => {
     // An existing webhook can still list an event the picker no longer offers
     // (a legacy name such as customer.created). Show it so it can be unticked.
@@ -125,8 +124,8 @@ function EventPicker({ events, selected, onToggle }: Readonly<EventPickerProps>)
     <div className="max-h-64 overflow-y-auto space-y-3 border rounded-md p-3">
       {groups.map(([entity, entityEvents]) => (
         <div key={entity}>
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-            {entity}
+          <div className="mb-1 text-xs font-semibold text-muted-foreground">
+            {entityTypeLabel(entity, tr)}
           </div>
           <div className="grid grid-cols-2 gap-1">
             {entityEvents.map((e) => (
@@ -167,7 +166,10 @@ export function ExternalWebhooksSection() {
   const [searchQuery, setSearchQuery] = React.useState("")
   const [filters, setFilters] = React.useState<ActiveFilter[]>([])
   const { data: eventsData } = useExternalWebhookEvents()
-  const { data: webhooksData, isLoading } = useExternalWebhooks()
+  const { data: webhooksData, isLoading, isError, refetch } = useExternalWebhooks()
+  const canCreate = useMayChange("webhooks:create")
+  const canUpdate = useMayChange("webhooks:update")
+  const canDelete = useMayChange("webhooks:delete")
   const createMutation = useCreateExternalWebhook()
   const updateMutation = useUpdateExternalWebhook()
   const deleteMutation = useDeleteExternalWebhook()
@@ -367,18 +369,22 @@ export function ExternalWebhooksSection() {
         <p className="text-muted-foreground">{ts.subtitle}</p>
       </div>
 
+      {!canCreate && !canUpdate && !canDelete && <ReadOnlyNotice />}
+
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <FilterPills filters={filters} filterConfigs={filterConfigs} maxFilters={5} onFiltersChange={setFilters} />
           <div className="flex items-center gap-2">
             <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={ts.searchPlaceholder} />
             <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) resetCreateForm() }}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="h-8">
-                  <Plus className="h-4 w-4 mr-0.5" />
-                  {ts.create}
-                </Button>
-              </DialogTrigger>
+              {canCreate && (
+                <DialogTrigger asChild>
+                  <Button size="sm" className="h-8">
+                    <Plus className="h-4 w-4 mr-0.5" />
+                    {ts.create}
+                  </Button>
+                </DialogTrigger>
+              )}
               <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>{ts.createDialog.title}</DialogTitle>
@@ -447,7 +453,8 @@ export function ExternalWebhooksSection() {
         {isLoading && (
           <div className="border rounded-lg p-8 text-center text-muted-foreground">…</div>
         )}
-        {!isLoading && filteredWebhooks.length === 0 && (
+        {isError && !webhooksData && <ErrorState onRetry={() => void refetch()} />}
+        {webhooksData && filteredWebhooks.length === 0 && (
           <div className="border rounded-lg p-8 text-center text-muted-foreground">
             <WebhookIcon className="h-6 w-6 mx-auto mb-2 opacity-50" />
             <p>{isNarrowed ? ts.noMatchTitle : ts.empty}</p>
@@ -468,31 +475,33 @@ export function ExternalWebhooksSection() {
           </div>
         )}
         {!isLoading && filteredWebhooks.length > 0 && (
-          <div className="border rounded-lg overflow-hidden">
-            <Table>
+          // Always as wide as the page: the name (with the URL under it) takes what
+          // the other columns leave, and a narrow table keeps the status and the menu.
+          <div className="@container border rounded-lg overflow-hidden">
+            <Table className="table-fixed">
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-[13.5px]">{ts.columns.name}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.url}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.events}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.status}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.lastDelivery}</TableHead>
-                  <TableHead className="text-right text-[13.5px]" />
+                  <TableHead className="hidden w-28 text-[13.5px] @xl:table-cell">{ts.columns.events}</TableHead>
+                  <TableHead className="w-28 text-[13.5px]">{ts.columns.status}</TableHead>
+                  <TableHead className="hidden w-40 text-[13.5px] @md:table-cell">{ts.columns.lastDelivery}</TableHead>
+                  <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredWebhooks.map((webhook) => (
                   <TableRow key={webhook.id} className="group">
                     <TableCell>
-                      <div className="font-medium">{webhook.name}</div>
+                      <div className="truncate font-medium" title={webhook.name}>{webhook.name}</div>
+                      <code className="block truncate text-xs text-muted-foreground" title={webhook.url}>
+                        <span className="sr-only">{ts.columns.url}: </span>
+                        {webhook.url}
+                      </code>
                       {webhook.description && (
-                        <div className="text-sm text-muted-foreground">{webhook.description}</div>
+                        <div className="truncate text-sm text-muted-foreground" title={webhook.description}>{webhook.description}</div>
                       )}
                     </TableCell>
-                    <TableCell>
-                      <code className="text-xs bg-muted px-2 py-1 rounded break-all">{webhook.url}</code>
-                    </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden truncate @xl:table-cell">
                       <span className="text-xs text-muted-foreground">
                         {plural(webhook.events.length, { one: ts.eventCount, other: ts.eventCountPlural }, getLocale())}
                       </span>
@@ -500,7 +509,7 @@ export function ExternalWebhooksSection() {
                     <TableCell>
                       <StatusBadge status={webhook.status} label={ts.status[webhook.status]} />
                     </TableCell>
-                    <TableCell className={cn("text-[13.5px] tabular-nums", !webhook.lastDeliveredAt && "text-muted-foreground")}>
+                    <TableCell className={cn("hidden truncate text-[13.5px] tabular-nums @md:table-cell", !webhook.lastDeliveredAt && "text-muted-foreground")}>
                       {formatDate(webhook.lastDeliveredAt) ?? ts.never}
                     </TableCell>
                     <TableCell className="text-right">
@@ -517,32 +526,40 @@ export function ExternalWebhooksSection() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEditDialog(webhook)}>
-                              <Pencil className="h-4 w-4 mr-0.5" />
-                              {ts.actions.edit}
-                            </DropdownMenuItem>
+                            {canUpdate && (
+                              <DropdownMenuItem onClick={() => openEditDialog(webhook)}>
+                                <Pencil className="h-4 w-4 mr-0.5" />
+                                {ts.actions.edit}
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem onClick={() => setDeliveriesTarget(webhook)}>
                               <ListChecks className="h-4 w-4 mr-0.5" />
                               {ts.actions.viewDeliveries}
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleTest(webhook)}>
-                              <Send className="h-4 w-4 mr-0.5" />
-                              {ts.actions.sendTest}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleRotate(webhook)}>
-                              <RotateCw className="h-4 w-4 mr-0.5" />
-                              {ts.actions.rotateSecret}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleToggleStatus(webhook)}>
-                              {webhook.status === "active" ? ts.actions.pause : ts.actions.resume}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setDeleteTarget(webhook)}
-                              className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400"
-                            >
-                              <Trash2 className="h-4 w-4 mr-0.5 text-red-500" />
-                              {ts.actions.delete}
-                            </DropdownMenuItem>
+                            {canUpdate && (
+                              <>
+                                <DropdownMenuItem onClick={() => handleTest(webhook)}>
+                                  <Send className="h-4 w-4 mr-0.5" />
+                                  {ts.actions.sendTest}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleRotate(webhook)}>
+                                  <RotateCw className="h-4 w-4 mr-0.5" />
+                                  {ts.actions.rotateSecret}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleToggleStatus(webhook)}>
+                                  {webhook.status === "active" ? ts.actions.pause : ts.actions.resume}
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                onClick={() => setDeleteTarget(webhook)}
+                                className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400"
+                              >
+                                <Trash2 className="h-4 w-4 mr-0.5 text-red-500" />
+                                {ts.actions.delete}
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>

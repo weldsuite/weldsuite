@@ -48,6 +48,7 @@ interface ArticleLanguagesProps {
  */
 export function ArticleLanguages({ articleId }: Readonly<ArticleLanguagesProps>) {
   const { t } = useI18n();
+  const statusLabels: Record<string, string> = t.helpdesk.knowledge.statusLabels;
   const a = t.helpdesk.articleAudience;
   const router = useRouter();
   const languageName = useLanguageName();
@@ -106,8 +107,8 @@ export function ArticleLanguages({ articleId }: Readonly<ArticleLanguagesProps>)
                     {row.locale ? languageName(row.locale) : a.defaultLanguage}
                     {!row.translationOfId && <span className="text-muted-foreground"> · {a.original}</span>}
                   </span>
-                  <Badge variant="outline" className="flex-shrink-0 text-[10px] capitalize">
-                    {current ? a.thisVersion : row.status}
+                  <Badge variant="outline" className="flex-shrink-0 text-[10px]">
+                    {current ? a.thisVersion : (statusLabels[row.status] ?? row.status)}
                   </Badge>
                 </button>
               </li>

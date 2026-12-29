@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: strings } = await import('@weldsuite/i18n/locales/en');
   const { interpolate } = await import('@weldsuite/i18n/provider');
@@ -76,6 +77,16 @@ describe('WeldsuiteSettingsForm', () => {
     expect(names).not.toContain(widgets['weldstash-low-stock'].title);
     const option = screen.getByRole('option', { name: new RegExp(widgets['weldsocial-upcoming'].title) });
     expect(option.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('social');
+  });
+
+  it('offers a widget across apps when the workspace has one of them', async () => {
+    m.installed = [{ appCode: 'weldsign' }];
+    const { unmount } = render(<WeldsuiteSettingsForm />);
+    expect((await openPicker()).names).toContain(widgets['weldsuite-dates'].title);
+    unmount();
+    m.installed = [{ appCode: 'social' }];
+    render(<WeldsuiteSettingsForm />);
+    expect((await openPicker()).names).not.toContain(widgets['weldsuite-dates'].title);
   });
 
   it('offers every widget while the installed apps are unknown', async () => {

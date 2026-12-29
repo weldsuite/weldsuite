@@ -36,25 +36,28 @@ import type { Account, ReconciliationRule } from '@/lib/api/domains/weldbooks';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 
-function summarizeConditions(rule: ReconciliationRule, condSummary: PluralForms, plural: (count: number, forms: PluralForms) => string): string {
+type RuleTexts = ReturnType<typeof useI18n>['t']['accounting']['bankingPages'];
+
+function summarizeConditions(rule: ReconciliationRule, texts: RuleTexts, plural: (count: number, forms: PluralForms) => string): string {
   const count = rule.conditions?.length ?? 0;
-  const mode = rule.matchMode === 'any' ? 'any' : 'all';
-  return plural(count, condSummary).replace('{mode}', mode);
+  const mode = texts.matchModes[rule.matchMode === 'any' ? 'any' : 'all'];
+  return plural(count, texts.conditionsSummary).replace('{mode}', mode);
 }
 
 function summarizeActions(
   rule: ReconciliationRule,
   accountLookup: Map<string, { code: string; name: string }>,
+  words: RuleTexts['ruleActionParts'],
 ): string {
   const parts: string[] = [];
   if (rule.actions?.categoryAccountId) {
     const a = accountLookup.get(rule.actions.categoryAccountId);
-    const accountLabel = a ? `${a.code} ${a.name}` : 'account';
+    const accountLabel = a ? `${a.code} ${a.name}` : words.account;
     parts.push(`→ ${accountLabel}`);
   }
-  if (rule.actions?.taxRateId) parts.push('tax');
-  if (rule.actions?.contactId) parts.push('contact');
-  if (rule.actions?.description) parts.push('description');
+  if (rule.actions?.taxRateId) parts.push(words.tax);
+  if (rule.actions?.contactId) parts.push(words.contact);
+  if (rule.actions?.description) parts.push(words.description);
   return parts.length ? parts.join(' · ') : '';
 }
 
@@ -66,7 +69,7 @@ export default function ReconciliationRulesPage() {
   const { formatDateTime } = useWeldbooksFormat();
   const tbp = t.accounting.bankingPages;
 
-  const { data: rulesRes, isLoading } = useReconciliationRules();
+  const { data: rulesRes, isLoading, isError, refetch } = useReconciliationRules();
   const { data: accountsRes } = useAccountingAccounts();
   const deleteMutation = useDeleteReconciliationRule();
 
@@ -81,45 +84,46 @@ export default function ReconciliationRulesPage() {
     {
       id: 'name',
       header: tbp.columns_rules.name,
-      width: 'min-w-[200px] flex-1 gap-2',
+      // Narrow list (a phone): the name and the status stay, the rest follows as there is room.
+      width: 'min-w-0 flex-1 gap-2 @2xl/list:min-w-[140px]',
       render: (r) => <RowTitle>{r.name}</RowTitle>,
     },
     {
       id: 'priority',
       header: tbp.columns_rules.priority,
-      width: 'w-[90px]',
+      width: 'hidden shrink-0 @5xl/list:flex w-[90px]',
       render: (r) => <RowText className="tabular-nums">{r.priority}</RowText>,
     },
     {
       id: 'conditions',
       header: tbp.columns_rules.conditions,
-      width: 'w-[200px]',
+      width: 'hidden shrink-0 @4xl/list:flex w-[200px]',
       render: (r) => (
-        <RowText>{summarizeConditions(r, tbp.conditionsSummary, plural)}</RowText>
+        <RowText>{summarizeConditions(r, tbp, plural)}</RowText>
       ),
     },
     {
       id: 'actions',
       header: tbp.columns_rules.actions,
-      width: 'w-[200px]',
-      render: (r) => <RowText>{summarizeActions(r, accountLookup)}</RowText>,
+      width: 'hidden shrink-0 @4xl/list:flex w-[200px]',
+      render: (r) => <RowText>{summarizeActions(r, accountLookup, tbp.ruleActionParts)}</RowText>,
     },
     {
       id: 'matches',
       header: tbp.columns_rules.matches,
-      width: 'w-[90px]',
+      width: 'hidden shrink-0 @6xl/list:flex w-[90px]',
       render: (r) => <RowText className="tabular-nums">{r.matchCount ?? 0}</RowText>,
     },
     {
       id: 'lastMatched',
       header: tbp.columns_rules.lastMatched,
-      width: 'w-[130px]',
+      width: 'hidden shrink-0 @6xl/list:flex w-[130px]',
       render: (r) => <RowDate>{formatDateTime(r.lastMatchedAt, tbp.ruleNever)}</RowDate>,
     },
     {
       id: 'status',
       header: tbp.columns_rules.status,
-      width: 'w-[110px]',
+      width: 'shrink-0 w-[110px]',
       render: (r) => (
         <StatusChip status={r.isActive ? 'active' : 'inactive'}>
           {r.isActive ? tbp.ruleStatusActive : tbp.ruleStatusInactive}
@@ -134,7 +138,8 @@ export default function ReconciliationRulesPage() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent"
+          // A touch screen has no hover to show it on.
+          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent"
         >
           <EllipsisVertical className="h-4 w-4" />
         </Button>
@@ -161,6 +166,7 @@ export default function ReconciliationRulesPage() {
       <WeldbooksEntityList<ReconciliationRule>
         items={rules}
         isLoading={isLoading}
+        load={{ isError, refetch }}
         columns={columns}
         renderRowMenu={renderRowMenu}
         filters={filterConfigs}

@@ -36,10 +36,8 @@ describe('route availability', () => {
   });
 
   it('hides the WeldMail pages of a feature the backend lacks, and only those', () => {
-    expect(routeRequirement('/weldmail/ai/summary')).toEqual({ modules: ['mail'], feature: 'mail-ai' });
     expect(routeRequirement('/weldmail/domains')).toEqual({ modules: ['mail'], feature: 'mail-domains' });
-    setRuntimeConfig({ backend: 'rust', modules: ['mail'], unavailableFeatures: ['mail-ai', 'mail-domains'] });
-    expect(isRouteOffered('/weldmail/ai/smart-reply')).toBe(false);
+    setRuntimeConfig({ backend: 'rust', modules: ['mail'], unavailableFeatures: ['mail-domains'] });
     expect(isRouteOffered('/weldmail/domains')).toBe(false);
     expect(isRouteOffered('/weldmail/setup')).toBe(true);
     expect(isRouteOffered('/settings/apps/weldmail')).toBe(true);
@@ -248,15 +246,15 @@ describe('route availability', () => {
       '/settings/integrations/moneybird',
       '/settings/integrations/picqer',
       '/settings/integrations/odoo',
-      // Slack and Google Calendar show their workflow connection everywhere.
+      // Slack, Google Calendar and GitHub show their workflow connection everywhere.
       '/settings/integrations/slack',
       '/settings/integrations/google-calendar',
+      '/settings/integrations/github',
       '/settings/integrations/gmail',
       '/settings/integrations/google-sheets',
     ];
     const others = [
       '/settings/integrations/discord',
-      '/settings/integrations/github',
       '/settings/integrations/hubspot',
       '/settings/integrations/salesforce',
       '/settings/integrations/attio',

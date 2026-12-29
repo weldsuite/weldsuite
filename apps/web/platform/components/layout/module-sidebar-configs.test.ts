@@ -28,6 +28,13 @@ describe('the WeldCRM menu', () => {
     expect(analytics?.title).toBe('Analytics');
     expect(analytics?.permission).toBe('weldcrm:analytics:read');
   });
+
+  it('shows Companies and People to those who may read them (TASK-899)', () => {
+    const items = MODULE_CONFIGS.weldcrm!.getMenuItems(en).flatMap((group) => group.items);
+    const permissionOf = (href: string) => items.find((item) => item.href === href)?.permission;
+    expect(permissionOf('/weldcrm/companies')).toBe('companies:read');
+    expect(permissionOf('/weldcrm/people')).toBe('people:read');
+  });
 });
 
 describe('the WeldBooks menu', () => {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { MergeFindingDetail } from '@weldsuite/app-api-client/schemas/weldmerge-security';
 import { toast } from 'sonner';
@@ -9,7 +9,7 @@ type MutateOptions = { onSuccess?: (result: unknown) => void; onError?: () => vo
 
 const state = vi.hoisted(() => ({
   can: { triage: true, issues: true },
-  query: { isLoading: false, isError: false, data: undefined as unknown, refetch: vi.fn() },
+  query: { isLoading: false, isError: false, error: null as Error | null, data: undefined as unknown, refetch: vi.fn() },
   update: { mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false },
   createIssue: { mutate: vi.fn(), isPending: false },
   router: { push: vi.fn(), replace: vi.fn() },
@@ -29,6 +29,7 @@ vi.mock('@/lib/router', () => ({
   useRouter: () => state.router,
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@weldsuite/permissions/react', () => ({
   useCan: (key: string) => (key === 'merge_security:triage' ? state.can.triage : state.can.issues),
 }));
@@ -132,18 +133,19 @@ const show = (extra: Partial<MergeFindingDetail> = {}) => {
 beforeEach(() => {
   vi.clearAllMocks();
   state.can = { triage: true, issues: true };
-  state.query = { isLoading: false, isError: false, data: undefined, refetch: vi.fn() };
+  state.query = { isLoading: false, isError: false, error: null, data: undefined, refetch: vi.fn() };
   state.update = { mutateAsync: vi.fn().mockResolvedValue({}), mutate: vi.fn(), isPending: false };
   state.createIssue = { mutate: vi.fn(), isPending: false };
   state.router = { push: vi.fn(), replace: vi.fn() };
 });
 
 describe('WeldMergeFindingPage', () => {
-  it('shows the not found state with retry on an error', () => {
+  it('says that loading failed, not that the finding is gone, and tries again', () => {
     state.query.isError = true;
+    state.query.error = new Error('503');
     render(<WeldMergeFindingPage />);
-    expect(screen.getByText(td.notFound)).toBeTruthy();
-    fireEvent.click(screen.getByText(en.weldmerge.retry));
+    expect(screen.queryByText(td.notFound)).toBeNull();
+    fireEvent.click(within(screen.getByRole('alert')).getByRole('button'));
     expect(state.query.refetch).toHaveBeenCalled();
   });
 
@@ -291,7 +293,7 @@ describe('WeldMergeFindingPage', () => {
     });
     expect(screen.getByText(/Dismissed as accepted risk · Until .* · Triaged /)).toBeTruthy();
     expect(screen.getByText(`${td.note}: We accept it`)).toBeTruthy();
-    expect(screen.getByText(/^Fixed [0-9]/)).toBeTruthy();
+    expect(screen.getByText(/^Fixed [A-Z][a-z]{2} \d+, \d{4}/)).toBeTruthy();
     expect(screen.queryByText(/^Fix by /)).toBeNull();
     expect(screen.queryByText(td.secretNoticeTitle)).toBeNull();
 

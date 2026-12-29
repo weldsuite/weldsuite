@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { format, isSameDay } from 'date-fns';
+import { isSameDay } from 'date-fns';
 import { ArrowDown, Lock, Paperclip } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -21,7 +21,7 @@ import { isServiceRequestEvent, serviceRequestEventSentence } from './service-re
 import { isProblemEvent, problemEventSentence } from './problem-timeline';
 import { escalationSentence } from './escalation-label';
 import { isPhoneTimelineMessage, PhoneTimelineRow } from './phone-timeline';
-import { EmailMessageCard } from './email-message-card';
+import { EmailMessageCard, messageDateLabel } from './email-message-card';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface MessagesTimelineProps {
@@ -33,6 +33,7 @@ interface MessagesTimelineProps {
   /** The customer has the widget open: a green dot on their avatar beside their latest message. */
   visitorOnline?: boolean;
   onRetry: (message: DeskMessage) => void;
+  onDiscard: (message: DeskMessage) => void;
   /** Shown after the last message, inside the scrolling thread (email's reply bar). */
   footer?: ReactNode;
 }
@@ -79,6 +80,14 @@ function AttachmentList({
 function memberLabel(members: DeskWorkspaceMember[], userId: string | null | undefined): string | null {
   if (!userId) return null;
   return members.find((m) => m.userId === userId)?.name ?? null;
+}
+
+/** The teammate someone or something was handed to, by name: also one who has left the workspace, never their id. */
+function targetLabel(members: DeskWorkspaceMember[], userId: string | null | undefined): string {
+  const name = memberLabel(members, userId);
+  if (name) return name;
+  // With nobody named, or without the member list yet, there is no former member to speak of.
+  return userId && members.length > 0 ? getTranslations('deskCatalog').settings.list.unknownMember : getTranslations('deskInbox2').timeline.unknownActor;
 }
 
 function displayValue(value: unknown, t: ReturnType<typeof getTranslations<'deskInbox2'>>): string {
@@ -153,7 +162,7 @@ function eventSentence(message: DeskMessage, members: DeskWorkspaceMember[], vis
   if (eventType === 'closed') return t.timeline.closed.replace('{actor}', actor);
   if (eventType === 'reopened') return t.timeline.opened.replace('{actor}', actor);
   if (eventType === 'unassigned') return t.timeline.assignmentUnassigned.replace('{actor}', actor);
-  if (eventType === 'escalated') return escalationSentence(message.metadata, (id) => memberLabel(members, id));
+  if (eventType === 'escalated') return escalationSentence(message.metadata, (id) => targetLabel(members, id));
   if (eventType === 'sla_warning' || eventType === 'sla_breached') {
     const metric = message.metadata?.metric as DeskSlaMetric | undefined;
     const label = (metric && t.sla.metrics[metric]) || 'SLA';
@@ -165,14 +174,14 @@ function eventSentence(message: DeskMessage, members: DeskWorkspaceMember[], vis
     return t.timeline.forwarded.replace('{actor}', actor).replace('{to}', to);
   }
   if (eventType === 'assigned') {
-    const target = memberLabel(members, message.metadata?.assigneeId ?? null) ?? message.metadata?.assigneeId ?? '';
+    const target = targetLabel(members, message.metadata?.assigneeId);
     if (message.metadata?.auto) return t.timeline.autoAssigned.replace('{target}', target);
     return t.timeline.assignmentToAdmin.replace('{actor}', actor).replace('{target}', target);
   }
   const linked =
     linkEventSentence(message, actor) ??
     problemEventSentence(message, actor) ??
-    serviceRequestEventSentence(message, actor, (id) => memberLabel(members, id));
+    serviceRequestEventSentence(message, actor, (id) => targetLabel(members, id));
   if (linked) return linked;
   return message.body || t.timeline.genericEvent.replace('{actor}', actor).replace('{event}', eventType ?? 'event');
 }
@@ -190,11 +199,19 @@ function EventRow({
   message,
   members,
   visitorLabel,
-}: Readonly<{ message: DeskMessage; members: DeskWorkspaceMember[]; visitorLabel: string }>) {
+  withDay,
+}: Readonly<{
+  message: DeskMessage;
+  members: DeskWorkspaceMember[];
+  visitorLabel: string;
+  /** No day line above it (an email thread): the time says which day. */
+  withDay: boolean;
+}>) {
+  const createdAt = new Date(message.createdAt);
+  const time = withDay ? messageDateLabel(createdAt) : formatLocalized(createdAt, 'p');
   const comment = message.metadata?.eventType === 'rated' ? message.metadata.ratingComment : null;
   if (message.metadata?.eventType === 'attributes_changed') {
     const actor = memberLabel(members, message.authorId) ?? getTranslations('deskInbox2').timeline.unknownActor;
-    const time = format(new Date(message.createdAt), 'HH:mm');
     return (
       <div className="py-2 px-4" data-testid="desk-inbox-attributes-event">
         {attributeSentences(message, actor).map((sentence, index) => (
@@ -212,7 +229,7 @@ function EventRow({
     return (
       <p className="text-xs text-muted-foreground text-center py-2 px-4 flex items-center justify-center gap-1" data-testid="desk-inbox-link-event">
         <Lock className="h-3 w-3 flex-shrink-0" />
-        {eventSentence(message, members, visitorLabel)} · {format(new Date(message.createdAt), 'HH:mm')}
+        {eventSentence(message, members, visitorLabel)} · {time}
       </p>
     );
   }
@@ -222,7 +239,7 @@ function EventRow({
       <div className="py-2 px-4" data-testid="desk-inbox-forward-event">
         <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
           <Lock className="h-3 w-3 flex-shrink-0" />
-          {eventSentence(message, members, visitorLabel)} · {format(new Date(message.createdAt), 'HH:mm')}
+          {eventSentence(message, members, visitorLabel)} · {time}
         </p>
         {message.body && (
           <p className="mx-auto mt-1 max-w-md text-center text-xs italic text-foreground/80 whitespace-pre-wrap break-words">
@@ -244,14 +261,14 @@ function EventRow({
         data-testid="desk-inbox-sla-event"
       >
         <Lock className="h-3 w-3 flex-shrink-0" />
-        {eventSentence(message, members, visitorLabel)} · {format(new Date(message.createdAt), 'HH:mm')}
+        {eventSentence(message, members, visitorLabel)} · {time}
       </p>
     );
   }
   return (
     <>
       <p className="text-xs text-muted-foreground text-center py-2 px-4">
-        {eventSentence(message, members, visitorLabel)} · {format(new Date(message.createdAt), 'HH:mm')}
+        {eventSentence(message, members, visitorLabel)} · {time}
       </p>
       {comment && (
         <p
@@ -276,7 +293,7 @@ function shortAgo(date: Date, now: number, t: Strings): string {
   if (hours < 24) return t.pane.timeHours.replace('{n}', String(hours));
   const days = Math.floor(hours / 24);
   if (days < 7) return t.pane.timeDays.replace('{n}', String(days));
-  return formatLocalized(date, 'd MMM');
+  return formatLocalized(date, 'MMM d');
 }
 
 function DaySeparator({ date }: Readonly<{ date: Date }>) {
@@ -331,6 +348,7 @@ function ChatMessageRow({
   showDay,
   now,
   onRetry,
+  onDiscard,
 }: Readonly<{
   conversation: DeskConversation;
   messages: DeskMessage[];
@@ -342,6 +360,7 @@ function ChatMessageRow({
   showDay: boolean;
   now: number;
   onRetry: (message: DeskMessage) => void;
+  onDiscard: (message: DeskMessage) => void;
 }>) {
   const t = getTranslations('deskInbox2');
   const created = new Date(message.createdAt);
@@ -412,6 +431,10 @@ function ChatMessageRow({
               <button type="button" className="underline underline-offset-2" onClick={() => onRetry(message)}>
                 {t.pane.retry}
               </button>
+              {' · '}
+              <button type="button" className="underline underline-offset-2" onClick={() => onDiscard(message)}>
+                {t.pane.discard}
+              </button>
             </span>
           )}
         </div>
@@ -420,7 +443,7 @@ function ChatMessageRow({
   );
 }
 
-export function MessagesTimeline({ conversation, messages, members, typing, visitorOnline = false, onRetry, footer }: Readonly<MessagesTimelineProps>) {
+export function MessagesTimeline({ conversation, messages, members, typing, visitorOnline = false, onRetry, onDiscard, footer }: Readonly<MessagesTimelineProps>) {
   const t = getTranslations('deskInbox2');
   // Email conversations read as WeldMail's thread: messages as rows that open and close, no bubbles or day lines.
   const isEmail = conversation.channel === 'email';
@@ -481,7 +504,8 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className={cn('h-full overflow-y-auto', isEmail ? 'pb-2' : 'py-2')}
+        // The email reply bar sticks to the bottom: padding there would show the thread under it.
+        className={cn('h-full overflow-y-auto', !isEmail && 'py-2', isEmail && !footer && 'pb-2')}
         data-testid="desk-inbox-timeline"
         data-variant={isEmail ? 'email' : 'chat'}
       >
@@ -499,7 +523,7 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
               // In an email thread an event is a row of its own, with a line under it like the messages.
               <div key={message.clientId ?? message.id} className={cn(isEmail && 'border-b border-border')}>
                 {showDay && <DaySeparator date={created} />}
-                <EventRow message={message} members={members} visitorLabel={visitorLabel} />
+                <EventRow message={message} members={members} visitorLabel={visitorLabel} withDay={isEmail} />
               </div>
             );
           }
@@ -532,6 +556,7 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
                 newest={message.id === newestEmailId}
                 onToggle={() => setEmailToggled((current) => ({ ...current, [key]: !expanded }))}
                 onRetry={onRetry}
+                onDiscard={onDiscard}
               />
             );
           }
@@ -548,6 +573,7 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
               showDay={showDay}
               now={now}
               onRetry={onRetry}
+              onDiscard={onDiscard}
             />
           );
         })}

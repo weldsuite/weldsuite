@@ -106,6 +106,7 @@ export function buildPrivacyFormSchema(v: ValidationStrings) {
     maskingLevel: z.enum(PANEL_MASKING_LEVELS),
     excludedUrls: z.array(accepted(parseUrlPattern, v.patternInvalid)).max(MAX_EXCLUDED_URLS, v.tooManyPatterns),
     ipFilters: z.array(accepted(parseIpFilter, v.ipInvalid)).max(MAX_IP_FILTERS, v.tooManyIps),
+    botFilter: z.boolean(),
     /** Whole percent of consented sessions that are recorded; the API takes a 0 to 1 share. */
     recordingSamplePercent: z
       .number({ error: v.sampleRateInvalid })

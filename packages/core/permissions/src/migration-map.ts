@@ -69,7 +69,7 @@ const RAW_MIGRATION: ReadonlyArray<readonly [string, string, string, readonly st
   ['weldbooks', 'banking',   'banking',   ['read', 'create', 'update', 'delete', 'manage']],
   ['weldbooks', 'suppliers', 'suppliers', ['read', 'create', 'update', 'delete']],
   ['weldbooks', 'customers', 'customers', ['read', 'create', 'update', 'delete']],
-  ['weldbooks', 'reports',   'reports',   ['read', 'manage']],
+  ['weldbooks', 'reports',   'reports',   ['read', 'create', 'update', 'delete', 'manage']],
 
   // ── welddesk (Helpdesk) ─────────────────────────────────────────────────
   ['welddesk', 'tickets',       'tickets',       ['read', 'create', 'update', 'delete']],

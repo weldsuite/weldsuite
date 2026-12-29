@@ -43,6 +43,7 @@ export const groups: Array<NavGroup> = [
         title: 'WeldCRM',
         links: [
           { title: 'Overview', href: '/weldcrm' },
+          { title: 'Inbox', href: '/weldcrm/inbox' },
           { title: 'Companies and people', href: '/weldcrm/manage-contacts' },
           { title: 'Record pages', href: '/weldcrm/record-pages' },
           { title: 'Lists, filters and views', href: '/weldcrm/lists-and-views' },
@@ -59,6 +60,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/welddata' },
           { title: 'Find and save leads', href: '/welddata/find-leads' },
           { title: 'Lists, enrichment and CRM', href: '/welddata/lists-and-enrichment' },
+          { title: 'Analytics', href: '/welddata/analytics' },
         ],
       },
       {
@@ -69,6 +71,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Prospects', href: '/weldreach/prospects' },
           { title: 'Campaigns', href: '/weldreach/campaigns' },
           { title: 'Inbox and replies', href: '/weldreach/inbox' },
+          { title: 'Analytics', href: '/weldreach/analytics' },
           { title: 'WeldReach settings', href: '/weldreach/settings' },
         ],
       },
@@ -96,7 +99,10 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldAds',
-        links: [{ title: 'Overview', href: '/weldads' }],
+        links: [
+          { title: 'Overview', href: '/weldads' },
+          { title: 'Analytics', href: '/weldads/analytics' },
+        ],
       },
     ],
   },
@@ -135,6 +141,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Send and reply to email', href: '/weldmail/send-email' },
           { title: 'Organize your mail', href: '/weldmail/organize-mail' },
           { title: 'Signatures', href: '/weldmail/signatures' },
+          { title: 'Email templates', href: '/weldmail/templates' },
           { title: 'Shared mailboxes and groups', href: '/weldmail/shared-mailboxes' },
           { title: 'Use your own domain', href: '/weldmail/custom-domain' },
           { title: 'WeldMail AI', href: '/weldmail/ai' },
@@ -151,6 +158,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Organise your conversations', href: '/weldchat/organize-your-sidebar' },
           { title: 'Calls and voice clips', href: '/weldchat/calls-and-clips' },
           { title: 'Channel settings', href: '/weldchat/channel-settings' },
+          { title: 'Analytics', href: '/weldchat/analytics' },
         ],
       },
       {
@@ -159,6 +167,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/weldmeet' },
           { title: 'In a meeting', href: '/weldmeet/in-a-meeting' },
           { title: 'Host controls', href: '/weldmeet/host-controls' },
+          { title: 'Analytics', href: '/weldmeet/analytics' },
         ],
       },
       {
@@ -168,6 +177,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Phone numbers', href: '/weldcall/phone-numbers' },
           { title: 'Make calls', href: '/weldcall/make-calls' },
           { title: 'Call history', href: '/weldcall/call-history' },
+          { title: 'Analytics', href: '/weldcall/analytics' },
         ],
       },
       {
@@ -178,6 +188,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Calendars and sharing', href: '/weldcalendar/calendars-and-sharing' },
           { title: 'Tasks in your calendar', href: '/weldcalendar/tasks-in-your-calendar' },
           { title: 'Booking pages', href: '/weldcalendar/booking-pages' },
+          { title: 'Analytics', href: '/weldcalendar/analytics' },
         ],
       },
     ],
@@ -282,6 +293,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/weldknow' },
           { title: 'Write and organize pages', href: '/weldknow/write-pages' },
           { title: 'Teamspaces and members', href: '/weldknow/teamspaces' },
+          { title: 'Analytics', href: '/weldknow/analytics' },
         ],
       },
       {
@@ -342,6 +354,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Attendance and shifts', href: '/weldhr/attendance' },
           { title: 'Leave and sick reports', href: '/weldhr/leave-and-absence' },
           { title: 'Expense declarations', href: '/weldhr/expenses' },
+          { title: 'Analytics', href: '/weldhr/analytics' },
           { title: 'My HR', href: '/weldhr/my-hr' },
           { title: 'Set up and run payroll', href: '/weldhr/payroll' },
           { title: 'Dutch payroll', href: '/weldhr/payroll-nl' },
@@ -355,6 +368,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Products and categories', href: '/weldcommerce/products-and-categories' },
           { title: 'Orders and payments', href: '/weldcommerce/orders-and-payments' },
           { title: 'Online store', href: '/weldcommerce/online-store' },
+          { title: 'Analytics', href: '/weldcommerce/analytics' },
         ],
       },
       {
@@ -381,6 +395,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/weldhost' },
           { title: 'Connect external domain', href: '/weldhost/connect-external-domain' },
           { title: 'Add DNS records', href: '/weldhost/manage-dns-records' },
+          { title: 'Forward a domain', href: '/weldhost/forward-domain' },
           { title: 'Register a domain', href: '/weldhost/register-domain' },
         ],
       },
@@ -394,6 +409,8 @@ export const groups: Array<NavGroup> = [
           { title: 'Traffic overview and live view', href: '/weldpanel/overview-and-live' },
           { title: 'Insights, funnels, retention and flows', href: '/weldpanel/analyse' },
           { title: 'Reports, dashboards and cohorts', href: '/weldpanel/reports-and-dashboards' },
+          { title: 'Events', href: '/weldpanel/events' },
+          { title: 'Bots', href: '/weldpanel/bots' },
           { title: 'Users and profiles', href: '/weldpanel/users' },
           { title: 'Session recordings', href: '/weldpanel/recordings' },
           { title: 'Heatmaps', href: '/weldpanel/heatmaps' },
@@ -412,6 +429,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Issues and cycles', href: '/weldmerge/issues' },
           { title: 'Releases', href: '/weldmerge/releases' },
           { title: 'Security scanning', href: '/weldmerge/security' },
+          { title: 'Analytics', href: '/weldmerge/analytics' },
         ],
       },
       {

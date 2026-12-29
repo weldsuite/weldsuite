@@ -35,7 +35,7 @@ The settings of an entity are in two places in **Settings**:
 | Page | What you set there |
 | --- | --- |
 | **Settings** → **Legal entities** | Name, address, country, currency, tax numbers and bank details. WeldBooks and WeldHR both use this list. |
-| **Settings** → **Entities** | How WeldBooks keeps the books of each entity. Open an entity to see the **Details** and **WeldBooks** tabs. |
+| **Settings** → **Bookkeeping & payroll** | How WeldBooks keeps the books of each entity. Open an entity to see the **Details** and **WeldBooks** tabs. |
 
 On the **Details** tab you find the company details, the fiscal year, numbering and lock dates.
 
@@ -67,7 +67,7 @@ On the **Details** tab, **Fiscal year starts in** sets the first month of your f
 
 If you used other software before, continue its numbering so no invoice number is used twice.
 
-1. Go to **Settings** → **Entities** and open the entity.
+1. Go to **Settings** → **Bookkeeping & payroll** and open the entity.
 2. On the **Details** tab, find **Numbering**.
 3. For **Invoices**, **Credit notes**, **Bills** and **Journal entries**, set the **Prefix**, the **Next number** and the number of **Digits**. The preview shows the next number.
 4. Click **Save numbering**.

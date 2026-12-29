@@ -11,11 +11,13 @@ import {
   GanttToday,
   GanttTreeView,
 } from '@weldsuite/ui/components/gantt';
-import { CalendarIcon, Check, ChevronDown, EyeIcon, LinkIcon, Milestone, MinusIcon, PencilIcon, PlusIcon, Search, SquarePen, TrashIcon, Trash2 } from 'lucide-react';
+import { CalendarIcon, Check, ChevronDown, CircleCheck, EyeIcon, LinkIcon, Milestone, MinusIcon, PencilIcon, PlusIcon, RotateCcw, Search, SquarePen, TrashIcon, Trash2 } from 'lucide-react';
 import { Separator } from '@weldsuite/ui/components/separator';
 import { Calendar as CalendarPicker } from '@weldsuite/ui/components/calendar';
 import { toast } from 'sonner';
-import { TASK_DELETED_EVENT } from '@/components/objects/task/use-task-data';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
+import { TASK_DELETED_EVENT, TASKS_CHANGED_EVENT } from '@/components/objects/task/use-task-data';
 import { addDays, startOfDay } from 'date-fns';
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
@@ -230,17 +232,15 @@ interface RawGanttMilestone {
 }
 
 // Map API task to Gantt feature format
-function mapTaskToFeature(task: RawGanttTask, isSubtask: boolean = false): GanttFeature {
+function mapTaskToFeature(task: RawGanttTask, isSubtask: boolean, taskDates: TaskDates): GanttFeature {
   // Whole days only: a missing start must not inherit the current time of day,
   // or a drag would persist an arbitrary hh:mm:ss into the task's start date.
-  const dueDate = task.dueDate ? new Date(task.dueDate) : null;
+  const dueDate = taskDates.read(task.dueDate);
   const unscheduled = !task.startDate && !dueDate;
-  const startDate = task.startDate
-    ? new Date(task.startDate)
-    : dueDate
-      ? startOfDay(addDays(dueDate, -7))
-      : startOfDay(new Date());
-  const endDate = dueDate ?? addDays(startDate, 7); // Default 7 days
+  const startDate =
+    taskDates.read(task.startDate) ?? startOfDay(dueDate ?? taskDates.now());
+  // One date is a task of one day, as on the Dependencies page; without any date the bar is only a placeholder.
+  const endDate = dueDate ?? (unscheduled ? addDays(startDate, 7) : startDate);
 
   const statusKey = normalizeTaskStatus(task.status) || 'todo';
   const statusInfo = statusConfig[statusKey] || statusConfig.todo;
@@ -281,7 +281,7 @@ function mapTaskToFeature(task: RawGanttTask, isSubtask: boolean = false): Gantt
 }
 
 // Organize tasks into parent-child hierarchy
-function organizeTasksWithSubtasks(tasks: RawGanttTask[]): GanttFeature[] {
+function organizeTasksWithSubtasks(tasks: RawGanttTask[], taskDates: TaskDates): GanttFeature[] {
   // Create a map of all tasks
   const taskMap = new Map<string, RawGanttTask>();
   tasks.forEach(task => taskMap.set(task.id, task));
@@ -308,12 +308,12 @@ function organizeTasksWithSubtasks(tasks: RawGanttTask[]): GanttFeature[] {
   // Tasks without dates are listed too (as ghost bars) so they can be
   // scheduled by dragging them onto the timeline.
   parentTasks.forEach(task => {
-    const parentFeature = mapTaskToFeature(task, false);
+    const parentFeature = mapTaskToFeature(task, false, taskDates);
     const childTasks = subtasksByParent.get(task.id) || [];
 
     // Use parent's group so subtasks are grouped with parent
     const subtaskFeatures = childTasks.map((subtask) => {
-      const subtaskFeature = mapTaskToFeature(subtask, true);
+      const subtaskFeature = mapTaskToFeature(subtask, true, taskDates);
       subtaskFeature.group = parentFeature.group;
       return subtaskFeature;
     });
@@ -331,8 +331,8 @@ function organizeTasksWithSubtasks(tasks: RawGanttTask[]): GanttFeature[] {
 }
 
 // Map API milestone to Gantt marker format
-function mapMilestoneToMarker(milestone: RawGanttMilestone, untitledLabel: string): GanttMarkerType {
-  const dueDate = milestone.dueDate ? new Date(milestone.dueDate) : new Date();
+function mapMilestoneToMarker(milestone: RawGanttMilestone, untitledLabel: string, taskDates: TaskDates): GanttMarkerType {
+  const dueDate = taskDates.read(milestone.dueDate) ?? taskDates.now();
   const statusClass = milestoneStatusColors[milestone.status ?? 'planned'] || milestoneStatusColors.planned;
 
   return {
@@ -427,6 +427,7 @@ const GanttPage = () => {
   const projectId = params.projectId as string;
   const { canWrite, isAdmin: canManageBaseline } = useProjectPermissions();
   const { t, format } = useI18n();
+  const taskDates = useTaskDates();
   const { dateFnsLocale, formatMedium } = useDateLocale();
 
   const [rawFeatures, setFeatures] = useState<GanttFeature[]>([]);
@@ -674,14 +675,14 @@ const GanttPage = () => {
       ]);
 
       if (tasksResult.success && tasksResult.data) {
-        const mappedFeatures = organizeTasksWithSubtasks(tasksResult.data);
+        const mappedFeatures = organizeTasksWithSubtasks(tasksResult.data, taskDates);
         setFeatures(mappedFeatures);
       } else {
         console.error('Failed to load tasks:', tasksResult.error);
       }
 
       if (milestonesResult.success && milestonesResult.data) {
-        const mappedMarkers = milestonesResult.data.map((milestone) => mapMilestoneToMarker(milestone, t.projects.pageLabels.untitledMilestone));
+        const mappedMarkers = milestonesResult.data.map((milestone) => mapMilestoneToMarker(milestone, t.projects.pageLabels.untitledMilestone, taskDates));
         setMarkers(mappedMarkers);
       } else {
         console.error('Failed to load milestones:', milestonesResult.error);
@@ -696,7 +697,7 @@ const GanttPage = () => {
     // below, and keying it on the translation object would re-fetch on every
     // locale switch instead of just re-translating the (rare) error string.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId]);
+  }, [projectId, taskDates]);
 
   useEffect(() => {
     void loadData();
@@ -711,6 +712,24 @@ const GanttPage = () => {
     window.addEventListener(TASK_DELETED_EVENT, onDeleted);
     return () => window.removeEventListener(TASK_DELETED_EVENT, onDeleted);
   }, []);
+
+  // A task changed in the task panel: load the bars again, without the loading screen.
+  useEffect(() => {
+    let latest = 0;
+    const onChanged = async () => {
+      const refresh = ++latest;
+      const result = await ganttApi.getTasks(projectId);
+      // A newer change has its own answer coming.
+      if (refresh !== latest || !result.success || !result.data) return;
+      setFeatures(organizeTasksWithSubtasks(result.data, taskDates));
+    };
+    const listener = () => void onChanged();
+    window.addEventListener(TASKS_CHANGED_EVENT, listener);
+    return () => {
+      latest = -1;
+      window.removeEventListener(TASKS_CHANGED_EVENT, listener);
+    };
+  }, [projectId, taskDates]);
 
   // Fetch project members for assignee dropdown
   useEffect(() => {
@@ -848,13 +867,28 @@ const GanttPage = () => {
       prev?.id === markerId ? { ...prev, date: newDate } : prev
     );
 
-    const result = await ganttApi.updateMilestone(projectId, markerId, { dueDate: newDate.toISOString() });
+    const result = await ganttApi.updateMilestone(projectId, markerId, { dueDate: taskDates.write(newDate) });
     if (result.success) {
       toast.success(t.projects.gantt.milestoneDateUpdated);
     } else {
       toast.error(t.projects.gantt.milestoneDateUpdateFailed);
       void loadData();
     }
+  };
+
+  /** Completing a milestone also makes what is planned at it due, such as a WeldBooks installment. */
+  const handleToggleMarkerCompleted = async (marker: GanttMarkerType) => {
+    const completed = marker.originalMilestone?.status === 'completed';
+    setViewMarkerPopoverOpen(false);
+    setSelectedMarker(null);
+    setMarkerPopoverPosition(null);
+    const result = await ganttApi.updateMilestone(projectId, marker.id, { status: completed ? 'pending' : 'completed' });
+    if (result.success) {
+      toast.success(completed ? t.projects.gantt.milestoneReopened : t.projects.gantt.milestoneCompleted);
+    } else {
+      toast.error(t.projects.gantt.milestoneStatusFailed);
+    }
+    void loadData();
   };
 
   const handleChangeMarkerColor = (markerId: string, colorClassName: string) => {
@@ -883,8 +917,8 @@ const GanttPage = () => {
     const result = await ganttApi.updateTaskDates(
       projectId,
       id,
-      startAt.toISOString(),
-      endAt.toISOString()
+      taskDates.write(startAt),
+      taskDates.write(endAt)
     );
 
     if (result.success) {
@@ -901,7 +935,7 @@ const GanttPage = () => {
   };
 
   const handleTaskCreated = (task: RawGanttTask) => {
-    const newFeature = mapTaskToFeature(task, !!task.parentTaskId);
+    const newFeature = mapTaskToFeature(task, !!task.parentTaskId, taskDates);
 
     if (task.parentTaskId) {
       // Insert subtask right after its parent
@@ -945,14 +979,14 @@ const GanttPage = () => {
     // Create in API
     const result = await ganttApi.createMilestone(projectId, {
       name: `${feature.name} - Milestone`,
-      dueDate: feature.endAt.toISOString(),
+      dueDate: taskDates.write(feature.endAt),
     });
 
     if (result.success && result.data) {
       // Replace temp with real milestone
       const newMilestone = result.data;
       setMarkers((prev) =>
-        prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(newMilestone, t.projects.pageLabels.untitledMilestone) : m))
+        prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(newMilestone, t.projects.pageLabels.untitledMilestone, taskDates) : m))
       );
       toast.success(t.projects.gantt.milestoneAdded);
     } else {
@@ -998,7 +1032,7 @@ const GanttPage = () => {
       description: data.description,
       status: statusMap[data.status] || 'todo',
       priority: data.priority,
-      dueDate: data.dueDate?.toISOString(),
+      dueDate: taskDates.write(data.dueDate),
       parentTaskId: addTaskParentId,
       repeat: data.repeat ? { frequency: data.repeat.frequency } : undefined,
     });
@@ -1145,6 +1179,7 @@ const GanttPage = () => {
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomOut}
             className="h-7 w-7"
             onClick={() => setZoomLevel((z) => Math.max(50, z - 25))}
             disabled={zoomLevel <= 50}
@@ -1155,6 +1190,7 @@ const GanttPage = () => {
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomIn}
             className="h-7 w-7"
             onClick={() => setZoomLevel((z) => Math.min(200, z + 25))}
             disabled={zoomLevel >= 200}
@@ -1176,6 +1212,7 @@ const GanttPage = () => {
                   "h-8 w-8 p-0 flex-shrink-0 shadow-none transition-opacity duration-200",
                   searchOpen && "opacity-0 pointer-events-none absolute"
                 )}
+                aria-label={t.projects.gantt.searchTasks}
                 onClick={() => setSearchOpen(true)}
               >
                 <Search className="h-4 w-4" />
@@ -1285,6 +1322,7 @@ const GanttPage = () => {
                               name={feature.owner.name}
                               picture={feature.owner.image}
                               className="h-4 w-4"
+                              fallbackClassName="text-foreground"
                             />
                           )}
                         </GanttFeatureItem>
@@ -1558,6 +1596,16 @@ const GanttPage = () => {
                     role="menuitem"
                     tabIndex={0}
                     className="relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground transition-colors"
+                    onClick={() => void handleToggleMarkerCompleted(selectedMarker)}
+                    onKeyDown={onActivateKey(() => void handleToggleMarkerCompleted(selectedMarker))}
+                  >
+                    {selectedMarker.originalMilestone?.status === 'completed' ? <RotateCcw className="h-4 w-4" /> : <CircleCheck className="h-4 w-4" />}
+                    {selectedMarker.originalMilestone?.status === 'completed' ? t.projects.gantt.reopenMilestone : t.projects.gantt.completeMilestone}
+                  </div>
+                  <div
+                    role="menuitem"
+                    tabIndex={0}
+                    className="relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground transition-colors"
                     onClick={handleMarkerChangeDate}
                     onKeyDown={onActivateKey(handleMarkerChangeDate)}
                   >
@@ -1617,7 +1665,7 @@ const GanttPage = () => {
             updateData.status = statusMap[data.status] || data.status;
           }
           if (data.priority) updateData.priority = data.priority;
-          if (data.dueDate !== undefined) updateData.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+          if (data.dueDate !== undefined) updateData.dueDate = taskDates.write(data.dueDate ?? null);
           if (data.labels !== undefined) updateData.labels = data.labels;
           if (data.repeat !== undefined) updateData.repeat = data.repeat;
 

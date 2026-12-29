@@ -35,6 +35,7 @@ class WeldFlowApplication : Application() {
             lockRequired = false,
             optionalLock = true,
             usesPush = true,
+            usesWorkspaceClock = true,
         )
         appearance = AppearancePreference(this, "weldflow")
         repository = FlowRepository(env)

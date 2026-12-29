@@ -75,7 +75,7 @@ export default function JournalEntriesPage() {
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
   const [search, setSearch] = useState('');
   // The server filters on the status and searches number, reference and description, a page at a time.
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingJournalEntries({
+  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingJournalEntries({
     status: pillValue(activeFilters, 'status'),
     search,
   });
@@ -129,8 +129,14 @@ export default function JournalEntriesPage() {
     {
       id: 'debit',
       header: tjp.colDebit,
-      width: 'hidden shrink-0 @4xl/list:flex w-[130px]',
-      render: (e) => <RowAmount>{fmt(e.totalDebit)}</RowAmount>,
+      // Debit and credit are the same total: a narrow list keeps this one, with the date under it.
+      width: 'flex shrink-0 w-[130px]',
+      render: (e) => (
+        <span className="flex min-w-0 flex-col @max-4xl/list:items-end">
+          <RowAmount>{fmt(e.totalDebit)}</RowAmount>
+          <RowDate className="text-xs text-muted-foreground @4xl/list:hidden">{formatDate(e.date)}</RowDate>
+        </span>
+      ),
     },
     {
       id: 'credit',
@@ -156,6 +162,7 @@ export default function JournalEntriesPage() {
     <WeldbooksEntityList<JournalEntryRow>
       items={entries}
       isLoading={isLoading}
+      load={{ isError, refetch }}
       columns={columns}
       groups={buildMonthGroups(entries, tjp.ungrouped, formatMonth)}
       onRowClick={(e) => openPanel({ type: 'journal_entry', id: e.id })}

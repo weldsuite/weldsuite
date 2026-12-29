@@ -11,7 +11,7 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useUser } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
-import { cn } from '@/lib/utils';
+import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
 import { useDeskPendingApprovals, type DeskApprovalScope } from '@/hooks/queries/use-desk-catalog-queries';
 import { DeskEmptyPane } from '../components/desk-empty-pane';
@@ -44,13 +44,11 @@ export function ApprovalsPage() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-background" data-testid="approvals-page">
       <h1 className="sr-only">{t.title}</h1>
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div
-          className={cn(
-            'w-full flex-shrink-0 overflow-hidden border-gray-200 dark:border-border md:block md:w-[420px] md:border-r',
-            selected ? 'hidden' : 'block',
-          )}
-        >
+      <ListDetailLayout
+        className="h-auto min-h-0 flex-1"
+        isDetailSelected={selected !== null}
+        listHiddenBelow="4xl"
+        list={
           <ApprovalList
             scope={canSeeAll ? scope : null}
             onScopeChange={(next) => {
@@ -67,15 +65,16 @@ export function ApprovalsPage() {
             selectedId={selectedId}
             onSelect={setSelectedId}
           />
-        </div>
-        <div className={cn('flex-1 overflow-hidden bg-white dark:bg-background md:block', selected ? 'block' : 'hidden')}>
+        }
+      >
+        <div className="h-full min-w-0 flex-1 overflow-hidden">
           {selected ? (
             <ApprovalDetail row={selected} nameOf={nameOf} me={me} canManage={canSeeAll} onClose={() => setSelectedId(null)} />
           ) : (
             <DeskEmptyPane title={t.selectTitle} description={t.selectDescription} />
           )}
         </div>
-      </div>
+      </ListDetailLayout>
     </div>
   );
 }

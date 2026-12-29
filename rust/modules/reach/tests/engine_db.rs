@@ -20,6 +20,7 @@ use weldsuite_reach::send::{
 };
 use weldsuite_reach::warmup::{WarmupEngine, WarmupTenant, run_warmup_sweep};
 use weldsuite_reach_domain::smtp::{SmtpConfig, SmtpEnvelope, SmtpSendResult, SmtpTransport};
+use weldsuite_reach_domain::unsubscribe::LinkDomain;
 use weldsuite_reach_domain::{credentials, parse_iso};
 
 const WS: &str = "ws_p8reachng";
@@ -162,6 +163,7 @@ fn send_engine(master: &PgPool, tenant: &PgPool, smtp: Arc<Smtp>) -> SendEngine 
         transport: smtp,
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         flags: Arc::new(DefaultFlags),
+        link_domain: LinkDomain::new("links.example.eu"),
     }
 }
 

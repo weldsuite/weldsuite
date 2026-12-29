@@ -20,6 +20,7 @@ import {
 } from '@/hooks/queries/use-weldchat-extras-queries';
 import { getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { getDraftDestination } from '../lib/draft-utils';
 import { messagePreviewText } from '../lib/render-message-content';
@@ -77,7 +78,7 @@ function DraftPreview({
       </span>
     );
   }
-  return <span className="text-sm text-gray-400 italic">{noContentLabel}</span>;
+  return <span className="text-sm text-muted-foreground italic">{noContentLabel}</span>;
 }
 
 function formatRelative(
@@ -217,6 +218,7 @@ export default function DraftsPage() {
     if (!deletingId) return;
     deleteDraft(deletingId, {
       onSuccess: () => setDeletingId(null),
+      onError: () => toast.error(st('sweep.weldchat.messageMenus.draftDeleteFailed')),
     });
   }
 

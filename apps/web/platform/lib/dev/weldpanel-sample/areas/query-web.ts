@@ -1,8 +1,15 @@
 /** Sample answers for the web overview, web vitals, recordings list and heatmaps. */
 
 import type {
+  PanelBotReason,
+  PanelBotVisit,
+  PanelBotsResult,
+  PanelBotsSpec,
   PanelBreakdownRow,
   PanelEntryExitRow,
+  PanelEventRow,
+  PanelEventsResult,
+  PanelEventsSpec,
   PanelHeatmapElement,
   PanelHeatmapPoint,
   PanelHeatmapResult,
@@ -25,12 +32,15 @@ import type {
 import { PANEL_VITALS_THRESHOLDS, PANEL_WEB_DEFAULT_PANELS } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import {
   COUNTRIES,
+  EVENTS,
   SESSIONS,
   bucketsFor,
   personById,
+  pick,
   resolveRange,
   rng,
   seriesValues,
+  ymd,
   type SampleRange,
 } from '../dataset';
 import {
@@ -433,6 +443,131 @@ export function sessionsResult(spec: PanelSessionsSpec): PanelSessionsResult {
   return {
     range: resolved(range, false, spec.timezone),
     sessions: page.map((p) => p.row),
+    hasMore,
+    nextCursor: hasMore ? String(offset + limit) : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Event explorer
+// ---------------------------------------------------------------------------
+
+const EXPLORER_EVENTS = EVENTS.filter((event) => !event.name.startsWith('$')).map((event) => event.name);
+
+/** The events of a sample session, a minute or so apart: a pageview per page, and now and then a click or a custom event. */
+function explorerEvents(session: (typeof SESSIONS)[number], projectId: string): PanelEventRow[] {
+  const random = rng(`explorer|${projectId}|${session.sessionId}`);
+  const host = isApp(projectId) ? 'app.weldsuite.org' : 'weldsuite.eu';
+  const step = Math.max(2_000, (session.durationSeconds * 1000) / Math.max(1, session.pages.length * 2));
+  const names = session.pages.flatMap((path) => {
+    const extra = random() < 0.4 ? pick(random, EXPLORER_EVENTS) : '$autocapture';
+    return [{ name: '$pageview', path }, { name: extra, path }];
+  });
+  return names.map(({ name, path }, i): PanelEventRow => ({
+    eventId: `${session.sessionId}_${String(i).padStart(3, '0')}`,
+    name,
+    ts: new Date(new Date(session.startedAt).getTime() + i * step).toISOString(),
+    distinctId: session.distinctId ?? session.anonymousId,
+    userId: session.distinctId,
+    sessionId: session.sessionId,
+    url: `https://${host}${path}`,
+    path,
+    title: pagesFor(projectId).find((page) => page.path === path)?.title ?? null,
+    referrer: i === 0 ? `https://${session.referrerHost}/` : null,
+    utmSource: null,
+    utmMedium: null,
+    utmCampaign: null,
+    country: session.country,
+    region: null,
+    city: session.city,
+    deviceType: session.device === 'mobile' || session.device === 'tablet' ? session.device : 'desktop',
+    browser: session.browser,
+    os: session.os,
+    detail: name === '$autocapture' ? pick(random, ['Start free trial', 'Pricing', 'Book a demo']) : null,
+    lib: 'web',
+    properties: name.startsWith('$') ? {} : { plan: pick(random, ['trial', 'starter', 'business']), source: pick(random, ['pricing_page', 'blog', 'app']) },
+  }));
+}
+
+export function eventsResult(spec: PanelEventsSpec): PanelEventsResult {
+  const range = resolveRange(spec.dateRange);
+  const wanted = spec.events ?? [];
+  const pool = SESSIONS.flatMap((session) => explorerEvents(session, spec.projectId))
+    .filter((event) => (wanted.length === 0 || wanted.includes(event.name)) && (!spec.distinctId || event.distinctId === spec.distinctId))
+    .filter((event) => ymd(new Date(event.ts)) >= range.from && ymd(new Date(event.ts)) <= range.to)
+    .sort((a, b) => b.ts.localeCompare(a.ts));
+  const limit = spec.limit ?? 50;
+  const offset = Math.max(0, Number.parseInt(spec.cursor ?? '0', 10) || 0);
+  const hasMore = offset + limit < pool.length;
+  return {
+    range: resolved(range, false, spec.timezone),
+    events: pool.slice(offset, offset + limit),
+    hasMore,
+    nextCursor: hasMore ? String(offset + limit) : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Bots
+// ---------------------------------------------------------------------------
+
+/** What visits a site besides people, and roughly how often in a month. */
+const BOTS: { reason: PanelBotReason; name: string | null; visits: number; events: number; country: string; browser: string | null; os: string | null }[] = [
+  { reason: 'crawler', name: 'Googlebot', visits: 34, events: 3, country: 'US', browser: 'Chrome', os: 'Android' },
+  { reason: 'crawler', name: 'bingbot', visits: 17, events: 2, country: 'US', browser: 'Chrome', os: 'Windows' },
+  { reason: 'crawler', name: 'GPTBot', visits: 12, events: 5, country: 'US', browser: null, os: null },
+  { reason: 'crawler', name: 'UptimeRobot', visits: 20, events: 1, country: 'DE', browser: null, os: null },
+  { reason: 'headless', name: 'HeadlessChrome', visits: 9, events: 14, country: 'NL', browser: 'Chrome', os: 'Linux' },
+  { reason: 'datacenter', name: null, visits: 7, events: 2, country: 'IE', browser: 'Chrome', os: 'Linux' },
+  { reason: 'rate', name: null, visits: 2, events: 740, country: 'SG', browser: 'Firefox', os: 'Windows' },
+];
+
+function botVisits(projectId: string): PanelBotVisit[] {
+  const random = rng(`bots|${projectId}`);
+  const paths = pagesFor(projectId).map((page) => page.path);
+  return BOTS.flatMap((bot, kind) =>
+    Array.from({ length: bot.visits }, (_, i): PanelBotVisit => {
+      const lastSeen = Date.now() - Math.floor(random() * 30 * 86_400_000);
+      const id = `bot_${kind}_${i}`;
+      return {
+        id,
+        sessionId: null,
+        visitorId: `v_${id}`,
+        userId: null,
+        lasting: false,
+        reason: bot.reason,
+        botName: bot.name,
+        host: isApp(projectId) ? 'app.weldsuite.org' : 'weldsuite.eu',
+        entryPath: pick(random, paths),
+        country: bot.country,
+        deviceType: 'desktop',
+        browser: bot.browser,
+        os: bot.os,
+        events: bot.events,
+        pageviews: Math.min(bot.events, 3),
+        startedAt: new Date(lastSeen - 60_000).toISOString(),
+        lastSeenAt: new Date(lastSeen).toISOString(),
+      };
+    }),
+  ).sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
+}
+
+export function botsResult(spec: PanelBotsSpec): PanelBotsResult {
+  const range = resolveRange(spec.dateRange);
+  const seen = botVisits(spec.projectId).filter((visit) => ymd(new Date(visit.lastSeenAt)) >= range.from && ymd(new Date(visit.lastSeenAt)) <= range.to);
+  const counts = new Map<PanelBotReason, { visits: number; events: number }>();
+  for (const { reason, events } of seen) {
+    const count = counts.get(reason) ?? { visits: 0, events: 0 };
+    counts.set(reason, { visits: count.visits + 1, events: count.events + events });
+  }
+  const pool = seen.filter((visit) => !spec.reason || visit.reason === spec.reason);
+  const limit = spec.limit ?? 50;
+  const offset = Math.max(0, Number.parseInt(spec.cursor ?? '0', 10) || 0);
+  const hasMore = offset + limit < pool.length;
+  return {
+    range: resolved(range, false, spec.timezone),
+    reasons: [...counts].map(([reason, count]) => ({ reason, ...count })).sort((a, b) => b.visits - a.visits),
+    visits: pool.slice(offset, offset + limit),
     hasMore,
     nextCursor: hasMore ? String(offset + limit) : null,
   };

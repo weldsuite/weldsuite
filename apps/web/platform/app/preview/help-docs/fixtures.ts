@@ -1,5 +1,6 @@
-import type { Domain } from '@weldsuite/core-api-client/schemas/domains';
+import type { Domain, DomainCertificate } from '@weldsuite/core-api-client/schemas/domains';
 import type { DnsZone } from '@weldsuite/core-api-client/schemas/dns-zones';
+import type { DomainForward } from '@weldsuite/core-api-client/schemas/domain-forwards';
 import type { HostDnsRecord } from '@/hooks/queries/use-host-queries';
 import type { HostDomain } from '@/lib/api/domains/weldhost';
 
@@ -42,6 +43,18 @@ export const previewDomain: Domain = {
   createdAt: now,
   updatedAt: now,
 };
+
+export const previewCertificates: DomainCertificate[] = [
+  {
+    hostname: 'forms.acme.com',
+    app: 'weldforms',
+    managePath: '/settings/apps/weldforms',
+    status: 'active',
+    expiresAt: '2026-04-01T00:00:00.000Z',
+    renewsAt: '2026-03-02T00:00:00.000Z',
+    error: null,
+  },
+];
 
 export const previewDnsZone: DnsZone = {
   id: 'zone_help_preview',
@@ -255,12 +268,47 @@ export const previewDomainsList: HostDomain[] = [
   },
 ];
 
+const previewForwardHost = {
+  status: 'active',
+  sslStatus: 'active',
+  dnsReady: true,
+  lastError: null,
+  lastCheckedAt: now,
+} as const;
+
+export const previewForwards: DomainForward[] = [
+  {
+    id: 'dfw_help_shop',
+    domainId: previewDomain.id,
+    targetUrl: 'https://store.example.com/',
+    statusCode: 301,
+    keepPath: true,
+    status: 'active',
+    hosts: [{ ...previewForwardHost, hostname: 'shop.acme.com' }],
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: 'dfw_help_sale',
+    domainId: previewDomain.id,
+    targetUrl: 'https://www.example.com/summer-sale',
+    statusCode: 302,
+    keepPath: false,
+    status: 'pending',
+    hosts: [{ ...previewForwardHost, hostname: 'sale.acme.com', status: 'pending', sslStatus: 'issuing' }],
+    createdAt: now,
+    updatedAt: now,
+  },
+];
+
 export type HelpDocsPreviewScene =
   | 'onboarding'
   | 'domains'
   | 'dns-list'
   | 'dns-add'
   | 'dns-locked'
+  | 'forwarding'
+  | 'forwarding-add'
   | 'weldmail-signature';
 
 const APP_NAMES: Record<string, string> = {

@@ -22,6 +22,7 @@ function panelProject(id, name, kind, domains, age) {
       recordingSampleRate: 0.5,
       excludedUrls: [],
       ipFilters: [],
+      botFilter: true,
       aiEnabled: true,
     },
     createdByUserId: 'usr_lukas',

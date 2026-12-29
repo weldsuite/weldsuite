@@ -16,7 +16,7 @@ vi.mock('@/lib/edition', async (original) => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: state.toastError } }));
 
 import { renderWithProviders } from '@/app/weldbooks/banking/feeds/test-support';
-import { ThreadSummary, summarisedConversation } from './thread-summary';
+import { ThreadSummary, summarisedConversation, summaryParts } from './thread-summary';
 
 const messages = [1, 2, 3, 4].map((n) => ({ id: `msg_${n}`, date: new Date(2026, 2, n) }));
 const answer = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body)));
@@ -45,21 +45,41 @@ describe('summarisedConversation', () => {
   });
 });
 
+describe('summaryParts', () => {
+  it.each([
+    ['One.\n\n- Two.\n• Three.', { lead: 'One.', points: ['Two.', 'Three.'] }],
+    ['A summary from before - with a dash.', { lead: 'A summary from before - with a dash.', points: [] }],
+    ['- Only.\n* Points.', { lead: '', points: ['Only.', 'Points.'] }],
+    ['', { lead: '', points: [] }],
+  ])('splits %j', (text, parts) => {
+    expect(summaryParts(text)).toEqual(parts);
+  });
+});
+
 describe('ThreadSummary', () => {
   it('shows the summary of a long conversation and makes a new one when asked', async () => {
     state.threadSummary.mockImplementation(({ regenerate }) => made(regenerate ? 'Second.' : 'First.'));
     const user = userEvent.setup();
     renderWithProviders(<ThreadSummary messages={messages} account={{ aiSettings: null }} />);
-    expect(await screen.findByText('First.')).toBeInTheDocument();
+    expect(await screen.findByText('First.', { selector: 'p' })).toBeInTheDocument();
     expect(state.threadSummary).toHaveBeenCalledExactlyOnceWith({ messageId: 'msg_4' });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
     await user.click(screen.getByRole('button', { name: 'Summarize again' }));
-    expect(await screen.findByText('Second.')).toBeInTheDocument();
+    expect(await screen.findByText('Second.', { selector: 'p' })).toBeInTheDocument();
     expect(state.threadSummary).toHaveBeenLastCalledWith({ messageId: 'msg_4', regenerate: true });
 
     await user.click(screen.getByRole('button', { name: 'Summary' }));
-    expect(screen.queryByText('Second.')).not.toBeInTheDocument();
+    // Folded away, only the one-line preview in the row is left.
+    expect(screen.getByText('Second.')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('lists the points under the opening sentence', async () => {
+    state.threadSummary.mockImplementation(() => made('Moving to Tuesdays.\n- Ana confirmed 10:00.\n- Bo sends the address.'));
+    renderWithProviders(<ThreadSummary messages={messages} account={{ aiSettings: null }} />);
+    const points = await screen.findAllByRole('listitem');
+    expect(points.map((p) => p.textContent)).toEqual(['Ana confirmed 10:00.', 'Bo sends the address.']);
+    expect(screen.getByRole('paragraph')).toHaveTextContent('Moving to Tuesdays.');
   });
 
   it.each([
@@ -90,9 +110,9 @@ describe('ThreadSummary', () => {
     );
     const user = userEvent.setup();
     renderWithProviders(<ThreadSummary messages={messages} account={{ aiSettings: null }} />);
-    await screen.findByText('First.');
+    await screen.findByText('First.', { selector: 'p' });
     await user.click(screen.getByRole('button', { name: 'Summarize again' }));
     await waitFor(() => expect(state.toastError).toHaveBeenCalled());
-    expect(screen.getByText('First.')).toBeInTheDocument();
+    expect(screen.getByText('First.', { selector: 'p' })).toBeInTheDocument();
   });
 });

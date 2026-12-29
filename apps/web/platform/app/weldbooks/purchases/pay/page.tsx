@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useCan } from '@weldsuite/permissions/react';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
+import { JurisdictionGate } from '@/components/accounting/jurisdiction-gate';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { RecordLink } from '@/components/object-panel/record-link';
 import { accountingKeys, useAccountingBankAccounts } from '@/hooks/queries/use-accounting-queries';
@@ -39,10 +40,12 @@ import type { PaymentBatch } from '@/lib/api/domains/weldbooks-receipts';
 import { plural } from '@/lib/i18n/plural';
 import { getLocale } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
+import { offersSepaBatches } from '@/lib/weldbooks/jurisdiction-menu';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { BatchesList } from './batches-list';
 import { downloadBatchFile } from './download-batch-file';
-import { batchErrorMessage, canCreateBatch, heldMessage, isSelectable, maskIban, selectedTotal } from './pay-model';
+import { batchErrorMessage, canCreateBatch, heldMessage, isSelectable, lacksIban, maskIban, selectedTotal } from './pay-model';
 
 /** Active euro accounts with an IBAN: the ones a SEPA file can be paid from. */
 export function payableAccounts(accounts: readonly BankAccount[]): BankAccount[] {
@@ -50,17 +53,40 @@ export function payableAccounts(accounts: readonly BankAccount[]): BankAccount[]
 }
 
 export default function PayBillsPage() {
+  const { t } = useI18n();
   // The bills, payments and bank lines a file touches open as stacked panels.
   useObjectPanelUrlSync('/weldbooks/purchases/pay');
 
   // The Rust backend only (`books-sepa-batches`); the route guard shows the same page for a direct URL.
   if (!isSepaBatchesAvailable()) return <EditionUnavailablePage />;
-  return <PayBills />;
+  return (
+    <JurisdictionGate when={({ features }) => offersSepaBatches(features)} feature={t.navigation.moduleSidebar.weldbooks.payBills}>
+      <PayBills />
+    </JurisdictionGate>
+  );
 }
 
 type PayTexts = ReturnType<typeof useI18n>['t']['weldbooksReceipts']['pay'];
 type WeldbooksFormat = ReturnType<typeof useWeldbooksFormat>;
 type PayableBill = NonNullable<ReturnType<typeof usePayableEurBills>['data']>[number];
+
+/** "No IBAN", with the way to add it: the supplier's edit page. */
+function MissingIban({ contactId, name, tp }: Readonly<{ contactId: string | null; name: string | null; tp: PayTexts }>) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 font-sans text-muted-foreground">
+      {tp.noIban}
+      {contactId ? (
+        <Link
+          href={`/weldbooks/customers/${contactId}/edit`}
+          aria-label={tp.addIbanFor.replace('{name}', name ?? '')}
+          className="text-primary underline-offset-2 hover:underline"
+        >
+          {tp.addIban}
+        </Link>
+      ) : null}
+    </span>
+  );
+}
 
 interface BillsTableProps {
   rows: readonly PayableBill[];
@@ -113,6 +139,7 @@ function BillsTable({ rows, selected, pending, ibanOf, selectable, allSelected, 
           {rows.map((bill) => {
             const isPending = pending.has(bill.id);
             const iban = ibanOf.get(bill.contactId) ?? null;
+            const noIban = lacksIban(bill, ibanOf);
             const number = bill.billNumber ?? bill.externalReference ?? tp.colBill;
             return (
               <TableRow key={bill.id} data-testid={`pay-row-${bill.id}`}>
@@ -122,13 +149,13 @@ function BillsTable({ rows, selected, pending, ibanOf, selectable, allSelected, 
                     onCheckedChange={(checked) => onToggle(bill.id, checked === true)}
                     {...checkboxProps(bill.id)}
                     aria-label={tp.selectRow.replace('{number}', number)}
-                    disabled={isPending}
+                    disabled={isPending || noIban}
                   />
                 </TableCell>
                 <TableCell className="tabular-nums">{formatDate(bill.dueDate)}</TableCell>
                 <TableCell>
                   {bill.contactId ? (
-                    <RecordLink type="weldbooks_contact" id={bill.contactId} label={bill.contactName ?? '—'} />
+                    <RecordLink type="weldbooks_contact" id={bill.contactId} label={bill.contactName ?? '—'} className="max-w-56" />
                   ) : (
                     (bill.contactName ?? '—')
                   )}
@@ -140,7 +167,8 @@ function BillsTable({ rows, selected, pending, ibanOf, selectable, allSelected, 
                   </span>
                 </TableCell>
                 <TableCell className="font-mono text-xs tabular-nums">
-                  {iban ? maskIban(iban) : <span className="font-sans text-muted-foreground">{tp.noIban}</span>}
+                  {iban ? maskIban(iban) : null}
+                  {noIban ? <MissingIban contactId={bill.contactId} name={bill.contactName ?? null} tp={tp} /> : null}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{formatMoney(bill.balanceDue ?? '0', 'EUR')}</TableCell>
               </TableRow>
@@ -316,7 +344,7 @@ function PayBills() {
   const pending = usePendingBillMap();
   const accountsQuery = useAccountingBankAccounts();
   const create = useCreatePaymentBatch();
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [bankAccountId, setBankAccountId] = useState('');
   const [executionDate, setExecutionDate] = useState(() => today());
   const [created, setCreated] = useState<PaymentBatch | null>(null);
@@ -324,9 +352,6 @@ function PayBills() {
 
   const rows = useMemo(() => bills.data ?? [], [bills.data]);
   const accounts = useMemo(() => payableAccounts(accountsQuery.data?.data ?? []), [accountsQuery.data]);
-  const selectable = useMemo(() => rows.filter((bill) => isSelectable(bill.id, pending)), [rows, pending]);
-  const total = selectedTotal(rows, selected);
-
   // The supplier's IBAN is on the contact; the cache shares it with the rest of WeldBooks.
   const contactIds = useMemo(() => [...new Set(rows.map((bill) => bill.contactId).filter(Boolean))], [rows]);
   const contacts = useQueries({
@@ -338,21 +363,29 @@ function PayBills() {
   });
   const ibanOf = useMemo(() => {
     const map = new Map<string, string | null>();
-    contactIds.forEach((id, index) => map.set(id, contacts[index]?.data?.data?.iban ?? null));
+    contactIds.forEach((id, index) => {
+      const contact = contacts[index]?.data?.data;
+      if (contact) map.set(id, contact.iban?.trim() || null);
+    });
     return map;
   }, [contactIds, contacts]);
+
+  const selectable = useMemo(() => rows.filter((bill) => isSelectable(bill, pending, ibanOf)), [rows, pending, ibanOf]);
+  // A pick made before its supplier was read falls away when there turns out to be no IBAN.
+  const selected = useMemo(() => new Set(selectable.filter((bill) => ticked.has(bill.id)).map((bill) => bill.id)), [selectable, ticked]);
+  const total = selectedTotal(rows, selected);
 
   const allSelected = selectable.length > 0 && selectable.every((bill) => selected.has(bill.id));
   const someSelected = selectable.some((bill) => selected.has(bill.id));
 
   const toggle = (id: string, on: boolean) =>
-    setSelected((current) => {
+    setTicked((current) => {
       const next = new Set(current);
       if (on) next.add(id);
       else next.delete(id);
       return next;
     });
-  const toggleAll = (on: boolean) => setSelected(on ? new Set(selectable.map((bill) => bill.id)) : new Set());
+  const toggleAll = (on: boolean) => setTicked(on ? new Set(selectable.map((bill) => bill.id)) : new Set());
 
   const makeBatch = () => {
     if (!canCreateBatch({ selected: selected.size, bankAccountId, executionDate }) || create.isPending) return;
@@ -361,7 +394,7 @@ function PayBills() {
       {
         onSuccess: (batch) => {
           setCreated(batch);
-          setSelected(new Set());
+          setTicked(new Set());
         },
       },
     );
@@ -391,7 +424,7 @@ function PayBills() {
   return (
     <PageColumn className="space-y-8 py-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold leading-tight">{tp.title}</h1>
+        <h1 className="text-2xl font-semibold leading-tight">{t.navigation.moduleSidebar.weldbooks.payBills}</h1>
         <p className="text-sm text-muted-foreground">{tp.description}</p>
       </header>
 

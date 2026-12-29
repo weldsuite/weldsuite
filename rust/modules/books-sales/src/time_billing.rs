@@ -1,21 +1,24 @@
-//! Hours to invoice (Rust only, edition feature `books-time-billing`; plan
+//! Hours and project costs to invoice (Rust only, edition feature `books-time-billing`; plan
 //! weldbooks-connected-ux phase 6, migration M4). Which time entries count,
 //! who the customer is and which rate applies is
-//! [`weldsuite_books_domain::time_billing`].
+//! [`weldsuite_books_domain::time_billing`]; which costs,
+//! [`weldsuite_books_domain::project_costs`] (ADR BOOKS-017).
 //!
-//! - `GET /api/accounting-time/unbilled?customerId=&projectId=&to=`: the
+//! - `GET /api/accounting-time/unbilled?customerId=&projectId=&from=&to=`: the
 //!   unbilled entries per customer and project (`invoices:read` and
-//!   `time:read`).
-//! - `POST /api/invoices/from-time`: invoice chosen entries on a new draft or
+//!   `time:read`), with the costs the caller may read (`bills:read`,
+//!   `declarations:read`).
+//! - `POST /api/invoices/from-time`: invoice chosen entries and costs on a new draft or
 //!   a draft of the same customer (`invoices:create` and `time:read`).
 //! - `GET /api/accounting-projects/:projectId/finance`: invoiced, unbilled
 //!   and costs of a project, per currency.
 //!
-//! An entry is invoiced once: the invoice and its line are written on the
+//! An entry (and likewise a cost) is invoiced once: the invoice and its line are written on the
 //! entry (`invoice_id`, `invoice_item_id`) in the transaction that writes
 //! the line, only while the entry has no invoice, so two requests cannot both
-//! take it. The link is released when the draft is deleted or cancelled, or a
-//! line carrying it is removed (see [`plan_carry`]).
+//! take it. The link is released when the draft is deleted or cancelled, a
+//! line carrying it is removed (see [`plan_carry`]), or the invoice is
+//! credited in full (see [`release_credited`]).
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
@@ -36,10 +39,18 @@ use weldsuite_books_domain::entity_context::{
 use weldsuite_books_domain::http::{
     BooksState, Caller, Refusal, Reply, created, json_of, ok, reply,
 };
-use weldsuite_books_domain::time_billing::{
-    self as domain, Filter, Priced, cents_text, entries_by_ids, hours_text, unbilled_entries,
+use weldsuite_books_domain::installments::{claim_installment, move_installment};
+use weldsuite_books_domain::project_costs::{
+    COUNTED_BILLS, CostFilter, CostRef, CostSource, ProjectCost, cents_of as cents, claim_costs,
+    costs_by_refs, move_costs, unbilled_costs,
 };
-use weldsuite_catalogs::entity_events::PROJECT_TIME_ENTRY_UPDATED;
+use weldsuite_books_domain::time_billing::{
+    self as domain, Filter, Priced, cents_text, contacts_of, entries_by_ids, hours_text,
+    unbilled_entries,
+};
+use weldsuite_catalogs::entity_events::{
+    BILL_UPDATED, HR_DECLARATION_UPDATED, PROJECT_TIME_ENTRY_UPDATED,
+};
 use weldsuite_db::{OrmConn, PgPool, orm, utc_now};
 use weldsuite_legal_entities::{
     EntityScopeCondition, entity_scope_condition, request_entity_scope,
@@ -51,6 +62,7 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::body::{InvoiceInput, LineInput, read_line};
+use crate::crm_contacts::contact_party;
 use crate::errors::SalesError;
 use crate::finalize::{load_invoice, load_items};
 use crate::persist::{owned, text};
@@ -82,18 +94,22 @@ where
             "/{project_id}/finance",
             get(project_finance).route_layer(need("invoices:read")),
         )
-        .with_state(state)
+        .with_state(state.clone())
+        .merge(crate::installments::router(state, gate))
 }
 
 // ── What is linked to an invoice line ───────────────────────────────────────
 
-/// The entries an invoice line bills, and its project.
-#[derive(Debug, Clone)]
+/// The entries and costs an invoice line bills, and its project.
+#[derive(Debug, Clone, Default)]
 pub(crate) struct LineLink {
     /// The line's position in the items the invoice is written with.
     pub index: usize,
     pub project_id: String,
     pub entry_ids: Vec<String>,
+    pub costs: Vec<CostRef>,
+    /// The installment it bills and what that comes to, in cents.
+    pub installment: Option<(String, i64)>,
 }
 
 /// What a write of an invoice links to its new lines.
@@ -153,6 +169,18 @@ pub(crate) async fn link_lines(
             .filter(invoice_items::Column::Id.eq(item_id.as_str()))
             .exec(conn)
             .await?;
+        let costs = claim_costs(conn, invoice_id, item_id, &link.costs).await?;
+        if usize::try_from(costs).unwrap_or(0) != link.costs.len() {
+            return Err(Refusal::conflict("One or more costs are already invoiced"));
+        }
+        if let Some((installment, cents)) = &link.installment
+            && !claim_installment(conn, invoice_id, item_id, installment, *cents).await?
+        {
+            return Err(Refusal::conflict("This installment is already invoiced"));
+        }
+        if link.entry_ids.is_empty() {
+            continue;
+        }
         let claimed = time_entries::Entity::update_many()
             .col_expr(
                 time_entries::Column::InvoiceId,
@@ -186,40 +214,55 @@ pub(crate) struct Carry {
     pub release: Vec<String>,
 }
 
-/// A line of an old set and one of the new set are the same line when the
-/// old one bills time (it has a project) and the description and the unit
-/// price are equal: the form sent it back as it was (the hours may differ).
-fn same_line(old: &invoice_items::Model, description: &str, unit_price: &str) -> bool {
-    old.project_id.is_some()
-        && old.description == description
-        && old.unit_price.to_plain_string().parse::<f64>().ok()
-            == unit_price.trim().parse::<f64>().ok()
+/// A line of an edited draft, as [`plan_carry_of`] compares it.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct EditedLine {
+    /// The stored line it was, when the client says so.
+    pub id: Option<String>,
+    pub description: String,
+    pub unit_price: String,
 }
 
-/// Which old lines carry on in the new set of lines (`new`: description and
-/// unit price by position; `explicit`: positions linked by this very write,
-/// which need no old line), and which are gone.
+/// Whether an old line that bills a project is sent back as it was (the
+/// hours may differ).
+fn same_text(old: &invoice_items::Model, new: &EditedLine) -> bool {
+    old.description == new.description
+        && old.unit_price.to_plain_string().parse::<f64>().ok()
+            == new.unit_price.trim().parse::<f64>().ok()
+}
+
+/// Which old lines carry on in the new set of lines (`explicit`: positions
+/// linked by this very write, which need no old line), and which are gone.
+/// A line carries on under its id, however its text and price were edited;
+/// for a client that sends no ids, when its description and unit price are
+/// the same.
 pub(crate) fn plan_carry_of(
     old: &[invoice_items::Model],
-    new: &[(String, String)],
+    new: &[EditedLine],
     explicit: &HashSet<usize>,
 ) -> Carry {
     let mut taken: HashSet<usize> = HashSet::new();
-    let mut inherit = Vec::new();
-    for (index, (description, price)) in new.iter().enumerate() {
-        if explicit.contains(&index) {
-            continue;
-        }
-        if let Some(found) = old
-            .iter()
-            .enumerate()
-            .find(|(i, line)| !taken.contains(i) && same_line(line, description, price))
-            .map(|(i, _)| i)
-        {
-            taken.insert(found);
-            inherit.push((index, old[found].clone()));
+    let mut placed: HashMap<usize, usize> = HashMap::new();
+    let by_id =
+        |line: &invoice_items::Model, new: &EditedLine| new.id.as_deref() == Some(line.id.as_str());
+    for matches in [&by_id as &dyn Fn(&_, &_) -> bool, &same_text] {
+        for (index, line) in new.iter().enumerate() {
+            if explicit.contains(&index) || placed.contains_key(&index) {
+                continue;
+            }
+            if let Some(found) = old.iter().enumerate().position(|(i, candidate)| {
+                candidate.project_id.is_some() && !taken.contains(&i) && matches(candidate, line)
+            }) {
+                taken.insert(found);
+                placed.insert(index, found);
+            }
         }
     }
+    let mut inherit: Vec<(usize, invoice_items::Model)> = placed
+        .into_iter()
+        .map(|(index, found)| (index, old[found].clone()))
+        .collect();
+    inherit.sort_by_key(|(index, _)| *index);
     let release = old
         .iter()
         .enumerate()
@@ -229,9 +272,9 @@ pub(crate) fn plan_carry_of(
     Carry { inherit, release }
 }
 
-/// Before an edit replaces the lines of a draft: how the entries it bills
-/// carry over. `None` when the invoice bills no time (the common case): the
-/// edit then does nothing extra.
+/// Before an edit replaces the lines of a draft: how the projects and entries
+/// of its lines carry over. `None` when no line is for a project (the common
+/// case): the edit then does nothing extra.
 ///
 /// # Errors
 ///
@@ -239,23 +282,18 @@ pub(crate) fn plan_carry_of(
 pub(crate) async fn plan_carry(
     db: &PgPool,
     invoice_id: &str,
-    new: &[(String, String)],
+    new: &[EditedLine],
     explicit: &HashSet<usize>,
 ) -> Result<Option<Carry>, DbErr> {
-    let billed = time_entries::Entity::find()
-        .filter(time_entries::Column::InvoiceId.eq(invoice_id))
-        .limit(1)
-        .all(&orm(db))
-        .await?;
-    if billed.is_empty() {
-        return Ok(None);
-    }
     let old = invoice_items::Entity::find()
         .filter(invoice_items::Column::InvoiceId.eq(invoice_id))
         .filter(invoice_items::Column::DeletedAt.is_null())
         .order_by_asc(invoice_items::Column::SortOrder)
         .all(&orm(db))
         .await?;
+    if old.iter().all(|line| line.project_id.is_none()) {
+        return Ok(None);
+    }
     Ok(Some(plan_carry_of(&old, new, explicit)))
 }
 
@@ -295,16 +333,52 @@ pub(crate) async fn apply_carry(
             .filter(time_entries::Column::InvoiceItemId.eq(old.id.as_str()))
             .exec(conn)
             .await?;
+        move_costs(conn, invoice_id, &old.id, new_id).await?;
+        move_installment(conn, invoice_id, &old.id, new_id).await?;
     }
     if !carry.release.is_empty() {
-        domain::release_entries(conn, invoice_id, Some(&carry.release)).await?;
+        domain::release_billed(conn, invoice_id, Some(&carry.release)).await?;
+    }
+    Ok(())
+}
+
+/// After the credit note `credit_note` is booked: when the invoice it credits
+/// is now credited in full, the hours it billed can be invoiced again. A
+/// partial credit frees nothing, because it doesn't say which hours it is for.
+///
+/// # Errors
+///
+/// The database's.
+pub(crate) async fn release_credited(db: &PgPool, credit_note: &Value) -> Result<(), DbErr> {
+    let Some(invoice_id) = text(credit_note, "creditNoteForInvoiceId").filter(|id| !id.is_empty())
+    else {
+        return Ok(());
+    };
+    let Some(invoice) = invoices::Entity::find_by_id(invoice_id.to_owned())
+        .one(&orm(db))
+        .await?
+    else {
+        return Ok(());
+    };
+    let credited: i64 = invoices::Entity::find()
+        .filter(invoices::Column::CreditNoteForInvoiceId.eq(invoice_id))
+        .filter(invoices::Column::Type.eq("credit_note"))
+        .filter(invoices::Column::Status.is_not_in(["draft", "cancelled"]))
+        .filter(invoices::Column::DeletedAt.is_null())
+        .all(&orm(db))
+        .await?
+        .iter()
+        .map(|note| cents(note.total.as_ref()).abs())
+        .sum();
+    if credited >= cents(invoice.total.as_ref()) {
+        domain::release_billed(&orm(db), invoice_id, None).await?;
     }
     Ok(())
 }
 
 // ── GET /api/accounting-time/unbilled ───────────────────────────────────────
 
-async fn base_currency(caller: &Caller) -> Result<String, DbErr> {
+pub(crate) async fn base_currency(caller: &Caller) -> Result<String, DbErr> {
     Ok(match resolve_entity_id(caller).await? {
         Some(entity) => resolve_entity_base_currency(&caller.db, &entity)
             .await
@@ -313,32 +387,60 @@ async fn base_currency(caller: &Caller) -> Result<String, DbErr> {
     })
 }
 
+/// The kinds of cost the caller may read.
+fn readable_costs(caller: &Caller) -> CostFilter<'static> {
+    CostFilter {
+        bills: caller.can("bills:read"),
+        declarations: caller.can("declarations:read"),
+        ..CostFilter::default()
+    }
+}
+
 async fn unbilled(caller: Caller) -> Response {
     reply(
         async {
             let q = caller.query();
-            let to = match q.present("to") {
-                None => None,
-                Some(raw) => Some(
-                    Date::parse(
-                        raw,
-                        time::macros::format_description!("[year]-[month]-[day]"),
-                    )
-                    .map_err(|_| Refusal::bad_request("to must be a date (YYYY-MM-DD)"))?,
-                ),
+            let day = |key: &str| {
+                q.present(key)
+                    .map(|raw| {
+                        Date::parse(
+                            raw,
+                            time::macros::format_description!("[year]-[month]-[day]"),
+                        )
+                        .map_err(|_| {
+                            Refusal::bad_request(format!("{key} must be a date (YYYY-MM-DD)"))
+                        })
+                    })
+                    .transpose()
             };
+            let (from, to) = (day("from")?, day("to")?);
             let currency = base_currency(&caller).await?;
+            let entity = resolve_entity_id(&caller).await?;
+            let costs = unbilled_costs(
+                &caller.db,
+                &CostFilter {
+                    contact_id: q.present("customerId"),
+                    project_id: q.present("projectId"),
+                    from,
+                    to,
+                    entity_id: entity.as_deref(),
+                    ..readable_costs(&caller)
+                },
+                &currency,
+            )
+            .await?;
             let entries = unbilled_entries(
                 &caller.db,
                 &Filter {
                     contact_id: q.present("customerId"),
                     project_id: q.present("projectId"),
+                    from,
                     to,
                 },
                 &currency,
             )
             .await?;
-            Ok(ok(Value::Array(domain::grouped(&entries))))
+            Ok(ok(Value::Array(domain::grouped(&entries, &costs))))
         }
         .await,
         "Failed to fetch the unbilled time",
@@ -352,6 +454,8 @@ async fn unbilled(caller: Caller) -> Response {
 pub(crate) enum Grouping {
     /// A line per project.
     Project,
+    /// A line per task (and one for a project's hours without a task).
+    Task,
     /// A line per project and person.
     Person,
     /// A line per project and activity.
@@ -364,44 +468,74 @@ pub(crate) enum Grouping {
 #[derive(Debug)]
 pub(crate) struct FromTime {
     pub entry_ids: Vec<String>,
+    pub costs: Vec<CostRef>,
     pub grouping: Grouping,
     pub invoice_id: Option<String>,
     pub entity_id: Option<String>,
+}
+
+/// How many entries and costs one request takes.
+const MAX_ROWS: usize = 500;
+
+/// The array under `key`; none when it is left out.
+fn list_of<'a>(fields: &'a Map<String, Value>, key: &str) -> Result<&'a [Value], Refusal> {
+    match fields.get(key) {
+        None | Some(Value::Null) => Ok(&[]),
+        Some(Value::Array(list)) => Ok(list),
+        Some(_) => Err(Refusal::bad_request(format!("{key} must be a list"))),
+    }
+}
+
+fn id_text(value: Option<&Value>) -> Option<String> {
+    value?
+        .as_str()
+        .map(str::trim)
+        .filter(|id| !id.is_empty() && id.len() <= 255)
+        .map(str::to_owned)
 }
 
 pub(crate) fn read_from_time(body: &Value) -> Result<FromTime, Refusal> {
     let Some(fields) = body.as_object() else {
         return Err(Refusal::bad_request("The body must be an object"));
     };
-    let ids = match fields.get("timeEntryIds") {
-        Some(Value::Array(list)) if !list.is_empty() && list.len() <= 500 => {
-            let mut ids: Vec<String> = Vec::new();
-            for id in list {
-                let id = id
-                    .as_str()
-                    .map(str::trim)
-                    .filter(|id| !id.is_empty() && id.len() <= 255)
-                    .ok_or_else(|| Refusal::bad_request("timeEntryIds must be ids"))?;
-                if !ids.iter().any(|known| known == id) {
-                    ids.push(id.to_owned());
-                }
-            }
-            ids
+    let mut ids: Vec<String> = Vec::new();
+    for id in list_of(fields, "timeEntryIds")? {
+        let id =
+            id_text(Some(id)).ok_or_else(|| Refusal::bad_request("timeEntryIds must be ids"))?;
+        if !ids.contains(&id) {
+            ids.push(id);
         }
-        _ => {
+    }
+    let mut costs: Vec<CostRef> = Vec::new();
+    for cost in list_of(fields, "costs")? {
+        let source = cost
+            .get("source")
+            .and_then(Value::as_str)
+            .and_then(CostSource::parse);
+        let (Some(source), Some(id)) = (source, id_text(cost.get("id"))) else {
             return Err(Refusal::bad_request(
-                "timeEntryIds must hold 1 to 500 time entry ids",
+                "costs must each have a source (bill or declaration) and an id",
             ));
+        };
+        let cost = CostRef { source, id };
+        if !costs.contains(&cost) {
+            costs.push(cost);
         }
-    };
+    }
+    if !(1..=MAX_ROWS).contains(&(ids.len() + costs.len())) {
+        return Err(Refusal::bad_request(
+            "Choose 1 to 500 time entries and costs",
+        ));
+    }
     let grouping = match fields.get("grouping").and_then(Value::as_str) {
         Some("project") => Grouping::Project,
+        Some("task") => Grouping::Task,
         Some("person") => Grouping::Person,
         Some("activity") => Grouping::Activity,
         Some("entry") => Grouping::Entry,
         _ => {
             return Err(Refusal::bad_request(
-                "grouping must be project, person, activity or entry",
+                "grouping must be project, task, person, activity or entry",
             ));
         }
     };
@@ -416,6 +550,7 @@ pub(crate) fn read_from_time(body: &Value) -> Result<FromTime, Refusal> {
     };
     Ok(FromTime {
         entry_ids: ids,
+        costs,
         grouping,
         invoice_id: optional_id("invoiceId")?,
         entity_id: optional_id("entityId")?,
@@ -431,6 +566,7 @@ pub(crate) struct Line {
     pub quantity: String,
     pub unit_price: String,
     pub entry_ids: Vec<String>,
+    pub costs: Vec<CostRef>,
 }
 
 fn month_name(month: Month, locale: &str) -> String {
@@ -439,6 +575,16 @@ fn month_name(month: Month, locale: &str) -> String {
         u8::from(month),
         false,
     )
+}
+
+/// The unit after the hours of a line: Dutch says `u` (uur), the others `h`.
+fn hour_unit(locale: &str) -> &'static str {
+    let parsed = weldsuite_i18n::Locale::parse(locale);
+    if parsed.is_some() && parsed == weldsuite_i18n::Locale::parse("nl") {
+        "u"
+    } else {
+        "h"
+    }
 }
 
 /// `24 Nov`, `24–26 Nov`, `28 Nov – 2 Dec`, `28 Dec 2025 – 2 Jan 2026`.
@@ -481,6 +627,7 @@ pub(crate) fn group_lines(entries: &[Priced], grouping: Grouping, locale: &str) 
     for entry in entries {
         let sub = match grouping {
             Grouping::Project => String::new(),
+            Grouping::Task => entry.task_id.clone().unwrap_or_default(),
             Grouping::Person => entry.user_id.clone(),
             Grouping::Activity => entry.activity.clone().unwrap_or_default(),
             Grouping::Entry => entry.id.clone(),
@@ -511,7 +658,9 @@ pub(crate) fn group_lines(entries: &[Priced], grouping: Grouping, locale: &str) 
         };
         let range = date_range(first, last, locale);
         let mut parts = vec![project_name];
-        if grouping == Grouping::Person {
+        if grouping == Grouping::Task {
+            parts.extend(list[0].task_title.clone());
+        } else if grouping == Grouping::Person {
             parts.push(list[0].user_name.clone());
         } else if grouping == Grouping::Activity {
             parts.extend(list[0].activity.clone());
@@ -526,7 +675,7 @@ pub(crate) fn group_lines(entries: &[Priced], grouping: Grouping, locale: &str) 
             parts.extend(detail);
         }
         parts.retain(|p| !p.is_empty());
-        parts.push(format!("{hours} h"));
+        parts.push(format!("{hours} {}", hour_unit(locale)));
         lines.push((
             first,
             Line {
@@ -535,6 +684,7 @@ pub(crate) fn group_lines(entries: &[Priced], grouping: Grouping, locale: &str) 
                 quantity: quantity_text(minutes),
                 unit_price: cents_text(rate),
                 entry_ids: list.iter().map(|e| e.id.clone()).collect(),
+                costs: Vec::new(),
             },
         ));
     }
@@ -548,7 +698,78 @@ pub(crate) fn group_lines(entries: &[Priced], grouping: Grouping, locale: &str) 
     lines.into_iter().map(|(_, line)| line).collect()
 }
 
-fn terms_days(terms: Option<&str>) -> i64 {
+/// The costs as invoice lines: one each, at what they cost.
+fn cost_lines(costs: &[ProjectCost], locale: &str) -> Vec<Line> {
+    costs
+        .iter()
+        .map(|cost| Line {
+            project_id: cost.project_id.clone(),
+            description: [
+                cost.project_name.as_str(),
+                cost.description.trim(),
+                &date_range(cost.date, cost.date, locale),
+            ]
+            .into_iter()
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · "),
+            quantity: "1".to_owned(),
+            unit_price: cents_text(cost.cents),
+            entry_ids: Vec::new(),
+            costs: vec![cost.cost.clone()],
+        })
+        .collect()
+}
+
+/// The costs the body names: all there, readable, billable and on no
+/// invoice, and the bills booked in the entity that invoices.
+async fn checked_costs(
+    caller: &Caller,
+    refs: &[CostRef],
+    entity_id: &str,
+    base: &str,
+) -> Result<Vec<ProjectCost>, Refusal> {
+    let may = readable_costs(caller);
+    let readable = |cost: &CostRef| match cost.source {
+        CostSource::Bill => may.bills,
+        CostSource::Declaration => may.declarations,
+    };
+    if !refs.iter().all(readable) {
+        return Err(Refusal::forbidden(
+            "You don't have access to one or more of these costs",
+        ));
+    }
+    let costs = costs_by_refs(&caller.db, refs, base).await?;
+    let ids = |wrong: &dyn Fn(&ProjectCost) -> bool| -> Vec<String> {
+        costs
+            .iter()
+            .filter(|c| wrong(c))
+            .map(|c| c.cost.id.clone())
+            .collect()
+    };
+    let elsewhere =
+        |cost: &ProjectCost| cost.entity_id.as_deref().is_some_and(|id| id != entity_id);
+    if costs.len() != refs.len() || !ids(&elsewhere).is_empty() {
+        return Err(Refusal::bad_request("Some costs were not found"));
+    }
+    let invoiced = ids(&|cost| cost.invoice_id.is_some());
+    if !invoiced.is_empty() {
+        return Err(Refusal::conflict_with(
+            "Some costs are already invoiced",
+            json!({ "costIds": invoiced }),
+        ));
+    }
+    let unbillable = ids(&|cost| !cost.is_unbilled());
+    if !unbillable.is_empty() {
+        return Err(Refusal::bad_request_with(
+            "Some costs cannot be invoiced (not approved, or the project is not billable)",
+            json!({ "costIds": unbillable }),
+        ));
+    }
+    Ok(costs)
+}
+
+pub(crate) fn terms_days(terms: Option<&str>) -> i64 {
     terms
         .map(|t| t.chars().filter(char::is_ascii_digit).collect::<String>())
         .and_then(|d| d.parse::<i64>().ok())
@@ -575,7 +796,7 @@ pub(crate) async fn from_time(
 /// The sales tax rate the lines carry: the customer's stored default, else
 /// the entity's default sales rate; none leaves the line untaxed for the
 /// owner to set on the draft.
-async fn line_tax_rate(
+pub(crate) async fn line_tax_rate(
     db: &PgPool,
     entity_id: &str,
     party: &parties::Model,
@@ -606,7 +827,7 @@ async fn line_tax_rate(
         .map(|rate| rate.id))
 }
 
-async fn entity_locale(db: &PgPool, entity_id: &str) -> Result<&'static str, DbErr> {
+pub(crate) async fn entity_locale(db: &PgPool, entity_id: &str) -> Result<&'static str, DbErr> {
     let locale: Option<String> = entities::Entity::find_by_id(entity_id.to_owned())
         .select_only()
         .column(entities::Column::Locale)
@@ -713,23 +934,34 @@ pub(crate) async fn invoice_from_time(
         )
         .into());
     }
-    let customers: HashSet<Option<&str>> =
-        entries.iter().map(|e| e.contact_id.as_deref()).collect();
+    let costs = checked_costs(caller, &body.costs, &entity_id, &base).await?;
+    let customers: HashSet<Option<&str>> = entries
+        .iter()
+        .map(|e| e.contact_id.as_deref())
+        .chain(costs.iter().map(|c| c.contact_id.as_deref()))
+        .collect();
     let Some(Some(contact_id)) = (customers.len() == 1)
         .then(|| customers.into_iter().next())
         .flatten()
     else {
         return Err(Refusal::bad_request(
-            "The time entries must all belong to one customer (a project with a customer)",
+            "The time entries and costs must all belong to one customer (a project with a customer)",
         )
         .into());
     };
     let contact_id = contact_id.to_owned();
-    let currencies: HashSet<&str> = entries.iter().map(|e| e.currency.as_str()).collect();
-    if currencies.len() != 1 {
-        return Err(Refusal::bad_request("The time entries must all bill in one currency").into());
-    }
-    let currency = entries[0].currency.clone();
+    let currencies: HashSet<&str> = entries
+        .iter()
+        .map(|e| e.currency.as_str())
+        .chain(costs.iter().map(|c| c.currency.as_str()))
+        .collect();
+    let (Some(currency), 1) = (currencies.iter().next(), currencies.len()) else {
+        return Err(Refusal::bad_request(
+            "The time entries and costs must all bill in one currency",
+        )
+        .into());
+    };
+    let currency = (*currency).to_owned();
     if let Some(invoice) = &existing {
         if text(invoice, "contactId") != Some(contact_id.as_str()) {
             return Err(Refusal::bad_request("The invoice is for another customer").into());
@@ -737,27 +969,26 @@ pub(crate) async fn invoice_from_time(
         let invoice_currency = text(invoice, "currency").unwrap_or(&base);
         if invoice_currency != currency {
             return Err(Refusal::bad_request(format!(
-                "The invoice is in {invoice_currency}, the time entries bill in {currency}"
+                "The invoice is in {invoice_currency}, the time entries and costs bill in {currency}"
             ))
             .into());
         }
     }
 
-    let party = parties::Entity::find_by_id(contact_id.clone())
-        .filter(parties::Column::DeletedAt.is_null())
-        .one(&orm(db))
-        .await?
-        .ok_or_else(|| Refusal::bad_request("The customer is not a WeldBooks contact"))?;
+    // A WeldCRM company or person becomes a contact with its first invoice.
+    let party = contact_party(caller, state, &contact_id).await?;
+    let contact_id = party.id.clone();
     let locale = entity_locale(db, &entity_id).await?;
     let tax_rate_id = line_tax_rate(db, &entity_id, &party).await?;
-    let billed = group_lines(&entries, body.grouping, locale);
+    let mut billed = group_lines(&entries, body.grouping, locale);
+    billed.extend(cost_lines(&costs, locale));
     let new_inputs: Vec<LineInput> = billed
         .iter()
         .map(|line| LineInput {
             description: line.description.clone(),
             quantity: line.quantity.clone(),
             unit_price: line.unit_price.clone(),
-            unit: Some("h".to_owned()),
+            unit: line.costs.is_empty().then(|| "h".to_owned()),
             discount_percent: "0".to_owned(),
             tax_rate_id: tax_rate_id.clone(),
             account_id: party
@@ -792,6 +1023,8 @@ pub(crate) async fn invoice_from_time(
                     index: base_index + i,
                     project_id: line.project_id.clone(),
                     entry_ids: line.entry_ids.clone(),
+                    costs: line.costs.clone(),
+                    ..LineLink::default()
                 })
                 .collect(),
         };
@@ -814,6 +1047,8 @@ pub(crate) async fn invoice_from_time(
                     index: i,
                     project_id: line.project_id.clone(),
                     entry_ids: line.entry_ids.clone(),
+                    costs: line.costs.clone(),
+                    ..LineLink::default()
                 })
                 .collect(),
         };
@@ -856,29 +1091,28 @@ pub(crate) async fn invoice_from_time(
             }),
         );
     }
+    for cost in &costs {
+        caller.publish(
+            state,
+            match cost.cost.source {
+                CostSource::Bill => BILL_UPDATED,
+                CostSource::Declaration => HR_DECLARATION_UPDATED,
+            },
+            &cost.document_id,
+            json!({ "id": cost.document_id, "invoiceId": invoice_id }),
+        );
+    }
     Ok(response)
 }
 
 // ── GET /api/accounting-projects/:projectId/finance ─────────────────────────
 
-async fn entity_scope(caller: &Caller) -> Result<EntityScopeCondition, DbErr> {
+pub(crate) async fn entity_scope(caller: &Caller) -> Result<EntityScopeCondition, DbErr> {
     let request = request_entity(caller).await?;
     Ok(entity_scope_condition(
         request_entity_scope(&request).as_deref(),
         None,
     ))
-}
-
-fn cents(amount: Option<&sea_orm::prelude::BigDecimal>) -> i64 {
-    amount
-        .and_then(|a| {
-            (a * sea_orm::prelude::BigDecimal::from(100))
-                .round(0)
-                .to_plain_string()
-                .parse::<i64>()
-                .ok()
-        })
-        .unwrap_or(0)
 }
 
 fn sums(map: &BTreeMap<String, (i64, u64)>) -> Value {
@@ -900,9 +1134,6 @@ const ISSUED: [&str; 6] = [
     "paid",
     "uncollectible",
 ];
-/// Bill statuses that count as cost.
-const COUNTED_BILLS: [&str; 4] = ["approved", "partial", "overdue", "paid"];
-
 async fn project_finance(caller: Caller, Path(project_id): Path<String>) -> Response {
     reply(
         finance_of(&caller, &project_id).await,
@@ -976,6 +1207,18 @@ async fn finance_in(caller: &Caller, scope: &EntityScopeCondition, project_id: &
 
     let mut out = Map::new();
     out.insert("projectId".into(), json!(project.id));
+    // Why hours can't be invoiced yet: no customer, or a project that isn't billed.
+    let customer = contacts_of(&caller.db, std::slice::from_ref(&project))
+        .await?
+        .remove(&project.id);
+    out.insert(
+        "customer".into(),
+        customer.map_or(
+            Value::Null,
+            |(id, name)| json!({ "contactId": id, "name": name }),
+        ),
+    );
+    out.insert("isBillable".into(), json!(project.is_billable));
     out.insert("invoiced".into(), sums(&invoiced));
     out.insert("draft".into(), sums(&draft));
 
@@ -1010,6 +1253,27 @@ async fn finance_in(caller: &Caller, scope: &EntityScopeCondition, project_id: &
                     .collect(),
             ),
         );
+    }
+
+    if caller.can("bills:read") || caller.can("declarations:read") {
+        let entity = resolve_entity_id(caller).await?;
+        let costs = unbilled_costs(
+            &caller.db,
+            &CostFilter {
+                project_id: Some(project_id),
+                entity_id: entity.as_deref(),
+                ..readable_costs(caller)
+            },
+            &base,
+        )
+        .await?;
+        let mut unbilled: BTreeMap<String, (i64, u64)> = BTreeMap::new();
+        for cost in &costs {
+            let slot = unbilled.entry(cost.currency.clone()).or_default();
+            slot.0 += cost.cents;
+            slot.1 += 1;
+        }
+        out.insert("unbilledCosts".into(), sums(&unbilled));
     }
 
     if caller.can("bills:read") {
@@ -1065,6 +1329,8 @@ mod tests {
             project_name: format!("Project {project}"),
             contact_id: Some("pty_1".to_owned()),
             contact_name: Some("Acme".to_owned()),
+            task_id: Some(format!("tsk_{user}")),
+            task_title: Some(format!("Task of {user}")),
             user_id: user.to_owned(),
             user_name: user.to_uppercase(),
             date: day,
@@ -1140,9 +1406,27 @@ mod tests {
         assert_eq!(by_entry.len(), 4);
         assert_eq!(
             by_entry[1].description,
-            "Project x · 25 nov · Work b · 4,5 h"
+            "Project x · 25 nov · Work b · 4,5 u"
         );
         assert_eq!(by_entry[1].quantity, "4.5");
+    }
+
+    #[test]
+    fn grouped_by_task_names_the_task_and_keeps_hours_without_one_apart() {
+        let mut entries = sample();
+        entries[2].task_id = None;
+        entries[2].task_title = None;
+        let lines = group_lines(&entries, Grouping::Task, "en");
+        let texts: Vec<&str> = lines.iter().map(|l| l.description.as_str()).collect();
+        assert_eq!(
+            texts,
+            [
+                "Project x · Task of ann · 24 Nov · 4 h",
+                "Project x · Task of bob · 25 Nov · 4.5 h",
+                "Project x · 26 Nov · 4 h",
+                "Project y · Task of ann · 26 Nov · 1 h",
+            ]
+        );
     }
 
     #[test]

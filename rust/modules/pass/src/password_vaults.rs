@@ -7,6 +7,8 @@
 //!
 //! A vault the caller cannot see is a 404, never a 403.
 
+use std::collections::{HashMap, HashSet};
+
 use sea_orm::sea_query::{Asterisk, Expr, Func, OnConflict};
 use sea_orm::{
     ActiveValue::Unchanged, ColumnTrait, Condition, EntityTrait, FromQueryResult, JoinType,
@@ -671,4 +673,57 @@ pub(crate) async fn remove_vault_member(
         .exec(&orm(db))
         .await?;
     Ok(())
+}
+
+/// Every vault of the workspace with the teammates who can open it: a
+/// personal vault's owner, a shared vault's members. People who left are
+/// left out, and so is a vault nobody can open. For counts over the whole
+/// workspace only; it opens nothing.
+pub(crate) async fn vault_readers(
+    db: &PgPool,
+    workspace: Option<&str>,
+) -> PassResult<Vec<(String, Vec<String>)>> {
+    let db = orm(db);
+    let rows: Vec<(String, String, Option<String>)> = vaults::Entity::find()
+        .select_only()
+        .columns([V::Id, V::Kind, V::OwnerId])
+        .filter(V::WorkspaceId.eq(workspace))
+        .filter(V::DeletedAt.is_null())
+        .order_by_asc(V::Id)
+        .into_tuple()
+        .all(&db)
+        .await?;
+    let teammates: HashSet<String> = workspace_members::Entity::find()
+        .select_only()
+        .column(workspace_members::Column::UserId)
+        .filter(teammate())
+        .into_tuple::<String>()
+        .all(&db)
+        .await?
+        .into_iter()
+        .collect();
+    let memberships: Vec<(String, String)> = members::Entity::find()
+        .select_only()
+        .columns([M::VaultId, M::UserId])
+        .filter(M::VaultId.is_in(rows.iter().map(|(id, _, _)| id.as_str())))
+        .into_tuple()
+        .all(&db)
+        .await?;
+    let mut readers: HashMap<String, Vec<String>> = HashMap::new();
+    for (vault, user) in memberships {
+        readers.entry(vault).or_default().push(user);
+    }
+    Ok(rows
+        .into_iter()
+        .map(|(id, kind, owner)| {
+            let mut users = if kind == "personal" {
+                owner.into_iter().collect()
+            } else {
+                readers.remove(&id).unwrap_or_default()
+            };
+            users.retain(|user| teammates.contains(user));
+            (id, users)
+        })
+        .filter(|(_, users)| !users.is_empty())
+        .collect())
 }

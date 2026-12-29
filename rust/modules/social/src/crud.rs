@@ -24,6 +24,7 @@ use sea_orm::{Condition, DbErr};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::EventName;
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -124,6 +125,8 @@ pub(crate) struct Crud {
     /// `error.notFound(c, '<resource>', id)`.
     pub(crate) resource: &'static str,
     pub(crate) id_prefix: &'static str,
+    /// What the plan limits the number of, checked before `POST /` adds one.
+    pub(crate) plan_count: Option<Count>,
     pub(crate) gates: Gates,
     pub(crate) messages: Messages,
     pub(crate) schema: Schema,
@@ -153,6 +156,7 @@ type Handler = &'static Crud;
 pub(crate) struct Standard {
     pub(crate) create: bool,
     pub(crate) remove: bool,
+    pub(crate) update: bool,
 }
 
 /// The standard routes, each with its `requirePermission`.
@@ -175,8 +179,9 @@ where
             "/{id}",
             get(move |caller: Caller, id: Path<String>| detail(crud, caller, id))
                 .route_layer(need(crud.gates.read)),
-        )
-        .route(
+        );
+    if standard.update {
+        router = router.route(
             "/{id}",
             patch(
                 move |state: State<SocialState>,
@@ -189,14 +194,18 @@ where
             )
             .route_layer(need(crud.gates.update)),
         );
+    }
     if standard.create {
         router = router.route(
             "/",
             post(
                 move |state: State<SocialState>,
                       caller: Caller,
+                      room: PlanRoom,
                       headers: HeaderMap,
-                      body: Bytes| { create(crud, state, caller, headers, body) },
+                      body: Bytes| {
+                    create(crud, state, caller, room, headers, body)
+                },
             )
             .route_layer(need(crud.gates.create)),
         );
@@ -307,7 +316,7 @@ async fn fetch(crud: Handler, caller: &Caller, query: Option<&str>) -> Result<Re
                 .filter(|value| !value.is_empty())
                 .map(|value| {
                     if filter.like {
-                        format!("%{value}%")
+                        weldsuite_kit::contains_pattern(&value)
                     } else {
                         value
                     }
@@ -467,6 +476,7 @@ async fn create(
     crud: Handler,
     State(state): State<SocialState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -474,6 +484,11 @@ async fn create(
         Ok(data) => data,
         Err(response) => return *response,
     };
+    if let Some(count) = crud.plan_count
+        && let Err(refused) = room.for_one_more(count).await
+    {
+        return refused.into_response();
+    }
     let id = generate_id(crud.id_prefix);
     let Ok(trusted) = (crud.prepare)(&caller, &id, &mut data) else {
         return crate::internal(&"Invalid time value", crud.messages.create);
@@ -539,7 +554,7 @@ async fn update(
     Data(json!({ "id": id })).into_response()
 }
 
-async fn remove(
+pub(crate) async fn remove(
     crud: Handler,
     State(state): State<SocialState>,
     caller: Caller,

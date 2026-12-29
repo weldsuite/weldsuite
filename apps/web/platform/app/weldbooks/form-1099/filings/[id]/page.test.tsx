@@ -178,7 +178,7 @@ describe('1099 filing page', () => {
     load('reviewed', [line('a'), line('b', { status: 'needs_tin', hasTin: false, recipient: { name: 'Vendor b LLC' } })]);
     renderPage();
     const alert = await screen.findByTestId('filing-blockers');
-    expect(within(alert).getByText('1 recipients cannot be filed yet')).toBeTruthy();
+    expect(within(alert).getByText('1 recipient cannot be filed yet')).toBeTruthy();
     expect(within(alert).getByRole('link', { name: 'Vendor b LLC' }).getAttribute('href')).toBe('/weldbooks/customers/party_b/edit');
   });
 

@@ -128,12 +128,14 @@ async fn pick_agent(
     if let Some(department) = department {
         available = available.filter(agents::Column::DepartmentId.eq(department));
     }
+    available = if by_assigned {
+        available.order_by_asc(agents::Column::TicketsAssigned)
+    } else {
+        available
+            .order_by_asc(weldsuite_desk_domain::agent_load::open_conversations())
+            .order_by_asc(agents::Column::CurrentActiveTickets)
+    };
     let row: Option<(String, Option<String>, Option<String>)> = available
-        .order_by_asc(if by_assigned {
-            agents::Column::TicketsAssigned
-        } else {
-            agents::Column::CurrentActiveTickets
-        })
         .into_tuple()
         .one(&db)
         .await

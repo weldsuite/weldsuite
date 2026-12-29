@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.CoPresent
 import androidx.compose.material.icons.outlined.FitScreen
 import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.ViewWeek
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.LoadState
 import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
@@ -156,7 +158,7 @@ fun ProjectScreen(env: AppEnvironment, model: ProjectViewModel, projectId: Strin
                 project == null && projectState.error == null -> FlowLoading(tag = "project-loading")
                 project == null -> FlowLoadError(stringResource(R.string.weldflow_projects_not_found), projectState.error, onRetry = model::reload)
                 else -> Column(Modifier.fillMaxSize()) {
-                    ProjectHeader(project, filter, model::setFilter)
+                    ProjectHeader(project, filter, model::setFilter) { open(FlowRoute.SprintBoard(projectId)) }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     when {
                         tasks.loading && tasks.items.isEmpty() -> FlowLoading(tag = "project-tasks-loading")
@@ -170,7 +172,7 @@ fun ProjectScreen(env: AppEnvironment, model: ProjectViewModel, projectId: Strin
                             empty = {
                                 FlowEmptyState(Icons.Outlined.CheckBox, stringResource(R.string.weldflow_projects_no_tasks_title), stringResource(R.string.weldflow_projects_no_tasks_description))
                             },
-                            row = { task -> TaskRow(task, showProject = false, modifier = Modifier.tagged("project-task-row")) { open(FlowRoute.Task(projectId, task.id)) } },
+                            row = { task -> TaskRow(task, showProject = false, modifier = Modifier.tagged("project-task-row"), delivery = project.delivery) { open(FlowRoute.Task(projectId, task.id)) } },
                             key = TaskItem::id,
                         )
                     }
@@ -182,7 +184,7 @@ fun ProjectScreen(env: AppEnvironment, model: ProjectViewModel, projectId: Strin
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProjectHeader(project: Project, filter: String, onFilter: (String) -> Unit) {
+private fun ProjectHeader(project: Project, filter: String, onFilter: (String) -> Unit, onOpenSprint: () -> Unit) {
     Column(Modifier.padding(horizontal = Tokens.Spacing.l).padding(bottom = Tokens.Spacing.m), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
             Box(Modifier.size(10.dp).background(storedColor(project.color), CircleShape))
@@ -201,6 +203,12 @@ private fun ProjectHeader(project: Project, filter: String, onFilter: (String) -
                 "stat-progress",
                 Modifier.weight(1f),
             )
+        }
+        if (project.delivery.usesSprints) {
+            OutlinedButton(onClick = onOpenSprint, modifier = Modifier.fillMaxWidth().tagged("open-sprint-board")) {
+                Icon(Icons.Outlined.ViewWeek, contentDescription = null, modifier = Modifier.padding(end = Tokens.Spacing.s).size(18.dp))
+                Text(stringResource(R.string.weldflow_sprint_open))
+            }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlowLogic.PROJECT_TASK_FILTERS.forEach { key -> FlowChip(taskFilterLabel(key), filter == key, "project-task-filter-$key") { onFilter(key) } }

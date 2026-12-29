@@ -29,6 +29,8 @@ use serde::{Deserialize, Serialize};
 pub enum ServiceId {
     Telnyx,
     Cloudflare,
+    /// Leaked passwords, by the first characters of a hash.
+    HaveIBeenPwned,
     Google,
     Microsoft,
     Slack,
@@ -47,6 +49,12 @@ pub enum ServiceId {
     Notion,
     Airtable,
     Asana,
+    /// Facebook and Instagram for WeldSocial. Not `meta`: that id stands in
+    /// stored opt-ins given for ads (ADR OPS-029).
+    #[serde(rename = "meta-social")]
+    MetaSocial,
+    #[serde(rename = "linkedin")]
+    LinkedIn,
 }
 
 /// Whose account with the service the calls use.
@@ -125,11 +133,24 @@ pub const SERVICES: &[Service] = &[
         )],
     },
     Service {
+        id: ServiceId::HaveIBeenPwned,
+        name: "Have I Been Pwned",
+        company: "Have I Been Pwned",
+        country: "AU",
+        data: "The first 5 characters of a hash of each saved password, never the password or whose it is",
+        account: Account::Weldsuite,
+        uses: &[used(
+            "pass",
+            "pass-leaks",
+            "WeldPass's check for leaked passwords",
+        )],
+    },
+    Service {
         id: ServiceId::Google,
         name: "Google",
         company: "Google LLC",
         country: "US",
-        data: "Calendar events, email sent through Gmail and spreadsheet rows",
+        data: "Calendar events, email sent and replies read through Gmail, and spreadsheet rows",
         account: Account::Workspace,
         uses: &[
             used("calendar", "calendar-google", "Google Calendar sync"),
@@ -137,6 +158,11 @@ pub const SERVICES: &[Service] = &[
                 "connect",
                 "connect-google",
                 "WeldConnect's Gmail, Google Sheets and Google Calendar steps",
+            ),
+            used(
+                "reach",
+                "reach-google",
+                "WeldReach mailboxes at Google Workspace",
             ),
         ],
     },
@@ -316,6 +342,32 @@ pub const SERVICES: &[Service] = &[
             "WeldConnect's Asana steps",
         )],
     },
+    Service {
+        id: ServiceId::MetaSocial,
+        name: "Facebook and Instagram",
+        company: "Meta Platforms, Inc.",
+        country: "US",
+        data: "The posts you publish with their pictures, and the names of the Pages and accounts you connect",
+        account: Account::Workspace,
+        uses: &[used(
+            "social",
+            "social-meta",
+            "Publishing from WeldSocial to Facebook and Instagram",
+        )],
+    },
+    Service {
+        id: ServiceId::LinkedIn,
+        name: "LinkedIn",
+        company: "LinkedIn Corporation (Microsoft)",
+        country: "US",
+        data: "The posts you publish with their pictures, and the names of the Pages you connect",
+        account: Account::Workspace,
+        uses: &[used(
+            "social",
+            "social-linkedin",
+            "Publishing from WeldSocial to LinkedIn",
+        )],
+    },
 ];
 
 impl ServiceId {
@@ -329,6 +381,7 @@ impl ServiceId {
         match self {
             Self::Telnyx => "telnyx",
             Self::Cloudflare => "cloudflare",
+            Self::HaveIBeenPwned => "haveibeenpwned",
             Self::Google => "google",
             Self::Microsoft => "microsoft",
             Self::Slack => "slack",
@@ -344,6 +397,8 @@ impl ServiceId {
             Self::Notion => "notion",
             Self::Airtable => "airtable",
             Self::Asana => "asana",
+            Self::MetaSocial => "meta-social",
+            Self::LinkedIn => "linkedin",
         }
     }
 
@@ -391,6 +446,25 @@ impl ServiceId {
             "asana" => Self::Asana,
             _ => return None,
         })
+    }
+
+    /// The service that runs a mail server a workspace connects by its host
+    /// name (`imap.gmail.com`, `smtp.office365.com`). `None`: another one.
+    pub fn for_mail_host(host: &str) -> Option<Self> {
+        let host = host.trim().trim_end_matches('.').to_ascii_lowercase();
+        let under = |domains: &[&str]| {
+            domains.iter().any(|domain| {
+                host.strip_suffix(domain)
+                    .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+            })
+        };
+        if under(&["gmail.com", "googlemail.com", "google.com"]) {
+            Some(Self::Google)
+        } else if under(&["outlook.com", "office365.com", "hotmail.com", "live.com"]) {
+            Some(Self::Microsoft)
+        } else {
+            None
+        }
     }
 }
 
@@ -463,6 +537,21 @@ mod tests {
                 "{} is in the EU",
                 service.id
             );
+        }
+    }
+
+    #[test]
+    fn mail_servers_map_to_their_company() {
+        for (host, service) in [
+            ("smtp.gmail.com", Some(ServiceId::Google)),
+            ("IMAP.Gmail.com.", Some(ServiceId::Google)),
+            ("smtp-relay.google.com", Some(ServiceId::Google)),
+            ("smtp.office365.com", Some(ServiceId::Microsoft)),
+            ("imap.notgmail.com", None),
+            ("gmail.com.example.eu", None),
+            ("mail.example.eu", None),
+        ] {
+            assert_eq!(ServiceId::for_mail_host(host), service, "{host}");
         }
     }
 

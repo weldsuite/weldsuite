@@ -1,10 +1,11 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner';
 import { isApiError } from '@weldsuite/api-client/client';
+import { sanitizeDriveName } from '@weldsuite/core-api-client/schemas/files';
 import { DRIVE_MAX_FILE_BYTES } from '@weldsuite/core-api-client/schemas/storage';
 import { getLocale } from '@weldsuite/i18n';
 import { Progress } from '@weldsuite/ui/components/progress';
-import { useCreateDriveFile } from '@/hooks/queries/use-drive-queries';
+import { useCreateDriveFile, useCreateDriveFolder } from '@/hooks/queries/use-drive-queries';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { useAuth } from '@/lib/auth';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
@@ -22,6 +23,11 @@ function guessFileType(mimeType: string): string {
   if (mimeType.includes('document') || mimeType.includes('word')) return 'document';
   if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('tar')) return 'archive';
   return 'file';
+}
+
+/** The folders a file of a chosen folder is in, outermost first (`Photos/2026/a.jpg`: Photos, 2026); none for a file chosen by itself. */
+function folderPath(file: File): string[] {
+  return (file.webkitRelativePath || '').split('/').slice(0, -1).filter(Boolean);
 }
 
 /** The browser's own "Leave site?" question, while a file is on its way. */
@@ -57,6 +63,7 @@ function UploadProgress({ name, percent, label, notice }: Readonly<UploadProgres
 /**
  * Uploads files into the open Drive folder, or the one given, one after
  * another, under one toast that shows how far they are and can cancel them. A
+ * chosen folder is made there first, with the folders inside it. A
  * file that was interrupted goes on where it stopped when it is chosen again
  * within a week.
  */
@@ -66,6 +73,7 @@ export function useDriveUpload(
   const { t } = useI18n();
   const { userId, orgId } = useAuth();
   const { mutateAsync: createFile } = useCreateDriveFile();
+  const { mutateAsync: createFolder } = useCreateDriveFolder();
   const { uploadFile, forgetUpload, canResume } = useFileUpload({
     folder: 'drive',
     resumeScope: `${orgId ?? ''}/${userId ?? ''}`,
@@ -102,7 +110,38 @@ export function useDriveUpload(
         });
       };
 
+      // The folders of a chosen folder, each made once, before its first file goes up.
+      const made = new Map<string, Promise<string | null>>();
+      const folderFor = (path: string[]): Promise<string | null> => {
+        if (path.length === 0) return Promise.resolve(folderId);
+        const key = path.join('/');
+        let folder = made.get(key);
+        if (!folder) {
+          folder = folderFor(path.slice(0, -1)).then(async (parentId) => {
+            const { data } = await createFolder({
+              name: sanitizeDriveName(path.at(-1)!),
+              parentId: parentId || undefined,
+            });
+            return data.id;
+          });
+          made.set(key, folder);
+        }
+        return folder;
+      };
+
       const upload = async (file: File): Promise<boolean> => {
+        const path = folderPath(file);
+        let targetId = folderId;
+        if (path.length > 0) {
+          try {
+            targetId = await folderFor(path);
+          } catch {
+            // One notice, however many files were to go in it. They are not put loose somewhere else.
+            toast.error(t.welddrive.createFolder.failed, { id: 'folder-failed' });
+            return false;
+          }
+          if (signal.aborted) return false;
+        }
         let percent = 0;
         let storageFull: string | undefined;
         show(file, percent);
@@ -140,7 +179,7 @@ export function useDriveUpload(
             storagePath: result.fileKey || '',
             fileKey: result.fileKey,
             url: result.url,
-            folderId: folderId || undefined,
+            folderId: targetId || undefined,
           });
           forgetUpload(file);
           return true;
@@ -174,6 +213,6 @@ export function useDriveUpload(
         toast.dismiss(toastId);
       }
     },
-    [uploadFile, forgetUpload, canResume, createFile, openFolderId, t],
+    [uploadFile, forgetUpload, canResume, createFile, createFolder, openFolderId, t],
   );
 }

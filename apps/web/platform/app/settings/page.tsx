@@ -16,6 +16,7 @@ import {
   useUpdateSelfProfile,
   useUploadSelfAvatar,
 } from '@/hooks/queries/use-self-profile-queries';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { toast } from 'sonner';
@@ -62,6 +63,7 @@ export default function SettingsProfilePage() {
   const uploadAvatar = useUploadSelfAvatar();
   // The same picture the sidebar, your messages and your teammates show.
   const avatar = useCurrentUserAvatar();
+  const { isPersonal } = usePersonalWorkspace();
   const saving = updateProfile.isPending || uploadAvatar.isPending;
 
   // Fill the form from the first profile that arrives; a later refetch must
@@ -162,6 +164,7 @@ export default function SettingsProfilePage() {
         profileChanged={profileChanged}
         loading={saving}
         profileSaving={updateProfile.isPending}
+        showJobTitle={!isPersonal}
         fileInputRef={fileInputRef}
         onProfileChange={handleProfileChange}
         onProfileSave={handleProfileSave}
@@ -171,8 +174,12 @@ export default function SettingsProfilePage() {
         }}
         onAvatarUpload={handleAvatarUpload}
       />
-      <hr className="border-border" />
-      <WorkingHoursCard />
+      {!isPersonal && (
+        <>
+          <hr className="border-border" />
+          <WorkingHoursCard />
+        </>
+      )}
     </div>
   );
 }
@@ -187,27 +194,37 @@ function WorkingHoursCard() {
 
   const [hours, setHours] = React.useState<WorkingHours>(DEFAULT_HOURS);
   const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The change that still waits for its save.
+  const unsavedRef = React.useRef<WorkingHours | null>(null);
 
   React.useEffect(() => {
     if (workingHours) setHours(workingHours);
   }, [workingHours]);
 
+  const save = async () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    const next = unsavedRef.current;
+    if (!next) return;
+    unsavedRef.current = null;
+    try {
+      await updateMutation.mutateAsync(next);
+    } catch {
+      toast.error(t('sweep.settings.workingHours.updateFailed'));
+    }
+  };
+  const saveRef = React.useRef(save);
   React.useEffect(() => {
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, []);
+    saveRef.current = save;
+  });
+
+  // Leaving within the half second sends the change instead of dropping it.
+  React.useEffect(() => () => void saveRef.current(), []);
 
   const handleChange = (next: WorkingHours) => {
     setHours(next);
+    unsavedRef.current = next;
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(async () => {
-      try {
-        await updateMutation.mutateAsync(next);
-      } catch {
-        toast.error(t('sweep.settings.workingHours.updateFailed'));
-      }
-    }, 500);
+    debounceRef.current = setTimeout(() => void saveRef.current(), 500);
   };
 
   return (

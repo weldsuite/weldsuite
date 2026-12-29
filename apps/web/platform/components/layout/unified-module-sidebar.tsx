@@ -25,6 +25,7 @@ import { useWeldknowSidebarItems } from '@/app/weldknow/hooks/use-weldknow-sideb
 import { useWeldbooksSidebarItems } from '@/app/weldbooks/hooks/use-weldbooks-sidebar-items';
 import { useWeldhrSidebarItems } from '@/app/weldhr/hooks/use-weldhr-sidebar-items';
 import { useWelddeskSidebarItems } from '@/app/welddesk/hooks/use-welddesk-sidebar-items';
+import { useWeldmeetSidebarItems } from '@/app/weldmeet/components/use-weldmeet-sidebar-items';
 import { useWeldmergeSidebarItems } from '@/app/weldmerge/hooks/use-weldmerge-sidebar-items';
 import { useSettingsSidebarItems } from '@/app/settings/hooks/use-settings-sidebar-items';
 import { isRouteOffered } from '@/lib/edition-routes';
@@ -35,6 +36,7 @@ import { WeldhrEntitySwitcher } from '@/app/weldhr/components/entity-switcher';
 import { WeldPanelProjectSwitcher } from '@/app/weldpanel/components/project-switcher';
 import { WeldPanelSidebarUsage } from '@/app/weldpanel/components/sidebar-usage';
 import { isAnalysisPath } from '@/app/weldpanel/lib/analysis-kinds';
+import { markCallHistory } from '@/app/weldcall/lib/call-sidebar';
 import { useSyncHrLegalEntity } from '@/hooks/use-current-legal-entity';
 
 interface UnifiedModuleSidebarProps {
@@ -133,6 +135,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
   const hrEntity = useSyncHrLegalEntity(moduleKey === 'weldhr');
   const weldhrItems = useWeldhrSidebarItems(moduleKey === 'weldhr');
   const welddeskItems = useWelddeskSidebarItems(moduleKey === 'welddesk');
+  const weldmeetItems = useWeldmeetSidebarItems(moduleKey === 'weldmeet');
   const weldmergeItems = useWeldmergeSidebarItems(moduleKey === 'weldmerge');
   const settingsItems = useSettingsSidebarItems(moduleKey === 'settings');
 
@@ -147,7 +150,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
 
   switch (moduleKey) {
     case 'weldcrm':
-      menuItems = [...staticItems, ...crmItems.menuGroups];
+      menuItems = [...crmItems.adjust(staticItems), ...crmItems.menuGroups];
       break;
     case 'welddata':
       menuItems = [...staticItems, ...welddataItems.menuGroups];
@@ -192,9 +195,17 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
         ? [{ group: '', items: [], customContent: <WeldhrEntitySwitcher />, sticky: true }, ...weldhrItems.adjust(staticItems)]
         : weldhrItems.adjust(staticItems);
       break;
+    case 'weldmeet':
+      // A meeting is under Upcoming or History, not "New meeting".
+      menuItems = weldmeetItems.adjust(staticItems);
+      break;
     case 'weldmerge':
       // Security follows the weldmerge-security flag.
       menuItems = weldmergeItems.adjust(staticItems);
+      break;
+    case 'weldcall':
+      // A call (`/weldcall/{id}`) is opened from History; New call (`/weldcall`) would match it as a child.
+      menuItems = markCallHistory(staticItems, pathname);
       break;
     case 'weldpanel':
       // Project switcher on top: every analytics screen reads the chosen project.

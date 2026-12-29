@@ -59,6 +59,14 @@
         <item quantity="other">%1$d εργασίες</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Σφάλμα</string>
+    <string name="weldflow_item_type_epic">Epic</string>
+    <string name="weldflow_item_type_feature">Δυνατότητα</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">Ιστορία χρήστη</string>
+    <string name="weldflow_item_type_subtask">Υποεργασία</string>
+    <string name="weldflow_item_type_task">Εργασία</string>
     <string name="weldflow_more_account">Λογαριασμός</string>
     <string name="weldflow_more_notifications">Ειδοποιήσεις push</string>
     <string name="weldflow_more_notifications_off">Ενεργοποίηση</string>
@@ -131,6 +139,27 @@
     <string name="weldflow_settings_privacy_policy">Πολιτική απορρήτου</string>
     <string name="weldflow_settings_terms">Όροι χρήσης</string>
     <string name="weldflow_settings_title">Ρυθμίσεις</string>
+    <string name="weldflow_sprint_column_empty">No items in this column</string>
+    <string name="weldflow_sprint_dates">%1$s έως %2$s</string>
+    <string name="weldflow_sprint_day">Ημέρα %1$s από %2$s</string>
+    <string name="weldflow_sprint_everyone">Όλοι</string>
+    <string name="weldflow_sprint_goal">Στόχος: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s of %2$s items</string>
+    <string name="weldflow_sprint_load_error">Couldn\'t load the sprint.</string>
+    <string name="weldflow_sprint_mine">My items</string>
+    <string name="weldflow_sprint_move">Μετακίνηση</string>
+    <string name="weldflow_sprint_move_failed">Could not move the item</string>
+    <string name="weldflow_sprint_move_item">Move %1$s</string>
+    <string name="weldflow_sprint_move_to">Μετακίνηση σε</string>
+    <string name="weldflow_sprint_none">No active sprint</string>
+    <string name="weldflow_sprint_none_description">Start a sprint in WeldSuite on the web and its items show here.</string>
+    <string name="weldflow_sprint_open">Sprint board</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="one">%1$d πόντος</item>
+        <item quantity="other">%1$d πόντοι</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s of %2$s points</string>
+    <string name="weldflow_sprint_title">Sprint</string>
     <string name="weldflow_tabs_home">Αρχική</string>
     <string name="weldflow_tabs_more">Περισσότερα</string>
     <string name="weldflow_tabs_my_tasks">Οι εργασίες μου</string>
@@ -153,6 +182,7 @@
     <string name="weldflow_task_due_date">Ημερομηνία λήξης</string>
     <string name="weldflow_task_edit">Επεξεργασία εργασίας</string>
     <string name="weldflow_task_edit_title">Επεξεργασία εργασίας</string>
+    <string name="weldflow_task_epic">Epic</string>
     <string name="weldflow_task_estimate">Εκτίμηση</string>
     <string name="weldflow_task_estimate_hours">%1$s ώ</string>
     <string name="weldflow_task_estimated_hours">Εκτιμώμενες ώρες</string>
@@ -174,6 +204,7 @@
     <string name="weldflow_task_no_members">Αυτό το έργο δεν έχει ακόμη μέλη.</string>
     <string name="weldflow_task_not_found">Η εργασία δεν βρέθηκε</string>
     <string name="weldflow_task_one_hour">1 ώρα</string>
+    <string name="weldflow_task_points">Πόντοι ιστορίας</string>
     <string name="weldflow_task_priority">Προτεραιότητα</string>
     <string name="weldflow_task_save_submit">Αποθήκευση αλλαγών</string>
     <string name="weldflow_task_start_date">Ημερομηνία έναρξης</string>
@@ -184,6 +215,7 @@
     <string name="weldflow_task_title">Τίτλος</string>
     <string name="weldflow_task_title_placeholder">Τίτλος εργασίας</string>
     <string name="weldflow_task_title_required">Ο τίτλος είναι υποχρεωτικός</string>
+    <string name="weldflow_task_type">Τύπος</string>
     <string name="weldflow_task_unassigned">Μη ανατεθειμένο</string>
     <string name="weldflow_task_update_failed">Η εργασία δεν μπόρεσε να ενημερωθεί</string>
     <string name="weldflow_task_status_backlog">Εκκρεμότητες</string>

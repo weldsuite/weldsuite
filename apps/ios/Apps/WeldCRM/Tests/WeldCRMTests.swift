@@ -261,6 +261,15 @@ final class CRMLogicTests: XCTestCase {
         XCTAssertEqual(CRMLogic.sectionFor(task("t", due: "2026-12-03T12:00:00.000Z"), today: today, calendar: utc), .today)
     }
 
+    func testADueDateIsADayInTheWorkspacesTimeZone() throws {
+        var newYork = Calendar(identifier: .gregorian)
+        newYork.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        // A day sent without a time stays that day west of UTC.
+        XCTAssertEqual(CRMLogic.dueDay("2026-12-03T00:00:00.000Z", calendar: newYork), Day(year: 2026, month: 12, day: 3))
+        XCTAssertEqual(CRMLogic.dueDay("2026-12-03T02:00:00.000Z", calendar: newYork), Day(year: 2026, month: 12, day: 2))
+        XCTAssertEqual(CRMLogic.dueDateString(Day(year: 2026, month: 12, day: 3), calendar: newYork), "2026-12-03T17:00:00.000Z")
+    }
+
     func testDueTodayIsTheOpenTasksUpToToday() {
         let tasks = [
             task("today", due: "2026-12-03"),

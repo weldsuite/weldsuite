@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { TeamSection, type TeamMember } from '@/components/settings';
 import {
-  useTeamMembers,
+  useAllTeamMembers,
   usePendingMembers,
   useRemoveMember,
   useResendInvite,
@@ -14,6 +14,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { MemberDetailPanel } from '@/components/settings/member-detail-panel';
 import { PendingInvitationsSection } from '@/components/settings/pending-invitations-section';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
@@ -49,13 +50,11 @@ export default function TeamSettingsPage() {
   const router = useRouter();
   const { can, isOwner, isLoading: permissionsLoading } = usePermissions();
   const queryClient = useQueryClient();
-  const [currentPage, setCurrentPage] = React.useState(1);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [deletingMemberId, setDeletingMemberId] = React.useState<string | null>(null);
   const searchParams = useSearchParams();
   const initialMemberId = searchParams.get('member');
   const [selectedMemberId, setSelectedMemberId] = React.useState<string | null>(initialMemberId);
-  const pageSize = 20;
 
   // Sync selection when the `?member=` query param changes (e.g. arriving via deep link)
   React.useEffect(() => {
@@ -67,29 +66,32 @@ export default function TeamSettingsPage() {
 
   // Fetch active members for the main table. memberType: 'all' so external
   // guests are listed alongside internal employees (each row gets its own
-  // "Guest" / role badge so they're easy to tell apart).
-  const { data: membersResponse, isLoading: loading } = useTeamMembers(
-    canReadMembers ? { limit: 100, status: 'ACTIVE', memberType: 'all' } : undefined
+  // "Guest" / role badge so they're easy to tell apart). Every page of the
+  // API's list, so search, filters and paging cover the whole team.
+  const {
+    data: members,
+    isLoading: loading,
+    isError: membersFailed,
+    refetch: refetchMembers,
+  } = useAllTeamMembers(
+    { status: 'ACTIVE', memberType: 'all' },
+    { enabled: canReadMembers },
   );
 
   // Fetch pending invitations for the separate section
-  const { data: pendingResponse } = usePendingMembers(canReadMembers && canManageMembers);
+  const {
+    data: pendingResponse,
+    isError: pendingFailed,
+    refetch: refetchPending,
+  } = usePendingMembers(canReadMembers && canManageMembers);
 
   const removeMember = useRemoveMember();
   const resendInvite = useResendInvite();
 
   const allMembers = React.useMemo(
-    () => (membersResponse?.data ?? []).map(toTeamMember),
-    [membersResponse],
+    () => (members ?? []).map(toTeamMember),
+    [members],
   );
-
-  // Client-side pagination (core-api uses cursor pagination, TeamSection expects pages)
-  const totalCount = membersResponse?.pagination?.totalCount ?? 0;
-  const totalPages = Math.ceil(allMembers.length / pageSize) || 1;
-  const paginatedUsers = React.useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return allMembers.slice(start, start + pageSize);
-  }, [allMembers, currentPage, pageSize]);
 
   const deletingMember = deletingMemberId ? allMembers.find((u) => u.id === deletingMemberId) : null;
   const selectedMember = selectedMemberId ? allMembers.find((u) => u.id === selectedMemberId) ?? null : null;
@@ -148,23 +150,34 @@ export default function TeamSettingsPage() {
     );
   }
 
+  if (membersFailed && !members) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-semibold tracking-tight">{st('sweep.settings.team.title')}</h1>
+        <ErrorState onRetry={() => void refetchMembers()} />
+      </div>
+    );
+  }
+
   return (
     <>
       <TeamSection
-        users={paginatedUsers}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalCount={totalCount}
-        pageSize={pageSize}
+        users={allMembers}
         searchQuery={searchQuery}
         canManageMembers={canManageMembers}
         currentUserId={userId}
         onSearchChange={setSearchQuery}
-        onPageChange={setCurrentPage}
         onViewMember={handleViewMember}
         onDeleteMember={setDeletingMemberId}
         onMemberInvited={refreshMembers}
       />
+
+      {canManageMembers && pendingFailed && !pendingResponse && (
+        <div className="mt-8 space-y-4">
+          <h2 className="text-lg font-semibold tracking-tight">{ts.pendingInvitations}</h2>
+          <ErrorState onRetry={() => void refetchPending()} />
+        </div>
+      )}
 
       {canManageMembers && (
         <PendingInvitationsSection

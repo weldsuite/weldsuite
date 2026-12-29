@@ -3,13 +3,13 @@ title: Phone numbers
 description: Get a phone number for your workspace, register it with the carrier, take calls on it, choose the default number and remove numbers you no longer need.
 ---
 
-Your workspace calls from its own phone numbers, and customers call you on them. You find, register and pay for them in **Settings** → **Phone Numbers**. {% .lead %}
+Your workspace calls from its own phone numbers, and customers call you on them. You find, register and pay for them in **Settings** → **Phone numbers**. {% .lead %}
 
 ---
 
 ## Open your phone numbers
 
-Open **Settings** and click **Phone Numbers** under **Workspace**. You can also click **Phone Settings** on the WeldCall **History** page.
+Open **Settings** and click **Phone numbers** under **Workspace**. You can also click **Phone Settings** on the WeldCall **History** page.
 
 | Column | What it shows |
 | --- | --- |
@@ -19,7 +19,7 @@ Open **Settings** and click **Phone Numbers** under **Workspace**. You can also 
 | **Monthly** | What the number costs each month |
 | **Emergency calls** | Whether the number is registered for calls to emergency services |
 
-To buy numbers you need access to Phone Numbers. If you don't have it, ask a workspace admin.
+To buy numbers you need access to Phone numbers. If you don't have it, ask a workspace admin.
 
 ---
 
@@ -68,7 +68,7 @@ Open the menu at the end of a number's row:
 | Action | What it does |
 | --- | --- |
 | **Set Default** | Makes this the number the dialer picks first. |
-| **Settings** | Changes the **Display Name**, a name that makes the number easy to recognise, such as "Support". |
+| **Settings** | Changes the **Display Name**, a name that makes the number easy to recognise, such as "Support", and picks the member the number is **Assigned to**. |
 | **Register for emergency calls** | Registers the number for calls to emergency services, where the number supports it. |
 | **Delete** | Removes the number. See below. |
 
@@ -78,7 +78,20 @@ Open the menu at the end of a number's row:
 
 Once a number is **Active**, people can call it. You decide what happens in WeldDesk: go to **Settings** → **Apps** → **WeldDesk** → **Phone** and edit the number's route. It can ring your agents in their browser, play a keypad menu, take a voicemail or forward the call to another number. Greetings and menu prompts are recordings you make in your browser or upload. See [Phone channel](/welddesk/phone-channel).
 
-A number without a WeldDesk route rings the member it's assigned to, then takes a voicemail; the number's **Settings** say so as well. A number without a route that isn't assigned to anyone hangs up.
+### Assign a number to a member
+
+A number can also belong to one person, without a WeldDesk route:
+
+1. Go to **Settings** → **Phone numbers**.
+2. Open the menu at the end of the number's row and choose **Settings**.
+3. Under **Assigned to**, pick a member. **Clear** assigns the number to nobody.
+4. Click **Save**.
+
+{% figure src="/images/help/weldcall-assign-number.png" alt="The Edit Phone Number dialog of the Support line number, with its display name and Sophie Janssens picked under Assigned to" caption="The member under Assigned to is rung when someone calls the number." /%}
+
+A call to the number then rings that member in their browser for 25 seconds, and goes to voicemail when they don't answer. It rings them even when **Take calls** is off, because the number is theirs. To answer, the member needs access to WeldDesk and permission to reply to conversations. If the number has a WeldDesk route, the route decides instead. A number without a route that isn't assigned to anyone hangs up.
+
+You need permission to manage phone numbers to assign one.
 
 A call costs a flat 3 credits a minute of talk time once a member answers, from your workspace's balance. A call nobody answers, or that ends in voicemail, costs nothing. A forwarded call is charged at the rate of the country it's forwarded to.
 

@@ -274,10 +274,16 @@
     },
     "kicker": "Përdorimi",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "email-e fushatash",
       "emails": "email-e",
       "form_responses": "përgjigje formularësh",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "kërkesa për nënshkrim",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "ekzekutime të rrjedhave të punës"
     },
     "near": {

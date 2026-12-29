@@ -19,6 +19,10 @@ use sea_orm::{ConnectionTrait, DbBackend, DbErr, Statement};
 use serde_json::{Map, Value};
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{OrmConn, PgPool, orm};
+use weldsuite_kit::validation::js_date_iso;
+
+/// The timestamps only the server writes: a body never sets them.
+const SERVER_DATES: &[&str] = &["createdAt", "updatedAt", "deletedAt"];
 
 /// How Drizzle maps a property's value onto its column.
 #[allow(dead_code)] // every Drizzle kind the generator writes
@@ -28,8 +32,7 @@ pub(crate) enum Kind {
     Number,
     Bool,
     Json,
-    /// `timestamp` / `date` in `date` mode: Drizzle calls `value.toISOString()`,
-    /// so anything but a `Date` (or null) makes the statement throw.
+    /// `timestamp` / `date` in `date` mode: an ISO date string or null.
     Date,
     /// `timestamp` / `date` in `string` mode.
     DateString,
@@ -69,8 +72,8 @@ pub(crate) struct Table {
 /// Why a write could not run.
 #[derive(Debug)]
 pub(crate) enum WriteError {
-    /// A `date`-mode timestamp got a value that is not a `Date`: Drizzle's
-    /// `toISOString` throws before the statement runs (the route's 500).
+    /// A timestamp got a value that is not a date, or one only the server
+    /// writes ([`SERVER_DATES`]): the statement does not run.
     NotADate(&'static str),
     Database(DbErr),
 }
@@ -92,7 +95,7 @@ impl From<sqlx::Error> for WriteError {
 impl std::fmt::Display for WriteError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::NotADate(prop) => write!(f, "value.toISOString is not a function ({prop})"),
+            Self::NotADate(prop) => write!(f, "not a date the body may set ({prop})"),
             Self::Database(error) => error.fmt(f),
         }
     }
@@ -132,16 +135,42 @@ impl Table {
         }
     }
 
-    /// The `date`-mode timestamps in `values` that came from the body: a
-    /// string there makes Drizzle throw.
-    fn check_dates(&self, values: &Map<String, Value>, trusted: &[&str]) -> Result<(), WriteError> {
+    /// The date columns of a body with a text that is not a date.
+    pub(crate) fn bad_dates<'a>(
+        &'a self,
+        body: &'a Map<String, Value>,
+    ) -> impl Iterator<Item = &'static str> + 'a {
+        self.columns
+            .iter()
+            .filter(|column| column.kind == Kind::Date)
+            .map(|column| column.prop)
+            .filter(|prop| match body.get(*prop) {
+                Some(Value::String(text)) => js_date_iso(text).is_none(),
+                Some(Value::Null) | None => false,
+                Some(_) => true,
+            })
+    }
+
+    /// The timestamps in `values` that came from the body, as UTC: a value
+    /// that is not a date, or a [`SERVER_DATES`] column, stops the write.
+    fn read_dates(
+        &self,
+        values: &mut Map<String, Value>,
+        trusted: &[&str],
+    ) -> Result<(), WriteError> {
         for column in self.columns {
-            if column.kind == Kind::Date
-                && !trusted.contains(&column.prop)
-                && values.get(column.name).is_some_and(|v| !v.is_null())
-            {
-                return Err(WriteError::NotADate(column.prop));
+            if column.kind != Kind::Date || trusted.contains(&column.prop) {
+                continue;
             }
+            let Some(value) = values.get_mut(column.name).filter(|v| !v.is_null()) else {
+                continue;
+            };
+            let date = value
+                .as_str()
+                .filter(|_| !SERVER_DATES.contains(&column.prop))
+                .and_then(js_date_iso)
+                .ok_or(WriteError::NotADate(column.prop))?;
+            *value = Value::String(date);
         }
         Ok(())
     }
@@ -162,10 +191,10 @@ impl Table {
     pub(crate) async fn insert_on<C: ConnectionTrait>(
         &self,
         db: &C,
-        values: Map<String, Value>,
+        mut values: Map<String, Value>,
         trusted: &[&str],
     ) -> Result<Value, WriteError> {
-        self.check_dates(&values, trusted)?;
+        self.read_dates(&mut values, trusted)?;
         let row = self.entity.insert(db, values).await?;
         Ok(self.drizzle(row))
     }
@@ -178,11 +207,11 @@ impl Table {
         &self,
         db: &PgPool,
         id: &str,
-        values: Map<String, Value>,
+        mut values: Map<String, Value>,
         live_only: bool,
         trusted: &[&str],
     ) -> Result<Option<Value>, WriteError> {
-        self.check_dates(&values, trusted)?;
+        self.read_dates(&mut values, trusted)?;
         if !values.contains_key("id") {
             return self.write(&orm(db), id, values, live_only).await;
         }
@@ -195,6 +224,19 @@ impl Table {
             })
         })
         .await
+    }
+
+    /// [`Table::patch`] on a SeaORM connection (`OrmConn` in a transaction).
+    pub(crate) async fn patch_on<C: ConnectionTrait>(
+        &self,
+        db: &C,
+        id: &str,
+        mut values: Map<String, Value>,
+        live_only: bool,
+        trusted: &[&str],
+    ) -> Result<Option<Value>, WriteError> {
+        self.read_dates(&mut values, trusted)?;
+        self.write(db, id, values, live_only).await
     }
 
     /// The patch's statements: the rename when `values` sets `id`, then the
@@ -314,6 +356,30 @@ mod tests {
         for table in crate::tables::ALL {
             assert_eq!(table.entity_drift(), (vec![], vec![]), "{}", table.name);
         }
+    }
+
+    #[test]
+    fn a_body_date_is_read_as_utc_and_a_server_date_is_refused() {
+        let orders = crate::tables::PURCHASE_ORDERS;
+        let read = |column: &str, value: serde_json::Value| {
+            let mut values = serde_json::Map::from_iter([(column.to_owned(), value)]);
+            orders
+                .read_dates(&mut values, &[])
+                .map(|()| values[column].clone())
+                .map_err(|error| error.to_string())
+        };
+        assert_eq!(
+            read("expected_date", json!("2027-01-15")),
+            Ok(json!("2027-01-15T00:00:00.000Z"))
+        );
+        assert_eq!(
+            read("expected_date", json!("2027-01-15T01:00:00+01:00")),
+            Ok(json!("2027-01-15T00:00:00.000Z"))
+        );
+        assert_eq!(read("expected_date", json!(null)), Ok(json!(null)));
+        assert!(read("expected_date", json!("soon")).is_err());
+        assert!(read("expected_date", json!(5)).is_err());
+        assert!(read("deleted_at", json!("2027-01-15")).is_err());
     }
 
     #[test]

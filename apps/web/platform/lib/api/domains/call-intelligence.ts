@@ -123,17 +123,6 @@ export interface CallFilters {
   provider?: VoipProvider;
 }
 
-export interface CallStats {
-  totalCalls: number;
-  completedCalls: number;
-  totalDuration: number;
-  avgDuration: number;
-  inboundCalls: number;
-  outboundCalls: number;
-  recordedCalls: number;
-  totalCreditsConsumed: number;
-}
-
 interface PaginationMeta {
   page: number;
   pageSize: number;

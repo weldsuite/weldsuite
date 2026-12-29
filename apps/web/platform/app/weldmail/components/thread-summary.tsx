@@ -36,6 +36,21 @@ export function summarisedConversation(messages: readonly SummarisedMessage[]) {
 }
 
 /**
+ * The parts of a summary: its opening sentence(s), and the points under it,
+ * which the server asks for as lines that start with "- ". A summary kept from
+ * before it did, or a model that ignores it, is all opening.
+ */
+export function summaryParts(text: string) {
+  const lead: string[] = [];
+  const points: string[] = [];
+  for (const line of text.split('\n').map((l) => l.trim())) {
+    if (/^[-*•]\s/.test(line)) points.push(line.slice(1).trim());
+    else if (line) lead.push(line);
+  }
+  return { lead: lead.join('\n'), points };
+}
+
+/**
  * The AI summary above a long conversation, made when somebody first opens it.
  * Shows nothing for a short one, where the mailbox switched it off
  * (Settings → Apps → WeldMail → AI Settings), and when it could not be made:
@@ -70,47 +85,70 @@ export function ThreadSummary({
     });
   const text = summary.data?.summary;
   const busy = !text || regenerate.isPending;
+  const { lead, points } = summaryParts(text ?? '');
 
   return (
     <Collapsible defaultOpen asChild>
       <section
         aria-label={t.mail.ai.threadSummaryTitle}
-        className="flex-shrink-0 border-b border-border bg-muted/30 px-3 py-2 md:px-4"
+        className="group/summary mx-3 my-3 flex-shrink-0 rounded-lg border border-border bg-muted/30 md:mx-4"
       >
-        <div className="flex items-center gap-2">
-          <CollapsibleTrigger className="group flex items-center gap-1.5 rounded-sm text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-ring">
-            <Sparkles className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-            {t.mail.ai.threadSummaryTitle}
+        <div className="flex h-9 items-center gap-2 pl-3 pr-1.5">
+          <CollapsibleTrigger className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-sm text-left text-[13px] focus-visible:outline-2 focus-visible:outline-ring">
+            <Sparkles className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="shrink-0 font-medium">{t.mail.ai.threadSummaryTitle}</span>
             <ChevronDown
-              className="h-3.5 w-3.5 text-muted-foreground group-data-[state=closed]:-rotate-90"
+              className="size-3.5 shrink-0 text-muted-foreground group-data-[state=closed]/summary:-rotate-90"
               aria-hidden="true"
             />
+            {/* Folded away, the row still says what the conversation is about. */}
+            <span
+              className="hidden truncate text-muted-foreground group-data-[state=closed]/summary:block"
+              aria-hidden="true"
+            >
+              {lead || points[0]}
+            </span>
           </CollapsibleTrigger>
-          <AiMetaBadge ai={summary.data?.ai} hideIcon />
-          <div className="ml-auto">
-            <HeaderIconButton label={t.mail.ai.threadSummaryAgain} onClick={again} disabled={busy}>
-              <RefreshCw className={cn(regenerate.isPending && 'motion-safe:animate-spin')} />
-            </HeaderIconButton>
-          </div>
+          <AiMetaBadge
+            ai={summary.data?.ai}
+            hideIcon
+            quiet
+            className="shrink-0 group-data-[state=closed]/summary:hidden"
+          />
+          <HeaderIconButton
+            label={t.mail.ai.threadSummaryAgain}
+            onClick={again}
+            disabled={busy}
+            className="shrink-0 [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            <RefreshCw className={cn(regenerate.isPending && 'motion-safe:animate-spin')} />
+          </HeaderIconButton>
         </div>
         {/* Spoken only for a summary somebody asked for. */}
         <output className="sr-only">
           {regenerate.isPending ? t.mail.ai.threadSummaryBusy : ''}
         </output>
-        <CollapsibleContent aria-busy={busy}>
+        <CollapsibleContent aria-busy={busy} className="px-3 pb-3">
           {text ? (
-            <p
+            <div
               className={cn(
-                'max-h-40 max-w-[80ch] overflow-y-auto whitespace-pre-line pb-1 text-[13px] leading-5 text-foreground',
+                'max-h-60 space-y-1.5 overflow-y-auto text-[13px] leading-5 wrap-anywhere',
                 regenerate.isPending && 'opacity-60',
               )}
             >
-              {text}
-            </p>
+              {lead && <p className="max-w-[80ch] whitespace-pre-line text-pretty text-foreground">{lead}</p>}
+              {points.length > 0 && (
+                <ul className="max-w-[80ch] list-disc space-y-0.5 pl-5 text-muted-foreground marker:text-muted-foreground/60">
+                  {points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           ) : (
             <div className="space-y-2 py-1" aria-hidden="true">
-              <Skeleton className="h-3 w-full max-w-[80ch]" />
-              <Skeleton className="h-3 w-2/3 max-w-[50ch]" />
+              <Skeleton className="h-3 w-full max-w-[60ch]" />
+              <Skeleton className="h-3 w-2/3 max-w-[40ch]" />
             </div>
           )}
         </CollapsibleContent>

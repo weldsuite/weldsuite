@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => m.navigate }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => m.navigate }));
 vi.mock('sonner', () => ({ toast: m.toast }));
 vi.mock('@weldsuite/permissions/react', () => ({
   useCan: (key: string) => (key === 'entities:create' ? m.permissions.create : m.permissions.update),
@@ -176,13 +176,16 @@ describe('AccountingEntitiesTab', () => {
 
     it('switches the scheme off', async () => {
       m.jurisdictions = [jurisdiction];
-      m.get.mockResolvedValue({ data: [row({ jurisdictionSettings: { kor: { enabled: true } } })] });
+      m.get.mockResolvedValue({ data: [row({ jurisdictionSettings: { kor: { enabled: true, startDate: '2026-01-01' } } })] });
       renderTab();
       const toggle = await screen.findByRole('switch', { name: te.colKor });
       expect(toggle).toBeChecked();
       fireEvent.click(toggle);
       await waitFor(() => expect(m.toast.success).toHaveBeenCalledWith(te.korToggleOff));
-      expect(m.patch.mock.calls[0][1]).toEqual({ jurisdictionSettings: { kor: { enabled: false } } });
+      // The period it was on for stays: only the end date is set.
+      expect(m.patch.mock.calls[0][1]).toEqual({
+        jurisdictionSettings: { kor: { enabled: true, startDate: '2026-01-01', endDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) } },
+      });
     });
 
     it('reports a failed update', async () => {

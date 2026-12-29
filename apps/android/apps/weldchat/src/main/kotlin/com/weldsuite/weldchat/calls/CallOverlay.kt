@@ -1,6 +1,7 @@
 package com.weldsuite.weldchat.calls
 
 import android.os.Build
+import android.os.PowerManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -90,6 +91,7 @@ import com.weldsuite.weldchat.ui.AvatarShape
 import com.weldsuite.weldchat.ui.ChatAvatar
 import io.livekit.android.room.track.VideoTrack
 import kotlinx.coroutines.delay
+import org.weldsuite.call.AudioRoute
 import org.weldsuite.call.CallRoom
 import org.weldsuite.call.CallVideoView
 import org.weldsuite.ui.DropdownMenuItem
@@ -210,6 +212,8 @@ fun CallOverlay(manager: CallManager, onOpenChat: (channelId: String, isDirect: 
         }
         onDispose { }
     }
+    val route by manager.audioRoute.collectAsStateWithLifecycle()
+    CallScreenPower(inCall = state.session != null, atTheEar = state.showsCallScreen && !state.cameraOn && route == AudioRoute.EARPIECE)
     // White system bar icons over the call's dark screen, and the status bar's over the band.
     LightSystemBars(statusBar = state.showsCallScreen || state.showsBand, navigationBar = state.showsCallScreen)
 
@@ -243,6 +247,30 @@ fun CallOverlay(manager: CallManager, onOpenChat: (channelId: String, isDirect: 
             shown.screen == OverlayScreen.BAND && call != null -> MinimizedBar(manager, state, call)
             else -> Unit
         }
+    }
+}
+
+/**
+ * The screen stays on for as long as a call lasts: the phone's own timeout
+ * would turn it black and lock the phone in the middle of it. Held to the
+ * ear ([atTheEar]) the proximity sensor turns it off, as in a phone call.
+ */
+@Composable
+private fun CallScreenPower(inCall: Boolean, atTheEar: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, inCall) {
+        view.keepScreenOn = inCall
+        onDispose { view.keepScreenOn = false }
+    }
+    DisposableEffect(view, atTheEar) {
+        val power = view.context.getSystemService(PowerManager::class.java)
+        val lock = if (atTheEar && power?.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK) == true) {
+            power.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "weldchat:call-ear")
+        } else {
+            null
+        }
+        lock?.acquire(EAR_LOCK_MS)
+        onDispose { if (lock?.isHeld == true) lock.release() }
     }
 }
 
@@ -774,6 +802,9 @@ private const val FADE_MS = 250
 
 /** The full-screen call covers the app this long after it starts to fade in. */
 private const val COVER_MS = 300L
+
+/** A wake lock needs an end, should a release ever be missed: longer than any call at the ear. */
+private const val EAR_LOCK_MS = 4 * 60 * 60 * 1000L
 
 private const val TOGGLE_MS = 180
 private const val PRESS_MS = 120

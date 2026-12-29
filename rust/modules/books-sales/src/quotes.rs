@@ -715,16 +715,16 @@ async fn list_quotes(caller: &Caller) -> Reply {
         condition = condition.add(any);
     }
     if let Some(term) = q.present("search") {
-        let like = format!("%{term}%");
+        let like = weldsuite_kit::contains_pattern(term);
         let named = Query::select()
             .column(parties::Column::Id)
             .from(parties::Entity)
-            .and_where(parties::Column::DisplayName.like(like.clone()))
+            .and_where(parties::Column::DisplayName.ilike(like.clone()))
             .to_owned();
         condition = condition.add(
             Condition::any()
-                .add(crm_quotes::Column::QuoteNumber.like(like.clone()))
-                .add(crm_quotes::Column::Name.like(like))
+                .add(crm_quotes::Column::QuoteNumber.ilike(like.clone()))
+                .add(crm_quotes::Column::Name.ilike(like))
                 .add(crm_quotes::Column::CustomerId.in_subquery(named)),
         );
     }
@@ -830,6 +830,10 @@ pub(crate) struct FromQuote {
     pub entity_id: Option<String>,
     pub percentage: Option<f64>,
     pub lines: Option<Vec<Value>>,
+    /// The contact to invoice when the quote itself leads to none (`from-deal`).
+    pub fallback_contact_id: Option<String>,
+    /// The deal the invoice is for, when it is made from one; else the quote's own.
+    pub opportunity_id: Option<String>,
 }
 
 pub(crate) fn read_from_quote(body: &Value) -> Result<FromQuote, Refusal> {
@@ -860,6 +864,7 @@ pub(crate) fn read_from_quote(body: &Value) -> Result<FromQuote, Refusal> {
         entity_id,
         percentage,
         lines,
+        ..FromQuote::default()
     })
 }
 
@@ -916,8 +921,70 @@ pub(crate) async fn from_quote(
     reply(result, "Failed to create invoice from quote")
 }
 
+/// How much of a quote is invoiced already, in percent of its subtotal
+/// (credit notes and cancelled invoices aside).
+pub(crate) async fn invoiced_percentage(db: &PgPool, quote: &Value) -> Result<f64, DbErr> {
+    let id = owned(quote, "id").unwrap_or_default();
+    let subtotal = parse_cents(&decimal(quote.get("subtotal"), "0")).unwrap_or(0);
+    let made = invoices_of(db, std::slice::from_ref(&id)).await?;
+    let invoiced: i64 = made.get(&id).map_or(0, |list| {
+        list.iter()
+            .filter(|i| i["type"] != "credit_note" && i["status"] != "cancelled")
+            .filter_map(|i| parse_cents(&decimal(i.get("subtotal"), "0")))
+            .sum()
+    });
+    #[allow(clippy::cast_precision_loss)]
+    let percentage = if subtotal > 0 {
+        invoiced as f64 * 100.0 / subtotal as f64
+    } else {
+        0.0
+    };
+    Ok(percentage)
+}
+
+/// A free-form CRM line (the public API stores what it is given) under the
+/// names [`price_line`] reads: the usual names of each field are tried, as the
+/// customer's view of a quote does.
+pub(crate) fn named_line(raw: &Value) -> Value {
+    let Some(fields) = raw.as_object() else {
+        return raw.clone();
+    };
+    let first = |keys: &[&str]| {
+        keys.iter()
+            .filter_map(|key| fields.get(*key))
+            .find(|v| !v.is_null() && v.as_str() != Some(""))
+            .cloned()
+    };
+    let mut line = fields.clone();
+    for (key, names) in [
+        (
+            "description",
+            &["description", "name", "productName", "title"][..],
+        ),
+        ("quantity", &["quantity", "qty"]),
+        ("unitPrice", &["unitPrice", "price", "unit_price"]),
+        ("discountPercent", &["discountPercent", "discount"]),
+        ("taxRate", &["taxRate", "vatRate", "tax_rate"]),
+        ("productId", &["productId", "product_id"]),
+    ] {
+        match first(names) {
+            Some(value) => line.insert(key.to_owned(), value),
+            None => line.remove(key),
+        };
+    }
+    // Only a total: one of it.
+    if !line.contains_key("unitPrice")
+        && let Some(total) = first(&["lineTotal", "total", "amount"])
+    {
+        line.insert("unitPrice".into(), total);
+        line.insert("quantity".into(), json!(1));
+        line.remove("discountPercent");
+    }
+    Value::Object(line)
+}
+
 /// Days from `paymentTerms` text such as `net30` or `14 days`, else 14.
-fn terms_days(terms: Option<&str>) -> i64 {
+pub(crate) fn terms_days(terms: Option<&str>) -> i64 {
     terms
         .map(|t| t.chars().filter(char::is_ascii_digit).collect::<String>())
         .and_then(|d| d.parse::<i64>().ok())
@@ -950,27 +1017,15 @@ pub(crate) async fn invoice_from_quote(
         )
         .into());
     };
-    let Some(party_id) = quote_party_id(db, &quote).await? else {
+    let Some(party_id) = quote_party_id(db, &quote)
+        .await?
+        .or(body.fallback_contact_id)
+    else {
         return Err(Refusal::bad_request("The quote has no WeldBooks contact to invoice").into());
     };
     let party = find_party_terms(db, &party_id).await?;
     let percentage = body.percentage.unwrap_or(100.0);
-    let quote_subtotal = parse_cents(&decimal(quote.get("subtotal"), "0")).unwrap_or(0);
-
-    // How much of the quote is invoiced already (subtotals, credit notes and cancelled ones aside).
-    let made = invoices_of(db, &[quote_id.to_owned()]).await?;
-    let invoiced: i64 = made.get(quote_id).map_or(0, |list| {
-        list.iter()
-            .filter(|i| i["type"] != "credit_note" && i["status"] != "cancelled")
-            .filter_map(|i| parse_cents(&decimal(i.get("subtotal"), "0")))
-            .sum()
-    });
-    #[allow(clippy::cast_precision_loss)]
-    let invoiced_percentage = if quote_subtotal > 0 {
-        invoiced as f64 * 100.0 / quote_subtotal as f64
-    } else {
-        0.0
-    };
+    let invoiced_percentage = invoiced_percentage(db, &quote).await?;
     if body.lines.is_none() && invoiced_percentage + percentage > 100.01 {
         return Err(Refusal::conflict(format!(
             "{invoiced_percentage:.0}% of this quote is invoiced already; at most {:.0}% is left",
@@ -983,7 +1038,7 @@ pub(crate) async fn invoice_from_quote(
         None => quote
             .get("lineItems")
             .and_then(Value::as_array)
-            .cloned()
+            .map(|lines| lines.iter().map(named_line).collect())
             .unwrap_or_default(),
     };
     if source.is_empty() {
@@ -1021,6 +1076,10 @@ pub(crate) async fn invoice_from_quote(
             format!("Quote {number}")
         }),
         items: Some(items),
+        opportunity_id: body
+            .opportunity_id
+            .or_else(|| owned(&quote, "opportunityId"))
+            .filter(|id| !id.is_empty()),
         ..InvoiceInput::default()
     };
     let mut invoice =

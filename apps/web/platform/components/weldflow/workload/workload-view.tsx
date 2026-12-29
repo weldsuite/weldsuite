@@ -14,6 +14,8 @@ import {
 import { Check, ChevronDown, ChevronRight, MinusIcon, PlusIcon, AlertCircle, Search, CalendarIcon, SquarePen, Trash2, UserX } from 'lucide-react';
 import { useState, useRef, useEffect, useMemo, useCallback, memo, type ReactNode } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import {
   Popover,
@@ -41,6 +43,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
+import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { dailyLoad, loadCategory, spreadTaskLoad } from './workload-math';
@@ -82,8 +85,15 @@ const TASK_COLORS = [
 /** Assignee id of the synthetic "Unassigned" bucket; never a real user id. */
 const UNASSIGNED_ID = '__unassigned__';
 
+/** A project role as the Members page writes it: "Owner", "Member"; a custom one with a capital. */
+function memberRoleLabel(role: string | null | undefined, labels: Record<string, { label: string } | string>, fallback: string): string {
+  if (!role) return fallback;
+  const known = labels[role.toLowerCase()];
+  return typeof known === 'object' ? known.label : role.charAt(0).toUpperCase() + role.slice(1);
+}
+
 // Transform API data to internal format
-function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: string): { members: TeamMember[], tasks: Task[] } {
+function transformApiData(data: Projects.WorkloadOverview | null, roleLabel: (role: string | null | undefined) => string, taskDates: TaskDates): { members: TeamMember[], tasks: Task[] } {
   if (!data?.teamMembers) {
     return { members: [], tasks: [] };
   }
@@ -92,7 +102,7 @@ function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: s
     id: member.userId,
     name: member.name,
     image: member.avatar,
-    role: member.role || defaultRole,
+    role: roleLabel(member.role),
     hoursPerDay: member.capacity ? member.capacity / 5 : 8, // Convert weekly capacity to daily (assuming 5-day week)
   }));
 
@@ -103,7 +113,7 @@ function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: s
     if (member.tasks) {
       member.tasks.forEach(task => {
         // Hours are spread over working days, uncapped; undated tasks carry no load.
-        const load = spreadTaskLoad(task);
+        const load = spreadTaskLoad(task, taskDates);
 
         tasks.push({
           id: task.id,
@@ -126,7 +136,7 @@ function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: s
       number: task.number ?? null,
       name: task.title,
       assigneeId: UNASSIGNED_ID,
-      ...spreadTaskLoad(task),
+      ...spreadTaskLoad(task, taskDates),
       color: TASK_COLORS[colorIndex % TASK_COLORS.length],
       projectName: task.projectName,
     });
@@ -706,8 +716,8 @@ const milestoneStatusColors: Record<string, string> = {
   postponed: 'bg-orange-100 text-orange-900',
 };
 
-function mapMilestoneToMarker(milestone: GanttMilestone, untitledLabel: string): GanttMarkerType {
-  const dueDate = milestone.dueDate ? new Date(milestone.dueDate) : new Date();
+function mapMilestoneToMarker(milestone: GanttMilestone, untitledLabel: string, taskDates: TaskDates): GanttMarkerType {
+  const dueDate = taskDates.read(milestone.dueDate) ?? taskDates.now();
   const statusClass = (milestone.status && milestoneStatusColors[milestone.status]) || milestoneStatusColors.planned;
   return {
     id: milestone.id,
@@ -728,14 +738,16 @@ export interface WorkloadViewProps {
 
 export function WorkloadView({ initialData, error, projectId, leading }: Readonly<WorkloadViewProps>) {
   const st = useTranslations();
+  const { t } = useI18n();
   const { dateFnsLocale, formatMedium } = useDateLocale();
+  const taskDates = useTaskDates();
   const { canWrite } = useProjectPermissions();
   // Milestones only exist on the project-scoped page, and viewers can read them but not change them.
   const canEditMilestones = !!projectId && canWrite;
   // Transform API data to internal format
   const { members: teamMembers, tasks } = useMemo(
-    () => transformApiData(initialData, st('sweep.weldflow.workloadView.defaultRole')),
-    [initialData, st]
+    () => transformApiData(initialData, (role) => memberRoleLabel(role, t.projects.memberDetails.roles, st('sweep.weldflow.workloadView.defaultRole')), taskDates),
+    [initialData, st, t, taskDates]
   );
   const [viewMode, setViewMode] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly'>('monthly');
   const [zoom, setZoom] = useState(100);
@@ -768,12 +780,12 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
     try {
       const result = await ganttApi.getMilestones(projectId);
       if (result.success && result.data) {
-        setMarkers(result.data.map((m) => mapMilestoneToMarker(m, st('sweep.weldflow.workloadView.untitledMilestone'))));
+        setMarkers(result.data.map((m) => mapMilestoneToMarker(m, st('sweep.weldflow.workloadView.untitledMilestone'), taskDates)));
       }
     } catch (err) {
       console.error('Failed to load milestones:', err);
     }
-  }, [projectId, st]);
+  }, [projectId, st, taskDates]);
 
   useEffect(() => {
     loadMilestones();
@@ -793,17 +805,17 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
 
     const result = await ganttApi.createMilestone(projectId, {
       name: st('sweep.weldflow.workloadView.newMilestone'),
-      dueDate: date.toISOString(),
+      dueDate: taskDates.write(date),
     });
     if (result.success && result.data) {
       const created = result.data;
-      setMarkers((prev) => prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(created, st('sweep.weldflow.workloadView.untitledMilestone')) : m)));
+      setMarkers((prev) => prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(created, st('sweep.weldflow.workloadView.untitledMilestone'), taskDates) : m)));
       toast.success(st('sweep.weldflow.workloadView.milestoneCreated'));
     } else {
       setMarkers((prev) => prev.filter((m) => m.id !== tempId));
       toast.error(st('sweep.weldflow.workloadView.milestoneCreateFailed'));
     }
-  }, [projectId, canWrite, st]);
+  }, [projectId, canWrite, st, taskDates]);
 
   const handleRemoveMarker = useCallback(async (id: string) => {
     if (!projectId || !canWrite) return;
@@ -858,14 +870,14 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
     setMarkers((prev) => prev.map((m) => m.id === markerId ? { ...m, date: newDate } : m));
     setSelectedMarker((prev) => prev?.id === markerId ? { ...prev, date: newDate } : prev);
 
-    const result = await ganttApi.updateMilestone(projectId, markerId, { dueDate: newDate.toISOString() });
+    const result = await ganttApi.updateMilestone(projectId, markerId, { dueDate: taskDates.write(newDate) });
     if (result.success) {
       toast.success(st('sweep.weldflow.workloadView.milestoneDateUpdated'));
     } else {
       toast.error(st('sweep.weldflow.workloadView.milestoneDateUpdateFailed'));
       loadMilestones();
     }
-  }, [projectId, canWrite, loadMilestones, st]);
+  }, [projectId, canWrite, loadMilestones, st, taskDates]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
@@ -1029,6 +1041,7 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomOut}
             className="h-7 w-7"
             onClick={() => setZoom((z) => Math.max(50, z - 25))}
             disabled={zoom <= 50}
@@ -1039,6 +1052,7 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomIn}
             className="h-7 w-7"
             onClick={() => setZoom((z) => Math.min(200, z + 25))}
             disabled={zoom >= 200}
@@ -1060,6 +1074,7 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
                   "h-8 w-8 p-0 flex-shrink-0 shadow-none transition-opacity duration-200",
                   searchOpen && "opacity-0 pointer-events-none absolute"
                 )}
+                aria-label={st('sweep.weldflow.workloadView.searchMembersPlaceholder')}
                 onClick={() => setSearchOpen(true)}
               >
                 <Search className="h-4 w-4" />

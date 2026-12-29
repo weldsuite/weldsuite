@@ -11,7 +11,8 @@ use std::{
 
 use crate::{
     protocol::{
-        GatherRequest, JoinRequest, JoinResponse, LeftReason, PlayRequest, RoomInfo, WorkerIdentity,
+        ConverseRequest, GatherRequest, JoinRequest, JoinResponse, LeftReason, PlayRequest,
+        RoomInfo, WorkerIdentity,
     },
     session::{self, Command, Deps, SessionHandle},
 };
@@ -112,6 +113,14 @@ impl Manager {
 
     pub(crate) fn gather(&self, room: &str, request: GatherRequest) -> Result<(), ManagerError> {
         self.command(room, Command::Gather(request))
+    }
+
+    pub(crate) fn converse(
+        &self,
+        room: &str,
+        request: ConverseRequest,
+    ) -> Result<(), ManagerError> {
+        self.command(room, Command::Converse(request))
     }
 
     pub(crate) fn stop(&self, room: &str) -> Result<(), ManagerError> {

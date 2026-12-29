@@ -14,6 +14,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { focusNextPicker } from '@/components/live-blocks/picker-focus';
+import { useLiveBlockTypes } from '@/components/live-blocks/use-live-block-types';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useI18n } from '@/lib/i18n/provider';
 import type { DocController } from './model/doc-controller';
@@ -66,7 +68,7 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-0.5" role="menubar">
+    <div className="flex flex-wrap items-center gap-0.5 @5xl/editor:flex-nowrap" role="menubar">
       <TopMenu label={tm.file}>
         <Item onSelect={() => navigate({ to: home }).catch(() => undefined)}>{tm.openHome}</Item>
         {onRename && !ro && <Item onSelect={onRename}>{tm.rename}</Item>}
@@ -154,6 +156,8 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
             </Item>
           )}
           <Item onSelect={() => controller.openDialog('image')}>{tm.image}</Item>
+          {controller.liveAvailable && <Item onSelect={() => controller.openDialog('record')}>{t.welddocs.records.insert}</Item>}
+          {controller.liveAvailable && <LiveDataMenu controller={controller} disabled={!inBody} />}
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>{t.welddocs.table.insert}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
@@ -322,7 +326,7 @@ function TopMenu({ label, children }: { label: string; children: ReactNode }) {
   return (
     <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="px-2.5 font-normal data-[state=open]:bg-accent dark:data-[state=open]:bg-accent/50" onMouseDown={(e) => e.preventDefault()}>
+        <Button variant="ghost" size="sm" className="px-2 font-normal @5xl/editor:px-2.5 data-[state=open]:bg-accent dark:data-[state=open]:bg-accent/50" onMouseDown={(e) => e.preventDefault()}>
           {label}
         </Button>
       </DropdownMenuTrigger>
@@ -332,6 +336,32 @@ function TopMenu({ label, children }: { label: string; children: ReactNode }) {
         <CloseMenuContext.Provider value={() => setOpen(false)}>{children}</CloseMenuContext.Provider>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** The live blocks this person may insert: a list, a chart or a table that stays up to date in the document. */
+function LiveDataMenu({ controller, disabled }: Readonly<{ controller: DocController; disabled: boolean }>) {
+  const { t } = useI18n();
+  const types = useLiveBlockTypes(!controller.readOnly);
+  if (!types.length) return null;
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger disabled={disabled}>{t.welddocs.live.insert}</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        {types.map((type) => (
+          <DropdownMenuItem
+            key={type}
+            onSelect={() => {
+              // The new block asks for its source at once, so the text does not take the focus back.
+              focusNextPicker();
+              controller.insertLive(type);
+            }}
+          >
+            {t.liveBlocks.types[type]}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
 }
 

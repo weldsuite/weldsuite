@@ -56,7 +56,6 @@ export const weldpanel = {
   },
 
   home: {
-    title: 'Analytics',
     description: 'See how people use your website or app, and watch what they did.',
     newProject: 'New project',
     emptyTitle: 'No projects yet',
@@ -243,6 +242,8 @@ export const weldpanel = {
       'Traffic from these IP addresses or CIDR ranges is dropped, for example your office. Addresses are compared and never stored.',
     ipFiltersPlaceholder: '203.0.113.0/24',
     ipFiltersNone: 'No IP addresses are excluded.',
+    botFilterLabel: 'Leave out bots',
+    botFilterDescription: 'Search engines, monitoring tools, browsers driven by a program and other automated visits are kept out of every report and the recordings, and listed on the Bots page instead. They don’t count towards your plan.',
     readOnlyNote: 'Only people who can manage WeldPanel projects can change these settings.',
     save: 'Save settings',
     saving: 'Saving…',

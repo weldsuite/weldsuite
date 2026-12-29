@@ -8,6 +8,9 @@ import { AgentChatInput, AgentSuggestions } from '@/components/weldagent/agent-c
 import { useI18n } from '@/lib/i18n/provider';
 import { Settings2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { AppIcon } from '@/components/app-icon';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { HOME_WIDGETS, emptySlots, isWidgetEnabled, widgetAppIcon, type NullableSlot } from '@/lib/home-widgets/registry';
@@ -31,9 +34,9 @@ function resolveHomeSlots(prefs: ReturnType<typeof useUserPreferences>['data']):
   }) as [NullableSlot, NullableSlot];
 }
 
-/** Where a widget's app opens: every module but `analytics` is an app at `/<module>`; WeldAgent lives at `/agents`. */
+/** Where a widget's app opens: every module but `analytics` and `weldsuite` (several apps) is an app at `/<module>`; WeldAgent lives at `/agents`. */
 function appPathOf(module: WidgetModule): string | undefined {
-  if (module === 'analytics') return undefined;
+  if (module === 'analytics' || module === 'weldsuite') return undefined;
   if (module === 'weldagent') return '/agents';
   return `/${module}`;
 }
@@ -43,6 +46,18 @@ function HomeWidgetsArea() {
   const prefsQuery = useUserPreferences();
   const slots = resolveHomeSlots(prefsQuery.data);
   const filled = slots.filter((s): s is HomeWidgetSlot => s !== null);
+
+  // Only settings that arrived can say there are no widgets.
+  if (!prefsQuery.data) {
+    if (prefsQuery.isError) {
+      return <ErrorState className="min-h-[360px] justify-center" onRetry={() => void prefsQuery.refetch()} />;
+    }
+    return (
+      <ScreenSkeleton inline>
+        <Skeleton className="h-[360px] w-full rounded-2xl" />
+      </ScreenSkeleton>
+    );
+  }
 
   if (filled.length === 0) {
     return (
@@ -211,7 +226,8 @@ export default function HomePage() {
           </div>
 
           {agentOffered && (
-            <div className="flex-shrink-0 px-6 pb-6">
+            <div className="flex-shrink-0 px-6 pb-[13px]">
+              {/* Ends level with the message box of the WeldAgent panel beside it (its 12px and border). */}
               <div className="w-full max-w-3xl mx-auto weldagent-composer-vt">
                 {/* Stacked, like every other WeldAgent composer (panel, agent chat). */}
                 <AgentChatInput value={input} onChange={setInput} onSubmit={startNewChat} autoFocus variant="stacked" />

@@ -12,6 +12,17 @@ describe('home widgets · coming soon', () => {
     expect(isWidgetEnabled('analytics-activity')).toBe(false);
   });
 
+  it.each([
+    'weldchat-activity',
+    'weldchat-dms',
+    'weldcalendar-week',
+    'weldcalendar-schedule',
+    'weldcalendar-4day',
+    'weldcalendar-day',
+  ] as const)('never enables %s, which only has invented messages or appointments (TASK-974)', (id) => {
+    expect(isWidgetEnabled(id)).toBe(false);
+  });
+
   it('keeps the real-data widgets enabled', () => {
     expect(isWidgetEnabled('weldmail-inbox')).toBe(true);
     expect(isWidgetEnabled('weldflow-my-tasks')).toBe(true);

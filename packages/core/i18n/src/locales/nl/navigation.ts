@@ -143,6 +143,7 @@ export const navigation = {
       },
       weldcrm: {
         myTasks: 'Mijn taken',
+        inbox: 'Inbox',
         companies: 'Bedrijven',
         people: 'Personen',
         notes: 'Notities',
@@ -153,6 +154,7 @@ export const navigation = {
         overview: 'Overzicht',
         campaigns: 'Campagnes',
         accounts: 'Advertentieaccounts',
+        analytics: 'Analyse',
       },
       weldcommerce: {
         overview: 'Overzicht',
@@ -161,6 +163,7 @@ export const navigation = {
         orders: 'Orders',
         discounts: 'Kortingen',
         onlineStore: 'Webwinkel',
+        analytics: 'Analyse',
       },
       weldstash: {
         overview: 'Overzicht',
@@ -177,6 +180,7 @@ export const navigation = {
       },
       welddata: {
         findLeads: 'Leads zoeken',
+        analytics: 'Analyse',
       },
       weldpass: {
         passwords: 'Wachtwoorden',
@@ -217,6 +221,8 @@ export const navigation = {
         frustration: 'Frustratie',
         projects: 'Projecten',
         lexicon: 'Lexicon',
+        bots: 'Bots',
+        events: 'Events',
         live: 'Live',
         settings: 'Instellingen',
         groups: {
@@ -239,12 +245,18 @@ export const navigation = {
         releases: 'Releases',
         security: 'Beveiliging',
         settings: 'Instellingen',
+        analytics: 'Analyse',
       },
       weldphotos: {
         photos: "Foto's",
         albums: 'Albums',
         favorites: 'Favorieten',
         trash: 'Prullenbak',
+      },
+      weldvpn: {
+        mine: 'Mijn verbinding',
+        offices: 'Kantoren',
+        devices: 'Apparaten',
       },
       weldslides: {
         presentations: 'Presentaties',
@@ -290,6 +302,7 @@ export const navigation = {
         payrollEmployees: 'Medewerkers in loon',
         filings: 'Aangiftes',
         payrollSettings: 'Loon-instellingen',
+        analytics: 'Analyse',
         groups: {
           myHr: 'Mijn HR',
           team: 'Team',
@@ -301,7 +314,7 @@ export const navigation = {
       weldhost: {
         myDomains: 'Mijn domeinen',
         registerDomain: 'Domein registreren',
-        externalDomains: 'Externe domeinen',
+        externalDomains: 'Extern domein toevoegen',
       },
       weldconnect: {
         overview: 'Overzicht',
@@ -347,11 +360,22 @@ export const navigation = {
         upcoming: 'Aankomend',
         history: 'Geschiedenis',
         people: 'Personen',
+        analytics: 'Analyse',
+      },
+      weldcalendar: {
+        analytics: 'Analyse',
+      },
+      weldknow: {
+        analytics: 'Analyse',
+      },
+      weldchat: {
+        analytics: 'Analyse',
       },
       weldcall: {
         newCall: 'Nieuw gesprek',
         history: 'Geschiedenis',
         people: 'Personen',
+        analytics: 'Analyse',
       },
       welddrive: {
         myDrive: 'Mijn Drive',
@@ -438,6 +462,40 @@ export const navigation = {
       },
     },
     appstore: {
+      // The one-line descriptions on the app cards, by app code. English is the store catalog's.
+      descriptions: {
+        weldcrm: 'Bewaar je klanten, contacten en deals op één plek, met elke e-mail, elk gesprek en elke afspraak ernaast.',
+        welddesk: 'Beantwoord e-mails en chats van klanten vanuit één gedeelde inbox en geef klanten een helpcentrum met antwoorden.',
+        weldmail: 'De e-mail van je team in één inbox, naast de klanten, deals en tickets waar elk bericht over gaat.',
+        weldflow: 'Plan projecten met taken, sprints en borden, en zie wie waaraan werkt en wanneer het klaar moet zijn.',
+        weldconnect: 'Automatiseer het werk dat je steeds herhaalt: koppel je apps, zodat de ene stap de volgende voor je start.',
+        weldhost: 'Koop en beheer je domeinen, stel DNS-records in en stuur e-mailadressen door, allemaal vanuit je werkruimte.',
+        welddrive: 'Alle bestanden die je team in WeldSuite uploadt, bij elkaar in mappen die je kunt doorzoeken en delen.',
+        weldknow: "Schrijf op hoe je team werkt in pagina's die je kunt nesten, koppelen en doorzoeken, zodat iedereen snel antwoord vindt.",
+        weldchat: 'Praat met je team in kanalen, directe berichten en threads, en start snel een gesprek als dat makkelijker is.',
+        weldcalendar: 'Zie je afspraken, deadlines en gepland werk in één agenda, en laat mensen tijd met je boeken.',
+        weldmeet: 'Houd videovergaderingen in je browser en krijg achteraf een opname, een transcript en een korte samenvatting.',
+        weldcommerce: 'Houd één productcatalogus en één lijst met bestellingen bij voor je webwinkel en elke andere plek waar je verkoopt.',
+        weldads: 'Maak advertentiecampagnes, stel het budget in en pauzeer of start ze, met al je advertentieaccounts in één lijst.',
+        weldbooks: 'Doe je boekhouding op één plek: verstuur facturen, betaal rekeningen, koppel bankbetalingen en doe je btw-aangifte.',
+        weldcall: 'Bel en word gebeld vanuit je browser, en vind elk gesprek terug bij de klant waar het bij hoort.',
+        social: 'Plan je socialmediaberichten op één kalender en publiceer ze op het juiste moment op al je accounts.',
+        weldpass: 'Deel wachtwoorden veilig met je team, en houd de geheimen van je apps versleuteld en gelijk met je hosting.',
+        weldsheets: 'Werk samen aan spreadsheets, met de formules en opmaak die je al kent van Excel.',
+        welddocs: 'Schrijf samen in realtime aan documenten, met tabellen, afbeeldingen en paginanummers, en open je Word-bestanden.',
+        weldslides: "Maak presentaties met thema's en animaties, presenteer met sprekersnotities en open PowerPoint-bestanden.",
+        weldsign: 'Laat documenten online ondertekenen en krijg ze getekend terug, met een verslag van elke stap onderweg.',
+        weldpanel: 'Zie hoe mensen je website of app gebruiken, waar ze afhaken en waar ze op klikken, met sessieopnames.',
+        weldinsights: 'Eén dashboard met de belangrijkste cijfers van elke WeldSuite-app die je gebruikt, naast de vorige periode.',
+        weldboard: 'Schets samen ideeën op een online whiteboard met plaknotities, vormen en kant-en-klare sjablonen.',
+        weldphotos: "Bewaar je foto's en video's bij elkaar op datum, en deel albums met de mensen in je werkruimte.",
+        weldvpn: 'Bereik het netwerk van je kantoor vanaf thuis of onderweg, op je eigen computers.',
+        weldmerge: 'Volg pull requests en issues van al je Git-providers in één inbox, naast je eigen tracker.',
+        weldhr: 'Houd je medewerkers, hun diensten en hun verlof bij, en geef iedereen een eigen Mijn HR-pagina.',
+        weldreach: 'Stuur koude e-mailcampagnes naar nieuwe prospects en behandel alle antwoorden samen. Beschikbaar op aanvraag.',
+        weldforms: 'Maak formulieren en enquêtes, deel ze met een link of op je website, en stuur de antwoorden naar je CRM.',
+        weldagent: 'Stel AI-agents in die werk voor je doen in je hele werkruimte, en vraag ze alles vanaf elke pagina.',
+      },
       title: 'App Store',
       categories: 'Categorieën',
       categoryCustomers: 'Klanten',
@@ -454,14 +512,14 @@ export const navigation = {
       uninstallError: 'Verwijderen van de app mislukt. Probeer het opnieuw.',
       planLock: {
         badge: 'In {plan}',
-        badgeNoPlan: 'Niet in uw abonnement',
+        badgeNoPlan: 'Niet in je abonnement',
         hint: '{app} hoort bij het abonnement {plan}.',
-        hintNoPlan: '{app} zit niet in uw abonnement.',
-        installedHint: '{app} is vergrendeld omdat de app niet in uw abonnement zit. Uw gegevens blijven bewaard en zijn weer beschikbaar met het abonnement {plan}.',
+        hintNoPlan: '{app} zit niet in je abonnement.',
+        installedHint: '{app} is vergrendeld omdat de app niet in je abonnement zit. Je gegevens blijven bewaard en zijn weer beschikbaar met het abonnement {plan}.',
         viewPlans: 'Abonnementen bekijken',
       },
       uninstallTitle: '{name} verwijderen?',
-      uninstallDescription: 'Weet u zeker dat u deze app wilt verwijderen? Dit verwijdert de app uit uw werkruimte en u kunt er pas weer gebruik van maken nadat u de app opnieuw installeert.',
+      uninstallDescription: 'Weet je zeker dat je deze app wilt verwijderen? Dit verwijdert de app uit je werkruimte en je kunt er pas weer gebruik van maken nadat je de app opnieuw installeert.',
       appNotFound: 'App niet gevonden',
       apps: 'Apps',
       back: 'Terug naar de App Store',
@@ -478,7 +536,7 @@ export const navigation = {
       officialApp: 'Officiële app',
       byProvider: 'Door {provider}',
       otherApps: 'Andere apps in {category}',
-      defaultOverview: 'Deze app integreert naadloos met uw WeldSuite-werkruimte en biedt essentiële hulpmiddelen en mogelijkheden om uw bedrijfsprocessen te stroomlijnen. Beheer en automatiseer belangrijke workflows terwijl al uw gegevens gesynchroniseerd blijven binnen uw organisatie.',
+      defaultOverview: 'Deze app integreert naadloos met je WeldSuite-werkruimte en biedt essentiële hulpmiddelen en mogelijkheden om je bedrijfsprocessen te stroomlijnen. Beheer en automatiseer belangrijke workflows terwijl al je gegevens gesynchroniseerd blijven binnen je organisatie.',
       editionNoteTitle: 'Niet beschikbaar in deze editie',
       editionNote: 'In deze editie van WeldSuite werkt {app} zonder: {features}.',
       editionFeatures: {
@@ -501,7 +559,7 @@ export const navigation = {
         'google-calendar-sync': 'synchronisatie met Google Agenda',
       },
       noAccessTitle: 'Geen toegang tot de App Store',
-      noAccessDescription: 'U heeft geen toestemming om de App Store te bekijken. Alleen eigenaren en beheerders van de werkruimte kunnen apps installeren of verwijderen. Neem contact op met de eigenaar van uw werkruimte als u toegang nodig heeft.',
+      noAccessDescription: 'Je hebt geen toestemming om de App Store te bekijken. Alleen eigenaren en beheerders van de werkruimte kunnen apps installeren of verwijderen. Neem contact op met de eigenaar van je werkruimte als je toegang nodig hebt.',
       searchPlaceholder: 'Apps zoeken',
       noResultsTitle: 'Geen apps gevonden',
       noResultsDescription: 'Geen apps die passen bij "{query}"',
@@ -510,5 +568,7 @@ export const navigation = {
       clearFilters: 'Filters wissen',
       status: 'Status',
       notInstalled: 'Niet geïnstalleerd',
+      versionLabel: 'Versie {version}',
+      assignFailed: '{name} is geïnstalleerd, maar kon niet aan alle leden worden toegewezen. Je kunt leden toegang geven via Instellingen, Team.',
     }
   };

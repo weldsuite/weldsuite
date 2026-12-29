@@ -242,6 +242,24 @@ impl Caller {
         publish_entity_event(&state.events, &self.events, event, entity_id, data);
     }
 
+    /// [`Caller::publish`] with what an update changed, which is what the
+    /// workflow triggers "assigned", "status changed", "priority changed" and
+    /// "tagged" fire on.
+    pub(crate) fn publish_changes(
+        &self,
+        state: &DeskState,
+        event: EventName,
+        entity_id: &str,
+        data: Value,
+        changes: Option<Map<String, Value>>,
+    ) {
+        let mut event = weldsuite_events::EntityEvent::new(event, entity_id, data);
+        if let Some(changes) = changes {
+            event = event.with_changes(changes);
+        }
+        state.events.publish(&self.events, event);
+    }
+
     /// Several `publishEntityEvent` calls in a row, kept in that order: each
     /// [`Caller::publish`] is its own task, and the runtime may run a later
     /// one first. Still fire and forget.
@@ -284,10 +302,7 @@ impl Caller {
     /// The outbound guard and transport for a customer reply: the
     /// request's bindings first, then the state's.
     pub(crate) fn outbound(&self, state: &DeskState) -> dispatch::Outbound {
-        let bindings = self
-            .outbound
-            .as_ref()
-            .map_or_else(|| state.outbound.clone(), |own| own.0.clone());
+        let bindings = self.outbound_bindings(state);
         let master = self
             .master
             .as_ref()
@@ -297,6 +312,23 @@ impl Caller {
             guard: bindings.guard(master, state.cache.clone()),
             transport: bindings.transport.clone(),
         }
+    }
+
+    /// [`Self::outbound`] for mail from WeldSuite's own address (reports).
+    pub(crate) fn system_outbound(&self, state: &DeskState) -> dispatch::Outbound {
+        dispatch::Outbound {
+            transport: self.outbound_bindings(state).system_transport(),
+            ..self.outbound(state)
+        }
+    }
+
+    fn outbound_bindings(
+        &self,
+        state: &DeskState,
+    ) -> weldsuite_mail_domain::outbound::OutboundBindings {
+        self.outbound
+            .as_ref()
+            .map_or_else(|| state.outbound.clone(), |own| own.0.clone())
     }
 
     /// The buckets: the request's (conformance), else the state's.

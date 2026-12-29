@@ -67,7 +67,7 @@ export function MySickReportsList() {
             )}
           </p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground @min-[512px]:hidden">
             {r.endDate ? formatDate(r.endDate) : t('weldhr.absenteeism.stillAbsent')} · {formatDays(r.days)}
           </p>
         </div>

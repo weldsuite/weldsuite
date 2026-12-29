@@ -1125,7 +1125,8 @@ async fn mail_order(
 
 /// `extras` of `GET /api/billing/subscription`: null where the plan offers
 /// none or the workspace doesn't pay for it itself. `unavailable` says why
-/// nothing can be added now (`trial`, `ending`, `past_due`); `lower` what each
+/// nothing can be added now (`trial`, `ending`, `past_due`); `includesVat`
+/// whether `price` and `chargeNow` have VAT in them; `lower` what each
 /// smaller quantity does: how many are left at once, and what goes back.
 pub(crate) async fn subscription_json(
     master: &PgPool,
@@ -1177,6 +1178,7 @@ pub(crate) async fn subscription_json(
         .collect();
     Ok(json!({
         "currency": CURRENCY,
+        "includesVat": plan.is_some_and(|plan| plan.terms().price_includes_vat),
         "nextChargeAt": iso(end),
         "unavailable": unavailable,
         "items": items,

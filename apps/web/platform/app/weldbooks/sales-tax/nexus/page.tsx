@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { Check, MapPin } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -91,7 +91,7 @@ function NexusContent() {
   const { t } = useI18n();
   const tn = t.weldbooksUs.salesTax.center.nexus;
   const { can } = usePermissions();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { formatMoney, formatDate } = useWeldbooksFormat();
   const [asOf, setAsOf] = useState('');
   const query = useNexusOverview(asOf || undefined);

@@ -11,7 +11,6 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
-use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
     ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, PaginatorTrait,
     QueryFilter, QueryOrder, QuerySelect, RelationDef,
@@ -190,8 +189,15 @@ fn page_limit(limit: f64) -> Option<u64> {
 }
 
 /// The bucket list's filters: live buckets, the product, the warehouse,
-/// low stock (`quantityOnHand <= coalesce(product.lowStockThreshold, 5)`).
-fn bucket_filters(product: Option<String>, warehouse: Option<String>, low: bool) -> Condition {
+/// low stock (`quantityOnHand <= product.lowStockThreshold`; a product
+/// without a level is never low), and the search text in the product's
+/// name, SKU or barcode.
+fn bucket_filters(
+    product: Option<String>,
+    warehouse: Option<String>,
+    low: bool,
+    search: Option<&str>,
+) -> Condition {
     use inventory::Column;
     use sea_orm::ExprTrait as _;
     let mut filters = Condition::all().add(Column::DeletedAt.is_null());
@@ -202,10 +208,27 @@ fn bucket_filters(product: Option<String>, warehouse: Option<String>, low: bool)
         filters = filters.add(Column::WarehouseId.eq(warehouse));
     }
     if low {
-        filters = filters.add(Column::QuantityOnHand.into_expr().lte(Func::coalesce([
-            products::Column::LowStockThreshold.into_expr(),
-            Expr::val(5),
-        ])));
+        filters = filters.add(
+            Column::QuantityOnHand
+                .into_expr()
+                .lte(products::Column::LowStockThreshold.into_expr()),
+        );
+    }
+    if let Some(search) = search.map(str::trim).filter(|search| !search.is_empty()) {
+        // `%`, `_` and `\` as typed: SKUs hold underscores.
+        let like = format!(
+            "%{}%",
+            search
+                .replace('\\', r"\\")
+                .replace('%', r"\%")
+                .replace('_', r"\_")
+        );
+        filters = filters.add(
+            Condition::any()
+                .add(products::Column::Name.ilike(like.clone()))
+                .add(products::Column::Sku.ilike(like.clone()))
+                .add(products::Column::Barcode.ilike(like)),
+        );
     }
     filters
 }
@@ -226,7 +249,8 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
         }
         None => None,
     };
-    let filters = bucket_filters(product, warehouse, low);
+    let search = query_set(query, "search");
+    let filters = bucket_filters(product, warehouse, low, search.as_deref());
     match buckets(&caller.db, filters, cursor.as_ref(), limit).await {
         Ok((rows, total)) => page_list(rows, limit, total),
         Err(error) => internal(&error, "Failed to list inventorys"),

@@ -52,8 +52,16 @@ describe('batchStatus', () => {
 describe('selecting', () => {
   it('leaves out a bill already waiting in an exported file', () => {
     const pending = new Map([['bill_1', { batchId: 'b', executionDate: '2026-12-01' }]]);
-    expect(isSelectable('bill_1', pending)).toBe(false);
-    expect(isSelectable('bill_2', pending)).toBe(true);
+    const ibanOf = new Map([['sup', 'NL91ABNA0417164300']]);
+    expect(isSelectable({ id: 'bill_1', contactId: 'sup' }, pending, ibanOf)).toBe(false);
+    expect(isSelectable({ id: 'bill_2', contactId: 'sup' }, pending, ibanOf)).toBe(true);
+  });
+
+  it('leaves out a bill of a supplier without an IBAN, once that is known', () => {
+    const ibanOf = new Map([['none', null]]);
+    expect(isSelectable({ id: 'bill_1', contactId: 'none' }, new Map(), ibanOf)).toBe(false);
+    expect(isSelectable({ id: 'bill_1', contactId: null }, new Map(), ibanOf)).toBe(false);
+    expect(isSelectable({ id: 'bill_1', contactId: 'not_read_yet' }, new Map(), ibanOf)).toBe(true);
   });
 
   it('needs bills, an account and a date', () => {

@@ -102,6 +102,7 @@ pub struct ErasureCounts {
     pub identities: u64,
     pub people: u64,
     pub replay_chunks: u64,
+    pub bot_events: u64,
 }
 
 /// A file under a table's location, as the object store lists it.
@@ -318,7 +319,7 @@ impl Lakehouse {
         Ok(self.erase_counting(table, erasure, columns).await?.0)
     }
 
-    /// Erases people from all four tables in Global's order
+    /// Erases people from every table that names them, in Global's order
     /// (`panel-maintenance/container/maintenance.py`): the recording chunk
     /// rows of the sessions the people's events name, their identity links,
     /// their profile snapshots, and the events last, so a run that stops
@@ -346,6 +347,14 @@ impl Lakehouse {
             .1;
         counts.people = self
             .erase_counting(PanelTable::People, erasure, &["user_id"])
+            .await?
+            .1;
+        counts.bot_events = self
+            .erase_counting(
+                PanelTable::BotEvents,
+                erasure,
+                &["distinct_id", "anon_id", "user_id"],
+            )
             .await?
             .1;
         counts.events = self

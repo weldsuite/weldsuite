@@ -33,6 +33,7 @@ export const weldmergeReviewing = {
     empty: 'Geen gewijzigde bestanden',
     emptyDescription: 'De provider meldt geen wijzigingen voor deze pull request.',
     loadFailed: 'De wijzigingen konden niet bij de provider worden opgehaald.',
+    renamedOnly: 'Dit bestand is hernoemd. Er zijn geen regels gewijzigd.',
     noPatch: 'Deze diff is binair of te groot om hier te tonen. Open hem bij de provider.',
     largeDiff: 'Grote diff, {count} regels verborgen.',
     showDiff: 'Diff tonen',
@@ -62,6 +63,8 @@ export const weldmergeReviewing = {
     cancel: 'Annuleren',
     pending: 'In afwachting',
     remove: 'Concept verwijderen',
+    unplacedTitle: 'Reacties in afwachting op gewijzigde regels',
+    unplacedDescription: 'De pull request is gewijzigd nadat je deze schreef, en hun regels staan niet meer in de diff. Kopieer wat je nog nodig hebt en verwijder ze, anders kan de provider de review weigeren.',
   },
   conversation: {
     heading: 'Gesprekken',

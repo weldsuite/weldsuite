@@ -35,6 +35,7 @@ use weldsuite_core_domain::files::{
     self as files_db, Change, FileUpdate, ListFiles, MovedFile, NewFile, UpdatedFile,
 };
 use weldsuite_core_domain::storage_quota::NewUpload;
+use weldsuite_db::orm;
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, object_response, requested_range};
@@ -44,7 +45,9 @@ use weldsuite_record_access::stored::StoredObjects;
 use crate::notify::{Shared, notify_shared};
 use crate::trash_purge::{TRASH_PURGE_JOB, TRASH_RETENTION, TrashPurge};
 
-use crate::drive::{DRIVE_VIEW_ONLY, UrlBases, normalize_generic_files, query_array};
+use crate::drive::{
+    DRIVE_VIEW_ONLY, UrlBases, normalize_generic_files, query_array, with_document_changes,
+};
 use crate::names::{drive_name, sanitize_drive_name};
 use crate::{
     Caller, CoreFilesState, Fail, answer, created, encode_uri_component, forbidden, json_response,
@@ -234,6 +237,7 @@ pub(crate) async fn list(
             .await?;
             let access = caller.drive_access().await?;
             let rows = caller.readable_rows(&access, rows).await?;
+            let rows = with_document_changes(&orm(&caller.db), rows).await?;
             let normalized = normalize_generic_files(
                 with_file_access(&access, rows),
                 &UrlBases::of(&caller, &state),
@@ -255,7 +259,8 @@ pub(crate) async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
     answer(
         async {
             let opened = open_file(&caller, &id, false).await?;
-            let row = with_file_access(&opened.access, vec![opened.row])
+            let rows = with_document_changes(&orm(&caller.db), vec![opened.row]).await?;
+            let row = with_file_access(&opened.access, rows)
                 .pop()
                 .unwrap_or(Value::Null);
             ok(row)
@@ -336,7 +341,7 @@ fn read_new_file(issues: &mut Issues, body: &Map<String, Value>) -> NewFile {
         entity_type,
         entity_id,
         metadata,
-        uploaded_by_id: String::new(),
+        ..NewFile::default()
     }
 }
 

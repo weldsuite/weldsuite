@@ -30,6 +30,7 @@
     clippy::option_option
 )]
 
+mod analytics;
 mod attendees;
 mod billing;
 mod chat_calls;
@@ -47,6 +48,7 @@ mod publish;
 mod recording;
 mod recordings_public;
 mod sessions;
+mod settings;
 mod table;
 #[rustfmt::skip]
 mod tables;
@@ -216,8 +218,10 @@ where
     Q: PermissionQueries + 'static,
 {
     Router::new()
+        .nest("/meet-analytics", analytics::routes(gate))
         .nest("/meeting-messages", messages::routes(gate))
         .nest("/meeting-sessions", sessions::routes(gate))
+        .nest("/meeting-settings", settings::routes(gate))
         .nest("/meeting-waitlist", waitlist::routes(gate))
         .nest("/meetings", meetings::routes(gate))
         .nest("/transcriptions", transcriptions::routes(gate))

@@ -59,6 +59,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { EditableEntityAvatar } from '@/components/objects/editable-entity-avatar';
+import { CrmRecordLoadFailed } from '@/components/objects/_shared/crm-record-load-failed';
 import { ConfigureTabsSubmenu } from '@/components/objects/_shared/configure-tabs-submenu';
 import { SendForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { useComposeSafe } from '@/contexts/compose-context';
@@ -116,6 +117,7 @@ import { LinkCompanyPopover } from './link-company-popover';
 import { PersonChat } from './person-chat';
 import { WebsiteActivityCard } from './website-activity-card';
 import { CrmMarketingCard } from '@/app/weldbound/components/crm-marketing-card';
+import { PersonUsageTab } from './person-usage-tab';
 import { type PersonTab } from './person-tabs';
 import { usePersonTabList } from './use-person-tab-list';
 import { CrmFinanceTab } from '@/components/objects/_shared/crm-finance-tab';
@@ -478,6 +480,7 @@ function PersonDetailsTab({
       />
 
       <CustomFieldsSidebarSection
+        key={person.id}
         entityType="person"
         values={person.customFields as Record<string, unknown> | null | undefined}
         onSave={(next) => onUpdateFieldAsync({ customFields: next })}
@@ -797,6 +800,14 @@ export function PersonPanel({ extraTabs, ...props }: Readonly<PersonPanelProps>)
   const channelQuery = usePersonChannel(id);
   const chatIsEmpty = !channelQuery.data?.data;
 
+  if (!person && personQuery.isError) {
+    return (
+      <EntityDetailView {...shell.entityDetailViewProps} title={st('sweep.shared.entityType.person')}>
+        <CrmRecordLoadFailed error={personQuery.error} onRetry={() => void personQuery.refetch()} />
+      </EntityDetailView>
+    );
+  }
+
   return (
     <EntityDetailView
       {...shell.entityDetailViewProps}
@@ -880,8 +891,9 @@ export function PersonPanel({ extraTabs, ...props }: Readonly<PersonPanelProps>)
         />
       )}
       {person && activeTab === 'activity' && (
-        <ActivityTab entityId={person.id} entityKind="person" />
+        <ActivityTab entityId={person.id} entityKind="person" personName={person.displayName} />
       )}
+      {person && activeTab === 'usage' && <PersonUsageTab personId={person.id} />}
       {person && activeTab === 'deals' && (
         <DealsTab entityId={person.id} entityKind="person" />
       )}

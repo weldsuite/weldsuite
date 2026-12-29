@@ -1,14 +1,21 @@
 //! An entity's `jurisdiction_settings` jsonb as the keys Rust-only features
 //! keep in it are read and written (`differences`, `emailTemplates`,
-//! `reminders`): one read of the whole object, one write that keeps the rest.
+//! `reminders`, `kor`, `oss`): one read of the whole object, one write that keeps the rest.
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter};
 use serde_json::Value;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::entities;
 
-/// The keys phase 4 keeps in `jurisdiction_settings` besides `differences`.
-pub const DELIVERY_KEYS: [&str; 2] = [crate::email_templates::KEY, crate::reminders::KEY];
+/// The keys with their own routes in `jurisdiction_settings` besides
+/// `differences`.
+pub const DELIVERY_KEYS: [&str; 5] = [
+    crate::email_templates::KEY,
+    crate::reminders::KEY,
+    crate::kor::KEY,
+    crate::oss::KEY,
+    crate::eu_kor::KEY,
+];
 
 /// The entity's whole `jurisdictionSettings` (`None` for no such entity).
 ///

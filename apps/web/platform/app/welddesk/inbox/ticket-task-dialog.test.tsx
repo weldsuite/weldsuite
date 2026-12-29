@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { DeskConversation } from '@/hooks/queries/use-desk-queries';
@@ -29,7 +29,10 @@ vi.mock('@/hooks/queries/use-desk-workspace-members', () => ({
   useDeskWorkspaceMembers: () => ({ data: [{ userId: 'user_agent', name: 'Daniel', picture: null }] }),
 }));
 vi.mock('@/hooks/queries/use-projects-queries', () => ({
-  useProjects: () => ({ data: { data: [{ id: 'proj_support', name: 'Support' }] } }),
+  // The server's search: "Zebra" is past the first page, so only a search returns it.
+  useProjects: ({ search }: { search?: string }) => ({
+    data: { data: search ? [{ id: 'proj_zebra', name: 'Zebra' }] : [{ id: 'proj_support', name: 'Support' }] },
+  }),
 }));
 vi.mock('@/app/weldflow/my-tasks/created-projects', () => ({
   projectPickerOption: (p: { id: string; name: string }) => ({ id: p.id, name: p.name }),
@@ -124,6 +127,19 @@ describe('TicketTaskDialog', () => {
       }),
     );
     expect(m.toastSuccess).toHaveBeenCalled();
+  });
+
+  it('finds a project on the server, and keeps the picked one when the search is cleared', async () => {
+    renderDialog('flow');
+    const search = () => m.dialogProps?.onRecordSearchChange as (query: string) => void;
+
+    act(() => search()('zeb'));
+    expect(m.dialogProps).toMatchObject({ availableCompanies: [{ id: 'proj_zebra', name: 'Zebra' }] });
+
+    act(() => search()(''));
+    m.saveData = { ...m.saveData, linkedCompanyId: 'proj_zebra' };
+    fireEvent.click(screen.getByTestId('save-task'));
+    await waitFor(() => expect(m.createGlobal).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'proj_zebra' })));
   });
 
   it('puts a WeldCRM task on the ticket’s person, who can’t be changed', () => {

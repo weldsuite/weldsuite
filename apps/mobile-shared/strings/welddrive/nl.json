@@ -44,6 +44,8 @@
     "sortSize": "Grootte",
     "listView": "Lijstweergave",
     "gridView": "Rasterweergave",
+    "filter": "Filteren",
+    "filterAll": "Alle",
     "empty": "Nog geen bestanden",
     "emptyDescription": "Tik op + om je eerste bestand of map toe te voegen.",
     "folderEmpty": "Deze map is leeg",

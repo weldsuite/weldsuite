@@ -32,6 +32,7 @@ import { tabBodyClassName } from '@/components/objects/_shared/tab-empty-state';
 import { useAccountingEntity, useAccountingInvoice, useDeleteInvoice } from '@/hooks/queries/use-accounting-queries';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
 import type { InvoiceWithTax } from '@/lib/api/domains/weldbooks-sales-tax-preview';
+import { listText } from '@/lib/i18n/list-text';
 import { useI18n } from '@/lib/i18n/provider';
 import { useDocumentTexts } from '@/lib/weldbooks/use-document-texts';
 import { useJurisdictionLabels } from '@/lib/weldbooks/use-jurisdiction';
@@ -265,7 +266,7 @@ export function InvoicePanel(props: Readonly<ObjectPanelComponentProps>) {
     caps?.isDraft && invoiceDetails.missing.length > 0
       ? t.accounting.entityInvoiceDetails.issueDescription.replace(
           '{fields}',
-          invoiceDetails.missing.map((field) => invoiceDetails.labels[field]).join(', '),
+          listText(invoiceDetails.missing.map((field) => invoiceDetails.labels[field])),
         )
       : undefined;
 
@@ -291,7 +292,8 @@ export function InvoicePanel(props: Readonly<ObjectPanelComponentProps>) {
           items: ti.lineItems,
           payments: ti.panel.paymentsTab,
           creditNotes: ti.creditNotesTitle,
-          tax: td.detail.taxTitle,
+          // Brazil has no sales tax: its tab holds the NF-e / NFS-e.
+          tax: features.fiscalDocuments ? t.weldbooksBr.fiscal.title : td.detail.taxTitle,
           chat: t.weldbooksQuestions.chat.tab,
           history: st('sweep.entities.auditLogTab'),
         },
@@ -304,7 +306,7 @@ export function InvoicePanel(props: Readonly<ObjectPanelComponentProps>) {
         hasTaxDetails,
         showChat: isQuestionsAvailable(),
       }),
-    [st, t.weldbooksQuestions.chat.tab, ti, td, invoice?.items?.length, invoice?.payments?.length, creditNoteCount, hasTaxDetails],
+    [st, t, features.fiscalDocuments, ti, td, invoice?.items?.length, invoice?.payments?.length, creditNoteCount, hasTaxDetails],
   );
 
   const [activeTab, setActiveTab] = useState<InvoiceTabId>(isTabId(initialTab) ? initialTab : 'overview');

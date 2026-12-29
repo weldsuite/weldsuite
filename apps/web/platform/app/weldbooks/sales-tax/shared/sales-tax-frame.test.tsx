@@ -64,7 +64,7 @@ describe('SalesTaxGate', () => {
       </SalesTaxGate>,
     );
 
-    expect(screen.getByText("Sales Tax isn't available for these entities")).toBeInTheDocument();
+    expect(screen.getByText("Sales tax: not available for these entities")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to the dashboard' })).toHaveAttribute('href', '/weldbooks/dashboard');
     expect(screen.queryByText('The screen')).not.toBeInTheDocument();
   });
@@ -79,7 +79,7 @@ describe('SalesTaxGate', () => {
 
     expect(screen.getByText('Loading jurisdiction')).toBeInTheDocument();
     expect(screen.queryByText('The screen')).not.toBeInTheDocument();
-    expect(screen.queryByText(/isn't available for/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/not available for/)).not.toBeInTheDocument();
   });
 
   it('shows an error state when the jurisdictions cannot be loaded', () => {
@@ -128,7 +128,7 @@ describe('SalesTaxFrame', () => {
       </SalesTaxFrame>,
     );
 
-    expect(screen.getByText("Sales Tax isn't available for these entities")).toBeInTheDocument();
+    expect(screen.getByText("Sales tax: not available for these entities")).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
     expect(screen.queryByText('Body')).not.toBeInTheDocument();
   });

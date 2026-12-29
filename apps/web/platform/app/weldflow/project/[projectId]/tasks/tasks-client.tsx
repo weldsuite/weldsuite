@@ -1,5 +1,7 @@
 
 import React, { useState, useMemo, useTransition, useEffect, useCallback, useRef, useContext } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -79,8 +81,10 @@ import { ProjectPermissionContext } from '@/app/weldflow/contexts/project-permis
 import { EntityList, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter, type SortState } from '@/components/entity-list';
 import { TabEmptyIllustration, TAB_EMPTY_STATE_TABLE_CLASS } from '@/components/objects/_shared/tab-empty-state';
 import { TaskDialog } from '@/app/weldcrm/task-dialog';
-import { SubNavSwitch, type SubNavItem } from '@/app/weldflow/components/sub-nav';
+import { SubNavSwitch } from '@/app/weldflow/components/sub-nav';
+import { useTaskViewItems } from '@/app/weldflow/components/use-task-view-items';
 import { TaskTypeBadge, useItemTypeLabel } from '@/components/weldflow/agile/task-type-badge';
+import { dueDateBounds, isOverdue } from '@/app/weldflow/lib/due-date';
 import { pickableTypes, typeChangeInput } from '@/app/weldflow/lib/backlog';
 import { itemTypeOf } from '@/app/weldflow/lib/item-types';
 import type { ItemType } from '@weldsuite/app-api-client/schemas/flow-agile';
@@ -204,7 +208,7 @@ interface RawApiTask extends Projects.ProjectTask {
 }
 
 // Transform API task to local Task format
-function transformApiTask(apiTask: RawApiTask): Task {
+function transformApiTask(apiTask: RawApiTask, taskDates: TaskDates): Task {
   const rawChildren = apiTask.children;
   const attachmentsFromCustomFields = Array.isArray(apiTask.customFields?.attachments)
     ? (apiTask.customFields.attachments as unknown[]).length
@@ -221,7 +225,7 @@ function transformApiTask(apiTask: RawApiTask): Task {
     assigneeId: apiTask.assigneeId || undefined,
     assigneeIds: apiTask.assigneeIds || (apiTask.assigneeId ? [apiTask.assigneeId] : undefined),
     assignees: apiTask.assignees || (apiTask.assignee ? [apiTask.assignee] : undefined),
-    dueDate: apiTask.dueDate ? new Date(apiTask.dueDate) : undefined,
+    dueDate: taskDates.read(apiTask.dueDate),
     duration: apiTask.duration ?? undefined,
     createdAt: new Date(apiTask.createdAt),
     labels: apiTask.labels || undefined,
@@ -240,7 +244,7 @@ function transformApiTask(apiTask: RawApiTask): Task {
     completedSubtaskCount: apiTask.completedSubtaskCount || 0,
     key: apiTask.key || undefined,
     repeat: apiTask.repeat || undefined,
-    children: Array.isArray(rawChildren) ? rawChildren.map((child) => transformApiTask(child)) : undefined,
+    children: Array.isArray(rawChildren) ? rawChildren.map((child) => transformApiTask(child, taskDates)) : undefined,
   };
 }
 
@@ -312,23 +316,28 @@ const PRIORITY_SORT_ORDER = ['low', 'medium', 'high', 'urgent', 'critical'];
 const ENTITY_HIDE_WHEN_COMPACT = '@max-[820px]:hidden';
 const ENTITY_HIDE_WHEN_NARROW = '@max-[560px]:hidden';
 const ENTITY_NARROW_TITLE = '@max-[560px]:min-w-0';
-const ENTITY_NARROW_PRIORITY = '@max-[560px]:w-[80px]';
-const ENTITY_NARROW_DUE = '@max-[560px]:w-[68px]';
+const ENTITY_NARROW_PRIORITY = '@max-[560px]:w-[92px]';
+const ENTITY_NARROW_DUE = '@max-[560px]:w-[76px]';
 const ENTITY_NARROW_ACTIONS = '@max-[560px]:w-[28px]';
 const ENTITY_NARROW_GAP = '@max-[560px]:gap-2';
 
-// The project board gets narrow too: next to the open project chat on a
-// 1280px screen it is under 500px wide, and the assignee and part of the due
-// date fell off its clipped right edge. Below 560px it drops the counts and the
-// assignee and tightens up like entity mode, but keeps the status (its groups
-// need not be statuses). From md up only: phones wrap the row instead.
-const PROJECT_HIDE_WHEN_NARROW = 'md:@max-[560px]:hidden';
-const PROJECT_NARROW_TITLE = 'md:@max-[560px]:min-w-0';
-const PROJECT_NARROW_STATUS = 'md:@max-[560px]:w-[96px]';
-const PROJECT_NARROW_PRIORITY = 'md:@max-[560px]:w-[80px]';
-const PROJECT_NARROW_DUE = 'md:@max-[560px]:w-[68px]';
-const PROJECT_NARROW_ACTIONS = 'md:@max-[560px]:w-[28px]';
-const PROJECT_NARROW_GAP = 'md:@max-[560px]:gap-2';
+// The project board gets narrow too: next to the open project chat it is about
+// 760px wide on a 1480px screen and under 500px on a 1280px one. The name gets
+// the room first: below 860px the counts and the assignee go, below 700px the
+// rest tightens up like entity mode, but the status stays (its groups need not
+// be statuses). From md up only: phones wrap the row instead.
+const PROJECT_HIDE_WHEN_NARROW = 'md:@max-[860px]:hidden';
+const PROJECT_NARROW_TITLE = 'md:@max-[860px]:min-w-0';
+const PROJECT_NARROW_STATUS = 'md:@max-[700px]:w-[112px]';
+const PROJECT_NARROW_PRIORITY = 'md:@max-[700px]:w-[92px]';
+const PROJECT_NARROW_DUE = 'md:@max-[700px]:w-[76px]';
+const PROJECT_NARROW_ACTIONS = 'md:@max-[700px]:w-[28px]';
+const PROJECT_NARROW_GAP = 'md:@max-[700px]:gap-2';
+// Below 560px (a small laptop with the chat open) the fixed columns left the
+// name next to nothing, so the priority goes too.
+const PROJECT_HIDE_WHEN_TIGHT = 'md:@max-[560px]:hidden';
+// What sits beside the name in its own cell and can't shrink gives way first.
+const HIDE_BESIDE_NAME_WHEN_NARROW = '@max-[560px]:hidden';
 
 /** The entity-mode or the project-mode container-query class. */
 function byMode(isEntityMode: boolean, entityCls: string, projectCls: string): string {
@@ -455,11 +464,11 @@ type TaskUpdatePayload = Parameters<typeof tasksApi.update>[2];
 // `[]`: `undefined` is dropped by JSON.stringify, so the server never heard that
 // a date or the assignees had been cleared (and the UI only looked cleared until
 // the next reload).
-function buildTaskPatchPayload(data: Partial<Task>): TaskUpdatePayload {
+function buildTaskPatchPayload(data: Partial<Task>, taskDates: TaskDates): TaskUpdatePayload {
   const payload: TaskUpdatePayload = {};
   if (data.title !== undefined) payload.title = data.title;
   if (data.priority !== undefined) payload.priority = data.priority;
-  if ('dueDate' in data) payload.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+  if ('dueDate' in data) payload.dueDate = taskDates.write(data.dueDate ?? null);
   if (data.assignees !== undefined) {
     payload.assigneeIds = data.assignees.map((a) => a.id);
   } else if (data.assigneeId !== undefined) {
@@ -543,7 +552,7 @@ function TaskAssigneeTriggerContent({ task, projectMembers }: Readonly<{ task: T
   if (task.assignees && task.assignees.length > 0) {
     return <AssigneeStack assignees={task.assignees} projectMembers={projectMembers} />;
   }
-  if (!task.assignee) return <span className="text-sm text-gray-400">—</span>;
+  if (!task.assignee) return <span className="text-sm text-muted-foreground">—</span>;
 
   const memberAvatar = task.assigneeId
     ? projectMembers.find((m) => m.userId === task.assigneeId)?.user?.avatar
@@ -782,20 +791,13 @@ function SortableTaskRow({ id, isDragEnabled, children }: Readonly<{ id: string;
   );
 }
 
-/** The agile side of the Tasks tab: the project's delivery settings, the type label and the List · Backlog switch. */
+/** The agile side of the Tasks tab: the project's delivery settings, the type label and the view switch. */
 function useTasksAgile(isEntityMode: boolean, projectId: string) {
-  const { t } = useI18n();
   const delivery = useProjectDelivery(isEntityMode ? '' : projectId);
   const showAgile = !isEntityMode && delivery.available && delivery.usesItemTypes;
   const itemTypeLabel = useItemTypeLabel();
   const updateAgile = useUpdateTaskAgile(projectId);
-  const viewItems = useMemo<SubNavItem[]>(
-    () => [
-      { id: 'list', label: t.flowAgile.views.list, path: '' },
-      { id: 'backlog', label: t.flowAgile.views.backlog, path: '/backlog' },
-    ],
-    [t],
-  );
+  const viewItems = useTaskViewItems();
   return { delivery, showAgile, itemTypeLabel, updateAgile, viewItems };
 }
 
@@ -814,6 +816,7 @@ export function TasksClient({
   entityScope,
 }: Readonly<TasksClientProps>) {
   const { t, plural } = useI18n();
+  const taskDates = useTaskDates();
   const st = useTranslations();
   const { formatShort } = useDateLocale();
   const stageLabel = useStageLabel();
@@ -864,7 +867,7 @@ export function TasksClient({
         ],
   );
 
-  const initialFlattened = useMemo(() => flattenTaskTree(initialTasks.map((task) => transformApiTask(task))), [initialTasks]);
+  const initialFlattened = useMemo(() => flattenTaskTree(initialTasks.map((task) => transformApiTask(task, taskDates))), [initialTasks, taskDates]);
   const [tasks, setTasks] = useState<Task[]>(initialFlattened.topLevel);
   const [inlineSubtasks, setInlineSubtasks] = useState<Record<string, Task[]>>(initialFlattened.inlineSubtasks);
   const [expandedTaskIds, setExpandedTaskIds] = useState<Set<string>>(initialFlattened.expandedIds);
@@ -974,14 +977,14 @@ export function TasksClient({
       status: data.status || 'todo',
       priority: data.priority,
       assigneeIds: data.assigneeIds || (data.assigneeId ? [data.assigneeId] : undefined),
-      dueDate: data.dueDate?.toISOString(),
+      dueDate: taskDates.write(data.dueDate),
       labels: data.labels,
       parentTaskId: parentId,
     });
     setIsCreatingTask(false);
     if (result.success && result.data) {
       const subtaskData = result.data as RawApiTask;
-      const newSubtask = transformApiTask(subtaskData);
+      const newSubtask = transformApiTask(subtaskData, taskDates);
       // Seed / append to the list-view inline cache so the tree picks up the
       // new child immediately, regardless of depth.
       setInlineSubtasks(prev => ({
@@ -1022,7 +1025,7 @@ export function TasksClient({
     } else {
       toast.error(t.projects.tasks.failedToCreateSubtask);
     }
-  }, [isEntityMode, selectedTask, projectId, t.projects.tasks.failedToCreateSubtask, t.projects.tasks.subtaskCreated]);
+  }, [isEntityMode, selectedTask, projectId, t.projects.tasks.failedToCreateSubtask, t.projects.tasks.subtaskCreated, taskDates]);
 
   // Mirror inlineSubtasks into a ref so toggleExpandTask can read the latest
   // cache without listing it as a dependency — that kept the callback stable
@@ -1052,12 +1055,12 @@ export function TasksClient({
           setInlineSubtasks((prev) =>
             prev[taskId]
               ? prev
-              : { ...prev, [taskId]: children.map((child) => transformApiTask(child)) },
+              : { ...prev, [taskId]: children.map((child) => transformApiTask(child, taskDates)) },
           );
         }
       });
     }
-  }, [projectId]);
+  }, [projectId, taskDates]);
 
   // Fetch labels. In entity mode we fetch workspace-wide labels only (no projectId)
   // because tasks span multiple projects. In project mode we fetch project + workspace labels.
@@ -1183,7 +1186,7 @@ export function TasksClient({
           status: resolvedStatus,
           priority: data.priority,
           assigneeIds,
-          dueDate: data.dueDate?.toISOString(),
+          dueDate: taskDates.write(data.dueDate),
           // The dialog defaults the duration chip to 30m; dropping it here saved
           // `duration: null` for every task created from a company/person panel.
           duration: data.duration,
@@ -1199,7 +1202,7 @@ export function TasksClient({
           status: resolvedStatus,
           priority: data.priority,
           assigneeIds,
-          dueDate: data.dueDate?.toISOString(),
+          dueDate: taskDates.write(data.dueDate),
           duration: data.duration,
           labels: data.labels,
           repeat,
@@ -1207,7 +1210,7 @@ export function TasksClient({
     setIsCreatingTask(false);
 
     if (result.success && result.data) {
-      const newTask = transformApiTask(result.data as RawApiTask);
+      const newTask = transformApiTask(result.data as RawApiTask, taskDates);
       // A project board is ordered by position and the server puts a new task
       // last, so show it there; the entity panel has no shared order.
       setTasks(prev => (isEntityMode ? [newTask, ...prev] : [...prev, newTask]));
@@ -1222,11 +1225,11 @@ export function TasksClient({
   const prependNextRecurringTask = useCallback(async (nextTaskId: string) => {
     const nextResult = await tasksApi.get(projectId, nextTaskId);
     if (nextResult.success && nextResult.data) {
-      const nextTask = transformApiTask(nextResult.data as RawApiTask);
+      const nextTask = transformApiTask(nextResult.data as RawApiTask, taskDates);
       setTasks(prev => [nextTask, ...prev]);
       toast.success(t.projects.tasks.nextRecurringCreated);
     }
-  }, [projectId, t.projects.tasks.nextRecurringCreated]);
+  }, [projectId, t.projects.tasks.nextRecurringCreated, taskDates]);
 
   // The list groups by stageId first, so a status change has to move the stage
   // too. Mirrors the API: keep the stage when it already maps to the status,
@@ -1429,7 +1432,7 @@ export function TasksClient({
     const { task: previous } = findTaskWithParent(tasks, inlineSubtasks, taskId);
     patchTaskEverywhere(taskId, data);
 
-    const result = await tasksApi.update(projectId, taskId, buildTaskPatchPayload(data));
+    const result = await tasksApi.update(projectId, taskId, buildTaskPatchPayload(data, taskDates));
     if (!result.success) {
       // Put back exactly the fields this edit touched.
       if (previous) {
@@ -1440,7 +1443,7 @@ export function TasksClient({
       }
       toast.error(t.projects.tasks.failedToUpdateTask);
     }
-  }, [tasks, inlineSubtasks, projectId, patchTaskEverywhere, t.projects.tasks.failedToUpdateTask]);
+  }, [tasks, inlineSubtasks, projectId, patchTaskEverywhere, t.projects.tasks.failedToUpdateTask, taskDates]);
 
   // Filter out subtasks from the main list — they'll be shown inline when parent is expanded
   const topLevelTasks = useMemo(() => tasks.filter(t => !t.parentTaskId), [tasks]);
@@ -1547,12 +1550,7 @@ export function TasksClient({
     }
 
     if (groupBy === 'dueDate') {
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const startOfTomorrow = new Date(startOfToday);
-      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-      const startOfNextWeek = new Date(startOfToday);
-      startOfNextWeek.setDate(startOfNextWeek.getDate() + 7);
+      const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds(taskDates.now());
       return [
         { id: 'overdue', label: t.projects.tasks.groupOverdue, sortOrder: 1, filter: (t) => !!t.dueDate && t.dueDate < startOfToday },
         { id: 'today', label: t.projects.tasks.groupToday, sortOrder: 2, filter: (t) => !!t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow },
@@ -1609,7 +1607,7 @@ export function TasksClient({
         return s?.id === stage.id;
       },
     }));
-  }, [groupBy, projectStages, getTaskStage, projectMembers, statusConfig, t, stageLabel]);
+  }, [groupBy, projectStages, getTaskStage, projectMembers, statusConfig, t, stageLabel, taskDates]);
 
   // A task that matches no group would silently vanish from the list (a status
   // no stage maps to, a priority nobody listed, a former member's tasks), so the
@@ -1681,12 +1679,7 @@ export function TasksClient({
           ? result.filter(t => getTaskAssigneeIds(t).includes(filter.value))
           : result.filter(t => !getTaskAssigneeIds(t).includes(filter.value));
       } else if (filter.field === 'dueDate') {
-        const startOfToday = new Date();
-        startOfToday.setHours(0, 0, 0, 0);
-        const startOfTomorrow = new Date(startOfToday);
-        startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-        const startOfNextWeek = new Date(startOfToday);
-        startOfNextWeek.setDate(startOfNextWeek.getDate() + 7);
+        const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds(taskDates.now());
         const inBucket = (t: Task): boolean => {
           const due = t.dueDate;
           switch (filter.value) {
@@ -1702,7 +1695,7 @@ export function TasksClient({
       }
     });
     return result;
-  }, []);
+  }, [taskDates]);
 
   // Sorting
   const handleSort = useCallback((columnId: string) => {
@@ -1768,7 +1761,7 @@ export function TasksClient({
     { id: 'checkbox', header: t.projects.tasks.headerTask, width: 'w-4 flex-shrink-0' },
     { id: 'task', header: '', width: cn('min-w-[200px] flex-1', byMode(isEntityMode, ENTITY_NARROW_TITLE, PROJECT_NARROW_TITLE)) },
     { id: 'status', header: t.projects.tasks.headerStatus, width: cn('w-[120px]', byMode(isEntityMode, ENTITY_HIDE_WHEN_COMPACT, PROJECT_NARROW_STATUS)), sortable: true },
-    { id: 'priority', header: t.projects.tasks.headerPriority, width: cn('w-[100px]', byMode(isEntityMode, ENTITY_NARROW_PRIORITY, PROJECT_NARROW_PRIORITY)), sortable: true },
+    { id: 'priority', header: t.projects.tasks.headerPriority, width: cn('w-[100px]', byMode(isEntityMode, ENTITY_NARROW_PRIORITY, cn(PROJECT_NARROW_PRIORITY, PROJECT_HIDE_WHEN_TIGHT))), sortable: true },
     { id: 'dueDate', header: t.projects.tasks.headerDue, width: cn('w-[100px]', byMode(isEntityMode, ENTITY_NARROW_DUE, PROJECT_NARROW_DUE)), sortable: true },
     { id: 'assignee', header: t.projects.tasks.headerAssignee, width: cn('w-[120px]', byMode(isEntityMode, ENTITY_HIDE_WHEN_NARROW, PROJECT_HIDE_WHEN_NARROW)), sortable: true },
   ], [t, isEntityMode]);
@@ -1812,7 +1805,6 @@ export function TasksClient({
           "relative flex items-center gap-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer group max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1.5",
           byMode(isEntityMode, ENTITY_NARROW_GAP, PROJECT_NARROW_GAP),
           !isSubtask && "border-b border-gray-200/70 dark:border-border",
-          isVisuallyDone && !isCompleting && "opacity-50",
           isCompleting && "task-completing-inner"
         )}
         style={{ paddingLeft: isSubtask ? 48 + depth * 32 : 16, paddingRight: 16 }}
@@ -1825,11 +1817,13 @@ export function TasksClient({
             setSelectedTask(task);
             openTaskPanel({ type: 'task', id: task.id });
           }}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Checkbox */}
         <div className="relative z-[1] flex-shrink-0 translate-y-[1px]">
           <Checkbox
+            aria-label={t.projects.raid.tasks.markDone.replace('{title}', task.title)}
             checked={isVisuallyDone || isCompleting}
             onCheckedChange={() => handleCheckboxToggle(task.id, task.status)}
             disabled={isPending || !canWrite || isCompleting}
@@ -1853,7 +1847,7 @@ export function TasksClient({
           )}
           <span className={cn(
             "text-sm font-medium truncate min-w-0",
-            isVisuallyDone ? "line-through text-gray-400" : "text-gray-900 dark:text-foreground"
+            isVisuallyDone ? "line-through text-muted-foreground" : "text-gray-900 dark:text-foreground"
           )}>
             {task.title}
           </span>
@@ -1872,18 +1866,19 @@ export function TasksClient({
                 .map((labelId) => availableLabels.find((l) => l.id === labelId))
                 .filter((l): l is NonNullable<typeof l> => !!l)
                 .map((l) => ({ id: l.id, name: l.name, color: l.color }))}
+              className={HIDE_BESIDE_NAME_WHEN_NARROW}
             />
           )}
           {showAgile && task.storyPoints != null && (
             <span
-              className="inline-flex h-[18px] min-w-6 flex-shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-semibold tabular-nums text-foreground"
+              className={cn('inline-flex h-[18px] min-w-6 flex-shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-semibold tabular-nums text-foreground', HIDE_BESIDE_NAME_WHEN_NARROW)}
               title={plural(task.storyPoints, t.flowAgile.points)}
             >
               {task.storyPoints}
             </span>
           )}
           {task.repeat && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 flex-shrink-0">
+            <span className={cn('inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 flex-shrink-0', HIDE_BESIDE_NAME_WHEN_NARROW)}>
               <Repeat className="h-2.5 w-2.5" />
               {repeatBadgeLabel(task.repeat)}
             </span>
@@ -1899,8 +1894,8 @@ export function TasksClient({
         <div className={cn("relative z-[1] w-[120px] max-md:w-auto", byMode(isEntityMode, ENTITY_HIDE_WHEN_COMPACT, PROJECT_NARROW_STATUS))}>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", statusFallback.color, statusFallback.bg)}>
-                {stage ? stageLabel(stage.name, stage.systemStatus) : statusFallback.label}
+              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex max-w-full items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", statusFallback.color, statusFallback.bg)}>
+                <span className="truncate leading-normal">{stage ? stageLabel(stage.name, stage.systemStatus) : statusFallback.label}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-1" align="start">
@@ -1916,11 +1911,11 @@ export function TasksClient({
         </div>
 
         {/* Priority */}
-        <div className={cn("relative z-[1] w-[100px] max-md:w-auto", byMode(isEntityMode, ENTITY_NARROW_PRIORITY, PROJECT_NARROW_PRIORITY))}>
+        <div className={cn("relative z-[1] w-[100px] max-md:w-auto", byMode(isEntityMode, ENTITY_NARROW_PRIORITY, cn(PROJECT_NARROW_PRIORITY, PROJECT_HIDE_WHEN_TIGHT)))}>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>
-                {priority.label}
+              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex max-w-full items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>
+                <span className="truncate leading-normal">{priority.label}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-1" align="start">
@@ -1945,9 +1940,9 @@ export function TasksClient({
             <PopoverTrigger asChild>
               <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow">
                 {task.dueDate ? (
-                  <span className="font-normal tabular-nums">{formatDateShort(task.dueDate)}</span>
+                  <span className={cn("font-normal tabular-nums", isOverdue(task, taskDates.now()) && "text-red-600 dark:text-red-400")}>{formatDateShort(task.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -2036,14 +2031,14 @@ export function TasksClient({
                       status: task.status,
                       stageId: task.stageId ?? undefined,
                       priority: task.priority,
-                      dueDate: task.dueDate?.toISOString(),
+                      dueDate: taskDates.write(task.dueDate),
                       duration: task.duration,
                       assigneeIds: getTaskAssigneeIds(task),
                       labels: task.labels,
                       repeat: task.repeat ?? undefined,
                     });
                     if (result.success && result.data) {
-                      const duplicatedTask = transformApiTask(result.data as RawApiTask);
+                      const duplicatedTask = transformApiTask(result.data as RawApiTask, taskDates);
                       setTasks(prev => (isEntityMode ? [duplicatedTask, ...prev] : [...prev, duplicatedTask]));
                       toast.success(t.projects.tasks.taskDuplicated);
                     } else {
@@ -2091,7 +2086,7 @@ export function TasksClient({
         </div>
       </div>
     );
-  }, [isPending, canWrite, availableLabels, expandedTaskIds, toggleExpandTask, handleStageChange, getTaskStage, projectStages, updateTaskInline, projectMembers, formatDateShort, startTransition, projectId, completingTaskIds, handleCheckboxToggle, showMoveTask, t, availableCompanies, isEntityMode, priorityConfig, statusConfig, openTaskPanel, stageLabel, showAgile, delivery, itemTypeLabel, changeItemType, plural]);
+  }, [isPending, canWrite, availableLabels, expandedTaskIds, toggleExpandTask, handleStageChange, getTaskStage, projectStages, updateTaskInline, projectMembers, formatDateShort, startTransition, projectId, completingTaskIds, handleCheckboxToggle, showMoveTask, t, availableCompanies, isEntityMode, priorityConfig, statusConfig, openTaskPanel, stageLabel, showAgile, delivery, itemTypeLabel, changeItemType, plural, taskDates]);
 
   // Subtask container — keeps the rows mounted and toggles visibility via
   // `hidden`. Unmounting/remounting dozens of nested rows on every click is
@@ -2194,7 +2189,6 @@ export function TasksClient({
 
   return (
     <>
-      {viewSwitch ? <div className="overflow-x-auto border-b border-border px-3 py-2 md:hidden">{viewSwitch}</div> : null}
       <DndContext
         sensors={dndSensors}
         collisionDetection={closestCenter}
@@ -2359,14 +2353,14 @@ export function TasksClient({
             localPatch.priority = data.priority;
           }
           if (data.dueDate !== undefined) {
-            projectData.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+            projectData.dueDate = taskDates.write(data.dueDate ?? null);
             localPatch.dueDate = data.dueDate ?? undefined;
           }
           // Only a changed duration is sent: the dialog echoes the current value
           // back on every save, and a write re-plans the task's calendar block.
-          if (data.duration !== undefined && data.duration !== editingCrmTask?.duration) {
+          if (data.duration !== undefined && data.duration !== (editingCrmTask?.duration ?? null)) {
             projectData.duration = data.duration;
-            localPatch.duration = data.duration;
+            localPatch.duration = data.duration ?? undefined;
           }
           if (data.labels !== undefined) {
             projectData.labels = data.labels;

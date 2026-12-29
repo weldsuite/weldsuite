@@ -2,8 +2,10 @@ import React, { useMemo } from 'react';
 import { format, isToday } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { CalendarEvent } from '@/hooks/queries/use-calendar-queries';
-import { layoutAllDayRow } from '../lib/event-days';
+import { getTranslations } from '@/lib/i18n';
+import { isAllDayRowEvent, layoutAllDayRow } from '../lib/event-days';
 import { MonthEventChip } from './month-event-chip';
+import { useQuickCreatePreviewRange, useQuickCreatePreviewTitle } from './quick-create-preview-store';
 import { TIME_LABEL_WIDTH, TODAY_BG_CLASS } from './calendar-shared';
 
 /** Height of one lane (bar + breathing room), in px. */
@@ -20,7 +22,13 @@ interface AllDayRowProps {
   onSelectEvent: (event: CalendarEvent, mouseEvent: React.MouseEvent) => void;
   allDayLabel: string;
   autoScheduledLabel: string;
+  /** The slot of the open quick-create card; drawn here when it is all-day or 24h and longer. */
+  previewStart?: Date;
+  previewEnd?: Date;
+  previewColor?: string;
 }
+
+const PREVIEW_ID = 'quick-create-preview';
 
 /**
  * The strip between the day headers and the time grid that lists all-day and
@@ -30,8 +38,26 @@ interface AllDayRowProps {
  * It sits outside the scrolling time grid and uses the same column template as
  * the day header, so its columns line up with the grid below.
  */
-export function AllDayRow({ days, events, getColor, onSelectEvent, allDayLabel, autoScheduledLabel }: Readonly<AllDayRowProps>) {
-  const { bars, laneCount } = useMemo(() => layoutAllDayRow(events, days), [events, days]);
+export function AllDayRow({
+  days,
+  events,
+  getColor,
+  onSelectEvent,
+  allDayLabel,
+  autoScheduledLabel,
+  previewStart,
+  previewEnd,
+  previewColor = '#3b82f6',
+}: Readonly<AllDayRowProps>) {
+  const allDayPreview = useQuickCreatePreviewRange()?.allDay ?? false;
+  const previewTitle = useQuickCreatePreviewTitle().trim();
+  const { bars, laneCount } = useMemo(() => {
+    const preview = previewStart && { id: PREVIEW_ID, startTime: previewStart, endTime: previewEnd, allDay: allDayPreview };
+    return layoutAllDayRow<CalendarEvent | NonNullable<typeof preview>>(
+      preview && isAllDayRowEvent(preview) ? [...events, preview] : events,
+      days,
+    );
+  }, [events, days, previewStart, previewEnd, allDayPreview]);
   const lanes = Math.max(laneCount, 1);
 
   return (
@@ -59,28 +85,41 @@ export function AllDayRow({ days, events, getColor, onSelectEvent, allDayLabel, 
         />
       ))}
 
-      {bars.map((bar, i) => (
-        <div
-          key={bar.event.id || i}
-          className="min-w-0 px-0.5 py-0.5"
-          style={{ gridColumn: `${bar.startCol + 2} / ${bar.endCol + 3}`, gridRow: bar.lane + 1 }}
-        >
-          <MonthEventChip
-            color={getColor(bar.event)}
-            time={null}
-            title={bar.event.title}
-            status={bar.event.status}
-            autoScheduled={bar.event.autoScheduled === true}
-            autoScheduledLabel={autoScheduledLabel}
-            className={cn(
-              'hover:brightness-95',
-              bar.continuesBefore && 'rounded-l-none',
-              bar.continuesAfter && 'rounded-r-none',
+      {bars.map((bar, i) => {
+        const { event } = bar;
+        const barClass = cn(bar.continuesBefore && 'rounded-l-none', bar.continuesAfter && 'rounded-r-none');
+        return (
+          <div
+            key={event.id || i}
+            className="min-w-0 px-0.5 py-0.5"
+            style={{ gridColumn: `${bar.startCol + 2} / ${bar.endCol + 3}`, gridRow: bar.lane + 1 }}
+          >
+            {'title' in event ? (
+              <MonthEventChip
+                color={getColor(event)}
+                time={null}
+                title={event.title}
+                status={event.status}
+                autoScheduled={event.autoScheduled === true}
+                autoScheduledLabel={autoScheduledLabel}
+                className={cn('hover:brightness-95', barClass)}
+                onClick={(e) => onSelectEvent(event, e)}
+              />
+            ) : (
+              <MonthEventChip
+                data-preview
+                color={previewColor}
+                title={previewTitle || getTranslations('weldcalendar').misc.noTitle}
+                className={barClass}
+                // As the preview on the time grid: only the fill is see-through.
+                style={{ backgroundColor: `color-mix(in srgb, ${previewColor} 70%, var(--background))` }}
+                // A press here must not count as a press outside the card, which closes it.
+                onMouseDown={(e) => e.stopPropagation()}
+              />
             )}
-            onClick={(e) => onSelectEvent(bar.event, e)}
-          />
-        </div>
-      ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

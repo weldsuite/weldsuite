@@ -44,7 +44,7 @@ import { cn } from '@/lib/utils';
 import { HR_COL, HrListContainer, emptyIcon } from '../../components/page-kit';
 import { errorMessage, listLoadError, formatDateTime, formatWeekdayDate, useFormatTime } from '../../components/shared';
 
-const REQUEST_TONE = { approved: 'default', rejected: 'destructive' } as const;
+const REQUEST_TONE = { approved: 'success', rejected: 'destructive' } as const;
 
 /** My sign-up for the shift, unless it was withdrawn (then it is as if I never signed up). */
 export function activeRequest(shift: HrSelfOpenShift) {
@@ -182,7 +182,7 @@ export function MyOpenShiftsList() {
         <div className="min-w-0">
           <p className="truncate font-medium tabular-nums">{formatWeekdayDate(s.startsAt)}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground tabular-nums @min-[512px]:hidden">
             {[timeRange(s), s.workType, spotsLabel(s.spotsLeft)].filter(Boolean).join(' · ')}
           </p>
         </div>

@@ -2,14 +2,17 @@
 {{- /*
 Customers' own host names (ADR PANEL-014, rust/crates/custom-domains): for
 each one whose DNS points at the install, the server (its routes, and the
-panel-schedule and storefront-hosts jobs' sweeps) creates a cert-manager
+panel-schedule, storefront-hosts, forms-domains and domain-forwards jobs'
+sweeps) creates a cert-manager
 Certificate and an Ingress in the release's namespace, and deletes both with
-the domain. Two kinds share this: WeldPanel's collector domains
+the domain. Four kinds share this: WeldPanel's collector domains
 (config.panel.customDomains: component panel-collector-domain, objects
 weldpanel-*), WeldCommerce's shop domains (storefront.customDomains:
-component storefront-host, objects weldshop-*, routed to the edge's port) and
+component storefront-host, objects weldshop-*, routed to the edge's port),
 WeldForms' form domains (formsPortal.customDomains: component forms-domain,
-objects weldforms-*, routed to the forms portal's Service).
+objects weldforms-*, routed to the forms portal's Service) and WeldHost's
+forwarded domains (config.host.forwarding: component domain-forward, objects
+weldforward-*, routed to the redirect service's port).
 Every object carries app.kubernetes.io/managed-by=weldsuite and its kind's
 component label (weldsuite.customDomains.profiles).
 */}}
@@ -60,7 +63,8 @@ subjects:
 # What the Role can't say: the server's service account creates and deletes
 # only Certificates and Ingresses carrying the labels of a kind of custom
 # domain that is on, Ingresses that route to the server's Service only (any
-# of its ports: the collector's on http, the shops' on storefront), or for
+# of its ports: the collector's on http, the shops' on storefront, the
+# forwarded domains' on forward), or for
 # form domains to the forms portal's Service only, and each
 # kind's Certificates from that kind's issuer only. Anyone else's requests
 # are not matched.

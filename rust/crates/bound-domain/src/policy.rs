@@ -55,6 +55,9 @@ pub const AUTO_PAUSE_PREFIX: &str = "auto:";
 pub const MANUAL_PAUSE: &str = "manual";
 /// `pause_reason` of a campaign paused because the month's allowance ran out.
 pub const QUOTA_PAUSE: &str = "quota";
+/// `pause_reason` of a campaign paused because the allowance ran out and the
+/// wallet can't pay for more.
+pub const CREDITS_PAUSE: &str = "credits";
 /// `pause_reason` of a campaign whose sender's domain stopped being ready
 /// for campaigns (deleted, unverified or no longer enabled) before it went.
 pub const SENDER_PAUSE: &str = "sender";
@@ -90,6 +93,8 @@ pub fn reason_text(locale: Locale, stored: &str) -> String {
         Msg::new("pause.manual")
     } else if stored == QUOTA_PAUSE {
         Msg::new("pause.quota")
+    } else if stored == CREDITS_PAUSE {
+        Msg::new("pause.credits")
     } else if stored == SENDER_PAUSE {
         Msg::new("pause.sender")
     } else if let Some(auto) = stored.strip_prefix(AUTO_PAUSE_PREFIX) {

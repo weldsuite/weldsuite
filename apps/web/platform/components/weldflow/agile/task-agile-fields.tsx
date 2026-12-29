@@ -1,6 +1,6 @@
 /**
- * The agile rows of the task panel: Type, Epic, Sprint and Story points among
- * the details, and Acceptance criteria with the project's Definition of Done
+ * The agile rows of the task panel: Type, Epic, Sprint, Release and Story points
+ * among the details, and Acceptance criteria with the project's Definition of Done
  * below them. Only for a task of a project whose delivery approach uses item
  * types (ADR FLOW-022); everywhere else these render nothing.
  *
@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Check, CheckCircle2, Flag, Layers, Shapes, Target } from 'lucide-react';
+import { Check, CheckCircle2, Flag, Layers, Rocket, Shapes, Target } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ItemType } from '@weldsuite/app-api-client/schemas/flow-agile';
 import type { TaskRow } from '@weldsuite/app-api-client/domains/tasks';
@@ -30,9 +30,11 @@ import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { apiMessage } from '@/app/weldflow/project/[projectId]/close/_lib/api-error';
+import { sortReleases } from '@/app/weldflow/lib/releases';
+import { releasesHref } from '@/app/weldflow/project/[projectId]/tasks/releases/_components/release-parts';
 import { itemTypeOf, isContainerType } from '@/app/weldflow/lib/item-types';
 import { pickableTypes, typeChangeInput } from '@/app/weldflow/lib/backlog';
-import { useProjectDelivery, useProjectEpics, useProjectSprints, useUpdateTaskAgile } from '@/hooks/queries/use-flow-agile-queries';
+import { useProjectDelivery, useProjectEpics, useProjectReleases, useProjectSprints, useUpdateTaskAgile } from '@/hooks/queries/use-flow-agile-queries';
 import { TaskTypeBadge, useItemTypeLabel } from './task-type-badge';
 
 export function epicPageHref(projectId: string, epicId: string): string {
@@ -53,7 +55,7 @@ function Row({ icon, label, children }: Readonly<{ icon: ReactNode; label: strin
 }
 
 const FIELD_BUTTON =
-  'group/field -mx-[5px] inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 self-start rounded-md px-[5px] text-left text-sm transition-colors hover:bg-transparent dark:hover:bg-transparent';
+  'group/field -mx-[5px] inline-flex h-8 max-w-[calc(100%+10px)] cursor-pointer items-center gap-1.5 self-start rounded-md px-[5px] text-left text-sm transition-colors hover:bg-transparent dark:hover:bg-transparent';
 
 interface Props {
   task: TaskRow;
@@ -268,6 +270,69 @@ function SprintField({ task }: Readonly<Props>) {
   );
 }
 
+// ── Release ─────────────────────────────────────────────────────────────────
+
+/** The release the item ships in: its fix version. */
+function ReleaseField({ task }: Readonly<Props>) {
+  const { projectId, save, t } = useAgileTask(task);
+  const [open, setOpen] = useState(false);
+  const releases = useProjectReleases(projectId);
+  const planned = sortReleases(releases.data ?? []).filter((release) => release.status === 'planned');
+  const current = (releases.data ?? []).find((release) => release.id === task.releaseId);
+  const copy = t.flowReleases.field;
+
+  const pick = (releaseId: string | null) => {
+    setOpen(false);
+    save({ releaseId }, copy.failed);
+  };
+
+  return (
+    <Row icon={<Rocket className="h-4 w-4 text-muted-foreground" />} label={copy.label}>
+      <div className="flex min-w-0 max-w-full items-center gap-1">
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" className={FIELD_BUTTON}>
+              {current ? (
+                <span className="truncate">{current.name}</span>
+              ) : (
+                <span className="text-muted-foreground group-hover/field:underline">{copy.set}</span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-60 p-0">
+            <Command className="outline-hidden">
+              <CommandInput placeholder={copy.search} />
+              <CommandList>
+                <CommandEmpty>{copy.notFound}</CommandEmpty>
+                <CommandGroup>
+                  <CommandItem value={`__none ${copy.none}`} onSelect={() => pick(null)}>
+                    {copy.none}
+                    {task.releaseId ? null : <Check className="ml-auto h-3.5 w-3.5" />}
+                  </CommandItem>
+                  {planned.map((release) => (
+                    <CommandItem key={release.id} value={`${release.id} ${release.name}`} onSelect={() => pick(release.id)}>
+                      <span className="truncate">{release.name}</span>
+                      {task.releaseId === release.id ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+        {current ? (
+          <Link
+            href={releasesHref(projectId, current.id)}
+            className="shrink-0 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          >
+            {copy.open}
+          </Link>
+        ) : null}
+      </div>
+    </Row>
+  );
+}
+
 // ── Story points ────────────────────────────────────────────────────────────
 
 function PointsField({ task }: Readonly<Props>) {
@@ -304,7 +369,8 @@ function PointsField({ task }: Readonly<Props>) {
         onKeyDown={(event) => {
           if (event.key === 'Enter') event.currentTarget.blur();
         }}
-        className="h-8 w-28 text-sm"
+        // No box until it is used, like the other fields; wide enough for "No estimate" in every language.
+        className="-mx-[5px] h-8 w-44 max-w-full border-transparent bg-transparent px-[5px] text-sm shadow-none hover:border-input focus-visible:border-ring dark:bg-transparent"
       />
     </Row>
   );
@@ -312,7 +378,7 @@ function PointsField({ task }: Readonly<Props>) {
 
 // ── Rows among the details ──────────────────────────────────────────────────
 
-/** Type, Epic, Sprint and Story points for the Details list of the task panel. */
+/** Type, Epic, Sprint, Release and Story points for the Details list of the task panel. */
 export function TaskAgileFields({ task }: Readonly<Props>) {
   const { enabled, delivery, type } = useAgileTask(task);
   if (!enabled) return null;
@@ -323,6 +389,7 @@ export function TaskAgileFields({ task }: Readonly<Props>) {
       <TypeField task={task} />
       {type !== 'epic' && !isSubtask ? <EpicField task={task} type={type} /> : null}
       {delivery.usesSprints && !container && !isSubtask ? <SprintField task={task} /> : null}
+      {!container && !isSubtask ? <ReleaseField task={task} /> : null}
       {!container && !isSubtask ? <PointsField task={task} /> : null}
     </>
   );

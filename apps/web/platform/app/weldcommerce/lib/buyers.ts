@@ -9,6 +9,7 @@ import type { SoftTone } from '@weldsuite/ui/components/soft-badge';
 import type { ApprovalActor } from '@/hooks/queries/use-commerce-orders-queries';
 import type { Buyer, BuyerInput, BuyerPatch, BuyerRole, BuyerStatus } from '@/hooks/queries/use-commerce-buyers-queries';
 import { getTranslations } from '@/lib/i18n';
+import { amountText } from './amount';
 import { apiErrorInfo } from './orders';
 import { fromCents, toCents } from './payments';
 
@@ -53,9 +54,9 @@ export function approvalActorName(actor: ApprovalActor | null | undefined): stri
 
 const CURRENCY_CODE = /^[A-Za-z]{3}$/;
 
-/** "1500" and " 1500.5 " as "1500.00"; an empty value as ""; anything else as typed. */
+/** "1500" as "1500.00", " 1500,5 " as "1500.50"; an empty value as ""; anything else as typed. */
 export function normalizeAmount(value: string): string {
-  const trimmed = value.trim();
+  const trimmed = amountText(value);
   if (trimmed === '') return '';
   const cents = toCents(trimmed);
   return Number.isNaN(cents) ? trimmed : fromCents(cents);
@@ -74,7 +75,7 @@ function centsOrNull(value: string | null | undefined): number | null {
  */
 export function limitIssues(amount: string, currency: string, ctx: z.RefinementCtx, amountPath: string, currencyPath: string): void {
   const t = getTranslations('commerce').buyers.form;
-  const trimmed = amount.trim();
+  const trimmed = amountText(amount);
   if (trimmed === '') return;
   const cents = toCents(trimmed);
   if (Number.isNaN(cents)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [amountPath], message: t.spendInvalid });

@@ -11,6 +11,7 @@ export const flowPortfolio = {
     retry: 'Probeer het opnieuw',
     loadFailed: 'Dit kon niet worden geladen.',
     saveFailed: 'Dit kon niet worden opgeslagen.',
+    amountInvalid: 'Typ het bedrag zonder duizendtalteken, bijvoorbeeld 45000.',
     saved: 'Opgeslagen',
     hours: '{hours} u',
     hoursPerWeek: '{hours} u/week',

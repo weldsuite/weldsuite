@@ -15,7 +15,7 @@
  * entity via `counterpartyId` / `personId`.
  */
 
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useAuth } from '@/lib/auth';
 import { useState, useMemo, useCallback } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -51,6 +51,7 @@ import {
 import { VideoCameraIcon } from '../components/video-camera-icon';
 import { isToday, isYesterday } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { toast } from 'sonner';
 import { TabEmptyIllustration } from '@/components/objects/_shared/tab-empty-state';
 import {
@@ -84,6 +85,7 @@ import {
   RecordingAiEstimateDialog,
   type RecordingAiKind,
 } from '../components/recording-dialogs';
+import { WEEK_STARTS_ON } from '@/app/weldcalendar/lib/calendar-format';
 import { useCanManageMeeting } from '../components/use-can-manage-meeting';
 import { useDownloadRecording } from '../components/use-recording-download';
 import { copyText } from '@/lib/clipboard';
@@ -92,13 +94,20 @@ type MeetingWithRecording = Meeting & { recording?: MeetingRecordingEntry };
 
 type HistoryPageStrings = { dateToday: string; dateYesterday: string };
 
-/** "Today, 3:05 PM" / "Yesterday, ..." / "Sep 30, 3:05 PM", in the UI's Intl locale. */
+/** "Today, 3:05 PM" / "Yesterday, ..." / "Sep 30, 3:05 PM" (with the year when it is not this one), in the UI's Intl locale. */
 function formatMeetingDate(dateStr: string, strings: HistoryPageStrings, locale: string): string {
   const date = new Date(dateStr);
   const time = date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
   if (isToday(date)) return strings.dateToday.replace('{time}', time);
   if (isYesterday(date)) return strings.dateYesterday.replace('{time}', time);
-  return date.toLocaleString(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return date.toLocaleString(locale, {
+    // Without it, a meeting of last December reads as one of this month.
+    ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const }),
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 /** "1h 2m 3s" style label from a duration in seconds (hours omitted when 0), in the locale's narrow units. */
@@ -146,8 +155,6 @@ function newestRecordingPerMeeting(recordings: MeetingRecordingEntry[]): Map<str
   return map;
 }
 
-const DAY_MS = 86400000;
-
 interface DateBoundaries {
   /** A cancelled meeting keeps the date it was planned for, which can be ahead. */
   tomorrowStart: number;
@@ -160,19 +167,39 @@ interface DateBoundaries {
 
 function getDateBoundaries(): DateBoundaries {
   const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const yesterdayStart = new Date(todayStart.getTime() - DAY_MS);
-  const thisWeekStart = new Date(todayStart.getTime() - todayStart.getDay() * DAY_MS);
-  const lastWeekStart = new Date(thisWeekStart.getTime() - 7 * DAY_MS);
-  const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  // Midnight `days` from today, also across a change of clocks.
+  const dayStart = (days: number) => new Date(year, month, today + days).getTime();
+  const daysIntoWeek = (now.getDay() - WEEK_STARTS_ON + 7) % 7;
   return {
-    tomorrowStart: todayStart.getTime() + DAY_MS,
-    todayStart: todayStart.getTime(),
-    yesterdayStart: yesterdayStart.getTime(),
-    thisWeekStart: thisWeekStart.getTime(),
-    lastWeekStart: lastWeekStart.getTime(),
-    thisMonthStart: thisMonthStart.getTime(),
+    tomorrowStart: dayStart(1),
+    todayStart: dayStart(0),
+    yesterdayStart: dayStart(-1),
+    thisWeekStart: dayStart(-daysIntoWeek),
+    lastWeekStart: dayStart(-daysIntoWeek - 7),
+    thisMonthStart: new Date(year, month, 1).getTime(),
   };
+}
+
+type HistoryGroup = 'later' | 'today' | 'yesterday' | 'this-week' | 'last-week' | 'this-month' | 'older';
+
+/**
+ * The one group a meeting is listed under: the first that fits. The periods
+ * overlap (yesterday can be in last week, and last week in last month), so
+ * they can't be checked each on its own.
+ */
+function historyGroupOf(meeting: Meeting, bounds: DateBoundaries): HistoryGroup {
+  const at = new Date(getHistoryDateString(meeting)).getTime();
+  // A meeting cancelled before it took place is dated by its planned start, which can be ahead.
+  if (at >= bounds.tomorrowStart) return 'later';
+  if (at >= bounds.todayStart) return 'today';
+  if (at >= bounds.yesterdayStart) return 'yesterday';
+  if (at >= bounds.thisWeekStart) return 'this-week';
+  if (at >= bounds.lastWeekStart) return 'last-week';
+  if (at >= bounds.thisMonthStart) return 'this-month';
+  return 'older';
 }
 
 type FilterMatcher = (m: MeetingWithRecording, value: string, bounds: DateBoundaries) => boolean;
@@ -247,7 +274,7 @@ export interface MeetingHistoryListProps {
 export function MeetingHistoryList({ filter, className, emptyStateClassName }: Readonly<MeetingHistoryListProps>) {
   const t = getTranslations('weldmeet');
   const { intlLocale } = useDateLocale();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const [sortState, setSortState] = useState<SortState | null>(null);
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
@@ -266,7 +293,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
   const { download: downloadRecording } = useDownloadRecording();
 
   const listParams = useMemo<MeetingListParams>(() => ({ ...filter, include: 'lastSession' }), [filter]);
-  const { data, isLoading } = useMeetings(listParams);
+  const { data, isLoading, isError, refetch } = useMeetings(listParams);
   const { data: recordings } = useRecordingsList();
   const { mutateAsync: deleteMeeting } = useDeleteMeeting();
   const { mutate: updateMeeting } = useUpdateMeeting();
@@ -368,25 +395,22 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
   ], [organizerOptions, t]);
 
   const groupConfigs: GroupConfig<MeetingWithRecording>[] = useMemo(() => {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const tomorrow = new Date(today.getTime() + 86400000);
-    const yesterday = new Date(today.getTime() - 86400000);
-    const thisWeekStart = new Date(today.getTime() - today.getDay() * 86400000);
-    const lastWeekStart = new Date(thisWeekStart.getTime() - 7 * 86400000);
-    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-
-    const getDate = (m: MeetingWithRecording) => new Date(getHistoryDateString(m)).getTime();
-
+    const bounds = getDateBoundaries();
+    const labels = t.historyPage.groups;
+    const group = (id: HistoryGroup, label: string, sortOrder: number): GroupConfig<MeetingWithRecording> => ({
+      id,
+      label,
+      sortOrder,
+      filter: (m) => historyGroupOf(m, bounds) === id,
+    });
     return [
-      // A meeting cancelled before it took place is dated by its planned start, which can be ahead.
-      { id: 'later', label: t.historyPage.groups.later, sortOrder: 0, filter: (m) => getDate(m) >= tomorrow.getTime() },
-      { id: 'today', label: t.historyPage.groups.today, sortOrder: 1, filter: (m) => getDate(m) >= today.getTime() && getDate(m) < tomorrow.getTime() },
-      { id: 'yesterday', label: t.historyPage.groups.yesterday, sortOrder: 2, filter: (m) => getDate(m) >= yesterday.getTime() && getDate(m) < today.getTime() },
-      { id: 'this-week', label: t.historyPage.groups.thisWeek, sortOrder: 3, filter: (m) => getDate(m) >= thisWeekStart.getTime() && getDate(m) < yesterday.getTime() },
-      { id: 'last-week', label: t.historyPage.groups.lastWeek, sortOrder: 4, filter: (m) => getDate(m) >= lastWeekStart.getTime() && getDate(m) < thisWeekStart.getTime() },
-      { id: 'this-month', label: t.historyPage.groups.thisMonth, sortOrder: 5, filter: (m) => getDate(m) >= thisMonthStart.getTime() && getDate(m) < lastWeekStart.getTime() },
-      { id: 'older', label: t.historyPage.groups.older, sortOrder: 6, filter: (m) => getDate(m) < thisMonthStart.getTime() },
+      group('later', labels.later, 0),
+      group('today', labels.today, 1),
+      group('yesterday', labels.yesterday, 2),
+      group('this-week', labels.thisWeek, 3),
+      group('last-week', labels.lastWeek, 4),
+      group('this-month', labels.thisMonth, 5),
+      group('older', labels.older, 6),
     ];
   }, [t]);
 
@@ -464,7 +488,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
           <TypeIcon className={cn('h-4 w-4 shrink-0', type.color)} />
           <span className={cn(
             'min-w-0 truncate text-sm font-medium',
-            meeting.status === 'cancelled' ? 'line-through text-gray-400' : 'text-gray-900 dark:text-foreground',
+            meeting.status === 'cancelled' ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-foreground',
           )}>
             {meeting.title}
           </span>
@@ -596,6 +620,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
           type="button"
           aria-label={meeting.title || t.historyPage.actions.viewDetails}
           onClick={openMeeting}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       </div>
@@ -605,6 +630,11 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
   return (
     <div className={cn('flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden', className)}>
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden subtle-scrollbar">
+        {isError && !data ? (
+          <div className="p-4">
+            <ErrorState message={t.historyPage.loadFailed} onRetry={() => void refetch()} />
+          </div>
+        ) : (
         <EntityList<MeetingWithRecording>
           items={sortedMeetings}
           isLoading={isLoading}
@@ -652,6 +682,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
             description: t.historyPage.noResultsHint,
           }}
         />
+        )}
       </div>
       {/* Delete recording */}
       {deleteRecordingTarget && (

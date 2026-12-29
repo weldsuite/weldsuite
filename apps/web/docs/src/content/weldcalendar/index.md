@@ -32,7 +32,7 @@ The toolbar at the top holds:
 | **Filter** | Show only certain **Type**, **Calendar**, **Status** or **Priority** values, or only all-day events. |
 | **New Event** | Creates an event. |
 
-The sidebar shows a small month calendar to jump to a date, then **My Calendars**, **Shared with Me** and **Booking pages**.
+The sidebar shows a small month calendar to jump to a date, then **My Calendars**, **Shared with Me**, **Booking pages** and [**Analytics**](/weldcalendar/analytics).
 
 Times are shown in the time zone of the computer or phone you're using.
 
@@ -46,6 +46,7 @@ Times are shown in the time zone of the computer or phone you're using.
 | [Calendars and sharing](/weldcalendar/calendars-and-sharing) | Create calendars, colours, showing and hiding, sharing |
 | [Tasks in your calendar](/weldcalendar/tasks-in-your-calendar) | Add tasks, automatic scheduling and WeldCalendar settings |
 | [Booking pages](/weldcalendar/booking-pages) | Availability, appointment length, buffers and the booking form |
+| [Analytics](/weldcalendar/analytics) | Bookings, cancellations and the time events take |
 
 ---
 

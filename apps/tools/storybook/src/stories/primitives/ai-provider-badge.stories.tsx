@@ -37,3 +37,13 @@ export const Both: Story = {
     </div>
   ),
 };
+
+/** Grey text, for under or beside a text the provider wrote. */
+export const Quiet: Story = {
+  render: () => (
+    <div className="flex gap-4">
+      <AiProviderBadge provider="Mistral" region="eu" regionLabel="processed in the EU" quiet />
+      <AiProviderBadge provider="Claude" region="outside-eu" regionLabel="outside the EU" quiet />
+    </div>
+  ),
+};

@@ -3,6 +3,7 @@ import { Bookmark, Check, Hash, MessageSquare, Trash2 } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import { useUser } from '@/lib/auth';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
@@ -81,7 +82,7 @@ export default function BookmarksPage() {
     { label: t.weldchat.bookmarks.savedItems },
   ]);
 
-  const { data, isLoading } = useBookmarks();
+  const { data, isLoading, isError, refetch } = useBookmarks();
   const { mutate: deleteBookmark, isPending: isDeleting } = useDeleteBookmark();
   const { data: membersData } = useWorkspaceMembers();
   const memberNames = useMemo(() => {
@@ -164,7 +165,7 @@ export default function BookmarksPage() {
           size="sm"
           className="h-8 text-sm px-3 shadow-none text-muted-foreground"
         >
-          {groupByLabel}
+          {t.weldchat.bookmarksGroupBy.groupBy}: {groupByLabel}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-48 p-1">
@@ -229,7 +230,7 @@ export default function BookmarksPage() {
             {preview ? (
               <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{preview}</span>
             ) : (
-              <span className="text-sm text-gray-400 italic">{page.noContent}</span>
+              <span className="text-sm text-muted-foreground italic">{page.noContent}</span>
             )}
           </span>
 
@@ -260,6 +261,14 @@ export default function BookmarksPage() {
       </div>
     );
   }, [openMessage, memberNames, dmLabels, page, st, t]);
+
+  if (isError && !data) {
+    return (
+      <div className="flex-1 p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   return (
     <>

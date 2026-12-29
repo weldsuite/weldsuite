@@ -1,3 +1,4 @@
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useState } from 'react';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Button } from '@weldsuite/ui/components/button';
@@ -7,7 +8,6 @@ import {
   Plus,
   Pencil,
   Trash2,
-  ArrowLeft,
   Bug,
   HelpCircle,
   FileText,
@@ -23,7 +23,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import {
   useTicketTypes,
@@ -58,7 +57,7 @@ function getIcon(iconName?: string): LucideIcon {
 
 export function TicketTypesSettings() {
   const { t } = useI18n();
-  const { data: ticketTypes, isLoading } = useTicketTypes();
+  const { data: ticketTypes, isLoading, isError, refetch } = useTicketTypes();
   const createTicketType = useCreateTicketType();
   const updateTicketType = useUpdateTicketType();
   const deleteTicketType = useDeleteTicketType();
@@ -185,9 +184,7 @@ export function TicketTypesSettings() {
     },
   ];
 
-  const listContent = isLoading ? (
-    <SettingsTabListSkeleton header={false} />
-  ) : (
+  let listContent = (
     <ListTable
       columns={columns}
       data={ticketTypes ?? []}
@@ -202,20 +199,17 @@ export function TicketTypesSettings() {
       headerWhenEmpty
     />
   );
+  if (isLoading) listContent = <SettingsTabListSkeleton header={false} />;
+  else if (isError && !ticketTypes) listContent = <ErrorState onRetry={() => void refetch()} />;
 
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" asChild className="shrink-0">
-            <Link href="/welddesk/inbox">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          </Button>
+        <div className="flex items-start gap-3">
           <div className="flex-1">
-            <h1 className="text-2xl font-bold tracking-tight">{ttp.title}</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight">{ttp.title}</h1>
+            <p className="text-muted-foreground">
               {ttp.description}
             </p>
           </div>
