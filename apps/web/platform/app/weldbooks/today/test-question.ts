@@ -14,7 +14,7 @@ export function testQuestion(overrides: Partial<AssistantQuestion> = {}): Assist
       date: '2026-12-01',
       amount: '-45.00',
       currency: 'EUR',
-      description: 'Subscription',
+      description: 'Subscription', // i18n-ignore: a bank line
       counterpartyName: 'Adobe',
       counterpartyIban: null,
       contactId: null,

@@ -187,20 +187,152 @@ export function choicesOf(question: AssistantQuestion, idea: Thought | null): As
   return out.slice(0, 5);
 }
 
+interface AnswersProps {
+  card: QuestionCardProps;
+  yes: AnswerInput | null;
+  remember: boolean;
+}
+
+/** Yes, or not this. */
+function YesOrNo({ card, yes, remember, onOther }: Readonly<Omit<AnswersProps, 'yes'> & { yes: AnswerInput; onOther: () => void }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.questions;
+  const { question, pending, onAnswer } = card;
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button disabled={pending} onClick={() => onAnswer(withRemember(yes, remember), question.answer?.name ?? null)}>
+        {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {yesLabel(question, copy)}
+      </Button>
+      <Button variant="outline" disabled={pending} onClick={onOther}>
+        {copy.no}
+      </Button>
+    </div>
+  );
+}
+
+/** What the AI thinks the payment is, and why. */
+function Idea({ idea, account }: Readonly<{ idea: Thought; account: AssistantAccount }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.questions;
+  return (
+    <p className="flex items-start gap-2 text-sm">
+      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span>
+        <span className="font-medium">{fill(idea.sure ? copy.ideaSure : copy.idea, { account: account.name })}</span>
+        {idea.why ? <span className="block text-muted-foreground">{idea.why}</span> : null}
+      </span>
+    </p>
+  );
+}
+
+/** Every other answer: an account, private, a transfer, or the person's own words. */
+function OtherAnswers({ card, remember }: Readonly<Omit<AnswersProps, 'yes'>>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.questions;
+  const { question, idea, pending, onAnswer } = card;
+  const ideaAccount = idea?.action === 'category' ? idea.answer : null;
+  return (
+    <div className="space-y-5">
+      {card.ideaPending ? (
+        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          {copy.thinking}
+        </p>
+      ) : null}
+      {idea && ideaAccount ? <Idea idea={idea} account={ideaAccount} /> : null}
+      <div className="flex flex-wrap gap-2">
+        {choicesOf(question, idea).map((choice) => (
+          <Button
+            key={choice.accountId}
+            variant={choice.accountId === ideaAccount?.accountId ? 'default' : 'outline'}
+            size="sm"
+            disabled={pending}
+            onClick={() => onAnswer(categoryInput(question, choice, remember), choice.name)}
+          >
+            {choice.name}
+          </Button>
+        ))}
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          onClick={() => onAnswer({ how: 'private', alsoLineIds: question.alsoLineIds }, null)}
+        >
+          {copy.private}
+        </Button>
+        {question.kind === 'transfer' ? null : (
+          <Button variant="outline" size="sm" disabled={pending} onClick={() => onAnswer({ how: 'transfer' }, null)}>
+            {copy.transferAnswer}
+          </Button>
+        )}
+      </div>
+      <PickAccount
+        question={question}
+        accounts={card.accounts}
+        taxRates={card.taxRates}
+        pending={pending}
+        remember={remember}
+        onAnswer={onAnswer}
+      />
+      {card.canThink ? <OwnWords question={question} think={card.think} pending={pending} onAnswer={onAnswer} /> : null}
+    </div>
+  );
+}
+
+/** "Always do this for …": the answer becomes a rule. */
+function RememberAnswer({
+  question,
+  checked,
+  onChange,
+}: Readonly<{ question: AssistantQuestion; checked: boolean; onChange: (next: boolean) => void }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.questions;
+  const id = useId();
+  return (
+    <div className="flex items-start gap-2">
+      <Checkbox id={id} checked={checked} aria-describedby={`${id}-hint`} onCheckedChange={(next) => onChange(next === true)} />
+      <div className="space-y-0.5">
+        <Label htmlFor={id}>{fill(copy.remember, { name: counterparty(question, copy) })}</Label>
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {copy.rememberHint}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** What a member who may book can do with the question. */
+function Answers({
+  card,
+  yes,
+  open,
+  remember,
+  onRemember,
+  onOther,
+}: Readonly<AnswersProps & { open: boolean; onRemember: (next: boolean) => void; onOther: () => void }>) {
+  const rememberable = card.question.canRemember && card.canRemember && (open || yes?.how === 'category');
+  return (
+    <>
+      {yes && !open ? (
+        <YesOrNo card={card} yes={yes} remember={remember} onOther={onOther} />
+      ) : (
+        <OtherAnswers card={card} remember={remember} />
+      )}
+      {rememberable ? <RememberAnswer question={card.question} checked={remember} onChange={onRemember} /> : null}
+    </>
+  );
+}
+
 export function QuestionCard(props: Readonly<QuestionCardProps>) {
-  const { question, accounts, taxRates, idea, ideaPending, canThink, think, readOnly, pending, error, onAnswer } = props;
+  const { question, readOnly, error } = props;
   const { t } = useI18n();
   const copy = t.weldbooksAssistant.questions;
   const { formatMoney, formatDate } = useWeldbooksFormat();
-  const rememberId = useId();
   const yes = yesInput(question);
   const [other, setOther] = useState(false);
   const [remember, setRemember] = useState(false);
   const open = other || !yes;
-  const name = counterparty(question, copy);
-  const rememberable = question.canRemember && props.canRemember;
-  const choices = choicesOf(question, idea);
-  const ideaAccount = idea?.action === 'category' ? idea.answer : null;
   const locale = getLocale();
 
   return (
@@ -219,89 +351,16 @@ export function QuestionCard(props: Readonly<QuestionCardProps>) {
 
           {readOnly ? <p className="text-sm text-muted-foreground">{copy.readOnly}</p> : null}
 
-          {!readOnly && !open && yes ? (
-            <div className="flex flex-wrap gap-2">
-              <Button disabled={pending} onClick={() => onAnswer(withRemember(yes, remember), question.answer?.name ?? null)}>
-                {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                {yesLabel(question, copy)}
-              </Button>
-              <Button variant="outline" disabled={pending} onClick={() => setOther(true)}>
-                {copy.no}
-              </Button>
-            </div>
-          ) : null}
-
-          {!readOnly && open ? (
-            <div className="space-y-5">
-              {ideaPending ? (
-                <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  {copy.thinking}
-                </p>
-              ) : null}
-              {ideaAccount ? (
-                <p className="flex items-start gap-2 text-sm">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <span>
-                    <span className="font-medium">{fill(idea?.sure ? copy.ideaSure : copy.idea, { account: ideaAccount.name })}</span>
-                    {idea?.why ? <span className="block text-muted-foreground">{idea.why}</span> : null}
-                  </span>
-                </p>
-              ) : null}
-              <div className="flex flex-wrap gap-2">
-                {choices.map((choice) => (
-                  <Button
-                    key={choice.accountId}
-                    variant={choice.accountId === ideaAccount?.accountId ? 'default' : 'outline'}
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => onAnswer(categoryInput(question, choice, remember), choice.name)}
-                  >
-                    {choice.name}
-                  </Button>
-                ))}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={pending}
-                  onClick={() => onAnswer({ how: 'private', alsoLineIds: question.alsoLineIds }, null)}
-                >
-                  {copy.private}
-                </Button>
-                {question.kind === 'transfer' ? null : (
-                  <Button variant="outline" size="sm" disabled={pending} onClick={() => onAnswer({ how: 'transfer' }, null)}>
-                    {copy.transferAnswer}
-                  </Button>
-                )}
-              </div>
-              <PickAccount
-                question={question}
-                accounts={accounts}
-                taxRates={taxRates}
-                pending={pending}
-                remember={remember}
-                onAnswer={onAnswer}
-              />
-              {canThink ? <OwnWords question={question} think={think} pending={pending} onAnswer={onAnswer} /> : null}
-            </div>
-          ) : null}
-
-          {!readOnly && rememberable && (open || yes?.how === 'category') ? (
-            <div className="flex items-start gap-2">
-              <Checkbox
-                id={rememberId}
-                checked={remember}
-                aria-describedby={`${rememberId}-hint`}
-                onCheckedChange={(next) => setRemember(next === true)}
-              />
-              <div className="space-y-0.5">
-                <Label htmlFor={rememberId}>{fill(copy.remember, { name })}</Label>
-                <p id={`${rememberId}-hint`} className="text-xs text-muted-foreground">
-                  {copy.rememberHint}
-                </p>
-              </div>
-            </div>
-          ) : null}
+          {readOnly ? null : (
+            <Answers
+              card={props}
+              yes={yes}
+              open={open}
+              remember={remember}
+              onRemember={setRemember}
+              onOther={() => setOther(true)}
+            />
+          )}
 
           {error ? (
             <p role="alert" className="text-sm text-destructive">

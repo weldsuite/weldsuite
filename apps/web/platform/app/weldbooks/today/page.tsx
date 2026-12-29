@@ -128,6 +128,45 @@ function DoneCard() {
   );
 }
 
+function QuestionsCard({ count }: Readonly<{ count: number }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.today;
+  return (
+    <Card>
+      <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-60 space-y-1">
+          <h2 className="font-semibold">{plural(count, copy.questionsTitle, getLocale())}</h2>
+          <p className="text-sm text-muted-foreground">{copy.questionsHint}</p>
+        </div>
+        <Button asChild>
+          <Link href="/weldbooks/today/questions">{copy.questionsAction}</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ReadyCard({ ready }: Readonly<{ ready: ReturnType<typeof readyKinds> }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.today;
+  return (
+    <SectionCard title={copy.readyTitle}>
+      {ready.length > 0 ? (
+        <ul className="-my-3 divide-y">
+          {ready.map(([kind, kindSummary]) => (
+            <ReadyRow key={kind} kind={kind} summary={kindSummary} />
+          ))}
+        </ul>
+      ) : (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {copy.readyEmpty}
+        </p>
+      )}
+    </SectionCard>
+  );
+}
+
 export default function WeldbooksTodayPage() {
   const { t } = useI18n();
   const copy = t.weldbooksAssistant.today;
@@ -154,33 +193,8 @@ export default function WeldbooksTodayPage() {
   } else if (known) {
     body = (
       <>
-        {mine > 0 ? (
-          <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 flex-1 basis-60 space-y-1">
-                <h2 className="font-semibold">{plural(mine, copy.questionsTitle, locale)}</h2>
-                <p className="text-sm text-muted-foreground">{copy.questionsHint}</p>
-              </div>
-              <Button asChild>
-                <Link href="/weldbooks/today/questions">{copy.questionsAction}</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
-        <SectionCard title={copy.readyTitle}>
-          {ready.length > 0 ? (
-            <ul className="-my-3 divide-y">
-              {ready.map(([kind, kindSummary]) => (
-                <ReadyRow key={kind} kind={kind} summary={kindSummary} />
-              ))}
-            </ul>
-          ) : (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {copy.readyEmpty}
-            </p>
-          )}
-        </SectionCard>
+        {mine > 0 ? <QuestionsCard count={mine} /> : null}
+        <ReadyCard ready={ready} />
         {canBank ? <DoneCard /> : null}
       </>
     );

@@ -201,6 +201,69 @@ function useQuestionVisit() {
   return { answered, later, last, error, book, putBack, putOff, booking: answer.isPending, undoing: undo.isPending };
 }
 
+type Visit = ReturnType<typeof useQuestionVisit>;
+
+/** What the last answer did. Always in the page, so a screen reader hears each answer; it stays until the next one. */
+function LastAnswer({ visit }: Readonly<{ visit: Visit }>) {
+  const { t } = useI18n();
+  const { last } = visit;
+  return (
+    <div role="status" className="flex min-h-8 flex-wrap items-center gap-2 text-sm">
+      {last ? <span>{last.text}</span> : null}
+      {last && last.lineIds.length > 0 ? (
+        <Button variant="outline" size="sm" disabled={visit.undoing} onClick={visit.putBack}>
+          {t.weldbooksAssistant.questions.undo}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function QuestionBody({
+  query,
+  current,
+  visit,
+  othersWaiting,
+}: Readonly<{
+  query: ReturnType<typeof useAssistantQuestions>;
+  current: ReturnType<typeof nextQuestion>['current'];
+  visit: Visit;
+  /** Questions for colleagues that this list leaves out. */
+  othersWaiting: number;
+}>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.questions;
+  if (query.isError && !query.data) {
+    return <ErrorState message={copy.loadFailed} onRetry={() => void query.refetch()} />;
+  }
+  if (!query.data) {
+    return (
+      <ScreenSkeleton>
+        <SectionCardSkeleton lines={6} />
+      </ScreenSkeleton>
+    );
+  }
+  if (current) {
+    return (
+      <CurrentQuestion
+        key={current.id}
+        question={current}
+        pending={visit.booking}
+        error={visit.error}
+        onAnswer={visit.book}
+        onLater={() => visit.putOff(current.id)}
+      />
+    );
+  }
+  return (
+    <EmptyState
+      icon={CheckCircle2}
+      title={copy.emptyTitle}
+      description={othersWaiting > 0 ? plural(othersWaiting, copy.emptyOthers, getLocale()) : copy.emptyDescription}
+    />
+  );
+}
+
 export default function AssistantQuestionsPage() {
   const { t } = useI18n();
   const copy = t.weldbooksAssistant.questions;
@@ -229,40 +292,9 @@ export default function AssistantQuestionsPage() {
 
   // What the server counted, less what this visit answered since.
   const answeredHere = (data?.questions ?? []).length - left;
-  const total = data ? Math.max(left, (mineOnly ? data.mine : data.total) - answeredHere) : 0;
+  const counted = (mineOnly ? data?.mine : data?.total) ?? 0;
+  const total = Math.max(left, counted - answeredHere);
   const others = data ? Math.max(0, data.total - data.mine) : 0;
-
-  let body;
-  if (query.isError && !data) {
-    body = <ErrorState message={copy.loadFailed} onRetry={() => void query.refetch()} />;
-  } else if (!data) {
-    body = (
-      <ScreenSkeleton>
-        <SectionCardSkeleton lines={6} />
-      </ScreenSkeleton>
-    );
-  } else if (current) {
-    body = (
-      <div ref={cardRef}>
-        <CurrentQuestion
-          key={current.id}
-          question={current}
-          pending={visit.booking}
-          error={visit.error}
-          onAnswer={visit.book}
-          onLater={() => visit.putOff(current.id)}
-        />
-      </div>
-    );
-  } else {
-    body = (
-      <EmptyState
-        icon={CheckCircle2}
-        title={copy.emptyTitle}
-        description={mineOnly && others > 0 ? plural(others, copy.emptyOthers, locale) : copy.emptyDescription}
-      />
-    );
-  }
 
   return (
     <PageColumn className="space-y-6 py-8">
@@ -280,20 +312,10 @@ export default function AssistantQuestionsPage() {
           ) : null}
         </div>
       </header>
-      {/* Always in the page, so a screen reader hears each answer; it stays until the next one. */}
-      <div role="status" className="flex min-h-8 flex-wrap items-center gap-2 text-sm">
-        {visit.last ? (
-          <>
-            <span>{visit.last.text}</span>
-            {visit.last.lineIds.length > 0 ? (
-              <Button variant="outline" size="sm" disabled={visit.undoing} onClick={visit.putBack}>
-                {copy.undo}
-              </Button>
-            ) : null}
-          </>
-        ) : null}
+      <LastAnswer visit={visit} />
+      <div ref={cardRef}>
+        <QuestionBody query={query} current={current} visit={visit} othersWaiting={mineOnly ? others : 0} />
       </div>
-      {body}
     </PageColumn>
   );
 }
