@@ -663,6 +663,20 @@ mod tests {
     }
 
     #[test]
+    fn mistral_5_drops_the_temperature() {
+        for stream in [false, true] {
+            let body = chat_body(
+                Dialect::Mistral,
+                &target(ProviderId::Mistral, "mistral/mistral-5-0-flash"),
+                &request(),
+                stream,
+            );
+            assert!(body.get("temperature").is_none());
+            assert_eq!(body["max_tokens"], 300);
+        }
+    }
+
+    #[test]
     fn openai_requests_use_its_dialect() {
         let body = chat_body(
             Dialect::OpenAi,
