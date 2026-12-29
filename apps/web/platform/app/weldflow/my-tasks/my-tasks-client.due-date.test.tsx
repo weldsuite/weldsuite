@@ -86,6 +86,20 @@ describe("due dates in My Tasks, in the workspace's time zone", () => {
     await waitFor(() => expect(state.api.updateById).toHaveBeenLastCalledWith('t1', { dueDate: null }));
   });
 
+  it('saves a changed duration, and null for a cleared one', async () => {
+    state.api.updateById.mockResolvedValue({ success: true });
+    show([task({ duration: 30 })]);
+    const menus = screen.getAllByRole('button').filter((button) => button.getAttribute('aria-haspopup') === 'menu');
+    await userEvent.click(menus.at(-1)!);
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^edit/i }));
+    await act(async () => state.dialog!.onUpdate('t1', { title: 'Alpha', duration: 45 }));
+    await waitFor(() => expect(state.api.updateById).toHaveBeenLastCalledWith('t1', { title: 'Alpha', duration: 45 }));
+    await userEvent.click(screen.getAllByRole('button').filter((button) => button.getAttribute('aria-haspopup') === 'menu').at(-1)!);
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^edit/i }));
+    await act(async () => state.dialog!.onUpdate('t1', { title: 'Alpha', duration: null }));
+    await waitFor(() => expect(state.api.updateById).toHaveBeenLastCalledWith('t1', { title: 'Alpha', duration: null }));
+  });
+
   it('keeps the day of a duplicated task', async () => {
     state.api.createGlobal.mockResolvedValue({ success: true, data: task({ id: 't3', title: 'Alpha copy' }) });
     show();
