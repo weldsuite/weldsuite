@@ -209,6 +209,15 @@ fn temperature(dialect: Dialect, model: &str, temperature: Option<f32>) -> Optio
     })
 }
 
+/// Mistral's models that always think, by default at the effort `high`, and
+/// take `low` (<https://docs.mistral.ai/inference/conversations/reasoning>
+/// and Mistral 5's model card).
+fn thinks_by_effort(dialect: Dialect, model: &str) -> bool {
+    dialect == Dialect::Mistral
+        && (model.starts_with("mistral/mistral-5-")
+            || model.starts_with("mistral/mistral-large-4-"))
+}
+
 /// The `/chat/completions` body for `target`.
 pub(crate) fn chat_body(
     dialect: Dialect,
@@ -267,6 +276,9 @@ pub(crate) fn chat_body(
     }
     if let Some(temperature) = temperature(dialect, &target.model, request.temperature) {
         body.insert("temperature".to_owned(), json!(temperature));
+    }
+    if request.quick && thinks_by_effort(dialect, &target.model) {
+        body.insert("reasoning_effort".to_owned(), json!("low"));
     }
     if stream {
         body.insert("stream".to_owned(), json!(true));
@@ -660,6 +672,32 @@ mod tests {
         assert_eq!(body["max_tokens"], 300);
         assert!((body["temperature"].as_f64().expect("temperature") - 0.4).abs() < 1e-6);
         assert!(body.get("stream").is_none());
+    }
+
+    #[test]
+    fn a_quick_answer_asks_mistrals_thinking_models_for_little_effort() {
+        let quick = ChatRequest {
+            quick: true,
+            ..request()
+        };
+        let plain = request();
+        let effort = |dialect, provider, model, request| {
+            chat_body(dialect, &target(provider, model), request, false)
+                .get("reasoning_effort")
+                .cloned()
+        };
+        let (mistral, id) = (Dialect::Mistral, ProviderId::Mistral);
+        for model in ["mistral/mistral-5-0-flash", "mistral/mistral-large-4-0"] {
+            assert_eq!(effort(mistral, id, model, &quick), Some(json!("low")));
+            assert_eq!(effort(mistral, id, model, &plain), None);
+        }
+        // It takes "high" and "none" only.
+        assert_eq!(
+            effort(mistral, id, "mistral/mistral-small-2603", &quick),
+            None
+        );
+        let openai = effort(Dialect::OpenAi, ProviderId::OpenAi, "openai/gpt-5", &quick);
+        assert_eq!(openai, None);
     }
 
     #[test]

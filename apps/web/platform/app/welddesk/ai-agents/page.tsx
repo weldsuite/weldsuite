@@ -47,7 +47,6 @@ export interface DeskVoiceAgent {
 const VOICES = [
   { id: 'voice_3145', name: 'Lotte', language: 'nl-NL' },
   { id: 'voice_3160', name: 'Willem', language: 'nl-NL' },
-  { id: 'voice_3157', name: 'Wouter', language: 'nl-BE' },
   { id: 'voice_478', name: 'Sheila', language: 'en-US' },
   { id: 'voice_485', name: 'Rob', language: 'en-US' },
   { id: 'voice_1787', name: 'Mary', language: 'en-GB' },

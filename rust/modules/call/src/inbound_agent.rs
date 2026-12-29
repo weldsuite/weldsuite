@@ -82,7 +82,9 @@ const MAX_SAY_AGAIN: usize = 2;
 
 /// Model calls in one turn: up to three tool rounds and the answer.
 const MAX_STEPS: usize = 4;
-const ANSWER_TOKENS: u32 = 300;
+/// What the model may think and say in one answer. Its thinking counts too, so
+/// this is far more than an answer: `SPOKEN_CHARS` bounds what is spoken.
+const ANSWER_TOKENS: u32 = 2000;
 /// The longest an answer is spoken (about forty seconds), and the longest
 /// greeting.
 const SPOKEN_CHARS: usize = 600;
@@ -189,7 +191,6 @@ fn voice_of(chosen: Option<&str>, language: &str) -> String {
     }
     let tag = language.to_lowercase().replace('_', "-");
     match (tag.as_str(), base_language(language).as_str()) {
-        ("nl-be", _) => "voice_3157",
         ("en-gb", _) => "voice_1787",
         (_, "nl") => "voice_3145",
         (_, "fr") => "voice_592",
@@ -740,6 +741,7 @@ impl Live<'_> {
             tools: tools(),
             max_tokens: Some(ANSWER_TOKENS),
             temperature: Some(0.3),
+            quick: true,
             ..ChatRequest::default()
         };
         for step in 1..=MAX_STEPS {
@@ -905,7 +907,6 @@ impl Live<'_> {
                 Speech {
                     text: text.to_owned(),
                     voice: voice_of(conversation.agent.voice.as_deref(), language),
-                    language: Some(base_language(language)),
                 },
             )
             .await
@@ -1280,7 +1281,7 @@ mod tests {
         assert_eq!(voice_of(Some("voice_1"), "nl-NL"), "voice_1");
         // A Telnyx voice means nothing here.
         assert_eq!(voice_of(Some("Telnyx.KokoroTTS.af"), "nl-NL"), "voice_3145");
-        assert_eq!(voice_of(None, "nl-BE"), "voice_3157");
+        assert_eq!(voice_of(None, "nl-BE"), "voice_3145");
         assert_eq!(voice_of(None, "en-GB"), "voice_1787");
         assert_eq!(voice_of(None, "pl-PL"), "voice_478");
     }
