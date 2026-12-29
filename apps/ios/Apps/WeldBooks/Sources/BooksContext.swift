@@ -148,6 +148,11 @@ final class Books {
     /// US English types `1,234.56`; everyone else may type a decimal comma.
     var decimalPoint: Bool { locale.language.languageCode?.identifier == "en" && locale.region?.identifier == "US" }
 
+    /// A plain amount (`12.5`) as a person here types it: `12,5` with a decimal comma.
+    func typed(_ plain: String) -> String {
+        locale.decimalSeparator == "," ? plain.replacingOccurrences(of: ".", with: ",") : plain
+    }
+
     func money(_ amount: Decimal, currency: String? = nil) -> String {
         formatMoney(amount, currency: currency ?? self.currency, locale: locale)
     }
@@ -254,9 +259,18 @@ func formatMoney(_ amount: Decimal, currency: String?, locale: Locale) -> String
         }
         return formatter
     }
-    let text = formatter.string(from: NSDecimalNumber(decimal: amount)) ?? Amounts.plain(amount)
-    if !known, let code { return "\(code) \(text)" }
-    return text
+    // One way to write below zero, in every language: "−€ 12,50".
+    let sign = amount < 0 ? "−" : ""
+    let text = formatter.string(from: NSDecimalNumber(decimal: amount.magnitude)) ?? Amounts.plain(amount.magnitude)
+    if !known, let code { return "\(sign)\(code) \(text)" }
+    return sign + text
+}
+
+/// The currency's sign, and whether it stands before the amount: "€" before in Dutch, after in German.
+func currencySign(_ currency: String, locale: Locale) -> (text: String, before: Bool) {
+    let sample = formatMoney(1, currency: currency, locale: locale)
+    let sign = sample.filter { !$0.isNumber && !$0.isWhitespace && !".,".contains($0) }
+    return (sign, sample.first?.isNumber != true)
 }
 
 /// For KPI tiles: `€12.3K` from a thousand up, exact below (and for an unknown currency).
@@ -267,13 +281,13 @@ func formatCompact(_ amount: Decimal, currency: String?, locale: Locale) -> Stri
     let scaled: Decimal
     let suffix: String
     if magnitude >= 1_000_000_000 {
-        scaled = amount / 1_000_000_000
+        scaled = magnitude / 1_000_000_000
         suffix = "B"
     } else if magnitude >= 1_000_000 {
-        scaled = amount / 1_000_000
+        scaled = magnitude / 1_000_000
         suffix = "M"
     } else {
-        scaled = amount / 1000
+        scaled = magnitude / 1000
         suffix = "K"
     }
     let formatter = FormatterCache.shared.number("compact|\(locale.identifier)|\(code)") {
@@ -287,9 +301,10 @@ func formatCompact(_ amount: Decimal, currency: String?, locale: Locale) -> Stri
     }
     let text = formatter.string(from: NSDecimalNumber(decimal: Amounts.round(scaled, scale: 1))) ?? Amounts.plain(scaled)
     // `€ 12,3` → `€ 12,3K`; `12,3 €` → `12,3K €`.
-    guard let lastDigit = text.lastIndex(where: { $0.isNumber }) else { return text }
+    let sign = amount < 0 ? "−" : ""
+    guard let lastDigit = text.lastIndex(where: { $0.isNumber }) else { return sign + text }
     let next = text.index(after: lastDigit)
-    return String(text[..<next]) + suffix + String(text[next...])
+    return sign + String(text[..<next]) + suffix + String(text[next...])
 }
 
 // MARK: - Errors

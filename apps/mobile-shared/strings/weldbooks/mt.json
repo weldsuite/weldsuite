@@ -63,7 +63,12 @@
     "offlineError": "Int offline. Iċċekkja l-konnessjoni tiegħek u erġa' pprova.",
     "notAvailableTitle": "Mhux disponibbli",
     "notAvailableDescription": "Dan mhuwiex disponibbli għall-pajjiż tal-kumpanija tiegħek.",
-    "edit": "Editja"
+    "edit": "Editja",
+    "leaveTitle": "Titlaq mingħajr ma tissejvja?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Irrifjuta",
+    "keepEditing": "Kompli editja",
+    "openNamed": "Iftaħ {name}"
   },
   "terminology": {
     "tax": {
@@ -424,7 +429,7 @@
       "many": "{count} fattura tal-fornitur miftuħa",
       "other": "{count} fattura tal-fornitur miftuħa"
     },
-    "documents": "Dokumenti li jridu jiġu pproċessati",
+    "documents": "Dokumenti",
     "documentsWaiting": "Jistennew li jiġu rreġistrati",
     "dueThisWeek": "Dovuti din il-ġimgħa",
     "noDueThisWeek": "Ma jiskadi xejn din il-ġimgħa.",
@@ -505,8 +510,8 @@
     "addCompanyDetails": "Żid id-dettalji tal-kumpanija",
     "finalise": "Iffinalizza l-fattura",
     "finalised": "Il-fattura ġiet iffinalizzata",
-    "send": "Ibgħat il-fattura",
-    "sent": "Il-fattura intbagħtet",
+    "send": "Immarka bħala mibgħuta",
+    "sent": "Il-fattura ġiet immarkata bħala mibgħuta",
     "recordPayment": "Irreġistra ħlas",
     "paymentRecorded": "Il-ħlas ġie rreġistrat",
     "actionsTitle": "Azzjonijiet tal-fattura",
@@ -539,7 +544,13 @@
       "few": "Dovut fi {count} ijiem",
       "many": "Dovut fi {count} jum",
       "other": "Dovut fi {count} jum"
-    }
+    },
+    "draftTitle": "Abbozz ta' fattura",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Immarka bħala mibgħuta"
   },
   "invoiceDocument": {
     "title": "Dokument tal-fattura",
@@ -907,7 +918,8 @@
     "address": "Indirizz",
     "create": "Oħloq kuntatt",
     "created": "Il-kuntatt inħoloq",
-    "createFailed": "Il-kuntatt ma setax jinħoloq"
+    "createFailed": "Il-kuntatt ma setax jinħoloq",
+    "kind": "Tip"
   },
   "contactDetail": {
     "title": "Kuntatt",
@@ -939,7 +951,13 @@
     "deleteTitle": "Tħassar dan il-kuntatt?",
     "deleteMessage": "Il-kuntatti b'fatturi jew fatturi tal-fornituri ma jistgħux jitħassru.",
     "deleted": "Il-kuntatt tħassar",
-    "deleteFailed": "Il-kuntatt ma setax jitħassar"
+    "deleteFailed": "Il-kuntatt ma setax jitħassar",
+    "editContact": "Editja l-kuntatt",
+    "save": "Issejvja t-tibdiliet",
+    "saved": "Il-kuntatt ġie aġġornat",
+    "saveFailed": "Could not update the contact",
+    "call": "Sejħa",
+    "sendEmail": "Ibgħat email"
   },
   "settings": {
     "title": "Settings",
@@ -1014,6 +1032,7 @@
   "lineItems": {
     "title": "Linji tal-oġġetti",
     "add": "Żid",
+    "addLine": "Żid linja",
     "item": "Oġġett {index}",
     "remove": "Neħħi l-oġġett {index}",
     "description": "Deskrizzjoni",
@@ -1060,5 +1079,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ma nstab xejn",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

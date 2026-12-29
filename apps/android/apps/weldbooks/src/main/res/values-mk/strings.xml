@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Уреди</string>
     <string name="weldbooks_common_go_back">Назад</string>
     <string name="weldbooks_common_keep">Задржи</string>
+    <string name="weldbooks_common_keep_editing">Продолжи со уредување</string>
+    <string name="weldbooks_common_leave_confirm">Отфрли</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Да се излезе без зачувување?</string>
     <string name="weldbooks_common_not_available_description">Ова не е достапно за земјата на вашата компанија.</string>
     <string name="weldbooks_common_not_available_title">Не е достапно</string>
     <string name="weldbooks_common_offline_error">Сте офлајн. Проверете ја врската и обидете се повторно.</string>
+    <string name="weldbooks_common_open_named">Отвори %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Нешто тргна наопаку.</string>
     <string name="weldbooks_common_this_month">Овој месец</string>
     <string name="weldbooks_common_this_year">Оваа година</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Салдо</string>
     <string name="weldbooks_contact_detail_billing_address">Адреса за фактурирање</string>
     <string name="weldbooks_contact_detail_bills">Влезни фактури</string>
+    <string name="weldbooks_contact_detail_call">Повик</string>
     <string name="weldbooks_contact_detail_city">Град</string>
     <string name="weldbooks_contact_detail_contact_person">Лице за контакт</string>
     <string name="weldbooks_contact_detail_delete_contact">Избриши контакт</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Да се избрише овој контакт?</string>
     <string name="weldbooks_contact_detail_deleted">Контактот е избришан</string>
     <string name="weldbooks_contact_detail_details">Детали</string>
+    <string name="weldbooks_contact_detail_edit_contact">Уреди контакт</string>
     <string name="weldbooks_contact_detail_email">Е-пошта</string>
     <string name="weldbooks_contact_detail_invoices">Фактури</string>
     <string name="weldbooks_contact_detail_load_error">Овој контакт не можеше да се вчита.</string>
     <string name="weldbooks_contact_detail_payable">За плаќање</string>
     <string name="weldbooks_contact_detail_phone">Телефон</string>
     <string name="weldbooks_contact_detail_receivable">Побарување</string>
+    <string name="weldbooks_contact_detail_save">Зачувај ги промените</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Контактот е ажуриран</string>
+    <string name="weldbooks_contact_detail_send_email">Испрати е-пошта</string>
     <string name="weldbooks_contact_detail_shipping_address">Адреса за испорака</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Даночните броеви и поставките за 1099 се управуваат во WeldBooks на вебот.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Даночно известување</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Име</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Јана</string>
+    <string name="weldbooks_contact_new_kind">Тип</string>
     <string name="weldbooks_contact_new_kind_help">Компанија е секое претпријатие, вклучително и самостојните вршители на дејност. Лице е приватна личност.</string>
     <string name="weldbooks_contact_new_last_name">Презиме</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Петров</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d влезни фактури</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Готовинско салдо</string>
-    <string name="weldbooks_dashboard_documents">Документи за обработка</string>
+    <string name="weldbooks_dashboard_documents">Документи</string>
     <string name="weldbooks_dashboard_documents_waiting">Чекаат книжење</string>
     <string name="weldbooks_dashboard_due_this_week">Доспева оваа недела</string>
     <string name="weldbooks_dashboard_expense">Расход</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Нацртот е избришан</string>
     <string name="weldbooks_invoice_detail_details">Детали</string>
     <string name="weldbooks_invoice_detail_document_type">Тип на документ</string>
+    <string name="weldbooks_invoice_detail_draft_title">Нацрт на фактура</string>
     <string name="weldbooks_invoice_detail_due_date">Рок на плаќање</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Рок за %1$d ден</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">Е-пошта</string>
     <string name="weldbooks_invoice_detail_finalise">Финализирај ја фактурата</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Фактурата не можеше да се финализира</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Фактурата е финализирана</string>
     <string name="weldbooks_invoice_detail_issue_date">Датум на издавање</string>
     <string name="weldbooks_invoice_detail_line_items">Ставки</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Плаќањето е евидентирано</string>
     <string name="weldbooks_invoice_detail_record_payment">Евидентирај плаќање</string>
     <string name="weldbooks_invoice_detail_reference">Референца</string>
-    <string name="weldbooks_invoice_detail_send">Испрати фактура</string>
-    <string name="weldbooks_invoice_detail_sent">Фактурата е испратена</string>
+    <string name="weldbooks_invoice_detail_send">Означи како испратена</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Означи како испратена</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Фактурата е означена како испратена</string>
     <string name="weldbooks_invoice_detail_ship_to">Испорака до</string>
     <string name="weldbooks_invoice_detail_subtotal">Меѓузбир</string>
     <string name="weldbooks_invoice_detail_title">Фактура</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Пресметај данок на користење</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Продавачот не наплатил данок на промет за оваа ставка.</string>
     <string name="weldbooks_line_items_add">Додај</string>
+    <string name="weldbooks_line_items_add_line">Додај ред</string>
     <string name="weldbooks_line_items_description">Опис</string>
     <string name="weldbooks_line_items_item">Ставка %1$s</string>
     <string name="weldbooks_line_items_line_total">Вкупно за ставката %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Сликата се прикачува…</string>
     <string name="weldbooks_screen_go_back">Назад</string>
     <string name="weldbooks_screen_switch_administration">Промени администрација, моментално %1$s</string>
+    <string name="weldbooks_search_no_results">Ништо не е пронајдено</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Адреса</string>
     <string name="weldbooks_settings_administration">Администрација</string>
     <string name="weldbooks_settings_app">Апликација</string>

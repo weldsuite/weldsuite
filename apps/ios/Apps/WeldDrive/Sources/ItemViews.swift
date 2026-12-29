@@ -373,7 +373,7 @@ struct ItemMenu: View {
             }
             action(DriveStrings.actionsCopyLink, "lucide-link", "action-copy-link") { drive.copyLink(item) }
             if let file = item.file, DriveLogic.webPath(file) == nil {
-                action(DriveStrings.actionsSendCopy, "lucide-share-2", "action-send") { drive.send(file) }
+                action(DriveStrings.actionsSendCopy, "lucide-share", "action-send") { drive.send(file) }
                 action(DriveStrings.actionsDownload, "lucide-download", "action-download") { drive.download(file) }
             }
         }

@@ -63,7 +63,12 @@
     "offlineError": "Þú ert án nettengingar. Athugaðu tenginguna og reyndu aftur.",
     "notAvailableTitle": "Ekki tiltækt",
     "notAvailableDescription": "Þetta er ekki í boði fyrir land fyrirtækisins þíns.",
-    "edit": "Breyta"
+    "edit": "Breyta",
+    "leaveTitle": "Fara án þess að vista?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Henda",
+    "keepEditing": "Halda áfram að breyta",
+    "openNamed": "Opna {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} opinn innkaupareikningur",
       "other": "{count} opnir innkaupareikningar"
     },
-    "documents": "Skjöl til vinnslu",
+    "documents": "Skjöl",
     "documentsWaiting": "Bíða bókunar",
     "dueThisWeek": "Á gjalddaga í þessari viku",
     "noDueThisWeek": "Ekkert er á gjalddaga í þessari viku.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Bæta við upplýsingum um fyrirtæki",
     "finalise": "Ganga frá reikningi",
     "finalised": "Gengið frá reikningi",
-    "send": "Senda reikning",
-    "sent": "Reikningur sendur",
+    "send": "Merkja sem sent",
+    "sent": "Reikningur merktur sem sendur",
     "recordPayment": "Skrá greiðslu",
     "paymentRecorded": "Greiðsla skráð",
     "actionsTitle": "Aðgerðir reiknings",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Gjalddagi eftir {count} dag",
       "other": "Gjalddagi eftir {count} daga"
-    }
+    },
+    "draftTitle": "Drög að reikningi",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Merkja sem sent"
   },
   "invoiceDocument": {
     "title": "Reikningsskjal",
@@ -874,7 +885,8 @@
     "address": "Heimilisfang",
     "create": "Stofna tengilið",
     "created": "Tengiliður stofnaður",
-    "createFailed": "Ekki tókst að búa til tengiliðinn"
+    "createFailed": "Ekki tókst að búa til tengiliðinn",
+    "kind": "Tegund"
   },
   "contactDetail": {
     "title": "Tengiliður",
@@ -906,7 +918,13 @@
     "deleteTitle": "Eyða þessum tengilið?",
     "deleteMessage": "Ekki er hægt að eyða tengiliðum með reikninga eða innkaupareikninga.",
     "deleted": "Tengilið eytt",
-    "deleteFailed": "Ekki tókst að eyða tengiliðnum"
+    "deleteFailed": "Ekki tókst að eyða tengiliðnum",
+    "editContact": "Breyta tengilið",
+    "save": "Vista breytingar",
+    "saved": "Tengiliður uppfærður",
+    "saveFailed": "Could not update the contact",
+    "call": "Hringja",
+    "sendEmail": "Senda tölvupóst"
   },
   "settings": {
     "title": "Stillingar",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Reikningslínur",
     "add": "Bæta við",
+    "addLine": "Bæta við línu",
     "item": "Atriði {index}",
     "remove": "Fjarlægja atriði {index}",
     "description": "Lýsing",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Staða"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ekkert fannst",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

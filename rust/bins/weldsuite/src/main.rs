@@ -58,6 +58,7 @@ mod routes;
 mod sandbox;
 mod server;
 mod spa;
+mod spa_archive;
 mod storefront;
 mod telemetry;
 
@@ -232,11 +233,21 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         config.infra.test_fixtures_token.clone(),
     ));
 
+    // With a bucket, the platform's files outlive their release there, for
+    // the tabs still open on it.
+    let spa_archive = infra
+        .files
+        .clone()
+        .map(|store| Arc::new(spa_archive::SpaArchive::new(store)));
     let spa = config
         .spa_dir
         .as_deref()
         .map(spa::Spa::load)
         .transpose()?
+        .map(|spa| match &spa_archive {
+            Some(archive) => spa.with_archive(Arc::clone(archive)),
+            None => spa,
+        })
         .map(Arc::new);
     if let Some(spa) = &spa {
         tracing::info!(dir = %spa.root().display(), "serving the SPA");
@@ -332,6 +343,9 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
 
     monitoring::sample_pools(&state.workspaces);
     let (stopping, stop) = tokio::sync::watch::channel(false);
+    if let (Some(archive), Some(dir)) = (spa_archive, config.spa_dir.clone()) {
+        tokio::spawn(archive.keep(dir, stopping.subscribe()));
+    }
     let jobs = serve_jobs(&config, &state, stop);
     let gateway = realtime::start(&config, &state).await?;
     // The listeners of customers' own host names: the storefront edge (every

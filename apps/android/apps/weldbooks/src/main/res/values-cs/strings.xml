@@ -141,9 +141,14 @@
     <string name="weldbooks_common_edit">Upravit</string>
     <string name="weldbooks_common_go_back">Zpět</string>
     <string name="weldbooks_common_keep">Ponechat</string>
+    <string name="weldbooks_common_keep_editing">Pokračovat v úpravách</string>
+    <string name="weldbooks_common_leave_confirm">Zahodit</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Odejít bez uložení?</string>
     <string name="weldbooks_common_not_available_description">Toto není k dispozici pro zemi vaší společnosti.</string>
     <string name="weldbooks_common_not_available_title">Není k dispozici</string>
     <string name="weldbooks_common_offline_error">Jste offline. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="weldbooks_common_open_named">Otevřít %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Něco se pokazilo.</string>
     <string name="weldbooks_common_this_month">Tento měsíc</string>
     <string name="weldbooks_common_this_year">Tento rok</string>
@@ -181,6 +186,7 @@
     <string name="weldbooks_contact_detail_balance">Zůstatek</string>
     <string name="weldbooks_contact_detail_billing_address">Fakturační adresa</string>
     <string name="weldbooks_contact_detail_bills">Přijaté faktury</string>
+    <string name="weldbooks_contact_detail_call">Hovor</string>
     <string name="weldbooks_contact_detail_city">Město</string>
     <string name="weldbooks_contact_detail_contact_person">Kontaktní osoba</string>
     <string name="weldbooks_contact_detail_delete_contact">Smazat kontakt</string>
@@ -189,12 +195,17 @@
     <string name="weldbooks_contact_detail_delete_title">Smazat tento kontakt?</string>
     <string name="weldbooks_contact_detail_deleted">Kontakt smazán</string>
     <string name="weldbooks_contact_detail_details">Podrobnosti</string>
+    <string name="weldbooks_contact_detail_edit_contact">Upravit kontakt</string>
     <string name="weldbooks_contact_detail_email">E-mail</string>
     <string name="weldbooks_contact_detail_invoices">Faktury</string>
     <string name="weldbooks_contact_detail_load_error">Tento kontakt nelze načíst.</string>
     <string name="weldbooks_contact_detail_payable">Splatné</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">Pohledávka</string>
+    <string name="weldbooks_contact_detail_save">Uložit změny</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kontakt aktualizován</string>
+    <string name="weldbooks_contact_detail_send_email">Odeslat e-mail</string>
     <string name="weldbooks_contact_detail_shipping_address">Dodací adresa</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Daňová identifikační čísla a nastavení 1099 se spravují ve WeldBooks na webu.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Daňové výkaznictví</string>
@@ -220,6 +231,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jana@example.com</string>
     <string name="weldbooks_contact_new_first_name">Jméno</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jana</string>
+    <string name="weldbooks_contact_new_kind">Typ</string>
     <string name="weldbooks_contact_new_kind_help">Společnost je jakýkoli podnik, včetně OSVČ. Osoba je fyzická osoba.</string>
     <string name="weldbooks_contact_new_last_name">Příjmení</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Novák</string>
@@ -259,7 +271,7 @@
         <item quantity="many">%1$d přijatých faktur</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Zůstatek hotovosti</string>
-    <string name="weldbooks_dashboard_documents">Dokumenty ke zpracování</string>
+    <string name="weldbooks_dashboard_documents">Doklady</string>
     <string name="weldbooks_dashboard_documents_waiting">Čeká na zaúčtování</string>
     <string name="weldbooks_dashboard_due_this_week">Splatné tento týden</string>
     <string name="weldbooks_dashboard_expense">Náklad</string>
@@ -475,6 +487,7 @@
     <string name="weldbooks_invoice_detail_deleted">Koncept smazán</string>
     <string name="weldbooks_invoice_detail_details">Podrobnosti</string>
     <string name="weldbooks_invoice_detail_document_type">Typ dokumentu</string>
+    <string name="weldbooks_invoice_detail_draft_title">Koncept faktury</string>
     <string name="weldbooks_invoice_detail_due_date">Datum splatnosti</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Splatnost za %1$d den</item>
@@ -488,6 +501,8 @@
     <string name="weldbooks_invoice_detail_email">E-mail</string>
     <string name="weldbooks_invoice_detail_finalise">Dokončit fakturu</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Fakturu nelze dokončit</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Faktura dokončena</string>
     <string name="weldbooks_invoice_detail_issue_date">Datum vystavení</string>
     <string name="weldbooks_invoice_detail_line_items">Položky</string>
@@ -504,8 +519,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Platba zaznamenána</string>
     <string name="weldbooks_invoice_detail_record_payment">Zaznamenat platbu</string>
     <string name="weldbooks_invoice_detail_reference">Reference</string>
-    <string name="weldbooks_invoice_detail_send">Odeslat fakturu</string>
-    <string name="weldbooks_invoice_detail_sent">Faktura odeslána</string>
+    <string name="weldbooks_invoice_detail_send">Označit jako odeslané</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Označit jako odeslané</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Faktura označena jako odeslaná</string>
     <string name="weldbooks_invoice_detail_ship_to">Dodat na</string>
     <string name="weldbooks_invoice_detail_subtotal">Mezisoučet</string>
     <string name="weldbooks_invoice_detail_title">Faktura</string>
@@ -602,6 +620,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Vyměřit daň z použití</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Dodavatel za tuto položku neúčtoval daň z prodeje.</string>
     <string name="weldbooks_line_items_add">Přidat</string>
+    <string name="weldbooks_line_items_add_line">Přidat položku</string>
     <string name="weldbooks_line_items_description">Popis</string>
     <string name="weldbooks_line_items_item">Položka %1$s</string>
     <string name="weldbooks_line_items_line_total">Celkem za řádek %1$s</string>
@@ -790,6 +809,9 @@
     <string name="weldbooks_scan_uploading">Nahrávání obrázku…</string>
     <string name="weldbooks_screen_go_back">Zpět</string>
     <string name="weldbooks_screen_switch_administration">Přepnout správu, aktuálně %1$s</string>
+    <string name="weldbooks_search_no_results">Nic nenalezeno</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adresa</string>
     <string name="weldbooks_settings_administration">Správa</string>
     <string name="weldbooks_settings_app">Aplikace</string>

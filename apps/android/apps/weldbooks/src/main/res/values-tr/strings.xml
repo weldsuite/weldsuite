@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Düzenle</string>
     <string name="weldbooks_common_go_back">Geri dön</string>
     <string name="weldbooks_common_keep">Tut</string>
+    <string name="weldbooks_common_keep_editing">Düzenlemeye devam et</string>
+    <string name="weldbooks_common_leave_confirm">Vazgeç</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Kaydetmeden ayrılmak istiyor musunuz?</string>
     <string name="weldbooks_common_not_available_description">Bu, şirketinizin ülkesi için kullanılamıyor.</string>
     <string name="weldbooks_common_not_available_title">Kullanılamıyor</string>
     <string name="weldbooks_common_offline_error">Çevrimdışısınız. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="weldbooks_common_open_named">%1$s aç</string>
     <string name="weldbooks_common_something_went_wrong">Bir şeyler ters gitti.</string>
     <string name="weldbooks_common_this_month">Bu ay</string>
     <string name="weldbooks_common_this_year">Bu yıl</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Bakiye</string>
     <string name="weldbooks_contact_detail_billing_address">Fatura adresi</string>
     <string name="weldbooks_contact_detail_bills">Alış faturaları</string>
+    <string name="weldbooks_contact_detail_call">Ara</string>
     <string name="weldbooks_contact_detail_city">Şehir</string>
     <string name="weldbooks_contact_detail_contact_person">İletişim kişisi</string>
     <string name="weldbooks_contact_detail_delete_contact">Kişiyi sil</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Bu kişi silinsin mi?</string>
     <string name="weldbooks_contact_detail_deleted">Kişi silindi</string>
     <string name="weldbooks_contact_detail_details">Ayrıntılar</string>
+    <string name="weldbooks_contact_detail_edit_contact">Kişiyi düzenle</string>
     <string name="weldbooks_contact_detail_email">E-posta</string>
     <string name="weldbooks_contact_detail_invoices">Faturalar</string>
     <string name="weldbooks_contact_detail_load_error">Bu kişi yüklenemedi.</string>
     <string name="weldbooks_contact_detail_payable">Ödenecek</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">Alacak</string>
+    <string name="weldbooks_contact_detail_save">Değişiklikleri kaydet</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kişi güncellendi</string>
+    <string name="weldbooks_contact_detail_send_email">E-posta gönder</string>
     <string name="weldbooks_contact_detail_shipping_address">Teslimat adresi</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Vergi mükellefi kimlikleri ve 1099 ayarları webde WeldBooks içinde yönetilir.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Vergi raporlaması</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Ad</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Ayşe</string>
+    <string name="weldbooks_contact_new_kind">Tür</string>
     <string name="weldbooks_contact_new_kind_help">Şirket; şahıs işletmeleri dahil her türlü işletmedir. Kişi ise özel bir bireydir.</string>
     <string name="weldbooks_contact_new_last_name">Soyad</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Yılmaz</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d fatura (gider)</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Nakit bakiyesi</string>
-    <string name="weldbooks_dashboard_documents">İşlenecek belgeler</string>
+    <string name="weldbooks_dashboard_documents">Belgeler</string>
     <string name="weldbooks_dashboard_documents_waiting">Kayda alınmayı bekliyor</string>
     <string name="weldbooks_dashboard_due_this_week">Bu hafta vadesi gelenler</string>
     <string name="weldbooks_dashboard_expense">Gider</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Taslak silindi</string>
     <string name="weldbooks_invoice_detail_details">Ayrıntılar</string>
     <string name="weldbooks_invoice_detail_document_type">Belge türü</string>
+    <string name="weldbooks_invoice_detail_draft_title">Taslak fatura</string>
     <string name="weldbooks_invoice_detail_due_date">Vade tarihi</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">%1$d gün içinde vadesi doluyor</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">E-posta</string>
     <string name="weldbooks_invoice_detail_finalise">Faturayı sonuçlandır</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Fatura sonuçlandırılamadı</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Fatura sonuçlandırıldı</string>
     <string name="weldbooks_invoice_detail_issue_date">Düzenleme tarihi</string>
     <string name="weldbooks_invoice_detail_line_items">Kalemler</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Ödeme kaydedildi</string>
     <string name="weldbooks_invoice_detail_record_payment">Ödeme kaydet</string>
     <string name="weldbooks_invoice_detail_reference">Referans</string>
-    <string name="weldbooks_invoice_detail_send">Faturayı gönder</string>
-    <string name="weldbooks_invoice_detail_sent">Fatura gönderildi</string>
+    <string name="weldbooks_invoice_detail_send">Gönderildi olarak işaretle</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Gönderildi olarak işaretle</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Fatura gönderildi olarak işaretlendi</string>
     <string name="weldbooks_invoice_detail_ship_to">Teslimat adresi</string>
     <string name="weldbooks_invoice_detail_subtotal">Ara toplam</string>
     <string name="weldbooks_invoice_detail_title">Fatura</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Kullanım vergisini tahakkuk ettir</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Satıcı bu öğe için satış vergisi almadı.</string>
     <string name="weldbooks_line_items_add">Ekle</string>
+    <string name="weldbooks_line_items_add_line">Satır ekle</string>
     <string name="weldbooks_line_items_description">Açıklama</string>
     <string name="weldbooks_line_items_item">Öğe %1$s</string>
     <string name="weldbooks_line_items_line_total">Satır toplamı %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Görsel yükleniyor…</string>
     <string name="weldbooks_screen_go_back">Geri dön</string>
     <string name="weldbooks_screen_switch_administration">Yönetimi değiştir, şu an %1$s</string>
+    <string name="weldbooks_search_no_results">Hiçbir şey bulunamadı</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adres</string>
     <string name="weldbooks_settings_administration">Yönetim</string>
     <string name="weldbooks_settings_app">Uygulama</string>

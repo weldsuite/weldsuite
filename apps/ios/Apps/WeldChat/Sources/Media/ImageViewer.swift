@@ -56,12 +56,14 @@ struct ImageViewer: View {
                 Spacer()
                 if let url = URL(string: selection) {
                     ShareLink(item: url) {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.system(size: 18, weight: .semibold))
+                        Image("lucide-share")
+                            .resizable()
+                            .frame(width: 20, height: 20)
                             .foregroundStyle(.white)
                             .padding(10)
                             .background(Color.black.opacity(0.4), in: Circle())
                     }
+                    .accessibilityLabel(ChatStrings.inCallShare)
                 }
             }
             .padding()

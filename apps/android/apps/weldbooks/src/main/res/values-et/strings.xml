@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Muuda</string>
     <string name="weldbooks_common_go_back">Mine tagasi</string>
     <string name="weldbooks_common_keep">Jäta alles</string>
+    <string name="weldbooks_common_keep_editing">Jätka muutmist</string>
+    <string name="weldbooks_common_leave_confirm">Loobu</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Kas lahkuda salvestamata?</string>
     <string name="weldbooks_common_not_available_description">See pole sinu ettevõtte riigis saadaval.</string>
     <string name="weldbooks_common_not_available_title">Ei ole saadaval</string>
     <string name="weldbooks_common_offline_error">Oled võrguühenduseta. Kontrolli ühendust ja proovi uuesti.</string>
+    <string name="weldbooks_common_open_named">Ava %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Midagi läks valesti.</string>
     <string name="weldbooks_common_this_month">See kuu</string>
     <string name="weldbooks_common_this_year">See aasta</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Saldo</string>
     <string name="weldbooks_contact_detail_billing_address">Arveaadress</string>
     <string name="weldbooks_contact_detail_bills">Ostuarved</string>
+    <string name="weldbooks_contact_detail_call">Helista</string>
     <string name="weldbooks_contact_detail_city">Linn</string>
     <string name="weldbooks_contact_detail_contact_person">Kontaktisik</string>
     <string name="weldbooks_contact_detail_delete_contact">Kustuta kontakt</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Kas kustutada see kontakt?</string>
     <string name="weldbooks_contact_detail_deleted">Kontakt kustutatud</string>
     <string name="weldbooks_contact_detail_details">Üksikasjad</string>
+    <string name="weldbooks_contact_detail_edit_contact">Muuda kontakti</string>
     <string name="weldbooks_contact_detail_email">E-post</string>
     <string name="weldbooks_contact_detail_invoices">Arved</string>
     <string name="weldbooks_contact_detail_load_error">Seda kontakti ei saanud laadida.</string>
     <string name="weldbooks_contact_detail_payable">Tasuda</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">Nõuded</string>
+    <string name="weldbooks_contact_detail_save">Salvesta muudatused</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kontakt uuendatud</string>
+    <string name="weldbooks_contact_detail_send_email">Saada e-kiri</string>
     <string name="weldbooks_contact_detail_shipping_address">Tarneaadress</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Maksukohustuslase ID-sid ja 1099 seadeid hallatakse veebis WeldBooksis.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Maksuaruandlus</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Eesnimi</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jane</string>
+    <string name="weldbooks_contact_new_kind">Tüüp</string>
     <string name="weldbooks_contact_new_kind_help">Ettevõte on iga äriühing, sealhulgas füüsilisest isikust ettevõtjad. Isik on eraisik.</string>
     <string name="weldbooks_contact_new_last_name">Perekonnanimi</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Tamm</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d ostuarvet</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Rahajääk</string>
-    <string name="weldbooks_dashboard_documents">Töötlemist ootavad dokumendid</string>
+    <string name="weldbooks_dashboard_documents">Dokumendid</string>
     <string name="weldbooks_dashboard_documents_waiting">Raamatusse kandmist ootab</string>
     <string name="weldbooks_dashboard_due_this_week">Tähtaeg sel nädalal</string>
     <string name="weldbooks_dashboard_expense">Kulu</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Mustand kustutatud</string>
     <string name="weldbooks_invoice_detail_details">Üksikasjad</string>
     <string name="weldbooks_invoice_detail_document_type">Dokumendi tüüp</string>
+    <string name="weldbooks_invoice_detail_draft_title">Arve mustand</string>
     <string name="weldbooks_invoice_detail_due_date">Maksetähtaeg</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Tähtaeg %1$d päeva pärast</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">E-post</string>
     <string name="weldbooks_invoice_detail_finalise">Muuda arve lõplikuks</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Arvet ei saanud lõplikuks muuta</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Arve on lõplik</string>
     <string name="weldbooks_invoice_detail_issue_date">Väljastamise kuupäev</string>
     <string name="weldbooks_invoice_detail_line_items">Arveread</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Makse registreeritud</string>
     <string name="weldbooks_invoice_detail_record_payment">Registreeri makse</string>
     <string name="weldbooks_invoice_detail_reference">Viide</string>
-    <string name="weldbooks_invoice_detail_send">Saada arve</string>
-    <string name="weldbooks_invoice_detail_sent">Arve saadetud</string>
+    <string name="weldbooks_invoice_detail_send">Märgi saadetuks</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Märgi saadetuks</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Arve märgitud saadetuks</string>
     <string name="weldbooks_invoice_detail_ship_to">Tarne saaja</string>
     <string name="weldbooks_invoice_detail_subtotal">Vahesumma</string>
     <string name="weldbooks_invoice_detail_title">Arve</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Arvesta kasutusmaks</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Müüja ei võtnud sellelt üksuselt müügimaksu.</string>
     <string name="weldbooks_line_items_add">Lisa</string>
+    <string name="weldbooks_line_items_add_line">Lisa rida</string>
     <string name="weldbooks_line_items_description">Kirjeldus</string>
     <string name="weldbooks_line_items_item">Üksus %1$s</string>
     <string name="weldbooks_line_items_line_total">Rea kogusumma %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Pildi üleslaadimine…</string>
     <string name="weldbooks_screen_go_back">Mine tagasi</string>
     <string name="weldbooks_screen_switch_administration">Vaheta haldust, praegu %1$s</string>
+    <string name="weldbooks_search_no_results">Midagi ei leitud</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Aadress</string>
     <string name="weldbooks_settings_administration">Haldus</string>
     <string name="weldbooks_settings_app">Rakendus</string>

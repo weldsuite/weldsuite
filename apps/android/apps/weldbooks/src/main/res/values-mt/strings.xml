@@ -143,9 +143,14 @@
     <string name="weldbooks_common_edit">Editja</string>
     <string name="weldbooks_common_go_back">Mur lura</string>
     <string name="weldbooks_common_keep">Żomm</string>
+    <string name="weldbooks_common_keep_editing">Kompli editja</string>
+    <string name="weldbooks_common_leave_confirm">Irrifjuta</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Titlaq mingħajr ma tissejvja?</string>
     <string name="weldbooks_common_not_available_description">Dan mhuwiex disponibbli għall-pajjiż tal-kumpanija tiegħek.</string>
     <string name="weldbooks_common_not_available_title">Mhux disponibbli</string>
     <string name="weldbooks_common_offline_error">Int offline. Iċċekkja l-konnessjoni tiegħek u erġa\' pprova.</string>
+    <string name="weldbooks_common_open_named">Iftaħ %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Xi ħaġa marret ħażin.</string>
     <string name="weldbooks_common_this_month">Dan ix-xahar</string>
     <string name="weldbooks_common_this_year">Din is-sena</string>
@@ -183,6 +188,7 @@
     <string name="weldbooks_contact_detail_balance">Bilanċ</string>
     <string name="weldbooks_contact_detail_billing_address">Indirizz tal-fatturazzjoni</string>
     <string name="weldbooks_contact_detail_bills">Fatturi tal-fornituri</string>
+    <string name="weldbooks_contact_detail_call">Sejħa</string>
     <string name="weldbooks_contact_detail_city">Belt</string>
     <string name="weldbooks_contact_detail_contact_person">Persuna ta\' kuntatt</string>
     <string name="weldbooks_contact_detail_delete_contact">Ħassar il-kuntatt</string>
@@ -191,12 +197,17 @@
     <string name="weldbooks_contact_detail_delete_title">Tħassar dan il-kuntatt?</string>
     <string name="weldbooks_contact_detail_deleted">Il-kuntatt tħassar</string>
     <string name="weldbooks_contact_detail_details">Dettalji</string>
+    <string name="weldbooks_contact_detail_edit_contact">Editja l-kuntatt</string>
     <string name="weldbooks_contact_detail_email">Email</string>
     <string name="weldbooks_contact_detail_invoices">Fatturi</string>
     <string name="weldbooks_contact_detail_load_error">Dan il-kuntatt ma setax jitgħabba.</string>
     <string name="weldbooks_contact_detail_payable">Pagabbli</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">Riċevibbli</string>
+    <string name="weldbooks_contact_detail_save">Issejvja t-tibdiliet</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Il-kuntatt ġie aġġornat</string>
+    <string name="weldbooks_contact_detail_send_email">Ibgħat email</string>
     <string name="weldbooks_contact_detail_shipping_address">Indirizz tal-konsenja</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">L-ID tal-kontribwenti u s-settings tal-1099 jiġu ġestiti f\'WeldBooks fuq il-web.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Rappurtar tat-taxxa</string>
@@ -222,6 +233,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">marija@example.com</string>
     <string name="weldbooks_contact_new_first_name">Isem</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jane</string>
+    <string name="weldbooks_contact_new_kind">Tip</string>
     <string name="weldbooks_contact_new_kind_help">Kumpanija hija kwalunkwe negozju, inklużi n-negozjanti individwali. Persuna hija individwu privat.</string>
     <string name="weldbooks_contact_new_last_name">Kunjom</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Borg</string>
@@ -263,7 +275,7 @@
         <item quantity="other">%1$d fattura tal-fornitur</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Bilanċ tal-flus kontanti</string>
-    <string name="weldbooks_dashboard_documents">Dokumenti li jridu jiġu pproċessati</string>
+    <string name="weldbooks_dashboard_documents">Dokumenti</string>
     <string name="weldbooks_dashboard_documents_waiting">Jistennew li jiġu rreġistrati</string>
     <string name="weldbooks_dashboard_due_this_week">Dovuti din il-ġimgħa</string>
     <string name="weldbooks_dashboard_expense">Spiża</string>
@@ -484,6 +496,7 @@
     <string name="weldbooks_invoice_detail_deleted">Abbozz imħassar</string>
     <string name="weldbooks_invoice_detail_details">Dettalji</string>
     <string name="weldbooks_invoice_detail_document_type">Tip ta\' dokument</string>
+    <string name="weldbooks_invoice_detail_draft_title">Abbozz ta\' fattura</string>
     <string name="weldbooks_invoice_detail_due_date">Data tal-iskadenza</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Dovut fi %1$d jum</item>
@@ -498,6 +511,8 @@
     <string name="weldbooks_invoice_detail_email">Email</string>
     <string name="weldbooks_invoice_detail_finalise">Iffinalizza l-fattura</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Il-fattura ma setgħetx tiġi ffinalizzata</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Il-fattura ġiet iffinalizzata</string>
     <string name="weldbooks_invoice_detail_issue_date">Data tal-ħruġ</string>
     <string name="weldbooks_invoice_detail_line_items">Linji tal-oġġetti</string>
@@ -515,8 +530,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Il-ħlas ġie rreġistrat</string>
     <string name="weldbooks_invoice_detail_record_payment">Irreġistra ħlas</string>
     <string name="weldbooks_invoice_detail_reference">Referenza</string>
-    <string name="weldbooks_invoice_detail_send">Ibgħat il-fattura</string>
-    <string name="weldbooks_invoice_detail_sent">Il-fattura intbagħtet</string>
+    <string name="weldbooks_invoice_detail_send">Immarka bħala mibgħuta</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Immarka bħala mibgħuta</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Il-fattura ġiet immarkata bħala mibgħuta</string>
     <string name="weldbooks_invoice_detail_ship_to">Ibgħat lil</string>
     <string name="weldbooks_invoice_detail_subtotal">Subtotal</string>
     <string name="weldbooks_invoice_detail_title">Fattura</string>
@@ -613,6 +631,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Akkrwa t-taxxa fuq l-użu</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Il-bejjiegħ ma ċċarġjax taxxa fuq il-bejgħ fuq dan l-oġġett.</string>
     <string name="weldbooks_line_items_add">Żid</string>
+    <string name="weldbooks_line_items_add_line">Żid linja</string>
     <string name="weldbooks_line_items_description">Deskrizzjoni</string>
     <string name="weldbooks_line_items_item">Oġġett %1$s</string>
     <string name="weldbooks_line_items_line_total">Total tal-linja %1$s</string>
@@ -801,6 +820,9 @@
     <string name="weldbooks_scan_uploading">Qed titella\' l-immaġni…</string>
     <string name="weldbooks_screen_go_back">Mur lura</string>
     <string name="weldbooks_screen_switch_administration">Biddel l-amministrazzjoni, bħalissa %1$s</string>
+    <string name="weldbooks_search_no_results">Ma nstab xejn</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Indirizz</string>
     <string name="weldbooks_settings_administration">Amministrazzjoni</string>
     <string name="weldbooks_settings_app">App</string>

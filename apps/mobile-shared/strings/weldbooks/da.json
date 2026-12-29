@@ -63,7 +63,12 @@
     "offlineError": "Du er offline. Kontrollér din forbindelse, og prøv igen.",
     "notAvailableTitle": "Ikke tilgængelig",
     "notAvailableDescription": "Dette er ikke tilgængeligt for din virksomheds land.",
-    "edit": "Rediger"
+    "edit": "Rediger",
+    "leaveTitle": "Forlad uden at gemme?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Kassér",
+    "keepEditing": "Bliv ved med at redigere",
+    "openNamed": "Åbn {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} åben leverandørfaktura",
       "other": "{count} åbne leverandørfakturaer"
     },
-    "documents": "Dokumenter til behandling",
+    "documents": "Dokumenter",
     "documentsWaiting": "Venter på bogføring",
     "dueThisWeek": "Forfalder denne uge",
     "noDueThisWeek": "Intet forfalder denne uge.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Tilføj virksomhedsoplysninger",
     "finalise": "Færdiggør faktura",
     "finalised": "Faktura færdiggjort",
-    "send": "Send faktura",
-    "sent": "Faktura sendt",
+    "send": "Markér som sendt",
+    "sent": "Faktura markeret som sendt",
     "recordPayment": "Registrér betaling",
     "paymentRecorded": "Betaling registreret",
     "actionsTitle": "Fakturahandlinger",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Forfalder om {count} dag",
       "other": "Forfalder om {count} dage"
-    }
+    },
+    "draftTitle": "Fakturakladde",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Markér som sendt"
   },
   "invoiceDocument": {
     "title": "Fakturadokument",
@@ -874,7 +885,8 @@
     "address": "Adresse",
     "create": "Opret kontakt",
     "created": "Kontakt oprettet",
-    "createFailed": "Kontakten kunne ikke oprettes"
+    "createFailed": "Kontakten kunne ikke oprettes",
+    "kind": "Type"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -906,7 +918,13 @@
     "deleteTitle": "Slet denne kontakt?",
     "deleteMessage": "Kontakter med fakturaer eller leverandørfakturaer kan ikke slettes.",
     "deleted": "Kontakt slettet",
-    "deleteFailed": "Kontakten kunne ikke slettes"
+    "deleteFailed": "Kontakten kunne ikke slettes",
+    "editContact": "Rediger kontakt",
+    "save": "Gem ændringer",
+    "saved": "Kontakt opdateret",
+    "saveFailed": "Could not update the contact",
+    "call": "Ring op",
+    "sendEmail": "Send e-mail"
   },
   "settings": {
     "title": "Indstillinger",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Fakturalinjer",
     "add": "Tilføj",
+    "addLine": "Tilføj linje",
     "item": "Linje {index}",
     "remove": "Fjern linje {index}",
     "description": "Beskrivelse",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Intet fundet",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

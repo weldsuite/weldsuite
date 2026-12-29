@@ -139,9 +139,14 @@
     <string name="weldbooks_common_edit">Rediģēt</string>
     <string name="weldbooks_common_go_back">Atgriezties</string>
     <string name="weldbooks_common_keep">Paturēt</string>
+    <string name="weldbooks_common_keep_editing">Turpināt rediģēt</string>
+    <string name="weldbooks_common_leave_confirm">Atmest</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Pamest nesaglabājot?</string>
     <string name="weldbooks_common_not_available_description">Tas nav pieejams jūsu uzņēmuma valstī.</string>
     <string name="weldbooks_common_not_available_title">Nav pieejams</string>
     <string name="weldbooks_common_offline_error">Jūs esat bezsaistē. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
+    <string name="weldbooks_common_open_named">Atvērt %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Radās kļūda.</string>
     <string name="weldbooks_common_this_month">Šomēnes</string>
     <string name="weldbooks_common_this_year">Šogad</string>
@@ -179,6 +184,7 @@
     <string name="weldbooks_contact_detail_balance">Atlikums</string>
     <string name="weldbooks_contact_detail_billing_address">Norēķinu adrese</string>
     <string name="weldbooks_contact_detail_bills">Piegādātāju rēķini</string>
+    <string name="weldbooks_contact_detail_call">Zvanīt</string>
     <string name="weldbooks_contact_detail_city">Pilsēta</string>
     <string name="weldbooks_contact_detail_contact_person">Kontaktpersona</string>
     <string name="weldbooks_contact_detail_delete_contact">Dzēst kontaktpersonu</string>
@@ -187,12 +193,17 @@
     <string name="weldbooks_contact_detail_delete_title">Dzēst šo kontaktpersonu?</string>
     <string name="weldbooks_contact_detail_deleted">Kontaktpersona dzēsta</string>
     <string name="weldbooks_contact_detail_details">Informācija</string>
+    <string name="weldbooks_contact_detail_edit_contact">Rediģēt kontaktpersonu</string>
     <string name="weldbooks_contact_detail_email">E-pasts</string>
     <string name="weldbooks_contact_detail_invoices">Rēķini</string>
     <string name="weldbooks_contact_detail_load_error">Nevarēja ielādēt šo kontaktpersonu.</string>
     <string name="weldbooks_contact_detail_payable">Maksājams</string>
     <string name="weldbooks_contact_detail_phone">Tālrunis</string>
     <string name="weldbooks_contact_detail_receivable">Debitoru parāds</string>
+    <string name="weldbooks_contact_detail_save">Saglabāt izmaiņas</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kontaktpersona atjaunināta</string>
+    <string name="weldbooks_contact_detail_send_email">Sūtīt e-pastu</string>
     <string name="weldbooks_contact_detail_shipping_address">Piegādes adrese</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Nodokļu maksātāju ID un 1099 iestatījumus pārvalda WeldBooks tīmeklī.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Nodokļu atskaites</string>
@@ -218,6 +229,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Vārds</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jānis</string>
+    <string name="weldbooks_contact_new_kind">Veids</string>
     <string name="weldbooks_contact_new_kind_help">Uzņēmums ir jebkura saimnieciskās darbības veicēja organizācija, ieskaitot pašnodarbinātos. Persona ir privātpersona.</string>
     <string name="weldbooks_contact_new_last_name">Uzvārds</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Smith</string>
@@ -255,7 +267,7 @@
         <item quantity="other">%1$d piegādātāju rēķini</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Naudas atlikums</string>
-    <string name="weldbooks_dashboard_documents">Apstrādājamie dokumenti</string>
+    <string name="weldbooks_dashboard_documents">Dokumenti</string>
     <string name="weldbooks_dashboard_documents_waiting">Gaida grāmatošanu</string>
     <string name="weldbooks_dashboard_due_this_week">Termiņš šonedēļ</string>
     <string name="weldbooks_dashboard_expense">Izdevumi</string>
@@ -466,6 +478,7 @@
     <string name="weldbooks_invoice_detail_deleted">Melnraksts izdzēsts</string>
     <string name="weldbooks_invoice_detail_details">Informācija</string>
     <string name="weldbooks_invoice_detail_document_type">Dokumenta veids</string>
+    <string name="weldbooks_invoice_detail_draft_title">Rēķina melnraksts</string>
     <string name="weldbooks_invoice_detail_due_date">Apmaksas termiņš</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="zero">Termiņš pēc %1$d dienām</item>
@@ -478,6 +491,8 @@
     <string name="weldbooks_invoice_detail_email">E-pasts</string>
     <string name="weldbooks_invoice_detail_finalise">Pabeigt rēķinu</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Rēķinu nevarēja pabeigt</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Rēķins pabeigts</string>
     <string name="weldbooks_invoice_detail_issue_date">Izrakstīšanas datums</string>
     <string name="weldbooks_invoice_detail_line_items">Rindas</string>
@@ -493,8 +508,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Maksājums reģistrēts</string>
     <string name="weldbooks_invoice_detail_record_payment">Reģistrēt maksājumu</string>
     <string name="weldbooks_invoice_detail_reference">Atsauce</string>
-    <string name="weldbooks_invoice_detail_send">Sūtīt rēķinu</string>
-    <string name="weldbooks_invoice_detail_sent">Rēķins nosūtīts</string>
+    <string name="weldbooks_invoice_detail_send">Atzīmēt kā nosūtītu</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Atzīmēt kā nosūtītu</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Rēķins atzīmēts kā nosūtīts</string>
     <string name="weldbooks_invoice_detail_ship_to">Piegādes adrese</string>
     <string name="weldbooks_invoice_detail_subtotal">Starpsumma</string>
     <string name="weldbooks_invoice_detail_title">Rēķins</string>
@@ -591,6 +609,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Uzkrāt lietošanas nodokli</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Pārdevējs par šo vienumu neiekasēja pārdošanas nodokli.</string>
     <string name="weldbooks_line_items_add">Pievienot</string>
+    <string name="weldbooks_line_items_add_line">Pievienot rindu</string>
     <string name="weldbooks_line_items_description">Apraksts</string>
     <string name="weldbooks_line_items_item">Vienums %1$s</string>
     <string name="weldbooks_line_items_line_total">Rindas kopsumma %1$s</string>
@@ -779,6 +798,9 @@
     <string name="weldbooks_scan_uploading">Augšupielādē attēlu…</string>
     <string name="weldbooks_screen_go_back">Atgriezties</string>
     <string name="weldbooks_screen_switch_administration">Pārslēgt administrāciju, pašlaik: %1$s</string>
+    <string name="weldbooks_search_no_results">Nekas nav atrasts</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adrese</string>
     <string name="weldbooks_settings_administration">Administrācija</string>
     <string name="weldbooks_settings_app">Lietotne</string>

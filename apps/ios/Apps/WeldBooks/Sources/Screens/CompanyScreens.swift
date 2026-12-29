@@ -78,8 +78,8 @@ private func entityMeta(_ entity: Entity) -> String {
 // MARK: - Company fields
 
 /// The company's tax ID, bank details and address: what an invoice can't be
-/// finalised without. Shared by the setup and the edit sheet, as two `Form`
-/// sections. A field the country makes mandatory on invoices says so underneath.
+/// finalised without. Shared by the setup and the edit sheet, as two groups of
+/// boxes. A field the country makes mandatory on invoices says so underneath.
 private struct CompanyFields: View {
     let code: String
     @Binding var draft: CompanyDraft
@@ -123,7 +123,7 @@ private struct CompanyFields: View {
     }
 
     var body: some View {
-        Section {
+        FormGroup(idHeader) {
             FormField(
                 taxIdLabel,
                 text: taxIdText,
@@ -154,12 +154,9 @@ private struct CompanyFields: View {
                 )
                 FormField(BooksStrings.companyBic, text: bicText, placeholder: BooksStrings.companyBicPlaceholder, tag: "company-bic")
             }
-        } header: {
-            if let idHeader { Text(idHeader) }
-        } footer: {
-            if let idFooter { Text(idFooter) }
+            if let idFooter { HintText(idFooter) }
         }
-        Section {
+        FormGroup(BooksStrings.entitySetupBusinessAddress) {
             if isUs {
                 AddressFields(value: $draft.address, problems: usProblems)
             } else {
@@ -170,7 +167,7 @@ private struct CompanyFields: View {
                     error: problems.line1 ? BooksStrings.companyLine1Required : nil,
                     tag: "company-line1"
                 )
-                HStack(alignment: .top, spacing: Tokens.Spacing.s) {
+                SideBySide {
                     FormField(
                         BooksStrings.companyPostalCode,
                         text: $draft.address.postalCode,
@@ -188,10 +185,7 @@ private struct CompanyFields: View {
                     .layoutPriority(1)
                 }
             }
-        } header: {
-            Text(BooksStrings.entitySetupBusinessAddress)
-        } footer: {
-            Text(addressHint)
+            HintText(addressHint)
         }
     }
 }
@@ -248,7 +242,11 @@ struct CreateEntitySheet: View {
     private var chosenCurrency: String { currency ?? jurisdiction?.defaultCurrency ?? Jurisdictions.fallbackCurrency }
 
     private var jurisdictionChoices: [Choice] {
-        choices.map { item in Choice(item.code.uppercased(), "\(item.name) (\(item.code.uppercased()))") }
+        // The country in the app's language; the server only has it in English.
+        choices.map { item in
+            let code = item.code.uppercased()
+            return Choice(code, "\(Locale.current.localizedString(forRegionCode: code) ?? item.name) (\(code))")
+        }
     }
 
     private var typeChoices: [Choice] {
@@ -280,12 +278,13 @@ struct CreateEntitySheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
+            FormPage(tag: "create-company-sheet") {
+                FormGroup {
                     Dropdown(
                         BooksStrings.entitySetupJurisdiction,
                         value: code,
                         options: jurisdictionChoices,
+                        helper: BooksStrings.entitySetupHint,
                         tag: "company-jurisdiction"
                     ) { changeJurisdiction($0) }
                     FormField(
@@ -295,12 +294,8 @@ struct CreateEntitySheet: View {
                         error: problems.name ? BooksStrings.entitySetupCompanyNameError : nil,
                         tag: "company-name"
                     )
-                } footer: {
-                    Text(BooksStrings.entitySetupHint)
-                }
-                if isUs { usSections }
-                if isBr { brSection }
-                Section {
+                    if isUs { usFields }
+                    if isBr { brFields }
                     Dropdown(
                         BooksStrings.entitySetupBaseCurrency,
                         value: chosenCurrency,
@@ -316,83 +311,66 @@ struct CreateEntitySheet: View {
                     requiredFields: Jurisdictions.requiredInvoiceFields(code, loaded),
                     labels: terminologyLabels(terminology),
                     terminology: terminology,
-                    taxIdLabel: BooksStrings.entitySetupTaxIdOptional(taxId: terminologyLabels(terminology).taxId),
+                    // Not "optional" where finalising an invoice asks for it.
+                    taxIdLabel: Jurisdictions.requiredInvoiceFields(code, loaded).contains("vatNumber")
+                        ? terminologyLabels(terminology).taxId
+                        : BooksStrings.entitySetupTaxIdOptional(taxId: terminologyLabels(terminology).taxId),
                     idHeader: isUs ? nil : BooksStrings.entitySetupInvoiceDetails,
                     idFooter: isUs ? nil : BooksStrings.entitySetupInvoiceDetailsHint
                 )
-                Section {
-                    Button(action: create) {
-                        Text(BooksStrings.entitySetupCreateCompany).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(submitting)
-                    .tagged("create-company-submit")
-                }
             }
-            .tagged("create-company-sheet")
-            .environment(\.booksPlainFields, true)
             .navigationTitle(additional ? BooksStrings.entitySetupAddSheetTitle : BooksStrings.entitySetupSheetTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(CoreStrings.commonCancel) { dismiss() }
-                        .tagged("cancel")
-                }
-            }
+            .solidHeader()
+            .formClose(typed: company != CompanyDraft() || !dba.isBlank) { dismiss() }
+            .formSave(BooksStrings.entitySetupCreateCompany, tag: "create-company-submit", saving: submitting, action: create)
         }
     }
 
     /// US: the legal form, how the IRS taxes it, and a trade name.
     @ViewBuilder
-    private var usSections: some View {
-        Section {
-            Dropdown(
-                BooksStrings.entitySetupEntityType,
-                value: entityType,
-                options: typeChoices,
-                tag: "company-entity-type"
-            ) { next in
-                entityType = next
-                classification = UsRules.validClassification(types, next, classification)
-            }
-            Dropdown(
-                BooksStrings.entitySetupTaxClassification,
-                value: UsRules.validClassification(types, entityType, classification),
-                options: classificationChoices,
-                enabled: classifications.count > 1,
-                tag: "company-tax-classification"
-            ) { classification = $0 }
-        } footer: {
-            Text(BooksStrings.entitySetupClassificationHint)
+    private var usFields: some View {
+        Dropdown(
+            BooksStrings.entitySetupEntityType,
+            value: entityType,
+            options: typeChoices,
+            tag: "company-entity-type"
+        ) { next in
+            entityType = next
+            classification = UsRules.validClassification(types, next, classification)
         }
-        Section {
-            FormField(BooksStrings.entitySetupDba, text: $dba, placeholder: BooksStrings.entitySetupDbaPlaceholder, tag: "company-dba")
-        }
+        Dropdown(
+            BooksStrings.entitySetupTaxClassification,
+            value: UsRules.validClassification(types, entityType, classification),
+            options: classificationChoices,
+            enabled: classifications.count > 1,
+            helper: BooksStrings.entitySetupClassificationHint,
+            tag: "company-tax-classification"
+        ) { classification = $0 }
+        FormField(BooksStrings.entitySetupDba, text: $dba, placeholder: BooksStrings.entitySetupDbaPlaceholder, tag: "company-dba")
     }
 
     /// Brazil: the legal form and the tax regime it allows.
-    private var brSection: some View {
+    @ViewBuilder
+    private var brFields: some View {
         let regimes = Identifiers.allowedBrRegimes(brEntityType)
-        return Section {
-            Dropdown(
-                BooksStrings.entitySetupEntityType,
-                value: brEntityType,
-                options: Identifiers.brEntityTypes.map { Choice($0, entityTypeLabel($0)) },
-                tag: "company-entity-type"
-            ) { next in
-                brEntityType = next
-                brRegime = Identifiers.validBrRegime(next, brRegime)
-            }
-            Dropdown(
-                BooksStrings.entitySetupTaxRegime,
-                value: Identifiers.validBrRegime(brEntityType, brRegime),
-                options: regimes.map { Choice($0, taxClassificationLabel($0)) },
-                enabled: regimes.count > 1,
-                tag: "company-tax-regime"
-            ) { brRegime = $0 }
-        } footer: {
-            Text(BooksStrings.entitySetupRegimeHint)
+        Dropdown(
+            BooksStrings.entitySetupEntityType,
+            value: brEntityType,
+            options: Identifiers.brEntityTypes.map { Choice($0, entityTypeLabel($0)) },
+            tag: "company-entity-type"
+        ) { next in
+            brEntityType = next
+            brRegime = Identifiers.validBrRegime(next, brRegime)
         }
+        Dropdown(
+            BooksStrings.entitySetupTaxRegime,
+            value: Identifiers.validBrRegime(brEntityType, brRegime),
+            options: regimes.map { Choice($0, taxClassificationLabel($0)) },
+            enabled: regimes.count > 1,
+            helper: BooksStrings.entitySetupRegimeHint,
+            tag: "company-tax-regime"
+        ) { brRegime = $0 }
     }
 
     private func change(_ next: CompanyDraft) {
@@ -546,12 +524,10 @@ struct EntityEmptyStateView: View {
     private var content: some View {
         VStack(spacing: Tokens.Spacing.s) {
             // The platform's empty state: the icon in a muted rounded square, a semibold title.
-            Image(systemName: "building.2")
-                .font(.system(size: 22))
+            LucideIcon(name: "lucide-building-2", size: 22)
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .frame(width: 48, height: 48)
                 .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: Tokens.Radius.large))
-                .accessibilityHidden(true)
             Text(BooksStrings.entitySetupEmptyTitle)
                 .font(.inter(.subheadline, weight: .semibold))
                 .multilineTextAlignment(.center)
@@ -560,29 +536,19 @@ struct EntityEmptyStateView: View {
                 .font(.inter(.subheadline))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .multilineTextAlignment(.center)
-            Button {
-                creating = true
-            } label: {
-                Text(BooksStrings.entitySetupCreateCompany).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.prominent)
-            .controlSize(.large)
-            .tagged("create-company-open")
-            .padding(.top, Tokens.Spacing.l)
+            ActionButton(BooksStrings.entitySetupCreateCompany, icon: "lucide-plus", look: .main, tag: "create-company-open") { creating = true }
+                .padding(.top, Tokens.Spacing.l)
             Text(BooksStrings.entitySetupEmptyWebHint)
                 .font(.inter(.footnote))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .multilineTextAlignment(.center)
                 .padding(.top, Tokens.Spacing.l)
-            Button(BooksStrings.entitySetupEmptyRefresh) { checkAgain() }
+            ActionButton(BooksStrings.entitySetupEmptyRefresh, icon: "lucide-refresh-cw", tag: "entity-check-again") { checkAgain() }
                 .disabled(checking)
-                .tagged("entity-check-again")
             if workspaces.count > 1 {
-                Button(BooksStrings.entitySetupSwitchWorkspace, action: onSwitchWorkspace)
-                    .tagged("entity-switch-workspace")
+                ActionButton(BooksStrings.entitySetupSwitchWorkspace, tag: "entity-switch-workspace", action: onSwitchWorkspace)
             }
-            Button(BooksStrings.settingsSignOut, role: .destructive) { confirmSignOut = true }
-                .tagged("entity-sign-out")
+            ActionButton(BooksStrings.settingsSignOut, icon: "lucide-log-out", look: .danger, tag: "entity-sign-out") { confirmSignOut = true }
         }
         .accessibilityElement(children: .contain)
         .tagged("entity-empty")
@@ -614,46 +580,23 @@ struct AdministrationSheet: View {
         let entities = books.entities
         NavigationStack {
             List {
-                Section {
-                    ForEach(entities.entities) { entity in
-                        Button {
-                            entities.select(entity.id)
-                        } label: {
-                            AdministrationRow(entity: entity, selected: entity.id == entities.activeId)
-                        }
-                        .tagged("administration-\(entity.id)")
-                    }
+                ForEach(entities.entities) { entity in
+                    AdministrationRow(entity: entity, selected: entity.id == entities.activeId) { entities.select(entity.id) }
+                        .platformRow(last: false)
                 }
-                Section {
-                    Button {
-                        adding = true
-                    } label: {
-                        HStack(spacing: Tokens.Spacing.m) {
-                            ListIcon("plus")
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(BooksStrings.administrationsAdd)
-                                    .font(.inter(.subheadline, weight: .medium))
-                                    .foregroundStyle(Tokens.Palette.foreground)
-                                Text(BooksStrings.administrationsAddHint)
-                                    .font(.inter(.footnote))
-                                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .tagged("administration-add")
-                }
+                RecordRow(
+                    title: BooksStrings.administrationsAdd,
+                    tag: "administration-add",
+                    onTap: { adding = true }
+                ) { IconTile(icon: "lucide-plus", color: TileColors.slate) }
+                    .platformRow(last: true)
             }
+            .platformList()
             .tagged("administrations")
             .navigationTitle(BooksStrings.administrationsTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(CoreStrings.commonClose) { entities.closeSwitcher() }
-                        .tagged("cancel")
-                }
-            }
+            .solidHeader()
+            .formClose(typed: false) { entities.closeSwitcher() }
         }
         .presentationDetents([.medium, .large])
         .sheet(isPresented: $adding) {
@@ -675,30 +618,20 @@ struct AdministrationSheet: View {
 private struct AdministrationRow: View {
     let entity: Entity
     let selected: Bool
+    let onTap: () -> Void
 
     var body: some View {
-        HStack(spacing: Tokens.Spacing.m) {
-            ListIcon("building.2")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entity.name)
-                    .font(.inter(.subheadline, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                Text(entity.isDefault ? "\(entityMeta(entity)) · \(BooksStrings.commonDefault)" : entityMeta(entity))
-                    .font(.inter(.footnote))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(1)
+        RecordRow(
+            title: entity.name,
+            subtitle: entityMeta(entity),
+            meta: entity.isDefault ? BooksStrings.commonDefault : nil,
+            tag: "administration-\(entity.id)",
+            onTap: onTap,
+            leading: { AvatarView(name: entity.name, size: IconTile.side) },
+            badge: {
+                if selected { LucideIcon(name: "lucide-check", size: 20).foregroundStyle(Tokens.Palette.foreground) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if selected {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .accessibilityHidden(true)
-            }
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        )
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -754,16 +687,15 @@ private struct EditCompanyForm: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
+            FormPage(tag: "edit-company-sheet") {
+                FormGroup {
                     FormField(
                         BooksStrings.companyName,
                         text: draft.name,
                         error: problems.name ? BooksStrings.entitySetupCompanyNameError : nil,
+                        helper: BooksStrings.companyEditHint,
                         tag: "company-name"
                     )
-                } footer: {
-                    Text(BooksStrings.companyEditHint)
                 }
                 CompanyFields(
                     code: code,
@@ -777,25 +709,12 @@ private struct EditCompanyForm: View {
                     idHeader: nil,
                     idFooter: nil
                 )
-                Section {
-                    Button(action: save) {
-                        Text(BooksStrings.companySave).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(saving)
-                    .tagged("save-company")
-                }
             }
-            .tagged("edit-company-sheet")
-            .environment(\.booksPlainFields, true)
             .navigationTitle(BooksStrings.companyEditTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(CoreStrings.commonCancel) { dismiss() }
-                        .tagged("cancel")
-                }
-            }
+            .solidHeader()
+            .formClose(typed: !CompanyForm.update(entity, company).isEmpty) { dismiss() }
+            .formSave(BooksStrings.companySave, tag: "save-company", saving: saving, action: save)
         }
     }
 
@@ -860,21 +779,31 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        Form {
-            CompanySettingsSection { editing = true }
-            SyncSettingsSection()
-            CommonSettingsSections(
-                env: books.env,
-                appName: BooksStrings.appName,
-                person: person,
-                workspace: workspace,
-                workspaces: workspaces,
-                appearance: $appearance
-            )
+        // On the page's own colour with lines from edge to edge, as the app's lists.
+        // SwiftUI's list: WeldUI's keeps iOS's grey page behind groups in light mode.
+        SwiftUI.List {
+            Group {
+                CompanySettingsSection { editing = true }
+                SyncSettingsSection()
+                CommonSettingsSections(
+                    env: books.env,
+                    appName: BooksStrings.appName,
+                    person: person,
+                    workspace: workspace,
+                    workspaces: workspaces,
+                    appearance: $appearance
+                )
+            }
+            .platformRow(last: false)
         }
+        // Grouped: the headings scroll along, and a note under a group is small and grey.
+        // Without the margins the groups fill the width; without their colour they are just the page.
+        .listStyle(.insetGrouped)
+        .contentMargins(.horizontal, 0, for: .scrollContent)
+        .scrollContentBackground(.hidden)
+        .groupedBackground()
         .tagged("settings")
         .navigationTitle(BooksStrings.settingsTitle)
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing) {
             EditCompanySheet()
                 .booksContext(books: books, navigator: navigator, toaster: toaster)
@@ -914,9 +843,7 @@ private struct CompanySettingsSection: View {
                                 .foregroundStyle(Tokens.Palette.foreground)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.inter(.footnote, weight: .semibold))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
+                        LucideIcon(name: "lucide-chevron-right").foregroundStyle(Tokens.Palette.mutedForeground)
                     }
                     .contentShape(Rectangle())
                 }
@@ -955,7 +882,7 @@ private struct CompanySettingsSection: View {
                 required: true
             )
             Button(action: onEdit) {
-                Label(BooksStrings.settingsEditCompany, systemImage: "pencil")
+                Label(BooksStrings.settingsEditCompany, image: "lucide-pencil")
             }
             .disabled(entity == nil)
             .tagged("edit-company")
@@ -1003,7 +930,7 @@ private struct SyncSettingsSection: View {
                 Button {
                     Task { await queue.sync() }
                 } label: {
-                    Label(BooksStrings.settingsSyncNow, systemImage: "arrow.triangle.2.circlepath")
+                    Label(BooksStrings.settingsSyncNow, image: "lucide-refresh-cw")
                 }
                 .disabled(!queue.isOnline || queue.isSyncing)
                 .tagged("sync-now")

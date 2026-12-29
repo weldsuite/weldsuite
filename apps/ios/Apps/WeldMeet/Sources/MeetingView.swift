@@ -162,7 +162,7 @@ struct MeetingView: View {
                 let link = shareLink(code)
                 Section {
                     ShareLink(item: MeetStrings.meetingShareText(title: meeting.title, link: link)) {
-                        Label(MeetStrings.meetingShare, image: "lucide-share-2")
+                        Label(MeetStrings.meetingShare, image: "lucide-share")
                     }
                     .accessibilityIdentifier("meeting-share")
                     Button {

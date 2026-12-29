@@ -7,10 +7,23 @@ tags: [smoke, writes]
     visible: "E2E Company BV|E2E Second BV"
     timeout: 15000
 
+# Android: from the More tab. iOS: from the avatar's menu, on every tab.
 - tapOn:
     id: tab-more
-- tapOn:
-    id: administration-row
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: administration-row
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: open-account
+      - tapOn:
+          id: company-add
 - extendedWaitUntil:
     visible: "Administrations"
     timeout: 10000

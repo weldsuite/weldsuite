@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Recensere</string>
     <string name="weldbooks_common_go_back">Redire</string>
     <string name="weldbooks_common_keep">Servare</string>
+    <string name="weldbooks_common_keep_editing">Pergere recensere</string>
+    <string name="weldbooks_common_leave_confirm">Abice</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Relinquere sine servando?</string>
     <string name="weldbooks_common_not_available_description">Hoc pro terra societatis tuae praesto non est.</string>
     <string name="weldbooks_common_not_available_title">Non praesto</string>
     <string name="weldbooks_common_offline_error">Offline es. Coniunctionem tuam proba et iterum conare.</string>
+    <string name="weldbooks_common_open_named">Aperi %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Aliquid erravit.</string>
     <string name="weldbooks_common_this_month">Hic mensis</string>
     <string name="weldbooks_common_this_year">Hic annus</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Residuum</string>
     <string name="weldbooks_contact_detail_billing_address">Locus rationum</string>
     <string name="weldbooks_contact_detail_bills">Rationes acceptae</string>
+    <string name="weldbooks_contact_detail_call">Voca</string>
     <string name="weldbooks_contact_detail_city">Urbs</string>
     <string name="weldbooks_contact_detail_contact_person">Persona contactus</string>
     <string name="weldbooks_contact_detail_delete_contact">Delere contactum</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Hunc contactum delere?</string>
     <string name="weldbooks_contact_detail_deleted">Contactus deletus</string>
     <string name="weldbooks_contact_detail_details">Singula</string>
+    <string name="weldbooks_contact_detail_edit_contact">Recensere contactum</string>
     <string name="weldbooks_contact_detail_email">Epistula electronica</string>
     <string name="weldbooks_contact_detail_invoices">Rationes</string>
     <string name="weldbooks_contact_detail_load_error">Hic contactus onerari non potuit.</string>
     <string name="weldbooks_contact_detail_payable">Solvendum</string>
     <string name="weldbooks_contact_detail_phone">Telephonum</string>
     <string name="weldbooks_contact_detail_receivable">Exigendum</string>
+    <string name="weldbooks_contact_detail_save">Servare mutationes</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Contactus renovatus</string>
+    <string name="weldbooks_contact_detail_send_email">Mittere epistulam electronicam</string>
     <string name="weldbooks_contact_detail_shipping_address">Locus mittendi</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">ID contribuentium et optiones 1099 in WeldBooks in interrete administrantur.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Relatio tributaria</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Praenomen</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jane</string>
+    <string name="weldbooks_contact_new_kind">Genus</string>
     <string name="weldbooks_contact_new_kind_help">Societas est quodvis negotium, mercatoribus singularibus inclusis. Persona est individuum privatum.</string>
     <string name="weldbooks_contact_new_last_name">Cognomen</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Faber</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d libelli creditorum</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Pecuniae residuum</string>
-    <string name="weldbooks_dashboard_documents">Documenta tractanda</string>
+    <string name="weldbooks_dashboard_documents">Documenta</string>
     <string name="weldbooks_dashboard_documents_waiting">Registrationem exspectant</string>
     <string name="weldbooks_dashboard_due_this_week">Hac hebdomade solvendae</string>
     <string name="weldbooks_dashboard_expense">Impensa</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Exemplar deletum</string>
     <string name="weldbooks_invoice_detail_details">Singula</string>
     <string name="weldbooks_invoice_detail_document_type">Genus documenti</string>
+    <string name="weldbooks_invoice_detail_draft_title">Exemplar libelli rationum</string>
     <string name="weldbooks_invoice_detail_due_date">Dies solutionis</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Debitum in %1$d die</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">Epistula electronica</string>
     <string name="weldbooks_invoice_detail_finalise">Finire libellum</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Libellus finiri non potuit</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Libellus finitus</string>
     <string name="weldbooks_invoice_detail_issue_date">Dies editionis</string>
     <string name="weldbooks_invoice_detail_line_items">Lineae</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Solutio notata</string>
     <string name="weldbooks_invoice_detail_record_payment">Notare solutionem</string>
     <string name="weldbooks_invoice_detail_reference">Referentia</string>
-    <string name="weldbooks_invoice_detail_send">Libellum rationum mittere</string>
-    <string name="weldbooks_invoice_detail_sent">Libellus missus</string>
+    <string name="weldbooks_invoice_detail_send">Notare ut missum</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Notare ut missum</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Ratio ut missa notata</string>
     <string name="weldbooks_invoice_detail_ship_to">Mittere ad</string>
     <string name="weldbooks_invoice_detail_subtotal">Summa partialis</string>
     <string name="weldbooks_invoice_detail_title">Ratio</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Accruare tributum usus</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Venditor nullum tributum venditionum in hac re onerabat.</string>
     <string name="weldbooks_line_items_add">Addere</string>
+    <string name="weldbooks_line_items_add_line">Addere lineam</string>
     <string name="weldbooks_line_items_description">Descriptio</string>
     <string name="weldbooks_line_items_item">Res %1$s</string>
     <string name="weldbooks_line_items_line_total">Summa lineae %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Imago oneratur…</string>
     <string name="weldbooks_screen_go_back">Redire</string>
     <string name="weldbooks_screen_switch_administration">Muta administrationem, nunc %1$s</string>
+    <string name="weldbooks_search_no_results">Nihil inventum</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Locus</string>
     <string name="weldbooks_settings_administration">Administratio</string>
     <string name="weldbooks_settings_app">App</string>

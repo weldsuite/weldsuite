@@ -65,7 +65,9 @@ struct ChatVisualCard: View {
                 }
                 Spacer(minLength: 0)
                 ShareLink(item: csv, subject: Text(title)) {
-                    Image(systemName: "square.and.arrow.up")
+                    Image("lucide-share")
+                        .resizable()
+                        .frame(width: 18, height: 18)
                         .foregroundStyle(Tokens.Palette.mutedForeground)
                         .frame(width: 32, height: 32)
                 }

@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
@@ -45,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -82,7 +82,7 @@ import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 
-private enum class InvoiceConfirm { Delete, Cancel, CreditNote }
+private enum class InvoiceConfirm { Finalise, Send, Delete, Cancel, CreditNote }
 
 /** One invoice: its figures, the company fields it still needs, and the actions its status allows. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -158,7 +158,15 @@ fun InvoiceDetailScreen(id: String, onBack: () -> Unit, onOpenDocument: (String)
                 },
                 modifier = Modifier.padding(padding),
             ) {
-                InvoiceBody(invoice, mutations, onPay = { paying = true }, onAddCompany = { editingCompany = true }, onOpenDocument = { onOpenDocument(invoice.id) }, reload = { load() })
+                InvoiceBody(
+                    invoice,
+                    mutations,
+                    onFinalise = { confirm = InvoiceConfirm.Finalise },
+                    onPay = { paying = true },
+                    onSend = { confirm = InvoiceConfirm.Send },
+                    onAddCompany = { editingCompany = true },
+                    onOpenDocument = { onOpenDocument(invoice.id) },
+                )
             }
         }
     }
@@ -173,7 +181,35 @@ fun InvoiceDetailScreen(id: String, onBack: () -> Unit, onOpenDocument: (String)
     if (editingCompany) EditCompanySheet(onDismiss = { editingCompany = false }, onSaved = { mutations.clear() })
 
     if (invoice != null) {
+        val customer = invoice.contactName ?: invoice.contactEmail ?: stringResource(R.string.weldbooks_invoice_detail_customer)
         when (confirm) {
+            InvoiceConfirm.Finalise -> {
+                val finalised = stringResource(R.string.weldbooks_invoice_detail_finalised)
+                ConfirmDialog(
+                    stringResource(R.string.weldbooks_invoice_detail_finalise_title),
+                    stringResource(R.string.weldbooks_invoice_detail_finalise_message, customer, books.money(invoice.total, invoice.currency)),
+                    stringResource(R.string.weldbooks_invoice_detail_finalise),
+                    onConfirm = {
+                        confirm = null
+                        mutations.run(finalised, reload = { load() }) { books.repository.finalizeInvoice(invoice.id) }
+                    },
+                    onDismiss = { confirm = null },
+                )
+            }
+            // The server only sets the status: nobody gets an email from this.
+            InvoiceConfirm.Send -> {
+                val sent = stringResource(R.string.weldbooks_invoice_detail_sent)
+                ConfirmDialog(
+                    stringResource(R.string.weldbooks_invoice_detail_send_title),
+                    stringResource(R.string.weldbooks_invoice_detail_send_message, customer),
+                    stringResource(R.string.weldbooks_invoice_detail_send_confirm),
+                    onConfirm = {
+                        confirm = null
+                        mutations.run(sent, reload = { load() }) { books.repository.sendInvoice(invoice.id) }
+                    },
+                    onDismiss = { confirm = null },
+                )
+            }
             InvoiceConfirm.Delete -> {
                 val deleted = stringResource(R.string.weldbooks_invoice_detail_deleted)
                 val failed = stringResource(R.string.weldbooks_invoice_detail_delete_failed)
@@ -227,10 +263,11 @@ fun InvoiceDetailScreen(id: String, onBack: () -> Unit, onOpenDocument: (String)
 private fun InvoiceBody(
     invoice: Invoice,
     mutations: Mutations,
+    onFinalise: () -> Unit,
     onPay: () -> Unit,
+    onSend: () -> Unit,
     onAddCompany: () -> Unit,
     onOpenDocument: () -> Unit,
-    reload: suspend () -> Unit,
 ) {
     val books = LocalBooks.current
     val currency = invoice.currency ?: books.currency
@@ -242,8 +279,6 @@ private fun InvoiceBody(
         !AddressDraft.of(invoice.shippingAddress).isUsTaxable && !AddressDraft.of(invoice.billingAddress).isUsTaxable
     val canSend = !isDraft && !Statuses.invoiceIsSettled(invoice.status)
     val canPay = invoice.balanceDue.signum() > 0 && !isDraft && invoice.status != "cancelled"
-    val finalised = stringResource(R.string.weldbooks_invoice_detail_finalised)
-    val sent = stringResource(R.string.weldbooks_invoice_detail_sent)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).tagged("invoice-detail")) {
         // The platform's action bar under the title: what the status allows, the main one filled.
@@ -253,7 +288,7 @@ private fun InvoiceBody(
             verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
         ) {
             if (isDraft) {
-                Button(onClick = { mutations.run(finalised, reload) { books.repository.finalizeInvoice(invoice.id) } }, enabled = !mutations.busy, modifier = Modifier.tagged("finalise-invoice")) {
+                Button(onClick = onFinalise, enabled = !mutations.busy, modifier = Modifier.tagged("finalise-invoice")) {
                     Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(stringResource(R.string.weldbooks_invoice_detail_finalise), modifier = Modifier.padding(start = 6.dp))
                 }
@@ -265,7 +300,7 @@ private fun InvoiceBody(
                 }
             }
             if (canSend) {
-                OutlinedButton(onClick = { mutations.run(sent, reload) { books.repository.sendInvoice(invoice.id) } }, enabled = !mutations.busy, modifier = Modifier.tagged("send-invoice")) {
+                OutlinedButton(onClick = onSend, enabled = !mutations.busy, modifier = Modifier.tagged("send-invoice")) {
                     Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(stringResource(R.string.weldbooks_invoice_detail_send), modifier = Modifier.padding(start = 6.dp))
                 }
@@ -371,7 +406,7 @@ fun InvoiceDocumentScreen(id: String, onBack: () -> Unit) {
                         }
                     },
                     modifier = Modifier.tagged("share-document"),
-                ) { Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.weldbooks_invoice_document_share_pdf)) }
+                ) { Icon(painterResource(R.drawable.lucide_share), contentDescription = stringResource(R.string.weldbooks_invoice_document_share_pdf)) }
             }
         },
     ) { padding ->

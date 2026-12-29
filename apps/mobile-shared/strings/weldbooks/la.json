@@ -63,7 +63,12 @@
     "offlineError": "Offline es. Coniunctionem tuam proba et iterum conare.",
     "notAvailableTitle": "Non praesto",
     "notAvailableDescription": "Hoc pro terra societatis tuae praesto non est.",
-    "edit": "Recensere"
+    "edit": "Recensere",
+    "leaveTitle": "Relinquere sine servando?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Abice",
+    "keepEditing": "Pergere recensere",
+    "openNamed": "Aperi {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} ratio accepta aperta",
       "other": "{count} rationes acceptae apertae"
     },
-    "documents": "Documenta tractanda",
+    "documents": "Documenta",
     "documentsWaiting": "Registrationem exspectant",
     "dueThisWeek": "Hac hebdomade solvendae",
     "noDueThisWeek": "Nihil hac hebdomade solvendum est.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Adde singula societatis",
     "finalise": "Finire libellum",
     "finalised": "Libellus finitus",
-    "send": "Libellum rationum mittere",
-    "sent": "Libellus missus",
+    "send": "Notare ut missum",
+    "sent": "Ratio ut missa notata",
     "recordPayment": "Notare solutionem",
     "paymentRecorded": "Solutio notata",
     "actionsTitle": "Actiones libelli",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Debitum in {count} die",
       "other": "Debitum in {count} diebus"
-    }
+    },
+    "draftTitle": "Exemplar libelli rationum",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Notare ut missum"
   },
   "invoiceDocument": {
     "title": "Documentum libelli",
@@ -874,7 +885,8 @@
     "address": "Locus",
     "create": "Creare contactum",
     "created": "Contactus creatus",
-    "createFailed": "Contactus creari non potuit"
+    "createFailed": "Contactus creari non potuit",
+    "kind": "Genus"
   },
   "contactDetail": {
     "title": "Contactus",
@@ -906,7 +918,13 @@
     "deleteTitle": "Hunc contactum delere?",
     "deleteMessage": "Contactus cum libellis vel libellis creditorum deleri non possunt.",
     "deleted": "Contactus deletus",
-    "deleteFailed": "Contactus deleri non potuit"
+    "deleteFailed": "Contactus deleri non potuit",
+    "editContact": "Recensere contactum",
+    "save": "Servare mutationes",
+    "saved": "Contactus renovatus",
+    "saveFailed": "Could not update the contact",
+    "call": "Voca",
+    "sendEmail": "Mittere epistulam electronicam"
   },
   "settings": {
     "title": "Optiones",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Lineae",
     "add": "Addere",
+    "addLine": "Addere lineam",
     "item": "Res {index}",
     "remove": "Removere rem {index}",
     "description": "Descriptio",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nihil inventum",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

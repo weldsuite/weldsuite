@@ -139,9 +139,14 @@
     <string name="weldbooks_common_edit">Editați</string>
     <string name="weldbooks_common_go_back">Înapoi</string>
     <string name="weldbooks_common_keep">Păstrați</string>
+    <string name="weldbooks_common_keep_editing">Continuați editarea</string>
+    <string name="weldbooks_common_leave_confirm">Renunțați</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Ieșiți fără a salva?</string>
     <string name="weldbooks_common_not_available_description">Aceasta nu este disponibilă pentru țara companiei dumneavoastră.</string>
     <string name="weldbooks_common_not_available_title">Indisponibil</string>
     <string name="weldbooks_common_offline_error">Sunteți offline. Verificați conexiunea și încercați din nou.</string>
+    <string name="weldbooks_common_open_named">Deschideți %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Ceva nu a funcționat.</string>
     <string name="weldbooks_common_this_month">Luna aceasta</string>
     <string name="weldbooks_common_this_year">Anul acesta</string>
@@ -179,6 +184,7 @@
     <string name="weldbooks_contact_detail_balance">Sold</string>
     <string name="weldbooks_contact_detail_billing_address">Adresa de facturare</string>
     <string name="weldbooks_contact_detail_bills">Facturi furnizor</string>
+    <string name="weldbooks_contact_detail_call">Apelați</string>
     <string name="weldbooks_contact_detail_city">Oraș</string>
     <string name="weldbooks_contact_detail_contact_person">Persoană de contact</string>
     <string name="weldbooks_contact_detail_delete_contact">Ștergeți contactul</string>
@@ -187,12 +193,17 @@
     <string name="weldbooks_contact_detail_delete_title">Ștergeți acest contact?</string>
     <string name="weldbooks_contact_detail_deleted">Contactul a fost șters</string>
     <string name="weldbooks_contact_detail_details">Detalii</string>
+    <string name="weldbooks_contact_detail_edit_contact">Editați contactul</string>
     <string name="weldbooks_contact_detail_email">E-mail</string>
     <string name="weldbooks_contact_detail_invoices">Facturi</string>
     <string name="weldbooks_contact_detail_load_error">Acest contact nu a putut fi încărcat.</string>
     <string name="weldbooks_contact_detail_payable">De plată</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">De încasat</string>
+    <string name="weldbooks_contact_detail_save">Salvați modificările</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Contactul a fost actualizat</string>
+    <string name="weldbooks_contact_detail_send_email">Trimiteți e-mail</string>
     <string name="weldbooks_contact_detail_shipping_address">Adresa de livrare</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Codurile de identificare fiscală și setările 1099 se gestionează în WeldBooks pe web.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Raportarea fiscală</string>
@@ -218,6 +229,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">maria@exemplu.com</string>
     <string name="weldbooks_contact_new_first_name">Prenume</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Ioana</string>
+    <string name="weldbooks_contact_new_kind">Tip</string>
     <string name="weldbooks_contact_new_kind_help">O companie este orice afacere, inclusiv persoanele fizice autorizate. O persoană este o persoană fizică.</string>
     <string name="weldbooks_contact_new_last_name">Nume de familie</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Popescu</string>
@@ -255,7 +267,7 @@
         <item quantity="other">%1$d de facturi furnizor</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Sold de numerar</string>
-    <string name="weldbooks_dashboard_documents">Documente de procesat</string>
+    <string name="weldbooks_dashboard_documents">Documente</string>
     <string name="weldbooks_dashboard_documents_waiting">În așteptarea înregistrării</string>
     <string name="weldbooks_dashboard_due_this_week">Scadente în această săptămână</string>
     <string name="weldbooks_dashboard_expense">Cheltuială</string>
@@ -466,6 +478,7 @@
     <string name="weldbooks_invoice_detail_deleted">Ciorna a fost ștearsă</string>
     <string name="weldbooks_invoice_detail_details">Detalii</string>
     <string name="weldbooks_invoice_detail_document_type">Tip de document</string>
+    <string name="weldbooks_invoice_detail_draft_title">Factură ciornă</string>
     <string name="weldbooks_invoice_detail_due_date">Data scadenței</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Scadentă peste %1$d zi</item>
@@ -478,6 +491,8 @@
     <string name="weldbooks_invoice_detail_email">E-mail</string>
     <string name="weldbooks_invoice_detail_finalise">Finalizați factura</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Factura nu a putut fi finalizată</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Factura a fost finalizată</string>
     <string name="weldbooks_invoice_detail_issue_date">Data emiterii</string>
     <string name="weldbooks_invoice_detail_line_items">Poziții</string>
@@ -493,8 +508,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Plata a fost înregistrată</string>
     <string name="weldbooks_invoice_detail_record_payment">Înregistrați plata</string>
     <string name="weldbooks_invoice_detail_reference">Referință</string>
-    <string name="weldbooks_invoice_detail_send">Trimiteți factura</string>
-    <string name="weldbooks_invoice_detail_sent">Factura a fost trimisă</string>
+    <string name="weldbooks_invoice_detail_send">Marcați ca trimisă</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Marcați ca trimisă</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Factura a fost marcată ca trimisă</string>
     <string name="weldbooks_invoice_detail_ship_to">Livrare către</string>
     <string name="weldbooks_invoice_detail_subtotal">Subtotal</string>
     <string name="weldbooks_invoice_detail_title">Factură</string>
@@ -591,6 +609,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Acumulați taxa de utilizare</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Furnizorul nu a perceput taxă pe vânzări pentru acest articol.</string>
     <string name="weldbooks_line_items_add">Adăugați</string>
+    <string name="weldbooks_line_items_add_line">Adăugați poziție</string>
     <string name="weldbooks_line_items_description">Descriere</string>
     <string name="weldbooks_line_items_item">Articolul %1$s</string>
     <string name="weldbooks_line_items_line_total">Total linie %1$s</string>
@@ -779,6 +798,9 @@
     <string name="weldbooks_scan_uploading">Se încarcă imaginea…</string>
     <string name="weldbooks_screen_go_back">Înapoi</string>
     <string name="weldbooks_screen_switch_administration">Schimbați administrarea, în prezent %1$s</string>
+    <string name="weldbooks_search_no_results">Nimic găsit</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adresă</string>
     <string name="weldbooks_settings_administration">Administrare</string>
     <string name="weldbooks_settings_app">Aplicație</string>

@@ -571,7 +571,7 @@ private struct InRoomView: View {
                     }
                     .accessibilityIdentifier("room-copy-code")
                     ShareLink(item: MeetStrings.meetingShareText(title: room.title, link: link ?? code)) {
-                        Label(MeetStrings.meetingShare, image: "lucide-share-2")
+                        Label(MeetStrings.meetingShare, image: "lucide-share")
                     }
                     .accessibilityIdentifier("room-share")
                 } header: {
@@ -1460,7 +1460,7 @@ private struct AloneSheet: View {
                         }
                     }
                     ShareLink(item: MeetStrings.meetingShareText(title: room.title, link: link ?? code)) {
-                        GlassPill(title: MeetStrings.meetingShare, icon: "lucide-share-2")
+                        GlassPill(title: MeetStrings.meetingShare, icon: "lucide-share")
                     }
                     .buttonStyle(MeetPress(radius: 32))
                     .accessibilityIdentifier("room-alone-share")
@@ -1604,7 +1604,7 @@ private struct MoreSheet: View {
         }
         copies.append(Item(id: "room-copy-code", title: MeetStrings.meetingCopyCode, icon: "lucide-copy", count: 0, action: .choose(.copy(code, MeetStrings.meetingCodeCopied))))
         let share = Item(
-            id: "room-share", title: MeetStrings.meetingShare, icon: "lucide-share-2", count: 0,
+            id: "room-share", title: MeetStrings.meetingShare, icon: "lucide-share", count: 0,
             action: .share(MeetStrings.meetingShareText(title: room.title, link: link ?? code))
         )
         return [copies, [share]]

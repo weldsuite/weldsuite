@@ -63,7 +63,12 @@
     "offlineError": "Dir sidd offline. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.",
     "notAvailableTitle": "Net disponibel",
     "notAvailableDescription": "Dat ass fir d'Land vun Ärer Firma net verfügbar.",
-    "edit": "Änneren"
+    "edit": "Änneren",
+    "leaveTitle": "Ouni Späichere verloossen?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Verwerfen",
+    "keepEditing": "Weider änneren",
+    "openNamed": "{name} opmaachen"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} oppe Lieferantenrechnung",
       "other": "{count} oppe Lieferantenrechnungen"
     },
-    "documents": "Dokumenter ze verschaffen",
+    "documents": "Dokumenter",
     "documentsWaiting": "Waarden op d'Verbuchung",
     "dueThisWeek": "Dës Woch fälleg",
     "noDueThisWeek": "Dës Woch ass näischt fälleg.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Firmendetailer derbäisetzen",
     "finalise": "Rechnung finaliséieren",
     "finalised": "Rechnung finaliséiert",
-    "send": "Rechnung schécken",
-    "sent": "Rechnung geschéckt",
+    "send": "Als geschéckt markéieren",
+    "sent": "Rechnung als geschéckt markéiert",
     "recordPayment": "Bezuelung erfaassen",
     "paymentRecorded": "Bezuelung erfaasst",
     "actionsTitle": "Rechnungsaktiounen",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Fälleg an {count} Dag",
       "other": "Fälleg an {count} Deeg"
-    }
+    },
+    "draftTitle": "Rechnungsentworf",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Als geschéckt markéieren"
   },
   "invoiceDocument": {
     "title": "Rechnungsdokument",
@@ -874,7 +885,8 @@
     "address": "Adress",
     "create": "Kontakt erstellen",
     "created": "Kontakt erstallt",
-    "createFailed": "De Kontakt konnt net erstallt ginn"
+    "createFailed": "De Kontakt konnt net erstallt ginn",
+    "kind": "Typ"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -906,7 +918,13 @@
     "deleteTitle": "Dëse Kontakt läschen?",
     "deleteMessage": "Kontakter mat Rechnungen oder Lieferantenrechnunge kënne net geläscht ginn.",
     "deleted": "Kontakt geläscht",
-    "deleteFailed": "De Kontakt konnt net geläscht ginn"
+    "deleteFailed": "De Kontakt konnt net geläscht ginn",
+    "editContact": "Kontakt änneren",
+    "save": "Ännerungen späicheren",
+    "saved": "Kontakt aktualiséiert",
+    "saveFailed": "Could not update the contact",
+    "call": "Uruff",
+    "sendEmail": "E-Mail schécken"
   },
   "settings": {
     "title": "Astellungen",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Positiounen",
     "add": "Derbäisetzen",
+    "addLine": "Zeil derbäisetzen",
     "item": "Posten {index}",
     "remove": "Posten {index} ewechhuelen",
     "description": "Beschreiwung",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Näischt fonnt",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

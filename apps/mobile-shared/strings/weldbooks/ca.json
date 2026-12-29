@@ -63,7 +63,12 @@
     "offlineError": "Sense connexió. Comprova la connexió i torna-ho a provar.",
     "notAvailableTitle": "No disponible",
     "notAvailableDescription": "Això no està disponible per al país de la teva empresa.",
-    "edit": "Edita"
+    "edit": "Edita",
+    "leaveTitle": "Vols sortir sense desar?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Descarta",
+    "keepEditing": "Continua editant",
+    "openNamed": "Obre {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "other": "{count} factures de proveïdors obertes",
       "many": "{count} factures de proveïdors obertes"
     },
-    "documents": "Documents per processar",
+    "documents": "Documents",
     "documentsWaiting": "Pendents de comptabilitzar",
     "dueThisWeek": "Venç aquesta setmana",
     "noDueThisWeek": "Aquesta setmana no venç res.",
@@ -491,8 +496,8 @@
     "addCompanyDetails": "Afegeix les dades de l'empresa",
     "finalise": "Finalitza la factura",
     "finalised": "Factura finalitzada",
-    "send": "Envia la factura",
-    "sent": "Factura enviada",
+    "send": "Marca-la com a enviada",
+    "sent": "Factura marcada com a enviada",
     "recordPayment": "Registra un pagament",
     "paymentRecorded": "Pagament registrat",
     "actionsTitle": "Accions de la factura",
@@ -521,7 +526,13 @@
       "one": "Venç d'aquí a {count} dia",
       "other": "Venç d'aquí a {count} dies",
       "many": "Venç d'aquí a {count} dies"
-    }
+    },
+    "draftTitle": "Esborrany de factura",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Marca-la com a enviada"
   },
   "invoiceDocument": {
     "title": "Document de la factura",
@@ -885,7 +896,8 @@
     "address": "Adreça",
     "create": "Crea el contacte",
     "created": "Contacte creat",
-    "createFailed": "No s'ha pogut crear el contacte"
+    "createFailed": "No s'ha pogut crear el contacte",
+    "kind": "Tipus"
   },
   "contactDetail": {
     "title": "Contacte",
@@ -917,7 +929,13 @@
     "deleteTitle": "Vols suprimir aquest contacte?",
     "deleteMessage": "Els contactes amb factures o factures de proveïdor no es poden suprimir.",
     "deleted": "Contacte suprimit",
-    "deleteFailed": "No s'ha pogut suprimir el contacte"
+    "deleteFailed": "No s'ha pogut suprimir el contacte",
+    "editContact": "Edita el contacte",
+    "save": "Desa els canvis",
+    "saved": "Contacte actualitzat",
+    "saveFailed": "Could not update the contact",
+    "call": "Truca",
+    "sendEmail": "Envia un correu"
   },
   "settings": {
     "title": "Configuració",
@@ -990,6 +1008,7 @@
   "lineItems": {
     "title": "Línies de detall",
     "add": "Afegeix",
+    "addLine": "Afegeix una línia",
     "item": "Element {index}",
     "remove": "Elimina l'element {index}",
     "description": "Descripció",
@@ -1036,5 +1055,10 @@
   },
   "document": {
     "status": "Estat"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "No s'ha trobat res",
+    "noResultsHint": "Try another name, number or amount."
   }
 }
