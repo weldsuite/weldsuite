@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -212,6 +213,7 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
     var photo by remember { mutableStateOf<String?>(null) }
     // The receipt in the photo above: it goes with whatever answer is given.
     var receiptId by remember { mutableStateOf<String?>(null) }
+    var answered by remember { mutableStateOf(false) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var reading by remember { mutableStateOf(false) }
     var thinking by remember { mutableStateOf(false) }
@@ -229,6 +231,16 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
         val id = receiptId ?: return
         receiptId = null
         books.env.scope.launch { runCatching { books.repository.dropReceipt(id) } }
+    }
+
+    // Leaving the question lets go of the photo too, unless an answer took it along.
+    DisposableEffect(Unit) {
+        onDispose { if (!answered) letGo() }
+    }
+
+    fun give(answer: QuestionAnswer) {
+        answered = true
+        onAnswer(answer, receiptId)
     }
 
     fun read(receipt: CapturedReceipt?) {
@@ -305,7 +317,7 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
                 reading -> Unit
                 sure != null -> {
                     BigButton(stringResource(if (sure.documentId != null) R.string.weldbooks_questions_good else R.string.weldbooks_questions_confirm), "question-good", !waiting, main = true) {
-                        onAnswer(sure.answer, receiptId)
+                        give(sure.answer)
                     }
                     if (sure.documentId != null) {
                         BigButton(stringResource(R.string.weldbooks_questions_again), "question-again", !waiting, onClick = ::takePhoto)
@@ -317,7 +329,7 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
                     }, enabled = !waiting, modifier = Modifier.fillMaxWidth().tagged("question-back")) { Text(stringResource(R.string.weldbooks_questions_back)) }
                 }
                 yes != null && !other -> {
-                    BigButton(yesLabel(question), "question-yes", !waiting, main = true) { onAnswer(yes, receiptId) }
+                    BigButton(yesLabel(question), "question-yes", !waiting, main = true) { give(yes) }
                     BigButton(stringResource(R.string.weldbooks_questions_no), "question-no", !waiting) { other = true }
                 }
                 else -> OtherAnswers(
@@ -326,7 +338,7 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
                     enabled = !waiting,
                     onPhoto = ::takePhoto,
                     onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    onAnswer = { onAnswer(it, receiptId) },
+                    onAnswer = ::give,
                 )
             }
             if (sure == null && !reading) {

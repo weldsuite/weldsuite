@@ -173,6 +173,7 @@ private struct QuestionView: View {
     @State private var photo: UIImage?
     /// The receipt in the photo above: it goes with whatever answer is given.
     @State private var receiptId: String?
+    @State private var answered = false
     @State private var reading = false
     @State private var thinking = false
     @State private var problem: String?
@@ -204,6 +205,8 @@ private struct QuestionView: View {
         .task {
             if question.kind == "new", idea == nil { idea = try? await books.store.think(questionId: question.id) }
         }
+        // Leaving the question lets go of the photo too, unless an answer took it along.
+        .onDisappear { if !answered, !showCamera, !showGallery { letGo() } }
         .fullScreenCover(isPresented: $showCamera) {
             ReceiptPhotoCamera { image in
                 showCamera = false
@@ -293,7 +296,7 @@ private struct QuestionView: View {
             confirm(understood)
         } else {
             if let yes = Questions.yes(question), !other {
-                ActionButton(yesLabel, look: .main, tag: "question-yes") { onAnswer(yes, receiptId) }
+                ActionButton(yesLabel, look: .main, tag: "question-yes") { give(yes) }
                 ActionButton(BooksStrings.questionsNo, tag: "question-no") { other = true }
             } else {
                 otherAnswers
@@ -306,7 +309,7 @@ private struct QuestionView: View {
     @ViewBuilder
     private func confirm(_ sure: Understood) -> some View {
         ActionButton(sure.documentId == nil ? BooksStrings.questionsConfirm : BooksStrings.questionsGood, look: .main, tag: "question-good") {
-            onAnswer(sure.answer, receiptId)
+            give(sure.answer)
         }
         if sure.documentId != nil {
             ActionButton(BooksStrings.questionsAgain, tag: "question-again") { takePhoto() }
@@ -326,11 +329,11 @@ private struct QuestionView: View {
             ActionButton(BooksStrings.questionsTakePhoto, icon: "lucide-camera", look: .main, tag: "question-camera") { takePhoto() }
         }
         ForEach(Questions.choices(question, idea)) { account in
-            ActionButton(account.name, tag: "question-choice") { onAnswer(Questions.category(question, account), receiptId) }
+            ActionButton(account.name, tag: "question-choice") { give(Questions.category(question, account)) }
         }
-        ActionButton(BooksStrings.questionsPrivate, tag: "question-private") { onAnswer(Questions.ownMoney(question), receiptId) }
+        ActionButton(BooksStrings.questionsPrivate, tag: "question-private") { give(Questions.ownMoney(question)) }
         if question.kind != "transfer" {
-            ActionButton(BooksStrings.questionsTransferAnswer, tag: "question-transfer") { onAnswer(QuestionAnswer(how: "transfer"), receiptId) }
+            ActionButton(BooksStrings.questionsTransferAnswer, tag: "question-transfer") { give(QuestionAnswer(how: "transfer")) }
         }
         if !question.moneyIn {
             quiet(BooksStrings.questionsChoosePhoto, tag: "question-gallery") { showGallery = true }
@@ -380,6 +383,11 @@ private struct QuestionView: View {
         Task {
             if await AVCaptureDevice.requestAccess(for: .video) { showCamera = true } else { showGallery = true }
         }
+    }
+
+    private func give(_ answer: QuestionAnswer) {
+        answered = true
+        onAnswer(answer, receiptId)
     }
 
     /// A photo that no answer goes with does not wait in the inbox, where it could be booked once more.
