@@ -108,7 +108,7 @@ Open **Frames** from the **More** menu to see all frames and go to one. Frames a
 2. Search for tasks, projects, companies, people, deals or tickets. Narrow the search by **Type of record**.
 3. Choose the records and click **Add to board**.
 
-Each record becomes a card that shows its current details, and follows along when they change. Select it and choose **Open record** in the **More** menu to open it.
+Each record becomes a card that shows its current details, and follows along when they change. Select it and choose **Open record** in the **More** menu to open it. Everyone sees the cards with their own access: for a record you can't see, the card only says what kind of record it is.
 
 ### Show live data
 
