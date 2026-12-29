@@ -18,7 +18,7 @@ Open a project and click the **Tasks** tab. Each row shows the **Task**, its **S
 - Group by **Status**, **Priority**, **Due Date**, **Assignee** or **None**.
 - Drag a row to change the order.
 
-In a Scrum, Kanban or Hybrid project the Tasks tab also has a **Backlog** view, and opens on it. See [Sprints, backlog and epics](/weldflow/agile).
+In a Scrum, Kanban or Hybrid project the Tasks tab also has a **Backlog** view, which it opens on, and a **Releases** view. See [Sprints, backlog and epics](/weldflow/agile).
 
 ---
 
