@@ -28,6 +28,8 @@ mod persist;
 mod provider_sync;
 mod quotes;
 mod recurring;
+#[cfg(test)]
+mod recurring_tests;
 mod reminders;
 #[cfg(test)]
 mod reminders_tests;

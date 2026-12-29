@@ -109,6 +109,29 @@ async fn a_company_is_created_changed_found_and_deleted() {
 }
 
 #[tokio::test]
+#[allow(clippy::disallowed_methods, reason = "one check of a stored row")]
+async fn a_lead_becomes_a_named_customer_once() {
+    let Some(crm) = Crm::new().await else { return };
+    let name = fresh("lead");
+    let lead = json!({ "email": format!("{name}@acme.example"), "companyName": name });
+    let path = format!(
+        "/leads/{}/convert",
+        id_of(&crm.admin.create("/leads", lead).await)
+    );
+    let options = json!({ "createCustomer": true, "createOpportunity": true });
+    let first = crm.admin.expect(200, "POST", &path, options.clone()).await;
+    let customer: (Option<String>, Option<String>) =
+        sqlx::query_as("select display_name, kind from parties where id = $1")
+            .bind(first["data"]["customerId"].as_str())
+            .fetch_one(&tenant_db().expect("tenant database"))
+            .await
+            .expect("the customer");
+    assert_eq!(customer, (Some(name), Some("company".to_owned())));
+    let again = crm.admin.expect(200, "POST", &path, options).await;
+    assert_eq!(again, first);
+}
+
+#[tokio::test]
 async fn a_person_is_created_changed_found_and_deleted() {
     let Some(crm) = Crm::new().await else { return };
     let last_name = fresh("doe");
