@@ -51,6 +51,8 @@ struct TaxPreview: Hashable, Sendable {
 }
 
 struct NewInvoice: Hashable, Sendable {
+    /// The contact that was picked; else the name finds one, or makes a new one.
+    var contactId: String?
     var contactName: String
     var contactEmail: String?
     var issueDate: String
@@ -177,6 +179,8 @@ final class BooksStore {
     @ObservationIgnored var entityId: String?
 
     @ObservationIgnored let env: AppEnvironment
+    /// Names looked up for the dashboard's payments, by contact id.
+    @ObservationIgnored private var contactNames: [String: String] = [:]
 
     init(env: AppEnvironment) {
         self.env = env
@@ -292,6 +296,17 @@ final class BooksStore {
 
     // MARK: - Dashboard and reports
 
+    /// Looks up the names of these contacts that aren't known yet; one that can't be read stays without.
+    private func nameContacts(_ ids: [String]) async {
+        let unknown = Set(ids).filter { contactNames[$0] == nil }
+        await withTaskGroup(of: (String, String?).self) { group in
+            for id in unknown {
+                group.addTask { (id, try? await self.contact(id: id).name) }
+            }
+            for await (id, name) in group { contactNames[id] = name?.nilIfBlank }
+        }
+    }
+
     /// The dashboard's figures, plus the approved bills (first page) whose due
     /// date falls in the week: the platform's "Due this week" where the server
     /// has no to-process list.
@@ -323,6 +338,10 @@ final class BooksStore {
                     dueDate: bill.dueDate, amount: bill.balanceDue, currency: bill.currency
                 )
             }
+            // A payment names its contact by id only.
+            let payments = data.recentPayments ?? []
+            for bill in approvedBills { if let name = bill.contactName { contactNames[bill.contactId] = name } }
+            await nameContacts(payments.compactMap(\.contactId))
             return Dashboard(
                 currency: data.currency,
                 outstanding: Amounts.of(data.receivables.outstanding),
@@ -336,10 +355,11 @@ final class BooksStore {
                 bankAccountCount: accounts.count,
                 pendingDocuments: data.pendingDocuments,
                 dueThisWeek: DashboardSeries.dueThisWeek(invoicesDue + billsDue),
-                recentPayments: (data.recentPayments ?? []).map { row in
+                recentPayments: payments.map { row in
                     RecentPayment(
                         id: row.id, type: row._type, date: row.date, amount: Amounts.of(row.amount), currency: row.currency,
-                        method: row.paymentMethod, reference: row.reference, invoiceId: row.invoiceId, billId: row.billId
+                        method: row.paymentMethod, reference: row.reference,
+                        contactName: row.contactId.flatMap { contactNames[$0] }, invoiceId: row.invoiceId, billId: row.billId
                     )
                 },
                 trend: (data.monthlyTrend ?? []).map { row in
@@ -448,7 +468,10 @@ final class BooksStore {
     /// Creates the draft (and its contact when the name is new); returns its id.
     func createInvoice(_ values: NewInvoice) async throws -> String {
         try await call {
-            let contactId = try await resolveContactId(name: values.contactName, email: values.contactEmail)
+            let contactId: String
+            if let picked = values.contactId { contactId = picked } else {
+                contactId = try await resolveContactId(name: values.contactName, email: values.contactEmail)
+            }
             let input = Components.Schemas.InvoiceInput(
                 contactId: contactId,
                 contactName: values.contactName,
@@ -911,6 +934,29 @@ final class BooksStore {
         }
     }
 
+    /// Changes a contact: a blank e-mail address, phone or tax number is cleared.
+    /// The address is left as it is when `billingAddress` is nil.
+    func updateContact(id: String, _ values: NewContact, withTaxId: Bool) async throws {
+        let identity = values.identity
+        let input = Components.Schemas.ContactUpdateInput(
+            fullName: identity.fullName,
+            companyName: identity.companyName,
+            firstName: identity.firstName,
+            lastName: identity.lastName,
+            email: values.email ?? "",
+            phone: values.phone ?? "",
+            vatNumber: withTaxId && identity.kind == "company" ? identity.vatNumber ?? "" : nil,
+            role: Components.Schemas.ContactUpdateInput.RolePayload(rawValue: values.role),
+            billingAddress: values.billingAddress.map(Self.postal)
+        )
+        try await call {
+            switch try await client().updateAccountingContact(path: .init(id: id), body: .json(input)) {
+            case .ok: contactNames[id] = nil
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
     func deleteContact(id: String) async throws {
         try await call {
             switch try await client().deleteAccountingContact(path: .init(id: id)) {
@@ -1289,7 +1335,10 @@ final class BooksStore {
             shippingAddress: address(row.shippingAddress?.value1),
             is1099Vendor: row.is1099Vendor == true,
             tinType: row.tinType.flatMap { ["ein", "ssn", "itin"].contains($0) ? $0 : nil },
-            tinLast4: row.tinLast4.flatMap { $0.fullyMatches("\\d{4}") ? $0 : nil }
+            tinLast4: row.tinLast4.flatMap { $0.fullyMatches("\\d{4}") ? $0 : nil },
+            companyName: row.companyName?.nilIfBlank,
+            firstName: row.firstName?.nilIfBlank,
+            lastName: row.lastName?.nilIfBlank
         )
     }
 

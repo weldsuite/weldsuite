@@ -774,6 +774,30 @@ paths:
                 $ref: '#/components/schemas/ContactResponse'
         default:
           $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateAccountingContact
+      summary: Change a contact. Only the fields sent change; a blank email, phone or VAT number clears it.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactUpdateInput'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactResponse'
+        default:
+          $ref: '#/components/responses/Error'
     delete:
       operationId: deleteAccountingContact
       summary: Delete a contact nothing refers to.
@@ -1362,6 +1386,9 @@ components:
           type: string
           nullable: true
         reference:
+          type: string
+          nullable: true
+        contactId:
           type: string
           nullable: true
         invoiceId:
@@ -2273,6 +2300,12 @@ components:
         companyName:
           type: string
           nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
         email:
           type: string
           nullable: true
@@ -2326,6 +2359,29 @@ components:
         kind:
           type: string
           enum: [company, person]
+        fullName:
+          type: string
+        companyName:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        vatNumber:
+          type: string
+        role:
+          type: string
+          enum: [customer, supplier, both, none]
+        billingAddress:
+          $ref: '#/components/schemas/PostalAddress'
+    ContactUpdateInput:
+      type: object
+      description: 'What a contact is stays as it was made: a company or a person.'
+      properties:
         fullName:
           type: string
         companyName:

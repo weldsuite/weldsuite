@@ -63,7 +63,12 @@
     "offlineError": "Don leat offline. Dárkkis oktavuođa ja geahččal fas.",
     "notAvailableTitle": "Ii olámuttus",
     "notAvailableDescription": "Dát ii leat olámuttos du fitnodaga riikkas.",
-    "edit": "Rievdat"
+    "edit": "Rievdat",
+    "leaveTitle": "Guođđát vurkekeahttá?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Hilgo",
+    "keepEditing": "Joatke rievdadeames",
+    "openNamed": "Raba {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "two": "{count} rabas oastinfakturá",
       "other": "{count} rabas oastinfakturat"
     },
-    "documents": "Dokumeanttat mat galget gieđahallojuvvot",
+    "documents": "Dokumeanttat",
     "documentsWaiting": "Vuordá girjejuvvot",
     "dueThisWeek": "Áigemearri dán vahkus",
     "noDueThisWeek": "Mihkkege ii šat boađe áigemearrái dán vahkus.",
@@ -491,8 +496,8 @@
     "addCompanyDetails": "Lasit fitnodatdieđuid",
     "finalise": "Gárvvis fakturá",
     "finalised": "Fakturá gárvvistuvvon",
-    "send": "Sádde fakturá",
-    "sent": "Fakturá sáddejuvvon",
+    "send": "Merke sáddejuvvon",
+    "sent": "Fakturá merkejuvvon sáddejuvvon",
     "recordPayment": "Merke máksin",
     "paymentRecorded": "Máksin merkejuvvon",
     "actionsTitle": "Fakturadoaimmat",
@@ -521,7 +526,13 @@
       "one": "Áigemearri {count} beaivvi geažes",
       "two": "Áigemearri {count} beaivvi geažes",
       "other": "Áigemearri {count} beaivvi geažes"
-    }
+    },
+    "draftTitle": "Konseptafakturá",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Merke sáddejuvvon"
   },
   "invoiceDocument": {
     "title": "Fakturadokumeanta",
@@ -885,7 +896,8 @@
     "address": "Čujuhus",
     "create": "Ráhkat oktavuođa",
     "created": "Oktavuohta ráhkaduvvon",
-    "createFailed": "Oktavuođa ii sáhttán ráhkaduvvot"
+    "createFailed": "Oktavuođa ii sáhttán ráhkaduvvot",
+    "kind": "Šládja"
   },
   "contactDetail": {
     "title": "Oktavuohta",
@@ -917,7 +929,13 @@
     "deleteTitle": "Sihkkut dán oktavuođa?",
     "deleteMessage": "Oktavuođaid main leat fakturat dahje oastinfakturat ii sáhte sihkkut.",
     "deleted": "Oktavuohta sihkkojuvvon",
-    "deleteFailed": "Oktavuođa ii sáhttán sihkkot"
+    "deleteFailed": "Oktavuođa ii sáhttán sihkkot",
+    "editContact": "Rievdat oktavuođa",
+    "save": "Vurke rievdadusaid",
+    "saved": "Oktavuohta ođasmahtton",
+    "saveFailed": "Could not update the contact",
+    "call": "Čuojat",
+    "sendEmail": "Sádde e-poastta"
   },
   "settings": {
     "title": "Heivehusat",
@@ -990,6 +1008,7 @@
   "lineItems": {
     "title": "Fakturalinnját",
     "add": "Lasit",
+    "addLine": "Lasit linnjá",
     "item": "Linnjá {index}",
     "remove": "Váldde eret linnjá {index}",
     "description": "Čilgehus",
@@ -1036,5 +1055,10 @@
   },
   "document": {
     "status": "Dilli"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ii mihkkege gávdnan",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

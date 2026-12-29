@@ -63,7 +63,12 @@
     "offlineError": "Oled võrguühenduseta. Kontrolli ühendust ja proovi uuesti.",
     "notAvailableTitle": "Ei ole saadaval",
     "notAvailableDescription": "See pole sinu ettevõtte riigis saadaval.",
-    "edit": "Muuda"
+    "edit": "Muuda",
+    "leaveTitle": "Kas lahkuda salvestamata?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Loobu",
+    "keepEditing": "Jätka muutmist",
+    "openNamed": "Ava {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} avatud ostuarve",
       "other": "{count} avatud ostuarvet"
     },
-    "documents": "Töötlemist ootavad dokumendid",
+    "documents": "Dokumendid",
     "documentsWaiting": "Raamatusse kandmist ootab",
     "dueThisWeek": "Tähtaeg sel nädalal",
     "noDueThisWeek": "Sel nädalal ei ole ühtegi tähtaega.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Lisa ettevõtte andmed",
     "finalise": "Muuda arve lõplikuks",
     "finalised": "Arve on lõplik",
-    "send": "Saada arve",
-    "sent": "Arve saadetud",
+    "send": "Märgi saadetuks",
+    "sent": "Arve märgitud saadetuks",
     "recordPayment": "Registreeri makse",
     "paymentRecorded": "Makse registreeritud",
     "actionsTitle": "Arve toimingud",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Tähtaeg {count} päeva pärast",
       "other": "Tähtaeg {count} päeva pärast"
-    }
+    },
+    "draftTitle": "Arve mustand",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Märgi saadetuks"
   },
   "invoiceDocument": {
     "title": "Arve dokument",
@@ -874,7 +885,8 @@
     "address": "Aadress",
     "create": "Loo kontakt",
     "created": "Kontakt loodud",
-    "createFailed": "Kontakti ei saanud luua"
+    "createFailed": "Kontakti ei saanud luua",
+    "kind": "Tüüp"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -906,7 +918,13 @@
     "deleteTitle": "Kas kustutada see kontakt?",
     "deleteMessage": "Arvete või ostuarvetega kontakte ei saa kustutada.",
     "deleted": "Kontakt kustutatud",
-    "deleteFailed": "Kontakti ei saanud kustutada"
+    "deleteFailed": "Kontakti ei saanud kustutada",
+    "editContact": "Muuda kontakti",
+    "save": "Salvesta muudatused",
+    "saved": "Kontakt uuendatud",
+    "saveFailed": "Could not update the contact",
+    "call": "Helista",
+    "sendEmail": "Saada e-kiri"
   },
   "settings": {
     "title": "Seaded",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Arveread",
     "add": "Lisa",
+    "addLine": "Lisa rida",
     "item": "Üksus {index}",
     "remove": "Eemalda üksus {index}",
     "description": "Kirjeldus",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Olek"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Midagi ei leitud",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

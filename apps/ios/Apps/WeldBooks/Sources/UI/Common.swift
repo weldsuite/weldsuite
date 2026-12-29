@@ -6,12 +6,11 @@ import WeldUI
 
 // The pieces every WeldBooks screen is built from (Android `ui/Common.kt`, the
 // list helpers of `HomeScreens.kt` and `FinanceScreens.kt`), drawn as the web
-// platform's WeldBooks draws them (`apps/web/platform/app/weldbooks`,
-// `components/accounting/weldbooks-row-cells.tsx`, `@weldsuite/ui`): plain rows
-// with hairlines on the page, coloured status chips, bordered cards only for
-// figures, forms and settings, labels above bordered inputs. Card layouts
-// (`SectionCard`, `PanelSection`, …) go in a `ScrollView` + `VStack(spacing: 0)`
-// with `.groupedBackground()`; list screens use `List` with `.platformList()`.
+// platform's WeldBooks and the other apps draw them: rows with a coloured tile
+// in front and lines from edge to edge, coloured status chips, a record's page
+// under tabs with each field's name over its value (`RecordPage.swift` in
+// WeldUI), forms of outlined boxes. Icons are Lucide's. List screens use `List`
+// with `.platformList()` and `.platformRow(last:)`.
 
 extension View {
     /// The accessibility identifier Maestro selects on, the same string as the Android test tag; nothing for nil.
@@ -33,13 +32,46 @@ extension View {
     func platformList() -> some View {
         listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .listSectionSpacing(0)
             .background(Tokens.Palette.background)
     }
 
-    /// A list row's hairline in the platform's border colour.
-    func platformRow() -> some View {
-        listRowSeparatorTint(Tokens.Palette.border)
+    /// A list row: on the background, with a line under it from edge to edge,
+    /// none under the last of a group. With its tile it is 66 points high.
+    func platformRow(last: Bool) -> some View {
+        listRowInsets(EdgeInsets(top: 11, leading: Tokens.Spacing.l, bottom: 11, trailing: Tokens.Spacing.l))
+            .listRowBackground(
+                Tokens.Palette.background.overlay(alignment: .bottom) {
+                    if !last { RowLine() }
+                }
+            )
+            .listRowSeparator(.hidden)
+    }
+
+    /// A row that holds a message or a control, not a record: no line.
+    func messageRow() -> some View {
+        listRowInsets(EdgeInsets())
             .listRowBackground(Tokens.Palette.background)
+            .listRowSeparator(.hidden)
+    }
+
+    /// The same row on a page that isn't a `List`.
+    func pageRow(last: Bool) -> some View {
+        padding(.horizontal, Tokens.Spacing.l)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .bottom) { if !last { RowLine() } }
+    }
+}
+
+/// A thin line in the border colour, as wide as what it is in: two of the
+/// screen's pixels, or one where they are larger. A list's own separators
+/// can't reach the screen's edges.
+struct RowLine: View {
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        Rectangle().fill(Tokens.Palette.border).frame(height: (displayScale > 2 ? 2 : 1) / displayScale)
     }
 }
 
@@ -208,129 +240,356 @@ struct DetailRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.l) {
             Text(label)
-                .font(.inter(.subheadline))
+                .font(.inter(size: 15))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(value)
-                .font(.inter(.subheadline).weight(strong ? .semibold : .regular))
+                .font(.inter(size: 15).weight(strong ? .semibold : .regular))
                 .monospacedDigit()
                 .foregroundStyle(valueColor ?? Tokens.Palette.foreground)
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
                 .layoutPriority(1)
         }
-        .padding(.vertical, 5)
+        .padding(.vertical, 7)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// A property of a record, as the platform's object panels list them: the icon
-/// and label in a column, the value beside it; a dash when there is none.
-struct PropertyRow<Value: View>: View {
-    let systemImage: String
+/// A field of a record's page: its name over its value (`PropertyRow` in WeldUI).
+struct FieldRow<Value: View>: View {
     let label: String
+    var tag: String?
+    var onTap: (() -> Void)?
     private let value: Value
 
-    init(_ systemImage: String, _ label: String, @ViewBuilder value: () -> Value) {
-        self.systemImage = systemImage
+    init(_ label: String, tag: String? = nil, onTap: (() -> Void)? = nil, @ViewBuilder value: () -> Value) {
         self.label = label
+        self.tag = tag
+        self.onTap = onTap
         self.value = value()
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.s) {
-            HStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 14))
-                    .frame(width: 16)
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .accessibilityHidden(true)
-                Text(label)
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(2)
-            }
-            .frame(width: 136, alignment: .leading)
-            value
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(minHeight: 36)
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
+        PropertyRow(label: label, tag: tag ?? "field", onTap: onTap) { value }
     }
 }
 
-extension PropertyRow where Value == PropertyText {
-    /// A plain value; a dash when there is none.
-    init(_ systemImage: String, _ label: String, _ text: String?, color: Color? = nil) {
-        self.init(systemImage, label) { PropertyText(text: text, color: color) }
+extension FieldRow where Value == FieldValue {
+    /// A value in words.
+    init(_ label: String, _ text: String, note: String? = nil, noteColor: Color? = nil, tag: String? = nil, onTap: (() -> Void)? = nil) {
+        self.init(label, tag: tag, onTap: onTap) { FieldValue(text: text, note: note, noteColor: noteColor, link: onTap != nil) }
     }
 }
 
-/// A property's value in words, or a muted dash.
-struct PropertyText: View {
-    let text: String?
-    var color: Color?
+/// A field's value, with a small line under it (how late it is); blue when a tap opens it.
+struct FieldValue: View {
+    let text: String
+    var note: String?
+    var noteColor: Color?
+    var link = false
 
     var body: some View {
-        if let text, !text.trimmed.isEmpty {
-            Text(text)
-                .font(.inter(.subheadline))
-                .monospacedDigit()
-                .foregroundStyle(color ?? Tokens.Palette.foreground)
-        } else {
-            Text(BooksStrings.commonDash)
-                .font(.inter(.subheadline))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
+        VStack(alignment: .leading, spacing: 2) {
+            if link, !text.isBlank {
+                Text(text)
+                    .font(.inter(size: PropertyText.size))
+                    .foregroundStyle(Tones.blue)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                PropertyText(text, placeholder: BooksStrings.commonDash)
+            }
+            if let note {
+                Text(note)
+                    .font(.inter(size: 14))
+                    .foregroundStyle(noteColor ?? Tokens.Palette.mutedForeground)
+            }
         }
     }
 }
 
-/// The platform's `KpiCard`: a card with the label (and its icon) on top, the
-/// figure large and bold in tabular numerals, coloured by `tone`, and a muted hint.
+/// A record's page: its tabs under the header, the open one scrolling under
+/// them, and what to do next (`PinnedActions`) staying at the bottom on every
+/// tab. The name goes in the header with `RecordIdentityItem`.
+struct RecordPage<Content: View, Actions: View>: View {
+    let tabs: [RecordTab]
+    @Binding var active: String
+    let tag: String
+    private let content: (String) -> Content
+    private let actions: Actions
+
+    init(
+        tabs: [RecordTab], active: Binding<String>, tag: String,
+        @ViewBuilder content: @escaping (String) -> Content, @ViewBuilder actions: () -> Actions = { EmptyView() }
+    ) {
+        self.tabs = tabs
+        _active = active
+        self.tag = tag
+        self.content = content
+        self.actions = actions()
+    }
+
+    private var open: String { tabs.contains { $0.key == active } ? active : tabs.first?.key ?? "" }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if tabs.count > 1 {
+                RecordTabs(tabs, active: open, more: .init(label: BooksStrings.tabsMore) { "+\($0)" }) { active = $0 }
+                    // The bar has one height.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { content(open) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 40)
+            }
+            // Another tab starts at its top.
+            .id(open)
+            .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+        }
+        .groupedBackground()
+        .tagged(tag)
+    }
+}
+
+/// A record's buttons at the bottom of its page, above the tab bar. The page
+/// scrolls under the line; nothing of it shows behind the buttons. Short
+/// messages ("Saved") stand above them.
+struct PinnedActions<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    @Environment(Toaster.self) private var toaster
+    @State private var owner = UUID()
+    @State private var height: CGFloat = 0
+
+    var body: some View {
+        VStack(spacing: Tokens.Spacing.s) { content }
+            // Larger, and little of the page is left above them.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, Tokens.Spacing.l)
+            .padding(.vertical, Tokens.Spacing.m)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .top) { Rectangle().fill(Tokens.Palette.border).frame(height: 1) }
+            .background(Tokens.Palette.background, ignoresSafeAreaEdges: .bottom)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { new in
+                height = new
+                toaster.lift(new, for: owner)
+            }
+            .onAppear { if height > 0 { toaster.lift(height, for: owner) } }
+            .onDisappear { toaster.lift(nil, for: owner) }
+    }
+}
+
+/// The fields of a record's page under each other.
+struct FieldList<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 4) { content }.propertyRows()
+    }
+}
+
+/// What can be done with a record besides its buttons: the three dots in the header.
+struct MoreMenu<Entries: View>: View {
+    let tag: String
+    @ViewBuilder let entries: Entries
+
+    var body: some View {
+        Menu { entries } label: { Image("lucide-ellipsis-vertical") }
+            .menuOrder(.fixed)
+            .accessibilityLabel(BooksStrings.invoiceDetailMoreActions)
+            .accessibilityIdentifier(tag)
+    }
+}
+
+/// The figure a record's page is about: its name, the amount large, how it
+/// stands beside it, a line under it.
+struct AmountHeader: View {
+    let label: String
+    let amount: String
+    var status: String?
+    var note: String?
+    var noteColor: Color?
+    var amountColor: Color?
+    var tag: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: Tokens.Spacing.s) {
+                Text(label)
+                    .font(.inter(size: 14))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                Spacer(minLength: Tokens.Spacing.s)
+                if let status { StatusPill(status) }
+            }
+            Text(amount)
+                .font(.inter(size: 32, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(amountColor ?? Tokens.Palette.foreground)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+            if let note {
+                Text(note)
+                    .font(.inter(size: 14))
+                    .foregroundStyle(noteColor ?? Tokens.Palette.mutedForeground)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.top, Tokens.Spacing.l)
+        .padding(.bottom, Tokens.Spacing.m)
+        .accessibilityElement(children: .combine)
+        .tagged(tag)
+    }
+}
+
+/// A button over the width it gets: the main one filled, the others outlined.
+struct ActionButton: View {
+    enum Look { case main, plain, danger }
+
+    let title: String
+    var icon: String?
+    var look: Look
+    var tag: String?
+    let action: () -> Void
+
+    init(_ title: String, icon: String? = nil, look: Look = .plain, tag: String? = nil, action: @escaping () -> Void) {
+        self.title = title
+        self.icon = icon
+        self.look = look
+        self.tag = tag
+        self.action = action
+    }
+
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        Button(action: action) {
+            HStack(spacing: Tokens.Spacing.s) {
+                if let icon { LucideIcon(name: icon, size: 18) }
+                Text(title)
+                    .font(.inter(size: 15, weight: .semibold))
+                    .lineLimit(textSize > .large ? 2 : 1)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center)
+            }
+            .foregroundStyle(ink)
+            .padding(.horizontal, Tokens.Spacing.m)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(look == .main ? Tokens.Palette.primary : Tokens.Palette.card, in: shape)
+            .overlay { if look != .main { shape.strokeBorder(Tokens.Palette.mutedForeground.opacity(0.35), lineWidth: 1) } }
+            .opacity(enabled ? 1 : 0.5)
+            .contentShape(shape)
+        }
+        .buttonStyle(FormPressStyle())
+        .tagged(tag)
+    }
+
+    private var ink: Color {
+        switch look {
+        case .main: Tokens.Palette.primaryForeground
+        case .plain: Tokens.Palette.foreground
+        case .danger: Tokens.Status.danger
+        }
+    }
+}
+
+/// Boxes or cards beside each other; under each other when the text is very
+/// large, which leaves them no room.
+struct SideBySide<Content: View>: View {
+    private let content: Content
+
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Tokens.Spacing.l))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Tokens.Spacing.m))
+        layout { content }
+    }
+}
+
+extension View {
+    /// The width of a narrow box in a `SideBySide`; under each other they are all as wide.
+    func widthBeside(_ width: CGFloat) -> some View { modifier(WidthBeside(width: width)) }
+}
+
+private struct WidthBeside: ViewModifier {
+    let width: CGFloat
+
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    func body(content: Content) -> some View { content.frame(width: textSize.isAccessibilitySize ? nil : width) }
+}
+
+/// A figure in a box: its coloured tile and name, the amount, a line under it.
+/// With `onTap` it opens what the figure is about, and the box has an outline;
+/// without, it is a grey area that doesn't look like a button.
 struct KpiCard: View {
     let label: String
     let value: String
     var hint: String?
-    var systemImage: String?
+    var hintColor: Color?
+    let icon: String
+    let color: Color
     var tone: Color?
     var tag: String?
+    var hintTag: String?
+    var onTap: (() -> Void)?
+
+    @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric(relativeTo: .body) private var valueHeight: CGFloat = 25
+    @ScaledMetric(relativeTo: .body) private var hintHeight: CGFloat = 17
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+        if let onTap {
+            Button(action: onTap) { content }
+                .buttonStyle(FormPressStyle())
+                .tagged(tag)
+        } else {
+            content.accessibilityElement(children: .combine).tagged(tag)
+        }
+    }
+
+    private var content: some View {
+        let shape = RoundedRectangle(cornerRadius: Tokens.Radius.xlarge, style: .continuous)
+        return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: Tokens.Spacing.s) {
+                IconTile(icon: icon, color: color, size: 28)
                 Text(label)
-                    .font(.inter(.subheadline, weight: .medium))
+                    .font(.inter(size: 14))
                     .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 14))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .accessibilityHidden(true)
-                }
+                    .lineLimit(textSize.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.8)
             }
+            .padding(.bottom, 6)
             Text(value)
-                .font(.inter(.title2, weight: .bold))
+                .font(.inter(size: 20, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(tone ?? Tokens.Palette.foreground)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.4)
+                // The same height when the text shrinks to fit, so the boxes of a row line up.
+                .frame(height: valueHeight)
             if let hint {
                 Text(hint)
-                    .font(.inter(.caption))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(2)
+                    .font(.inter(size: 13))
+                    .foregroundStyle(hintColor ?? Tokens.Palette.mutedForeground)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(height: hintHeight)
+                    .tagged(hintTag)
             }
         }
-        .padding(Tokens.Spacing.l)
+        .padding(Tokens.Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tokens.Palette.card, in: RoundedRectangle(cornerRadius: Tokens.Radius.xlarge))
-        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.xlarge).strokeBorder(Tokens.Palette.border, lineWidth: 1))
-        .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.xlarge))
-        .accessibilityElement(children: .combine)
-        .tagged(tag)
+        .background(onTap == nil ? Tokens.Palette.muted : Tokens.Palette.card, in: shape)
+        .overlay { if onTap != nil { shape.strokeBorder(Tokens.Palette.border, lineWidth: 1) } }
+        .contentShape(shape)
     }
 }
 
@@ -342,7 +601,7 @@ struct TotalsBlock: View {
     var after: [(String, String, Color?)] = []
 
     var body: some View {
-        VStack(spacing: Tokens.Spacing.s) {
+        VStack(spacing: 10) {
             ForEach(rows.indices, id: \.self) { index in
                 line(rows[index].0, rows[index].1, color: nil, strong: false)
             }
@@ -358,11 +617,11 @@ struct TotalsBlock: View {
     private func line(_ label: String, _ value: String, color: Color?, strong: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label)
-                .font(strong ? Font.inter(.callout, weight: .semibold) : Font.inter(.subheadline))
+                .font(strong ? Font.inter(size: 17, weight: .semibold) : Font.inter(size: 15))
                 .foregroundStyle(color ?? (strong ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground))
             Spacer(minLength: Tokens.Spacing.m)
             Text(value)
-                .font(strong ? Font.inter(.callout, weight: .semibold) : Font.inter(.subheadline))
+                .font(strong ? Font.inter(size: 17, weight: .semibold) : Font.inter(size: 15))
                 .monospacedDigit()
                 .foregroundStyle(color ?? Tokens.Palette.foreground)
         }
@@ -370,50 +629,10 @@ struct TotalsBlock: View {
     }
 }
 
-/// The small round avatar of a list row (the platform's `RowAvatar`): the
-/// initial, or an SF Symbol (a building, a person), on a neutral fill.
-struct RowAvatar: View {
-    let name: String?
-    var systemImage: String?
-    var size: CGFloat = 20
-
-    var body: some View {
-        Group {
-            if let systemImage {
-                Image(systemName: systemImage)
-                    .font(.system(size: size * 0.5, weight: .medium))
-            } else {
-                Text(String(AvatarView.initials(of: name).prefix(1)))
-                    .font(.inter(size: size * 0.5, weight: .medium))
-            }
-        }
-        .foregroundStyle(Tones.gray)
-        .frame(width: size, height: size)
-        .background(Tones.avatarFill, in: Circle())
-        .accessibilityHidden(true)
-    }
-}
-
-/// A list item's leading icon, as the platform's menus draw them: plain and muted, no tile.
-struct ListIcon: View {
-    let systemImage: String
-
-    init(_ systemImage: String) {
-        self.systemImage = systemImage
-    }
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 17))
-            .foregroundStyle(Tokens.Palette.mutedForeground)
-            .frame(width: 24)
-            .accessibilityHidden(true)
-    }
-}
-
-/// A list row as the platform's WeldBooks lists draw it: a medium title, muted
-/// lines under it, the amount and a chip on the right. The list draws the hairline.
-/// With `onTap` the whole row is a button; else wrap it in your own `Button`/`NavigationLink`.
+/// A list row as the other apps draw it: a coloured tile, a medium title and one
+/// muted line, the amount and a chip on the right. The list draws the line under it.
+/// A long title takes a second line. With `onTap` the whole row is a button; else wrap it
+/// in your own `Button`/`NavigationLink`.
 struct RecordRow<Leading: View, Badge: View>: View {
     let title: String
     var subtitle: String?
@@ -424,6 +643,8 @@ struct RecordRow<Leading: View, Badge: View>: View {
     var onTap: (() -> Void)?
     private let leading: Leading
     private let badge: Badge
+
+    @Environment(\.dynamicTypeSize) private var textSize
 
     init(
         title: String,
@@ -458,34 +679,59 @@ struct RecordRow<Leading: View, Badge: View>: View {
     }
 
     private var row: some View {
-        HStack(spacing: Tokens.Spacing.m) {
+        HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: Tokens.Spacing.m) {
             leading
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.inter(.subheadline, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                if let subtitle {
-                    Text(subtitle).font(.inter(.footnote)).foregroundStyle(Tokens.Palette.mutedForeground).lineLimit(1)
+            if textSize.isAccessibilitySize {
+                // Beside a very large amount there is no room for a name.
+                VStack(alignment: .leading, spacing: 4) {
+                    words
+                    figure
+                    badge
                 }
-                if let meta {
-                    Text(meta).font(.inter(.caption)).monospacedDigit().foregroundStyle(Tokens.Palette.mutedForeground).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                VStack(alignment: .leading, spacing: 2) { words }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .trailing, spacing: 4) {
+                    figure
+                    badge
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 4) {
-                if let amount {
-                    Text(amount)
-                        .font(.inter(.subheadline, weight: .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(amountColor ?? Tokens.Palette.foreground)
-                        .lineLimit(1)
-                }
-                badge
+                .fixedSize(horizontal: true, vertical: false)
             }
         }
-        .padding(.vertical, 4)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private var words: some View {
+        Text(title)
+            .font(.inter(.callout, weight: .medium))
+            .foregroundStyle(Tokens.Palette.foreground)
+            .lineLimit(textSize.isAccessibilitySize ? nil : 2)
+        if let line {
+            Text(line)
+                .font(.inter(.footnote))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .lineLimit(textSize > .large ? nil : 1)
+        }
+    }
+
+    @ViewBuilder
+    private var figure: some View {
+        if let amount {
+            Text(amount)
+                .font(.inter(.callout, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(amountColor ?? Tokens.Palette.foreground)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+        }
+    }
+
+    /// The one line under the title: "2026-0014 · 12 jan".
+    private var line: String? {
+        [subtitle, meta].compactMap { $0?.nilIfEmpty }.joined(separator: " · ").nilIfEmpty
     }
 }
 
@@ -506,47 +752,32 @@ extension RecordRow where Badge == EmptyView {
     }
 }
 
-extension RecordRow where Leading == EmptyView {
-    init(
-        title: String,
-        subtitle: String? = nil,
-        meta: String? = nil,
-        amount: String? = nil,
-        amountColor: Color? = nil,
-        tag: String? = nil,
-        onTap: (() -> Void)? = nil,
-        @ViewBuilder badge: () -> Badge
-    ) {
-        self.init(title: title, subtitle: subtitle, meta: meta, amount: amount, amountColor: amountColor, tag: tag, onTap: onTap, leading: { EmptyView() }, badge: badge)
-    }
-}
-
-/// The header over a group of rows (the platform's list groups, "Overdue 3"):
-/// a small muted label and the count in a chip, on a muted band.
+/// A group's header in a list: its name, how many it holds (not while there are `more` to
+/// load: only part is counted then), and a line over the full width.
 struct GroupHeader: View {
     let label: String
-    let count: Int
+    var count: Int?
     var more: Bool = false
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
             Text(label)
-                .font(.inter(.caption, weight: .medium))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-            Text(more ? "\(count)+" : "\(count)")
-                .font(.system(size: 10, design: .monospaced))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .padding(.horizontal, 4)
-                .frame(minWidth: 16, minHeight: 16)
-                .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: 5))
-                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Tokens.Palette.border, lineWidth: 1))
+                .font(.inter(.callout, weight: .semibold))
+                .foregroundStyle(Tokens.Palette.foreground)
+            if let count, !more {
+                Text("\(count)")
+                    .font(.inter(.footnote))
+                    .monospacedDigit()
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+            }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Tokens.Spacing.l)
-        .frame(minHeight: 32)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tokens.Palette.muted.opacity(0.5))
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .background(Tokens.Palette.background)
+        .overlay(alignment: .bottom) { RowLine() }
+        .textCase(nil)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -562,7 +793,8 @@ extension View {
 /// An empty list or screen, as the platform draws one: the icon in a muted
 /// rounded square, a semibold title, a muted line, and the action that fills it.
 struct BooksEmptyState: View {
-    let systemImage: String
+    /// A Lucide icon in the asset catalog.
+    let icon: String
     let title: String
     var description: String?
     var action: String?
@@ -571,12 +803,10 @@ struct BooksEmptyState: View {
 
     var body: some View {
         VStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: systemImage)
-                .font(.system(size: 22))
+            LucideIcon(name: icon, size: 22)
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .frame(width: 48, height: 48)
                 .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: Tokens.Radius.large))
-                .accessibilityHidden(true)
             Text(title)
                 .font(.inter(.subheadline, weight: .semibold))
                 .multilineTextAlignment(.center)
@@ -589,7 +819,7 @@ struct BooksEmptyState: View {
             }
             if let action, let onAction {
                 Button(action: onAction) {
-                    Label(action, systemImage: "plus").font(.inter(.subheadline, weight: .medium))
+                    Label(action, image: "lucide-plus").font(.inter(.subheadline, weight: .medium))
                 }
                 .buttonStyle(.prominent)
                 .padding(.top, Tokens.Spacing.m)
@@ -675,20 +905,18 @@ struct Banner: View {
 
     private var icon: String {
         switch tone {
-        case "success": return "checkmark.circle"
-        case "warning", "error": return "exclamationmark.triangle"
-        default: return "info.circle"
+        case "success": return "lucide-circle-check"
+        case "warning", "error": return "lucide-triangle-alert"
+        default: return "lucide-info"
         }
     }
 
     var body: some View {
         let palette = colors
         HStack(alignment: .top, spacing: Tokens.Spacing.m) {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .medium))
+            LucideIcon(name: icon)
                 .foregroundStyle(palette.icon)
                 .padding(.top, 2)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 if let title {
                     Text(title).font(.inter(.subheadline, weight: .semibold))
@@ -699,7 +927,7 @@ struct Banner: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let onClose {
                 Button(action: onClose) {
-                    Image(systemName: "xmark").font(.system(size: 12, weight: .semibold))
+                    LucideIcon(name: "lucide-x").frame(width: 28, height: 28).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(palette.text)
@@ -744,10 +972,9 @@ struct HintText: View {
 
     var body: some View {
         Text(text)
-            .font(.inter(.caption))
+            .font(.inter(size: 13))
             .foregroundStyle(Tokens.Palette.mutedForeground)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 4)
     }
 }
 
@@ -755,7 +982,7 @@ struct HintText: View {
 struct FeatureUnavailableView: View {
     var body: some View {
         BooksEmptyState(
-            systemImage: "lock",
+            icon: "lucide-lock",
             title: BooksStrings.commonNotAvailableTitle,
             description: BooksStrings.commonNotAvailableDescription
         )
@@ -763,87 +990,6 @@ struct FeatureUnavailableView: View {
         .groupedBackground()
         .navigationTitle(BooksStrings.commonNotAvailableTitle)
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// A filter chip, as the platform's filter pills: bordered, the accent fill when on.
-struct FilterChipView: View {
-    let label: String
-    let on: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(label)
-                .font(.inter(.subheadline, weight: .medium))
-                .padding(.horizontal, Tokens.Spacing.m)
-                .padding(.vertical, 6)
-                .foregroundStyle(on ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-                .background(on ? Tokens.Palette.accent : Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-                .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).strokeBorder(on ? Tokens.Palette.input : Tokens.Palette.border, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
-
-/// The platform's search box (a bordered input with the search icon) and a row of
-/// filter chips that scrolls sideways (identifiers `search`, `filter-<key>`).
-struct SearchAndFilters: View {
-    @Binding var search: String
-    let placeholder: String
-    let filters: [Choice]
-    @Binding var selected: String
-
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-            HStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                TextField(placeholder, text: $search)
-                    .font(.inter(.subheadline))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                    .focused($focused)
-                    .tagged("search")
-                if !search.isEmpty {
-                    Button {
-                        search = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .accessibilityLabel(CoreStrings.commonClose)
-                }
-            }
-            .padding(.horizontal, Tokens.Spacing.m)
-            .frame(minHeight: 40)
-            .background(Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-            .overlay(
-                RoundedRectangle(cornerRadius: Tokens.Radius.medium)
-                    .strokeBorder(focused ? Tokens.Palette.ring : Tokens.Palette.input, lineWidth: 1)
-            )
-
-            if !filters.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(filters) { choice in
-                            FilterChipView(label: choice.label, on: choice.key == selected) {
-                                selected = choice.key
-                            }
-                            .tagged("filter-\(choice.key)")
-                        }
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.s)
     }
 }
 
@@ -981,34 +1127,51 @@ final class PagedList<T> {
     /// `(page, search, status)` → a page, 1-based.
     @ObservationIgnored var fetch: ((Int, String?, String?) async throws -> Page<T>)?
     @ObservationIgnored private var page = 1
+    /// Counts the first pages asked for: a next page of an earlier list isn't added to this one.
+    @ObservationIgnored private var run = 0
 
     init(fetch: ((Int, String?, String?) async throws -> Page<T>)? = nil) {
         self.fetch = fetch
     }
 
-    func load(search: String?, status: String?, refresh: Bool = false) async {
+    /// The first page, and on until one holds an item that is `wanted`: a filter
+    /// the server doesn't know can have its first match pages down.
+    func load(search: String?, status: String?, refresh: Bool = false, wanted: (T) -> Bool = { _ in true }) async {
         guard let fetch else { return }
+        run += 1
+        let run = run
         if refresh { refreshing = true }
         do {
             let result = try await fetch(1, search, status)
+            guard run == self.run else { return }
+            loadingMore = false
             items = result.items
             hasMore = result.hasMore
             page = 1
             error = nil
         } catch {
+            guard run == self.run else { return }
             if !Task.isCancelled { self.error = error }
         }
         loading = false
         refreshing = false
+        if !items.contains(where: wanted) { await loadMore(search: search, status: status, wanted: wanted) }
     }
 
-    func loadMore(search: String?, status: String?) async {
+    /// The next page, and on until one holds an item that is `wanted`.
+    func loadMore(search: String?, status: String?, wanted: (T) -> Bool = { _ in true }) async {
         guard let fetch, hasMore, !loadingMore, !loading else { return }
+        let run = run
         loadingMore = true
-        if let result = try? await fetch(page + 1, search, status) {
+        var found = false
+        while !found, hasMore {
+            let result = try? await fetch(page + 1, search, status)
+            guard run == self.run else { return }
+            guard let result else { break }
             items += result.items
             hasMore = result.hasMore
             page += 1
+            found = result.items.contains(where: wanted)
         }
         loadingMore = false
     }

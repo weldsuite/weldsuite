@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Änneren</string>
     <string name="weldbooks_common_go_back">Zréck</string>
     <string name="weldbooks_common_keep">Behalen</string>
+    <string name="weldbooks_common_keep_editing">Weider änneren</string>
+    <string name="weldbooks_common_leave_confirm">Verwerfen</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Ouni Späichere verloossen?</string>
     <string name="weldbooks_common_not_available_description">Dat ass fir d\'Land vun Ärer Firma net verfügbar.</string>
     <string name="weldbooks_common_not_available_title">Net disponibel</string>
     <string name="weldbooks_common_offline_error">Dir sidd offline. Kontrolléiert Är Verbindung a probéiert et nach eng Kéier.</string>
+    <string name="weldbooks_common_open_named">%1$s opmaachen</string>
     <string name="weldbooks_common_something_went_wrong">Eppes ass schifgaang.</string>
     <string name="weldbooks_common_this_month">Dëse Mount</string>
     <string name="weldbooks_common_this_year">Dëst Joer</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Saldo</string>
     <string name="weldbooks_contact_detail_billing_address">Rechnungsadress</string>
     <string name="weldbooks_contact_detail_bills">Lieferantenrechnungen</string>
+    <string name="weldbooks_contact_detail_call">Uruff</string>
     <string name="weldbooks_contact_detail_city">Stad</string>
     <string name="weldbooks_contact_detail_contact_person">Kontaktpersoun</string>
     <string name="weldbooks_contact_detail_delete_contact">Kontakt läschen</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Dëse Kontakt läschen?</string>
     <string name="weldbooks_contact_detail_deleted">Kontakt geläscht</string>
     <string name="weldbooks_contact_detail_details">Detailer</string>
+    <string name="weldbooks_contact_detail_edit_contact">Kontakt änneren</string>
     <string name="weldbooks_contact_detail_email">E-Mail</string>
     <string name="weldbooks_contact_detail_invoices">Rechnungen</string>
     <string name="weldbooks_contact_detail_load_error">Dëse Kontakt konnt net gelueden ginn.</string>
     <string name="weldbooks_contact_detail_payable">Ze bezuelen</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">Fuerderungen</string>
+    <string name="weldbooks_contact_detail_save">Ännerungen späicheren</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kontakt aktualiséiert</string>
+    <string name="weldbooks_contact_detail_send_email">E-Mail schécken</string>
     <string name="weldbooks_contact_detail_shipping_address">Liwweradress</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Steier-IDen an 1099-Astellunge ginn a WeldBooks um Web verwalt.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Steiererklärung</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">maria@example.com</string>
     <string name="weldbooks_contact_new_first_name">Virnumm</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jane</string>
+    <string name="weldbooks_contact_new_kind">Typ</string>
     <string name="weldbooks_contact_new_kind_help">Eng Firma ass all Betrib, och Eenzelunternehmer. Eng Persoun ass eng Privatpersoun.</string>
     <string name="weldbooks_contact_new_last_name">Familljennumm</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Mueller</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d Lieferantenrechnungen</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Kassebestand</string>
-    <string name="weldbooks_dashboard_documents">Dokumenter ze verschaffen</string>
+    <string name="weldbooks_dashboard_documents">Dokumenter</string>
     <string name="weldbooks_dashboard_documents_waiting">Waarden op d\'Verbuchung</string>
     <string name="weldbooks_dashboard_due_this_week">Dës Woch fälleg</string>
     <string name="weldbooks_dashboard_expense">Ausgab</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Entworf geläscht</string>
     <string name="weldbooks_invoice_detail_details">Detailer</string>
     <string name="weldbooks_invoice_detail_document_type">Dokumententyp</string>
+    <string name="weldbooks_invoice_detail_draft_title">Rechnungsentworf</string>
     <string name="weldbooks_invoice_detail_due_date">Fälligkeetsdatum</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Fälleg an %1$d Dag</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">E-Mail</string>
     <string name="weldbooks_invoice_detail_finalise">Rechnung finaliséieren</string>
     <string name="weldbooks_invoice_detail_finalise_failed">D\'Rechnung konnt net finaliséiert ginn</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Rechnung finaliséiert</string>
     <string name="weldbooks_invoice_detail_issue_date">Ausstellungsdatum</string>
     <string name="weldbooks_invoice_detail_line_items">Positiounen</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Bezuelung erfaasst</string>
     <string name="weldbooks_invoice_detail_record_payment">Bezuelung erfaassen</string>
     <string name="weldbooks_invoice_detail_reference">Referenz</string>
-    <string name="weldbooks_invoice_detail_send">Rechnung schécken</string>
-    <string name="weldbooks_invoice_detail_sent">Rechnung geschéckt</string>
+    <string name="weldbooks_invoice_detail_send">Als geschéckt markéieren</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Als geschéckt markéieren</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Rechnung als geschéckt markéiert</string>
     <string name="weldbooks_invoice_detail_ship_to">Liwwerung un</string>
     <string name="weldbooks_invoice_detail_subtotal">Zwëschesumm</string>
     <string name="weldbooks_invoice_detail_title">Rechnung</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Use Tax ofgrenzen</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">De Fournisseur huet fir dëse Posten keng Sales Tax berechent.</string>
     <string name="weldbooks_line_items_add">Derbäisetzen</string>
+    <string name="weldbooks_line_items_add_line">Zeil derbäisetzen</string>
     <string name="weldbooks_line_items_description">Beschreiwung</string>
     <string name="weldbooks_line_items_item">Posten %1$s</string>
     <string name="weldbooks_line_items_line_total">Zeilentotal %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Bild gëtt eropgelueden…</string>
     <string name="weldbooks_screen_go_back">Zréck</string>
     <string name="weldbooks_screen_switch_administration">Administratioun wiesselen, aktuell %1$s</string>
+    <string name="weldbooks_search_no_results">Näischt fonnt</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adress</string>
     <string name="weldbooks_settings_administration">Administratioun</string>
     <string name="weldbooks_settings_app">App</string>

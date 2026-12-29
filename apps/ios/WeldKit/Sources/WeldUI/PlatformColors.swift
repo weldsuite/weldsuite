@@ -5,6 +5,10 @@ import SwiftUI
 /// (`hashString` in the platform's conversation-list utils), so a name looks
 /// the same here as there.
 public enum PlatformColors {
+    /// The main button in glass. Glass lets a tenth of what is behind it through, which turns
+    /// the palette's near-black grey, so by day it is black. By night it is the palette's blue.
+    public static let primaryGlass = Color(light: 0x000000, dark: 0x266DF0)
+
     static let avatars: [UInt32] = [
         0x4F46E5, 0x7C3AED, 0xEC4899, 0xEF4444, 0xF97316,
         0xEAB308, 0x22C55E, 0x14B8A6, 0x06B6D4, 0x3B82F6,
@@ -19,7 +23,12 @@ public enum PlatformColors {
 
     /// The colour of a person's avatar.
     public static func avatar(_ name: String) -> Color {
-        color(avatars[Int(hash(name) % UInt64(avatars.count))])
+        color(avatarHex(name))
+    }
+
+    /// That colour as a number, to mix a lighter or darker one from.
+    public static func avatarHex(_ name: String) -> UInt32 {
+        avatars[Int(hash(name) % UInt64(avatars.count))]
     }
 
     /// The colour of a label or tag without one of its own.

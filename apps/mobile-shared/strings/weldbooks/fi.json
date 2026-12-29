@@ -63,7 +63,12 @@
     "offlineError": "Olet offline-tilassa. Tarkista yhteytesi ja yritä uudelleen.",
     "notAvailableTitle": "Ei saatavilla",
     "notAvailableDescription": "Tämä ei ole käytettävissä yrityksesi maassa.",
-    "edit": "Muokkaa"
+    "edit": "Muokkaa",
+    "leaveTitle": "Poistutaanko tallentamatta?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Hylkää",
+    "keepEditing": "Jatka muokkausta",
+    "openNamed": "Avaa {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} avoin ostolasku",
       "other": "{count} avointa ostolaskua"
     },
-    "documents": "Käsiteltävät asiakirjat",
+    "documents": "Asiakirjat",
     "documentsWaiting": "Odottaa kirjaamista",
     "dueThisWeek": "Erääntyy tällä viikolla",
     "noDueThisWeek": "Mikään ei erääntyisi tällä viikolla.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Lisää yrityksen tiedot",
     "finalise": "Viimeistele lasku",
     "finalised": "Lasku viimeistelty",
-    "send": "Lähetä lasku",
-    "sent": "Lasku lähetetty",
+    "send": "Merkitse lähetetyksi",
+    "sent": "Lasku merkitty lähetetyksi",
     "recordPayment": "Kirjaa maksu",
     "paymentRecorded": "Maksu kirjattu",
     "actionsTitle": "Laskun toiminnot",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Erääntyy {count} päivän kuluttua",
       "other": "Erääntyy {count} päivän kuluttua"
-    }
+    },
+    "draftTitle": "Laskuluonnos",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Merkitse lähetetyksi"
   },
   "invoiceDocument": {
     "title": "Laskun asiakirja",
@@ -874,7 +885,8 @@
     "address": "Osoite",
     "create": "Luo yhteyshenkilö",
     "created": "Yhteyshenkilö luotu",
-    "createFailed": "Yhteystietoa ei voitu luoda"
+    "createFailed": "Yhteystietoa ei voitu luoda",
+    "kind": "Tyyppi"
   },
   "contactDetail": {
     "title": "Yhteyshenkilö",
@@ -906,7 +918,13 @@
     "deleteTitle": "Poistetaanko tämä yhteyshenkilö?",
     "deleteMessage": "Yhteystietoja, joilla on laskuja tai ostolaskuja, ei voi poistaa.",
     "deleted": "Yhteyshenkilö poistettu",
-    "deleteFailed": "Yhteystietoa ei voitu poistaa"
+    "deleteFailed": "Yhteystietoa ei voitu poistaa",
+    "editContact": "Muokkaa yhteyshenkilöä",
+    "save": "Tallenna muutokset",
+    "saved": "Yhteyshenkilö päivitetty",
+    "saveFailed": "Could not update the contact",
+    "call": "Soita",
+    "sendEmail": "Lähetä sähköposti"
   },
   "settings": {
     "title": "Asetukset",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Laskurivit",
     "add": "Lisää",
+    "addLine": "Lisää rivi",
     "item": "Kohde {index}",
     "remove": "Poista kohde {index}",
     "description": "Kuvaus",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Tila"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Mitään ei löytynyt",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

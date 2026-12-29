@@ -63,7 +63,12 @@
     "offlineError": "Vus essas offline. Controllai Vossa colliaziun ed empruvai danovamain.",
     "notAvailableTitle": "Betg disponibel",
     "notAvailableDescription": "Quai n'è betg disponibel per il pajais da Voss'interpresa.",
-    "edit": "Modifitgar"
+    "edit": "Modifitgar",
+    "leaveTitle": "Bandunar senza memorisar?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Rumper",
+    "keepEditing": "Cuntinuar a modifitgar",
+    "openNamed": "Avrir {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} fatura da furnitur averta",
       "other": "{count} faturas da furnitur avertas"
     },
-    "documents": "Documents da tractar",
+    "documents": "Documents",
     "documentsWaiting": "Spetgan sin la contabilisaziun",
     "dueThisWeek": "Scadent questa emna",
     "noDueThisWeek": "Nagut n'è scadent questa emna.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Agiuntar detagls da l'interpresa",
     "finalise": "Finalisar la fatura",
     "finalised": "Fatura finalisada",
-    "send": "Trametter la fatura",
-    "sent": "Fatura trametta",
+    "send": "Marcar sco trametta",
+    "sent": "Fatura marcada sco trametta",
     "recordPayment": "Registrar in pajament",
     "paymentRecorded": "Pajament registrà",
     "actionsTitle": "Acziuns da la fatura",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Scadent en {count} di",
       "other": "Scadent en {count} dis"
-    }
+    },
+    "draftTitle": "Fatura sco concept",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Marcar sco trametta"
   },
   "invoiceDocument": {
     "title": "Document da la fatura",
@@ -874,7 +885,8 @@
     "address": "Adressa",
     "create": "Crear il contact",
     "created": "Contact creà",
-    "createFailed": "Il contact n'ha betg pudì vegnir creà"
+    "createFailed": "Il contact n'ha betg pudì vegnir creà",
+    "kind": "Tip"
   },
   "contactDetail": {
     "title": "Contact",
@@ -906,7 +918,13 @@
     "deleteTitle": "Stizzar quest contact?",
     "deleteMessage": "Contacts cun faturas u faturas da furnitur na pon betg vegnir stizzads.",
     "deleted": "Contact stizzà",
-    "deleteFailed": "Il contact n'ha betg pudì vegnir stizzà"
+    "deleteFailed": "Il contact n'ha betg pudì vegnir stizzà",
+    "editContact": "Modifitgar il contact",
+    "save": "Memorisar las midadas",
+    "saved": "Contact actualisà",
+    "saveFailed": "Could not update the contact",
+    "call": "Telefonar",
+    "sendEmail": "Trametter in e-mail"
   },
   "settings": {
     "title": "Parameters",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Posiziuns",
     "add": "Agiuntar",
+    "addLine": "Agiuntar ina lingia",
     "item": "Element {index}",
     "remove": "Allontanar l'element {index}",
     "description": "Descripziun",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nagut chattà",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

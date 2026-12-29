@@ -63,7 +63,12 @@
     "offlineError": "Вы па-за сеткай. Праверце злучэнне і паспрабуйце зноў.",
     "notAvailableTitle": "Недаступна",
     "notAvailableDescription": "Гэта недаступна для краіны вашай кампаніі.",
-    "edit": "Рэдагаваць"
+    "edit": "Рэдагаваць",
+    "leaveTitle": "Выйсці без захавання?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Адмяніць змены",
+    "keepEditing": "Працягнуць рэдагаванне",
+    "openNamed": "Адкрыць {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "many": "{count} неаплачаных рахункаў пастаўшчыкоў",
       "other": "{count} неаплачанага рахунку пастаўшчыка"
     },
-    "documents": "Дакументы да апрацоўкі",
+    "documents": "Дакументы",
     "documentsWaiting": "Чакаюць правядзення",
     "dueThisWeek": "Да аплаты на гэтым тыдні",
     "noDueThisWeek": "На гэтым тыдні тэрмінаў аплаты няма.",
@@ -498,8 +503,8 @@
     "addCompanyDetails": "Дадаць даныя кампаніі",
     "finalise": "Завяршыць рахунак-фактуру",
     "finalised": "Рахунак-фактура завершаны",
-    "send": "Адправіць рахунак-фактуру",
-    "sent": "Рахунак-фактура адпраўлены",
+    "send": "Пазначыць як адпраўлены",
+    "sent": "Рахунак-фактура пазначаны як адпраўлены",
     "recordPayment": "Запісаць плацёж",
     "paymentRecorded": "Плацёж запісаны",
     "actionsTitle": "Дзеянні з рахункам-фактурай",
@@ -530,7 +535,13 @@
       "few": "Тэрмін праз {count} дні",
       "many": "Тэрмін праз {count} дзён",
       "other": "Тэрмін праз {count} дня"
-    }
+    },
+    "draftTitle": "Чарнавік рахунку-фактуры",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Пазначыць як адпраўлены"
   },
   "invoiceDocument": {
     "title": "Дакумент рахунку-фактуры",
@@ -896,7 +907,8 @@
     "address": "Адрас",
     "create": "Стварыць кантакт",
     "created": "Кантакт створаны",
-    "createFailed": "Не ўдалося стварыць кантакт"
+    "createFailed": "Не ўдалося стварыць кантакт",
+    "kind": "Тып"
   },
   "contactDetail": {
     "title": "Кантакт",
@@ -928,7 +940,13 @@
     "deleteTitle": "Выдаліць гэты кантакт?",
     "deleteMessage": "Кантакты з рахункамі-фактурамі або рахункамі пастаўшчыкоў нельга выдаляць.",
     "deleted": "Кантакт выдалены",
-    "deleteFailed": "Не ўдалося выдаліць кантакт"
+    "deleteFailed": "Не ўдалося выдаліць кантакт",
+    "editContact": "Рэдагаваць кантакт",
+    "save": "Захаваць змены",
+    "saved": "Кантакт абноўлены",
+    "saveFailed": "Could not update the contact",
+    "call": "Выклік",
+    "sendEmail": "Адправіць ліст"
   },
   "settings": {
     "title": "Налады",
@@ -1002,6 +1020,7 @@
   "lineItems": {
     "title": "Пазіцыі",
     "add": "Дадаць",
+    "addLine": "Дадаць радок",
     "item": "Пазіцыя {index}",
     "remove": "Выдаліць пазіцыю {index}",
     "description": "Апісанне",
@@ -1048,5 +1067,10 @@
   },
   "document": {
     "status": "Статус"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Нічога не знойдзена",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

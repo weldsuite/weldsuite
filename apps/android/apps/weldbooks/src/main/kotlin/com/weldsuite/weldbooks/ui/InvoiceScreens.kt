@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
@@ -45,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -371,7 +371,7 @@ fun InvoiceDocumentScreen(id: String, onBack: () -> Unit) {
                         }
                     },
                     modifier = Modifier.tagged("share-document"),
-                ) { Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.weldbooks_invoice_document_share_pdf)) }
+                ) { Icon(painterResource(R.drawable.lucide_share), contentDescription = stringResource(R.string.weldbooks_invoice_document_share_pdf)) }
             }
         },
     ) { padding ->

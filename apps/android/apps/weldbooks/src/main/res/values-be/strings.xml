@@ -141,9 +141,14 @@
     <string name="weldbooks_common_edit">Рэдагаваць</string>
     <string name="weldbooks_common_go_back">Назад</string>
     <string name="weldbooks_common_keep">Пакінуць</string>
+    <string name="weldbooks_common_keep_editing">Працягнуць рэдагаванне</string>
+    <string name="weldbooks_common_leave_confirm">Адмяніць змены</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Выйсці без захавання?</string>
     <string name="weldbooks_common_not_available_description">Гэта недаступна для краіны вашай кампаніі.</string>
     <string name="weldbooks_common_not_available_title">Недаступна</string>
     <string name="weldbooks_common_offline_error">Вы па-за сеткай. Праверце злучэнне і паспрабуйце зноў.</string>
+    <string name="weldbooks_common_open_named">Адкрыць %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Нешта пайшло не так.</string>
     <string name="weldbooks_common_this_month">Гэты месяц</string>
     <string name="weldbooks_common_this_year">Гэты год</string>
@@ -181,6 +186,7 @@
     <string name="weldbooks_contact_detail_balance">Сальда</string>
     <string name="weldbooks_contact_detail_billing_address">Адрас для рахункаў</string>
     <string name="weldbooks_contact_detail_bills">Рахункі пастаўшчыкоў</string>
+    <string name="weldbooks_contact_detail_call">Выклік</string>
     <string name="weldbooks_contact_detail_city">Горад</string>
     <string name="weldbooks_contact_detail_contact_person">Кантактная асоба</string>
     <string name="weldbooks_contact_detail_delete_contact">Выдаліць кантакт</string>
@@ -189,12 +195,17 @@
     <string name="weldbooks_contact_detail_delete_title">Выдаліць гэты кантакт?</string>
     <string name="weldbooks_contact_detail_deleted">Кантакт выдалены</string>
     <string name="weldbooks_contact_detail_details">Дэталі</string>
+    <string name="weldbooks_contact_detail_edit_contact">Рэдагаваць кантакт</string>
     <string name="weldbooks_contact_detail_email">Электронная пошта</string>
     <string name="weldbooks_contact_detail_invoices">Рахункі-фактуры</string>
     <string name="weldbooks_contact_detail_load_error">Не ўдалося загрузіць гэты кантакт.</string>
     <string name="weldbooks_contact_detail_payable">Да выплаты</string>
     <string name="weldbooks_contact_detail_phone">Тэлефон</string>
     <string name="weldbooks_contact_detail_receivable">Дэбіторская запазычанасць</string>
+    <string name="weldbooks_contact_detail_save">Захаваць змены</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Кантакт абноўлены</string>
+    <string name="weldbooks_contact_detail_send_email">Адправіць ліст</string>
     <string name="weldbooks_contact_detail_shipping_address">Адрас дастаўкі</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Падатковыя нумары і налады 1099 кіруюцца ў WeldBooks у вэб-версіі.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Падатковая справаздачнасць</string>
@@ -220,6 +231,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Імя</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jane</string>
+    <string name="weldbooks_contact_new_kind">Тып</string>
     <string name="weldbooks_contact_new_kind_help">Кампанія — гэта любое прадпрыемства, уключаючы індывідуальных прадпрымальнікаў. Фізічная асоба — гэта прыватная асоба.</string>
     <string name="weldbooks_contact_new_last_name">Прозвішча</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Іваноў</string>
@@ -259,7 +271,7 @@
         <item quantity="other">%1$d рахунку пастаўшчыкоў</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Рэшта грошай</string>
-    <string name="weldbooks_dashboard_documents">Дакументы да апрацоўкі</string>
+    <string name="weldbooks_dashboard_documents">Дакументы</string>
     <string name="weldbooks_dashboard_documents_waiting">Чакаюць правядзення</string>
     <string name="weldbooks_dashboard_due_this_week">Да аплаты на гэтым тыдні</string>
     <string name="weldbooks_dashboard_expense">Расход</string>
@@ -475,6 +487,7 @@
     <string name="weldbooks_invoice_detail_deleted">Чарнавік выдалены</string>
     <string name="weldbooks_invoice_detail_details">Дэталі</string>
     <string name="weldbooks_invoice_detail_document_type">Тып дакумента</string>
+    <string name="weldbooks_invoice_detail_draft_title">Чарнавік рахунку-фактуры</string>
     <string name="weldbooks_invoice_detail_due_date">Тэрмін аплаты</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Тэрмін праз %1$d дзень</item>
@@ -488,6 +501,8 @@
     <string name="weldbooks_invoice_detail_email">Электронная пошта</string>
     <string name="weldbooks_invoice_detail_finalise">Завяршыць рахунак-фактуру</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Не ўдалося завяршыць рахунак-фактуру</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Рахунак-фактура завершаны</string>
     <string name="weldbooks_invoice_detail_issue_date">Дата выстаўлення</string>
     <string name="weldbooks_invoice_detail_line_items">Пазіцыі</string>
@@ -504,8 +519,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Плацёж запісаны</string>
     <string name="weldbooks_invoice_detail_record_payment">Запісаць плацёж</string>
     <string name="weldbooks_invoice_detail_reference">Спасылка</string>
-    <string name="weldbooks_invoice_detail_send">Адправіць рахунак-фактуру</string>
-    <string name="weldbooks_invoice_detail_sent">Рахунак-фактура адпраўлены</string>
+    <string name="weldbooks_invoice_detail_send">Пазначыць як адпраўлены</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Пазначыць як адпраўлены</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Рахунак-фактура пазначаны як адпраўлены</string>
     <string name="weldbooks_invoice_detail_ship_to">Адрас дастаўкі</string>
     <string name="weldbooks_invoice_detail_subtotal">Прамежкавы вынік</string>
     <string name="weldbooks_invoice_detail_title">Рахунак-фактура</string>
@@ -602,6 +620,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Налічыць падатак на выкарыстанне</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Пастаўшчык не спаганяў падатку з продажаў з гэтай пазіцыі.</string>
     <string name="weldbooks_line_items_add">Дадаць</string>
+    <string name="weldbooks_line_items_add_line">Дадаць радок</string>
     <string name="weldbooks_line_items_description">Апісанне</string>
     <string name="weldbooks_line_items_item">Пазіцыя %1$s</string>
     <string name="weldbooks_line_items_line_total">Усяго па радку: %1$s</string>
@@ -790,6 +809,9 @@
     <string name="weldbooks_scan_uploading">Загрузка відарыса…</string>
     <string name="weldbooks_screen_go_back">Назад</string>
     <string name="weldbooks_screen_switch_administration">Пераключыць адміністрацыю, цяпер: %1$s</string>
+    <string name="weldbooks_search_no_results">Нічога не знойдзена</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Адрас</string>
     <string name="weldbooks_settings_administration">Адміністрацыя</string>
     <string name="weldbooks_settings_app">Праграма</string>

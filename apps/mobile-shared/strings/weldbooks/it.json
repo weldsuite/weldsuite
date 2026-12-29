@@ -63,7 +63,12 @@
     "offlineError": "Sei offline. Controlla la connessione e riprova.",
     "notAvailableTitle": "Non disponibile",
     "notAvailableDescription": "Non disponibile per il paese della tua azienda.",
-    "edit": "Modifica"
+    "edit": "Modifica",
+    "leaveTitle": "Uscire senza salvare?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Scarta",
+    "keepEditing": "Continua a modificare",
+    "openNamed": "Apri {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "other": "{count} fatture fornitori aperte",
       "many": "{count} fatture fornitori aperte"
     },
-    "documents": "Documenti da elaborare",
+    "documents": "Documenti",
     "documentsWaiting": "In attesa di registrazione",
     "dueThisWeek": "In scadenza questa settimana",
     "noDueThisWeek": "Nessuna scadenza questa settimana.",
@@ -491,8 +496,8 @@
     "addCompanyDetails": "Aggiungi i dati aziendali",
     "finalise": "Finalizza fattura",
     "finalised": "Fattura finalizzata",
-    "send": "Invia fattura",
-    "sent": "Fattura inviata",
+    "send": "Segna come inviata",
+    "sent": "Fattura segnata come inviata",
     "recordPayment": "Registra pagamento",
     "paymentRecorded": "Pagamento registrato",
     "actionsTitle": "Azioni sulla fattura",
@@ -521,7 +526,13 @@
       "one": "Scade tra {count} giorno",
       "other": "Scade tra {count} giorni",
       "many": "Scade tra {count} giorni"
-    }
+    },
+    "draftTitle": "Bozza di fattura",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Segna come inviata"
   },
   "invoiceDocument": {
     "title": "Documento fattura",
@@ -885,7 +896,8 @@
     "address": "Indirizzo",
     "create": "Crea contatto",
     "created": "Contatto creato",
-    "createFailed": "Impossibile creare il contatto"
+    "createFailed": "Impossibile creare il contatto",
+    "kind": "Tipo"
   },
   "contactDetail": {
     "title": "Contatto",
@@ -917,7 +929,13 @@
     "deleteTitle": "Eliminare questo contatto?",
     "deleteMessage": "I contatti con fatture o fatture fornitori non possono essere eliminati.",
     "deleted": "Contatto eliminato",
-    "deleteFailed": "Impossibile eliminare il contatto"
+    "deleteFailed": "Impossibile eliminare il contatto",
+    "editContact": "Modifica contatto",
+    "save": "Salva modifiche",
+    "saved": "Contatto aggiornato",
+    "saveFailed": "Could not update the contact",
+    "call": "Chiama",
+    "sendEmail": "Invia e-mail"
   },
   "settings": {
     "title": "Impostazioni",
@@ -990,6 +1008,7 @@
   "lineItems": {
     "title": "Righe",
     "add": "Aggiungi",
+    "addLine": "Aggiungi riga",
     "item": "Voce {index}",
     "remove": "Rimuovi voce {index}",
     "description": "Descrizione",
@@ -1036,5 +1055,10 @@
   },
   "document": {
     "status": "Stato"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nessun risultato trovato",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

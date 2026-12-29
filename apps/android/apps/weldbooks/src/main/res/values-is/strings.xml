@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Breyta</string>
     <string name="weldbooks_common_go_back">Til baka</string>
     <string name="weldbooks_common_keep">Halda</string>
+    <string name="weldbooks_common_keep_editing">Halda áfram að breyta</string>
+    <string name="weldbooks_common_leave_confirm">Henda</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Fara án þess að vista?</string>
     <string name="weldbooks_common_not_available_description">Þetta er ekki í boði fyrir land fyrirtækisins þíns.</string>
     <string name="weldbooks_common_not_available_title">Ekki tiltækt</string>
     <string name="weldbooks_common_offline_error">Þú ert án nettengingar. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="weldbooks_common_open_named">Opna %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Eitthvað fór úrskeiðis.</string>
     <string name="weldbooks_common_this_month">Þessi mánuður</string>
     <string name="weldbooks_common_this_year">Þetta ár</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Staða</string>
     <string name="weldbooks_contact_detail_billing_address">Reikningsfang</string>
     <string name="weldbooks_contact_detail_bills">Innkaupareikningar</string>
+    <string name="weldbooks_contact_detail_call">Hringja</string>
     <string name="weldbooks_contact_detail_city">Borg</string>
     <string name="weldbooks_contact_detail_contact_person">Tengiliður</string>
     <string name="weldbooks_contact_detail_delete_contact">Eyða tengilið</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Eyða þessum tengilið?</string>
     <string name="weldbooks_contact_detail_deleted">Tengilið eytt</string>
     <string name="weldbooks_contact_detail_details">Nánar</string>
+    <string name="weldbooks_contact_detail_edit_contact">Breyta tengilið</string>
     <string name="weldbooks_contact_detail_email">Netfang</string>
     <string name="weldbooks_contact_detail_invoices">Reikningar</string>
     <string name="weldbooks_contact_detail_load_error">Ekki tókst að hlaða þessum tengilið.</string>
     <string name="weldbooks_contact_detail_payable">Til greiðslu</string>
     <string name="weldbooks_contact_detail_phone">Sími</string>
     <string name="weldbooks_contact_detail_receivable">Útistandandi krafa</string>
+    <string name="weldbooks_contact_detail_save">Vista breytingar</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Tengiliður uppfærður</string>
+    <string name="weldbooks_contact_detail_send_email">Senda tölvupóst</string>
     <string name="weldbooks_contact_detail_shipping_address">Sendingarheimilisfang</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Skattkennitölur og 1099-stillingar eru í umsjón WeldBooks á vefnum.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Skattaskil</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Fornafn</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jón</string>
+    <string name="weldbooks_contact_new_kind">Tegund</string>
     <string name="weldbooks_contact_new_kind_help">Fyrirtæki er hvers kyns rekstur, einyrkjar meðtaldir. Einstaklingur er einkaaðili.</string>
     <string name="weldbooks_contact_new_last_name">Eftirnafn</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Jónsson</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d innkaupareikningar</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Staða handbærs fjár</string>
-    <string name="weldbooks_dashboard_documents">Skjöl til vinnslu</string>
+    <string name="weldbooks_dashboard_documents">Skjöl</string>
     <string name="weldbooks_dashboard_documents_waiting">Bíða bókunar</string>
     <string name="weldbooks_dashboard_due_this_week">Á gjalddaga í þessari viku</string>
     <string name="weldbooks_dashboard_expense">Gjöld</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Drögum eytt</string>
     <string name="weldbooks_invoice_detail_details">Nánar</string>
     <string name="weldbooks_invoice_detail_document_type">Tegund skjals</string>
+    <string name="weldbooks_invoice_detail_draft_title">Drög að reikningi</string>
     <string name="weldbooks_invoice_detail_due_date">Gjalddagi</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Gjalddagi eftir %1$d dag</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">Netfang</string>
     <string name="weldbooks_invoice_detail_finalise">Ganga frá reikningi</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Ekki tókst að ganga frá reikningnum</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Gengið frá reikningi</string>
     <string name="weldbooks_invoice_detail_issue_date">Útgáfudagur</string>
     <string name="weldbooks_invoice_detail_line_items">Reikningslínur</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Greiðsla skráð</string>
     <string name="weldbooks_invoice_detail_record_payment">Skrá greiðslu</string>
     <string name="weldbooks_invoice_detail_reference">Tilvísun</string>
-    <string name="weldbooks_invoice_detail_send">Senda reikning</string>
-    <string name="weldbooks_invoice_detail_sent">Reikningur sendur</string>
+    <string name="weldbooks_invoice_detail_send">Merkja sem sent</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Merkja sem sent</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Reikningur merktur sem sendur</string>
     <string name="weldbooks_invoice_detail_ship_to">Senda til</string>
     <string name="weldbooks_invoice_detail_subtotal">Millisumma</string>
     <string name="weldbooks_invoice_detail_title">Reikningur</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Færa notkunarskatt til gjalda</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Seljandinn lagði engan söluskatt á þetta atriði.</string>
     <string name="weldbooks_line_items_add">Bæta við</string>
+    <string name="weldbooks_line_items_add_line">Bæta við línu</string>
     <string name="weldbooks_line_items_description">Lýsing</string>
     <string name="weldbooks_line_items_item">Atriði %1$s</string>
     <string name="weldbooks_line_items_line_total">Línusamtala %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Hleð upp myndinni…</string>
     <string name="weldbooks_screen_go_back">Til baka</string>
     <string name="weldbooks_screen_switch_administration">Skipta um bókhaldseiningu, núverandi: %1$s</string>
+    <string name="weldbooks_search_no_results">Ekkert fannst</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Heimilisfang</string>
     <string name="weldbooks_settings_administration">Bókhaldseining</string>
     <string name="weldbooks_settings_app">Forrit</string>
