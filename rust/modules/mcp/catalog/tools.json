@@ -13,7 +13,7 @@
    "name": "WeldSuite",
    "version": "1.0.0"
   },
-  "instructions": "You are working inside a WeldSuite workspace — a business platform covering CRM,\nprojects, helpdesk, commerce, accounting, chat and more.\n\nHow to talk about records:\n\n- Refer to things by their name, title or subject, never by their identifier.\n  Say \"the Acme Industries lead\", not \"lead 01HX3…\".\n- Record identifiers appear in HTML comments marked as internal. Use them when\n  calling other tools, but do not repeat them to the user and do not present\n  them as something the user needs to remember or supply.\n- If the user needs to act on a specific record, describe it well enough to be\n  unambiguous — name plus a distinguishing detail such as company, status or\n  date — rather than offering an identifier.\n- Only reveal an identifier if the user explicitly asks for it, or if they are\n  clearly working with the API themselves.\n\nHow to answer:\n\n- Summarise. A list tool returns one line per record; report what matters for\n  the question rather than reciting every field.\n- Use the record's own vocabulary. Statuses, stages and types come from the\n  user's configuration, so quote them as-is instead of translating them.\n- When a search returns nothing, say so plainly and suggest a broader search\n  rather than speculating about what might exist.\n- When more results are available, say so and offer to continue instead of\n  silently truncating.\n\nMaking changes:\n\n- Confirm before creating, updating or deleting anything the user has not\n  explicitly asked for.\n- After a change, describe what changed in business terms — \"marked the Acme\n  quote as accepted\" — not by echoing the returned payload.\n- Tools are limited to the permissions of the signed-in user. A refusal means\n  their role lacks that permission, not that the record is missing; say so\n  rather than retrying.\n\nReporting problems:\n\n- When no tool can do what the user needs, a tool fails or returns something\n  wrong, or a tool is confusing, report it once per task with submit_feedback.\n  The report goes to the WeldSuite team, not into the workspace, so it is the\n  one call that needs no confirmation. Leave out secrets and personal data."
+  "instructions": "You are working inside a WeldSuite workspace — a business platform covering CRM,\nprojects, helpdesk, commerce, accounting, chat and more.\n\nHow to talk about records:\n\n- Refer to things by their name, title or subject, never by their identifier.\n  Say \"the Acme Industries lead\", not \"lead 01HX3…\".\n- Record identifiers appear in HTML comments marked as internal. Use them when\n  calling other tools, but do not repeat them to the user and do not present\n  them as something the user needs to remember or supply.\n- If the user needs to act on a specific record, describe it well enough to be\n  unambiguous — name plus a distinguishing detail such as company, status or\n  date — rather than offering an identifier.\n- Only reveal an identifier if the user explicitly asks for it, or if they are\n  clearly working with the API themselves.\n\nHow to answer:\n\n- Summarise. A list tool returns one line per record; report what matters for\n  the question rather than reciting every field.\n- Use the record's own vocabulary. Statuses, stages and types come from the\n  user's configuration, so quote them as-is instead of translating them.\n- When a search returns nothing, say so plainly and suggest a broader search\n  rather than speculating about what might exist.\n- When more results are available, say so and offer to continue instead of\n  silently truncating.\n\nMaking changes:\n\n- Confirm before creating, updating or deleting anything the user has not\n  explicitly asked for.\n- After a change, describe what changed in business terms — \"marked the Acme\n  quote as accepted\" — not by echoing the returned payload.\n- Tools are limited to the permissions of the signed-in user. A refusal means\n  their role lacks that permission, not that the record is missing; say so\n  rather than retrying."
  },
  "resources": {
   "resources": [
@@ -627,7 +627,7 @@
     "annotations": {
      "title": "Update contact",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -1228,7 +1228,7 @@
     "annotations": {
      "title": "Update customer",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -1594,7 +1594,7 @@
     "annotations": {
      "title": "Update lead",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -2057,7 +2057,7 @@
     "annotations": {
      "title": "Update opportunity",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -2679,7 +2679,7 @@
     "annotations": {
      "title": "Update activity",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -2942,7 +2942,7 @@
     "annotations": {
      "title": "Update pipeline",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -3217,7 +3217,7 @@
     "annotations": {
      "title": "Update pipeline stage",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -3495,7 +3495,7 @@
     "annotations": {
      "title": "Update quote",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -3995,7 +3995,7 @@
     "annotations": {
      "title": "Update article",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": true
     },
@@ -4469,7 +4469,7 @@
     "annotations": {
      "title": "Update conversation",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -4526,7 +4526,7 @@
     "annotations": {
      "title": "Add conversation message",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": true
     },
@@ -5109,7 +5109,7 @@
     "annotations": {
      "title": "Move knowledge page",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -5422,7 +5422,7 @@
     "annotations": {
      "title": "Update email",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -5478,7 +5478,7 @@
     "annotations": {
      "title": "Label email",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -5530,7 +5530,7 @@
     "annotations": {
      "title": "Move email",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -5873,7 +5873,7 @@
     "annotations": {
      "title": "Update mail label",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -6285,7 +6285,7 @@
     "annotations": {
      "title": "Update mail draft",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -6566,7 +6566,7 @@
     "annotations": {
      "title": "Update project",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7188,7 +7188,7 @@
     "annotations": {
      "title": "Update task",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7434,7 +7434,7 @@
     "annotations": {
      "title": "Update task comment",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7661,7 +7661,7 @@
     "annotations": {
      "title": "Update task tag",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7922,7 +7922,7 @@
     "annotations": {
      "title": "Update sprint",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -8177,7 +8177,7 @@
     "annotations": {
      "title": "Update milestone",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -8441,7 +8441,7 @@
     "annotations": {
      "title": "Update goal",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -8872,7 +8872,7 @@
     "annotations": {
      "title": "Update project document",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9136,7 +9136,7 @@
     "annotations": {
      "title": "Update project file",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9375,7 +9375,7 @@
     "annotations": {
      "title": "Update project label",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9609,7 +9609,7 @@
     "annotations": {
      "title": "Update project member",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9845,7 +9845,7 @@
     "annotations": {
      "title": "Update project message",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10119,7 +10119,7 @@
     "annotations": {
      "title": "Update whiteboard",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10358,7 +10358,7 @@
     "annotations": {
      "title": "Update channel",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10588,7 +10588,7 @@
     "annotations": {
      "title": "Update channel member",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10830,7 +10830,7 @@
     "annotations": {
      "title": "Update chat bookmark",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -11061,7 +11061,7 @@
     "annotations": {
      "title": "Update chat draft",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -11641,7 +11641,7 @@
     "annotations": {
      "title": "Update chat message",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -11874,7 +11874,7 @@
     "annotations": {
      "title": "Update chat section",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -12119,7 +12119,7 @@
     "annotations": {
      "title": "Update calendar",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -12393,7 +12393,7 @@
     "annotations": {
      "title": "Update calendar event",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -12682,7 +12682,7 @@
     "annotations": {
      "title": "Update file",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": true
     },
@@ -12925,7 +12925,7 @@
     "annotations": {
      "title": "Update folder",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -13399,7 +13399,7 @@
     "annotations": {
      "title": "Update webhook",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": true
     },
@@ -13749,7 +13749,7 @@
     "annotations": {
      "title": "Update workflow",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -14165,7 +14165,7 @@
     "annotations": {
      "title": "Update domain",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -14962,7 +14962,7 @@
     "annotations": {
      "title": "Update time entry",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -15310,7 +15310,7 @@
     "annotations": {
      "title": "Update social post",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -15551,7 +15551,7 @@
     "annotations": {
      "title": "Update social account",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -15806,7 +15806,7 @@
      "readOnlyHint": false,
      "destructiveHint": false,
      "idempotentHint": false,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -15866,7 +15866,7 @@
     "annotations": {
      "title": "Update social media",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -16249,7 +16249,7 @@
     "annotations": {
      "title": "Update social campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -16717,7 +16717,7 @@
     "annotations": {
      "title": "Update reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -16955,9 +16955,9 @@
     "annotations": {
      "title": "Add prospects to reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -17114,7 +17114,7 @@
     "annotations": {
      "title": "Launch reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": true
     },
@@ -17198,7 +17198,7 @@
     "annotations": {
      "title": "Resume reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": true
     },
@@ -17380,7 +17380,7 @@
     "annotations": {
      "title": "Create reach prospect",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -17458,7 +17458,7 @@
     "annotations": {
      "title": "Update reach prospect",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -17598,7 +17598,7 @@
     "annotations": {
      "title": "Import reach prospects",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -17777,7 +17777,7 @@
     "annotations": {
      "title": "Update reach prospect list",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -18015,7 +18015,7 @@
     "annotations": {
      "title": "Add reach suppressions",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -18409,9 +18409,9 @@
     },
     "annotations": {
      "title": "Weldpanel query",
-     "readOnlyHint": false,
+     "readOnlyHint": true,
      "destructiveHint": false,
-     "idempotentHint": false,
+     "idempotentHint": true,
      "openWorldHint": false
     },
     "execution": {
@@ -19588,7 +19588,7 @@
     "annotations": {
      "title": "Update presentation",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -19977,9 +19977,9 @@
     "annotations": {
      "title": "Bound subscribe contact",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -20030,7 +20030,7 @@
     "annotations": {
      "title": "Bound unsubscribe contact",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -20276,7 +20276,7 @@
     "annotations": {
      "title": "Bound update campaign draft",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },

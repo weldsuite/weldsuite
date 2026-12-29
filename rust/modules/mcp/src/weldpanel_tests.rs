@@ -206,10 +206,9 @@ async fn the_tools_are_offered_to_a_member_who_reads_weldpanel_reports() {
         .filter(|tool| tool.name.starts_with("weldpanel_"))
     {
         assert_eq!(tool.scope, "panel:read", "{}", tool.name);
-        // Every one only reads; the query is a POST, annotated as one.
+        // Every one only reads, the query too, though it is a POST.
         assert_eq!(
-            tool.definition["annotations"]["readOnlyHint"],
-            tool.method == http::Method::GET,
+            tool.definition["annotations"]["readOnlyHint"], true,
             "{}",
             tool.name
         );

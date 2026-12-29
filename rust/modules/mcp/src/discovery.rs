@@ -12,8 +12,9 @@ use std::collections::HashMap;
 use http::request::Parts;
 use serde_json::{Map, Value, json};
 
+use crate::annotations::runs_when_asked;
 use crate::call::is_read_only;
-use crate::catalog::catalog;
+use crate::catalog::{Tool, catalog};
 use crate::permissions::can_use_scope;
 use crate::rpc::grants_of;
 use crate::{McpSession, McpState, user_apps};
@@ -30,9 +31,24 @@ pub(crate) struct Entry {
     pub(crate) definition: Value,
     /// Its permission scope (`leads:read`), or the WeldApps scope.
     scope: String,
+    /// Whether `WeldAgent` makes this change without asking the person to
+    /// confirm first ([`runs_when_asked`]).
+    pub(crate) runs_when_asked: bool,
 }
 
 impl Entry {
+    fn house(tool: &Tool) -> Self {
+        Self {
+            definition: tool.definition.clone(),
+            scope: tool.scope.clone(),
+            runs_when_asked: runs_when_asked(
+                &tool.name,
+                &tool.method,
+                &tool.definition["annotations"],
+            ),
+        }
+    }
+
     fn text(&self, key: &str) -> &str {
         self.definition
             .get(key)
@@ -79,10 +95,7 @@ pub(crate) async fn available(state: &McpState, session: &McpSession, parts: &Pa
     let mut entries = Vec::new();
     for tool in &catalog().tools {
         if can_use_scope(&grants, &tool.scope) && state.serves(tool).await {
-            entries.push(Entry {
-                definition: tool.definition.clone(),
-                scope: tool.scope.clone(),
-            });
+            entries.push(Entry::house(tool));
         }
     }
     if can_use_scope(&grants, user_apps::SCOPE) {
@@ -90,6 +103,7 @@ pub(crate) async fn available(state: &McpState, session: &McpSession, parts: &Pa
             entries.push(Entry {
                 definition: tool.definition(),
                 scope: user_apps::SCOPE.to_owned(),
+                runs_when_asked: tool.updates(),
             });
         }
     }
@@ -105,10 +119,8 @@ pub(crate) async fn find(
 ) -> Option<Entry> {
     let grants = grants_of(session);
     if let Some(tool) = catalog().tool(name) {
-        return (can_use_scope(&grants, &tool.scope) && state.serves(tool).await).then(|| Entry {
-            definition: tool.definition.clone(),
-            scope: tool.scope.clone(),
-        });
+        return (can_use_scope(&grants, &tool.scope) && state.serves(tool).await)
+            .then(|| Entry::house(tool));
     }
     available(state, session, parts)
         .await
@@ -375,14 +387,7 @@ mod tests {
 
     /// Every house tool, as a member with every permission sees them.
     fn everything() -> Vec<Entry> {
-        catalog()
-            .tools
-            .iter()
-            .map(|tool| Entry {
-                definition: tool.definition.clone(),
-                scope: tool.scope.clone(),
-            })
-            .collect()
+        catalog().tools.iter().map(Entry::house).collect()
     }
 
     fn top(query: &str, limit: usize) -> Vec<String> {
