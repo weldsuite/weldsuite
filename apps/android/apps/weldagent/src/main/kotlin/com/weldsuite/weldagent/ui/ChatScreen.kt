@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
@@ -454,7 +455,11 @@ private fun ReportDialog(onDismiss: () -> Unit, onSend: (String) -> Unit) {
 @Composable
 private fun Bubble(text: String, mine: Boolean, muted: Boolean = false, tag: String? = null, openCells: ((CellPlace) -> Unit)? = null) {
     val link = Tokens.Palette.agentInk.current()
-    val written = remember(text, mine, link, openCells != null) { if (mine) AnnotatedString(text) else withCellLinks(text, link, openCells) }
+    // The links open the sheet the reply shows now, also when that became known after the text.
+    val opening = rememberUpdatedState(openCells)
+    val written = remember(text, mine, link, openCells != null) {
+        if (mine) AnnotatedString(text) else withCellLinks(text, link, openCells?.let { { at -> opening.value?.invoke(at) } })
+    }
     Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
         Text(
             written,
