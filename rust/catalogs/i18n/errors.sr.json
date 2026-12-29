@@ -1454,6 +1454,7 @@
   "GitHub project-sync workflow binding not configured": "Радни ток синхронизације GitHub пројекта није повезан",
   "Give a reason of at least 3 characters": "Наведите разлог од најмање 3 знака",
   "Give either a report or a spec": "Наведите или извештај или спецификацију",
+  "Give the rule a name": "Дајте правилу назив",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Прво додајте адресу продавници (Подешавања → Апликације → WeldCommerce → Онлајн продавница)",
   "Give this repository a team first: imported issues belong to it": "Прво доделите тим овом репозиторијуму: увезени проблеми припадају њему",
   "Goal": "Циљ",

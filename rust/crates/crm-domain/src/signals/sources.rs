@@ -12,6 +12,7 @@ use weldsuite_schema::tenant::{
     reach_messages, reach_prospects, sign_envelopes, sign_recipients,
 };
 
+use super::rules::{Record, recheck};
 use super::store::{About, Change, close, forget_record, raise};
 use super::{Kind, Settings, load_settings};
 use crate::DomainResult;
@@ -33,6 +34,17 @@ pub const TOPICS: &[&str] = &[
     "desk_conversation:sla_breached",
     "company:deleted",
     "person:deleted",
+    // Only to close what a rule raised ([`rules::recheck`]).
+    "company:updated",
+    "person:updated",
+    "opportunity:updated",
+    "opportunity:stage_changed",
+    "opportunity:won",
+    "opportunity:lost",
+    "opportunity:deleted",
+    "quote:updated",
+    "quote:accepted",
+    "quote:deleted",
 ];
 
 /// The reply labels that ask for an answer from sales.
@@ -65,6 +77,16 @@ pub async fn apply(
         "company:deleted" | "person:deleted" => {
             forget_record(db, entity_id).await?;
             Ok(Vec::new())
+        }
+        "company:updated" => recheck(db, Record::Company, entity_id, now).await,
+        "person:updated" => recheck(db, Record::Person, entity_id, now).await,
+        "opportunity:updated"
+        | "opportunity:stage_changed"
+        | "opportunity:won"
+        | "opportunity:lost"
+        | "opportunity:deleted" => recheck(db, Record::Deal, entity_id, now).await,
+        "quote:updated" | "quote:accepted" | "quote:deleted" => {
+            recheck(db, Record::Quote, entity_id, now).await
         }
         _ => Ok(Vec::new()),
     }
@@ -128,7 +150,7 @@ pub(super) async fn company_in_crm(db: &PgPool, id: &str) -> DomainResult<Option
 }
 
 /// The company the person works at now, the primary one first.
-async fn company_of(db: &PgPool, person_id: &str) -> DomainResult<Option<String>> {
+pub(super) async fn company_of(db: &PgPool, person_id: &str) -> DomainResult<Option<String>> {
     use person_companies::Column as Pc;
     let found: Option<String> = person_companies::Entity::find()
         .select_only()

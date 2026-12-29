@@ -10,19 +10,22 @@ use sea_orm::{
     ColumnTrait, Condition, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Value, json};
-use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
+use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::cursor::{decode_json_cursor, encode_json_cursor};
 use weldsuite_schema::tenant::crm_signals::{self, Column as C, Model};
 use weldsuite_schema::tenant::{
-    companies, desk_conversations, invoices, panel_projects, people, reach_messages, sign_envelopes,
+    companies, crm_opportunities, crm_pipeline_stages, crm_quotes, custom_field_definitions,
+    custom_field_values, desk_conversations, invoices, panel_projects, people, reach_messages,
+    sign_envelopes,
 };
 
+use super::rules::{Record, raised_by};
 use super::sources::{is_late, is_owed, is_unhappy, is_waiting};
 use super::store::{ACTED, DISMISSED, MUTED, OPEN};
-use super::{Kind, Settings};
+use super::{Action, Kind, Settings, load_settings};
 use crate::DomainResult;
 
 /// How much of an object a member may read.
@@ -58,6 +61,7 @@ pub struct Viewer {
     pub replies: Access,
     pub conversations: Access,
     pub usage: Access,
+    pub deals: Access,
 }
 
 /// The lists the Inbox has.
@@ -95,6 +99,8 @@ impl View {
 pub struct Filter {
     pub view: View,
     pub kind: Option<Kind>,
+    /// Only the signals of this rule.
+    pub rule: Option<String>,
     /// Only signals about records they own.
     pub mine: bool,
 }
@@ -164,6 +170,10 @@ impl Viewer {
     fn sources(&self, kinds: &[Kind], live: bool, now: OffsetDateTime) -> Condition {
         let mut either = Condition::any();
         for kind in kinds {
+            if *kind == Kind::Rule {
+                either = either.add(self.rule_sources());
+                continue;
+            }
             if let Some(source) = self.source(*kind, live, now) {
                 either = either.add(
                     Condition::all()
@@ -221,7 +231,37 @@ impl Viewer {
                     when(state),
                 )
             }),
+            // Four kinds of record: `rule_sources`.
+            Kind::Rule => None,
         }
+    }
+
+    /// The rule signals from records they may open. A company or a person is
+    /// also who the signal is about, so [`Viewer::records`] decides on those.
+    fn rule_sources(&self) -> Condition {
+        let of = |record: Record| Condition::all().add(C::SourceType.eq(record.as_str()));
+        let mut either = Condition::any()
+            .add(of(Record::Company))
+            .add(of(Record::Person));
+        if self.deals.is_any() {
+            use crm_opportunities::Column as O;
+            let mut which = Condition::all().add(O::DeletedAt.is_null());
+            if self.deals == Access::Own {
+                which = which.add(O::OwnerId.eq(self.user_id.as_str()));
+            }
+            let deals = ids(crm_opportunities::Entity, O::Id, which);
+            either = either.add(of(Record::Deal).add(C::SourceId.in_subquery(deals)));
+        }
+        // WeldBooks shows a quote to whoever may read invoices.
+        if self.invoices.is_any() {
+            use crm_quotes::Column as Q;
+            let live = Condition::all().add(Q::DeletedAt.is_null());
+            let quotes = ids(crm_quotes::Entity, Q::Id, live);
+            either = either.add(of(Record::Quote).add(C::SourceId.in_subquery(quotes)));
+        }
+        Condition::all()
+            .add(C::Kind.eq(Kind::Rule.as_str()))
+            .add(either)
     }
 }
 
@@ -265,11 +305,17 @@ fn condition(
             .add(C::HandledAt.is_not_null()),
     };
     // A kind that was switched off leaves the lists that ask for something.
+    let only = filter.kind.or(filter.rule.as_ref().map(|_| Kind::Rule));
     let kinds: Vec<Kind> = Kind::ALL
         .into_iter()
+        .chain([Kind::Rule])
         .filter(|kind| filter.view == View::Done || settings.shows(*kind))
-        .filter(|kind| filter.kind.is_none_or(|only| only == *kind))
+        .filter(|kind| only.is_none_or(|only| only == *kind))
         .collect();
+    let state = match &filter.rule {
+        Some(rule) => state.add(raised_by([rule.as_str()])),
+        None => state,
+    };
     state.add(viewer.records(filter.mine)).add(viewer.sources(
         &kinds,
         filter.view != View::Done,
@@ -366,9 +412,10 @@ pub async fn find(
     id: &str,
     now: OffsetDateTime,
 ) -> DomainResult<Option<Model>> {
+    let every_kind: Vec<Kind> = Kind::ALL.into_iter().chain([Kind::Rule]).collect();
     Ok(crm_signals::Entity::find_by_id(id.to_owned())
         .filter(viewer.records(false))
-        .filter(viewer.sources(&Kind::ALL, false, now))
+        .filter(viewer.sources(&every_kind, false, now))
         .one(&orm(db))
         .await?)
 }
@@ -388,7 +435,17 @@ pub async fn describe_one(db: &PgPool, viewer: &Viewer, row: Model) -> DomainRes
 async fn describe(db: &PgPool, viewer: &Viewer, rows: Vec<Model>) -> DomainResult<Vec<Value>> {
     let companies = company_cards(db, viewer, &rows).await?;
     let people = person_cards(db, viewer, &rows).await?;
-    let sources = source_details(db, &rows).await?;
+    let mut sources = source_details(db, &rows).await?;
+    let of_rules: Vec<&Model> = rows
+        .iter()
+        .filter(|row| row.kind == Kind::Rule.as_str())
+        .collect();
+    let rules = if of_rules.is_empty() {
+        Vec::new()
+    } else {
+        sources.extend(rule_details(db, &of_rules).await?);
+        load_settings(db).await?.rules
+    };
     Ok(rows
         .into_iter()
         .map(|row| {
@@ -400,12 +457,26 @@ async fn describe(db: &PgPool, viewer: &Viewer, rows: Vec<Model>) -> DomainResul
             let can_act = (company.is_some() && viewer.may_update_companies)
                 || (person.is_some() && viewer.may_update_people);
             let at = |time: Option<OffsetDateTime>| time.map(iso_timestamp);
+            // Gone once someone deleted the rule.
+            let rule = rules
+                .iter()
+                .find(|rule| row.facts["ruleId"] == rule.id.as_str());
+            let suggested = match (Kind::parse(&row.kind), rule) {
+                (Some(Kind::Rule), Some(rule)) => Some(rule.action),
+                (kind, _) => kind.map(Kind::suggests),
+            };
             json!({
                 "id": row.id,
                 "kind": row.kind,
                 "status": row.status,
                 "facts": row.facts,
-                "suggestedAction": Kind::parse(&row.kind).map(|kind| kind.suggests().as_str()),
+                "suggestedAction": suggested.map(Action::as_str),
+                "rule": rule.map(|rule| json!({
+                    "id": rule.id,
+                    "name": rule.name,
+                    "subject": rule.subject,
+                    "body": rule.body,
+                })),
                 "action": row.action,
                 "handledBy": row.handled_by,
                 "handledAt": at(row.handled_at),
@@ -416,7 +487,7 @@ async fn describe(db: &PgPool, viewer: &Viewer, rows: Vec<Model>) -> DomainResul
                 "source": {
                     "type": row.source_type,
                     "id": row.source_id,
-                    "details": sources.get(&row.source_id),
+                    "details": sources.get(&row.id).or_else(|| sources.get(&row.source_id)),
                 },
                 "canAct": can_act,
             })
@@ -569,4 +640,139 @@ async fn source_details(db: &PgPool, rows: &[Model]) -> DomainResult<HashMap<Str
         }
     }
     Ok(details)
+}
+
+/// What the records behind rule signals say now, by the signal's id: two
+/// rules can say different things about one company.
+async fn rule_details(db: &PgPool, rows: &[&Model]) -> DomainResult<HashMap<String, Value>> {
+    let conn = &orm(db);
+    let of = |record: Record| -> Vec<String> {
+        rows.iter()
+            .filter(|row| row.source_type == record.as_str())
+            .map(|row| row.source_id.clone())
+            .collect()
+    };
+    let mut by_source: HashMap<String, Value> = HashMap::new();
+    let wanted = of(Record::Deal);
+    if !wanted.is_empty() {
+        let deals = crm_opportunities::Entity::find()
+            .filter(crm_opportunities::Column::Id.is_in(wanted))
+            .filter(crm_opportunities::Column::DeletedAt.is_null())
+            .all(conn)
+            .await?;
+        let stages: HashMap<String, String> = crm_pipeline_stages::Entity::find()
+            .select_only()
+            .column(crm_pipeline_stages::Column::Id)
+            .column(crm_pipeline_stages::Column::Name)
+            .filter(
+                crm_pipeline_stages::Column::Id
+                    .is_in(deals.iter().filter_map(|deal| deal.stage_id.clone())),
+            )
+            .into_tuple::<(String, String)>()
+            .all(conn)
+            .await?
+            .into_iter()
+            .collect();
+        for deal in deals {
+            let said = json!({
+                "title": deal.name,
+                "balanceDue": deal.amount.to_string(),
+                "currency": deal.currency,
+                "stage": deal.stage_id.as_ref().and_then(|id| stages.get(id)),
+                "dueDate": naive(if deal.status == "won" {
+                    deal.actual_close_date
+                } else {
+                    deal.close_date
+                }),
+            });
+            by_source.insert(deal.id, said);
+        }
+    }
+    let wanted = of(Record::Quote);
+    if !wanted.is_empty() {
+        for quote in crm_quotes::Entity::find()
+            .filter(crm_quotes::Column::Id.is_in(wanted))
+            .filter(crm_quotes::Column::DeletedAt.is_null())
+            .all(conn)
+            .await?
+        {
+            let said = json!({
+                "number": quote.quote_number,
+                "title": quote.name,
+                "balanceDue": quote.total.to_string(),
+                "currency": quote.currency,
+                "sentAt": naive(quote.sent_at),
+                "dueDate": naive(Some(quote.valid_until)),
+            });
+            by_source.insert(quote.id, said);
+        }
+    }
+
+    let dates = rule_dates(db, rows).await?;
+    Ok(rows
+        .iter()
+        .map(|row| {
+            // A company or a person is opened from its card.
+            let mut said = by_source
+                .get(&row.source_id)
+                .cloned()
+                .unwrap_or_else(|| json!({}));
+            let gone = matches!(row.source_type.as_str(), "opportunity" | "quote")
+                && !by_source.contains_key(&row.source_id);
+            if let Some((name, date)) =
+                field_of(row).and_then(|field| dates.get(&(field, row.source_id.clone())))
+            {
+                said["field"] = json!(name);
+                said["dueDate"] = json!(date);
+            }
+            (row.id.clone(), if gone { Value::Null } else { said })
+        })
+        .collect())
+}
+
+/// A stored date, as the API gives it.
+fn naive(at: Option<PrimitiveDateTime>) -> Option<String> {
+    at.map(|at| iso_timestamp(at.assume_utc()))
+}
+
+/// The custom field a signal's rule watches.
+fn field_of(row: &Model) -> Option<String> {
+    row.facts["fieldId"].as_str().map(str::to_owned)
+}
+
+/// By field and record: the field's name, and the date it holds.
+type RuleDates = HashMap<(String, String), (String, Option<String>)>;
+
+async fn rule_dates(db: &PgPool, rows: &[&Model]) -> DomainResult<RuleDates> {
+    let conn = &orm(db);
+    let fields: Vec<String> = rows.iter().filter_map(|row| field_of(row)).collect();
+    let mut dates = RuleDates::new();
+    if !fields.is_empty() {
+        use custom_field_values::Column as V;
+        let names: HashMap<String, String> = custom_field_definitions::Entity::find()
+            .select_only()
+            .column(custom_field_definitions::Column::Id)
+            .column(custom_field_definitions::Column::Name)
+            .filter(custom_field_definitions::Column::Id.is_in(fields.clone()))
+            .into_tuple::<(String, String)>()
+            .all(conn)
+            .await?
+            .into_iter()
+            .collect();
+        let values: Vec<(String, String, Option<PrimitiveDateTime>)> =
+            custom_field_values::Entity::find()
+                .select_only()
+                .columns([V::FieldId, V::EntityId, V::ValueDate])
+                .filter(V::FieldId.is_in(fields))
+                .filter(V::EntityId.is_in(rows.iter().map(|row| row.source_id.clone())))
+                .into_tuple()
+                .all(conn)
+                .await?;
+        for (field, record, date) in values {
+            if let Some(name) = names.get(&field) {
+                dates.insert((field, record), (name.clone(), naive(date)));
+            }
+        }
+    }
+    Ok(dates)
 }

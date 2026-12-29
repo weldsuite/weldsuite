@@ -6,6 +6,7 @@ import {
   Ellipsis,
   ExternalLink,
   FileWarning,
+  Filter,
   Frown,
   Hourglass,
   ListPlus,
@@ -19,7 +20,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import type { CrmSignal, CrmSignalAction, CrmSignalKind } from '@weldsuite/app-api-client/schemas/crm-signals';
+import type { CrmSignal, CrmSignalAction } from '@weldsuite/app-api-client/schemas/crm-signals';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -35,11 +36,22 @@ import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { formatDistanceToNowLocalized, formatLocalized } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
-import { companyPath, personPath, signalContact, signalName, signalSentence, signalSourcePath } from '../lib/signal-text';
+import {
+  companyPath,
+  personPath,
+  signalContact,
+  signalCopy,
+  signalLabel,
+  signalName,
+  signalQuestion,
+  signalSentence,
+  signalSourceLabel,
+  signalSourcePath,
+} from '../lib/signal-text';
 import { SNOOZE_CHOICES, type SnoozeChoice } from '../lib/snooze';
 import { signalPhone } from '../lib/use-signal-call';
 
-const KIND_ICON: Record<CrmSignalKind, ComponentType<{ className?: string }>> = {
+const KIND_ICON: Record<CrmSignal['kind'], ComponentType<{ className?: string }>> = {
   invoice_overdue: FileWarning,
   sign_stalled: Signature,
   reply_interested: MessageSquareReply,
@@ -47,6 +59,7 @@ const KIND_ICON: Record<CrmSignalKind, ComponentType<{ className?: string }>> = 
   support_late: Hourglass,
   usage_up: TrendingUp,
   usage_down: TrendingDown,
+  rule: Filter,
 };
 
 const ACTION_ICON: Record<CrmSignalAction, ComponentType<{ className?: string }>> = {
@@ -90,7 +103,7 @@ export interface SignalRowProps {
 /** One signal: who, what happened, and the step it suggests with the others behind a menu. */
 export function SignalRow({ signal, handledByName, busy, onStep, onDone, onDismiss, onMute, onSnooze, onPutBack }: Readonly<SignalRowProps>) {
   const { t, language } = useI18n();
-  const copy = t.crmInbox;
+  const copy = signalCopy(t);
   const name = signalName(signal, copy);
   const KindIcon = KIND_ICON[signal.kind];
   const snoozed = signal.status === 'open' && signal.snoozedUntil !== null && Date.parse(signal.snoozedUntil) > Date.now();
@@ -110,7 +123,7 @@ export function SignalRow({ signal, handledByName, busy, onStep, onDone, onDismi
     note = `${fillTemplate(how, { name: handledByName ?? copy.handled.someone })} · ${when}`;
   }
 
-  const labelOf = (action: CrmSignalAction) => (action === 'open' ? copy.openSource[signal.kind] : copy.actions[action]);
+  const labelOf = (action: CrmSignalAction) => (action === 'open' ? signalSourceLabel(signal, copy) : copy.actions[action]);
 
   const step = (action: CrmSignalAction, inMenu: boolean) => {
     const Icon = ACTION_ICON[action];
@@ -172,11 +185,11 @@ export function SignalRow({ signal, handledByName, busy, onStep, onDone, onDismi
                 {signal.company.name}
               </Link>
             )}
-            <span className="text-xs text-muted-foreground">{copy.kinds[signal.kind]}</span>
+            <span className="text-xs text-muted-foreground">{signalLabel(signal, copy)}</span>
           </p>
           <p className="text-sm">
             {signalSentence(signal, copy, language)}
-            {waiting && <span className="font-medium"> {copy.next[signal.kind]}</span>}
+            {waiting && <span className="font-medium"> {signalQuestion(signal, copy)}</span>}
           </p>
           <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
             {note}

@@ -1452,6 +1452,7 @@
   "GitHub project-sync workflow binding not configured": "Bindningen för GitHubs projektsynk-arbetsflöde är inte konfigurerad",
   "Give a reason of at least 3 characters": "Ange en orsak på minst 3 tecken",
   "Give either a report or a spec": "Ange antingen en rapport eller en specifikation",
+  "Give the rule a name": "Ge regeln ett namn",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Ange först en adress för butiken (Inställningar → Appar → WeldCommerce → Webbutik)",
   "Give this repository a team first: imported issues belong to it": "Ge först det här förrådet ett team: importerade ärenden tillhör det",
   "Goal": "Mål",

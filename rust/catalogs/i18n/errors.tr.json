@@ -1454,6 +1454,7 @@
   "GitHub project-sync workflow binding not configured": "GitHub proje senkronizasyonu iş akışı bağlaması yapılandırılmamış",
   "Give a reason of at least 3 characters": "En az 3 karakterlik bir neden yazın",
   "Give either a report or a spec": "Bir rapor veya bir spesifikasyon verin",
+  "Give the rule a name": "Kurala bir ad verin",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Önce mağazaya bir adres verin (Ayarlar → Uygulamalar → WeldCommerce → Çevrimiçi mağaza)",
   "Give this repository a team first: imported issues belong to it": "Önce bu depoya bir ekip verin: içe aktarılan sorunlar ona aittir",
   "Goal": "Hedef",

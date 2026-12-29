@@ -31,6 +31,7 @@ mod schema;
 mod sequences;
 mod settings;
 mod signal_events;
+mod signal_rules;
 mod signal_sweep;
 mod signals;
 
@@ -95,7 +96,9 @@ pub struct CrmState {
 pub use record_chat::ServiceBinding;
 pub use sequences::{JobsSequenceRuns, RequestSequenceRuns, RunStart, SequenceRuns};
 pub use signal_events::{CRM_SIGNALS_TOPICS, CrmSignalsSubscriber};
-pub use signal_sweep::{SignalSweepTick, SweepTenants, run_signal_sweep};
+pub use signal_sweep::{
+    RuleCheckTick, SignalSweepTick, SweepTenants, run_rule_check, run_signal_sweep,
+};
 pub use weldsuite_company_lookup::CompanyLookup;
 pub use weldsuite_crm_domain::sequence_run::{
     EXECUTE_SEQUENCE_JOB, ExecuteSequenceJob, SEQUENCE_RESUME_EVENT, TenantDatabases,
@@ -297,6 +300,26 @@ where
         .route(
             "/crm-signals/count",
             get(signals::count).route_layer(see_records()),
+        )
+        .route(
+            "/crm-signals/rules",
+            get(signal_rules::list).route_layer(see_records()),
+        )
+        .route(
+            "/crm-signals/rules",
+            post(signal_rules::create).route_layer(need(keys::SETTINGS_MANAGE)),
+        )
+        .route(
+            "/crm-signals/rules/preview",
+            post(signal_rules::preview).route_layer(need(keys::SETTINGS_MANAGE)),
+        )
+        .route(
+            "/crm-signals/rules/{id}",
+            put(signal_rules::update).route_layer(need(keys::SETTINGS_MANAGE)),
+        )
+        .route(
+            "/crm-signals/rules/{id}",
+            delete(signal_rules::remove).route_layer(need(keys::SETTINGS_MANAGE)),
         )
         .route(
             "/crm-signals/{id}/act",
