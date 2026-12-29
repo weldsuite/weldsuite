@@ -570,10 +570,26 @@ async fn schedule(
             &data.account_id,
             &scheduled_iso,
         );
-        let run = runs.create(&message_id, &params).await.map_err(|error| {
-            tracing::error!("[mail-scheduled] could not start the run: {error}");
-            MailError::api(ApiError::internal().with_message("Failed to schedule email"))
-        })?;
+        let run = match runs.create(&message_id, &params).await {
+            Ok(run) => run,
+            Err(error) => {
+                tracing::error!("[mail-scheduled] could not start the run: {error}");
+                // Nothing would ever send it: it must not stay in Scheduled.
+                apply_scheduled_patch(
+                    &caller.db,
+                    &message_id,
+                    ScheduledPatch {
+                        send_status: Some("cancelled"),
+                        soft_delete: true,
+                        ..ScheduledPatch::default()
+                    },
+                )
+                .await?;
+                return Err(MailError::api(
+                    ApiError::internal().with_message("Failed to schedule email"),
+                ));
+            }
+        };
         apply_scheduled_patch(
             &caller.db,
             &message_id,
