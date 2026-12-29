@@ -206,6 +206,7 @@ enum AgentLogic {
         case "task": return "/weldflow/task/\(encoded)"
         case "domain": return "/weldhost/domains/\(encoded)"
         case "sheet": return "/weldsheets/\(encoded)"
+        case "presentation": return "/weldslides/\(encoded)"
         case "board": return "/weldboard/\(encoded)"
         default: return nil
         }

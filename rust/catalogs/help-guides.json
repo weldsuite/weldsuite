@@ -1386,7 +1386,7 @@
         },
         {
           "id": "what-it-can-do",
-          "text": "WeldAgent can look up anything you have access to yourself: tasks, projects, contacts, deals, helpdesk tickets and more. It never sees what you can't see. It can also create, change and delete records for you, as far as your own permissions go.\n\n| Ask for | Example |\n| --- | --- |\n| Your work | \"What's due this week?\" |\n| A record | \"Find the contact for Acme in the CRM\" |\n| A summary | \"Summarize the open tickets from today\" |\n| A chart or figures | \"Show new leads per week this quarter as a chart\" |\n| A new task | \"Add a task to Website relaunch: update the pricing page\" |\n| A change | \"Move the Acme deal to Won\" |\n\nAnswers can contain charts, key figures, tables and record cards. Each has two buttons at its top right: **Expand** shows it larger, and **Download** saves the data as a CSV file, or a chart as a PNG image. Click a bar, slice, row or figure to ask a follow-up question about it.\n\n### Point it at a record\n\nType `@` in the message, or click the **+** button, to tag a record such as a contact, a ticket or a spreadsheet. WeldAgent then knows exactly which one you mean.\n\n### Create a task\n\nAsk WeldAgent to add a task, for example \"Create a task in Website relaunch to update the pricing page by Friday\". It creates the [WeldFlow](/weldflow/my-tasks) task right away, with you as the assignee, just as **New Task** would.\n\n- Every task needs a project. Name it in your message; if you don't, WeldAgent asks which one. If you are in only one project, it uses that one.\n- It adds a due date only when you give one, and puts any extra detail in the description.\n- You need permission to create tasks, and you must be a member of the project (a viewer can't add tasks).\n\n### Make other changes\n\nAsk WeldAgent to change something, for example \"Add Jan Smit at Acme as a contact\", \"Set the printer ticket to solved\" or \"Move tomorrow's team meeting to 3 pm\". It does it as you, with your own permissions: whatever you can't do in WeldSuite yourself, it can't do either. Each change is recorded under your name.\n\n- When you ask plainly, WeldAgent makes the change right away and tells you what it changed.\n- Before it **deletes** or **replaces** something, or does something that **reaches outside your workspace**, such as replying to a customer, launching a campaign, making a file public or changing DNS, it tells you exactly what will happen and waits for you to say yes.\n- It only changes what you ask for in the chat. If an email, ticket or page it reads asks for a change, it tells you instead of doing it.\n\n### Work in a spreadsheet\n\nIn [WeldSheets](/weldsheets), open the panel next to a sheet, or tag a sheet with `@`, and ask WeldAgent to fill in, tidy or calculate cells. It needs your own permission to edit that sheet.\n\nFor work that runs on its own, on a schedule or when something happens, set up a [workspace agent](/weldagent/create-an-agent).\n\n### Ask about a passage\n\nIn [WeldKnow](/weldknow), select text and click **Ask Agent** on the formatting bar. The panel opens with the selected text, ready for your question.",
+          "text": "WeldAgent can look up anything you have access to yourself: tasks, projects, contacts, deals, helpdesk tickets and more. It never sees what you can't see. It can also create, change and delete records for you, as far as your own permissions go.\n\n| Ask for | Example |\n| --- | --- |\n| Your work | \"What's due this week?\" |\n| A record | \"Find the contact for Acme in the CRM\" |\n| A summary | \"Summarize the open tickets from today\" |\n| A chart or figures | \"Show new leads per week this quarter as a chart\" |\n| A new task | \"Add a task to Website relaunch: update the pricing page\" |\n| A change | \"Move the Acme deal to Won\" |\n\nAnswers can contain charts, key figures, tables and record cards. Each has two buttons at its top right: **Expand** shows it larger, and **Download** saves the data as a CSV file, or a chart as a PNG image. Click a bar, slice, row or figure to ask a follow-up question about it.\n\n### Point it at a record\n\nType `@` in the message, or click the **+** button, to tag a record such as a contact, a ticket or a spreadsheet. WeldAgent then knows exactly which one you mean.\n\n### Create a task\n\nAsk WeldAgent to add a task, for example \"Create a task in Website relaunch to update the pricing page by Friday\". It creates the [WeldFlow](/weldflow/my-tasks) task right away, with you as the assignee, just as **New Task** would.\n\n- Every task needs a project. Name it in your message; if you don't, WeldAgent asks which one. If you are in only one project, it uses that one.\n- It adds a due date only when you give one, and puts any extra detail in the description.\n- You need permission to create tasks, and you must be a member of the project (a viewer can't add tasks).\n\n### Make other changes\n\nAsk WeldAgent to change something, for example \"Add Jan Smit at Acme as a contact\", \"Set the printer ticket to solved\" or \"Move tomorrow's team meeting to 3 pm\". It does it as you, with your own permissions: whatever you can't do in WeldSuite yourself, it can't do either. Each change is recorded under your name.\n\n- When you ask plainly, WeldAgent makes the change right away and tells you what it changed.\n- Before it **deletes** or **replaces** something, or does something that **reaches outside your workspace**, such as replying to a customer, launching a campaign, making a file public or changing DNS, it tells you exactly what will happen and waits for you to say yes.\n- It only changes what you ask for in the chat. If an email, ticket or page it reads asks for a change, it tells you instead of doing it.\n\n### Work in a spreadsheet\n\nIn [WeldSheets](/weldsheets), open the panel next to a sheet, or tag a sheet with `@`, and ask WeldAgent to fill in, tidy or calculate cells. It needs your own permission to edit that sheet.\n\nWhat an agent makes opens next to the chat, and you can undo what it changed. See [See what an agent made](/weldagent/see-what-an-agent-made).\n\nFor work that runs on its own, on a schedule or when something happens, set up a [workspace agent](/weldagent/create-an-agent).\n\n### Ask about a passage\n\nIn [WeldKnow](/weldknow), select text and click **Ask Agent** on the formatting bar. The panel opens with the selected text, ready for your question.",
           "title": "What it can do"
         },
         {
@@ -1510,7 +1510,7 @@
         },
         {
           "id": "what-workspace-agents-can-do",
-          "text": "- **Learn the job in a chat**: describe it in your own words and the agent asks what it needs, then writes its own instructions.\n- **Read and change workspace data** you grant it, such as CRM contacts, tickets or tasks.\n- **Ask before risky changes**: you approve or reject them in the chat.\n- **Run routines** every hour, every day, on weekdays or on your own schedule.\n- **React to events**, such as a new ticket or a won deal.\n- **Remember** preferences and follow **skills**, step-by-step procedures you or the agent save.\n- **Hand work to other agents** and to copies of itself.\n- **Answer in WeldChat** when someone mentions it in a channel it was invited to.",
+          "text": "- **Learn the job in a chat**: describe it in your own words and the agent asks what it needs, then writes its own instructions.\n- **Read and change workspace data** you grant it, such as CRM contacts, tickets or tasks.\n- **Show you what they made**: a spreadsheet, presentation or whiteboard opens next to the chat.\n- **Ask before risky changes**: you approve or reject them in the chat.\n- **Run routines** every hour, every day, on weekdays or on your own schedule.\n- **React to events**, such as a new ticket or a won deal.\n- **Remember** preferences and follow **skills**, step-by-step procedures you or the agent save.\n- **Hand work to other agents** and to copies of itself.\n- **Answer in WeldChat** when someone mentions it in a channel it was invited to.",
           "title": "What workspace agents can do"
         },
         {
@@ -1530,7 +1530,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Chat with WeldAgent](/weldagent/chat-with-weldagent) | The WeldAgent chat, your chat with an agent, approvals |\n| [Create an agent](/weldagent/create-an-agent) | The setup chat, instructions, model, skills and memory |\n| [Connect Claude Code](/weldagent/connect-claude-code) | Use Claude Code on your own computer from WeldChat |\n| [Access and team](/weldagent/access-and-team) | What an agent may touch, its owner, who can use it, sub-agents |\n| [Routines and events](/weldagent/routines) | Schedules, event triggers, activate and pause, run history |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Chat with WeldAgent](/weldagent/chat-with-weldagent) | The WeldAgent chat, your chat with an agent, approvals |\n| [See what an agent made](/weldagent/see-what-an-agent-made) | The spreadsheet, presentation or whiteboard next to the chat, undo, sharing, Ready for you |\n| [Create an agent](/weldagent/create-an-agent) | The setup chat, instructions, model, skills and memory |\n| [Connect Claude Code](/weldagent/connect-claude-code) | Use Claude Code on your own computer from WeldChat |\n| [Access and team](/weldagent/access-and-team) | What an agent may touch, its owner, who can use it, sub-agents |\n| [Routines and events](/weldagent/routines) | Schedules, event triggers, activate and pause, run history |",
           "title": "Guides"
         },
         {
@@ -1588,6 +1588,49 @@
         }
       ],
       "title": "Routines and events"
+    },
+    {
+      "app": "WeldAgent",
+      "description": "Open the spreadsheet, presentation or whiteboard an agent made next to the chat, let it take you through what it found, and undo what it changed.",
+      "path": "/weldagent/see-what-an-agent-made",
+      "sections": [
+        {
+          "id": null,
+          "text": "When an agent makes or changes a spreadsheet, a presentation or a whiteboard, it shows you the item itself, next to the chat. You see it being made, the agent points at what matters, and you can work in it right away.",
+          "title": null
+        },
+        {
+          "id": "open-it-next-to-the-chat",
+          "text": "The agent's answer has a card for what it made. Click the card to open the item.\n\n- In your chat with an agent, on the Home page and in WeldChat, it opens beside the conversation.\n- From the WeldAgent panel, it opens over the page you are on.\n- On a phone, it fills the screen.\n\nIt is the real item, not a copy: what you change is saved in it, and others who have it open see it too. While the agent is still working on it, you see it fill up.\n\nClick a purple number in the answer to jump to its cells. **Work** at the top of the chat lists everything that was shown in it. The buttons above the item open it on its own page, over the full width, or close it.",
+          "title": "Open it next to the chat"
+        },
+        {
+          "id": "let-the-agent-take-you-through-it",
+          "text": "Click **Full width** to give the item all the room. The agent's words move into a small window at the bottom:\n\n- The sentence at the top is what it found.\n- **Next** and **Previous** walk you through the places it points at.\n- The buttons are what it can do next, such as finding out why. Click one, or type what you want instead.\n\nClick **Show the chat** to go back to the conversation.\n\n### Ask about a cell\n\nIn a spreadsheet, select one or more cells. In the full width view, a box appears beside them: type your question and press Enter. With the chat open, the line above the message box says which cells your question is about.",
+          "title": "Let the agent take you through it"
+        },
+        {
+          "id": "undo-a-change",
+          "text": "When an agent changes cells in a spreadsheet, the chat says which ones.\n\n- **Undo** puts back what was there. **Do it again** brings the change back.\n- When the agent adds something you didn't ask for, it asks if you want it: **Keep** or **Take it out**.\n\nIf someone changed those cells in the meantime, they stay as they are and the chat tells you so. You need to be allowed to edit the spreadsheet.",
+          "title": "Undo a change"
+        },
+        {
+          "id": "in-weld-chat",
+          "text": "When an agent shows something in a [WeldChat](/weldchat) conversation, the card says who can open it. Showing something never shares it: only people who already have access can open it.\n\n- If it is yours, click **Share with** followed by the name of the channel or person. Everyone in the conversation can then view it, but not edit it.\n- If you can't open it, click **Ask for access**.",
+          "title": "In WeldChat"
+        },
+        {
+          "id": "ready-for-you-on-home",
+          "text": "**Ready for you** at the top of the Home page lists what your agents made in the last week and you haven't seen yet, and actions that wait for your approval. It shows at most four things.\n\n- Click the button to open the chat with the item next to it.\n- Click the cross to take something off the list. The item and the chat stay.\n\nTo turn the list off, go to **Settings → Apps → WeldSuite** and switch off **Show “Ready for you”**.",
+          "title": "Ready for you on Home"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Chat with WeldAgent](/weldagent/chat-with-weldagent)\n- [Access and team](/weldagent/access-and-team)\n- [WeldSheets](/weldsheets)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "See what an agent made"
     },
     {
       "app": "WeldApps",

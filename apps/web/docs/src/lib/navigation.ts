@@ -468,6 +468,7 @@ export const groups: Array<NavGroup> = [
         links: [
           { title: 'Overview', href: '/weldagent' },
           { title: 'Chat with WeldAgent', href: '/weldagent/chat-with-weldagent' },
+          { title: 'See what an agent made', href: '/weldagent/see-what-an-agent-made' },
           { title: 'Create an agent', href: '/weldagent/create-an-agent' },
           { title: 'Connect Claude Code', href: '/weldagent/connect-claude-code' },
           { title: 'Access and team', href: '/weldagent/access-and-team' },

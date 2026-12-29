@@ -167,7 +167,10 @@
       "invoices": "Фактури",
       "pipeline": "Фуния",
       "progress": "Напредък",
-      "activity": "Активност"
+      "activity": "Активност",
+      "sheet": "Електронна таблица",
+      "presentation": "Презентация",
+      "board": "Бяла дъска"
     },
     "replyCount": {
       "one": "{count} отговор",

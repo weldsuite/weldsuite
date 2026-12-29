@@ -179,7 +179,10 @@
       "invoices": "Fatturi",
       "pipeline": "Pipeline",
       "progress": "Progress",
-      "activity": "Attività"
+      "activity": "Attività",
+      "sheet": "Spreadsheet",
+      "presentation": "Preżentazzjoni",
+      "board": "Whiteboard"
     },
     "replyCount": {
       "one": "{count} tweġiba",

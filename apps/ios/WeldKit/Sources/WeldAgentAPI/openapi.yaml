@@ -358,6 +358,58 @@ paths:
                 $ref: '#/components/schemas/TurnResponse'
         default:
           $ref: '#/components/responses/Error'
+  /api/weldagent/conversations/{conversationId}/seen:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: markWorkSeen
+      summary: The person saw the work this chat shows, so it leaves "Ready for you" on Home.
+      responses:
+        '204':
+          description: Kept.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sheets/{sheetId}/cells:
+    parameters:
+      - name: sheetId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSheetCells
+      summary: Part of a spreadsheet's tab as it reads on screen. 404 when the person may not open it, or it has no such tab.
+      parameters:
+        - name: tab
+          in: query
+          description: The tab's name; the first one without it.
+          schema:
+            type: string
+        - name: row
+          in: query
+          description: A row to have among them, counted from 0.
+          schema:
+            type: integer
+            minimum: 0
+        - name: locale
+          in: query
+          description: How numbers and dates are written.
+          schema:
+            type: string
+            enum: [en, nl, es, fr]
+      responses:
+        '200':
+          description: The cells, from column A.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SheetCellsResponse'
+        default:
+          $ref: '#/components/responses/Error'
   /api/weldagent/conversations/{conversationId}/auto-title:
     parameters:
       - name: conversationId
@@ -864,6 +916,48 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/AutoTitle'
+    SheetCell:
+      type: object
+      required: [text, number]
+      properties:
+        text:
+          type: string
+        number:
+          type: boolean
+          description: A number or a date, which stands at the right.
+    SheetRow:
+      type: array
+      items:
+        $ref: '#/components/schemas/SheetCell'
+    SheetCells:
+      type: object
+      required: [name, tab, tabs, firstRow, rows, more]
+      properties:
+        name:
+          type: string
+          description: The spreadsheet's name.
+        tab:
+          type: string
+        tabs:
+          type: array
+          items:
+            type: string
+        firstRow:
+          type: integer
+          description: The row the first of `rows` is, counted from 0.
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SheetRow'
+        more:
+          type: boolean
+          description: The tab has cells below or to the right of these.
+    SheetCellsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/SheetCells'
     CreditsBalance:
       type: object
       required: [currentBalance, monthlyAllocation, usagePercentage, isLow, isExhausted]

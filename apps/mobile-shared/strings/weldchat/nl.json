@@ -167,7 +167,10 @@
       "invoices": "Facturen",
       "pipeline": "Pipeline",
       "progress": "Voortgang",
-      "activity": "Activiteit"
+      "activity": "Activiteit",
+      "sheet": "Spreadsheet",
+      "presentation": "Presentatie",
+      "board": "Whiteboard"
     },
     "replyCount": {
       "one": "{count} antwoord",

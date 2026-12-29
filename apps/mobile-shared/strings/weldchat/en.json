@@ -167,7 +167,10 @@
       "invoices": "Invoices",
       "pipeline": "Pipeline",
       "progress": "Progress",
-      "activity": "Activity"
+      "activity": "Activity",
+      "sheet": "Spreadsheet",
+      "presentation": "Presentation",
+      "board": "Whiteboard"
     },
     "replyCount": {
       "one": "{count} reply",

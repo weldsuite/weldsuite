@@ -153,6 +153,34 @@
       "id": "Id"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Табела",
+      "presentation": "Презентација",
+      "board": "Табла за цртање"
+    },
+    "rows": {
+      "one": "{count} row",
+      "other": "{count} rows"
+    },
+    "slides": {
+      "one": "{count} slide",
+      "other": "{count} slides"
+    },
+    "openNamed": "Отвори {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Претходно",
+    "next": "Следно",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Активност",
     "emptyTitle": "Сè уште ништо",

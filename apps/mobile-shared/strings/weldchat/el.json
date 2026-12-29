@@ -167,7 +167,10 @@
       "invoices": "Τιμολόγια",
       "pipeline": "Διαδικασία πωλήσεων",
       "progress": "Πρόοδος",
-      "activity": "Δραστηριότητα"
+      "activity": "Δραστηριότητα",
+      "sheet": "Υπολογιστικό φύλλο",
+      "presentation": "Παρουσίαση",
+      "board": "Πίνακας"
     },
     "replyCount": {
       "one": "{count} απάντηση",

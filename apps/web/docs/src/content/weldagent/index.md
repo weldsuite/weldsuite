@@ -20,6 +20,7 @@ WeldAgent is the AI in WeldSuite. Ask it about your tasks, contacts and tickets 
 
 - **Learn the job in a chat**: describe it in your own words and the agent asks what it needs, then writes its own instructions.
 - **Read and change workspace data** you grant it, such as CRM contacts, tickets or tasks.
+- **Show you what they made**: a spreadsheet, presentation or whiteboard opens next to the chat.
 - **Ask before risky changes**: you approve or reject them in the chat.
 - **Run routines** every hour, every day, on weekdays or on your own schedule.
 - **React to events**, such as a new ticket or a won deal.
@@ -79,6 +80,7 @@ The **Sandbox** (a private computer that runs scripts) and **Web** (search and b
 | Guide | What it covers |
 | --- | --- |
 | [Chat with WeldAgent](/weldagent/chat-with-weldagent) | The WeldAgent chat, your chat with an agent, approvals |
+| [See what an agent made](/weldagent/see-what-an-agent-made) | The spreadsheet, presentation or whiteboard next to the chat, undo, sharing, Ready for you |
 | [Create an agent](/weldagent/create-an-agent) | The setup chat, instructions, model, skills and memory |
 | [Connect Claude Code](/weldagent/connect-claude-code) | Use Claude Code on your own computer from WeldChat |
 | [Access and team](/weldagent/access-and-team) | What an agent may touch, its owner, who can use it, sub-agents |

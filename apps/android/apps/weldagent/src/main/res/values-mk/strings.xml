@@ -159,4 +159,28 @@
         <item quantity="one">Прикажи %1$d ред</item>
         <item quantity="other">Прикажи ги сите %1$d реда</item>
     </plurals>
+    <string name="weldagent_work_added">Added %1$s</string>
+    <string name="weldagent_work_ask_about">About %1$s in %2$s: %3$s</string>
+    <string name="weldagent_work_ask_placeholder">Ask about %1$s…</string>
+    <string name="weldagent_work_changed">Changed %1$s</string>
+    <string name="weldagent_work_empty">This spreadsheet is empty.</string>
+    <string name="weldagent_work_kinds_board">Табла за цртање</string>
+    <string name="weldagent_work_kinds_presentation">Презентација</string>
+    <string name="weldagent_work_kinds_sheet">Табела</string>
+    <string name="weldagent_work_missing">%1$s was deleted, or it is not shared with you.</string>
+    <string name="weldagent_work_missing_title">You can’t open this</string>
+    <string name="weldagent_work_more">There is more in this spreadsheet. Open it in the browser to see it all.</string>
+    <string name="weldagent_work_next">Следно</string>
+    <string name="weldagent_work_on_web">Open in the browser</string>
+    <string name="weldagent_work_open_named">Отвори %1$s</string>
+    <string name="weldagent_work_previous">Претходно</string>
+    <plurals name="weldagent_work_rows">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
+    <plurals name="weldagent_work_slides">
+        <item quantity="one">%1$d slide</item>
+        <item quantity="other">%1$d slides</item>
+    </plurals>
+    <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

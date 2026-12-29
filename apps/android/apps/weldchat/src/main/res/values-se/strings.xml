@@ -148,13 +148,16 @@
     <string name="weldchat_channel_unpin_body">Dat váldojuvvo eret buohkaid ektui dán kanálas.</string>
     <string name="weldchat_channel_unpin_title">Váldde čoahkkama dieđus eret?</string>
     <string name="weldchat_channel_visual_kinds_activity">Doaibma</string>
+    <string name="weldchat_channel_visual_kinds_board">Távvál</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagrámma</string>
     <string name="weldchat_channel_visual_kinds_emails">E-poasttat</string>
     <string name="weldchat_channel_visual_kinds_events">Dáhpáhusat</string>
     <string name="weldchat_channel_visual_kinds_invoices">Fakturat</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Vuovdinlinnjá</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Ovdanbuktin</string>
     <string name="weldchat_channel_visual_kinds_progress">Ovdáneapmi</string>
     <string name="weldchat_channel_visual_kinds_records">Dieđut</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Rehketdábela</string>
     <string name="weldchat_channel_visual_kinds_stats">Lohkut</string>
     <string name="weldchat_channel_visual_kinds_table">Dábela</string>
     <string name="weldchat_channel_visual_kinds_tasks">Barggut</string>

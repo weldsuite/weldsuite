@@ -167,7 +167,10 @@
       "invoices": "Reikningar",
       "pipeline": "Söluferli",
       "progress": "Framvinda",
-      "activity": "Virkni"
+      "activity": "Virkni",
+      "sheet": "Töflureiknir",
+      "presentation": "Kynning",
+      "board": "Teikniborð"
     },
     "replyCount": {
       "one": "{count} svar",

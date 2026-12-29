@@ -204,6 +204,36 @@ final class AgentStore {
         return turn
     }
 
+    /// The person saw the work this chat shows, so it leaves "Ready for you" on Home.
+    func markWorkSeen(_ chatID: String) async throws {
+        try await call { client in
+            switch try await client.markWorkSeen(path: .init(conversationId: chatID)) {
+            case .noContent: return
+            case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
+            }
+        }
+    }
+
+    /// Cells of a spreadsheet, `row` (counted from 0) among them.
+    func sheetCells(_ sheetID: String, tab: String?, row: Int?, language: String) async throws -> SheetCells {
+        let locale = Operations.getSheetCells.Input.Query.localePayload(rawValue: language) ?? .en
+        return try await call { client in
+            switch try await client.getSheetCells(path: .init(sheetId: sheetID), query: .init(tab: tab, row: row, locale: locale)) {
+            case let .ok(ok):
+                let cells = try ok.body.json.data
+                return SheetCells(
+                    name: cells.name,
+                    tab: cells.tab,
+                    tabs: cells.tabs,
+                    firstRow: cells.firstRow,
+                    rows: cells.rows.map { row in row.map { SheetCell(text: $0.text, number: $0.number) } },
+                    more: cells.more
+                )
+            case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
+            }
+        }
+    }
+
     /// Names the chat after its first message; the new name, or nil when it kept its own.
     func autoTitle(_ chatID: String, firstMessage: String) async throws -> String? {
         try await call { client in

@@ -130,6 +130,16 @@ class AgentRepository(private val env: AppEnvironment) {
     suspend fun autoTitle(chatId: String, firstMessage: String): String? =
         apiCall { api.autoTitleConversation(chatId, AutoTitleInput(firstMessage)) }.data.name.takeIf { it.isNotBlank() }
 
+    /** The person saw the work this chat shows, so it leaves "Ready for you" on Home. */
+    suspend fun markWorkSeen(chatId: String) = apiCallNoContent { api.markWorkSeen(chatId) }
+
+    /** Cells of a spreadsheet, [row] (counted from 0) among them. */
+    suspend fun sheetCells(sheetId: String, tab: String?, row: Int?, language: String): SheetCells {
+        val locale = DefaultApi.LocaleGetSheetCells.entries.firstOrNull { it.value == language } ?: DefaultApi.LocaleGetSheetCells.EN
+        val cells = apiCall { api.getSheetCells(sheetId, tab, row, locale) }.data
+        return SheetCells(cells.name, cells.tab, cells.tabs, cells.firstRow, cells.rows.map { row -> row.map { SheetCell(it.text, it.number) } }, cells.more)
+    }
+
     // ---------------------------------------------------------------- credits
 
     suspend fun credits(): Credits = credits(apiCall { api.getCreditsBalance() }.data)

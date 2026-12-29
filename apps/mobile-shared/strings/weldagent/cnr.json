@@ -156,6 +156,34 @@
       "id": "ID"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Tabela",
+      "presentation": "Prezentacija",
+      "board": "Bijela tabla"
+    },
+    "rows": {
+      "one": "{count} row",
+      "other": "{count} rows"
+    },
+    "slides": {
+      "one": "{count} slide",
+      "other": "{count} slides"
+    },
+    "openNamed": "Otvori {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Prethodna",
+    "next": "Dalje",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Aktivnost",
     "emptyTitle": "Još ništa",

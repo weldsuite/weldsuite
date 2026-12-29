@@ -98,6 +98,7 @@ where
             post(routes::import).route_layer(gate.require([SHEETS_CREATE])),
         )
         .route("/convert", post(routes::convert).route_layer(read()))
+        .route("/{id}/cells", get(routes::cells).route_layer(read()))
         .route("/{id}/export", get(routes::export).route_layer(read()))
         .route("/{id}", get(routes::detail).route_layer(read()))
         .route("/{id}", patch(routes::update).route_layer(update()))

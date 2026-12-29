@@ -798,7 +798,11 @@ object AgentVisuals {
     val kinds = setOf(
         "chart", "stats", "table", "records", "tasks",
         "events", "tickets", "emails", "invoices", "pipeline", "progress", "activity",
+        "sheet", "presentation", "board",
     )
+
+    /** What to name an attached visual by: work goes by what it is, everything else by its type. */
+    fun kind(type: String?, kind: String?): String? = (if (type == "work") kind else type)?.takeIf { it in kinds }
 
     fun line(visual: AgentVisualRef): UiText {
         val kind = when (visual.kind) {
@@ -813,6 +817,9 @@ object AgentVisuals {
             "pipeline" -> R.string.weldchat_channel_visual_kinds_pipeline
             "progress" -> R.string.weldchat_channel_visual_kinds_progress
             "activity" -> R.string.weldchat_channel_visual_kinds_activity
+            "sheet" -> R.string.weldchat_channel_visual_kinds_sheet
+            "presentation" -> R.string.weldchat_channel_visual_kinds_presentation
+            "board" -> R.string.weldchat_channel_visual_kinds_board
             else -> R.string.weldchat_channel_visual_kinds_records
         }
         return UiText.res(R.string.weldchat_channel_visual_shown, UiText.Res(kind), visual.title)

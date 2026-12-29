@@ -235,7 +235,15 @@ const openWork = async (page) => {
   await page.getByTestId('sheet-grid').waitFor()
 }
 
+const openFullWidth = async (page) => {
+  await openWork(page)
+  await page.getByRole('button', { name: 'Full width' }).click()
+  await page.getByTestId('work-lead').waitFor()
+}
+
 export default [
   moduleShot('weldagent-work-next-to-chat.png', '/agents/agt_1', 'text=Most customers hear back', { mockRoutes, steps: openWork }),
-  moduleShot('weldagent-work-in-weldchat.png', '/weldchat/ch_general', 'text=Two customers wait longer', { mockRoutes: roomRoutes }),
+  moduleShot('weldagent-work-in-weldchat.png', '/weldchat/ch_general', 'text=Two customers wait longer', { mockRoutes: roomRoutes, selector: '[data-video-frame]' }),
+  moduleShot('weldagent-work-full-width.png', '/agents/agt_1', 'text=Most customers hear back', { mockRoutes, steps: openFullWidth }),
+  moduleShot('weldagent-ready-for-you.png', '/', 'text=Ready for you', { mockRoutes: homeRoutes, selector: '[data-testid="home-ready"]' }),
 ]

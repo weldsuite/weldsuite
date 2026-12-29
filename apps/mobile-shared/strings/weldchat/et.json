@@ -167,7 +167,10 @@
       "invoices": "Arved",
       "pipeline": "Müügitorustik",
       "progress": "Edenemine",
-      "activity": "Tegevus"
+      "activity": "Tegevus",
+      "sheet": "Arvutustabel",
+      "presentation": "Esitlus",
+      "board": "Tahvel"
     },
     "replyCount": {
       "one": "{count} vastus",

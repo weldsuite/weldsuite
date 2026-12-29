@@ -152,6 +152,29 @@ describe('server writes', () => {
     expect(state.storage.data.get('lastEditor')).toBe('agent-user');
   });
 
+  it('gives a phone the cells as they read on screen, around the row it asks for', async () => {
+    const room = new TestSheetRoom(state.ctx, env);
+    await room.writeRange(meta(), { values: [['Name', 'Hours'], ['Acme', 6.4]], userId: 'u' });
+    expect(await room.shownCells(meta(), { locale: 'nl' })).toEqual({
+      ok: true,
+      tab: 'Sheet1',
+      tabs: ['Sheet1'],
+      firstRow: 0,
+      rows: [
+        [{ text: 'Name', number: false }, { text: 'Hours', number: false }],
+        [{ text: 'Acme', number: false }, { text: '6,4', number: true }],
+      ],
+      more: false,
+    });
+    expect(await room.shownCells(meta(), { tab: 'Nope' })).toEqual({ ok: false, error: 'There is no tab "Nope"' });
+
+    await room.writeRange(meta(), { range: 'A500', values: [['Last']], userId: 'u' });
+    expect(await room.shownCells(meta(), {})).toMatchObject({ firstRow: 0, more: true });
+    const far = await room.shownCells(meta(), { row: 499 });
+    expect(far).toMatchObject({ firstRow: 479, more: false });
+    expect(far.ok && far.rows.at(-1)?.[0]).toEqual({ text: 'Last', number: false });
+  });
+
   it('writes a connected table where it goes, and lets go of its block', async () => {
     const room = new TestSheetRoom(state.ctx, env);
     expect(await room.writeDataTable(meta(), { id: 'ds1', at: { sheetId: TAB, row: 2, col: 0 }, header: ['Name'], rows: [['Acme'], ['Bolt']] }, 'alice')).toEqual({ ok: true, revision: 1 });

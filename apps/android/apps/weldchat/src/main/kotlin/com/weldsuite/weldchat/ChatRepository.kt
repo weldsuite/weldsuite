@@ -364,7 +364,7 @@ internal fun Message.toChatMessage(): ChatMessage {
         )
     }
     val visuals = metadata?.visuals.orEmpty().mapNotNull { visual ->
-        visual.type?.takeIf { it in AgentVisuals.kinds }?.let { AgentVisualRef(it, visual.title.orEmpty()) }
+        AgentVisuals.kind(visual.type, visual.kind)?.let { AgentVisualRef(it, visual.title.orEmpty()) }
     }
     return ChatMessage(
         id = id,

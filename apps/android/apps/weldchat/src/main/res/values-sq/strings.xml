@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Do të çfiksohet për të gjithë në këtë kanal.</string>
     <string name="weldchat_channel_unpin_title">Të çfiksohet mesazhi?</string>
     <string name="weldchat_channel_visual_kinds_activity">Veprimtaria</string>
+    <string name="weldchat_channel_visual_kinds_board">Tabelë e bardhë</string>
     <string name="weldchat_channel_visual_kinds_chart">Grafik</string>
     <string name="weldchat_channel_visual_kinds_emails">Emailet</string>
     <string name="weldchat_channel_visual_kinds_events">Ngjarje</string>
     <string name="weldchat_channel_visual_kinds_invoices">Faturat</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Tubacioni</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Prezantim</string>
     <string name="weldchat_channel_visual_kinds_progress">Përparimi</string>
     <string name="weldchat_channel_visual_kinds_records">Regjistrime</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Fletë llogaritjeje</string>
     <string name="weldchat_channel_visual_kinds_stats">Shifra</string>
     <string name="weldchat_channel_visual_kinds_table">Tabelë</string>
     <string name="weldchat_channel_visual_kinds_tasks">Detyrat</string>

@@ -171,7 +171,10 @@
       "invoices": "Faturas",
       "pipeline": "Funil",
       "progress": "Progresso",
-      "activity": "Atividade"
+      "activity": "Atividade",
+      "sheet": "Planilha",
+      "presentation": "Apresentação",
+      "board": "Quadro branco"
     },
     "replyCount": {
       "one": "{count} resposta",

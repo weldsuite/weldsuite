@@ -198,6 +198,7 @@ object AgentLogic {
             "task" -> "/weldflow/task/$encoded"
             "domain" -> "/weldhost/domains/$encoded"
             "sheet" -> "/weldsheets/$encoded"
+            "presentation" -> "/weldslides/$encoded"
             "board" -> "/weldboard/$encoded"
             else -> null
         }

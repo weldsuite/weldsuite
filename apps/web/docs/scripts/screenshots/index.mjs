@@ -8,6 +8,7 @@ import gettingStarted from './getting-started.mjs'
 import settings from './settings.mjs'
 import weldads from './weldads.mjs'
 import weldagent from './weldagent.mjs'
+import weldagentWork from './weldagent-work.mjs'
 import weldapps from './weldapps.mjs'
 import weldboard from './weldboard.mjs'
 import weldbooks from './weldbooks.mjs'
@@ -44,6 +45,7 @@ export const moduleShots = [
   ...settings,
   ...weldads,
   ...weldagent,
+  ...weldagentWork,
   ...weldapps,
   ...weldboard,
   ...weldbooks,

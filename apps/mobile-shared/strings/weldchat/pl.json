@@ -175,7 +175,10 @@
       "invoices": "Faktury",
       "pipeline": "Lejek",
       "progress": "Postęp",
-      "activity": "Aktywność"
+      "activity": "Aktywność",
+      "sheet": "Arkusz kalkulacyjny",
+      "presentation": "Prezentacja",
+      "board": "Tablica"
     },
     "replyCount": {
       "one": "{count} odpowiedź",

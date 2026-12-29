@@ -25,6 +25,8 @@ final class ChatModel {
     var draft = ""
 
     @ObservationIgnored private let store: AgentStore
+    /// The replies whose work the server knows was seen.
+    @ObservationIgnored private var seenWork = 0
 
     init(store: AgentStore, chatID: String) {
         self.store = store
@@ -92,6 +94,18 @@ final class ChatModel {
         }
     }
 
+    /// Cells of a spreadsheet the agent shows.
+    func cells(_ sheetID: String, tab: String?, row: Int?) async throws -> SheetCells {
+        try await store.sheetCells(sheetID, tab: tab, row: row, language: Locale.current.language.languageCode?.identifier ?? "en")
+    }
+
+    /// Work on screen is no news on Home any more. A failure is tried again with the next reply.
+    func sawWork() async {
+        let shown = (messages ?? []).filter { !$0.isUser }
+        guard shown.count > seenWork, Work.shown(shown.dropFirst(seenWork)) else { return }
+        if (try? await store.markWorkSeen(chatID)) != nil { seenWork = shown.count }
+    }
+
     private func awaitReply(_ userMessageID: String) async {
         let deadline = Date().addingTimeInterval(AgentLogic.pollTimeout)
         while Date() < deadline {
@@ -110,7 +124,9 @@ struct ChatView: View {
     @Environment(AgentNavigator.self) private var navigator
     @Environment(Toaster.self) private var toaster
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @State private var appearedBefore = false
+    @State private var opened: OpenedWork?
 
     init(env: AppEnvironment, store: AgentStore, id: String) {
         self.env = env
@@ -150,6 +166,19 @@ struct ChatView: View {
                 await credits
             }
         }
+        .task(id: model.messages?.count) { await model.sawWork() }
+        .fullScreenCover(item: $opened) { work in
+            WorkSheetView(
+                opened: work,
+                serverOrigin: env.serverURL.absoluteString,
+                load: { tab, row in try await model.cells(work.work.id, tab: tab, row: row) },
+                onSay: held ? nil : { text in
+                    opened = nil
+                    say(text)
+                },
+                onClose: { opened = nil }
+            )
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.reload() } }
         }
@@ -160,8 +189,22 @@ struct ChatView: View {
         .accessibilityIdentifier("chat")
     }
 
+    private func say(_ text: String) {
+        model.send(text, onError: { toaster.show($0) })
+    }
+
+    /// A spreadsheet opens in the app; a presentation and a whiteboard have no screen here.
+    private func open(_ work: WorkSpec, at place: CellPlace?) {
+        if work.kind == "sheet" {
+            opened = OpenedWork(work: work, place: place)
+        } else if let page = work.webPage(serverOrigin: env.serverURL.absoluteString) {
+            openURL(page)
+        }
+    }
+
     private func thread(_ messages: [ChatMessage]) -> some View {
-        ScrollViewReader { proxy in
+        let sheets = Work.sheets(messages)
+        return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Tokens.Spacing.s) {
                     if messages.isEmpty, !model.sending {
@@ -179,6 +222,9 @@ struct ChatView: View {
                             serverOrigin: env.serverURL.absoluteString,
                             answerable: index == messages.count - 1 && !model.sending && !model.outOfCredits,
                             ask: held ? nil : { prompt in model.draft = prompt },
+                            say: held || index != messages.count - 1 ? nil : { say($0) },
+                            sheet: sheets[message.id],
+                            openWork: { open($0, at: $1) },
                             onAnswer: { answer in model.send(answer, onError: { toaster.show($0) }) }
                         )
                         .id(message.id)
@@ -262,6 +308,10 @@ private struct MessageView: View {
     let serverOrigin: String
     let answerable: Bool
     let ask: ((String) -> Void)?
+    let say: ((String) -> Void)?
+    /// The spreadsheet the links in its text point into.
+    let sheet: WorkSpec?
+    let openWork: (WorkSpec, CellPlace?) -> Void
     let onAnswer: (String) -> Void
 
     var body: some View {
@@ -270,10 +320,16 @@ private struct MessageView: View {
                 Bubble(text: message.content, mine: true)
             } else {
                 let reply = Visuals.splitReplyParts(message.content)
-                ForEach(Array(reply.parts.enumerated()), id: \.offset) { _, part in
+                ForEach(Array(Work.once(reply.parts).enumerated()), id: \.offset) { _, part in
                     switch part {
-                    case let .text(text): Bubble(text: text, mine: false)
+                    case let .text(text): Bubble(text: text, mine: false, openCells: sheet.map { sheet in { openWork(sheet, $0) } })
                     case let .visual(visual): ChatVisualCard(visual: visual, serverOrigin: serverOrigin, onAsk: ask)
+                    case let .work(work): WorkCard(work: work, onOpen: { openWork(work, nil) }, onSay: say)
+                    case let .change(change):
+                        WorkChangeLine(change: change) {
+                            let shown = sheet.flatMap { $0.id == change.id ? $0 : nil }
+                            openWork(shown ?? WorkSpec(kind: "sheet", id: change.id, title: change.title), change.place)
+                        }
                     case .pendingVisual: EmptyView()
                     }
                 }
@@ -298,11 +354,37 @@ private struct Bubble: View {
     let text: String
     let mine: Bool
     var muted = false
+    var openCells: ((CellPlace) -> Void)?
+
+    /// The text with its links to cells: they open the spreadsheet there, or are plain words without one.
+    private var written: AttributedString {
+        if mine { return AttributedString(text) }
+        return Work.pieces(text).enumerated().reduce(into: AttributedString()) { written, piece in
+            var part = AttributedString(piece.element.text)
+            if piece.element.place != nil, openCells != nil {
+                part.link = URL(string: "\(Self.cells):\(piece.offset)")
+                part.foregroundColor = Tokens.Palette.agentInk
+                part.underlineStyle = .single
+            }
+            written += part
+        }
+    }
+
+    private static let cells = "weldagent-cells"
+
+    /// Opens the cells a tapped link stands for; any other link goes where links go.
+    private func follow(_ url: URL) -> OpenURLAction.Result {
+        guard url.scheme == Self.cells, let index = Int(url.absoluteString.dropFirst(Self.cells.count + 1)) else { return .systemAction }
+        let pieces = Work.pieces(text)
+        if pieces.indices.contains(index), let place = pieces[index].place { openCells?(place) }
+        return .handled
+    }
 
     var body: some View {
         HStack {
             if mine { Spacer(minLength: 40) }
-            Text(text)
+            Text(written)
+                .environment(\.openURL, OpenURLAction { follow($0) })
                 .font(.inter(.body))
                 .foregroundStyle(mine ? Tokens.Palette.primaryForeground : muted ? Tokens.Palette.mutedForeground : Tokens.Palette.foreground)
                 .textSelection(.enabled)
