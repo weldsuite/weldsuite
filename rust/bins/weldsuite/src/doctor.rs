@@ -580,8 +580,11 @@ async fn model_checks(ai: &Ai) -> Vec<Check> {
         }
         let name = format!("ai model {model}");
         seen.push(model);
-        let request =
-            ChatRequest::system_user("Answer with one word.", "Are you there?").max_tokens(1);
+        // One token, so quick: no room to think either.
+        let request = ChatRequest {
+            quick: true,
+            ..ChatRequest::system_user("Answer with one word.", "Are you there?").max_tokens(1)
+        };
         let started = Instant::now();
         match tokio::time::timeout(MODEL_TIMEOUT, ai.chat(&call, request)).await {
             Ok(Ok(answer)) => out.push(Check::new(
