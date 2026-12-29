@@ -78,7 +78,7 @@ impl StorageCommand {
             Some(other) => return Err(format!("unknown storage action {other}")),
             None => {
                 return Err(
-                    "storage needs an action: databases, trash, raw-mail or deleted-workspaces"
+                    "storage needs an action: databases, used, trash, raw-mail or deleted-workspaces"
                         .to_owned(),
                 );
             }
@@ -133,7 +133,7 @@ fn configuration() -> StaffResult<Config> {
 
 /// The live workspaces to look at: the one named, or every one with a
 /// database.
-async fn targets(master: &PgPool, workspace: Option<&str>) -> StaffResult<Vec<String>> {
+pub(crate) async fn targets(master: &PgPool, workspace: Option<&str>) -> StaffResult<Vec<String>> {
     if let Some(workspace) = workspace {
         let found = find_workspace(master, workspace).await?;
         if found.deleted {

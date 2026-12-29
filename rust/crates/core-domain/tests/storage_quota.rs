@@ -18,7 +18,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use weldsuite_core_domain::storage_quota::{
-    NewUpload, StorageContext, StorageFull, release, reserve, settle, storage_limit, storage_usage,
+    NewUpload, StorageContext, StorageFull, planned_storage_limit, release, reserve, settle,
+    storage_limit, storage_usage,
 };
 use weldsuite_db::{PgPool, master_pool};
 use weldsuite_ports::{DynCache, MemoryCache};
@@ -255,6 +256,27 @@ async fn the_plan_row_decides_the_limit() {
         assert_eq!(limit().await, None);
         assert_eq!(ws.upload("b", 9_000 * GB).await, Ok(None));
     }
+}
+
+#[tokio::test]
+async fn a_planned_limit_counts_as_if_the_row_stated_it() {
+    let Some(ws) = workspace("planned", "sq-planned", 9, 3, "{}").await else {
+        return;
+    };
+    let limit = async |slug: &str| {
+        let planned = [(slug.to_owned(), 250)].into();
+        planned_storage_limit(&ws.master, &ws.id, &planned)
+            .await
+            .expect("limit")
+    };
+    let plan = Some("sq-planned".to_owned());
+    assert_eq!(limit("sq-planned").await, (plan.clone(), Some(750 * GB)));
+    // Another plan's number says nothing about this workspace.
+    assert_eq!(limit("sq-other").await, (plan, None));
+    assert_eq!(
+        storage_limit(&ws.master, &ws.id).await.expect("limit"),
+        None
+    );
 }
 
 #[tokio::test]

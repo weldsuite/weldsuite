@@ -18,8 +18,8 @@
 --
 -- BOTH WORK AT ONCE, there is no counting-only mode: a workspace over its
 -- limit can't add files (402 `STORAGE_FULL`; nothing is deleted), and the
--- extras are on sale. Look first at who is over: Settings > Billing shows a
--- workspace's own use.
+-- extras are on sale. Look first at who would be over (README.md):
+--   weldsuite admin storage used --gb-per-seat starter=250,business=1024,business-plus=1024
 --
 -- EU (from a machine that reaches the cluster):
 --   POD=$(kubectl -n postgres get pod -l cnpg.io/cluster=master,cnpg.io/instanceRole=primary -o name)
