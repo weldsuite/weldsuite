@@ -150,8 +150,11 @@ export const emails: Strings<typeof en> = {
       videos: 'Vídeos',
       other: 'Otros archivos',
     },
+    moreSpace: '¿Necesitas más? Añade almacenamiento extra o elige un plan mayor en Configuración → Facturación.',
     button: 'Abrir WeldDrive',
+    billingButton: 'Abrir Facturación',
     footer: 'Recibes este correo porque eres miembro de {workspace}.',
+    footerAdmin: 'Recibes este correo porque eres propietario o administrador de {workspace}.',
   },
   workspaceExport: {
     readySubject: 'Tu exportación de {workspace} está lista',

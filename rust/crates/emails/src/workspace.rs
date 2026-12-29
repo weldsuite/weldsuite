@@ -170,12 +170,14 @@ impl StorageKind {
     }
 }
 
-/// `WorkspaceStorageEmailProps`: the storage of a private person's workspace
-/// is at 80%, or almost full.
+/// `WorkspaceStorageEmailProps`: a workspace's storage is at 80%, or almost
+/// full.
 #[derive(Debug, Clone, Default)]
 pub struct WorkspaceStorage {
     pub workspace_name: String,
     pub almost_full: bool,
+    /// On a plan for work: to an owner or admin, who can buy storage.
+    pub work: bool,
     /// Sizes as the recipient reads them (`4.1 GB`).
     pub used: String,
     pub limit: String,
@@ -202,6 +204,9 @@ pub fn storage(
     let mut flags = Vec::new();
     if props.almost_full {
         flags.push("almost_full");
+    }
+    if props.work {
+        flags.push("work");
     }
     if !props.kinds.is_empty() {
         flags.push("rows");

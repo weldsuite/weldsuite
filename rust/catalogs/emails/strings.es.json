@@ -1041,6 +1041,7 @@
       "heading": "Tu almacenamiento está casi lleno",
       "subject": "Tu almacenamiento está casi lleno: {used} de {limit} en uso"
     },
+    "billingButton": "Abrir Facturación",
     "button": "Abrir WeldDrive",
     "filling": {
       "body": "{workspace} usa {used} de sus {limit} de almacenamiento. No cambia nada hasta que esté lleno.",
@@ -1048,6 +1049,7 @@
       "subject": "Tu almacenamiento se está llenando: {used} de {limit} en uso"
     },
     "footer": "Recibes este correo porque eres miembro de {workspace}.",
+    "footerAdmin": "Recibes este correo porque eres propietario o administrador de {workspace}.",
     "kicker": "Almacenamiento",
     "kinds": {
       "mail": "Correo y adjuntos",
@@ -1057,6 +1059,7 @@
     },
     "mail": "El correo nuevo sigue llegando aunque el almacenamiento esté lleno. Solo si sigue lleno durante 30 días, o supera el límite en un 10 %, se rechaza el correo nuevo durante un tiempo. Los servidores de los remitentes lo siguen intentando y el correo vuelve a llegar en cuanto haya espacio.",
     "makeSpace": "Para liberar espacio, elimina el correo o los archivos que ya no necesites y vacía también la papelera.",
+    "moreSpace": "¿Necesitas más? Añade almacenamiento extra o elige un plan mayor en Configuración → Facturación.",
     "preview": "{used} de {limit} en uso."
   },
   "workspaceUnused": {

@@ -155,8 +155,11 @@ export const emails = {
       videos: 'Videos',
       other: 'Other files',
     },
+    moreSpace: 'Need more? Get extra storage or a larger plan under Settings → Billing.',
     button: 'Open WeldDrive',
+    billingButton: 'Open Billing',
     footer: 'You get this email because you are a member of {workspace}.',
+    footerAdmin: 'You get this email because you are an owner or admin of {workspace}.',
   },
   workspaceExport: {
     readySubject: 'Your export of {workspace} is ready',

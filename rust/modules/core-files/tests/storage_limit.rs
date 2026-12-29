@@ -66,7 +66,9 @@ async fn databases() -> Option<(PgPool, PgPool)> {
           create schema storage_limit_routes;
           do $$ declare t text; begin
             foreach t in array array['files', 'project_files', 'mail_messages', 'mail_attachments',
-                                     'chat_messages', 'pending_uploads', 'workspace_members'] loop
+                                     'chat_messages', 'helpdesk_conversation_messages', 'voip_calls',
+                    'documents', 'hr_declarations', 'social_media', 'sign_documents',
+                    'form_response_files', 'storefront_deployments', 'pending_uploads', 'workspace_members'] loop
               execute format('create table storage_limit_routes.%I (like public.%I including all)', t, t);
             end loop;
           end $$;

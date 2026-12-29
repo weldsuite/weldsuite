@@ -1041,6 +1041,7 @@
       "heading": "Je opslag is bijna vol",
       "subject": "Je opslag is bijna vol: {used} van {limit} gebruikt"
     },
+    "billingButton": "Facturering openen",
     "button": "WeldDrive openen",
     "filling": {
       "body": "{workspace} gebruikt {used} van de {limit} opslag. Er verandert niets tot de opslag vol is.",
@@ -1048,6 +1049,7 @@
       "subject": "Je opslag raakt vol: {used} van {limit} gebruikt"
     },
     "footer": "Je krijgt deze e-mail omdat je lid bent van {workspace}.",
+    "footerAdmin": "Je krijgt deze e-mail omdat je eigenaar of beheerder bent van {workspace}.",
     "kicker": "Opslag",
     "kinds": {
       "mail": "Mail en bijlagen",
@@ -1057,6 +1059,7 @@
     },
     "mail": "Nieuwe mail blijft binnenkomen als je opslag vol is. Pas als die 30 dagen vol blijft, of 10% over de grens gaat, wordt nieuwe mail tijdelijk geweigerd. De mailserver van de afzender blijft het dan proberen, en zodra er ruimte is komt mail weer binnen.",
     "makeSpace": "Maak ruimte door mail of bestanden te verwijderen die je niet meer nodig hebt, en leeg ook de prullenbak.",
+    "moreSpace": "Meer nodig? Neem extra opslag of een groter abonnement via Instellingen → Facturering.",
     "preview": "{used} van {limit} gebruikt."
   },
   "workspaceUnused": {
