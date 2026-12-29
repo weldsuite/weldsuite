@@ -160108,7 +160108,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hacer otra foto"
+            "value": "Take another photo"
           }
         },
         "et": {
@@ -160126,7 +160126,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prendre une autre photo"
+            "value": "Take another photo"
           }
         },
         "ga": {
@@ -160314,25 +160314,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Яшчэ %lld такі плацёж атрымае той жа адказ."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Яшчэ %lld такія плацяжы атрымаюць той жа адказ."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Яшчэ %lld такіх плацяжоў атрымаюць той жа адказ."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Яшчэ %lld такога плацяжу атрымаюць той жа адказ."
                 }
               }
             }
@@ -160362,19 +160362,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Još %lld ovakvo plaćanje dobija isti odgovor."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Još %lld ovakva plaćanja dobijaju isti odgovor."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Još %lld ovakvih plaćanja dobija isti odgovor."
                 }
               }
             }
@@ -160410,25 +160410,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Stejnou odpověď dostane ještě %lld taková platba."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Stejnou odpověď dostanou ještě %lld takové platby."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Stejnou odpověď dostane ještě %lld takových plateb."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Stejnou odpověď dostane ještě %lld takových plateb."
                 }
               }
             }
@@ -160494,19 +160494,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld pago más como este recibe la misma respuesta."
+                  "value": "%lld more payment like this gets the same answer."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld pagos más como este reciben la misma respuesta."
+                  "value": "%lld more payments like this get the same answer."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld pagos más como este reciben la misma respuesta."
+                  "value": "%lld more payments like this get the same answer."
                 }
               }
             }
@@ -160554,19 +160554,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld autre paiement de ce type reçoit la même réponse."
+                  "value": "%lld more payment like this gets the same answer."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld autres paiements de ce type reçoivent la même réponse."
+                  "value": "%lld more payments like this get the same answer."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld autres paiements de ce type reçoivent la même réponse."
+                  "value": "%lld more payments like this get the same answer."
                 }
               }
             }
@@ -160578,31 +160578,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Gheobhaidh %lld íocaíocht eile mar seo an freagra céanna."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Gheobhaidh %lld íocaíocht eile mar seo an freagra céanna."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Gheobhaidh %lld íocaíocht eile mar seo an freagra céanna."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Gheobhaidh %lld n-íocaíocht eile mar seo an freagra céanna."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Gheobhaidh %lld íocaíocht eile mar seo an freagra céanna."
                 }
               }
             }
@@ -160614,19 +160614,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Još %lld ovakvo plaćanje dobiva isti odgovor."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Još %lld ovakva plaćanja dobivaju isti odgovor."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Još %lld ovakvih plaćanja dobiva isti odgovor."
                 }
               }
             }
@@ -160734,25 +160734,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Dar %lld toks mokėjimas gaus tą patį atsakymą."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Dar %lld tokie mokėjimai gaus tą patį atsakymą."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Dar %lld tokių mokėjimų gaus tą patį atsakymą."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Dar %lld tokių mokėjimų gaus tą patį atsakymą."
                 }
               }
             }
@@ -160764,19 +160764,19 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Vēl %lld šādu maksājumu saņems to pašu atbildi."
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Vēl %lld šāds maksājums saņems to pašu atbildi."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Vēl %lld šādi maksājumi saņems to pašu atbildi."
                 }
               }
             }
@@ -160806,31 +160806,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Ħlas %lld ieħor bħal dan jieħu l-istess risposta."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "%lld ħlasijiet oħra bħal dan jieħdu l-istess risposta."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "%lld ħlasijiet oħra bħal dan jieħdu l-istess risposta."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "%lld-il ħlas ieħor bħal dan jieħdu l-istess risposta."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "%lld ħlas ieħor bħal dan jieħdu l-istess risposta."
                 }
               }
             }
@@ -160878,25 +160878,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Jeszcze %lld taka płatność dostanie tę samą odpowiedź."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Jeszcze %lld takie płatności dostaną tę samą odpowiedź."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Jeszcze %lld takich płatności dostanie tę samą odpowiedź."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Jeszcze %lld takiej płatności dostanie tę samą odpowiedź."
                 }
               }
             }
@@ -160950,19 +160950,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Încă %lld plată de acest fel primește același răspuns."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Încă %lld plăți de acest fel primesc același răspuns."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Încă %lld de plăți de acest fel primesc același răspuns."
                 }
               }
             }
@@ -160974,25 +160974,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Ещё %lld такой платёж получит тот же ответ."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Ещё %lld таких платежа получат тот же ответ."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Ещё %lld таких платежей получат тот же ответ."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Ещё %lld таких платежа получат тот же ответ."
                 }
               }
             }
@@ -161004,19 +161004,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "%lld nubbi dakkár máksin oažžu seamma vástádusa."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "%lld eará dakkár máksima ožžot seamma vástádusa."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "%lld eará dakkár máksima ožžot seamma vástádusa."
                 }
               }
             }
@@ -161028,25 +161028,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Rovnakú odpoveď dostane ešte %lld takáto platba."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Rovnakú odpoveď dostanú ešte %lld takéto platby."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Rovnakú odpoveď dostane ešte %lld takýchto platieb."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Rovnakú odpoveď dostane ešte %lld takýchto platieb."
                 }
               }
             }
@@ -161058,25 +161058,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Enak odgovor dobi še %lld takšno plačilo."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Enak odgovor dobita še %lld takšni plačili."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Enak odgovor dobijo še %lld takšna plačila."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Enak odgovor dobi še %lld takšnih plačil."
                 }
               }
             }
@@ -161106,19 +161106,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Још %lld овакво плаћање добија исти одговор."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Још %lld оваква плаћања добијају исти одговор."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Још %lld оваквих плаћања добија исти одговор."
                 }
               }
             }
@@ -161166,25 +161166,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payment like this gets the same answer."
+                  "value": "Ще %lld такий платіж отримає ту саму відповідь."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Ще %lld такі платежі отримають ту саму відповідь."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Ще %lld таких платежів отримають ту саму відповідь."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld more payments like this get the same answer."
+                  "value": "Ще %lld такого платежу отримають ту саму відповідь."
                 }
               }
             }
@@ -161204,67 +161204,67 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Назад"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Назад"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Nazad"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Enrere"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Zpět"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Tilbage"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Zurück"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Πίσω"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volver"
+            "value": "Atrás"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Tagasi"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Takaisin"
           }
         },
         "fr": {
@@ -161276,67 +161276,67 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Ar ais"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Natrag"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Vissza"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Til baka"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Indietro"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Retro"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Zréck"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Atgal"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Atpakaļ"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Назад"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Lura"
           }
         },
         "nl": {
@@ -161348,85 +161348,85 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Tilbake"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Wstecz"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Voltar"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Enavos"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Înapoi"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Назад"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Ruovttoluotta"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Späť"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Nazaj"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Prapa"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Назад"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Tillbaka"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Geri"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back"
+            "value": "Назад"
           }
         }
       }
@@ -161491,7 +161491,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo registrar."
+            "value": "This could not be booked."
           }
         },
         "et": {
@@ -161509,7 +161509,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela n’a pas pu être enregistré."
+            "value": "This could not be booked."
           }
         },
         "ga": {
@@ -161730,7 +161730,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contabilizado en %@."
+            "value": "Booked to %@."
           }
         },
         "et": {
@@ -161748,7 +161748,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comptabilisé en %@."
+            "value": "Booked to %@."
           }
         },
         "ga": {
@@ -161969,7 +161969,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vinculado. Ese ya está resuelto."
+            "value": "Linked. That one is settled."
           }
         },
         "et": {
@@ -161987,7 +161987,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associé. C’est réglé."
+            "value": "Linked. That one is settled."
           }
         },
         "ga": {
@@ -162208,7 +162208,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contabilizado como personal."
+            "value": "Booked as private."
           }
         },
         "et": {
@@ -162226,7 +162226,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comptabilisé comme personnel."
+            "value": "Booked as private."
           }
         },
         "ga": {
@@ -162447,7 +162447,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contabilizado como traspaso entre tus cuentas."
+            "value": "Booked as a move between your accounts."
           }
         },
         "et": {
@@ -162465,7 +162465,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comptabilisé comme virement entre vos comptes."
+            "value": "Booked as a move between your accounts."
           }
         },
         "ga": {
@@ -162686,7 +162686,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elegir una foto"
+            "value": "Choose a photo"
           }
         },
         "et": {
@@ -162704,7 +162704,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisir une photo"
+            "value": "Choose a photo"
           }
         },
         "ga": {
@@ -162925,7 +162925,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sí, hazlo"
+            "value": "Yes, do that"
           }
         },
         "et": {
@@ -162943,7 +162943,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oui, faites-le"
+            "value": "Yes, do that"
           }
         },
         "ga": {
@@ -163164,7 +163164,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo lo del banco está en su sitio. Las nuevas preguntas aparecerán aquí cuando lleguen pagos."
+            "value": "Everything on the bank has a place. New questions show here as payments come in."
           }
         },
         "et": {
@@ -163182,7 +163182,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout ce qui est en banque a sa place. Les nouvelles questions apparaîtront ici avec les paiements."
+            "value": "Everything on the bank has a place. New questions show here as payments come in."
           }
         },
         "ga": {
@@ -163370,25 +163370,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld пытанне чакае адказу калегі."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld пытанні чакаюць адказу калег."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld пытанняў чакаюць адказу калег."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld пытання чакаюць адказу калег."
                 }
               }
             }
@@ -163418,19 +163418,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld pitanje čeka kolegu."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld pitanja čekaju kolege."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld pitanja čeka kolege."
                 }
               }
             }
@@ -163466,25 +163466,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld otázka čeká na kolegu."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld otázky čekají na kolegy."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld otázek čeká na kolegy."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld otázek čeká na kolegy."
                 }
               }
             }
@@ -163550,19 +163550,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld pregunta espera a un compañero."
+                  "value": "%lld question is waiting for a colleague."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld preguntas esperan a tus compañeros."
+                  "value": "%lld questions are waiting for colleagues."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld preguntas esperan a tus compañeros."
+                  "value": "%lld questions are waiting for colleagues."
                 }
               }
             }
@@ -163610,19 +163610,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question attend un collègue."
+                  "value": "%lld question is waiting for a colleague."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions attendent des collègues."
+                  "value": "%lld questions are waiting for colleagues."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions attendent des collègues."
+                  "value": "%lld questions are waiting for colleagues."
                 }
               }
             }
@@ -163634,31 +163634,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "Tá %lld cheist ag fanacht le comhghleacaí."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "Tá %lld cheist ag fanacht le comhghleacaithe."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "Tá %lld cheist ag fanacht le comhghleacaithe."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "Tá %lld gceist ag fanacht le comhghleacaithe."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "Tá %lld ceist ag fanacht le comhghleacaithe."
                 }
               }
             }
@@ -163670,19 +163670,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld pitanje čeka kolegu."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld pitanja čekaju kolege."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld pitanja čeka kolege."
                 }
               }
             }
@@ -163790,25 +163790,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld klausimas laukia kolegos."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld klausimai laukia kolegų."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld klausimų laukia kolegų."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld klausimų laukia kolegų."
                 }
               }
             }
@@ -163820,19 +163820,19 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld jautājumu gaida kolēģus."
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld jautājums gaida kolēģi."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld jautājumi gaida kolēģus."
                 }
               }
             }
@@ -163862,31 +163862,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "Mistoqsija %lld qed tistenna kollega."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld mistoqsijiet qed jistennew lill-kollegi."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld mistoqsijiet qed jistennew lill-kollegi."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld-il mistoqsija qed jistennew lill-kollegi."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld mistoqsija qed jistennew lill-kollegi."
                 }
               }
             }
@@ -163934,25 +163934,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld pytanie czeka na odpowiedź współpracownika."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld pytania czekają na odpowiedź współpracowników."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld pytań czeka na odpowiedź współpracowników."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld pytania czeka na odpowiedź współpracowników."
                 }
               }
             }
@@ -164006,19 +164006,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld întrebare așteaptă un coleg."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld întrebări așteaptă colegi."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld de întrebări așteaptă colegi."
                 }
               }
             }
@@ -164030,25 +164030,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld вопрос ждёт ответа коллеги."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld вопроса ждут ответа коллег."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld вопросов ждут ответа коллег."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld вопроса ждут ответа коллег."
                 }
               }
             }
@@ -164060,19 +164060,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld gažaldat vuordá bargoskihpára."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld gažaldaga vurdet bargoskihpáriid."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld gažaldaga vurdet bargoskihpáriid."
                 }
               }
             }
@@ -164084,25 +164084,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld otázka čaká na kolegu."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld otázky čakajú na kolegov."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld otázok čaká na kolegov."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld otázok čaká na kolegov."
                 }
               }
             }
@@ -164114,25 +164114,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld vprašanje čaka na sodelavca."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld vprašanji čakata na sodelavce."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld vprašanja čakajo na sodelavce."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld vprašanj čaka na sodelavce."
                 }
               }
             }
@@ -164162,19 +164162,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld питање чека колегу."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld питања чекају колеге."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld питања чека колеге."
                 }
               }
             }
@@ -164222,25 +164222,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question is waiting for a colleague."
+                  "value": "%lld запитання чекає на колегу."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld запитання чекають на колег."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld запитань чекають на колег."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions are waiting for colleagues."
+                  "value": "%lld запитання чекають на колег."
                 }
               }
             }
@@ -164308,7 +164308,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No quedan preguntas"
+            "value": "No questions left"
           }
         },
         "et": {
@@ -164326,7 +164326,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus aucune question"
+            "value": "No questions left"
           }
         },
         "ga": {
@@ -164499,139 +164499,139 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Добрая"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Добра"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Dobra"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Bona"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Dobrý"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "God"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Gut"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Καλή"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bien"
+            "value": "Good"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Hea"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Hyvä"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bien"
+            "value": "Good"
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Maith"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Dobra"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Jó"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Góð"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Buona"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Bona"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Gutt"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Geras"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Laba"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Добра"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Tajjeb"
           }
         },
         "nl": {
@@ -164643,85 +164643,85 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "God"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Dobre"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Boa"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Bun"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Bună"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Хорошая"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Buorre"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Dobré"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Dobra"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "E mirë"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Добра"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Bra"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "İyi"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Good"
+            "value": "Добрий"
           }
         }
       }
@@ -164786,7 +164786,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hay un recibo adjunto."
+            "value": "A receipt is attached."
           }
         },
         "et": {
@@ -164804,7 +164804,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un reçu est joint."
+            "value": "A receipt is attached."
           }
         },
         "ga": {
@@ -165025,7 +165025,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Creo que es: %@."
+            "value": "My guess: %@."
           }
         },
         "et": {
@@ -165043,7 +165043,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je pense que c’est : %@."
+            "value": "My guess: %@."
           }
         },
         "ga": {
@@ -165216,139 +165216,139 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Не ўдалося загрузіць пытанні."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Въпросите не можаха да бъдат заредени."
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Pitanja nije moguće učitati."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "No s'han pogut carregar les preguntes."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Dotazy nebylo možné načíst."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Spørgsmålene kunne ikke indlæses."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Die Fragen konnten nicht geladen werden."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Δεν ήταν δυνατή η φόρτωση των ερωτήσεων."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar las preguntas."
+            "value": "The questions could not be loaded."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Küsimusi ei õnnestunud laadida."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Kysymyksiä ei voitu ladata."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger les questions."
+            "value": "The questions could not be loaded."
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Níorbh fhéidir na ceisteanna a luchtú."
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Pitanja nije bilo moguće učitati."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "A kérdéseket nem sikerült betölteni."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Ekki tókst að hlaða spurningunum."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Impossibile caricare le domande."
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Quaestiones onerari non potuerunt."
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "D'Froe konnten net geluede ginn."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Nepavyko įkelti klausimų."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Jautājumus nevarēja ielādēt."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Прашањата не можеа да се вчитаат."
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Il-mistoqsijiet ma setgħux jitgħabbew."
           }
         },
         "nl": {
@@ -165360,85 +165360,85 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Spørsmålene kunne ikke lastes."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Nie udało się wczytać pytań."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Não foi possível carregar as perguntas."
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Las dumondas n'han betg pudì vegnir chargiadas."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Întrebările nu au putut fi încărcate."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Не удалось загрузить вопросы."
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Gažaldagat eai sáhttán viežžojuvvot."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Otázky sa nepodarilo načítať."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Vprašanj ni bilo mogoče naložiti."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Pyetjet nuk mund të ngarkoheshin."
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Питања није могуће учитати."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Frågorna kunde inte läsas in."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Sorular yüklenemedi."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "The questions could not be loaded."
+            "value": "Не вдалося завантажити запитання."
           }
         }
       }
@@ -165503,7 +165503,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Pagaste con esto la factura %1$@ de %2$@?"
+            "value": "Did you pay bill %1$@ from %2$@ with this?"
           }
         },
         "et": {
@@ -165521,7 +165521,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avez-vous payé la facture %1$@ de %2$@ avec ce paiement ?"
+            "value": "Did you pay bill %1$@ from %2$@ with this?"
           }
         },
         "ga": {
@@ -165742,7 +165742,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Es este el ingreso que ya habías anotado?"
+            "value": "Is this the deposit you already wrote down?"
           }
         },
         "et": {
@@ -165760,7 +165760,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Est-ce le dépôt que vous aviez déjà noté ?"
+            "value": "Is this the deposit you already wrote down?"
           }
         },
         "ga": {
@@ -165981,7 +165981,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿%1$@ pagó con esto la factura %2$@?"
+            "value": "Did %1$@ pay invoice %2$@ with this?"
           }
         },
         "et": {
@@ -165999,7 +165999,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ a-t-il réglé la facture %2$@ avec ce paiement ?"
+            "value": "Did %1$@ pay invoice %2$@ with this?"
           }
         },
         "ga": {
@@ -166220,7 +166220,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Es este el pago que ya habías anotado para %@?"
+            "value": "Is this the payment you already wrote down for %@?"
           }
         },
         "et": {
@@ -166238,7 +166238,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Est-ce le paiement que vous aviez déjà noté pour %@ ?"
+            "value": "Is this the payment you already wrote down for %@?"
           }
         },
         "ga": {
@@ -166459,7 +166459,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Por qué te pagó %@?"
+            "value": "What did %@ pay you for?"
           }
         },
         "et": {
@@ -166477,7 +166477,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pourquoi %@ vous a-t-il payé ?"
+            "value": "What did %@ pay you for?"
           }
         },
         "ga": {
@@ -166698,7 +166698,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Qué compraste a %@?"
+            "value": "What did you buy from %@?"
           }
         },
         "et": {
@@ -166716,7 +166716,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qu’avez-vous acheté chez %@ ?"
+            "value": "What did you buy from %@?"
           }
         },
         "ga": {
@@ -166937,7 +166937,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No, es otra cosa"
+            "value": "No, something else"
           }
         },
         "et": {
@@ -166955,7 +166955,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non, autre chose"
+            "value": "No, something else"
           }
         },
         "ga": {
@@ -167176,7 +167176,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No encontré ningún recibo."
+            "value": "I found no receipt for it."
           }
         },
         "et": {
@@ -167194,7 +167194,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je n’ai pas trouvé de reçu."
+            "value": "I found no receipt for it."
           }
         },
         "ga": {
@@ -167415,7 +167415,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No sé qué hacer con eso. Elige una respuesta o cuéntame algo más."
+            "value": "I am not sure what to do with that. Pick an answer, or say a bit more."
           }
         },
         "et": {
@@ -167433,7 +167433,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je ne sais pas quoi en faire. Choisissez une réponse, ou dites-m’en un peu plus."
+            "value": "I am not sure what to do with that. Pick an answer, or say a bit more."
           }
         },
         "ga": {
@@ -167654,7 +167654,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este recibo dice %1$@ y el pago es de %2$@. ¿Es el correcto?"
+            "value": "This receipt says %1$@, and the payment is %2$@. Is it the right one?"
           }
         },
         "et": {
@@ -167672,7 +167672,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce reçu indique %1$@ et le paiement est de %2$@. Est-ce le bon ?"
+            "value": "This receipt says %1$@, and the payment is %2$@. Is it the right one?"
           }
         },
         "ga": {
@@ -167893,7 +167893,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "O di qué era…"
+            "value": "Or say what it was…"
           }
         },
         "et": {
@@ -167911,7 +167911,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou dites ce que c’était…"
+            "value": "Or say what it was…"
           }
         },
         "ga": {
@@ -168132,7 +168132,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ pasó de %2$@ a %3$@. ¿Es correcto?"
+            "value": "%1$@ went from %2$@ to %3$@. Is that right?"
           }
         },
         "et": {
@@ -168150,7 +168150,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ est passé de %2$@ à %3$@. Est-ce correct ?"
+            "value": "%1$@ went from %2$@ to %3$@. Is that right?"
           }
         },
         "ga": {
@@ -168371,7 +168371,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Era privado"
+            "value": "It was private"
           }
         },
         "et": {
@@ -168389,7 +168389,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C’était privé"
+            "value": "It was private"
           }
         },
         "ga": {
@@ -168610,7 +168610,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estoy leyendo el recibo…"
+            "value": "I am reading the receipt…"
           }
         },
         "et": {
@@ -168628,7 +168628,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je lis le reçu…"
+            "value": "I am reading the receipt…"
           }
         },
         "ga": {
@@ -168849,7 +168849,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo registraré en %@."
+            "value": "I will book it to %@."
           }
         },
         "et": {
@@ -168867,7 +168867,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je vais l’enregistrer sur %@."
+            "value": "I will book it to %@."
           }
         },
         "ga": {
@@ -169088,7 +169088,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guardo la foto con el pago."
+            "value": "I keep the photo with the payment."
           }
         },
         "et": {
@@ -169106,7 +169106,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je garde la photo avec le paiement."
+            "value": "I keep the photo with the payment."
           }
         },
         "ga": {
@@ -169327,7 +169327,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Está registrado, pero no se pudo añadir la foto. Añádela en la web."
+            "value": "It is booked, but the photo could not be added. Add it on the web."
           }
         },
         "et": {
@@ -169345,7 +169345,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C’est enregistré, mais la photo n’a pas pu être ajoutée. Ajoutez-la sur le web."
+            "value": "It is booked, but the photo could not be added. Add it on the web."
           }
         },
         "ga": {
@@ -169566,7 +169566,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "He leído el recibo, pero no sé dónde registrarlo. Di qué era."
+            "value": "I read the receipt, but I do not know what to book it to. Say what it was."
           }
         },
         "et": {
@@ -169584,7 +169584,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "J’ai lu le reçu, mais je ne sais pas où l’enregistrer. Dites ce que c’était."
+            "value": "I read the receipt, but I do not know what to book it to. Say what it was."
           }
         },
         "ga": {
@@ -169805,7 +169805,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Lo contabilizo en %@, como me enseñaste?"
+            "value": "Shall I book this to %@, as you taught me?"
           }
         },
         "et": {
@@ -169823,7 +169823,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dois-je le comptabiliser en %@, comme vous me l’avez appris ?"
+            "value": "Shall I book this to %@, as you taught me?"
           }
         },
         "ga": {
@@ -169996,31 +169996,31 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Адправіць"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Изпрати"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Pošalji"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Envia"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Odeslat"
           }
         },
         "da": {
@@ -170032,13 +170032,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Senden"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Αποστολή"
           }
         },
         "es": {
@@ -170050,13 +170050,13 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Saada"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Lähetä"
           }
         },
         "fr": {
@@ -170068,67 +170068,67 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Seol"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Pošalji"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Küldés"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Senda"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Invia"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Mitte"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Schécken"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Siųsti"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Sūtīt"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Испрати"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Ibgħat"
           }
         },
         "nl": {
@@ -170146,79 +170146,79 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Wyślij"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Enviar"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Trametter"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Trimiteți"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Отправить"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Sádde"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Odoslať"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Pošlji"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Dërgo"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Пошаљи"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Skicka"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Gönder"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send"
+            "value": "Надіслати"
           }
         }
       }
@@ -170283,7 +170283,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omitir esta"
+            "value": "Skip this one"
           }
         },
         "et": {
@@ -170301,7 +170301,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passer celle-ci"
+            "value": "Skip this one"
           }
         },
         "ga": {
@@ -170522,7 +170522,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "un remitente desconocido"
+            "value": "an unknown sender"
           }
         },
         "et": {
@@ -170540,7 +170540,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "un expéditeur inconnu"
+            "value": "an unknown sender"
           }
         },
         "ga": {
@@ -170761,7 +170761,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ de %2$@"
+            "value": "%1$@ of %2$@"
           }
         },
         "et": {
@@ -170779,7 +170779,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ sur %2$@"
+            "value": "%1$@ of %2$@"
           }
         },
         "ga": {
@@ -171000,7 +171000,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haz una foto del recibo"
+            "value": "Take a photo of the receipt"
           }
         },
         "et": {
@@ -171018,7 +171018,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prendre le reçu en photo"
+            "value": "Take a photo of the receipt"
           }
         },
         "ga": {
@@ -171239,7 +171239,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preguntas para ti"
+            "value": "Questions for you"
           }
         },
         "et": {
@@ -171257,7 +171257,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questions pour vous"
+            "value": "Questions for you"
           }
         },
         "ga": {
@@ -171478,7 +171478,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Moviste este dinero entre tus propias cuentas?"
+            "value": "Did you move this money between your own accounts?"
           }
         },
         "et": {
@@ -171496,7 +171496,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avez-vous déplacé cet argent entre vos propres comptes ?"
+            "value": "Did you move this money between your own accounts?"
           }
         },
         "ga": {
@@ -171717,7 +171717,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entre mis cuentas"
+            "value": "Between my own accounts"
           }
         },
         "et": {
@@ -171735,7 +171735,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entre mes propres comptes"
+            "value": "Between my own accounts"
           }
         },
         "ga": {
@@ -171956,7 +171956,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entendido: %@."
+            "value": "I understand: %@."
           }
         },
         "et": {
@@ -171974,7 +171974,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compris : %@."
+            "value": "I understand: %@."
           }
         },
         "ga": {
@@ -172195,7 +172195,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entendido: era personal."
+            "value": "I understand: this was private."
           }
         },
         "et": {
@@ -172213,7 +172213,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compris : c’était personnel."
+            "value": "I understand: this was private."
           }
         },
         "ga": {
@@ -172434,7 +172434,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entendido: entre tus propias cuentas."
+            "value": "I understand: between your own accounts."
           }
         },
         "et": {
@@ -172452,7 +172452,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compris : entre vos propres comptes."
+            "value": "I understand: between your own accounts."
           }
         },
         "ga": {
@@ -172625,49 +172625,49 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Адрабіць"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Отмяна"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Poništi"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Desfés"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Vrátit zpět"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Fortryd"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Rückgängig"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Αναίρεση"
           }
         },
         "es": {
@@ -172679,13 +172679,13 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Võta tagasi"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Kumoa"
           }
         },
         "fr": {
@@ -172697,67 +172697,67 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Cealaigh"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Poništi"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Visszavonás"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Afturkalla"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Annulla azione"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Revocare"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Réckgängeg maachen"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Atšaukti veiksmą"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Atsaukt"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Врати"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Irrevoka"
           }
         },
         "nl": {
@@ -172769,85 +172769,85 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Angre"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Cofnij"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Desfazer"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Annullar"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Anulați acțiunea"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Отменить"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Máhcat"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Späť"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Razveljavi"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Zhbëj"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Опозови"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Ångra"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Geri al"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "Скасувати дію"
           }
         }
       }
@@ -172912,7 +172912,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo deshacer."
+            "value": "This could not be undone."
           }
         },
         "et": {
@@ -172930,7 +172930,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela n’a pas pu être annulé."
+            "value": "This could not be undone."
           }
         },
         "ga": {
@@ -173151,7 +173151,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deshecho. La pregunta ha vuelto."
+            "value": "Undone. The question is back."
           }
         },
         "et": {
@@ -173169,7 +173169,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annulé. La question est de retour."
+            "value": "Undone. The question is back."
           }
         },
         "ga": {
@@ -173390,7 +173390,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No pude leer esa foto. Haz otra o di qué era."
+            "value": "I could not read that photo. Take another one, or say what it was."
           }
         },
         "et": {
@@ -173408,7 +173408,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je n’ai pas pu lire cette photo. Prenez-en une autre, ou dites ce que c’était."
+            "value": "I could not read that photo. Take another one, or say what it was."
           }
         },
         "ga": {
@@ -173629,7 +173629,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otra vez %1$@. ¿Lo contabilizo en %2$@, como antes?"
+            "value": "%1$@ again. Book it to %2$@, like before?"
           }
         },
         "et": {
@@ -173647,7 +173647,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encore %1$@. Le comptabiliser en %2$@, comme avant ?"
+            "value": "%1$@ again. Book it to %2$@, like before?"
           }
         },
         "ga": {
@@ -173868,7 +173868,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperas %1$@ de %2$@."
+            "value": "You get %1$@ %2$@ back."
           }
         },
         "et": {
@@ -173886,7 +173886,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous récupérez %1$@ de %2$@."
+            "value": "You get %1$@ %2$@ back."
           }
         },
         "ga": {
@@ -174107,7 +174107,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sí, es correcto"
+            "value": "Yes, that is right"
           }
         },
         "et": {
@@ -174125,7 +174125,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oui, c’est correct"
+            "value": "Yes, that is right"
           }
         },
         "ga": {
@@ -174346,7 +174346,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sí, contabilízalo en %@"
+            "value": "Yes, book it to %@"
           }
         },
         "et": {
@@ -174364,7 +174364,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oui, comptabiliser en %@"
+            "value": "Yes, book it to %@"
           }
         },
         "ga": {
@@ -174537,139 +174537,139 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Зараз нічога не патрабуе вашай увагі."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "В момента нищо не изисква вниманието ви."
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Trenutno ništa ne zahtijeva vašu pažnju."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Ara mateix res et necessita."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Teď vás nic nečeká."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Intet kræver dig lige nu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Im Moment braucht nichts Ihre Aufmerksamkeit."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Τίποτα δεν χρειάζεται την προσοχή σας αυτή τη στιγμή."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ahora mismo no te necesito para nada."
+            "value": "Nothing needs you right now."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Praegu ei vaja miski sinu tähelepanu."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Mikään ei kaipaa sinua juuri nyt."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je n’ai besoin de vous pour rien en ce moment."
+            "value": "Nothing needs you right now."
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Níl aon rud ag teastáil uait faoi láthair."
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Trenutačno ništa ne traži vašu pažnju."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Jelenleg semmi sem igényli az Ön figyelmét."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Ekkert þarfnast þín núna."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Al momento nulla richiede la tua attenzione."
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Nihil nunc te requirit."
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Elo brauch Iech näischt."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Šiuo metu nieko nereikia daryti."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Pašlaik nekas nav jādara."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Моментално ништо не бара вашето внимание."
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Xejn ma jeħtieġek bħalissa."
           }
         },
         "nl": {
@@ -174681,85 +174681,85 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Ingenting trenger deg akkurat nå."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Teraz nic nie wymaga twojej uwagi."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Nada precisa de você agora."
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Ussa na dovra nagut Vossa attenziun."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Nimic nu necesită atenția dumneavoastră acum."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Сейчас от вас ничего не требуется."
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Mihkkege ii dárbbaš du dál."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Momentálne nič nevyžaduje vašu pozornosť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Trenutno vas nič ne čaka."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Tani asgjë nuk ka nevojë për ju."
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Тренутно ништа не захтева вашу пажњу."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Inget behöver dig just nu."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Şu anda sizden bir şey beklenmiyor."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing needs you right now."
+            "value": "Зараз нічого не потребує вашої уваги."
           }
         }
       }
@@ -174791,25 +174791,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld рахунак пастаўшчыка пара аплаціць"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld рахункі пастаўшчыкоў пара аплаціць"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld рахункаў пастаўшчыкоў пара аплаціць"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld рахунка пастаўшчыкоў пара аплаціць"
                 }
               }
             }
@@ -174839,19 +174839,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld ulazna faktura dospijeva"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld ulazne fakture dospijevaju"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld ulaznih faktura dospijeva"
                 }
               }
             }
@@ -174887,25 +174887,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld přijatá faktura je splatná"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld přijaté faktury jsou splatné"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld přijatých faktur je splatných"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld přijatých faktur je splatných"
                 }
               }
             }
@@ -174971,19 +174971,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Hay que pagar %lld factura de compra"
+                  "value": "%lld bill is due"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Hay que pagar %lld facturas de compra"
+                  "value": "%lld bills are due"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Hay que pagar %lld facturas de compra"
+                  "value": "%lld bills are due"
                 }
               }
             }
@@ -175031,19 +175031,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld facture fournisseur est à payer"
+                  "value": "%lld bill is due"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factures fournisseurs sont à payer"
+                  "value": "%lld bills are due"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factures fournisseurs sont à payer"
+                  "value": "%lld bills are due"
                 }
               }
             }
@@ -175055,31 +175055,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "Tá %lld bhille le híoc"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "Tá %lld bhille le híoc"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "Tá %lld bhille le híoc"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "Tá %lld mbille le híoc"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "Tá %lld bille le híoc"
                 }
               }
             }
@@ -175091,19 +175091,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld ulazni račun dospijeva"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld ulazna računa dospijevaju"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld ulaznih računa dospijeva"
                 }
               }
             }
@@ -175211,25 +175211,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld tiekėjo sąskaitą laikas apmokėti"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld tiekėjų sąskaitas laikas apmokėti"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld tiekėjų sąskaitų laikas apmokėti"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld tiekėjų sąskaitų laikas apmokėti"
                 }
               }
             }
@@ -175241,19 +175241,19 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld piegādātāju rēķinu jāapmaksā"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld piegādātāja rēķins jāapmaksā"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld piegādātāju rēķini jāapmaksā"
                 }
               }
             }
@@ -175283,31 +175283,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "Fattura %lld tal-fornitur trid titħallas"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld fatturi tal-fornituri jridu jitħallsu"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld fatturi tal-fornituri jridu jitħallsu"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld-il fattura tal-fornituri jridu jitħallsu"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld fattura tal-fornituri jridu jitħallsu"
                 }
               }
             }
@@ -175355,25 +175355,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld faktura zakupowa do zapłaty"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld faktury zakupowe do zapłaty"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld faktur zakupowych do zapłaty"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld faktury zakupowej do zapłaty"
                 }
               }
             }
@@ -175427,19 +175427,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld factură furnizor este scadentă"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld facturi furnizor sunt scadente"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld de facturi furnizor sunt scadente"
                 }
               }
             }
@@ -175451,25 +175451,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld счёт поставщика пора оплатить"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld счёта поставщиков пора оплатить"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld счетов поставщиков пора оплатить"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld счёта поставщиков пора оплатить"
                 }
               }
             }
@@ -175481,19 +175481,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld oastinfakturá galgá máksojuvvot"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld oastinfakturá galget máksojuvvot"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld oastinfakturá galget máksojuvvot"
                 }
               }
             }
@@ -175505,25 +175505,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld faktúra dodávateľa je splatná"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld faktúry dodávateľov sú splatné"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld faktúr dodávateľov je splatných"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld faktúr dodávateľov je splatných"
                 }
               }
             }
@@ -175535,25 +175535,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld prejeti račun je treba plačati"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld prejeta računa je treba plačati"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld prejete račune je treba plačati"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld prejetih računov je treba plačati"
                 }
               }
             }
@@ -175583,19 +175583,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld улазна фактура доспева"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld улазне фактуре доспевају"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld улазних фактура доспева"
                 }
               }
             }
@@ -175643,25 +175643,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill is due"
+                  "value": "%lld рахунок постачальника час оплатити"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld рахунки постачальників час оплатити"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld рахунків постачальників час оплатити"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills are due"
+                  "value": "%lld рахунка постачальників час оплатити"
                 }
               }
             }
@@ -175696,25 +175696,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld рахунак пастаўшчыка чакае вашага адабрэння"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld рахункі пастаўшчыкоў чакаюць вашага адабрэння"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld рахункаў пастаўшчыкоў чакаюць вашага адабрэння"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld рахунка пастаўшчыкоў чакаюць вашага адабрэння"
                 }
               }
             }
@@ -175744,19 +175744,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld ulazna faktura čeka vaše odobrenje"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld ulazne fakture čekaju vaše odobrenje"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld ulaznih faktura čeka vaše odobrenje"
                 }
               }
             }
@@ -175792,25 +175792,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld přijatá faktura čeká na vaše schválení"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld přijaté faktury čekají na vaše schválení"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld přijatých faktur čeká na vaše schválení"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld přijatých faktur čeká na vaše schválení"
                 }
               }
             }
@@ -175876,19 +175876,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factura de compra espera tu aprobación"
+                  "value": "%lld bill waits for your approval"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld facturas de compra esperan tu aprobación"
+                  "value": "%lld bills wait for your approval"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld facturas de compra esperan tu aprobación"
+                  "value": "%lld bills wait for your approval"
                 }
               }
             }
@@ -175936,19 +175936,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld facture fournisseur attend votre accord"
+                  "value": "%lld bill waits for your approval"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factures fournisseurs attendent votre accord"
+                  "value": "%lld bills wait for your approval"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factures fournisseurs attendent votre accord"
+                  "value": "%lld bills wait for your approval"
                 }
               }
             }
@@ -175960,31 +175960,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "Tá %lld bhille ag fanacht le do cheadú"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "Tá %lld bhille ag fanacht le do cheadú"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "Tá %lld bhille ag fanacht le do cheadú"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "Tá %lld mbille ag fanacht le do cheadú"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "Tá %lld bille ag fanacht le do cheadú"
                 }
               }
             }
@@ -175996,19 +175996,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld ulazni račun čeka vaše odobrenje"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld ulazna računa čekaju vaše odobrenje"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld ulaznih računa čeka vaše odobrenje"
                 }
               }
             }
@@ -176116,25 +176116,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld tiekėjo sąskaita laukia jūsų patvirtinimo"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld tiekėjų sąskaitos laukia jūsų patvirtinimo"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld tiekėjų sąskaitų laukia jūsų patvirtinimo"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld tiekėjų sąskaitų laukia jūsų patvirtinimo"
                 }
               }
             }
@@ -176146,19 +176146,19 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld piegādātāju rēķinu gaida jūsu apstiprinājumu"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld piegādātāja rēķins gaida jūsu apstiprinājumu"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld piegādātāju rēķini gaida jūsu apstiprinājumu"
                 }
               }
             }
@@ -176188,31 +176188,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "Fattura %lld tal-fornitur qed tistenna l-approvazzjoni tiegħek"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld-il fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek"
                 }
               }
             }
@@ -176260,25 +176260,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld faktura zakupowa czeka na Twoją akceptację"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld faktury zakupowe czekają na Twoją akceptację"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld faktur zakupowych czeka na Twoją akceptację"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld faktury zakupowej czeka na Twoją akceptację"
                 }
               }
             }
@@ -176332,19 +176332,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld factură furnizor așteaptă aprobarea dvs."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld facturi furnizor așteaptă aprobarea dvs."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld de facturi furnizor așteaptă aprobarea dvs."
                 }
               }
             }
@@ -176356,25 +176356,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld счёт поставщика ждёт вашего одобрения"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld счёта поставщиков ждут вашего одобрения"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld счетов поставщиков ждут вашего одобрения"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld счёта поставщиков ждут вашего одобрения"
                 }
               }
             }
@@ -176386,19 +176386,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld oastinfakturá vuordá du dohkkeheami"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld oastinfakturá vurdet du dohkkeheami"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld oastinfakturá vurdet du dohkkeheami"
                 }
               }
             }
@@ -176410,25 +176410,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld faktúra dodávateľa čaká na vaše schválenie"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld faktúry dodávateľov čakajú na vaše schválenie"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld faktúr dodávateľov čaká na vaše schválenie"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld faktúr dodávateľov čaká na vaše schválenie"
                 }
               }
             }
@@ -176440,25 +176440,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld prejeti račun čaka na vašo odobritev"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld prejeta računa čakata na vašo odobritev"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld prejeti računi čakajo na vašo odobritev"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld prejetih računov čaka na vašo odobritev"
                 }
               }
             }
@@ -176488,19 +176488,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld улазна фактура чека ваше одобрење"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld улазне фактуре чекају ваше одобрење"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld улазних фактура чека ваше одобрење"
                 }
               }
             }
@@ -176548,25 +176548,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bill waits for your approval"
+                  "value": "%lld рахунок постачальника чекає на ваше схвалення"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld рахунки постачальників чекають на ваше схвалення"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld рахунків постачальників чекають на ваше схвалення"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld bills wait for your approval"
+                  "value": "%lld рахунка постачальників чекають на ваше схвалення"
                 }
               }
             }
@@ -176634,7 +176634,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tienes dinero suficiente para las próximas 8 semanas"
+            "value": "You have enough money for the next 8 weeks"
           }
         },
         "et": {
@@ -176652,7 +176652,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez assez d’argent pour les 8 prochaines semaines"
+            "value": "You have enough money for the next 8 weeks"
           }
         },
         "ga": {
@@ -176873,7 +176873,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ en el banco ahora"
+            "value": "%@ in the bank now"
           }
         },
         "et": {
@@ -176891,7 +176891,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ en banque maintenant"
+            "value": "%@ in the bank now"
           }
         },
         "ga": {
@@ -177079,25 +177079,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld рахунак-фактура пратэрмінаваны"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld рахункі-фактуры пратэрмінаваныя"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld рахункаў-фактур пратэрмінаваныя"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld рахунка-фактуры пратэрмінаваныя"
                 }
               }
             }
@@ -177127,19 +177127,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld faktura kasni"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld fakture kasne"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktura kasni"
                 }
               }
             }
@@ -177175,25 +177175,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld faktura je po splatnosti"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktury jsou po splatnosti"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktur je po splatnosti"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktur je po splatnosti"
                 }
               }
             }
@@ -177259,19 +177259,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factura está vencida"
+                  "value": "%lld invoice is past its due date"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld facturas están vencidas"
+                  "value": "%lld invoices are past their due date"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld facturas están vencidas"
+                  "value": "%lld invoices are past their due date"
                 }
               }
             }
@@ -177319,19 +177319,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld facture est en retard de paiement"
+                  "value": "%lld invoice is past its due date"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factures sont en retard de paiement"
+                  "value": "%lld invoices are past their due date"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld factures sont en retard de paiement"
+                  "value": "%lld invoices are past their due date"
                 }
               }
             }
@@ -177343,31 +177343,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "Tá %lld sonrasc thar a dháta dlite"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "Tá %lld shonrasc thar a ndáta dlite"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "Tá %lld shonrasc thar a ndáta dlite"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "Tá %lld sonrasc thar a ndáta dlite"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "Tá %lld sonrasc thar a ndáta dlite"
                 }
               }
             }
@@ -177379,19 +177379,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld račun kasni s plaćanjem"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld računa kasne s plaćanjem"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld računa kasni s plaćanjem"
                 }
               }
             }
@@ -177499,25 +177499,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld sąskaita faktūra pradelsta"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld sąskaitos faktūros pradelstos"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld sąskaitų faktūrų pradelsta"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld sąskaitų faktūrų pradelsta"
                 }
               }
             }
@@ -177529,19 +177529,19 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld rēķinu ir nokavēti"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld rēķins ir nokavēts"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld rēķini ir nokavēti"
                 }
               }
             }
@@ -177571,31 +177571,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "Fattura %lld għaddietlha d-data tal-iskadenza"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld fatturi għaddietilhom id-data tal-iskadenza"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld fatturi għaddietilhom id-data tal-iskadenza"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld-il fattura għaddietilhom id-data tal-iskadenza"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld fattura għaddietilhom id-data tal-iskadenza"
                 }
               }
             }
@@ -177643,25 +177643,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld faktura jest po terminie"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktury są po terminie"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktur jest po terminie"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktury jest po terminie"
                 }
               }
             }
@@ -177715,19 +177715,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld factură este restantă"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld facturi sunt restante"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld de facturi sunt restante"
                 }
               }
             }
@@ -177739,25 +177739,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld счёт просрочен"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld счёта просрочены"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld счетов просрочены"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld счёта просрочены"
                 }
               }
             }
@@ -177769,19 +177769,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld fakturá áigemearri lea mannan"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld fakturá áigemearri lea mannan"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld fakturá áigemearri lea mannan"
                 }
               }
             }
@@ -177793,25 +177793,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld faktúra je po termíne splatnosti"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktúry sú po termíne splatnosti"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktúr je po termíne splatnosti"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld faktúr je po termíne splatnosti"
                 }
               }
             }
@@ -177823,25 +177823,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld račun je zapadel"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld računa sta zapadla"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld računi so zapadli"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld računov je zapadlo"
                 }
               }
             }
@@ -177871,19 +177871,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld фактура касни"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld фактуре касне"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld фактура касни"
                 }
               }
             }
@@ -177931,25 +177931,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoice is past its due date"
+                  "value": "%lld рахунок прострочено"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld рахунки прострочено"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld рахунків прострочено"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld invoices are past their due date"
+                  "value": "%lld рахунка прострочено"
                 }
               }
             }
@@ -177984,25 +177984,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld пытанне пра плацёж"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld пытанні пра плацяжы"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld пытанняў пра плацяжы"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld пытання пра плацяжы"
                 }
               }
             }
@@ -178032,19 +178032,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld pitanje o plaćanju"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld pitanja o plaćanjima"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld pitanja o plaćanjima"
                 }
               }
             }
@@ -178080,25 +178080,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld otázka k platbě"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld otázky k platbám"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld otázek k platbám"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld otázek k platbám"
                 }
               }
             }
@@ -178164,19 +178164,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld pregunta sobre un pago"
+                  "value": "%lld question about a payment"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld preguntas sobre pagos"
+                  "value": "%lld questions about payments"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld preguntas sobre pagos"
+                  "value": "%lld questions about payments"
                 }
               }
             }
@@ -178224,19 +178224,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question sur un paiement"
+                  "value": "%lld question about a payment"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions sur des paiements"
+                  "value": "%lld questions about payments"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions sur des paiements"
+                  "value": "%lld questions about payments"
                 }
               }
             }
@@ -178248,31 +178248,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld cheist faoi íocaíocht"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld cheist faoi íocaíochtaí"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld cheist faoi íocaíochtaí"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld gceist faoi íocaíochtaí"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld ceist faoi íocaíochtaí"
                 }
               }
             }
@@ -178284,19 +178284,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld pitanje o plaćanju"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld pitanja o plaćanjima"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld pitanja o plaćanjima"
                 }
               }
             }
@@ -178404,25 +178404,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld klausimas apie mokėjimą"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld klausimai apie mokėjimus"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld klausimų apie mokėjimus"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld klausimų apie mokėjimus"
                 }
               }
             }
@@ -178434,19 +178434,19 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld jautājumu par maksājumiem"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld jautājums par maksājumu"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld jautājumi par maksājumiem"
                 }
               }
             }
@@ -178476,31 +178476,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "Mistoqsija %lld dwar ħlas"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld mistoqsijiet dwar ħlasijiet"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld mistoqsijiet dwar ħlasijiet"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld-il mistoqsija dwar ħlasijiet"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld mistoqsija dwar ħlasijiet"
                 }
               }
             }
@@ -178548,25 +178548,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld pytanie o płatność"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld pytania o płatności"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld pytań o płatności"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld pytania o płatności"
                 }
               }
             }
@@ -178620,19 +178620,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld întrebare despre o plată"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld întrebări despre plăți"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld de întrebări despre plăți"
                 }
               }
             }
@@ -178644,25 +178644,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld вопрос о платеже"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld вопроса о платежах"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld вопросов о платежах"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld вопроса о платежах"
                 }
               }
             }
@@ -178674,19 +178674,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld gažaldat máksima birra"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld gažaldaga máksimiid birra"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld gažaldaga máksimiid birra"
                 }
               }
             }
@@ -178698,25 +178698,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld otázka k platbe"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld otázky k platbám"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld otázok k platbám"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld otázok k platbám"
                 }
               }
             }
@@ -178728,25 +178728,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld vprašanje o plačilu"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld vprašanji o plačilih"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld vprašanja o plačilih"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld vprašanj o plačilih"
                 }
               }
             }
@@ -178776,19 +178776,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld питање о плаћању"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld питања о плаћањима"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld питања о плаћањима"
                 }
               }
             }
@@ -178836,25 +178836,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld question about a payment"
+                  "value": "%lld запитання про платіж"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld запитання про платежі"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld запитань про платежі"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld questions about payments"
+                  "value": "%lld запитання про платежі"
                 }
               }
             }
@@ -178922,7 +178922,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La mayoría se responde con un toque, y puedes deshacer cada respuesta."
+            "value": "Most take one tap, and you can undo every answer."
           }
         },
         "et": {
@@ -178940,7 +178940,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La plupart demandent un seul geste, et chaque réponse peut être annulée."
+            "value": "Most take one tap, and you can undo every answer."
           }
         },
         "ga": {
@@ -179161,7 +179161,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El %1$@ te faltan %2$@"
+            "value": "On %1$@ you are %2$@ short"
           }
         },
         "et": {
@@ -179179,7 +179179,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le %1$@, il vous manque %2$@"
+            "value": "On %1$@ you are %2$@ short"
           }
         },
         "ga": {
@@ -179400,7 +179400,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hacia el %@ bajas de lo que quieres conservar"
+            "value": "Around %@ you go under what you like to keep"
           }
         },
         "et": {
@@ -179418,7 +179418,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vers le %@, vous passez sous ce que vous voulez garder"
+            "value": "Around %@ you go under what you like to keep"
           }
         },
         "ga": {
@@ -179639,7 +179639,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listo para tu sí"
+            "value": "Ready for your yes"
           }
         },
         "et": {
@@ -179657,7 +179657,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prêt pour votre oui"
+            "value": "Ready for your yes"
           }
         },
         "ga": {
@@ -179878,7 +179878,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ en total"
+            "value": "%@ together"
           }
         },
         "et": {
@@ -179896,7 +179896,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ au total"
+            "value": "%@ together"
           }
         },
         "ga": {
@@ -180084,25 +180084,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld дэкларацыя па ПДВ гатовая да праверкі"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld дэкларацыі па ПДВ гатовыя да праверкі"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld дэкларацый па ПДВ гатовыя да праверкі"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld дэкларацыі па ПДВ гатовыя да праверкі"
                 }
               }
             }
@@ -180132,19 +180132,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld PDV prijava je spremna za provjeru"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld PDV prijave su spremne za provjeru"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld PDV prijava je spremno za provjeru"
                 }
               }
             }
@@ -180180,25 +180180,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld přiznání k DPH je připraveno ke kontrole"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld přiznání k DPH jsou připravena ke kontrole"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld přiznání k DPH je připraveno ke kontrole"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld přiznání k DPH je připraveno ke kontrole"
                 }
               }
             }
@@ -180264,19 +180264,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld declaración de IVA está lista para revisar"
+                  "value": "%lld VAT return is ready to check"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld declaraciones de IVA están listas para revisar"
+                  "value": "%lld VAT returns are ready to check"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld declaraciones de IVA están listas para revisar"
+                  "value": "%lld VAT returns are ready to check"
                 }
               }
             }
@@ -180324,19 +180324,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld déclaration de TVA est prête à vérifier"
+                  "value": "%lld VAT return is ready to check"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld déclarations de TVA sont prêtes à vérifier"
+                  "value": "%lld VAT returns are ready to check"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld déclarations de TVA sont prêtes à vérifier"
+                  "value": "%lld VAT returns are ready to check"
                 }
               }
             }
@@ -180348,31 +180348,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "Tá %lld tuairisceán CBL réidh le seiceáil"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "Tá %lld thuairisceán CBL réidh le seiceáil"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "Tá %lld thuairisceán CBL réidh le seiceáil"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "Tá %lld dtuairisceán CBL réidh le seiceáil"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "Tá %lld tuairisceán CBL réidh le seiceáil"
                 }
               }
             }
@@ -180384,19 +180384,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld prijava PDV-a spremna je za provjeru"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld prijave PDV-a spremne su za provjeru"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld prijava PDV-a spremno je za provjeru"
                 }
               }
             }
@@ -180504,25 +180504,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld PVM deklaracija paruošta patikrinti"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld PVM deklaracijos paruoštos patikrinti"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld PVM deklaracijų paruošta patikrinti"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld PVM deklaracijų paruošta patikrinti"
                 }
               }
             }
@@ -180534,19 +180534,19 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld PVN deklarāciju ir gatavas pārbaudei"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld PVN deklarācija ir gatava pārbaudei"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld PVN deklarācijas ir gatavas pārbaudei"
                 }
               }
             }
@@ -180576,31 +180576,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "Dikjarazzjoni %lld tal-VAT lesta għall-verifika"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld dikjarazzjonijiet tal-VAT lesti għall-verifika"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld dikjarazzjonijiet tal-VAT lesti għall-verifika"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld-il dikjarazzjoni tal-VAT lesti għall-verifika"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld dikjarazzjoni tal-VAT lesti għall-verifika"
                 }
               }
             }
@@ -180648,25 +180648,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld deklaracja VAT jest gotowa do sprawdzenia"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld deklaracje VAT są gotowe do sprawdzenia"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld deklaracji VAT jest gotowych do sprawdzenia"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld deklaracji VAT jest gotowe do sprawdzenia"
                 }
               }
             }
@@ -180720,19 +180720,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld decont de TVA este gata de verificat"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld deconturi de TVA sunt gata de verificat"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld de deconturi de TVA sunt gata de verificat"
                 }
               }
             }
@@ -180744,25 +180744,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld декларация по НДС готова к проверке"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld декларации по НДС готовы к проверке"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld деклараций по НДС готовы к проверке"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld декларации по НДС готовы к проверке"
                 }
               }
             }
@@ -180774,19 +180774,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld lassiárvodivatdieđáhus lea gárvvis dárkkistuvvot"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld lassiárvodivatdieđáhusa leat gárvásat dárkkistuvvot"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld lassiárvodivatdieđáhusa leat gárvásat dárkkistuvvot"
                 }
               }
             }
@@ -180798,25 +180798,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld priznanie k DPH je pripravené na kontrolu"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld priznania k DPH sú pripravené na kontrolu"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld priznaní k DPH je pripravených na kontrolu"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld priznaní k DPH je pripravených na kontrolu"
                 }
               }
             }
@@ -180828,25 +180828,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld obračun DDV je pripravljen za pregled"
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld obračuna DDV sta pripravljena za pregled"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld obračuni DDV so pripravljeni za pregled"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld obračunov DDV je pripravljenih za pregled"
                 }
               }
             }
@@ -180876,19 +180876,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld ПДВ пријава је спремна за проверу"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld ПДВ пријаве су спремне за проверу"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld ПДВ пријава је спремно за проверу"
                 }
               }
             }
@@ -180936,25 +180936,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT return is ready to check"
+                  "value": "%lld декларація з ПДВ готова до перевірки"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld декларації з ПДВ готові до перевірки"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld декларацій з ПДВ готові до перевірки"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld VAT returns are ready to check"
+                  "value": "%lld декларації з ПДВ готові до перевірки"
                 }
               }
             }

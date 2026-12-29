@@ -444,57 +444,57 @@
     "short": "On {date} you are {amount} short",
     "inBank": "{amount} in the bank now",
     "title": "Ready for your yes",
-    "allDone": "Nothing needs you right now.",
+    "allDone": "Xejn ma jeħtieġek bħalissa.",
     "questions": {
-      "one": "{count} question about a payment",
-      "two": "{count} questions about payments",
-      "few": "{count} questions about payments",
-      "many": "{count} questions about payments",
-      "other": "{count} questions about payments"
+      "one": "Mistoqsija {count} dwar ħlas",
+      "two": "{count} mistoqsijiet dwar ħlasijiet",
+      "few": "{count} mistoqsijiet dwar ħlasijiet",
+      "many": "{count}-il mistoqsija dwar ħlasijiet",
+      "other": "{count} mistoqsija dwar ħlasijiet"
     },
     "questionsHint": "Most take one tap, and you can undo every answer.",
     "vat": {
-      "one": "{count} VAT return is ready to check",
-      "two": "{count} VAT returns are ready to check",
-      "few": "{count} VAT returns are ready to check",
-      "many": "{count} VAT returns are ready to check",
-      "other": "{count} VAT returns are ready to check"
+      "one": "Dikjarazzjoni {count} tal-VAT lesta għall-verifika",
+      "two": "{count} dikjarazzjonijiet tal-VAT lesti għall-verifika",
+      "few": "{count} dikjarazzjonijiet tal-VAT lesti għall-verifika",
+      "many": "{count}-il dikjarazzjoni tal-VAT lesti għall-verifika",
+      "other": "{count} dikjarazzjoni tal-VAT lesti għall-verifika"
     },
     "billsDue": {
-      "one": "{count} bill is due",
-      "two": "{count} bills are due",
-      "few": "{count} bills are due",
-      "many": "{count} bills are due",
-      "other": "{count} bills are due"
+      "one": "Fattura {count} tal-fornitur trid titħallas",
+      "two": "{count} fatturi tal-fornituri jridu jitħallsu",
+      "few": "{count} fatturi tal-fornituri jridu jitħallsu",
+      "many": "{count}-il fattura tal-fornituri jridu jitħallsu",
+      "other": "{count} fattura tal-fornituri jridu jitħallsu"
     },
     "billsToApprove": {
-      "one": "{count} bill waits for your approval",
-      "two": "{count} bills wait for your approval",
-      "few": "{count} bills wait for your approval",
-      "many": "{count} bills wait for your approval",
-      "other": "{count} bills wait for your approval"
+      "one": "Fattura {count} tal-fornitur qed tistenna l-approvazzjoni tiegħek",
+      "two": "{count} fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek",
+      "few": "{count} fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek",
+      "many": "{count}-il fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek",
+      "other": "{count} fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek"
     },
     "invoicesOverdue": {
-      "one": "{count} invoice is past its due date",
-      "two": "{count} invoices are past their due date",
-      "few": "{count} invoices are past their due date",
-      "many": "{count} invoices are past their due date",
-      "other": "{count} invoices are past their due date"
+      "one": "Fattura {count} għaddietlha d-data tal-iskadenza",
+      "two": "{count} fatturi għaddietilhom id-data tal-iskadenza",
+      "few": "{count} fatturi għaddietilhom id-data tal-iskadenza",
+      "many": "{count}-il fattura għaddietilhom id-data tal-iskadenza",
+      "other": "{count} fattura għaddietilhom id-data tal-iskadenza"
     },
     "together": "{amount} together"
   },
   "questions": {
     "title": "Questions for you",
     "step": "{index} of {total}",
-    "loadError": "The questions could not be loaded.",
+    "loadError": "Il-mistoqsijiet ma setgħux jitgħabbew.",
     "emptyTitle": "No questions left",
     "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
     "emptyOthers": {
-      "one": "{count} question is waiting for a colleague.",
-      "two": "{count} questions are waiting for colleagues.",
-      "few": "{count} questions are waiting for colleagues.",
-      "many": "{count} questions are waiting for colleagues.",
-      "other": "{count} questions are waiting for colleagues."
+      "one": "Mistoqsija {count} qed tistenna kollega.",
+      "two": "{count} mistoqsijiet qed jistennew lill-kollegi.",
+      "few": "{count} mistoqsijiet qed jistennew lill-kollegi.",
+      "many": "{count}-il mistoqsija qed jistennew lill-kollegi.",
+      "other": "{count} mistoqsija qed jistennew lill-kollegi."
     },
     "someone": "an unknown sender",
     "matchInvoice": "Did {name} pay invoice {number} with this?",
@@ -508,11 +508,11 @@
     "newOut": "What did you buy from {name}?",
     "newIn": "What did {name} pay you for?",
     "also": {
-      "one": "{count} more payment like this gets the same answer.",
-      "two": "{count} more payments like this get the same answer.",
-      "few": "{count} more payments like this get the same answer.",
-      "many": "{count} more payments like this get the same answer.",
-      "other": "{count} more payments like this get the same answer."
+      "one": "Ħlas {count} ieħor bħal dan jieħu l-istess risposta.",
+      "two": "{count} ħlasijiet oħra bħal dan jieħdu l-istess risposta.",
+      "few": "{count} ħlasijiet oħra bħal dan jieħdu l-istess risposta.",
+      "many": "{count}-il ħlas ieħor bħal dan jieħdu l-istess risposta.",
+      "other": "{count} ħlas ieħor bħal dan jieħdu l-istess risposta."
     },
     "hasDocument": "A receipt is attached.",
     "noDocument": "I found no receipt for it.",
@@ -524,20 +524,20 @@
     "transferAnswer": "Between my own accounts",
     "skip": "Skip this one",
     "ownWords": "Or say what it was…",
-    "send": "Send",
+    "send": "Ibgħat",
     "understood": "I understand: {account}.",
     "understoodPrivate": "I understand: this was private.",
     "understoodTransfer": "I understand: between your own accounts.",
     "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
     "confirm": "Yes, do that",
-    "back": "Back",
+    "back": "Lura",
     "takePhoto": "Take a photo of the receipt",
     "choosePhoto": "Choose a photo",
     "reading": "I am reading the receipt…",
     "receiptAccount": "I will book it to {account}.",
     "vatBack": "You get {amount} {tax} back.",
     "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
-    "good": "Good",
+    "good": "Tajjeb",
     "again": "Take another photo",
     "unread": "I could not read that photo. Take another one, or say what it was.",
     "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
@@ -548,7 +548,7 @@
     "bookedPrivate": "Booked as private.",
     "bookedTransfer": "Booked as a move between your accounts.",
     "bookFailed": "This could not be booked.",
-    "undo": "Undo",
+    "undo": "Irrevoka",
     "undone": "Undone. The question is back.",
     "undoFailed": "This could not be undone."
   },

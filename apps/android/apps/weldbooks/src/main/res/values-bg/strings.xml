@@ -678,7 +678,7 @@
         <item quantity="one">%1$d more payment like this gets the same answer.</item>
         <item quantity="other">%1$d more payments like this get the same answer.</item>
     </plurals>
-    <string name="weldbooks_questions_back">Back</string>
+    <string name="weldbooks_questions_back">Назад</string>
     <string name="weldbooks_questions_book_failed">This could not be booked.</string>
     <string name="weldbooks_questions_booked">Booked to %1$s.</string>
     <string name="weldbooks_questions_booked_match">Linked. That one is settled.</string>
@@ -692,10 +692,10 @@
         <item quantity="other">%1$d questions are waiting for colleagues.</item>
     </plurals>
     <string name="weldbooks_questions_empty_title">No questions left</string>
-    <string name="weldbooks_questions_good">Good</string>
+    <string name="weldbooks_questions_good">Добра</string>
     <string name="weldbooks_questions_has_document">A receipt is attached.</string>
     <string name="weldbooks_questions_idea">My guess: %1$s.</string>
-    <string name="weldbooks_questions_load_error">The questions could not be loaded.</string>
+    <string name="weldbooks_questions_load_error">Въпросите не можаха да бъдат заредени.</string>
     <string name="weldbooks_questions_match_bill">Did you pay bill %1$s from %2$s with this?</string>
     <string name="weldbooks_questions_match_deposit">Is this the deposit you already wrote down?</string>
     <string name="weldbooks_questions_match_invoice">Did %1$s pay invoice %2$s with this?</string>
@@ -715,7 +715,7 @@
     <string name="weldbooks_questions_receipt_not_kept">It is booked, but the photo could not be added. Add it on the web.</string>
     <string name="weldbooks_questions_receipt_unclear">I read the receipt, but I do not know what to book it to. Say what it was.</string>
     <string name="weldbooks_questions_rule">Shall I book this to %1$s, as you taught me?</string>
-    <string name="weldbooks_questions_send">Send</string>
+    <string name="weldbooks_questions_send">Изпрати</string>
     <string name="weldbooks_questions_skip">Skip this one</string>
     <string name="weldbooks_questions_someone">an unknown sender</string>
     <string name="weldbooks_questions_step">%1$s of %2$s</string>
@@ -726,7 +726,7 @@
     <string name="weldbooks_questions_understood">I understand: %1$s.</string>
     <string name="weldbooks_questions_understood_private">I understand: this was private.</string>
     <string name="weldbooks_questions_understood_transfer">I understand: between your own accounts.</string>
-    <string name="weldbooks_questions_undo">Undo</string>
+    <string name="weldbooks_questions_undo">Отмяна</string>
     <string name="weldbooks_questions_undo_failed">This could not be undone.</string>
     <string name="weldbooks_questions_undone">Undone. The question is back.</string>
     <string name="weldbooks_questions_unread">I could not read that photo. Take another one, or say what it was.</string>
@@ -734,7 +734,7 @@
     <string name="weldbooks_questions_vat_back">You get %1$s %2$s back.</string>
     <string name="weldbooks_questions_yes">Yes, that is right</string>
     <string name="weldbooks_questions_yes_book">Yes, book it to %1$s</string>
-    <string name="weldbooks_ready_all_done">Nothing needs you right now.</string>
+    <string name="weldbooks_ready_all_done">В момента нищо не изисква вниманието ви.</string>
     <plurals name="weldbooks_ready_bills_due">
         <item quantity="one">%1$d bill is due</item>
         <item quantity="other">%1$d bills are due</item>

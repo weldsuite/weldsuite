@@ -437,51 +437,51 @@
     "short": "On {date} you are {amount} short",
     "inBank": "{amount} in the bank now",
     "title": "Ready for your yes",
-    "allDone": "Nothing needs you right now.",
+    "allDone": "Trenutno vas nič ne čaka.",
     "questions": {
-      "one": "{count} question about a payment",
-      "two": "{count} questions about payments",
-      "few": "{count} questions about payments",
-      "other": "{count} questions about payments"
+      "one": "{count} vprašanje o plačilu",
+      "two": "{count} vprašanji o plačilih",
+      "few": "{count} vprašanja o plačilih",
+      "other": "{count} vprašanj o plačilih"
     },
     "questionsHint": "Most take one tap, and you can undo every answer.",
     "vat": {
-      "one": "{count} VAT return is ready to check",
-      "two": "{count} VAT returns are ready to check",
-      "few": "{count} VAT returns are ready to check",
-      "other": "{count} VAT returns are ready to check"
+      "one": "{count} obračun DDV je pripravljen za pregled",
+      "two": "{count} obračuna DDV sta pripravljena za pregled",
+      "few": "{count} obračuni DDV so pripravljeni za pregled",
+      "other": "{count} obračunov DDV je pripravljenih za pregled"
     },
     "billsDue": {
-      "one": "{count} bill is due",
-      "two": "{count} bills are due",
-      "few": "{count} bills are due",
-      "other": "{count} bills are due"
+      "one": "{count} prejeti račun je treba plačati",
+      "two": "{count} prejeta računa je treba plačati",
+      "few": "{count} prejete račune je treba plačati",
+      "other": "{count} prejetih računov je treba plačati"
     },
     "billsToApprove": {
-      "one": "{count} bill waits for your approval",
-      "two": "{count} bills wait for your approval",
-      "few": "{count} bills wait for your approval",
-      "other": "{count} bills wait for your approval"
+      "one": "{count} prejeti račun čaka na vašo odobritev",
+      "two": "{count} prejeta računa čakata na vašo odobritev",
+      "few": "{count} prejeti računi čakajo na vašo odobritev",
+      "other": "{count} prejetih računov čaka na vašo odobritev"
     },
     "invoicesOverdue": {
-      "one": "{count} invoice is past its due date",
-      "two": "{count} invoices are past their due date",
-      "few": "{count} invoices are past their due date",
-      "other": "{count} invoices are past their due date"
+      "one": "{count} račun je zapadel",
+      "two": "{count} računa sta zapadla",
+      "few": "{count} računi so zapadli",
+      "other": "{count} računov je zapadlo"
     },
     "together": "{amount} together"
   },
   "questions": {
     "title": "Questions for you",
     "step": "{index} of {total}",
-    "loadError": "The questions could not be loaded.",
+    "loadError": "Vprašanj ni bilo mogoče naložiti.",
     "emptyTitle": "No questions left",
     "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
     "emptyOthers": {
-      "one": "{count} question is waiting for a colleague.",
-      "two": "{count} questions are waiting for colleagues.",
-      "few": "{count} questions are waiting for colleagues.",
-      "other": "{count} questions are waiting for colleagues."
+      "one": "{count} vprašanje čaka na sodelavca.",
+      "two": "{count} vprašanji čakata na sodelavce.",
+      "few": "{count} vprašanja čakajo na sodelavce.",
+      "other": "{count} vprašanj čaka na sodelavce."
     },
     "someone": "an unknown sender",
     "matchInvoice": "Did {name} pay invoice {number} with this?",
@@ -495,10 +495,10 @@
     "newOut": "What did you buy from {name}?",
     "newIn": "What did {name} pay you for?",
     "also": {
-      "one": "{count} more payment like this gets the same answer.",
-      "two": "{count} more payments like this get the same answer.",
-      "few": "{count} more payments like this get the same answer.",
-      "other": "{count} more payments like this get the same answer."
+      "one": "Enak odgovor dobi še {count} takšno plačilo.",
+      "two": "Enak odgovor dobita še {count} takšni plačili.",
+      "few": "Enak odgovor dobijo še {count} takšna plačila.",
+      "other": "Enak odgovor dobi še {count} takšnih plačil."
     },
     "hasDocument": "A receipt is attached.",
     "noDocument": "I found no receipt for it.",
@@ -510,20 +510,20 @@
     "transferAnswer": "Between my own accounts",
     "skip": "Skip this one",
     "ownWords": "Or say what it was…",
-    "send": "Send",
+    "send": "Pošlji",
     "understood": "I understand: {account}.",
     "understoodPrivate": "I understand: this was private.",
     "understoodTransfer": "I understand: between your own accounts.",
     "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
     "confirm": "Yes, do that",
-    "back": "Back",
+    "back": "Nazaj",
     "takePhoto": "Take a photo of the receipt",
     "choosePhoto": "Choose a photo",
     "reading": "I am reading the receipt…",
     "receiptAccount": "I will book it to {account}.",
     "vatBack": "You get {amount} {tax} back.",
     "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
-    "good": "Good",
+    "good": "Dobra",
     "again": "Take another photo",
     "unread": "I could not read that photo. Take another one, or say what it was.",
     "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
@@ -534,7 +534,7 @@
     "bookedPrivate": "Booked as private.",
     "bookedTransfer": "Booked as a move between your accounts.",
     "bookFailed": "This could not be booked.",
-    "undo": "Undo",
+    "undo": "Razveljavi",
     "undone": "Undone. The question is back.",
     "undoFailed": "This could not be undone."
   },

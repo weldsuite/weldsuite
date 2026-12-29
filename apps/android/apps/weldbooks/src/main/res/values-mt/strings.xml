@@ -708,13 +708,13 @@
     <string name="weldbooks_profit_loss_title">Qligħ u telf</string>
     <string name="weldbooks_questions_again">Take another photo</string>
     <plurals name="weldbooks_questions_also">
-        <item quantity="one">%1$d more payment like this gets the same answer.</item>
-        <item quantity="two">%1$d more payments like this get the same answer.</item>
-        <item quantity="few">%1$d more payments like this get the same answer.</item>
-        <item quantity="many">%1$d more payments like this get the same answer.</item>
-        <item quantity="other">%1$d more payments like this get the same answer.</item>
+        <item quantity="one">Ħlas %1$d ieħor bħal dan jieħu l-istess risposta.</item>
+        <item quantity="two">%1$d ħlasijiet oħra bħal dan jieħdu l-istess risposta.</item>
+        <item quantity="few">%1$d ħlasijiet oħra bħal dan jieħdu l-istess risposta.</item>
+        <item quantity="many">%1$d-il ħlas ieħor bħal dan jieħdu l-istess risposta.</item>
+        <item quantity="other">%1$d ħlas ieħor bħal dan jieħdu l-istess risposta.</item>
     </plurals>
-    <string name="weldbooks_questions_back">Back</string>
+    <string name="weldbooks_questions_back">Lura</string>
     <string name="weldbooks_questions_book_failed">This could not be booked.</string>
     <string name="weldbooks_questions_booked">Booked to %1$s.</string>
     <string name="weldbooks_questions_booked_match">Linked. That one is settled.</string>
@@ -724,17 +724,17 @@
     <string name="weldbooks_questions_confirm">Yes, do that</string>
     <string name="weldbooks_questions_empty_description">Everything on the bank has a place. New questions show here as payments come in.</string>
     <plurals name="weldbooks_questions_empty_others">
-        <item quantity="one">%1$d question is waiting for a colleague.</item>
-        <item quantity="two">%1$d questions are waiting for colleagues.</item>
-        <item quantity="few">%1$d questions are waiting for colleagues.</item>
-        <item quantity="many">%1$d questions are waiting for colleagues.</item>
-        <item quantity="other">%1$d questions are waiting for colleagues.</item>
+        <item quantity="one">Mistoqsija %1$d qed tistenna kollega.</item>
+        <item quantity="two">%1$d mistoqsijiet qed jistennew lill-kollegi.</item>
+        <item quantity="few">%1$d mistoqsijiet qed jistennew lill-kollegi.</item>
+        <item quantity="many">%1$d-il mistoqsija qed jistennew lill-kollegi.</item>
+        <item quantity="other">%1$d mistoqsija qed jistennew lill-kollegi.</item>
     </plurals>
     <string name="weldbooks_questions_empty_title">No questions left</string>
-    <string name="weldbooks_questions_good">Good</string>
+    <string name="weldbooks_questions_good">Tajjeb</string>
     <string name="weldbooks_questions_has_document">A receipt is attached.</string>
     <string name="weldbooks_questions_idea">My guess: %1$s.</string>
-    <string name="weldbooks_questions_load_error">The questions could not be loaded.</string>
+    <string name="weldbooks_questions_load_error">Il-mistoqsijiet ma setgħux jitgħabbew.</string>
     <string name="weldbooks_questions_match_bill">Did you pay bill %1$s from %2$s with this?</string>
     <string name="weldbooks_questions_match_deposit">Is this the deposit you already wrote down?</string>
     <string name="weldbooks_questions_match_invoice">Did %1$s pay invoice %2$s with this?</string>
@@ -754,7 +754,7 @@
     <string name="weldbooks_questions_receipt_not_kept">It is booked, but the photo could not be added. Add it on the web.</string>
     <string name="weldbooks_questions_receipt_unclear">I read the receipt, but I do not know what to book it to. Say what it was.</string>
     <string name="weldbooks_questions_rule">Shall I book this to %1$s, as you taught me?</string>
-    <string name="weldbooks_questions_send">Send</string>
+    <string name="weldbooks_questions_send">Ibgħat</string>
     <string name="weldbooks_questions_skip">Skip this one</string>
     <string name="weldbooks_questions_someone">an unknown sender</string>
     <string name="weldbooks_questions_step">%1$s of %2$s</string>
@@ -765,7 +765,7 @@
     <string name="weldbooks_questions_understood">I understand: %1$s.</string>
     <string name="weldbooks_questions_understood_private">I understand: this was private.</string>
     <string name="weldbooks_questions_understood_transfer">I understand: between your own accounts.</string>
-    <string name="weldbooks_questions_undo">Undo</string>
+    <string name="weldbooks_questions_undo">Irrevoka</string>
     <string name="weldbooks_questions_undo_failed">This could not be undone.</string>
     <string name="weldbooks_questions_undone">Undone. The question is back.</string>
     <string name="weldbooks_questions_unread">I could not read that photo. Take another one, or say what it was.</string>
@@ -773,36 +773,36 @@
     <string name="weldbooks_questions_vat_back">You get %1$s %2$s back.</string>
     <string name="weldbooks_questions_yes">Yes, that is right</string>
     <string name="weldbooks_questions_yes_book">Yes, book it to %1$s</string>
-    <string name="weldbooks_ready_all_done">Nothing needs you right now.</string>
+    <string name="weldbooks_ready_all_done">Xejn ma jeħtieġek bħalissa.</string>
     <plurals name="weldbooks_ready_bills_due">
-        <item quantity="one">%1$d bill is due</item>
-        <item quantity="two">%1$d bills are due</item>
-        <item quantity="few">%1$d bills are due</item>
-        <item quantity="many">%1$d bills are due</item>
-        <item quantity="other">%1$d bills are due</item>
+        <item quantity="one">Fattura %1$d tal-fornitur trid titħallas</item>
+        <item quantity="two">%1$d fatturi tal-fornituri jridu jitħallsu</item>
+        <item quantity="few">%1$d fatturi tal-fornituri jridu jitħallsu</item>
+        <item quantity="many">%1$d-il fattura tal-fornituri jridu jitħallsu</item>
+        <item quantity="other">%1$d fattura tal-fornituri jridu jitħallsu</item>
     </plurals>
     <plurals name="weldbooks_ready_bills_to_approve">
-        <item quantity="one">%1$d bill waits for your approval</item>
-        <item quantity="two">%1$d bills wait for your approval</item>
-        <item quantity="few">%1$d bills wait for your approval</item>
-        <item quantity="many">%1$d bills wait for your approval</item>
-        <item quantity="other">%1$d bills wait for your approval</item>
+        <item quantity="one">Fattura %1$d tal-fornitur qed tistenna l-approvazzjoni tiegħek</item>
+        <item quantity="two">%1$d fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek</item>
+        <item quantity="few">%1$d fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek</item>
+        <item quantity="many">%1$d-il fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek</item>
+        <item quantity="other">%1$d fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek</item>
     </plurals>
     <string name="weldbooks_ready_enough">You have enough money for the next 8 weeks</string>
     <string name="weldbooks_ready_in_bank">%1$s in the bank now</string>
     <plurals name="weldbooks_ready_invoices_overdue">
-        <item quantity="one">%1$d invoice is past its due date</item>
-        <item quantity="two">%1$d invoices are past their due date</item>
-        <item quantity="few">%1$d invoices are past their due date</item>
-        <item quantity="many">%1$d invoices are past their due date</item>
-        <item quantity="other">%1$d invoices are past their due date</item>
+        <item quantity="one">Fattura %1$d għaddietlha d-data tal-iskadenza</item>
+        <item quantity="two">%1$d fatturi għaddietilhom id-data tal-iskadenza</item>
+        <item quantity="few">%1$d fatturi għaddietilhom id-data tal-iskadenza</item>
+        <item quantity="many">%1$d-il fattura għaddietilhom id-data tal-iskadenza</item>
+        <item quantity="other">%1$d fattura għaddietilhom id-data tal-iskadenza</item>
     </plurals>
     <plurals name="weldbooks_ready_questions">
-        <item quantity="one">%1$d question about a payment</item>
-        <item quantity="two">%1$d questions about payments</item>
-        <item quantity="few">%1$d questions about payments</item>
-        <item quantity="many">%1$d questions about payments</item>
-        <item quantity="other">%1$d questions about payments</item>
+        <item quantity="one">Mistoqsija %1$d dwar ħlas</item>
+        <item quantity="two">%1$d mistoqsijiet dwar ħlasijiet</item>
+        <item quantity="few">%1$d mistoqsijiet dwar ħlasijiet</item>
+        <item quantity="many">%1$d-il mistoqsija dwar ħlasijiet</item>
+        <item quantity="other">%1$d mistoqsija dwar ħlasijiet</item>
     </plurals>
     <string name="weldbooks_ready_questions_hint">Most take one tap, and you can undo every answer.</string>
     <string name="weldbooks_ready_short">On %1$s you are %2$s short</string>
@@ -810,11 +810,11 @@
     <string name="weldbooks_ready_title">Ready for your yes</string>
     <string name="weldbooks_ready_together">%1$s together</string>
     <plurals name="weldbooks_ready_vat">
-        <item quantity="one">%1$d VAT return is ready to check</item>
-        <item quantity="two">%1$d VAT returns are ready to check</item>
-        <item quantity="few">%1$d VAT returns are ready to check</item>
-        <item quantity="many">%1$d VAT returns are ready to check</item>
-        <item quantity="other">%1$d VAT returns are ready to check</item>
+        <item quantity="one">Dikjarazzjoni %1$d tal-VAT lesta għall-verifika</item>
+        <item quantity="two">%1$d dikjarazzjonijiet tal-VAT lesti għall-verifika</item>
+        <item quantity="few">%1$d dikjarazzjonijiet tal-VAT lesti għall-verifika</item>
+        <item quantity="many">%1$d-il dikjarazzjoni tal-VAT lesti għall-verifika</item>
+        <item quantity="other">%1$d dikjarazzjoni tal-VAT lesti għall-verifika</item>
     </plurals>
     <string name="weldbooks_receipt_close">Għalaq</string>
     <string name="weldbooks_receipt_open">Iftaħ ir-riċevuta fuq l-iskrin kollu</string>

@@ -437,51 +437,51 @@
     "short": "On {date} you are {amount} short",
     "inBank": "{amount} in the bank now",
     "title": "Ready for your yes",
-    "allDone": "Nothing needs you right now.",
+    "allDone": "Momentálne nič nevyžaduje vašu pozornosť.",
     "questions": {
-      "one": "{count} question about a payment",
-      "few": "{count} questions about payments",
-      "other": "{count} questions about payments",
-      "many": "{count} questions about payments"
+      "one": "{count} otázka k platbe",
+      "few": "{count} otázky k platbám",
+      "other": "{count} otázok k platbám",
+      "many": "{count} otázok k platbám"
     },
     "questionsHint": "Most take one tap, and you can undo every answer.",
     "vat": {
-      "one": "{count} VAT return is ready to check",
-      "few": "{count} VAT returns are ready to check",
-      "other": "{count} VAT returns are ready to check",
-      "many": "{count} VAT returns are ready to check"
+      "one": "{count} priznanie k DPH je pripravené na kontrolu",
+      "few": "{count} priznania k DPH sú pripravené na kontrolu",
+      "other": "{count} priznaní k DPH je pripravených na kontrolu",
+      "many": "{count} priznaní k DPH je pripravených na kontrolu"
     },
     "billsDue": {
-      "one": "{count} bill is due",
-      "few": "{count} bills are due",
-      "other": "{count} bills are due",
-      "many": "{count} bills are due"
+      "one": "{count} faktúra dodávateľa je splatná",
+      "few": "{count} faktúry dodávateľov sú splatné",
+      "other": "{count} faktúr dodávateľov je splatných",
+      "many": "{count} faktúr dodávateľov je splatných"
     },
     "billsToApprove": {
-      "one": "{count} bill waits for your approval",
-      "few": "{count} bills wait for your approval",
-      "other": "{count} bills wait for your approval",
-      "many": "{count} bills wait for your approval"
+      "one": "{count} faktúra dodávateľa čaká na vaše schválenie",
+      "few": "{count} faktúry dodávateľov čakajú na vaše schválenie",
+      "other": "{count} faktúr dodávateľov čaká na vaše schválenie",
+      "many": "{count} faktúr dodávateľov čaká na vaše schválenie"
     },
     "invoicesOverdue": {
-      "one": "{count} invoice is past its due date",
-      "few": "{count} invoices are past their due date",
-      "other": "{count} invoices are past their due date",
-      "many": "{count} invoices are past their due date"
+      "one": "{count} faktúra je po termíne splatnosti",
+      "few": "{count} faktúry sú po termíne splatnosti",
+      "other": "{count} faktúr je po termíne splatnosti",
+      "many": "{count} faktúr je po termíne splatnosti"
     },
     "together": "{amount} together"
   },
   "questions": {
     "title": "Questions for you",
     "step": "{index} of {total}",
-    "loadError": "The questions could not be loaded.",
+    "loadError": "Otázky sa nepodarilo načítať.",
     "emptyTitle": "No questions left",
     "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
     "emptyOthers": {
-      "one": "{count} question is waiting for a colleague.",
-      "few": "{count} questions are waiting for colleagues.",
-      "other": "{count} questions are waiting for colleagues.",
-      "many": "{count} questions are waiting for colleagues."
+      "one": "{count} otázka čaká na kolegu.",
+      "few": "{count} otázky čakajú na kolegov.",
+      "other": "{count} otázok čaká na kolegov.",
+      "many": "{count} otázok čaká na kolegov."
     },
     "someone": "an unknown sender",
     "matchInvoice": "Did {name} pay invoice {number} with this?",
@@ -495,10 +495,10 @@
     "newOut": "What did you buy from {name}?",
     "newIn": "What did {name} pay you for?",
     "also": {
-      "one": "{count} more payment like this gets the same answer.",
-      "few": "{count} more payments like this get the same answer.",
-      "other": "{count} more payments like this get the same answer.",
-      "many": "{count} more payments like this get the same answer."
+      "one": "Rovnakú odpoveď dostane ešte {count} takáto platba.",
+      "few": "Rovnakú odpoveď dostanú ešte {count} takéto platby.",
+      "other": "Rovnakú odpoveď dostane ešte {count} takýchto platieb.",
+      "many": "Rovnakú odpoveď dostane ešte {count} takýchto platieb."
     },
     "hasDocument": "A receipt is attached.",
     "noDocument": "I found no receipt for it.",
@@ -510,20 +510,20 @@
     "transferAnswer": "Between my own accounts",
     "skip": "Skip this one",
     "ownWords": "Or say what it was…",
-    "send": "Send",
+    "send": "Odoslať",
     "understood": "I understand: {account}.",
     "understoodPrivate": "I understand: this was private.",
     "understoodTransfer": "I understand: between your own accounts.",
     "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
     "confirm": "Yes, do that",
-    "back": "Back",
+    "back": "Späť",
     "takePhoto": "Take a photo of the receipt",
     "choosePhoto": "Choose a photo",
     "reading": "I am reading the receipt…",
     "receiptAccount": "I will book it to {account}.",
     "vatBack": "You get {amount} {tax} back.",
     "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
-    "good": "Good",
+    "good": "Dobré",
     "again": "Take another photo",
     "unread": "I could not read that photo. Take another one, or say what it was.",
     "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
@@ -534,7 +534,7 @@
     "bookedPrivate": "Booked as private.",
     "bookedTransfer": "Booked as a move between your accounts.",
     "bookFailed": "This could not be booked.",
-    "undo": "Undo",
+    "undo": "Späť",
     "undone": "Undone. The question is back.",
     "undoFailed": "This could not be undone."
   },

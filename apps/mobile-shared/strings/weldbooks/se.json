@@ -430,45 +430,45 @@
     "short": "On {date} you are {amount} short",
     "inBank": "{amount} in the bank now",
     "title": "Ready for your yes",
-    "allDone": "Nothing needs you right now.",
+    "allDone": "Mihkkege ii dárbbaš du dál.",
     "questions": {
-      "one": "{count} question about a payment",
-      "two": "{count} questions about payments",
-      "other": "{count} questions about payments"
+      "one": "{count} gažaldat máksima birra",
+      "two": "{count} gažaldaga máksimiid birra",
+      "other": "{count} gažaldaga máksimiid birra"
     },
     "questionsHint": "Most take one tap, and you can undo every answer.",
     "vat": {
-      "one": "{count} VAT return is ready to check",
-      "two": "{count} VAT returns are ready to check",
-      "other": "{count} VAT returns are ready to check"
+      "one": "{count} lassiárvodivatdieđáhus lea gárvvis dárkkistuvvot",
+      "two": "{count} lassiárvodivatdieđáhusa leat gárvásat dárkkistuvvot",
+      "other": "{count} lassiárvodivatdieđáhusa leat gárvásat dárkkistuvvot"
     },
     "billsDue": {
-      "one": "{count} bill is due",
-      "two": "{count} bills are due",
-      "other": "{count} bills are due"
+      "one": "{count} oastinfakturá galgá máksojuvvot",
+      "two": "{count} oastinfakturá galget máksojuvvot",
+      "other": "{count} oastinfakturá galget máksojuvvot"
     },
     "billsToApprove": {
-      "one": "{count} bill waits for your approval",
-      "two": "{count} bills wait for your approval",
-      "other": "{count} bills wait for your approval"
+      "one": "{count} oastinfakturá vuordá du dohkkeheami",
+      "two": "{count} oastinfakturá vurdet du dohkkeheami",
+      "other": "{count} oastinfakturá vurdet du dohkkeheami"
     },
     "invoicesOverdue": {
-      "one": "{count} invoice is past its due date",
-      "two": "{count} invoices are past their due date",
-      "other": "{count} invoices are past their due date"
+      "one": "{count} fakturá áigemearri lea mannan",
+      "two": "{count} fakturá áigemearri lea mannan",
+      "other": "{count} fakturá áigemearri lea mannan"
     },
     "together": "{amount} together"
   },
   "questions": {
     "title": "Questions for you",
     "step": "{index} of {total}",
-    "loadError": "The questions could not be loaded.",
+    "loadError": "Gažaldagat eai sáhttán viežžojuvvot.",
     "emptyTitle": "No questions left",
     "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
     "emptyOthers": {
-      "one": "{count} question is waiting for a colleague.",
-      "two": "{count} questions are waiting for colleagues.",
-      "other": "{count} questions are waiting for colleagues."
+      "one": "{count} gažaldat vuordá bargoskihpára.",
+      "two": "{count} gažaldaga vurdet bargoskihpáriid.",
+      "other": "{count} gažaldaga vurdet bargoskihpáriid."
     },
     "someone": "an unknown sender",
     "matchInvoice": "Did {name} pay invoice {number} with this?",
@@ -482,9 +482,9 @@
     "newOut": "What did you buy from {name}?",
     "newIn": "What did {name} pay you for?",
     "also": {
-      "one": "{count} more payment like this gets the same answer.",
-      "two": "{count} more payments like this get the same answer.",
-      "other": "{count} more payments like this get the same answer."
+      "one": "{count} nubbi dakkár máksin oažžu seamma vástádusa.",
+      "two": "{count} eará dakkár máksima ožžot seamma vástádusa.",
+      "other": "{count} eará dakkár máksima ožžot seamma vástádusa."
     },
     "hasDocument": "A receipt is attached.",
     "noDocument": "I found no receipt for it.",
@@ -496,20 +496,20 @@
     "transferAnswer": "Between my own accounts",
     "skip": "Skip this one",
     "ownWords": "Or say what it was…",
-    "send": "Send",
+    "send": "Sádde",
     "understood": "I understand: {account}.",
     "understoodPrivate": "I understand: this was private.",
     "understoodTransfer": "I understand: between your own accounts.",
     "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
     "confirm": "Yes, do that",
-    "back": "Back",
+    "back": "Ruovttoluotta",
     "takePhoto": "Take a photo of the receipt",
     "choosePhoto": "Choose a photo",
     "reading": "I am reading the receipt…",
     "receiptAccount": "I will book it to {account}.",
     "vatBack": "You get {amount} {tax} back.",
     "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
-    "good": "Good",
+    "good": "Buorre",
     "again": "Take another photo",
     "unread": "I could not read that photo. Take another one, or say what it was.",
     "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
@@ -520,7 +520,7 @@
     "bookedPrivate": "Booked as private.",
     "bookedTransfer": "Booked as a move between your accounts.",
     "bookFailed": "This could not be booked.",
-    "undo": "Undo",
+    "undo": "Máhcat",
     "undone": "Undone. The question is back.",
     "undoFailed": "This could not be undone."
   },
