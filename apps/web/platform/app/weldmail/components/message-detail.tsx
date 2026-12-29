@@ -112,12 +112,10 @@ import { isSystemLabel } from '../lib/label-config';
 import { hasLabel, userLabelsOf, withLabel, withoutLabel } from '../lib/message-labels';
 import { SNOOZE_PRESETS } from '../lib/snooze-presets';
 import { buildComposeBodies } from '../lib/compose-body';
-import { appendQuotedOriginal, quoteSender } from '../lib/reply-quote';
 import {
   OPTIMISTIC_ID_PREFIX,
   addressListToEmails,
   addressToEmail,
-  changedReplyRecipients,
   hasExtraReplyAllRecipients,
   newestStoredMessage,
   recipientsForReplyTo,
@@ -126,12 +124,10 @@ import {
 import { findMailAccount, optimisticReplyFrom, replySender, senderColorKey } from '../lib/account-display';
 import { ReplyAccountAvatar } from './mail-account-avatar';
 import { useNotifySendError } from '../lib/use-notify-send-error';
+import { useSendReply } from '../lib/use-send-reply';
 import {
-  applySignature,
   pickDefaultSignature,
-  quoteWithSignature,
   replaceBodyKeepingSignature,
-  signaturePositionIn,
   userWrittenText,
   type SignatureMode,
 } from '../lib/signature';
@@ -1675,67 +1671,14 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     }
   };
 
-  /** Sends a reply; resolves to whether it is out. What was sent shows in the thread right away. */
-  const sendReply = async (reply: {
-    editorHtml: string;
-    target: EmailMessage;
-    recipients: string[];
-    all: boolean;
-    uploadFiles: typeof uploadAttachedFiles;
-    followUp: number | null;
-    /** Part of the sending: no second send can start before it is done. */
-    onSent?: () => Promise<void>;
-  }): Promise<boolean> => {
-    const { editorHtml, target, recipients, all } = reply;
-    // The text part keeps line breaks (between the reply and its signature too).
-    // Both parts carry the quoted original, like any other mail client's reply;
-    // the signature goes under the quote when it is set up to.
-    const { body: textContent, htmlBody: htmlContent } = quoteWithSignature(
-      editorHtml,
-      signaturePositionIn(editorHtml, replySignatures),
-      (bodies) =>
-        appendQuotedOriginal(
-          bodies,
-          {
-            sender: quoteSender(target.from, target.fromEmail),
-            sentAt: target.date,
-            html: target.bodyHtml ?? target.htmlBody,
-            text: target.bodyText ?? target.textBody,
-          },
-          t.mail.messageDetail.quotedReplyHeader,
-          navigator.language,
-        ),
-    );
-    setIsSending(true);
-    try {
-      const attachments = await reply.uploadFiles(textContent, htmlContent);
-      if (attachments === null) return false;
-      // Reply to the message the user picked: the server derives the threading
-      // headers from it, and the recipients too unless the user changed them.
-      const result = await mailApi.messages.reply(accountId, target.id, {
-        body: textContent,
-        htmlBody: htmlContent,
-        replyAll: all,
-        ...changedReplyRecipients(target, recipients, { all, selfEmail: accountEmail }),
-        fromAddress: sendAsAddress,
-        attachments: attachments.length > 0 ? attachments : undefined,
-      });
-      if (!result.success) {
-        notifySendError(result, t.mail.messageDetail.failedToSendReply);
-        return false;
-      }
-      toast.success(t.mail.messageDetail.replySent);
-      void followUpAfterSend(result.data?.messageId, reply.followUp);
-      addOptimisticMessage(textContent, recipients, htmlContent);
-      await reply.onSent?.();
-      return true;
-    } catch {
-      toast.error(t.mail.messageDetail.failedToSendReply);
-      return false;
-    } finally {
-      setIsSending(false);
-    }
-  };
+  const { sendReply, sendDraft } = useSendReply({
+    accountId,
+    accountEmail,
+    fromAddress: sendAsAddress,
+    signatures: replySignatures,
+    setIsSending,
+    onSent: addOptimisticMessage,
+  });
 
   const handleSendReply = async () => {
     if (isSending) return;
@@ -1773,17 +1716,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       toast.error(t.mail.composePage.atLeastOneRecipient);
       return false;
     }
-    const editor = document.createElement('div');
-    editor.innerHTML = draftAnswerHtml(body);
-    applySignature(editor, draftAnswerSignature);
-    return sendReply({
-      editorHtml: editor.innerHTML,
-      target: replyTargetFor(newestMessage),
-      recipients: draftAnswerRecipients,
-      all: false,
-      uploadFiles: () => Promise.resolve([]),
-      followUp: null,
-    });
+    return sendDraft(draftAnswerHtml(body), draftAnswerSignature, replyTargetFor(newestMessage), draftAnswerRecipients);
   };
 
   const handleSendForward = async () => {
