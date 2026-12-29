@@ -259,8 +259,7 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
-  // WeldVPN. Icon-only logo like WeldPhotos: a filled rounded square with a
-  // shield and keyhole cut out.
+  // WeldVPN. Icon-only logo like WeldHR: Lucide's shield, filled, no square.
   weldvpn: {
     lucideIcon: Waypoints,
     icon: '/assets/images/weldvpn/icon.svg',
