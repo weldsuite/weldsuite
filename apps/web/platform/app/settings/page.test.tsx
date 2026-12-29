@@ -80,6 +80,8 @@ vi.mock('@/components/settings', () => ({
       <output data-testid="changed">{String(props.profileChanged)}</output>
       <button type="button" onClick={() => props.onProfileChange('name', '  Ada King  ')}>rename</button>
       <button type="button" onClick={() => props.onProfileChange('name', '   ')}>clear name</button>
+      <button type="button" onClick={() => props.onProfileChange('name', 'Ada Lovelace')}>restore name</button>
+      <button type="button" onClick={() => props.onProfileChange('timezone', 'Europe/Amsterdam')}>pick Amsterdam</button>
       <button type="button" onClick={props.onProfileSave}>save</button>
       <button type="button" onClick={props.onProfileCancel}>cancel</button>
       <input data-testid="file" type="file" onChange={props.onAvatarUpload} />
@@ -124,11 +126,29 @@ describe('SettingsProfilePage', () => {
     expect(screen.queryByTestId('name')).toBeNull();
   });
 
-  it('fills the form from the profile and offers to save the browser timezone over the UTC default', async () => {
+  it('shows the browser timezone over the UTC default, without claiming an unsaved change', async () => {
     render(<SettingsProfilePage />);
     await waitFor(() => expect(screen.getByTestId('name')).toHaveTextContent('Ada Lovelace'));
     expect(screen.getByTestId('timezone')).toHaveTextContent('Europe/Amsterdam');
+    expect(screen.getByTestId('changed')).toHaveTextContent('false');
+  });
+
+  it('can still save the browser timezone by picking it', async () => {
+    state.updateProfile.mockResolvedValue({ ...profile, timezone: 'Europe/Amsterdam' });
+    render(<SettingsProfilePage />);
+    fireEvent.click(await screen.findByText('pick Amsterdam'));
     expect(screen.getByTestId('changed')).toHaveTextContent('true');
+    fireEvent.click(screen.getByText('save'));
+    await waitFor(() => expect(screen.getByTestId('changed')).toHaveTextContent('false'));
+    expect(state.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ timezone: 'Europe/Amsterdam' }));
+  });
+
+  it('has nothing to save once an edit is typed back', async () => {
+    render(<SettingsProfilePage />);
+    fireEvent.click(await screen.findByText('rename'));
+    expect(screen.getByTestId('changed')).toHaveTextContent('true');
+    fireEvent.click(screen.getByText('restore name'));
+    expect(screen.getByTestId('changed')).toHaveTextContent('false');
   });
 
   it('has no job title or working hours for private people', async () => {
@@ -189,9 +209,12 @@ describe('SettingsProfilePage', () => {
     await waitFor(() => expect(state.toastError).toHaveBeenCalledWith('save failed'));
   });
 
-  it('cancel drops the unsaved flag', async () => {
+  it('cancel puts the profile back and drops the unsaved flag', async () => {
     render(<SettingsProfilePage />);
-    fireEvent.click(await screen.findByText('cancel'));
+    fireEvent.click(await screen.findByText('rename'));
+    fireEvent.click(screen.getByText('pick Amsterdam'));
+    fireEvent.click(screen.getByText('cancel'));
+    expect(screen.getByTestId('name')).toHaveTextContent('Ada Lovelace');
     expect(screen.getByTestId('changed')).toHaveTextContent('false');
   });
 
