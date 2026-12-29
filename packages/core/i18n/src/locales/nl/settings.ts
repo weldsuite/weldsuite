@@ -1242,6 +1242,8 @@ export const settings = {
         storage100: '100 GB extra opslag',
         storage500: '500 GB extra opslag',
         perMonth: '{amount} per maand per stuk, incl. btw',
+        perMonthExclVat: '{amount} per maand per stuk, excl. btw',
+        vatAdded: 'Over deze bedragen komt nog btw.',
         have: 'Je hebt er {count}',
         haveUntil: 'Je hebt er {count} tot {date}, daarna {next}',
         add: 'Toevoegen',

@@ -7,6 +7,8 @@ description: Choose a plan, add seats, buy credits for AI and other services, se
 
 The workspace owner changes the plan and payment details. Admins can view the **Billing** page.
 
+{% figure src="/images/help/settings-billing.png" alt="Settings Billing page with the current plan, the seats in use with Manage seats, the credit balance with Top up, and the first monthly allowances" caption="Billing shows your plan, the seats and credits you have, and what you used this month." /%}
+
 ---
 
 ## Plans
@@ -41,16 +43,16 @@ When all seats are in use, you can't invite anyone until you add a seat or remov
 
 ## Extra members and storage
 
-A plan for private use can offer extras, which you pay for every month: extra members on Family, and 100 GB or 500 GB of extra storage. If your plan has them, they are on the **Billing** page.
+Some plans offer extras, which you pay for every month: extra members on Family, and 100 GB or 500 GB of extra storage. If your plan has them, they are on the **Billing** page.
 
 1. Open **Settings** → **Billing**.
 2. Under **Extras**, click **Add** or **Change** next to the extra.
-3. Set the number. The dialog shows what you pay today and what it costs a month, including VAT.
+3. Set the number. The dialog shows what you pay today and what it costs a month. Prices include VAT on a plan for private use; on a plan for work, VAT is added.
 4. Click the button with the price.
 
 You pay for the rest of the month at once, and then every month with your plan. If you have a yearly plan, extras are still billed every month. You can add extras once your free trial is over and the first payment is made.
 
-To end an extra, lower the number. It ends at the end of the month you paid. If you ordered it less than 14 days ago, it ends at once and you get your money back. Nothing is deleted. If you use more storage than you have left, you can't add files until you make room. Remove the people who use an extra place before you end it.
+To end an extra, lower the number. It ends at the end of the month you paid. On a plan for private use, an extra you ordered less than 14 days ago ends at once and you get your money back. Nothing is deleted. If you use more storage than you have left, you can't add files until you make room. Remove the people who use an extra place before you end it.
 
 ---
 
@@ -107,6 +109,8 @@ Two things have a fixed price: a web search by an agent costs 3 credits, and tra
 | **Agent browser minutes** | A minute in which an agent uses its browser |
 | **Webhook deliveries** | An attempt to deliver an event to one of your webhooks |
 | **Secret reads** | A secret revealed or exported from a WeldPass project |
+
+{% figure src="/images/help/settings-monthly-allowances.png" alt="Monthly allowances with a row per feature: 8,420 of 30,000 workflow runs, 46 of 200 signature requests, and minutes without a limit, each with a note that it is only counted" caption="Each feature shows what you used and, where your plan has a limit, how much is included. The numbers here are an example." /%}
 
 An allowance per user is shared: what one person doesn't use, a colleague can.
 

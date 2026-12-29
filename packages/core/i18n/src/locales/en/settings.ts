@@ -1246,6 +1246,8 @@ export const settings = {
         storage100: '100 GB extra storage',
         storage500: '500 GB extra storage',
         perMonth: '{amount} a month each, incl. VAT',
+        perMonthExclVat: '{amount} a month each, excl. VAT',
+        vatAdded: 'VAT is added to these amounts.',
         have: 'You have {count}',
         haveUntil: 'You have {count} until {date}, then {next}',
         add: 'Add',
