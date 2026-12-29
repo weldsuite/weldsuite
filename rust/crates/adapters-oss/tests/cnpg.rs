@@ -681,10 +681,7 @@ async fn assert_finishes_a_copy(
     for statement in [
         "set createrole_self_grant = 'set, inherit'".to_owned(),
         format!("create role role_{half_ws} login"),
-        format!(
-            "create database {half_db} owner role_{half_ws} template {}",
-            template
-        ),
+        format!("create database {half_db} owner role_{half_ws} template {template}"),
     ] {
         run(&mut plain_admin, &statement).await;
     }
