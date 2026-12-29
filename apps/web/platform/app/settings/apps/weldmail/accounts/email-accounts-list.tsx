@@ -66,6 +66,7 @@ export interface EmailAccount {
     defaultLength?: 'short' | 'medium' | 'long';
     modelPreference?: string;
     threadSummaries?: boolean;
+    draftAnswers?: boolean;
   };
 }
 

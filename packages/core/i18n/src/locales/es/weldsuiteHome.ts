@@ -1,7 +1,7 @@
 export const weldsuiteHome = {
   settingsPage: {
     ready: 'Mostrar «Listo para ti»',
-    readyDescription: 'Lo que tus agentes han hecho para ti y lo que espera tu visto bueno, arriba en el inicio.',
+    readyDescription: 'Lo que tus agentes han hecho para ti, el correo con un borrador de respuesta y lo que espera tu visto bueno, arriba en el inicio.',
     title: 'WeldSuite',
     description: 'Elige los dos widgets que aparecen en tu panel de inicio y configúralos.',
     slot1: 'Widget 1',
@@ -389,6 +389,10 @@ export const weldsuiteHome = {
     approvals: { one: '{count} acción espera tu visto bueno', other: '{count} acciones esperan tu visto bueno' },
     dismiss: 'Quitar de la lista: {title}',
     dismissShort: 'Quitar de la lista',
+    mailTitle: '{name} espera una respuesta',
+    mailSource: '{subject}, con un borrador de respuesta',
+    mailOpen: 'Abrir el correo',
+    mailNoSubject: 'Sin asunto',
   },
   page: {
     greetingMorning: 'Buenos días',

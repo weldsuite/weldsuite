@@ -1,7 +1,7 @@
 export const weldsuiteHome = {
   settingsPage: {
     ready: 'Afficher « Prêt pour vous »',
-    readyDescription: 'Ce que vos agents ont préparé pour vous et ce qui attend votre accord, en haut de l’accueil.',
+    readyDescription: 'Ce que vos agents ont préparé pour vous, les e-mails avec un brouillon de réponse et ce qui attend votre accord, en haut de l’accueil.',
     title: 'WeldSuite',
     description: 'Choisissez les deux widgets affichés sur votre tableau de bord d’accueil, puis configurez-les.',
     slot1: 'Widget 1',
@@ -389,6 +389,10 @@ export const weldsuiteHome = {
     approvals: { one: '{count} action attend votre accord', other: '{count} actions attendent votre accord' },
     dismiss: 'Retirer de la liste : {title}',
     dismissShort: 'Retirer de la liste',
+    mailTitle: '{name} attend une réponse',
+    mailSource: '{subject}, avec un brouillon de réponse',
+    mailOpen: 'Ouvrir l’e-mail',
+    mailNoSubject: 'Sans objet',
   },
   page: {
     greetingMorning: 'Bonjour',
