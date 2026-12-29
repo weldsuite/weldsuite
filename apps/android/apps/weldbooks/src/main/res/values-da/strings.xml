@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Rediger</string>
     <string name="weldbooks_common_go_back">Gå tilbage</string>
     <string name="weldbooks_common_keep">Behold</string>
+    <string name="weldbooks_common_keep_editing">Bliv ved med at redigere</string>
+    <string name="weldbooks_common_leave_confirm">Kassér</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Forlad uden at gemme?</string>
     <string name="weldbooks_common_not_available_description">Dette er ikke tilgængeligt for din virksomheds land.</string>
     <string name="weldbooks_common_not_available_title">Ikke tilgængelig</string>
     <string name="weldbooks_common_offline_error">Du er offline. Kontrollér din forbindelse, og prøv igen.</string>
+    <string name="weldbooks_common_open_named">Åbn %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Noget gik galt.</string>
     <string name="weldbooks_common_this_month">Denne måned</string>
     <string name="weldbooks_common_this_year">Dette år</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Saldo</string>
     <string name="weldbooks_contact_detail_billing_address">Faktureringsadresse</string>
     <string name="weldbooks_contact_detail_bills">Leverandørfakturaer</string>
+    <string name="weldbooks_contact_detail_call">Ring op</string>
     <string name="weldbooks_contact_detail_city">By</string>
     <string name="weldbooks_contact_detail_contact_person">Kontaktperson</string>
     <string name="weldbooks_contact_detail_delete_contact">Slet kontakt</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Slet denne kontakt?</string>
     <string name="weldbooks_contact_detail_deleted">Kontakt slettet</string>
     <string name="weldbooks_contact_detail_details">Detaljer</string>
+    <string name="weldbooks_contact_detail_edit_contact">Rediger kontakt</string>
     <string name="weldbooks_contact_detail_email">E-mail</string>
     <string name="weldbooks_contact_detail_invoices">Fakturaer</string>
     <string name="weldbooks_contact_detail_load_error">Denne kontakt kunne ikke indlæses.</string>
     <string name="weldbooks_contact_detail_payable">Skyldigt</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">Tilgodehavende</string>
+    <string name="weldbooks_contact_detail_save">Gem ændringer</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kontakt opdateret</string>
+    <string name="weldbooks_contact_detail_send_email">Send e-mail</string>
     <string name="weldbooks_contact_detail_shipping_address">Leveringsadresse</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Skatteyder-ID\'er og 1099-indstillinger administreres i WeldBooks på nettet.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Skatterapportering</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Fornavn</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jane</string>
+    <string name="weldbooks_contact_new_kind">Type</string>
     <string name="weldbooks_contact_new_kind_help">En virksomhed er enhver forretning, herunder enkeltmandsvirksomheder. En person er en privatperson.</string>
     <string name="weldbooks_contact_new_last_name">Efternavn</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Jensen</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d regninger</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Kontantsaldo</string>
-    <string name="weldbooks_dashboard_documents">Dokumenter til behandling</string>
+    <string name="weldbooks_dashboard_documents">Dokumenter</string>
     <string name="weldbooks_dashboard_documents_waiting">Venter på bogføring</string>
     <string name="weldbooks_dashboard_due_this_week">Forfalder denne uge</string>
     <string name="weldbooks_dashboard_expense">Udgift</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Kladden er slettet</string>
     <string name="weldbooks_invoice_detail_details">Detaljer</string>
     <string name="weldbooks_invoice_detail_document_type">Dokumenttype</string>
+    <string name="weldbooks_invoice_detail_draft_title">Fakturakladde</string>
     <string name="weldbooks_invoice_detail_due_date">Forfaldsdato</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Forfalder om %1$d dag</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">E-mail</string>
     <string name="weldbooks_invoice_detail_finalise">Færdiggør faktura</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Fakturaen kunne ikke færdiggøres</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Faktura færdiggjort</string>
     <string name="weldbooks_invoice_detail_issue_date">Udstedelsesdato</string>
     <string name="weldbooks_invoice_detail_line_items">Fakturalinjer</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Betaling registreret</string>
     <string name="weldbooks_invoice_detail_record_payment">Registrér betaling</string>
     <string name="weldbooks_invoice_detail_reference">Reference</string>
-    <string name="weldbooks_invoice_detail_send">Send faktura</string>
-    <string name="weldbooks_invoice_detail_sent">Faktura sendt</string>
+    <string name="weldbooks_invoice_detail_send">Markér som sendt</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Markér som sendt</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Faktura markeret som sendt</string>
     <string name="weldbooks_invoice_detail_ship_to">Leveres til</string>
     <string name="weldbooks_invoice_detail_subtotal">Delsum</string>
     <string name="weldbooks_invoice_detail_title">Faktura</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Periodiser brugsafgift</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Leverandøren opkrævede ingen salgsafgift på denne linje.</string>
     <string name="weldbooks_line_items_add">Tilføj</string>
+    <string name="weldbooks_line_items_add_line">Tilføj linje</string>
     <string name="weldbooks_line_items_description">Beskrivelse</string>
     <string name="weldbooks_line_items_item">Linje %1$s</string>
     <string name="weldbooks_line_items_line_total">Linjetotal %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Uploader billedet…</string>
     <string name="weldbooks_screen_go_back">Gå tilbage</string>
     <string name="weldbooks_screen_switch_administration">Skift administration, aktuelt %1$s</string>
+    <string name="weldbooks_search_no_results">Intet fundet</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adresse</string>
     <string name="weldbooks_settings_administration">Administration</string>
     <string name="weldbooks_settings_app">App</string>

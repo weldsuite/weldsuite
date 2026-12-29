@@ -33,7 +33,8 @@ import WeldUI
 //                                       appearance: Binding<AppAppearance>)
 //   FinanceScreens.swift   BankAccountsView(), BankAccountView(id: String), ReconciliationView(), ReportsView(),
 //                          ProfitLossView(), BalanceSheetView(), VatReturnsView(), VatReturnView(id: String)
-//   ContactScreens.swift   ContactsView(), ContactView(id: String), ContactFormView()
+//   ContactScreens.swift   ContactsView(), ContactView(id: String), ContactFormView(editing: Contact? = nil)
+//   SearchScreen.swift     BooksSearchView(kind: SearchKind)
 //
 // Every screen reads its context from the environment:
 //
@@ -49,7 +50,9 @@ import WeldUI
 //   - the scanner:     navigator.closeScanner(); navigator.continueFromScan(.newBill(documentId:receipt:receiptType:))
 //                      or `.quickExpense(...)`: the scanner closes and the form opens on the current tab.
 //   - the company switcher: books.entities.openSwitcher(); the tabs start over when another company opens.
-// A pushed screen sets `.navigationTitle(...)`; the back button is the system's. Tab roots use the large title.
+// A pushed screen sets `.navigationTitle(...)`; the back button is the system's. Tab roots have
+// no title but the round header buttons: `.tabHeader(search:filters:selected:)` (BooksChrome.swift).
+// Icons are Lucide's, from the asset catalog (`LucideIcon(name: "lucide-…")`, `Label(…, image:)`), never SF Symbols.
 //
 // Sheets: give the content the app's context, so it has the environment and shows toasts above itself:
 //     .sheet(isPresented: $editingCompany) {
@@ -60,18 +63,20 @@ import WeldUI
 // Errors in words: ErrorTexts.describe(error, fallback: BooksStrings.commonActionFailed);
 // `LoadErrorView(error: apiError(error)) { … }` for a load that failed.
 // Document actions: `@State private var mutations = Mutations()`; mutations.run(toaster, success: …, reload: { … }) { try await … }.
-// Loading: `Loaded<T>` + `LoadedContent` (Common.swift), `PagedList<T>` + `SearchAndFilters` for the long lists.
+// Loading: `Loaded<T>` + `LoadedContent` (Common.swift), `PagedList<T>` for the long lists; searching is the pushed search page.
 // Realtime: `.realtimeRefresh(books.env, topics: BooksTopics.…) { await reload() }`.
 // Identifiers: `.tagged("invoice-row")` — the Android test tag, the same string.
-// Shared already (don't declare again): Choice, Tones, SectionCard, PanelSection, Hairline, DetailRow, PropertyRow,
-// KpiCard, TotalsBlock, RowAvatar, ListIcon, RecordRow, GroupHeader, BooksEmptyState, StatusPill, statusLabel,
-// statusColor, Banner, GroupLabel, HintText, FeatureUnavailableView, FilterChipView, SearchAndFilters,
-// Loaded, LoadedContent, PagedList, FormField, FieldLabel, Dropdown, SwitchRow, DateField, View.confirmDialog,
-// View.debounced, View.tagged, View.groupedBackground, View.platformList, View.platformRow, AddressFields,
-// ServerTax, LineItemsEditor, taxCodeLabel, taxLevelLabel, taxWarningLabel, TaxBreakdownCard,
-// TreatmentBreakdownCard, PaymentSheet, paymentMethodLabel, DocumentFigures, DueDateRow, DocumentLines,
-// DocumentTotals, Mutations, invoiceFieldNames, formatMoney, formatCompact, formatDay, formatShortDay, and the
-// String helpers in Logic/TextHelpers.swift.
+// A form asks before what was typed in it is lost: `.asksBeforeLeaving(typed:)` on a pushed one, `.formClose(typed:)` in a sheet.
+// Shared already (don't declare again): the header's buttons, LucideIcon, IconTile and TileColors (BooksChrome.swift);
+// Choice, Tones, RecordPage, FieldList, FieldRow, AmountHeader, ActionButton, MoreMenu, RecordRow, GroupHeader,
+// KpiCard, SectionCard, PanelSection, Hairline, RowLine, DetailRow, TotalsBlock, BooksEmptyState, StatusPill,
+// statusLabel, statusColor, Banner, HintText, FeatureUnavailableView, Loaded, LoadedContent, PagedList, View.tagged,
+// View.groupedBackground, View.platformList, View.platformRow, View.pageRow, View.messageRow (Common.swift);
+// FormPage, FormGroup, FormField, Dropdown, SwitchRow, DateField, View.formSave, View.formClose, View.confirmDialog,
+// AddressFields, ServerTax, LineItemsEditor, taxCodeLabel, taxLevelLabel, taxWarningLabel, TaxBreakdownCard,
+// TreatmentBreakdownCard, PaymentSheet, paymentMethodLabel (Forms.swift); DocumentBalance, DocumentLines,
+// DocumentTotals, Mutations, invoiceFieldNames (Documents.swift); InvoiceRow, BillRow, ContactRow; formatMoney,
+// formatCompact, formatDay, formatShortDay, and the String helpers in Logic/TextHelpers.swift.
 // Each screen file keeps its own labels (entityTypeLabel, taxClassificationLabel, bankAccountTypeLabel,
 // contactRoleLabel, categoryLabel): each is used by one Kotlin screen file only.
 
@@ -100,8 +105,10 @@ enum Route: Hashable {
     case vatReturn(id: String)
     case contacts
     case newContact
+    case editContact(Contact)
     case contact(id: String)
     case settings
+    case search(SearchKind)
 
     /// A new bill or quick expense without a receipt.
     static let newBillBlank = Route.newBill(documentId: nil, receipt: nil, receiptType: nil)
@@ -184,7 +191,13 @@ final class BooksNavigator {
     /// A tab bar tap: Scan opens the scanner; the selected tab again goes back to its root.
     func select(_ next: BooksTab) {
         if next == .scan {
+            // The bar has moved to Scan by itself. Refusing that leaves the tab
+            // without the height of its header, so every screen opened next starts
+            // under the clock: go along, then come back.
+            let current = tab
+            tab = .scan
             scanning = true
+            Task { if tab == .scan { tab = current } }
         } else if next == tab {
             popToRoot()
         } else {
@@ -194,14 +207,22 @@ final class BooksNavigator {
 
     func closeScanner() { scanning = false }
 
-    /// The scanner is done: close it, then open the form for what it captured.
+    /// The form for what was scanned, opened once the scanner is gone.
+    @ObservationIgnored private var afterScan: Route?
+
+    /// The scanner is done: close it and open the form for what it captured. A
+    /// form opened while the scanner still covers the tabs is laid out as if
+    /// there were no header, under the clock.
     func continueFromScan(_ route: Route) {
+        afterScan = route
         scanning = false
-        Task {
-            // Let the cover go before pushing, or the push is lost in the transition.
-            try? await Task.sleep(for: .milliseconds(350))
-            open(route)
-        }
+    }
+
+    /// The scanner has left the screen.
+    func scannerClosed() {
+        guard let route = afterScan else { return }
+        afterScan = nil
+        open(route)
     }
 
     /// Start over (another company, another workspace).
@@ -317,7 +338,9 @@ struct RouteView: View {
         case let .vatReturn(id): VatReturnView(id: id)
         case .contacts: ContactsView()
         case .newContact: ContactFormView()
+        case let .editContact(contact): ContactFormView(editing: contact)
         case let .contact(id): ContactView(id: id)
+        case let .search(kind): BooksSearchView(kind: kind)
         case .settings: SettingsView(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
         }
     }
@@ -325,11 +348,29 @@ struct RouteView: View {
 
 extension View {
     /// The destinations every tab's stack can push.
-    func booksDestinations(person: Person, workspace: WorkspaceRef, workspaces: [WorkspaceRef], appearance: Binding<AppAppearance>) -> some View {
+    func booksDestinations(
+        person: Person, workspace: WorkspaceRef, workspaces: [WorkspaceRef], appearance: Binding<AppAppearance>, objects: BooksObjects
+    ) -> some View {
         navigationDestination(for: Route.self) { route in
             RouteView(route: route, person: person, workspace: workspace, workspaces: workspaces, appearance: appearance)
                 .pageSurface()
+                .modifier(PushedHeader(route: route))
                 .panelScreen(route: route)
+                .modifier(objects)
+        }
+        .modifier(objects)
+    }
+}
+
+/// A pushed screen's name stands in the header, which is solid as a tab's; the search page draws its own.
+private struct PushedHeader: ViewModifier {
+    let route: Route
+
+    func body(content: Content) -> some View {
+        if case .search = route {
+            content
+        } else {
+            content.navigationBarTitleDisplayMode(.inline).solidHeader()
         }
     }
 }

@@ -4,8 +4,8 @@ import WeldCore
 import WeldUI
 
 // The parts the invoice and bill detail screens share (Android `ui/Documents.kt`),
-// laid out as the platform's invoice and bill panels: property rows, the line
-// items, the totals.
+// laid out as the platform's invoice and bill panels: the balance, the fields,
+// the line items, the totals.
 
 /// "Overdue by 3 days", "Due today", "Due in 5 days" (and whether it is late); nil when nothing is open or there is no due date.
 func dueNote(balanceDue: Decimal, dueDate: String, isInvoice: Bool) -> (text: String, late: Bool)? {
@@ -19,53 +19,39 @@ func dueNote(balanceDue: Decimal, dueDate: String, isInvoice: Bool) -> (text: St
     return (isInvoice ? BooksStrings.invoiceDetailDueIn(days) : BooksStrings.billDetailDueIn(days), false)
 }
 
-/// The figures at the top of an invoice's or bill's details, as the platform's
-/// panel lists them: total, paid, balance due and the status chip.
-struct DocumentFigures: View {
+/// The balance an invoice or bill is about, large, with its status and how far off the due date is.
+/// Of a draft or a credit note nothing is owed: its total, a credit note's below zero.
+struct DocumentBalance: View {
     let total: Decimal
-    let amountPaid: Decimal
     let balanceDue: Decimal
+    let dueDate: String
     let currency: String
     let status: String
     let isInvoice: Bool
+    var isCreditNote = false
 
     @Environment(Books.self) private var books
 
-    var body: some View {
-        PropertyRow("banknote", isInvoice ? BooksStrings.invoiceDetailTotal : BooksStrings.billDetailTotal, books.money(total, currency: currency))
-        PropertyRow("wallet.pass", isInvoice ? BooksStrings.invoiceDetailPaid : BooksStrings.billDetailPaid, books.money(amountPaid, currency: currency))
-        PropertyRow(
-            "scalemass",
-            isInvoice ? BooksStrings.invoiceDetailBalanceDue : BooksStrings.billDetailBalanceDue,
-            books.money(max(balanceDue, 0), currency: currency)
-        )
-        .tagged("balance-due")
-        PropertyRow("smallcircle.filled.circle", BooksStrings.documentStatus) {
-            StatusPill(status)
-        }
+    private var label: String {
+        if isCreditNote { return books.labels.creditNote }
+        return isInvoice
+            ? (open ? BooksStrings.invoiceDetailBalanceDue : BooksStrings.invoiceDetailTotal)
+            : (open ? BooksStrings.billDetailBalanceDue : BooksStrings.billDetailTotal)
     }
-}
 
-/// The due date, with how far off it is under it (red once it has passed).
-struct DueDateRow: View {
-    let label: String
-    let dueDate: String
-    let balanceDue: Decimal
-    let isInvoice: Bool
-
-    @Environment(Books.self) private var books
+    /// Else settled, or not booked yet: what it was for.
+    private var open: Bool { balanceDue > 0 && !isCreditNote && !["draft", "pending"].contains(status) }
 
     var body: some View {
-        PropertyRow("calendar.badge.clock", label) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(books.date(dueDate)).font(.inter(.subheadline)).monospacedDigit()
-                if let note = dueNote(balanceDue: balanceDue, dueDate: dueDate, isInvoice: isInvoice) {
-                    Text(note.text)
-                        .font(.inter(.caption))
-                        .foregroundStyle(note.late ? Tokens.Status.danger : Tokens.Palette.mutedForeground)
-                }
-            }
-        }
+        let note = open ? dueNote(balanceDue: balanceDue, dueDate: dueDate, isInvoice: isInvoice) : nil
+        AmountHeader(
+            label: label,
+            amount: books.money(isCreditNote ? -total.magnitude : (open ? balanceDue : total), currency: currency),
+            status: status,
+            note: note?.text,
+            noteColor: note?.late == true ? Tokens.Status.danger : nil,
+            tag: "balance-due"
+        )
     }
 }
 
@@ -73,35 +59,17 @@ struct DueDateRow: View {
 struct DocumentLines: View {
     let lines: [DocumentLine]
     let currency: String
-    let title: String
     let isInvoice: Bool
+    var isCreditNote = false
 
     @Environment(Books.self) private var books
 
     var body: some View {
-        if !lines.isEmpty {
-            PanelSection(title: title) {
-                ForEach(lines.indices, id: \.self) { index in
-                    let line = lines[index]
-                    Hairline()
-                    HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.m) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(line.description).font(.inter(.subheadline))
-                            Text(detail(line))
-                                .font(.inter(.caption))
-                                .monospacedDigit()
-                                .foregroundStyle(Tokens.Palette.mutedForeground)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(books.money(line.lineTotal, currency: currency))
-                            .font(.inter(.subheadline, weight: .medium))
-                            .monospacedDigit()
-                    }
-                    .padding(.vertical, Tokens.Spacing.m)
-                    .accessibilityElement(children: .combine)
-                }
-                Hairline()
-            }
+        ForEach(lines.indices, id: \.self) { index in
+            let line = lines[index]
+            RecordRow(title: line.description, subtitle: detail(line), amount: books.money(isCreditNote ? -line.lineTotal : line.lineTotal, currency: currency)) { EmptyView() }
+                .accessibilityElement(children: .combine)
+                .pageRow(last: false)
         }
     }
 
@@ -131,31 +99,35 @@ struct DocumentTotals: View {
     let taxBreakdown: [TaxRow]
     let isInvoice: Bool
     var extraRows: [(String, String)] = []
+    /// Its amounts are below zero, and nothing is paid or due on it.
+    var isCreditNote = false
 
     @Environment(Books.self) private var books
+
+    private func money(_ amount: Decimal) -> String { books.money(isCreditNote ? -amount : amount, currency: currency) }
 
     var body: some View {
         let labels = isInvoice
             ? (BooksStrings.invoiceDetailSubtotal, BooksStrings.invoiceDetailTotal, BooksStrings.invoiceDetailPaid, BooksStrings.invoiceDetailBalanceDue)
             : (BooksStrings.billDetailSubtotal, BooksStrings.billDetailTotal, BooksStrings.billDetailPaid, BooksStrings.billDetailBalanceDue)
-        var rows: [(String, String)] = [(labels.0, books.money(subtotal, currency: currency))]
+        var rows: [(String, String)] = [(labels.0, money(subtotal))]
         rows += taxRows
         rows += extraRows
         var after: [(String, String, Color?)] = []
-        if amountPaid > 0 { after.append((labels.2, "−" + books.money(amountPaid, currency: currency), Tones.paid)) }
-        if balanceDue > 0 { after.append((labels.3, books.money(balanceDue, currency: currency), nil)) }
-        return TotalsBlock(rows: rows, total: (labels.1, books.money(total, currency: currency)), after: after)
+        if amountPaid > 0, !isCreditNote { after.append((labels.2, money(-amountPaid), Tones.paid)) }
+        if balanceDue > 0, !isCreditNote { after.append((labels.3, books.money(balanceDue, currency: currency), nil)) }
+        return TotalsBlock(rows: rows, total: (labels.1, money(total)), after: after)
             .padding(.horizontal, Tokens.Spacing.l)
-            .padding(.vertical, Tokens.Spacing.m)
+            .padding(.vertical, Tokens.Spacing.l)
             .tagged("document-totals")
     }
 
     private var taxRows: [(String, String)] {
-        guard TaxBreakdown.hasTreatments(taxBreakdown) else { return [(taxLabel, books.money(taxTotal, currency: currency))] }
+        guard TaxBreakdown.hasTreatments(taxBreakdown) else { return [(taxLabel, money(taxTotal))] }
         let (added, withheld) = TaxBreakdown.treatmentTotals(taxBreakdown)
         var rows: [(String, String)] = []
-        if added > 0 { rows.append((BooksStrings.taxTreatmentAddedRow, books.money(added, currency: currency))) }
-        if withheld > 0 { rows.append((BooksStrings.taxTreatmentWithheldRow, "−" + books.money(withheld, currency: currency))) }
+        if added > 0 { rows.append((BooksStrings.taxTreatmentAddedRow, money(added))) }
+        if withheld > 0 { rows.append((BooksStrings.taxTreatmentWithheldRow, money(-withheld))) }
         return rows
     }
 }

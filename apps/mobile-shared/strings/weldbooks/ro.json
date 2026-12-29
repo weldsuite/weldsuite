@@ -63,7 +63,12 @@
     "offlineError": "Sunteți offline. Verificați conexiunea și încercați din nou.",
     "notAvailableTitle": "Indisponibil",
     "notAvailableDescription": "Aceasta nu este disponibilă pentru țara companiei dumneavoastră.",
-    "edit": "Editați"
+    "edit": "Editați",
+    "leaveTitle": "Ieșiți fără a salva?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Renunțați",
+    "keepEditing": "Continuați editarea",
+    "openNamed": "Deschideți {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "few": "{count} facturi furnizor deschise",
       "other": "{count} de facturi furnizor deschise"
     },
-    "documents": "Documente de procesat",
+    "documents": "Documente",
     "documentsWaiting": "În așteptarea înregistrării",
     "dueThisWeek": "Scadente în această săptămână",
     "noDueThisWeek": "Nu există scadențe în această săptămână.",
@@ -491,8 +496,8 @@
     "addCompanyDetails": "Adăugați datele companiei",
     "finalise": "Finalizați factura",
     "finalised": "Factura a fost finalizată",
-    "send": "Trimiteți factura",
-    "sent": "Factura a fost trimisă",
+    "send": "Marcați ca trimisă",
+    "sent": "Factura a fost marcată ca trimisă",
     "recordPayment": "Înregistrați plata",
     "paymentRecorded": "Plata a fost înregistrată",
     "actionsTitle": "Acțiuni pentru factură",
@@ -521,7 +526,13 @@
       "one": "Scadentă peste {count} zi",
       "few": "Scadentă peste {count} zile",
       "other": "Scadentă peste {count} de zile"
-    }
+    },
+    "draftTitle": "Factură ciornă",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Marcați ca trimisă"
   },
   "invoiceDocument": {
     "title": "Document factură",
@@ -885,7 +896,8 @@
     "address": "Adresă",
     "create": "Creați contact",
     "created": "Contactul a fost creat",
-    "createFailed": "Contactul nu a putut fi creat"
+    "createFailed": "Contactul nu a putut fi creat",
+    "kind": "Tip"
   },
   "contactDetail": {
     "title": "Contact",
@@ -917,7 +929,13 @@
     "deleteTitle": "Ștergeți acest contact?",
     "deleteMessage": "Contactele cu facturi sau facturi furnizor nu pot fi șterse.",
     "deleted": "Contactul a fost șters",
-    "deleteFailed": "Contactul nu a putut fi șters"
+    "deleteFailed": "Contactul nu a putut fi șters",
+    "editContact": "Editați contactul",
+    "save": "Salvați modificările",
+    "saved": "Contactul a fost actualizat",
+    "saveFailed": "Could not update the contact",
+    "call": "Apelați",
+    "sendEmail": "Trimiteți e-mail"
   },
   "settings": {
     "title": "Setări",
@@ -990,6 +1008,7 @@
   "lineItems": {
     "title": "Poziții",
     "add": "Adăugați",
+    "addLine": "Adăugați poziție",
     "item": "Articolul {index}",
     "remove": "Eliminați articolul {index}",
     "description": "Descriere",
@@ -1036,5 +1055,10 @@
   },
   "document": {
     "status": "Stare"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nimic găsit",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

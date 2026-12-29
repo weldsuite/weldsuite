@@ -74,6 +74,7 @@ import org.weldsuite.api.weldbooks.models.AccountingEntity as ApiEntity
 import org.weldsuite.api.weldbooks.models.Bill as ApiBill
 import org.weldsuite.api.weldbooks.models.BillInput as ApiBillInput
 import org.weldsuite.api.weldbooks.models.ContactInput as ApiContactInput
+import org.weldsuite.api.weldbooks.models.ContactUpdateInput
 import org.weldsuite.api.weldbooks.models.DocumentInput as ApiDocumentInput
 import org.weldsuite.api.weldbooks.models.DocumentItem as ApiItem
 import org.weldsuite.api.weldbooks.models.Invoice as ApiInvoice
@@ -202,6 +203,32 @@ private interface RawApi {
     @GET("api/storage/private/{key}")
     suspend fun privateFile(@Path("key", encoded = true) key: String): Response<ResponseBody>
 }
+
+/**
+ * What changes a contact. The server keeps what isn't sent, so a blank name of
+ * a person, email address, phone or tax number goes out empty: that clears it.
+ * The address is left as it is when `billingAddress` is null.
+ */
+internal fun contactUpdate(values: NewContact, withTaxId: Boolean): ContactUpdateInput {
+    val identity = values.identity
+    val isPerson = identity.kind == "person"
+    return ContactUpdateInput(
+        fullName = identity.fullName,
+        companyName = identity.companyName,
+        firstName = if (isPerson) identity.firstName.orEmpty() else null,
+        lastName = if (isPerson) identity.lastName.orEmpty() else null,
+        email = values.email.orEmpty(),
+        phone = values.phone.orEmpty(),
+        vatNumber = if (withTaxId && identity.kind == "company") identity.vatNumber.orEmpty() else null,
+        role = ContactUpdateInput.Role.entries.firstOrNull { it.value == values.role },
+        billingAddress = values.billingAddress?.let(::postal),
+    )
+}
+
+private fun postal(address: Address) = PostalAddress(
+    line1 = address.line1, line2 = address.line2, city = address.city, state = address.state,
+    postalCode = address.postalCode, country = address.country, county = address.county,
+)
 
 /**
  * Every WeldBooks call, for the active workspace and company. Maps the
@@ -657,6 +684,11 @@ class BooksRepository(private val env: AppEnvironment) {
         return call { api.createAccountingContact(input) }.data.id
     }
 
+    /** Changes a contact; see [contactUpdate]. */
+    suspend fun updateContact(id: String, values: NewContact, withTaxId: Boolean) {
+        call { api.updateAccountingContact(id, contactUpdate(values, withTaxId)) }
+    }
+
     suspend fun deleteContact(id: String) {
         callNoContent { api.deleteAccountingContact(id) }
     }
@@ -760,11 +792,6 @@ class BooksRepository(private val env: AppEnvironment) {
     }
 
     // ── mapping ──
-
-    private fun postal(address: Address) = PostalAddress(
-        line1 = address.line1, line2 = address.line2, city = address.city, state = address.state,
-        postalCode = address.postalCode, country = address.country, county = address.county,
-    )
 
     private fun address(postal: PostalAddress?): Address? = postal?.let {
         Address(it.line1, it.line2, it.city, it.state, it.postalCode, it.country, it.county).takeUnless { address -> address.isEmpty }
@@ -911,6 +938,9 @@ class BooksRepository(private val env: AppEnvironment) {
             id = row.id,
             name = row.name,
             kind = kind,
+            companyName = row.companyName?.ifBlank { null },
+            firstName = row.firstName?.ifBlank { null },
+            lastName = row.lastName?.ifBlank { null },
             role = row.role,
             email = row.email?.ifBlank { null },
             phone = row.phone?.ifBlank { null },

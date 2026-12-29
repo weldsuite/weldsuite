@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Redigera</string>
     <string name="weldbooks_common_go_back">Gå tillbaka</string>
     <string name="weldbooks_common_keep">Behåll</string>
+    <string name="weldbooks_common_keep_editing">Fortsätt redigera</string>
+    <string name="weldbooks_common_leave_confirm">Kassera</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Lämna utan att spara?</string>
     <string name="weldbooks_common_not_available_description">Det här är inte tillgängligt för ditt företags land.</string>
     <string name="weldbooks_common_not_available_title">Inte tillgänglig</string>
     <string name="weldbooks_common_offline_error">Du är offline. Kontrollera din anslutning och försök igen.</string>
+    <string name="weldbooks_common_open_named">Öppna %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Något gick fel.</string>
     <string name="weldbooks_common_this_month">Denna månad</string>
     <string name="weldbooks_common_this_year">Detta år</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Saldo</string>
     <string name="weldbooks_contact_detail_billing_address">Faktureringsadress</string>
     <string name="weldbooks_contact_detail_bills">Leverantörsfakturor</string>
+    <string name="weldbooks_contact_detail_call">Ring</string>
     <string name="weldbooks_contact_detail_city">Stad</string>
     <string name="weldbooks_contact_detail_contact_person">Kontaktperson</string>
     <string name="weldbooks_contact_detail_delete_contact">Radera kontakt</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Radera den här kontakten?</string>
     <string name="weldbooks_contact_detail_deleted">Kontakten raderades</string>
     <string name="weldbooks_contact_detail_details">Detaljer</string>
+    <string name="weldbooks_contact_detail_edit_contact">Redigera kontakt</string>
     <string name="weldbooks_contact_detail_email">E-post</string>
     <string name="weldbooks_contact_detail_invoices">Fakturor</string>
     <string name="weldbooks_contact_detail_load_error">Det gick inte att läsa in den här kontakten.</string>
     <string name="weldbooks_contact_detail_payable">Att betala</string>
     <string name="weldbooks_contact_detail_phone">Telefon</string>
     <string name="weldbooks_contact_detail_receivable">Kundfordran</string>
+    <string name="weldbooks_contact_detail_save">Spara ändringar</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kontakten uppdaterades</string>
+    <string name="weldbooks_contact_detail_send_email">Skicka e-post</string>
     <string name="weldbooks_contact_detail_shipping_address">Leveransadress</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Skattebetalar-ID och 1099-inställningar hanteras i WeldBooks på webben.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Skatterapportering</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Förnamn</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Anna</string>
+    <string name="weldbooks_contact_new_kind">Typ</string>
     <string name="weldbooks_contact_new_kind_help">Ett företag är alla verksamheter, inklusive enskilda firmor. En person är en privatperson.</string>
     <string name="weldbooks_contact_new_last_name">Efternamn</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Andersson</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d leverantörsfakturor</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Kassasaldo</string>
-    <string name="weldbooks_dashboard_documents">Dokument att behandla</string>
+    <string name="weldbooks_dashboard_documents">Dokument</string>
     <string name="weldbooks_dashboard_documents_waiting">Väntar på att bokföras</string>
     <string name="weldbooks_dashboard_due_this_week">Förfaller denna vecka</string>
     <string name="weldbooks_dashboard_expense">Kostnad</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Utkastet har tagits bort</string>
     <string name="weldbooks_invoice_detail_details">Detaljer</string>
     <string name="weldbooks_invoice_detail_document_type">Dokumenttyp</string>
+    <string name="weldbooks_invoice_detail_draft_title">Fakturautkast</string>
     <string name="weldbooks_invoice_detail_due_date">Förfallodatum</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Förfaller om %1$d dag</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">E-post</string>
     <string name="weldbooks_invoice_detail_finalise">Slutför faktura</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Det gick inte att slutföra fakturan</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Fakturan slutfördes</string>
     <string name="weldbooks_invoice_detail_issue_date">Fakturadatum</string>
     <string name="weldbooks_invoice_detail_line_items">Rader</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Betalningen registrerades</string>
     <string name="weldbooks_invoice_detail_record_payment">Registrera betalning</string>
     <string name="weldbooks_invoice_detail_reference">Referens</string>
-    <string name="weldbooks_invoice_detail_send">Skicka faktura</string>
-    <string name="weldbooks_invoice_detail_sent">Fakturan skickades</string>
+    <string name="weldbooks_invoice_detail_send">Markera som skickad</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Markera som skickad</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Fakturan markerades som skickad</string>
     <string name="weldbooks_invoice_detail_ship_to">Leveransadress</string>
     <string name="weldbooks_invoice_detail_subtotal">Delsumma</string>
     <string name="weldbooks_invoice_detail_title">Faktura</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Upplupa användningsskatt</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Leverantören debiterade ingen försäljningsskatt på den här posten.</string>
     <string name="weldbooks_line_items_add">Lägg till</string>
+    <string name="weldbooks_line_items_add_line">Lägg till rad</string>
     <string name="weldbooks_line_items_description">Beskrivning</string>
     <string name="weldbooks_line_items_item">Post %1$s</string>
     <string name="weldbooks_line_items_line_total">Radsumma %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Laddar upp bilden…</string>
     <string name="weldbooks_screen_go_back">Gå tillbaka</string>
     <string name="weldbooks_screen_switch_administration">Byt förvaltning, för närvarande %1$s</string>
+    <string name="weldbooks_search_no_results">Inget hittades</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adress</string>
     <string name="weldbooks_settings_administration">Förvaltning</string>
     <string name="weldbooks_settings_app">App</string>

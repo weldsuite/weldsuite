@@ -141,9 +141,14 @@
     <string name="weldbooks_common_edit">Redaguoti</string>
     <string name="weldbooks_common_go_back">Grįžti</string>
     <string name="weldbooks_common_keep">Palikti</string>
+    <string name="weldbooks_common_keep_editing">Tęsti redagavimą</string>
+    <string name="weldbooks_common_leave_confirm">Atmesti</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Išeiti neišsaugojus?</string>
     <string name="weldbooks_common_not_available_description">Tai nepasiekiama jūsų įmonės šalyje.</string>
     <string name="weldbooks_common_not_available_title">Nepasiekiama</string>
     <string name="weldbooks_common_offline_error">Esate neprisijungę. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="weldbooks_common_open_named">Atidaryti %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Kažkas nepavyko.</string>
     <string name="weldbooks_common_this_month">Šis mėnuo</string>
     <string name="weldbooks_common_this_year">Šie metai</string>
@@ -181,6 +186,7 @@
     <string name="weldbooks_contact_detail_balance">Likutis</string>
     <string name="weldbooks_contact_detail_billing_address">Sąskaitų faktūrų adresas</string>
     <string name="weldbooks_contact_detail_bills">Tiekėjų sąskaitos</string>
+    <string name="weldbooks_contact_detail_call">Skambinti</string>
     <string name="weldbooks_contact_detail_city">Miestas</string>
     <string name="weldbooks_contact_detail_contact_person">Kontaktinis asmuo</string>
     <string name="weldbooks_contact_detail_delete_contact">Ištrinti kontaktą</string>
@@ -189,12 +195,17 @@
     <string name="weldbooks_contact_detail_delete_title">Ištrinti šį kontaktą?</string>
     <string name="weldbooks_contact_detail_deleted">Kontaktas ištrintas</string>
     <string name="weldbooks_contact_detail_details">Išsami informacija</string>
+    <string name="weldbooks_contact_detail_edit_contact">Redaguoti kontaktą</string>
     <string name="weldbooks_contact_detail_email">El. paštas</string>
     <string name="weldbooks_contact_detail_invoices">Sąskaitos faktūros</string>
     <string name="weldbooks_contact_detail_load_error">Nepavyko įkelti šio kontakto.</string>
     <string name="weldbooks_contact_detail_payable">Mokėtina</string>
     <string name="weldbooks_contact_detail_phone">Telefonas</string>
     <string name="weldbooks_contact_detail_receivable">Gautinos sumos</string>
+    <string name="weldbooks_contact_detail_save">Išsaugoti pakeitimus</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Kontaktas atnaujintas</string>
+    <string name="weldbooks_contact_detail_send_email">Siųsti el. laišką</string>
     <string name="weldbooks_contact_detail_shipping_address">Pristatymo adresas</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Mokesčių mokėtojų ID ir 1099 nustatymai tvarkomi WeldBooks internetinėje versijoje.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Mokesčių ataskaitos</string>
@@ -220,6 +231,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Vardas</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jonas</string>
+    <string name="weldbooks_contact_new_kind">Tipas</string>
     <string name="weldbooks_contact_new_kind_help">Įmonė yra bet koks verslas, įskaitant individualią veiklą. Asmuo yra fizinis asmuo.</string>
     <string name="weldbooks_contact_new_last_name">Pavardė</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Kazlauskas</string>
@@ -259,7 +271,7 @@
         <item quantity="many">%1$d tiekėjo sąskaitų</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Pinigų likutis</string>
-    <string name="weldbooks_dashboard_documents">Apdorotini dokumentai</string>
+    <string name="weldbooks_dashboard_documents">Dokumentai</string>
     <string name="weldbooks_dashboard_documents_waiting">Laukia įrašymo</string>
     <string name="weldbooks_dashboard_due_this_week">Terminas šią savaitę</string>
     <string name="weldbooks_dashboard_expense">Išlaidos</string>
@@ -475,6 +487,7 @@
     <string name="weldbooks_invoice_detail_deleted">Juodraštis ištrintas</string>
     <string name="weldbooks_invoice_detail_details">Išsami informacija</string>
     <string name="weldbooks_invoice_detail_document_type">Dokumento tipas</string>
+    <string name="weldbooks_invoice_detail_draft_title">Sąskaitos faktūros juodraštis</string>
     <string name="weldbooks_invoice_detail_due_date">Apmokėjimo terminas</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Terminas po %1$d dienos</item>
@@ -488,6 +501,8 @@
     <string name="weldbooks_invoice_detail_email">El. paštas</string>
     <string name="weldbooks_invoice_detail_finalise">Užbaigti sąskaitą faktūrą</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Nepavyko užbaigti sąskaitos faktūros</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Sąskaita faktūra užbaigta</string>
     <string name="weldbooks_invoice_detail_issue_date">Išrašymo data</string>
     <string name="weldbooks_invoice_detail_line_items">Eilutės</string>
@@ -504,8 +519,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Mokėjimas užregistruotas</string>
     <string name="weldbooks_invoice_detail_record_payment">Užregistruoti mokėjimą</string>
     <string name="weldbooks_invoice_detail_reference">Nuoroda</string>
-    <string name="weldbooks_invoice_detail_send">Siųsti sąskaitą faktūrą</string>
-    <string name="weldbooks_invoice_detail_sent">Sąskaita faktūra išsiųsta</string>
+    <string name="weldbooks_invoice_detail_send">Pažymėti kaip išsiųstą</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Pažymėti kaip išsiųstą</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Sąskaita faktūra pažymėta kaip išsiųsta</string>
     <string name="weldbooks_invoice_detail_ship_to">Pristatyti</string>
     <string name="weldbooks_invoice_detail_subtotal">Tarpinė suma</string>
     <string name="weldbooks_invoice_detail_title">Sąskaita faktūra</string>
@@ -602,6 +620,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Kaupti naudojimo mokestį</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Pardavėjas šiam elementui pardavimo mokesčio netaikė.</string>
     <string name="weldbooks_line_items_add">Pridėti</string>
+    <string name="weldbooks_line_items_add_line">Pridėti eilutę</string>
     <string name="weldbooks_line_items_description">Aprašas</string>
     <string name="weldbooks_line_items_item">Elementas %1$s</string>
     <string name="weldbooks_line_items_line_total">Eilutės suma %1$s</string>
@@ -790,6 +809,9 @@
     <string name="weldbooks_scan_uploading">Įkeliamas paveikslėlis…</string>
     <string name="weldbooks_screen_go_back">Grįžti</string>
     <string name="weldbooks_screen_switch_administration">Perjungti apskaitą, dabar: %1$s</string>
+    <string name="weldbooks_search_no_results">Nieko nerasta</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adresas</string>
     <string name="weldbooks_settings_administration">Administravimas</string>
     <string name="weldbooks_settings_app">Programa</string>

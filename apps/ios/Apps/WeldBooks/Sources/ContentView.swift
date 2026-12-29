@@ -43,7 +43,8 @@ struct ContentView: View {
                     }
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(CoreStrings.commonCancel) { switching = false }
+                            Button { switching = false } label: { Image("lucide-x") }
+                                .accessibilityLabel(CoreStrings.commonCancel)
                         }
                     }
                 }
@@ -87,52 +88,59 @@ struct BooksTabs: View {
     @Environment(BooksNavigator.self) private var navigator
     @Environment(Toaster.self) private var toaster
 
+    private var objects: BooksObjects { BooksObjects(books: books, navigator: navigator, toaster: toaster) }
+
     var body: some View {
         @Bindable var nav = navigator
         TabView(selection: Binding(get: { navigator.tab }, set: { navigator.select($0) }).ticking()) {
             NavigationStack(path: $nav.homePath) {
                 DashboardView()
                     .panelScreen("home")
-                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance, objects: objects)
             }
-            .tabItem { Label(BooksStrings.tabsHome, systemImage: "square.grid.2x2") }
+            .solidTabBar()
+            .tabItem { Image("lucide-layout-dashboard", label: Text(BooksStrings.tabsHome)) }
             .tag(BooksTab.home)
             .accessibilityIdentifier(BooksTab.home.tag)
 
             NavigationStack(path: $nav.invoicesPath) {
                 InvoicesView()
                     .panelScreen("invoices")
-                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance, objects: objects)
             }
-            .tabItem { Label(BooksStrings.tabsInvoices, systemImage: "doc.text") }
+            .solidTabBar()
+            .tabItem { Image("lucide-receipt-text", label: Text(BooksStrings.tabsInvoices)) }
             .tag(BooksTab.invoices)
             .accessibilityIdentifier(BooksTab.invoices.tag)
 
             // Never shown: selecting Scan opens the scanner and keeps the tab.
             Color.clear
-                .tabItem { Label(BooksStrings.tabsScan, systemImage: "camera") }
+                .tabItem { Image("lucide-camera", label: Text(BooksStrings.tabsScan)) }
                 .tag(BooksTab.scan)
                 .accessibilityIdentifier(BooksTab.scan.tag)
 
             NavigationStack(path: $nav.expensesPath) {
                 ExpensesView()
                     .panelScreen("expenses")
-                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance, objects: objects)
             }
-            .tabItem { Label(BooksStrings.tabsExpenses, systemImage: "list.bullet.rectangle") }
+            .solidTabBar()
+            .tabItem { Image("lucide-credit-card", label: Text(BooksStrings.tabsExpenses)) }
             .tag(BooksTab.expenses)
             .accessibilityIdentifier(BooksTab.expenses.tag)
 
             NavigationStack(path: $nav.morePath) {
                 MoreView()
                     .panelScreen("more")
-                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                    .booksDestinations(person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance, objects: objects)
             }
-            .tabItem { Label(BooksStrings.tabsMore, systemImage: "ellipsis.circle") }
+            .solidTabBar()
+            .tabItem { Image("lucide-ellipsis", label: Text(BooksStrings.tabsMore)) }
             .tag(BooksTab.more)
             .accessibilityIdentifier(BooksTab.more.tag)
         }
-        .fullScreenCover(isPresented: $nav.scanning) {
+        .environment(\.booksAccount, BooksAccount(person: person, workspace: workspace, workspaces: workspaces))
+        .fullScreenCover(isPresented: $nav.scanning, onDismiss: { navigator.scannerClosed() }) {
             ScanView()
                 .panelScreen("scan")
                 .booksContext(books: books, navigator: navigator, toaster: toaster)
@@ -164,5 +172,22 @@ extension View {
         environment(books)
             .environment(navigator)
             .toastOverlay(toaster)
+    }
+}
+
+/// The app's objects, handed to each screen of a stack itself. A form opened
+/// from the scanner is made while the tabs are only just coming back from
+/// behind it, when what they have in their environment doesn't reach it, and
+/// reading a missing object ends the app.
+struct BooksObjects: ViewModifier {
+    let books: Books
+    let navigator: BooksNavigator
+    let toaster: Toaster
+
+    func body(content: Content) -> some View {
+        content
+            .environment(books)
+            .environment(navigator)
+            .environment(toaster)
     }
 }

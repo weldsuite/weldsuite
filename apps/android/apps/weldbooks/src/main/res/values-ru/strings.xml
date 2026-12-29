@@ -141,9 +141,14 @@
     <string name="weldbooks_common_edit">Изменить</string>
     <string name="weldbooks_common_go_back">Назад</string>
     <string name="weldbooks_common_keep">Оставить</string>
+    <string name="weldbooks_common_keep_editing">Продолжить редактирование</string>
+    <string name="weldbooks_common_leave_confirm">Отменить</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Выйти без сохранения?</string>
     <string name="weldbooks_common_not_available_description">Это недоступно для страны вашей компании.</string>
     <string name="weldbooks_common_not_available_title">Недоступно</string>
     <string name="weldbooks_common_offline_error">Нет подключения к сети. Проверьте подключение и повторите попытку.</string>
+    <string name="weldbooks_common_open_named">Открыть %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Что-то пошло не так.</string>
     <string name="weldbooks_common_this_month">Этот месяц</string>
     <string name="weldbooks_common_this_year">Этот год</string>
@@ -181,6 +186,7 @@
     <string name="weldbooks_contact_detail_balance">Остаток</string>
     <string name="weldbooks_contact_detail_billing_address">Адрес для счетов</string>
     <string name="weldbooks_contact_detail_bills">Счета поставщиков</string>
+    <string name="weldbooks_contact_detail_call">Звонок</string>
     <string name="weldbooks_contact_detail_city">Город</string>
     <string name="weldbooks_contact_detail_contact_person">Контактное лицо</string>
     <string name="weldbooks_contact_detail_delete_contact">Удалить контакт</string>
@@ -189,12 +195,17 @@
     <string name="weldbooks_contact_detail_delete_title">Удалить этот контакт?</string>
     <string name="weldbooks_contact_detail_deleted">Контакт удалён</string>
     <string name="weldbooks_contact_detail_details">Подробности</string>
+    <string name="weldbooks_contact_detail_edit_contact">Изменить контакт</string>
     <string name="weldbooks_contact_detail_email">Email</string>
     <string name="weldbooks_contact_detail_invoices">Счета</string>
     <string name="weldbooks_contact_detail_load_error">Не удалось загрузить этот контакт.</string>
     <string name="weldbooks_contact_detail_payable">К уплате</string>
     <string name="weldbooks_contact_detail_phone">Телефон</string>
     <string name="weldbooks_contact_detail_receivable">Дебитор</string>
+    <string name="weldbooks_contact_detail_save">Сохранить изменения</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Контакт обновлён</string>
+    <string name="weldbooks_contact_detail_send_email">Отправить email</string>
     <string name="weldbooks_contact_detail_shipping_address">Адрес доставки</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Идентификаторы налогоплательщиков и настройки 1099 управляются в WeldBooks в веб-версии.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Налоговая отчётность</string>
@@ -220,6 +231,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Имя</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Анна</string>
+    <string name="weldbooks_contact_new_kind">Тип</string>
     <string name="weldbooks_contact_new_kind_help">Компания — любой бизнес, включая индивидуальных предпринимателей. Физическое лицо — частное лицо.</string>
     <string name="weldbooks_contact_new_last_name">Фамилия</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Иванов</string>
@@ -259,7 +271,7 @@
         <item quantity="other">%1$d счёта поставщика</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Остаток денежных средств</string>
-    <string name="weldbooks_dashboard_documents">Документы к обработке</string>
+    <string name="weldbooks_dashboard_documents">Документы</string>
     <string name="weldbooks_dashboard_documents_waiting">Ожидают проводки</string>
     <string name="weldbooks_dashboard_due_this_week">Срок на этой неделе</string>
     <string name="weldbooks_dashboard_expense">Расход</string>
@@ -475,6 +487,7 @@
     <string name="weldbooks_invoice_detail_deleted">Черновик удалён</string>
     <string name="weldbooks_invoice_detail_details">Подробности</string>
     <string name="weldbooks_invoice_detail_document_type">Тип документа</string>
+    <string name="weldbooks_invoice_detail_draft_title">Черновик счёта</string>
     <string name="weldbooks_invoice_detail_due_date">Срок оплаты</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Срок через %1$d день</item>
@@ -488,6 +501,8 @@
     <string name="weldbooks_invoice_detail_email">Email</string>
     <string name="weldbooks_invoice_detail_finalise">Финализировать счёт</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Не удалось финализировать счёт</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Счёт финализирован</string>
     <string name="weldbooks_invoice_detail_issue_date">Дата выставления</string>
     <string name="weldbooks_invoice_detail_line_items">Позиции</string>
@@ -504,8 +519,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Платёж зарегистрирован</string>
     <string name="weldbooks_invoice_detail_record_payment">Зарегистрировать платёж</string>
     <string name="weldbooks_invoice_detail_reference">Референс</string>
-    <string name="weldbooks_invoice_detail_send">Отправить счёт</string>
-    <string name="weldbooks_invoice_detail_sent">Счёт отправлен</string>
+    <string name="weldbooks_invoice_detail_send">Отметить как отправленный</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Отметить как отправленный</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Счёт отмечен как отправленный</string>
     <string name="weldbooks_invoice_detail_ship_to">Адрес доставки</string>
     <string name="weldbooks_invoice_detail_subtotal">Промежуточный итог</string>
     <string name="weldbooks_invoice_detail_title">Счёт</string>
@@ -602,6 +620,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Начислить налог на использование</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Поставщик не выставил налог с продаж по этой позиции.</string>
     <string name="weldbooks_line_items_add">Добавить</string>
+    <string name="weldbooks_line_items_add_line">Добавить позицию</string>
     <string name="weldbooks_line_items_description">Описание</string>
     <string name="weldbooks_line_items_item">Позиция %1$s</string>
     <string name="weldbooks_line_items_line_total">Итого по строке %1$s</string>
@@ -790,6 +809,9 @@
     <string name="weldbooks_scan_uploading">Загрузка изображения…</string>
     <string name="weldbooks_screen_go_back">Назад</string>
     <string name="weldbooks_screen_switch_administration">Переключить управление (сейчас %1$s)</string>
+    <string name="weldbooks_search_no_results">Ничего не найдено</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Адрес</string>
     <string name="weldbooks_settings_administration">Администрирование</string>
     <string name="weldbooks_settings_app">Приложение</string>

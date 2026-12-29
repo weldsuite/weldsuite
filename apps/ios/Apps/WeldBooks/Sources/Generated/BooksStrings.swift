@@ -263,12 +263,22 @@ enum BooksStrings {
     static var commonGoBack: String { tr("common.goBack") }
     /// Keep
     static var commonKeep: String { tr("common.keep") }
+    /// Keep editing
+    static var commonKeepEditing: String { tr("common.keepEditing") }
+    /// Discard
+    static var commonLeaveConfirm: String { tr("common.leaveConfirm") }
+    /// What you filled in will be lost.
+    static var commonLeaveMessage: String { tr("common.leaveMessage") }
+    /// Leave without saving?
+    static var commonLeaveTitle: String { tr("common.leaveTitle") }
     /// This isn't available for your company's country.
     static var commonNotAvailableDescription: String { tr("common.notAvailableDescription") }
     /// Not available
     static var commonNotAvailableTitle: String { tr("common.notAvailableTitle") }
     /// You're offline. Check your connection and try again.
     static var commonOfflineError: String { tr("common.offlineError") }
+    /// Open {name}
+    static func commonOpenNamed(name: String) -> String { tr("common.openNamed", name) }
     /// Something went wrong.
     static var commonSomethingWentWrong: String { tr("common.somethingWentWrong") }
     /// This month
@@ -343,6 +353,8 @@ enum BooksStrings {
     static var contactDetailBillingAddress: String { tr("contactDetail.billingAddress") }
     /// Bills
     static var contactDetailBills: String { tr("contactDetail.bills") }
+    /// Call
+    static var contactDetailCall: String { tr("contactDetail.call") }
     /// City
     static var contactDetailCity: String { tr("contactDetail.city") }
     /// Contact person
@@ -359,6 +371,8 @@ enum BooksStrings {
     static var contactDetailDeleted: String { tr("contactDetail.deleted") }
     /// Details
     static var contactDetailDetails: String { tr("contactDetail.details") }
+    /// Edit contact
+    static var contactDetailEditContact: String { tr("contactDetail.editContact") }
     /// Email
     static var contactDetailEmail: String { tr("contactDetail.email") }
     /// Invoices
@@ -371,6 +385,14 @@ enum BooksStrings {
     static var contactDetailPhone: String { tr("contactDetail.phone") }
     /// Receivable
     static var contactDetailReceivable: String { tr("contactDetail.receivable") }
+    /// Save changes
+    static var contactDetailSave: String { tr("contactDetail.save") }
+    /// Could not update the contact
+    static var contactDetailSaveFailed: String { tr("contactDetail.saveFailed") }
+    /// Contact updated
+    static var contactDetailSaved: String { tr("contactDetail.saved") }
+    /// Send email
+    static var contactDetailSendEmail: String { tr("contactDetail.sendEmail") }
     /// Shipping address
     static var contactDetailShippingAddress: String { tr("contactDetail.shippingAddress") }
     /// Taxpayer IDs and 1099 settings are managed in WeldBooks on the web.
@@ -421,6 +443,8 @@ enum BooksStrings {
     static var contactNewFirstName: String { tr("contactNew.firstName") }
     /// Jane
     static var contactNewFirstNamePlaceholder: String { tr("contactNew.firstNamePlaceholder") }
+    /// Type
+    static var contactNewKind: String { tr("contactNew.kind") }
     /// A company is any business, sole traders included. A person is a private individual.
     static var contactNewKindHelp: String { tr("contactNew.kindHelp") }
     /// Last name
@@ -479,7 +503,7 @@ enum BooksStrings {
     static func dashboardBillCount(_ count: Int) -> String { tr("dashboard.billCount", count) }
     /// Cash balance
     static var dashboardCashBalance: String { tr("dashboard.cashBalance") }
-    /// Documents to process
+    /// Documents
     static var dashboardDocuments: String { tr("dashboard.documents") }
     /// Waiting to be booked
     static var dashboardDocumentsWaiting: String { tr("dashboard.documentsWaiting") }
@@ -861,6 +885,8 @@ enum BooksStrings {
     static var invoiceDetailDetails: String { tr("invoiceDetail.details") }
     /// Document type
     static var invoiceDetailDocumentType: String { tr("invoiceDetail.documentType") }
+    /// Draft invoice
+    static var invoiceDetailDraftTitle: String { tr("invoiceDetail.draftTitle") }
     /// Due date
     static var invoiceDetailDueDate: String { tr("invoiceDetail.dueDate") }
     /// Due in {count} days
@@ -877,6 +903,10 @@ enum BooksStrings {
     static var invoiceDetailFinalise: String { tr("invoiceDetail.finalise") }
     /// Couldn't finalise the invoice
     static var invoiceDetailFinaliseFailed: String { tr("invoiceDetail.finaliseFailed") }
+    /// The invoice to {customer} for {amount} is booked. After that you can't change it any more.
+    static func invoiceDetailFinaliseMessage(customer: String, amount: String) -> String { tr("invoiceDetail.finaliseMessage", customer, amount) }
+    /// Finalise this invoice?
+    static var invoiceDetailFinaliseTitle: String { tr("invoiceDetail.finaliseTitle") }
     /// Invoice finalised
     static var invoiceDetailFinalised: String { tr("invoiceDetail.finalised") }
     /// Issue date
@@ -899,9 +929,15 @@ enum BooksStrings {
     static var invoiceDetailRecordPayment: String { tr("invoiceDetail.recordPayment") }
     /// Reference
     static var invoiceDetailReference: String { tr("invoiceDetail.reference") }
-    /// Send invoice
+    /// Mark as sent
     static var invoiceDetailSend: String { tr("invoiceDetail.send") }
-    /// Invoice sent
+    /// Mark as sent
+    static var invoiceDetailSendConfirm: String { tr("invoiceDetail.sendConfirm") }
+    /// The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.
+    static func invoiceDetailSendMessage(customer: String) -> String { tr("invoiceDetail.sendMessage", customer) }
+    /// Mark this invoice as sent?
+    static var invoiceDetailSendTitle: String { tr("invoiceDetail.sendTitle") }
+    /// Invoice marked as sent
     static var invoiceDetailSent: String { tr("invoiceDetail.sent") }
     /// Ship to
     static var invoiceDetailShipTo: String { tr("invoiceDetail.shipTo") }
@@ -1095,6 +1131,8 @@ enum BooksStrings {
     static var lineItemsAccrueUseTaxHint: String { tr("lineItems.accrueUseTaxHint") }
     /// Add
     static var lineItemsAdd: String { tr("lineItems.add") }
+    /// Add line
+    static var lineItemsAddLine: String { tr("lineItems.addLine") }
     /// Description
     static var lineItemsDescription: String { tr("lineItems.description") }
     /// Item {index}
@@ -1471,6 +1509,12 @@ enum BooksStrings {
     static var screenGoBack: String { tr("screen.goBack") }
     /// Switch administration, currently {name}
     static func screenSwitchAdministration(name: String) -> String { tr("screen.switchAdministration", name) }
+    /// Nothing found
+    static var searchNoResults: String { tr("search.noResults") }
+    /// Try another name, number or amount.
+    static var searchNoResultsHint: String { tr("search.noResultsHint") }
+    /// Search invoices, expenses and contacts
+    static var searchPlaceholder: String { tr("search.placeholder") }
     /// Address
     static var settingsAddress: String { tr("settings.address") }
     /// Administration

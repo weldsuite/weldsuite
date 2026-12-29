@@ -63,7 +63,12 @@
     "offlineError": "Nincs kapcsolat. Ellenőrizze a kapcsolatot, és próbálja újra.",
     "notAvailableTitle": "Nem érhető el",
     "notAvailableDescription": "Ez nem érhető el a vállalata országában.",
-    "edit": "Szerkesztés"
+    "edit": "Szerkesztés",
+    "leaveTitle": "Kilép mentés nélkül?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Elvetés",
+    "keepEditing": "Szerkesztés folytatása",
+    "openNamed": "{name} megnyitása"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} nyitott beszállítói számla",
       "other": "{count} nyitott beszállítói számla"
     },
-    "documents": "Feldolgozandó dokumentumok",
+    "documents": "Dokumentumok",
     "documentsWaiting": "Könyvelésre vár",
     "dueThisWeek": "Ezen a héten esedékes",
     "noDueThisWeek": "Ezen a héten semmi sem esedékes.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Cégadatok hozzáadása",
     "finalise": "Számla véglegesítése",
     "finalised": "A számla véglegesítve",
-    "send": "Számla küldése",
-    "sent": "A számla elküldve",
+    "send": "Megjelölés elküldöttként",
+    "sent": "A számla elküldöttként megjelölve",
     "recordPayment": "Fizetés rögzítése",
     "paymentRecorded": "Fizetés rögzítve",
     "actionsTitle": "Számlaműveletek",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "{count} nap múlva esedékes",
       "other": "{count} nap múlva esedékes"
-    }
+    },
+    "draftTitle": "Piszkozatszámla",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Megjelölés elküldöttként"
   },
   "invoiceDocument": {
     "title": "Számladokumentum",
@@ -874,7 +885,8 @@
     "address": "Cím",
     "create": "Partner létrehozása",
     "created": "Partner létrehozva",
-    "createFailed": "A kapcsolatot nem sikerült létrehozni"
+    "createFailed": "A kapcsolatot nem sikerült létrehozni",
+    "kind": "Típus"
   },
   "contactDetail": {
     "title": "Kapcsolat",
@@ -906,7 +918,13 @@
     "deleteTitle": "Törli ezt a partnert?",
     "deleteMessage": "A számlákkal vagy beszállítói számlákkal rendelkező kapcsolatok nem törölhetők.",
     "deleted": "Partner törölve",
-    "deleteFailed": "A kapcsolatot nem sikerült törölni"
+    "deleteFailed": "A kapcsolatot nem sikerült törölni",
+    "editContact": "Partner szerkesztése",
+    "save": "Módosítások mentése",
+    "saved": "Partner frissítve",
+    "saveFailed": "Could not update the contact",
+    "call": "Hívás",
+    "sendEmail": "E-mail küldése"
   },
   "settings": {
     "title": "Beállítások",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Tételek",
     "add": "Hozzáadás",
+    "addLine": "Tétel hozzáadása",
     "item": "{index}. tétel",
     "remove": "{index}. tétel eltávolítása",
     "description": "Leírás",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Állapot"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nem található semmi",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

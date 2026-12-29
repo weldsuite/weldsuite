@@ -63,7 +63,12 @@
     "offlineError": "Jste offline. Zkontrolujte připojení a zkuste to znovu.",
     "notAvailableTitle": "Není k dispozici",
     "notAvailableDescription": "Toto není k dispozici pro zemi vaší společnosti.",
-    "edit": "Upravit"
+    "edit": "Upravit",
+    "leaveTitle": "Odejít bez uložení?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Zahodit",
+    "keepEditing": "Pokračovat v úpravách",
+    "openNamed": "Otevřít {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "other": "{count} otevřených přijatých faktur",
       "many": "{count} otevřených přijatých faktur"
     },
-    "documents": "Dokumenty ke zpracování",
+    "documents": "Doklady",
     "documentsWaiting": "Čeká na zaúčtování",
     "dueThisWeek": "Splatné tento týden",
     "noDueThisWeek": "Tento týden nic nedospívá do splatnosti.",
@@ -498,8 +503,8 @@
     "addCompanyDetails": "Přidat údaje o společnosti",
     "finalise": "Dokončit fakturu",
     "finalised": "Faktura dokončena",
-    "send": "Odeslat fakturu",
-    "sent": "Faktura odeslána",
+    "send": "Označit jako odeslané",
+    "sent": "Faktura označena jako odeslaná",
     "recordPayment": "Zaznamenat platbu",
     "paymentRecorded": "Platba zaznamenána",
     "actionsTitle": "Akce faktury",
@@ -530,7 +535,13 @@
       "few": "Splatnost za {count} dny",
       "other": "Splatnost za {count} dní",
       "many": "Splatnost za {count} dní"
-    }
+    },
+    "draftTitle": "Koncept faktury",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Označit jako odeslané"
   },
   "invoiceDocument": {
     "title": "Dokument faktury",
@@ -896,7 +907,8 @@
     "address": "Adresa",
     "create": "Vytvořit kontakt",
     "created": "Kontakt vytvořen",
-    "createFailed": "Kontakt nelze vytvořit"
+    "createFailed": "Kontakt nelze vytvořit",
+    "kind": "Typ"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -928,7 +940,13 @@
     "deleteTitle": "Smazat tento kontakt?",
     "deleteMessage": "Kontakty s fakturami nebo přijatými fakturami nelze smazat.",
     "deleted": "Kontakt smazán",
-    "deleteFailed": "Kontakt nelze smazat"
+    "deleteFailed": "Kontakt nelze smazat",
+    "editContact": "Upravit kontakt",
+    "save": "Uložit změny",
+    "saved": "Kontakt aktualizován",
+    "saveFailed": "Could not update the contact",
+    "call": "Hovor",
+    "sendEmail": "Odeslat e-mail"
   },
   "settings": {
     "title": "Nastavení",
@@ -1002,6 +1020,7 @@
   "lineItems": {
     "title": "Položky",
     "add": "Přidat",
+    "addLine": "Přidat položku",
     "item": "Položka {index}",
     "remove": "Odebrat položku {index}",
     "description": "Popis",
@@ -1048,5 +1067,10 @@
   },
   "document": {
     "status": "Stav"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nic nenalezeno",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

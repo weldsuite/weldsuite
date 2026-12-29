@@ -63,7 +63,12 @@
     "offlineError": "Нет подключения к сети. Проверьте подключение и повторите попытку.",
     "notAvailableTitle": "Недоступно",
     "notAvailableDescription": "Это недоступно для страны вашей компании.",
-    "edit": "Изменить"
+    "edit": "Изменить",
+    "leaveTitle": "Выйти без сохранения?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Отменить",
+    "keepEditing": "Продолжить редактирование",
+    "openNamed": "Открыть {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "many": "{count} открытых счетов поставщика",
       "other": "{count} открытого счёта поставщика"
     },
-    "documents": "Документы к обработке",
+    "documents": "Документы",
     "documentsWaiting": "Ожидают проводки",
     "dueThisWeek": "Срок на этой неделе",
     "noDueThisWeek": "На этой неделе ничего не наступает к сроку.",
@@ -498,8 +503,8 @@
     "addCompanyDetails": "Добавить данные компании",
     "finalise": "Финализировать счёт",
     "finalised": "Счёт финализирован",
-    "send": "Отправить счёт",
-    "sent": "Счёт отправлен",
+    "send": "Отметить как отправленный",
+    "sent": "Счёт отмечен как отправленный",
     "recordPayment": "Зарегистрировать платёж",
     "paymentRecorded": "Платёж зарегистрирован",
     "actionsTitle": "Действия со счётом",
@@ -530,7 +535,13 @@
       "few": "Срок через {count} дня",
       "many": "Срок через {count} дней",
       "other": "Срок через {count} дня"
-    }
+    },
+    "draftTitle": "Черновик счёта",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Отметить как отправленный"
   },
   "invoiceDocument": {
     "title": "Документ счёта",
@@ -896,7 +907,8 @@
     "address": "Адрес",
     "create": "Создать контакт",
     "created": "Контакт создан",
-    "createFailed": "Не удалось создать контакт"
+    "createFailed": "Не удалось создать контакт",
+    "kind": "Тип"
   },
   "contactDetail": {
     "title": "Контакт",
@@ -928,7 +940,13 @@
     "deleteTitle": "Удалить этот контакт?",
     "deleteMessage": "Контакты, по которым есть счета или счета поставщиков, нельзя удалить.",
     "deleted": "Контакт удалён",
-    "deleteFailed": "Не удалось удалить контакт"
+    "deleteFailed": "Не удалось удалить контакт",
+    "editContact": "Изменить контакт",
+    "save": "Сохранить изменения",
+    "saved": "Контакт обновлён",
+    "saveFailed": "Could not update the contact",
+    "call": "Звонок",
+    "sendEmail": "Отправить email"
   },
   "settings": {
     "title": "Настройки",
@@ -1002,6 +1020,7 @@
   "lineItems": {
     "title": "Позиции",
     "add": "Добавить",
+    "addLine": "Добавить позицию",
     "item": "Позиция {index}",
     "remove": "Удалить позицию {index}",
     "description": "Описание",
@@ -1048,5 +1067,10 @@
   },
   "document": {
     "status": "Статус"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ничего не найдено",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

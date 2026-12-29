@@ -63,7 +63,12 @@
     "offlineError": "Είστε εκτός σύνδεσης. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
     "notAvailableTitle": "Μη διαθέσιμο",
     "notAvailableDescription": "Αυτό δεν είναι διαθέσιμο για τη χώρα της εταιρείας σας.",
-    "edit": "Επεξεργασία"
+    "edit": "Επεξεργασία",
+    "leaveTitle": "Έξοδος χωρίς αποθήκευση;",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Απόρριψη",
+    "keepEditing": "Συνέχιση επεξεργασίας",
+    "openNamed": "Άνοιγμα του {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} ανοιχτό τιμολόγιο προμηθευτή",
       "other": "{count} ανοιχτά τιμολόγια προμηθευτών"
     },
-    "documents": "Έγγραφα προς επεξεργασία",
+    "documents": "Έγγραφα",
     "documentsWaiting": "Αναμένουν καταχώριση",
     "dueThisWeek": "Λήγουν αυτή την εβδομάδα",
     "noDueThisWeek": "Τίποτα δεν λήγει αυτή την εβδομάδα.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Προσθήκη στοιχείων εταιρείας",
     "finalise": "Οριστικοποίηση τιμολογίου",
     "finalised": "Το τιμολόγιο οριστικοποιήθηκε",
-    "send": "Αποστολή τιμολογίου",
-    "sent": "Το τιμολόγιο εστάλη",
+    "send": "Σήμανση ως απεσταλμένο",
+    "sent": "Το τιμολόγιο σημάνθηκε ως απεσταλμένο",
     "recordPayment": "Καταγραφή πληρωμής",
     "paymentRecorded": "Η πληρωμή καταγράφηκε",
     "actionsTitle": "Ενέργειες τιμολογίου",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Λήγει σε {count} ημέρα",
       "other": "Λήγει σε {count} ημέρες"
-    }
+    },
+    "draftTitle": "Πρόχειρο τιμολόγιο",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Σήμανση ως απεσταλμένο"
   },
   "invoiceDocument": {
     "title": "Έγγραφο τιμολογίου",
@@ -874,7 +885,8 @@
     "address": "Διεύθυνση",
     "create": "Δημιουργία επαφής",
     "created": "Η επαφή δημιουργήθηκε",
-    "createFailed": "Η επαφή δεν μπόρεσε να δημιουργηθεί"
+    "createFailed": "Η επαφή δεν μπόρεσε να δημιουργηθεί",
+    "kind": "Τύπος"
   },
   "contactDetail": {
     "title": "Επαφή",
@@ -906,7 +918,13 @@
     "deleteTitle": "Διαγραφή αυτής της επαφής;",
     "deleteMessage": "Οι επαφές με τιμολόγια ή τιμολόγια προμηθευτών δεν μπορούν να διαγραφούν.",
     "deleted": "Η επαφή διαγράφηκε",
-    "deleteFailed": "Η επαφή δεν μπόρεσε να διαγραφεί"
+    "deleteFailed": "Η επαφή δεν μπόρεσε να διαγραφεί",
+    "editContact": "Επεξεργασία επαφής",
+    "save": "Αποθήκευση αλλαγών",
+    "saved": "Η επαφή ενημερώθηκε",
+    "saveFailed": "Could not update the contact",
+    "call": "Κλήση",
+    "sendEmail": "Αποστολή email"
   },
   "settings": {
     "title": "Ρυθμίσεις",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Γραμμές",
     "add": "Προσθήκη",
+    "addLine": "Προσθήκη γραμμής",
     "item": "Είδος {index}",
     "remove": "Αφαίρεση είδους {index}",
     "description": "Περιγραφή",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Κατάσταση"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Δεν βρέθηκε τίποτα",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

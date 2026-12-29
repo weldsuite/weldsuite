@@ -10,7 +10,7 @@ import WeldUI
 // MARK: - Detail
 
 private enum InvoiceConfirmKind {
-    case delete, cancel, creditNote
+    case finalise, send, delete, cancel, creditNote
 }
 
 /// One invoice: its figures, the company fields it still needs, and the actions its status allows.
@@ -34,7 +34,8 @@ struct InvoiceDetailView: View {
     private var title: String {
         let invoice = loaded.data
         if let number = invoice?.number { return number }
-        return invoice?.isCreditNote == true ? books.labels.creditNote : BooksStrings.invoiceDetailTitle
+        if invoice?.isCreditNote == true { return books.labels.creditNote }
+        return invoice?.status == "draft" ? BooksStrings.invoiceDetailDraftTitle : BooksStrings.invoiceDetailTitle
     }
 
     var body: some View {
@@ -45,30 +46,20 @@ struct InvoiceDetailView: View {
                 invoice: invoice,
                 mutations: mutations,
                 onPay: { paying = true },
+                onFinalise: { confirm = .finalise },
+                onSend: { confirm = .send },
                 onAddCompany: { editingCompany = true },
-                onOpenDocument: { navigator.open(.invoiceDocument(id: invoice.id)) },
-                reload: { await loaded.load() }
+                onOpenDocument: { navigator.open(.invoiceDocument(id: invoice.id)) }
             )
             .refreshable { await refreshWithCompany() }
         }
         .groupedBackground()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("")
+        .toolbarRole(.editor)
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                InvoiceNavTitle(title: title, subtitle: loaded.data?.contactName)
-            }
-            ToolbarItemGroup(placement: .primaryAction) {
-                if let invoice = loaded.data {
-                    Button {
-                        navigator.open(.invoiceDocument(id: invoice.id))
-                    } label: {
-                        Label(BooksStrings.invoiceDetailViewDocument, systemImage: "doc.text")
-                            .labelStyle(.iconOnly)
-                    }
-                    .tagged("view-document")
-                    actionsMenu(invoice)
-                }
+            if let invoice = loaded.data {
+                RecordIdentityItem(name: title, tag: "invoice-number", placement: .principal) { ContactTile(name: invoice.contactName, size: 30) }
+                ToolbarItem(placement: .topBarTrailing) { actionsMenu(invoice) }
             }
         }
         .realtimeRefresh(books.env, topics: BooksTopics.invoices) { await loaded.load() }
@@ -79,6 +70,18 @@ struct InvoiceDetailView: View {
             EditCompanySheet { mutations.clear() }
                 .booksContext(books: books, navigator: navigator, toaster: toaster)
         }
+        .confirmDialog(
+            BooksStrings.invoiceDetailFinaliseTitle,
+            isPresented: confirming(.finalise),
+            message: loaded.data.map { BooksStrings.invoiceDetailFinaliseMessage(customer: customer($0), amount: books.money($0.total, currency: $0.currency)) },
+            confirm: BooksStrings.invoiceDetailFinalise
+        ) { finalise() }
+        .confirmDialog(
+            BooksStrings.invoiceDetailSendTitle,
+            isPresented: confirming(.send),
+            message: loaded.data.map { BooksStrings.invoiceDetailSendMessage(customer: customer($0)) },
+            confirm: BooksStrings.invoiceDetailSendConfirm
+        ) { markSent() }
         .confirmDialog(
             BooksStrings.invoiceDetailDeleteTitle,
             isPresented: confirming(.delete),
@@ -102,21 +105,29 @@ struct InvoiceDetailView: View {
         ) { createCreditNote() }
     }
 
-    /// Duplicate; delete a draft; or a credit note and cancelling for a booked invoice.
+    /// Its document; duplicate; delete a draft; or a credit note and cancelling for a booked invoice.
     private func actionsMenu(_ invoice: Invoice) -> some View {
-        Menu {
-            Button(BooksStrings.invoiceDetailDuplicate) { duplicate(invoice) }
-            if invoice.status == "draft" {
-                Button(BooksStrings.invoiceDetailDeleteDraft, role: .destructive) { confirm = .delete }
-            } else if invoice.status != "cancelled" {
-                Button(BooksStrings.invoiceDetailCreateCreditNote(creditNote: books.labels.creditNoteLower)) { confirm = .creditNote }
-                Button(BooksStrings.invoiceDetailCancelInvoice, role: .destructive) { confirm = .cancel }
+        MoreMenu(tag: "invoice-actions") {
+            Button { navigator.open(.invoiceDocument(id: invoice.id)) } label: {
+                Label(BooksStrings.invoiceDetailViewDocument, image: "lucide-file-text")
             }
-        } label: {
-            Label(BooksStrings.invoiceDetailMoreActions, systemImage: "ellipsis.circle")
-                .labelStyle(.iconOnly)
+            .accessibilityIdentifier("view-document")
+            Button { duplicate(invoice) } label: {
+                Label(BooksStrings.invoiceDetailDuplicate, image: "lucide-copy")
+            }
+            if invoice.status == "draft" {
+                Button(role: .destructive) { confirm = .delete } label: {
+                    Label(BooksStrings.invoiceDetailDeleteDraft, image: "lucide-trash-2")
+                }
+            } else if invoice.status != "cancelled" {
+                Button { confirm = .creditNote } label: {
+                    Label(BooksStrings.invoiceDetailCreateCreditNote(creditNote: books.labels.creditNoteLower), image: "lucide-file-plus-2")
+                }
+                Button(role: .destructive) { confirm = .cancel } label: {
+                    Label(BooksStrings.invoiceDetailCancelInvoice, image: "lucide-ban")
+                }
+            }
         }
-        .tagged("invoice-actions")
     }
 
     @ViewBuilder
@@ -146,6 +157,27 @@ struct InvoiceDetailView: View {
             get: { confirm == kind },
             set: { shown in if !shown, confirm == kind { confirm = nil } }
         )
+    }
+
+    private func customer(_ invoice: Invoice) -> String {
+        invoice.contactName ?? invoice.contactEmail ?? BooksStrings.invoiceDetailCustomer
+    }
+
+    private func finalise() {
+        guard let invoice = loaded.data else { return }
+        let store = books.store
+        mutations.run(toaster, success: BooksStrings.invoiceDetailFinalised, reload: { await loaded.load() }) {
+            try await store.finalizeInvoice(id: invoice.id)
+        }
+    }
+
+    /// The server only sets the status: nobody gets an e-mail from this.
+    private func markSent() {
+        guard let invoice = loaded.data else { return }
+        let store = books.store
+        mutations.run(toaster, success: BooksStrings.invoiceDetailSent, reload: { await loaded.load() }) {
+            try await store.sendInvoice(id: invoice.id)
+        }
     }
 
     private func duplicate(_ invoice: Invoice) {
@@ -187,41 +219,63 @@ struct InvoiceDetailView: View {
     }
 }
 
-/// The title and the customer under it, in the navigation bar.
-private struct InvoiceNavTitle: View {
-    let title: String
-    let subtitle: String?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(title)
-                .font(.inter(.headline))
-                .lineLimit(1)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.inter(.caption))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
+/// The invoice as the platform's object panel: its fields under the balance, its lines with the totals, and what to do next at the bottom.
 private struct InvoiceBodyView: View {
     let invoice: Invoice
     let mutations: Mutations
     let onPay: () -> Void
+    let onFinalise: () -> Void
+    let onSend: () -> Void
     let onAddCompany: () -> Void
     let onOpenDocument: () -> Void
-    let reload: () async -> Void
 
     @Environment(Books.self) private var books
-    @Environment(Toaster.self) private var toaster
+    @Environment(BooksNavigator.self) private var navigator
+    @Environment(\.openURL) private var openURL
+    @State private var tab = "details"
+
+    private var currency: String { invoice.currency ?? books.currency }
 
     var body: some View {
-        let currency = invoice.currency ?? books.currency
+        RecordPage(
+            tabs: [
+                RecordTab("details", BooksStrings.invoiceDetailDetails, icon: "lucide-chart-no-axes-gantt"),
+                RecordTab("lines", BooksStrings.invoiceDetailLineItems, icon: "lucide-list", count: invoice.lines.count),
+            ],
+            active: $tab, tag: "invoice-detail"
+        ) { key in
+            if key == "lines" { lines } else { details }
+        } actions: {
+            actions(isDraft: invoice.status == "draft")
+        }
+    }
+
+    @ViewBuilder
+    private var lines: some View {
+        DocumentLines(lines: invoice.lines, currency: currency, isInvoice: true, isCreditNote: invoice.isCreditNote)
+        DocumentTotals(
+            subtotal: invoice.subtotal,
+            taxTotal: invoice.taxTotal,
+            total: invoice.total,
+            amountPaid: invoice.amountPaid,
+            balanceDue: invoice.balanceDue,
+            currency: currency,
+            taxLabel: books.labels.tax,
+            taxBreakdown: invoice.taxBreakdown,
+            isInvoice: true,
+            isCreditNote: invoice.isCreditNote
+        )
+        if books.isUs {
+            TaxBreakdownCard(
+                rows: invoice.taxBreakdown, warnings: invoice.taxWarnings, currency: currency, initiallyExpanded: invoice.status == "draft"
+            )
+        } else if TaxBreakdown.hasTreatments(invoice.taxBreakdown) {
+            TreatmentBreakdownCard(rows: invoice.taxBreakdown, currency: currency)
+        }
+    }
+
+    @ViewBuilder
+    private var details: some View {
         let isDraft = invoice.status == "draft"
         let required = Jurisdictions.requiredInvoiceFields(books.code, books.jurisdictions)
         let companyMissing = CompanyForm.missingInvoiceFields(books.entity, required)
@@ -229,165 +283,83 @@ private struct InvoiceBodyView: View {
             && !AddressDraft.of(invoice.shippingAddress).isUsTaxable
             && !AddressDraft.of(invoice.billingAddress).isUsTaxable
         let rejected = mutations.missingFields
-        ScrollView {
-            VStack(spacing: 0) {
-                actions(isDraft: isDraft)
-                if missingUsAddress {
-                    Banner(BooksStrings.invoiceDetailAddressMissing, tone: "warning")
-                }
-                if isDraft, !companyMissing.isEmpty, rejected.isEmpty {
-                    Banner(
-                        BooksStrings.invoiceDetailCompanyFieldsMissing(fields: invoiceFieldNames(companyMissing, labels: books.labels)),
-                        tone: "warning"
-                    )
-                    addCompanyButton(tag: "add-company-details")
-                }
-                if let error = mutations.error {
-                    Banner(
-                        rejected.isEmpty
-                            ? error
-                            : BooksStrings.invoiceDetailCompanyFieldsRejected(fields: invoiceFieldNames(rejected, labels: books.labels)),
-                        tone: "error",
-                        title: BooksStrings.invoiceDetailFinaliseFailed,
-                        onClose: { mutations.clear() }
-                    )
-                    if !rejected.isEmpty {
-                        addCompanyButton(tag: nil)
-                    }
-                }
-                details(currency: currency)
-                DocumentLines(lines: invoice.lines, currency: currency, title: BooksStrings.invoiceDetailLineItems, isInvoice: true)
-                DocumentTotals(
-                    subtotal: invoice.subtotal,
-                    taxTotal: invoice.taxTotal,
-                    total: invoice.total,
-                    amountPaid: invoice.amountPaid,
-                    balanceDue: invoice.balanceDue,
-                    currency: currency,
-                    taxLabel: books.labels.tax,
-                    taxBreakdown: invoice.taxBreakdown,
-                    isInvoice: true
-                )
-                if books.isUs {
-                    TaxBreakdownCard(rows: invoice.taxBreakdown, warnings: invoice.taxWarnings, currency: currency, initiallyExpanded: isDraft)
-                } else if TaxBreakdown.hasTreatments(invoice.taxBreakdown) {
-                    TreatmentBreakdownCard(rows: invoice.taxBreakdown, currency: currency)
-                }
-                notes
-            }
-            .padding(.bottom, Tokens.Spacing.xl)
+        DocumentBalance(
+            total: invoice.total, balanceDue: invoice.balanceDue, dueDate: invoice.dueDate,
+            currency: currency, status: invoice.displayStatus(), isInvoice: true, isCreditNote: invoice.isCreditNote
+        )
+        if missingUsAddress {
+            Banner(BooksStrings.invoiceDetailAddressMissing, tone: "warning")
         }
-        .tagged("invoice-detail")
-    }
-
-    private func addCompanyButton(tag: String?) -> some View {
-        Button(action: onAddCompany) {
-            Text(BooksStrings.invoiceDetailAddCompanyDetails)
-        }
-        .buttonStyle(.soft)
-        .tint(Tokens.Palette.foreground)
-        .tagged(tag)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.xs)
-    }
-
-    /// The platform's properties: the figures and status, who it is for, the dates, the reference, the addresses.
-    private func details(currency: String) -> some View {
-        PanelSection {
-            if invoice.isCreditNote {
-                PropertyRow("doc.text", BooksStrings.invoiceDetailDocumentType) {
-                    StatusBadge(books.labels.creditNote, color: Tones.purple)
-                }
-            }
-            DocumentFigures(
-                total: invoice.total,
-                amountPaid: invoice.amountPaid,
-                balanceDue: invoice.balanceDue,
-                currency: currency,
-                status: invoice.displayStatus(),
-                isInvoice: true
+        if isDraft, !companyMissing.isEmpty, rejected.isEmpty {
+            Banner(
+                BooksStrings.invoiceDetailCompanyFieldsMissing(fields: invoiceFieldNames(companyMissing, labels: books.labels)),
+                tone: "warning"
             )
-            PropertyRow("person", BooksStrings.invoiceDetailCustomer, invoice.contactName)
-            PropertyRow("envelope", BooksStrings.invoiceDetailEmail, invoice.contactEmail)
-            PropertyRow("calendar", BooksStrings.invoiceDetailIssueDate, books.date(invoice.issueDate))
-            DueDateRow(label: BooksStrings.invoiceDetailDueDate, dueDate: invoice.dueDate, balanceDue: invoice.balanceDue, isInvoice: true)
-            PropertyRow("number", BooksStrings.invoiceDetailReference, invoice.reference)
+            addCompanyButton(tag: "add-company-details")
+        }
+        if let error = mutations.error {
+            Banner(
+                rejected.isEmpty
+                    ? error
+                    : BooksStrings.invoiceDetailCompanyFieldsRejected(fields: invoiceFieldNames(rejected, labels: books.labels)),
+                tone: "error",
+                title: BooksStrings.invoiceDetailFinaliseFailed,
+                onClose: { mutations.clear() }
+            )
+            if !rejected.isEmpty {
+                addCompanyButton(tag: nil)
+            }
+        }
+        FieldList {
+            FieldRow(BooksStrings.invoiceDetailCustomer, invoice.contactName ?? "") { navigator.open(.contact(id: invoice.contactId)) }
+            if let email = invoice.contactEmail {
+                FieldRow(BooksStrings.invoiceDetailEmail, email) {
+                    if let url = URL(string: "mailto:\(email)") { openURL(url) }
+                }
+            }
+            if invoice.amountPaid > 0, !invoice.isCreditNote {
+                FieldRow(BooksStrings.invoiceDetailTotal, books.money(invoice.total, currency: currency))
+                FieldRow(BooksStrings.invoiceDetailPaid, books.money(invoice.amountPaid, currency: currency))
+            }
+            FieldRow(BooksStrings.invoiceDetailIssueDate, books.date(invoice.issueDate))
+            FieldRow(BooksStrings.invoiceDetailDueDate, books.date(invoice.dueDate))
+            if let reference = invoice.reference { FieldRow(BooksStrings.invoiceDetailReference, reference) }
             if books.isUs {
                 let shipTo = Addresses.lines(invoice.shippingAddress)
                 let billTo = Addresses.lines(invoice.billingAddress)
-                if !shipTo.isEmpty {
-                    PropertyRow("shippingbox", BooksStrings.invoiceDetailShipTo, shipTo.joined(separator: "\n"))
-                }
-                if !billTo.isEmpty, billTo != shipTo {
-                    PropertyRow("mappin.and.ellipse", BooksStrings.invoiceDetailBillTo, billTo.joined(separator: "\n"))
-                }
+                if !shipTo.isEmpty { FieldRow(BooksStrings.invoiceDetailShipTo, shipTo.joined(separator: "\n")) }
+                if !billTo.isEmpty, billTo != shipTo { FieldRow(BooksStrings.invoiceDetailBillTo, billTo.joined(separator: "\n")) }
             }
+            if let notes = invoice.notes { FieldRow(BooksStrings.invoiceDetailNotes, notes) }
         }
     }
 
-    @ViewBuilder
-    private var notes: some View {
-        if let notes = invoice.notes {
-            PanelSection(title: BooksStrings.invoiceDetailNotes) {
-                Text(notes)
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    /// The platform's action bar under the title: what the status allows, the main one filled.
-    private func actions(isDraft: Bool) -> some View {
-        let canSend = !isDraft && !Statuses.invoiceIsSettled(invoice.status)
-        let canPay = invoice.balanceDue > 0 && !isDraft && invoice.status != "cancelled"
-        let store = books.store
-        let invoiceId = invoice.id
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Tokens.Spacing.s) {
-                if isDraft {
-                    Button {
-                        mutations.run(toaster, success: BooksStrings.invoiceDetailFinalised, reload: reload) {
-                            try await store.finalizeInvoice(id: invoiceId)
-                        }
-                    } label: {
-                        Label(BooksStrings.invoiceDetailFinalise, systemImage: "lock")
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(mutations.busy)
-                    .tagged("finalise-invoice")
-                }
-                if canPay {
-                    Button(action: onPay) {
-                        Label(BooksStrings.invoiceDetailRecordPayment, systemImage: "banknote")
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(mutations.busy)
-                    .tagged("record-payment")
-                }
-                if canSend {
-                    Button {
-                        mutations.run(toaster, success: BooksStrings.invoiceDetailSent, reload: reload) {
-                            try await store.sendInvoice(id: invoiceId)
-                        }
-                    } label: {
-                        Label(BooksStrings.invoiceDetailSend, systemImage: "paperplane")
-                    }
-                    .buttonStyle(.soft)
-                    .tint(Tokens.Palette.foreground)
-                    .disabled(mutations.busy)
-                    .tagged("send-invoice")
-                }
-                Button(action: onOpenDocument) {
-                    Label(BooksStrings.invoiceDetailViewDocument, systemImage: "doc.text")
-                }
-                .buttonStyle(.soft)
-                .tint(Tokens.Palette.foreground)
-            }
-            .font(.inter(.subheadline, weight: .medium))
+    private func addCompanyButton(tag: String?) -> some View {
+        ActionButton(BooksStrings.invoiceDetailAddCompanyDetails, tag: tag, action: onAddCompany)
             .padding(.horizontal, Tokens.Spacing.l)
-            .padding(.vertical, Tokens.Spacing.s)
+            .padding(.vertical, Tokens.Spacing.xs)
+    }
+
+    /// What the status allows: the next step filled over the full width, marking it sent and the document beside each other under it.
+    private func actions(isDraft: Bool) -> some View {
+        let canPay = invoice.balanceDue > 0 && !isDraft && invoice.status != "cancelled"
+        return PinnedActions {
+            if isDraft {
+                ActionButton(BooksStrings.invoiceDetailFinalise, look: .main, tag: "finalise-invoice", action: onFinalise)
+                    .disabled(mutations.busy)
+            }
+            if canPay {
+                ActionButton(BooksStrings.invoiceDetailRecordPayment, look: .main, tag: "record-payment", action: onPay)
+                    .disabled(mutations.busy)
+            }
+            HStack(spacing: Tokens.Spacing.s) {
+                // Of a later status it changes nothing.
+                if invoice.status == "finalized" {
+                    ActionButton(BooksStrings.invoiceDetailSend, tag: "send-invoice", action: onSend)
+                        .disabled(mutations.busy)
+                }
+                ActionButton(BooksStrings.invoiceDetailViewDocument, tag: "open-document", action: onOpenDocument)
+            }
         }
     }
 }
@@ -417,6 +389,16 @@ struct InvoiceDocumentView: View {
             InvoiceWebView(html: html, holder: holder) { ready = true }
                 .ignoresSafeArea(edges: .bottom)
                 .tagged("invoice-document")
+                // The empty page takes a moment to draw.
+                .overlay {
+                    ZStack {
+                        Color.white.ignoresSafeArea()
+                        ProgressView().environment(\.colorScheme, .light)
+                    }
+                    .opacity(ready ? 0 : 1)
+                    .animation(.easeOut(duration: 0.15), value: ready)
+                    .allowsHitTesting(false)
+                }
         }
         .overlay {
             if rendering {
@@ -426,17 +408,17 @@ struct InvoiceDocumentView: View {
             }
         }
         .navigationTitle(BooksStrings.invoiceDocumentTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        // The page is white in dark mode too; the tab bar's icons would vanish on it.
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                if loaded.data != nil, ready {
-                    Button(action: share) {
-                        Label(BooksStrings.invoiceDocumentSharePdf, systemImage: "square.and.arrow.up")
-                            .labelStyle(.iconOnly)
-                    }
-                    .disabled(rendering)
-                    .tagged("share-document")
+                // There from the start: one that comes in later makes the bar draw its glass again.
+                Button(action: share) {
+                    Label(BooksStrings.invoiceDocumentSharePdf, image: "lucide-share")
+                        .labelStyle(.iconOnly)
                 }
+                .disabled(rendering || loaded.data == nil || !ready)
+                .tagged("share-document")
             }
         }
         .sheet(item: $shared) { file in
@@ -618,6 +600,8 @@ struct InvoiceFormView: View {
     @Environment(Toaster.self) private var toaster
 
     @State private var name = ""
+    /// The customer picked from the contacts, for as long as the name stays theirs.
+    @State private var picked: Contact?
     @State private var email = ""
     @State private var issueDate = Days.today()
     @State private var dueDate = Days.today().adding(days: 30)
@@ -642,73 +626,65 @@ struct InvoiceFormView: View {
     private var mode: TaxMode { TaxMode.of(isUs: books.isUs, isInvoice: true) }
     private var defaultRate: String { Jurisdictions.defaultTaxRate(books.code) }
     private var billing: AddressDraft { billSame ? shipTo : billTo }
+    private var typed: Bool {
+        [name, email, reference, notes].contains { !$0.isBlank } || LineItems.isTyped(lines) || !shipTo.isBlank || !billTo.isBlank
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                SectionCard(title: BooksStrings.invoiceNewCustomer) {
-                    FormField(
-                        BooksStrings.invoiceNewName,
-                        text: Binding(get: { name }, set: { value in
-                            name = value
-                            nameError = nil
-                        }),
-                        placeholder: isUs ? BooksStrings.examplesCompanyUs : BooksStrings.invoiceNewNamePlaceholder,
-                        error: nameError,
-                        helper: BooksStrings.invoiceNewNameHint,
-                        tag: "invoice-customer"
-                    )
-                    FormField(
-                        BooksStrings.invoiceNewEmail,
-                        text: $email,
-                        placeholder: BooksStrings.invoiceNewEmailPlaceholder,
-                        keyboard: .emailAddress,
-                        tag: "invoice-email"
-                    )
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                }
-                if isUs {
-                    addresses
-                }
-                SectionCard(title: BooksStrings.invoiceNewDates) {
+        FormPage(tag: "invoice-form") {
+            FormGroup {
+                ContactNameField(
+                    label: BooksStrings.invoiceNewName,
+                    role: "customer",
+                    text: Binding(get: { name }, set: { value in
+                        name = value
+                        nameError = nil
+                    }),
+                    placeholder: isUs ? BooksStrings.examplesCompanyUs : BooksStrings.invoiceNewNamePlaceholder,
+                    error: nameError,
+                    helper: BooksStrings.invoiceNewNameHint,
+                    tag: "invoice-customer",
+                    onPick: pick
+                )
+                FormField(
+                    BooksStrings.invoiceNewEmail,
+                    text: $email,
+                    placeholder: BooksStrings.invoiceNewEmailPlaceholder,
+                    keyboard: .emailAddress,
+                    tag: "invoice-email"
+                )
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                SideBySide {
                     DateField(BooksStrings.invoiceNewIssueDate, value: $issueDate, tag: "invoice-issue-date")
                     DateField(BooksStrings.invoiceNewDueDate, value: $dueDate, error: dueError, tag: "invoice-due-date")
                 }
-                LineItemsEditor(
-                    lines: $lines,
-                    mode: mode,
-                    defaultTaxRate: defaultRate,
-                    currency: books.currency,
-                    error: itemsError,
-                    serverTax: isUs
-                        ? ServerTax(taxTotal: preview?.taxTotal ?? 0, total: preview?.total ?? 0, loading: previewState != .ready)
-                        : nil
-                )
-                if isUs {
-                    previewSection
-                }
-                SectionCard(title: BooksStrings.invoiceNewExtras) {
-                    FormField(BooksStrings.invoiceNewNotes, text: $notes, placeholder: BooksStrings.invoiceNewNotesPlaceholder, lines: 3)
-                    FormField(BooksStrings.invoiceNewReference, text: $reference, placeholder: BooksStrings.invoiceNewReferencePlaceholder)
-                }
-                Button(action: save) {
-                    Text(BooksStrings.invoiceNewCreateDraft)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.prominent)
-                .controlSize(.large)
-                .disabled(saving)
-                .tagged("create-invoice")
-                .padding(Tokens.Spacing.m)
             }
-            .padding(.bottom, Tokens.Spacing.xl)
+            .zIndex(1)
+            if isUs {
+                addresses
+            }
+            LineItemsEditor(
+                lines: $lines,
+                mode: mode,
+                defaultTaxRate: defaultRate,
+                currency: books.currency,
+                error: itemsError,
+                serverTax: isUs
+                    ? ServerTax(taxTotal: preview?.taxTotal ?? 0, total: preview?.total ?? 0, loading: previewState != .ready)
+                    : nil
+            )
+            if isUs {
+                previewSection
+            }
+            FormGroup(BooksStrings.invoiceNewExtras) {
+                FormField(BooksStrings.invoiceNewReference, text: $reference, placeholder: BooksStrings.invoiceNewReferencePlaceholder)
+                FormField(BooksStrings.invoiceNewNotes, text: $notes, placeholder: BooksStrings.invoiceNewNotesPlaceholder, lines: 3)
+            }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .groupedBackground()
-        .tagged("invoice-form")
         .navigationTitle(BooksStrings.invoiceNewTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .formSave(BooksStrings.invoiceNewCreateDraft, tag: "create-invoice", saving: saving, action: save)
+        .asksBeforeLeaving(typed: typed)
         .onAppear {
             if lines.isEmpty { lines = [LineItems.empty(taxRate: defaultRate)] }
         }
@@ -720,10 +696,17 @@ struct InvoiceFormView: View {
         }
     }
 
+    /// The picked customer brings their e-mail address, and in the US where the goods go.
+    private func pick(_ contact: Contact) {
+        email = contact.email ?? email
+        if isUs, shipTo.isBlank { shipTo = AddressDraft.of(contact.shippingAddress ?? contact.billingAddress) }
+        picked = contact
+    }
+
     /// US: where the goods go (it decides the sales tax), and who pays when someone else does.
     @ViewBuilder
     private var addresses: some View {
-        SectionCard(title: BooksStrings.invoiceNewShipTo) {
+        FormGroup(BooksStrings.invoiceNewShipTo) {
             HintText(BooksStrings.invoiceNewShipToHint)
             AddressFields(
                 value: Binding(get: { shipTo }, set: { value in
@@ -735,7 +718,7 @@ struct InvoiceFormView: View {
             SwitchRow(BooksStrings.invoiceNewBillToSame, isOn: $billSame)
         }
         if !billSame {
-            SectionCard(title: BooksStrings.invoiceNewBillTo) {
+            FormGroup(BooksStrings.invoiceNewBillTo) {
                 AddressFields(
                     value: Binding(get: { billTo }, set: { value in
                         billTo = value
@@ -755,8 +738,8 @@ struct InvoiceFormView: View {
                 .font(.inter(.footnote))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Tokens.Spacing.xl)
-                .padding(.vertical, Tokens.Spacing.xs)
+                .padding(.horizontal, Tokens.Spacing.l)
+                .padding(.vertical, Tokens.Spacing.s)
         case .loading:
             Banner(BooksStrings.salesTaxCalculating)
         case .failed:
@@ -812,6 +795,7 @@ struct InvoiceFormView: View {
         if nameError != nil || itemsError != nil || dueError != nil { return }
         if isUs, !shipProblems.isEmpty || !billProblems.isEmpty { return }
         let values = NewInvoice(
+            contactId: picked?.name == name.trimmed ? picked?.id : nil,
             contactName: name.trimmed,
             contactEmail: email.trimmed.nilIfEmpty,
             issueDate: issueDate.iso,

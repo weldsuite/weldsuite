@@ -63,7 +63,12 @@
     "offlineError": "You're offline. Check your connection and try again.",
     "notAvailableTitle": "Not available",
     "notAvailableDescription": "This isn't available for your company's country.",
-    "edit": "Edit"
+    "edit": "Edit",
+    "leaveTitle": "Leave without saving?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Discard",
+    "keepEditing": "Keep editing",
+    "openNamed": "Open {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "1 open bill",
       "other": "{count} open bills"
     },
-    "documents": "Documents to process",
+    "documents": "Documents",
     "documentsWaiting": "Waiting to be booked",
     "dueThisWeek": "Due this week",
     "noDueThisWeek": "Nothing falls due this week.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Add company details",
     "finalise": "Finalise invoice",
     "finalised": "Invoice finalised",
-    "send": "Send invoice",
-    "sent": "Invoice sent",
+    "send": "Mark as sent",
+    "sent": "Invoice marked as sent",
     "recordPayment": "Record payment",
     "paymentRecorded": "Payment recorded",
     "actionsTitle": "Invoice actions",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Due in {count} day",
       "other": "Due in {count} days"
-    }
+    },
+    "draftTitle": "Draft invoice",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Mark as sent"
   },
   "invoiceDocument": {
     "title": "Invoice document",
@@ -874,7 +885,8 @@
     "address": "Address",
     "create": "Create contact",
     "created": "Contact created",
-    "createFailed": "Could not create the contact"
+    "createFailed": "Could not create the contact",
+    "kind": "Type"
   },
   "contactDetail": {
     "title": "Contact",
@@ -906,7 +918,13 @@
     "deleteTitle": "Delete this contact?",
     "deleteMessage": "Contacts with invoices or bills cannot be deleted.",
     "deleted": "Contact deleted",
-    "deleteFailed": "Could not delete the contact"
+    "deleteFailed": "Could not delete the contact",
+    "editContact": "Edit contact",
+    "save": "Save changes",
+    "saved": "Contact updated",
+    "saveFailed": "Could not update the contact",
+    "call": "Call",
+    "sendEmail": "Send email"
   },
   "settings": {
     "title": "Settings",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Line items",
     "add": "Add",
+    "addLine": "Add line",
     "item": "Item {index}",
     "remove": "Remove item {index}",
     "description": "Description",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nothing found",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

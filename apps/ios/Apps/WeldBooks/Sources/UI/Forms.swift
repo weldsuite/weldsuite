@@ -5,76 +5,189 @@ import WeldUI
 
 // Form fields and the shared form parts of the invoice, bill and payment
 // screens (Android `ui/Forms.kt` and the fields of `ui/Common.kt`), drawn as
-// the platform's: the label above a bordered `rounded-md` input, the ring colour
-// while it has focus, the help or error line under it.
+// the other apps' forms: outlined boxes with their names above them
+// (`FormField.swift` in WeldUI), grouped under headings, the check that saves
+// in the header.
 
-private struct PlainFieldsKey: EnvironmentKey {
-    static let defaultValue = false
+/// A form's page: its groups under each other, scrolling, with room for the keyboard.
+struct FormPage<Content: View>: View {
+    let tag: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            page.environment(\.formScroller, proxy)
+        }
+    }
+
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, Tokens.Spacing.xl)
+        }
+        // The number keyboard has no key of its own to close it.
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(CoreStrings.commonDone) { closeKeyboard() }
+                    .font(.inter(size: 17, weight: .medium))
+                    .tint(Tokens.Palette.ink)
+                    .accessibilityIdentifier("keyboard-done")
+            }
+        }
+        // Above the keyboard too: it leaves room for the whole box being typed in, also under its name.
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 40) }
+        .scrollDismissesKeyboard(.interactively)
+        .groupedBackground()
+        .tint(Tokens.Palette.ink)
+        .tagged(tag)
+    }
 }
 
-extension EnvironmentValues {
-    /// Fields inside a system `Form` (a sheet): the form's rows are their frame, so no border of their own.
-    var booksPlainFields: Bool {
-        get { self[PlainFieldsKey.self] }
-        set { self[PlainFieldsKey.self] = newValue }
+private extension EnvironmentValues {
+    /// Scrolls the form's page.
+    @Entry var formScroller: ScrollViewProxy?
+}
+
+@MainActor
+private func closeKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+}
+
+/// The boxes under one heading.
+struct FormGroup<Content: View>: View {
+    var title: String?
+    private let content: Content
+
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
+            if let title { FormHeading(title) }
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.top, Tokens.Spacing.l)
     }
 }
 
 extension View {
-    /// The platform's input box around a field: bordered, `rounded-md`, 44 points high.
-    func inputChrome(focused: Bool = false, error: Bool = false, plain: Bool = false) -> some View {
-        modifier(InputChrome(focused: focused, error: error, plain: plain))
-    }
-}
-
-private struct InputChrome: ViewModifier {
-    let focused: Bool
-    let error: Bool
-    let plain: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if plain {
-            content.padding(.vertical, 6)
-        } else {
-            content
-                .padding(.horizontal, Tokens.Spacing.m)
-                .padding(.vertical, 10)
-                .frame(minHeight: 44)
-                .background(Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Tokens.Radius.medium)
-                        .strokeBorder(error ? Tokens.Status.danger : (focused ? Tokens.Palette.ring : Tokens.Palette.input), lineWidth: 1)
-                )
+    /// The check in the header that saves a form. The keyboard goes first: one that
+    /// leaves with its page keeps the message about the save halfway up the screen.
+    func formSave(_ label: String, tag: String, saving: Bool, action: @escaping () -> Void) -> some View {
+        toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                FormSaveButton(label: label, tag: tag, saving: saving) {
+                    closeKeyboard()
+                    action()
+                }
+                .disabled(saving)
+            }
         }
     }
-}
 
-/// A field's label: the platform's `Label`, medium and in the foreground.
-struct FieldLabel: View {
-    let text: String
-
-    init(_ text: String) {
-        self.text = text
+    /// The cross in the header of a sheet. With something `typed` in the form
+    /// it asks first, and the sheet can't be pulled down.
+    func formClose(typed: Bool, _ action: @escaping () -> Void) -> some View {
+        modifier(FormClose(typed: typed, close: action))
     }
 
-    var body: some View {
-        Text(text)
-            .font(.inter(.subheadline, weight: .medium))
-            .foregroundStyle(Tokens.Palette.foreground)
+    /// Asks before a pushed form with something `typed` in it is left by the back
+    /// button; it can't be swiped away then. There is no tab bar on such a page:
+    /// iOS leaves it without a word when its own tab is tapped.
+    func asksBeforeLeaving(typed: Bool) -> some View {
+        modifier(FormLeave(typed: typed))
+    }
+
+    fileprivate func leaveQuestion(_ asking: Binding<Bool>, leave: @escaping () -> Void) -> some View {
+        confirmDialog(
+            BooksStrings.commonLeaveTitle,
+            isPresented: asking,
+            message: BooksStrings.commonLeaveMessage,
+            confirm: BooksStrings.commonLeaveConfirm,
+            destructive: true,
+            dismiss: BooksStrings.commonKeepEditing,
+            onConfirm: leave
+        )
     }
 }
 
-/// The line under a field: the error in the danger colour, else the help text, muted.
-private struct FieldNote: View {
-    let error: String?
-    let helper: String?
+private struct FormClose: ViewModifier {
+    let typed: Bool
+    let close: () -> Void
 
-    var body: some View {
-        if let error {
-            Text(error).font(.inter(.caption)).foregroundStyle(Tokens.Status.danger)
-        } else if let helper {
-            Text(helper).font(.inter(.caption)).foregroundStyle(Tokens.Palette.mutedForeground)
+    @State private var asking = false
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { if typed { asking = true } else { close() } } label: { Image("lucide-x") }
+                        .tint(Tokens.Palette.ink)
+                        .accessibilityLabel(CoreStrings.commonCancel)
+                        .accessibilityIdentifier("cancel")
+                }
+            }
+            .interactiveDismissDisabled(typed)
+            .leaveQuestion($asking, leave: close)
+    }
+}
+
+private struct FormLeave: ViewModifier {
+    let typed: Bool
+
+    @Environment(BooksNavigator.self) private var navigator
+    @State private var asking = false
+
+    func body(content: Content) -> some View {
+        content
+            .background { BackHold(isOn: typed) { asking = true } }
+            .leaveQuestion($asking) { navigator.back() }
+            .toolbar(.hidden, for: .tabBar)
+    }
+}
+
+/// While on, the system's back button runs `onBack` instead of going back, and the swipe back waits.
+private struct BackHold: UIViewControllerRepresentable {
+    let isOn: Bool
+    let onBack: () -> Void
+
+    func makeUIViewController(context: Context) -> Holder { Holder() }
+
+    func updateUIViewController(_ holder: Holder, context: Context) {
+        holder.onBack = onBack
+        holder.isOn = isOn
+    }
+
+    final class Holder: UIViewController {
+        var onBack: () -> Void = {}
+        var isOn = false {
+            didSet { if isOn != oldValue { apply(isOn) } }
+        }
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            apply(isOn)
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            apply(false)
+        }
+
+        private func apply(_ hold: Bool) {
+            // The page in the stack that this sits in.
+            var page: UIViewController = self
+            while let parent = page.parent, !(parent is UINavigationController) { page = parent }
+            guard let stack = page.parent as? UINavigationController else { return }
+            page.navigationItem.backAction = hold ? UIAction { [weak self] _ in self?.onBack() } : nil
+            stack.interactivePopGestureRecognizer?.isEnabled = !hold
+            if #available(iOS 26.0, *) { stack.interactiveContentPopGestureRecognizer?.isEnabled = !hold }
         }
     }
 }
@@ -91,9 +204,6 @@ struct FormField: View {
     var lines: Int
     var maxLength: Int?
     var tag: String?
-
-    @Environment(\.booksPlainFields) private var plain
-    @FocusState private var focused: Bool
 
     init(
         _ label: String,
@@ -131,31 +241,140 @@ struct FormField: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FieldLabel(label)
-            field
-                .font(.inter(.subheadline))
-                .keyboardType(keyboard)
-                .focused($focused)
-                .inputChrome(focused: focused, error: error != nil, plain: plain)
-                .tagged(tag)
-            FieldNote(error: error, helper: helper)
-        }
-        .padding(.vertical, 6)
-    }
-
-    @ViewBuilder
-    private var field: some View {
-        if lines > 1 {
-            TextField(placeholder ?? "", text: limited, axis: .vertical)
-                .lineLimit(lines...)
-        } else {
-            TextField(placeholder ?? "", text: limited)
-        }
+        WeldUI.FormField(
+            label, tag: tag ?? "field", text: limited, placeholder: placeholder ?? "",
+            style: lines > 1 ? .lines(lines) : .line, hint: helper, error: error
+        )
+        .keyboardType(keyboard)
     }
 }
 
-/// A choice from a list: the platform's select, as a menu.
+/// The name of a customer or supplier: typed, or picked from the contacts it
+/// starts to spell, which open under the box over what comes next. Put
+/// `.zIndex(1)` on its `FormGroup`.
+struct ContactNameField: View {
+    let label: String
+    /// `customer` or `supplier`; who is both counts as either.
+    let role: String
+    @Binding var text: String
+    var placeholder: String?
+    var error: String?
+    var helper: String?
+    let tag: String
+    /// Low on the page: it moves up for the list to stand clear of the keyboard.
+    var movesUp = false
+    let onPick: (Contact) -> Void
+
+    private static let most = 4
+
+    @Environment(Books.self) private var books
+    @Environment(\.formScroller) private var scroller
+    /// What was typed last; nil once one is picked or the keyboard is gone.
+    @State private var query: String?
+    @State private var found: [Contact] = []
+
+    var body: some View {
+        FormField(
+            label,
+            text: Binding(get: { text }, set: { value in
+                guard value != text else { return }
+                text = value
+                query = value
+            }),
+            placeholder: placeholder, error: error, helper: helper, tag: tag
+        )
+        .autocorrectionDisabled()
+        .overlay(alignment: .top) {
+            if !found.isEmpty {
+                VStack(spacing: Tokens.Spacing.s) {
+                    // As high as the name and its box, which stay free to tap.
+                    FormLabel(label).hidden()
+                    Color.clear.frame(height: formBoxHeight).allowsHitTesting(false)
+                    list
+                }
+            }
+        }
+        .zIndex(found.isEmpty ? 0 : 1)
+        .id(tag)
+        .task(id: query) { await search() }
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidEndEditingNotification)) { _ in
+            query = nil
+            found = []
+        }
+        // Found before the keyboard was all the way up, which scrolls the page itself.
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+            if !found.isEmpty { moveUp() }
+        }
+    }
+
+    private func moveUp() {
+        guard movesUp else { return }
+        withAnimation(.easeOut(duration: 0.2)) { scroller?.scrollTo(tag, anchor: .top) }
+    }
+
+    private var list: some View {
+        let shape = RoundedRectangle(cornerRadius: Tokens.Radius.xlarge, style: .continuous)
+        return VStack(spacing: 0) {
+            ForEach(found) { contact in
+                Button { pick(contact) } label: { row(contact) }
+                    .buttonStyle(FormPressStyle())
+                    .overlay(alignment: .bottom) { if contact.id != found.last?.id { RowLine() } }
+                    .tagged("\(tag)-suggestion")
+            }
+        }
+        .background(Tokens.Palette.card)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(Tokens.Palette.mutedForeground.opacity(0.35), lineWidth: 1) }
+        .shadow(color: .black.opacity(0.1), radius: 10, y: 4)
+    }
+
+    private func row(_ contact: Contact) -> some View {
+        HStack(spacing: Tokens.Spacing.m) {
+            ContactTile(name: contact.name, kind: contact.kind, size: 32)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(contact.name)
+                    .font(.inter(size: 16, weight: .medium))
+                    .foregroundStyle(Tokens.Palette.foreground)
+                if let detail = contact.email ?? contact.city {
+                    Text(detail).font(.inter(size: 13)).foregroundStyle(Tokens.Palette.mutedForeground)
+                }
+            }
+            .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Tokens.Spacing.m)
+        .padding(.vertical, Tokens.Spacing.s)
+        .frame(minHeight: 54)
+        .contentShape(Rectangle())
+    }
+
+    private func pick(_ contact: Contact) {
+        text = contact.name
+        onPick(contact)
+        query = nil
+        found = []
+        closeKeyboard()
+    }
+
+    /// The contacts with what was typed in their name, once the typing pauses; none when it can't be asked.
+    private func search() async {
+        guard let wanted = query?.trimmed, !wanted.isEmpty else {
+            found = []
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(200))
+        guard !Task.isCancelled else { return }
+        let list = await (try? books.store.contacts(search: wanted, role: role)) ?? []
+        guard !Task.isCancelled else { return }
+        // The names that start with it come first.
+        let starts = list.filter { $0.name.lowercased().hasPrefix(wanted.lowercased()) }
+        let next = Array((starts + list.filter { one in !starts.contains { $0.id == one.id } }).prefix(Self.most))
+        if found.isEmpty, !next.isEmpty { moveUp() }
+        found = next
+    }
+}
+
+/// A choice from a list: a box that opens a menu. A choice's identifier is `<tag>-<key>`.
 struct Dropdown: View {
     let label: String
     let value: String?
@@ -163,10 +382,9 @@ struct Dropdown: View {
     var enabled: Bool
     var placeholder: String?
     var error: String?
+    var helper: String?
     var tag: String?
     let onChange: (String) -> Void
-
-    @Environment(\.booksPlainFields) private var plain
 
     init(
         _ label: String,
@@ -175,6 +393,7 @@ struct Dropdown: View {
         enabled: Bool = true,
         placeholder: String? = nil,
         error: String? = nil,
+        helper: String? = nil,
         tag: String? = nil,
         onChange: @escaping (String) -> Void
     ) {
@@ -184,6 +403,7 @@ struct Dropdown: View {
         self.enabled = enabled
         self.placeholder = placeholder
         self.error = error
+        self.helper = helper
         self.tag = tag
         self.onChange = onChange
     }
@@ -194,65 +414,77 @@ struct Dropdown: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FieldLabel(label)
+        FormBox(hint: helper, error: error) {
+            FormLabel(label)
+        } content: {
             Menu {
-                ForEach(options) { option in
-                    Button {
-                        onChange(option.key)
-                    } label: {
-                        if option.key == value {
-                            Label(option.label, systemImage: "checkmark")
-                        } else {
-                            Text(option.label)
-                        }
+                Picker(selection: Binding(get: { value ?? "" }, set: { onChange($0) })) {
+                    ForEach(options) { option in
+                        Text(option.label)
+                            .tag(option.key)
+                            .accessibilityIdentifier("\(tag ?? "choice")-\(option.key)")
                     }
+                } label: {
+                    EmptyView()
                 }
+                .pickerStyle(.inline)
             } label: {
-                HStack {
+                HStack(spacing: Tokens.Spacing.s) {
                     Text(current ?? placeholder ?? "")
-                        .font(.inter(.subheadline))
+                        .font(.inter(size: 17))
                         .foregroundStyle(current == nil || !enabled ? Tokens.Palette.mutedForeground : Tokens.Palette.foreground)
                         .lineLimit(1)
-                    Spacer(minLength: Tokens.Spacing.s)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
+                    Spacer(minLength: 0)
+                    if enabled {
+                        LucideIcon(name: "lucide-chevron-down", size: 18).foregroundStyle(Tokens.Palette.mutedForeground)
+                    }
                 }
-                .inputChrome(error: error != nil, plain: plain)
+                .padding(.horizontal, Tokens.Spacing.l)
+                .frame(minHeight: formBoxHeight)
                 .contentShape(Rectangle())
             }
+            .menuStyle(.button)
+            .buttonStyle(FormPressStyle())
             .disabled(!enabled)
+            .accessibilityLabel(label)
+            .accessibilityValue(current ?? "")
             .tagged(tag)
-            FieldNote(error: error, helper: nil)
         }
-        .padding(.vertical, 6)
     }
 }
 
-/// A switch with its label.
+/// A switch with its label, in a box of its own.
 struct SwitchRow: View {
     let label: String
     @Binding var isOn: Bool
+    var helper: String?
     var tag: String?
 
-    init(_ label: String, isOn: Binding<Bool>, tag: String? = nil) {
+    init(_ label: String, isOn: Binding<Bool>, helper: String? = nil, tag: String? = nil) {
         self.label = label
         _isOn = isOn
+        self.helper = helper
         self.tag = tag
     }
 
     var body: some View {
-        Toggle(isOn: $isOn) {
-            Text(label).font(.inter(.subheadline))
+        FormBox(hint: helper) {
+            EmptyView()
+        } content: {
+            Toggle(isOn: $isOn) {
+                Text(label)
+                    .font(.inter(size: 17))
+                    .foregroundStyle(Tokens.Palette.foreground)
+            }
+            .toggleStyle(SwitchToggleStyle(tint: Tokens.Palette.primary))
+            .padding(.horizontal, Tokens.Spacing.l)
+            .padding(.vertical, Tokens.Spacing.s)
+            .tagged(tag)
         }
-        .tint(Tokens.Palette.primary)
-        .padding(.vertical, Tokens.Spacing.xs)
-        .tagged(tag)
     }
 }
 
-/// A calendar day: its label above, the system's compact date picker in the company's locale.
+/// A calendar day in a box, in the company's format; a tap opens the calendar, a pick closes it.
 struct DateField: View {
     let label: String
     @Binding var value: Day
@@ -260,6 +492,7 @@ struct DateField: View {
     var tag: String?
 
     @Environment(Books.self) private var books
+    @State private var picking = false
 
     init(_ label: String, value: Binding<Day>, error: String? = nil, tag: String? = nil) {
         self.label = label
@@ -269,21 +502,48 @@ struct DateField: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FieldLabel(label)
-            DatePicker(
-                label,
-                selection: Binding(get: { value.date() }, set: { value = Day(date: $0) }),
-                displayedComponents: .date
-            )
-            .tint(Tokens.Palette.primary)
-            .labelsHidden()
-            .environment(\.locale, books.locale)
+        FormBox(focused: picking, error: error) {
+            FormLabel(label)
+        } content: {
+            Button {
+                // The keyboard would come back when the calendar closes.
+                closeKeyboard()
+                picking = true
+            } label: {
+                Text(books.day(value))
+                    .font(.inter(size: 17))
+                    .monospacedDigit()
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, Tokens.Spacing.l)
+                    .frame(maxWidth: .infinity, minHeight: formBoxHeight, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(FormPressStyle())
+            .accessibilityLabel(label)
+            .accessibilityValue(books.day(value))
             .tagged(tag)
-            FieldNote(error: error, helper: nil)
+            .popover(isPresented: $picking) { calendar }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 6)
+    }
+
+    private var calendar: some View {
+        DatePicker(
+            label,
+            selection: Binding(get: { value.date() }, set: {
+                value = Day(date: $0)
+                picking = false
+            }),
+            displayedComponents: .date
+        )
+        .datePickerStyle(.graphical)
+        .tint(Tokens.Palette.primary)
+        .labelsHidden()
+        .environment(\.locale, books.locale)
+        .padding(Tokens.Spacing.m)
+        .frame(minWidth: 320)
+        .presentationCompactAdaptation(.popover)
     }
 }
 
@@ -327,14 +587,14 @@ struct AddressFields: View {
     @Binding var value: AddressDraft
     var problems: UsAddressProblems = UsAddressProblems()
 
-    private static let stateChoices = UsRules.states.map { Choice($0.code, "\($0.name) (\($0.code))") }
+    private static let stateChoices = UsRules.states.map { Choice($0.code, "\($0.code) · \($0.name)") }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
             FormField(BooksStrings.addressLine1, text: $value.line1, placeholder: BooksStrings.addressLine1Placeholder)
             FormField(BooksStrings.addressLine2, text: $value.line2, placeholder: BooksStrings.addressLine2Placeholder)
             FormField(BooksStrings.addressCity, text: $value.city)
-            HStack(alignment: .top, spacing: Tokens.Spacing.s) {
+            SideBySide {
                 Dropdown(
                     BooksStrings.addressState,
                     value: UsRules.stateCode(value.state).nilIfEmpty,
@@ -427,64 +687,66 @@ struct LineItemsEditor: View {
     var body: some View {
         let totals = LineItems.totals(lines, mode: mode, decimalPoint: books.decimalPoint)
         VStack(spacing: 0) {
-            SectionCard(title: BooksStrings.lineItemsTitle) {
-                Button {
-                    lines.append(LineItems.empty(taxRate: defaultTaxRate))
-                } label: {
-                    Label(BooksStrings.lineItemsAdd, systemImage: "plus")
-                        .font(.inter(.subheadline, weight: .medium))
-                }
-                .tagged("add-line")
-            } content: {
+            FormGroup(BooksStrings.lineItemsTitle) {
                 ForEach(lines.enumerated().map { IndexedLine(index: $0.offset, line: $0.element) }) { item in
-                    if item.index > 0 {
-                        Hairline().padding(.vertical, Tokens.Spacing.m)
-                    }
                     lineEditor(item.line, index: item.index)
                 }
                 if let error {
                     Text(error)
-                        .font(.inter(.footnote))
+                        .font(.inter(size: 13))
                         .foregroundStyle(Tokens.Status.danger)
-                        .padding(.top, Tokens.Spacing.s)
                 }
+                Button {
+                    lines.append(LineItems.empty(taxRate: defaultTaxRate))
+                } label: {
+                    FormAddLabel(BooksStrings.lineItemsAddLine)
+                }
+                .buttonStyle(FormPressStyle())
+                .tagged("add-line")
             }
-            SectionCard(title: BooksStrings.lineItemsTotals) {
+            SectionCard {
                 TotalsBlock(
                     rows: [(BooksStrings.lineItemsSubtotal, books.money(totals.subtotal, currency: currency)), taxRow(totals)],
                     total: (BooksStrings.lineItemsTotal, books.money(grandTotal(totals), currency: currency))
                 )
             }
+            .padding(.top, Tokens.Spacing.m)
         }
     }
 
     @ViewBuilder
     private func lineEditor(_ line: LineDraft, index: Int) -> some View {
         let number = String(index + 1)
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(BooksStrings.lineItemsItem(index: number))
-                    .font(.inter(.caption, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                Spacer()
-                if lines.count > 1 {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
+            // One line needs no number, and can't be removed.
+            if lines.count > 1 {
+                HStack {
+                    Text(BooksStrings.lineItemsItem(index: number))
+                        .font(.inter(size: 15, weight: .medium))
+                        .foregroundStyle(Tokens.Palette.mutedForeground)
+                    Spacer()
                     Button {
                         lines.removeAll { $0.key == line.key }
                     } label: {
-                        Image(systemName: "trash")
+                        LucideIcon(name: "lucide-trash-2", size: 18)
+                            .foregroundStyle(Tokens.Palette.mutedForeground)
+                            .frame(width: 44, height: 32, alignment: .trailing)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Tokens.Status.danger)
+                    .buttonStyle(FormPressStyle())
                     .accessibilityLabel(BooksStrings.lineItemsRemove(index: number))
                 }
+                .padding(.top, index == 0 ? 0 : Tokens.Spacing.s)
             }
-            FormField(BooksStrings.lineItemsDescription, text: text(line.key, \.description), tag: "line-description-\(index)")
-            HStack(alignment: .top, spacing: Tokens.Spacing.s) {
+            // With the error below, what is still missing is red.
+            let noText = error != nil && line.description.isBlank
+            let noPrice = error != nil && Amounts.parse(line.unitPrice.orIfBlank("0"), decimalPoint: books.decimalPoint) <= 0
+            FormField(BooksStrings.lineItemsDescription, text: text(line.key, \.description), error: noText ? "" : nil, tag: "line-description-\(index)")
+            SideBySide {
                 FormField(BooksStrings.lineItemsQty, text: text(line.key, \.quantity), keyboard: .decimalPad, tag: "line-quantity-\(index)")
+                    .widthBeside(84)
+                FormField(BooksStrings.lineItemsUnitPrice, text: text(line.key, \.unitPrice), placeholder: books.typed("0.00"), error: noPrice ? "" : nil, keyboard: .decimalPad, tag: "line-price-\(index)")
                     .frame(maxWidth: .infinity)
-                FormField(BooksStrings.lineItemsUnitPrice, text: text(line.key, \.unitPrice), placeholder: "0.00", keyboard: .decimalPad, tag: "line-price-\(index)")
-                    .frame(maxWidth: .infinity)
-                    .layoutPriority(1)
                 if mode != .code {
                     FormField(
                         mode == .cost ? BooksStrings.lineItemsTaxPaidPercent : books.labels.taxPercent,
@@ -493,24 +755,25 @@ struct LineItemsEditor: View {
                         keyboard: .decimalPad,
                         tag: "line-tax-\(index)"
                     )
-                    .frame(maxWidth: .infinity)
+                    .widthBeside(mode == .cost ? 110 : 84)
                 }
             }
             if mode == .code {
                 Dropdown(BooksStrings.salesTaxTaxCode, value: line.taxCode, options: taxCodes) { code in setTaxCode(line.key, code) }
             }
             if mode == .cost {
-                SwitchRow(BooksStrings.lineItemsAccrueUseTax, isOn: flag(line.key))
-                HintText(BooksStrings.lineItemsAccrueUseTaxHint)
+                SwitchRow(BooksStrings.lineItemsAccrueUseTax, isOn: flag(line.key), helper: BooksStrings.lineItemsAccrueUseTaxHint)
                 if line.accrueUseTax {
                     Dropdown(BooksStrings.salesTaxTaxCode, value: line.taxCode, options: taxCodes) { code in setTaxCode(line.key, code) }
                 }
             }
-            Text(BooksStrings.lineItemsLineTotal(amount: books.money(LineItems.lineTotal(line, decimalPoint: books.decimalPoint), currency: currency)))
-                .font(.inter(.footnote))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.top, 4)
+            if lines.count > 1 {
+                Text(BooksStrings.lineItemsLineTotal(amount: books.money(LineItems.lineTotal(line, decimalPoint: books.decimalPoint), currency: currency)))
+                    .font(.inter(size: 14))
+                    .monospacedDigit()
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
     }
 
@@ -630,8 +893,7 @@ struct TaxBreakdownCard: View {
                         Spacer()
                         Text(headline(charged: charged, used: used)).font(.inter(.subheadline, weight: .semibold))
                         if canExpand {
-                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                .font(.inter(.caption))
+                            LucideIcon(name: expanded ? "lucide-chevron-up" : "lucide-chevron-down")
                                 .foregroundStyle(Tokens.Palette.mutedForeground)
                         }
                     }
@@ -775,7 +1037,8 @@ struct PaymentSheet: View {
 
     @Environment(Books.self) private var books
     @Environment(\.dismiss) private var dismiss
-    @State private var amount: String
+    /// What was typed; the open balance until then.
+    @State private var typedAmount: String?
     @State private var date = Days.today()
     @State private var method: String?
     @State private var checkNumber = ""
@@ -788,29 +1051,27 @@ struct PaymentSheet: View {
         self.received = received
         self.busy = busy
         self.onSubmit = onSubmit
-        _amount = State(initialValue: balanceDue > 0 ? Money.apiString(Amounts.cents(balanceDue)) : "")
     }
 
     private var isUs: Bool { books.isUs }
+    private var amount: String {
+        typedAmount ?? (balanceDue > 0 ? books.typed(Money.apiString(Amounts.cents(balanceDue))) : "")
+    }
     private var chosenMethod: String { method ?? Payments.defaultMethod(isUs: isUs) }
     private var value: Decimal { Amounts.parse(amount, decimalPoint: books.decimalPoint) }
     private var remaining: Decimal { balanceDue - value }
+    private var typed: Bool { typedAmount != nil || method != nil || date != Days.today() || !checkNumber.isBlank }
     private static let halfCent = Decimal(5) / 1000
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(BooksStrings.paymentsOpenBalance).font(.inter(.footnote)).foregroundStyle(Tokens.Palette.mutedForeground)
-                        Text(books.money(balanceDue, currency: currency)).font(.inter(.title2, weight: .semibold))
-                    }
-                }
-                Section {
+            FormPage(tag: "payment-form") {
+                AmountHeader(label: BooksStrings.paymentsOpenBalance, amount: books.money(balanceDue, currency: currency))
+                FormGroup {
                     FormField(
                         BooksStrings.paymentsAmount,
-                        text: Binding(get: { amount }, set: { amount = $0; error = nil }),
-                        placeholder: "0.00",
+                        text: Binding(get: { amount }, set: { typedAmount = $0; error = nil }),
+                        placeholder: books.typed("0.00"),
                         error: error,
                         helper: remaining > Self.halfCent ? BooksStrings.paymentsRemaining(amount: books.money(remaining, currency: currency)) : nil,
                         keyboard: .decimalPad,
@@ -838,29 +1099,16 @@ struct PaymentSheet: View {
                             options: [
                                 Choice("undeposited_funds", BooksStrings.paymentsUndepositedFunds),
                                 Choice("bank", BooksStrings.paymentsBankAccount),
-                            ]
+                            ],
+                            helper: depositTo == "bank" ? BooksStrings.paymentsBankHint : BooksStrings.paymentsUndepositedHint
                         ) { depositTo = $0 }
-                        HintText(depositTo == "bank" ? BooksStrings.paymentsBankHint : BooksStrings.paymentsUndepositedHint)
                     }
-                }
-                Section {
-                    Button(action: submit) {
-                        Text(BooksStrings.paymentsTitle).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(busy)
-                    .tagged("payment-submit")
                 }
             }
-            // A system form: its rows frame the fields.
-            .environment(\.booksPlainFields, true)
             .navigationTitle(BooksStrings.paymentsTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(CoreStrings.commonCancel) { dismiss() }.tagged("cancel")
-                }
-            }
+            .formClose(typed: typed) { dismiss() }
+            .formSave(BooksStrings.paymentsTitle, tag: "payment-submit", saving: busy, action: submit)
         }
     }
 

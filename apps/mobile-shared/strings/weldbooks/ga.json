@@ -63,7 +63,12 @@
     "offlineError": "Níl tú ar líne. Seiceáil do cheangal agus bain triail eile as.",
     "notAvailableTitle": "Níl ar fáil",
     "notAvailableDescription": "Níl sé seo ar fáil do thír do chuideachta.",
-    "edit": "Cuir in eagar"
+    "edit": "Cuir in eagar",
+    "leaveTitle": "An bhfuil tú ag iarraidh imeacht gan sábháil?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Caith amach",
+    "keepEditing": "Lean ort ag cur in eagar",
+    "openNamed": "Oscail {name}"
   },
   "terminology": {
     "tax": {
@@ -424,7 +429,7 @@
       "many": "{count} mbille oscailte",
       "other": "{count} bille oscailte"
     },
-    "documents": "Doiciméid le próiseáil",
+    "documents": "Doiciméid",
     "documentsWaiting": "Ag fanacht le leabú",
     "dueThisWeek": "Dlite an tseachtain seo",
     "noDueThisWeek": "Níl aon rud dlite an tseachtain seo.",
@@ -505,8 +510,8 @@
     "addCompanyDetails": "Cuir sonraí cuideachta leis",
     "finalise": "Críochnaigh an sonrasc",
     "finalised": "Críochnaíodh an sonrasc",
-    "send": "Seol sonraisc",
-    "sent": "Seoladh an sonrasc",
+    "send": "Marcáil mar sheolta",
+    "sent": "Marcáladh an sonrasc mar sheolta",
     "recordPayment": "Taifead íocaíocht",
     "paymentRecorded": "Taifeadadh an íocaíocht",
     "actionsTitle": "Gníomhartha an tsonraisc",
@@ -539,7 +544,13 @@
       "few": "Dlite i gceann {count} lá",
       "many": "Dlite i gceann {count} lá",
       "other": "Dlite i gceann {count} lá"
-    }
+    },
+    "draftTitle": "Dréachtsonrasc",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Marcáil mar sheolta"
   },
   "invoiceDocument": {
     "title": "Doiciméad sonraisc",
@@ -907,7 +918,8 @@
     "address": "Seoladh",
     "create": "Cruthaigh teagmhálaí",
     "created": "Cruthaíodh an teagmhálaí",
-    "createFailed": "Níorbh fhéidir an teagmhálaí a chruthú"
+    "createFailed": "Níorbh fhéidir an teagmhálaí a chruthú",
+    "kind": "Cineál"
   },
   "contactDetail": {
     "title": "Teagmhálaí",
@@ -939,7 +951,13 @@
     "deleteTitle": "An bhfuil tú ag iarraidh an teagmhálaí seo a scriosadh?",
     "deleteMessage": "Ní féidir teagmhálaithe a bhfuil sonraisc nó billí acu a scriosadh.",
     "deleted": "Scriosadh an teagmhálaí",
-    "deleteFailed": "Níorbh fhéidir an teagmhálaí a scriosadh"
+    "deleteFailed": "Níorbh fhéidir an teagmhálaí a scriosadh",
+    "editContact": "Cuir an teagmhálaí in eagar",
+    "save": "Sábháil na hathruithe",
+    "saved": "Nuashonraíodh an teagmhálaí",
+    "saveFailed": "Could not update the contact",
+    "call": "Glaoigh",
+    "sendEmail": "Seol ríomhphost"
   },
   "settings": {
     "title": "Socruithe",
@@ -1014,6 +1032,7 @@
   "lineItems": {
     "title": "Línte",
     "add": "Cuir leis",
+    "addLine": "Cuir líne leis",
     "item": "Mír {index}",
     "remove": "Bain mír {index}",
     "description": "Cur síos",
@@ -1060,5 +1079,10 @@
   },
   "document": {
     "status": "Stádas"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Níor aimsíodh aon rud",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

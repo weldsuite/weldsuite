@@ -9,6 +9,7 @@ import com.weldsuite.weldbooks.logic.Bill
 import com.weldsuite.weldbooks.logic.BillPrefill
 import com.weldsuite.weldbooks.logic.CompanyDraft
 import com.weldsuite.weldbooks.logic.CompanyForm
+import com.weldsuite.weldbooks.logic.Contact
 import com.weldsuite.weldbooks.logic.ContactIdentityDraft
 import com.weldsuite.weldbooks.logic.DashboardSeries
 import com.weldsuite.weldbooks.logic.Days
@@ -494,6 +495,39 @@ class BooksLogicTest {
         assertNull(person.companyName)
         assertEquals("companyName", ContactIdentityDraft().problem())
         assertEquals("personName", ContactIdentityDraft(kind = "person").problem())
+    }
+
+    private fun contact(name: String, kind: String?, company: String? = null, first: String? = null, last: String? = null) = Contact(
+        id = "c1", name = name, kind = kind, companyName = company, firstName = first, lastName = last, role = "customer",
+        email = null, phone = null, vatNumber = "NL001", contactPerson = null, billingAddress = null, shippingAddress = null,
+        is1099Vendor = false, tinType = null, tinLast4 = null,
+    )
+
+    @Test
+    fun `a contact's names come back into the form`() {
+        assertEquals(
+            ContactIdentityDraft(companyName = "Bakkerij Smit B.V.", nameOnInvoices = "Smit", taxId = "NL001"),
+            ContactIdentityDraft.of(contact("Smit", "company", company = "Bakkerij Smit B.V.")),
+        )
+        assertEquals(ContactIdentityDraft(companyName = "Bakkerij Smit", taxId = "NL001"), ContactIdentityDraft.of(contact("Bakkerij Smit", null)))
+        assertEquals(ContactIdentityDraft(kind = "person", firstName = "Eva", lastName = "de Vries"), ContactIdentityDraft.of(contact("Eva de Vries", "person")))
+        assertEquals(ContactIdentityDraft(kind = "person", firstName = "Eva"), ContactIdentityDraft.of(contact("Eva", "person", first = "Eva")))
+    }
+
+    @Test
+    fun `a blank name of a person is cleared and a company sends none`() {
+        fun update(identity: ContactIdentityDraft) = contactUpdate(NewContact(identity.payload(withTaxId = true), null, null, "customer", null), withTaxId = true)
+        val person = update(ContactIdentityDraft(kind = "person", firstName = "Jan"))
+        assertEquals("Jan", person.fullName)
+        assertEquals("Jan", person.firstName)
+        assertEquals("", person.lastName)
+        assertNull(person.vatNumber)
+        val company = update(ContactIdentityDraft(companyName = "Acme"))
+        assertNull(company.firstName)
+        assertNull(company.lastName)
+        assertEquals("", company.vatNumber)
+        assertEquals("", company.email)
+        assertNull(company.billingAddress)
     }
 
     // ── navigation ──

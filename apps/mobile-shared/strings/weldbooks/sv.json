@@ -63,7 +63,12 @@
     "offlineError": "Du är offline. Kontrollera din anslutning och försök igen.",
     "notAvailableTitle": "Inte tillgänglig",
     "notAvailableDescription": "Det här är inte tillgängligt för ditt företags land.",
-    "edit": "Redigera"
+    "edit": "Redigera",
+    "leaveTitle": "Lämna utan att spara?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Kassera",
+    "keepEditing": "Fortsätt redigera",
+    "openNamed": "Öppna {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} öppen leverantörsfaktura",
       "other": "{count} öppna leverantörsfakturor"
     },
-    "documents": "Dokument att behandla",
+    "documents": "Dokument",
     "documentsWaiting": "Väntar på att bokföras",
     "dueThisWeek": "Förfaller denna vecka",
     "noDueThisWeek": "Inget förfaller denna vecka.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Lägg till företagsuppgifter",
     "finalise": "Slutför faktura",
     "finalised": "Fakturan slutfördes",
-    "send": "Skicka faktura",
-    "sent": "Fakturan skickades",
+    "send": "Markera som skickad",
+    "sent": "Fakturan markerades som skickad",
     "recordPayment": "Registrera betalning",
     "paymentRecorded": "Betalningen registrerades",
     "actionsTitle": "Fakturaåtgärder",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Förfaller om {count} dag",
       "other": "Förfaller om {count} dagar"
-    }
+    },
+    "draftTitle": "Fakturautkast",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Markera som skickad"
   },
   "invoiceDocument": {
     "title": "Fakturadokument",
@@ -874,7 +885,8 @@
     "address": "Adress",
     "create": "Skapa kontakt",
     "created": "Kontakten skapades",
-    "createFailed": "Det gick inte att skapa kontakten"
+    "createFailed": "Det gick inte att skapa kontakten",
+    "kind": "Typ"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -906,7 +918,13 @@
     "deleteTitle": "Radera den här kontakten?",
     "deleteMessage": "Kontakter med fakturor eller leverantörsfakturor kan inte raderas.",
     "deleted": "Kontakten raderades",
-    "deleteFailed": "Det gick inte att radera kontakten"
+    "deleteFailed": "Det gick inte att radera kontakten",
+    "editContact": "Redigera kontakt",
+    "save": "Spara ändringar",
+    "saved": "Kontakten uppdaterades",
+    "saveFailed": "Could not update the contact",
+    "call": "Ring",
+    "sendEmail": "Skicka e-post"
   },
   "settings": {
     "title": "Inställningar",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Rader",
     "add": "Lägg till",
+    "addLine": "Lägg till rad",
     "item": "Post {index}",
     "remove": "Ta bort post {index}",
     "description": "Beskrivning",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Inget hittades",
+    "noResultsHint": "Try another name, number or amount."
   }
 }
