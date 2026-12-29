@@ -30,7 +30,7 @@ import type { SheetController } from '../model/sheet-controller';
 import { fitToData, fittedHeight } from './autofit';
 import { GridContextMenu } from './grid-context-menu';
 import { TableChip } from './table-chip';
-import { FloatingCommentCard } from '../comments/floating-card';
+import { FloatingAskCard, FloatingCommentCard } from '../comments/floating-card';
 import {
   colLeft,
   computeLayout,
@@ -119,6 +119,32 @@ interface Props {
   commentCard?: ReactNode;
   /** Beside the active cell, while no comment is there: asking an agent about it. */
   askCard?: ReactNode;
+}
+
+/**
+ * Where the other people in a co-edited sheet are, on this sheet, and when the
+ * next name is due to hide. Their name shows for a moment after they move (it
+ * covers the cell above theirs), and while the pointer is on their cell.
+ */
+function remoteCursors(controller: SheetController, hoverCell: CellPos | null): { remote: RemoteCursor[]; nextHide: number } {
+  const now = Date.now();
+  const { sheet, pointer } = controller;
+  const hovered = hoverCell ? (sheet.mergeAt(hoverCell.row, hoverCell.col) ?? { r1: hoverCell.row, c1: hoverCell.col }) : null;
+  let nextHide = Number.POSITIVE_INFINITY;
+  const remote: RemoteCursor[] = controller.peers.flatMap((p) => {
+    if (p.presence?.sheetId !== controller.activeSheetId) return [];
+    const { active, ranges } = p.presence;
+    const until = (controller.peerMovedAt(p.clientId) ?? 0) + NAME_LABEL_MS;
+    if (until > now) nextHide = Math.min(nextHide, until);
+    const pointedAt = hovered?.r1 === active.row && hovered.c1 === active.col;
+    return [{ name: p.name, color: p.color, ranges, active, showName: until > now || pointedAt }];
+  });
+  // What the agent in the chat beside the sheet points at, its name always on it.
+  const [pointed] = pointer?.sheetId === controller.activeSheetId ? pointer.ranges : [];
+  if (pointer && pointed) {
+    remote.push({ name: pointer.name, color: AGENT_COLOR, ranges: pointer.ranges, active: { row: pointed.r1, col: pointed.c1 }, outline: true, showName: true });
+  }
+  return { remote, nextHide };
 }
 
 /**
@@ -227,26 +253,8 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
       }))
     : [];
 
-  // Where the other people in a co-edited sheet are, on this sheet.
-  // Their name shows for a moment after they move (it covers the cell above
-  // theirs), and while the pointer is on their cell.
-  const now = Date.now();
-  const hovered = hoverCell ? (sheet.mergeAt(hoverCell.row, hoverCell.col) ?? { r1: hoverCell.row, c1: hoverCell.col }) : null;
-  let nextHide = Number.POSITIVE_INFINITY;
-  const remote: RemoteCursor[] = controller.peers.flatMap((p) => {
-    if (p.presence?.sheetId !== controller.activeSheetId) return [];
-    const { active, ranges } = p.presence;
-    const until = (controller.peerMovedAt(p.clientId) ?? 0) + NAME_LABEL_MS;
-    if (until > now) nextHide = Math.min(nextHide, until);
-    const pointedAt = hovered?.r1 === active.row && hovered.c1 === active.col;
-    return [{ name: p.name, color: p.color, ranges, active, showName: until > now || pointedAt }];
-  });
-  // What the agent in the chat beside the sheet points at, its name always on it.
   const { pointer } = controller;
-  const [pointed] = pointer?.sheetId === controller.activeSheetId ? pointer.ranges : [];
-  if (pointer && pointed) {
-    remote.push({ name: pointer.name, color: AGENT_COLOR, ranges: pointer.ranges, active: { row: pointed.r1, col: pointed.c1 }, outline: true, showName: true });
-  }
+  const { remote, nextHide } = remoteCursors(controller, hoverCell);
 
   // Draw again when the next name is due to hide.
   useEffect(() => {
@@ -1065,8 +1073,6 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
     return thread?.comment.cell ? cellRect(thread.comment.cell.row, thread.comment.cell.col) : null;
   })();
 
-  const askCell = askCard && !commentCell && !edit ? cellRect(controller.selection.active.row, controller.selection.active.col) : null;
-
   const hint = visibleHint(controller, {
     // Not beside an open cell menu, which covers part of it.
     pointer: cellMenu ? null : tipCell,
@@ -1197,11 +1203,14 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
           {commentCard}
         </FloatingCommentCard>
       )}
-      {askCard && (
-        <FloatingCommentCard cell={askCell} view={{ ...size, headerW }} onWheel={scrollBy}>
-          {askCard}
-        </FloatingCommentCard>
-      )}
+      <FloatingAskCard
+        cell={cellRect(controller.selection.active.row, controller.selection.active.col)}
+        covered={[commentCell, edit]}
+        view={{ ...size, headerW }}
+        onWheel={scrollBy}
+      >
+        {askCard}
+      </FloatingAskCard>
       {editorVisible && (
         <CellAssistPopup
           assist={assist}

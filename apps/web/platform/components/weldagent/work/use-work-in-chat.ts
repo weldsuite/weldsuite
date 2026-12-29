@@ -7,7 +7,10 @@ import {
   type WorkVisual,
 } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useMarkWorkSeen } from '@/hooks/queries/use-weldagent-queries';
 import { useUser } from '@/lib/auth';
+import { useWeldAgentSafe } from '@/components/weldagent-wrapper';
+import { chatContextOf } from './chat-context';
 import { useWork } from './work-context';
 
 export interface Reply {
@@ -34,6 +37,29 @@ export function workInReplies(replies: readonly Reply[]): { replyId: string; wor
     }
   }
   return found;
+}
+
+/** The spreadsheet open beside the chat, to send along with what is asked; nothing while none is open. */
+export function useWorkContext() {
+  const isOpen = !!useWork()?.open;
+  const pageContext = useWeldAgentSafe()?.entityContext;
+  return useMemo(() => (isOpen ? chatContextOf(pageContext) : undefined), [isOpen, pageContext]);
+}
+
+/** Says the person saw the work of a conversation; nothing without one, or while not `active`. */
+export function useSeeWork(conversationId: string | null | undefined, active = true): () => void {
+  const { mutate: markSeen } = useMarkWorkSeen();
+  return () => {
+    if (active && conversationId) markSeen(conversationId);
+  };
+}
+
+/** Says the person saw the work in a reply that streamed in, once it is saved. */
+export function useSeeReply(): (conversationId: string, content: string) => void {
+  const { mutate: markSeen } = useMarkWorkSeen();
+  return (conversationId, content) => {
+    if (workOf(content).length > 0) markSeen(conversationId);
+  };
 }
 
 interface WorkInChatOptions {

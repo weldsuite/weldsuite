@@ -10,7 +10,6 @@ import { cn } from '@/lib/utils';
 import {
   useCompleteConversationTurn,
   useLoadOlderMessages,
-  useMarkWorkSeen,
   useWeldAgentConversationMessages,
   weldagentKeys,
   type WeldAgentMessage,
@@ -34,12 +33,9 @@ import {
   ChatVisualActionsProvider,
   usePrefillComposer,
 } from '@/components/weldagent/visuals/visual-actions-context';
-import { useWeldAgentSafe } from '@/components/weldagent-wrapper';
-import { chatContextOf } from '@/components/weldagent/work/chat-context';
 import { useWorkChat } from '@/components/weldagent/work/lead';
 import { OpenSheetLine } from '@/components/weldagent/work/open-sheet-line';
-import { useLiveWork, useWorkInChat } from '@/components/weldagent/work/use-work-in-chat';
-import { useWork } from '@/components/weldagent/work/work-context';
+import { useLiveWork, useSeeWork, useWorkContext, useWorkInChat } from '@/components/weldagent/work/use-work-in-chat';
 import { ApprovalBar } from './approval-bar';
 import { approvalStateOf, type ApprovalState } from './approval-state';
 import { ChatSkeleton } from './chat-skeleton';
@@ -274,16 +270,14 @@ export function AgentChat({
   }, [conversationId, latest, loadOlderPage, loadingOlder, messages, t.chat.loadOlderFailed]);
 
   const replies = useMemo(() => messages.filter((m) => m.role === 'assistant'), [messages]);
-  const { mutate: markSeen } = useMarkWorkSeen();
+  const seeWork = useSeeWork(conversationId);
   useWorkInChat(replies, !!conversationId && !isLoading, {
     open: openWork,
-    onSeen: () => conversationId && markSeen(conversationId),
+    onSeen: seeWork,
   });
   useLiveWork({ active: Boolean(awaitingAfterId) || completeTurn.isPending, conversationId });
   // The spreadsheet open next to the chat, and the cells selected in it, go with what is asked.
-  const work = useWork();
-  const pageContext = useWeldAgentSafe()?.entityContext;
-  const workContext = useMemo(() => (work?.open ? chatContextOf(pageContext) : undefined), [work?.open, pageContext]);
+  const workContext = useWorkContext();
 
   const thread = useMemo(() => buildThread(messages), [messages]);
   const question = openQuestion(thread);
@@ -478,13 +472,16 @@ export function AgentChat({
     [agentId, busy, changeInput, completeTurn, conversationId, needsSetup, qc, t.chat.sendFailed, workContext],
   );
 
-  useWorkChat({
-    busy,
-    reply: newestReply ?? null,
-    question: pendingUser ? null : question,
-    needsYou: !!error || pendingApprovals.length > 0,
-    send: (text) => void send(text),
-  });
+  useWorkChat(
+    {
+      busy,
+      reply: newestReply ?? null,
+      question,
+      needsYou: !!error || pendingApprovals.length > 0,
+      send: (text) => void send(text),
+    },
+    !!pendingUser,
+  );
 
   const empty = thread.length === 0 && !pendingUser && Boolean(conversationId) && !loadingChat && !loadFailed;
 
