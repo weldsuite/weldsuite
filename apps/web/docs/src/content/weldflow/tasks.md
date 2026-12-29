@@ -123,7 +123,7 @@ Tips for the file:
 - Statuses and assignees are matched by name or email.
 - Separate tags and labels with commas.
 - Use dates like 2026-03-31.
-- Add a **Key** column to update tasks you imported before instead of adding them again.
+- Add a **Key** column to update tasks you imported before instead of adding them again. Only what the file holds changes: a column you leave out, or an empty cell, keeps what the task already has.
 
 ---
 
