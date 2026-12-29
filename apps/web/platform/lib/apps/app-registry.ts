@@ -437,12 +437,15 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     icon: '/assets/images/weldsuite/icon.svg',
     logo: makeLogo('weldsuite'),
   },
+  // WeldSocial. Icon-only logo: Lucide's compass, filled, no square.
+  // `?v=3`: same immutable /assets/* caching as WeldBooks above, the redrawn
+  // mark needs a new URL or browsers keep the old square.
   social: {
     lucideIcon: Share2,
-    icon: '/assets/images/social/icon.svg',
+    icon: '/assets/images/social/icon.svg?v=3',
     logo: {
-      iconLight: '/assets/images/social/logo-light.svg?v=2',
-      iconDark: '/assets/images/social/logo-dark.svg?v=2',
+      iconLight: '/assets/images/social/logo-light.svg?v=3',
+      iconDark: '/assets/images/social/logo-dark.svg?v=3',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
