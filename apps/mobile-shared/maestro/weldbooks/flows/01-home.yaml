@@ -3,6 +3,9 @@ name: Home loads after sign-in
 tags: [smoke]
 ---
 - runFlow: ../subflows/login.yaml
+# How the money looks and what is ready for a yes, above the figures.
+- assertVisible:
+    id: ready
 - assertVisible:
     id: kpi-outstanding
 - assertVisible:

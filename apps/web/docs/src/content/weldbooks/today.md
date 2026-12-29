@@ -87,3 +87,15 @@ When a period has ended, click **Take me through it** next to the VAT return on 
 A question that waits longer than the number of days you set is shown to who keeps the books too. When everyone it is for has an approved day off in WeldHR, it is shown to them at once. Paying bills and filing the VAT return always ask you.
 
 You need permission to change the ledger accounts to change these settings.
+
+---
+
+## Answer questions on your phone
+
+The WeldBooks app for iPhone and Android opens with the same start: whether there is enough in the bank for the coming weeks, and what is ready for you.
+
+1. Tap the questions under **Ready for your yes**.
+2. Tap **Take a photo of the receipt**. WeldBooks reads it and says what you bought, which account it goes to and which VAT comes back. When the receipt is for another amount than the payment, it says so.
+3. Tap **Good** to book it. The photo is kept with the payment.
+
+You can also choose an account, say that it was private, or type what it was in your own words. Nothing is booked before you say yes, and **Undo** takes the last answer back.

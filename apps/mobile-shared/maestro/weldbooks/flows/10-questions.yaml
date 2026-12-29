@@ -1,0 +1,19 @@
+appId: ${APP_ID || "com.weldsuite.weldbooks.dev"}
+name: A question about a payment opens from Home
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+- assertVisible:
+    id: ready
+# Only when a payment waits; nothing is answered here, because an answer is booked at once.
+- runFlow:
+    when:
+      visible:
+        id: ready-questions
+    commands:
+      - tapOn:
+          id: ready-questions
+      - assertVisible:
+          id: question-amount
+      - assertVisible:
+          id: question-text

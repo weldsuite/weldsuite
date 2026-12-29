@@ -49,6 +49,7 @@ const PURCHASES_OPERATIONS: &[&str] = &[
     "createAccountingDocument",
     "getAccountingDocument",
     "processAccountingDocument",
+    "rejectAccountingDocument",
     "listAccountingContacts",
     "createAccountingContact",
     "getAccountingContact",
@@ -643,6 +644,17 @@ async fn books_purchases_answers_what_the_native_apps_read() {
         )
         .await;
     assert_eq!(missing.status, 404);
+
+    // The photo was taken again: this one is set aside.
+    contract
+        .success(
+            &app,
+            "rejectAccountingDocument",
+            &[("id", receipt.as_str())],
+            &[],
+            None,
+        )
+        .await;
 
     contract.finish_only(PURCHASES_OPERATIONS);
 }

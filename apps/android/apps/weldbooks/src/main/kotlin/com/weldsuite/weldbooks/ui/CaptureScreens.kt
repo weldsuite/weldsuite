@@ -105,10 +105,10 @@ import org.weldsuite.ui.tagged
 /** A receipt on this phone: a photo (made smaller for upload) or a PDF, in the cache. */
 data class CapturedReceipt(val path: String, val mimeType: String)
 
-private fun receiptsDir(context: Context) = File(context.cacheDir, "receipts").apply { mkdirs() }
+internal fun receiptsDir(context: Context) = File(context.cacheDir, "receipts").apply { mkdirs() }
 
 /** A photo made at most 2000 px on its long side and saved as JPEG; a PDF copied as is. */
-private suspend fun capture(context: Context, uri: Uri, mimeType: String?): CapturedReceipt? = withContext(Dispatchers.IO) {
+internal suspend fun capture(context: Context, uri: Uri, mimeType: String?): CapturedReceipt? = withContext(Dispatchers.IO) {
     runCatching {
         val resolver = context.contentResolver
         val type = mimeType ?: resolver.getType(uri) ?: "image/jpeg"

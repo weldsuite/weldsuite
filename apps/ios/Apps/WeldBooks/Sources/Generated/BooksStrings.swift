@@ -1281,6 +1281,142 @@ enum BooksStrings {
     static var profitLossThisYear: String { tr("profitLoss.thisYear") }
     /// Profit & loss
     static var profitLossTitle: String { tr("profitLoss.title") }
+    /// Take another photo
+    static var questionsAgain: String { tr("questions.again") }
+    /// {count} more payments like this get the same answer.
+    static func questionsAlso(_ count: Int) -> String { tr("questions.also", count) }
+    /// Back
+    static var questionsBack: String { tr("questions.back") }
+    /// This could not be booked.
+    static var questionsBookFailed: String { tr("questions.bookFailed") }
+    /// Booked to {account}.
+    static func questionsBooked(account: String) -> String { tr("questions.booked", account) }
+    /// Linked. That one is settled.
+    static var questionsBookedMatch: String { tr("questions.bookedMatch") }
+    /// Booked as private.
+    static var questionsBookedPrivate: String { tr("questions.bookedPrivate") }
+    /// Booked as a move between your accounts.
+    static var questionsBookedTransfer: String { tr("questions.bookedTransfer") }
+    /// Choose a photo
+    static var questionsChoosePhoto: String { tr("questions.choosePhoto") }
+    /// Yes, do that
+    static var questionsConfirm: String { tr("questions.confirm") }
+    /// Everything on the bank has a place. New questions show here as payments come in.
+    static var questionsEmptyDescription: String { tr("questions.emptyDescription") }
+    /// {count} questions are waiting for colleagues.
+    static func questionsEmptyOthers(_ count: Int) -> String { tr("questions.emptyOthers", count) }
+    /// No questions left
+    static var questionsEmptyTitle: String { tr("questions.emptyTitle") }
+    /// Good
+    static var questionsGood: String { tr("questions.good") }
+    /// A receipt is attached.
+    static var questionsHasDocument: String { tr("questions.hasDocument") }
+    /// My guess: {account}.
+    static func questionsIdea(account: String) -> String { tr("questions.idea", account) }
+    /// The questions could not be loaded.
+    static var questionsLoadError: String { tr("questions.loadError") }
+    /// Did you pay bill {number} from {name} with this?
+    static func questionsMatchBill(number: String, name: String) -> String { tr("questions.matchBill", number, name) }
+    /// Is this the deposit you already wrote down?
+    static var questionsMatchDeposit: String { tr("questions.matchDeposit") }
+    /// Did {name} pay invoice {number} with this?
+    static func questionsMatchInvoice(name: String, number: String) -> String { tr("questions.matchInvoice", name, number) }
+    /// Is this the payment you already wrote down for {name}?
+    static func questionsMatchPayment(name: String) -> String { tr("questions.matchPayment", name) }
+    /// What did {name} pay you for?
+    static func questionsNewIn(name: String) -> String { tr("questions.newIn", name) }
+    /// What did you buy from {name}?
+    static func questionsNewOut(name: String) -> String { tr("questions.newOut", name) }
+    /// No, something else
+    static var questionsNo: String { tr("questions.no") }
+    /// I found no receipt for it.
+    static var questionsNoDocument: String { tr("questions.noDocument") }
+    /// I am not sure what to do with that. Pick an answer, or say a bit more.
+    static var questionsNotUnderstood: String { tr("questions.notUnderstood") }
+    /// This receipt says {amount}, and the payment is {payment}. Is it the right one?
+    static func questionsOtherAmount(amount: String, payment: String) -> String { tr("questions.otherAmount", amount, payment) }
+    /// Or say what it was…
+    static var questionsOwnWords: String { tr("questions.ownWords") }
+    /// {name} went from {from} to {to}. Is that right?
+    static func questionsPriceChange(name: String, from: String, to: String) -> String { tr("questions.priceChange", name, from, to) }
+    /// It was private
+    static var questionsPrivate: String { tr("questions.private") }
+    /// I am reading the receipt…
+    static var questionsReading: String { tr("questions.reading") }
+    /// I will book it to {account}.
+    static func questionsReceiptAccount(account: String) -> String { tr("questions.receiptAccount", account) }
+    /// I keep the photo with the payment.
+    static var questionsReceiptKept: String { tr("questions.receiptKept") }
+    /// It is booked, but the photo could not be added. Add it on the web.
+    static var questionsReceiptNotKept: String { tr("questions.receiptNotKept") }
+    /// I read the receipt, but I do not know what to book it to. Say what it was.
+    static var questionsReceiptUnclear: String { tr("questions.receiptUnclear") }
+    /// Shall I book this to {account}, as you taught me?
+    static func questionsRule(account: String) -> String { tr("questions.rule", account) }
+    /// Send
+    static var questionsSend: String { tr("questions.send") }
+    /// Skip this one
+    static var questionsSkip: String { tr("questions.skip") }
+    /// an unknown sender
+    static var questionsSomeone: String { tr("questions.someone") }
+    /// {index} of {total}
+    static func questionsStep(index: String, total: String) -> String { tr("questions.step", index, total) }
+    /// Take a photo of the receipt
+    static var questionsTakePhoto: String { tr("questions.takePhoto") }
+    /// Questions for you
+    static var questionsTitle: String { tr("questions.title") }
+    /// Did you move this money between your own accounts?
+    static var questionsTransfer: String { tr("questions.transfer") }
+    /// Between my own accounts
+    static var questionsTransferAnswer: String { tr("questions.transferAnswer") }
+    /// I understand: {account}.
+    static func questionsUnderstood(account: String) -> String { tr("questions.understood", account) }
+    /// I understand: this was private.
+    static var questionsUnderstoodPrivate: String { tr("questions.understoodPrivate") }
+    /// I understand: between your own accounts.
+    static var questionsUnderstoodTransfer: String { tr("questions.understoodTransfer") }
+    /// Undo
+    static var questionsUndo: String { tr("questions.undo") }
+    /// This could not be undone.
+    static var questionsUndoFailed: String { tr("questions.undoFailed") }
+    /// Undone. The question is back.
+    static var questionsUndone: String { tr("questions.undone") }
+    /// I could not read that photo. Take another one, or say what it was.
+    static var questionsUnread: String { tr("questions.unread") }
+    /// {name} again. Book it to {account}, like before?
+    static func questionsUsual(name: String, account: String) -> String { tr("questions.usual", name, account) }
+    /// You get {amount} {tax} back.
+    static func questionsVatBack(amount: String, tax: String) -> String { tr("questions.vatBack", amount, tax) }
+    /// Yes, that is right
+    static var questionsYes: String { tr("questions.yes") }
+    /// Yes, book it to {account}
+    static func questionsYesBook(account: String) -> String { tr("questions.yesBook", account) }
+    /// Nothing needs you right now.
+    static var readyAllDone: String { tr("ready.allDone") }
+    /// {count} bills are due
+    static func readyBillsDue(_ count: Int) -> String { tr("ready.billsDue", count) }
+    /// {count} bills wait for your approval
+    static func readyBillsToApprove(_ count: Int) -> String { tr("ready.billsToApprove", count) }
+    /// You have enough money for the next 8 weeks
+    static var readyEnough: String { tr("ready.enough") }
+    /// {amount} in the bank now
+    static func readyInBank(amount: String) -> String { tr("ready.inBank", amount) }
+    /// {count} invoices are past their due date
+    static func readyInvoicesOverdue(_ count: Int) -> String { tr("ready.invoicesOverdue", count) }
+    /// {count} questions about payments
+    static func readyQuestions(_ count: Int) -> String { tr("ready.questions", count) }
+    /// Most take one tap, and you can undo every answer.
+    static var readyQuestionsHint: String { tr("ready.questionsHint") }
+    /// On {date} you are {amount} short
+    static func readyShort(date: String, amount: String) -> String { tr("ready.short", date, amount) }
+    /// Around {date} you go under what you like to keep
+    static func readyTight(date: String) -> String { tr("ready.tight", date) }
+    /// Ready for your yes
+    static var readyTitle: String { tr("ready.title") }
+    /// {amount} together
+    static func readyTogether(amount: String) -> String { tr("ready.together", amount) }
+    /// {count} VAT returns are ready to check
+    static func readyVat(_ count: Int) -> String { tr("ready.vat", count) }
     /// Close
     static var receiptClose: String { tr("receipt.close") }
     /// Open the receipt full screen

@@ -424,6 +424,106 @@
     "paymentReceived": "Reçu",
     "paymentSent": "Payée"
   },
+  "ready": {
+    "enough": "Vous avez assez d’argent pour les 8 prochaines semaines",
+    "tight": "Vers le {date}, vous passez sous ce que vous voulez garder",
+    "short": "Le {date}, il vous manque {amount}",
+    "inBank": "{amount} en banque maintenant",
+    "title": "Prêt pour votre oui",
+    "allDone": "Je n’ai besoin de vous pour rien en ce moment.",
+    "questions": {
+      "one": "{count} question sur un paiement",
+      "other": "{count} questions sur des paiements",
+      "many": "{count} questions sur des paiements"
+    },
+    "questionsHint": "La plupart demandent un seul geste, et chaque réponse peut être annulée.",
+    "vat": {
+      "one": "{count} déclaration de TVA est prête à vérifier",
+      "other": "{count} déclarations de TVA sont prêtes à vérifier",
+      "many": "{count} déclarations de TVA sont prêtes à vérifier"
+    },
+    "billsDue": {
+      "one": "{count} facture fournisseur est à payer",
+      "other": "{count} factures fournisseurs sont à payer",
+      "many": "{count} factures fournisseurs sont à payer"
+    },
+    "billsToApprove": {
+      "one": "{count} facture fournisseur attend votre accord",
+      "other": "{count} factures fournisseurs attendent votre accord",
+      "many": "{count} factures fournisseurs attendent votre accord"
+    },
+    "invoicesOverdue": {
+      "one": "{count} facture est en retard de paiement",
+      "other": "{count} factures sont en retard de paiement",
+      "many": "{count} factures sont en retard de paiement"
+    },
+    "together": "{amount} au total"
+  },
+  "questions": {
+    "title": "Questions pour vous",
+    "step": "{index} sur {total}",
+    "loadError": "Impossible de charger les questions.",
+    "emptyTitle": "Plus aucune question",
+    "emptyDescription": "Tout ce qui est en banque a sa place. Les nouvelles questions apparaîtront ici avec les paiements.",
+    "emptyOthers": {
+      "one": "{count} question attend un collègue.",
+      "other": "{count} questions attendent des collègues.",
+      "many": "{count} questions attendent des collègues."
+    },
+    "someone": "un expéditeur inconnu",
+    "matchInvoice": "{name} a-t-il réglé la facture {number} avec ce paiement ?",
+    "matchBill": "Avez-vous payé la facture {number} de {name} avec ce paiement ?",
+    "matchPayment": "Est-ce le paiement que vous aviez déjà noté pour {name} ?",
+    "matchDeposit": "Est-ce le dépôt que vous aviez déjà noté ?",
+    "transfer": "Avez-vous déplacé cet argent entre vos propres comptes ?",
+    "rule": "Dois-je le comptabiliser en {account}, comme vous me l’avez appris ?",
+    "priceChange": "{name} est passé de {from} à {to}. Est-ce correct ?",
+    "usual": "Encore {name}. Le comptabiliser en {account}, comme avant ?",
+    "newOut": "Qu’avez-vous acheté chez {name} ?",
+    "newIn": "Pourquoi {name} vous a-t-il payé ?",
+    "also": {
+      "one": "{count} autre paiement de ce type reçoit la même réponse.",
+      "other": "{count} autres paiements de ce type reçoivent la même réponse.",
+      "many": "{count} autres paiements de ce type reçoivent la même réponse."
+    },
+    "hasDocument": "Un reçu est joint.",
+    "noDocument": "Je n’ai pas trouvé de reçu.",
+    "idea": "Je pense que c’est : {account}.",
+    "yes": "Oui, c’est correct",
+    "yesBook": "Oui, comptabiliser en {account}",
+    "no": "Non, autre chose",
+    "private": "C’était privé",
+    "transferAnswer": "Entre mes propres comptes",
+    "skip": "Passer celle-ci",
+    "ownWords": "Ou dites ce que c’était…",
+    "send": "Envoyer",
+    "understood": "Compris : {account}.",
+    "understoodPrivate": "Compris : c’était personnel.",
+    "understoodTransfer": "Compris : entre vos propres comptes.",
+    "notUnderstood": "Je ne sais pas quoi en faire. Choisissez une réponse, ou dites-m’en un peu plus.",
+    "confirm": "Oui, faites-le",
+    "back": "Retour",
+    "takePhoto": "Prendre le reçu en photo",
+    "choosePhoto": "Choisir une photo",
+    "reading": "Je lis le reçu…",
+    "receiptAccount": "Je vais l’enregistrer sur {account}.",
+    "vatBack": "Vous récupérez {amount} de {tax}.",
+    "otherAmount": "Ce reçu indique {amount} et le paiement est de {payment}. Est-ce le bon ?",
+    "good": "Bien",
+    "again": "Prendre une autre photo",
+    "unread": "Je n’ai pas pu lire cette photo. Prenez-en une autre, ou dites ce que c’était.",
+    "receiptUnclear": "J’ai lu le reçu, mais je ne sais pas où l’enregistrer. Dites ce que c’était.",
+    "receiptKept": "Je garde la photo avec le paiement.",
+    "receiptNotKept": "C’est enregistré, mais la photo n’a pas pu être ajoutée. Ajoutez-la sur le web.",
+    "booked": "Comptabilisé en {account}.",
+    "bookedMatch": "Associé. C’est réglé.",
+    "bookedPrivate": "Comptabilisé comme personnel.",
+    "bookedTransfer": "Comptabilisé comme virement entre vos comptes.",
+    "bookFailed": "Cela n’a pas pu être enregistré.",
+    "undo": "Annuler",
+    "undone": "Annulé. La question est de retour.",
+    "undoFailed": "Cela n’a pas pu être annulé."
+  },
   "invoices": {
     "title": "Factures",
     "newInvoice": "Nouvelle facture",

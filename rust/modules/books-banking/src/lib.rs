@@ -25,6 +25,7 @@ mod import;
 mod parsers;
 #[cfg(test)]
 mod processing_tests;
+mod receipt_idea;
 mod reconciliation_rules;
 mod rule_suggestions;
 

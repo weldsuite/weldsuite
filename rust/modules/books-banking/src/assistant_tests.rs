@@ -18,8 +18,10 @@ use weldsuite_books_domain::differences;
 use weldsuite_books_domain::http::{Caller, validate_value};
 use weldsuite_permissions::{Permissions, ResolvedPermissions};
 
-use crate::assistant::{Answer, book_answer, done_lines, questions, read_answer, think_about};
-use crate::processing_tests::{World, account, answer, company, data, line, row, text};
+use crate::assistant::{
+    Answer, Said, book_answer, done_lines, questions, read_answer, think_about,
+};
+use crate::processing_tests::{World, account, answer, company, data, fresh, line, row, text};
 
 /// The caller with these permissions.
 fn with(mut caller: Caller, granted: &[&str]) -> Caller {
@@ -297,6 +299,28 @@ async fn a_task_that_asks_first_leaves_the_line_with_its_answer() {
     assert_eq!(status, 200, "{body}");
 }
 
+fn words(text: &str) -> Said {
+    Said {
+        words: Some(text.to_owned()),
+        document_id: None,
+    }
+}
+
+/// The state's AI is `fake`.
+fn with_ai(world: &mut World, fake: &FakeProvider) {
+    world.state.ai = Some(Ai::fake(
+        AiConfig {
+            default_provider: Some(ProviderId::Mistral),
+            mistral: Endpoint {
+                base_url: "https://api.mistral.ai/v1".to_owned(),
+                api_key: Some("key".to_owned()),
+            },
+            ..AiConfig::default()
+        },
+        fake.clone(),
+    ));
+}
+
 #[tokio::test]
 async fn words_become_an_answer_to_confirm_and_nothing_is_booked() {
     let fake = FakeProvider::new()
@@ -311,17 +335,7 @@ async fn words_become_an_answer_to_confirm_and_nothing_is_booked() {
     let Some(mut world) = World::new() else {
         return;
     };
-    world.state.ai = Some(Ai::fake(
-        AiConfig {
-            default_provider: Some(ProviderId::Mistral),
-            mistral: Endpoint {
-                base_url: "https://api.mistral.ai/v1".to_owned(),
-                api_key: Some("key".to_owned()),
-            },
-            ..AiConfig::default()
-        },
-        fake.clone(),
-    ));
+    with_ai(&mut world, &fake);
     let (entity, bank, _) = company(&world.db, "NL91ABNA0417164300").await;
     let books = account(&world.db, &entity, "4610", "Books", "expense", "debit").await;
     let id = line(
@@ -334,24 +348,118 @@ async fn words_become_an_answer_to_confirm_and_nothing_is_booked() {
     )
     .await;
     let caller = world.caller(&entity);
-    let (status, body) =
-        answer(think_about(&caller, &world.state, &id, Some("a book for work, always")).await)
-            .await;
+    let (status, body) = answer(
+        think_about(
+            &caller,
+            &world.state,
+            &id,
+            &words("a book for work, always"),
+        )
+        .await,
+    )
+    .await;
     assert_eq!(status, 200, "{body}");
     assert_eq!(data(&body)["action"], "category");
     assert_eq!(data(&body)["answer"]["accountId"], json!(books));
     assert_eq!(data(&body)["remember"], true);
     assert_eq!(text(&row(&world.db, &id).await, "status"), "unreconciled");
     // An account that is not in the books is no answer.
-    let (_, body) = answer(think_about(&caller, &world.state, &id, None).await).await;
+    let (_, body) = answer(think_about(&caller, &world.state, &id, &Said::default()).await).await;
     assert_eq!(data(&body)["action"], "unclear");
     assert_eq!(data(&body)["answer"], Value::Null);
     assert_eq!(data(&body)["sure"], false);
 
     // Without an AI provider the route says so.
     world.state.ai = None;
-    let off = think_about(&caller, &world.state, &id, None).await;
+    let off = think_about(&caller, &world.state, &id, &Said::default()).await;
     assert_eq!(answer(off).await.0, 503);
+}
+
+#[tokio::test]
+async fn a_receipt_says_what_it_was_and_which_vat_comes_back() {
+    let said = json!({
+        "action": "category", "accountCode": "4300", "remember": false, "sure": true,
+        "why": "A monitor for the office.",
+    });
+    let fake = FakeProvider::new().reply_json(&said).reply_json(&said);
+    let Some(mut world) = World::new() else {
+        return;
+    };
+    with_ai(&mut world, &fake);
+    let (entity, bank, _) = company(&world.db, "NL91ABNA0417164300").await;
+    account(&world.db, &entity, "4300", "Office", "expense", "debit").await;
+    let (sales, purchase) = (fresh("tax"), fresh("tax"));
+    for (id, kind) in [(&sales, "sales"), (&purchase, "purchase")] {
+        sqlx::query(
+            "insert into tax_rates (id, entity_id, jurisdiction_code, name, rate, type) \
+             values ($1, $2, 'NL', 'BTW 21%', 21, $3)",
+        )
+        .bind(id)
+        .bind(&entity)
+        .bind(kind)
+        .execute(&world.db)
+        .await
+        .unwrap();
+    }
+    let receipt = |entity: String, total: f64| {
+        let db = world.db.clone();
+        async move {
+            let id = fresh("doc");
+            sqlx::query(
+                "insert into documents (id, entity_id, file_name, file_key, type, source, status, ocr_result) \
+                 values ($1, $2, 'bon.jpg', $3, 'receipt', 'scan', 'processed', $4)",
+            )
+            .bind(&id)
+            .bind(entity)
+            .bind(format!("k/{id}"))
+            .bind(json!({
+                "vendor": { "name": "Elektro Smit" }, "currency": "EUR", "total": total,
+                "lineItems": [{ "description": "Monitor 27 inch" }],
+                "taxBreakdown": [{ "rate": 21, "taxAmount": 67.51 }],
+            }))
+            .execute(&db)
+            .await
+            .unwrap();
+            id
+        }
+    };
+    let id = line(
+        &world.db,
+        &entity,
+        &bank,
+        "-389.00",
+        "SMIT 41",
+        (Some("Elektro Smit"), None),
+    )
+    .await;
+    let caller = world.caller(&entity);
+    let with = |document: String| Said {
+        words: None,
+        document_id: Some(document),
+    };
+
+    let good = with(receipt(entity.clone(), 389.0).await);
+    let (status, body) = answer(think_about(&caller, &world.state, &id, &good).await).await;
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(data(&body)["answer"]["taxRateId"], json!(purchase));
+    let read = &data(&body)["receipt"];
+    assert_eq!(read["name"], "Elektro Smit");
+    assert_eq!(read["matches"], true);
+    assert_eq!(read["vatBack"], 67.51);
+
+    // A receipt for another amount: no VAT is guessed from it.
+    let other = with(receipt(entity.clone(), 39.0).await);
+    let (_, body) = answer(think_about(&caller, &world.state, &id, &other).await).await;
+    assert_eq!(data(&body)["receipt"]["matches"], false);
+    assert_eq!(data(&body)["receipt"]["vatBack"], Value::Null);
+    assert_eq!(data(&body)["answer"]["taxRateId"], Value::Null);
+
+    // Another company's receipt is not found, and nothing was booked.
+    let (elsewhere, _, _) = company(&world.db, "NL12ABNA0000000002").await;
+    let theirs = with(receipt(elsewhere, 389.0).await);
+    let refused = think_about(&caller, &world.state, &id, &theirs).await;
+    assert_eq!(answer(refused).await.0, 404);
+    assert_eq!(text(&row(&world.db, &id).await, "status"), "unreconciled");
 }
 
 #[tokio::test]
