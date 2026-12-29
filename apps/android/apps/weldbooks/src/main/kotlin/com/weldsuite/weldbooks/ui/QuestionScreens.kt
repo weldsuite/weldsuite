@@ -102,7 +102,7 @@ fun QuestionsScreen(onBack: () -> Unit) {
     val undoFailed = stringResource(R.string.weldbooks_questions_undo_failed)
     val notKept = stringResource(R.string.weldbooks_questions_receipt_not_kept)
 
-    fun book(open: List<Question>, question: Question, answer: QuestionAnswer, documentId: String?) {
+    fun book(open: List<Question>, question: Question, answer: QuestionAnswer, documentId: String?, onFailed: () -> Unit) {
         if (booking) return
         booking = true
         scope.launch {
@@ -113,7 +113,11 @@ fun QuestionsScreen(onBack: () -> Unit) {
                     chosen = Questions.after(open, question.id)
                     loaded.update { list -> list.copy(questions = list.questions.filter { it.id !in booked && it.id != question.id }) }
                 }
-                .onFailure { notify(errors.describe(it, bookFailed)) }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    onFailed()
+                    notify(errors.describe(it, bookFailed))
+                }
             booking = false
         }
     }
@@ -151,7 +155,7 @@ fun QuestionsScreen(onBack: () -> Unit) {
                             current,
                             busy = booking,
                             onSkip = { chosen = Questions.after(open, current.id) }.takeIf { open.size > 1 },
-                            onAnswer = { answer, documentId -> book(open, current, answer, documentId) },
+                            onAnswer = { answer, documentId, onFailed -> book(open, current, answer, documentId, onFailed) },
                         )
                     }
                 }
@@ -204,7 +208,7 @@ private fun NoQuestions(list: QuestionList) {
 
 /** One question. Everything it holds belongs to this payment: the next question starts clean. */
 @Composable
-private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)?, onAnswer: (QuestionAnswer, String?) -> Unit) {
+private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)?, onAnswer: (QuestionAnswer, String?, () -> Unit) -> Unit) {
     val books = LocalBooks.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -213,7 +217,7 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
     var photo by remember { mutableStateOf<String?>(null) }
     // The receipt in the photo above: it goes with whatever answer is given.
     var receiptId by remember { mutableStateOf<String?>(null) }
-    var answered by remember { mutableStateOf(false) }
+    var gone by remember { mutableStateOf(false) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var reading by remember { mutableStateOf(false) }
     var thinking by remember { mutableStateOf(false) }
@@ -233,14 +237,22 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
         books.env.scope.launch { runCatching { books.repository.dropReceipt(id) } }
     }
 
-    // Leaving the question lets go of the photo too, unless an answer took it along.
+    // Leaving the question lets go of the photo too.
     DisposableEffect(Unit) {
-        onDispose { if (!answered) letGo() }
+        onDispose {
+            gone = true
+            letGo()
+        }
     }
 
+    /** The answer takes the photo along, and hands it back when it could not be booked. */
     fun give(answer: QuestionAnswer) {
-        answered = true
-        onAnswer(answer, receiptId)
+        val id = receiptId
+        receiptId = null
+        onAnswer(answer, id) {
+            receiptId = id
+            if (gone) letGo()
+        }
     }
 
     fun read(receipt: CapturedReceipt?) {

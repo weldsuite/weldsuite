@@ -47,7 +47,7 @@ struct QuestionsView: View {
                     QuestionView(
                         question: current, busy: booking,
                         onSkip: asked.count > 1 ? { chosen = Questions.after(asked, current.id) } : nil,
-                        onAnswer: { answer, documentId in book(current, answer, documentId: documentId) }
+                        onAnswer: { answer, receipt in book(current, answer, receipt: receipt) }
                     )
                     // Everything it holds belongs to this payment: the next question starts clean.
                     .id(current.id)
@@ -103,9 +103,11 @@ struct QuestionsView: View {
         .tagged("questions-empty")
     }
 
-    private func book(_ question: Question, _ answer: QuestionAnswer, documentId: String?) {
+    private func book(_ question: Question, _ answer: QuestionAnswer, receipt: HeldReceipt) {
         guard !booking else { return }
         booking = true
+        // The answer takes the photo along, and hands it back when it could not be booked.
+        let documentId = receipt.take()
         let next = Questions.after(asked, question.id)
         let store = books.store
         Task {
@@ -127,6 +129,7 @@ struct QuestionsView: View {
                     QuestionList(questions: list.questions.filter { !booked.contains($0.id) && $0.id != question.id }, others: list.others)
                 }
             } catch {
+                if let documentId { receipt.hold(documentId, in: store) }
                 toaster.show(ErrorTexts.describe(error, fallback: BooksStrings.questionsBookFailed))
             }
         }
@@ -160,20 +163,47 @@ struct QuestionsView: View {
     }
 }
 
+/// The receipt photographed for a question. One that no answer took along does
+/// not wait in the inbox, where it could be booked once more: it is let go of on
+/// request, and when its question is gone. It lives as long as the question's
+/// view, so another tab or the scanner on top of it changes nothing.
+private final class HeldReceipt {
+    private var id: String?
+    private var store: BooksStore?
+
+    init() {}
+
+    func hold(_ id: String, in store: BooksStore) {
+        self.id = id
+        self.store = store
+    }
+
+    func take() -> String? {
+        defer { id = nil }
+        return id
+    }
+
+    func letGo() {
+        guard let id = take(), let store else { return }
+        Task { try? await store.dropReceipt(documentId: id) }
+    }
+
+    deinit { letGo() }
+}
+
 /// One question.
 private struct QuestionView: View {
     let question: Question
     let busy: Bool
     let onSkip: (() -> Void)?
-    let onAnswer: (QuestionAnswer, String?) -> Void
+    let onAnswer: (QuestionAnswer, HeldReceipt) -> Void
 
     @Environment(Books.self) private var books
     @State private var idea: QuestionIdea?
     @State private var understood: Understood?
     @State private var photo: UIImage?
     /// The receipt in the photo above: it goes with whatever answer is given.
-    @State private var receiptId: String?
-    @State private var answered = false
+    @State private var receipt = HeldReceipt()
     @State private var reading = false
     @State private var thinking = false
     @State private var problem: String?
@@ -205,8 +235,6 @@ private struct QuestionView: View {
         .task {
             if question.kind == "new", idea == nil { idea = try? await books.store.think(questionId: question.id) }
         }
-        // Leaving the question lets go of the photo too, unless an answer took it along.
-        .onDisappear { if !answered, !showCamera, !showGallery { letGo() } }
         .fullScreenCover(isPresented: $showCamera) {
             ReceiptPhotoCamera { image in
                 showCamera = false
@@ -302,7 +330,7 @@ private struct QuestionView: View {
                 otherAnswers
             }
             ownWords
-            if let onSkip { quiet(BooksStrings.questionsSkip, tag: "question-skip") { letGo(); onSkip() } }
+            if let onSkip { quiet(BooksStrings.questionsSkip, tag: "question-skip") { receipt.letGo(); onSkip() } }
         }
     }
 
@@ -315,7 +343,7 @@ private struct QuestionView: View {
             ActionButton(BooksStrings.questionsAgain, tag: "question-again") { takePhoto() }
         }
         quiet(BooksStrings.questionsBack, tag: "question-back") {
-            letGo()
+            receipt.letGo()
             understood = nil
             photo = nil
         }
@@ -385,21 +413,10 @@ private struct QuestionView: View {
         }
     }
 
-    private func give(_ answer: QuestionAnswer) {
-        answered = true
-        onAnswer(answer, receiptId)
-    }
-
-    /// A photo that no answer goes with does not wait in the inbox, where it could be booked once more.
-    private func letGo() {
-        guard let id = receiptId else { return }
-        receiptId = nil
-        let store = books.store
-        Task { try? await store.dropReceipt(documentId: id) }
-    }
+    private func give(_ answer: QuestionAnswer) { onAnswer(answer, receipt) }
 
     private func read(_ image: UIImage?) {
-        letGo()
+        receipt.letGo()
         problem = nil
         understood = nil
         photo = image
@@ -413,7 +430,7 @@ private struct QuestionView: View {
             do {
                 let file = LocalFile(bytes: bytes, fileName: OfflineQueue.receiptFileName(mimeType: "image/jpeg"), mimeType: "image/jpeg")
                 let id = try await store.uploadReceipt(file)
-                receiptId = id
+                receipt.hold(id, in: store)
                 try await store.processDocument(id: id)
                 let thought = try await store.think(questionId: question.id, documentId: id)
                 if let answer = Questions.understood(thought, question) {
@@ -423,7 +440,7 @@ private struct QuestionView: View {
                     problem = BooksStrings.questionsReceiptUnclear
                 }
             } catch {
-                letGo()
+                receipt.letGo()
                 problem = BooksStrings.questionsUnread
             }
             reading = false
