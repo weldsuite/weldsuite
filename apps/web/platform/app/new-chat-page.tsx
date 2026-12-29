@@ -10,18 +10,15 @@ import {
   usePrefillComposer,
 } from '@/components/weldagent/visuals/visual-actions-context';
 import { questionOf, useWorkChat } from '@/components/weldagent/work/lead';
-import { useLiveWork, useWorkInChat, workInReplies } from '@/components/weldagent/work/use-work-in-chat';
-import { chatContextOf } from '@/components/weldagent/work/chat-context';
+import { useLiveWork, useSeeReply, useSeeWork, useWorkContext, useWorkInChat } from '@/components/weldagent/work/use-work-in-chat';
 import { OpenSheetLine } from '@/components/weldagent/work/open-sheet-line';
-import { useWeldAgentSafe } from '@/components/weldagent-wrapper';
-import { useWork, WorkProvider } from '@/components/weldagent/work/work-context';
+import { WorkProvider } from '@/components/weldagent/work/work-context';
 import { WorkSplit } from '@/components/weldagent/work/work-split';
 import { chatTitleFrom } from '@/components/weldagent/chat-title';
 import { getTranslations } from '@/lib/i18n';
 import { useWeldAgentChat, type ChatMessage } from '@/hooks/queries/use-ai-chat';
 import {
   useCreateConversation,
-  useMarkWorkSeen,
   useSaveMessage,
   useWeldAgentConversationMessages,
 } from '@/hooks/queries/use-weldagent-queries';
@@ -62,6 +59,11 @@ export default function ChatPage() {
   );
 }
 
+/** The loaded history, if there is any, is in the thread. */
+function isSeeded(history: ChatMessage[] | undefined, messages: ChatMessage[]): boolean {
+  return !history?.length || messages.length > 0;
+}
+
 function ChatSession() {
   const t = getTranslations('common').ai.chat;
   const tHome = getTranslations('weldsuiteHome').page;
@@ -70,11 +72,9 @@ function ChatSession() {
 
   const createConversation = useCreateConversation();
   const saveMessage = useSaveMessage();
-  const { mutate: markSeen } = useMarkWorkSeen();
+  const seeReply = useSeeReply();
   // The spreadsheet open beside the chat goes with what is asked.
-  const work = useWork();
-  const pageContext = useWeldAgentSafe()?.entityContext;
-  const workContext = useMemo(() => (work?.open ? chatContextOf(pageContext) : undefined), [work?.open, pageContext]);
+  const workContext = useWorkContext();
 
   // A chat started here (a prompt handed off from the home page, or carried
   // through the create-conversation redirect) has no history to load.
@@ -109,7 +109,7 @@ function ChatSession() {
       const id = conversationIdRef.current;
       if (!id) return;
       await saveMessage.mutateAsync({ conversationId: id, role: 'assistant', content });
-      if (workInReplies([{ id, content }]).length > 0) markSeen(id);
+      seeReply(id, content);
     },
   });
 
@@ -203,12 +203,11 @@ function ChatSession() {
 
   // What the agent shows opens beside the chat, as on an agent's own page.
   const replies = useMemo(() => messages.filter((m) => m.role === 'assistant'), [messages]);
-  useWorkInChat(replies, !isLoadingHistory && !(initialMessages?.length && messages.length === 0), {
+  // A reply that streams in is seen once it is saved (`onAssistantMessage`).
+  const seeWork = useSeeWork(conversation, !hasSent);
+  useWorkInChat(replies, !isLoadingHistory && isSeeded(initialMessages, messages), {
     open: show,
-    // A reply that streams in is seen once it is saved (`onAssistantMessage`).
-    onSeen: () => {
-      if (!hasSent && conversation) markSeen(conversation);
-    },
+    onSeen: seeWork,
   });
   useLiveWork({ active: isSending, conversationId: null });
   const newestReply = replies.at(-1);

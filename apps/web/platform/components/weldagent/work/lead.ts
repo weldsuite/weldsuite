@@ -23,11 +23,12 @@ export interface WorkChat {
 }
 
 /** Hands the chat to the work beside it. */
-export function useWorkChat(chat: WorkChat): void {
+export function useWorkChat(chat: WorkChat, answered = false): void {
   const setChat = useWork()?.setChat;
   const sendRef = useRef(chat.send);
   sendRef.current = chat.send;
-  const { busy, question, needsYou } = chat;
+  const { busy, needsYou } = chat;
+  const question = answered ? null : chat.question;
   const id = chat.reply?.id;
   const content = chat.reply?.content;
   const value = useMemo<WorkChat>(
@@ -75,7 +76,13 @@ function firstSentence(text: string): [string, string] {
   return end ? [text.slice(0, end.index + 1), text.slice(end.index + 1).trim()] : [text, ''];
 }
 
-const cut = (text: string) => (text.length > DETAIL_MAX ? `${text.slice(0, DETAIL_MAX).replace(/\s+\S*$/, '')}…` : text);
+/** At most `DETAIL_MAX` characters, whole words; `text` has single spaces (`plain`). */
+function cut(text: string): string {
+  if (text.length <= DETAIL_MAX) return text;
+  const start = text.slice(0, DETAIL_MAX);
+  const lastSpace = start.lastIndexOf(' ');
+  return `${lastSpace > 0 ? start.slice(0, lastSpace) : start}…`;
+}
 
 function ofWork(work: WorkVisual): Lead {
   return { headline: work.finding ?? '', detail: work.detail ?? '', changes: [], next: work.next ?? [] };

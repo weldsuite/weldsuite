@@ -64,6 +64,11 @@ function shareTargetOf(sheet: SheetSummary, name: string): DriveShareTarget {
   return { kind: 'item', fileId: sheet.fileId, name, link: publicLink(`/weldsheets/${encodeURIComponent(sheet.id)}`) };
 }
 
+/** Asking about the selected cells on the spot, while an agent leads in the panel. */
+function askIn(panel: EditorPanelChrome | undefined, controller: SheetController) {
+  return panel?.asks ? <CellAsk controller={controller} /> : undefined;
+}
+
 /** The room socket for a session ticket, on the API's host. */
 function roomUrl(ticket: string): string {
   const origin = getAppApiUrl().replace(/^http/, 'ws');
@@ -299,7 +304,7 @@ export function LiveSheet({
           controller={controller}
           tableLabels={tableLabels}
           comments={<CommentCards controller={controller} sheetId={sheetId} people={people} />}
-          ask={panel?.asks ? <CellAsk controller={controller} /> : undefined}
+          ask={askIn(panel, controller)}
           panels={{
             versions: (
               <VersionsPanel
