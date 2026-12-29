@@ -3518,6 +3518,9 @@ export const settings = {
       threadSummaries: 'Resumir conversaciones largas',
       threadSummariesDescription:
         'WeldMail escribe un resumen con IA cuando alguien abre una conversación de cuatro mensajes o más, y otro después de cada mensaje nuevo. Todos los usuarios del buzón ven el mismo resumen. Consume créditos de IA.',
+      draftAnswers: 'Escribir borradores de respuesta',
+      draftAnswersDescription:
+        'Cuando alguien pregunta algo en un correo nuevo, WeldMail pone debajo un borrador de respuesta. Todos los usuarios del buzón pueden modificarlo, enviarlo o quitarlo, y nada se envía solo. Consume créditos de IA, un poco por cada correo que te envía una persona.',
       cancel: 'Cancelar',
       save: 'Guardar',
       messages: {

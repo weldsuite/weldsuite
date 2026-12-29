@@ -6,7 +6,7 @@
  * can call `.json()`; callers that want SSE can pipe `.body`.
  */
 
-import type { ClientApi } from '../types';
+import type { ClientApi, DataResponse } from '../types';
 import type {
   DraftMailAiInput,
   ImproveTextMailAiInput,
@@ -17,6 +17,8 @@ import type {
   InboxSummaryMailAiInput,
   SmartRepliesMailAiInput,
   ThreadSummaryMailAiInput,
+  MailAiDraftAnswer,
+  MailAiWaitingDraft,
 } from '../schemas/mail-ai';
 
 /**
@@ -81,6 +83,20 @@ export function createMailAiApi(api: ClientApi & Partial<MailAiRawClient>) {
 
     threadSummary(data: ThreadSummaryMailAiInput): Promise<Response> {
       return postRaw('/mail-ai/thread-summary', data);
+    },
+
+    /** The answer written ahead for a message, and who wrote it (`meta.ai`). */
+    draftAnswer(messageId: string): Promise<DataResponse<MailAiDraftAnswer> & { meta?: unknown }> {
+      return api.get(`/mail-ai/draft-answers/${encodeURIComponent(messageId)}`);
+    },
+
+    removeDraftAnswer(messageId: string): Promise<unknown> {
+      return api.delete(`/mail-ai/draft-answers/${encodeURIComponent(messageId)}`);
+    },
+
+    /** The member's mail with a draft answer waiting, newest first. */
+    draftAnswers(): Promise<DataResponse<MailAiWaitingDraft[]>> {
+      return api.get('/mail-ai/draft-answers');
     },
   };
 }

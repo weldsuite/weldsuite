@@ -59,6 +59,19 @@ describe('mail account AI dialog conversation summaries', () => {
   });
 });
 
+describe('mail account AI dialog draft answers', () => {
+  it('is off until switched on, and keeps the choice', async () => {
+    const user = userEvent.setup();
+    open();
+    const toggle = screen.getByRole('switch', { name: 'Write draft answers' });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled());
+    expect(state.mutate.mock.calls[0]![0].aiSettings).toMatchObject({ draftAnswers: true, threadSummaries: true });
+  });
+});
+
 describe('mail account AI dialog model picker', () => {
   it('lists the workspace models with where each is processed on a Kubernetes install', async () => {
     state.models = [

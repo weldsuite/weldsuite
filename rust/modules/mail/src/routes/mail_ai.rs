@@ -25,9 +25,9 @@ use std::sync::Arc;
 use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
-use axum::routing::post;
+use axum::routing::{delete, get, post};
 use http::{HeaderMap, StatusCode};
 use serde_json::{Map, Value, json};
 use weldsuite_ai::AiError;
@@ -72,6 +72,18 @@ where
         .route(
             "/mail-ai/thread-summary",
             post(thread_summary).route_layer(gate.require([MESSAGES_READ])),
+        )
+        .route(
+            "/mail-ai/draft-answers",
+            get(waiting_draft_answers).route_layer(gate.require([MESSAGES_READ])),
+        )
+        .route(
+            "/mail-ai/draft-answers/{id}",
+            get(draft_answer).route_layer(gate.require([MESSAGES_READ])),
+        )
+        .route(
+            "/mail-ai/draft-answers/{id}",
+            delete(remove_draft_answer).route_layer(update()),
         )
         .route("/mail-ai/label", post(label).route_layer(update()))
         .route(
@@ -423,6 +435,39 @@ async fn thread_summary(
     };
     match ai::thread_summary(&context(&caller, &state), &message_id, regenerate).await {
         Ok(answer) => success(json!({ "data": answer.data }), answer.served),
+        Err(error) => handle_error(error),
+    }
+}
+
+/// `GET /draft-answers`: the caller's mail with a draft answer waiting, for
+/// Home.
+async fn waiting_draft_answers(State(state): State<MailState>, caller: Caller) -> Response {
+    match ai::waiting_draft_answers(&context(&caller, &state)).await {
+        Ok(waiting) => success(json!({ "data": waiting }), None),
+        Err(error) => handle_error(error),
+    }
+}
+
+/// `GET /draft-answers/:messageId`: `{ draft }`, `null` when none waits.
+async fn draft_answer(
+    State(state): State<MailState>,
+    caller: Caller,
+    Path(message_id): Path<String>,
+) -> Response {
+    match ai::draft_answer(&context(&caller, &state), &message_id).await {
+        Ok(answer) => success(json!({ "data": answer.data }), answer.served),
+        Err(error) => handle_error(error),
+    }
+}
+
+/// `DELETE /draft-answers/:messageId`: sent or not wanted.
+async fn remove_draft_answer(
+    State(state): State<MailState>,
+    caller: Caller,
+    Path(message_id): Path<String>,
+) -> Response {
+    match ai::remove_draft_answer(&context(&caller, &state), &message_id).await {
+        Ok(()) => success(json!({}), None),
         Err(error) => handle_error(error),
     }
 }

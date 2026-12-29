@@ -39,6 +39,8 @@ export const createMailAccountSchema = z.object({
       modelPreference: z.string().max(100).optional(),
       /** Long conversations get an AI summary; on when left out. */
       threadSummaries: z.boolean().optional(),
+      /** New mail that asks something gets a draft answer; off when left out. */
+      draftAnswers: z.boolean().optional(),
     })
     .optional(),
 });

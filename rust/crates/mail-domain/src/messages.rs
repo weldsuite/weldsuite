@@ -29,6 +29,30 @@ pub fn iso(now: OffsetDateTime) -> String {
     crate::outbound::clock::iso(ms)
 }
 
+/// Keeps `value` under `key` in the message's `customFields`. For what is
+/// derived from the message and changes nothing in it (a summary, a draft
+/// answer), so `updatedAt` stays and no event goes out.
+pub async fn keep_derived(
+    db: &PgPool,
+    message_id: &str,
+    key: &str,
+    value: &Value,
+) -> Result<(), DbErr> {
+    let column = Column::CustomFields;
+    mail_messages::Entity::update_many()
+        .col_expr(
+            column,
+            Expr::cust_with_exprs(
+                "coalesce(nullif($1, 'null'::jsonb), '{}'::jsonb) || $2",
+                [Expr::col(column), Expr::value(json!({ key: value }))],
+            ),
+        )
+        .filter(Column::Id.eq(message_id))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
+}
+
 /// `escapeLike(value)`.
 fn escape_like(value: &str) -> String {
     let mut out = String::with_capacity(value.len());

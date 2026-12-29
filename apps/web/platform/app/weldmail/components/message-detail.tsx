@@ -127,6 +127,8 @@ import { findMailAccount, optimisticReplyFrom, replySender, senderColorKey } fro
 import { ReplyAccountAvatar } from './mail-account-avatar';
 import { useNotifySendError } from '../lib/use-notify-send-error';
 import {
+  applySignature,
+  pickDefaultSignature,
   quoteWithSignature,
   replaceBodyKeepingSignature,
   signaturePositionIn,
@@ -142,6 +144,7 @@ import { ForwardedOriginalNote } from './forwarded-original';
 import { AttachmentChip, type AttachmentChipData } from './attachment-chip';
 import { MailThreatBanner } from './mail-threat-banner';
 import { ThreadSummary } from './thread-summary';
+import { DraftAnswer, draftAnswerHtml } from './draft-answer';
 import { FollowUpNotice } from './follow-up-notice';
 import { useFollowUpAfterSend } from '../lib/use-follow-up-after-send';
 import { useSaveMailAttachment } from './use-save-mail-attachment';
@@ -1672,22 +1675,21 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     }
   };
 
-  const handleSendReply = async () => {
-    if (isSending) return;
-    const editorHtml = editorRef.current?.innerHTML || '';
-    if (!userWrittenText(editorHtml) && attachedFiles.length === 0) {
-      toast.error(t.mail.composePage.enterMessage);
-      return;
-    }
+  /** Sends a reply; resolves to whether it is out. What was sent shows in the thread right away. */
+  const sendReply = async (reply: {
+    editorHtml: string;
+    target: EmailMessage;
+    recipients: string[];
+    all: boolean;
+    uploadFiles: typeof uploadAttachedFiles;
+    followUp: number | null;
+    /** Part of the sending: no second send can start before it is done. */
+    onSent?: () => Promise<void>;
+  }): Promise<boolean> => {
+    const { editorHtml, target, recipients, all } = reply;
     // The text part keeps line breaks (between the reply and its signature too).
     // Both parts carry the quoted original, like any other mail client's reply;
     // the signature goes under the quote when it is set up to.
-    const replyTarget = answeredMessage;
-    const shownRecipients = withPendingInput(parseRecipientList(composeData.to), replyToInput);
-    if (shownRecipients.length === 0) {
-      toast.error(t.mail.composePage.atLeastOneRecipient);
-      return;
-    }
     const { body: textContent, htmlBody: htmlContent } = quoteWithSignature(
       editorHtml,
       signaturePositionIn(editorHtml, replySignatures),
@@ -1695,10 +1697,10 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         appendQuotedOriginal(
           bodies,
           {
-            sender: quoteSender(replyTarget.from, replyTarget.fromEmail),
-            sentAt: replyTarget.date,
-            html: replyTarget.bodyHtml ?? replyTarget.htmlBody,
-            text: replyTarget.bodyText ?? replyTarget.textBody,
+            sender: quoteSender(target.from, target.fromEmail),
+            sentAt: target.date,
+            html: target.bodyHtml ?? target.htmlBody,
+            text: target.bodyText ?? target.textBody,
           },
           t.mail.messageDetail.quotedReplyHeader,
           navigator.language,
@@ -1706,32 +1708,82 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     );
     setIsSending(true);
     try {
-      const attachments = await uploadAttachedFiles(textContent, htmlContent);
-      if (attachments === null) return;
+      const attachments = await reply.uploadFiles(textContent, htmlContent);
+      if (attachments === null) return false;
       // Reply to the message the user picked: the server derives the threading
       // headers from it, and the recipients too unless the user changed them.
-      const result = await mailApi.messages.reply(accountId, replyTarget.id, {
+      const result = await mailApi.messages.reply(accountId, target.id, {
         body: textContent,
         htmlBody: htmlContent,
-        replyAll: isReplyingAll,
-        ...changedReplyRecipients(replyTarget, shownRecipients, { all: isReplyingAll, selfEmail: accountEmail }),
+        replyAll: all,
+        ...changedReplyRecipients(target, recipients, { all, selfEmail: accountEmail }),
         fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
       });
-      if (result.success) {
-        toast.success(t.mail.messageDetail.replySent);
-        void followUpAfterSend(result.data?.messageId, followUpDays);
-        addOptimisticMessage(textContent, shownRecipients, htmlContent);
-        await finishReplyDraft();
-        resetCompose();
-      } else {
+      if (!result.success) {
         notifySendError(result, t.mail.messageDetail.failedToSendReply);
+        return false;
       }
+      toast.success(t.mail.messageDetail.replySent);
+      void followUpAfterSend(result.data?.messageId, reply.followUp);
+      addOptimisticMessage(textContent, recipients, htmlContent);
+      await reply.onSent?.();
+      return true;
     } catch {
       toast.error(t.mail.messageDetail.failedToSendReply);
+      return false;
     } finally {
       setIsSending(false);
     }
+  };
+
+  const handleSendReply = async () => {
+    if (isSending) return;
+    const editorHtml = editorRef.current?.innerHTML || '';
+    if (!userWrittenText(editorHtml) && attachedFiles.length === 0) {
+      toast.error(t.mail.composePage.enterMessage);
+      return;
+    }
+    const recipients = withPendingInput(parseRecipientList(composeData.to), replyToInput);
+    if (recipients.length === 0) {
+      toast.error(t.mail.composePage.atLeastOneRecipient);
+      return;
+    }
+    await sendReply({
+      editorHtml,
+      target: answeredMessage,
+      recipients,
+      all: isReplyingAll,
+      uploadFiles: uploadAttachedFiles,
+      followUp: followUpDays,
+      onSent: async () => {
+        await finishReplyDraft();
+        resetCompose();
+      },
+    });
+  };
+
+  // The draft answer under the newest message, sent as it is: to the people a
+  // plain reply goes to, with the signature the reply box would have put in.
+  const draftAnswerRecipients = replyRecipientsFor(newestMessage, false);
+  const draftAnswerSignature = pickDefaultSignature(replySignatures, accountId, 'reply');
+  const sendDraftAnswer = async (body: string): Promise<boolean> => {
+    if (isSending) return false;
+    if (draftAnswerRecipients.length === 0) {
+      toast.error(t.mail.composePage.atLeastOneRecipient);
+      return false;
+    }
+    const editor = document.createElement('div');
+    editor.innerHTML = draftAnswerHtml(body);
+    applySignature(editor, draftAnswerSignature);
+    return sendReply({
+      editorHtml: editor.innerHTML,
+      target: replyTargetFor(newestMessage),
+      recipients: draftAnswerRecipients,
+      all: false,
+      uploadFiles: () => Promise.resolve([]),
+      followUp: null,
+    });
   };
 
   const handleSendForward = async () => {
@@ -2399,7 +2451,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     });
   };
 
-  const applyAutoDraft = async (draft: { subject?: string; body?: string }) => {
+  // `withAiBar`: the bar to have it rewritten; without it the box is a plain reply.
+  const applyAutoDraft = async (draft: { subject?: string; body?: string }, withAiBar = true) => {
     // Writing to another message in the meantime: that is kept as a draft first.
     if (!(await (replyBoxRef.current?.keep(newestMessage.id) ?? true))) return;
     const wasAlreadyReplying = isReplying && replyToMessageId === newestMessage.id;
@@ -2414,7 +2467,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       subject: draft.subject || `Re: ${message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
       body: draft.body || '',
     });
-    setIsAutoDraft(true);
+    setIsAutoDraft(withAiBar);
     setIsAgentInline(false);
     setInlineAiPrompt('');
     // If compose box was already open, update editor immediately
@@ -2429,10 +2482,14 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           replaceBodyKeepingSignature(editorRef.current, formatAiBody(draft.body || ''));
           replyBoxRef.current?.report();
         }
-        inlineAiInputRef.current?.focus();
+        if (withAiBar) inlineAiInputRef.current?.focus();
+        else editorRef.current?.focus();
       }, 150);
     }
   };
+
+  // The draft answer in the reply box, where it can be changed and is saved as a draft.
+  const changeDraftAnswer = (body: string) => void applyAutoDraft({ body: draftAnswerHtml(body) }, false);
 
   const handleAutoDraft = async () => {
     setIsAutoGenerating(true);
@@ -2866,6 +2923,19 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           )}
 
         </div>
+
+        {showActionBar && !drafts.some((d) => d.inReplyTo === newestMessage.messageId) && (
+          <DraftAnswer
+            key={newestMessage.id}
+            messageId={newestMessage.id}
+            account={sendingAccount}
+            recipients={draftAnswerRecipients}
+            hasSignature={draftAnswerSignature !== null}
+            isSending={isSending}
+            onSend={sendDraftAnswer}
+            onChange={changeDraftAnswer}
+          />
+        )}
 
         {/* Reply, Forward, and Auto Draft Buttons: pinned to the bottom of the pane while the
             thread scrolls, hidden while a reply box is open (Gmail) */}

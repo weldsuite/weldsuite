@@ -6,7 +6,9 @@ import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { AgentReady, ReadyWork } from '@weldsuite/app-api-client/schemas/weldagent';
 
-const mocks = vi.hoisted(() => ({ ready: vi.fn(), markSeen: vi.fn() }));
+const mocks = vi.hoisted(() => ({ ready: vi.fn(), markSeen: vi.fn(), drafts: vi.fn(), can: vi.fn() }));
+vi.mock('@/hooks/queries/use-draft-answer-queries', () => ({ useWaitingDraftAnswers: mocks.drafts }));
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissionsMaybe: () => ({ can: mocks.can }) }));
 vi.mock('@/hooks/queries/use-weldagent-queries', () => ({
   useAgentReady: mocks.ready,
   useMarkWorkSeen: () => ({ mutate: mocks.markSeen }),
@@ -46,7 +48,11 @@ const work = (n: number, agentId: string | null = 'agt_1'): ReadyWork => ({
 const show = (data: Partial<AgentReady>) => mocks.ready.mockReturnValue({ data: { work: [], approvals: [], ...data } });
 const items = () => renderHook(() => useReadyItems(true), { wrapper }).result.current;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.drafts.mockReturnValue({ data: undefined });
+  mocks.can.mockReturnValue(true);
+});
 
 describe('Ready for you', () => {
   it('shows nothing while nothing is ready', () => {
@@ -78,6 +84,32 @@ describe('Ready for you', () => {
     const list = items();
     expect(list.map((item) => item.key)).toEqual(['agent:msg_1', 'agent:msg_2', 'agent:msg_3', 'approval:agt_9']);
     expect(list[3]).toMatchObject({ title: '1 action waits for your yes', href: '/agents/agt_9' });
+  });
+
+  it('lists mail with a draft answer, two at most, between the work and what waits for a yes', () => {
+    show({ work: [1, 2, 3].map((n) => work(n)), approvals: [{ agentId: 'agt_9', agentName: 'Invoice chaser', count: 1 }] });
+    mocks.drafts.mockReturnValue({
+      data: [
+        { messageId: 'mm_1', accountId: 'acc_1', from: { name: 'Mirjam Bakker', email: 'm@b.test' }, subject: 'Kitchen?' },
+        { messageId: 'mm_2', accountId: 'acc_1', from: { name: null, email: 'jan@b.test' }, subject: null },
+        { messageId: 'mm_3', accountId: 'acc_1', from: { email: 'x@b.test' }, subject: 'Third' },
+      ],
+    });
+    const list = items();
+    expect(list.map((item) => item.key)).toEqual(['agent:msg_1', 'mail:mm_1', 'mail:mm_2', 'approval:agt_9']);
+    expect(list[1]).toMatchObject({
+      title: 'Mirjam Bakker is waiting for an answer',
+      source: 'Kitchen?, with a draft answer',
+      href: '/weldmail/acc_1/inbox/mm_1',
+    });
+    expect(list[2]).toMatchObject({ title: 'jan@b.test is waiting for an answer', source: 'No subject, with a draft answer' });
+  });
+
+  it('asks for no mail without the permission to read it', () => {
+    show({});
+    mocks.can.mockReturnValue(false);
+    items();
+    expect(mocks.drafts).toHaveBeenCalledWith(false);
   });
 
   it('skips work of a kind this version does not know', () => {

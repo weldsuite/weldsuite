@@ -3631,6 +3631,9 @@ export const settings = {
         threadSummaries: 'Summarize long conversations',
         threadSummariesDescription:
           'WeldMail writes an AI summary when someone opens a conversation of four or more messages, and a new one after each new message. Everyone in the mailbox sees the same summary. This uses AI credits.',
+        draftAnswers: 'Write draft answers',
+        draftAnswersDescription:
+          'When someone asks something in a new email, WeldMail puts a draft answer under it. Everyone in the mailbox can change, send or remove it, and nothing is sent by itself. This uses AI credits, a little for each email a person sends you.',
         cancel: 'Cancel',
         save: 'Save',
         messages: {

@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
+import type { MailAiWaitingDraft } from '@weldsuite/app-api-client/schemas/mail-ai';
 import type { ReadyWork } from '@weldsuite/app-api-client/schemas/weldagent';
+import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { WORK_APP } from '@/components/weldagent/work/work-item';
 import { workName } from '@/components/weldagent/work/work-text';
 import { fill } from '@/components/weldagent/visuals/fill';
+import { useWaitingDraftAnswers } from '@/hooks/queries/use-draft-answer-queries';
 import { useAgentReady, useMarkWorkSeen } from '@/hooks/queries/use-weldagent-queries';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
 import { getLocale } from '@/lib/i18n';
@@ -19,19 +22,30 @@ export function readyWorkPath(item: ReadyWork): string {
     : `/new-chat?conversation=${encodeURIComponent(item.conversationId)}&${show}`;
 }
 
+/** The mail with its draft answer. */
+export function waitingMailPath(mail: MailAiWaitingDraft): string {
+  return `/weldmail/${encodeURIComponent(mail.accountId)}/inbox/${encodeURIComponent(mail.messageId)}`;
+}
+
 /** Home is a place to start, not an inbox. */
 const MOST = 4;
+const MOST_MAIL = 2;
 
 /** Whether this deployment has anything that fills the list. */
 export const isReadyOffered = () => isModuleOffered('agent') && isFeatureAvailable('assistant-ai');
 
-/** What is ready for the person now, the newest work first and always with what waits for their yes. */
+/** What is ready for the person now: the newest work first, then mail with a draft answer, and always what waits for their yes. */
 export function useReadyItems(enabled: boolean): ReadyItem[] {
   const { t } = useI18n();
   const tr = t.weldsuiteHome.ready;
   const general = t.common.ai.chat.generalAgent;
   const { data } = useAgentReady(enabled);
   const { mutate: markSeen } = useMarkWorkSeen();
+  const permissions = usePermissionsMaybe();
+  const canReadMail = permissions?.can('weldmail:messages:read') ?? false;
+  const { data: drafts } = useWaitingDraftAnswers(
+    enabled && canReadMail && isModuleOffered('mail') && isFeatureAvailable('mail-ai'),
+  );
   return useMemo(() => {
     const work = (data?.work ?? []).filter((item) => item.work.kind in WORK_APP).map((item, i): ReadyItem => {
       const bars = i === 0 ? barsOf(item.work) : null;
@@ -57,7 +71,18 @@ export function useReadyItems(enabled: boolean): ReadyItem[] {
         action: tr.look,
       }),
     );
+    const mail = (drafts ?? []).map(
+      (draft): ReadyItem => ({
+        key: `mail:${draft.messageId}`,
+        app: 'weldmail',
+        title: fill(tr.mailTitle, { name: draft.from.name || draft.from.email || '' }),
+        source: fill(tr.mailSource, { subject: draft.subject || tr.mailNoSubject }),
+        href: waitingMailPath(draft),
+        action: tr.mailOpen,
+      }),
+    );
     const waiting = approvals.slice(0, MOST - 1);
-    return [...work.slice(0, MOST - waiting.length), ...waiting];
-  }, [data, general, markSeen, tr]);
+    const answers = mail.slice(0, Math.min(MOST_MAIL, MOST - waiting.length));
+    return [...work.slice(0, MOST - waiting.length - answers.length), ...answers, ...waiting];
+  }, [data, drafts, general, markSeen, tr]);
 }

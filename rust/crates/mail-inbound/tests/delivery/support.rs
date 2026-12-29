@@ -67,6 +67,11 @@ impl Mailbox {
     /// The mailbox of the test `name`, emptied. `None` (printed) without a
     /// database.
     pub(crate) async fn new(name: &str) -> Option<Self> {
+        Self::with_ai(name, None).await
+    }
+
+    /// [`Mailbox::new`] on an install with this AI.
+    pub(crate) async fn with_ai(name: &str, ai: Option<weldsuite_ai::Ai>) -> Option<Self> {
         let (Some(master), Some(tenant)) = (
             pool("WELDSUITE_TEST_MASTER_URL").await,
             pool("WELDSUITE_TEST_TENANT_URL").await,
@@ -123,7 +128,7 @@ impl Mailbox {
                 books: false,
             },
             assignment_router: None,
-            ai: None,
+            ai,
             scanner: None,
         };
         let subscriber = MailInboundSubscriber::new(ctx, spool.clone());

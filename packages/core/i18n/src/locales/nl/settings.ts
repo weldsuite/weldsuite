@@ -3627,6 +3627,9 @@ export const settings = {
         threadSummaries: 'Lange gesprekken samenvatten',
         threadSummariesDescription:
           'WeldMail maakt een AI-samenvatting als iemand een gesprek van vier of meer berichten opent, en een nieuwe na elk nieuw bericht. Iedereen in de mailbox ziet dezelfde samenvatting. Dit kost AI-tegoed.',
+        draftAnswers: 'Conceptantwoorden schrijven',
+        draftAnswersDescription:
+          'Als iemand iets vraagt in een nieuwe e-mail, zet WeldMail er een conceptantwoord onder. Iedereen in de mailbox kan het aanpassen, versturen of verwijderen, en er wordt niets vanzelf verstuurd. Dit kost AI-tegoed, een klein beetje voor elke e-mail die een persoon je stuurt.',
         cancel: 'Annuleren',
         save: 'Opslaan',
         messages: {
