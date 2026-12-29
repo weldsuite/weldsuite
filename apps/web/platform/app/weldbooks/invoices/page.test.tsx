@@ -16,6 +16,7 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
     return { data: { rows: query.rows }, isLoading: false };
   },
 }));
+vi.mock('@/hooks/queries/use-weldbooks-assistant-queries', () => ({ isBooksAssistantAiAvailable: () => true }));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: query.replace }),
   usePathname: () => '/weldbooks/invoices',

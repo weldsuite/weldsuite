@@ -28,12 +28,13 @@ import { ReadyList, type ReadyItem } from '@/components/home/ready-list';
 import { WorkBars } from '@/components/home/work-bars';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { AgentChatInput } from '@/components/weldagent/agent-chat-input';
-import { useAccountingDashboard } from '@/hooks/queries/use-accounting-queries';
+import { useAccountingDashboard, useAccountingVatReturns } from '@/hooks/queries/use-accounting-queries';
 import {
   isBooksAssistantAvailable,
   useAssistantQuestions,
   useDoneForYou,
 } from '@/hooks/queries/use-weldbooks-assistant-queries';
+import { isSepaBatchesAvailable } from '@/hooks/queries/use-weldbooks-receipts-queries';
 import { useTodoSummary } from '@/hooks/queries/use-weldbooks-todo-queries';
 import { TODO_KINDS, type TodoKind, type TodoKindSummary } from '@/lib/api/domains/weldbooks';
 import type { AssistantQuestion, AssistantQuestions } from '@/lib/api/domains/weldbooks-assistant';
@@ -44,8 +45,10 @@ import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { returnToFile } from '../vat/steps/vat-steps';
 import { todoKindAction } from '../to-process/todo-targets';
 import { DoneRow } from './done/page';
+import { AnswersToReview } from './answers-to-review';
 import { fill, questionText, type AssistantCopy } from './question-model';
 import { AssistantSettingsLink } from './settings-link';
 
@@ -100,7 +103,10 @@ function CashLine() {
         amount: formatMoney(dashboard.cashBalance),
         receive: formatMoney(receive),
         pay: formatMoney(pay),
-      })}
+      })}{' '}
+      <Link href="/weldbooks/today/ahead" className="text-foreground underline-offset-4 hover:underline">
+        {t.weldbooksAssistant.ahead.link}
+      </Link>
     </p>
   );
 }
@@ -111,8 +117,18 @@ function useReadyLines(questions: AssistantQuestions | undefined, ready: ReturnT
   const copy = t.weldbooksAssistant.today;
   const { formatMoney, formatDate } = useWeldbooksFormat();
   const locale = getLocale();
+  const hasVat = ready.some(([kind]) => kind === 'vat_return');
+  const returns = useAccountingVatReturns({ enabled: hasVat });
+  const vat = hasVat ? returnToFile(returns.data?.data ?? []) : null;
+  /** The kinds the agent leads through; the others open their list. */
+  const stepsFor = (kind: ReadyKind) => {
+    if (kind === 'vat_return' && vat) return { href: `/weldbooks/vat/${vat.id}/steps`, action: t.weldbooksAssistant.vat.start };
+    if (kind === 'bills_due' && isSepaBatchesAvailable()) return { href: '/weldbooks/today/pay', action: t.weldbooksAssistant.pay.look };
+    return null;
+  };
   const items: ReadyItem[] = ready.map(([kind, summary]) => {
     const Icon = KIND_ICONS[kind];
+    const steps = stepsFor(kind);
     return {
       key: `books:${kind}`,
       app: 'weldbooks',
@@ -127,8 +143,8 @@ function useReadyLines(questions: AssistantQuestions | undefined, ready: ReturnT
           ? togetherText(summary.count, formatMoney(summary.amount, summary.currency), copy)
           : undefined,
       // Without the items the action opens the list; one page per kind would be a request per row.
-      href: todoKindAction(kind, summary.count, [], t.weldbooksConnected.todo)?.href ?? '/weldbooks/to-process',
-      action: copy.open,
+      href: steps?.href ?? todoKindAction(kind, summary.count, [], t.weldbooksConnected.todo)?.href ?? '/weldbooks/to-process',
+      action: steps?.action ?? copy.open,
     };
   });
   const first = questions?.questions[0];
@@ -261,6 +277,7 @@ function Today({
             </span>
           </p>
         )}
+        {canBank ? <AnswersToReview /> : null}
         {canBank ? <DoneList /> : null}
       </>
     );

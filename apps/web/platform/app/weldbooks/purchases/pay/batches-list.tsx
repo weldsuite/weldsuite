@@ -22,7 +22,7 @@ import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { downloadBatchFile } from './download-batch-file';
 import { batchFileName, batchStatus } from './pay-model';
 
-const STATUS_TONE: Record<BatchStatus, SoftTone> = { exported: 'neutral', cancelled: 'danger', completed: 'success' };
+const STATUS_TONE: Record<BatchStatus, SoftTone> = { waiting: 'warning', exported: 'neutral', cancelled: 'danger', completed: 'success' };
 
 export function BatchCard({ batch }: Readonly<{ batch: PaymentBatch }>) {
   const { t, plural } = useI18n();
@@ -80,13 +80,13 @@ export function BatchCard({ batch }: Readonly<{ batch: PaymentBatch }>) {
               ) : null}
             </div>
             <div className="flex items-center gap-2">
-              {canDownload && status !== 'cancelled' ? (
+              {canDownload && status !== 'cancelled' && status !== 'waiting' ? (
                 <Button type="button" variant="outline" size="sm" disabled={downloading} onClick={() => void download()} aria-label={tb.downloadNamed.replace('{name}', name)}>
                   <Download className="h-4 w-4" aria-hidden />
                   {tb.download}
                 </Button>
               ) : null}
-              {canCancel && status === 'exported' ? (
+              {canCancel && (status === 'exported' || status === 'waiting') ? (
                 <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(true)}>
                   {tb.cancel}
                 </Button>

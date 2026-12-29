@@ -20,6 +20,17 @@ export const serverStrings = {
     }
   },
   /** What the project's manager is told about an installment that is due ("ready" or "waiting"). */
+  secondPerson: {
+    someone: "Een collega",
+    ask: {
+      title: "{person} vraagt om jouw ja",
+      body: "{amount} aan {supplier}. Het gaat de deur uit als jij het ook goedkeurt."
+    },
+    approved: {
+      title: "{person} zei ja",
+      body: "{amount} aan {supplier} kan nu naar de bank."
+    }
+  },
   installments: {
     ready: {
       title: "Conceptfactuur klaar: {name}",

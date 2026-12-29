@@ -31,11 +31,13 @@ use axum::routing::{get, post};
 use http::HeaderMap;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
+    ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
+    QuerySelect, QueryTrait, Select,
 };
 use serde_json::{Map, Value, json};
 use weldsuite_ai::{AiCall, ChatRequest, Feature, Task as AiTask, Tier};
 use weldsuite_books_domain::assistant::{Area, AssistantSettings};
+use weldsuite_books_domain::away::away;
 use weldsuite_books_domain::bank_matching::{Suggestion, find_matches, load_candidates};
 use weldsuite_books_domain::bank_processing::{
     AutomaticReasons, own_account_of_iban, own_accounts,
@@ -50,7 +52,7 @@ use weldsuite_books_domain::process_queries::{Scope, to_book};
 use weldsuite_db::orm;
 use weldsuite_kit::validation::{Issues, Presence, Text};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_schema::tenant::{bank_accounts, bank_transactions, documents};
+use weldsuite_schema::tenant::{bank_accounts, bank_transactions, documents, journal_entries};
 
 use crate::bank_links::json_error;
 use crate::bank_processing::{categorize_line, private_line, transfer_line};
@@ -383,9 +385,15 @@ pub(crate) async fn questions(caller: &Caller) -> Reply {
     };
     let query = caller.query();
     let only_mine = query.get("mine") == Some("true");
+    // `lineId`: one line's question, for the card under a question in a chat.
+    let one_line = query.get("lineId").filter(|id| !id.is_empty());
     let scope = Scope::load(&caller.db, &entity_id).await?;
     let db = orm(&caller.db);
-    let waiting = bank_transactions::Entity::find().filter(to_book(&scope));
+    let waiting = bank_transactions::Entity::find()
+        .filter(to_book(&scope))
+        .apply_if(one_line, |q, id| {
+            q.filter(bank_transactions::Column::Id.eq(id))
+        });
     let total = waiting.clone().count(&db).await?;
     let lines = values(
         waiting
@@ -414,6 +422,9 @@ pub(crate) async fn questions(caller: &Caller) -> Reply {
     let ids: Vec<&str> = lines.iter().filter_map(|l| text(l, "id")).collect();
     let documented = with_document(caller, &ids).await?;
     let now = caller.now_ms();
+    let today = weldsuite_books_domain::reports_basis::today_for(None, now);
+    let named: Vec<String> = settings.everyone().into_iter().map(str::to_owned).collect();
+    let off = away(&caller.db, &named, &today).await?;
 
     let mut out: Vec<Value> = Vec::new();
     // The question a counterparty's next line joins.
@@ -442,9 +453,12 @@ pub(crate) async fn questions(caller: &Caller) -> Reply {
             _ => QuestionKind::New,
         };
         let asked = settings.asked(Area::of_amount(amount));
-        let waited = text(line, "createdAt")
-            .and_then(millis_of)
-            .is_some_and(|at| now - at >= settings.fallback_days * DAY_MS);
+        // Everyone it is meant for has a day off: it does not wait.
+        let away = !asked.is_empty() && asked.iter().all(|user| off.contains(user));
+        let waited = away
+            || text(line, "createdAt")
+                .and_then(millis_of)
+                .is_some_and(|at| now - at >= settings.fallback_days * DAY_MS);
         let mine = is_mine(caller, asked, waited);
         if mine {
             mine_count += 1;
@@ -522,6 +536,7 @@ pub(crate) async fn questions(caller: &Caller) -> Reply {
             "canRemember": counterparty_condition(line).is_some(),
             "askedTo": asked,
             "waited": waited,
+            "away": away,
             "mine": mine,
         }));
     }
@@ -733,6 +748,10 @@ pub(crate) async fn book_answer(
                 Err(_) => skipped.push(also.clone()),
             }
         }
+    }
+    // What was asked about these lines in the team's chat is answered as well.
+    for line in &booked {
+        weldsuite_books_domain::questions::answer_bank_line_questions(caller, state, line).await;
     }
     let mut rule = Value::Null;
     if answer.remember
@@ -949,6 +968,46 @@ async fn done(caller: Caller) -> Response {
     reply(done_lines(&caller).await, "Failed to fetch what was booked")
 }
 
+/// The booked lines `GET /done` is about, newest order left to the caller.
+fn booked_lines(
+    caller: &Caller,
+    entity_id: &str,
+    by_person: bool,
+    direction: Option<&str>,
+) -> Select<bank_transactions::Entity> {
+    use bank_transactions::Column as C;
+    let mut booked = bank_transactions::Entity::find()
+        .filter(C::EntityId.eq(entity_id))
+        .filter(C::DeletedAt.is_null())
+        .filter(C::Status.eq("reconciled"));
+    // `by=person`: what somebody else booked after a question, for the accountant
+    // to look at until it is marked as reviewed. Links to a document and transfers
+    // are not a matter of opinion, so they are left out.
+    booked = if by_person {
+        booked
+            .filter(
+                Condition::any()
+                    .add(C::ReconciliationType.is_null())
+                    .add(C::ReconciliationType.ne("auto")),
+            )
+            .filter(C::CategoryAccountId.is_not_null())
+            .filter(Expr::cust_with_values(
+                "EXISTS (SELECT 1 FROM journal_entries je WHERE je.id = bank_transactions.journal_entry_id \
+                 AND je.deleted_at IS NULL AND je.reviewed_at IS NULL \
+                 AND je.created_by IS NOT NULL AND je.created_by <> $1)",
+                [caller.user_id.as_str()],
+            ))
+    } else {
+        booked.filter(C::ReconciliationType.eq("auto"))
+    };
+    match direction {
+        Some("in") => booked = booked.filter(Expr::cust("bank_transactions.amount > 0")),
+        Some("out") => booked = booked.filter(Expr::cust("bank_transactions.amount < 0")),
+        _ => {}
+    }
+    booked
+}
+
 pub(crate) async fn done_lines(caller: &Caller) -> Reply {
     use bank_transactions::Column as C;
     let Some(entity_id) = resolve_entity_id(caller).await? else {
@@ -963,16 +1022,12 @@ pub(crate) async fn done_lines(caller: &Caller) -> Reply {
             .map_err(|_| Refusal::bad_request("Invalid cursor"))?,
         None => 0,
     };
-    let mut booked = bank_transactions::Entity::find()
-        .filter(C::EntityId.eq(entity_id.as_str()))
-        .filter(C::DeletedAt.is_null())
-        .filter(C::Status.eq("reconciled"))
-        .filter(C::ReconciliationType.eq("auto"));
-    match query.get("direction") {
-        Some("in") => booked = booked.filter(Expr::cust("bank_transactions.amount > 0")),
-        Some("out") => booked = booked.filter(Expr::cust("bank_transactions.amount < 0")),
-        _ => {}
-    }
+    let booked = booked_lines(
+        caller,
+        &entity_id,
+        query.get("by") == Some("person"),
+        query.get("direction"),
+    );
     let db = orm(&caller.db);
     let total = booked.clone().count(&db).await?;
     let limit = u64::try_from(limit).unwrap_or(25);
@@ -991,6 +1046,22 @@ pub(crate) async fn done_lines(caller: &Caller) -> Reply {
     let history = load_history(caller, &entity_id).await?;
     let book = past_book(&history);
     let currencies = currencies(caller, &entity_id).await?;
+    let entries: Vec<&str> = rows
+        .iter()
+        .filter_map(|row| text(row, "journalEntryId"))
+        .collect();
+    let booked_by: HashMap<String, Option<String>> = journal_entries::Entity::find()
+        .select_only()
+        .columns([
+            journal_entries::Column::Id,
+            journal_entries::Column::CreatedBy,
+        ])
+        .filter(journal_entries::Column::Id.is_in(entries))
+        .into_tuple::<(String, Option<String>)>()
+        .all(&db)
+        .await?
+        .into_iter()
+        .collect();
     let items: Vec<Value> = rows
         .iter()
         .map(|row| {
@@ -1004,6 +1075,9 @@ pub(crate) async fn done_lines(caller: &Caller) -> Reply {
                 .and_then(|id| account_json(reasons.accounts(), id))
                 .unwrap_or(Value::Null);
             item["journalEntryId"] = row["journalEntryId"].clone();
+            item["bookedBy"] = json!(
+                text(row, "journalEntryId").and_then(|id| booked_by.get(id).cloned().flatten())
+            );
             item["invoiceId"] = row["reconciledInvoiceId"].clone();
             item["billId"] = row["reconciledBillId"].clone();
             item["change"] = change_since(row, &book).map_or(

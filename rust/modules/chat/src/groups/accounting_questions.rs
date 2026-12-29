@@ -445,6 +445,7 @@ struct ListQuery {
     status: Option<String>,
     mine: bool,
     record_type: Option<String>,
+    record_id: Option<String>,
     cursor: Option<String>,
     limit: usize,
 }
@@ -457,6 +458,7 @@ fn read_list(issues: &mut Issues, values: &Map<String, Value>) -> ListQuery {
         .choice(values, "askedTo", Presence::Optional, &["me", "any"])
         .into_option();
     let record_type = issues.string(values, "recordType", false, Some(1), Some(50));
+    let record_id = issues.string(values, "recordId", false, Some(1), Some(255));
     let cursor = issues.string(values, "cursor", false, None, Some(30));
     let limit = issues
         .whole_number(
@@ -478,6 +480,7 @@ fn read_list(issues: &mut Issues, values: &Map<String, Value>) -> ListQuery {
         status,
         mine: asked_to.as_deref() == Some("me"),
         record_type,
+        record_id,
         cursor,
         limit,
     }
@@ -507,6 +510,7 @@ async fn list(caller: Caller, headers: HeaderMap, RawQuery(raw): RawQuery) -> Re
                 asked_to: query.mine.then_some(caller.user_id.as_str()),
                 record_type: query.record_type.as_deref(),
                 message_id: None,
+                record_id: query.record_id.as_deref(),
                 entity: entity.as_ref(),
             },
             query.cursor.as_deref().filter(|c| !c.is_empty()),

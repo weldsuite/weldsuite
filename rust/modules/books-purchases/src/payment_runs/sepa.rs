@@ -9,7 +9,8 @@
 //! download, so the bytes never change after the batch is made.
 //!
 //! The batch's status is its own: `exported` (the file is made and the bank
-//! has not paid yet), `cancelled`. The existing `/api/payment-runs` routes
+//! has not paid yet), `waiting` (a second person has to say yes first, see
+//! below), `cancelled`. The existing `/api/payment-runs` routes
 //! only touch `draft`, `pending_approval` and `approved` runs, so they leave a
 //! batch alone, and they leave batches out of their list unless asked for
 //! `method=sepa`.
@@ -23,6 +24,13 @@
 //! every transfer on its own (`BtchBookg` false) and carries the bill number
 //! as the end-to-end id, so each line matches one bill by amount, IBAN, name
 //! and number. A batch reads as `completed` once every bill is settled.
+//!
+//! **Two people.** When the entity asks for a second person from an amount
+//! (`twoPeopleFrom`, its assistant settings) and the batch pays one supplier
+//! that much, the batch is `waiting`: its bills are spoken for, but there is
+//! no file until somebody other than who made it approves it
+//! ([`super::second_person`]). The maker and the approver are its
+//! `approvals`.
 //!
 //! **Holds.** A supplier is left out of the batch (and told so) when its bank
 //! details changed in the last ten days and nobody verified them (the same
@@ -43,29 +51,39 @@ use sea_orm::{
     ColumnTrait, Condition, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
+use weldsuite_books_domain::assistant::AssistantSettings;
 use weldsuite_books_domain::entity_context::{resolve_entity_base_currency, resolve_entity_id};
+use weldsuite_books_domain::entity_settings;
 use weldsuite_books_domain::guards::{AuditInput, write_accounting_audit};
 use weldsuite_books_domain::http::{BooksState, Caller, paged, validate};
 use weldsuite_books_domain::identifiers::{is_valid_iban, normalize_iban};
 use weldsuite_books_domain::js::{iso_from_millis, millis_of, parse_float, round_money, to_fixed};
 use weldsuite_books_domain::sepa::{CreditTransferFile, Debtor, Transfer, credit_transfer_xml};
-use weldsuite_catalogs::entity_events::{PAYMENT_BATCH_CANCELLED, PAYMENT_BATCH_CREATED};
+use weldsuite_catalogs::entity_events::{
+    PAYMENT_BATCH_APPROVED, PAYMENT_BATCH_CANCELLED, PAYMENT_BATCH_CREATED,
+};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::generate_id;
 use weldsuite_kit::validation::{Presence, Text};
 use weldsuite_schema::tenant::{bills, payment_runs};
 
 use super::holds::{RunHold, decode_holds, encode_holds, load_parties, vendor_ach_status};
-use super::runs::{PAYABLE_BILL_STATUSES, items_of, open_run_items, s, text};
+use super::runs::{PAYABLE_BILL_STATUSES, approvals_of, items_of, open_run_items, s, text};
 use super::settings::DEFAULT_HOLD_WINDOW_DAYS;
-use super::{Answer, RunError, answer, bad, load_bank_account, not_found, require_entity};
+use super::{
+    Answer, RunError, answer, bad, load_bank_account, not_found, require_entity, second_person,
+};
 use crate::rows::{date_of, decimal_of, int4, js, js_rows};
 
 /// The method a batch has in `payment_runs.method`.
 pub(crate) const METHOD: &str = "sepa";
 /// The status of a batch whose file is made.
 pub(crate) const EXPORTED: &str = "exported";
+/// The status of a batch a second person has to approve first.
+pub(crate) const WAITING: &str = "waiting";
 const CANCELLED: &str = "cancelled";
+/// The statuses in which a batch's bills are spoken for.
+const OPEN: [&str; 2] = [EXPORTED, WAITING];
 /// Bills in one file: banks take thousands, a person checks dozens.
 const MAX_BILLS: usize = 500;
 
@@ -198,6 +216,9 @@ pub(crate) async fn create(
             s(&batch, "id"),
             event_data(&batch, held),
         );
+        if s(&batch, "status") == WAITING {
+            second_person::ask(&caller, &state, &entity_id, &batch).await;
+        }
         Ok(weldsuite_books_domain::http::created(view))
     }
     .await;
@@ -226,7 +247,8 @@ async fn last_ibans(
         .filter(payment_runs::Column::EntityId.eq(entity_id))
         .filter(payment_runs::Column::Method.eq(METHOD))
         .filter(payment_runs::Column::DeletedAt.is_null())
-        .filter(payment_runs::Column::Status.ne(CANCELLED))
+        // Nobody confirmed the IBANs of a batch that still waits.
+        .filter(payment_runs::Column::Status.is_not_in([CANCELLED, WAITING]))
         .order_by_desc(payment_runs::Column::CreatedAt)
         .limit(50)
         .all(&orm(db))
@@ -480,7 +502,9 @@ async fn create_batch(
     }
     let mut items = Vec::with_capacity(paying.len());
     let mut total_cents: f64 = 0.0;
-    let mut payees: Vec<&str> = Vec::new();
+    // With what one person already sent the supplier: two small batches are one large payment.
+    let mut payees = sent_alone(db, entity_id).await?;
+    let mut now_paid: Vec<&str> = Vec::new();
     for (bill, party, open) in &paying {
         let number = text(bill, "billNumber").unwrap_or_default();
         let remittance = text(bill, "externalReference")
@@ -498,9 +522,9 @@ async fn create_batch(
             "remittance": remittance,
         }));
         total_cents = round_money(total_cents + open);
-        if !payees.contains(&s(party, "id")) {
-            payees.push(s(party, "id"));
-        }
+        let paid = payees.entry(s(party, "id").to_owned()).or_insert(0.0);
+        *paid = round_money(*paid + open);
+        now_paid.push(s(party, "id"));
     }
     let id = generate_id("prn");
     let at = utc_now();
@@ -509,19 +533,24 @@ async fn create_batch(
     // batch now, not at the download.
     let probe = RunItemsFile::of(&id, &body.execution_date, &bank, &items, &utc_stamp());
     probe.xml()?;
+    let settings = AssistantSettings::of(entity_settings::load(db, entity_id).await?.as_ref());
+    let two_people = now_paid
+        .iter()
+        .filter_map(|id| payees.get(*id))
+        .any(|amount| settings.needs_two_people(*amount));
     let row = payment_runs::Entity::insert(payment_runs::ActiveModel {
         id: Set(id.clone()),
         entity_id: Set(entity_id.to_owned()),
         bank_account_id: Set(body.bank_account_id.clone()),
         method: Set(METHOD.to_owned()),
-        status: Set(EXPORTED.to_owned()),
+        status: Set(if two_people { WAITING } else { EXPORTED }.to_owned()),
         payment_date: Set(date_of(&body.execution_date)?),
         sec_code: Set(None),
         same_day: Set(false),
         total_amount: Set(decimal_of(&money(total_cents))?),
         payment_count: Set(int4(i64::try_from(items.len()).unwrap_or(0))?),
-        required_approvals: Set(0),
-        approvals: Set(Some(json!([]))),
+        required_approvals: Set(if two_people { 2 } else { 0 }),
+        approvals: Set(Some(json!([approval_of(&caller.user_id)]))),
         items: Set(Some(Value::Array(items))),
         holds: Set(Some(encode_holds(&holds))),
         file_name: Set(Some(file_name)),
@@ -534,6 +563,11 @@ async fn create_batch(
     .exec_with_returning(&orm(db))
     .await?;
     Ok((js!(row)?, holds.len()))
+}
+
+/// A person's yes, as `approvals` keeps it.
+fn approval_of(user_id: &str) -> Value {
+    json!({ "userId": user_id, "at": utc_stamp() })
 }
 
 fn utc_stamp() -> String {
@@ -597,6 +631,42 @@ impl RunItemsFile {
     }
 }
 
+/// What open batches that one person made alone pay each supplier. A batch
+/// with a second person's yes, or one that waits for it, had its question.
+async fn sent_alone(db: &PgPool, entity_id: &str) -> Result<HashMap<String, f64>, RunError> {
+    let open: Vec<String> = pending_batch_bills(db, entity_id)
+        .await?
+        .into_iter()
+        .map(|(_, bill)| bill)
+        .collect();
+    let rows: Vec<Option<Value>> = payment_runs::Entity::find()
+        .select_only()
+        .column(payment_runs::Column::Items)
+        .filter(payment_runs::Column::EntityId.eq(entity_id))
+        .filter(payment_runs::Column::Method.eq(METHOD))
+        .filter(payment_runs::Column::Status.eq(EXPORTED))
+        .filter(payment_runs::Column::RequiredApprovals.eq(0))
+        .filter(payment_runs::Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    let mut sent = HashMap::new();
+    for items in rows {
+        for item in items
+            .as_ref()
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            if open.iter().any(|bill| bill == s(item, "billId")) {
+                let paid = sent.entry(s(item, "partyId").to_owned()).or_insert(0.0);
+                *paid = round_money(*paid + item["amount"].as_f64().unwrap_or_default());
+            }
+        }
+    }
+    Ok(sent)
+}
+
 /// `(batch id, bill id)` of the bills still waiting for their bank line.
 async fn pending_batch_bills(
     db: &PgPool,
@@ -607,7 +677,7 @@ async fn pending_batch_bills(
         .columns([payment_runs::Column::Id, payment_runs::Column::Items])
         .filter(payment_runs::Column::EntityId.eq(entity_id))
         .filter(payment_runs::Column::Method.eq(METHOD))
-        .filter(payment_runs::Column::Status.eq(EXPORTED))
+        .filter(payment_runs::Column::Status.is_in(OPEN))
         .filter(payment_runs::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&orm(db))
@@ -700,6 +770,11 @@ fn summary(run: &Value, bills: &HashMap<String, Value>, bank_name: Value) -> Map
     out.insert("fileName".to_owned(), run["fileName"].clone());
     out.insert("fileGeneratedAt".to_owned(), run["fileGeneratedAt"].clone());
     out.insert("createdBy".to_owned(), run["createdBy"].clone());
+    out.insert("approvals".to_owned(), json!(approvals_of(run)));
+    out.insert(
+        "requiredApprovals".to_owned(),
+        run["requiredApprovals"].clone(),
+    );
     out.insert("createdAt".to_owned(), run["createdAt"].clone());
     out
 }
@@ -718,7 +793,12 @@ async fn bank_name(db: &PgPool, id: &str) -> Result<Value, RunError> {
 /// The batch with its bills.
 async fn detail_view(db: &PgPool, run: &Value) -> Result<Value, RunError> {
     let bills = bills_of(db, std::slice::from_ref(run)).await?;
-    let mut view = summary(run, &bills, bank_name(db, s(run, "bankAccountId")).await?);
+    let name = bank_name(db, s(run, "bankAccountId")).await?;
+    Ok(with_bills(run, &bills, name))
+}
+
+fn with_bills(run: &Value, bills: &HashMap<String, Value>, bank_name: Value) -> Value {
+    let mut view = summary(run, bills, bank_name);
     let rows: Vec<Value> = batch_items(run)
         .into_iter()
         .map(|item| {
@@ -740,7 +820,7 @@ async fn detail_view(db: &PgPool, run: &Value) -> Result<Value, RunError> {
         })
         .collect();
     view.insert("bills".to_owned(), Value::Array(rows));
-    Ok(Value::Object(view))
+    Value::Object(view)
 }
 
 /// The holds of a batch with their supplier's name.
@@ -807,7 +887,7 @@ pub(crate) async fn list(caller: Caller) -> Response {
         let mut views = Vec::with_capacity(runs.len());
         for run in &runs {
             let name = bank_name(&caller.db, s(run, "bankAccountId")).await?;
-            views.push(Value::Object(summary(run, &bills, name)));
+            views.push(with_bills(run, &bills, name));
         }
         let shown = (page - 1) * page_size + u64::try_from(views.len()).unwrap_or(0);
         Ok(paged(
@@ -889,6 +969,13 @@ pub(crate) async fn file(caller: Caller, Path(id): Path<String>) -> Response {
                 None,
             ));
         }
+        if s(&batch, "status") == WAITING {
+            return Err(bad(
+                "BATCH_WAITING",
+                "A second person has to approve this batch before its file can be sent to the bank.",
+                None,
+            ));
+        }
         let bank = load_bank_account(&caller.db, &entity_id, s(&batch, "bankAccountId")).await?;
         let items: Vec<Value> = batch
             .get("items")
@@ -922,6 +1009,87 @@ pub(crate) async fn file(caller: Caller, Path(id): Path<String>) -> Response {
     answer(result, "build the SEPA file")
 }
 
+// ── POST /:id/approve ───────────────────────────────────────────────────────
+
+/// The second person's yes: the file can be made. Never the maker's own.
+pub(crate) async fn approve(
+    caller: Caller,
+    State(state): State<BooksState>,
+    Path(id): Path<String>,
+) -> Response {
+    let result: Answer = async {
+        let entity_id = require_entity(&caller).await?;
+        let batch = load_batch(&caller.db, &entity_id, &id).await?;
+        if s(&batch, "status") != WAITING {
+            return Err(bad(
+                "BATCH_NOT_WAITING",
+                "This batch does not wait for approval any more.",
+                None,
+            ));
+        }
+        let mut approvals = approvals_of(&batch);
+        if s(&batch, "createdBy") == caller.user_id
+            || approvals.iter().any(|a| s(a, "userId") == caller.user_id)
+        {
+            return Err(bad(
+                "SAME_PERSON",
+                "Somebody else has to approve this batch: you already did.",
+                None,
+            ));
+        }
+        approvals.push(approval_of(&caller.user_id));
+        // Only while it still waits: two people at once are one approval.
+        let rows = payment_runs::Entity::update_many()
+            .col_expr(payment_runs::Column::Status, Expr::value(EXPORTED))
+            .col_expr(
+                payment_runs::Column::Approvals,
+                Expr::value(Value::Array(approvals)),
+            )
+            .col_expr(payment_runs::Column::UpdatedAt, Expr::value(utc_now()))
+            .filter(payment_runs::Column::Id.eq(id.as_str()))
+            .filter(payment_runs::Column::Status.eq(WAITING))
+            .exec_with_returning(&orm(&caller.db))
+            .await?;
+        let Some(row) = rows.into_iter().next() else {
+            return Err(bad(
+                "BATCH_NOT_WAITING",
+                "This batch does not wait for approval any more.",
+                None,
+            ));
+        };
+        let approved = js!(row)?;
+        let mut changes = Map::new();
+        changes.insert(
+            "status".to_owned(),
+            json!({ "old": WAITING, "new": EXPORTED }),
+        );
+        write_accounting_audit(
+            &caller,
+            &caller.db,
+            AuditInput {
+                accounting_entity_id: Some(&entity_id),
+                entity_type: "payment_batch",
+                entity_id: &id,
+                action: "approved",
+                changes: Some(changes),
+            },
+        )
+        .await;
+        caller.publish(
+            &state,
+            PAYMENT_BATCH_APPROVED,
+            &id,
+            event_data(&approved, 0),
+        );
+        second_person::tell_maker(&caller, &state, &approved).await;
+        let mut view = detail_view(&caller.db, &approved).await?;
+        view["held"] = held_view(&caller.db, &decode_holds(approved.get("holds"))).await?;
+        Ok(weldsuite_books_domain::http::ok(view))
+    }
+    .await;
+    answer(result, "approve the payment batch")
+}
+
 // ── POST /:id/cancel ────────────────────────────────────────────────────────
 
 pub(crate) async fn cancel(
@@ -932,7 +1100,8 @@ pub(crate) async fn cancel(
     let result: Answer = async {
         let entity_id = require_entity(&caller).await?;
         let batch = load_batch(&caller.db, &entity_id, &id).await?;
-        if s(&batch, "status") != EXPORTED {
+        let before = s(&batch, "status").to_owned();
+        if !OPEN.contains(&before.as_str()) {
             return Err(bad(
                 "BATCH_NOT_CANCELLABLE",
                 &format!("A {} batch can't be cancelled.", s(&batch, "status")),
@@ -948,12 +1117,12 @@ pub(crate) async fn cancel(
                 None,
             ));
         }
-        // Only while it is still `exported`: two cancels are one.
+        // Only while it is still open: two cancels are one.
         let rows = payment_runs::Entity::update_many()
             .col_expr(payment_runs::Column::Status, Expr::value(CANCELLED))
             .col_expr(payment_runs::Column::UpdatedAt, Expr::value(utc_now()))
             .filter(payment_runs::Column::Id.eq(id.as_str()))
-            .filter(payment_runs::Column::Status.eq(EXPORTED))
+            .filter(payment_runs::Column::Status.is_in(OPEN))
             .exec_with_returning(&orm(&caller.db))
             .await?;
         let Some(row) = rows.into_iter().next() else {
@@ -967,7 +1136,7 @@ pub(crate) async fn cancel(
         let mut changes = Map::new();
         changes.insert(
             "status".to_owned(),
-            json!({ "old": EXPORTED, "new": CANCELLED }),
+            json!({ "old": before, "new": CANCELLED }),
         );
         write_accounting_audit(
             &caller,
@@ -1184,6 +1353,118 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_large_payment_waits_for_a_second_person() {
+        let Some(world) = World::new() else {
+            return;
+        };
+        let co = company(&world.db, "NL91ABNA0417164300").await;
+        sqlx::query("update entities set jurisdiction_settings = $2 where id = $1")
+            .bind(&co.entity)
+            .bind(json!({ "assistant": { "twoPeopleFrom": 1000, "people": { "purchases": ["user_clerk", "user_ann"] } } }))
+            .execute(&world.db)
+            .await
+            .unwrap();
+        // The clerk may not approve a payment, so is not asked.
+        for (user, may) in [
+            ("user_ann", json!(["banking:manage"])),
+            ("user_clerk", json!([])),
+        ] {
+            sqlx::query(
+                "insert into workspace_members (id, user_id, name, role, status, permissions) values ($1, $2, $2, 'CUSTOM', 'ACTIVE', $3)",
+            )
+            .bind(fresh("mem"))
+            .bind(user)
+            .bind(may)
+            .execute(&world.db)
+            .await
+            .unwrap();
+        }
+        let acme = supplier(&world.db, "Acme Trading B.V.", Some("NL02ABNA0123456789")).await;
+        let mut ids = Vec::new();
+        // Two bills of one supplier count together.
+        for amount in ["400.00", "600.00", "999.99", "0.01"] {
+            ids.push(
+                bill(
+                    &world.db,
+                    &co.entity,
+                    &acme,
+                    &fresh("B"),
+                    amount,
+                    "approved",
+                    "EUR",
+                )
+                .await,
+            );
+        }
+        let (_, out) = make(
+            &world,
+            &co.entity,
+            json!({ "bankAccountId": co.bank, "billIds": [ids[2]], "executionDate": tomorrow() }),
+        )
+        .await;
+        assert_eq!(field(&out["data"], "status"), "exported");
+        // One cent more for the same supplier makes it a large payment, in whatever batch.
+        let (_, out) = make(
+            &world,
+            &co.entity,
+            json!({ "bankAccountId": co.bank, "billIds": [ids[3]], "executionDate": tomorrow() }),
+        )
+        .await;
+        assert_eq!(field(&out["data"], "status"), "waiting");
+
+        let (status, out) = make(
+            &world,
+            &co.entity,
+            json!({ "bankAccountId": co.bank, "billIds": [ids[0], ids[1]], "executionDate": tomorrow() }),
+        )
+        .await;
+        assert_eq!(status, 201, "{out}");
+        let id = field(&out["data"], "id").to_owned();
+        assert_eq!(field(&out["data"], "status"), "waiting");
+        assert_eq!(out["data"]["requiredApprovals"], json!(2));
+        assert_eq!(out["data"]["approvals"].as_array().unwrap().len(), 1);
+        // Ann is asked, the maker is not.
+        let asked: Vec<String> = sqlx::query_scalar(
+            "select user_id from notifications where entity_id = $1 and notification_type = 'payment_batch_ask'",
+        )
+        .bind(&id)
+        .fetch_all(&world.db)
+        .await
+        .unwrap();
+        assert_eq!(asked, ["user_ann"]);
+        // Its bills are spoken for, and there is no file yet.
+        let (_, out) = answer_of(pending_bills(world.caller(&co.entity)).await).await;
+        assert_eq!(out["data"].as_array().unwrap().len(), 4);
+        let (status, out) = answer_of(file(world.caller(&co.entity), Path(id.clone())).await).await;
+        assert_eq!(status, 400);
+        assert_eq!(out["error"]["code"], json!("BATCH_WAITING"));
+
+        // Who made it can't be the second person.
+        let state = || State(world.state.clone());
+        let (status, out) =
+            answer_of(approve(world.caller(&co.entity), state(), Path(id.clone())).await).await;
+        assert_eq!(status, 400);
+        assert_eq!(out["error"]["code"], json!("SAME_PERSON"));
+
+        world.events().await;
+        let ann = || {
+            let mut caller = world.caller(&co.entity);
+            caller.user_id = "user_ann".to_owned();
+            caller
+        };
+        let (status, out) = answer_of(approve(ann(), state(), Path(id.clone())).await).await;
+        assert_eq!(status, 200, "{out}");
+        assert_eq!(field(&out["data"], "status"), "exported");
+        assert_eq!(out["data"]["approvals"][1]["userId"], json!("user_ann"));
+        assert_eq!(world.events().await[0].0, "payment_batch.approved");
+        let response = file(world.caller(&co.entity), Path(id.clone())).await;
+        assert_eq!(response.status().as_u16(), 200);
+        // Once.
+        let (_, out) = answer_of(approve(ann(), state(), Path(id)).await).await;
+        assert_eq!(out["error"]["code"], json!("BATCH_NOT_WAITING"));
+    }
+
+    #[tokio::test]
     async fn a_batch_is_made_listed_downloaded_and_cancelled() {
         let Some(world) = World::new() else {
             return;
@@ -1265,6 +1546,7 @@ mod tests {
         assert_eq!(listed.len(), 1);
         assert_eq!(out["pagination"]["totalCount"], json!(1));
         assert_eq!(field(&listed[0], "status"), "exported");
+        assert_eq!(listed[0]["bills"].as_array().unwrap().len(), 2);
         assert_eq!(listed[0]["paidBillCount"], json!(0));
         let (_, out) = answer_of(detail(world.caller(&co.entity), Path(id.clone())).await).await;
         assert_eq!(out["data"]["bills"].as_array().unwrap().len(), 2);

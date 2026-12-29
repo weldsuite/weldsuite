@@ -24,7 +24,7 @@ import {
   useThinkAboutLine,
   useUndoAnswer,
 } from '@/hooks/queries/use-weldbooks-assistant-queries';
-import { isQuestionsAvailable } from '@/hooks/queries/use-weldbooks-questions-queries';
+import { isQuestionsAvailable, useInfiniteQuestions } from '@/hooks/queries/use-weldbooks-questions-queries';
 import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import type { AnswerInput, AssistantQuestion } from '@/lib/api/domains/weldbooks-assistant';
 import { getLocale } from '@/lib/i18n';
@@ -50,6 +50,18 @@ function useMemberNames(ids: readonly string[]): string | null {
     const names = ids.flatMap((id) => rows.find((row) => row.userId === id)?.name ?? []);
     return names.length > 0 ? new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(names) : null;
   }, [data, ids]);
+}
+
+/** The question a colleague was asked about this payment, and what came back; null when nobody was asked. */
+function useAsked(lineId: string): { name: string; reply: string | null } | null {
+  const { data } = useInfiniteQuestions({ recordType: 'bank_transaction', recordId: lineId });
+  // The newest question; one that was closed has nothing to add.
+  const asked = data?.items.find((item) => item.recordId === lineId && item.status !== 'resolved');
+  if (!asked) return null;
+  const reply = asked.lastReply?.text.trim() || null;
+  const names = asked.askedTo.flatMap((person) => person.name ?? []);
+  const name = (reply && asked.lastReply?.by.name) || new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(names);
+  return name ? { name, reply } : null;
 }
 
 function CurrentQuestion({
@@ -78,6 +90,7 @@ function CurrentQuestion({
   // Only a payment nobody knows needs a guess; the rest the books answer themselves.
   const idea = useAssistantIdea(question.id, { enabled: canAnswer && question.kind === 'new' });
   const waitedFor = useMemberNames(question.waited ? question.askedTo : NO_IDS);
+  const asked = useAsked(question.id);
   const { line } = question;
 
   return (
@@ -95,6 +108,7 @@ function CurrentQuestion({
         error={error}
         canRemember={canRemember}
         waitedFor={waitedFor}
+        asked={asked}
         onAnswer={(input, name) => onAnswer(question, canRemember ? input : { ...input, remember: false }, name)}
         onAskSomeone={isQuestionsAvailable() ? () => setAsking(true) : undefined}
       />

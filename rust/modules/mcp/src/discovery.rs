@@ -278,6 +278,12 @@ const SYNONYMS: &[&[&str]] = &[
     &["post", "social", "tweet"],
     &["analytic", "metric", "report", "stat", "panel"],
     &["presentation", "slide", "deck"],
+    &["bookkeeping", "accounting", "books", "ledger", "finance"],
+    &["profit", "revenue", "earn", "sales", "income", "made"],
+    &["cost", "expense", "spend", "spent"],
+    &["unpaid", "owe", "overdue", "outstanding", "late"],
+    &["bill", "purchase", "supplier"],
+    &["vat", "tax", "btw"],
     &[
         "find", "search", "list", "lookup", "look", "query", "show", "get", "fetch", "read",
     ],
@@ -309,6 +315,9 @@ fn app_words(scope: &str) -> &'static str {
         "domains" | "dns" => "host weldhost",
         "presentations" => "weldslides",
         "messages" => "weldchat chat",
+        "banking" | "invoices" | "bills" | "reports" | "accounts" | "entities" => {
+            "books weldbooks accounting bookkeeping"
+        }
         "panel" => "weldpanel product analytics",
         "analytics" => "weldinsights insights kpi dashboard numbers crm mail stash forms sign",
         "merge_security" => "merge weldmerge security code",

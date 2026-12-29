@@ -10,10 +10,12 @@ import {
   type AnswerInput,
   type AssistantSettingsPatch,
   type DoneDirection,
+  type InvoiceSentence,
 } from '@/lib/api/domains/weldbooks-assistant';
 import { processingApi } from '@/lib/api/domains/weldbooks-processing';
 import { isFeatureAvailable } from '@/lib/edition';
 import { accountingKeys } from './use-accounting-queries';
+import { timeBillingKeys } from './use-weldbooks-time-billing-queries';
 import { invalidateAfterProcessing } from './use-weldbooks-processing-queries';
 
 /** Whether this deployment has the WeldBooks assistant (the Rust backend only). */
@@ -32,7 +34,11 @@ export const assistantKeys = {
   questions: (mine: boolean) => [...accountingKeys.bankTransactions.all, 'assistant-questions', mine] as const,
   idea: (lineId: string) => [...accountingKeys.all, 'assistant-idea', lineId] as const,
   done: (direction: DoneDirection) => [...accountingKeys.bankTransactions.all, 'assistant-done', direction] as const,
+  question: (lineId: string) => [...accountingKeys.bankTransactions.all, 'assistant-question', lineId] as const,
+  toReview: () => [...accountingKeys.bankTransactions.all, 'assistant-review'] as const,
   settings: () => [...accountingKeys.settings(), 'assistant'] as const,
+  // Under the reports: what books, pays or invoices refreshes those.
+  forecast: (days: number) => [...accountingKeys.all, 'reports', 'forecast', days] as const,
 };
 
 /** The open questions: the caller's own, or everyone's. */
@@ -43,6 +49,26 @@ export function useAssistantQuestions(mine: boolean, options: { enabled?: boolea
     enabled: (options.enabled ?? true) && isBooksAssistantAvailable(),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The question about one bank line, or null once it is booked. */
+export function useAssistantQuestion(lineId: string | null) {
+  return useQuery({
+    queryKey: assistantKeys.question(lineId ?? ''),
+    queryFn: async () => (await assistantApi.question(lineId!)).data.questions[0] ?? null,
+    enabled: !!lineId && isBooksAssistantAvailable(),
+    staleTime: 30_000,
+  });
+}
+
+/** What colleagues answered, for the accountant to agree with. */
+export function useAnswersToReview(options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: assistantKeys.toReview(),
+    queryFn: async () => (await assistantApi.toReview()).data,
+    enabled: (options.enabled ?? true) && isBooksAssistantAvailable(),
+    staleTime: 30_000,
   });
 }
 
@@ -126,6 +152,37 @@ export function useUpdateAssistantSettings() {
       qc.setQueryData(assistantKeys.settings(), res.data);
       // Who a question is for may have changed.
       void qc.invalidateQueries({ queryKey: [...accountingKeys.bankTransactions.all, 'assistant-questions'] });
+    },
+  });
+}
+
+/** The bank balance of the coming days: what the books know is going to happen to it. */
+export function useForecast(days: number, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: assistantKeys.forecast(days),
+    queryFn: async () => (await assistantApi.forecast(days)).data,
+    enabled: (options.enabled ?? true) && isBooksAssistantAvailable(),
+    staleTime: 60_000,
+  });
+}
+
+/** What the person wants to try, as a change to draw. Nothing in the books changes. */
+export function useWhatIf() {
+  return useMutation({
+    mutationFn: (text: string) => assistantApi.whatIf(text).then((res) => res.data),
+  });
+}
+
+/** An invoice from one sentence, or a draft changed by one. Nothing is sent. */
+export function useInvoiceFromSentence() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: InvoiceSentence) => assistantApi.invoiceFromSentence(input).then((res) => res.data),
+    onSuccess: (idea) => {
+      if (!('invoiceId' in idea)) return;
+      void qc.invalidateQueries({ queryKey: accountingKeys.invoices.all });
+      // The hours on it are not up for invoicing any more.
+      void qc.invalidateQueries({ queryKey: timeBillingKeys.all });
     },
   });
 }

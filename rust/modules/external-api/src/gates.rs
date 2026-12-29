@@ -19,6 +19,8 @@ use crate::session::{ApiSession, unauthorized};
 fn aliased_module(object: &str) -> Option<&'static str> {
     match object {
         "agent-bridge" => Some("agent"),
+        // The assistants' bookkeeping (`books_tools` in the server).
+        "books" => Some("books"),
         "knowledge-pages" | "knowledge-spaces" => Some("know"),
         // WeldDesk's BI connector: the OData feed of helpdesk tables.
         "odata" => Some("desk"),

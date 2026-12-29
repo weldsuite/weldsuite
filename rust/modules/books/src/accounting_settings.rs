@@ -743,10 +743,14 @@ async fn update_reminders(
 
 // ── GET|PUT|PATCH /assistant ────────────────────────────────────────────────
 
-fn assistant_answer(entity_id: &str, settings: Option<&Value>) -> Response {
+fn assistant_json(entity_id: &str, settings: Option<&Value>) -> Value {
     let mut answer = weldsuite_books_domain::assistant::AssistantSettings::of(settings).to_json();
     answer["entityId"] = json!(entity_id);
-    ok(answer)
+    answer
+}
+
+fn assistant_answer(entity_id: &str, settings: Option<&Value>) -> Response {
+    ok(assistant_json(entity_id, settings))
 }
 
 async fn read_assistant(caller: Caller) -> Response {
@@ -756,7 +760,17 @@ async fn read_assistant(caller: Caller) -> Response {
                 return Err(Refusal::bad_request("No accounting entity resolved"));
             };
             let (settings, _) = entity_settings_row(&caller, &entity_id).await?;
-            Ok(assistant_answer(&entity_id, settings.as_ref()))
+            let mut answer = assistant_json(&entity_id, settings.as_ref());
+            // Who would say the second yes to a payment of the caller's.
+            answer["secondPeople"] = json!(
+                weldsuite_books_domain::second_person::asked(
+                    &caller.db,
+                    &entity_id,
+                    &caller.user_id
+                )
+                .await?
+            );
+            Ok(ok(answer))
         }
         .await,
         "Failed to fetch the assistant's settings",
@@ -789,7 +803,7 @@ async fn check_people(caller: &Caller, people: &[&str]) -> Result<(), Refusal> {
     }
 }
 
-/// `{ tasks?, people?, fallbackDays?, twoPeopleFrom? }`: what is not named
+/// `{ tasks?, people?, fallbackDays?, twoPeopleFrom?, keepAtLeast? }`: what is not named
 /// stays.
 async fn update_assistant(
     caller: Caller,

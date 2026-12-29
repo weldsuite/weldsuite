@@ -9,7 +9,8 @@
 //!              "transfers": "auto", "taxPayments": "auto" },
 //!   "people": { "sales": ["user_1"], "purchases": [], "bank": [] },
 //!   "fallbackDays": 2,
-//!   "twoPeopleFrom": 1000 }
+//!   "twoPeopleFrom": 1000,
+//!   "keepAtLeast": 5000 }
 //! ```
 //!
 //! - **Tasks**: `auto` is booked when a bank line arrives, `ask` is only
@@ -21,8 +22,11 @@
 //!   everyone who may process the bank.
 //! - **Fallback**: a question open for longer than `fallbackDays` is for the
 //!   people who manage the books too.
-//! - **Two people**: a payment batch of `twoPeopleFrom` or more (in the base
-//!   currency) needs a second person's yes. `null` never does.
+//! - **Two people**: a payment batch that gives one supplier `twoPeopleFrom`
+//!   or more (in the base currency) needs a second person's yes. `null` never
+//!   does.
+//! - **Keep**: the bank balance the company likes to keep; the forecast warns
+//!   below it. `null` is nothing in particular.
 
 use serde_json::{Map, Value, json};
 
@@ -107,6 +111,8 @@ pub struct AssistantSettings {
     pub fallback_days: i64,
     /// A payment batch from this amount needs a second person.
     pub two_people_from: Option<f64>,
+    /// The bank balance the company likes to keep.
+    pub keep_at_least: Option<f64>,
 }
 
 impl Default for AssistantSettings {
@@ -118,6 +124,7 @@ impl Default for AssistantSettings {
             bank: Vec::new(),
             fallback_days: DEFAULT_FALLBACK_DAYS,
             two_people_from: None,
+            keep_at_least: None,
         }
     }
 }
@@ -131,6 +138,18 @@ fn ids(value: &Value) -> Option<Vec<String>> {
         }
     }
     Some(out)
+}
+
+/// `null` is `Some(None)`; what is no amount is `None`.
+#[allow(clippy::option_option)] // unusable, none, an amount
+fn amount_or_null(value: &Value) -> Option<Option<f64>> {
+    if value.is_null() {
+        return Some(None);
+    }
+    value
+        .as_f64()
+        .filter(|amount| amount.is_finite() && *amount >= 0.0)
+        .map(Some)
 }
 
 impl AssistantSettings {
@@ -177,7 +196,7 @@ impl AssistantSettings {
         if named.is_empty() { &self.bank } else { named }
     }
 
-    /// Whether a payment batch of `total` needs a second person.
+    /// Whether paying one supplier `total` in one batch needs a second person.
     pub fn needs_two_people(&self, total: f64) -> bool {
         self.two_people_from.is_some_and(|from| total >= from)
     }
@@ -229,15 +248,12 @@ impl AssistantSettings {
                 .ok_or_else(|| format!("fallbackDays must be 0 to {MAX_FALLBACK_DAYS}"))?;
         }
         if let Some(from) = patch.get("twoPeopleFrom") {
-            self.two_people_from = match from {
-                Value::Null => None,
-                value => Some(
-                    value
-                        .as_f64()
-                        .filter(|from| from.is_finite() && *from >= 0.0)
-                        .ok_or_else(|| "twoPeopleFrom must be an amount or null".to_owned())?,
-                ),
-            };
+            self.two_people_from = amount_or_null(from)
+                .ok_or_else(|| "twoPeopleFrom must be an amount or null".to_owned())?;
+        }
+        if let Some(keep) = patch.get("keepAtLeast") {
+            self.keep_at_least = amount_or_null(keep)
+                .ok_or_else(|| "keepAtLeast must be an amount or null".to_owned())?;
         }
         Ok(self)
     }
@@ -259,6 +275,7 @@ impl AssistantSettings {
             "people": people,
             "fallbackDays": self.fallback_days,
             "twoPeopleFrom": self.two_people_from.map(crate::js::number_value),
+            "keepAtLeast": self.keep_at_least.map(crate::js::number_value),
         })
     }
 
@@ -305,6 +322,7 @@ mod tests {
                 "tasks": { "applyRules": "ask" },
                 "people": { "sales": ["user_a", " user_a ", "user_b"] },
                 "twoPeopleFrom": 1000,
+                "keepAtLeast": 5000,
             })))
             .and_then(|s| s.changed(&patch(&json!({ "fallbackDays": 5 }))))
             .unwrap_or_default();
@@ -313,6 +331,7 @@ mod tests {
         assert_eq!(changed.people(Area::Sales), ["user_a", "user_b"]);
         assert!(changed.needs_two_people(1000.0));
         assert!(!changed.needs_two_people(999.99));
+        assert_eq!(changed.to_json()["keepAtLeast"], 5000);
         let stored = changed.stored_in(Some(&json!({ "kor": { "enabled": true } })));
         assert_eq!(stored["kor"]["enabled"], true);
         assert_eq!(AssistantSettings::of(Some(&stored)), changed);

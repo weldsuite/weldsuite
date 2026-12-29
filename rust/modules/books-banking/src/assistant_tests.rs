@@ -353,3 +353,88 @@ async fn words_become_an_answer_to_confirm_and_nothing_is_booked() {
     let off = think_about(&caller, &world.state, &id, None).await;
     assert_eq!(answer(off).await.0, 503);
 }
+
+#[tokio::test]
+async fn what_somebody_else_answered_waits_for_the_accountants_eye() {
+    let Some(world) = World::new() else {
+        return;
+    };
+    let (entity, bank, _) = company(&world.db, "NL91ABNA0417164300").await;
+    let office = account(&world.db, &entity, "4300", "Office", "expense", "debit").await;
+    let shop = (Some("Elektro Smit"), None);
+    let id = line(&world.db, &entity, &bank, "-389.00", "Monitor", shop).await;
+    let caller = world.caller(&entity);
+    let booked = book_answer(&caller, &world.state, &id, &category(&office, &[], false)).await;
+    assert_eq!(answer(booked).await.0, 200);
+
+    let seen = |caller: Caller| async move {
+        let (status, body) = answer(done_lines(&caller.with_query("by=person")).await).await;
+        assert_eq!(status, 200, "{body}");
+        data(&body).clone()
+    };
+    // Not for the one who answered.
+    assert_eq!(seen(world.caller(&entity)).await["total"], 0);
+    let answered_by = caller.user_id.clone();
+    let accountant = || {
+        let mut caller = world.caller(&entity);
+        caller.user_id = "user_accountant".to_owned();
+        caller
+    };
+    let waiting = seen(accountant()).await;
+    assert_eq!(waiting["items"][0]["id"], json!(id));
+    assert_eq!(waiting["items"][0]["bookedBy"], json!(answered_by));
+    sqlx::query("update journal_entries set reviewed_at = now() where id = $1")
+        .bind(waiting["items"][0]["journalEntryId"].as_str())
+        .execute(&world.db)
+        .await
+        .unwrap();
+    assert_eq!(seen(accountant()).await["total"], 0);
+}
+
+#[tokio::test]
+async fn a_question_for_someone_with_a_day_off_does_not_wait() {
+    let Some(world) = World::new() else {
+        return;
+    };
+    let (entity, bank, _) = company(&world.db, "NL91ABNA0417164300").await;
+    let user = format!("user_{entity}");
+    let settings = AssistantSettings::default()
+        .changed(json!({ "people": { "bank": [user] } }).as_object().unwrap())
+        .unwrap();
+    differences::store(&world.db, &entity, &settings.stored_in(None))
+        .await
+        .unwrap();
+    let id = line(
+        &world.db,
+        &entity,
+        &bank,
+        "-20.00",
+        "Pens",
+        (Some("Shop"), None),
+    )
+    .await;
+    let keeper = || with(world.caller(&entity), &["accounts:update"]);
+    assert_eq!(question(&asked(&keeper()).await, &id)["waited"], false);
+
+    let employee = format!("emp_{entity}");
+    sqlx::query("insert into hr_employees (id, user_id, first_name, last_name, email, status) values ($1, $2, 'Tom', 'Visser', 'tom@example.test', 'active')")
+        .bind(&employee)
+        .bind(&user)
+        .execute(&world.db)
+        .await
+        .unwrap();
+    sqlx::query(
+        "insert into hr_leave_requests (id, employee_id, leave_type_id, start_date, end_date, days, status) \
+         values ($1, $2, 'lt', current_date - 1, current_date + 1, 3, 'approved')",
+    )
+    .bind(format!("lr_{entity}"))
+    .bind(&employee)
+    .execute(&world.db)
+    .await
+    .unwrap();
+    let away = asked(&keeper()).await;
+    assert_eq!(question(&away, &id)["waited"], true);
+    assert_eq!(question(&away, &id)["mine"], true);
+    let one = asked(&keeper().with_query(&format!("lineId={id}"))).await;
+    assert_eq!(one["questions"].as_array().unwrap().len(), 1);
+}

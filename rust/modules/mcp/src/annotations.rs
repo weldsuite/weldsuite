@@ -112,6 +112,7 @@ mod tests {
             "add_conversation_message"
             | "launch_reach_campaign"
             | "resume_reach_campaign"
+            | "send_invoice"
             | "add_prospects_to_reach_campaign"
             | "bound_subscribe_contact" => {
                 json!({ "destructiveHint": true, "openWorldHint": true })
@@ -123,7 +124,8 @@ mod tests {
             | "create_reach_prospect"
             | "import_reach_prospects"
             | "add_reach_suppressions"
-            | "bound_unsubscribe_contact" => json!({ "destructiveHint": true }),
+            | "bound_unsubscribe_contact"
+            | "undo_bank_booking" => json!({ "destructiveHint": true }),
             "remove_reach_prospect_list_members" => {
                 json!({ "destructiveHint": true, "idempotentHint": true })
             }

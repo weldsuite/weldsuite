@@ -50,6 +50,10 @@ export const navigation = {
   profile: 'Perfil',
   logout: 'Cerrar sesión',
   breadcrumbs: {
+    booksLookAhead: 'Mirar adelante',
+    booksSentence: 'Con una frase',
+    booksPayWeek: 'Facturas por pagar',
+    booksVatSteps: 'Paso a paso',
     absenteeism: 'Absentismo',
     adAccounts: 'Cuentas publicitarias',
     analytics: 'Analítica',

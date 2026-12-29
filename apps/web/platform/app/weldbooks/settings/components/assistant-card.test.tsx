@@ -20,6 +20,14 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useReconciliationRules: () => ({ data: { data: env.rules } }),
   useDeleteReconciliationRule: () => ({ mutate: env.forget, isPending: false }),
 }));
+vi.mock('@/hooks/queries/use-weldbooks-receipts-queries', () => ({ isSepaBatchesAvailable: () => true }));
+vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
+  useWeldbooksFormat: () => ({
+    formatMoney: (amount: number | string) => `€${Number(amount).toLocaleString('en')}`,
+    formatDate: (date: string) => date,
+    today: () => '2027-01-11',
+  }),
+}));
 vi.mock('@/hooks/queries/use-weldbooks-assistant-queries', () => ({
   useAssistantSettings: () => ({
     data: {
@@ -28,6 +36,7 @@ vi.mock('@/hooks/queries/use-weldbooks-assistant-queries', () => ({
       people: { sales: [], purchases: ['user_mila'], bank: [] },
       fallbackDays: 2,
       twoPeopleFrom: null,
+      keepAtLeast: null,
     },
     isError: false,
   }),
@@ -57,6 +66,18 @@ describe('What I may do', () => {
     renderWithProviders(<AssistantCard vatPayments={false} />);
     expect(screen.queryByText('Book your VAT payments')).not.toBeInTheDocument();
     expect(screen.getAllByText('Always asks you')).toHaveLength(2);
+  });
+
+  it('sets the amount from which a second person says yes', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AssistantCard vatPayments />);
+    expect(screen.getByRole('combobox', { name: 'Keep in the bank' })).toHaveTextContent('No minimum');
+    // The keyboard: jsdom has no pointer capture, which the select's trigger needs.
+    screen.getByRole('combobox', { name: 'Ask a second person from' }).focus();
+    await user.keyboard('{Enter}');
+    screen.getByRole('option', { name: /1,000/ }).focus();
+    await user.keyboard('{Enter}');
+    expect(env.save.mock.lastCall?.[0]).toEqual({ twoPeopleFrom: 1000 });
   });
 
   it('forgets what it was taught', async () => {

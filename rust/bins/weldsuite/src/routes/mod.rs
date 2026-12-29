@@ -8,6 +8,7 @@
 mod access_requests;
 mod agent_modules;
 pub(crate) mod books;
+mod books_tools;
 mod feature_flags;
 pub(crate) mod host;
 pub(crate) mod integrations;
@@ -3683,11 +3684,14 @@ fn with_slides(api: Router, state: &AppState) -> Router {
 /// (`weldsuite_mcp::call`), so the flags layer can read them. WeldAgent's side
 /// panel reads through them too ([`agent_modules`]).
 fn mcp_v1(state: &AppState) -> Router {
-    with_slides(
+    let mut v1 = with_slides(
         weldsuite_external_api::router::<()>(external_api_state(state), &mounts),
         state,
-    )
-    .layer(axum::middleware::from_fn_with_state(
+    );
+    if mounts("books") {
+        v1 = v1.merge(books_tools::routes(state));
+    }
+    v1.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.flags),
         weldsuite_pipeline::feature_flags,
     ))

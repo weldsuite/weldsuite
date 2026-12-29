@@ -33,6 +33,8 @@ export interface Question {
   createdAt: string;
   lastReplyAt: string | null;
   replyCount: number;
+  /** What was said last in its thread. */
+  lastReply?: { by: QuestionPerson; text: string } | null;
   entityId: string | null;
   channelId: string;
   /** The platform URL of the record (`/weldbooks/…?stack=…`, or the documents page). */
@@ -49,6 +51,8 @@ export interface QuestionListParams {
   /** `me`: asked to the caller; `any`: every question the caller may see. */
   askedTo?: 'me' | 'any';
   recordType?: BooksRecordChatType;
+  /** The questions on one record; goes with `recordType`. */
+  recordId?: string;
   cursor?: string | null;
   limit?: number;
 }
