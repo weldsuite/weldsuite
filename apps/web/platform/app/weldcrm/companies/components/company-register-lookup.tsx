@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Building2, ReceiptText } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { isApiError } from '@weldsuite/api-client';
-import { Autocomplete, type AutocompleteOption } from '@weldsuite/ui/components/autocomplete';
+import type { AutocompleteOption } from '@weldsuite/ui/components/autocomplete';
+import { SuggestInput, type SuggestInputProps } from '@weldsuite/ui/components/suggest-input';
 import {
   looksLikeVatNumber,
   type CompanyLookupAddress,
@@ -80,25 +80,33 @@ export function fillFromVat(check: VatCheck): CompanyRegisterFill {
   };
 }
 
-interface Props {
+type Hit = { kind: 'kvk'; match: KvkMatch; details: boolean } | { kind: 'vat'; check: VatCheck };
+
+interface Props extends Omit<SuggestInputProps, 'onSearch' | 'onPick' | 'suggestionsLabel' | 'loading'> {
+  /**
+   * A register's answer to a pick. A KvK pick may give two: what the search
+   * already said, and then the company's details.
+   */
   onFill: (fill: CompanyRegisterFill) => void;
 }
 
 /**
- * Search-as-you-type over the public registers, above the "new company"
- * fields: a company name or KvK number searches the Dutch register (when the
- * install has a KvK key), an EU VAT number is checked against VIES. Picking a
- * hit fills in the form; nothing is saved until the form is.
+ * The name field of a new company, with suggestions from the public registers:
+ * a company name or KvK number searches the Dutch register (when the install
+ * has a KvK key), an EU VAT number is checked against VIES. Picking a
+ * suggestion fills in the form; nothing is saved until the form is, and any
+ * other name can simply be typed.
  */
-export function CompanyRegisterLookup({ onFill }: Readonly<Props>) {
+export function CompanyNameInput({ onFill, onChange, ...props }: Readonly<Props>) {
   const t = useTranslations();
   const kvkAvailable = useKvkAvailable();
   const { searchKvk, kvkDetails, checkVat } = useCompanyLookup();
-  const [value, setValue] = useState('');
-  const [selected, setSelected] = useState<AutocompleteOption | undefined>();
   const [isFetching, setIsFetching] = useState(false);
-  // What each listed option stands for, so a pick needs no second search.
-  const hits = useRef(new Map<string, { kind: 'kvk'; match: KvkMatch; details: boolean } | { kind: 'vat'; check: VatCheck }>());
+  // What each suggestion stands for, so a pick needs no second search.
+  const hits = useRef(new Map<string, Hit>());
+  // Counts the picks and edits, so details that arrive after one are dropped.
+  const latest = useRef(0);
+  const warned = useRef(false);
 
   const fail = useCallback(
     (error: unknown) => {
@@ -117,9 +125,7 @@ export function CompanyRegisterLookup({ onFill }: Readonly<Props>) {
   );
 
   const onSearch = useCallback(
-    async (query: string): Promise<AutocompleteOption[]> => {
-      const q = query.trim();
-      hits.current.clear();
+    async (q: string): Promise<AutocompleteOption[]> => {
       try {
         if (looksLikeVatNumber(q)) {
           const check = await checkVat(q);
@@ -133,7 +139,6 @@ export function CompanyRegisterLookup({ onFill }: Readonly<Props>) {
               value: optionValue,
               label: check.name ?? check.vatNumber,
               description: check.name ? `${check.vatNumber} · ${description}` : description,
-              icon: <ReceiptText className="size-4" aria-hidden />,
               disabled: check.available && !check.valid,
             },
           ];
@@ -150,74 +155,63 @@ export function CompanyRegisterLookup({ onFill }: Readonly<Props>) {
             description: [t('crm.quickAddCompany.lookupKvkNumber', { number: match.kvkNumber }), kindLabel(match.kind), place]
               .filter(Boolean)
               .join(' · '),
-            icon: <Building2 className="size-4" aria-hidden />,
           };
         });
       } catch (error) {
-        fail(error);
+        // Say once why there are no suggestions, not at every letter of a name.
+        if (!warned.current) fail(error);
+        warned.current = true;
         return [];
       }
     },
     [checkVat, fail, kindLabel, kvkAvailable, searchKvk, t],
   );
 
-  const onPick = useCallback(
-    async (picked: string) => {
-      const hit = hits.current.get(picked);
-      if (!hit) {
-        setValue('');
-        setSelected(undefined);
-        return;
-      }
-      const label = hit.kind === 'kvk' ? hit.match.name : (hit.check.name ?? hit.check.vatNumber);
-      setValue(picked);
-      setSelected({ value: picked, label });
-      if (hit.kind === 'vat') {
-        onFill(fillFromVat(hit.check));
-        return;
-      }
-      // The paid details are off: the hit is all there is.
-      if (!hit.details) {
-        onFill(fillFromKvkMatch(hit.match));
-        return;
-      }
-      setIsFetching(true);
-      try {
-        // A branch office has its own profile; a main branch or legal entity is
-        // read from the company's Basisprofiel, which has the legal form too.
-        const branch = hit.match.kind === 'nevenvestiging' ? hit.match.branchNumber : null;
-        onFill(fillFromKvk(await kvkDetails(hit.match.kvkNumber, branch)));
-      } catch (error) {
-        fail(error);
-      } finally {
-        setIsFetching(false);
-      }
-    },
-    [fail, kvkDetails, onFill],
-  );
+  const onPick = async ({ value }: AutocompleteOption) => {
+    const hit = hits.current.get(value);
+    if (!hit) return;
+    latest.current += 1;
+    const current = latest.current;
+    setIsFetching(false);
+    if (hit.kind === 'vat') {
+      onFill(fillFromVat(hit.check));
+      return;
+    }
+    // The name goes in at once. When the paid details are off, the hit is all
+    // there is.
+    onFill(fillFromKvkMatch(hit.match));
+    if (!hit.details) return;
+    setIsFetching(true);
+    try {
+      // A branch office has its own profile; a main branch or legal entity is
+      // read from the company's Basisprofiel, which has the legal form too.
+      const branch = hit.match.kind === 'nevenvestiging' ? hit.match.branchNumber : null;
+      const details = await kvkDetails(hit.match.kvkNumber, branch);
+      if (latest.current === current) onFill(fillFromKvk(details));
+    } catch (error) {
+      if (latest.current === current) fail(error);
+    } finally {
+      if (latest.current === current) setIsFetching(false);
+    }
+  };
 
   return (
-    <div className="space-y-1.5">
-      <Autocomplete
-        value={value}
-        onValueChange={(next) => void onPick(next)}
-        selectedOption={selected}
-        onSearch={onSearch}
-        loading={isFetching}
-        placeholder={
-          kvkAvailable ? t('crm.quickAddCompany.lookupPlaceholderKvk') : t('crm.quickAddCompany.lookupPlaceholderVat')
-        }
-        searchPlaceholder={
-          kvkAvailable
-            ? t('crm.quickAddCompany.lookupSearchPlaceholderKvk')
-            : t('crm.quickAddCompany.lookupSearchPlaceholderVat')
-        }
-        emptyText={t('crm.quickAddCompany.lookupNoResults')}
-        searchingText={t('crm.quickAddCompany.lookupSearching')}
-        loadingText={t('crm.quickAddCompany.lookupFetching')}
-        aria-label={t('crm.quickAddCompany.lookupLabel')}
-        className="w-full"
-      />
-    </div>
+    <SuggestInput
+      autoCorrect="off"
+      spellCheck={false}
+      {...props}
+      placeholder={
+        kvkAvailable ? t('crm.quickAddCompany.lookupPlaceholderKvk') : t('crm.quickAddCompany.lookupPlaceholderVat')
+      }
+      suggestionsLabel={t('crm.quickAddCompany.lookupLabel')}
+      loading={isFetching}
+      onSearch={onSearch}
+      onPick={(option) => void onPick(option)}
+      onChange={(event) => {
+        latest.current += 1;
+        setIsFetching(false);
+        onChange?.(event);
+      }}
+    />
   );
 }

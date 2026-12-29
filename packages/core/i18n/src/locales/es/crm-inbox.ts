@@ -96,7 +96,9 @@ export const crmInbox = {
     filtered: 'Nada coincide con estos filtros',
   },
   loadFailed: 'No se pudo cargar la bandeja de entrada.',
-  loadMore: 'Cargar más',
+  loadingMore: 'Cargando más…',
+  selectSignal: 'Selecciona una señal',
+  subject: 'Asunto',
   drafts: {
     greeting: 'Hola, {firstName}:',
     greetingWithoutName: 'Hola:',

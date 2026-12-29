@@ -99,7 +99,9 @@ export const crmInbox = {
     filtered: 'Nothing matches these filters',
   },
   loadFailed: 'The Inbox could not be loaded.',
-  loadMore: 'Load more',
+  loadingMore: 'Loading more…',
+  selectSignal: 'Select a signal',
+  subject: 'Subject',
   /** The email a signal opens in the composer; the member edits and sends it. */
   drafts: {
     greeting: 'Hi {firstName},',

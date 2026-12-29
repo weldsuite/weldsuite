@@ -94,8 +94,11 @@ export function signalSourceLabel(signal: CrmSignal, copy: SignalCopy): string {
   return copy.rules.openSource[isRuleRecord(type) ? type : 'company'];
 }
 
-/** The screen of the record behind the signal; for usage, the customer. */
-export function signalSourcePath(signal: CrmSignal): string {
+/**
+ * The screen of the record behind the signal; for usage, the customer. A deal opens in a panel over
+ * the Inbox: `inbox` is the Inbox's own address, so the view and the open signal stay.
+ */
+export function signalSourcePath(signal: CrmSignal, inbox = '/weldcrm/inbox'): string {
   const { type, id, details } = signal.source;
   switch (type) {
     case 'invoice':
@@ -113,7 +116,7 @@ export function signalSourcePath(signal: CrmSignal): string {
       return personPath(id);
     case 'opportunity':
       // Deals have no list that opens one by its address: the panel opens over the Inbox.
-      return `/weldcrm/inbox?stack=opportunity:${id}:panel`;
+      return `${inbox}${inbox.includes('?') ? '&' : '?'}stack=opportunity:${id}:panel`;
     case 'quote':
       return `/weldbooks/quotes?stack=quote:${id}:panel`;
     case 'reach_message':

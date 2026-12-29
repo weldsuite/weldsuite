@@ -1,14 +1,17 @@
-/** The end of the conversation list: asks for the next page once it scrolls into view. */
-
 import { useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from '@weldsuite/i18n/client';
 
+/** The end of a `ConversationList` (its `footer`): asks for the next page once it scrolls into view. */
 export function LoadMoreSentinel({
+  label,
   isLoadingMore,
   onLoadMore,
-}: Readonly<{ isLoadingMore: boolean; onLoadMore: () => void }>) {
-  const t = useTranslations();
+}: Readonly<{
+  /** What it says while the next page loads. */
+  label: string;
+  isLoadingMore: boolean;
+  onLoadMore: () => void;
+}>) {
   const sentinel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,7 +29,7 @@ export function LoadMoreSentinel({
       {isLoadingMore && (
         <>
           <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-          {t('reachEngage.inbox.loadingMore')}
+          {label}
         </>
       )}
     </div>

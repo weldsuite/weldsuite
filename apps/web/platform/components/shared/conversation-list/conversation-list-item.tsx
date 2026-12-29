@@ -200,6 +200,7 @@ export function ConversationListItem({
   onLabelDrop,
   compact,
   hideUnreadCount = false,
+  hideUnreadDot = false,
   avatarInitials,
   subjectLines = 1,
   action,
@@ -222,7 +223,7 @@ export function ConversationListItem({
       <div className={cn('px-3 md:px-4', compact ? 'py-2' : 'py-3')}>
         <div className="flex items-start gap-2.5">
           {/* Avatar */}
-          <ItemAvatar item={item} showUnreadDot={hasUnread && !isSelected} maxInitials={avatarInitials} />
+          <ItemAvatar item={item} showUnreadDot={hasUnread && !isSelected && !hideUnreadDot} maxInitials={avatarInitials} />
 
           {/* Content */}
           <div className="flex-1 min-w-0">

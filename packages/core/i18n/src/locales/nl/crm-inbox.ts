@@ -96,7 +96,9 @@ export const crmInbox = {
     filtered: 'Niets past bij deze filters',
   },
   loadFailed: 'De Inbox kon niet worden geladen.',
-  loadMore: 'Meer laden',
+  loadingMore: 'Meer laden…',
+  selectSignal: 'Selecteer een signaal',
+  subject: 'Onderwerp',
   drafts: {
     greeting: 'Beste {firstName},',
     greetingWithoutName: 'Goedendag,',
