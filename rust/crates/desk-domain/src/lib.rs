@@ -68,6 +68,7 @@
 //! SeaORM entities of `weldsuite-schema` (ADR DATA-019); the few statements
 //! that stay SQL say why on their function.
 
+pub mod agent_load;
 pub mod articles;
 pub mod assignment;
 pub mod assignment_router;

@@ -676,7 +676,7 @@ async fn contacts(
     name: Option<&str>,
 ) -> Result<(SenderHistory, Vec<String>), DbErr> {
     use sea_orm::ExprTrait as _;
-    let mut wanted = Condition::any().add(people::Column::Email.eq(address));
+    let mut wanted = Condition::any().add(weldsuite_db::email_is(people::Column::Email, address));
     let name = name
         .map(|n| js_trim(n).to_lowercase())
         .filter(|n| !n.is_empty());

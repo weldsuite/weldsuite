@@ -298,7 +298,7 @@ async fn resolve_contact(
     let found: Result<Option<String>, DbErr> = people::Entity::find()
         .select_only()
         .column(people::Column::Id)
-        .filter(people::Column::Email.eq(email))
+        .filter(weldsuite_db::email_is(people::Column::Email, email))
         .filter(people::Column::DeletedAt.is_null())
         .limit(1)
         .into_tuple()
@@ -784,6 +784,28 @@ async fn reply(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    #[allow(
+        clippy::disallowed_methods,
+        clippy::unwrap_used,
+        reason = "a fixture row"
+    )]
+    async fn a_ticket_finds_its_contact_whatever_the_capitals() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 1).unwrap();
+        let id = generate_id("person");
+        sqlx::query("insert into people (id, display_name, email) values ($1, 'Jan', $2)")
+            .bind(&id)
+            .bind(format!("Jan.{id}@Acme.example"))
+            .execute(&db)
+            .await
+            .unwrap();
+        let email = format!("jan.{id}@acme.example").to_lowercase();
+        assert_eq!(resolve_contact(&db, None, Some(&email)).await, Some(id));
+    }
 
     #[test]
     fn an_update_names_what_it_changed() {
