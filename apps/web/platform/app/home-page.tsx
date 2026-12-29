@@ -12,6 +12,8 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { AppIcon } from '@/components/app-icon';
+import { ReadyList } from '@/components/home/ready-list';
+import { isReadyOffered, useReadyItems } from '@/components/home/use-ready-items';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { HOME_WIDGETS, emptySlots, isWidgetEnabled, widgetAppIcon, type NullableSlot } from '@/lib/home-widgets/registry';
 import type { HomeWidgetSlot, WidgetId, WidgetModule } from '@/lib/home-widgets/types';
@@ -173,6 +175,9 @@ export default function HomePage() {
   // Edition flags (4.F3): the agent composer needs the agent module and its AI.
   const agentOffered = isModuleOffered('agent') && isFeatureAvailable('assistant-ai');
 
+  const { data: prefs } = useUserPreferences();
+  const ready = useReadyItems(isReadyOffered() && !!prefs && prefs.uiPreferences?.homeReady !== false);
+
   // Load the chat page's chunk up front so the handoff below never waits on it
   // (or flashes the route skeleton) mid-transition.
   useEffect(() => {
@@ -207,6 +212,7 @@ export default function HomePage() {
                 </h1>
               </div>
 
+              <ReadyList items={ready} />
               <HomeWidgetsArea />
             </div>
 

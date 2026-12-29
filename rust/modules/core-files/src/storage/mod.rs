@@ -1188,9 +1188,9 @@ fn private_object_headers(info: &ObjectInfo, key: &str) -> HeaderMap {
     };
     headers.insert(
         CONTENT_DISPOSITION,
-        header_value(&format!(
-            "{disposition}; filename=\"{}\"",
-            object_file_name(info, key)
+        header_value(&object_disposition(
+            disposition,
+            &object_file_name(info, key),
         )),
     );
     headers
@@ -1226,6 +1226,20 @@ fn object_file_name(info: &ObjectInfo, key: &str) -> String {
         .or_else(|| key.rsplit('/').next())
         .unwrap_or("file")
         .replace(['"', '\\', '\r', '\n'], "_")
+}
+
+/// The `Content-Disposition` an object is served with. A name outside ASCII
+/// goes along encoded (`filename*`), beside a plain one for old clients.
+fn object_disposition(kind: &str, name: &str) -> String {
+    let name: String = name.chars().filter(|c| !c.is_control()).collect();
+    let plain = name.replace(|c: char| !c.is_ascii(), "_");
+    if name.is_ascii() {
+        return format!("{kind}; filename=\"{plain}\"");
+    }
+    format!(
+        "{kind}; filename=\"{plain}\"; filename*=UTF-8''{}",
+        crate::encode_uri_component(&name)
+    )
 }
 
 /// `GET /api/storage/private/<key>`: the only way to read a private object.
@@ -1432,9 +1446,9 @@ async fn public_object(
         if !is_inline_safe(&content_type) {
             headers.insert(
                 CONTENT_DISPOSITION,
-                header_value(&format!(
-                    "attachment; filename=\"{}\"",
-                    object_file_name(&info, &key)
+                header_value(&object_disposition(
+                    "attachment",
+                    &object_file_name(&info, &key),
                 )),
             );
         }
@@ -1760,6 +1774,15 @@ mod tests {
             "inline; filename=\"pay_roll.pdf\""
         );
         assert!(!headers.contains_key(CONTENT_SECURITY_POLICY));
+        let photo = ObjectInfo {
+            content_type: Some("image/jpeg".to_owned()),
+            metadata: [("filename".to_owned(), "é 4.47\u{202f}PM.jpeg".to_owned())].into(),
+            ..ObjectInfo::default()
+        };
+        assert_eq!(
+            private_object_headers(&photo, "workspaces/o/x/1.jpeg")[CONTENT_DISPOSITION],
+            "inline; filename=\"_ 4.47_PM.jpeg\"; filename*=UTF-8''%C3%A9%204.47%E2%80%AFPM.jpeg"
+        );
         assert!(is_inline_safe("video/webm;codecs=vp9"));
         assert!(!is_inline_safe("image/svg+xml"));
     }

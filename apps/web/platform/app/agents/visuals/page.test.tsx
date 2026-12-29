@@ -148,7 +148,7 @@ describe('the gallery', () => {
     const frames = screen.getAllByTestId('frame');
     expect(frames).toHaveLength(6);
     for (const frame of frames) {
-      expect(frame.querySelector(`figure[data-visual-type="${EXAMPLES[key].type}"]`)).not.toBeNull();
+      expect(frame.querySelector(`[data-visual-type="${EXAMPLES[key].type}"]`)).not.toBeNull();
     }
   });
 

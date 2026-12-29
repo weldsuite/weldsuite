@@ -5,12 +5,14 @@
 //! spec; the loop puts the visual into the reply as a marker
 //! (`\u{1e}visual:{json}\u{1e}`, the contract in
 //! `@weldsuite/app-api-client/schemas/chat-visuals`) and each client draws it.
-//! They read and change nothing. The general ones (chart, stats, table,
+//! They read and change nothing, but `show_work`, which looks up the item it
+//! shows ([`super::work_tools`]). The general ones (chart, stats, table,
 //! records) show anything, so every agent has them; a dedicated one comes
 //! with a lookup that feeds it ([`is_fed`]).
 
 use serde_json::{Map, Value, json};
 
+use super::work_tools::drop_cell_links;
 use super::{ToolError, ToolSpec};
 
 /// The record separator a marker sits between.
@@ -56,7 +58,7 @@ const ENTITY_TYPES: [&str; 30] = [
 ];
 
 /// The ids of the display tools (`VISUAL_TOOL_IDS`).
-pub const VISUAL_TOOL_IDS: [&str; 12] = [
+pub const VISUAL_TOOL_IDS: [&str; 13] = [
     "agent.show_chart",
     "agent.show_stats",
     "agent.show_table",
@@ -69,6 +71,7 @@ pub const VISUAL_TOOL_IDS: [&str; 12] = [
     "agent.show_pipeline",
     "agent.show_progress",
     "agent.show_activity",
+    "agent.show_work",
 ];
 
 pub(super) fn is_visual_tool_id(id: &str) -> bool {
@@ -90,6 +93,16 @@ fn feeds(id: &str) -> &'static [&'static str] {
         "agent.show_invoices" => &["invoices.list"],
         "agent.show_pipeline" => &["opportunities.list"],
         "agent.show_activity" => &["activities.list"],
+        // Something to show: a spreadsheet, a presentation or a board.
+        "agent.show_work" => &[
+            "sheets.create",
+            "sheets.find",
+            "sheets.read_range",
+            "presentations.create",
+            "presentations.find",
+            "boards.create",
+            "boards.find",
+        ],
         _ => &[],
     }
 }
@@ -116,6 +129,7 @@ fn visual_type(name: &str) -> Option<&'static str> {
         "show_pipeline" => Some("pipeline"),
         "show_progress" => Some("progress"),
         "show_activity" => Some("activity"),
+        "show_work" => Some("work"),
         _ => None,
     }
 }
@@ -458,6 +472,7 @@ pub(super) fn specs() -> Vec<ToolSpec> {
                 "required": ["items"],
             }),
         },
+        super::work_tools::spec(),
     ]
 }
 
@@ -571,8 +586,11 @@ pub(crate) fn is_display_tool(name: &str) -> bool {
 }
 
 /// The marker for a display tool call that succeeded (its answer has
-/// `ok: true`), or `None` for any other call.
+/// `ok: true`) or a spreadsheet write that did, or `None` for any other call.
 pub fn shown_visual_marker(name: &str, args: &Value, answer: &Value) -> Option<String> {
+    if let Some(change) = super::work_tools::change_visual(name, args, answer) {
+        return Some(marker_of(&change));
+    }
     let kind = visual_type(name)?;
     if answer["ok"] != Value::Bool(true) {
         return None;
@@ -582,10 +600,21 @@ pub fn shown_visual_marker(name: &str, args: &Value, answer: &Value) -> Option<S
     for (key, value) in args.as_object()? {
         visual.insert(key.clone(), value.clone());
     }
-    Some(format!(
-        "{MARKER}{VISUAL_PREFIX}{}{MARKER}",
-        Value::Object(visual)
-    ))
+    // What the shown item says about itself, never what the model wrote.
+    if kind == "work" {
+        for key in ["title", "size", "preview"] {
+            visual.remove(key);
+        }
+    }
+    if let Some(item) = answer["item"].as_object() {
+        visual.extend(item.clone());
+    }
+    Some(marker_of(&Value::Object(visual)))
+}
+
+/// A visual as a reply carries it.
+pub(crate) fn marker_of(visual: &Value) -> String {
+    format!("{MARKER}{VISUAL_PREFIX}{visual}{MARKER}")
 }
 
 /// The visuals carried in a reply, in order, and its text without them
@@ -642,6 +671,12 @@ const DATA_TEXT_LIMIT: usize = 1500;
 
 fn kind_name(visual: &Value) -> &'static str {
     match visual["type"].as_str() {
+        Some("work") => match visual["kind"].as_str() {
+            Some("presentation") => "Presentation",
+            Some("board") => "Board",
+            _ => "Spreadsheet",
+        },
+        Some("work-change") => "Changed",
         Some("chart") => "Chart",
         Some("stats") => "Figures",
         Some("table") => "Table",
@@ -670,8 +705,43 @@ fn labels_of(items: &Value, key: &str) -> String {
         .unwrap_or_default()
 }
 
+/// Cells with their tab: `Renewals!E3`, or `E3` without one.
+fn cells_name(at: &Value) -> String {
+    [text_of(at, "tab"), text_of(at, "range")]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join("!")
+}
+
+/// A piece of work as text: `sheet sht_1 "Two renewals are at risk" (E3 Nordic Foods pays 18% less)`.
+fn work_text(visual: &Value) -> String {
+    let finding = text_of(visual, "finding").map_or(String::new(), |f| format!(" \"{f}\""));
+    let points = visual["points"].as_array().into_iter().flatten();
+    with_facts(
+        format!(
+            "{} {}{finding}",
+            cell_text(&visual["kind"]),
+            cell_text(&visual["id"])
+        ),
+        points
+            .map(|point| {
+                let place = match (cells_name(point), point["slide"].as_u64()) {
+                    (cells, _) if !cells.is_empty() => format!("{cells} "),
+                    (_, Some(slide)) => format!("slide {slide} "),
+                    _ => String::new(),
+                };
+                Some(format!("{place}{}", cell_text(&point["label"])))
+            })
+            .collect(),
+    )
+}
+
 /// A visual's title, or its labels when it has none (`visualTitle`).
 fn visual_title(visual: &Value) -> String {
+    if visual["type"] == "work-change" {
+        return cells_name(visual);
+    }
     if let Some(title) = visual["title"].as_str().filter(|t| !t.is_empty()) {
         return title.to_owned();
     }
@@ -919,6 +989,8 @@ fn visual_data_text(visual: &Value) -> String {
         }
         Some("progress") => joined(&items("items"), progress_text),
         Some("activity") => joined(&items("items"), activity_text),
+        Some("work") => work_text(visual),
+        Some("work-change") => format!("spreadsheet {}", cell_text(&visual["id"])),
         _ => items("items")
             .iter()
             .map(|item| {
@@ -987,7 +1059,7 @@ fn reply_text(raw: &str, with_data: bool) -> String {
     split(raw)
         .into_iter()
         .map(|part| match part {
-            Part::Text(text) => text,
+            Part::Text(text) => drop_cell_links(&text),
             Part::Visual(visual) => visual_to_plain_text(&visual, with_data),
         })
         .collect::<Vec<_>>()
@@ -1030,6 +1102,7 @@ mod tests {
                 "show_pipeline",
                 "show_progress",
                 "show_activity",
+                "show_work",
             ]
         );
         assert!(specs().iter().all(|s| s.required_permissions.is_empty()));

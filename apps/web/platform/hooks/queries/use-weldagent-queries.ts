@@ -1,6 +1,8 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client/client';
+import type { AgentReady } from '@weldsuite/app-api-client/schemas/weldagent';
+import type { AiChatContext } from '@weldsuite/app-api-client/schemas/ai';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { isModuleOffered } from '@/lib/edition';
 
@@ -14,6 +16,7 @@ export const weldagentKeys = {
   conversationList: (agentId?: string | null) =>
     [...weldagentKeys.conversations(), 'list', agentId ?? 'all'] as const,
   conversationMessages: (id: string) => [...weldagentKeys.conversations(), id, 'messages'] as const,
+  ready: () => [...weldagentKeys.all, 'ready'] as const,
   settings: () => [...weldagentKeys.all, 'settings'] as const,
   credits: () => [...weldagentKeys.all, 'credits'] as const,
   mentions: (query: string, type?: string) => [...weldagentKeys.all, 'mentions', query, type] as const,
@@ -169,6 +172,8 @@ export function useCompleteConversationTurn() {
       wait?: boolean;
       /** The user's IANA timezone, so the agent schedules in local time. */
       timezone?: string;
+      /** What is open next to the chat, for the agent to work on. */
+      context?: AiChatContext;
     }) => {
       const { conversationId, ...body } = params;
       const result = await weldAgent.completeTurn(conversationId, body);
@@ -230,5 +235,32 @@ export function useDeleteConversation() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: weldagentKeys.conversations() });
     },
+  });
+}
+/** What agents made for this person that they have not looked at yet. */
+export function useAgentReady(enabled = true) {
+  const { weldAgent } = useAppApi();
+  return useQuery({
+    queryKey: weldagentKeys.ready(),
+    queryFn: async (): Promise<AgentReady> => (await weldAgent.ready()).data,
+    enabled,
+    // Routines add to it while Home is not on screen.
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** The person saw the work a conversation shows, so it leaves "Ready for you". */
+export function useMarkWorkSeen() {
+  const { weldAgent } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (conversationId: string) => weldAgent.markSeen(conversationId),
+    onMutate: (conversationId) => {
+      qc.setQueryData<AgentReady>(weldagentKeys.ready(), (now) =>
+        now && { ...now, work: now.work.filter((item) => item.conversationId !== conversationId) },
+      );
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: weldagentKeys.ready() }),
   });
 }

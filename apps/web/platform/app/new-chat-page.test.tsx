@@ -4,7 +4,8 @@ import { en } from '@weldsuite/i18n/locales/en';
 import type { WeldAgentMessage } from '@/hooks/queries/use-weldagent-queries';
 
 const state = vi.hoisted(() => ({
-  search: {} as { prompt?: string; conversation?: string },
+  search: {} as { prompt?: string; conversation?: string; show?: string },
+  markSeen: vi.fn(),
   history: undefined as unknown[] | undefined,
   historyArg: undefined as string | null | undefined,
   createConversation: vi.fn(),
@@ -37,6 +38,7 @@ vi.mock('@/hooks/queries/use-global-search-queries', () => ({
 
 vi.mock('@/hooks/queries/use-weldagent-queries', () => ({
   useCreateConversation: () => ({ mutateAsync: state.createConversation }),
+  useMarkWorkSeen: () => ({ mutate: state.markSeen }),
   useSaveMessage: () => ({ mutateAsync: async () => ({}) }),
   useWeldAgentConversationMessages: (id: string | null) => {
     state.historyArg = id;
@@ -44,6 +46,12 @@ vi.mock('@/hooks/queries/use-weldagent-queries', () => ({
     return { data, isPending: data === undefined };
   },
 }));
+
+// What fills the page is the work panel's own test.
+vi.mock('@/components/weldagent/work/work-panel', async () => {
+  const { useWork } = await import('@/components/weldagent/work/work-context');
+  return { WorkPanel: () => <p data-testid="work-panel">{useWork()?.open?.title}</p> };
+});
 
 import ChatPage from './new-chat-page';
 
@@ -74,6 +82,7 @@ beforeEach(() => {
   state.historyArg = undefined;
   state.createConversation.mockReset();
   state.navigate.mockReset();
+  state.markSeen.mockReset();
   vi.stubGlobal('fetch', vi.fn());
 });
 
@@ -130,5 +139,18 @@ describe('new chat page', () => {
     expect(screen.getByText('Streaming second')).toBeTruthy();
     expect(screen.getByText('First answer')).toBeTruthy();
     await act(async () => reply.end());
+  });
+
+  it('opens the work Home links to, and takes it off the list there', async () => {
+    const work = { type: 'work', kind: 'sheet', id: 'sht_1', title: 'Tickets' };
+    state.search = { conversation: 'conv_1', show: 'sht_1' };
+    state.history = [
+      row('m1', 'user', 'Make a sheet'),
+      row('m2', 'assistant', `\u001evisual:${JSON.stringify(work)}\u001eHere it is.`),
+    ];
+    render(<ChatPage />);
+
+    expect(await screen.findByTestId('work-panel')).toHaveTextContent('Tickets');
+    expect(state.markSeen).toHaveBeenCalledExactlyOnceWith('conv_1');
   });
 });

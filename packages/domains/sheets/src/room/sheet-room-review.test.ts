@@ -137,11 +137,17 @@ describe('server writes', () => {
     const room = new TestSheetRoom(state.ctx, env);
     const alice = await join(room, 'alice');
     const written = await room.writeRange(meta(), { range: 'B2', values: [[1, 2], ['=B2+C2', null]], userId: 'agent-user' });
-    expect(written).toEqual({ ok: true, revision: 1, range: { r1: 1, c1: 1, r2: 2, c2: 2 }, tabId: TAB });
+    expect(written).toEqual({ ok: true, revision: 1, range: { r1: 1, c1: 1, r2: 2, c2: 2 }, tabId: TAB, tabName: 'Sheet1', before: [[null, null], [null, null]] });
     expect(ofType(alice, 'op')[0]).toMatchObject({ revision: 1, clientId: 'server' });
     expect(await room.readRange(meta(), { tab: 'Sheet1' })).toMatchObject({ ok: true, tabName: 'Sheet1', values: [[1, 2], [3, null]], formulas: [[null, null], ['=B2+C2', null]] });
     expect(await room.tabs(meta())).toEqual([{ id: TAB, name: 'Sheet1', hidden: false, used: { r1: 1, c1: 1, r2: 2, c2: 2 } }]);
     expect(await room.readRange(meta(), { tab: 'Nope' })).toEqual({ ok: false, error: 'There is no tab "Nope"' });
+    // What the cells held comes back as it would be written: a formula as text.
+    const again = await room.writeRange(meta(), { range: 'B3', values: [[4]], userId: 'agent-user' });
+    expect(again).toMatchObject({ ok: true, before: [['=B2+C2']] });
+    // Too much to put back from a chat: the write says nothing about it.
+    const large = await room.writeRange(meta(), { range: 'E1', values: Array.from({ length: 201 }, () => [1]), userId: 'agent-user' });
+    expect(large).not.toHaveProperty('before');
     expect(await room.writeRange(meta(), { range: 'not a range', values: [[1]], userId: 'u' })).toMatchObject({ ok: false });
     expect(state.storage.data.get('lastEditor')).toBe('agent-user');
   });

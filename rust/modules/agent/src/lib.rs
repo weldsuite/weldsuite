@@ -47,6 +47,7 @@ pub mod launch;
 #[cfg(test)]
 mod loop_tests;
 mod parity;
+mod ready;
 mod reports;
 pub mod rooms;
 pub mod routines;
@@ -188,6 +189,11 @@ where
             "/weldagent/conversations/{conversation_id}/messages/{message_id}/report",
             post(reports::report).route_layer(session()),
         )
+        .route(
+            "/weldagent/conversations/{conversation_id}/seen",
+            post(ready::see).route_layer(session()),
+        )
+        .route("/weldagent/ready", get(ready::list).route_layer(session()))
         .route(
             "/weldagent/conversations/{conversation_id}/complete-turn",
             post(conversations::complete_turn)

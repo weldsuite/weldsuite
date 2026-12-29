@@ -688,6 +688,8 @@ fn sampling_rules_follow_sampling_ts() {
         "anthropic/claude-fable-1",
         "openai/gpt-5",
         "openai/gpt-5-mini",
+        "mistral/mistral-5-0-flash",
+        "mistral/mistral-5-0-nano",
     ] {
         assert!(rejects_sampling_params(fixed), "{fixed}");
     }
@@ -698,6 +700,8 @@ fn sampling_rules_follow_sampling_ts() {
         "anthropic/claude-sonnet-50",
         "openai/gpt-4o",
         "mistral/mistral-large-4-0",
+        "mistral/mistral-medium-3-5",
+        "mistral/mistral-small-2603",
     ] {
         assert!(!rejects_sampling_params(free), "{free}");
     }

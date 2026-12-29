@@ -24,6 +24,7 @@ export function SheetEditor({
   controller,
   panels = {},
   comments,
+  ask,
   tableLabels,
 }: {
   controller: SheetController;
@@ -31,6 +32,8 @@ export function SheetEditor({
   panels?: Partial<Record<'versions' | 'data', ReactNode>>;
   /** The comment card, floated beside its cell (the page's: it needs the sheet's chat). */
   comments?: ReactNode;
+  /** Beside the active cell: asking an agent about it (the page's, while an agent leads). */
+  ask?: ReactNode;
   /** What each connected table lists ("Companies"), by its id: the name on its chip. */
   tableLabels?: Record<string, string>;
 }) {
@@ -47,7 +50,7 @@ export function SheetEditor({
         <FormulaBar controller={controller} inputRef={barInputRef} />
         <div className="flex min-h-0 flex-1">
           <div className="relative flex min-w-0 flex-1 flex-col">
-            <SheetGrid controller={controller} barInputRef={barInputRef} onCreatePivot={() => setCreatingPivot(true)} tableLabels={tableLabels} commentCard={comments} />
+            <SheetGrid controller={controller} barInputRef={barInputRef} onCreatePivot={() => setCreatingPivot(true)} tableLabels={tableLabels} commentCard={comments} askCard={ask} />
             {controller.find && <FindBar controller={controller} />}
           </div>
           {panel === 'formats' && <FormatsPanel controller={controller} />}

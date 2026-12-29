@@ -60,6 +60,7 @@ import { Route as AppstoreIndexRouteImport } from './routes/appstore/index'
 import { Route as DocumentsFileIdRouteImport } from './routes/documents/$fileId'
 import { Route as InviteIndexRouteImport } from './routes/invite/index'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
+import { Route as PreviewIndexRouteImport } from './routes/preview/index'
 import { Route as PreviewAgentsRouteRouteImport } from './routes/preview/agents/route'
 import { Route as PreviewAppstoreRouteRouteImport } from './routes/preview/appstore/route'
 import { Route as PreviewObjectsRouteRouteImport } from './routes/preview/objects/route'
@@ -1117,6 +1118,11 @@ const InviteIndexRoute = InviteIndexRouteImport.update({
 const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
   id: '/onboarding/',
   path: '/onboarding/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewIndexRoute = PreviewIndexRouteImport.update({
+  id: '/preview/',
+  path: '/preview/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PreviewAgentsRouteRoute = PreviewAgentsRouteRouteImport.update({
@@ -5687,6 +5693,7 @@ export interface FileRoutesByFullPath {
   '/appstore/': typeof AppstoreIndexRoute
   '/invite/': typeof InviteIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
+  '/preview/': typeof PreviewIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/social/': typeof SocialIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
@@ -6472,6 +6479,7 @@ export interface FileRoutesByTo {
   '/appstore': typeof AppstoreIndexRoute
   '/invite': typeof InviteIndexRoute
   '/onboarding': typeof OnboardingIndexRoute
+  '/preview': typeof PreviewIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/social': typeof SocialIndexRoute
   '/welcome': typeof WelcomeIndexRoute
@@ -7314,6 +7322,7 @@ export interface FileRoutesById {
   '/appstore/': typeof AppstoreIndexRoute
   '/invite/': typeof InviteIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
+  '/preview/': typeof PreviewIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/social/': typeof SocialIndexRoute
   '/welcome/': typeof WelcomeIndexRoute
@@ -8172,6 +8181,7 @@ export interface FileRouteTypes {
     | '/appstore/'
     | '/invite/'
     | '/onboarding/'
+    | '/preview/'
     | '/settings/'
     | '/social/'
     | '/welcome/'
@@ -8957,6 +8967,7 @@ export interface FileRouteTypes {
     | '/appstore'
     | '/invite'
     | '/onboarding'
+    | '/preview'
     | '/settings'
     | '/social'
     | '/welcome'
@@ -9798,6 +9809,7 @@ export interface FileRouteTypes {
     | '/appstore/'
     | '/invite/'
     | '/onboarding/'
+    | '/preview/'
     | '/settings/'
     | '/social/'
     | '/welcome/'
@@ -10618,6 +10630,7 @@ export interface RootRouteChildren {
   WeldsocialSplatRoute: typeof WeldsocialSplatRoute
   InviteIndexRoute: typeof InviteIndexRoute
   OnboardingIndexRoute: typeof OnboardingIndexRoute
+  PreviewIndexRoute: typeof PreviewIndexRoute
   WelcomeIndexRoute: typeof WelcomeIndexRoute
   WeldsocialIndexRoute: typeof WeldsocialIndexRoute
   SDriveTokenRoute: typeof SDriveTokenRoute
@@ -10987,6 +11000,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding/'
       preLoaderRoute: typeof OnboardingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview/': {
+      id: '/preview/'
+      path: '/preview'
+      fullPath: '/preview/'
+      preLoaderRoute: typeof PreviewIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/preview/agents': {
@@ -19408,6 +19428,7 @@ const rootRouteChildren: RootRouteChildren = {
   WeldsocialSplatRoute: WeldsocialSplatRoute,
   InviteIndexRoute: InviteIndexRoute,
   OnboardingIndexRoute: OnboardingIndexRoute,
+  PreviewIndexRoute: PreviewIndexRoute,
   WelcomeIndexRoute: WelcomeIndexRoute,
   WeldsocialIndexRoute: WeldsocialIndexRoute,
   SDriveTokenRoute: SDriveTokenRoute,

@@ -120,7 +120,8 @@ export interface RangeRequest {
 
 export type ReadResult = ({ ok: true; tabId: string; tabName: string } & ReadValues) | { ok: false; error: string };
 
-export type WriteResult = { ok: true; revision: number; range: Range; tabId: string } | { ok: false; error: string };
+/** `before`: what the cells held (a formula as text), when there were few enough to put back from a chat. */
+export type WriteResult = { ok: true; revision: number; range: Range; tabId: string; tabName: string; before?: CellInput[][] } | { ok: false; error: string };
 
 /** Storage key: when the next scheduled refresh of a connected table is due (epoch ms). */
 const REFRESH_AT = 'refreshAt';
@@ -130,6 +131,8 @@ const FALLBACK_SHEET_ID = 'sheet1';
 const SERVER_CLIENT = 'server';
 /** Cells an agent reads in one go at most. */
 const MAX_READ_CELLS = 10_000;
+/** Cells an agent's write says the earlier contents of at most. */
+const MAX_BEFORE_CELLS = 200;
 
 /** Shape checks only: engine options do not matter here. */
 const shapeChecks = sheetsAdapter();
@@ -189,8 +192,10 @@ export abstract class SheetRoom<E extends SheetRoomEnv = SheetRoomEnv> extends C
     const start = at.range ? { row: at.range.r1, col: at.range.c1 } : { row: 0, col: 0 };
     const width = Math.max(0, ...request.values.map((r) => r.length));
     const range = { r1: start.row, c1: start.col, r2: start.row + request.values.length - 1, c2: start.col + width - 1 };
+    const before = contentsOf(room.engine, at.tabId, range);
     const result = this.commit(room, valuesOp(at.tabId, start, request.values), request.userId);
-    return result.ok ? { ok: true, revision: result.revision, range, tabId: at.tabId } : result;
+    if (!result.ok) return result;
+    return { ok: true, revision: result.revision, range, tabId: at.tabId, tabName: at.tabName, ...(before && { before }) };
   }
 
   /**
@@ -364,6 +369,14 @@ export async function exportEngine(engine: Engine, request: ExportRequest): Prom
   if (!tab) return null;
   // A byte-order mark, so Excel reads the CSV as UTF-8.
   return { bytes: new TextEncoder().encode(`﻿${writeCsv(engine, tab.id, { locale })}`), tabName: tab.name };
+}
+
+/** What the cells of a small range hold, as it would be written back; undefined for a larger one. */
+function contentsOf(engine: Engine, tabId: string, range: Range): CellInput[][] | undefined {
+  const cells = (range.r2 - range.r1 + 1) * (range.c2 - range.c1 + 1);
+  if (cells < 1 || cells > MAX_BEFORE_CELLS) return undefined;
+  const { values, formulas } = readValues(engine, tabId, range, MAX_BEFORE_CELLS);
+  return values.map((row, r) => row.map((value, c) => formulas[r]?.[c] ?? value));
 }
 
 /** The tab and range a request names, or why it names none. */

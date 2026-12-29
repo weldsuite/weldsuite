@@ -70,6 +70,25 @@ pub(super) fn tagged_sheets(messages: &[(String, String)]) -> Vec<(String, Optio
     sheets
 }
 
+/// The spreadsheets the assistant showed (`show_work`) in its earlier
+/// replies, oldest first, each once.
+pub(super) fn shown_sheets(messages: &[(String, String)]) -> Vec<(String, Option<String>)> {
+    let mut sheets: Vec<(String, Option<String>)> = Vec::new();
+    for (_, content) in messages.iter().filter(|(role, _)| role == "assistant") {
+        for visual in crate::tools::extract_visuals(content).1 {
+            if visual["type"] != "work" || visual["kind"] != "sheet" {
+                continue;
+            }
+            if let Some(id) = visual["id"].as_str().filter(|id| !id.is_empty())
+                && !sheets.iter().any(|(known, _)| known == id)
+            {
+                sheets.push((id.to_owned(), visual["title"].as_str().map(str::to_owned)));
+            }
+        }
+    }
+    sheets
+}
+
 /// `describeRecordTokens(text)`: every record tag spelled out for a model;
 /// other tokens stay as they are.
 pub(super) fn describe_record_tokens(text: &str) -> String {

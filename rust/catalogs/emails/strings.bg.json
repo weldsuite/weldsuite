@@ -1041,6 +1041,7 @@
       "heading": "Your storage is almost full",
       "subject": "Your storage is almost full: {used} of {limit} used"
     },
+    "billingButton": "Open Billing",
     "button": "Open WeldDrive",
     "filling": {
       "body": "{workspace} uses {used} of its {limit} of storage. Nothing changes until it is full.",
@@ -1048,6 +1049,7 @@
       "subject": "Your storage is filling up: {used} of {limit} used"
     },
     "footer": "You get this email because you are a member of {workspace}.",
+    "footerAdmin": "You get this email because you are an owner or admin of {workspace}.",
     "kicker": "Хранилище",
     "kinds": {
       "mail": "Mail and attachments",
@@ -1057,6 +1059,7 @@
     },
     "mail": "New mail keeps arriving when your storage is full. Only if it stays full for 30 days, or gets 10% over, is new mail turned away for a while. Senders' mail servers then keep trying, and mail arrives again as soon as there is space.",
     "makeSpace": "To make space, delete mail or files you no longer need, and empty the trash too.",
+    "moreSpace": "Need more? Get extra storage or a larger plan under Settings → Billing.",
     "preview": "{used} of {limit} used."
   },
   "workspaceUnused": {

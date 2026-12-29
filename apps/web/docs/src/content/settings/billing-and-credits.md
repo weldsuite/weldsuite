@@ -54,6 +54,12 @@ You pay for the rest of the month at once, and then every month with your plan. 
 
 To end an extra, lower the number. It ends at the end of the month you paid. On a plan for private use, an extra you ordered less than 14 days ago ends at once and you get your money back. Nothing is deleted. If you use more storage than you have left, you can't add files until you make room. Remove the people who use an extra place before you end it.
 
+### What counts as storage
+
+Files in WeldDrive, WeldPhotos, projects and chat count, and so do mail and its attachments, call recordings, WeldDesk attachments, WeldBooks documents, expense receipts, WeldSocial media, WeldSign documents, files sent in through forms and your web shop's own sites. What is in the trash counts until you empty it.
+
+On a plan for work, owners and admins get an email and a notification when an upload brings the storage to 80%, and again at 95%. Once it is full, you can't upload new files, but nothing is deleted and mail keeps arriving.
+
 ---
 
 ## Credits

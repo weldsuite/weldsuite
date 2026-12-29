@@ -29,6 +29,8 @@ import { isInlineCall as isInlineCallFor } from '../lib/inline-call';
 import { ChatContext, requestComposerFocus, type RightPanel, type ReplyTo, type EditingMessage, type ChatFilters } from './chat-context';
 import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
 import { useObjectPanel } from '@/components/object-panel';
+import { WorkProvider, useWork } from '@/components/weldagent/work/work-context';
+import { WorkSplit } from '@/components/weldagent/work/work-split';
 import { ModuleContent } from '@/components/layout/module-content';
 import { FLOATING_DRAWER_WIDTH } from '@/components/layout/floating-drawer';
 export { useChatContext, type ReplyTo, type EditingMessage } from './chat-context';
@@ -301,9 +303,13 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
           <ChatHeader />
 
           <ModuleContent>
+            <WorkProvider agentName={getTranslations('common').ai.chat.generalAgent}>
             <ConversationListFrame pathname={pathname} hasConversation={!!currentChannelId} isInlineCall={isInlineCall}>
+            <CloseWorkOnLeave channelId={currentChannelId} />
             <div className="@container relative flex flex-1 min-w-0 h-full overflow-hidden">
-              <div className="flex-1 min-w-0 flex flex-col">{children}</div>
+              <WorkSplit className="flex-1 min-w-0" beside={!!effectiveRightPanel && !isInlineCall}>
+                {children}
+              </WorkSplit>
 
               {/* Beside the channel the panel is as wide as the WeldAgent panel
                   (FLOATING_DRAWER_WIDTH). When the chat area is narrower than
@@ -349,6 +355,7 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
               )}
             </div>
             </ConversationListFrame>
+            </WorkProvider>
           </ModuleContent>
         </div>
 
@@ -370,6 +377,13 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
   );
 }
 
+/** Closes the work an agent showed when another conversation opens: it belongs to the one it was shown in. */
+function CloseWorkOnLeave({ channelId }: Readonly<{ channelId: string | null }>) {
+  const close = useWork()?.close;
+  useEffect(() => () => close?.(), [channelId, close]);
+  return null;
+}
+
 /**
  * The conversation list beside the chat, as WeldMail's message list sits
  * beside a message, on the pages that are conversations (and the WeldChat
@@ -384,12 +398,14 @@ function ConversationListFrame({
   children,
 }: Readonly<{ pathname: string | null; hasConversation: boolean; isInlineCall: boolean; children: ReactNode }>) {
   if (!showsConversationList(pathname)) return <>{children}</>;
+  // Work an agent showed needs the room next to the chat as much as a call does.
+  const workOpen = !!useWork()?.open;
   return (
     <ListDetailLayout
       list={<ConversationList />}
       listWidth={CONVERSATION_LIST_WIDTH}
       isDetailSelected={hasConversation}
-      listHiddenBelow={isInlineCall ? LIST_HIDDEN_DURING_CALL_BELOW : LIST_HIDDEN_BELOW}
+      listHiddenBelow={isInlineCall || workOpen ? LIST_HIDDEN_DURING_CALL_BELOW : LIST_HIDDEN_BELOW}
       className="bg-background"
       listClassName="bg-background"
     >

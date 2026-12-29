@@ -995,7 +995,7 @@ function MessageExtras({
   return (
     <>
       {/* Charts, figures, tables and record cards the agent showed */}
-      <MessageVisuals message={message} />
+      <MessageVisuals message={message} channelId={channelId} />
 
       {/* A poll's options, under its question */}
       <MessagePoll message={message} channelId={channelId} membersMap={membersMap} />

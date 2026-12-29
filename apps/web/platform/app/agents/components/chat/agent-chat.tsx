@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import {
   useCompleteConversationTurn,
   useLoadOlderMessages,
+  useMarkWorkSeen,
   useWeldAgentConversationMessages,
   weldagentKeys,
   type WeldAgentMessage,
@@ -33,6 +34,12 @@ import {
   ChatVisualActionsProvider,
   usePrefillComposer,
 } from '@/components/weldagent/visuals/visual-actions-context';
+import { useWeldAgentSafe } from '@/components/weldagent-wrapper';
+import { chatContextOf } from '@/components/weldagent/work/chat-context';
+import { useWorkChat } from '@/components/weldagent/work/lead';
+import { OpenSheetLine } from '@/components/weldagent/work/open-sheet-line';
+import { useLiveWork, useWorkInChat } from '@/components/weldagent/work/use-work-in-chat';
+import { useWork } from '@/components/weldagent/work/work-context';
 import { ApprovalBar } from './approval-bar';
 import { approvalStateOf, type ApprovalState } from './approval-state';
 import { ChatSkeleton } from './chat-skeleton';
@@ -90,6 +97,8 @@ interface AgentChatProps {
   onRetryOpen?: () => void;
   /** Open the settings sheet on its Routines tab. */
   onOpenRoutines: () => void;
+  /** Work a link asks to open (`?show=`). */
+  openWork?: string | null;
 }
 
 /** One line under a reply for each action the agent parked for approval. */
@@ -135,7 +144,7 @@ function AssistantTurn({
         </p>
       )}
       <DelegationSteps delegations={item.delegations} />
-      <AssistantMessage content={item.content} />
+      <AssistantMessage content={item.content} createdAt={item.createdAt} />
       {item.approvals.map((approval) => (
         <ApprovalNote
           key={approval.approvalId}
@@ -168,6 +177,7 @@ export function AgentChat({
   openFailed = false,
   onRetryOpen,
   onOpenRoutines,
+  openWork,
 }: Readonly<AgentChatProps>) {
   const t = getTranslations('common').agents.detail;
   const qc = useQueryClient();
@@ -262,6 +272,18 @@ export function AgentChat({
       setLoadingOlder(false);
     }
   }, [conversationId, latest, loadOlderPage, loadingOlder, messages, t.chat.loadOlderFailed]);
+
+  const replies = useMemo(() => messages.filter((m) => m.role === 'assistant'), [messages]);
+  const { mutate: markSeen } = useMarkWorkSeen();
+  useWorkInChat(replies, !!conversationId && !isLoading, {
+    open: openWork,
+    onSeen: () => conversationId && markSeen(conversationId),
+  });
+  useLiveWork({ active: Boolean(awaitingAfterId) || completeTurn.isPending, conversationId });
+  // The spreadsheet open next to the chat, and the cells selected in it, go with what is asked.
+  const work = useWork();
+  const pageContext = useWeldAgentSafe()?.entityContext;
+  const workContext = useMemo(() => (work?.open ? chatContextOf(pageContext) : undefined), [work?.open, pageContext]);
 
   const thread = useMemo(() => buildThread(messages), [messages]);
   const question = openQuestion(thread);
@@ -428,6 +450,7 @@ export function AgentChat({
           agentId,
           wait: needsSetup,
           timezone: browserTimezone(),
+          context: workContext,
         });
         if (result?.pending && result.userMessage?.id) {
           setAwaitingAfterId(result.userMessage.id);
@@ -452,8 +475,16 @@ export function AgentChat({
         sendingRef.current = false;
       }
     },
-    [agentId, busy, changeInput, completeTurn, conversationId, needsSetup, qc, t.chat.sendFailed],
+    [agentId, busy, changeInput, completeTurn, conversationId, needsSetup, qc, t.chat.sendFailed, workContext],
   );
+
+  useWorkChat({
+    busy,
+    reply: newestReply ?? null,
+    question: pendingUser ? null : question,
+    needsYou: !!error || pendingApprovals.length > 0,
+    send: (text) => void send(text),
+  });
 
   const empty = thread.length === 0 && !pendingUser && Boolean(conversationId) && !loadingChat && !loadFailed;
 
@@ -544,6 +575,7 @@ export function AgentChat({
         <div ref={composerRef} className="mx-auto w-full max-w-3xl">
           {error && <p className="mb-2 px-1 text-sm text-destructive animate-in fade-in">{error}</p>}
           <ApprovalBar agentId={agentId} />
+          <OpenSheetLine sheet={workContext?.sheet} />
           <AgentComposer
             value={input}
             onChange={changeInput}
