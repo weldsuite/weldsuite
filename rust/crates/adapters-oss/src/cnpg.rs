@@ -1071,6 +1071,38 @@ async fn revoke_public(admin: &mut PgConnection, database: &str) -> Result<(), P
     .await
 }
 
+/// Drop a database and disconnect whoever is in it.
+///
+/// `FORCE` ends other sessions, but an admin that isn't a superuser may not
+/// end an autovacuum worker with it: when one is at work there, the whole
+/// statement is refused. A plain `DROP DATABASE` does stop the worker, but
+/// not a session. So the refused statement is followed by a plain one, and,
+/// when sessions are what is left, by `FORCE` again.
+async fn drop_database(admin: &mut PgConnection, database: &str) -> Result<(), ProvisionError> {
+    let plain = format!("DROP DATABASE IF EXISTS {database}");
+    let force = format!("{plain} WITH (FORCE)");
+    match execute(admin, force.clone()).await {
+        Err(error) if has_code(&error, "42501") => {}
+        other => return other,
+    }
+    match execute(admin, plain).await {
+        Err(error) if has_code(&error, "55006") => execute(admin, force).await,
+        other => other,
+    }
+}
+
+/// Whether Postgres refused a statement with this SQLSTATE.
+fn has_code(error: &ProvisionError, code: &str) -> bool {
+    let ProvisionError::Shard(error) = error else {
+        return false;
+    };
+    error
+        .downcast_ref::<sqlx::Error>()
+        .and_then(sqlx::Error::as_database_error)
+        .and_then(sqlx::error::DatabaseError::code)
+        .is_some_and(|found| found == code)
+}
+
 async fn drop_locked(
     admin: &mut PgConnection,
     placement: &Placement,
@@ -1094,11 +1126,7 @@ async fn drop_locked(
         if role_exists && !powers.superuser && powers.server_version < 160_000 {
             execute(admin, format!("GRANT {role} TO CURRENT_USER")).await?;
         }
-        execute(
-            admin,
-            format!("DROP DATABASE IF EXISTS {database} WITH (FORCE)"),
-        )
-        .await?;
+        drop_database(admin, &database).await?;
     }
     if role_exists {
         execute(admin, format!("DROP ROLE IF EXISTS {role}")).await?;
