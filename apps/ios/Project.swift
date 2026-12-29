@@ -260,7 +260,7 @@ let nativeApps: [NativeApp] = [
     NativeApp(
         name: "WeldChat",
         code: "weldchat",
-        version: "3.1.0",
+        version: "3.2.0",
         api: "WeldChatAPI",
         usage: [
             "NSCameraUsageDescription": "WeldChat uses the camera for video calls and to share photos in a conversation.",
@@ -271,7 +271,7 @@ let nativeApps: [NativeApp] = [
         backgroundModes: ["audio", "voip", "remote-notification"],
         dependencies: [.target(name: "WeldCall"), .package(product: "LiveKit")]
     ),
-    NativeApp(name: "WeldDesk", code: "welddesk", version: "3.1.0", api: "WeldDeskAPI", usage: [
+    NativeApp(name: "WeldDesk", code: "welddesk", version: "3.2.0", api: "WeldDeskAPI", usage: [
         "NSCameraUsageDescription": "WeldDesk uses the camera to take a photo to attach to a reply.",
     ]),
     // New in the stores: no Expo app came before it, so it starts at 1.
