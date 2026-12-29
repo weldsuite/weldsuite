@@ -25,7 +25,13 @@ limit, so nothing was limited.
 
 1. **Deploy the code.** Merging to `main` does that on EU.
 2. **Check that nobody is over.** There is no counting-only mode: a workspace
-   over its limit can't add files from the moment the script runs.
+   over its limit can't add files from the moment the script runs. In a server
+   pod (it only reads; `OVER` marks who would be stopped):
+
+   ```bash
+   weldsuite admin storage used --gb-per-seat starter=250,business=1024,business-plus=1024
+   ```
+
 3. **Run `2026-12-eu-storage.sql`** against the EU master (commands in its
    header; dry run first, and keep its output).
 
