@@ -22,12 +22,19 @@ export interface WorkItem {
   name: string | null;
   updatedAt: string | null;
   updatedById: string | null;
+  /** The drive file whose sharing decides who opens it; null for one of a project, which follows the project. */
+  fileId: string | null;
+  /** This person may share it. */
+  canShare: boolean;
 }
 
 interface ItemRecord {
   name: string;
   updatedAt?: string | null;
   updatedById?: string | null;
+  fileId?: string | null;
+  projectId?: string | null;
+  role?: 'owner' | 'editor' | 'viewer';
 }
 
 /** How long a card trusts what it read about its item. */
@@ -59,5 +66,12 @@ export function useWorkItem(kind: WorkKind, id: string, enabled = true): WorkIte
   if (data) status = 'ok';
   else if (data === null) status = 'missing';
   else if (query.isError || !enabled) status = 'unknown';
-  return { status, name: data?.name ?? null, updatedAt: data?.updatedAt ?? null, updatedById: data?.updatedById ?? null };
+  return {
+    status,
+    name: data?.name ?? null,
+    updatedAt: data?.updatedAt ?? null,
+    updatedById: data?.updatedById ?? null,
+    fileId: data?.projectId ? null : (data?.fileId ?? null),
+    canShare: data?.role === 'owner' || data?.role === 'editor',
+  };
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Lock, Maximize2, Minimize2, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Lock, Maximize2, MessageSquare, X } from 'lucide-react';
 import type { WorkVisual } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { Button } from '@weldsuite/ui/components/button';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
 import { fill } from '../visuals/fill';
 import type { EditorPanelChrome } from './panel-chrome';
+import { WorkLead } from './work-lead';
 import { useWork, type WorkContextValue } from './work-context';
 import { useWorkItem, WORK_APP, workPath } from './work-item';
 import { getWorkStrings, workName } from './work-text';
@@ -122,6 +123,7 @@ function OpenWork({ backLabel, className, style, context, open }: Readonly<WorkP
   const chrome = useMemo<EditorPanelChrome>(() => {
     const full = mode === 'full';
     return {
+      asks: full,
       lead: back ? (
         <Button variant="ghost" size={isMobile ? 'icon' : 'sm'} className="h-8 shrink-0 gap-1 px-1.5 text-muted-foreground" onClick={close} aria-label={back} title={back}>
           <ChevronLeft className="!size-[18px]" />
@@ -139,9 +141,16 @@ function OpenWork({ backLabel, className, style, context, open }: Readonly<WorkP
               <ArrowUpRight className="size-4" />
             </a>
           </Button>
-          <Button variant="ghost" size="icon" className={ICON_BUTTON} onClick={() => setMode(full ? 'side' : 'full')} aria-label={full ? t.side : t.full} title={full ? t.side : t.full}>
-            {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-          </Button>
+          {full ? (
+            <Button variant="outline" size="sm" className="ml-1 h-8 gap-1.5 px-2.5" onClick={() => setMode('side')}>
+              <MessageSquare className="size-4" />
+              {t.showChat}
+            </Button>
+          ) : (
+            <Button variant="ghost" size="icon" className={ICON_BUTTON} onClick={() => setMode('full')} aria-label={t.full} title={t.full}>
+              <Maximize2 className="size-4" />
+            </Button>
+          )}
           <Button variant="ghost" size="icon" className={ICON_BUTTON} onClick={close} aria-label={fill(t.close, { name })} title={fill(t.close, { name })}>
             <X className="size-4" />
           </Button>
@@ -156,7 +165,7 @@ function OpenWork({ backLabel, className, style, context, open }: Readonly<WorkP
       data-mobile-fullscreen-panel={isMobile ? '' : undefined}
       data-testid="work-panel"
       className={cn(
-        'flex min-h-0 min-w-0 flex-col overflow-hidden bg-background',
+        'relative flex min-h-0 min-w-0 flex-col overflow-hidden bg-background',
         isMobile ? 'fixed inset-0 z-50 animate-in slide-in-from-bottom-10 fade-in-0 duration-200' : 'animate-in fade-in-0 duration-200',
         className,
       )}
@@ -179,6 +188,7 @@ function OpenWork({ backLabel, className, style, context, open }: Readonly<WorkP
         )}
       </div>
       {isMobile && <StepStrip context={context} open={open} />}
+      {!isMobile && mode === 'full' && item.status !== 'missing' && <WorkLead key={`${open.kind}:${open.id}`} context={context} open={open} />}
     </section>
   );
   // On a phone over the whole app, its header too: out of the page's own layers.

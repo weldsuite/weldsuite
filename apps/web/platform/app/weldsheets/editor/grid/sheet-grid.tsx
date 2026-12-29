@@ -117,6 +117,8 @@ interface Props {
   tableLabels?: Record<string, string>;
   /** The comment card (the page's: it needs the sheet's chat), floated beside its cell. */
   commentCard?: ReactNode;
+  /** Beside the active cell, while no comment is there: asking an agent about it. */
+  askCard?: ReactNode;
 }
 
 /**
@@ -124,7 +126,7 @@ interface Props {
  * supplies scrollbars and wheel/touch scrolling), and one textarea that is
  * both the keyboard sink and the in-cell editor.
  */
-export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels, commentCard }: Props) {
+export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels, commentCard, askCard }: Props) {
   const version = useSyncExternalStore(controller.subscribe, controller.getVersion);
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1063,6 +1065,8 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
     return thread?.comment.cell ? cellRect(thread.comment.cell.row, thread.comment.cell.col) : null;
   })();
 
+  const askCell = askCard && !commentCell && !edit ? cellRect(controller.selection.active.row, controller.selection.active.col) : null;
+
   const hint = visibleHint(controller, {
     // Not beside an open cell menu, which covers part of it.
     pointer: cellMenu ? null : tipCell,
@@ -1191,6 +1195,11 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
       {commentCard && (
         <FloatingCommentCard cell={commentCell} view={{ ...size, headerW }} onWheel={scrollBy}>
           {commentCard}
+        </FloatingCommentCard>
+      )}
+      {askCard && (
+        <FloatingCommentCard cell={askCell} view={{ ...size, headerW }} onWheel={scrollBy}>
+          {askCard}
         </FloatingCommentCard>
       )}
       {editorVisible && (

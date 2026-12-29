@@ -612,7 +612,8 @@ pub fn shown_visual_marker(name: &str, args: &Value, answer: &Value) -> Option<S
     Some(marker_of(&Value::Object(visual)))
 }
 
-fn marker_of(visual: &Value) -> String {
+/// A visual as a reply carries it.
+pub(crate) fn marker_of(visual: &Value) -> String {
     format!("{MARKER}{VISUAL_PREFIX}{visual}{MARKER}")
 }
 

@@ -9,11 +9,19 @@ import {
   ChatVisualActionsProvider,
   usePrefillComposer,
 } from '@/components/weldagent/visuals/visual-actions-context';
+import { questionOf, useWorkChat } from '@/components/weldagent/work/lead';
+import { useLiveWork, useWorkInChat, workInReplies } from '@/components/weldagent/work/use-work-in-chat';
+import { chatContextOf } from '@/components/weldagent/work/chat-context';
+import { OpenSheetLine } from '@/components/weldagent/work/open-sheet-line';
+import { useWeldAgentSafe } from '@/components/weldagent-wrapper';
+import { useWork, WorkProvider } from '@/components/weldagent/work/work-context';
+import { WorkSplit } from '@/components/weldagent/work/work-split';
 import { chatTitleFrom } from '@/components/weldagent/chat-title';
 import { getTranslations } from '@/lib/i18n';
 import { useWeldAgentChat, type ChatMessage } from '@/hooks/queries/use-ai-chat';
 import {
   useCreateConversation,
+  useMarkWorkSeen,
   useSaveMessage,
   useWeldAgentConversationMessages,
 } from '@/hooks/queries/use-weldagent-queries';
@@ -47,17 +55,26 @@ export default function ChatPage() {
   // Key by conversation id so switching threads (or "New Chat") gives a fresh
   // hook state + reload. The id only appears AFTER the conversation is created
   // (pre-stream), so this remount is always safe.
-  return <ChatSession key={conversation ?? 'new'} />;
+  return (
+    <WorkProvider key={conversation ?? 'new'} agentName={getTranslations('common').ai.chat.generalAgent}>
+      <ChatSession />
+    </WorkProvider>
+  );
 }
 
 function ChatSession() {
   const t = getTranslations('common').ai.chat;
   const tHome = getTranslations('weldsuiteHome').page;
-  const { prompt, conversation } = routeApi.useSearch();
+  const { prompt, conversation, show } = routeApi.useSearch();
   const navigate = useNavigate();
 
   const createConversation = useCreateConversation();
   const saveMessage = useSaveMessage();
+  const { mutate: markSeen } = useMarkWorkSeen();
+  // The spreadsheet open beside the chat goes with what is asked.
+  const work = useWork();
+  const pageContext = useWeldAgentSafe()?.entityContext;
+  const workContext = useMemo(() => (work?.open ? chatContextOf(pageContext) : undefined), [work?.open, pageContext]);
 
   // A chat started here (a prompt handed off from the home page, or carried
   // through the create-conversation redirect) has no history to load.
@@ -83,13 +100,16 @@ function ChatSession() {
 
   const { messages, sendMessage, retry, isSending, error } = useWeldAgentChat({
     initialMessages,
+    context: workContext,
     onUserMessage: async (content) => {
       const id = conversationIdRef.current;
       if (id) await saveMessage.mutateAsync({ conversationId: id, role: 'user', content });
     },
     onAssistantMessage: async (content) => {
       const id = conversationIdRef.current;
-      if (id) await saveMessage.mutateAsync({ conversationId: id, role: 'assistant', content });
+      if (!id) return;
+      await saveMessage.mutateAsync({ conversationId: id, role: 'assistant', content });
+      if (workInReplies([{ id, content }]).length > 0) markSeen(id);
     },
   });
 
@@ -181,6 +201,25 @@ function ChatSession() {
     if (pendingPrompt) startChat(pendingPrompt);
   }, [pendingPrompt, startChat]);
 
+  // What the agent shows opens beside the chat, as on an agent's own page.
+  const replies = useMemo(() => messages.filter((m) => m.role === 'assistant'), [messages]);
+  useWorkInChat(replies, !isLoadingHistory && !(initialMessages?.length && messages.length === 0), {
+    open: show,
+    // A reply that streams in is seen once it is saved (`onAssistantMessage`).
+    onSeen: () => {
+      if (!hasSent && conversation) markSeen(conversation);
+    },
+  });
+  useLiveWork({ active: isSending, conversationId: null });
+  const newestReply = replies.at(-1);
+  useWorkChat({
+    busy: isBusy,
+    reply: newestReply ?? null,
+    question: questionOf(newestReply?.content),
+    needsYou: !!error || createFailed,
+    send: submit,
+  });
+
   const isEmpty = messages.length === 0 && pendingPrompt === null;
   const lastMessage = messages.at(-1);
 
@@ -197,7 +236,7 @@ function ChatSession() {
         ]}
       />
       <ModuleContent className="flex flex-col overflow-hidden">
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <WorkSplit className="min-h-0 flex-1">
           {/* Messages */}
           <div className="flex-1 overflow-y-auto px-6 py-6">
             <div className="mx-auto w-full max-w-3xl">
@@ -257,11 +296,12 @@ function ChatSession() {
               )}
               <div ref={composerRef} className="weldagent-composer-vt">
                 {/* Stacked, like the home page composer it continues from (and the panel). */}
+                <OpenSheetLine sheet={workContext?.sheet} />
                 <AgentChatInput value={input} onChange={setInput} onSubmit={submit} isSending={isBusy} autoFocus variant="stacked" />
               </div>
             </div>
           </div>
-        </div>
+        </WorkSplit>
       </ModuleContent>
     </div>
   );

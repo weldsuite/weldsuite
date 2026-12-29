@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { Lock } from 'lucide-react';
 import type { WorkVisual } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { AppIcon } from '@/components/app-icon';
@@ -77,12 +77,23 @@ function ChangedBy({ userId, at }: Readonly<{ userId: string; at: Date }>) {
   );
 }
 
+interface WorkCardProps {
+  visual: WorkVisual;
+  /** Who shows it, in a chat with several agents. */
+  agentName?: string;
+  className?: string;
+  /** Under the card: in WeldChat, who else can open the item. */
+  foot?: (item: WorkItem) => ReactNode;
+  /** Beside the line that says this person cannot open it. */
+  missingAction?: (name: string) => ReactNode;
+}
+
 /**
  * A spreadsheet, presentation or board an agent shows in its reply. Clicking
  * it opens the item next to the chat (or its own page, where the chat has no
  * room for it); while it is open the card says so.
  */
-export function WorkCard({ visual, className }: Readonly<{ visual: WorkVisual; className?: string }>) {
+export function WorkCard({ visual, agentName, className, foot, missingAction }: Readonly<WorkCardProps>) {
   const t = getWorkStrings();
   const work = useWork();
   const router = useRouter();
@@ -95,7 +106,8 @@ export function WorkCard({ visual, className }: Readonly<{ visual: WorkVisual; c
     return (
       <div className={cn('not-prose my-3 flex items-center gap-3 rounded-xl border bg-card p-3 text-muted-foreground', className)}>
         <Lock className="size-[22px] shrink-0" aria-hidden="true" />
-        <p className="min-w-0 text-[13px]">{fill(t.missing, { name })}</p>
+        <p className="min-w-0 flex-1 text-[13px]">{fill(t.missing, { name })}</p>
+        {missingAction?.(name)}
       </div>
     );
   }
@@ -106,7 +118,7 @@ export function WorkCard({ visual, className }: Readonly<{ visual: WorkVisual; c
     if (event.metaKey || event.ctrlKey) window.open(toPublicPath(path), '_blank', 'noopener');
     else if (!work) router.push(path);
     else if (showing && work.open) work.close();
-    else work.show({ ...visual, title: name });
+    else work.show({ ...visual, title: name }, { by: agentName });
   };
 
   return (
@@ -139,6 +151,7 @@ export function WorkCard({ visual, className }: Readonly<{ visual: WorkVisual; c
       </button>
       {!showing && visual.preview && visual.preview.length > 0 && <Preview rows={visual.preview} />}
       <ChangedSince item={item} />
+      {foot?.(item)}
     </div>
   );
 }

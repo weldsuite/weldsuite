@@ -991,6 +991,8 @@ export interface UserPreferences {
     autoRescheduleTasks?: boolean;
     /** WeldBooks: the dashboard overview's charts, in display order; absent or null = the default overview. Read through `parseDashboardCharts`. */
     weldbooksOverviewCharts?: unknown;
+    /** Home: show "Ready for you" above the widgets. Absent = true. */
+    homeReady?: boolean;
     homeWidgets?: {
       slots: [
         { widgetId: string; settings: Record<string, unknown> } | null,

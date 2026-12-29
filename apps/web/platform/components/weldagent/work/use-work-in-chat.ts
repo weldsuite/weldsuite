@@ -36,17 +36,28 @@ export function workInReplies(replies: readonly Reply[]): { replyId: string; wor
   return found;
 }
 
+interface WorkInChatOptions {
+  /** The item a link asks to open (`?show=`, from Home): it fills the page, and the agent leads. */
+  open?: string | null;
+  /** Work of the chat came on screen, once for each. */
+  onSeen?: () => void;
+}
+
 /**
  * Keeps the chat's list of work, and opens what a new reply shows next to the
  * chat. What was already in the chat when it opened (`ready`) stays closed,
  * and on a phone nothing opens over the chat by itself.
  */
-export function useWorkInChat(replies: readonly Reply[], ready: boolean): void {
+export function useWorkInChat(replies: readonly Reply[], ready: boolean, options: WorkInChatOptions = {}): void {
   const context = useWork();
   const isMobile = useIsMobile();
   const setItems = context?.setItems;
   const show = context?.show;
   const found = useMemo(() => workInReplies(replies), [replies]);
+  const setMode = context?.setMode;
+  const { open } = options;
+  const onSeen = useRef(options.onSeen);
+  onSeen.current = options.onSeen;
   /** What was shown already; null until the chat has loaded. */
   const known = useRef<Set<string> | null>(null);
 
@@ -57,8 +68,14 @@ export function useWorkInChat(replies: readonly Reply[], ready: boolean): void {
     const before = known.current;
     known.current = new Set([...(before ?? []), ...keys]);
     const fresh = before ? found.find((_, i) => !before.has(keys[i] ?? '')) : undefined;
+    if (keys.some((key) => !before?.has(key))) onSeen.current?.();
     if (fresh && !isMobile) show?.(fresh.work);
-  }, [found, ready, isMobile, setItems, show]);
+    const asked = before || !open ? undefined : found.find(({ work }) => work.id === open);
+    if (asked) {
+      show?.(asked.work);
+      setMode?.('full');
+    }
+  }, [found, ready, open, isMobile, setItems, setMode, show]);
 }
 
 interface WorkEvent {

@@ -30,6 +30,7 @@ import { DataPanel, useDataSources } from './data-panel';
 import { VersionsPanel, versionsQueryKey } from './versions-panel';
 import { SheetAgentContext } from './sheet-agent-context';
 import { useSheetRegion } from './use-sheet-region';
+import { CellAsk } from '@/components/weldagent/work/cell-ask';
 import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
 import { WeldSheetSkeleton } from '../skeletons';
 import { publicLink } from '@/lib/workspace-url-rewrite';
@@ -298,6 +299,7 @@ export function LiveSheet({
           controller={controller}
           tableLabels={tableLabels}
           comments={<CommentCards controller={controller} sheetId={sheetId} people={people} />}
+          ask={panel?.asks ? <CellAsk controller={controller} /> : undefined}
           panels={{
             versions: (
               <VersionsPanel

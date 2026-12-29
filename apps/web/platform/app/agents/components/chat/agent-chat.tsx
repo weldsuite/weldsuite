@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import {
   useCompleteConversationTurn,
   useLoadOlderMessages,
+  useMarkWorkSeen,
   useWeldAgentConversationMessages,
   weldagentKeys,
   type WeldAgentMessage,
@@ -35,6 +36,7 @@ import {
 } from '@/components/weldagent/visuals/visual-actions-context';
 import { useWeldAgentSafe } from '@/components/weldagent-wrapper';
 import { chatContextOf } from '@/components/weldagent/work/chat-context';
+import { useWorkChat } from '@/components/weldagent/work/lead';
 import { OpenSheetLine } from '@/components/weldagent/work/open-sheet-line';
 import { useLiveWork, useWorkInChat } from '@/components/weldagent/work/use-work-in-chat';
 import { useWork } from '@/components/weldagent/work/work-context';
@@ -95,6 +97,8 @@ interface AgentChatProps {
   onRetryOpen?: () => void;
   /** Open the settings sheet on its Routines tab. */
   onOpenRoutines: () => void;
+  /** Work a link asks to open (`?show=`). */
+  openWork?: string | null;
 }
 
 /** One line under a reply for each action the agent parked for approval. */
@@ -173,6 +177,7 @@ export function AgentChat({
   openFailed = false,
   onRetryOpen,
   onOpenRoutines,
+  openWork,
 }: Readonly<AgentChatProps>) {
   const t = getTranslations('common').agents.detail;
   const qc = useQueryClient();
@@ -269,7 +274,11 @@ export function AgentChat({
   }, [conversationId, latest, loadOlderPage, loadingOlder, messages, t.chat.loadOlderFailed]);
 
   const replies = useMemo(() => messages.filter((m) => m.role === 'assistant'), [messages]);
-  useWorkInChat(replies, !!conversationId && !isLoading);
+  const { mutate: markSeen } = useMarkWorkSeen();
+  useWorkInChat(replies, !!conversationId && !isLoading, {
+    open: openWork,
+    onSeen: () => conversationId && markSeen(conversationId),
+  });
   useLiveWork({ active: Boolean(awaitingAfterId) || completeTurn.isPending, conversationId });
   // The spreadsheet open next to the chat, and the cells selected in it, go with what is asked.
   const work = useWork();
@@ -468,6 +477,14 @@ export function AgentChat({
     },
     [agentId, busy, changeInput, completeTurn, conversationId, needsSetup, qc, t.chat.sendFailed, workContext],
   );
+
+  useWorkChat({
+    busy,
+    reply: newestReply ?? null,
+    question: pendingUser ? null : question,
+    needsYou: !!error || pendingApprovals.length > 0,
+    send: (text) => void send(text),
+  });
 
   const empty = thread.length === 0 && !pendingUser && Boolean(conversationId) && !loadingChat && !loadFailed;
 

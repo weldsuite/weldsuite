@@ -25,6 +25,7 @@ import type {
   AutoTitleResult,
   CompleteTurnInput,
   CompleteTurnResult,
+  AgentReady,
 } from '../schemas/weldagent';
 
 export interface MentionSearchQuery {
@@ -46,6 +47,15 @@ export function createWeldAgentApi(api: ClientApi) {
           ...(opts.agentId ? { agentId: opts.agentId } : {}),
         })}`,
       );
+    },
+
+    /** What agents made for this person that they have not looked at yet, and what waits for their yes. */
+    ready(): Promise<DataResponse<AgentReady>> {
+      return api.get<DataResponse<AgentReady>>('/weldagent/ready');
+    },
+    /** The person saw the work a conversation shows: it leaves "Ready for you". */
+    markSeen(conversationId: string): Promise<void> {
+      return api.post<void>(`/weldagent/conversations/${encodeURIComponent(conversationId)}/seen`, {});
     },
 
     getConversation(conversationId: string): Promise<DataResponse<ConversationSummary>> {
