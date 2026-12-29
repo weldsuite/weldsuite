@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Edit</string>
     <string name="weldbooks_common_go_back">Go back</string>
     <string name="weldbooks_common_keep">Keep</string>
+    <string name="weldbooks_common_keep_editing">Keep editing</string>
+    <string name="weldbooks_common_leave_confirm">Discard</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Leave without saving?</string>
     <string name="weldbooks_common_not_available_description">This isn\'t available for your company\'s country.</string>
     <string name="weldbooks_common_not_available_title">Not available</string>
     <string name="weldbooks_common_offline_error">You\'re offline. Check your connection and try again.</string>
+    <string name="weldbooks_common_open_named">Open %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Something went wrong.</string>
     <string name="weldbooks_common_this_month">This month</string>
     <string name="weldbooks_common_this_year">This year</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Balance</string>
     <string name="weldbooks_contact_detail_billing_address">Billing address</string>
     <string name="weldbooks_contact_detail_bills">Bills</string>
+    <string name="weldbooks_contact_detail_call">Call</string>
     <string name="weldbooks_contact_detail_city">City</string>
     <string name="weldbooks_contact_detail_contact_person">Contact person</string>
     <string name="weldbooks_contact_detail_delete_contact">Delete contact</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Delete this contact?</string>
     <string name="weldbooks_contact_detail_deleted">Contact deleted</string>
     <string name="weldbooks_contact_detail_details">Details</string>
+    <string name="weldbooks_contact_detail_edit_contact">Edit contact</string>
     <string name="weldbooks_contact_detail_email">Email</string>
     <string name="weldbooks_contact_detail_invoices">Invoices</string>
     <string name="weldbooks_contact_detail_load_error">Couldn\'t load this contact.</string>
     <string name="weldbooks_contact_detail_payable">Payable</string>
     <string name="weldbooks_contact_detail_phone">Phone</string>
     <string name="weldbooks_contact_detail_receivable">Receivable</string>
+    <string name="weldbooks_contact_detail_save">Save changes</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Contact updated</string>
+    <string name="weldbooks_contact_detail_send_email">Send email</string>
     <string name="weldbooks_contact_detail_shipping_address">Shipping address</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Taxpayer IDs and 1099 settings are managed in WeldBooks on the web.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Tax reporting</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">First name</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jane</string>
+    <string name="weldbooks_contact_new_kind">Type</string>
     <string name="weldbooks_contact_new_kind_help">A company is any business, sole traders included. A person is a private individual.</string>
     <string name="weldbooks_contact_new_last_name">Last name</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Smith</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d bills</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Cash balance</string>
-    <string name="weldbooks_dashboard_documents">Documents to process</string>
+    <string name="weldbooks_dashboard_documents">Documents</string>
     <string name="weldbooks_dashboard_documents_waiting">Waiting to be booked</string>
     <string name="weldbooks_dashboard_due_this_week">Due this week</string>
     <string name="weldbooks_dashboard_expense">Expense</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Draft deleted</string>
     <string name="weldbooks_invoice_detail_details">Details</string>
     <string name="weldbooks_invoice_detail_document_type">Document type</string>
+    <string name="weldbooks_invoice_detail_draft_title">Draft invoice</string>
     <string name="weldbooks_invoice_detail_due_date">Due date</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Due in %1$d day</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">Email</string>
     <string name="weldbooks_invoice_detail_finalise">Finalise invoice</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Couldn\'t finalise the invoice</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Invoice finalised</string>
     <string name="weldbooks_invoice_detail_issue_date">Issue date</string>
     <string name="weldbooks_invoice_detail_line_items">Line items</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Payment recorded</string>
     <string name="weldbooks_invoice_detail_record_payment">Record payment</string>
     <string name="weldbooks_invoice_detail_reference">Reference</string>
-    <string name="weldbooks_invoice_detail_send">Send invoice</string>
-    <string name="weldbooks_invoice_detail_sent">Invoice sent</string>
+    <string name="weldbooks_invoice_detail_send">Mark as sent</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Mark as sent</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Invoice marked as sent</string>
     <string name="weldbooks_invoice_detail_ship_to">Ship to</string>
     <string name="weldbooks_invoice_detail_subtotal">Subtotal</string>
     <string name="weldbooks_invoice_detail_title">Invoice</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Accrue use tax</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">The vendor charged no sales tax on this item.</string>
     <string name="weldbooks_line_items_add">Add</string>
+    <string name="weldbooks_line_items_add_line">Add line</string>
     <string name="weldbooks_line_items_description">Description</string>
     <string name="weldbooks_line_items_item">Item %1$s</string>
     <string name="weldbooks_line_items_line_total">Line total %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Uploading the image…</string>
     <string name="weldbooks_screen_go_back">Go back</string>
     <string name="weldbooks_screen_switch_administration">Switch administration, currently %1$s</string>
+    <string name="weldbooks_search_no_results">Nothing found</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Address</string>
     <string name="weldbooks_settings_administration">Administration</string>
     <string name="weldbooks_settings_app">App</string>

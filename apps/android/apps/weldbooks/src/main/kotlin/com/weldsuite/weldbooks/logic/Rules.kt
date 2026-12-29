@@ -463,6 +463,25 @@ data class ContactIdentityDraft(
     companion object {
         const val NAME_MAX = 255
         const val PERSON_NAME_MAX = 100
+
+        /** The names a contact has now, to edit. */
+        fun of(contact: Contact): ContactIdentityDraft {
+            if (contact.kind == "person") {
+                // Without its own names, the first word is the first name (as the server splits it).
+                val split = contact.firstName == null && contact.lastName == null
+                return ContactIdentityDraft(
+                    kind = "person",
+                    firstName = contact.firstName ?: if (split) contact.name.substringBefore(' ') else "",
+                    lastName = contact.lastName ?: if (split) contact.name.substringAfter(' ', "").trim() else "",
+                )
+            }
+            val company = contact.companyName ?: contact.name
+            return ContactIdentityDraft(
+                companyName = company,
+                nameOnInvoices = if (contact.name == company) "" else contact.name,
+                taxId = contact.vatNumber.orEmpty(),
+            )
+        }
     }
 }
 

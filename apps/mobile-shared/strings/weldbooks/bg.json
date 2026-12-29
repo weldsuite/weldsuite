@@ -63,7 +63,12 @@
     "offlineError": "Не сте онлайн. Проверете връзката си и опитайте отново.",
     "notAvailableTitle": "Не е налично",
     "notAvailableDescription": "Това не е налично за държавата на вашата фирма.",
-    "edit": "Редактиране"
+    "edit": "Редактиране",
+    "leaveTitle": "Да напуснете ли без запазване?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Отхвърляне",
+    "keepEditing": "Продължаване на редактирането",
+    "openNamed": "Отваряне на {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} неплатена фактура от доставчик",
       "other": "{count} неплатени фактури от доставчици"
     },
-    "documents": "Документи за обработка",
+    "documents": "Документи",
     "documentsWaiting": "Чакат осчетоводяване",
     "dueThisWeek": "Падеж тази седмица",
     "noDueThisWeek": "Тази седмица няма падежи.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Добавяне на данни за фирмата",
     "finalise": "Финализиране на фактурата",
     "finalised": "Фактурата е финализирана",
-    "send": "Изпращане на фактура",
-    "sent": "Фактурата е изпратена",
+    "send": "Отбелязване като изпратена",
+    "sent": "Фактурата е отбелязана като изпратена",
     "recordPayment": "Записване на плащане",
     "paymentRecorded": "Плащането е записано",
     "actionsTitle": "Действия с фактурата",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Падеж след {count} ден",
       "other": "Падеж след {count} дни"
-    }
+    },
+    "draftTitle": "Чернова на фактура",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Отбелязване като изпратена"
   },
   "invoiceDocument": {
     "title": "Документ на фактурата",
@@ -874,7 +885,8 @@
     "address": "Адрес",
     "create": "Създаване на контакт",
     "created": "Контактът е създаден",
-    "createFailed": "Контактът не можа да бъде създаден"
+    "createFailed": "Контактът не можа да бъде създаден",
+    "kind": "Вид"
   },
   "contactDetail": {
     "title": "Контакт",
@@ -906,7 +918,13 @@
     "deleteTitle": "Да се изтрие ли този контакт?",
     "deleteMessage": "Контакти с фактури или фактури от доставчици не могат да се изтриват.",
     "deleted": "Контактът е изтрит",
-    "deleteFailed": "Контактът не можа да бъде изтрит"
+    "deleteFailed": "Контактът не можа да бъде изтрит",
+    "editContact": "Редактиране на контакт",
+    "save": "Запазване на промените",
+    "saved": "Контактът е обновен",
+    "saveFailed": "Could not update the contact",
+    "call": "Обаждане",
+    "sendEmail": "Изпращане на имейл"
   },
   "settings": {
     "title": "Настройки",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Редове",
     "add": "Добавяне",
+    "addLine": "Добавяне на ред",
     "item": "Артикул {index}",
     "remove": "Премахване на артикул {index}",
     "description": "Описание",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Състояние"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Няма намерено",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

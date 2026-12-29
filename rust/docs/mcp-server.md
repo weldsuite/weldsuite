@@ -260,6 +260,11 @@ tools themselves. Both take any tool's own name in `tools/call`, and the four.
 Each path has its own resource metadata; the picker keeps `/full` in the
 addresses it offers.
 
+OpenAI's clients (ChatGPT, its plugin review's scan) get every tool at `/mcp`
+too (`is_openai` in `src/auth.rs`, by `User-Agent` or the token's client).
+Their plugin guidelines (6.2) refuse tools that find and run others, and the
+address of a plugin that exists can't be changed to `/mcp/full`.
+
 - **`search_tools`** ranks the member's own tool list (the one `/mcp/full`
   gives) by a query, or picks tools by name, and gives each one's input
   schema and whether it reads or writes (`src/discovery.rs`).

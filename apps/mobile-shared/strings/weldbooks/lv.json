@@ -63,7 +63,12 @@
     "offlineError": "Jūs esat bezsaistē. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "notAvailableTitle": "Nav pieejams",
     "notAvailableDescription": "Tas nav pieejams jūsu uzņēmuma valstī.",
-    "edit": "Rediģēt"
+    "edit": "Rediģēt",
+    "leaveTitle": "Pamest nesaglabājot?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Atmest",
+    "keepEditing": "Turpināt rediģēt",
+    "openNamed": "Atvērt {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "one": "{count} atvērts piegādātāja rēķins",
       "other": "{count} atvērti piegādātāju rēķini"
     },
-    "documents": "Apstrādājamie dokumenti",
+    "documents": "Dokumenti",
     "documentsWaiting": "Gaida grāmatošanu",
     "dueThisWeek": "Termiņš šonedēļ",
     "noDueThisWeek": "Šonedēļ nekam nav termiņa.",
@@ -491,8 +496,8 @@
     "addCompanyDetails": "Pievienot uzņēmuma datus",
     "finalise": "Pabeigt rēķinu",
     "finalised": "Rēķins pabeigts",
-    "send": "Sūtīt rēķinu",
-    "sent": "Rēķins nosūtīts",
+    "send": "Atzīmēt kā nosūtītu",
+    "sent": "Rēķins atzīmēts kā nosūtīts",
     "recordPayment": "Reģistrēt maksājumu",
     "paymentRecorded": "Maksājums reģistrēts",
     "actionsTitle": "Rēķina darbības",
@@ -521,7 +526,13 @@
       "zero": "Termiņš pēc {count} dienām",
       "one": "Termiņš pēc {count} dienas",
       "other": "Termiņš pēc {count} dienām"
-    }
+    },
+    "draftTitle": "Rēķina melnraksts",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Atzīmēt kā nosūtītu"
   },
   "invoiceDocument": {
     "title": "Rēķina dokuments",
@@ -885,7 +896,8 @@
     "address": "Adrese",
     "create": "Izveidot kontaktpersonu",
     "created": "Kontaktpersona izveidota",
-    "createFailed": "Kontaktpersonu nevarēja izveidot"
+    "createFailed": "Kontaktpersonu nevarēja izveidot",
+    "kind": "Veids"
   },
   "contactDetail": {
     "title": "Kontaktpersona",
@@ -917,7 +929,13 @@
     "deleteTitle": "Dzēst šo kontaktpersonu?",
     "deleteMessage": "Kontaktpersonas ar rēķiniem vai piegādātāju rēķiniem nevar dzēst.",
     "deleted": "Kontaktpersona dzēsta",
-    "deleteFailed": "Kontaktpersonu nevarēja dzēst"
+    "deleteFailed": "Kontaktpersonu nevarēja dzēst",
+    "editContact": "Rediģēt kontaktpersonu",
+    "save": "Saglabāt izmaiņas",
+    "saved": "Kontaktpersona atjaunināta",
+    "saveFailed": "Could not update the contact",
+    "call": "Zvanīt",
+    "sendEmail": "Sūtīt e-pastu"
   },
   "settings": {
     "title": "Iestatījumi",
@@ -990,6 +1008,7 @@
   "lineItems": {
     "title": "Rindas",
     "add": "Pievienot",
+    "addLine": "Pievienot rindu",
     "item": "Vienums {index}",
     "remove": "Noņemt vienumu {index}",
     "description": "Apraksts",
@@ -1036,5 +1055,10 @@
   },
   "document": {
     "status": "Statuss"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nekas nav atrasts",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

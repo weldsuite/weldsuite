@@ -393,6 +393,41 @@ async fn membership_workspace(
     }
 }
 
+/// The `OAuth` client a request's token was issued to, from its claims.
+#[derive(Debug, Clone)]
+pub(crate) struct TokenClient(String);
+
+impl TokenClient {
+    fn from_claims(claims: &serde_json::Map<String, Value>) -> Option<Self> {
+        ["client_id", "azp"]
+            .iter()
+            .find_map(|claim| claims.get(*claim).and_then(Value::as_str))
+            .map(|client| Self(client.to_owned()))
+    }
+}
+
+/// Whether the request comes from `OpenAI` (`ChatGPT`, its plugin review's
+/// scan, the API, Codex): by its `User-Agent` (`openai-mcp/1.0.0`), or by the
+/// client its token was issued to (`https://chatgpt.com/oauth/…`).
+///
+/// These get every tool at `/mcp` too. `OpenAI`'s plugin guidelines (6.2)
+/// want each operation listed as a tool of its own and refuse tools that find
+/// and run others, and a plugin's server address can't be changed to
+/// `/mcp/full` once it exists. It only picks which list to show: what a
+/// member may do is checked the same either way.
+pub(crate) fn is_openai(parts: &http::request::Parts) -> bool {
+    let agent = parts
+        .headers
+        .get(header::USER_AGENT)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|agent| agent.to_ascii_lowercase().starts_with("openai-mcp"));
+    agent
+        || parts
+            .extensions
+            .get::<TokenClient>()
+            .is_some_and(|client| client.0.starts_with("https://chatgpt.com/"))
+}
+
 /// `authMiddleware` then `rateLimitMiddleware`.
 #[allow(clippy::too_many_lines)] // the worker's refusals, in its order
 pub async fn authenticate(
@@ -447,6 +482,9 @@ pub async fn authenticate(
             return unauthorized("Invalid or expired access token.", &error.to_string());
         }
     };
+    if let Some(client) = TokenClient::from_claims(&verified.claims) {
+        request.extensions_mut().insert(client);
+    }
     let context = verified.context;
     let org = if let Some(selector) = &auth.membership {
         let Ok(tenant) = tenant_claim(&verified.claims) else {
@@ -781,6 +819,56 @@ pub fn well_known_router(auth: Arc<McpAuth>) -> Router {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn openai_is_known_by_its_agent_or_its_client() {
+        let request = |agent: Option<&str>, claims: Value| {
+            let mut builder = http::Request::builder().uri("/mcp");
+            if let Some(agent) = agent {
+                builder = builder.header(header::USER_AGENT, agent);
+            }
+            let (mut parts, ()) = builder.body(()).expect("request").into_parts();
+            let claims = claims.as_object().cloned().unwrap_or_default();
+            if let Some(client) = TokenClient::from_claims(&claims) {
+                parts.extensions.insert(client);
+            }
+            parts
+        };
+        for (agent, claims) in [
+            (Some("openai-mcp/1.0.0"), json!({})),
+            (Some("openai-mcp/1.0.0 (ChatGPT)"), json!({})),
+            (
+                Some("python-httpx/0.27"),
+                json!({ "client_id": "https://chatgpt.com/oauth/client.json" }),
+            ),
+            (
+                None,
+                json!({ "azp": "https://chatgpt.com/oauth/cb_1/client.json" }),
+            ),
+        ] {
+            assert!(
+                is_openai(&request(agent, claims.clone())),
+                "{agent:?} {claims}"
+            );
+        }
+        for (agent, claims) in [
+            (None, json!({})),
+            (
+                Some("Claude-User"),
+                json!({ "client_id": "https://claude.ai/oauth/client" }),
+            ),
+            (
+                Some("x"),
+                json!({ "client_id": "https://chatgpt.com.example.eu/client" }),
+            ),
+            (Some("not openai-mcp"), json!({ "client_id": "dcr_1" })),
+        ] {
+            assert!(
+                !is_openai(&request(agent, claims.clone())),
+                "{agent:?} {claims}"
+            );
+        }
+    }
 
     #[test]
     fn oidc_scopes_follow_the_org_claim() {

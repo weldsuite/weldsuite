@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Bewerken</string>
     <string name="weldbooks_common_go_back">Terug</string>
     <string name="weldbooks_common_keep">Behouden</string>
+    <string name="weldbooks_common_keep_editing">Verder bewerken</string>
+    <string name="weldbooks_common_leave_confirm">Weggooien</string>
+    <string name="weldbooks_common_leave_message">Wat je hebt ingevuld, gaat verloren.</string>
+    <string name="weldbooks_common_leave_title">Weggaan zonder op te slaan?</string>
     <string name="weldbooks_common_not_available_description">Dit is niet beschikbaar voor het land van je bedrijf.</string>
     <string name="weldbooks_common_not_available_title">Niet beschikbaar</string>
     <string name="weldbooks_common_offline_error">Je bent offline. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="weldbooks_common_open_named">Open %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Er ging iets mis.</string>
     <string name="weldbooks_common_this_month">Deze maand</string>
     <string name="weldbooks_common_this_year">Dit jaar</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Saldo</string>
     <string name="weldbooks_contact_detail_billing_address">Factuuradres</string>
     <string name="weldbooks_contact_detail_bills">Inkoopfacturen</string>
+    <string name="weldbooks_contact_detail_call">Bellen</string>
     <string name="weldbooks_contact_detail_city">Plaats</string>
     <string name="weldbooks_contact_detail_contact_person">Contactpersoon</string>
     <string name="weldbooks_contact_detail_delete_contact">Contact verwijderen</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Dit contact verwijderen?</string>
     <string name="weldbooks_contact_detail_deleted">Contact verwijderd</string>
     <string name="weldbooks_contact_detail_details">Gegevens</string>
+    <string name="weldbooks_contact_detail_edit_contact">Contact bewerken</string>
     <string name="weldbooks_contact_detail_email">E-mail</string>
     <string name="weldbooks_contact_detail_invoices">Facturen</string>
     <string name="weldbooks_contact_detail_load_error">Dit contact kon niet worden geladen.</string>
     <string name="weldbooks_contact_detail_payable">Te betalen</string>
     <string name="weldbooks_contact_detail_phone">Telefoon</string>
     <string name="weldbooks_contact_detail_receivable">Te ontvangen</string>
+    <string name="weldbooks_contact_detail_save">Wijzigingen opslaan</string>
+    <string name="weldbooks_contact_detail_save_failed">Contact bijwerken is mislukt</string>
+    <string name="weldbooks_contact_detail_saved">Contact bijgewerkt</string>
+    <string name="weldbooks_contact_detail_send_email">E-mail sturen</string>
     <string name="weldbooks_contact_detail_shipping_address">Afleveradres</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Belastingnummers en 1099-instellingen beheer je in WeldBooks op het web.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Belastingaangifte</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jan@voorbeeld.nl</string>
     <string name="weldbooks_contact_new_first_name">Voornaam</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jan</string>
+    <string name="weldbooks_contact_new_kind">Soort</string>
     <string name="weldbooks_contact_new_kind_help">Een bedrijf is elke onderneming, ook een eenmanszaak. Een particulier is een privépersoon.</string>
     <string name="weldbooks_contact_new_last_name">Achternaam</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Jansen</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d inkoopfacturen</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Banksaldo</string>
-    <string name="weldbooks_dashboard_documents">Te verwerken documenten</string>
+    <string name="weldbooks_dashboard_documents">Documenten</string>
     <string name="weldbooks_dashboard_documents_waiting">Wachten op boeking</string>
     <string name="weldbooks_dashboard_due_this_week">Vervalt deze week</string>
     <string name="weldbooks_dashboard_expense">Uitgave</string>
@@ -279,8 +291,8 @@
         <item quantity="other">Offline. %1$d items in de wachtrij.</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_bill_count">
-        <item quantity="one">1 openstaande inkoopfactuur</item>
-        <item quantity="other">%1$d openstaande inkoopfacturen</item>
+        <item quantity="one">1 inkoopfactuur</item>
+        <item quantity="other">%1$d inkoopfacturen</item>
     </plurals>
     <plurals name="weldbooks_dashboard_open_invoice_count">
         <item quantity="one">1 openstaande factuur</item>
@@ -405,7 +417,7 @@
     <string name="weldbooks_expense_quick_title">Snelle uitgave</string>
     <string name="weldbooks_expense_quick_transport">Vervoer</string>
     <string name="weldbooks_expense_quick_travel">Reizen</string>
-    <string name="weldbooks_expense_quick_utilities">Nutsvoorzieningen</string>
+    <string name="weldbooks_expense_quick_utilities">Energie</string>
     <string name="weldbooks_expense_quick_vendor_placeholder">bijv. Shell, Amazon</string>
     <string name="weldbooks_expenses_add_expense">Uitgave toevoegen</string>
     <string name="weldbooks_expenses_empty_description">Scan een bon of voeg een uitgave toe om kosten bij te houden.</string>
@@ -445,7 +457,7 @@
     <string name="weldbooks_invoice_detail_cancelled">Factuur geannuleerd</string>
     <string name="weldbooks_invoice_detail_company_fields_missing">Bij je bedrijf ontbreken %1$s, dus deze factuur kan nog niet worden afgerond. Vul ze eerst in.</string>
     <string name="weldbooks_invoice_detail_company_fields_rejected">Deze factuur kan niet worden afgerond: bij je bedrijf ontbreken %1$s.</string>
-    <string name="weldbooks_invoice_detail_create_credit_note">Een %1$s maken</string>
+    <string name="weldbooks_invoice_detail_create_credit_note">Maak %1$s</string>
     <string name="weldbooks_invoice_detail_credit_note_created">%1$s aangemaakt</string>
     <string name="weldbooks_invoice_detail_credit_note_message">Dit maakt een document dat de factuur omkeert — de juiste manier om een verstuurde factuur te corrigeren.</string>
     <string name="weldbooks_invoice_detail_credit_note_title">Een %1$s maken?</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Concept verwijderd</string>
     <string name="weldbooks_invoice_detail_details">Gegevens</string>
     <string name="weldbooks_invoice_detail_document_type">Documentsoort</string>
+    <string name="weldbooks_invoice_detail_draft_title">Conceptfactuur</string>
     <string name="weldbooks_invoice_detail_due_date">Vervaldatum</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Vervalt over %1$d dag</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">E-mail</string>
     <string name="weldbooks_invoice_detail_finalise">Factuur afronden</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Factuur afronden is mislukt</string>
+    <string name="weldbooks_invoice_detail_finalise_message">De factuur aan %1$s van %2$s wordt geboekt. Daarna kun je hem niet meer wijzigen.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Deze factuur afronden?</string>
     <string name="weldbooks_invoice_detail_finalised">Factuur afgerond</string>
     <string name="weldbooks_invoice_detail_issue_date">Factuurdatum</string>
     <string name="weldbooks_invoice_detail_line_items">Regels</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Betaling vastgelegd</string>
     <string name="weldbooks_invoice_detail_record_payment">Betaling vastleggen</string>
     <string name="weldbooks_invoice_detail_reference">Referentie</string>
-    <string name="weldbooks_invoice_detail_send">Factuur versturen</string>
-    <string name="weldbooks_invoice_detail_sent">Factuur verstuurd</string>
+    <string name="weldbooks_invoice_detail_send">Markeer als verzonden</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Markeren</string>
+    <string name="weldbooks_invoice_detail_send_message">De app stuurt geen e-mail naar %1$s. Deel het document, of verstuur de factuur in WeldBooks op het web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Deze factuur als verzonden markeren?</string>
+    <string name="weldbooks_invoice_detail_sent">Factuur staat op verzonden</string>
     <string name="weldbooks_invoice_detail_ship_to">Afleveradres</string>
     <string name="weldbooks_invoice_detail_subtotal">Subtotaal</string>
     <string name="weldbooks_invoice_detail_title">Factuur</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Use tax opbouwen</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">De leverancier heeft geen sales tax berekend over deze regel.</string>
     <string name="weldbooks_line_items_add">Toevoegen</string>
+    <string name="weldbooks_line_items_add_line">Regel toevoegen</string>
     <string name="weldbooks_line_items_description">Omschrijving</string>
     <string name="weldbooks_line_items_item">Regel %1$s</string>
     <string name="weldbooks_line_items_line_total">Regeltotaal %1$s</string>
@@ -587,7 +606,7 @@
     <string name="weldbooks_line_items_remove">Regel %1$s verwijderen</string>
     <string name="weldbooks_line_items_subtotal">Subtotaal</string>
     <string name="weldbooks_line_items_tax_paid">Betaalde belasting (deel van de kosten)</string>
-    <string name="weldbooks_line_items_tax_paid_percent" formatted="false">Betaalde belasting %</string>
+    <string name="weldbooks_line_items_tax_paid_percent" formatted="false">Sales tax %</string>
     <string name="weldbooks_line_items_tax_pending">Berekend voor het afleveradres</string>
     <string name="weldbooks_line_items_title">Regels</string>
     <string name="weldbooks_line_items_total">Totaal</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Afbeelding wordt geüpload…</string>
     <string name="weldbooks_screen_go_back">Terug</string>
     <string name="weldbooks_screen_switch_administration">Administratie wisselen, nu %1$s</string>
+    <string name="weldbooks_search_no_results">Niets gevonden</string>
+    <string name="weldbooks_search_no_results_hint">Probeer een andere naam, een ander nummer of een ander bedrag.</string>
+    <string name="weldbooks_search_placeholder">Zoek facturen, uitgaven en contacten</string>
     <string name="weldbooks_settings_address">Adres</string>
     <string name="weldbooks_settings_administration">Administratie</string>
     <string name="weldbooks_settings_app">App</string>

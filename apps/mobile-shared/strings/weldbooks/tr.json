@@ -63,7 +63,12 @@
     "offlineError": "Çevrimdışısınız. Bağlantınızı kontrol edip tekrar deneyin.",
     "notAvailableTitle": "Kullanılamıyor",
     "notAvailableDescription": "Bu, şirketinizin ülkesi için kullanılamıyor.",
-    "edit": "Düzenle"
+    "edit": "Düzenle",
+    "leaveTitle": "Kaydetmeden ayrılmak istiyor musunuz?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Vazgeç",
+    "keepEditing": "Düzenlemeye devam et",
+    "openNamed": "{name} aç"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} açık alış faturası",
       "other": "{count} açık alış faturası"
     },
-    "documents": "İşlenecek belgeler",
+    "documents": "Belgeler",
     "documentsWaiting": "Kayda alınmayı bekliyor",
     "dueThisWeek": "Bu hafta vadesi gelenler",
     "noDueThisWeek": "Bu hafta vadesi gelen bir şey yok.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Şirket bilgilerini ekle",
     "finalise": "Faturayı sonuçlandır",
     "finalised": "Fatura sonuçlandırıldı",
-    "send": "Faturayı gönder",
-    "sent": "Fatura gönderildi",
+    "send": "Gönderildi olarak işaretle",
+    "sent": "Fatura gönderildi olarak işaretlendi",
     "recordPayment": "Ödeme kaydet",
     "paymentRecorded": "Ödeme kaydedildi",
     "actionsTitle": "Fatura işlemleri",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "{count} gün içinde vadesi doluyor",
       "other": "{count} gün içinde vadesi doluyor"
-    }
+    },
+    "draftTitle": "Taslak fatura",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Gönderildi olarak işaretle"
   },
   "invoiceDocument": {
     "title": "Fatura belgesi",
@@ -874,7 +885,8 @@
     "address": "Adres",
     "create": "Kişi oluştur",
     "created": "Kişi oluşturuldu",
-    "createFailed": "Kişi oluşturulamadı"
+    "createFailed": "Kişi oluşturulamadı",
+    "kind": "Tür"
   },
   "contactDetail": {
     "title": "Kişi",
@@ -906,7 +918,13 @@
     "deleteTitle": "Bu kişi silinsin mi?",
     "deleteMessage": "Fatura veya faturası olan kişiler silinemez.",
     "deleted": "Kişi silindi",
-    "deleteFailed": "Kişi silinemedi"
+    "deleteFailed": "Kişi silinemedi",
+    "editContact": "Kişiyi düzenle",
+    "save": "Değişiklikleri kaydet",
+    "saved": "Kişi güncellendi",
+    "saveFailed": "Could not update the contact",
+    "call": "Ara",
+    "sendEmail": "E-posta gönder"
   },
   "settings": {
     "title": "Ayarlar",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Kalemler",
     "add": "Ekle",
+    "addLine": "Satır ekle",
     "item": "Öğe {index}",
     "remove": "{index} öğesini kaldır",
     "description": "Açıklama",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Durum"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Hiçbir şey bulunamadı",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

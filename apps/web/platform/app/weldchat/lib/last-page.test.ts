@@ -18,7 +18,7 @@ describe('parseLastWeldChatPage', () => {
     });
   });
 
-  it('remembers a 1:1 DM page by the other member', () => {
+  it('reads a DM stored under its old address by the other member', () => {
     expect(parseLastWeldChatPage('/weldchat/dm/user_42')).toEqual({
       kind: 'dm',
       path: '/weldchat/dm/user_42',
@@ -26,10 +26,10 @@ describe('parseLastWeldChatPage', () => {
     });
   });
 
-  it('remembers a group DM page by its channel', () => {
+  it('reopens a group DM stored under its old address at the conversation\'s own', () => {
     expect(parseLastWeldChatPage('/weldchat/dm/group/chn_grp')).toEqual({
       kind: 'channel',
-      path: '/weldchat/dm/group/chn_grp',
+      path: '/weldchat/chn_grp',
       channelId: 'chn_grp',
     });
   });

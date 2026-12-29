@@ -63,7 +63,12 @@
     "offlineError": "Niste povezani. Preverite povezavo in poskusite znova.",
     "notAvailableTitle": "Ni na voljo",
     "notAvailableDescription": "To ni na voljo za državo vašega podjetja.",
-    "edit": "Uredi"
+    "edit": "Uredi",
+    "leaveTitle": "Zapustiti brez shranjevanja?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Zavrži",
+    "keepEditing": "Nadaljuj z urejanjem",
+    "openNamed": "Odpri {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "few": "{count} odprti prejeti računi",
       "other": "{count} odprtih prejetih računov"
     },
-    "documents": "Dokumenti za obdelavo",
+    "documents": "Dokumenti",
     "documentsWaiting": "Čakajo na knjiženje",
     "dueThisWeek": "Zapade ta teden",
     "noDueThisWeek": "Ta teden nič ne zapade.",
@@ -498,8 +503,8 @@
     "addCompanyDetails": "Dodaj podatke o podjetju",
     "finalise": "Dokončaj račun",
     "finalised": "Račun je dokončan",
-    "send": "Pošlji račun",
-    "sent": "Račun je poslan",
+    "send": "Označi kot poslano",
+    "sent": "Račun označen kot poslan",
     "recordPayment": "Evidentiraj plačilo",
     "paymentRecorded": "Plačilo evidentirano",
     "actionsTitle": "Dejanja računa",
@@ -530,7 +535,13 @@
       "two": "Zapade čez {count} dni",
       "few": "Zapade čez {count} dni",
       "other": "Zapade čez {count} dni"
-    }
+    },
+    "draftTitle": "Osnutek računa",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Označi kot poslano"
   },
   "invoiceDocument": {
     "title": "Dokument računa",
@@ -896,7 +907,8 @@
     "address": "Naslov",
     "create": "Ustvari stik",
     "created": "Stik ustvarjen",
-    "createFailed": "Stika ni bilo mogoče ustvariti"
+    "createFailed": "Stika ni bilo mogoče ustvariti",
+    "kind": "Vrsta"
   },
   "contactDetail": {
     "title": "Stik",
@@ -928,7 +940,13 @@
     "deleteTitle": "Izbrisati ta stik?",
     "deleteMessage": "Stikov z računi ali prejetimi računi ni mogoče izbrisati.",
     "deleted": "Stik izbrisan",
-    "deleteFailed": "Stika ni bilo mogoče izbrisati"
+    "deleteFailed": "Stika ni bilo mogoče izbrisati",
+    "editContact": "Uredi stik",
+    "save": "Shrani spremembe",
+    "saved": "Stik posodobljen",
+    "saveFailed": "Could not update the contact",
+    "call": "Pokliči",
+    "sendEmail": "Pošlji e-pošto"
   },
   "settings": {
     "title": "Nastavitve",
@@ -1002,6 +1020,7 @@
   "lineItems": {
     "title": "Postavke",
     "add": "Dodaj",
+    "addLine": "Dodaj vrstico",
     "item": "Postavka {index}",
     "remove": "Odstrani postavko {index}",
     "description": "Opis",
@@ -1048,5 +1067,10 @@
   },
   "document": {
     "status": "Stanje"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nič najdenega",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

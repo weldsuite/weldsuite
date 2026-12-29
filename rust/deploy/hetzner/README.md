@@ -958,7 +958,12 @@ be checked or made the same way by hand:
   cluster made before that, run `ALTER ROLE tenant CREATEDB CREATEROLE` once).
 - Role `role_<workspace id>` with a random password, database
   `ws_<workspace id>` owned by it, `REVOKE ALL ON DATABASE … FROM PUBLIC`
-  (`vector` and `pg_trgm` come from `template1`).
+  (`vector` and `pg_trgm` come from `template1`). It is a copy of the
+  prepared database `tenant_tpl_<migrations>_<hash>`, which has the schema
+  already and which each server keeps on every shard for its own version
+  (made at start, looked at every ten minutes; older versions' are dropped).
+  Without one, signup still works and takes some seconds longer. It is safe
+  to drop, with the role of the same name; a server makes it again.
 - The workspace's master row gets its placement (`neon_project_id` =
   `cnpg:tenants-1`, `shared_project_id` = the shard's `neon_shared_projects`
   row, which counts its databases, `neon_database_name`, `neon_role_name`)
@@ -967,7 +972,8 @@ be checked or made the same way by hand:
   sealed with `DATABASE_ENCRYPTION_KEY_V2` (v3 with `FIELD_ENCRYPTION_AAD_WRITES`).
   The server also reads a plain URL, as the kind smoke test does, but don't
   store one in production.
-- Then the tenant migrations, as `weldsuite migrate` applies them. By hand,
+- Then the tenant migrations a copy still lacks (all of them in a database
+  that isn't a copy), as `weldsuite migrate` applies them. By hand,
   for a database already placed and stored:
   `kubectl -n weldsuite exec deploy/weldsuite -- /usr/local/bin/weldsuite migrate --tenants --only <workspace id>`.
 

@@ -21,6 +21,7 @@ import {
   useCreateDm,
   useWorkspaceMembers,
 } from '@/hooks/queries/use-weldchat-queries';
+import { useDmLink } from '@/hooks/weldchat/use-dm-link';
 import { useNavigate } from '@tanstack/react-router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAuth } from '@/lib/auth';
@@ -68,6 +69,7 @@ export function DmCreateDialog({ open, onOpenChange, mode = 'message' }: Readonl
   // cmdk's highlighted row (its value is the member key).
   const [highlightedId, setHighlightedId] = useState('');
   const navigate = useNavigate();
+  const dmLink = useDmLink();
   const { data: membersData } = useWorkspaceMembers();
   const { userId: currentUserId } = useAuth();
   const { mutate: createDm, isPending } = useCreateDm();
@@ -92,14 +94,11 @@ export function DmCreateDialog({ open, onOpenChange, mode = 'message' }: Readonl
 
     if (isGroup && userIds.length < GROUP_MIN_PEOPLE) return;
 
-    // 1:1 DM — just navigate to the user, channel auto-resolves
+    // 1:1 DM — open the one you have, or start it by the person's id
     if (userIds.length === 1) {
       onOpenChange(false);
       setSelectedIds([]);
-      navigate({
-        to: '/weldchat/dm/$userId',
-        params: { userId: userIds[0] },
-      });
+      void navigate(dmLink(userIds[0]));
       return;
     }
 
@@ -112,8 +111,8 @@ export function DmCreateDialog({ open, onOpenChange, mode = 'message' }: Readonl
           setSelectedIds([]);
           const channelId = data?.data?.id;
           if (channelId) {
-            navigate({
-              to: '/weldchat/dm/group/$channelId',
+            void navigate({
+              to: '/weldchat/$channelId',
               params: { channelId },
             });
           }

@@ -63,7 +63,12 @@
     "offlineError": "Ви не в мережі. Перевірте з'єднання і спробуйте ще раз.",
     "notAvailableTitle": "Недоступно",
     "notAvailableDescription": "Це недоступно для країни вашої компанії.",
-    "edit": "Редагувати"
+    "edit": "Редагувати",
+    "leaveTitle": "Залишити без збереження?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Скасувати зміни",
+    "keepEditing": "Продовжити редагування",
+    "openNamed": "Відкрити {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "many": "{count} відкритих рахунків постачальників",
       "other": "{count} відкритого рахунку постачальника"
     },
-    "documents": "Документи для обробки",
+    "documents": "Документи",
     "documentsWaiting": "Очікують на проведення",
     "dueThisWeek": "Термін на цьому тижні",
     "noDueThisWeek": "На цьому тижні нічого не настає до сплати.",
@@ -498,8 +503,8 @@
     "addCompanyDetails": "Додати дані компанії",
     "finalise": "Завершити рахунок-фактуру",
     "finalised": "Рахунок-фактуру завершено",
-    "send": "Надіслати рахунок-фактуру",
-    "sent": "Рахунок-фактуру надіслано",
+    "send": "Позначити як надіслане",
+    "sent": "Рахунок-фактуру позначено як надісланий",
     "recordPayment": "Зареєструвати платіж",
     "paymentRecorded": "Платіж зареєстровано",
     "actionsTitle": "Дії з рахунком-фактурою",
@@ -530,7 +535,13 @@
       "few": "Термін через {count} дні",
       "many": "Термін через {count} днів",
       "other": "Термін через {count} днів"
-    }
+    },
+    "draftTitle": "Чернетка рахунку-фактури",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Позначити як надіслане"
   },
   "invoiceDocument": {
     "title": "Документ рахунку-фактури",
@@ -896,7 +907,8 @@
     "address": "Адреса",
     "create": "Створити контакт",
     "created": "Контакт створено",
-    "createFailed": "Контакт не вдалося створити"
+    "createFailed": "Контакт не вдалося створити",
+    "kind": "Тип"
   },
   "contactDetail": {
     "title": "Контакт",
@@ -928,7 +940,13 @@
     "deleteTitle": "Видалити цей контакт?",
     "deleteMessage": "Контакти з рахунками-фактурами або рахунками постачальників видалити не можна.",
     "deleted": "Контакт видалено",
-    "deleteFailed": "Контакт не вдалося видалити"
+    "deleteFailed": "Контакт не вдалося видалити",
+    "editContact": "Редагувати контакт",
+    "save": "Зберегти зміни",
+    "saved": "Контакт оновлено",
+    "saveFailed": "Could not update the contact",
+    "call": "Дзвінок",
+    "sendEmail": "Надіслати електронний лист"
   },
   "settings": {
     "title": "Налаштування",
@@ -1002,6 +1020,7 @@
   "lineItems": {
     "title": "Позиції",
     "add": "Додати",
+    "addLine": "Додати рядок",
     "item": "Позиція {index}",
     "remove": "Вилучити позицію {index}",
     "description": "Опис",
@@ -1048,5 +1067,10 @@
   },
   "document": {
     "status": "Статус"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Нічого не знайдено",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

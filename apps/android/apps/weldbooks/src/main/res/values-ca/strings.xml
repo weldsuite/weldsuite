@@ -139,9 +139,14 @@
     <string name="weldbooks_common_edit">Edita</string>
     <string name="weldbooks_common_go_back">Torna</string>
     <string name="weldbooks_common_keep">Conserva</string>
+    <string name="weldbooks_common_keep_editing">Continua editant</string>
+    <string name="weldbooks_common_leave_confirm">Descarta</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Vols sortir sense desar?</string>
     <string name="weldbooks_common_not_available_description">Això no està disponible per al país de la teva empresa.</string>
     <string name="weldbooks_common_not_available_title">No disponible</string>
     <string name="weldbooks_common_offline_error">Sense connexió. Comprova la connexió i torna-ho a provar.</string>
+    <string name="weldbooks_common_open_named">Obre %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Alguna cosa ha anat malament.</string>
     <string name="weldbooks_common_this_month">Aquest mes</string>
     <string name="weldbooks_common_this_year">Aquest any</string>
@@ -179,6 +184,7 @@
     <string name="weldbooks_contact_detail_balance">Saldo</string>
     <string name="weldbooks_contact_detail_billing_address">Adreça de facturació</string>
     <string name="weldbooks_contact_detail_bills">Factures de proveïdors</string>
+    <string name="weldbooks_contact_detail_call">Truca</string>
     <string name="weldbooks_contact_detail_city">Ciutat</string>
     <string name="weldbooks_contact_detail_contact_person">Persona de contacte</string>
     <string name="weldbooks_contact_detail_delete_contact">Suprimeix el contacte</string>
@@ -187,12 +193,17 @@
     <string name="weldbooks_contact_detail_delete_title">Vols suprimir aquest contacte?</string>
     <string name="weldbooks_contact_detail_deleted">Contacte suprimit</string>
     <string name="weldbooks_contact_detail_details">Detalls</string>
+    <string name="weldbooks_contact_detail_edit_contact">Edita el contacte</string>
     <string name="weldbooks_contact_detail_email">Correu electrònic</string>
     <string name="weldbooks_contact_detail_invoices">Factures</string>
     <string name="weldbooks_contact_detail_load_error">No s\'ha pogut carregar aquest contacte.</string>
     <string name="weldbooks_contact_detail_payable">A pagar</string>
     <string name="weldbooks_contact_detail_phone">Telèfon</string>
     <string name="weldbooks_contact_detail_receivable">A cobrar</string>
+    <string name="weldbooks_contact_detail_save">Desa els canvis</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Contacte actualitzat</string>
+    <string name="weldbooks_contact_detail_send_email">Envia un correu</string>
     <string name="weldbooks_contact_detail_shipping_address">Adreça d\'enviament</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Els identificadors fiscals i la configuració del 1099 es gestionen a WeldBooks al web.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Declaració d\'impostos</string>
@@ -218,6 +229,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Nom</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jaume</string>
+    <string name="weldbooks_contact_new_kind">Tipus</string>
     <string name="weldbooks_contact_new_kind_help">Una empresa és qualsevol negoci, autònoms inclosos. Una persona és un particular.</string>
     <string name="weldbooks_contact_new_last_name">Cognoms</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Garcia</string>
@@ -255,7 +267,7 @@
         <item quantity="many">%1$d factures de proveïdor</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Saldo d\'efectiu</string>
-    <string name="weldbooks_dashboard_documents">Documents per processar</string>
+    <string name="weldbooks_dashboard_documents">Documents</string>
     <string name="weldbooks_dashboard_documents_waiting">Pendents de comptabilitzar</string>
     <string name="weldbooks_dashboard_due_this_week">Venç aquesta setmana</string>
     <string name="weldbooks_dashboard_expense">Despesa</string>
@@ -466,6 +478,7 @@
     <string name="weldbooks_invoice_detail_deleted">S\'ha suprimit l\'esborrany</string>
     <string name="weldbooks_invoice_detail_details">Detalls</string>
     <string name="weldbooks_invoice_detail_document_type">Tipus de document</string>
+    <string name="weldbooks_invoice_detail_draft_title">Esborrany de factura</string>
     <string name="weldbooks_invoice_detail_due_date">Data de venciment</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Venç d\'aquí a %1$d dia</item>
@@ -478,6 +491,8 @@
     <string name="weldbooks_invoice_detail_email">Correu electrònic</string>
     <string name="weldbooks_invoice_detail_finalise">Finalitza la factura</string>
     <string name="weldbooks_invoice_detail_finalise_failed">No s\'ha pogut finalitzar la factura</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Factura finalitzada</string>
     <string name="weldbooks_invoice_detail_issue_date">Data d\'emissió</string>
     <string name="weldbooks_invoice_detail_line_items">Línies de detall</string>
@@ -493,8 +508,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Pagament registrat</string>
     <string name="weldbooks_invoice_detail_record_payment">Registra un pagament</string>
     <string name="weldbooks_invoice_detail_reference">Referència</string>
-    <string name="weldbooks_invoice_detail_send">Envia la factura</string>
-    <string name="weldbooks_invoice_detail_sent">Factura enviada</string>
+    <string name="weldbooks_invoice_detail_send">Marca-la com a enviada</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Marca-la com a enviada</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Factura marcada com a enviada</string>
     <string name="weldbooks_invoice_detail_ship_to">Enviar a</string>
     <string name="weldbooks_invoice_detail_subtotal">Subtotal</string>
     <string name="weldbooks_invoice_detail_title">Factura</string>
@@ -591,6 +609,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Meritar impost d\'ús</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">El proveïdor no ha cobrat impost sobre vendes en aquest element.</string>
     <string name="weldbooks_line_items_add">Afegeix</string>
+    <string name="weldbooks_line_items_add_line">Afegeix una línia</string>
     <string name="weldbooks_line_items_description">Descripció</string>
     <string name="weldbooks_line_items_item">Element %1$s</string>
     <string name="weldbooks_line_items_line_total">Total de la línia %1$s</string>
@@ -779,6 +798,9 @@
     <string name="weldbooks_scan_uploading">S\'està pujant la imatge…</string>
     <string name="weldbooks_screen_go_back">Torna</string>
     <string name="weldbooks_screen_switch_administration">Canvia d\'administració, actualment %1$s</string>
+    <string name="weldbooks_search_no_results">No s\'ha trobat res</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Adreça</string>
     <string name="weldbooks_settings_administration">Administració</string>
     <string name="weldbooks_settings_app">Aplicació</string>

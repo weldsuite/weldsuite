@@ -7,10 +7,12 @@
 //! The recorder is `RealtimeKit`'s, and the transcript and summary come from
 //! `RealtimeKit` or the `MEETING_AI` Workflow. The Kubernetes editions have
 //! no recorder yet (`meet-recordings` and `meet-transcription` are
-//! unavailable there): without the `MEETING_RECORDINGS` bucket these routes
-//! answer exactly as the worker does without it. `MEETING_AI` is the
-//! [`crate::MeetingAiJob`] there when the install has an AI provider, so
-//! "transcribe afterwards" and the summary run once a recording exists.
+//! unavailable there), but a recording in the install's private file store
+//! ([`crate::StoredRecordings`]) plays, downloads and deletes; without file
+//! storage these routes answer exactly as the worker does without its
+//! `MEETING_RECORDINGS` bucket. `MEETING_AI` is the [`crate::MeetingAiJob`]
+//! there when the install has an AI provider, so "transcribe afterwards" and
+//! the summary run once a recording exists.
 
 use std::sync::Arc;
 
@@ -42,7 +44,7 @@ use crate::js::{iso_of_ms, now_ms, origin_for_path_from, parse_ms, text, truthy}
 use crate::lifecycle;
 use crate::table::{WriteError, row_json};
 use crate::tables::MEETING_SESSIONS;
-use crate::{Caller, MeetState, internal, now, optional_json, validate};
+use crate::{Caller, MeetState, RecordingsBucket, internal, now, optional_json, validate};
 
 /// `RECORDING_DENIED`.
 const RECORDING_DENIED: &str = "You do not have access to this meeting recording";
@@ -594,6 +596,7 @@ pub(crate) async fn mint_access(
         let ext = extension_of(Some(&key), if kind == "video" { "mp4" } else { "mp3" });
         let grant = json!({
             "orgId": org,
+            "workspaceId": caller.workspace_id,
             "sessionId": session_id,
             "key": key,
             "kind": kind,
@@ -1004,6 +1007,35 @@ pub(crate) async fn delete_transcripts(db: &PgPool, activity_id: &str) -> Result
     Ok(count)
 }
 
+/// Deletes everything stored for a session under `owner`, a workspace's or
+/// an organization's id. How many objects that were.
+async fn delete_objects(
+    bucket: &dyn RecordingsBucket,
+    owner: &str,
+    session_id: &str,
+) -> Result<u64, String> {
+    let prefix = format!("{owner}/{session_id}/");
+    let mut cursor: Option<String> = None;
+    let mut total = 0_u64;
+    loop {
+        let listed = bucket
+            .list(&prefix, cursor.as_deref())
+            .await
+            .map_err(|e| e.to_string())?;
+        if !listed.keys.is_empty() {
+            bucket
+                .delete_many(&listed.keys)
+                .await
+                .map_err(|e| e.to_string())?;
+            total += u64::try_from(listed.keys.len()).unwrap_or(0);
+        }
+        cursor = listed.cursor;
+        if cursor.is_none() {
+            return Ok(total);
+        }
+    }
+}
+
 async fn remove(
     State(state): State<MeetState>,
     caller: Caller,
@@ -1024,28 +1056,13 @@ async fn remove(
         let Some(bucket) = caller.parts.recordings(&state) else {
             return Ok(ApiError::unavailable("Recording storage is not configured").into_response());
         };
-        let prefix = format!("{org}/{}/", text(&session, "id").unwrap_or_default());
-        let mut cursor: Option<String> = None;
-        let mut total = 0_u64;
-        loop {
-            let listed = bucket
-                .list(&prefix, cursor.as_deref())
-                .await
-                .map_err(|e| e.to_string())?;
-            if !listed.keys.is_empty() {
-                bucket
-                    .delete_many(&listed.keys)
-                    .await
-                    .map_err(|e| e.to_string())?;
-                total += u64::try_from(listed.keys.len()).unwrap_or(0);
-            }
-            cursor = listed.cursor;
-            if cursor.is_none() {
-                break;
-            }
+        let session_id = text(&session, "id").unwrap_or_default();
+        let mut total = delete_objects(bucket.as_ref(), &caller.workspace_id, session_id).await?;
+        // An older recording's files are under the organization's id.
+        if org != caller.workspace_id {
+            total += delete_objects(bucket.as_ref(), &org, session_id).await?;
         }
         let db = &caller.db;
-        let session_id = text(&session, "id").unwrap_or_default();
         delete_transcripts(db, session_id).await.map_err(db_error)?;
         if truthy(session.get("recordingUrl")) || truthy(session.get("recordingKey")) {
             delete_transcripts(db, text(&session, "meetingId").unwrap_or_default())

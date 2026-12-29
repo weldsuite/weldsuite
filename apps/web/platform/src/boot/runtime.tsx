@@ -9,6 +9,7 @@ import { loadLocale } from '@weldsuite/i18n/locales';
 import { setAuthImplementation } from '@/lib/auth';
 import { log } from '@/lib/logger';
 import { loadRuntimeConfig, type RuntimeConfig } from '@/lib/runtime-config';
+import { isSignUpRedirect, redirectToSignUp } from './sign-up-redirect';
 
 /**
  * Pick the identity provider from the runtime config's `auth` block
@@ -64,12 +65,17 @@ async function loadStoredLocale(): Promise<void> {
  * (`getTranslations()`), which never re-renders when a bundle lands later, so
  * the app renders once the stored locale's bundle is in. A failed load falls
  * back to English.
+ *
+ * A visitor to `/auth/register` on their way to the provider's sign-up form
+ * leaves without the app (`./sign-up-redirect`).
  */
 export async function startApp(): Promise<void> {
-  await Promise.all([
-    loadRuntimeConfig().then(selectIdentityProvider),
-    loadStoredLocale(),
-  ]);
+  const provider = loadRuntimeConfig().then(selectIdentityProvider);
+  if (isSignUpRedirect(window.location)) {
+    await provider;
+    if (await redirectToSignUp()) return;
+  }
+  await Promise.all([provider, loadStoredLocale()]);
   const { renderApp } = await import('../app');
   renderApp();
 }

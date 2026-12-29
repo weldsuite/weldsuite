@@ -49,6 +49,7 @@ mod recording;
 mod recordings_public;
 mod sessions;
 mod settings;
+mod stored_recordings;
 mod table;
 #[rustfmt::skip]
 mod tables;
@@ -79,13 +80,15 @@ use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_mail_domain::outbound::{OutboundBindings, RequestOutbound};
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
 use weldsuite_ports::{
-    BoxFuture, DynCache, DynFileStore, DynOutboundHttp, DynRealtimePublisher, FileStores,
-    HttpRequest, HttpResponse, ObjectInfo, OutboundHttp, PortError, RequestCache, StorageBuckets,
+    BoxFuture, ByteStream, DynCache, DynFileStore, DynOutboundHttp, DynRealtimePublisher,
+    FileStores, HttpRequest, HttpResponse, ObjectInfo, OutboundHttp, PortError, RequestCache,
+    StorageBuckets, byte_stream,
 };
 use weldsuite_video_rooms::{DynVideoRooms, RealtimeKit, RealtimeKitConfig};
 
 pub use chat_calls::leave_meeting_sessions;
 pub use meeting_ai::{JobsMeetingAi, MEETING_AI_JOB, MeetingAiJob};
+pub use stored_recordings::StoredRecordings;
 
 /// A workspace's tenant database, by the id a webhook mapping carries (the
 /// Clerk org id; `getTenantDbForWorkspace`).
@@ -101,7 +104,8 @@ pub struct Listed {
 }
 
 /// The private `MEETING_RECORDINGS` bucket: what the recording routes do
-/// with it (stream a range, list and delete a session's objects).
+/// with it (stream a range, list and delete a session's objects). An
+/// install's is [`StoredRecordings`], over its private file store.
 pub trait RecordingsBucket: Send + Sync {
     fn head<'a>(&'a self, key: &'a str) -> BoxFuture<'a, Result<Option<ObjectInfo>, PortError>>;
     /// The object's bytes, or the `(offset, length)` slice of them.
@@ -110,6 +114,15 @@ pub trait RecordingsBucket: Send + Sync {
         key: &'a str,
         range: Option<(u64, u64)>,
     ) -> BoxFuture<'a, Result<Option<Vec<u8>>, PortError>>;
+    /// The same bytes as they arrive: how a recording is played, since a
+    /// player asks for all of a long video at once.
+    fn open<'a>(
+        &'a self,
+        key: &'a str,
+        range: Option<(u64, u64)>,
+    ) -> BoxFuture<'a, Result<Option<ByteStream>, PortError>> {
+        Box::pin(async move { Ok(self.get(key, range).await?.map(byte_stream)) })
+    }
     fn list<'a>(
         &'a self,
         prefix: &'a str,
@@ -251,6 +264,8 @@ where
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
     pub(crate) user_id: String,
+    /// `workspaces.id`: what a new recording's files are kept under.
+    pub(crate) workspace_id: String,
     /// `c.get('orgId')`: the session's organization.
     pub(crate) org_id: Option<String>,
     /// `c.get('clerkOrgId')`.
@@ -473,6 +488,7 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
             Ok(Self {
                 db: tenant.db.clone(),
                 user_id: auth.user_id.clone(),
+                workspace_id: tenant.workspace_id.clone(),
                 org_id: auth.org_id.clone().filter(|org| !org.is_empty()),
                 clerk_org_id: tenant.clerk_org_id.clone(),
                 permissions: permissions.clone(),

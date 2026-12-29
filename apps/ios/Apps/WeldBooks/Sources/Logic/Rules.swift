@@ -47,8 +47,6 @@ enum Statuses {
     static func billIsPayable(_ bill: Bill) -> Bool {
         bill.balanceDue > 0 && ["approved", "partial", "partially_paid", "overdue"].contains(bill.status)
     }
-
-    static func invoiceIsSettled(_ status: String) -> Bool { ["paid", "cancelled", "uncollectible"].contains(status) }
 }
 
 /// How a line is taxed: a VAT/GST rate, a US product tax code (the server works out the tax), or US vendor tax paid as cost.
@@ -114,6 +112,11 @@ enum LineItems {
             }
         }
         return Totals(subtotal: subtotal, taxTotal: tax, total: subtotal + tax)
+    }
+
+    /// Something was filled in: more than the one empty line a form starts with.
+    static func isTyped(_ lines: [LineDraft]) -> Bool {
+        lines.count > 1 || lines.contains { !$0.description.isBlank || !$0.unitPrice.isBlank }
     }
 
     /// Lines with a description and a price above zero.
@@ -535,6 +538,32 @@ struct ContactIdentityDraft: Hashable, Sendable {
 
     static let nameMax = 255
     static let personNameMax = 100
+
+    init(kind: String = "company", companyName: String = "", nameOnInvoices: String = "", firstName: String = "", lastName: String = "", taxId: String = "") {
+        self.kind = kind
+        self.companyName = companyName
+        self.nameOnInvoices = nameOnInvoices
+        self.firstName = firstName
+        self.lastName = lastName
+        self.taxId = taxId
+    }
+
+    /// The names a contact has now, to edit.
+    init(_ contact: Contact) {
+        if contact.kind == "person" {
+            // Without its own names, the first word is the first name (as the server splits it).
+            let words = contact.name.split(separator: " ", maxSplits: 1).map(String.init)
+            let split = contact.firstName == nil && contact.lastName == nil
+            self.init(
+                kind: "person",
+                firstName: contact.firstName ?? (split ? words.first ?? "" : ""),
+                lastName: contact.lastName ?? (split && words.count > 1 ? words[1] : "")
+            )
+        } else {
+            let company = contact.companyName ?? contact.name
+            self.init(companyName: company, nameOnInvoices: contact.name == company ? "" : contact.name, taxId: contact.vatNumber ?? "")
+        }
+    }
 
     /// `companyName` or `personName` when the name is missing.
     func problem() -> String? {

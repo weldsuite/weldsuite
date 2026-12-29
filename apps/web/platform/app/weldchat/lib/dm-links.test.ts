@@ -23,13 +23,17 @@ describe('resolveOneToOneDmTarget', () => {
 
 describe('findDmChannelIdForUser', () => {
   const dms = [
+    { id: 'dm_group', otherMembers: [{ userId: 'user_ann' }, { userId: 'user_bob' }] },
     { id: 'dm_ann', otherMembers: [{ userId: 'user_ann' }] },
     { id: 'dm_self', otherMembers: [] },
-    { id: 'dm_group', otherMembers: [{ userId: 'user_ann' }, { userId: 'user_bob' }] },
   ];
 
   it('resolves another person to their DM', () => {
     expect(findDmChannelIdForUser(dms, 'user_ann', me)).toBe('dm_ann');
+  });
+
+  it('does not take a group DM they are in for the DM with them', () => {
+    expect(findDmChannelIdForUser(dms, 'user_bob', me)).toBeNull();
   });
 
   it('resolves your own id to the DM with yourself', () => {

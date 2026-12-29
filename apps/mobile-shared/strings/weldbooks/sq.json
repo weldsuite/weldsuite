@@ -63,7 +63,12 @@
     "offlineError": "Jeni jashtë linje. Kontrolloni lidhjen dhe provoni përsëri.",
     "notAvailableTitle": "Nuk disponohet",
     "notAvailableDescription": "Kjo nuk është e disponueshme për shtetin e kompanisë suaj.",
-    "edit": "Ndrysho"
+    "edit": "Ndrysho",
+    "leaveTitle": "Të largoheni pa ruajtur?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Hiq",
+    "keepEditing": "Vazhdo ndryshimin",
+    "openNamed": "Hap {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} faturë furnitori e hapur",
       "other": "{count} fatura furnitorësh të hapura"
     },
-    "documents": "Dokumente për përpunim",
+    "documents": "Dokumentet",
     "documentsWaiting": "Në pritje të regjistrimit",
     "dueThisWeek": "Skadon këtë javë",
     "noDueThisWeek": "Asgjë nuk skadon këtë javë.",
@@ -484,8 +489,8 @@
     "addCompanyDetails": "Shto detajet e kompanisë",
     "finalise": "Finalizo faturën",
     "finalised": "Fatura u finalizua",
-    "send": "Dërgo faturën",
-    "sent": "Fatura u dërgua",
+    "send": "Shënoje si të dërguar",
+    "sent": "Fatura u shënua si e dërguar",
     "recordPayment": "Regjistro pagesën",
     "paymentRecorded": "Pagesa u regjistrua",
     "actionsTitle": "Veprimet e faturës",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Afati pas {count} ditë",
       "other": "Afati pas {count} ditësh"
-    }
+    },
+    "draftTitle": "Faturë skicë",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Shënoje si të dërguar"
   },
   "invoiceDocument": {
     "title": "Dokumenti i faturës",
@@ -874,7 +885,8 @@
     "address": "Adresa",
     "create": "Krijo kontakt",
     "created": "Kontakti u krijua",
-    "createFailed": "Kontakti nuk mund të krijohej"
+    "createFailed": "Kontakti nuk mund të krijohej",
+    "kind": "Lloji"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -906,7 +918,13 @@
     "deleteTitle": "Të fshihet ky kontakt?",
     "deleteMessage": "Kontaktet me fatura ose fatura furnitorësh nuk mund të fshihen.",
     "deleted": "Kontakti u fshi",
-    "deleteFailed": "Kontakti nuk mund të fshihej"
+    "deleteFailed": "Kontakti nuk mund të fshihej",
+    "editContact": "Ndrysho kontaktin",
+    "save": "Ruaj ndryshimet",
+    "saved": "Kontakti u përditësua",
+    "saveFailed": "Could not update the contact",
+    "call": "Thirr",
+    "sendEmail": "Dërgo email"
   },
   "settings": {
     "title": "Cilësimet",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Zërat e faturës",
     "add": "Shto",
+    "addLine": "Shto rresht",
     "item": "Artikulli {index}",
     "remove": "Hiq artikullin {index}",
     "description": "Përshkrimi",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Statusi"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nuk u gjet asgjë",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

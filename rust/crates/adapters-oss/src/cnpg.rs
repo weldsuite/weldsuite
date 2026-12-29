@@ -40,9 +40,10 @@
 //!    a non-superuser admin sets `createrole_self_grant` to `set, inherit`
 //!    first, so it may create and later drop the role's database; before 16
 //!    it grants itself the role.
-//! 2. `CREATE DATABASE ws_<id> OWNER role_<id>` (from `template`, default
-//!    `template1`), then `REVOKE ALL ON DATABASE … FROM PUBLIC`: another
-//!    workspace's role cannot even connect.
+//! 2. `CREATE DATABASE ws_<id> OWNER role_<id>` (a copy of the prepared
+//!    database, else from `template`, default `template1`), then
+//!    `REVOKE ALL ON DATABASE … FROM PUBLIC`: another workspace's role cannot
+//!    even connect.
 //! 3. The extensions the tenant schema needs (`vector`, `pg_trgm`), created
 //!    by the admin in the new database when missing. pgvector is not a
 //!    trusted extension, so with a non-superuser admin the template must
@@ -70,9 +71,13 @@
 //! per user and per database, and every workspace now has its own role: see
 //! the note in `poolers.yaml`.
 //!
-//! No warm pool: `CREATE DATABASE` takes milliseconds and the whole journal
-//! applies in a few seconds, against the minutes a Neon project needs, which
-//! is what the Global pool (`refill-pool.ts`) hides.
+//! No warm pool of spare databases: a new one is a copy of a prepared,
+//! already migrated database (`cnpg/template.rs`), which takes a fraction of a
+//! second. [`DatabaseProvisioner::prepare`] keeps that one up to date; until
+//! it exists, or when copying fails, the whole journal is applied to an empty
+//! database instead, which takes a few seconds.
+
+mod template;
 
 use std::fmt;
 use std::num::NonZeroU32;
@@ -795,7 +800,6 @@ impl CnpgProvisioner {
     ) -> Result<(String, bool), ProvisionError> {
         let powers = admin_powers(admin).await?;
         let role = quoted(&placement.role_name);
-        let database = quoted(&placement.database_name);
 
         let role_exists = exists(
             admin,
@@ -813,21 +817,13 @@ impl CnpgProvisioner {
                 )
                 .await?;
             } else {
-                if !powers.superuser && powers.server_version >= 160_000 {
-                    execute(
-                        admin,
-                        "SET createrole_self_grant = 'set, inherit'".to_owned(),
-                    )
-                    .await?;
-                }
-                execute(
+                create_role(
                     admin,
-                    format!("CREATE ROLE {role} WITH LOGIN PASSWORD '{verifier}'"),
+                    &powers,
+                    &placement.role_name,
+                    &format!("LOGIN PASSWORD '{verifier}'"),
                 )
                 .await?;
-                if !powers.superuser && powers.server_version < 160_000 {
-                    execute(admin, format!("GRANT {role} TO CURRENT_USER")).await?;
-                }
             }
             Some(password)
         } else {
@@ -841,25 +837,20 @@ impl CnpgProvisioner {
         )
         .await?;
         if !database_exists {
-            let template = self
-                .options
-                .template
-                .as_deref()
-                .map(|template| format!(" TEMPLATE {}", quoted(template)))
-                .unwrap_or_default();
-            execute(
-                admin,
-                format!("CREATE DATABASE {database} OWNER {role}{template}"),
-            )
-            .await?;
-            execute(
-                admin,
-                format!("REVOKE ALL ON DATABASE {database} FROM PUBLIC"),
-            )
-            .await?;
+            if self.copy_template(admin, placement).await {
+                revoke_public(admin, &placement.database_name).await?;
+            } else {
+                self.create_empty(admin, &placement.database_name, &placement.role_name)
+                    .await?;
+            }
         }
-        self.ensure_extensions(admin_options, &placement.database_name)
-            .await?;
+        // Also for a database found: an earlier call may have stopped here.
+        self.finish_database(
+            admin_options,
+            &placement.database_name,
+            &placement.role_name,
+        )
+        .await?;
 
         let url = if let Some(password) = new_password {
             let url = Self::tenant_url(shard, placement, &password);
@@ -872,15 +863,39 @@ impl CnpgProvisioner {
         Ok((url, !database_exists))
     }
 
-    /// Create the configured extensions the database lacks, as the admin.
-    async fn ensure_extensions(
+    /// An empty database of `owner`'s, closed to other roles.
+    async fn create_empty(
+        &self,
+        admin: &mut PgConnection,
+        database: &str,
+        owner: &str,
+    ) -> Result<(), ProvisionError> {
+        let template = self
+            .options
+            .template
+            .as_deref()
+            .map(|template| format!(" TEMPLATE {}", quoted(template)))
+            .unwrap_or_default();
+        execute(
+            admin,
+            format!(
+                "CREATE DATABASE {} OWNER {}{template}",
+                quoted(database),
+                quoted(owner)
+            ),
+        )
+        .await?;
+        revoke_public(admin, database).await
+    }
+
+    /// As the admin, in the database: create the configured extensions it
+    /// lacks, and hand what it copied from the template to `role`.
+    async fn finish_database(
         &self,
         admin_options: &PgConnectOptions,
         database: &str,
+        role: &str,
     ) -> Result<(), ProvisionError> {
-        if self.options.extensions.is_empty() {
-            return Ok(());
-        }
         let mut conn = connect(&admin_options.clone().database(database)).await?;
         let present = extensions_present(&mut conn).await?;
         for extension in &self.options.extensions {
@@ -892,6 +907,7 @@ impl CnpgProvisioner {
                 .await?;
             }
         }
+        template::hand_over(&mut conn, role).await?;
         let _ = conn.close().await;
         Ok(())
     }
@@ -1023,6 +1039,70 @@ async fn execute(conn: &mut PgConnection, statement: String) -> Result<(), Provi
         .map_err(shard_error)
 }
 
+/// `CREATE ROLE name WITH <attributes>`, so that the admin may create, take
+/// over and later drop what the role owns.
+async fn create_role(
+    admin: &mut PgConnection,
+    powers: &Admin,
+    name: &str,
+    attributes: &str,
+) -> Result<(), ProvisionError> {
+    let role = quoted(name);
+    if !powers.superuser && powers.server_version >= 160_000 {
+        execute(
+            admin,
+            "SET createrole_self_grant = 'set, inherit'".to_owned(),
+        )
+        .await?;
+    }
+    execute(admin, format!("CREATE ROLE {role} WITH {attributes}")).await?;
+    if !powers.superuser && powers.server_version < 160_000 {
+        execute(admin, format!("GRANT {role} TO CURRENT_USER")).await?;
+    }
+    Ok(())
+}
+
+/// Another workspace's role can't even connect to the database.
+async fn revoke_public(admin: &mut PgConnection, database: &str) -> Result<(), ProvisionError> {
+    execute(
+        admin,
+        format!("REVOKE ALL ON DATABASE {} FROM PUBLIC", quoted(database)),
+    )
+    .await
+}
+
+/// Drop a database and disconnect whoever is in it.
+///
+/// `FORCE` ends other sessions, but an admin that isn't a superuser may not
+/// end an autovacuum worker with it: when one is at work there, the whole
+/// statement is refused. A plain `DROP DATABASE` does stop the worker, but
+/// not a session. So the refused statement is followed by a plain one, and,
+/// when sessions are what is left, by `FORCE` again.
+async fn drop_database(admin: &mut PgConnection, database: &str) -> Result<(), ProvisionError> {
+    let plain = format!("DROP DATABASE IF EXISTS {database}");
+    let force = format!("{plain} WITH (FORCE)");
+    match execute(admin, force.clone()).await {
+        Err(error) if has_code(&error, "42501") => {}
+        other => return other,
+    }
+    match execute(admin, plain).await {
+        Err(error) if has_code(&error, "55006") => execute(admin, force).await,
+        other => other,
+    }
+}
+
+/// Whether Postgres refused a statement with this SQLSTATE.
+fn has_code(error: &ProvisionError, code: &str) -> bool {
+    let ProvisionError::Shard(error) = error else {
+        return false;
+    };
+    error
+        .downcast_ref::<sqlx::Error>()
+        .and_then(sqlx::Error::as_database_error)
+        .and_then(sqlx::error::DatabaseError::code)
+        .is_some_and(|found| found == code)
+}
+
 async fn drop_locked(
     admin: &mut PgConnection,
     placement: &Placement,
@@ -1046,11 +1126,7 @@ async fn drop_locked(
         if role_exists && !powers.superuser && powers.server_version < 160_000 {
             execute(admin, format!("GRANT {role} TO CURRENT_USER")).await?;
         }
-        execute(
-            admin,
-            format!("DROP DATABASE IF EXISTS {database} WITH (FORCE)"),
-        )
-        .await?;
+        drop_database(admin, &database).await?;
     }
     if role_exists {
         execute(admin, format!("DROP ROLE IF EXISTS {role}")).await?;
@@ -1059,6 +1135,25 @@ async fn drop_locked(
 }
 
 impl DatabaseProvisioner for CnpgProvisioner {
+    fn prepare(&self) -> BoxFuture<'_, Result<usize, ProvisionError>> {
+        Box::pin(async move {
+            let mut built = 0;
+            let mut failed = None;
+            // One shard that can't be reached doesn't keep the others waiting.
+            for shard in &self.options.shards {
+                match self.prepare_shard(shard).await {
+                    Ok(true) => built += 1,
+                    Ok(false) => {}
+                    Err(error) => {
+                        tracing::warn!(%error, shard = shard.name, "could not prepare a tenant database");
+                        failed = Some(error);
+                    }
+                }
+            }
+            failed.map_or(Ok(built), Err)
+        })
+    }
+
     fn provision<'a>(
         &'a self,
         request: &'a ProvisionRequest,

@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.OpenInFull
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -117,7 +117,7 @@ fun ChatVisualCard(visual: ChatVisual, serverOrigin: String, onAsk: ((String) ->
                     description?.let { Hint(it) }
                 }
                 IconButton(onClick = share, modifier = Modifier.tagged("visual-share")) {
-                    Icon(Icons.Outlined.Share, contentDescription = shareLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(painterResource(R.drawable.lucide_share), contentDescription = shareLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { expanded = true }, modifier = Modifier.tagged("visual-expand")) {
                     Icon(Icons.Outlined.OpenInFull, contentDescription = stringResource(R.string.weldagent_visuals_expand), tint = MaterialTheme.colorScheme.onSurfaceVariant)

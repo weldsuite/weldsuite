@@ -146,9 +146,9 @@ jobs:
   # Three jobs and one aggregator, as OPS-007 does it: "Rust" is the check to
   # require in branch protection; the jobs under it can change freely.
   #
-  # "Rust · checks" is two runners side by side, build and test, and the job
-  # that fails unless both succeeded. As one job it ran 29 to 31 minutes
-  # against a 30-minute limit whenever the Rust cache missed: clippy 5 to 6.5,
+  # "Rust · checks" is three runners side by side, build and the tests in two
+  # parts, and the job that fails unless all succeeded. As one job it ran 29 to
+  # 31 minutes against a 30-minute limit whenever the Rust cache missed: clippy 5 to 6.5,
   # the test build 10 to 14, the tests 6, and 5 more to build the binary for
   # the realtime parity (`cargo build -p weldsuite` unifies features over the
   # binary's dependencies only, not the workspace's and its dev-dependencies',
@@ -176,7 +176,7 @@ jobs:
   # runner, which runs whatever code the job checks out, is the repository's
   # setting that every external contributor's run waits for a maintainer's
   # approval: never approve a fork's run that changes .github/. It runs one
-  # job at a time, so build and test run one after the other there; their
+  # job at a time, so build and tests run one after the other there; their
   # services listen on fixed ports.
   rust-checks-build:
     name: Rust · checks (build)
@@ -241,14 +241,25 @@ jobs:
           pnpm exec tsx scripts/rust-realtime-parity.ts --bin "${CARGO_TARGET_DIR:-rust/target}/debug/weldsuite" \
             --pg postgres://weldsuite:weldsuite@127.0.0.1:5432/scratch --valkey "$WELDSUITE_TEST_VALKEY_URL"
 
+  # The tests in two parts. Together they took 38 minutes with a warm cache
+  # and 46 with a cold one (December 2026): 7 to compile the dependencies when
+  # the cache misses, 6 for the workspace, 15 to link some 400 test binaries
+  # and 15 to run them. That hit the time limit, and a main build whose tests
+  # are cut off doesn't reach production. "crates" is what rust/crates holds;
+  # "modules" is every other workspace member (rust/modules, rust/bins), so a
+  # new directory is tested without a change here.
   rust-checks-test:
-    name: Rust · checks (test)
+    name: Rust · checks (test ${{ matrix.part }})
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
     runs-on: ${{ vars.RUST_CHECKS_RUNNER == 'hetzner' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "hetzner-ci"]') || 'ubuntu-latest' }}
-    # main runs this in 22-28 minutes; a pull request that changes Cargo.lock
-    # compiles its new crates without a cache (save-if below) and takes longer.
+    # A pull request that changes Cargo.lock compiles its new crates without a
+    # cache (save-if below) and takes longer than main.
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [crates, modules]
     env:
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
       # The integration tests run against these (started below): a scratch
@@ -302,11 +313,24 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           workspaces: rust
+          # The parts compile their dependencies with different features.
+          key: ${{ matrix.part }}
           save-if: ${{ github.event_name != 'pull_request' }}
           cache-on-failure: true
       - name: Test
         working-directory: rust
-        run: cargo test --workspace --locked
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          crates="$(cargo metadata --no-deps --locked --format-version 1 |
+            jq -er '(.workspace_root + "/crates/") as $dir | .packages[] | select(.manifest_path | startswith($dir)) | .name')"
+          args=()
+          for crate in $crates; do
+            if [ "$PART" = "crates" ]; then args+=(-p "$crate"); else args+=(--exclude "$crate"); fi
+          done
+          if [ "$PART" != "crates" ]; then args+=(--workspace); fi
+          cargo test --locked "${args[@]}"
 
   rust-checks:
     name: Rust · checks

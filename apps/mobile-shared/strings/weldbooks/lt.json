@@ -63,7 +63,12 @@
     "offlineError": "Esate neprisijungę. Patikrinkite ryšį ir bandykite dar kartą.",
     "notAvailableTitle": "Nepasiekiama",
     "notAvailableDescription": "Tai nepasiekiama jūsų įmonės šalyje.",
-    "edit": "Redaguoti"
+    "edit": "Redaguoti",
+    "leaveTitle": "Išeiti neišsaugojus?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Atmesti",
+    "keepEditing": "Tęsti redagavimą",
+    "openNamed": "Atidaryti {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "other": "{count} neapmokėtų tiekėjų sąskaitų",
       "many": "{count} neapmokėtų tiekėjų sąskaitų"
     },
-    "documents": "Apdorotini dokumentai",
+    "documents": "Dokumentai",
     "documentsWaiting": "Laukia įrašymo",
     "dueThisWeek": "Terminas šią savaitę",
     "noDueThisWeek": "Šią savaitę nėra mokėtinų sumų.",
@@ -498,8 +503,8 @@
     "addCompanyDetails": "Pridėti įmonės duomenis",
     "finalise": "Užbaigti sąskaitą faktūrą",
     "finalised": "Sąskaita faktūra užbaigta",
-    "send": "Siųsti sąskaitą faktūrą",
-    "sent": "Sąskaita faktūra išsiųsta",
+    "send": "Pažymėti kaip išsiųstą",
+    "sent": "Sąskaita faktūra pažymėta kaip išsiųsta",
     "recordPayment": "Užregistruoti mokėjimą",
     "paymentRecorded": "Mokėjimas užregistruotas",
     "actionsTitle": "Sąskaitos faktūros veiksmai",
@@ -530,7 +535,13 @@
       "few": "Terminas po {count} dienų",
       "other": "Terminas po {count} dienų",
       "many": "Terminas po {count} dienų"
-    }
+    },
+    "draftTitle": "Sąskaitos faktūros juodraštis",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Pažymėti kaip išsiųstą"
   },
   "invoiceDocument": {
     "title": "Sąskaitos faktūros dokumentas",
@@ -896,7 +907,8 @@
     "address": "Adresas",
     "create": "Sukurti kontaktą",
     "created": "Kontaktas sukurtas",
-    "createFailed": "Nepavyko sukurti kontakto"
+    "createFailed": "Nepavyko sukurti kontakto",
+    "kind": "Tipas"
   },
   "contactDetail": {
     "title": "Kontaktas",
@@ -928,7 +940,13 @@
     "deleteTitle": "Ištrinti šį kontaktą?",
     "deleteMessage": "Kontaktų, turinčių sąskaitų faktūrų ar sąskaitų, ištrinti negalima.",
     "deleted": "Kontaktas ištrintas",
-    "deleteFailed": "Nepavyko ištrinti kontakto"
+    "deleteFailed": "Nepavyko ištrinti kontakto",
+    "editContact": "Redaguoti kontaktą",
+    "save": "Išsaugoti pakeitimus",
+    "saved": "Kontaktas atnaujintas",
+    "saveFailed": "Could not update the contact",
+    "call": "Skambinti",
+    "sendEmail": "Siųsti el. laišką"
   },
   "settings": {
     "title": "Nustatymai",
@@ -1002,6 +1020,7 @@
   "lineItems": {
     "title": "Eilutės",
     "add": "Pridėti",
+    "addLine": "Pridėti eilutę",
     "item": "Elementas {index}",
     "remove": "Pašalinti elementą {index}",
     "description": "Aprašas",
@@ -1048,5 +1067,10 @@
   },
   "document": {
     "status": "Būsena"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nieko nerasta",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

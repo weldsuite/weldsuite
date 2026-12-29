@@ -139,9 +139,14 @@
     <string name="weldbooks_common_edit">Rievdat</string>
     <string name="weldbooks_common_go_back">Ruovttoluotta</string>
     <string name="weldbooks_common_keep">Doalat</string>
+    <string name="weldbooks_common_keep_editing">Joatke rievdadeames</string>
+    <string name="weldbooks_common_leave_confirm">Hilgo</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Guođđát vurkekeahttá?</string>
     <string name="weldbooks_common_not_available_description">Dát ii leat olámuttos du fitnodaga riikkas.</string>
     <string name="weldbooks_common_not_available_title">Ii olámuttus</string>
     <string name="weldbooks_common_offline_error">Don leat offline. Dárkkis oktavuođa ja geahččal fas.</string>
+    <string name="weldbooks_common_open_named">Raba %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Juoga mannan boastut.</string>
     <string name="weldbooks_common_this_month">Dát mánnu</string>
     <string name="weldbooks_common_this_year">Dát jahki</string>
@@ -179,6 +184,7 @@
     <string name="weldbooks_contact_detail_balance">Saldo</string>
     <string name="weldbooks_contact_detail_billing_address">Fakturačujuhus</string>
     <string name="weldbooks_contact_detail_bills">Oastinfakturat</string>
+    <string name="weldbooks_contact_detail_call">Čuojat</string>
     <string name="weldbooks_contact_detail_city">Gávpot</string>
     <string name="weldbooks_contact_detail_contact_person">Oktavuohtaolmmoš</string>
     <string name="weldbooks_contact_detail_delete_contact">Sihko oktavuođa</string>
@@ -187,12 +193,17 @@
     <string name="weldbooks_contact_detail_delete_title">Sihkkut dán oktavuođa?</string>
     <string name="weldbooks_contact_detail_deleted">Oktavuohta sihkkojuvvon</string>
     <string name="weldbooks_contact_detail_details">Dieđut</string>
+    <string name="weldbooks_contact_detail_edit_contact">Rievdat oktavuođa</string>
     <string name="weldbooks_contact_detail_email">E-poasta</string>
     <string name="weldbooks_contact_detail_invoices">Fakturat</string>
     <string name="weldbooks_contact_detail_load_error">Dán oktavuođa ii viežžan.</string>
     <string name="weldbooks_contact_detail_payable">Máksit</string>
     <string name="weldbooks_contact_detail_phone">Telefovdna</string>
     <string name="weldbooks_contact_detail_receivable">Oažžunvuloš</string>
+    <string name="weldbooks_contact_detail_save">Vurke rievdadusaid</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Oktavuohta ođasmahtton</string>
+    <string name="weldbooks_contact_detail_send_email">Sádde e-poastta</string>
     <string name="weldbooks_contact_detail_shipping_address">Sáddenčujuhus</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Vearrobáhkki-ID:at ja 1099-heivehusat hálddašuvvojit WeldBooks:as neahtas.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Vearrudieđáhus</string>
@@ -218,6 +229,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Ovdanamma</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Jovnna</string>
+    <string name="weldbooks_contact_new_kind">Šládja</string>
     <string name="weldbooks_contact_new_kind_help">Fitnodat lea juohke fitnodat, maiddái ovttaolmmošfitnodagat. Olmmoš lea priváhta olmmoš.</string>
     <string name="weldbooks_contact_new_last_name">Sohkanamma</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Smith</string>
@@ -255,7 +267,7 @@
         <item quantity="other">%1$d oastinfakturá</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Gáhsasaldo</string>
-    <string name="weldbooks_dashboard_documents">Dokumeanttat mat galget gieđahallojuvvot</string>
+    <string name="weldbooks_dashboard_documents">Dokumeanttat</string>
     <string name="weldbooks_dashboard_documents_waiting">Vuordá girjejuvvot</string>
     <string name="weldbooks_dashboard_due_this_week">Áigemearri dán vahkus</string>
     <string name="weldbooks_dashboard_expense">Goallu</string>
@@ -466,6 +478,7 @@
     <string name="weldbooks_invoice_detail_deleted">Konsepta sihkkojuvvon</string>
     <string name="weldbooks_invoice_detail_details">Dieđut</string>
     <string name="weldbooks_invoice_detail_document_type">Dokumeantta šládja</string>
+    <string name="weldbooks_invoice_detail_draft_title">Konseptafakturá</string>
     <string name="weldbooks_invoice_detail_due_date">Áigemearri</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Áigemearri %1$d beaivvi geažes</item>
@@ -478,6 +491,8 @@
     <string name="weldbooks_invoice_detail_email">E-poasta</string>
     <string name="weldbooks_invoice_detail_finalise">Gárvvis fakturá</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Fakturá ii sáhttán gárvvistuvvot</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Fakturá gárvvistuvvon</string>
     <string name="weldbooks_invoice_detail_issue_date">Almmuhandáhta</string>
     <string name="weldbooks_invoice_detail_line_items">Fakturalinnját</string>
@@ -493,8 +508,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Máksin merkejuvvon</string>
     <string name="weldbooks_invoice_detail_record_payment">Merke máksin</string>
     <string name="weldbooks_invoice_detail_reference">Referánsa</string>
-    <string name="weldbooks_invoice_detail_send">Sádde fakturá</string>
-    <string name="weldbooks_invoice_detail_sent">Fakturá sáddejuvvon</string>
+    <string name="weldbooks_invoice_detail_send">Merke sáddejuvvon</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Merke sáddejuvvon</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Fakturá merkejuvvon sáddejuvvon</string>
     <string name="weldbooks_invoice_detail_ship_to">Sáddenčujuhus</string>
     <string name="weldbooks_invoice_detail_subtotal">Oasseoktiibuot</string>
     <string name="weldbooks_invoice_detail_title">Fakturá</string>
@@ -591,6 +609,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Čohkke geavahanvearu</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Vuovdi ii váldán vuovdinvearu dán linnjás.</string>
     <string name="weldbooks_line_items_add">Lasit</string>
+    <string name="weldbooks_line_items_add_line">Lasit linnjá</string>
     <string name="weldbooks_line_items_description">Čilgehus</string>
     <string name="weldbooks_line_items_item">Linnjá %1$s</string>
     <string name="weldbooks_line_items_line_total">Linnjá oktiibuot %1$s</string>
@@ -779,6 +798,9 @@
     <string name="weldbooks_scan_uploading">Govva viežžojuvvo bajás…</string>
     <string name="weldbooks_screen_go_back">Ruovttoluotta</string>
     <string name="weldbooks_screen_switch_administration">Molsso hálddašumi, dál %1$s</string>
+    <string name="weldbooks_search_no_results">Ii mihkkege gávdnan</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Čujuhus</string>
     <string name="weldbooks_settings_administration">Hálddašupmi</string>
     <string name="weldbooks_settings_app">App</string>

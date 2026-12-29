@@ -137,9 +137,14 @@
     <string name="weldbooks_common_edit">Επεξεργασία</string>
     <string name="weldbooks_common_go_back">Επιστροφή</string>
     <string name="weldbooks_common_keep">Διατήρηση</string>
+    <string name="weldbooks_common_keep_editing">Συνέχιση επεξεργασίας</string>
+    <string name="weldbooks_common_leave_confirm">Απόρριψη</string>
+    <string name="weldbooks_common_leave_message">What you filled in will be lost.</string>
+    <string name="weldbooks_common_leave_title">Έξοδος χωρίς αποθήκευση;</string>
     <string name="weldbooks_common_not_available_description">Αυτό δεν είναι διαθέσιμο για τη χώρα της εταιρείας σας.</string>
     <string name="weldbooks_common_not_available_title">Μη διαθέσιμο</string>
     <string name="weldbooks_common_offline_error">Είστε εκτός σύνδεσης. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="weldbooks_common_open_named">Άνοιγμα του %1$s</string>
     <string name="weldbooks_common_something_went_wrong">Κάτι πήγε στραβά.</string>
     <string name="weldbooks_common_this_month">Αυτός ο μήνας</string>
     <string name="weldbooks_common_this_year">Αυτό το έτος</string>
@@ -177,6 +182,7 @@
     <string name="weldbooks_contact_detail_balance">Υπόλοιπο</string>
     <string name="weldbooks_contact_detail_billing_address">Διεύθυνση χρέωσης</string>
     <string name="weldbooks_contact_detail_bills">Τιμολόγια προμηθευτών</string>
+    <string name="weldbooks_contact_detail_call">Κλήση</string>
     <string name="weldbooks_contact_detail_city">Πόλη</string>
     <string name="weldbooks_contact_detail_contact_person">Άτομο επικοινωνίας</string>
     <string name="weldbooks_contact_detail_delete_contact">Διαγραφή επαφής</string>
@@ -185,12 +191,17 @@
     <string name="weldbooks_contact_detail_delete_title">Διαγραφή αυτής της επαφής;</string>
     <string name="weldbooks_contact_detail_deleted">Η επαφή διαγράφηκε</string>
     <string name="weldbooks_contact_detail_details">Λεπτομέρειες</string>
+    <string name="weldbooks_contact_detail_edit_contact">Επεξεργασία επαφής</string>
     <string name="weldbooks_contact_detail_email">Email</string>
     <string name="weldbooks_contact_detail_invoices">Τιμολόγια</string>
     <string name="weldbooks_contact_detail_load_error">Δεν ήταν δυνατή η φόρτωση αυτής της επαφής.</string>
     <string name="weldbooks_contact_detail_payable">Πληρωτέο</string>
     <string name="weldbooks_contact_detail_phone">Τηλέφωνο</string>
     <string name="weldbooks_contact_detail_receivable">Εισπρακτέο</string>
+    <string name="weldbooks_contact_detail_save">Αποθήκευση αλλαγών</string>
+    <string name="weldbooks_contact_detail_save_failed">Could not update the contact</string>
+    <string name="weldbooks_contact_detail_saved">Η επαφή ενημερώθηκε</string>
+    <string name="weldbooks_contact_detail_send_email">Αποστολή email</string>
     <string name="weldbooks_contact_detail_shipping_address">Διεύθυνση αποστολής</string>
     <string name="weldbooks_contact_detail_tax_ids_on_web">Τα ΑΦΜ φορολογουμένων και οι ρυθμίσεις 1099 διαχειρίζονται στο WeldBooks στον ιστό.</string>
     <string name="weldbooks_contact_detail_tax_reporting">Φορολογική αναφορά</string>
@@ -216,6 +227,7 @@
     <string name="weldbooks_contact_new_email_placeholder_person">jane@example.com</string>
     <string name="weldbooks_contact_new_first_name">Όνομα</string>
     <string name="weldbooks_contact_new_first_name_placeholder">Μαρία</string>
+    <string name="weldbooks_contact_new_kind">Τύπος</string>
     <string name="weldbooks_contact_new_kind_help">Εταιρεία είναι κάθε επιχείρηση, συμπεριλαμβανομένων των ατομικών επιχειρήσεων. Άτομο είναι ένας ιδιώτης.</string>
     <string name="weldbooks_contact_new_last_name">Επώνυμο</string>
     <string name="weldbooks_contact_new_last_name_placeholder">Παπαδόπουλος</string>
@@ -251,7 +263,7 @@
         <item quantity="other">%1$d τιμολόγια προμηθευτών</item>
     </plurals>
     <string name="weldbooks_dashboard_cash_balance">Ταμειακό υπόλοιπο</string>
-    <string name="weldbooks_dashboard_documents">Έγγραφα προς επεξεργασία</string>
+    <string name="weldbooks_dashboard_documents">Έγγραφα</string>
     <string name="weldbooks_dashboard_documents_waiting">Αναμένουν καταχώριση</string>
     <string name="weldbooks_dashboard_due_this_week">Λήγουν αυτή την εβδομάδα</string>
     <string name="weldbooks_dashboard_expense">Δαπάνη</string>
@@ -457,6 +469,7 @@
     <string name="weldbooks_invoice_detail_deleted">Το πρόχειρο διαγράφηκε</string>
     <string name="weldbooks_invoice_detail_details">Λεπτομέρειες</string>
     <string name="weldbooks_invoice_detail_document_type">Τύπος εγγράφου</string>
+    <string name="weldbooks_invoice_detail_draft_title">Πρόχειρο τιμολόγιο</string>
     <string name="weldbooks_invoice_detail_due_date">Ημερομηνία λήξης</string>
     <plurals name="weldbooks_invoice_detail_due_in">
         <item quantity="one">Λήγει σε %1$d ημέρα</item>
@@ -468,6 +481,8 @@
     <string name="weldbooks_invoice_detail_email">Email</string>
     <string name="weldbooks_invoice_detail_finalise">Οριστικοποίηση τιμολογίου</string>
     <string name="weldbooks_invoice_detail_finalise_failed">Το τιμολόγιο δεν μπόρεσε να οριστικοποιηθεί</string>
+    <string name="weldbooks_invoice_detail_finalise_message">The invoice to %1$s for %2$s is booked. After that you can\'t change it any more.</string>
+    <string name="weldbooks_invoice_detail_finalise_title">Finalise this invoice?</string>
     <string name="weldbooks_invoice_detail_finalised">Το τιμολόγιο οριστικοποιήθηκε</string>
     <string name="weldbooks_invoice_detail_issue_date">Ημερομηνία έκδοσης</string>
     <string name="weldbooks_invoice_detail_line_items">Γραμμές</string>
@@ -482,8 +497,11 @@
     <string name="weldbooks_invoice_detail_payment_recorded">Η πληρωμή καταγράφηκε</string>
     <string name="weldbooks_invoice_detail_record_payment">Καταγραφή πληρωμής</string>
     <string name="weldbooks_invoice_detail_reference">Αναφορά</string>
-    <string name="weldbooks_invoice_detail_send">Αποστολή τιμολογίου</string>
-    <string name="weldbooks_invoice_detail_sent">Το τιμολόγιο εστάλη</string>
+    <string name="weldbooks_invoice_detail_send">Σήμανση ως απεσταλμένο</string>
+    <string name="weldbooks_invoice_detail_send_confirm">Σήμανση ως απεσταλμένο</string>
+    <string name="weldbooks_invoice_detail_send_message">The app doesn\'t email %1$s. Share the document, or send the invoice in WeldBooks on the web.</string>
+    <string name="weldbooks_invoice_detail_send_title">Mark this invoice as sent?</string>
+    <string name="weldbooks_invoice_detail_sent">Το τιμολόγιο σημάνθηκε ως απεσταλμένο</string>
     <string name="weldbooks_invoice_detail_ship_to">Αποστολή σε</string>
     <string name="weldbooks_invoice_detail_subtotal">Υποσύνολο</string>
     <string name="weldbooks_invoice_detail_title">Τιμολόγιο</string>
@@ -580,6 +598,7 @@
     <string name="weldbooks_line_items_accrue_use_tax">Δεδούλευση φόρου χρήσης</string>
     <string name="weldbooks_line_items_accrue_use_tax_hint">Ο προμηθευτής δεν χρέωσε φόρο πωλήσεων σε αυτό το είδος.</string>
     <string name="weldbooks_line_items_add">Προσθήκη</string>
+    <string name="weldbooks_line_items_add_line">Προσθήκη γραμμής</string>
     <string name="weldbooks_line_items_description">Περιγραφή</string>
     <string name="weldbooks_line_items_item">Είδος %1$s</string>
     <string name="weldbooks_line_items_line_total">Σύνολο γραμμής %1$s</string>
@@ -768,6 +787,9 @@
     <string name="weldbooks_scan_uploading">Μεταφόρτωση της εικόνας…</string>
     <string name="weldbooks_screen_go_back">Επιστροφή</string>
     <string name="weldbooks_screen_switch_administration">Αλλαγή οντότητας, τρέχουσα: %1$s</string>
+    <string name="weldbooks_search_no_results">Δεν βρέθηκε τίποτα</string>
+    <string name="weldbooks_search_no_results_hint">Try another name, number or amount.</string>
+    <string name="weldbooks_search_placeholder">Search invoices, expenses and contacts</string>
     <string name="weldbooks_settings_address">Διεύθυνση</string>
     <string name="weldbooks_settings_administration">Οντότητα</string>
     <string name="weldbooks_settings_app">Εφαρμογή</string>

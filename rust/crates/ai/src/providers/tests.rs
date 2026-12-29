@@ -589,7 +589,6 @@ async fn speech_runs_on_mistral_and_comes_back_as_16_bit() {
     let speech = Speech {
         text: "Goedemorgen, waarmee kan ik u helpen?".to_owned(),
         voice: "voice_3145".to_owned(),
-        language: Some("nl".to_owned()),
     };
     let spoken = ai.speak(&call, speech.clone()).await.expect("speech");
     assert_eq!(spoken.served.model, "mistral/voxtral-mini-tts-3-0");
@@ -608,7 +607,6 @@ async fn speech_runs_on_mistral_and_comes_back_as_16_bit() {
             "voice_id": "voice_3145",
             "response_format": "wav",
             "stream": false,
-            "language": "nl",
         })
     );
 

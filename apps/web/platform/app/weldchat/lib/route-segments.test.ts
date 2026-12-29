@@ -1,56 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { NON_CHANNEL_SEGMENTS, parseWeldChatPath } from './route-segments';
+import { isChannelId, NON_CHANNEL_SEGMENTS, openConversationId, showsConversationList } from './route-segments';
 
-describe('parseWeldChatPath', () => {
-  it('reads the channel id of a channel page', () => {
-    expect(parseWeldChatPath('/weldchat/chn_123')).toEqual({
-      channelId: 'chn_123',
-      isChannelPage: true,
-      isDmPage: false,
-      isGroupDm: false,
-    });
+describe('openConversationId', () => {
+  it('reads the id of a conversation, whatever its kind, and of its thread', () => {
+    expect(openConversationId('/weldchat/ch_123')).toBe('ch_123');
+    expect(openConversationId('/weldchat/ch_123/thread/msg_9')).toBe('ch_123');
   });
 
-  it('still names the channel on the dedicated thread route', () => {
-    const location = parseWeldChatPath('/weldchat/chn_123/thread/msg_9');
-    expect(location.channelId).toBe('chn_123');
-    expect(location.isChannelPage).toBe(true);
+  it('counts a DM link by person as an open conversation', () => {
+    expect(openConversationId('/weldchat/dm/user_42')).toBe('user_42');
+    expect(showsConversationList('/weldchat/dm/user_42')).toBe(true);
   });
 
-  it('reads the other member of a 1:1 DM page', () => {
-    expect(parseWeldChatPath('/weldchat/dm/user_42')).toEqual({
-      channelId: 'user_42',
-      isChannelPage: false,
-      isDmPage: true,
-      isGroupDm: false,
-    });
+  it('reads the channel id of an old group DM address, not the literal "group"', () => {
+    expect(openConversationId('/weldchat/dm/group/ch_grp')).toBe('ch_grp');
   });
 
-  it('reads the channel id of a group DM page, not the literal "group"', () => {
-    expect(parseWeldChatPath('/weldchat/dm/group/chn_grp')).toEqual({
-      channelId: 'chn_grp',
-      isChannelPage: false,
-      isDmPage: true,
-      isGroupDm: true,
-    });
-  });
-
-  it.each(['/weldchat/dm', '/weldchat/dm/', '/weldchat/dm/group'])(
-    'treats %s as no conversation (the literal "dm" is not a channel id)',
+  it.each(['/weldchat', '/weldchat/', '/weldchat/dm', '/weldchat/dm/', '/weldchat/dm/group', undefined, null])(
+    'finds no conversation in %s',
     (path) => {
-      expect(parseWeldChatPath(path)).toEqual({
-        channelId: '',
-        isChannelPage: false,
-        isDmPage: false,
-        isGroupDm: false,
-      });
+      expect(openConversationId(path)).toBe('');
     },
   );
 
   it.each([...NON_CHANNEL_SEGMENTS])('never counts the sibling route "%s" as a channel', (segment) => {
-    const location = parseWeldChatPath(`/weldchat/${segment}`);
-    expect(location.channelId).toBe('');
-    expect(location.isChannelPage).toBe(false);
+    expect(openConversationId(`/weldchat/${segment}`)).toBe('');
   });
 
   it('covers every WeldChat sibling route', () => {
@@ -58,11 +32,12 @@ describe('parseWeldChatPath', () => {
       expect(NON_CHANNEL_SEGMENTS.has(segment)).toBe(true);
     }
   });
+});
 
-  it('handles the module root and missing paths', () => {
-    expect(parseWeldChatPath('/weldchat').channelId).toBe('');
-    expect(parseWeldChatPath('/weldchat/').channelId).toBe('');
-    expect(parseWeldChatPath(undefined).channelId).toBe('');
-    expect(parseWeldChatPath(null).isChannelPage).toBe(false);
+describe('isChannelId', () => {
+  it("tells a conversation's id from a person's", () => {
+    expect(isChannelId('ch_mwqep8i7i3azj27z')).toBe(true);
+    expect(isChannelId('user_42')).toBe(false);
+    expect(isChannelId('301234567890123456')).toBe(false);
   });
 });

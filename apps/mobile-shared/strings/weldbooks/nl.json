@@ -63,7 +63,12 @@
     "offlineError": "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
     "notAvailableTitle": "Niet beschikbaar",
     "notAvailableDescription": "Dit is niet beschikbaar voor het land van je bedrijf.",
-    "edit": "Bewerken"
+    "edit": "Bewerken",
+    "leaveTitle": "Weggaan zonder op te slaan?",
+    "leaveMessage": "Wat je hebt ingevuld, gaat verloren.",
+    "leaveConfirm": "Weggooien",
+    "keepEditing": "Verder bewerken",
+    "openNamed": "Open {name}"
   },
   "terminology": {
     "tax": {
@@ -400,10 +405,10 @@
     },
     "toPay": "Te betalen",
     "openBillCount": {
-      "one": "1 openstaande inkoopfactuur",
-      "other": "{count} openstaande inkoopfacturen"
+      "one": "1 inkoopfactuur",
+      "other": "{count} inkoopfacturen"
     },
-    "documents": "Te verwerken documenten",
+    "documents": "Documenten",
     "documentsWaiting": "Wachten op boeking",
     "dueThisWeek": "Vervalt deze week",
     "noDueThisWeek": "Er vervalt deze week niets.",
@@ -484,14 +489,14 @@
     "addCompanyDetails": "Bedrijfsgegevens toevoegen",
     "finalise": "Factuur afronden",
     "finalised": "Factuur afgerond",
-    "send": "Factuur versturen",
-    "sent": "Factuur verstuurd",
+    "send": "Markeer als verzonden",
+    "sent": "Factuur staat op verzonden",
     "recordPayment": "Betaling vastleggen",
     "paymentRecorded": "Betaling vastgelegd",
     "actionsTitle": "Factuuracties",
     "duplicate": "Dupliceren",
     "duplicated": "Factuur gedupliceerd",
-    "createCreditNote": "Een {creditNote} maken",
+    "createCreditNote": "Maak {creditNote}",
     "cancelInvoice": "Factuur annuleren",
     "deleteDraft": "Concept verwijderen",
     "deleteTitle": "Dit concept verwijderen?",
@@ -512,7 +517,13 @@
     "dueIn": {
       "one": "Vervalt over {count} dag",
       "other": "Vervalt over {count} dagen"
-    }
+    },
+    "draftTitle": "Conceptfactuur",
+    "finaliseTitle": "Deze factuur afronden?",
+    "finaliseMessage": "De factuur aan {customer} van {amount} wordt geboekt. Daarna kun je hem niet meer wijzigen.",
+    "sendTitle": "Deze factuur als verzonden markeren?",
+    "sendMessage": "De app stuurt geen e-mail naar {customer}. Deel het document, of verstuur de factuur in WeldBooks op het web.",
+    "sendConfirm": "Markeren"
   },
   "invoiceDocument": {
     "title": "Factuurdocument",
@@ -577,7 +588,7 @@
     "office": "Kantoor",
     "travel": "Reizen",
     "supplies": "Voorraad",
-    "utilities": "Nutsvoorzieningen",
+    "utilities": "Energie",
     "insurance": "Verzekering",
     "other": "Overig"
   },
@@ -874,7 +885,8 @@
     "address": "Adres",
     "create": "Contact aanmaken",
     "created": "Contact aangemaakt",
-    "createFailed": "Contact aanmaken is mislukt"
+    "createFailed": "Contact aanmaken is mislukt",
+    "kind": "Soort"
   },
   "contactDetail": {
     "title": "Contact",
@@ -906,7 +918,13 @@
     "deleteTitle": "Dit contact verwijderen?",
     "deleteMessage": "Contacten met facturen of inkoopfacturen kunnen niet worden verwijderd.",
     "deleted": "Contact verwijderd",
-    "deleteFailed": "Contact verwijderen is mislukt"
+    "deleteFailed": "Contact verwijderen is mislukt",
+    "editContact": "Contact bewerken",
+    "save": "Wijzigingen opslaan",
+    "saved": "Contact bijgewerkt",
+    "saveFailed": "Contact bijwerken is mislukt",
+    "call": "Bellen",
+    "sendEmail": "E-mail sturen"
   },
   "settings": {
     "title": "Instellingen",
@@ -978,6 +996,7 @@
   "lineItems": {
     "title": "Regels",
     "add": "Toevoegen",
+    "addLine": "Regel toevoegen",
     "item": "Regel {index}",
     "remove": "Regel {index} verwijderen",
     "description": "Omschrijving",
@@ -987,7 +1006,7 @@
     "totals": "Totalen",
     "subtotal": "Subtotaal",
     "total": "Totaal",
-    "taxPaidPercent": "Betaalde belasting %",
+    "taxPaidPercent": "Sales tax %",
     "taxPaid": "Betaalde belasting (deel van de kosten)",
     "accrueUseTax": "Use tax opbouwen",
     "accrueUseTaxHint": "De leverancier heeft geen sales tax berekend over deze regel.",
@@ -1024,5 +1043,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Zoek facturen, uitgaven en contacten",
+    "noResults": "Niets gevonden",
+    "noResultsHint": "Probeer een andere naam, een ander nummer of een ander bedrag."
   }
 }

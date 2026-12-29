@@ -18,37 +18,26 @@ export const NON_CHANNEL_SEGMENTS: ReadonlySet<string> = new Set([
   'analytics',
 ]);
 
-export interface WeldChatLocation {
-  /**
-   * Id of the open conversation: the channel id on a channel page, the other
-   * member's user id on a 1:1 DM page (`/weldchat/dm/<userId>`), the channel id
-   * on a group DM page. Empty when the URL names no conversation.
-   */
-  channelId: string;
-  /** A real channel page (`/weldchat/<channelId>[/thread/...]`). */
-  isChannelPage: boolean;
-  /** A 1:1 or group DM page. */
-  isDmPage: boolean;
-  /** A group DM page (`/weldchat/dm/group/<channelId>`). */
-  isGroupDm: boolean;
+/** Whether an id in a WeldChat link is a conversation's own (`ch_…`), not a person's. */
+export function isChannelId(id: string): boolean {
+  return id.startsWith('ch_');
 }
 
-const NO_CONVERSATION: WeldChatLocation = { channelId: '', isChannelPage: false, isDmPage: false, isGroupDm: false };
+/**
+ * Id of the open conversation: a channel, DM, group DM or record chat is at
+ * `/weldchat/<channelId>[/thread/...]`. Empty when the URL names none. A link
+ * to a DM by the other person (`/weldchat/dm/<userId>`) is one too, by that
+ * person's id until it has moved on to the conversation's own address.
+ */
+export function openConversationId(pathname: string | null | undefined): string {
+  if (!pathname) return '';
 
-export function parseWeldChatPath(pathname: string | null | undefined): WeldChatLocation {
-  if (!pathname) return NO_CONVERSATION;
-
-  const groupDm = /\/weldchat\/dm\/group\/([^/]+)/.exec(pathname);
-  if (groupDm?.[1]) return { channelId: groupDm[1], isChannelPage: false, isDmPage: true, isGroupDm: true };
-
-  const dm = /\/weldchat\/dm\/([^/]+)/.exec(pathname);
-  // `/weldchat/dm/group` without an id is not a conversation either.
-  if (dm?.[1] && dm[1] !== 'group') return { channelId: dm[1], isChannelPage: false, isDmPage: true, isGroupDm: false };
+  // `/weldchat/dm/group` without an id is not a conversation.
+  const dm = /\/weldchat\/dm\/(?:group\/)?([^/]+)/.exec(pathname)?.[1];
+  if (dm && dm !== 'group') return dm;
 
   const segment = /\/weldchat\/([^/]+)/.exec(pathname)?.[1];
-  if (!segment || NON_CHANNEL_SEGMENTS.has(segment)) return NO_CONVERSATION;
-
-  return { channelId: segment, isChannelPage: true, isDmPage: false, isGroupDm: false };
+  return segment && !NON_CHANNEL_SEGMENTS.has(segment) ? segment : '';
 }
 
 /**
@@ -59,6 +48,6 @@ export function parseWeldChatPath(pathname: string | null | undefined): WeldChat
  */
 export function showsConversationList(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
-  if (parseWeldChatPath(pathname).channelId) return true;
+  if (openConversationId(pathname)) return true;
   return /\/weldchat(?:\/dm(?:\/group)?)?\/?$/.test(pathname);
 }

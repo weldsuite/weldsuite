@@ -2,7 +2,8 @@ import SwiftUI
 
 // The form of a page that adds or edits a record: outlined boxes under their
 // names, grouped under headings, and dashed rows for what can be added.
-// The icons (`lucide-info`, `lucide-plus`) come from the app's own catalog.
+// The icons (`lucide-info`, `lucide-plus`, `lucide-check`) come from the app's
+// own catalog.
 
 /// Every one-line box is as high, empty or filled, so typing moves nothing.
 public let formBoxHeight: CGFloat = 52
@@ -15,7 +16,8 @@ private enum FormMetrics {
 
 /// The outlined box around one thing that is typed or picked, darker while it
 /// is typed in and red with an `error`. `heading` is its name above it; the
-/// error stands in the `hint`'s place under it.
+/// error stands in the `hint`'s place under it, and an empty one only turns
+/// the box red.
 public struct FormBox<Heading: View, Content: View>: View {
     private let focused: Bool
     private let hint: String?
@@ -45,7 +47,7 @@ public struct FormBox<Heading: View, Content: View>: View {
                 .background(Tokens.Palette.card, in: FormMetrics.shape)
                 .overlay { FormMetrics.shape.strokeBorder(line, lineWidth: focused || error != nil ? 1.5 : 1) }
                 .contentShape(FormMetrics.shape)
-            if let note = error ?? hint {
+            if let note = error?.isEmpty == false ? error : hint {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(decorative: "lucide-info")
                         .resizable()
@@ -55,7 +57,7 @@ public struct FormBox<Heading: View, Content: View>: View {
                         .font(.inter(size: 13))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(error == nil ? Tokens.Palette.mutedForeground : Tokens.Status.danger)
+                .foregroundStyle(error?.isEmpty == false ? Tokens.Status.danger : Tokens.Palette.mutedForeground)
             }
         }
     }
@@ -221,6 +223,46 @@ public struct FormField<Note: View, Trailing: View>: View {
         }
         .onAppear { if startsFocused { focused = true } }
         .onChange(of: focusRequest) { focused = true }
+    }
+}
+
+/// "Save" in the bar over a form: a check in black glass, as the apps' other main buttons.
+public struct FormSaveButton: View {
+    private let label: String
+    private let tag: String
+    private let saving: Bool
+    private let action: () -> Void
+
+    /// `label` is what VoiceOver calls it.
+    public init(label: String, tag: String, saving: Bool, action: @escaping () -> Void) {
+        self.label = label
+        self.tag = tag
+        self.saving = saving
+        self.action = action
+    }
+
+    public var body: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                Button(action: action) { mark }
+                    .buttonStyle(.glassProminent)
+                    .tint(PlatformColors.primaryGlass)
+            } else {
+                Button(action: action) { mark }
+            }
+        }
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(tag)
+    }
+
+    @ViewBuilder private var mark: some View {
+        if saving {
+            ProgressView()
+        } else if #available(iOS 26.0, *) {
+            Image("lucide-check").foregroundStyle(Tokens.Palette.primaryForeground)
+        } else {
+            Image("lucide-check")
+        }
     }
 }
 

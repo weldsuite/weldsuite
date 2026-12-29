@@ -40,6 +40,9 @@ const EMPTY_PROFILE: ProfileData = {
   avatar: '',
 };
 
+/** The fields Save sends; the avatar is saved by its own upload. */
+const EDITABLE_FIELDS = ['name', 'nickname', 'phone', 'jobTitle', 'bio', 'timezone'] as const;
+
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -52,7 +55,15 @@ function readAsDataUrl(file: File): Promise<string> {
 export default function SettingsProfilePage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [profileData, setProfileData] = React.useState<ProfileData>(EMPTY_PROFILE);
-  const [profileChanged, setProfileChanged] = React.useState(false);
+  // What the form was filled with, or last saved: Cancel puts it back, and
+  // only a difference from it counts as an unsaved change.
+  const [loadedProfile, setLoadedProfile] = React.useState<ProfileData>(EMPTY_PROFILE);
+  // The zone shown is the browser's, not a saved one: picking that same zone is still something to save.
+  const [timezonePrefilled, setTimezonePrefilled] = React.useState(false);
+  const [timezonePicked, setTimezonePicked] = React.useState(false);
+  const profileChanged =
+    EDITABLE_FIELDS.some((field) => profileData[field] !== loadedProfile[field]) ||
+    (timezonePrefilled && timezonePicked);
   const { t } = useI18n();
   const ts = t.settings.profile;
 
@@ -69,13 +80,12 @@ export default function SettingsProfilePage() {
   // Fill the form from the first profile that arrives; a later refetch must
   // not overwrite what the user is typing.
   const formFilled = React.useRef(false);
-  // What the form was filled with, or last saved: Cancel puts it back.
-  const loadedProfile = React.useRef<ProfileData>(EMPTY_PROFILE);
   React.useEffect(() => {
     if (!profile || formFilled.current) return;
     formFilled.current = true;
     // 'UTC' is the API's untouched default, not a choice: show the
-    // browser's zone instead (and offer Save, so it is persisted).
+    // browser's zone instead. That is no edit of the user's, so it doesn't
+    // offer Save by itself; the next save sends it along.
     const tz = resolveProfileTimezone(profile.timezone, getBrowserTimezone());
     const filled: ProfileData = {
       name: profile.name || '',
@@ -87,9 +97,9 @@ export default function SettingsProfilePage() {
       timezone: tz.timezone,
       avatar: profile.picture || '',
     };
-    loadedProfile.current = filled;
+    setLoadedProfile(filled);
     setProfileData(filled);
-    if (tz.prefilled) setProfileChanged(true);
+    setTimezonePrefilled(tz.prefilled);
   }, [profile]);
 
   React.useEffect(() => {
@@ -102,7 +112,7 @@ export default function SettingsProfilePage() {
       ...prev,
       [field]: value,
     }));
-    setProfileChanged(true);
+    if (field === 'timezone') setTimezonePicked(true);
   };
 
   const handleProfileSave = async () => {
@@ -119,8 +129,9 @@ export default function SettingsProfilePage() {
         timezone: profileData.timezone,
       });
       toast.success(ts.messages.updateSuccess);
-      loadedProfile.current = profileData;
-      setProfileChanged(false);
+      setLoadedProfile(profileData);
+      setTimezonePrefilled(false);
+      setTimezonePicked(false);
     } catch (error) {
       console.error('Error saving profile:', error);
       toast.error(ts.messages.updateFailed);
@@ -169,8 +180,8 @@ export default function SettingsProfilePage() {
         onProfileChange={handleProfileChange}
         onProfileSave={handleProfileSave}
         onProfileCancel={() => {
-          setProfileData(loadedProfile.current);
-          setProfileChanged(false);
+          setProfileData(loadedProfile);
+          setTimezonePicked(false);
         }}
         onAvatarUpload={handleAvatarUpload}
       />

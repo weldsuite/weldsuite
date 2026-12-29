@@ -228,6 +228,10 @@ struct Contact: Identifiable, Hashable, Sendable {
     var is1099Vendor: Bool
     var tinType: String?
     var tinLast4: String?
+    /// A company's own name, when invoices carry a trading name; a person's names.
+    var companyName: String? = nil
+    var firstName: String? = nil
+    var lastName: String? = nil
 
     var city: String? { billingAddress?.city }
 }
@@ -249,6 +253,11 @@ struct DueItem: Hashable, Sendable, Identifiable {
 
     /// An invoice and a bill never share a row.
     var rowId: String { "\(kind):\(id)" }
+
+    func isLate(today: Day = Days.today()) -> Bool {
+        let due = dueDate.take(10)
+        return !due.isEmpty && due < today.iso
+    }
 }
 
 /// A payment on the dashboard: `received` on an invoice, `sent` on a bill.
@@ -260,6 +269,8 @@ struct RecentPayment: Hashable, Sendable, Identifiable {
     var currency: String?
     var method: String?
     var reference: String?
+    /// Who paid, or was paid.
+    var contactName: String? = nil
     var invoiceId: String?
     var billId: String?
 }
@@ -307,6 +318,27 @@ struct YearToDate: Hashable, Sendable {
     var points: [Point]
     var total: Decimal
     var lastYearTotal: Decimal
+
+    /// One month of the series: the running totals up to and with it, and what it added itself.
+    struct Month: Hashable, Sendable {
+        var value: Decimal?
+        var lastYear: Decimal?
+        var own: Decimal?
+        var ownLastYear: Decimal?
+    }
+
+    /// The month at `index` (0 is January); nil where neither year has figures.
+    func month(_ index: Int) -> Month? {
+        guard points.indices.contains(index) else { return nil }
+        let point = points[index]
+        guard point.value != nil || point.lastYear != nil else { return nil }
+        let before = index > 0 ? points[index - 1] : Point(value: 0, lastYear: 0)
+        func added(_ pick: (Point) -> Decimal?) -> Decimal? {
+            guard let now = pick(point), let then = pick(before) else { return nil }
+            return now - then
+        }
+        return Month(value: point.value, lastYear: point.lastYear, own: added { $0.value }, ownLastYear: added { $0.lastYear })
+    }
 }
 
 enum DashboardSeries {

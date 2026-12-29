@@ -82,9 +82,12 @@ enum Addresses {
         return address
     }
 
-    /// "Springfield, IL 62704".
+    /// "Springfield, IL 62704"; "1012 AB Amsterdam" for an address without a state.
     static func cityLine(_ address: Address?) -> String {
         guard let address else { return "" }
+        if (address.state).isNullOrBlank, address.country?.uppercased() != "US" {
+            return [address.postalCode, address.city].compactMap { $0 }.filter { !$0.isBlank }.joined(separator: " ")
+        }
         let stateZip = [address.state, address.postalCode].compactMap { $0 }.filter { !$0.isBlank }.joined(separator: " ")
         return [address.city, stateZip].compactMap { $0 }.filter { !$0.isBlank }.joined(separator: ", ")
     }

@@ -63,7 +63,12 @@
     "offlineError": "Niste na mreži. Provjerite vezu i pokušajte ponovo.",
     "notAvailableTitle": "Nije dostupno",
     "notAvailableDescription": "Ovo nije dostupno za državu vaše kompanije.",
-    "edit": "Uredi"
+    "edit": "Uredi",
+    "leaveTitle": "Napustiti bez spremanja?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Odbaci",
+    "keepEditing": "Nastavi uređivanje",
+    "openNamed": "Otvori {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "few": "{count} otvorene ulazne fakture",
       "other": "{count} otvorenih ulaznih faktura"
     },
-    "documents": "Dokumenti za obradu",
+    "documents": "Dokumenti",
     "documentsWaiting": "Čekaju knjiženje",
     "dueThisWeek": "Dospijeva ove sedmice",
     "noDueThisWeek": "Ove sedmice ništa ne dospijeva.",
@@ -491,8 +496,8 @@
     "addCompanyDetails": "Dodaj podatke o kompaniji",
     "finalise": "Finaliziraj fakturu",
     "finalised": "Faktura je finalizirana",
-    "send": "Pošalji fakturu",
-    "sent": "Faktura je poslana",
+    "send": "Označi kao poslano",
+    "sent": "Faktura je označena kao poslana",
     "recordPayment": "Evidentiraj plaćanje",
     "paymentRecorded": "Plaćanje je evidentirano",
     "actionsTitle": "Radnje fakture",
@@ -521,7 +526,13 @@
       "one": "Dospijeva za {count} dan",
       "few": "Dospijeva za {count} dana",
       "other": "Dospijeva za {count} dana"
-    }
+    },
+    "draftTitle": "Nacrt fakture",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Označi kao poslano"
   },
   "invoiceDocument": {
     "title": "Dokument fakture",
@@ -885,7 +896,8 @@
     "address": "Adresa",
     "create": "Kreiraj kontakt",
     "created": "Kontakt je kreiran",
-    "createFailed": "Kontakt se nije mogao kreirati"
+    "createFailed": "Kontakt se nije mogao kreirati",
+    "kind": "Vrsta"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -917,7 +929,13 @@
     "deleteTitle": "Izbrisati ovaj kontakt?",
     "deleteMessage": "Kontakti s fakturama ili ulaznim fakturama ne mogu se izbrisati.",
     "deleted": "Kontakt je izbrisan",
-    "deleteFailed": "Kontakt se nije mogao izbrisati"
+    "deleteFailed": "Kontakt se nije mogao izbrisati",
+    "editContact": "Uredi kontakt",
+    "save": "Sačuvaj izmjene",
+    "saved": "Kontakt je ažuriran",
+    "saveFailed": "Could not update the contact",
+    "call": "Pozovi",
+    "sendEmail": "Pošalji e-poštu"
   },
   "settings": {
     "title": "Postavke",
@@ -990,6 +1008,7 @@
   "lineItems": {
     "title": "Stavke",
     "add": "Dodaj",
+    "addLine": "Dodaj stavku",
     "item": "Stavka {index}",
     "remove": "Ukloni stavku {index}",
     "description": "Opis",
@@ -1036,5 +1055,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ništa nije pronađeno",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

@@ -1757,8 +1757,9 @@ export function useDmByUser(targetUserId: string, { fresh }: FreshCheckOptions =
     // Edition flags (4.F3): team member panels (core) open a DM too.
     enabled: !!targetUserId && isModuleOffered('chat'),
     // Someone who hasn't accepted their invitation stays that way for a while:
-    // answer at once rather than after three retries.
-    retry: (failureCount, error) => !isInvitationPendingError(error) && failureCount < 3,
+    // answer at once rather than after three retries. So does nobody by that id.
+    retry: (failureCount, error) =>
+      !isInvitationPendingError(error) && !isChannelGoneError(error) && failureCount < 3,
     ...freshCheck(fresh),
   });
 

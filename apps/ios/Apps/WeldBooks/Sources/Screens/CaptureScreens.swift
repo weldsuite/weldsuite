@@ -1,9 +1,8 @@
-import AVFoundation
+import PDFKit
 import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
-import VisionKit
 import WeldCore
 import WeldUI
 
@@ -24,20 +23,19 @@ private enum ScanStatus {
 /// A receipt on this phone, kept in the offline queue's folder.
 private struct ScanCapture {
     let receipt: QueuedReceipt
-    /// The photo as shown; nil for a PDF.
+    /// The photo, or a PDF's first page, as shown.
     let preview: UIImage?
     /// The company it was captured for: the open books could change before it is queued.
     let entityId: String?
 }
 
-/// The receipt scanner: the camera (straight away), a photo or a PDF, then
-/// upload and OCR, so the bill or quick expense form opens filled in. If OCR
+/// The receipt scanner: the camera (`ScanCamera.swift`) with a photo or a PDF
+/// beside it, then upload and OCR, so the bill or quick expense form opens filled in. If OCR
 /// fails the receipt still attaches. Offline, a quick expense takes the photo
 /// along; leaving any other way keeps it in the offline queue.
 struct ScanView: View {
     @Environment(Books.self) private var books
     @Environment(BooksNavigator.self) private var navigator
-    @Environment(Toaster.self) private var toaster
 
     @State private var captured: ScanCapture?
     @State private var status: ScanStatus = .idle
@@ -45,9 +43,10 @@ struct ScanView: View {
     @State private var prefill: BillPrefill?
     @State private var failure: String?
     @State private var request = 0
-    @State private var launched = false
-    @State private var cameraOpen = false
-    @State private var cameraDenied = false
+    @State private var camera = ReceiptCamera()
+    /// Counts the captures that failed: the hint says so for a moment after each.
+    @State private var failures = 0
+    @State private var showsFailure = false
     @State private var choosingPhoto = false
     @State private var photoItem: PhotosPickerItem?
     @State private var choosingPdf = false
@@ -61,42 +60,31 @@ struct ScanView: View {
 
     private var busy: Bool { status == .uploading || status == .reading }
 
-    private var cameraAvailable: Bool {
-        VNDocumentCameraViewController.isSupported || UIImagePickerController.isSourceTypeAvailable(.camera)
-    }
-
     var body: some View {
-        ZStack {
-            NavigationStack {
-                screen
-                    .navigationTitle(captured == nil ? BooksStrings.scanScanReceipt : BooksStrings.scanReceipt)
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button {
-                                leave()
-                            } label: {
-                                Image(systemName: "xmark")
-                            }
-                            .accessibilityLabel(BooksStrings.scanCloseScanner)
-                            .tagged("back")
-                        }
-                    }
+        NavigationStack {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                if let captured {
+                    review(captured).transition(.opacity)
+                } else {
+                    finder.transition(.opacity)
+                }
             }
-            // The camera covers the scanner while it is open (not a second cover: the
-            // scanner must not see itself disappear and queue its receipt).
-            if cameraOpen {
-                camera
-                    .ignoresSafeArea()
-            }
+            .animation(.easeOut(duration: 0.2), value: captured == nil)
+            .navigationTitle(captured == nil ? "" : BooksStrings.scanReceipt)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbar { header }
         }
+        // As every camera: dark, so the picture stands out.
+        .preferredColorScheme(.dark)
         .photosPicker(isPresented: $choosingPhoto, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             photoItem = nil
             Task {
                 guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
-                    toaster.show(BooksStrings.scanCaptureFailed)
+                    captureFailed()
                     return
                 }
                 take(image)
@@ -107,164 +95,203 @@ struct ScanView: View {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             guard let data = try? Data(contentsOf: url), !data.isEmpty else {
-                toaster.show(BooksStrings.scanCaptureFailed)
+                captureFailed()
                 return
             }
-            capture(data, mimeType: "application/pdf", preview: nil)
+            let page = PDFDocument(data: data)?.page(at: 0)
+            capture(data, mimeType: "application/pdf", preview: page?.thumbnail(of: CGSize(width: 1200, height: 1200), for: .cropBox))
         }
-        .onAppear {
-            // Straight to the camera, as the scan tab always did.
-            guard !launched else { return }
-            launched = true
-            openCamera()
-        }
-        .onDisappear { finish() }
-    }
-
-    @ViewBuilder
-    private var screen: some View {
-        if let captured {
-            review(captured)
-        } else {
-            choices
+        .task { await camera.start() }
+        .onDisappear {
+            camera.stop()
+            finish()
         }
     }
 
-    @ViewBuilder
-    private var camera: some View {
-        if VNDocumentCameraViewController.isSupported {
-            ScanDocumentCamera { cameraDone($0) }
-        } else {
-            ScanPhotoCamera { cameraDone($0) }
+    @ToolbarContentBuilder
+    private var header: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button {
+                leave()
+            } label: {
+                Image("lucide-x")
+            }
+            .tint(Tokens.Palette.ink)
+            .accessibilityLabel(BooksStrings.scanCloseScanner)
+            .tagged("back")
+        }
+        if captured != nil {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    retake()
+                } label: {
+                    Image("lucide-refresh-cw")
+                }
+                .tint(Tokens.Palette.ink)
+                .accessibilityLabel(BooksStrings.scanRetake)
+                .tagged("scan-retake")
+            }
+        } else if camera.phase == .running, camera.hasLight {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    camera.switchLight()
+                } label: {
+                    Image("lucide-zap")
+                }
+                .tint(camera.lightOn ? PlatformColors.primaryGlass : Tokens.Palette.ink)
+                .accessibilityLabel(camera.lightOn ? BooksStrings.scanFlashOn : BooksStrings.scanFlashOff)
+                .tagged("scan-light")
+            }
         }
     }
 
-    // MARK: Choosing a receipt
+    // MARK: Finding a receipt
 
-    private var choices: some View {
-        VStack(spacing: Tokens.Spacing.s) {
-            Spacer(minLength: Tokens.Spacing.l)
-            // The icon in a muted rounded square, as the platform's empty states.
-            Image(systemName: "doc.text.viewfinder")
-                .font(.system(size: 22))
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .frame(width: 48, height: 48)
-                .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: Tokens.Radius.large))
-                .accessibilityHidden(true)
-            Text(BooksStrings.scanAlignHint)
+    private var finder: some View {
+        ZStack {
+            CameraPicture(camera: camera)
+                .ignoresSafeArea()
+            VStack(spacing: Tokens.Spacing.l) {
+                Group {
+                    if camera.phase == .denied {
+                        cameraNeeded
+                    } else {
+                        ScanFrame()
+                            .stroke(.white, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                            .padding(.horizontal, 36)
+                            .padding(.top, Tokens.Spacing.l)
+                            .opacity(camera.outline == nil ? 1 : 0)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Text(showsFailure ? BooksStrings.scanCaptureFailed : BooksStrings.scanAlignHint)
+                    .font(.inter(size: 15, weight: .medium))
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .padding(.horizontal, Tokens.Spacing.l)
+                    .frame(minHeight: 40)
+                    .scanGlass(Capsule(), interactive: false)
+                    .opacity(showsFailure || (camera.phase == .running && camera.outline == nil) ? 1 : 0)
+                    .animation(.easeOut(duration: 0.2), value: showsFailure)
+                    .task(id: failures) {
+                        guard failures > 0 else { return }
+                        showsFailure = true
+                        AccessibilityNotification.Announcement(BooksStrings.scanCaptureFailed).post()
+                        try? await Task.sleep(for: .seconds(3))
+                        if !Task.isCancelled { showsFailure = false }
+                    }
+                HStack {
+                    ScanRoundButton(icon: "lucide-image", label: BooksStrings.scanPickFromGallery, tag: "scan-gallery") { choosingPhoto = true }
+                    Spacer()
+                    ScanShutter(busy: camera.taking) { shoot() }
+                        .disabled(camera.phase != .running || camera.taking)
+                    Spacer()
+                    ScanRoundButton(icon: "lucide-file-text", label: BooksStrings.scanPickPdf, tag: "scan-pdf") { choosingPdf = true }
+                }
+                .frame(maxWidth: 420)
+                .padding(.horizontal, 36)
+                .padding(.bottom, Tokens.Spacing.l)
+            }
+        }
+    }
+
+    /// The camera isn't allowed: why it is needed, and the way to the phone's settings.
+    private var cameraNeeded: some View {
+        VStack(spacing: Tokens.Spacing.m) {
+            LucideIcon(name: "lucide-camera", size: 28)
+                .foregroundStyle(Tokens.Palette.foreground)
+                .frame(width: 72, height: 72)
+                .scanGlass(Circle(), interactive: false)
+            Text(BooksStrings.scanCameraNeeded)
+                .font(.inter(size: 18, weight: .semibold))
+                .foregroundStyle(Tokens.Palette.foreground)
+            Text(BooksStrings.scanCameraDescription)
                 .font(.inter(.subheadline))
                 .foregroundStyle(Tokens.Palette.mutedForeground)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, Tokens.Spacing.l)
-            if cameraDenied {
-                Banner(BooksStrings.scanCameraDescription, tone: "warning", title: BooksStrings.scanCameraNeeded)
-                Button(BooksStrings.scanGrantPermission) { openSettings() }
-                    .tagged("scan-grant-permission")
-            }
-            Spacer(minLength: Tokens.Spacing.l)
-            choiceButton(systemImage: "camera", label: BooksStrings.scanScanDocument, tag: "scan-camera") { openCamera() }
-                .disabled(!cameraAvailable)
-            choiceButton(systemImage: "photo.on.rectangle", label: BooksStrings.scanPickFromGallery, tag: "scan-gallery") {
-                choosingPhoto = true
-            }
-            choiceButton(systemImage: "doc.richtext", label: BooksStrings.scanPickPdf, tag: "scan-pdf") {
-                choosingPdf = true
-            }
-            Button(BooksStrings.scanGoBack) { leave() }
-                .frame(maxWidth: .infinity)
-                .padding(.top, Tokens.Spacing.xs)
+            ScanWideButton(title: BooksStrings.scanGrantPermission, icon: "lucide-settings", primary: true, tag: "scan-grant-permission") { openSettings() }
+                .fixedSize()
+                .padding(.top, Tokens.Spacing.s)
         }
-        .padding(Tokens.Spacing.l)
-    }
-
-    private func choiceButton(systemImage: String, label: String, tag: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(label, systemImage: systemImage)
-                .font(.inter(.subheadline, weight: .medium))
-                .foregroundStyle(Tokens.Palette.foreground)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-                .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).strokeBorder(Tokens.Palette.input, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-        }
-        .buttonStyle(.plain)
-        .tagged(tag)
+        .padding(.horizontal, 40)
     }
 
     // MARK: Reviewing it
 
     private func review(_ capture: ScanCapture) -> some View {
-        VStack(spacing: Tokens.Spacing.s) {
+        VStack(spacing: Tokens.Spacing.m) {
             preview(capture)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            statusBanner
-            Button {
+                .padding(.vertical, Tokens.Spacing.s)
+            statusLine
+            ScanWideButton(title: BooksStrings.scanQuickExpense, icon: "lucide-credit-card", primary: true, tag: "scan-quick-expense") {
                 continueTo(bill: false)
-            } label: {
-                Text(BooksStrings.scanQuickExpense).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.prominent)
-            .controlSize(.large)
             .disabled(busy)
-            .tagged("scan-quick-expense")
             // A bill is only made online; offline the photo goes with a quick expense.
-            Button {
-                continueTo(bill: true)
-            } label: {
-                Text(BooksStrings.scanCreateBill).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.soft)
-            .controlSize(.large)
-            .disabled(busy || status == .offline)
-            .tagged("scan-create-bill")
-            HStack {
-                Button(BooksStrings.scanRetake) { retake() }
-                    .tagged("scan-retake")
-                Spacer()
-                Button(BooksStrings.scanClose) { leave() }
-                    .tagged("scan-close")
-            }
-            .padding(.top, Tokens.Spacing.xs)
+            ScanWideButton(title: BooksStrings.scanCreateBill, icon: "lucide-file-text", tag: "scan-create-bill") { continueTo(bill: true) }
+                .disabled(busy || status == .offline)
         }
-        .padding(Tokens.Spacing.l)
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.bottom, Tokens.Spacing.s)
     }
 
     @ViewBuilder
     private func preview(_ capture: ScanCapture) -> some View {
-        if capture.receipt.mimeType == "application/pdf" {
-            VStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: "doc.richtext")
-                    .font(.system(size: 48))
-                    .accessibilityHidden(true)
-                Text(BooksStrings.scanPdfSelected)
-            }
-            .foregroundStyle(Tokens.Palette.mutedForeground)
-        } else if let image = capture.preview {
+        if let image = capture.preview {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
-                .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
+                .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.xlarge, style: .continuous))
                 .accessibilityLabel(BooksStrings.scanReceipt)
                 .tagged("scan-preview")
+        } else {
+            VStack(spacing: Tokens.Spacing.m) {
+                LucideIcon(name: "lucide-file-text", size: 28)
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .frame(width: 72, height: 72)
+                    .scanGlass(Circle(), interactive: false)
+                Text(BooksStrings.scanPdfSelected)
+                    .font(.inter(.subheadline))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+            }
         }
     }
 
+    /// How far the receipt is, on one piece of glass above the buttons.
     @ViewBuilder
-    private var statusBanner: some View {
+    private var statusLine: some View {
         switch status {
-        case .idle:
-            EmptyView()
-        case .uploading:
-            Banner(BooksStrings.scanUploading)
-        case .reading:
-            Banner(BooksStrings.scanReading)
-        case .ready:
-            Banner(summary, tone: "success")
-        case .failed:
-            Banner(failure ?? BooksStrings.scanOcrFailed, tone: "warning")
-        case .offline:
-            Banner(BooksStrings.scanOfflineBanner)
+        case .idle: EmptyView()
+        case .uploading: statusGlass(BooksStrings.scanUploading)
+        case .reading: statusGlass(BooksStrings.scanReading)
+        case .ready: statusGlass(summary, icon: "lucide-circle-check", color: Tokens.Status.success)
+        case .failed: statusGlass(failure ?? BooksStrings.scanOcrFailed, icon: "lucide-triangle-alert", color: Tokens.Status.warning)
+        case .offline: statusGlass(BooksStrings.scanOfflineBanner, icon: "lucide-info", color: Tokens.Status.info)
         }
+    }
+
+    /// Without an icon it is busy.
+    private func statusGlass(_ text: String, icon: String? = nil, color: Color = Tokens.Palette.foreground) -> some View {
+        HStack(spacing: Tokens.Spacing.m) {
+            Group {
+                if let icon {
+                    LucideIcon(name: icon, size: 20).foregroundStyle(color)
+                } else {
+                    ProgressView()
+                }
+            }
+            .frame(width: 20, height: 20)
+            Text(text)
+                .font(.inter(size: 15))
+                .foregroundStyle(Tokens.Palette.foreground)
+                .fixedSize(horizontal: false, vertical: true)
+                // Room for two lines, so the receipt stays where it is when it has been read.
+                .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
+        }
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.vertical, 12)
+        .scanGlass(RoundedRectangle(cornerRadius: 24, style: .continuous), interactive: false)
+        .accessibilityElement(children: .combine)
     }
 
     /// "Found Albert Heijn · €12.40. Review on the next screen."
@@ -279,23 +306,15 @@ struct ScanView: View {
 
     // MARK: Camera
 
-    private func openCamera() {
-        guard cameraAvailable else { return }
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .denied, .restricted:
-            cameraDenied = true
-        case .notDetermined:
-            Task {
-                if await AVCaptureDevice.requestAccess(for: .video) {
-                    cameraDenied = false
-                    cameraOpen = true
-                } else {
-                    cameraDenied = true
-                }
+    private func captureFailed() { failures += 1 }
+
+    private func shoot() {
+        Task {
+            if let image = await camera.take() {
+                take(image)
+            } else if captured == nil, !finished {
+                captureFailed()
             }
-        default:
-            cameraDenied = false
-            cameraOpen = true
         }
     }
 
@@ -303,24 +322,12 @@ struct ScanView: View {
         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
     }
 
-    private func cameraDone(_ outcome: ScanCameraOutcome) {
-        cameraOpen = false
-        switch outcome {
-        case let .photo(image):
-            take(image)
-        case .cancelled:
-            break
-        case .failed:
-            toaster.show(BooksStrings.scanCaptureFailed)
-        }
-    }
-
     // MARK: Capture, upload and read
 
     /// A photo made at most 2000 px on its long side, as JPEG.
     private func take(_ image: UIImage) {
         guard let data = ScanImages.jpeg(image) else {
-            toaster.show(BooksStrings.scanCaptureFailed)
+            captureFailed()
             return
         }
         capture(data, mimeType: "image/jpeg", preview: UIImage(data: data))
@@ -331,7 +338,7 @@ struct ScanView: View {
         do {
             kept = try books.queue.keep(data, mimeType: mimeType)
         } catch {
-            toaster.show(BooksStrings.scanCaptureFailed)
+            captureFailed()
             return
         }
         process(ScanCapture(receipt: kept, preview: preview, entityId: books.store.entityId), data: data)
@@ -341,6 +348,7 @@ struct ScanView: View {
         request += 1
         let current = request
         if let previous = captured { discard(previous) }
+        camera.stop()
         unsaved = nil
         captured = next
         documentId = nil
@@ -389,6 +397,7 @@ struct ScanView: View {
         unsaved = nil
         captured = nil
         status = .idle
+        Task { await camera.start() }
     }
 
     /// On to the quick expense or a new bill, which take the receipt along.
@@ -450,83 +459,6 @@ private enum ScanImages {
     }
 }
 
-private enum ScanCameraOutcome {
-    case photo(UIImage)
-    case cancelled
-    case failed
-}
-
-/// VisionKit's document camera: it finds the receipt's edges and straightens it. The first page is the receipt.
-private struct ScanDocumentCamera: UIViewControllerRepresentable {
-    let onFinish: (ScanCameraOutcome) -> Void
-
-    func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
-        let controller = VNDocumentCameraViewController()
-        controller.delegate = context.coordinator
-        return controller
-    }
-
-    func updateUIViewController(_ controller: VNDocumentCameraViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
-
-    final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
-        let onFinish: (ScanCameraOutcome) -> Void
-
-        init(onFinish: @escaping (ScanCameraOutcome) -> Void) {
-            self.onFinish = onFinish
-        }
-
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
-            onFinish(scan.pageCount > 0 ? .photo(scan.imageOfPage(at: 0)) : .cancelled)
-        }
-
-        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
-            onFinish(.cancelled)
-        }
-
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            onFinish(.failed)
-        }
-    }
-}
-
-/// The plain camera, where the document camera isn't supported.
-private struct ScanPhotoCamera: UIViewControllerRepresentable {
-    let onFinish: (ScanCameraOutcome) -> Void
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .camera
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let onFinish: (ScanCameraOutcome) -> Void
-
-        init(onFinish: @escaping (ScanCameraOutcome) -> Void) {
-            self.onFinish = onFinish
-        }
-
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            if let image = info[.originalImage] as? UIImage {
-                onFinish(.photo(image))
-            } else {
-                onFinish(.failed)
-            }
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            onFinish(.cancelled)
-        }
-    }
-}
-
 // MARK: - Quick expense
 
 /// A quick-expense category in words.
@@ -543,16 +475,16 @@ private func categoryLabel(_ key: String) -> String {
     }
 }
 
-private func categoryIcon(_ key: String) -> String {
+private func categoryIcon(_ key: String) -> (name: String, color: Color) {
     switch key {
-    case "food": return "fork.knife"
-    case "transport": return "car"
-    case "office": return "briefcase"
-    case "travel": return "airplane"
-    case "supplies": return "shippingbox"
-    case "utilities": return "bolt"
-    case "insurance": return "shield"
-    default: return "square.grid.2x2"
+    case "food": return ("lucide-utensils", TileColors.red)
+    case "transport": return ("lucide-car", TileColors.blue)
+    case "office": return ("lucide-briefcase", TileColors.indigo)
+    case "travel": return ("lucide-plane", TileColors.cyan)
+    case "supplies": return ("lucide-package", TileColors.violet)
+    case "utilities": return ("lucide-zap", TileColors.amber)
+    case "insurance": return ("lucide-shield", TileColors.green)
+    default: return ("lucide-layout-grid", TileColors.slate)
     }
 }
 
@@ -583,10 +515,16 @@ struct QuickExpenseView: View {
     @Environment(Books.self) private var books
     @Environment(Toaster.self) private var toaster
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
+    /// The line a category's name stands on.
+    @ScaledMetric(relativeTo: .footnote) private var categoryHeight: CGFloat = 16
 
     @State private var amount = ""
     @State private var category = "other"
+    @FocusState private var typingAmount: Bool
     @State private var vendor = ""
+    /// The supplier picked from the contacts, for as long as the name stays theirs.
+    @State private var picked: Contact?
     @State private var details = ""
     @State private var date = Days.today()
     /// Nil until typed (or read from the receipt): the country's default rate.
@@ -617,6 +555,8 @@ struct QuickExpenseView: View {
     private var defaultRate: String { Jurisdictions.defaultTaxRate(books.code) }
     private var rateText: String { taxRate ?? defaultRate }
     private var chosenMethod: String { method ?? Payments.defaultExpenseMethod(isUs: isUs) }
+    /// A scanned receipt counts: it would have to be scanned again.
+    private var typed: Bool { documentId != nil || receipt != nil || [amount, vendor, details].contains { !$0.isBlank } }
 
     /// The account picked, else the one the category suggests ("" books to the default expense account).
     private var chosenAccountId: String {
@@ -631,33 +571,22 @@ struct QuickExpenseView: View {
     }
 
     var body: some View {
-        ScrollView {
+        FormPage(tag: "quick-expense") {
             VStack(spacing: 0) {
                 if !online {
                     Banner(BooksStrings.expenseQuickOfflineBanner, tone: "warning")
                 }
                 readingBanner
-                LocalReceiptPreview(path: receipt, mimeType: receiptType)
-                amountCard
-                categoryCard
-                detailsCard
-                Button(action: save) {
-                    Text(online ? BooksStrings.expenseQuickSave : BooksStrings.expenseQuickQueue)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.prominent)
-                .controlSize(.large)
-                .disabled(saving)
-                .tagged("expense-save")
-                .padding(Tokens.Spacing.m)
             }
-            .padding(.bottom, Tokens.Spacing.xl)
+            .padding(.top, Tokens.Spacing.s)
+            amountField
+            LocalReceiptPreview(path: receipt, mimeType: receiptType)
+            categoryFields
+            detailFields
         }
-        .scrollDismissesKeyboard(.interactively)
-        .groupedBackground()
-        .tagged("quick-expense")
         .navigationTitle(BooksStrings.expenseQuickTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .formSave(online ? BooksStrings.expenseQuickSave : BooksStrings.expenseQuickQueue, tag: "expense-save", saving: saving, action: save)
+        .asksBeforeLeaving(typed: typed)
         .task(id: online) { await loadAccounts() }
         .task { await readReceipt() }
     }
@@ -676,35 +605,49 @@ struct QuickExpenseView: View {
         }
     }
 
-    private var amountCard: some View {
-        SectionCard {
-            VStack(spacing: Tokens.Spacing.xs) {
-                Text(BooksStrings.expenseQuickAmount)
-                    .font(.inter(.caption))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
+    private var amountField: some View {
+        VStack(spacing: Tokens.Spacing.xs) {
+            Text(BooksStrings.expenseQuickAmount)
+                .font(.inter(size: 14))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+            let sign = currencySign(books.currency, locale: books.locale)
+            HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.s) {
+                if sign.before { amountSign(sign.text) }
                 TextField(
-                    Self.amountPlaceholder,
+                    books.typed("0.00"),
                     text: Binding(get: { amount }, set: { value in
                         amount = value
                         amountError = nil
                     })
                 )
-                .font(.inter(size: 44, weight: .bold))
                 .monospacedDigit()
-                .multilineTextAlignment(.center)
                 .keyboardType(.decimalPad)
-                .minimumScaleFactor(0.5)
+                .focused($typingAmount)
+                // As wide as what is in it, so the sign stays beside it.
+                .fixedSize()
                 .tagged("expense-amount")
-                Text(amountHint)
-                    .font(.inter(.footnote))
-                    .foregroundStyle(amountError == nil ? Tokens.Palette.mutedForeground : Tokens.Status.danger)
-                    .multilineTextAlignment(.center)
+                if !sign.before { amountSign(sign.text) }
             }
+            .font(.inter(size: 44, weight: .semibold))
             .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { typingAmount = true }
+            Text(amountHint)
+                .font(.inter(size: 14))
+                .monospacedDigit()
+                .foregroundStyle(amountError == nil ? Tokens.Palette.mutedForeground : Tokens.Status.danger)
+                .multilineTextAlignment(.center)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.vertical, Tokens.Spacing.l)
     }
 
-    private static let amountPlaceholder = "0.00"
+    private func amountSign(_ text: String) -> some View {
+        Text(text)
+            .foregroundStyle(amount.isEmpty ? Tokens.Palette.mutedForeground.opacity(0.5) : Tokens.Palette.foreground)
+            .accessibilityHidden(true)
+    }
 
     /// The error, else what the tax in the amount is (or, in the US, that tax paid is part of the cost).
     private var amountHint: String {
@@ -716,9 +659,10 @@ struct QuickExpenseView: View {
         return BooksStrings.expenseQuickAmountHint(amount: books.money(tax), tax: books.labels.tax, rate: Amounts.percent(rate))
     }
 
-    private var categoryCard: some View {
-        SectionCard(title: BooksStrings.expenseQuickCategory) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Tokens.Spacing.s), count: 4), spacing: Tokens.Spacing.s) {
+    private var categoryFields: some View {
+        FormGroup(BooksStrings.expenseQuickCategory) {
+            let columns = textSize.isAccessibilitySize ? 2 : 4
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Tokens.Spacing.s), count: columns), spacing: Tokens.Spacing.s) {
                 ForEach(ExpenseCategories.all, id: \.self) { key in
                     categoryButton(key)
                 }
@@ -733,7 +677,6 @@ struct QuickExpenseView: View {
                     accountId = id
                     accountTouched = true
                 }
-                .padding(.top, Tokens.Spacing.s)
             }
         }
     }
@@ -744,37 +687,41 @@ struct QuickExpenseView: View {
 
     private func categoryButton(_ key: String) -> some View {
         let selected = key == category
-        // The platform's toggle group: the accent fill and the foreground when on.
-        let color: Color = selected ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let icon = categoryIcon(key)
         return Button {
             category = key
         } label: {
-            VStack(spacing: Tokens.Spacing.xs) {
-                Image(systemName: categoryIcon(key))
-                    .font(.inter(.title3))
-                    .accessibilityHidden(true)
+            VStack(spacing: 6) {
+                IconTile(icon: icon.name, color: icon.color, size: 36)
                 Text(categoryLabel(key))
-                    .font(.inter(.caption2))
+                    .font(.inter(size: 13, weight: selected ? .medium : .regular))
+                    .foregroundStyle(Tokens.Palette.foreground)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    // A name that shrinks keeps its icon in line with the others.
+                    .frame(height: categoryHeight)
             }
-            .foregroundStyle(color)
-            .frame(maxWidth: .infinity, minHeight: 68)
-            .background(selected ? Tokens.Palette.accent : Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-            .overlay(
-                RoundedRectangle(cornerRadius: Tokens.Radius.medium)
-                    .strokeBorder(selected ? Tokens.Palette.input : Tokens.Palette.border, lineWidth: 1)
-            )
-            .contentShape(Rectangle())
+            .padding(.horizontal, 4)
+            .padding(.vertical, Tokens.Spacing.s)
+            .frame(maxWidth: .infinity, minHeight: 84)
+            .background(Tokens.Palette.card, in: shape)
+            .overlay {
+                shape.strokeBorder(selected ? Tokens.Palette.ink : Tokens.Palette.mutedForeground.opacity(0.35), lineWidth: selected ? 2 : 1)
+            }
+            .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FormPressStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
         .tagged("category-\(key)")
     }
 
-    private var detailsCard: some View {
-        SectionCard(title: BooksStrings.expenseQuickDetails) {
-            FormField(books.labels.supplier, text: $vendor, placeholder: BooksStrings.expenseQuickVendorPlaceholder, tag: "expense-vendor")
+    private var detailFields: some View {
+        FormGroup(BooksStrings.expenseQuickDetails) {
+            ContactNameField(
+                label: books.labels.supplier, role: "supplier", text: $vendor, placeholder: BooksStrings.expenseQuickVendorPlaceholder,
+                tag: "expense-vendor", movesUp: true, onPick: { picked = $0 }
+            )
             DateField(BooksStrings.expenseQuickDate, value: $date, tag: "expense-date")
             taxFields
             Dropdown(
@@ -796,8 +743,7 @@ struct QuickExpenseView: View {
     @ViewBuilder
     private var taxFields: some View {
         if isUs {
-            SwitchRow(BooksStrings.expenseQuickAccrueUseTax, isOn: $accrueUseTax)
-            HintText(BooksStrings.expenseQuickAccrueUseTaxHint)
+            SwitchRow(BooksStrings.expenseQuickAccrueUseTax, isOn: $accrueUseTax, helper: BooksStrings.expenseQuickAccrueUseTaxHint)
             if accrueUseTax {
                 Dropdown(BooksStrings.salesTaxTaxCode, value: taxCode, options: UsRules.taxCodes.map { Choice($0, taxCodeLabel($0)) }) { taxCode = $0 }
             }
@@ -841,7 +787,7 @@ struct QuickExpenseView: View {
     }
 
     private func apply(_ prefill: BillPrefill) {
-        let total: String? = QuickExpense.totalFromPrefill(prefill).flatMap { value in value > 0 ? Amounts.plain(Amounts.cents(value)) : nil }
+        let total: String? = QuickExpense.totalFromPrefill(prefill).flatMap { value in value > 0 ? books.typed(Money.apiString(Amounts.cents(value))) : nil }
         let rates: [Decimal] = isUs ? [] : QuickExpense.rates(prefill)
         if let name = prefill.contactName { vendor = name }
         if let day = Days.of(prefill.issueDate) { date = day }
@@ -866,7 +812,8 @@ struct QuickExpenseView: View {
         let name = vendor.trimmed
         let scan = scanned
         // The supplier OCR matched, while its name is what was kept.
-        let contactId: String? = scan.flatMap { found in name == found.vendorName?.trimmed ? found.contactId : nil }
+        let matched: String? = scan.flatMap { found in name == found.vendorName?.trimmed ? found.contactId : nil }
+        let contactId = picked?.name == name ? picked?.id : matched
         let lines: [QueuedLine]? = scan.flatMap { found -> [QueuedLine]? in
             guard amount == found.total, let lines = found.lines else { return nil }
             return lines.map { line in
