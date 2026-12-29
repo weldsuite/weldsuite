@@ -36,13 +36,16 @@ call_read_tool when it only reads and call_write_tool when it changes data.\n\
 totals, matches across records), use run_code: one call instead of many, and\n  \
 only its result comes back.";
 
+/// `call_write_tool` calls any write tool, so it carries the strongest hints
+/// among them: it can delete, and it can send or publish outside the
+/// workspace (a reply to a customer, a campaign launch, a public file).
 fn annotations(title: &str, read_only: bool) -> Value {
     json!({
         "title": title,
         "readOnlyHint": read_only,
         "destructiveHint": !read_only,
         "idempotentHint": read_only,
-        "openWorldHint": false,
+        "openWorldHint": !read_only,
     })
 }
 

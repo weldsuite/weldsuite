@@ -57,10 +57,16 @@ paths.
   /v1/custom-objects/agent-tools`), name collisions suffixed `_2`, `_3`.
   Each is listed with a title (`search_tasks` → "Search tasks"; a WeldApps
   tool's "App: List items") and annotations derived from the HTTP method it
-  calls (`lib/tool-annotations.ts`): GET is read-only, DELETE destructive,
-  PATCH/PUT idempotent, an unknown method a destructive write; a few tools
-  set their own on top (`openWorldHint` when the call leaves the workspace,
-  `destructiveHint` when it replaces data).
+  calls (`src/annotations.rs`): GET is read-only, PATCH, PUT and DELETE
+  destructive and idempotent, an unknown method a destructive write; a few
+  tools set their own on top (`openWorldHint` when the call leaves the
+  workspace, `destructiveHint` when a POST overwrites, takes away or sends
+  something, `readOnlyHint` on `weldpanel_query`, a POST that only reads).
+  This follows OpenAI's plugin rules (guideline 6.3), which count
+  overwriting, revoking access and sending a message as destructive: they
+  refused WeldSuite in December 2026 because `update_file`, which can take a
+  public link away, said it wasn't. A new write tool's hints are set by the
+  same rules; `annotations.rs`'s tests hold the list.
 - **Calling a tool.** The SDK validates the arguments with the Zod shape (an
   error result `MCP error -32602: Input validation error: …`, one line per
   issue). `lib/proxy.ts` fills the path from the inputs, puts the rest on the
