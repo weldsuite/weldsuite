@@ -258,6 +258,7 @@
     "id": "books",
     "prefixes": [
       "/api/accounting-contacts",
+      "/api/accounting-assistant",
       "/api/accounting-dashboard",
       "/api/accounting-documents",
       "/api/accounting-due-dates",

@@ -4789,6 +4789,7 @@ export const settings = {
           board: 'WeldBoard',
           connect: 'WeldConnect',
           'books-ocr': 'WeldBooks-documentherkenning',
+          books: 'WeldBooks-vragen en facturen in je eigen woorden',
           files: 'Bestanden',
           data: 'WeldData',
           search: 'Zoeken',

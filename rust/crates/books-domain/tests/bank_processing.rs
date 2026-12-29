@@ -404,7 +404,9 @@ async fn a_split_books_one_balanced_entry_with_the_vat_of_each_part() {
     );
     let reset = reload(&db, text(&txn, "id")).await;
     assert_eq!(text(&reset, "status"), "unreconciled");
-    assert!(reset["journalEntryId"].is_null() && reset["reconciliationType"].is_null());
+    // Taken back by a person: the automatic matcher leaves it alone.
+    assert!(reset["journalEntryId"].is_null());
+    assert_eq!(text(&reset, "reconciliationType"), "undone");
 }
 
 #[tokio::test]

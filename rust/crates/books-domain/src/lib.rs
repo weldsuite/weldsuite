@@ -39,6 +39,7 @@
 
 pub mod accounting_entity;
 pub mod address;
+pub mod assistant;
 pub mod attachments;
 pub mod backup_withholding;
 pub mod bad_debt;

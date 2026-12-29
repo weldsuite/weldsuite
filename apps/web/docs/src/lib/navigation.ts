@@ -315,6 +315,7 @@ export const groups: Array<NavGroup> = [
         links: [
           { title: 'Overview', href: '/weldbooks' },
           { title: 'Set up WeldBooks', href: '/weldbooks/get-started' },
+          { title: 'Today and questions', href: '/weldbooks/today' },
           { title: 'Overview and To process', href: '/weldbooks/to-process' },
           { title: 'Invoices and credit notes', href: '/weldbooks/invoices' },
           { title: 'Get paid online and send reminders', href: '/weldbooks/get-paid' },

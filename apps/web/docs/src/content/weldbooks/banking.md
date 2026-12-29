@@ -106,7 +106,7 @@ You can also make a rule yourself:
 5. Under **Actions**, choose the **Category account**, **Tax rate**, **Contact** or a **Description override**.
 6. Leave **Active (apply during auto-reconcile)** on and click **Create rule**.
 
-The **Booked automatically** tab shows every line booked without a person, with the reason: **Matched to a document**, **Transfer between your own accounts**, **Payment to the tax authority** or the rule that applied. Each one can be undone.
+The **Booked automatically** tab shows every line booked without a person, with the reason: **Matched to a document**, **Transfer between your own accounts**, **Payment to the tax authority** or the rule that applied. Each one can be undone, and is then not booked by itself again. [Today and questions](/weldbooks/today) explains how to choose what is booked without asking.
 
 ---
 

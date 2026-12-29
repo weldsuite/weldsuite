@@ -4668,6 +4668,7 @@ export const settings = {
         board: 'WeldBoard',
         connect: 'WeldConnect',
         'books-ocr': 'Lecture de documents WeldBooks',
+        books: 'Questions et factures WeldBooks avec vos propres mots',
         files: 'Fichiers',
         data: 'WeldData',
         search: 'Recherche',

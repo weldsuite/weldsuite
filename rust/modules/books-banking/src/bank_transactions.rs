@@ -1470,26 +1470,34 @@ async fn match_deposit(
         Ok(id) => id.into_option().unwrap_or_default(),
         Err(refusal) => return refusal.respond("Failed to match the deposit"),
     };
-    let result = async {
-        let Some(txn) = find_line(&caller, &id).await? else {
-            return Err(Refusal::not_found("Transaction", &id));
-        };
-        if !records_in_entity(&caller, &EntityTable::new("bank_deposits"), &[&deposit_id]).await? {
-            return Err(Refusal::not_found("Deposit", &deposit_id));
-        }
-        let linked = reconcile_to_deposit(&caller.db, &txn, &deposit_id)
-            .await
-            .map_err(posting_refusal)?;
-        record_linked(&caller, &state, &txn, false, &deposit_id).await;
-        Ok(ok(json!({
-            "id": id,
-            "status": "reconciled",
-            "depositId": deposit_id,
-            "journalEntryId": linked.journal_entry_id,
-        })))
+    reply(
+        link_deposit(&caller, &state, &id, &deposit_id).await,
+        "Failed to match the deposit",
+    )
+}
+
+pub(crate) async fn link_deposit(
+    caller: &Caller,
+    state: &BooksState,
+    id: &str,
+    deposit_id: &str,
+) -> Reply {
+    let Some(txn) = find_line(caller, id).await? else {
+        return Err(Refusal::not_found("Transaction", id));
+    };
+    if !records_in_entity(caller, &EntityTable::new("bank_deposits"), &[deposit_id]).await? {
+        return Err(Refusal::not_found("Deposit", deposit_id));
     }
-    .await;
-    reply(result, "Failed to match the deposit")
+    let linked = reconcile_to_deposit(&caller.db, &txn, deposit_id)
+        .await
+        .map_err(posting_refusal)?;
+    record_linked(caller, state, &txn, false, deposit_id).await;
+    Ok(ok(json!({
+        "id": id,
+        "status": "reconciled",
+        "depositId": deposit_id,
+        "journalEntryId": linked.journal_entry_id,
+    })))
 }
 
 async fn match_payment(
@@ -1505,38 +1513,47 @@ async fn match_payment(
         Ok(id) => id.into_option().unwrap_or_default(),
         Err(refusal) => return refusal.respond("Failed to match the payment"),
     };
-    let result = async {
-        let Some(txn) = find_line(&caller, &id).await? else {
-            return Err(Refusal::not_found("Transaction", &id));
-        };
-        if !records_in_entity(&caller, &EntityTable::new("payments"), &[&payment_id]).await? {
-            return Err(Refusal::not_found("Payment", &payment_id));
-        }
-        let linked = reconcile_to_payment(&caller.db, &txn, &payment_id)
-            .await
-            .map_err(posting_refusal)?;
-        record_linked(&caller, &state, &txn, true, &payment_id).await;
-        Ok(ok(json!({
-            "id": id,
-            "status": "reconciled",
-            "paymentId": payment_id,
-            "journalEntryId": linked.journal_entry_id,
-        })))
+    reply(
+        link_payment(&caller, &state, &id, &payment_id).await,
+        "Failed to match the payment",
+    )
+}
+
+pub(crate) async fn link_payment(
+    caller: &Caller,
+    state: &BooksState,
+    id: &str,
+    payment_id: &str,
+) -> Reply {
+    let Some(txn) = find_line(caller, id).await? else {
+        return Err(Refusal::not_found("Transaction", id));
+    };
+    if !records_in_entity(caller, &EntityTable::new("payments"), &[payment_id]).await? {
+        return Err(Refusal::not_found("Payment", payment_id));
     }
-    .await;
-    reply(result, "Failed to match the payment")
+    let linked = reconcile_to_payment(&caller.db, &txn, payment_id)
+        .await
+        .map_err(posting_refusal)?;
+    record_linked(caller, state, &txn, true, payment_id).await;
+    Ok(ok(json!({
+        "id": id,
+        "status": "reconciled",
+        "paymentId": payment_id,
+        "journalEntryId": linked.journal_entry_id,
+    })))
 }
 
 /// `reconcileSchema`.
-struct ReconcileBody {
-    kind: String,
-    entity_id: Option<String>,
-    category_account_id: Option<String>,
-    tax_rate_id: Option<String>,
-    contact_id: Option<String>,
+#[derive(Default)]
+pub(crate) struct ReconcileBody {
+    pub(crate) kind: String,
+    pub(crate) entity_id: Option<String>,
+    pub(crate) category_account_id: Option<String>,
+    pub(crate) tax_rate_id: Option<String>,
+    pub(crate) contact_id: Option<String>,
     /// A rule suggestion picked by hand: the rule's account, tax rate and
     /// contact apply, and its match count goes up.
-    rule_id: Option<String>,
+    pub(crate) rule_id: Option<String>,
 }
 
 async fn reconcile(
@@ -1582,7 +1599,7 @@ async fn reconcile(
 }
 
 #[allow(clippy::too_many_lines)] // the two kinds of reconcile, as the worker has them
-async fn reconcile_line(
+pub(crate) async fn reconcile_line(
     caller: &Caller,
     state: &BooksState,
     id: &str,
@@ -1779,6 +1796,9 @@ async fn unreconcile_line(
             return Err(Refusal::not_found("Transaction", &id));
         };
         unreconcile(&caller.db, &txn, caller.user().map(str::to_owned))
+            .await
+            .map_err(posting_refusal)?;
+        weldsuite_books_domain::bank_processing::taken_back(&caller.db, &id)
             .await
             .map_err(posting_refusal)?;
         write_accounting_audit(

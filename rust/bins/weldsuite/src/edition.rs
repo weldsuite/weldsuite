@@ -148,6 +148,9 @@ pub(crate) const AI_FEATURES: &[&str] = &[
     "weldconnect-ai",
     // WeldBooks document OCR (`POST /api/accounting-documents/:id/process`).
     "books-ocr",
+    // WeldBooks: an answer or an invoice in the person's own words
+    // (`/api/accounting-assistant/questions/:id/think`).
+    "books-assistant-ai",
     // WeldDesk's inbox translation (`POST /api/desk/conversations/:id/translate`
     // and `/translate-reply`).
     "desk-ai",
