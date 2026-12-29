@@ -68,6 +68,12 @@ export function useOnboardingStatus() {
   });
 }
 
+/** A new workspace is ready within a second or so: ask often, and stop once it is. */
+export function databaseStatusInterval(status: DatabaseStatusData | undefined): number | false {
+  if (status?.provisioned && status.migrated) return false;
+  return status?.failed ? 2000 : 500;
+}
+
 export function useDatabaseStatus(enabled = true) {
   const { getClient } = useAppApiClient();
   return useQuery({
@@ -78,7 +84,7 @@ export function useDatabaseStatus(enabled = true) {
       return result.data;
     },
     enabled,
-    refetchInterval: 2000,
+    refetchInterval: (query) => databaseStatusInterval(query.state.data),
   });
 }
 
