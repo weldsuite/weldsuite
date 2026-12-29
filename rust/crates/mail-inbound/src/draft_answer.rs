@@ -179,6 +179,20 @@ pub async fn write_answer(
     })))
 }
 
+/// What can be told without the database: whether [`run`] has anything to do.
+/// Most mail stops here, before anything is copied for the task.
+pub fn may_need_one(
+    ctx: &InboundContext,
+    account: &RecipientAccount,
+    email: &ParsedEmail,
+    stored: &Stored,
+) -> bool {
+    ctx.ai.as_ref().is_some_and(Ai::enabled)
+        && !stored.is_spam
+        && !stored.is_promotion
+        && from_a_person(&account.account_email, email)
+}
+
 /// Writes the draft answer of a delivered message, when it should have one,
 /// and tells the mailbox's members so an open conversation shows it.
 pub async fn run(
@@ -190,9 +204,6 @@ pub async fn run(
     let Some(ai) = ctx.ai.as_ref().filter(|ai| ai.enabled()) else {
         return;
     };
-    if stored.is_spam || stored.is_promotion || !from_a_person(&account.account_email, email) {
-        return;
-    }
     let made: Result<bool, Box<dyn std::error::Error + Send + Sync>> = async {
         let db = ctx.tenants.tenant_db(&account.workspace_id).await?;
         let Some(settings) = load_account_context(&db, &account.account_id)

@@ -569,8 +569,8 @@ pub async fn finish_workspace_delivery(
 
     // On its own, so the next mail doesn't wait for the models. Lost when the
     // process stops meanwhile: the message then has no draft.
-    if !muted {
-        let (ctx, account, email) = (ctx.clone(), account.clone(), email.clone());
+    if !muted && crate::draft_answer::may_need_one(ctx, account, email, &stored) {
+        let (ctx, account, email) = (ctx.clone(), account.clone(), email.without_raw());
         tokio::spawn(async move {
             crate::draft_answer::run(&ctx, &account, &email, &stored).await;
         });
