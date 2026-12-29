@@ -218,6 +218,11 @@ fn thinks_by_effort(dialect: Dialect, model: &str) -> bool {
             || model.starts_with("mistral/mistral-large-4-"))
 }
 
+/// What a model that always thinks may write on top of the caller's limit.
+/// Mistral counts the thinking towards `max_tokens`, so a limit meant for the
+/// answer alone would be spent before the answer starts.
+const THINKING_ROOM: u32 = 8_000;
+
 /// The `/chat/completions` body for `target`.
 pub(crate) fn chat_body(
     dialect: Dialect,
@@ -272,7 +277,13 @@ pub(crate) fn chat_body(
         } else {
             "max_tokens"
         };
-        body.insert(field.to_owned(), json!(max));
+        // A quick answer thinks little, and its caller's limit covers that.
+        let room = if thinks_by_effort(dialect, &target.model) && !request.quick {
+            THINKING_ROOM
+        } else {
+            0
+        };
+        body.insert(field.to_owned(), json!(max.saturating_add(room)));
     }
     if let Some(temperature) = temperature(dialect, &target.model, request.temperature) {
         body.insert("temperature".to_owned(), json!(temperature));
@@ -669,7 +680,7 @@ mod tests {
         );
         assert_eq!(body["tool_choice"], "any");
         assert_eq!(body["tools"][0]["function"]["name"], "lookup");
-        assert_eq!(body["max_tokens"], 300);
+        assert_eq!(body["max_tokens"], 8_300);
         assert!((body["temperature"].as_f64().expect("temperature") - 0.4).abs() < 1e-6);
         assert!(body.get("stream").is_none());
     }
@@ -684,8 +695,20 @@ mod tests {
                 stream,
             );
             assert!(body.get("temperature").is_none());
-            assert_eq!(body["max_tokens"], 300);
         }
+    }
+
+    #[test]
+    fn a_limit_leaves_mistrals_thinking_models_room_to_think() {
+        let limit = |model, quick| {
+            let request = ChatRequest { quick, ..request() };
+            let target = target(ProviderId::Mistral, model);
+            chat_body(Dialect::Mistral, &target, &request, false)["max_tokens"].clone()
+        };
+        assert_eq!(limit("mistral/mistral-5-0-flash", false), 8_300);
+        assert_eq!(limit("mistral/mistral-large-4-0", false), 8_300);
+        assert_eq!(limit("mistral/mistral-5-0-flash", true), 300);
+        assert_eq!(limit("mistral/mistral-small-2603", false), 300);
     }
 
     #[test]

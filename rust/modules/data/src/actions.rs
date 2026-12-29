@@ -849,7 +849,7 @@ mod tests {
             body["messages"][1]["content"],
             "Job title of Ada Lovelace at Engines?"
         );
-        assert_eq!(body["max_tokens"], 50);
+        assert_eq!(body["max_tokens"], 8_050);
         assert_eq!(body["messages"][0]["content"], AI_SYSTEM);
     }
 
