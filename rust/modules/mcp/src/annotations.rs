@@ -99,6 +99,9 @@ mod tests {
             | "update_article"
             | "create_file"
             | "update_file"
+            // Takes a public page or link away.
+            | "delete_article"
+            | "delete_file"
             // An endpoint that outside systems call.
             | "create_webhook"
             | "update_webhook"

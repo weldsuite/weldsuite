@@ -62,6 +62,7 @@ mod oauth;
 mod odata;
 mod owner;
 mod panel;
+mod person_access;
 #[cfg(test)]
 mod plan_counts_db;
 mod project_sheets;
@@ -97,7 +98,7 @@ use weldsuite_ports::DynCache;
 
 pub use auth::{authenticate, insert_session, tier_from_plan};
 pub use gates::{licence_gate, module_for_external_path, rate_limit};
-pub use owner::route_permission;
+pub use owner::{route_permission, scope_object};
 pub use session::{ApiSession, KeyType, MemberScopeRule, MemberScopes, has_scope};
 
 /// What the handlers share, cloned from the app state.

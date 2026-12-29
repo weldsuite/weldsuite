@@ -59,6 +59,7 @@ use crate::crud::{
     no_content, now, ok, soft_delete, to_date,
 };
 use crate::list::{cast, list_rows, one_of, param, search_any, when, when_flag};
+use crate::person_access::{self, Act};
 use crate::schemas::{
     CREATE_TIME_ENTRY, LIST_GOALS, LIST_MILESTONES, LIST_PROJECT_DOCUMENTS, LIST_PROJECT_FILES,
     LIST_PROJECT_LABELS, LIST_PROJECT_MEMBERS, LIST_PROJECT_MESSAGES, LIST_PROJECTS, LIST_SPRINTS,
@@ -1404,10 +1405,24 @@ async fn list_time_entries(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
         "fromDate": crate::crud::text(&q, "fromDate"),
         "toDate": crate::crud::text(&q, "toDate"),
     });
-    crate::crud::page(&caller.db, time_entries_list, &TIME_ENTRIES, &q, filters).await
+    let open = person_access::listed(&caller, "time_entries").await?;
+    let mut page = list_rows(
+        &caller.db,
+        &TIME_ENTRIES.entity,
+        time_entries_list(&filters).add_option(open),
+        &list_query(&q),
+    )
+    .await?;
+    page.rows = page
+        .rows
+        .into_iter()
+        .map(|row| TIME_ENTRIES.js(row))
+        .collect();
+    Ok(page.respond())
 }
 
 async fn get_time_entry(caller: Caller, Path(id): Path<String>) -> Answer {
+    person_access::guard(&caller, "time_entries", "TimeEntry", &id, Act::Read).await?;
     crate::crud::get_live(&caller.db, &TIME_ENTRIES, "TimeEntry", &id).await
 }
 
@@ -1472,7 +1487,8 @@ async fn create_time_entry(
     headers: HeaderMap,
     body: Bytes,
 ) -> Answer {
-    let parsed = zod::json(&CREATE_TIME_ENTRY, &headers, &body)?;
+    let mut parsed = zod::json(&CREATE_TIME_ENTRY, &headers, &body)?;
+    person_access::write(&caller, "time_entries", &mut parsed.body, true).await?;
     let body = &parsed.body;
     let user = caller
         .session
@@ -1562,7 +1578,9 @@ async fn update_time_entry(
     headers: HeaderMap,
     body: Bytes,
 ) -> Answer {
-    let parsed = zod::json(&UPDATE_TIME_ENTRY, &headers, &body)?;
+    let mut parsed = zod::json(&UPDATE_TIME_ENTRY, &headers, &body)?;
+    person_access::guard(&caller, "time_entries", "TimeEntry", &id, Act::Update).await?;
+    person_access::write(&caller, "time_entries", &mut parsed.body, false).await?;
     let body = &parsed.body;
     let existing = live_or_404(&caller.db, &TIME_ENTRIES, "TimeEntry", &id).await?;
     let mut update = Map::new();
@@ -1620,6 +1638,7 @@ async fn update_time_entry(
 }
 
 async fn delete_time_entry(State(state): S, caller: Caller, Path(id): Path<String>) -> Answer {
+    person_access::guard(&caller, "time_entries", "TimeEntry", &id, Act::Delete).await?;
     let row = soft_delete(&caller.db, &TIME_ENTRIES, &id)
         .await?
         .ok_or_else(|| not_found("TimeEntry", &id))?;

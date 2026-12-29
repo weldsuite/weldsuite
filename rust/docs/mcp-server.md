@@ -81,7 +81,9 @@ paths.
   `scopes` = effective permissions), `requireScope` is method-aware against the
   permission catalog (`lib/permissions.ts`: GET needs `read`, POST `create` or
   `update`, PATCH/PUT `update`, DELETE `delete`, aliases such as
-  `drive`→`files`, and WeldReach's pinned action routes), and a few routes
+  `drive`→`files`, `time_entries`→`time` in WeldFlow (external-api's own scope
+  table), and WeldReach's pinned action routes), a member reaches the rows the
+  app shows them (`person_access.rs`, `chat_access.rs`), and a few routes
   differ: tickets and conversations record `via: 'mcp'`, creating a project
   makes the creator its owner member and maps `ownerId` to the project
   manager, the knowledge-page tree walk is cycle-safe, WeldReach mounts no reply route (MCP never sends

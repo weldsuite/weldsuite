@@ -20,6 +20,16 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-29: Calendars, hours and comments follow the key's owner
+
+For a personal key, an app session token and the MCP server. Workspace keys and app install tokens keep what their scopes cover.
+
+- **Breaking**: **[Calendars](/calendars)** and **[Events](/calendar-events)** are the ones the person owns or that are shared with them. Writing an event takes edit access to its calendar, and only its owner changes a calendar.
+- **Breaking**: **[Time entries](/time-entries)** are the person's own, and those of the projects they manage. They change only their own, until an entry is approved or invoiced (`409`), and log on projects they can write to.
+- **Breaking**: **[Task comments](/task-comments)** are those of tasks in the person's projects and of tasks without a project. The author edits a comment; the author or a project manager deletes it. `authorId` in a body is ignored.
+- **[Social accounts](/social-accounts)**: no key reads `accessToken` or `refreshToken` any more.
+- **MCP**: members get the tools for time entries, task comments, task tags, calendar events, pipeline stages, WeldChat messages and WeldSocial when their role covers them in the app. Only an owner had them before.
+
 ### 2026-12-26: DNS records say what a value needs
 
 - **[DNS records](/dns-records)**: a name or value that doesn't fit the record's type answers `422` with the code `INVALID_DNS_RECORD` and the field in `details.field`. It answered `HETZNER_DNS_ERROR` before.
