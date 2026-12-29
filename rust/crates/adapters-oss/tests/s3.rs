@@ -109,6 +109,19 @@ async fn objects_round_trip_with_type_and_metadata() {
     let info = store.head(&key).await.expect("head").expect("stored");
     assert_eq!(info, object.info);
 
+    // A name no header carries as it is.
+    let name = "Müller 4.47\u{202f}PM 🎉.pdf";
+    let named = format!("{}/named.pdf", prefix());
+    let options = PutOptions::content_type("application/pdf").with_metadata("fileName", name);
+    let put = store.put(&named, pdf.clone(), &options).await;
+    assert!(put.expect("put named").is_some());
+    let info = store.head(&named).await.expect("head").expect("stored");
+    assert_eq!(
+        info.metadata.get("filename").map(String::as_str),
+        Some(name)
+    );
+    store.delete(&named).await.expect("delete named");
+
     // An empty object, then the delete paths.
     let empty = format!("{}/empty", prefix());
     store
@@ -254,7 +267,8 @@ async fn parts_are_streamed_listed_and_completed() {
         .expect("store")
         .with_read_limit(1024);
     let key = format!("{}/film.mp4", prefix());
-    let options = PutOptions::content_type("video/mp4").with_metadata("fileName", "film.mp4");
+    let options =
+        PutOptions::content_type("video/mp4").with_metadata("fileName", "film 4.47\u{202f}PM.mp4");
     let id = store.create(&key, &options).await.expect("create");
     let first = pattern(0, 5 * 1024 * 1024);
     let last = pattern(7, 1000);
@@ -303,7 +317,7 @@ async fn parts_are_streamed_listed_and_completed() {
     assert_eq!(whole.info.content_type.as_deref(), Some("video/mp4"));
     assert_eq!(
         whole.info.metadata.get("filename").map(String::as_str),
-        Some("film.mp4")
+        Some("film 4.47\u{202f}PM.mp4")
     );
     assert_eq!(whole.length(), 5 * 1024 * 1024 + 1000);
     let same = read(whole).await == [first.clone(), last.clone()].concat();

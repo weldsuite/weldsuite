@@ -14,6 +14,8 @@ mod multipart;
 use std::collections::BTreeMap;
 use std::time::Duration;
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use futures_util::{StreamExt, stream};
 use reqwest::header::{
     CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, ETAG, HeaderMap, RANGE,
@@ -51,6 +53,11 @@ const BUSY_TRIES: u32 = 4;
 const BUSY_WAIT: Duration = Duration::from_millis(500);
 
 const META_PREFIX: &str = "x-amz-meta-";
+
+/// Around a metadata value a header can't carry as it is: an RFC 2047 encoded
+/// word, the form S3 itself uses for such values.
+const ENCODED_START: &str = "=?UTF-8?B?";
+const ENCODED_END: &str = "?=";
 
 /// Where one bucket is and how to sign for it.
 #[derive(Clone)]
@@ -239,6 +246,30 @@ fn header_map(pairs: impl Iterator<Item = (String, String)>) -> Result<HeaderMap
     Ok(headers)
 }
 
+/// A metadata value as a header. S3 metadata is printable ASCII and a store
+/// refuses the signature of anything else, so a file name with an accent, or
+/// with the narrow space iOS writes before "PM", goes encoded. So does a value
+/// that already looks encoded, or it would come back changed.
+fn metadata_to_header(value: &str) -> String {
+    let plain = value.bytes().all(|byte| (b' '..=b'~').contains(&byte))
+        && value.trim() == value
+        && !value.starts_with(ENCODED_START);
+    if plain {
+        return value.to_owned();
+    }
+    format!("{ENCODED_START}{}{ENCODED_END}", STANDARD.encode(value))
+}
+
+/// The metadata value a header stands for; anything not encoded is itself.
+fn metadata_from_header(header: &str) -> String {
+    header
+        .strip_prefix(ENCODED_START)
+        .and_then(|rest| rest.strip_suffix(ENCODED_END))
+        .and_then(|encoded| STANDARD.decode(encoded).ok())
+        .and_then(|bytes| String::from_utf8(bytes).ok())
+        .unwrap_or_else(|| header.to_owned())
+}
+
 /// The headers an object is stored with, `create_only` aside.
 fn object_headers(options: &PutOptions) -> Vec<(String, String)> {
     let mut headers = Vec::new();
@@ -251,7 +282,7 @@ fn object_headers(options: &PutOptions) -> Vec<(String, String)> {
     for (name, value) in &options.metadata {
         headers.push((
             format!("{META_PREFIX}{}", name.to_ascii_lowercase()),
-            value.clone(),
+            metadata_to_header(value),
         ));
     }
     headers
@@ -278,7 +309,7 @@ fn info_of(headers: &HeaderMap, size: Option<u64>) -> ObjectInfo {
         .iter()
         .filter_map(|(name, value)| {
             let key = name.as_str().strip_prefix(META_PREFIX)?;
-            Some((key.to_owned(), text(value)?))
+            Some((key.to_owned(), metadata_from_header(&text(value)?)))
         })
         .collect();
     ObjectInfo {
@@ -706,6 +737,31 @@ mod tests {
         assert_eq!(info.metadata.len(), 1);
         assert_eq!(info.metadata.get("sha256").map(String::as_str), Some("abc"));
         assert_eq!(info.etag.as_deref(), Some("x"));
+    }
+
+    #[test]
+    fn metadata_survives_the_trip_through_a_header() {
+        for (value, plain) in [
+            ("plan 100%.pdf", true),
+            ("", true),
+            ("Photo Dec 29, 2026 at 4.47\u{202f}PM.jpeg", false),
+            ("Müller 🎉.pdf", false),
+            ("line\r\nbreak.txt", false),
+            (" edge ", false),
+            ("=?UTF-8?B?YWJj?=", false),
+        ] {
+            let options = PutOptions::default().with_metadata("fileName", value);
+            let headers = object_headers(&options);
+            assert_eq!(headers[0].1 == value, plain, "{value:?}");
+            assert!(headers[0].1.bytes().all(|b| (b' '..=b'~').contains(&b)));
+            let info = info_of(&header_map(headers.into_iter()).expect("headers"), None);
+            assert_eq!(
+                info.metadata.get("filename").map(String::as_str),
+                Some(value)
+            );
+        }
+        // Not an encoding of anything: left alone.
+        assert_eq!(metadata_from_header("=?UTF-8?B?*?="), "=?UTF-8?B?*?=");
     }
 
     #[test]
