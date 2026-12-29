@@ -290,9 +290,7 @@ jobs:
           docker run -d --name keycloak -p 8180:8080 \
             -v "$GITHUB_WORKSPACE/rust/bins/weldsuite/tests/fixtures/keycloak-realm.json:/opt/keycloak/data/import/weldsuite-realm.json:ro" \
             quay.io/keycloak/keycloak:26.4 start-dev --import-realm
-          # The provisioning tests run the whole tenant journal several times at
-          # once, which takes more locks than the default 64 allows.
-          docker run -d --name pg -p 5432:5432 -e POSTGRES_USER=weldsuite -e POSTGRES_PASSWORD=weldsuite -e POSTGRES_DB=scratch pgvector/pgvector:pg17 -c max_locks_per_transaction=256
+          docker run -d --name pg -p 5432:5432 -e POSTGRES_USER=weldsuite -e POSTGRES_PASSWORD=weldsuite -e POSTGRES_DB=scratch pgvector/pgvector:pg17
           docker run -d --name valkey -p 6379:6379 valkey/valkey:8-alpine
           docker run -d --name nats -p 4222:4222 nats:2-alpine -js
           docker run -d --name s3 -p 9000:9000 -e RUSTFS_ACCESS_KEY=weldsuite -e RUSTFS_SECRET_KEY=weldsuite-ci rustfs/rustfs:1.0.1

@@ -26,6 +26,11 @@ use weldsuite_ports::{
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
 
+/// Held while a whole journal, master or tenant, is applied. That is one
+/// transaction with a lock on every table, and two at once can fill the
+/// server's lock table ("out of shared memory").
+static WHOLE_JOURNAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 fn unique(label: &str) -> String {
     format!(
         "{label}{}x{}",
@@ -85,9 +90,11 @@ impl Fixture {
         let mut conn = PgConnection::connect_with(&master_options)
             .await
             .expect("master");
+        let turn = WHOLE_JOURNAL.lock().await;
         migrate(&mut conn, Journal::embedded(Folder::Master))
             .await
             .expect("master schema");
+        drop(turn);
         conn.close().await.expect("close");
         let master = PgPool::connect_with(master_options).await.expect("pool");
         Some(Self {
@@ -259,6 +266,7 @@ async fn provisions_migrates_records_and_tears_down_a_workspace_database() {
     let Some(mut fx) = Fixture::new().await else {
         return;
     };
+    let _turn = WHOLE_JOURNAL.lock().await;
     let shard = fx.shard(&unique("tenants-a"), &fx.admin_url.clone(), 10);
     let key = shard.key();
     // The real tenant journal, through the runner's library function.
@@ -710,6 +718,7 @@ async fn a_new_database_is_a_copy_of_the_prepared_one() {
     let Some(mut fx) = Fixture::new().await else {
         return;
     };
+    let _turn = WHOLE_JOURNAL.lock().await;
     let admin = PlainAdmin::new(&mut fx).await;
     let shard = fx.shard(&unique("tenants-t"), &admin.url, 10);
     let templates = "select datname::text from pg_database
