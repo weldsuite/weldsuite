@@ -1,4 +1,4 @@
-import { parseRange, readValues, resolveRef, valuesOp, type Range } from '@weldsuite/sheets-engine';
+import { parseRange, readValues, resolveRef, valuesOp, type Op, type Range } from '@weldsuite/sheets-engine';
 import type { CellRef, WorkChangeVisual } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import type { SheetController } from '@/app/weldsheets/editor/model/sheet-controller';
 
@@ -83,5 +83,7 @@ export function putCells(controller: SheetController, changes: readonly WorkChan
   if (edits.length === 0 || edits.length < changes.length) return 'gone';
   if (!untouched(controller, edits)) return 'changed-since';
   const ops = edits.map(({ at, next }) => valuesOp(at.sheetId, { row: at.range.r1, col: at.range.c1 }, next));
-  return controller.apply(ops.length === 1 && ops[0] ? ops[0] : { type: 'batch', ops }) ? 'done' : 'gone';
+  const [only] = ops;
+  const op: Op = only && ops.length === 1 ? only : { type: 'batch', ops };
+  return controller.apply(op) ? 'done' : 'gone';
 }

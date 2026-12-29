@@ -994,7 +994,7 @@ export function cellRefFromHref(href: string | undefined): CellRef | null {
   return split > 0 ? { tab: target.slice(0, split), range: range.data } : { range: range.data };
 }
 
-const CELL_LINK = /\[([^\]\n]+)\]\((#[^)\n]+)\)/g;
+const CELL_LINK = /\[([^[\]\n]{1,500})\]\((#[^()\n]{1,300})\)/g;
 
 /** An answer without its links to cells, for a place that cannot point at them. */
 export function dropCellLinks(text: string): string {

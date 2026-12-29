@@ -46,7 +46,8 @@ export function WorkChangeLine({ changes }: Readonly<{ changes: readonly WorkCha
   if (undone) line = proposal ? t.takenOut : t.putBack;
   else if (asks) line = t.proposed;
   else if (proposal) line = t.kept;
-  const Icon = undone ? Undo2 : state === 'kept' ? Check : PencilLine;
+  const DecidedIcon = undone ? Undo2 : Check;
+  const Icon = state ? DecidedIcon : PencilLine;
 
   return (
     <div className="not-prose my-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground" data-visual-type="work-change">
