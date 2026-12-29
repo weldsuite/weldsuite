@@ -22,6 +22,7 @@ import { OpenSheetLine } from './work/open-sheet-line';
 import { useLiveWork, useWorkInChat } from './work/use-work-in-chat';
 import { useWork, WorkProvider } from './work/work-context';
 import { WorkListButton } from './work/work-list';
+import { questionOf, useWorkChat } from './work/lead';
 import { WorkPanel } from './work/work-panel';
 import { getWorkStrings } from './work/work-text';
 import { panelChat, panelSessionAtom } from './panel-session';
@@ -153,6 +154,15 @@ function PanelChat({
     },
     [isSending, sendMessage],
   );
+
+  const newestReply = replies.at(-1);
+  useWorkChat({
+    busy: isSending,
+    reply: newestReply ?? null,
+    question: questionOf(newestReply?.content),
+    needsYou: !!error,
+    send: submit,
+  });
 
   const switchAgent = (id: string) => {
     setSession({ agentId: id, title: '' });

@@ -195,6 +195,7 @@ export default function AgentDetailPage() {
               openFailed={mainChat.isError && !mainChat.isFetching}
               onRetryOpen={() => void mainChat.refetch()}
               onOpenRoutines={() => openSettings('routines')}
+              openWork={search.get('show')}
             />
           )}
         </div>

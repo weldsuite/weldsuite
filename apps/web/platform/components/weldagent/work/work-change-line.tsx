@@ -5,14 +5,8 @@ import type { WorkChangeVisual } from '@weldsuite/app-api-client/schemas/chat-vi
 import { Button } from '@weldsuite/ui/components/button';
 import { fill } from '../visuals/fill';
 import { setChangeState, useChangeState } from './change-state';
-import type { ChangeOutcome } from './sheet-places';
 import { useWork } from './work-context';
-import { changedCells, getWorkStrings } from './work-text';
-
-function refusal(outcome: Exclude<ChangeOutcome, 'done'>): string {
-  const t = getWorkStrings();
-  return { 'changed-since': t.changedSince, 'read-only': t.readOnly, gone: t.gone }[outcome];
-}
+import { changedCells, getWorkStrings, refusalText } from './work-text';
 
 /**
  * The cells an agent changed in one go, with the way back: undone and done
@@ -37,7 +31,7 @@ export function WorkChangeLine({ changes }: Readonly<{ changes: readonly WorkCha
     const outcome = await work.putBack(changes, to);
     setBusy(false);
     if (outcome === 'done') setChangeState(id, to === 'before' ? 'undone' : null);
-    else toast.error(refusal(outcome));
+    else toast.error(refusalText(outcome));
   };
 
   const undone = state === 'undone';

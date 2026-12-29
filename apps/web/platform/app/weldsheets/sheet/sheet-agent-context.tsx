@@ -14,7 +14,7 @@ interface Where {
   selection: string;
 }
 
-function whereOf(controller: SheetController): Where {
+export function whereOf(controller: SheetController): Where {
   return {
     tab: controller.sheet.name,
     selection: controller.selection.ranges.slice(-MAX_RANGES).map(formatRange).join(','),

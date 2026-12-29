@@ -11,6 +11,7 @@
  */
 
 import { z } from 'zod';
+import type { WorkVisual } from './chat-visuals';
 import { aiChatContextSchema } from './ai';
 
 // ---------------------------------------------------------------------------
@@ -145,4 +146,23 @@ export interface CompleteTurnResult {
   creditsUsed?: number;
   success?: boolean;
   error?: string;
+}
+
+/** Work an agent made, on Home until its person saw it. */
+export interface ReadyWork {
+  messageId: string;
+  conversationId: string;
+  /** Null for the general assistant. */
+  agentId: string | null;
+  agentName: string | null;
+  createdAt: string;
+  /** Always with a `finding`. */
+  work: WorkVisual;
+}
+
+/** `GET /weldagent/ready`. */
+export interface AgentReady {
+  work: ReadyWork[];
+  /** Actions that wait for the person's yes, per agent. */
+  approvals: { agentId: string; agentName: string; count: number }[];
 }

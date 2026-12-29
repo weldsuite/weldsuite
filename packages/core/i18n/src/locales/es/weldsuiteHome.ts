@@ -1,5 +1,7 @@
 export const weldsuiteHome = {
   settingsPage: {
+    ready: 'Mostrar «Listo para ti»',
+    readyDescription: 'Lo que tus agentes han hecho para ti y lo que espera tu visto bueno, arriba en el inicio.',
     title: 'WeldSuite',
     description: 'Elige los dos widgets que aparecen en tu panel de inicio y configúralos.',
     slot1: 'Widget 1',
@@ -375,6 +377,18 @@ export const weldsuiteHome = {
     renameChatTitle: 'Renombrar chat',
     deleteChatTitle: '¿Eliminar el chat?',
     deleteChatDescription: '"{name}" y sus mensajes se eliminarán definitivamente.',
+  },
+  /** What agents made and the person has not seen yet (components/home). */
+  ready: {
+    title: 'Listo para ti',
+    takeMeThrough: 'Guíame',
+    showMe: 'Enséñamelo',
+    look: 'Echar un vistazo',
+    source: '{name}, de {agent}',
+    from: 'De {agent}',
+    approvals: { one: '{count} acción espera tu visto bueno', other: '{count} acciones esperan tu visto bueno' },
+    dismiss: 'Quitar de la lista: {title}',
+    dismissShort: 'Quitar de la lista',
   },
   page: {
     greetingMorning: 'Buenos días',

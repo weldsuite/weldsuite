@@ -71,6 +71,17 @@ describe('putCells', () => {
     expect(value(controller, 0, 0)).toBe(4000);
   });
 
+  it('leaves the cells beside a short row to whoever fills them', () => {
+    const controller = make([[1, 2], [3]]);
+    const changes = [change('A1:B2', [[7, 8], [9, null]], [[1, 2], [3]])];
+    controller.apply(valuesOp(controller.activeSheetId, { row: 1, col: 1 }, [['theirs']]));
+    expect(putCells(controller, changes, 'before')).toBe('done');
+    expect(value(controller, 1, 0)).toBe(9);
+    expect(value(controller, 1, 1)).toBe('theirs');
+    expect(putCells(controller, changes, 'after')).toBe('done');
+    expect(value(controller, 1, 1)).toBe('theirs');
+  });
+
   it('says so when the sheet is view only or its tab is gone', () => {
     const controller = make([[3200]]);
     const one = change('A1', [[3900]], [[3200]]);

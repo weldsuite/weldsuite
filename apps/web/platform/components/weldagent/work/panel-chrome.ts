@@ -6,4 +6,6 @@ export interface EditorPanelChrome {
   lead: ReactNode;
   /** Last: open on its own page, full width, close. */
   actions: ReactNode;
+  /** The agent leads: cells can be asked about where they are. */
+  asks?: boolean;
 }

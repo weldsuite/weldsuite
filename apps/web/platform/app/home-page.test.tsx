@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
 
-const mocks = vi.hoisted(() => ({ preferences: vi.fn(), refetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ preferences: vi.fn(), refetch: vi.fn(), ready: vi.fn() }));
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
   useRouter: () => ({ preloadRoute: () => Promise.resolve() }),
@@ -14,6 +14,10 @@ vi.mock('@/lib/router', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({ useUserPreferences: mocks.preferences }));
+vi.mock('@/hooks/queries/use-weldagent-queries', () => ({
+  useAgentReady: mocks.ready,
+  useMarkWorkSeen: () => ({ mutate: vi.fn() }),
+}));
 vi.mock('@/components/breadcrumb-header', () => ({ BreadcrumbHeader: () => null }));
 vi.mock('@/components/layout/module-content', () => ({
   ModuleContent: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -41,7 +45,10 @@ function renderHome(preferences: { data?: object; isError?: boolean }) {
 }
 
 describe('Home', () => {
-  beforeEach(() => mocks.refetch.mockReset());
+  beforeEach(() => {
+    mocks.refetch.mockReset();
+    mocks.ready.mockReset().mockReturnValue({ data: undefined });
+  });
 
   it('says there are no widgets only once the settings are there', () => {
     renderHome({ data: {} });
@@ -60,5 +67,12 @@ describe('Home', () => {
     expect(screen.queryByText(en.weldsuiteHome.empty.title)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button'));
     expect(mocks.refetch).toHaveBeenCalledOnce();
+  });
+
+  it('asks what is ready, unless the person turned that off', () => {
+    renderHome({ data: {} });
+    expect(mocks.ready).toHaveBeenLastCalledWith(true);
+    renderHome({ data: { uiPreferences: { homeReady: false } } });
+    expect(mocks.ready).toHaveBeenLastCalledWith(false);
   });
 });

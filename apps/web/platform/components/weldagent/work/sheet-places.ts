@@ -77,7 +77,12 @@ export function putCells(controller: SheetController, changes: readonly WorkChan
   const ordered = to === 'before' ? [...changes].reverse() : changes;
   const edits = ordered.flatMap((change): Edit[] => {
     const at = placeIn(controller, change);
-    const [now, next] = [change[from], change[to]];
+    const { after } = change;
+    // The agent may write rows of different lengths; what the cells held comes
+    // as a full rectangle. Only cells it wrote are put back or compared.
+    const before = change.before?.map((row, r) => row.slice(0, after?.[r]?.length ?? 0));
+    const contents = { before, after };
+    const [now, next] = [contents[from], contents[to]];
     return at && now && next ? [{ at, now, next }] : [];
   });
   if (edits.length === 0 || edits.length < changes.length) return 'gone';

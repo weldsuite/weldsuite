@@ -3,6 +3,7 @@
 // confirms every edit, so the grid is the real one.
 import { extend, hoursAgo, minutesAgo, moduleShot } from './shot.mjs'
 import { mockRoutes as agentRoutes } from './weldagent.mjs'
+import { fuller as weldchat } from './weldchat.mjs'
 
 export const SHEET_ID = 'sht_tickets'
 const CHAT = 'conv_work'
@@ -134,6 +135,101 @@ export const mockRoutes = async (page, env) => {
   await fakeRoom(page)
 }
 
+// The same work in a WeldChat channel: a card with who can open it.
+const { preview: _cells, ...cardInRoom } = work
+const inChannel = {
+  id: 'msg_work',
+  channelId: 'ch_general',
+  content: `Two customers wait longer than our 4-hour target: Jansen & Zonen (6.4 hours) and Bouwmaterialen Rotterdam (7.9 hours).`,
+  htmlContent: null,
+  type: 'message',
+  authorId: 'agt_1',
+  authorName: 'Ticket triage',
+  authorAvatar: null,
+  authorType: 'agent',
+  reactions: {},
+  attachments: [],
+  mentions: [],
+  threadReplyCount: 0,
+  isEdited: false,
+  isPinned: false,
+  createdAt: minutesAgo(3),
+  updatedAt: minutesAgo(3),
+  metadata: { visuals: [cardInRoom] },
+}
+const roomMembers = [
+  ['user_alex', 'Alex Morgan'],
+  ['user_priya', 'Priya Shah'],
+  ['user_daniel', 'Daniel Okafor'],
+].map(([userId, name]) => ({ id: `cm_${userId}`, userId, name, memberType: 'user', role: 'member' }))
+const person = (userId, name) => ({ userId, name, email: null, picture: null })
+const shares = []
+const sharing = () => ({
+  data: {
+    owner: person('user_alex', 'Alex Morgan'),
+    generalAccess: 'restricted',
+    effectiveGeneralAccess: 'restricted',
+    accessRole: 'owner',
+    shares,
+    inherited: [],
+  },
+})
+const roomApi = extend(weldchat, [
+  ['GET /api/channels/ch_general/messages', () => ({ data: { messages: [inChannel], hasMore: false } })],
+  ['GET /api/channels/ch_general/members', () => ({ data: roomMembers })],
+  [`GET /api/sheets/${SHEET_ID}`, () => ({ data: sheet })],
+  [`POST /api/sheets/${SHEET_ID}/session`, () => ({ data: { ticket: 'tkt_help', canEdit: true, mode: 'edit', color: '#266df0' } })],
+  [`GET /api/sheets/${SHEET_ID}/data-sources`, () => ({ data: [] })],
+  ['GET /api/files/fil_tickets/shares', sharing],
+  [
+    /^PUT \/api\/files\/fil_tickets\/shares\//,
+    ({ url }) => {
+      shares.push({ ...person(url.pathname.split('/').pop(), ''), role: 'viewer', sharedBy: 'user_alex', createdAt: minutesAgo(0) })
+      return sharing()
+    },
+  ],
+])
+export const roomRoutes = async (page, env) => {
+  await roomApi(page, env)
+  await fakeRoom(page)
+}
+
+// Home, with the same work and two others ready.
+const readyWork = (n, agentName, item) => ({
+  messageId: `msg_r${n}`,
+  conversationId: `cnv_r${n}`,
+  agentId: `agt_${n}`,
+  agentName,
+  createdAt: minutesAgo(n * 40),
+  work: item,
+})
+const homeApi = extend(api, [
+  ['GET /api/user-preferences', () => ({ data: { uiPreferences: {} } })],
+  [
+    'GET /api/weldagent/ready',
+    () => ({
+      data: {
+        work: [
+          readyWork(1, 'Ticket triage', work),
+          readyWork(2, 'Lead researcher', {
+            type: 'work',
+            kind: 'presentation',
+            id: 'prs_leads',
+            title: 'New leads in October',
+            size: 8,
+            finding: 'Three leads look like your best customers',
+          }),
+        ],
+        approvals: [{ agentId: 'agt_3', agentName: 'Invoice chaser', count: 2 }],
+      },
+    }),
+  ],
+])
+export const homeRoutes = async (page, env) => {
+  await homeApi(page, env)
+  await fakeRoom(page)
+}
+
 const openWork = async (page) => {
   await page.getByRole('button', { name: `Open ${work.title}` }).click()
   await page.getByTestId('sheet-grid').waitFor()
@@ -141,4 +237,5 @@ const openWork = async (page) => {
 
 export default [
   moduleShot('weldagent-work-next-to-chat.png', '/agents/agt_1', 'text=Most customers hear back', { mockRoutes, steps: openWork }),
+  moduleShot('weldagent-work-in-weldchat.png', '/weldchat/ch_general', 'text=Two customers wait longer', { mockRoutes: roomRoutes }),
 ]

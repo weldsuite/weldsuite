@@ -30,6 +30,7 @@ import { DataPanel, useDataSources } from './data-panel';
 import { VersionsPanel, versionsQueryKey } from './versions-panel';
 import { SheetAgentContext } from './sheet-agent-context';
 import { useSheetRegion } from './use-sheet-region';
+import { CellAsk } from '@/components/weldagent/work/cell-ask';
 import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
 import { WeldSheetSkeleton } from '../skeletons';
 import { publicLink } from '@/lib/workspace-url-rewrite';
@@ -61,6 +62,11 @@ function shareTargetOf(sheet: SheetSummary, name: string): DriveShareTarget {
     return { kind: 'item', fileId: sheet.fileId, name, link, recordFile: true };
   }
   return { kind: 'item', fileId: sheet.fileId, name, link: publicLink(`/weldsheets/${encodeURIComponent(sheet.id)}`) };
+}
+
+/** Asking about the selected cells on the spot, while an agent leads in the panel. */
+function askIn(panel: EditorPanelChrome | undefined, controller: SheetController) {
+  return panel?.asks ? <CellAsk controller={controller} /> : undefined;
 }
 
 /** The room socket for a session ticket, on the API's host. */
@@ -298,6 +304,7 @@ export function LiveSheet({
           controller={controller}
           tableLabels={tableLabels}
           comments={<CommentCards controller={controller} sheetId={sheetId} people={people} />}
+          ask={askIn(panel, controller)}
           panels={{
             versions: (
               <VersionsPanel

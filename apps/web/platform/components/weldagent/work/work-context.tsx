@@ -10,6 +10,7 @@ import type { CellRef, WorkChangeVisual, WorkKind, WorkPoint, WorkVisual } from 
 import { openSheets } from '@/app/weldsheets/editor/open-sheets';
 import { openDecks } from '@/app/weldslides/editor/open-decks';
 import { useOpenEditor } from '@/lib/open-editors';
+import type { WorkChat } from './lead';
 import { pointAtCells, putCells, type ChangeOutcome } from './sheet-places';
 
 /** `side`: next to the chat. `full`: all of the page, the chat folded away. */
@@ -19,6 +20,8 @@ export type WorkMode = 'side' | 'full';
 export interface WorkPlace {
   cells?: readonly Partial<CellRef>[];
   slide?: number;
+  /** The agent that points, in a chat with several. */
+  by?: string;
 }
 
 export type WorkRef = Pick<WorkVisual, 'kind' | 'id'> & { title?: string };
@@ -48,6 +51,9 @@ export interface WorkContextValue {
   goToStep: (step: number) => void;
   /** Points at cells, opening the spreadsheet they are in first. */
   pointAt: (work: WorkRef, place: WorkPlace) => void;
+  /** The chat behind the work, for the agent to lead from; null where there is none to talk to (a channel). */
+  chat: WorkChat | null;
+  setChat: (chat: WorkChat | null) => void;
   /** Puts the cells of a change back, or in again. */
   putBack: (changes: readonly WorkChangeVisual[], to: 'before' | 'after') => Promise<ChangeOutcome>;
 }
@@ -94,6 +100,7 @@ export function WorkProvider({ agentName, children }: Readonly<{ agentName: stri
   const [open, setOpen] = useState<WorkVisual | null>(null);
   const [mode, setMode] = useState<WorkMode>('side');
   const [items, setListed] = useState<readonly WorkVisual[]>([]);
+  const [chat, setChat] = useState<WorkChat | null>(null);
   const [step, setStep] = useState(0);
   const [target, setTarget] = useState<Target | null>(null);
   const openRef = useRef(open);
@@ -107,7 +114,7 @@ export function WorkProvider({ agentName, children }: Readonly<{ agentName: stri
   // Points where it was asked to, also when the item is still opening.
   useEffect(() => {
     if (!target) return;
-    if (sheet && target.place.cells) pointAtCells(sheet, target.place.cells, agentName);
+    if (sheet && target.place.cells) pointAtCells(sheet, target.place.cells, target.place.by ?? agentName);
     if (deck && target.place.slide) {
       const slide = deck.p.slides()[target.place.slide - 1];
       if (slide) deck.goToSlide(slide.id);
@@ -133,8 +140,8 @@ export function WorkProvider({ agentName, children }: Readonly<{ agentName: stri
     // Open on the page behind the chat already: it is shown there.
     if (!elsewhere) setOpen(work);
     setStep(0);
-    const at = place ?? placeOfPoint(work.points?.[0]);
-    setTarget(at ? { kind: work.kind, id: work.id, place: at } : null);
+    const at = place?.cells || place?.slide ? place : placeOfPoint(work.points?.[0]);
+    setTarget(at ? { kind: work.kind, id: work.id, place: { ...at, by: place?.by } } : null);
   }, []);
 
   const close = useCallback(() => {
@@ -149,7 +156,7 @@ export function WorkProvider({ agentName, children }: Readonly<{ agentName: stri
     if (!work || !point) return;
     setStep(next);
     const at = placeOfPoint(point);
-    if (at) setTarget({ kind: work.kind, id: work.id, place: at });
+    if (at) setTarget((now) => ({ kind: work.kind, id: work.id, place: { ...at, by: now?.place.by } }));
   }, []);
 
   const pointAt = useCallback(
@@ -174,8 +181,8 @@ export function WorkProvider({ agentName, children }: Readonly<{ agentName: stri
   );
 
   const value = useMemo<WorkContextValue>(
-    () => ({ agentName, open, mode, setMode, items, setItems, isShowing, show, close, step, goToStep, pointAt, putBack }),
-    [agentName, open, mode, items, setItems, isShowing, show, close, step, goToStep, pointAt, putBack],
+    () => ({ agentName, open, mode, setMode, items, setItems, isShowing, show, close, step, goToStep, pointAt, chat, setChat, putBack }),
+    [agentName, open, mode, items, setItems, isShowing, show, close, step, goToStep, pointAt, chat, putBack],
   );
   return <WorkContext.Provider value={value}>{children}</WorkContext.Provider>;
 }
