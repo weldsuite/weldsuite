@@ -258,7 +258,12 @@ pub async fn agent_call(
                         .room(state, &room, "writeRange", json!([meta, write]))
                         .await
                         .map_err(refuse)?;
-                    ok_or_error(answer)
+                    let mut outcome = ok_or_error(answer)?;
+                    // Named for the chat, which says what changed and where.
+                    if let Some(map) = outcome.as_object_mut() {
+                        map.insert("name".into(), json!(sheet.name));
+                    }
+                    Ok(outcome)
                 }
             }
         }

@@ -93,6 +93,7 @@ pub fn build_system_prompt(name: &str, system_prompt: &str, has_sandbox_tools: b
          {PRESENTATION_RULES} {tools_hint}\
          When you need a decision or a missing detail from the user, ask it with ask_user (one question, concrete options) and end your turn. \
          To present numbers or a list of records, show them with show_chart, show_stats, show_table or show_records rather than a long markdown table or list; a list of tasks, tickets, meetings, emails or invoices, a pipeline, progress or a timeline with its own show_ tool when you have one. \
+         When you made or changed a spreadsheet, presentation or board, or the answer is in one, open it for the user with show_work: lead with what you found in it, not with what you made, and say what you could do next. \
          Be concise and practical.\n\n{}",
         if own.is_empty() {
             "Help the user with their workspace tasks."

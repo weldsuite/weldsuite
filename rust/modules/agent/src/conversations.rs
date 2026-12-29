@@ -482,6 +482,7 @@ pub(crate) async fn complete_turn(
         agent_id: Option<String>,
         wait: bool,
         timezone: Option<String>,
+        extra_system: Option<String>,
     }
     let data = match validate(&headers, &body, |issues, fields| Input {
         content: issues
@@ -498,6 +499,8 @@ pub(crate) async fn complete_turn(
         timezone: issues
             .text(fields, "timezone", Presence::Optional, Some(1), Some(64))
             .into_option(),
+        extra_system: crate::assistant::open_sheet(issues, fields)
+            .map(|sheet| sheet.instructions()),
     }) {
         Ok(data) => data,
         Err(response) => return response,
@@ -518,6 +521,7 @@ pub(crate) async fn complete_turn(
         agent_id: data.agent_id,
         actor_permissions: caller.permissions.resolved().permissions.clone(),
         timezone: data.timezone,
+        extra_system: data.extra_system,
         wait: data.wait,
         events: Some(crate::tools::EventSink {
             publisher: state.events.clone(),

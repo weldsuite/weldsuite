@@ -11,6 +11,7 @@
  */
 
 import { z } from 'zod';
+import { aiChatContextSchema } from './ai';
 
 // ---------------------------------------------------------------------------
 // Request schemas (zValidator on the server, input types on the client)
@@ -34,6 +35,8 @@ export const completeTurnSchema = z.object({
   wait: z.boolean().optional(),
   /** The user's IANA timezone (e.g. "Europe/Amsterdam"), so the agent schedules in local time. */
   timezone: z.string().min(1).max(64).optional(),
+  /** What the person has open next to the chat (a spreadsheet, the cells they selected). */
+  context: aiChatContextSchema.optional(),
 });
 
 export const updateConversationSchema = z.object({

@@ -43,7 +43,9 @@ use crate::agents::get_agent;
 use crate::approvals::approval_label;
 use crate::run::{RunEnv, tool_context, turn_sandbox};
 use crate::runs::{RunCompletion, complete_agent_run, create_agent_run, mark_run_running};
-use crate::tools::{EventSink, extract_visuals, visual_to_plain_text};
+use crate::tools::{
+    EventSink, drop_cell_links, extract_visuals, visual_to_plain_text, visuals_for_room,
+};
 
 /// How many earlier messages an agent reads before the one it answers.
 const ROOM_CONTEXT_LIMIT: u64 = 12;
@@ -928,6 +930,8 @@ async fn reply_as_agent(
     // mobile app, notifications and search (`roomReplyMessage`).
     let approvals = pending_approvals_of(&done.invocations);
     let (shown_text, visuals) = extract_visuals(&done.text);
+    let shown_text = drop_cell_links(&shown_text);
+    let visuals = visuals_for_room(visuals);
     let text = {
         let t = shown_text.trim();
         if !t.is_empty() {

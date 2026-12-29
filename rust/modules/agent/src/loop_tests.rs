@@ -127,6 +127,7 @@ async fn a_chat_turn_runs_the_tool_as_the_person_and_stores_the_steps() {
             agent_id: None,
             actor_permissions: strings(&["weldagent:use", "weldagent:read", "sheets:read"]),
             timezone: None,
+            extra_system: None,
             wait: true,
             events: None,
             env: RunEnv::default(),

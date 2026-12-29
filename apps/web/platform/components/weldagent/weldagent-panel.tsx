@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useAtom } from 'jotai';
-import { Check, ChevronDown, Sheet, SquarePen, X } from 'lucide-react';
-import type { AiChatContext } from '@weldsuite/app-api-client/schemas/ai';
+import { Check, ChevronDown, SquarePen, X } from 'lucide-react';
 import { splitQuestionMarkers } from '@weldsuite/app-api-client/schemas/weldagent-questions';
 import {
   DropdownMenu,
@@ -18,6 +17,13 @@ import { InlineTextEditor } from '@/components/shared/inline-text-editor';
 import { AssistantMessage, TypingIndicator, UserMessage } from './chat/chat-message';
 import { QuestionCard } from './chat/question-card';
 import { ChatVisualActionsProvider, usePrefillComposer } from './visuals/visual-actions-context';
+import { chatContextOf } from './work/chat-context';
+import { OpenSheetLine } from './work/open-sheet-line';
+import { useLiveWork, useWorkInChat } from './work/use-work-in-chat';
+import { useWork, WorkProvider } from './work/work-context';
+import { WorkListButton } from './work/work-list';
+import { WorkPanel } from './work/work-panel';
+import { getWorkStrings } from './work/work-text';
 import { panelChat, panelSessionAtom } from './panel-session';
 import { getTranslations } from '@/lib/i18n';
 import { usePathname } from '@/lib/router';
@@ -38,25 +44,6 @@ interface WeldAgentPanelProps {
   className?: string;
   prefillText?: string | null;
   onPrefillConsumed?: () => void;
-}
-
-/** A string field of the page context, cut to what the chat request accepts. */
-function contextText(data: Record<string, unknown> | undefined, key: string, max: number): string | undefined {
-  const value = data?.[key];
-  return typeof value === 'string' && value ? value.slice(0, max) : undefined;
-}
-
-/** The spreadsheet open on the page (WeldSheets publishes it), for the agent to work on. */
-function chatContextOf(entity: EntityContext | undefined): AiChatContext | undefined {
-  if (entity?.type !== 'sheet' || !entity.id) return undefined;
-  return {
-    sheet: {
-      id: entity.id,
-      name: entity.title?.slice(0, 255),
-      tab: contextText(entity.data, 'tab', 200),
-      selection: contextText(entity.data, 'selection', 200),
-    },
-  };
 }
 
 /** One rendered turn: streamed questions are lifted out of the reply text. */
@@ -92,7 +79,19 @@ function PanelMessage({
   );
 }
 
-export function WeldAgentPanel({
+/** The Agent drawer: the chat, and over the page beside it what the agent shows. */
+export function WeldAgentPanel(props: Readonly<WeldAgentPanelProps>) {
+  const { data: agents } = useAgents();
+  const [session] = useAtom(panelSessionAtom);
+  const agent = agents?.find((a) => a.id === session.agentId);
+  return (
+    <WorkProvider agentName={agent?.name ?? getTranslations('common').ai.chat.generalAgent}>
+      <PanelChat {...props} />
+    </WorkProvider>
+  );
+}
+
+function PanelChat({
   isOpen,
   onClose,
   entityContext,
@@ -122,6 +121,12 @@ export function WeldAgentPanel({
     context: chatContext,
     store: panelChat,
   });
+
+  const replies = useMemo(() => messages.filter((m) => m.role === 'assistant'), [messages]);
+  useWorkInChat(replies, true);
+  useLiveWork({ active: isSending, conversationId: null });
+  const work = useWork();
+  const full = !!work?.open && work.mode === 'full';
 
   const [input, setInput] = useState('');
   // "Ask about this" on a visual puts the follow-up in the composer.
@@ -169,31 +174,40 @@ export function WeldAgentPanel({
     session.title || (firstUserMessage && chatTitleFrom(firstUserMessage.content)) || t.untitledChat;
 
   return (
-    <FloatingDrawer
-      isOpen={isOpen}
-      width={width}
-      skipAnimation={disableAnimation}
-      className={className}
-      data-testid="weldagent-panel"
-    >
-      <DrawerHeader
-        actions={
-          <>
-            <DrawerHeaderButton
-              onClick={() => {
-                reset();
-                setInput('');
-                setSession((prev) => ({ ...prev, title: '' }));
-              }}
-              title={t.newChat}
-              aria-label={t.newChat}
-            >
-              <SquarePen className="h-4 w-4" />
-            </DrawerHeaderButton>
-            <DrawerHeaderButton onClick={onClose} aria-label={t.close}>
-              <X className="h-4 w-4" />
-            </DrawerHeaderButton>
-          </>
+    <>
+      {/* Over the page, up to the drawer: the page waits behind it as it was. */}
+      <WorkPanel
+        backLabel={getWorkStrings().backPage}
+        className="md:absolute md:inset-y-0 md:left-0 md:right-[var(--drawer-width)] md:z-30"
+        style={{ '--drawer-width': full ? '0px' : `${width}px` } as CSSProperties}
+      />
+      <FloatingDrawer
+        isOpen={isOpen}
+        width={width}
+        skipAnimation={disableAnimation}
+        className={cn(className, full && 'md:hidden')}
+        data-testid="weldagent-panel"
+      >
+        <DrawerHeader
+          actions={
+            <>
+              <WorkListButton />
+              <DrawerHeaderButton
+                onClick={() => {
+                  work?.close();
+                  reset();
+                  setInput('');
+                  setSession((prev) => ({ ...prev, title: '' }));
+                }}
+                title={t.newChat}
+                aria-label={t.newChat}
+              >
+                <SquarePen className="h-4 w-4" />
+              </DrawerHeaderButton>
+              <DrawerHeaderButton onClick={onClose} aria-label={t.close}>
+                <X className="h-4 w-4" />
+              </DrawerHeaderButton>
+            </>
         }
       >
         {/* The chat's name: its first message, or "Untitled chat" until one is
@@ -296,13 +310,7 @@ export function WeldAgentPanel({
       )}
 
       <div ref={composerRef} className={cn('flex-shrink-0 px-3 pb-3', !isEmpty && 'pt-1')}>
-        {openSheet && (
-          <div className="flex min-w-0 items-center gap-1.5 px-1 pb-1.5 text-xs text-muted-foreground" data-testid="weldagent-open-sheet">
-            <Sheet className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{t.openSheet.replace('{name}', openSheet.name ?? '')}</span>
-            {openSheet.selection && <span className="shrink-0">· {openSheet.selection}</span>}
-          </div>
-        )}
+        <OpenSheetLine sheet={openSheet} />
         <AgentChatInput
           value={input}
           onChange={setInput}
@@ -313,5 +321,6 @@ export function WeldAgentPanel({
         />
       </div>
     </FloatingDrawer>
+    </>
   );
 }

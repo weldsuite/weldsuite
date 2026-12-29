@@ -28,6 +28,8 @@ export interface RemoteCursor {
   active: { row: number; col: number };
   /** Draw their name above their cell (briefly after they move, or on hover). */
   showName: boolean;
+  /** Outline the whole ranges, not only the active cell (an agent points at all of them). */
+  outline?: boolean;
 }
 
 export interface RenderState {
@@ -894,10 +896,12 @@ function drawRemote(ctx: CanvasRenderingContext2D, state: RenderState, pane: Rec
       ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
     }
     const { row, col } = cursor.active;
-    const rect = rangeRect(state.layout, sheet, sheet.mergeAt(row, col) ?? { r1: row, c1: col, r2: row, c2: col });
+    const cell = rangeRect(state.layout, sheet, sheet.mergeAt(row, col) ?? { r1: row, c1: col, r2: row, c2: col });
+    const outlined = cursor.outline ? cursor.ranges.map((range) => rangeRect(state.layout, sheet, range)) : [cell];
+    const rect = outlined[0] ?? cell;
     ctx.strokeStyle = cursor.color;
     ctx.lineWidth = 2;
-    ctx.strokeRect(rect.x, rect.y, rect.w - 1, rect.h - 1);
+    for (const box of outlined) ctx.strokeRect(box.x, box.y, box.w - 1, box.h - 1);
     if (cursor.showName) drawNameFlag(ctx, cursor, rect, pane.y);
   }
 }

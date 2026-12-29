@@ -102,6 +102,8 @@ const ADD_ROWS_HEIGHT = 48;
 const ADD_ROWS_DEFAULT = '1000';
 const TABLE_CHIP_HEIGHT = 22;
 const HINT_ID = 'sheet-cell-hint';
+/** An agent's colour on the grid, in both themes (`--agent`; white text on it stays readable). */
+const AGENT_COLOR = '#7c53e0';
 /** For the canvas: an edit is going on, in no cell of the sheet it draws. */
 const ELSEWHERE = { row: -1, col: -1 };
 
@@ -237,6 +239,12 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
     const pointedAt = hovered?.r1 === active.row && hovered.c1 === active.col;
     return [{ name: p.name, color: p.color, ranges, active, showName: until > now || pointedAt }];
   });
+  // What the agent in the chat beside the sheet points at, its name always on it.
+  const { pointer } = controller;
+  const [pointed] = pointer?.sheetId === controller.activeSheetId ? pointer.ranges : [];
+  if (pointer && pointed) {
+    remote.push({ name: pointer.name, color: AGENT_COLOR, ranges: pointer.ranges, active: { row: pointed.r1, col: pointed.c1 }, outline: true, showName: true });
+  }
 
   // Draw again when the next name is due to hide.
   useEffect(() => {
@@ -324,6 +332,23 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
     // On the last row, go on to the end so the add-rows bar under it shows too.
     if (canAddRows && row === sheet.rowCount - 1) scroller.scrollTop = scroller.scrollHeight;
   }, [version, controller, sheet, content.width, content.height, viewW, viewH, size.width, canAddRows]);
+
+  // What an agent points at scrolls into view when it points somewhere else, after the active cell's own scrolling.
+  const lastPointer = useRef<typeof pointer>(null);
+  useEffect(() => {
+    if (pointer === lastPointer.current) return;
+    const l = layoutRef.current;
+    const scroller = scrollerRef.current;
+    const at = pointer?.sheetId === sheet.id ? pointer.ranges[0] : undefined;
+    // Not laid out yet: the next render with a size scrolls.
+    if (pointer && (!l || !scroller || l.width === 0)) return;
+    lastPointer.current = pointer;
+    if (!at || !l || !scroller) return;
+    const next = scrollIntoView(l, sheet, Math.min(at.r1, sheet.rowCount - 1), Math.min(at.c1, sheet.colCount - 1));
+    if (!next) return;
+    scroller.scrollLeft = toPhysicalScroll(next.scrollX, content.width, viewW);
+    scroller.scrollTop = toPhysicalScroll(next.scrollY, content.height, viewH);
+  }, [pointer, version, sheet, size.width, content.width, content.height, viewW, viewH]);
 
   // A chart that gets picked (a new one lands where it covers no data, maybe below the fold) or that
   // a side panel narrows the grid around scrolls into view, whole when it fits; its top left wins when it doesn't.

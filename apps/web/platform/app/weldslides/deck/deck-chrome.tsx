@@ -5,6 +5,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useOwnPageTitle } from '@/hooks/use-page-title';
+import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
 
 /** What the header says about the deck's changes. */
 export type DeckStatus = 'saved' | 'saving' | 'failed' | 'reconnecting' | 'offline-pending' | 'view-only';
@@ -17,6 +18,7 @@ export function DeckHeader({
   status,
   start,
   menus,
+  panel,
   children,
 }: Readonly<{
   name: string;
@@ -27,6 +29,8 @@ export function DeckHeader({
   start?: ReactNode;
   /** The editor's menus (File … Arrange), first on the right, before the other buttons; they scroll when the window is too narrow for them. */
   menus?: ReactNode;
+  /** In a panel beside a chat: its lead in place of the back chevron, its buttons last, no menus. */
+  panel?: EditorPanelChrome;
   children?: ReactNode;
 }>) {
   const { t } = useI18n();
@@ -35,7 +39,7 @@ export function DeckHeader({
   useEffect(() => setDraft(name), [name]);
   // The browser tab is named after the deck while it is open.
   const heading = name.trim() || t.weldslides.home.untitled;
-  useOwnPageTitle(`${heading} · WeldSlides · WeldSuite`);
+  useOwnPageTitle(panel ? null : `${heading} · WeldSlides · WeldSuite`);
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.weldslides.home.untitled;
@@ -46,11 +50,13 @@ export function DeckHeader({
   return (
     <div className="flex h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 md:px-4">
       <div className="flex min-w-32 flex-1 items-center gap-1">
-        <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
-          <Link to={preview ? '/preview/weldslides' : '/weldslides'} aria-label={t.weldslides.home.backHome} title={t.weldslides.home.backHome}>
-            <ChevronLeft className="!size-[18px]" />
-          </Link>
-        </Button>
+        {panel?.lead ?? (
+          <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
+            <Link to={preview ? '/preview/weldslides' : '/weldslides'} aria-label={t.weldslides.home.backHome} title={t.weldslides.home.backHome}>
+              <ChevronLeft className="!size-[18px]" />
+            </Link>
+          </Button>
+        )}
         {/* The visible name is an input, so the page's h1 is for assistive technology. */}
         <h1 className="sr-only">{heading}</h1>
         <input
@@ -75,8 +81,11 @@ export function DeckHeader({
       </div>
       {/* The menus come first on the right, before the buttons. On a narrow window they scroll; the name keeps some room. */}
       <div className="flex min-w-0 items-center gap-2">
-        {menus && <div className="flex min-w-0 items-center overflow-x-auto py-1 [scrollbar-width:none]">{menus}</div>}
-        <div className="flex shrink-0 items-center gap-2">{children}</div>
+        {menus && !panel && <div className="flex min-w-0 items-center overflow-x-auto py-1 [scrollbar-width:none]">{menus}</div>}
+        <div className="flex shrink-0 items-center gap-2">
+          {children}
+          {panel?.actions}
+        </div>
       </div>
     </div>
   );

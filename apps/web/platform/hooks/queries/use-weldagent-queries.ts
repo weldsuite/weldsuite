@@ -1,6 +1,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client/client';
+import type { AiChatContext } from '@weldsuite/app-api-client/schemas/ai';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { isModuleOffered } from '@/lib/edition';
 
@@ -169,6 +170,8 @@ export function useCompleteConversationTurn() {
       wait?: boolean;
       /** The user's IANA timezone, so the agent schedules in local time. */
       timezone?: string;
+      /** What is open next to the chat, for the agent to work on. */
+      context?: AiChatContext;
     }) => {
       const { conversationId, ...body } = params;
       const result = await weldAgent.completeTurn(conversationId, body);

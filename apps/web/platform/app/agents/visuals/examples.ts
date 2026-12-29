@@ -27,7 +27,9 @@ export type ExampleKey =
   | 'invoices'
   | 'pipeline'
   | 'progress'
-  | 'activity';
+  | 'activity'
+  | 'work'
+  | 'workChange';
 
 /** A date `days` from today as `2026-12-16`, so the sample task list always has an overdue and a due-today task. */
 function dayFromToday(days: number): string {
@@ -472,6 +474,36 @@ export const EXAMPLES: Record<ExampleKey, ChatVisual> = {
       { kind: 'note', title: 'Budget is approved for Q1', at: minutesAgo(60 * 24 * 12), by: 'Tom Visser' },
     ],
   },
+  work: {
+    type: 'work',
+    kind: 'sheet',
+    id: 'sht_example',
+    title: 'Tickets per customer Q4',
+    size: 9,
+    finding: 'Two customers wait longer than our 4-hour target',
+    points: [
+      { label: 'Jansen & Zonen waits 6.4 hours for a first reply', range: 'D3' },
+      { label: 'Bouwmaterialen Rotterdam waits 7.9 hours', range: 'D5' },
+    ],
+    next: [{ label: 'Find out why', prompt: 'Find out why these two wait so long.' }],
+    preview: [
+      ['Customer', 'Open', 'Solved', 'First reply (h)'],
+      ['Verhoeven Veiligheid', 3, 21, 2.1],
+      ['Jansen & Zonen', 7, 18, 6.4],
+      ['Kelders Papier', 1, 9, 1.8],
+      ['Bouwmaterialen Rotterdam', 6, 30, 7.9],
+    ],
+  },
+  workChange: {
+    type: 'work-change',
+    changeId: 'chg_example',
+    kind: 'sheet',
+    id: 'sht_example',
+    title: 'Tickets per customer Q4',
+    range: 'E1:E2',
+    before: [[null], [null]],
+    after: [['Over 4 hours'], ['Yes']],
+  },
 };
 
 export const EXAMPLE_ORDER: ExampleKey[] = [
@@ -495,4 +527,6 @@ export const EXAMPLE_ORDER: ExampleKey[] = [
   'pipeline',
   'progress',
   'activity',
+  'work',
+  'workChange',
 ];

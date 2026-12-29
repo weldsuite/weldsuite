@@ -16,6 +16,7 @@ import { getAppApiUrl } from '@/lib/api/public-env';
 import { useI18n } from '@/lib/i18n/provider';
 import { SheetEditor } from '../editor/sheet-editor';
 import { SheetController } from '../editor/model/sheet-controller';
+import { openSheets } from '../editor/open-sheets';
 import { CommentCards } from '../editor/comments/comment-cards';
 import { CommentsMenu } from '../editor/comments/comments-menu';
 import { sheetLocale } from '../editor/number-formats';
@@ -29,6 +30,7 @@ import { DataPanel, useDataSources } from './data-panel';
 import { VersionsPanel, versionsQueryKey } from './versions-panel';
 import { SheetAgentContext } from './sheet-agent-context';
 import { useSheetRegion } from './use-sheet-region';
+import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
 import { WeldSheetSkeleton } from '../skeletons';
 import { publicLink } from '@/lib/workspace-url-rewrite';
 
@@ -72,7 +74,18 @@ function roomUrl(ticket: string): string {
  * goes to the sheet's room over a socket (SheetConnection); the name and the
  * other record fields come from sheets-api.
  */
-export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: string; embedded?: boolean; onBack?: () => void }) {
+export function LiveSheet({
+  sheetId,
+  embedded = false,
+  onBack,
+  panel,
+}: {
+  sheetId: string;
+  embedded?: boolean;
+  onBack?: () => void;
+  /** Shown in a panel beside a chat: the panel's own buttons in the header, without version history, tables and import. */
+  panel?: EditorPanelChrome;
+}) {
   const appApi = useAppApi();
   const sheetsApi = useRef(appApi.sheets);
   sheetsApi.current = appApi.sheets;
@@ -192,6 +205,8 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
 
   useSheetRegion(controller, language);
 
+  useEffect(() => (controller ? openSheets.add(sheetId, controller) : undefined), [controller, sheetId]);
+
   const canEdit = canUpdate && roomCanEdit;
   useEffect(() => {
     if (!controller) return;
@@ -210,7 +225,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
 
   const name = record.data?.name ?? '';
   useBreadcrumbs([{ label: tw.breadcrumb.home, href: '/weldsheets' }, { label: name || tw.home.untitled }], {
-    enabled: !!controller && !embedded,
+    enabled: !!controller && !embedded && !panel,
   });
 
   const missing = gone || (isApiError(record.error) && (record.error.status === 404 || record.error.status === 403));
@@ -239,7 +254,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <SheetHeader name={name} canRename={canEdit && !!record.data?.canEdit} onRename={onRename} status={status} onBack={onBack}>
+      <SheetHeader name={name} canRename={canEdit && !!record.data?.canEdit} onRename={onRename} status={status} onBack={onBack} panel={panel}>
         <CollabPresence
           peers={peers}
           label={tw.editor.collaborators}
@@ -250,13 +265,17 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
           }}
         />
         <CommentsMenu controller={controller} sheetId={sheetId} people={people} />
-        <PanelToggle controller={controller} panel="versions" label={tw.versions.title}>
-          <History className="size-4" />
-        </PanelToggle>
-        <PanelToggle controller={controller} panel="data" label={tw.dataSources.title}>
-          <Database className="size-4" />
-        </PanelToggle>
-        <ImportButton controller={controller} drive={canReadDrive} />
+        {!panel && (
+          <>
+            <PanelToggle controller={controller} panel="versions" label={tw.versions.title}>
+              <History className="size-4" />
+            </PanelToggle>
+            <PanelToggle controller={controller} panel="data" label={tw.dataSources.title}>
+              <Database className="size-4" />
+            </PanelToggle>
+            <ImportButton controller={controller} drive={canReadDrive} />
+          </>
+        )}
         {record.data ? (
           <Button
             size="sm"

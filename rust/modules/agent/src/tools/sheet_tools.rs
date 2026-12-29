@@ -108,6 +108,8 @@ pub(super) fn specs() -> Vec<ToolSpec> {
                     "range": { "type": "string", "maxLength": 200,
                         "description": "Where to start writing: a cell such as B2 (default A1)" },
                     "values": values(),
+                    "proposal": { "type": "boolean",
+                        "description": "true when you add something the user did not ask for (a column with what you found): they are asked to keep it or take it out" },
                 },
                 "required": ["spreadsheetId", "values"],
             }),
@@ -142,7 +144,13 @@ pub(super) async fn execute(ctx: &ToolContext, id: &str, args: &Value) -> Result
         "sheets.create" => run(ctx, "create", None, args.clone()).await,
         "sheets.list_tabs" => run(ctx, "tabs", sheet, json!({})).await,
         "sheets.read_range" => run(ctx, "read", sheet, without_id(args)).await,
-        "sheets.write_range" => run(ctx, "write", sheet, without_id(args)).await,
+        "sheets.write_range" => {
+            let mut body = without_id(args);
+            if let Some(map) = body.as_object_mut() {
+                map.remove("proposal");
+            }
+            run(ctx, "write", sheet, body).await
+        }
         other => return Err(ToolError::UnknownTool(other.to_owned())),
     })
 }
@@ -166,7 +174,7 @@ pub fn sheet_call_allowed(allowed: &[String], args: &Value) -> bool {
 
 /// The refusal for a call outside the allowed sheets.
 pub fn sheet_not_allowed() -> Value {
-    json!({ "error": "You can only work in the spreadsheet the user has open or tagged." })
+    json!({ "error": "You can only work in the spreadsheet the user has open or tagged, or one you made in this chat." })
 }
 
 #[cfg(test)]
