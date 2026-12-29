@@ -1845,8 +1845,12 @@ async fn auto_apply_rule(
     Some((matched.kind, matched.entity_id.clone()))
 }
 
+/// The most lines one run looks at.
+const AUTO_RECONCILE_LINES: u64 = 1000;
+
 /// `autoReconcileBatch(db, schema, bankAccountId, userId)`: match an
-/// account's unreconciled lines (up to 200). An invoice, bill or payment
+/// account's unreconciled lines, the ones that came in last first: lines
+/// nothing matches stay unreconciled, and must not keep new ones out. An invoice, bill or payment
 /// match at 0.8 or more is recorded, one that can't be posted stays a
 /// suggestion; a line without one that a reconciliation rule matches is
 /// categorized to the rule's account, and the rule's match count goes up.
@@ -1862,7 +1866,10 @@ pub async fn auto_reconcile_batch(
             .filter(bank_transactions::Column::BankAccountId.eq(bank_account_id))
             .filter(bank_transactions::Column::Status.eq("unreconciled"))
             .filter(bank_transactions::Column::DeletedAt.is_null())
-            .limit(200),
+            .order_by_desc(bank_transactions::Column::CreatedAt)
+            .order_by_desc(bank_transactions::Column::Date)
+            .order_by_desc(bank_transactions::Column::Id)
+            .limit(AUTO_RECONCILE_LINES),
     )
     .await?;
     let mut results = Vec::new();

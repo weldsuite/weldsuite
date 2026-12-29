@@ -923,6 +923,34 @@ async fn a_vat_payment_to_the_tax_authority_is_booked_only_when_it_names_a_retur
 }
 
 #[tokio::test]
+async fn lines_nothing_matches_do_not_keep_new_ones_out() {
+    let Some(db) = pool().await else { return };
+    let (entity, bank) = company(&db, "bv", "NL91ABNA0417164300").await;
+    sqlx::query(
+        "insert into bank_transactions (id, entity_id, bank_account_id, date, amount, description, status, created_at) \
+         select $1 || '_' || n, $2, $1, '2026-01-05', -12.34, 'Unknown', 'unreconciled', now() - interval '1 day' \
+         from generate_series(1, 1000) n",
+    )
+    .bind(&bank)
+    .bind(&entity)
+    .execute(&db)
+    .await
+    .unwrap();
+    line(
+        &db,
+        &entity,
+        &bank,
+        "2026-11-20",
+        "-1000.00",
+        "Betaling BTW aangifte 2026 Q3",
+        Some("NL86 INGB 0002 4455 88"),
+    )
+    .await;
+    let (count, _) = auto_reconcile_batch(&db, None, &bank, None).await.unwrap();
+    assert_eq!(count, 1);
+}
+
+#[tokio::test]
 async fn credit_left_on_a_contact_is_applied_to_an_open_document_later() {
     let Some(db) = pool().await else { return };
     let (entity, bank) = company(&db, "bv", "NL91ABNA0417164300").await;
