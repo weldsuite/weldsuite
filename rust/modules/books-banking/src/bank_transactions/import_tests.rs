@@ -14,6 +14,7 @@ use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::generate_id;
 
 use super::{FileBody, import_file};
+use crate::import::{DeleteScope, delete_lines};
 
 struct Bank {
     db: PgPool,
@@ -79,6 +80,14 @@ impl Bank {
         (status, serde_json::from_slice(&bytes).unwrap())
     }
 
+    /// Undo the import that `body` answered.
+    async fn undo(&self, body: &Value) {
+        let batch = body["data"]["batchId"].as_str().unwrap();
+        delete_lines(&self.db, Vec::new(), DeleteScope::ImportBatch(batch))
+            .await
+            .unwrap();
+    }
+
     async fn balance(&self) -> String {
         sqlx::query_scalar("select current_balance::text from bank_accounts where id = $1")
             .bind(&self.id)
@@ -135,4 +144,18 @@ async fn a_statement_of_another_iban_is_refused() {
     assert_eq!(status, 409, "{body}");
     assert_eq!(body["error"]["code"], "ACCOUNT_MISMATCH");
     assert_eq!(body["error"]["details"]["fileAccountLast4"], "5588");
+}
+
+#[tokio::test]
+async fn undoing_an_older_statement_leaves_the_balance_of_the_newest_one() {
+    let Some(bank) = Bank::new().await else {
+        return;
+    };
+    let (_, march) = bank.import(statement(IBAN, "260331", "50", "350")).await;
+    let (_, january) = bank.import(statement(IBAN, "260131", "100", "100")).await;
+    bank.undo(&january).await;
+    assert_eq!(bank.balance().await, "350.00");
+    // The newest one takes its own lines back out.
+    bank.undo(&march).await;
+    assert_eq!(bank.balance().await, "300.00");
 }
