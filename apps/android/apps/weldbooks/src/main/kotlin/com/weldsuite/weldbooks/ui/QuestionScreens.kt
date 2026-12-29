@@ -210,6 +210,8 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
     var idea by remember { mutableStateOf<QuestionIdea?>(null) }
     var understood by remember { mutableStateOf<Understood?>(null) }
     var photo by remember { mutableStateOf<String?>(null) }
+    // The receipt in the photo above: it goes with whatever answer is given.
+    var receiptId by remember { mutableStateOf<String?>(null) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var reading by remember { mutableStateOf(false) }
     var thinking by remember { mutableStateOf(false) }
@@ -222,7 +224,15 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
         if (question.kind == "new") idea = runCatching { books.repository.think(question.id) }.getOrNull()
     }
 
+    /** A photo that no answer goes with does not wait in the inbox, where it could be booked once more. */
+    fun letGo() {
+        val id = receiptId ?: return
+        receiptId = null
+        books.env.scope.launch { runCatching { books.repository.dropReceipt(id) } }
+    }
+
     fun read(receipt: CapturedReceipt?) {
+        letGo()
         problem = null
         understood = null
         photo = receipt?.path
@@ -235,12 +245,14 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
             runCatching {
                 val bytes = withContext(Dispatchers.IO) { File(receipt.path).readBytes() }
                 val id = books.repository.uploadReceipt(LocalFile(bytes, OfflineQueue.receiptFileName(receipt.mimeType), receipt.mimeType))
+                receiptId = id
                 books.repository.processDocument(id)
                 val thought = books.repository.think(question.id, documentId = id)
                 val answer = Questions.understood(thought, question)
-                // It says something, but not what: the person's words still can.
+                // It says something, but not what: the person's words still can, and the receipt goes with them.
                 if (answer == null) problem = R.string.weldbooks_questions_receipt_unclear else understood = Understood(thought, answer, id)
             }.onFailure {
+                letGo()
                 if (it is CancellationException) throw it
                 problem = R.string.weldbooks_questions_unread
             }
@@ -293,22 +305,19 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
                 reading -> Unit
                 sure != null -> {
                     BigButton(stringResource(if (sure.documentId != null) R.string.weldbooks_questions_good else R.string.weldbooks_questions_confirm), "question-good", !waiting, main = true) {
-                        onAnswer(sure.answer, sure.documentId)
+                        onAnswer(sure.answer, receiptId)
                     }
                     if (sure.documentId != null) {
-                        BigButton(stringResource(R.string.weldbooks_questions_again), "question-again", !waiting) {
-                            // The photo that was no good does not wait in the inbox.
-                            books.env.scope.launch { runCatching { books.repository.dropReceipt(sure.documentId) } }
-                            takePhoto()
-                        }
+                        BigButton(stringResource(R.string.weldbooks_questions_again), "question-again", !waiting, onClick = ::takePhoto)
                     }
                     TextButton(onClick = {
+                        letGo()
                         understood = null
                         photo = null
                     }, enabled = !waiting, modifier = Modifier.fillMaxWidth().tagged("question-back")) { Text(stringResource(R.string.weldbooks_questions_back)) }
                 }
                 yes != null && !other -> {
-                    BigButton(yesLabel(question), "question-yes", !waiting, main = true) { onAnswer(yes, null) }
+                    BigButton(yesLabel(question), "question-yes", !waiting, main = true) { onAnswer(yes, receiptId) }
                     BigButton(stringResource(R.string.weldbooks_questions_no), "question-no", !waiting) { other = true }
                 }
                 else -> OtherAnswers(
@@ -317,13 +326,16 @@ private fun QuestionView(question: Question, busy: Boolean, onSkip: (() -> Unit)
                     enabled = !waiting,
                     onPhoto = ::takePhoto,
                     onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    onAnswer = { onAnswer(it, null) },
+                    onAnswer = { onAnswer(it, receiptId) },
                 )
             }
             if (sure == null && !reading) {
                 OwnWords(words, enabled = !waiting, onChange = { words = it }, onSend = ::say)
                 if (onSkip != null) {
-                    TextButton(onClick = onSkip, enabled = !waiting, modifier = Modifier.fillMaxWidth().tagged("question-skip")) { Text(stringResource(R.string.weldbooks_questions_skip)) }
+                    TextButton(onClick = {
+                        letGo()
+                        onSkip()
+                    }, enabled = !waiting, modifier = Modifier.fillMaxWidth().tagged("question-skip")) { Text(stringResource(R.string.weldbooks_questions_skip)) }
                 }
             }
         }

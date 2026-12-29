@@ -171,6 +171,8 @@ private struct QuestionView: View {
     @State private var idea: QuestionIdea?
     @State private var understood: Understood?
     @State private var photo: UIImage?
+    /// The receipt in the photo above: it goes with whatever answer is given.
+    @State private var receiptId: String?
     @State private var reading = false
     @State private var thinking = false
     @State private var problem: String?
@@ -291,30 +293,26 @@ private struct QuestionView: View {
             confirm(understood)
         } else {
             if let yes = Questions.yes(question), !other {
-                ActionButton(yesLabel, look: .main, tag: "question-yes") { onAnswer(yes, nil) }
+                ActionButton(yesLabel, look: .main, tag: "question-yes") { onAnswer(yes, receiptId) }
                 ActionButton(BooksStrings.questionsNo, tag: "question-no") { other = true }
             } else {
                 otherAnswers
             }
             ownWords
-            if let onSkip { quiet(BooksStrings.questionsSkip, tag: "question-skip", action: onSkip) }
+            if let onSkip { quiet(BooksStrings.questionsSkip, tag: "question-skip") { letGo(); onSkip() } }
         }
     }
 
     @ViewBuilder
     private func confirm(_ sure: Understood) -> some View {
         ActionButton(sure.documentId == nil ? BooksStrings.questionsConfirm : BooksStrings.questionsGood, look: .main, tag: "question-good") {
-            onAnswer(sure.answer, sure.documentId)
+            onAnswer(sure.answer, receiptId)
         }
-        if let documentId = sure.documentId {
-            ActionButton(BooksStrings.questionsAgain, tag: "question-again") {
-                // The photo that was no good does not wait in the inbox.
-                let store = books.store
-                Task { try? await store.dropReceipt(documentId: documentId) }
-                takePhoto()
-            }
+        if sure.documentId != nil {
+            ActionButton(BooksStrings.questionsAgain, tag: "question-again") { takePhoto() }
         }
         quiet(BooksStrings.questionsBack, tag: "question-back") {
+            letGo()
             understood = nil
             photo = nil
         }
@@ -328,11 +326,11 @@ private struct QuestionView: View {
             ActionButton(BooksStrings.questionsTakePhoto, icon: "lucide-camera", look: .main, tag: "question-camera") { takePhoto() }
         }
         ForEach(Questions.choices(question, idea)) { account in
-            ActionButton(account.name, tag: "question-choice") { onAnswer(Questions.category(question, account), nil) }
+            ActionButton(account.name, tag: "question-choice") { onAnswer(Questions.category(question, account), receiptId) }
         }
-        ActionButton(BooksStrings.questionsPrivate, tag: "question-private") { onAnswer(Questions.ownMoney(question), nil) }
+        ActionButton(BooksStrings.questionsPrivate, tag: "question-private") { onAnswer(Questions.ownMoney(question), receiptId) }
         if question.kind != "transfer" {
-            ActionButton(BooksStrings.questionsTransferAnswer, tag: "question-transfer") { onAnswer(QuestionAnswer(how: "transfer"), nil) }
+            ActionButton(BooksStrings.questionsTransferAnswer, tag: "question-transfer") { onAnswer(QuestionAnswer(how: "transfer"), receiptId) }
         }
         if !question.moneyIn {
             quiet(BooksStrings.questionsChoosePhoto, tag: "question-gallery") { showGallery = true }
@@ -384,7 +382,16 @@ private struct QuestionView: View {
         }
     }
 
+    /// A photo that no answer goes with does not wait in the inbox, where it could be booked once more.
+    private func letGo() {
+        guard let id = receiptId else { return }
+        receiptId = nil
+        let store = books.store
+        Task { try? await store.dropReceipt(documentId: id) }
+    }
+
     private func read(_ image: UIImage?) {
+        letGo()
         problem = nil
         understood = nil
         photo = image
@@ -398,15 +405,17 @@ private struct QuestionView: View {
             do {
                 let file = LocalFile(bytes: bytes, fileName: OfflineQueue.receiptFileName(mimeType: "image/jpeg"), mimeType: "image/jpeg")
                 let id = try await store.uploadReceipt(file)
+                receiptId = id
                 try await store.processDocument(id: id)
                 let thought = try await store.think(questionId: question.id, documentId: id)
                 if let answer = Questions.understood(thought, question) {
                     understand(Understood(idea: thought, answer: answer, documentId: id))
                 } else {
-                    // It says something, but not what: the person's words still can.
+                    // It says something, but not what: the person's words still can, and the receipt goes with them.
                     problem = BooksStrings.questionsReceiptUnclear
                 }
             } catch {
+                letGo()
                 problem = BooksStrings.questionsUnread
             }
             reading = false
