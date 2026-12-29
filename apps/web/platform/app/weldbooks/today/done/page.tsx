@@ -5,10 +5,9 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageColumn } from '@weldsuite/ui/components/page-layout';
 import { ScreenSkeleton, SectionCardSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { SegmentedControl } from '@weldsuite/ui/components/segmented-control';
-import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
+import { AppIcon } from '@/components/app-icon';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { RecordLink } from '@/components/object-panel/record-link';
@@ -30,18 +29,18 @@ export function DoneRow({ item, busy, onUndo }: Readonly<{ item: DoneItem; busy:
   const { formatMoney, formatDate } = useWeldbooksFormat();
   const change = changeText(item, copy, { money: (amount, currency) => formatMoney(amount, currency), date: formatDate });
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-      <div className="min-w-0 flex-1 basis-44 space-y-1">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t py-3 pl-5 pr-3 first:border-t-0">
+      <div className="min-w-0 flex-1 basis-44 space-y-0.5 text-[15px]">
         <RecordLink type="bank_transaction" id={item.id} label={item.counterpartyName?.trim() || item.description?.trim() || '—'} />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {doneReason(item, copy)}
           {item.account ? `. ${fill(copy.to, { account: item.account.name })}` : ''}
         </p>
       </div>
-      {change ? <SoftBadge tone="warning">{change}</SoftBadge> : null}
+      {change ? <span className="rounded-full bg-agent-soft px-2.5 py-0.5 text-[13px] font-medium text-agent-ink">{change}</span> : null}
       <div className="ml-auto text-right text-sm">
         <p className="font-medium tabular-nums">{formatMoney(item.amount, item.currency)}</p>
-        <p className="text-muted-foreground">{formatDate(item.date)}</p>
+        <p className="text-[13px] text-muted-foreground">{formatDate(item.date)}</p>
       </div>
       {onUndo ? (
         <Button
@@ -94,7 +93,7 @@ export default function DoneForYouPage() {
   } else {
     body = (
       <>
-        <ul className="divide-y border-y">
+        <ul className="overflow-hidden rounded-2xl border bg-card text-card-foreground">
           {query.data.items.map((item) => (
             <DoneRow key={item.id} item={item} busy={undo.isPending} onUndo={canUndo ? () => takeBack(item) : undefined} />
           ))}
@@ -109,10 +108,15 @@ export default function DoneForYouPage() {
   }
 
   return (
-    <PageColumn className="space-y-6 py-8">
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 pb-10 pt-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold leading-tight">{copy.title}</h1>
+          <h1 className="flex items-center gap-2.5 text-[29px] font-medium leading-tight tracking-tight">
+            <span aria-hidden="true" className="shrink-0">
+              <AppIcon icon="weldagent" className="size-7" />
+            </span>
+            {copy.title}
+          </h1>
           <p className="text-sm text-muted-foreground">{copy.description}</p>
         </div>
         <AssistantSettingsLink />
@@ -132,6 +136,6 @@ export default function DoneForYouPage() {
         </p>
       </div>
       {body}
-    </PageColumn>
+    </div>
   );
 }

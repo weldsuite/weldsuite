@@ -143,16 +143,18 @@ export function bookedText(input: AnswerInput, accountName: string | null, copy:
   return fill(copy.booked, { account: accountName ?? '' });
 }
 
-/** The next question: the first that was neither answered nor put off in this visit. */
-export function nextQuestion(
-  questions: readonly AssistantQuestion[],
-  answered: ReadonlySet<string>,
-  later: ReadonlySet<string>,
-): { current: AssistantQuestion | null; left: number } {
-  const open = questions.filter((question) => !answered.has(question.id));
-  // What was put off comes back once the rest is done.
-  const current = open.find((question) => !later.has(question.id)) ?? open[0] ?? null;
-  return { current, left: open.length };
+/**
+ * The question to show: the chosen one, else the first that is open. `next` is
+ * the one after it, back to the first at the end.
+ */
+export function stepOf(
+  open: readonly AssistantQuestion[],
+  chosen: string | null,
+): { current: AssistantQuestion | null; index: number; next: string | null } {
+  const index = Math.max(0, open.findIndex((question) => question.id === chosen));
+  const current = open[index] ?? null;
+  const after = open[(index + 1) % Math.max(open.length, 1)];
+  return { current, index, next: after && after !== current ? after.id : null };
 }
 
 /** Why something was booked without asking. */

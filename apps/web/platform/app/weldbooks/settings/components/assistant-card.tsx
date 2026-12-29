@@ -15,6 +15,7 @@ import { MultiSelect } from '@weldsuite/ui/components/multi-select';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { SegmentedControl } from '@weldsuite/ui/components/segmented-control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+import { AppIcon } from '@/components/app-icon';
 import { useAskableMembers } from '@/components/accounting/questions/ask-question-dialog';
 import { useDeleteReconciliationRule, useReconciliationRules } from '@/hooks/queries/use-accounting-queries';
 import { useAssistantSettings, useUpdateAssistantSettings } from '@/hooks/queries/use-weldbooks-assistant-queries';
@@ -207,7 +208,12 @@ export function AssistantCard({ vatPayments }: Readonly<{ vatPayments: boolean }
   return (
     <Card data-testid="assistant-settings-card">
       <CardHeader>
-        <CardTitle>{copy.title}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <span aria-hidden="true">
+            <AppIcon icon="weldagent" className="size-5" />
+          </span>
+          {copy.title}
+        </CardTitle>
         <CardDescription>{copy.description}</CardDescription>
       </CardHeader>
       {body}

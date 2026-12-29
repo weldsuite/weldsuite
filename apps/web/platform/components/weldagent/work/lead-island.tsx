@@ -11,6 +11,8 @@ export interface LeadAction {
   onSelect: () => void;
   /** Why it cannot be done yet; the button is off and the reason is under the buttons. */
   blocked?: string;
+  /** One of several equal answers: the first of them is not the main one. */
+  plain?: boolean;
 }
 
 export interface LeadSteps {
@@ -18,6 +20,11 @@ export interface LeadSteps {
   index: number;
   total: number;
   onGo: (index: number) => void;
+}
+
+function actionVariant(action: LeadAction, index: number) {
+  if (action.plain) return 'outline';
+  return index === 0 ? 'default' : 'ghost';
 }
 
 interface LeadIslandProps {
@@ -29,6 +36,10 @@ interface LeadIslandProps {
   busy?: boolean;
   /** Sends what the person types; without it there is no field. */
   onSay?: (text: string) => void;
+  /** What the empty field says; the agent's own words by default. */
+  sayPlaceholder?: string;
+  /** Under the buttons: what the person fills in for one of them. */
+  children?: ReactNode;
   className?: string;
 }
 
@@ -47,7 +58,7 @@ function Steps({ index, total, onGo }: Readonly<LeadSteps>) {
   );
 }
 
-function SayField({ busy, onSay }: Readonly<{ busy: boolean; onSay: (text: string) => void }>) {
+function SayField({ busy, placeholder, onSay }: Readonly<{ busy: boolean; placeholder?: string; onSay: (text: string) => void }>) {
   const t = getWorkStrings();
   const [text, setText] = useState('');
   const submit = (event: FormEvent) => {
@@ -62,7 +73,7 @@ function SayField({ busy, onSay }: Readonly<{ busy: boolean; onSay: (text: strin
         value={text}
         onChange={(event) => setText(event.target.value)}
         aria-label={t.say}
-        placeholder={t.sayPlaceholder}
+        placeholder={placeholder ?? t.sayPlaceholder}
         className="h-8 min-w-0 flex-1 bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground"
       />
       <Button type="submit" size="icon" variant="outline" className="size-8 rounded-lg" disabled={busy || !text.trim()} aria-label={t.send}>
@@ -77,7 +88,7 @@ function SayField({ busy, onSay }: Readonly<{ busy: boolean; onSay: (text: strin
  * person can decide now, and a field to say something else. Folds away to its
  * headline, so nothing in the work stays covered.
  */
-export function LeadIsland({ headline, detail, actions = [], steps, busy = false, onSay, className }: Readonly<LeadIslandProps>) {
+export function LeadIsland({ headline, detail, actions = [], steps, busy = false, onSay, sayPlaceholder, children, className }: Readonly<LeadIslandProps>) {
   const t = getWorkStrings();
   const [folded, setFolded] = useState(false);
   const blocked = actions.find((action) => action.blocked)?.blocked;
@@ -121,7 +132,7 @@ export function LeadIsland({ headline, detail, actions = [], steps, busy = false
           {actions.map((action, i) => (
             <Button
               key={action.label}
-              variant={i === 0 ? 'default' : 'ghost'}
+              variant={actionVariant(action, i)}
               className="h-9 max-w-full rounded-[10px]"
               disabled={!!action.blocked}
               onClick={action.onSelect}
@@ -137,9 +148,10 @@ export function LeadIsland({ headline, detail, actions = [], steps, busy = false
           {blocked && <p className="w-full text-xs text-muted-foreground">{blocked}</p>}
         </div>
       )}
+      {!busy && children && <div className="px-2 pt-3.5 sm:pl-[46px]">{children}</div>}
       {onSay && (
         <div className="pt-3">
-          <SayField busy={busy} onSay={onSay} />
+          <SayField busy={busy} placeholder={sayPlaceholder} onSay={onSay} />
         </div>
       )}
     </section>

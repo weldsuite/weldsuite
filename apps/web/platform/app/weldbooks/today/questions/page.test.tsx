@@ -80,13 +80,14 @@ describe('Questions for you', () => {
 
     finish(env.answer, 'onSuccess', { id: 'btx_1', booked: ['btx_1', 'btx_9'], skipped: [], rule: null });
     expect(screen.getAllByRole('status')[0]).toHaveTextContent('Booked to Software. And 1 more like it.');
-    const next = screen.getByRole('heading', { name: 'What did you buy from Cafe?' });
-    expect(next).toHaveFocus();
+    const next = screen.getByText('What did you buy from Cafe?');
+    expect(document.activeElement).toContainElement(next);
 
-    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    // The answered payment stays in the list, with where it went.
+    await user.click(screen.getByRole('button', { name: 'Undo: Adobe' }));
     expect(env.undo.mock.lastCall?.[0]).toEqual({ lineIds: ['btx_1', 'btx_9'], ruleId: null });
     finish(env.undo, 'onSuccess', undefined);
-    expect(screen.getByRole('heading', { name: 'Adobe again. Book it to Software, like before?' })).toBeInTheDocument();
+    expect(screen.getByText('Adobe again. Book it to Software, like before?')).toBeInTheDocument();
   });
 
   it('teaches a rule when asked to, and never for who may not make one', async () => {
@@ -116,8 +117,7 @@ describe('Questions for you', () => {
     const thought: Thought = { action: 'category', answer: software, remember: false, sure: true, why: '' };
     env.think.mockResolvedValue(thought);
     show(testQuestion());
-    await user.type(screen.getByRole('textbox', { name: 'Or say it in your own words' }), 'photoshop');
-    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await user.type(screen.getByPlaceholderText('Or say what it was…'), 'photoshop{Enter}');
     expect(env.think).toHaveBeenCalledWith({ lineId: 'btx_1', text: 'photoshop' });
     expect(await screen.findByText('I understand: Software.')).toBeInTheDocument();
     expect(env.answer).not.toHaveBeenCalled();
@@ -128,15 +128,20 @@ describe('Questions for you', () => {
   it('offers the guess of the AI first', () => {
     env.idea = { action: 'category', answer: software, remember: false, sure: false, why: 'Adobe sells software.' };
     show(testQuestion());
-    expect(screen.getByText('My guess: Software')).toBeInTheDocument();
+    expect(screen.getByText('My guess: Software. Adobe sells software.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Software' })).toBeInTheDocument();
   });
 
-  it('puts a question off until the rest is done, and asks a colleague', async () => {
+  it('goes from payment to payment in any order, and asks a colleague', async () => {
     const user = userEvent.setup();
     show(testQuestion({ id: 'btx_1' }), testQuestion({ id: 'btx_2', line: { ...testQuestion().line, counterpartyName: 'Cafe' } }));
-    await user.click(screen.getByRole('button', { name: 'Ask me later' }));
-    expect(screen.getByRole('heading', { name: 'What did you buy from Cafe?' })).toBeInTheDocument();
+    expect(screen.getByText('1 of 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('What did you buy from Cafe?')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Adobe/ }));
+    expect(screen.getByText('What did you buy from Adobe?')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Cafe/ }));
+    expect(screen.getByRole('button', { name: /Cafe/ })).toHaveAttribute('aria-current', 'true');
     await user.click(screen.getByRole('button', { name: 'Ask someone else' }));
     expect(screen.getByText('What was the payment of €45.00 to Cafe on 2026-12-01 for?')).toBeInTheDocument();
   });

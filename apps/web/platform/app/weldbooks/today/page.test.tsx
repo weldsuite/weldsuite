@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 
 const env = vi.hoisted(() => ({
@@ -10,6 +11,7 @@ const env = vi.hoisted(() => ({
   mine: 0,
   done: { items: [] as unknown[], total: 0 },
   dashboard: undefined as unknown,
+  navigate: vi.fn(),
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => env.canBank }));
@@ -25,7 +27,11 @@ vi.mock('@/lib/router', () => ({
   ),
 }));
 vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { firstName: 'Sam' } }) }));
-vi.mock('@/lib/edition', async (original) => ({ ...(await original<object>()), isFeatureAvailable: () => true }));
+vi.mock('@/lib/edition', async (original) => ({ ...(await original<object>()), isFeatureAvailable: () => true, isModuleOffered: () => true }));
+vi.mock('@tanstack/react-router', async (original) => ({ ...(await original<object>()), useNavigate: () => env.navigate }));
+vi.mock('@/components/weldagent/agent-chat-input', () => ({
+  AgentChatInput: ({ onSubmit }: { onSubmit: (text: string) => void }) => <button onClick={() => onSubmit(' Who still has to pay me? ')}>ask</button>,
+}));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({ useWeldbooksFormat: () => ({ formatMoney: (a: unknown) => `€${a}`, formatDate: String }) }));
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({ useAccountingDashboard: () => ({ data: env.dashboard }) }));
 vi.mock('@/hooks/queries/use-weldbooks-todo-queries', () => ({
@@ -33,10 +39,11 @@ vi.mock('@/hooks/queries/use-weldbooks-todo-queries', () => ({
 }));
 vi.mock('@/hooks/queries/use-weldbooks-assistant-queries', () => ({
   isBooksAssistantAvailable: () => env.available,
-  useAssistantQuestions: () => ({ data: env.canBank ? { mine: env.mine } : undefined, isError: false }),
+  useAssistantQuestions: () => ({ data: env.canBank ? { mine: env.mine, questions: Array.from({ length: env.mine }, (_, i) => testQuestion({ id: `btx_${i}` })) } : undefined, isError: false }),
   useDoneForYou: () => ({ data: env.done, isError: false }),
 }));
 
+import { testQuestion } from './test-question';
 import { renderWithProviders } from '../banking/components/test-utils';
 import WeldbooksTodayPage, { greetingFor } from './page';
 
@@ -59,19 +66,30 @@ describe('Today', () => {
       },
     };
     renderWithProviders(<WeldbooksTodayPage />);
-    expect(screen.getByText('6 things need you.')).toBeInTheDocument();
-    expect(screen.getByText('3 questions about payments')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Answer' })).toHaveAttribute('href', '/weldbooks/today/questions');
-    expect(screen.getByRole('link', { name: 'Open: Bills to pay' })).toHaveAttribute('href', '/weldbooks/bills?show=due');
-    expect(screen.getByText('€350.00')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open: VAT return to file' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'I could not place 3 payments',
+      'Your VAT return is ready to check',
+      '2 bills are due',
+    ]);
+    // The first question itself, as what it is about.
+    expect(screen.getByText('What did you buy from Adobe?')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Take me through them' })).toHaveAttribute('href', '/weldbooks/today/questions');
+    expect(screen.getByText('€350.00 together')).toBeInTheDocument();
+    const open = screen.getAllByRole('link', { name: 'Open' }).map((link) => link.getAttribute('href'));
+    expect(open).toContain('/weldbooks/bills?show=due');
+  });
+
+  it('hands anything else to the agent, in the person’s own words', async () => {
+    renderWithProviders(<WeldbooksTodayPage />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'ask' }));
+    expect(env.navigate).toHaveBeenCalledWith(expect.objectContaining({ to: '/new-chat', search: { prompt: 'Who still has to pay me?', conversation: undefined } }));
   });
 
   it('says nothing is waiting, and what was done meanwhile', () => {
     env.done = { items: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }], total: 12 };
     env.dashboard = { data: { cashBalance: '1200', receivables: { outstanding: '300' }, payables: { outstanding: '0' } } };
     renderWithProviders(<WeldbooksTodayPage />);
-    expect(screen.getByText('Nothing needs you right now.')).toBeInTheDocument();
+    expect(screen.getByText(/^Nothing needs you right now\./)).toBeInTheDocument();
     expect(screen.getByText('You have €1200 in the bank. Customers still owe you €300 and you still have €0 to pay.')).toBeInTheDocument();
     expect(screen.getByText('12 payments booked without asking you')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
@@ -81,7 +99,7 @@ describe('Today', () => {
   it('shows no bank work to who may not see the bank', () => {
     env.canBank = false;
     renderWithProviders(<WeldbooksTodayPage />);
-    expect(screen.getByText('Nothing needs you right now.')).toBeInTheDocument();
+    expect(screen.getByText(/^Nothing needs you right now\./)).toBeInTheDocument();
     expect(screen.queryByText('Done for you')).not.toBeInTheDocument();
   });
 

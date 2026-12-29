@@ -16,6 +16,8 @@ export interface ReadyItem {
   key: string;
   /** App code, for the icon. */
   app: string;
+  /** Drawn instead of the app's icon, in a list where every item is of one app. */
+  icon?: ReactNode;
   /** The finding itself, never "a file is ready". */
   title: string;
   /** Where it comes from: "Tickets per customer Q4, from Support analyst". */
@@ -81,7 +83,7 @@ function Row({ item }: Readonly<{ item: ReadyItem }>) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t py-3 pl-5 pr-3">
       <span aria-hidden="true" className="shrink-0">
-        <AppIcon icon={item.app} className="size-6" />
+        {item.icon ?? <AppIcon icon={item.app} className="size-6" />}
       </span>
       <div className="min-w-[180px] flex-1">
         <h3 className="text-[15px] font-medium leading-snug">{item.title}</h3>

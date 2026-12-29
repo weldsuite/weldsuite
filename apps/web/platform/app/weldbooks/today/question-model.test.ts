@@ -6,8 +6,8 @@ import {
   categoryInput,
   changeText,
   doneReason,
-  nextQuestion,
   questionText,
+  stepOf,
   understood,
   yesInput,
   yesLabel,
@@ -109,9 +109,11 @@ describe('what was done', () => {
 describe('which question comes next', () => {
   const list = ['a', 'b', 'c'].map((id) => testQuestion({ id }));
 
-  it('skips what was answered, and leaves what was put off for last', () => {
-    expect(nextQuestion(list, new Set(['a']), new Set(['b']))).toMatchObject({ current: { id: 'c' }, left: 2 });
-    expect(nextQuestion(list, new Set(['a', 'c']), new Set(['b']))).toMatchObject({ current: { id: 'b' }, left: 1 });
-    expect(nextQuestion(list, new Set(['a', 'b', 'c']), new Set())).toEqual({ current: null, left: 0 });
+  it('is the chosen one, then the one after it, back to the first at the end', () => {
+    expect(stepOf(list, null)).toMatchObject({ current: { id: 'a' }, index: 0, next: 'b' });
+    expect(stepOf(list, 'c')).toMatchObject({ current: { id: 'c' }, index: 2, next: 'a' });
+    expect(stepOf(list, 'gone')).toMatchObject({ current: { id: 'a' }, next: 'b' });
+    expect(stepOf(list.slice(0, 1), 'a')).toMatchObject({ index: 0, next: null });
+    expect(stepOf([], null)).toEqual({ current: null, index: 0, next: null });
   });
 });
