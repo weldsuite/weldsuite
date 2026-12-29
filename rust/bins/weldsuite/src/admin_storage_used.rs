@@ -11,10 +11,12 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use weldsuite_core_domain::storage_quota::{StoredBytes, planned_storage_limit, stored_bytes};
-use weldsuite_db::Workspaces;
+use weldsuite_db::{Workspaces, orm};
+use weldsuite_schema::master::plans;
 use weldsuite_staff_domain::{StaffError, StaffResult};
 
 use crate::admin_storage::targets;
@@ -50,7 +52,24 @@ impl UsedCommand {
         })
     }
 
+    /// Refuses a planned limit for a plan that doesn't exist: a typo would
+    /// otherwise read as nobody being over.
+    async fn check_plans(&self, master: &PgPool) -> StaffResult<()> {
+        let known: Vec<String> = plans::Entity::find()
+            .select_only()
+            .column(plans::Column::Slug)
+            .filter(plans::Column::DeletedAt.is_null())
+            .into_tuple()
+            .all(&orm(master))
+            .await?;
+        match self.planned.keys().find(|slug| !known.contains(slug)) {
+            Some(slug) => Err(StaffError::Refused(format!("There is no plan {slug}."))),
+            None => Ok(()),
+        }
+    }
+
     pub(crate) async fn execute(&self, master: &PgPool, json: bool) -> StaffResult<String> {
+        self.check_plans(master).await?;
         let config = crate::config::Config::from_env()
             .map_err(|error| StaffError::Refused(format!("The server's settings: {error}")))?;
         let tenants = Workspaces::new(master.clone(), config.keyring, config.workspaces);
@@ -228,5 +247,18 @@ mod tests {
         let json: Value = serde_json::from_str(&report(lines, &failures, true)).expect("json");
         assert_eq!(json["over"], json!(1));
         assert_eq!(json["workspaces"][1]["limitBytes"], Value::Null);
+    }
+
+    #[tokio::test]
+    async fn a_plan_that_does_not_exist_is_refused() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
+            eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
+            return;
+        };
+        let master = weldsuite_db::master_pool(&url, 1).expect("master pool");
+        let command = UsedCommand::parse(None, &mut |_| Some("no-such-plan=1".to_owned()));
+        let refused = command.expect("parsed").execute(&master, false).await;
+        let message = refused.expect_err("refused").to_string();
+        assert!(message.contains("no-such-plan"), "{message}");
     }
 }
