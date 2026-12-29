@@ -159,7 +159,11 @@ export function stepOf(
 
 /** Why something was booked without asking. */
 export function doneReason(item: DoneItem, copy: AssistantCopy['done']): string {
-  if (item.reason === 'rule') return item.ruleName ? fill(copy.reason.rule, { name: item.ruleName }) : copy.reason.ruleGone;
+  if (item.reason === 'rule') {
+    // A rule made from an answer is named "KPN B.V. → 4320 Telephone": the account is on the line already.
+    const name = item.ruleName?.split(' → ')[0];
+    return name ? fill(copy.reason.rule, { name }) : copy.reason.ruleGone;
+  }
   return item.reason ? copy.reason[item.reason] : copy.reason.other;
 }
 

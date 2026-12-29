@@ -95,6 +95,8 @@ function LocalizedDateInput({
   const dateStyle = labels.dateStyle ?? { locale: labels.locale }
   const visible = React.useRef<HTMLInputElement>(null)
   const field = React.useRef<HTMLInputElement | null>(null)
+  /** The node that already has our setter: a new `ref` detaches and attaches the same node, and wrapping it twice would make the setter call itself. */
+  const connected = React.useRef<HTMLInputElement | null>(null)
   /** Sets the field's value without `ownValue` hearing of it. */
   const writeField = React.useRef<(iso: string) => void>(() => undefined)
   const calendarId = React.useId()
@@ -109,7 +111,8 @@ function LocalizedDateInput({
   const leftByClick = React.useRef(false)
 
   const connectField = React.useCallback((node: HTMLInputElement | null) => {
-    if (node && field.current !== node) {
+    if (node && connected.current !== node) {
+      connected.current = node
       const descriptor =
         Object.getOwnPropertyDescriptor(node, "value") ?? Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")
       writeField.current = (next) => descriptor?.set?.call(node, next)

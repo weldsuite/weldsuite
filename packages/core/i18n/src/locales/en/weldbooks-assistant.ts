@@ -30,7 +30,10 @@ export const weldbooksAssistant = {
       other: 'I could not place {count} payments',
     },
     questionsHint: 'Most take one click, and every answer can be undone.',
-    questionsAction: 'Take me through them',
+    questionsAction: {
+      one: 'Show me',
+      other: 'Take me through them',
+    },
     open: 'Open',
     doneTitle: 'Done for you',
     doneHint: {

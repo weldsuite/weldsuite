@@ -70,10 +70,11 @@ function Evidence({ question }: Readonly<{ question: AssistantQuestion }>) {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : null}
+      {earlier.length === 0 && !suggestion ? (
         <p className="px-4 pt-3 text-muted-foreground sm:pl-[8.5rem] md:pl-36">{copy.noEarlier}</p>
-      )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-3 pt-2 text-[13px] text-muted-foreground sm:pl-[8.5rem] md:pl-36">
+      ) : null}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-[13px] text-muted-foreground sm:pl-[8.5rem] md:pl-36">
         {suggestion && panelType ? (
           <span className="flex min-w-0 flex-wrap items-center gap-2">
             <RecordLink

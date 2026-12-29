@@ -28,13 +28,15 @@ export function DoneRow({ item, busy, onUndo }: Readonly<{ item: DoneItem; busy:
   const copy = t.weldbooksAssistant.done;
   const { formatMoney, formatDate } = useWeldbooksFormat();
   const change = changeText(item, copy, { money: (amount, currency) => formatMoney(amount, currency), date: formatDate });
+  const reason = doneReason(item, copy);
+  // A name can end in a full stop of its own: "You taught me: KPN B.V."
+  const why = item.account ? `${reason.replace(/\.$/, '')}. ${fill(copy.to, { account: item.account.name })}` : reason;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t py-3 pl-5 pr-3 first:border-t-0">
       <div className="min-w-0 flex-1 basis-44 space-y-0.5 text-[15px]">
         <RecordLink type="bank_transaction" id={item.id} label={item.counterpartyName?.trim() || item.description?.trim() || '—'} />
         <p className="text-[13px] text-muted-foreground">
-          {doneReason(item, copy)}
-          {item.account ? `. ${fill(copy.to, { account: item.account.name })}` : ''}
+          {why}
         </p>
       </div>
       {change ? <span className="rounded-full bg-agent-soft px-2.5 py-0.5 text-[13px] font-medium text-agent-ink">{change}</span> : null}

@@ -143,7 +143,7 @@ function useReadyLines(questions: AssistantQuestions | undefined, ready: ReturnT
         : undefined,
       picture: picture(questions.questions),
       href: '/weldbooks/today/questions',
-      action: copy.questionsAction,
+      action: plural(questions.mine, copy.questionsAction, locale),
     });
   }
   return items;

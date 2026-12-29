@@ -30,7 +30,10 @@ export const weldbooksAssistant = {
       other: 'Je n’ai pas pu classer {count} paiements',
     },
     questionsHint: 'La plupart se règlent en un clic, et chaque réponse peut être annulée.',
-    questionsAction: 'Parcourons-les ensemble',
+    questionsAction: {
+      one: 'Montrez-moi',
+      other: 'Parcourons-les ensemble',
+    },
     open: 'Ouvrir',
     doneTitle: 'Fait pour vous',
     doneHint: {

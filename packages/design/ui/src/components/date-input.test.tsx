@@ -202,4 +202,24 @@ describe("DateInput", () => {
     React.act(() => node.blur())
     expect(document.activeElement).not.toBe(field())
   })
+
+  it("keeps working when a new ref function takes the same field again", () => {
+    const node: { current: HTMLInputElement | null } = { current: null }
+    const input = () => (
+      <Input
+        type="date"
+        aria-label="Datum"
+        defaultValue="2026-12-27"
+        ref={(element) => {
+          node.current = element
+        }}
+      />
+    )
+    const { rerender } = render(input())
+    rerender(input())
+    React.act(() => {
+      node.current!.value = "2030-01-02"
+    })
+    expect(node.current!.value).toBe("2030-01-02")
+  })
 })
