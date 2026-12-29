@@ -131,14 +131,19 @@ pub enum ToolMode {
     /// doesn't fill the assistant's context.
     Compact,
     /// `/mcp/full`: every tool the member may use, for clients that search
-    /// tools themselves.
+    /// tools themselves. Also what `OpenAI`'s clients get at `/mcp`
+    /// ([`auth::is_openai`]).
     Full,
 }
 
 impl ToolMode {
-    /// The mode a request's path asks for. A path that isn't an endpoint's
-    /// (a test's request) is [`ToolMode::Full`], the list as it always was.
+    /// The mode a request's path asks for, and always [`ToolMode::Full`] for
+    /// `OpenAI`'s clients. A path that isn't an endpoint's (a test's request)
+    /// is [`ToolMode::Full`], the list as it always was.
     pub(crate) fn of(parts: &http::request::Parts) -> Self {
+        if auth::is_openai(parts) {
+            return Self::Full;
+        }
         auth::parse_endpoint(parts.uri.path()).map_or(Self::Full, |(_, mode)| mode)
     }
 }
