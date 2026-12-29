@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Person
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.weldsuite.weldbooks.NewContact
 import com.weldsuite.weldbooks.R
+import com.weldsuite.weldbooks.logic.Address
 import com.weldsuite.weldbooks.logic.AddressDraft
 import com.weldsuite.weldbooks.logic.Addresses
 import com.weldsuite.weldbooks.logic.Bill
@@ -59,14 +61,17 @@ import com.weldsuite.weldbooks.logic.Contact
 import com.weldsuite.weldbooks.logic.ContactBalance
 import com.weldsuite.weldbooks.logic.ContactIdentityDraft
 import com.weldsuite.weldbooks.logic.Invoice
+import com.weldsuite.weldbooks.logic.Jurisdictions
 import com.weldsuite.weldbooks.logic.UsAddressProblems
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.SegmentedButton
 import org.weldsuite.ui.StatusBadge
@@ -206,6 +211,9 @@ fun ContactScreen(id: String, onBack: () -> Unit, open: (String) -> Unit) {
         onBack = onBack,
         actions = {
             if (contact != null) {
+                IconButton(onClick = { open("contacts/${contact.id}/edit") }, enabled = !deleting, modifier = Modifier.tagged("edit-contact")) {
+                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.weldbooks_contact_detail_edit_contact))
+                }
                 IconButton(onClick = { confirm = true }, enabled = !deleting, modifier = Modifier.tagged("delete-contact")) {
                     Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.weldbooks_contact_detail_delete_contact), tint = MaterialTheme.colorScheme.error)
                 }
@@ -361,29 +369,69 @@ private fun TaxReporting(contact: Contact) {
  * (first and last name), its role, and how to reach it. A US contact has an
  * address and no tax ID: a vendor's TIN is entered on the web, never here.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactFormScreen(onBack: () -> Unit, onCreated: (String) -> Unit) {
+    BooksScaffold(title = stringResource(R.string.weldbooks_contact_new_title), onBack = onBack) { padding ->
+        ContactForm(null, Modifier.padding(padding), onDone = onCreated)
+    }
+}
+
+/** That form with what a contact has now, to change. A company stays a company, and a person a person. */
+@Composable
+fun ContactEditScreen(id: String, onBack: () -> Unit) {
+    val books = LocalBooks.current
+    val loaded = rememberLoaded(id) { books.repository.contact(id) }
+    BooksScaffold(title = stringResource(R.string.weldbooks_contact_detail_edit_contact), onBack = onBack) { padding ->
+        val contact = loaded.data
+        when {
+            contact != null -> ContactForm(contact, Modifier.padding(padding), onDone = { onBack() })
+            loaded.loading -> CenteredProgress(Modifier.padding(padding))
+            else -> Column(Modifier.padding(padding)) {
+                Banner(stringResource(R.string.weldbooks_contact_detail_load_error), tone = "error")
+                LoadErrorState(loaded.error, onRetry = { loaded.retry() })
+            }
+        }
+    }
+}
+
+/** A new contact, or [contact] to change; [onDone] gets the contact's id once it is saved. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ContactForm(contact: Contact?, modifier: Modifier, onDone: (String) -> Unit) {
     val books = LocalBooks.current
     val notify = LocalNotify.current
     val errors = LocalErrors.current
     val scope = rememberCoroutineScope()
     val isUs = books.isUs
-    var identity by remember { mutableStateOf(ContactIdentityDraft()) }
+    val storedAddress = remember { AddressDraft.of(contact?.billingAddress) }
+    var identity by remember { mutableStateOf(contact?.let(ContactIdentityDraft::of) ?: ContactIdentityDraft()) }
     var identityProblem by remember { mutableStateOf<String?>(null) }
-    var email by rememberSaveable { mutableStateOf("") }
-    var phone by rememberSaveable { mutableStateOf("") }
-    var role by rememberSaveable { mutableStateOf("customer") }
-    var address by remember { mutableStateOf(AddressDraft()) }
+    var email by rememberSaveable { mutableStateOf(contact?.email.orEmpty()) }
+    var phone by rememberSaveable { mutableStateOf(contact?.phone.orEmpty()) }
+    var role by rememberSaveable { mutableStateOf(contact?.role ?: "customer") }
+    var address by remember { mutableStateOf(storedAddress) }
     var addressProblems by remember { mutableStateOf(UsAddressProblems()) }
     var submitting by remember { mutableStateOf(false) }
     val isCompany = identity.kind == "company"
-    val created = stringResource(R.string.weldbooks_contact_new_created)
-    val failed = stringResource(R.string.weldbooks_contact_new_create_failed)
+    val saved = stringResource(if (contact == null) R.string.weldbooks_contact_new_created else R.string.weldbooks_contact_detail_saved)
+    val failed = stringResource(if (contact == null) R.string.weldbooks_contact_new_create_failed else R.string.weldbooks_contact_detail_save_failed)
 
     fun edit(change: (ContactIdentityDraft) -> ContactIdentityDraft) {
         identity = change(identity)
         identityProblem = null
+    }
+
+    /** Null for an address that wasn't filled in, or (editing) that wasn't changed. */
+    fun changedAddress(): Address? {
+        if (address == storedAddress) return null
+        val stored = contact?.billingAddress
+        val next = if (isUs) {
+            Addresses.usAddress(address)
+        } else {
+            Addresses.genericAddress(address, stored?.country ?: books.code ?: Jurisdictions.defaultCode(), stored)
+        }
+        // Emptied: the stored one goes.
+        return next ?: Address()
     }
 
     fun save() {
@@ -397,26 +445,30 @@ fun ContactFormScreen(onBack: () -> Unit, onCreated: (String) -> Unit) {
         submitting = true
         scope.launch {
             runCatching {
-                books.repository.createContact(
-                    NewContact(
-                        identity = identity.payload(withTaxId = !isUs),
-                        email = email.trim().ifEmpty { null },
-                        phone = phone.trim().ifEmpty { null },
-                        role = role,
-                        billingAddress = if (isUs && !address.isBlank) Addresses.usAddress(address) else null,
-                    ),
+                val values = NewContact(
+                    identity = identity.payload(withTaxId = !isUs),
+                    email = email.trim().ifEmpty { null },
+                    phone = phone.trim().ifEmpty { null },
+                    role = role,
+                    billingAddress = changedAddress(),
                 )
+                if (contact == null) {
+                    books.repository.createContact(values)
+                } else {
+                    books.repository.updateContact(contact.id, values, withTaxId = !isUs)
+                    contact.id
+                }
             }.onSuccess {
-                notify(created)
-                onCreated(it)
+                notify(saved)
+                onDone(it)
             }.onFailure { notify(errors.describe(it, failed)) }
             submitting = false
         }
     }
 
-    BooksScaffold(title = stringResource(R.string.weldbooks_contact_new_title), onBack = onBack) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).tagged("contact-form")) {
-            SectionCard(title = stringResource(R.string.weldbooks_contact_new_contact)) {
+    Column(modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).tagged("contact-form")) {
+        SectionCard(title = stringResource(R.string.weldbooks_contact_new_contact)) {
+            if (contact?.kind == null) {
                 val kinds = listOf(
                     "company" to stringResource(R.string.weldbooks_contacts_kinds_company),
                     "person" to stringResource(R.string.weldbooks_contacts_kinds_person),
@@ -432,85 +484,117 @@ fun ContactFormScreen(onBack: () -> Unit, onCreated: (String) -> Unit) {
                     }
                 }
                 HintText(stringResource(R.string.weldbooks_contact_new_kind_help))
-                if (isCompany) {
-                    FormField(
-                        stringResource(R.string.weldbooks_contact_new_company_name),
-                        identity.companyName,
-                        { text -> edit { it.copy(companyName = text) } },
-                        placeholder = if (isUs) stringResource(R.string.weldbooks_examples_company_us) else stringResource(R.string.weldbooks_contact_new_company_name_placeholder),
-                        error = if (identityProblem == "companyName") stringResource(R.string.weldbooks_contact_new_company_name_error) else null,
-                        maxLength = ContactIdentityDraft.NAME_MAX,
-                        tag = "contact-company-name",
-                    )
-                    FormField(
-                        stringResource(R.string.weldbooks_contact_new_name_on_invoices),
-                        identity.nameOnInvoices,
-                        { text -> edit { it.copy(nameOnInvoices = text) } },
-                        helper = stringResource(R.string.weldbooks_contact_new_name_on_invoices_help),
-                        maxLength = ContactIdentityDraft.NAME_MAX,
-                        tag = "contact-name-on-invoices",
-                    )
-                } else {
-                    FormField(
-                        stringResource(R.string.weldbooks_contact_new_first_name),
-                        identity.firstName,
-                        { text -> edit { it.copy(firstName = text) } },
-                        placeholder = stringResource(R.string.weldbooks_contact_new_first_name_placeholder),
-                        error = if (identityProblem == "personName") stringResource(R.string.weldbooks_contact_new_person_name_error) else null,
-                        maxLength = ContactIdentityDraft.PERSON_NAME_MAX,
-                        tag = "contact-first-name",
-                    )
-                    FormField(
-                        stringResource(R.string.weldbooks_contact_new_last_name),
-                        identity.lastName,
-                        { text -> edit { it.copy(lastName = text) } },
-                        placeholder = stringResource(R.string.weldbooks_contact_new_last_name_placeholder),
-                        maxLength = ContactIdentityDraft.PERSON_NAME_MAX,
-                        tag = "contact-last-name",
-                    )
-                }
-                Dropdown(
-                    stringResource(R.string.weldbooks_contact_new_role),
-                    role,
-                    listOf("customer", "supplier", "both").map { it to contactRoleLabel(it) },
-                    { role = it },
-                    tag = "contact-role",
-                )
             }
-            SectionCard(title = stringResource(R.string.weldbooks_contact_new_details)) {
+            if (isCompany) {
                 FormField(
-                    stringResource(R.string.weldbooks_contact_new_email),
-                    email,
-                    { email = it },
-                    placeholder = stringResource(if (isCompany) R.string.weldbooks_contact_new_email_placeholder else R.string.weldbooks_contact_new_email_placeholder_person),
-                    keyboard = KeyboardType.Email,
-                    tag = "contact-email",
+                    stringResource(R.string.weldbooks_contact_new_company_name),
+                    identity.companyName,
+                    { text -> edit { it.copy(companyName = text) } },
+                    placeholder = if (isUs) stringResource(R.string.weldbooks_examples_company_us) else stringResource(R.string.weldbooks_contact_new_company_name_placeholder),
+                    error = if (identityProblem == "companyName") stringResource(R.string.weldbooks_contact_new_company_name_error) else null,
+                    maxLength = ContactIdentityDraft.NAME_MAX,
+                    tag = "contact-company-name",
                 )
                 FormField(
-                    stringResource(R.string.weldbooks_contact_new_phone),
-                    phone,
-                    { phone = it },
-                    placeholder = if (isUs) stringResource(R.string.weldbooks_examples_phone_us) else stringResource(R.string.weldbooks_contact_new_phone_placeholder),
-                    keyboard = KeyboardType.Phone,
-                    tag = "contact-phone",
+                    stringResource(R.string.weldbooks_contact_new_name_on_invoices),
+                    identity.nameOnInvoices,
+                    { text -> edit { it.copy(nameOnInvoices = text) } },
+                    helper = stringResource(R.string.weldbooks_contact_new_name_on_invoices_help),
+                    maxLength = ContactIdentityDraft.NAME_MAX,
+                    tag = "contact-name-on-invoices",
                 )
-                // A person has no VAT or registration number; the server refuses one.
-                if (!isUs && isCompany) {
-                    FormField(books.labels.taxId, identity.taxId, { text -> edit { it.copy(taxId = text) } }, placeholder = books.labels.taxIdPlaceholder, tag = "contact-tax-id")
-                }
+            } else {
+                FormField(
+                    stringResource(R.string.weldbooks_contact_new_first_name),
+                    identity.firstName,
+                    { text -> edit { it.copy(firstName = text) } },
+                    placeholder = stringResource(R.string.weldbooks_contact_new_first_name_placeholder),
+                    error = if (identityProblem == "personName") stringResource(R.string.weldbooks_contact_new_person_name_error) else null,
+                    maxLength = ContactIdentityDraft.PERSON_NAME_MAX,
+                    tag = "contact-first-name",
+                )
+                FormField(
+                    stringResource(R.string.weldbooks_contact_new_last_name),
+                    identity.lastName,
+                    { text -> edit { it.copy(lastName = text) } },
+                    placeholder = stringResource(R.string.weldbooks_contact_new_last_name_placeholder),
+                    maxLength = ContactIdentityDraft.PERSON_NAME_MAX,
+                    tag = "contact-last-name",
+                )
             }
-            if (isUs) {
-                SectionCard(title = stringResource(R.string.weldbooks_contact_new_address)) {
-                    AddressFields(address, {
-                        address = it
-                        addressProblems = UsAddressProblems()
-                    }, addressProblems)
-                }
-            }
-            Button(onClick = ::save, enabled = !submitting, modifier = Modifier.fillMaxWidth().padding(Tokens.Spacing.m).tagged("create-contact")) {
-                Text(stringResource(R.string.weldbooks_contact_new_create))
-            }
-            BottomSpace()
+            Dropdown(
+                stringResource(R.string.weldbooks_contact_new_role),
+                role,
+                // A contact without a role keeps it until one is picked.
+                (listOf("customer", "supplier", "both") + if (contact?.role == "none") listOf("none") else emptyList()).map { it to contactRoleLabel(it) },
+                { role = it },
+                tag = "contact-role",
+            )
         }
+        SectionCard(title = stringResource(R.string.weldbooks_contact_new_details)) {
+            FormField(
+                stringResource(R.string.weldbooks_contact_new_email),
+                email,
+                { email = it },
+                placeholder = stringResource(if (isCompany) R.string.weldbooks_contact_new_email_placeholder else R.string.weldbooks_contact_new_email_placeholder_person),
+                keyboard = KeyboardType.Email,
+                tag = "contact-email",
+            )
+            FormField(
+                stringResource(R.string.weldbooks_contact_new_phone),
+                phone,
+                { phone = it },
+                placeholder = if (isUs) stringResource(R.string.weldbooks_examples_phone_us) else stringResource(R.string.weldbooks_contact_new_phone_placeholder),
+                keyboard = KeyboardType.Phone,
+                tag = "contact-phone",
+            )
+            // A person has no VAT or registration number; the server refuses one.
+            if (!isUs && isCompany) {
+                FormField(books.labels.taxId, identity.taxId, { text -> edit { it.copy(taxId = text) } }, placeholder = books.labels.taxIdPlaceholder, tag = "contact-tax-id")
+            }
+        }
+        if (isUs) {
+            SectionCard(title = stringResource(R.string.weldbooks_contact_new_address)) {
+                AddressFields(address, {
+                    address = it
+                    addressProblems = UsAddressProblems()
+                }, addressProblems)
+            }
+        } else if (contact != null) {
+            SectionCard(title = stringResource(R.string.weldbooks_contact_new_address)) { PlainAddressFields(address) { address = it } }
+        }
+        Button(onClick = ::save, enabled = !submitting, modifier = Modifier.fillMaxWidth().padding(Tokens.Spacing.m).tagged(if (contact == null) "create-contact" else "save-contact")) {
+            Text(stringResource(if (contact == null) R.string.weldbooks_contact_new_create else R.string.weldbooks_contact_detail_save))
+        }
+        BottomSpace()
+    }
+}
+
+/** An address outside the US, as the company's own form asks it. */
+@Composable
+private fun PlainAddressFields(address: AddressDraft, onChange: (AddressDraft) -> Unit) {
+    FormField(
+        stringResource(R.string.weldbooks_address_line1),
+        address.line1,
+        { onChange(address.copy(line1 = it)) },
+        placeholder = stringResource(R.string.weldbooks_address_line1_placeholder),
+        tag = "contact-line1",
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
+        FormField(
+            stringResource(R.string.weldbooks_company_postal_code),
+            address.postalCode,
+            { onChange(address.copy(postalCode = it)) },
+            placeholder = stringResource(R.string.weldbooks_company_postal_code_placeholder),
+            modifier = Modifier.weight(1f),
+            tag = "contact-postal-code",
+        )
+        FormField(
+            stringResource(R.string.weldbooks_address_city),
+            address.city,
+            { onChange(address.copy(city = it)) },
+            modifier = Modifier.weight(1.4f),
+            tag = "contact-city",
+        )
     }
 }

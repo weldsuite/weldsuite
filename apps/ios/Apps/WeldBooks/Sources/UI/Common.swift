@@ -1129,6 +1129,8 @@ final class PagedList<T> {
     @ObservationIgnored private var page = 1
     /// Counts the first pages asked for: a next page of an earlier list isn't added to this one.
     @ObservationIgnored private var run = 0
+    /// What `items` were asked with, `(search, status)`.
+    @ObservationIgnored private var shown: (String?, String?)?
 
     init(fetch: ((Int, String?, String?) async throws -> Page<T>)? = nil) {
         self.fetch = fetch
@@ -1148,10 +1150,18 @@ final class PagedList<T> {
             items = result.items
             hasMore = result.hasMore
             page = 1
+            shown = (search, status)
             error = nil
         } catch {
             guard run == self.run else { return }
+            // The look for a match this one took over from is off, and pages of
+            // another filter don't go under the items that stay.
+            loadingMore = false
+            if let shown, shown != (search, status) { hasMore = false }
             if !Task.isCancelled { self.error = error }
+            loading = false
+            refreshing = false
+            return
         }
         loading = false
         refreshing = false

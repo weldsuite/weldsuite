@@ -107,6 +107,8 @@ final class ReceiptCamera {
 
     func stop() {
         wanted = false
+        // The shutter waits until the camera runs again.
+        if phase == .running { phase = .starting }
         outline = nil
         lightOn = false
         feed.stop()

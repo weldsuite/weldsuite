@@ -825,6 +825,54 @@ final class BooksLogicTests: XCTestCase {
         XCTAssertFalse(list.loadingMore)
     }
 
+    /// A first page that fails while the list still looks on: the look stops, and the
+    /// next filter's pages don't go under the items of the one before.
+    @MainActor
+    func testAFailedFilterEndsTheLookThroughPages() async {
+        var hold: CheckedContinuation<Void, Never>?
+        let list = PagedList<Int>(fetch: { page, _, status in
+            if status == "sent" { throw URLError(.notConnectedToInternet) }
+            if page == 2 { await withCheckedContinuation { hold = $0 } }
+            return Page(items: [page], totalCount: 9, hasMore: true)
+        })
+        let look = Task { await list.load(search: nil, status: nil, wanted: { $0 == 9 }) }
+        while hold == nil { await Task.yield() }
+        XCTAssertTrue(list.loadingMore)
+        await list.load(search: nil, status: "sent", wanted: { $0 == 9 })
+        XCTAssertFalse(list.loadingMore)
+        XCTAssertFalse(list.hasMore)
+        XCTAssertNotNil(list.error)
+        XCTAssertEqual(list.items, [1])
+        hold?.resume()
+        await look.value
+        XCTAssertEqual(list.items, [1])
+        XCTAssertFalse(list.loadingMore)
+        // The filter that worked goes on where it was.
+        await list.load(search: nil, status: nil)
+        XCTAssertTrue(list.hasMore)
+        XCTAssertNil(list.error)
+    }
+
+    @MainActor
+    func testABlankNameOfAPersonIsClearedAndACompanySendsNone() {
+        func update(_ identity: ContactIdentityDraft) -> Components.Schemas.ContactUpdateInput {
+            BooksStore.contactUpdate(
+                NewContact(identity: identity.payload(withTaxId: true), email: nil, phone: nil, role: "customer", billingAddress: nil), withTaxId: true
+            )
+        }
+        let person = update(ContactIdentityDraft(kind: "person", firstName: "Jan"))
+        XCTAssertEqual(person.fullName, "Jan")
+        XCTAssertEqual(person.firstName, "Jan")
+        XCTAssertEqual(person.lastName, "")
+        XCTAssertNil(person.vatNumber)
+        let company = update(ContactIdentityDraft(companyName: "Acme"))
+        XCTAssertNil(company.firstName)
+        XCTAssertNil(company.lastName)
+        XCTAssertEqual(company.vatNumber, "")
+        XCTAssertEqual(company.email, "")
+        XCTAssertNil(company.billingAddress)
+    }
+
     func testMinusAndSign() {
         let nl = Locale(identifier: "nl_NL"), us = Locale(identifier: "en_US")
         XCTAssertEqual(formatMoney(d("-12.5"), currency: "USD", locale: us), "−$12.50")

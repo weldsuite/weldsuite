@@ -934,21 +934,27 @@ final class BooksStore {
         }
     }
 
-    /// Changes a contact: a blank e-mail address, phone or tax number is cleared.
+    /// What changes a contact. The server keeps what isn't sent, so a blank name of
+    /// a person, e-mail address, phone or tax number goes out empty: that clears it.
     /// The address is left as it is when `billingAddress` is nil.
-    func updateContact(id: String, _ values: NewContact, withTaxId: Bool) async throws {
+    static func contactUpdate(_ values: NewContact, withTaxId: Bool) -> Components.Schemas.ContactUpdateInput {
         let identity = values.identity
-        let input = Components.Schemas.ContactUpdateInput(
+        let isPerson = identity.kind == "person"
+        return Components.Schemas.ContactUpdateInput(
             fullName: identity.fullName,
             companyName: identity.companyName,
-            firstName: identity.firstName,
-            lastName: identity.lastName,
+            firstName: isPerson ? identity.firstName ?? "" : nil,
+            lastName: isPerson ? identity.lastName ?? "" : nil,
             email: values.email ?? "",
             phone: values.phone ?? "",
             vatNumber: withTaxId && identity.kind == "company" ? identity.vatNumber ?? "" : nil,
             role: Components.Schemas.ContactUpdateInput.RolePayload(rawValue: values.role),
             billingAddress: values.billingAddress.map(Self.postal)
         )
+    }
+
+    func updateContact(id: String, _ values: NewContact, withTaxId: Bool) async throws {
+        let input = Self.contactUpdate(values, withTaxId: withTaxId)
         try await call {
             switch try await client().updateAccountingContact(path: .init(id: id), body: .json(input)) {
             case .ok: contactNames[id] = nil
