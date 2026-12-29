@@ -1450,6 +1450,7 @@
   "GitHub project-sync workflow binding not configured": "El vincle del flux de treball de sincronització de projectes de GitHub no està configurat",
   "Give a reason of at least 3 characters": "Indica un motiu d'almenys 3 caràcters",
   "Give either a report or a spec": "Indica un informe o una especificació",
+  "Give the rule a name": "Dona un nom a la regla",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Primer assigna una adreça a la botiga (Configuració → Aplicacions → WeldCommerce → Botiga en línia)",
   "Give this repository a team first: imported issues belong to it": "Primer assigna un equip a aquest repositori: hi pertanyen els temes importats",
   "Goal": "Objectiu",

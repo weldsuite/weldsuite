@@ -40,7 +40,8 @@
 //!   Trash and Spam. Nothing without `S3_BUCKET_MAIL`.
 //! - `crm-signals-sweep` (daily, 03:55 UTC): signals in the `WeldCRM` Inbox
 //!   that nobody handled in time expire, and handled ones go after 90 days,
-//!   for the workspaces the `crm_signals` due index lists.
+//!   for the workspaces the `crm_signals` due index lists. First it runs the
+//!   rules workspaces wrote for the Inbox (`crm_inbox_rules`, ADR CRM-012).
 //! - `mail-follow-ups` (every minute): `WeldMail`'s "remind me if nobody
 //!   replies" reminders that came due, for the workspaces the
 //!   `mail_follow_up` due index lists (`weldsuite_mail::cron::follow_ups`).
@@ -2027,7 +2028,8 @@ async fn mail_trash_purge(config: Config) -> Result<(), Box<dyn std::error::Erro
     Ok(())
 }
 
-/// `crm-signals-sweep`: the due workspaces' expired and long handled signals.
+/// `crm-signals-sweep`: the rules workspaces wrote for the Inbox, then the
+/// due workspaces' expired and long handled signals.
 async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
@@ -2036,6 +2038,9 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
         config.keyring.clone(),
         config.workspaces.clone(),
     ));
+    // The rule check waits for each event it publishes.
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra = crate::infra::connect(&config.infra, &master, &config.keyring, tracker).await?;
     let tenants: weldsuite_crm::SweepTenants = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
@@ -2047,6 +2052,7 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
         })
     });
     let now = time::OffsetDateTime::now_utc();
+    let rules = weldsuite_crm::run_rule_check(&master, &tenants, &infra.events, now).await;
     let tick = weldsuite_crm::run_signal_sweep(&master, &tenants, now).await;
     println!(
         "{}",
@@ -2058,6 +2064,13 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
                 "failed": tick.sweep.failed,
                 "expired": tick.expired,
                 "deleted": tick.deleted,
+                "rules": {
+                    "due": rules.sweep.due,
+                    "processed": rules.sweep.processed,
+                    "failed": rules.sweep.failed,
+                    "raised": rules.raised,
+                    "closed": rules.closed,
+                },
             },
         })
     );

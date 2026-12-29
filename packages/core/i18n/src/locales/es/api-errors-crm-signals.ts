@@ -12,4 +12,13 @@ export const apiErrors: Record<string, string> = {
   "Signal": "Señal",
   "There is already a newer signal about this": "Ya hay una señal más reciente sobre esto",
   "This signal is no longer open": "Esta señal ya no está abierta",
+  "Choose a date field of companies, people or deals": "Elige un campo de fecha de empresas, personas u oportunidades",
+  "Failed to delete the Inbox rule": "No se ha podido eliminar la regla de la bandeja de entrada",
+  "Failed to list the Inbox rules": "No se han podido listar las reglas de la bandeja de entrada",
+  "Failed to save the Inbox rule": "No se ha podido guardar la regla de la bandeja de entrada",
+  "Failed to try out the Inbox rule": "No se ha podido probar la regla de la bandeja de entrada",
+  "Give the rule a name": "Ponle un nombre a la regla",
+  "Inbox rule": "Regla de la bandeja de entrada",
+  "The Inbox can have at most 20 rules": "La bandeja de entrada puede tener 20 reglas como máximo",
+  "What a rule looks for can't be changed. Add a new rule instead": "Lo que busca una regla no se puede cambiar. Añade otra regla",
 };

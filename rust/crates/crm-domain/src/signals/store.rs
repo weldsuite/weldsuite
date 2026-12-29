@@ -14,6 +14,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::crm_signals::{self, Column as C, Model};
 
+use super::rules::Rule;
 use super::{Action, KEEP_HANDLED, Kind, QUIET};
 use crate::DomainResult;
 
@@ -127,10 +128,57 @@ pub async fn raise(
     facts: Value,
     now: OffsetDateTime,
 ) -> DomainResult<Option<Change>> {
+    let seen = Seen {
+        kind,
+        source_type: kind.source_type(),
+        source_id,
+        key: dedupe_key(kind, source_id, about),
+    };
+    write(db, seen, about, facts, now).await
+}
+
+/// [`raise`] for a rule's match: one open signal per rule and record.
+pub(super) async fn raise_for_rule(
+    db: &PgPool,
+    rule: &Rule,
+    source_id: &str,
+    about: &About,
+    facts: Value,
+    now: OffsetDateTime,
+) -> DomainResult<Option<Change>> {
+    let seen = Seen {
+        kind: Kind::Rule,
+        source_type: rule.record.as_str(),
+        source_id,
+        key: format!("{}:{}:{source_id}", Kind::Rule.as_str(), rule.id),
+    };
+    write(db, seen, about, facts, now).await
+}
+
+/// What was seen, in which record.
+struct Seen<'a> {
+    kind: Kind,
+    source_type: &'static str,
+    source_id: &'a str,
+    key: String,
+}
+
+async fn write(
+    db: &PgPool,
+    seen: Seen<'_>,
+    about: &About,
+    facts: Value,
+    now: OffsetDateTime,
+) -> DomainResult<Option<Change>> {
     if about.is_nobody() {
         return Ok(None);
     }
-    let key = dedupe_key(kind, source_id, about);
+    let Seen {
+        kind,
+        source_type,
+        source_id,
+        key,
+    } = seen;
     let before = open_row(db, &key).await?;
     if let Some(row) = &before {
         let same = row.facts == facts
@@ -147,7 +195,7 @@ pub async fn raise(
         kind: Set(kind.as_str().to_owned()),
         company_id: Set(about.company_id.clone()),
         person_id: Set(about.person_id.clone()),
-        source_type: Set(kind.source_type().to_owned()),
+        source_type: Set(source_type.to_owned()),
         source_id: Set(source_id.to_owned()),
         dedupe_key: Set(key),
         facts: Set(facts),

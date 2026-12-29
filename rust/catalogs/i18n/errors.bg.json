@@ -1454,6 +1454,7 @@
   "GitHub project-sync workflow binding not configured": "Връзката към работния процес за синхронизиране на проекти с GitHub не е конфигурирана",
   "Give a reason of at least 3 characters": "Посочете причина от поне 3 знака",
   "Give either a report or a spec": "Посочете или отчет, или спецификация",
+  "Give the rule a name": "Дайте име на правилото",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Първо задайте адрес на магазина (Настройки → Приложения → WeldCommerce → Онлайн магазин)",
   "Give this repository a team first: imported issues belong to it": "Първо задайте екип на това хранилище: импортираните проблеми принадлежат към него",
   "Goal": "Цел",

@@ -3,6 +3,7 @@ import { useRouter, useSearchParams } from '@/lib/router';
 import CustomerStatusesPage from '@/app/settings/weldcrm/customer-statuses/page';
 import { TaskSchedulingSwitch } from '@/app/settings/apps/task-scheduling-switch';
 import { AutoAddSettings } from '@/app/settings/apps/weldcrm/auto-add-settings';
+import { InboxRules } from '@/app/settings/apps/weldcrm/inbox-rules';
 import { SignalSettings } from '@/app/settings/apps/weldcrm/signal-settings';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { useI18n } from '@/lib/i18n/provider';
@@ -58,7 +59,12 @@ export default function WeldCrmSettingsPage() {
       <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} overflow="dropdown" />
       <div className="mt-6">
         {activeTab === 'statuses' && <CustomerStatusesPage />}
-        {activeTab === 'inbox' && <SignalSettings />}
+        {activeTab === 'inbox' && (
+          <div className="space-y-10">
+            <SignalSettings />
+            <InboxRules />
+          </div>
+        )}
         {activeTab === 'auto-add' && <AutoAddSettings />}
         {activeTab === 'tasks' && <TaskSchedulingSwitch preference="autoScheduleCrmTasks" />}
       </div>

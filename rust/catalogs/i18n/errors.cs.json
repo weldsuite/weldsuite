@@ -1452,6 +1452,7 @@
   "GitHub project-sync workflow binding not configured": "Pracovní postup synchronizace projektu GitHub není nakonfigurován",
   "Give a reason of at least 3 characters": "Zadejte důvod o délce alespoň 3 znaky",
   "Give either a report or a spec": "Zadejte buď report, nebo specifikaci",
+  "Give the rule a name": "Dejte pravidlu název",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Nejdříve zadejte adresu obchodu (Nastavení → Aplikace → WeldCommerce → Online obchod)",
   "Give this repository a team first: imported issues belong to it": "Nejdříve přiřaďte tomuto repozitáři tým: importované problémy k němu patří",
   "Goal": "Cíl",

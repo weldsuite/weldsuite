@@ -45,10 +45,11 @@ fn viewer(caller: &Caller) -> Viewer {
         replies: Access::when(caller.can(keys::REACH_INBOX_READ)),
         conversations: Access::when(caller.can(keys::CONVERSATIONS_READ)),
         usage: Access::when(caller.can(keys::PANEL_PEOPLE_READ)),
+        deals: access(keys::OPPORTUNITIES_READ, keys::OPPORTUNITIES_SCOPE_ALL),
     }
 }
 
-/// `?view=open|snoozed|done&kind=…&owner=me&limit=…&cursor=…`.
+/// `?view=open|snoozed|done&kind=…&rule=…&owner=me&limit=…&cursor=…`.
 struct ListQuery {
     filter: Filter,
     limit: u64,
@@ -58,6 +59,7 @@ struct ListQuery {
 fn list_query(raw: Option<&str>) -> Answer<ListQuery> {
     let query = &query_values(raw);
     let mut issues = Issues::default();
+    let kinds = [Kind::NAMES, &[Kind::Rule.as_str()]].concat();
     let parsed = {
         let mut one_of = |key: &str, options: &[&str]| {
             issues
@@ -65,7 +67,7 @@ fn list_query(raw: Option<&str>) -> Answer<ListQuery> {
                 .into_option()
         };
         let view = one_of("view", View::NAMES);
-        let kind = one_of("kind", Kind::NAMES);
+        let kind = one_of("kind", &kinds);
         let owner = one_of("owner", &["me"]);
         let limit = query
             .get("limit")
@@ -80,6 +82,11 @@ fn list_query(raw: Option<&str>) -> Answer<ListQuery> {
             filter: Filter {
                 view: view.and_then(|v| View::parse(&v)).unwrap_or_default(),
                 kind: kind.and_then(|k| Kind::parse(&k)),
+                rule: query
+                    .get("rule")
+                    .and_then(Value::as_str)
+                    .filter(|rule| !rule.is_empty())
+                    .map(str::to_owned),
                 mine: owner.is_some(),
             },
             limit,

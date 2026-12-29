@@ -32,3 +32,16 @@ export function makeSignal(changes: Partial<CrmSignal> = {}): CrmSignal {
     ...changes,
   };
 }
+
+/** A deal of Jo Smit that stands still, found by the workspace's own rule. */
+export function makeRuleSignal(changes: Partial<CrmSignal> = {}): CrmSignal {
+  return makeSignal({
+    kind: 'rule',
+    facts: { ruleId: 'crul_1', trigger: 'deal_stuck', days: 14 },
+    rule: { id: 'crul_1', name: 'Quiet deals', subject: null, body: null },
+    suggestedAction: 'task',
+    // i18n-ignore: what a deal is called
+    source: { type: 'opportunity', id: 'opp_1', details: { title: 'New website', balanceDue: '8000', currency: 'EUR', stage: 'Proposal' } },
+    ...changes,
+  });
+}

@@ -12,4 +12,13 @@ export const apiErrors: Record<string, string> = {
   "Signal": "Signaal",
   "There is already a newer signal about this": "Hierover is al een nieuwer signaal",
   "This signal is no longer open": "Dit signaal staat niet meer open",
+  "Choose a date field of companies, people or deals": "Kies een datumveld van bedrijven, personen of deals",
+  "Failed to delete the Inbox rule": "Regel van de Inbox verwijderen mislukt",
+  "Failed to list the Inbox rules": "Regels van de Inbox ophalen mislukt",
+  "Failed to save the Inbox rule": "Regel van de Inbox opslaan mislukt",
+  "Failed to try out the Inbox rule": "Regel van de Inbox uitproberen mislukt",
+  "Give the rule a name": "Geef de regel een naam",
+  "Inbox rule": "Regel van de Inbox",
+  "The Inbox can have at most 20 rules": "De Inbox kan maximaal 20 regels hebben",
+  "What a rule looks for can't be changed. Add a new rule instead": "Waar een regel op let, kun je niet wijzigen. Voeg een nieuwe regel toe",
 };

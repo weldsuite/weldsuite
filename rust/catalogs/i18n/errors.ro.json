@@ -1449,6 +1449,7 @@
   "GitHub project-sync workflow binding not configured": "Legătura fluxului de lucru pentru sincronizarea proiectelor GitHub nu este configurată",
   "Give a reason of at least 3 characters": "Indicați un motiv de cel puțin 3 caractere",
   "Give either a report or a spec": "Indicați fie un raport, fie o specificație",
+  "Give the rule a name": "Dați un nume regulii",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Atribuiți mai întâi o adresă magazinului (Setări → Aplicații → WeldCommerce → Magazin online)",
   "Give this repository a team first: imported issues belong to it": "Atribuiți mai întâi o echipă acestui depozit de cod: problemele importate îi aparțin",
   "Goal": "Obiectiv",

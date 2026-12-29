@@ -5,7 +5,7 @@ description: See which customers need attention today, such as an overdue invoic
 
 **Inbox** in the WeldCRM sidebar lists what happened around your customers, each with a next step. You decide what to do: WeldCRM never emails or calls a customer by itself. {% .lead %}
 
-{% figure src="/images/help/weldcrm-inbox.png" alt="The WeldCRM Inbox with an overdue invoice, an interested reply, an unhappy support rating, a stalled signature request and a company using the product less, each with a button for the next step" caption="Each row says what happened and suggests a next step." /%}
+{% figure src="/images/help/weldcrm-inbox.png" alt="The WeldCRM Inbox with an overdue invoice, an interested reply, a deal that stands still, an unhappy support rating, a stalled signature request and a company using the product less, each with a button for the next step" caption="Each row says what happened and suggests a next step." /%}
 
 ---
 
@@ -20,6 +20,8 @@ description: See which customers need attention today, such as an overdue invoic
 | **Support is late** | A WeldDesk conversation has missed its response target | Open the conversation |
 | **More usage** | A customer used your own product much more in the last seven days than usual | Send an email |
 | **Less usage** | A company used your own product much less in the last seven days than usual | Create a task |
+
+Your [own rules](#make-your-own-rules) add more.
 
 A signal is about a person or company in WeldCRM. If the customer is not in WeldCRM, nothing shows up.
 
@@ -70,6 +72,43 @@ Turn on **Only my customers** to see just the people and companies you own.
 ## Choose what the Inbox shows
 
 Go to **Settings → Apps → WeldCRM → Inbox** and turn a kind of signal off to hide it for everyone. You need permission to manage settings.
+
+---
+
+## Make your own rules
+
+Add a rule for what you want to follow up yourself. Click **Make your own rules** at the top of the Inbox, or go to **Settings → Apps → WeldCRM → Inbox**. You need permission to manage settings.
+
+{% figure src="/images/help/weldcrm-inbox-rules.png" alt="The Inbox settings with three own rules, each with a switch and buttons to edit and delete it, a suggested rule and the Add rule button" caption="Your own rules are below the built-in signals." /%}
+
+1. Pick a suggestion, or click **Add rule**.
+2. Under **What to look for**, choose what the rule watches, and after how many days.
+3. Narrow it down if you want, for example to one company status, one pipeline, or deals and quotes above an amount. The form shows how many the rule finds right now.
+4. Choose the next step the Inbox suggests: an email, a task or a call. You can write your own email or task title.
+5. Give the rule a name and click **Save rule**.
+
+{% figure src="/images/help/weldcrm-inbox-rule.png" alt="The Add rule form, set to quotes without an answer after 7 days that are worth at least 1000, with an email as the next step" caption="The form shows how many quotes the rule finds before you save it." /%}
+
+| What to look for | Finds |
+| --- | --- |
+| **Nobody was in touch** | Companies or people without an email, call, meeting or support conversation for a number of days |
+| **A deal stands still** | Open deals that stay on the same stage |
+| **A deal should close soon** | Open deals with an expected close date coming up |
+| **A deal is past its close date** | Open deals that should have closed already |
+| **A deal was won** | Won deals, a number of days later, to ask how it is going |
+| **A quote has no answer** | Quotes you sent that were not accepted or declined |
+| **A quote expires soon** | Quotes without an answer that are almost no longer valid |
+| **A date is coming up** | Companies, people or deals with a date in a [custom field](/settings/custom-fields), such as the end of a contract |
+
+WeldCRM checks your rules right after you save them, and then once a day. What a rule finds leaves the Inbox by itself when it no longer applies, for example when someone calls the customer or the deal moves on. The filter at the top of the Inbox lists your rules by name.
+
+Good to know:
+
+- You can have up to 20 rules. Each shows at most 50 signals at a time; the next ones follow when you handle those.
+- A signal you handled or dismissed stays quiet for 30 days.
+- One of these signals that nobody handles comes back after 30 days while the rule still applies.
+- You can't change what a rule looks for once it is saved. Add a new rule instead.
+- Turning a rule off or deleting it removes what it found from the Inbox. Handled signals stay under **Done**.
 
 ---
 

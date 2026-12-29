@@ -1445,6 +1445,7 @@
   "GitHub project-sync workflow binding not configured": "Workflow-Bindung für die GitHub-Projektsynchronisierung nicht konfiguriert",
   "Give a reason of at least 3 characters": "Geben Sie einen Grund mit mindestens 3 Zeichen an",
   "Give either a report or a spec": "Geben Sie entweder einen Bericht oder eine Spezifikation an",
+  "Give the rule a name": "Geben Sie der Regel einen Namen",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Hinterlegen Sie zuerst eine Adresse für den Shop (Einstellungen → Apps → WeldCommerce → Online-Shop)",
   "Give this repository a team first: imported issues belong to it": "Weisen Sie diesem Repository zuerst ein Team zu: Importierte Issues gehören dazu",
   "Goal": "Ziel",

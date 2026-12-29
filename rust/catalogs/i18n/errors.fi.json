@@ -1454,6 +1454,7 @@
   "GitHub project-sync workflow binding not configured": "GitHub-projektisynkronoinnin työnkulun sidosta ei ole määritetty",
   "Give a reason of at least 3 characters": "Anna syy, jossa on vähintään 3 merkkiä",
   "Give either a report or a spec": "Anna joko raportti tai määrittely",
+  "Give the rule a name": "Anna säännölle nimi",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Anna kaupalle ensin osoite (Asetukset → Sovellukset → WeldCommerce → Verkkokauppa)",
   "Give this repository a team first: imported issues belong to it": "Anna tälle repositoriolle ensin tiimi: tuodut ongelmat kuuluvat sille",
   "Goal": "Tavoite",

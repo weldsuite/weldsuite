@@ -1453,6 +1453,7 @@
   "GitHub project-sync workflow binding not configured": "A GitHub projektszinkronizálási munkafolyamat-kötése nincs beállítva",
   "Give a reason of at least 3 characters": "Adjon meg legalább 3 karakteres indoklást",
   "Give either a report or a spec": "Jelentést vagy specifikációt adjon meg, a kettő közül az egyiket",
+  "Give the rule a name": "Adjon nevet a szabálynak",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Először adjon címet az áruháznak (Beállítások → Alkalmazások → WeldCommerce → Webáruház)",
   "Give this repository a team first: imported issues belong to it": "Először rendeljen csapatot ehhez a tárolóhoz: az importált hibajegyek hozzá tartoznak",
   "Goal": "Cél",
