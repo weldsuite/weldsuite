@@ -61,6 +61,8 @@ pub mod permissions;
 mod picker;
 pub mod present;
 #[cfg(test)]
+mod project_access_tests;
+#[cfg(test)]
 mod record_chat_tests;
 mod rpc;
 pub mod selection;

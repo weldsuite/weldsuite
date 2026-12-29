@@ -31,6 +31,8 @@ use weldsuite_permissions::Grants;
 use crate::owner::OwnerRule;
 use crate::{ExternalApiState, MailBindings};
 
+mod projects;
+
 const CLEANUP: &str = "
     delete from task_comments where author_id like 'u\\_pa\\_%';
     delete from time_entries where user_id like 'u\\_pa\\_%';
@@ -379,7 +381,8 @@ fn app(db: &PgPool) -> Router {
         agent_bridge: None,
     };
     let db = db.clone();
-    crate::calendar::routes(crate::flow::routes(Router::new()))
+    let routes = crate::calendar::routes(crate::flow::routes(Router::new()));
+    crate::project_sheets::routes(routes)
         .with_state(state)
         .layer(axum::middleware::from_fn(
             move |mut request: Request, next: Next| {
@@ -404,13 +407,20 @@ fn app(db: &PgPool) -> Router {
                     }))
                     .expect("a session");
                     if !user.is_empty() {
-                        let mut permissions: Vec<String> = ["events", "calendars", "time", "tasks"]
-                            .iter()
-                            .flat_map(|object| {
-                                ["read", "create", "update", "delete"]
-                                    .map(|action| format!("{object}:{action}"))
-                            })
-                            .collect();
+                        let mut permissions: Vec<String> = [
+                            "events",
+                            "calendars",
+                            "time",
+                            "tasks",
+                            "projects",
+                            "milestones",
+                        ]
+                        .iter()
+                        .flat_map(|object| {
+                            ["read", "create", "update", "delete"]
+                                .map(|action| format!("{object}:{action}"))
+                        })
+                        .collect();
                         if every {
                             permissions.push("projects:scope:all".to_owned());
                         }

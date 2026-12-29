@@ -9,7 +9,7 @@ use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
-use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ActiveValue::Set, ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{
     PROJECT_CREATED, PROJECT_DELETED, PROJECT_DOCUMENT_CREATED, PROJECT_DOCUMENT_DELETED,
@@ -37,8 +37,8 @@ use weldsuite_flow_domain::stats::{
     milestone_refs, milestone_stats, project_stats, with_milestone_stats, with_project_stats,
 };
 use weldsuite_flow_domain::task_dependencies::{
-    DependencyFailure, LinkAccess, LinkInput, ParentChange, check_new_task_links,
-    link_created_task, plan_dependency_update, validate_task_relations, write_dependency_rows,
+    DependencyFailure, LinkInput, ParentChange, check_new_task_links, link_created_task,
+    plan_dependency_update, validate_task_relations, write_dependency_rows,
 };
 use weldsuite_flow_domain::task_relations::{
     TaskReferences, changed_task_references, find_invalid_task_reference,
@@ -74,7 +74,7 @@ use crate::schemas_gen::{
     UPDATE_PROJECT_LABEL, UPDATE_PROJECT_MEMBER, UPDATE_PROJECT_MESSAGE, UPDATE_SPRINT,
     UPDATE_TASK, UPDATE_TASK_COMMENT, UPDATE_TASK_TAG, UPDATE_WHITEBOARD,
 };
-use crate::session::{bad_request, internal, internal_with, not_found};
+use crate::session::{bad_request, forbidden, internal, internal_with, not_found};
 use crate::simple::{self, Dates, F, Simple, Stats};
 use crate::tables_gen::{
     MILESTONES, PROJECT_DOCUMENTS, PROJECT_FILES, PROJECT_GOALS, PROJECT_LABELS, PROJECT_MEMBERS,
@@ -800,10 +800,13 @@ async fn list_tasks(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
         "dueFrom": date_filter(&q, "dueDateFrom")?,
         "dueTo": date_filter(&q, "dueDateTo")?,
     });
+    let open = person_access::listed(&caller, "tasks").await?;
     let mut page = list_rows(
         &caller.db,
         &TASKS.entity,
-        tasks_list(&filters).add(hr_tasks_open_to(caller.session.actor())),
+        tasks_list(&filters)
+            .add(hr_tasks_open_to(caller.session.actor()))
+            .add_option(open),
         &list_query(&q),
     )
     .await?;
@@ -876,6 +879,7 @@ pub(crate) async fn guard_comment(caller: &Caller, id: &str) -> Result<(), Fail>
 
 async fn get_task(caller: Caller, Path(id): Path<String>) -> Answer {
     guard_hr_task(&caller, &id).await?;
+    person_access::guard(&caller, "tasks", "Task", &id, Act::Read).await?;
     let row = live_or_404(&caller.db, &TASKS, "Task", &id).await?;
     ok(with_epic(&caller.db, row).await?)
 }
@@ -994,7 +998,8 @@ fn task_event(row: &Value) -> Value {
 fn dependency_failure(failure: &DependencyFailure, id: &str) -> Fail {
     match failure {
         DependencyFailure::NotFound(_) => not_found("Task", id).into(),
-        other => bad_request(other.message()).into(),
+        DependencyFailure::Forbidden(message) => forbidden(message.clone()).into(),
+        DependencyFailure::Invalid(message) => bad_request(message.clone()).into(),
     }
 }
 
@@ -1006,6 +1011,7 @@ async fn create_task_route(
 ) -> Answer {
     let parsed = zod::json(&CREATE_TASK, &headers, &body)?;
     let mut data = parsed.body.clone();
+    person_access::write(&caller, "tasks", &mut data, None).await?;
     let links = link_input(&data);
     let has_links = data.contains_key("dependsOn") || data.contains_key("blocks");
     data.remove("dependsOn");
@@ -1045,8 +1051,11 @@ async fn create_task_route(
     if let Err(message) = create_epic(&caller.db, &data, project_id.as_deref()).await? {
         return Err(bad_request(message).into());
     }
-    if has_links && let Some(failure) = check_new_task_links(&caller.db, &links).await? {
-        return Err(bad_request(failure.message()).into());
+    if has_links
+        && let Some(failure) =
+            check_new_task_links(&caller.db, &links, &person_access::links(&caller).await?).await?
+    {
+        return Err(dependency_failure(&failure, ""));
     }
     check_task_dates(&data)?;
     let made = match create_task(
@@ -1204,6 +1213,7 @@ async fn update_task(
 ) -> Answer {
     let parsed = zod::json(&UPDATE_TASK, &headers, &body)?;
     guard_hr_task(&caller, &id).await?;
+    person_access::guard(&caller, "tasks", "Task", &id, Act::Update).await?;
     let body = &parsed.body;
     let existing: Option<TaskState> = tasks::Entity::find_by_id(id.clone())
         .filter(tasks::Column::DeletedAt.is_null())
@@ -1269,9 +1279,8 @@ async fn update_task(
     };
     let epic = epic_write(&sent_epic, &epic_change);
     let plan = if body.contains_key("dependsOn") || body.contains_key("blocks") {
-        match plan_dependency_update(&caller.db, &id, &link_input(body), &LinkAccess::Unchecked)
-            .await?
-        {
+        let access = person_access::links(&caller).await?;
+        match plan_dependency_update(&caller.db, &id, &link_input(body), &access).await? {
             Ok(plan) => Some(plan),
             Err(failure) => return Err(dependency_failure(&failure, &id)),
         }
@@ -1359,6 +1368,7 @@ async fn update_task(
 
 async fn delete_task(State(state): S, caller: Caller, Path(id): Path<String>) -> Answer {
     guard_hr_task(&caller, &id).await?;
+    person_access::guard(&caller, "tasks", "Task", &id, Act::Delete).await?;
     let removed = soft_delete_task_tree(&caller.db, &id)
         .await?
         .ok_or_else(|| not_found("Task", &id))?;
@@ -1488,7 +1498,7 @@ async fn create_time_entry(
     body: Bytes,
 ) -> Answer {
     let mut parsed = zod::json(&CREATE_TIME_ENTRY, &headers, &body)?;
-    person_access::write(&caller, "time_entries", &mut parsed.body, true).await?;
+    person_access::write(&caller, "time_entries", &mut parsed.body, None).await?;
     let body = &parsed.body;
     let user = caller
         .session
@@ -1580,7 +1590,7 @@ async fn update_time_entry(
 ) -> Answer {
     let mut parsed = zod::json(&UPDATE_TIME_ENTRY, &headers, &body)?;
     person_access::guard(&caller, "time_entries", "TimeEntry", &id, Act::Update).await?;
-    person_access::write(&caller, "time_entries", &mut parsed.body, false).await?;
+    person_access::write(&caller, "time_entries", &mut parsed.body, Some(&id)).await?;
     let body = &parsed.body;
     let existing = live_or_404(&caller.db, &TIME_ENTRIES, "TimeEntry", &id).await?;
     let mut update = Map::new();
@@ -1652,17 +1662,56 @@ async fn delete_time_entry(State(state): S, caller: Caller, Path(id): Path<Strin
     no_content()
 }
 
+/// The person who creates a project joins it as an owner, as in the app; the
+/// project stands even when that fails (they manage it).
+pub(crate) async fn add_creator(state: &ExternalApiState, caller: &Caller, project: &str) {
+    let Some(user) = caller
+        .session
+        .user_id
+        .as_deref()
+        .filter(|id| !id.is_empty())
+    else {
+        return;
+    };
+    let id = generate_id("pmem");
+    let at = weldsuite_db::utc_now();
+    let added = project_members::Entity::insert(project_members::ActiveModel {
+        id: Set(id.clone()),
+        project_id: Set(project.to_owned()),
+        user_id: Set(user.to_owned()),
+        role: Set("owner".to_owned()),
+        is_active: Set(true),
+        joined_at: Set(at),
+        created_at: Set(at),
+        updated_at: Set(at),
+        ..Default::default()
+    })
+    .exec_without_returning(&orm(&caller.db))
+    .await;
+    match added {
+        Ok(_) => caller.publish(
+            &state.events,
+            PROJECT_MEMBER_ADDED,
+            &id,
+            json!({ "id": id, "projectId": project, "userId": user, "role": "owner" }),
+        ),
+        Err(error) => {
+            tracing::error!(%error, "external-api: the project's creator did not join it");
+        }
+    }
+}
+
 /// The rows of a decorated list (`list_rows` then [`decorate`]).
 pub(crate) async fn decorated_page(
     caller: &Caller,
     spec: &Simple,
     parsed: &zod::Parsed,
-    filters: Value,
+    condition: Condition,
 ) -> Answer {
     let mut page = list_rows(
         &caller.db,
         &spec.table.entity,
-        (spec.filter)(&filters),
+        condition,
         &list_query(parsed),
     )
     .await?;
