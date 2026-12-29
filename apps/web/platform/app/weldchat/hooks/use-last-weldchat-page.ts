@@ -30,7 +30,8 @@ export function useRememberWeldChatPage(enabled: boolean) {
   useEffect(() => {
     if (!enabled || inPreview) return;
     const page = parseLastWeldChatPage(pathname);
-    if (!page || page.path === handled.current) return;
+    // A DM link by person is on its way to the conversation's own address.
+    if (!page || page.kind === 'dm' || page.path === handled.current) return;
     handled.current = page.path;
     const stored = queryClient.getQueryData<UserPreferences>(preferencesKey)?.uiPreferences?.weldchatLastPath;
     if (stored !== page.path) saveLastPath(page.path);
@@ -73,7 +74,7 @@ export function useRememberLastConversation() {
 
   useEffect(() => {
     const page = parseLastWeldChatPage(pathname);
-    if (!workspaceId || !page || page.kind === 'page') return;
+    if (!workspaceId || !page || page.kind !== 'channel') return;
     setLast((prev) => (prev[workspaceId] === page.path ? prev : { ...prev, [workspaceId]: page.path }));
   }, [pathname, workspaceId, setLast]);
 }

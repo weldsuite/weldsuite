@@ -1,10 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router';
-import PageComponent from '@/app/weldchat/dm/group-conversation-page';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { validateMessageSearch } from '@/app/weldchat/lib/message-search';
-import { ChatConversationSkeleton } from '@/app/weldchat/skeletons';
 
+// The address group DMs had: links to it open the conversation's own.
 export const Route = createFileRoute('/weldchat/dm/group/$channelId')({
   validateSearch: validateMessageSearch,
-  component: PageComponent,
-  pendingComponent: ChatConversationSkeleton,
+  beforeLoad: ({ params, search }) => {
+    throw redirect({ to: '/weldchat/$channelId', params, search, replace: true });
+  },
 });

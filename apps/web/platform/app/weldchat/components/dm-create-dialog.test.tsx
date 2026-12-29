@@ -10,6 +10,9 @@ vi.mock('@tanstack/react-router', () => ({ useNavigate: () => state.navigate }))
 vi.mock('@/hooks/use-member-avatar', () => ({
   useMemberAvatar: (_id: string | null | undefined, picture?: string | null) => picture || undefined,
 }));
+vi.mock('@/hooks/weldchat/use-dm-link', () => ({
+  useDmLink: () => (userId: string) => ({ to: '/weldchat/dm/$userId', params: { userId } }),
+}));
 vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
   useWorkspaceMembers: () => ({ data: { data: state.members } }),
   useCreateDm: () => ({ mutate: vi.fn(), isPending: false }),

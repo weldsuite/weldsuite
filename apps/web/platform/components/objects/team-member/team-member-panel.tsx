@@ -54,6 +54,7 @@ import { usePresence } from '@/contexts/presence-context';
 import { useComposeSafe } from '@/contexts/compose-context';
 import { useMemberProfile } from '@/hooks/queries/use-team-queries';
 import { useDmByUser } from '@/hooks/queries/use-weldchat-queries';
+import { useDmLink } from '@/hooks/weldchat/use-dm-link';
 import { canMessageMember } from '@/app/weldchat/lib/dm-availability';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
 import { useWeldChatCallOptional } from '@/contexts/weldchat-call-context';
@@ -142,6 +143,7 @@ function MemberTitle({ profile }: Readonly<{ profile?: MemberProfile }>) {
 function MemberActions({ profile }: Readonly<{ profile?: MemberProfile }>) {
   const t = useTranslations();
   const navigate = useNavigate();
+  const dmLink = useDmLink();
   const compose = useComposeSafe();
   const callCtx = useWeldChatCallOptional();
   // Edition flags (4.F3): calls and chat are WeldChat's. Someone who hasn't
@@ -206,7 +208,7 @@ function MemberActions({ profile }: Readonly<{ profile?: MemberProfile }>) {
         )}
         {chatOffered && (
           <DropdownMenuItem
-            onClick={() => navigate({ to: '/weldchat/dm/$userId', params: { userId: profile.userId } })}
+            onClick={() => navigate(dmLink(profile.userId))}
           >
             <MessagesSquare />
             {t('sweep.shared.openChat')}

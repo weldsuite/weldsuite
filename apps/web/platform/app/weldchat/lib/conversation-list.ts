@@ -147,7 +147,7 @@ function dmEntries(
       out.push({
         ...common(dm),
         kind: 'group',
-        href: `/weldchat/dm/group/${dm.id}`,
+        href: `/weldchat/${dm.id}`,
         name: members.map((m) => memberName(m, labels)).join(', ') || dm.name || labels.group,
         isPrivate: false,
         sectionId: null,
@@ -165,7 +165,7 @@ function dmEntries(
     out.push({
       ...common(dm),
       kind: 'dm',
-      href: `/weldchat/dm/${target.key}`,
+      href: `/weldchat/${dm.id}`,
       name: target.isSelf ? labels.selfDm : dmName(dm, other, labels),
       isPrivate: false,
       sectionId: null,

@@ -6,6 +6,7 @@ import { useUser } from '@/lib/auth';
 import { usePathname } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
+import { openConversationId } from '../lib/route-segments';
 import { MinimizedCallWidget, type MinimizedCallWidgetLabels } from '@/components/call';
 
 /**
@@ -23,26 +24,6 @@ export function PiPCallWidget() {
   const ctx = useWeldChatCallOptional();
   if (!ctx) return null;
   return <PiPCallWidgetInner />;
-}
-
-/**
- * Whether the user is currently viewing the call's own conversation.
- * The URL param differs by route shape, so we can't just compare it to channelId:
- *   • 1:1 DM    → /weldchat/dm/$userId          (param is the OTHER user's id)
- *   • group DM  → /weldchat/dm/group/$channelId (param is the channel id)
- *   • channel   → /weldchat/$channelId          (param is the channel id)
- */
-function isOnCallConversation(
-  pathname: string | null | undefined,
-  channelId: string | null | undefined,
-  otherMemberUserId: string | null | undefined,
-): boolean {
-  const groupMatch = pathname?.match(/\/weldchat\/dm\/group\/([^/]+)/);
-  if (groupMatch) return groupMatch[1] === channelId;
-  const dmMatch = pathname?.match(/\/weldchat\/dm\/([^/]+)/);
-  if (dmMatch) return !!otherMemberUserId && dmMatch[1] === otherMemberUserId;
-  const channelMatch = pathname?.match(/\/weldchat\/([^/]+)/);
-  return !!channelMatch && channelMatch[1] === channelId;
 }
 
 /**
@@ -89,10 +70,7 @@ function PiPCallWidgetInner() {
   // Show when: connected, not fullscreen, and either explicitly minimized OR
   // navigated away from the call's conversation. Otherwise the inline room
   // view is on screen (and plays the call's audio itself).
-  // A DM with yourself has no other member: its page is at your own user id
-  // (once the members have loaded), so the widget doesn't show over the call itself.
-  const dmPageUserId = otherMember?.userId ?? (isDm && membersData ? user?.id : undefined);
-  const isOnCallPage = isOnCallConversation(pathname, channelId, dmPageUserId);
+  const isOnCallPage = !!channelId && openConversationId(pathname) === channelId;
   const shouldShow = status === 'connected' && !isFullscreen && (isPiP || !isOnCallPage);
 
   const labels = useMemo<MinimizedCallWidgetLabels>(() => {
@@ -106,21 +84,11 @@ function PiPCallWidgetInner() {
 
   // Back to the call's conversation, where the call shows inline (not
   // fullscreen) — like a minimized meeting returns to its room page.
-  const otherMemberUserId = otherMember?.userId;
-  const channelType = channel?.type;
   const handleExpand = useCallback(() => {
     expandFromPiP();
     if (!channelId || isOnCallPage) return;
-    if (channelType === 'dm') {
-      // A DM with yourself has no other member: it lives at your own user id.
-      const userId = otherMemberUserId || user?.id;
-      if (userId) void navigate({ to: '/weldchat/dm/$userId', params: { userId } });
-    } else if (channelType === 'group') {
-      void navigate({ to: '/weldchat/dm/group/$channelId', params: { channelId } });
-    } else {
-      void navigate({ to: '/weldchat/$channelId', params: { channelId } });
-    }
-  }, [expandFromPiP, channelId, isOnCallPage, channelType, otherMemberUserId, user?.id, navigate]);
+    void navigate({ to: '/weldchat/$channelId', params: { channelId } });
+  }, [expandFromPiP, channelId, isOnCallPage, navigate]);
 
   // Same as the room's hangup: leaves the call, which carries on for the others.
   const handleLeave = useCallback(() => {

@@ -83,6 +83,7 @@ import { useAuth } from '@/lib/auth';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { APP_REGISTRY } from '@/lib/apps/app-registry';
 import { useTheme } from '@/hooks/use-theme';
+import { useDmLink } from '@/hooks/weldchat/use-dm-link';
 import { isPendingInvitee } from '@/app/weldchat/lib/dm-availability';
 
 // ─── Unified Type ────────────────────────────────────────────────────
@@ -226,13 +227,14 @@ function shouldHideMessages(hideMessages: boolean | undefined, member: TeamMembe
 function useMemberContactActions(onClose: () => void, member: TeamMemberDetail | null) {
   const composeContext = useComposeSafe();
   const navigate = useNavigate();
+  const dmLink = useDmLink();
   const composeEmail = composeContext
     ? (email: string) => composeContext.openCompose({ to: email })
     : undefined;
   // No DM with an invitee; the expanded view's chat button and sidebar hang off this too.
   const openChat = isModuleOffered('chat') && !isPendingInvitee(member ?? {})
     ? (userId: string) => {
-        navigate({ to: '/weldchat/dm/$userId', params: { userId } });
+        navigate(dmLink(userId));
         onClose();
       }
     : undefined;

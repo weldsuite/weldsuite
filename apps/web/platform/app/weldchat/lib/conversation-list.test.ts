@@ -62,9 +62,9 @@ describe('buildConversations', () => {
       ],
     });
     const byId = new Map(entries.map((e) => [e.id, e]));
-    expect(byId.get('dm_1')).toMatchObject({ name: 'Ann', href: '/weldchat/dm/u_ann', isSelf: false });
-    expect(byId.get('dm_2')).toMatchObject({ name: 'Ann, Bob', href: '/weldchat/dm/group/dm_2' });
-    expect(byId.get('dm_self')).toMatchObject({ name: 'You', href: '/weldchat/dm/u_me', isSelf: true });
+    expect(byId.get('dm_1')).toMatchObject({ name: 'Ann', href: '/weldchat/dm_1', isSelf: false });
+    expect(byId.get('dm_2')).toMatchObject({ name: 'Ann, Bob', href: '/weldchat/dm_2' });
+    expect(byId.get('dm_self')).toMatchObject({ name: 'You', href: '/weldchat/dm_self', isSelf: true });
   });
 
   it('shows two DMs with the same person once', () => {

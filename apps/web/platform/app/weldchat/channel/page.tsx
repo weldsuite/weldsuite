@@ -1,17 +1,16 @@
-import { useCallback, useEffect, lazy, Suspense } from 'react';
+import { useCallback, useEffect, useMemo, lazy, Suspense } from 'react';
 import { isGoneError } from '@/lib/api/is-gone-error';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useParams } from '@/lib/router';
-import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '@/lib/auth';
-import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useMessageDeepLink } from '../lib/message-search';
-import { dmRedirectTarget } from '../lib/dm-redirect';
+import { isPendingInvitee } from '../lib/dm-availability';
+import { groupDmName, withOtherMembers, type ChannelWithOthers } from '../lib/other-members';
 import { alertsOnEveryMessage, type ChannelNoticeMember } from '../lib/notice-level';
-import { useQueryClient } from '@tanstack/react-query';
-import { useChannel, isChannelGoneError, useMarkChannelAsRead, weldchatKeys, mergeMessageIntoCache, updateMessageInCache, removeMessageFromCache } from '@/hooks/queries/use-weldchat-queries';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useChannel, useWorkspaceMembers, isChannelGoneError, useMarkChannelAsRead, weldchatKeys, mergeMessageIntoCache, updateMessageInCache, removeMessageFromCache } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatChannel, ChatMessage } from '@/hooks/queries/use-weldchat-queries';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWeldChatRoom } from '@/hooks/weldchat/use-weldchat-room';
@@ -19,6 +18,8 @@ import { useWeldChatMessagesRealtime, type WeldChatRealtimeMessage, type WeldCha
 import { useWeldChatRealtime } from '@/hooks/weldchat/use-weldchat-realtime';
 import { useWeldChatPresence } from '@/hooks/weldchat/use-weldchat-presence';
 import { useMarkReadOnOpen } from '@/hooks/weldchat/use-mark-read-on-open';
+import { useObjectPanel } from '@/components/object-panel';
+import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
 import { useWeldChatCall } from '@/contexts/weldchat-call-context';
 import { ChannelHeader } from '../components/channel-header';
 import { getRecordChatTypeInfo } from '../lib/record-chat-types';
@@ -63,17 +64,70 @@ function channelCrumbs(
   return [{ label: channelCrumbLabel(channel as CrumbChannel, selfUserId, st('sweep.weldchat.dmConversation.defaultName')) }];
 }
 
+/** The channel or DM as the conversation list has it (a record chat isn't in these lists). */
+function listedChannel(queryClient: QueryClient, channelId: string): ChannelWithOthers | undefined {
+  for (const key of [weldchatKeys.channels(), weldchatKeys.dms()]) {
+    const rows = queryClient.getQueryData<{ data?: ChannelWithOthers[] }>(key)?.data;
+    const row = rows?.find((r) => r.id === channelId);
+    if (row) return row;
+  }
+  return undefined;
+}
+
+/**
+ * The other person of a 1:1 DM: opens their member panel (the registered
+ * `team-member` object panel), which never opens on its own, and closes it when
+ * an entity sheet (an `@customer` mention's detail) or the bookmarks / filters
+ * panel opens, as two panels would stack.
+ */
+function useMemberPanel(enabled: boolean, userId: string | null | undefined): () => void {
+  const { open: openObjectPanel, closeAll: closeAllObjectPanels } = useObjectPanel();
+  const { isOpen: isEntitySheetOpen, close: closeEntitySheet } = useEntitySheet();
+  const { rightPanel } = useChatContext();
+  const isOverlayPanelOpen = rightPanel === 'bookmarks' || rightPanel === 'filters';
+
+  useEffect(() => {
+    if (enabled && (isEntitySheetOpen || isOverlayPanelOpen)) closeAllObjectPanels();
+  }, [enabled, isEntitySheetOpen, isOverlayPanelOpen, closeAllObjectPanels]);
+
+  return () => {
+    if (!userId) return;
+    window.dispatchEvent(new CustomEvent('member-detail-panel-user-toggle'));
+    if (isEntitySheetOpen) closeEntitySheet();
+    openObjectPanel({ type: 'team-member', id: userId });
+  };
+}
+
+/**
+ * An open conversation: a channel, a DM, a group DM or a record chat. They share
+ * one route, so going from one to another changes the chat in place.
+ */
 export default function ChannelPage() {
   const { t } = useI18n();
   const st = useTranslations();
   const { channelId } = useParams<{ channelId: string }>();
   const { targetMessageId, clearTarget } = useMessageDeepLink();
-  const navigate = useNavigate();
   const { userId: currentUserId } = useAuth();
-  // The preview mirror (`/preview/weldchat/*`) has no DM routes to hand over to.
-  const inPreview = usePreviewMode() !== null;
   const { data, isLoading, error: channelError, refetch } = useChannel(channelId);
+  const { data: workspaceMembers } = useWorkspaceMembers();
   const queryClient = useQueryClient();
+
+  // Deleted while open (here or by someone else): the query keeps its last good
+  // data, which would leave the header, list and composer up, polling and
+  // sending into a channel that no longer exists. Show it as not found instead.
+  const isGone = isChannelGoneError(channelError);
+  // Until it has loaded, the row the conversation list already has.
+  const loaded = data?.data ?? (isLoading ? listedChannel(queryClient, channelId) : undefined);
+  const channel = useMemo(
+    () => (loaded && !isGone ? withOtherMembers(loaded, currentUserId) : undefined),
+    [loaded, isGone, currentUserId],
+  );
+  const isDirect = channel?.type === 'dm' || channel?.type === 'group';
+  const others = channel?.otherMembers ?? [];
+  const isOneToOne = channel?.type === 'dm' && others.length <= 1;
+  // A DM with yourself has no other member.
+  const dmUserId = isOneToOne ? (others[0]?.userId ?? currentUserId) : null;
+  const openMemberPanel = useMemberPanel(isOneToOne, dmUserId);
   const { mutate: markAsRead } = useMarkChannelAsRead();
   const { setActiveChannelId } = useChatContext();
 
@@ -92,13 +146,16 @@ export default function ChannelPage() {
   const onMessageCreated = useCallback((message: WeldChatRealtimeMessage) => {
     mergeMessageIntoCache(queryClient, channelId, message as unknown as ChatMessage);
     queryClient.invalidateQueries({ queryKey: weldchatKeys.channels() });
+    if (isDirect) queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
 
     // Auto mark as read when new message arrives and tab is focused
     if (!document.hidden) {
       markAsRead(channelId);
     }
 
-    // OS / browser toast when the app is in the background
+    // OS / browser toast when the app is in the background. A direct message
+    // has a notification of its own, which shows one.
+    if (isDirect) return;
     const roster = queryClient.getQueryData<{ data?: { members?: ChannelNoticeMember[] } }>(
       weldchatKeys.channelDetail(channelId),
     );
@@ -117,7 +174,7 @@ export default function ChannelPage() {
         });
       }
     }
-  }, [channelId, currentUserId, queryClient, markAsRead, st]);
+  }, [channelId, currentUserId, isDirect, queryClient, markAsRead, st]);
 
   const onMessageUpdated = useCallback((message: WeldChatRealtimeMessageUpdate) => {
     updateMessageInCache(queryClient, channelId, message.id, message as unknown as Record<string, unknown>);
@@ -141,32 +198,21 @@ export default function ChannelPage() {
 
   const { status: callStatus, channelId: callChannelId, isFullscreen, isPiP } = useWeldChatCall();
 
-  // Deleted while open (here or by someone else): the query keeps its last good
-  // data, which would leave the header, list and composer up, polling and
-  // sending into a channel that no longer exists. Show it as not found instead.
-  const channel = isChannelGoneError(channelError) ? undefined : data?.data;
-  const isDmChannel = channel?.type === 'dm' && !inPreview;
-
-  // A DM is shown by the DM routes (header, member panel), never by this channel
-  // page. Message links carry the DM's channel id, so hand the link over to the
-  // proper DM page and keep `msg`.
-  useEffect(() => {
-    if (!channel || !isDmChannel || !currentUserId) return;
-    // `GET /channels/:id` returns `members` (the caller included), not `otherMembers`.
-    const target = dmRedirectTarget(channel.members as Array<{ userId?: string }> | undefined, currentUserId);
-    if (target.kind === 'dm') {
-      void navigate({ to: '/weldchat/dm/$userId', params: { userId: target.userId }, search: { msg: targetMessageId }, replace: true });
-    } else {
-      void navigate({ to: '/weldchat/dm/group/$channelId', params: { channelId }, search: { msg: targetMessageId }, replace: true });
-    }
-  }, [channel, isDmChannel, currentUserId, channelId, targetMessageId, navigate]);
-
   useBreadcrumbs([
     { label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' },
     ...channelCrumbs(channel, st, currentUserId),
   ]);
 
-  if (isLoading || isDmChannel) return <ChatPageSkeleton />;
+  if (isLoading && !channel) return <ChatPageSkeleton />;
+
+  // A DM made with an invitee before the server refused them doesn't open.
+  const dmMember = workspaceMembers?.data?.find((m) => m.userId === dmUserId);
+  if (dmUserId && isPendingInvitee({ userId: dmUserId, status: dmMember?.status }))
+    return (
+      <div className="flex items-center justify-center h-full px-6 text-center text-muted-foreground">
+        {t.weldchat.dm.invitationPending}
+      </div>
+    );
 
   // Not loaded (the server is briefly away) is not the same as deleted.
   if (!channel && !isGoneError(channelError))
@@ -179,10 +225,12 @@ export default function ChannelPage() {
   if (!channel)
     return (
       <div className="flex items-center justify-center h-full text-muted-foreground">
-        {t.weldchat.dm.channelNotFound}
+        {data?.data?.type === 'dm' ? t.weldchat.dm.conversationNotFound : t.weldchat.dm.channelNotFound}
       </div>
     );
 
+  const channelName = channel.name ? `#${channel.name}` : null;
+  const targetName = isDirect ? groupDmName(channel, st('sweep.weldchat.dmConversation.defaultName')) : channelName;
   const call = { status: callStatus, channelId: callChannelId, isFullscreen, isPiP };
   const isInCall = isInlineCall(call, channelId);
   // When the call ends the chat comes straight back, fading in where the call was.
@@ -196,8 +244,8 @@ export default function ChannelPage() {
         </Suspense>
       ) : (
         // The whole conversation, header included, takes dropped files (see ChatDropZone).
-        <ChatDropZone channelId={channelId} targetName={channel.name ? `#${channel.name}` : null}>
-          <ChannelHeader channel={channel} />
+        <ChatDropZone channelId={channelId} targetName={targetName}>
+          <ChannelHeader channel={channel} onOpenMemberPanel={openMemberPanel} />
           <PinnedMessagesBar channelId={channelId} />
           {/* Keyed by channel: the list's scroll/jump state and the composer's
               text and draft belong to one channel, never carried to the next.
@@ -205,8 +253,8 @@ export default function ChannelPage() {
               channel's list behind in the DOM on a switch (React drops it from
               its tree without removing it), stacked above the next channel
               and above a call started there. */}
-          <MessageList key={`list:${channelId}`} channelId={channelId} client={client} targetMessageId={targetMessageId} onTargetHandled={clearTarget} unreadMarker={unreadMarker} />
-          {channel.isArchived ? (
+          <MessageList key={`list:${channelId}`} channelId={channelId} client={client} targetMessageId={targetMessageId} onTargetHandled={clearTarget} unreadMarker={unreadMarker} oneOnOne={isOneToOne} />
+          {channel.isArchived && !isDirect ? (
             <ArchivedChannelNotice key={`archived:${channelId}`} channelId={channelId} />
           ) : (
             <MessageInput key={`input:${channelId}`} channelId={channelId} client={client} />
