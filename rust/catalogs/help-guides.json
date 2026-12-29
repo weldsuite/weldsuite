@@ -1626,7 +1626,7 @@
         },
         {
           "id": "ready-for-you-on-home",
-          "text": "**Ready for you** at the top of the Home page lists what your agents made in the last week and you haven't seen yet, and actions that wait for your approval. It shows at most four things.\n\n- Click the button to open the chat with the item next to it.\n- Click the cross to take something off the list. The item and the chat stay.\n\nTo turn the list off, go to **Settings → Apps → WeldSuite** and switch off **Show “Ready for you”**.",
+          "text": "**Ready for you** at the top of the Home page lists what your agents made in the last week and you haven't seen yet, and actions that wait for your approval. It shows at most four things.\n\n- Click the button to open the chat with the item next to it.\n- Click the cross to take something off the list. The item and the chat stay.\n\nWhen nothing is ready, Home shows up to four questions to ask WeldAgent instead, such as **What do we spend each month?** Click one to ask it in a new chat. You only see questions about apps your workspace has and records you may see.\n\nTo turn the list and the questions off, go to **Settings → Apps → WeldSuite** and switch off **Show “Ready for you”**.",
           "title": "Ready for you on Home"
         },
         {

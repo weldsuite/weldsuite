@@ -301,6 +301,42 @@ export const weldsuiteHome = {
     mailOpen: 'E-mail openen',
     mailNoSubject: 'Geen onderwerp',
   },
+  /** Questions to start with, on Home while nothing is ready (components/home). */
+  ask: {
+    title: 'Vraag WeldAgent om het te laten zien',
+    items: {
+      costs: {
+        title: 'Wat geven we per maand uit?',
+        description: 'Een spreadsheet met je kosten, en wat opvalt.',
+        prompt: 'Maak een spreadsheet met onze kosten per maand en laat me zien wat opvalt.',
+      },
+      owed: {
+        title: 'Wie moet ons nog betalen?',
+        description: 'Openstaande facturen, de langst verlopen eerst.',
+        prompt: 'Laat me zien welke klanten ons nog moeten betalen, de langst verlopen facturen eerst.',
+      },
+      tickets: {
+        title: 'Waar vragen klanten het meest over?',
+        description: 'De onderwerpen in je recente tickets.',
+        prompt: 'Bekijk onze recente tickets en laat me zien waar klanten het meest over vragen.',
+      },
+      late: {
+        title: 'Wat loopt achter?',
+        description: 'Taken voorbij hun einddatum, per project.',
+        prompt: 'Laat me zien welke taken voorbij hun einddatum zijn, per project.',
+      },
+      deals: {
+        title: 'Welke deals hebben aandacht nodig?',
+        description: 'Open deals waar al een tijd niets mee gebeurd is.',
+        prompt: 'Laat me zien met welke open deals al een tijd niets gebeurd is.',
+      },
+      today: {
+        title: 'Wat staat er vandaag op mijn bord?',
+        description: 'Je afspraken en je open taken.',
+        prompt: 'Wat staat er vandaag op mijn bord? Laat me mijn afspraken en mijn open taken zien.',
+      },
+    },
+  },
   page: {
     greetingMorning: 'Goedemorgen',
     greetingAfternoon: 'Goedemiddag',
