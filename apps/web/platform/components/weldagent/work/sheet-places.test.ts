@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { valuesOp } from '@weldsuite/sheets-engine';
+import { EN_LOCALE, valuesOp } from '@weldsuite/sheets-engine';
 import type { WorkChangeVisual } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { SheetController } from '@/app/weldsheets/editor/model/sheet-controller';
 import { placeIn, pointAtCells, putCells } from './sheet-places';
 
 function make(rows: (string | number | null)[][]) {
-  const controller = new SheetController(null, {});
+  const controller = new SheetController(null, { locale: EN_LOCALE, formulaLocale: { decimal: '.' } });
   controller.apply(valuesOp(controller.activeSheetId, { row: 0, col: 0 }, rows));
   return controller;
 }

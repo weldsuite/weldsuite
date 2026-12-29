@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { valuesOp } from '@weldsuite/sheets-engine';
+import { EN_LOCALE, valuesOp } from '@weldsuite/sheets-engine';
 import type { WorkChangeVisual, WorkVisual } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { SheetController } from '@/app/weldsheets/editor/model/sheet-controller';
 import { openSheets } from '@/app/weldsheets/editor/open-sheets';
@@ -32,7 +32,7 @@ const cell = () => controller.engine.getValue(controller.activeSheetId, 0, 0);
 
 beforeEach(() => {
   setChangeState(change.changeId, null);
-  controller = new SheetController(null, {});
+  controller = new SheetController(null, { locale: EN_LOCALE, formulaLocale: { decimal: '.' } });
   controller.apply(valuesOp(controller.activeSheetId, { row: 0, col: 0 }, [[3200]]));
   unregister = openSheets.add(change.id, controller);
 });
