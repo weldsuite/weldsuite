@@ -105,7 +105,8 @@ fun QuestionsScreen(onBack: () -> Unit) {
     fun book(open: List<Question>, question: Question, answer: QuestionAnswer, documentId: String?, onFailed: () -> Unit) {
         if (booking) return
         booking = true
-        scope.launch {
+        // Leaving the screen does not stop it halfway: the receipt still goes with the payment.
+        books.env.scope.launch {
             runCatching { books.repository.answer(question.id, answer) }
                 .onSuccess { booked ->
                     if (documentId != null) runCatching { books.repository.attachReceipt(question.id, documentId) }.onFailure { notify(notKept) }
