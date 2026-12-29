@@ -28,6 +28,7 @@ vi.mock('@/app/settings/weldcrm/customer-statuses/page', () => ({ default: () =>
 vi.mock('@/app/settings/apps/task-scheduling-switch', () => ({ TaskSchedulingSwitch: () => <p>tasks-tab</p> }));
 vi.mock('@/app/settings/apps/weldcrm/auto-add-settings', () => ({ AutoAddSettings: () => <p>auto-add-tab</p> }));
 vi.mock('@/app/settings/apps/weldcrm/signal-settings', () => ({ SignalSettings: () => <p>inbox-tab</p> }));
+vi.mock('@/app/settings/apps/weldcrm/inbox-rules', () => ({ InboxRules: () => <p>rules</p> }));
 
 import WeldCrmSettingsPage from './page';
 

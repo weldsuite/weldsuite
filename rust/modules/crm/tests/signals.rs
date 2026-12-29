@@ -24,13 +24,14 @@ use tokio::sync::{Mutex, MutexGuard};
 use tower::ServiceExt;
 use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::permission_keys::{
-    COMPANIES_READ, COMPANIES_SCOPE_ALL, CONVERSATIONS_READ, INVOICES_READ, PANEL_PEOPLE_READ,
-    PEOPLE_READ, PEOPLE_SCOPE_ALL, PEOPLE_UPDATE, REACH_INBOX_READ, SETTINGS_MANAGE,
-    SIGN_ENVELOPES_MANAGE, SIGN_ENVELOPES_READ,
+    COMPANIES_READ, COMPANIES_SCOPE_ALL, COMPANIES_UPDATE, CONVERSATIONS_READ, INVOICES_READ,
+    OPPORTUNITIES_READ, OPPORTUNITIES_SCOPE_ALL, PANEL_PEOPLE_READ, PEOPLE_READ, PEOPLE_SCOPE_ALL,
+    PEOPLE_UPDATE, REACH_INBOX_READ, SETTINGS_MANAGE, SIGN_ENVELOPES_MANAGE, SIGN_ENVELOPES_READ,
 };
 use weldsuite_crm::{CrmServices, CrmState};
+use weldsuite_crm_domain::signals::rules::{self, Record, Rule, Trigger};
 use weldsuite_crm_domain::signals::usage::{self, Found, Moved};
-use weldsuite_crm_domain::signals::{Kind, Settings, sources, store};
+use weldsuite_crm_domain::signals::{Action, Kind, Settings, sources, store};
 use weldsuite_db::{PgPool, Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::ApiError;
@@ -743,4 +744,454 @@ async fn the_sweep_expires_and_forgets() {
         .await
         .expect("swept");
     assert_eq!(state().await, None);
+}
+
+// ── Rules a workspace writes itself (ADR CRM-012) ────────────────────────────
+
+/// Changes the settings and sees deals, next to what [`SALES`] may.
+const ADMIN: &[&str] = &[
+    COMPANIES_READ,
+    COMPANIES_SCOPE_ALL,
+    PEOPLE_READ,
+    PEOPLE_SCOPE_ALL,
+    PEOPLE_UPDATE,
+    INVOICES_READ,
+    OPPORTUNITIES_READ,
+    OPPORTUNITIES_SCOPE_ALL,
+    SETTINGS_MANAGE,
+];
+
+const RULES: &str = "/api/crm-signals/rules";
+
+/// Saves a rule and returns its id. Its own pipeline, status or field keeps
+/// the shared database's other records out of it.
+async fn add_rule(app: &Router, rule: Value) -> String {
+    let (status, body) = send(app, "POST", RULES, Some(rule)).await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    body["data"]["id"].as_str().expect("id").to_owned()
+}
+
+async fn delete_rule(app: &Router, id: &str) {
+    let (status, body) = send(app, "DELETE", &format!("{RULES}/{id}"), None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+}
+
+/// The open signals of one rule.
+async fn of_rule(app: &Router, rule: &str) -> Vec<Value> {
+    let uri = format!("/api/crm-signals?rule={rule}&limit=100");
+    let (status, body) = send(app, "GET", &uri, None).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    body["data"].as_array().expect("rows").clone()
+}
+
+/// An open deal of theirs, made `days` ago.
+async fn deal(db: &PgPool, of: &Customer, owner: &str, pipeline: &str, days: &str) -> String {
+    let id = fresh("opp");
+    run(
+        db,
+        "insert into crm_opportunities (id, name, customer_id, primary_person_id, amount, stage, \
+         status, pipeline, owner_id, created_at) \
+         values ($1, 'New website', $2, $3, 5000, 'proposal', 'open', $4, $5, \
+         now() - ($6 || ' days')::interval)",
+        &[&id, &of.company, &of.person, pipeline, owner, days],
+    )
+    .await;
+    id
+}
+
+#[tokio::test]
+async fn a_rule_finds_the_deals_that_stand_still_until_they_move() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let owner = fresh("user");
+    let who = customer(&db, &owner).await;
+    let pipeline = fresh("pip");
+    let stuck = deal(&db, &who, &owner, &pipeline, "20").await;
+    let moved = deal(&db, &who, &owner, &pipeline, "20").await;
+    deal(&db, &who, &owner, &pipeline, "3").await;
+    run(
+        &db,
+        "insert into audit_logs (id, entity_type, entity_id, action, description, created_at) \
+         values ($1, 'opportunity', $2, 'stage_changed', '', now() - interval '2 days')",
+        &[&fresh("aud"), &moved],
+    )
+    .await;
+
+    let admin = app(&db, &owner, ADMIN);
+    let rule = json!({
+        "name": "Deal stands still", "trigger": "deal_stuck", "days": 14, "action": "call",
+        "pipelineId": pipeline, "subject": "not for a call",
+    });
+    let preview = send(
+        &admin,
+        "POST",
+        &format!("{RULES}/preview"),
+        Some(rule.clone()),
+    )
+    .await;
+    assert_eq!(preview.1["data"]["matches"], 1);
+    let id = add_rule(&admin, rule).await;
+
+    // Found as soon as the rule is saved, and once.
+    let rows = of_rule(&admin, &id).await;
+    assert_eq!(rows.len(), 1);
+    let row = &rows[0];
+    assert_eq!(row["kind"], "rule");
+    assert_eq!(row["source"]["id"], stuck.as_str());
+    assert_eq!(row["source"]["details"]["title"], "New website");
+    assert_eq!(row["rule"]["name"], "Deal stands still");
+    assert_eq!(row["rule"]["subject"], Value::Null);
+    assert_eq!(row["suggestedAction"], "call");
+    assert_eq!(row["person"]["id"], who.person.as_str());
+    assert_eq!(row["company"]["id"], who.company.as_str());
+    assert_eq!(row["facts"]["days"], 14);
+    let now = OffsetDateTime::now_utc();
+    let again = rules::check(&db, now).await.expect("checked");
+    assert_eq!(again, Some(Vec::new()));
+
+    // A member who may not read deals doesn't see it, nor someone else's.
+    let no_deals = app(&db, &owner, SALES);
+    assert_eq!(of_rule(&no_deals, &id).await, NOTHING);
+    let own_only = [SALES, &[OPPORTUNITIES_READ]].concat();
+    assert_eq!(
+        of_rule(&app(&db, &fresh("user"), &own_only), &id).await,
+        NOTHING
+    );
+    assert_eq!(of_rule(&app(&db, &owner, &own_only), &id).await.len(), 1);
+
+    // It moves: the event closes the signal.
+    run(
+        &db,
+        "insert into audit_logs (id, entity_type, entity_id, action, description) \
+         values ($1, 'opportunity', $2, 'stage_changed', '')",
+        &[&fresh("aud"), &stuck],
+    )
+    .await;
+    let closed = event(&db, "opportunity:stage_changed", &stuck).await;
+    assert_eq!(closed.len(), 1);
+    assert_eq!(closed[0].row.status, "closed");
+    assert_eq!(of_rule(&admin, &id).await, NOTHING);
+    delete_rule(&admin, &id).await;
+}
+
+/// Seven customers of ninety days old, and what was said with each of them.
+async fn quiet_customers(db: &PgPool, owner: &str, status: &str) -> Vec<Customer> {
+    let mut who = Vec::new();
+    for _ in 0..7 {
+        let one = customer(db, owner).await;
+        run(
+            db,
+            "update companies set status = $2, email = $1 || '@company.test', \
+             created_at = now() - interval '90 days' where id = $1",
+            &[&one.company, status],
+        )
+        .await;
+        run(
+            db,
+            "update people set created_at = now() - interval '90 days' where id = $1",
+            &[&one.person],
+        )
+        .await;
+        who.push(one);
+    }
+    run(
+        db,
+        "insert into mail_accounts (id, name, email) \
+         values ('acc_rules', 'Me', 'me@workspace.test') on conflict (id) do nothing",
+        &[],
+    )
+    .await;
+    let mail = "insert into mail_messages (id, account_id, message_id, \"from\", \"to\", is_read, \
+         has_attachments, sent_date, is_draft) values ($1, 'acc_rules', $1, \
+         jsonb_build_object('email', $2::text), \
+         jsonb_build_array(jsonb_build_object('email', upper($3::text))), true, false, \
+         now() - ($4 || ' days')::interval, $5::boolean)";
+    let me = "me@workspace.test";
+    // 0: nothing. 1: we wrote. 2: they wrote. 3: long ago. 4: only a draft.
+    let to = |i: usize| who[i].email.as_str();
+    run(db, mail, &[&fresh("msg"), me, to(1), "5", "false"]).await;
+    run(db, mail, &[&fresh("msg"), to(2), me, "5", "false"]).await;
+    run(db, mail, &[&fresh("msg"), me, to(3), "45", "false"]).await;
+    run(db, mail, &[&fresh("msg"), me, to(4), "5", "true"]).await;
+    // 5: a call on the company. 6: a mail to the company's own address.
+    run(
+        db,
+        "insert into crm_activities (id, type, subject, customer_id, assigned_to_id, status) \
+         values ($1, 'call', 'Call', $2, 'me', 'completed')",
+        &[&fresh("act"), &who[5].company],
+    )
+    .await;
+    let general = format!("{}@company.test", who[6].company);
+    run(db, mail, &[&fresh("msg"), me, &general, "5", "false"]).await;
+    who
+}
+
+#[tokio::test]
+async fn a_rule_finds_the_customers_nobody_was_in_touch_with() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let owner = fresh("user");
+    let status = fresh("st");
+    let who = quiet_customers(&db, &owner, &status).await;
+    let admin = app(&db, &owner, ADMIN);
+    let id = add_rule(
+        &admin,
+        json!({ "name": "Quiet", "trigger": "no_contact", "days": 30, "action": "email",
+                "companyStatus": status, "subject": "Hello", "body": "How are you?" }),
+    )
+    .await;
+    let mut found: Vec<String> = of_rule(&admin, &id)
+        .await
+        .iter()
+        .map(|row| row["company"]["id"].as_str().unwrap_or_default().to_owned())
+        .collect();
+    found.sort_unstable();
+    let mut quiet = [0, 3, 4].map(|i| who[i].company.clone());
+    quiet.sort_unstable();
+    assert_eq!(found, quiet);
+
+    // Dismissed stays quiet; a contact closes the next one.
+    let rows = of_rule(&admin, &id).await;
+    let uri = |row: &Value, step: &str| {
+        format!(
+            "/api/crm-signals/{}/{step}",
+            row["id"].as_str().expect("id")
+        )
+    };
+    let dismissed = send(&admin, "POST", &uri(&rows[0], "dismiss"), None).await;
+    assert_eq!(dismissed.0, StatusCode::FORBIDDEN, "no companies:update");
+    let editor = app(&db, &owner, &[ADMIN, &[COMPANIES_UPDATE]].concat());
+    let dismissed = send(&editor, "POST", &uri(&rows[0], "dismiss"), None).await;
+    assert_eq!(dismissed.0, StatusCode::OK);
+    let now = OffsetDateTime::now_utc();
+    rules::check(&db, now).await.expect("checked");
+    assert_eq!(of_rule(&admin, &id).await.len(), 2);
+    let next = rows[1]["company"]["id"].as_str().expect("company");
+    run(
+        &db,
+        "insert into crm_activities (id, type, subject, customer_id, assigned_to_id, status) \
+         values ($1, 'meeting', 'Demo', $2, 'me', 'planned')",
+        &[&fresh("act"), next],
+    )
+    .await;
+    let changes = rules::check(&db, now)
+        .await
+        .expect("checked")
+        .expect("a rule");
+    assert_eq!(changes.len(), 1);
+    assert_eq!(of_rule(&admin, &id).await.len(), 1);
+
+    // For people it looks at the person, whoever they work for.
+    let people = Rule {
+        id: "try".to_owned(),
+        name: "People".to_owned(),
+        enabled: true,
+        trigger: Trigger::NoContact,
+        days: 30,
+        record: Record::Person,
+        field_id: None,
+        company_status: None,
+        pipeline_id: None,
+        min_amount: None,
+        action: Action::Task,
+        subject: None,
+        body: None,
+    };
+    assert!(rules::count(&db, &people, now).await.expect("counted") >= 4);
+    delete_rule(&admin, &id).await;
+}
+
+#[tokio::test]
+async fn a_rule_follows_deals_and_quotes_by_their_dates() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let owner = fresh("user");
+    let who = customer(&db, &owner).await;
+    let pipeline = fresh("pip");
+    let dated = |status: &'static str, column: &'static str, days: &'static str| {
+        let (db, who, owner, pipeline) = (&db, &who, &owner, &pipeline);
+        async move {
+            let id = deal(db, who, owner, pipeline, "100").await;
+            let sql = format!(
+                "update crm_opportunities set status = $2, \
+                 {column} = now() + ($3 || ' days')::interval where id = $1"
+            );
+            run(db, &sql, &[&id, status, days]).await;
+            id
+        }
+    };
+    let soon = dated("open", "close_date", "5").await;
+    let late = dated("open", "close_date", "-10").await;
+    let won = dated("won", "actual_close_date", "-31").await;
+    dated("won", "actual_close_date", "-60").await;
+    dated("lost", "close_date", "-10").await;
+
+    let admin = app(&db, &owner, ADMIN);
+    for (trigger, days, expected) in [
+        ("deal_closing", 7, &soon),
+        ("deal_overdue", 7, &late),
+        ("deal_won", 30, &won),
+    ] {
+        let rule = json!({ "name": trigger, "trigger": trigger, "days": days, "action": "task",
+                           "pipelineId": pipeline, "minAmount": 5000 });
+        let id = add_rule(&admin, rule).await;
+        let rows = of_rule(&admin, &id).await;
+        assert_eq!(rows.len(), 1, "{trigger}");
+        assert_eq!(rows[0]["source"]["id"], expected.as_str(), "{trigger}");
+        delete_rule(&admin, &id).await;
+        assert_eq!(of_rule(&admin, &id).await, NOTHING);
+    }
+
+    // Only these quotes are worth a billion.
+    let quote = |status: &'static str, sent: &'static str, valid: &'static str| {
+        let (db, who) = (&db, &who);
+        async move {
+            let id = fresh("quo");
+            run(
+                db,
+                "insert into crm_quotes (id, quote_number, name, customer_id, counterparty_id, \
+                 line_items, subtotal, total, valid_from, valid_until, status, sent_at) values \
+                 ($1, 'Q-1', 'Website', 'par_none', $2, '[]', 1000000000, 1000000000, now(), \
+                 now() + ($3 || ' days')::interval, $4, now() - ($5 || ' days')::interval)",
+                &[&id, &who.company, valid, status, sent],
+            )
+            .await;
+            id
+        }
+    };
+    let waiting = quote("sent", "9", "20").await;
+    let expiring = quote("viewed", "2", "3").await;
+    quote("accepted", "9", "3").await;
+    quote("sent", "9", "-3").await;
+    for (trigger, days, expected) in [
+        ("quote_waiting", 7, &waiting),
+        ("quote_expiring", 5, &expiring),
+    ] {
+        let rule = json!({ "name": trigger, "trigger": trigger, "days": days, "action": "email",
+                           "minAmount": 1_000_000_000 });
+        let id = add_rule(&admin, rule).await;
+        let rows = of_rule(&admin, &id).await;
+        assert_eq!(rows.len(), 1, "{trigger}");
+        assert_eq!(rows[0]["source"]["id"], expected.as_str(), "{trigger}");
+        assert_eq!(rows[0]["source"]["details"]["number"], "Q-1");
+        assert_eq!(rows[0]["company"]["id"], who.company.as_str());
+        run(
+            &db,
+            "update crm_quotes set status = 'accepted' where id = $1",
+            &[expected],
+        )
+        .await;
+        assert_eq!(event(&db, "quote:accepted", expected).await.len(), 1);
+        delete_rule(&admin, &id).await;
+    }
+}
+
+#[tokio::test]
+async fn a_rule_watches_a_date_the_workspace_keeps() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let owner = fresh("user");
+    let field = fresh("cfd");
+    run(
+        &db,
+        "insert into custom_field_definitions (id, entity_type, name, slug, field_type) \
+         values ($1, 'company', 'Contract ends', $1, 'date')",
+        &[&field],
+    )
+    .await;
+    let mut companies = Vec::new();
+    for days in ["45", "90", "-5"] {
+        let who = customer(&db, &owner).await;
+        run(
+            &db,
+            "insert into custom_field_values (id, field_id, entity_type, entity_id, value_date) \
+             values ($1, $2, 'company', $3, now() + ($4 || ' days')::interval)",
+            &[&fresh("cfv"), &field, &who.company, days],
+        )
+        .await;
+        companies.push(who.company);
+    }
+    let admin = app(&db, &owner, ADMIN);
+    let rule = |field: &str, enabled: bool| {
+        json!({ "name": "Contract ends", "trigger": "date_near", "days": 60, "action": "task",
+                "fieldId": field, "enabled": enabled })
+    };
+    let (status, body) = send(&admin, "POST", RULES, Some(rule("cfd_none", true))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    let id = add_rule(&admin, rule(&field, true)).await;
+    let rows = of_rule(&admin, &id).await;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["company"]["id"], companies[0].as_str());
+    assert_eq!(rows[0]["source"]["details"]["field"], "Contract ends");
+    assert!(rows[0]["source"]["details"]["dueDate"].is_string());
+
+    // Switched off, even after its field is gone, its signals leave the Inbox.
+    run(
+        &db,
+        "update custom_field_definitions set deleted_at = now() where id = $1",
+        &[&field],
+    )
+    .await;
+    let uri = format!("{RULES}/{id}");
+    let (status, body) = send(&admin, "PUT", &uri, Some(rule(&field, false))).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["enabled"], false);
+    assert_eq!(of_rule(&admin, &id).await, NOTHING);
+    delete_rule(&admin, &id).await;
+}
+
+#[tokio::test]
+async fn only_an_admin_changes_rules_and_the_other_settings_keep_them() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let owner = fresh("user");
+    let admin = app(&db, &owner, ADMIN);
+    let member = app(&db, &owner, SALES);
+    let rule = json!({ "name": "Late", "trigger": "deal_overdue", "days": 1, "action": "call",
+                       "pipelineId": fresh("pip") });
+    let (status, _) = send(&member, "POST", RULES, Some(rule.clone())).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    for wrong in [
+        json!({ "days": 0 }),
+        json!({ "days": 366 }),
+        json!({ "action": "open" }),
+        json!({ "trigger": "full_moon" }),
+        json!({ "name": "  " }),
+    ] {
+        let mut body = rule.clone();
+        for (key, value) in wrong.as_object().expect("object") {
+            body[key] = value.clone();
+        }
+        let (status, answer) = send(&admin, "POST", RULES, Some(body)).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    }
+    let id = add_rule(&admin, rule.clone()).await;
+    let uri = format!("{RULES}/{id}");
+    let mut other = rule.clone();
+    other["trigger"] = json!("deal_won");
+    assert_eq!(
+        send(&admin, "PUT", &uri, Some(other)).await.0,
+        StatusCode::BAD_REQUEST
+    );
+
+    // Switching a kind off and on leaves the rules alone.
+    for on in [false, true] {
+        let body = json!({ "signals": { "kinds": { "support_late": on } } });
+        let (status, _) = send(&admin, "PUT", "/api/crm-settings", Some(body)).await;
+        assert_eq!(status, StatusCode::OK);
+    }
+    let (status, body) = send(&member, "GET", RULES, None).await;
+    assert_eq!(status, StatusCode::OK);
+    let rules = body["data"].as_array().expect("rules");
+    assert!(rules.iter().any(|rule| rule["id"] == id.as_str()));
+    delete_rule(&admin, &id).await;
+    assert_eq!(
+        send(&admin, "DELETE", &uri, None).await.0,
+        StatusCode::NOT_FOUND
+    );
 }

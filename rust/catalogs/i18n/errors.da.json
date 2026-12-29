@@ -1448,6 +1448,7 @@
   "GitHub project-sync workflow binding not configured": "Binding af GitHub-projektsynkroniseringsworkflow er ikke konfigureret",
   "Give a reason of at least 3 characters": "Angiv en begrundelse på mindst 3 tegn",
   "Give either a report or a spec": "Angiv enten en rapport eller en specifikation",
+  "Give the rule a name": "Giv reglen et navn",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Angiv først en adresse for butikken (Indstillinger → Apps → WeldCommerce → Onlinebutik)",
   "Give this repository a team first: imported issues belong to it": "Giv dette repository et team først: importerede issues hører til det",
   "Goal": "Mål",

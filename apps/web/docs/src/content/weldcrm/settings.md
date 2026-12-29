@@ -52,6 +52,8 @@ Colleagues, your own domains and automated senders such as `noreply@` are never 
 
 Choose which signals the [Inbox](/weldcrm/inbox) shows: overdue invoices, stalled signature requests, interested replies, unhappy customers, late support, and customers who use your own product much more or less. All are on by default, except **Usage of individual people**. A kind you turn off disappears from the Inbox for everyone.
 
+Under **Your own rules** you add what you want to follow up yourself, such as customers nobody spoke to for 30 days. See [Make your own rules](/weldcrm/inbox#make-your-own-rules).
+
 ---
 
 ## Tasks

@@ -23,6 +23,7 @@ import { weldstash } from './weldstash';
 import { commerce } from './commerce';
 import { crm } from './crm';
 import { crmInbox } from './crm-inbox';
+import { crmInboxRules } from './crm-inbox-rules';
 import { projects } from './projects';
 import { task } from './task';
 import { helpdesk } from './helpdesk';
@@ -137,6 +138,7 @@ export const es = {
   commerce,
   crm,
   crmInbox,
+  crmInboxRules,
   projects,
   task,
   helpdesk,

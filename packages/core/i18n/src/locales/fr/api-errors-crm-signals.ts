@@ -12,4 +12,13 @@ export const apiErrors: Record<string, string> = {
   "Signal": "Signal",
   "There is already a newer signal about this": "Il existe déjà un signal plus récent à ce sujet",
   "This signal is no longer open": "Ce signal n’est plus ouvert",
+  "Choose a date field of companies, people or deals": "Choisissez un champ de date des entreprises, des personnes ou des affaires",
+  "Failed to delete the Inbox rule": "Impossible de supprimer la règle de la boîte de réception",
+  "Failed to list the Inbox rules": "Impossible de lister les règles de la boîte de réception",
+  "Failed to save the Inbox rule": "Impossible d’enregistrer la règle de la boîte de réception",
+  "Failed to try out the Inbox rule": "Impossible d’essayer la règle de la boîte de réception",
+  "Give the rule a name": "Donnez un nom à la règle",
+  "Inbox rule": "Règle de la boîte de réception",
+  "The Inbox can have at most 20 rules": "La boîte de réception peut avoir 20 règles au maximum",
+  "What a rule looks for can't be changed. Add a new rule instead": "Ce qu’une règle repère ne peut pas être modifié. Ajoutez une nouvelle règle",
 };

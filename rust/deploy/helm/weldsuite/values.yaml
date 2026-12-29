@@ -2758,7 +2758,8 @@ cron:
       schedule: "50 3 * * *"
       activeDeadlineSeconds: 3000
     # WeldCRM: Inbox signals nobody handled in time expire, and handled ones go
-    # after 90 days, for the workspaces the crm_signals due index lists.
+    # after 90 days, for the workspaces the crm_signals due index lists. First
+    # it runs the rules workspaces wrote for the Inbox (crm_inbox_rules).
     crm-signals-sweep:
       enabled: true
       schedule: "55 3 * * *"

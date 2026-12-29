@@ -1453,6 +1453,7 @@
   "GitHub project-sync workflow binding not configured": "GitHubi projekti sünkroonimise töövoo sidumine pole seadistatud",
   "Give a reason of at least 3 characters": "Esita põhjus, vähemalt 3 märki",
   "Give either a report or a spec": "Esita kas aruanne või spetsifikatsioon",
+  "Give the rule a name": "Pane reeglile nimi",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Anna poele esmalt aadress (Seaded → Rakendused → WeldCommerce → Veebipood)",
   "Give this repository a team first: imported issues belong to it": "Anna sellele hoidlale esmalt meeskond: imporditud probleemid kuuluvad sellele",
   "Goal": "Eesmärk",

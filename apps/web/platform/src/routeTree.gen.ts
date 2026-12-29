@@ -718,6 +718,7 @@ import { Route as WeldslidesPresentationIdShowsShowIdRouteImport } from './route
 import { Route as WeldstashPickListsPickListIdIndexRouteImport } from './routes/weldstash/pick-lists/$pickListId/index'
 import { Route as WeldstashPurchaseOrdersOrderIdIndexRouteImport } from './routes/weldstash/purchase-orders/$orderId/index'
 import { Route as PreviewSettingsAppsPhoneNumbersIndexRouteImport } from './routes/preview/settings/apps/phone-numbers/index'
+import { Route as PreviewSettingsAppsWeldcrmIndexRouteImport } from './routes/preview/settings/apps/weldcrm/index'
 import { Route as PreviewSettingsAppsWeldhrIndexRouteImport } from './routes/preview/settings/apps/weldhr/index'
 import { Route as PreviewSettingsRolesRoleIdIndexRouteImport } from './routes/preview/settings/roles/$roleId/index'
 import { Route as PreviewWeldbooksVatEuKorIndexRouteImport } from './routes/preview/weldbooks/vat/eu-kor/index'
@@ -4690,6 +4691,12 @@ const PreviewSettingsAppsPhoneNumbersIndexRoute =
     path: '/apps/phone-numbers/',
     getParentRoute: () => PreviewSettingsRouteRoute,
   } as any)
+const PreviewSettingsAppsWeldcrmIndexRoute =
+  PreviewSettingsAppsWeldcrmIndexRouteImport.update({
+    id: '/apps/weldcrm/',
+    path: '/apps/weldcrm/',
+    getParentRoute: () => PreviewSettingsRouteRoute,
+  } as any)
 const PreviewSettingsAppsWeldhrIndexRoute =
   PreviewSettingsAppsWeldhrIndexRouteImport.update({
     id: '/apps/weldhr/',
@@ -6266,6 +6273,7 @@ export interface FileRoutesByFullPath {
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
   '/preview/settings/apps/phone-numbers/': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
+  '/preview/settings/apps/weldcrm/': typeof PreviewSettingsAppsWeldcrmIndexRoute
   '/preview/settings/apps/weldhr/': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbooks/vat/eu-kor/': typeof PreviewWeldbooksVatEuKorIndexRoute
@@ -7035,6 +7043,7 @@ export interface FileRoutesByTo {
   '/weldstash/pick-lists/$pickListId': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/preview/settings/apps/phone-numbers': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
+  '/preview/settings/apps/weldcrm': typeof PreviewSettingsAppsWeldcrmIndexRoute
   '/preview/settings/apps/weldhr': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbooks/vat/eu-kor': typeof PreviewWeldbooksVatEuKorIndexRoute
@@ -7891,6 +7900,7 @@ export interface FileRoutesById {
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
   '/preview/settings/apps/phone-numbers/': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
+  '/preview/settings/apps/weldcrm/': typeof PreviewSettingsAppsWeldcrmIndexRoute
   '/preview/settings/apps/weldhr/': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbooks/vat/eu-kor/': typeof PreviewWeldbooksVatEuKorIndexRoute
@@ -8748,6 +8758,7 @@ export interface FileRouteTypes {
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
     | '/preview/settings/apps/phone-numbers/'
+    | '/preview/settings/apps/weldcrm/'
     | '/preview/settings/apps/weldhr/'
     | '/preview/settings/roles/$roleId/'
     | '/preview/weldbooks/vat/eu-kor/'
@@ -9517,6 +9528,7 @@ export interface FileRouteTypes {
     | '/weldstash/pick-lists/$pickListId'
     | '/weldstash/purchase-orders/$orderId'
     | '/preview/settings/apps/phone-numbers'
+    | '/preview/settings/apps/weldcrm'
     | '/preview/settings/apps/weldhr'
     | '/preview/settings/roles/$roleId'
     | '/preview/weldbooks/vat/eu-kor'
@@ -10372,6 +10384,7 @@ export interface FileRouteTypes {
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
     | '/preview/settings/apps/phone-numbers/'
+    | '/preview/settings/apps/weldcrm/'
     | '/preview/settings/apps/weldhr/'
     | '/preview/settings/roles/$roleId/'
     | '/preview/weldbooks/vat/eu-kor/'
@@ -15582,6 +15595,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewSettingsAppsPhoneNumbersIndexRouteImport
       parentRoute: typeof PreviewSettingsRouteRoute
     }
+    '/preview/settings/apps/weldcrm/': {
+      id: '/preview/settings/apps/weldcrm/'
+      path: '/apps/weldcrm'
+      fullPath: '/preview/settings/apps/weldcrm/'
+      preLoaderRoute: typeof PreviewSettingsAppsWeldcrmIndexRouteImport
+      parentRoute: typeof PreviewSettingsRouteRoute
+    }
     '/preview/settings/apps/weldhr/': {
       id: '/preview/settings/apps/weldhr/'
       path: '/apps/weldhr'
@@ -18579,6 +18599,7 @@ interface PreviewSettingsRouteRouteChildren {
   PreviewSettingsBillingIndexRoute: typeof PreviewSettingsBillingIndexRoute
   PreviewSettingsTeamIndexRoute: typeof PreviewSettingsTeamIndexRoute
   PreviewSettingsAppsPhoneNumbersIndexRoute: typeof PreviewSettingsAppsPhoneNumbersIndexRoute
+  PreviewSettingsAppsWeldcrmIndexRoute: typeof PreviewSettingsAppsWeldcrmIndexRoute
   PreviewSettingsAppsWeldhrIndexRoute: typeof PreviewSettingsAppsWeldhrIndexRoute
   PreviewSettingsRolesRoleIdIndexRoute: typeof PreviewSettingsRolesRoleIdIndexRoute
 }
@@ -18593,6 +18614,7 @@ const PreviewSettingsRouteRouteChildren: PreviewSettingsRouteRouteChildren = {
   PreviewSettingsTeamIndexRoute: PreviewSettingsTeamIndexRoute,
   PreviewSettingsAppsPhoneNumbersIndexRoute:
     PreviewSettingsAppsPhoneNumbersIndexRoute,
+  PreviewSettingsAppsWeldcrmIndexRoute: PreviewSettingsAppsWeldcrmIndexRoute,
   PreviewSettingsAppsWeldhrIndexRoute: PreviewSettingsAppsWeldhrIndexRoute,
   PreviewSettingsRolesRoleIdIndexRoute: PreviewSettingsRolesRoleIdIndexRoute,
 }

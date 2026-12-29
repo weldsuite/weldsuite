@@ -6,7 +6,6 @@ import {
   CRM_SIGNAL_VIEWS,
   type CrmSignal,
   type CrmSignalAction,
-  type CrmSignalKind,
   type CrmSignalView,
 } from '@weldsuite/app-api-client/schemas/crm-signals';
 import { Button } from '@weldsuite/ui/components/button';
@@ -16,12 +15,15 @@ import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { Label } from '@weldsuite/ui/components/label';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { Switch } from '@weldsuite/ui/components/switch';
+import { usePermissions } from '@weldsuite/permissions/react';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { CrmSignalRowsSkeleton } from '@/app/weldcrm/skeletons';
 import { CreateTaskDialog } from '@/components/tasks/create-task-dialog';
+import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { useComposeSafe } from '@/contexts/compose-context';
 import {
   isSignalTaken,
+  useCrmSignalRules,
   useCrmSignals,
   useHandleCrmSignal,
   type CrmSignalStep,
@@ -29,10 +31,19 @@ import {
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 import { SignalRow } from './components/signal-row';
-import { signalContact, signalDraft, signalTaskTitle } from './lib/signal-text';
+import { signalContact, signalCopy, signalDraft, signalTaskTitle } from './lib/signal-text';
 import { snoozeUntil, type SnoozeChoice } from './lib/snooze';
 import { signalPhone, useSignalCall } from './lib/use-signal-call';
+
+/** Marks a rule among the kinds in the filter. */
+const RULE_PREFIX = 'rule:';
+
+/** The Settings back button returns here. */
+function rememberSettingsReturn() {
+  sessionStorage.setItem('settings-return-url', '/weldcrm/inbox');
+}
 
 /** Tomorrow, the due date a follow-up task starts with. */
 function tomorrow(): Date {
@@ -47,15 +58,27 @@ function tomorrow(): Date {
  */
 export default function CrmInboxPage() {
   const { t, language } = useI18n();
-  const copy = t.crmInbox;
+  const copy = signalCopy(t);
+  const { can } = usePermissions();
   const [view, setView] = useState<CrmSignalView>('open');
-  const [kind, setKind] = useState<CrmSignalKind | undefined>(undefined);
+  const [found, setFound] = useState<string | undefined>(undefined);
   const [mine, setMine] = useState(false);
   const [task, setTask] = useState<CrmSignal | null>(null);
   const [taskOpen, setTaskOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const query = useCrmSignals({ view, kind, owner: mine ? 'me' : undefined });
+  // A deal opens in its panel over the Inbox.
+  useObjectPanelUrlSync('/weldcrm/inbox');
+  const rules = useCrmSignalRules().data ?? [];
+  const options = [
+    ...CRM_SIGNAL_KINDS.map((value) => ({ value: value as string, label: copy.kinds[value] })),
+    ...rules.map((rule) => ({ value: `${RULE_PREFIX}${rule.id}`, label: rule.name })),
+  ];
+  // Someone else can delete the rule that is chosen.
+  const chosen = options.some((option) => option.value === found) ? found : undefined;
+  const kind = CRM_SIGNAL_KINDS.find((value) => value === chosen);
+  const rule = chosen?.startsWith(RULE_PREFIX) ? chosen.slice(RULE_PREFIX.length) : undefined;
+  const query = useCrmSignals({ view, kind, rule, owner: mine ? 'me' : undefined });
   const signals = useMemo(() => query.data?.pages.flatMap((page) => page.data) ?? [], [query.data]);
   const members = useWorkspaceMembers(undefined, 100);
   const memberName = (userId: string | null) => {
@@ -117,7 +140,7 @@ export default function CrmInboxPage() {
   };
 
   const tabs: PageTab[] = CRM_SIGNAL_VIEWS.map((id) => ({ id, label: copy.views[id] }));
-  const filtered = kind !== undefined || mine;
+  const filtered = chosen !== undefined || mine;
 
   let content: ReactNode;
   if (query.isPending) {
@@ -169,7 +192,21 @@ export default function CrmInboxPage() {
       <div className="space-y-3 px-4 pt-3">
         <div>
           <h1 className="text-lg font-semibold">{copy.title}</h1>
-          <p className="text-sm text-muted-foreground">{copy.subtitle}</p>
+          <p className="text-sm text-muted-foreground">
+            {copy.subtitle}
+            {can('settings:manage') && (
+              <>
+                {' '}
+                <Link
+                  href="/settings/apps/weldcrm?tab=inbox"
+                  onClick={rememberSettingsReturn}
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  {copy.rules.manage}
+                </Link>
+              </>
+            )}
+          </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <PageTabs tabs={tabs} activeTab={view} onTabChange={(id) => setView(id as CrmSignalView)} />
@@ -181,9 +218,9 @@ export default function CrmInboxPage() {
               </Label>
             </div>
             <FilterSelect
-              value={kind}
-              onChange={(next) => setKind(next as CrmSignalKind | undefined)}
-              options={CRM_SIGNAL_KINDS.map((value) => ({ value, label: copy.kinds[value] }))}
+              value={chosen}
+              onChange={setFound}
+              options={options}
               allLabel={copy.allKinds}
               ariaLabel={copy.kindFilter}
             />
