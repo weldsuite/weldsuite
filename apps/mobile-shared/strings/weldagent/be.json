@@ -159,6 +159,38 @@
       "id": "Id"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Электронная табліца",
+      "presentation": "Прэзентацыя",
+      "board": "Дошка"
+    },
+    "rows": {
+      "one": "{count} радок",
+      "few": "{count} радкі",
+      "many": "{count} радкоў",
+      "other": "{count} радка"
+    },
+    "slides": {
+      "one": "{count} слайд",
+      "few": "{count} слайды",
+      "many": "{count} слайдаў",
+      "other": "{count} слайда"
+    },
+    "openNamed": "Адкрыць {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Папярэдняя",
+    "next": "Далей",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Актыўнасць",
     "emptyTitle": "Пакуль нічога",

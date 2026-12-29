@@ -153,6 +153,34 @@
       "id": "ID"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Tabella",
+      "presentation": "Preschentaziun",
+      "board": "Tavla alva"
+    },
+    "rows": {
+      "one": "{count} lingia",
+      "other": "{count} lingias"
+    },
+    "slides": {
+      "one": "{count} diapositiva",
+      "other": "{count} diapositivas"
+    },
+    "openNamed": "Avrir {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Precedent",
+    "next": "Proxim",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Activitad",
     "emptyTitle": "Anc nagut",

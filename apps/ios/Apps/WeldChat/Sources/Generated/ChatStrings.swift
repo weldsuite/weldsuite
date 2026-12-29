@@ -265,6 +265,8 @@ enum ChatStrings {
     static var channelUnpinTitle: String { tr("channel.unpinTitle") }
     /// Activity
     static var channelVisualKindsActivity: String { tr("channel.visualKinds.activity") }
+    /// Whiteboard
+    static var channelVisualKindsBoard: String { tr("channel.visualKinds.board") }
     /// Chart
     static var channelVisualKindsChart: String { tr("channel.visualKinds.chart") }
     /// Emails
@@ -275,10 +277,14 @@ enum ChatStrings {
     static var channelVisualKindsInvoices: String { tr("channel.visualKinds.invoices") }
     /// Pipeline
     static var channelVisualKindsPipeline: String { tr("channel.visualKinds.pipeline") }
+    /// Presentation
+    static var channelVisualKindsPresentation: String { tr("channel.visualKinds.presentation") }
     /// Progress
     static var channelVisualKindsProgress: String { tr("channel.visualKinds.progress") }
     /// Records
     static var channelVisualKindsRecords: String { tr("channel.visualKinds.records") }
+    /// Spreadsheet
+    static var channelVisualKindsSheet: String { tr("channel.visualKinds.sheet") }
     /// Figures
     static var channelVisualKindsStats: String { tr("channel.visualKinds.stats") }
     /// Table

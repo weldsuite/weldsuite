@@ -153,6 +153,34 @@
       "id": "ID"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Tabelle",
+      "presentation": "Präsentation",
+      "board": "Whiteboard"
+    },
+    "rows": {
+      "one": "{count} Zeile",
+      "other": "{count} Zeilen"
+    },
+    "slides": {
+      "one": "{count} Folie",
+      "other": "{count} Folien"
+    },
+    "openNamed": "{name} öffnen",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Aktivität",
     "emptyTitle": "Noch nichts",

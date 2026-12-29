@@ -289,6 +289,42 @@ enum AgentStrings {
     static var visualsShare: String { tr("visuals.share") }
     /// Show all {count} rows
     static func visualsShowAllRows(_ count: Int) -> String { tr("visuals.showAllRows", count) }
+    /// Added {cells}
+    static func workAdded(cells: String) -> String { tr("work.added", cells) }
+    /// About {cells} in {name}: {question}
+    static func workAskAbout(cells: String, name: String, question: String) -> String { tr("work.askAbout", cells, name, question) }
+    /// Ask about {name}…
+    static func workAskPlaceholder(name: String) -> String { tr("work.askPlaceholder", name) }
+    /// Changed {cells}
+    static func workChanged(cells: String) -> String { tr("work.changed", cells) }
+    /// This spreadsheet is empty.
+    static var workEmpty: String { tr("work.empty") }
+    /// Whiteboard
+    static var workKindsBoard: String { tr("work.kinds.board") }
+    /// Presentation
+    static var workKindsPresentation: String { tr("work.kinds.presentation") }
+    /// Spreadsheet
+    static var workKindsSheet: String { tr("work.kinds.sheet") }
+    /// {name} was deleted, or it is not shared with you.
+    static func workMissing(name: String) -> String { tr("work.missing", name) }
+    /// You can’t open this
+    static var workMissingTitle: String { tr("work.missingTitle") }
+    /// There is more in this spreadsheet. Open it in the browser to see it all.
+    static var workMore: String { tr("work.more") }
+    /// Next
+    static var workNext: String { tr("work.next") }
+    /// Open in the browser
+    static var workOnWeb: String { tr("work.onWeb") }
+    /// Open {name}
+    static func workOpenNamed(name: String) -> String { tr("work.openNamed", name) }
+    /// Previous
+    static var workPrevious: String { tr("work.previous") }
+    /// {count} rows
+    static func workRows(_ count: Int) -> String { tr("work.rows", count) }
+    /// {count} slides
+    static func workSlides(_ count: Int) -> String { tr("work.slides", count) }
+    /// {step} of {total}
+    static func workStep(step: String, total: String) -> String { tr("work.step", step, total) }
 
     private static func tr(_ key: String, _ args: CVarArg...) -> String {
         let format = NSLocalizedString(key, bundle: Bundle.main, comment: "")

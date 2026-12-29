@@ -1418,8 +1418,7 @@ final class ChatStore {
             )
         }
         let visuals = (row.metadata?.visuals ?? []).compactMap { visual -> AgentVisualRef? in
-            guard let kind = visual._type, AgentVisuals.kinds.contains(kind) else { return nil }
-            return AgentVisualRef(kind: kind, title: visual.title ?? "")
+            AgentVisuals.kind(type: visual._type, kind: visual.kind).map { AgentVisualRef(kind: $0, title: visual.title ?? "") }
         }
         return ChatMessage(
             id: row.id,

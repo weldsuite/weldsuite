@@ -103,6 +103,10 @@ enum ChatVisual: Equatable {
 enum ReplyPart: Equatable {
     case text(String)
     case visual(ChatVisual)
+    /// A spreadsheet, presentation or whiteboard the agent shows.
+    case work(WorkSpec)
+    /// Cells the agent changed.
+    case change(WorkChange)
     /// A visual still streaming in.
     case pendingVisual
 }
@@ -162,7 +166,7 @@ enum Visuals {
             }
             let body = String(rest[afterStart..<end])
             if body.hasPrefix(visualPrefix) {
-                if let visual = parse(JSON.parse(String(body.dropFirst(visualPrefix.count)))) { parts.append(.visual(visual)) }
+                if let part = visualPart(JSON.parse(String(body.dropFirst(visualPrefix.count)))) { parts.append(part) }
             } else if body.hasPrefix(askPrefix) {
                 if let question = AgentLogic.parseQuestion(JSON.parse(String(body.dropFirst(askPrefix.count)))) { questions.append(question) }
             }
@@ -170,6 +174,12 @@ enum Visuals {
         }
         pushText(rest)
         return ReplyParts(parts: parts, questions: questions)
+    }
+
+    private static func visualPart(_ spec: Any?) -> ReplyPart? {
+        if let visual = parse(spec) { return .visual(visual) }
+        if let work = Work.parse(spec) { return .work(work) }
+        return Work.parseChange(spec).map { .change($0) }
     }
 
     /// Three or more line breaks in a row become two.

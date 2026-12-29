@@ -171,7 +171,10 @@
       "invoices": "Factures",
       "pipeline": "Embut",
       "progress": "Progrés",
-      "activity": "Activitat"
+      "activity": "Activitat",
+      "sheet": "Full de càlcul",
+      "presentation": "Presentació",
+      "board": "Tauler blanc"
     },
     "replyCount": {
       "one": "{count} resposta",

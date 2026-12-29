@@ -167,7 +167,10 @@
       "invoices": "Fakturaer",
       "pipeline": "Pipeline",
       "progress": "Fremdrift",
-      "activity": "Aktivitet"
+      "activity": "Aktivitet",
+      "sheet": "Regneark",
+      "presentation": "Presentasjon",
+      "board": "Tavle"
     },
     "replyCount": {
       "one": "{count} svar",

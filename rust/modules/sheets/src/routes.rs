@@ -48,6 +48,9 @@ pub(crate) const XLSX_TYPE: &str =
 /// `sheetFileLocaleSchema`: the languages a file is read and written in.
 pub(crate) const LOCALES: [&str; 4] = ["en", "nl", "es", "fr"];
 
+/// The last row a sheet can have, from 0.
+const LAST_ROW: f64 = 9_999_999.0;
+
 // ── access ──────────────────────────────────────────────────────────────────
 
 /// `projectRole(c, projectId, role)`: a project's sheet follows the project.
@@ -1022,6 +1025,67 @@ pub(crate) async fn export(
                 XLSX_TYPE
             };
             Ok(download(bytes, content_type, &file_name))
+        }
+        .await,
+    )
+}
+
+// ── GET /:id/cells ──────────────────────────────────────────────────────────
+
+/// Part of a tab as it reads on screen, for the phone apps, which have no
+/// sheet editor: around `row` (counted from 0), from the room's live state.
+pub(crate) async fn cells(
+    State(state): State<SheetsState>,
+    caller: Caller,
+    Path(id): Path<String>,
+    RawQuery(raw): RawQuery,
+) -> Response {
+    answer(
+        async {
+            let (tab, row, locale) = validate_query(raw.as_deref(), |issues, query| {
+                let tab = issues.text(query, "tab", Presence::Optional, Some(1), Some(200));
+                let row = issues.whole_number(
+                    query,
+                    "row",
+                    Presence::Optional,
+                    Number {
+                        coerce: true,
+                        min: Some(0.0),
+                        max: Some(LAST_ROW),
+                        ..Number::default()
+                    },
+                );
+                let locale = issues.choice(query, "locale", Presence::Optional, &LOCALES);
+                (tab.into_option(), row.into_option(), locale.into_option())
+            })?;
+            let org = caller.org()?.to_owned();
+            let (sheet, _) = find_sheet(&caller, &id).await?;
+            let mut request = Map::new();
+            if let Some(tab) = &tab {
+                request.insert("tab".into(), json!(tab));
+            }
+            if let Some(row) = row {
+                request.insert("row".into(), json!(row));
+            }
+            if let Some(locale) = &locale {
+                request.insert("locale".into(), json!(locale));
+            }
+            let shown = caller
+                .room(
+                    &state,
+                    &room_name(&org, &sheet.id),
+                    "shownCells",
+                    json!([sheet.room_meta(&org), request]),
+                )
+                .await?;
+            if shown["ok"] != json!(true) {
+                return Err(ApiError::not_found("Tab", tab.as_deref()).into());
+            }
+            Ok(Data(json!({
+                "name": sheet.name, "tab": shown["tab"], "tabs": shown["tabs"],
+                "firstRow": shown["firstRow"], "rows": shown["rows"], "more": shown["more"],
+            }))
+            .into_response())
         }
         .await,
     )

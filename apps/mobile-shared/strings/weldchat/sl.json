@@ -175,7 +175,10 @@
       "invoices": "Računi",
       "pipeline": "Prodajni lijak",
       "progress": "Napredek",
-      "activity": "Dejavnost"
+      "activity": "Dejavnost",
+      "sheet": "Preglednica",
+      "presentation": "Predstavitev",
+      "board": "Tabla"
     },
     "replyCount": {
       "one": "{count} odgovor",

@@ -153,6 +153,34 @@
       "id": "Id"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Spreadsheet",
+      "presentation": "Presentatie",
+      "board": "Whiteboard"
+    },
+    "rows": {
+      "one": "{count} rij",
+      "other": "{count} rijen"
+    },
+    "slides": {
+      "one": "{count} dia",
+      "other": "{count} dia’s"
+    },
+    "openNamed": "{name} openen",
+    "changed": "{cells} gewijzigd",
+    "added": "{cells} toegevoegd",
+    "step": "{step} van {total}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "onWeb": "Openen in de browser",
+    "missingTitle": "Je kunt dit niet openen",
+    "missing": "{name} is verwijderd of niet met je gedeeld.",
+    "empty": "Deze spreadsheet is leeg.",
+    "more": "Er staat meer in deze spreadsheet. Open hem in de browser om alles te zien.",
+    "askPlaceholder": "Vraag iets over {name}…",
+    "askAbout": "Over {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Activiteit",
     "emptyTitle": "Nog niets",

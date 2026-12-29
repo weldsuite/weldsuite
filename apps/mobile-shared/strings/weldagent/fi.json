@@ -153,6 +153,34 @@
       "id": "Tunnus"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Taulukko",
+      "presentation": "Esitys",
+      "board": "Valkotaulu"
+    },
+    "rows": {
+      "one": "{count} rivi",
+      "other": "{count} riviä"
+    },
+    "slides": {
+      "one": "{count} dia",
+      "other": "{count} diaa"
+    },
+    "openNamed": "Avaa {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Toiminta",
     "emptyTitle": "Ei vielä mitään",

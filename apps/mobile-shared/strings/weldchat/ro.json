@@ -171,7 +171,10 @@
       "invoices": "Facturi",
       "pipeline": "Pipeline",
       "progress": "Progres",
-      "activity": "Activitate"
+      "activity": "Activitate",
+      "sheet": "Foaie de calcul",
+      "presentation": "Prezentare",
+      "board": "Tablă albă"
     },
     "replyCount": {
       "one": "{count} răspuns",

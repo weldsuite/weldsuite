@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">La fixaziun vegn allontanada per tuts en quest chanal.</string>
     <string name="weldchat_channel_unpin_title">Allontanar la fixaziun da la missiva?</string>
     <string name="weldchat_channel_visual_kinds_activity">Activitad</string>
+    <string name="weldchat_channel_visual_kinds_board">Tavla alva</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagram</string>
     <string name="weldchat_channel_visual_kinds_emails">E-mails</string>
     <string name="weldchat_channel_visual_kinds_events">Eveniments</string>
     <string name="weldchat_channel_visual_kinds_invoices">Faturas</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Preschentaziun</string>
     <string name="weldchat_channel_visual_kinds_progress">Progress</string>
     <string name="weldchat_channel_visual_kinds_records">Registraziuns</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Tabella</string>
     <string name="weldchat_channel_visual_kinds_stats">Cifras</string>
     <string name="weldchat_channel_visual_kinds_table">Tabella</string>
     <string name="weldchat_channel_visual_kinds_tasks">Incumbensas</string>

@@ -148,13 +148,16 @@
     <string name="weldchat_channel_unpin_body">Non sarà più fissato per nessuno in questo canale.</string>
     <string name="weldchat_channel_unpin_title">Rimuovere il messaggio fissato?</string>
     <string name="weldchat_channel_visual_kinds_activity">Attività</string>
+    <string name="weldchat_channel_visual_kinds_board">Lavagna</string>
     <string name="weldchat_channel_visual_kinds_chart">Grafico</string>
     <string name="weldchat_channel_visual_kinds_emails">Email</string>
     <string name="weldchat_channel_visual_kinds_events">Eventi</string>
     <string name="weldchat_channel_visual_kinds_invoices">Fatture</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Presentazione</string>
     <string name="weldchat_channel_visual_kinds_progress">Avanzamento</string>
     <string name="weldchat_channel_visual_kinds_records">Record</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Foglio di calcolo</string>
     <string name="weldchat_channel_visual_kinds_stats">Dati numerici</string>
     <string name="weldchat_channel_visual_kinds_table">Tabella</string>
     <string name="weldchat_channel_visual_kinds_tasks">Task</string>

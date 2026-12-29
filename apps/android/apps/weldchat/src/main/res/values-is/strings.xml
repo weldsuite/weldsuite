@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Þau verða losuð fyrir alla á þessari rás.</string>
     <string name="weldchat_channel_unpin_title">Losa skilaboð?</string>
     <string name="weldchat_channel_visual_kinds_activity">Virkni</string>
+    <string name="weldchat_channel_visual_kinds_board">Teikniborð</string>
     <string name="weldchat_channel_visual_kinds_chart">Graf</string>
     <string name="weldchat_channel_visual_kinds_emails">Tölvupóstar</string>
     <string name="weldchat_channel_visual_kinds_events">Atburðir</string>
     <string name="weldchat_channel_visual_kinds_invoices">Reikningar</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Söluferli</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Kynning</string>
     <string name="weldchat_channel_visual_kinds_progress">Framvinda</string>
     <string name="weldchat_channel_visual_kinds_records">Færslur</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Töflureiknir</string>
     <string name="weldchat_channel_visual_kinds_stats">Tölur</string>
     <string name="weldchat_channel_visual_kinds_table">Tafla</string>
     <string name="weldchat_channel_visual_kinds_tasks">Verk</string>

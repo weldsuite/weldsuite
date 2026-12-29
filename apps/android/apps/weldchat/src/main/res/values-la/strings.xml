@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Pro omnibus in hoc canali solvetur.</string>
     <string name="weldchat_channel_unpin_title">Solvere nuntium?</string>
     <string name="weldchat_channel_visual_kinds_activity">Actio</string>
+    <string name="weldchat_channel_visual_kinds_board">Tabula alba</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagramma</string>
     <string name="weldchat_channel_visual_kinds_emails">Epistulae electronicae</string>
     <string name="weldchat_channel_visual_kinds_events">Eventus</string>
     <string name="weldchat_channel_visual_kinds_invoices">Rationes</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Canalis venditionum</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Praesentatio</string>
     <string name="weldchat_channel_visual_kinds_progress">Progressus</string>
     <string name="weldchat_channel_visual_kinds_records">Tabulae</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Tabula computatralis</string>
     <string name="weldchat_channel_visual_kinds_stats">Numeri</string>
     <string name="weldchat_channel_visual_kinds_table">Tabula</string>
     <string name="weldchat_channel_visual_kinds_tasks">Munera</string>

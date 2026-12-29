@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Het wordt voor iedereen in dit kanaal losgemaakt.</string>
     <string name="weldchat_channel_unpin_title">Bericht losmaken?</string>
     <string name="weldchat_channel_visual_kinds_activity">Activiteit</string>
+    <string name="weldchat_channel_visual_kinds_board">Whiteboard</string>
     <string name="weldchat_channel_visual_kinds_chart">Grafiek</string>
     <string name="weldchat_channel_visual_kinds_emails">E-mails</string>
     <string name="weldchat_channel_visual_kinds_events">Afspraken</string>
     <string name="weldchat_channel_visual_kinds_invoices">Facturen</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Presentatie</string>
     <string name="weldchat_channel_visual_kinds_progress">Voortgang</string>
     <string name="weldchat_channel_visual_kinds_records">Records</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Spreadsheet</string>
     <string name="weldchat_channel_visual_kinds_stats">Kerncijfers</string>
     <string name="weldchat_channel_visual_kinds_table">Tabel</string>
     <string name="weldchat_channel_visual_kinds_tasks">Taken</string>

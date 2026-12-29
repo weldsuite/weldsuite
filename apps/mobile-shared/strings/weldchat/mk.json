@@ -167,7 +167,10 @@
       "invoices": "Фактури",
       "pipeline": "Продажен тек",
       "progress": "Напредок",
-      "activity": "Активност"
+      "activity": "Активност",
+      "sheet": "Табела",
+      "presentation": "Презентација",
+      "board": "Табла за цртање"
     },
     "replyCount": {
       "one": "{count} одговор",

@@ -325,7 +325,7 @@ describe('PhoneRouteForm: server errors', () => {
     renderForm(menuRoute);
     submit();
     const choices = await screen.findAllByTestId('menu-choice');
-    expect(within(choices[1]!).getByText('Digit 1 is used twice')).toBeInTheDocument();
+    expect(await within(choices[1]!).findByText('Digit 1 is used twice')).toBeInTheDocument();
     expect(within(choices[0]!).queryByText('Digit 1 is used twice')).not.toBeInTheDocument();
   });
 
@@ -335,7 +335,7 @@ describe('PhoneRouteForm: server errors', () => {
     renderForm(menuRoute);
     submit();
     const choices = await screen.findAllByTestId('menu-choice');
-    expect(within(choices[1]!).getByText(message)).toBeInTheDocument();
+    expect(await within(choices[1]!).findByText(message)).toBeInTheDocument();
   });
 
   it('shows an error without a field above the buttons', async () => {

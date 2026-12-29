@@ -32,6 +32,7 @@ import {
   Sheet,
   Workbook,
   dataTableOp,
+  formatValue,
   readValues,
   resolveRef,
   sheetsAdapter,
@@ -118,6 +119,24 @@ export interface RangeRequest {
   range?: string;
 }
 
+/** Which part of a tab to show: around `row` (from 0), in the person's language. */
+export interface ShownCellsRequest {
+  tab?: string;
+  row?: number;
+  locale?: FormatLanguage;
+}
+
+/** A cell as it reads in the sheet; numbers (dates too) stand at the right. */
+export interface ShownCell {
+  text: string;
+  number: boolean;
+}
+
+/** `more`: the tab uses cells below or to the right of these. */
+export type ShownCellsResult =
+  | { ok: true; tab: string; tabs: string[]; firstRow: number; rows: ShownCell[][]; more: boolean }
+  | { ok: false; error: string };
+
 export type ReadResult = ({ ok: true; tabId: string; tabName: string } & ReadValues) | { ok: false; error: string };
 
 /** `before`: what the cells held (a formula as text), when there were few enough to put back from a chat. */
@@ -131,6 +150,11 @@ const FALLBACK_SHEET_ID = 'sheet1';
 const SERVER_CLIENT = 'server';
 /** Cells an agent reads in one go at most. */
 const MAX_READ_CELLS = 10_000;
+/** Rows and columns a phone gets in one go, and the rows it gets above the one it asks for. */
+const SHOWN_ROWS = 200;
+const SHOWN_COLUMNS = 26;
+const SHOWN_ROWS_BEFORE = 20;
+const SHOWN_CHARS = 500;
 /** Cells an agent's write says the earlier contents of at most. */
 const MAX_BEFORE_CELLS = 200;
 
@@ -179,6 +203,31 @@ export abstract class SheetRoom<E extends SheetRoomEnv = SheetRoomEnv> extends C
     if (typeof at === 'string') return { ok: false, error: at };
     const range = at.range ?? engine.usedRange(at.tabId) ?? { r1: 0, c1: 0, r2: 0, c2: 0 };
     return { ok: true, tabId: at.tabId, tabName: at.tabName, ...readValues(engine, at.tabId, range, MAX_READ_CELLS) };
+  }
+
+  /** Part of a tab as it reads on screen, edits not checkpointed included (RPC for the phone apps). */
+  async shownCells(sheet: RoomMeta, request: ShownCellsRequest): Promise<ShownCellsResult> {
+    const { engine } = await this.roomFor(sheet);
+    const at = target(engine, { tab: request.tab });
+    if (typeof at === 'string') return { ok: false, error: at };
+    const locale = FORMAT_LOCALES[request.locale ?? 'en'];
+    const tab = engine.workbook.requireSheet(at.tabId);
+    const used = engine.usedRange(at.tabId);
+    const asked = request.row ?? 0;
+    const firstRow = asked < SHOWN_ROWS ? 0 : asked - SHOWN_ROWS_BEFORE;
+    const lastRow = Math.min(used?.r2 ?? -1, firstRow + SHOWN_ROWS - 1);
+    const lastColumn = Math.min(used?.c2 ?? -1, SHOWN_COLUMNS - 1);
+    const rows: ShownCell[][] = [];
+    for (let row = firstRow; row <= lastRow; row++) {
+      const cells: ShownCell[] = [];
+      for (let col = 0; col <= lastColumn; col++) {
+        const value = engine.getValue(at.tabId, row, col);
+        cells.push({ text: formatValue(value, engine.workbook.style(tab, row, col)?.numFmt, locale).text.slice(0, SHOWN_CHARS), number: typeof value === 'number' });
+      }
+      rows.push(cells);
+    }
+    const tabs = engine.workbook.sheets.filter((s) => !s.props.hidden).map((s) => s.name);
+    return { ok: true, tab: at.tabName, tabs, firstRow, rows, more: !!used && (used.r2 > lastRow || used.c2 > lastColumn) };
   }
 
   /**

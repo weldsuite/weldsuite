@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Si gëtt fir jidderee an dësem Kanal ofgepinnt.</string>
     <string name="weldchat_channel_unpin_title">Noriicht ofpinnen?</string>
     <string name="weldchat_channel_visual_kinds_activity">Aktivitéit</string>
+    <string name="weldchat_channel_visual_kinds_board">Whiteboard</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagramm</string>
     <string name="weldchat_channel_visual_kinds_emails">E-Mailen</string>
     <string name="weldchat_channel_visual_kinds_events">Evenementer</string>
     <string name="weldchat_channel_visual_kinds_invoices">Rechnungen</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Presentatioun</string>
     <string name="weldchat_channel_visual_kinds_progress">Fortschrëtt</string>
     <string name="weldchat_channel_visual_kinds_records">Rekorder</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Tabell</string>
     <string name="weldchat_channel_visual_kinds_stats">Zuelen</string>
     <string name="weldchat_channel_visual_kinds_table">Tabell</string>
     <string name="weldchat_channel_visual_kinds_tasks">Aufgaben</string>

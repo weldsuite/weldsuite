@@ -20,6 +20,9 @@ public enum Tokens {
         public static let ring = Color(light: 0xA1A1A1, dark: 0x709FF5)
         public static let chrome = Color(light: 0xFAFAFA, dark: 0x1C1D1F)
         public static let link = Color(light: 0x2563EB, dark: 0x709FF5)
+        public static let agent = Color(light: 0x8D65EF, dark: 0x9D7BF5)
+        public static let agentInk = Color(light: 0x6D45D0, dark: 0xBFA6FF)
+        public static let agentSoft = Color(light: 0xF3EFFE, dark: 0x2F2A45)
     }
     public enum Status {
         public static let danger = Color(light: 0xE7000B, dark: 0xFF5B59)

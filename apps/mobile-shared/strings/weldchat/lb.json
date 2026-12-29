@@ -167,7 +167,10 @@
       "invoices": "Rechnungen",
       "pipeline": "Pipeline",
       "progress": "Fortschrëtt",
-      "activity": "Aktivitéit"
+      "activity": "Aktivitéit",
+      "sheet": "Tabell",
+      "presentation": "Presentatioun",
+      "board": "Whiteboard"
     },
     "replyCount": {
       "one": "{count} Äntwert",

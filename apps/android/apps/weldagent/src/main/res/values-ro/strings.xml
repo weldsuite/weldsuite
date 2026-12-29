@@ -164,4 +164,30 @@
         <item quantity="few">Afișați toate cele %1$d rânduri</item>
         <item quantity="other">Afișați toate cele %1$d de rânduri</item>
     </plurals>
+    <string name="weldagent_work_added">Added %1$s</string>
+    <string name="weldagent_work_ask_about">About %1$s in %2$s: %3$s</string>
+    <string name="weldagent_work_ask_placeholder">Ask about %1$s…</string>
+    <string name="weldagent_work_changed">Changed %1$s</string>
+    <string name="weldagent_work_empty">This spreadsheet is empty.</string>
+    <string name="weldagent_work_kinds_board">Tablă albă</string>
+    <string name="weldagent_work_kinds_presentation">Prezentare</string>
+    <string name="weldagent_work_kinds_sheet">Foaie de calcul</string>
+    <string name="weldagent_work_missing">%1$s was deleted, or it is not shared with you.</string>
+    <string name="weldagent_work_missing_title">You can’t open this</string>
+    <string name="weldagent_work_more">There is more in this spreadsheet. Open it in the browser to see it all.</string>
+    <string name="weldagent_work_next">Următorul</string>
+    <string name="weldagent_work_on_web">Open in the browser</string>
+    <string name="weldagent_work_open_named">Deschideți %1$s</string>
+    <string name="weldagent_work_previous">Anteriorul</string>
+    <plurals name="weldagent_work_rows">
+        <item quantity="one">%1$d rând</item>
+        <item quantity="few">%1$d rânduri</item>
+        <item quantity="other">%1$d de rânduri</item>
+    </plurals>
+    <plurals name="weldagent_work_slides">
+        <item quantity="one">%1$d diapozitiv</item>
+        <item quantity="few">%1$d diapozitive</item>
+        <item quantity="other">%1$d de diapozitive</item>
+    </plurals>
+    <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

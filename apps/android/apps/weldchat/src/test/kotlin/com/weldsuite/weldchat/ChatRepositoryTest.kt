@@ -74,7 +74,11 @@ class ChatRepositoryTest {
             attachments = listOf(Attachment(url = "https://x/a.png", mimeType = "image/png"), Attachment(id = "none")),
             metadata = MessageMetadata(
                 replyTo = ApiReplyReference(messageId = "m_0", depth = 2.0, authorName = "Bob", content = "Earlier"),
-                visuals = listOf(AgentVisual(type = "chart", title = "Sales"), AgentVisual(type = "hologram", title = "?")),
+                visuals = listOf(
+                    AgentVisual(type = "chart", kind = "bar", title = "Sales"),
+                    AgentVisual(type = "hologram", title = "?"),
+                    AgentVisual(type = "work", kind = "sheet", title = "Renewals"),
+                ),
             ),
         ).toChatMessage()
         assertEquals(mapOf("👍" to listOf("u_bob")), message.reactions)
@@ -82,7 +86,7 @@ class ChatRepositoryTest {
         assertEquals("m_0", message.replyTo?.rootId)
         assertEquals(2, message.replyTo?.depth)
         assertEquals("", message.replyTo?.authorId)
-        assertEquals(listOf(AgentVisualRef("chart", "Sales")), message.visuals)
+        assertEquals(listOf(AgentVisualRef("chart", "Sales"), AgentVisualRef("sheet", "Renewals")), message.visuals)
         assertEquals(0, message.threadReplyCount)
         assertFalse(message.isPinned)
     }

@@ -1571,11 +1571,15 @@ components:
           nullable: true
     AgentVisual:
       type: object
-      description: A chart, figures, table or records an agent attached; drawn on the web only.
+      description: A chart, figures, table, records or work (a spreadsheet, presentation or board) an agent attached; drawn on the web only.
       properties:
         type:
           type: string
           nullable: true
+        kind:
+          type: string
+          nullable: true
+          description: What a `work` is, `sheet`, `presentation` or `board`; the shape of a chart.
         title:
           type: string
           nullable: true

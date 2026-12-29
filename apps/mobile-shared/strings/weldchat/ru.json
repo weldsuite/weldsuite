@@ -175,7 +175,10 @@
       "invoices": "Счета",
       "pipeline": "Воронка",
       "progress": "Прогресс",
-      "activity": "Активность"
+      "activity": "Активность",
+      "sheet": "Таблица",
+      "presentation": "Презентация",
+      "board": "Доска"
     },
     "replyCount": {
       "one": "{count} ответ",

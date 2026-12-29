@@ -152,13 +152,16 @@
     <string name="weldchat_channel_unpin_body">Odpeto bo za vse v tem kanalu.</string>
     <string name="weldchat_channel_unpin_title">Odpnem sporočilo?</string>
     <string name="weldchat_channel_visual_kinds_activity">Dejavnost</string>
+    <string name="weldchat_channel_visual_kinds_board">Tabla</string>
     <string name="weldchat_channel_visual_kinds_chart">Grafikon</string>
     <string name="weldchat_channel_visual_kinds_emails">E-pošta</string>
     <string name="weldchat_channel_visual_kinds_events">Dogodki</string>
     <string name="weldchat_channel_visual_kinds_invoices">Računi</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Prodajni lijak</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Predstavitev</string>
     <string name="weldchat_channel_visual_kinds_progress">Napredek</string>
     <string name="weldchat_channel_visual_kinds_records">Zapisi</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Preglednica</string>
     <string name="weldchat_channel_visual_kinds_stats">Številke</string>
     <string name="weldchat_channel_visual_kinds_table">Tabela</string>
     <string name="weldchat_channel_visual_kinds_tasks">Naloge</string>

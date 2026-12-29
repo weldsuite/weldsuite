@@ -65,6 +65,7 @@ const AGENT_OPERATIONS: &[&str] = &[
     "completeConversationTurn",
     "autoTitleConversation",
     "reportAgentMessage",
+    "markWorkSeen",
 ];
 
 struct NoQueries;
@@ -422,6 +423,17 @@ async fn agents_runs_and_chats_are_what_the_weldagent_apps_read() {
         .await;
     assert_eq!(refused.status, 404);
     assert_eq!(mail.sent().len(), 1);
+
+    // Opening the chat says its work was seen.
+    contract
+        .success(
+            &app,
+            "markWorkSeen",
+            &[("conversationId", &conversation)],
+            &[],
+            None,
+        )
+        .await;
 
     let titled = contract
         .success(

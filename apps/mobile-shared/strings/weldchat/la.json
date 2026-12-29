@@ -167,7 +167,10 @@
       "invoices": "Rationes",
       "pipeline": "Canalis venditionum",
       "progress": "Progressus",
-      "activity": "Actio"
+      "activity": "Actio",
+      "sheet": "Tabula computatralis",
+      "presentation": "Praesentatio",
+      "board": "Tabula alba"
     },
     "replyCount": {
       "one": "{count} responsum",

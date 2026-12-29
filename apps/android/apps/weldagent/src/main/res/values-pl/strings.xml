@@ -169,4 +169,32 @@
         <item quantity="many">Pokaż wszystkie %1$d wierszy</item>
         <item quantity="other">Pokaż wszystkie %1$d wiersza</item>
     </plurals>
+    <string name="weldagent_work_added">Added %1$s</string>
+    <string name="weldagent_work_ask_about">About %1$s in %2$s: %3$s</string>
+    <string name="weldagent_work_ask_placeholder">Ask about %1$s…</string>
+    <string name="weldagent_work_changed">Changed %1$s</string>
+    <string name="weldagent_work_empty">This spreadsheet is empty.</string>
+    <string name="weldagent_work_kinds_board">Tablica</string>
+    <string name="weldagent_work_kinds_presentation">Prezentacja</string>
+    <string name="weldagent_work_kinds_sheet">Arkusz kalkulacyjny</string>
+    <string name="weldagent_work_missing">%1$s was deleted, or it is not shared with you.</string>
+    <string name="weldagent_work_missing_title">You can’t open this</string>
+    <string name="weldagent_work_more">There is more in this spreadsheet. Open it in the browser to see it all.</string>
+    <string name="weldagent_work_next">Dalej</string>
+    <string name="weldagent_work_on_web">Open in the browser</string>
+    <string name="weldagent_work_open_named">Otwórz %1$s</string>
+    <string name="weldagent_work_previous">Poprzednia</string>
+    <plurals name="weldagent_work_rows">
+        <item quantity="one">%1$d wiersz</item>
+        <item quantity="few">%1$d wiersze</item>
+        <item quantity="many">%1$d wierszy</item>
+        <item quantity="other">%1$d wiersza</item>
+    </plurals>
+    <plurals name="weldagent_work_slides">
+        <item quantity="one">%1$d slajd</item>
+        <item quantity="few">%1$d slajdy</item>
+        <item quantity="many">%1$d slajdów</item>
+        <item quantity="other">%1$d slajdu</item>
+    </plurals>
+    <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

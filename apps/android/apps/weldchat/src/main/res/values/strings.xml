@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">It will be unpinned for everyone in this channel.</string>
     <string name="weldchat_channel_unpin_title">Unpin message?</string>
     <string name="weldchat_channel_visual_kinds_activity">Activity</string>
+    <string name="weldchat_channel_visual_kinds_board">Whiteboard</string>
     <string name="weldchat_channel_visual_kinds_chart">Chart</string>
     <string name="weldchat_channel_visual_kinds_emails">Emails</string>
     <string name="weldchat_channel_visual_kinds_events">Events</string>
     <string name="weldchat_channel_visual_kinds_invoices">Invoices</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Presentation</string>
     <string name="weldchat_channel_visual_kinds_progress">Progress</string>
     <string name="weldchat_channel_visual_kinds_records">Records</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Spreadsheet</string>
     <string name="weldchat_channel_visual_kinds_stats">Figures</string>
     <string name="weldchat_channel_visual_kinds_table">Table</string>
     <string name="weldchat_channel_visual_kinds_tasks">Tasks</string>

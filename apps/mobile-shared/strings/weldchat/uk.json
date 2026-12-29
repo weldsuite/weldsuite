@@ -175,7 +175,10 @@
       "invoices": "Рахунки-фактури",
       "pipeline": "Воронка",
       "progress": "Прогрес",
-      "activity": "Активність"
+      "activity": "Активність",
+      "sheet": "Електронна таблиця",
+      "presentation": "Презентація",
+      "board": "Дошка"
     },
     "replyCount": {
       "one": "{count} відповідь",

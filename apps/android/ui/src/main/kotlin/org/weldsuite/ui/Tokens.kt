@@ -23,6 +23,9 @@ object Tokens {
         val ring = DayNight(Color(0xFFA1A1A1), Color(0xFF709FF5))
         val chrome = DayNight(Color(0xFFFAFAFA), Color(0xFF1C1D1F))
         val link = DayNight(Color(0xFF2563EB), Color(0xFF709FF5))
+        val agent = DayNight(Color(0xFF8D65EF), Color(0xFF9D7BF5))
+        val agentInk = DayNight(Color(0xFF6D45D0), Color(0xFFBFA6FF))
+        val agentSoft = DayNight(Color(0xFFF3EFFE), Color(0xFF2F2A45))
     }
     object Status {
         val danger = DayNight(Color(0xFFE7000B), Color(0xFFFF5B59))

@@ -156,13 +156,16 @@
     <string name="weldchat_channel_unpin_body">Jitneħħa l-pin għal kulħadd f\'dan il-kanal.</string>
     <string name="weldchat_channel_unpin_title">Tneħħi l-pin tal-messaġġ?</string>
     <string name="weldchat_channel_visual_kinds_activity">Attività</string>
+    <string name="weldchat_channel_visual_kinds_board">Whiteboard</string>
     <string name="weldchat_channel_visual_kinds_chart">Grafika</string>
     <string name="weldchat_channel_visual_kinds_emails">Emails</string>
     <string name="weldchat_channel_visual_kinds_events">Avvenimenti</string>
     <string name="weldchat_channel_visual_kinds_invoices">Fatturi</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Preżentazzjoni</string>
     <string name="weldchat_channel_visual_kinds_progress">Progress</string>
     <string name="weldchat_channel_visual_kinds_records">Rekords</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Spreadsheet</string>
     <string name="weldchat_channel_visual_kinds_stats">Figuri</string>
     <string name="weldchat_channel_visual_kinds_table">Tabella</string>
     <string name="weldchat_channel_visual_kinds_tasks">Kompiti</string>

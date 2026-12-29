@@ -152,13 +152,16 @@
     <string name="weldchat_channel_unpin_body">Відкріпити повідомлення?</string>
     <string name="weldchat_channel_unpin_title">Можна закріпити до 3 повідомлень. Спочатку відкріпіть одне.</string>
     <string name="weldchat_channel_visual_kinds_activity">Активність</string>
+    <string name="weldchat_channel_visual_kinds_board">Дошка</string>
     <string name="weldchat_channel_visual_kinds_chart">Діаграма</string>
     <string name="weldchat_channel_visual_kinds_emails">Листи</string>
     <string name="weldchat_channel_visual_kinds_events">Події</string>
     <string name="weldchat_channel_visual_kinds_invoices">Рахунки-фактури</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Воронка</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Презентація</string>
     <string name="weldchat_channel_visual_kinds_progress">Прогрес</string>
     <string name="weldchat_channel_visual_kinds_records">Записи</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Електронна таблиця</string>
     <string name="weldchat_channel_visual_kinds_stats">Показники</string>
     <string name="weldchat_channel_visual_kinds_table">Таблиця</string>
     <string name="weldchat_channel_visual_kinds_tasks">Завдання</string>

@@ -59,6 +59,8 @@ Ask WeldAgent to change something, for example "Add Jan Smit at Acme as a contac
 
 In [WeldSheets](/weldsheets), open the panel next to a sheet, or tag a sheet with `@`, and ask WeldAgent to fill in, tidy or calculate cells. It needs your own permission to edit that sheet.
 
+What an agent makes opens next to the chat, and you can undo what it changed. See [See what an agent made](/weldagent/see-what-an-agent-made).
+
 For work that runs on its own, on a schedule or when something happens, set up a [workspace agent](/weldagent/create-an-agent).
 
 ### Ask about a passage

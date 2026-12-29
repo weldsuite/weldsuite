@@ -159,4 +159,28 @@
         <item quantity="one">%1$d Zeil weisen</item>
         <item quantity="other">All %1$d Zeilen weisen</item>
     </plurals>
+    <string name="weldagent_work_added">Added %1$s</string>
+    <string name="weldagent_work_ask_about">About %1$s in %2$s: %3$s</string>
+    <string name="weldagent_work_ask_placeholder">Ask about %1$s…</string>
+    <string name="weldagent_work_changed">Changed %1$s</string>
+    <string name="weldagent_work_empty">This spreadsheet is empty.</string>
+    <string name="weldagent_work_kinds_board">Whiteboard</string>
+    <string name="weldagent_work_kinds_presentation">Presentatioun</string>
+    <string name="weldagent_work_kinds_sheet">Tabell</string>
+    <string name="weldagent_work_missing">%1$s was deleted, or it is not shared with you.</string>
+    <string name="weldagent_work_missing_title">You can’t open this</string>
+    <string name="weldagent_work_more">There is more in this spreadsheet. Open it in the browser to see it all.</string>
+    <string name="weldagent_work_next">Weider</string>
+    <string name="weldagent_work_on_web">Open in the browser</string>
+    <string name="weldagent_work_open_named">%1$s opmaachen</string>
+    <string name="weldagent_work_previous">Virdrun</string>
+    <plurals name="weldagent_work_rows">
+        <item quantity="one">%1$d Zeil</item>
+        <item quantity="other">%1$d Zeilen</item>
+    </plurals>
+    <plurals name="weldagent_work_slides">
+        <item quantity="one">%1$d Folie</item>
+        <item quantity="other">%1$d Folien</item>
+    </plurals>
+    <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

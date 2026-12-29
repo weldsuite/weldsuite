@@ -304,6 +304,103 @@ final class VisualsTests: XCTestCase {
     }
 }
 
+/// The same cases as `WorkTest.kt`.
+final class WorkTests: XCTestCase {
+    private let m = "\u{1e}"
+    private let sheet = """
+    {"type":"work","kind":"sheet","id":"sht_1","title":"Renewals","finding":" Two are late. ","points":[{"label":"Acme","tab":"Q1 plan","range":"E3"},{"label":"No place","range":"nope"}],"next":[{"label":"Mail them","prompt":"Write the mails"},{"label":"Half"}],"preview":[["Name","Price"],["Acme",3200],[true,null]],"size":42}
+    """
+    private let change = """
+    {"type":"work-change","changeId":"chg_1","kind":"sheet","id":"sht_1","range":"B2:C3","proposal":true,"after":[["x"]]}
+    """
+
+    private func json(_ text: String) throws -> Any {
+        try JSONSerialization.jsonObject(with: Data(text.utf8))
+    }
+
+    private func cells(_ firstRow: Int, _ firstColumn: Int, _ lastRow: Int, _ lastColumn: Int) -> CellRange {
+        CellRange(firstRow: firstRow, firstColumn: firstColumn, lastRow: lastRow, lastColumn: lastColumn)
+    }
+
+    private func message(_ id: String, _ role: String, _ content: String) -> String {
+        let escaped = content.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"").replacingOccurrences(of: m, with: "\\u001e")
+        return """
+        {"id":"\(id)","conversationId":"c1","role":"\(role)","content":"\(escaped)","createdAt":"2026-12-03T09:00:00Z"}
+        """
+    }
+
+    func testColumnsAreNamedAsInTheGrid() {
+        XCTAssertEqual([0, 25, 26, 51, 52].map(Work.columnName), ["A", "Z", "AA", "AZ", "BA"])
+    }
+
+    func testRangesReadInAnyDirectionAndNothingElseDoes() {
+        XCTAssertEqual(Work.range("E3"), cells(2, 4, 2, 4))
+        XCTAssertEqual(Work.range("C9:B2"), cells(1, 1, 8, 2))
+        XCTAssertEqual(Work.range("C9:B2")?.name, "B2:C9")
+        XCTAssertEqual(Work.range("AA10")?.name, "AA10")
+        for bad in ["", "E0", "e3", "3E", "E3:", "Sheet!E3"] { XCTAssertNil(Work.range(bad), bad) }
+    }
+
+    func testLinksToCellsComeApartFromTheText() {
+        XCTAssertEqual(Work.pieces("Acme pays [€ 3,200](#E3), see [these](#Q1%20plan!B2:C9) and [the site](https://x.eu)."), [
+            TextPiece(text: "Acme pays ", place: nil),
+            TextPiece(text: "€ 3,200", place: CellPlace(tab: nil, range: cells(2, 4, 2, 4))),
+            TextPiece(text: ", see ", place: nil),
+            TextPiece(text: "these", place: CellPlace(tab: "Q1 plan", range: cells(1, 1, 8, 2))),
+            TextPiece(text: " and [the site](https://x.eu).", place: nil),
+        ])
+        XCTAssertEqual(Work.place(href: "#A+B!A1"), CellPlace(tab: "A+B", range: cells(0, 0, 0, 0)))
+        XCTAssertNil(Work.place(href: "#chapter"))
+    }
+
+    func testWorkReadsWithWhatFits() throws {
+        let work = try XCTUnwrap(Work.parse(json(sheet)))
+        XCTAssertEqual(work.finding, "Two are late.")
+        XCTAssertEqual(work.points, [
+            WorkPoint(label: "Acme", place: CellPlace(tab: "Q1 plan", range: cells(2, 4, 2, 4))),
+            WorkPoint(label: "No place", place: nil),
+        ])
+        XCTAssertEqual(work.next, [WorkNext(label: "Mail them", prompt: "Write the mails")])
+        XCTAssertEqual(work.preview[1], [.text("Acme"), .number(3200)])
+        XCTAssertEqual(work.preview[2], [.bool(true), .empty])
+        XCTAssertEqual(work.size, 42)
+        XCTAssertNil(try Work.parse(json(#"{"type":"work","kind":"hologram","id":"x"}"#)))
+        XCTAssertNil(try Work.parse(json(#"{"type":"work","kind":"sheet"}"#)))
+    }
+
+    func testAChangeNeedsItsCells() throws {
+        XCTAssertEqual(
+            try Work.parseChange(json(change)),
+            WorkChange(id: "sht_1", title: nil, place: CellPlace(tab: nil, range: cells(1, 1, 2, 2)), proposal: true)
+        )
+        XCTAssertNil(try Work.parseChange(json(#"{"type":"work-change","kind":"sheet","id":"sht_1"}"#)))
+    }
+
+    func testAReplyShowsEachPieceOfWorkOnce() {
+        let later = sheet.replacingOccurrences(of: "Two are late.", with: "Three are late.")
+        let parts = Visuals.splitReplyParts("\(m)visual:\(sheet)\(m)Then\(m)visual:\(change)\(m)\(m)visual:\(later)\(m)").parts
+        let once = Work.once(parts)
+        XCTAssertEqual(parts.count, 4)
+        XCTAssertEqual(once.count, 3)
+        XCTAssertEqual(once.first, .text("Then"))
+        guard case .change = once[1], case let .work(work) = once[2] else { return XCTFail("Not the change and the work") }
+        XCTAssertEqual(work.finding, "Three are late.")
+    }
+
+    func testCellLinksBelongToTheSpreadsheetShownLast() throws {
+        let rows = [
+            message("m1", "assistant", "Before [this](#A1)"),
+            message("m2", "assistant", "Look \(m)visual:\(sheet)\(m)"),
+            message("m3", "user", "And [that](#A1)?"),
+            message("m4", "assistant", "Yes, [that](#A1)"),
+        ]
+        let messages = try AgentStore.messageList(json: Data("{\"data\":[\(rows.joined(separator: ","))]}".utf8))
+        XCTAssertEqual(Work.sheets(messages).mapValues(\.id), ["m2": "sht_1", "m4": "sht_1"])
+        XCTAssertTrue(Work.shown(messages))
+        XCTAssertFalse(Work.shown(Array(messages.prefix(1))))
+    }
+}
+
 /// The server's answers, as the server sends them, read into the app's models (as `AgentRepositoryTest.kt`).
 final class AgentStoreMappingTests: XCTestCase {
     func testMessagesKeepTheQuestionsTheirStepsAsked() throws {

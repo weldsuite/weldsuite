@@ -148,13 +148,16 @@
     <string name="weldchat_channel_unpin_body">Fixarea va fi anulată pentru toți cei din acest canal.</string>
     <string name="weldchat_channel_unpin_title">Anulați fixarea mesajului?</string>
     <string name="weldchat_channel_visual_kinds_activity">Activitate</string>
+    <string name="weldchat_channel_visual_kinds_board">Tablă albă</string>
     <string name="weldchat_channel_visual_kinds_chart">Grafic</string>
     <string name="weldchat_channel_visual_kinds_emails">E-mailuri</string>
     <string name="weldchat_channel_visual_kinds_events">Evenimente</string>
     <string name="weldchat_channel_visual_kinds_invoices">Facturi</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Prezentare</string>
     <string name="weldchat_channel_visual_kinds_progress">Progres</string>
     <string name="weldchat_channel_visual_kinds_records">Înregistrări</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Foaie de calcul</string>
     <string name="weldchat_channel_visual_kinds_stats">Cifre</string>
     <string name="weldchat_channel_visual_kinds_table">Tabel</string>
     <string name="weldchat_channel_visual_kinds_tasks">Sarcini</string>

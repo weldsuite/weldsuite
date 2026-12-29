@@ -88,6 +88,10 @@ sealed interface ChatVisual {
 sealed interface ReplyPart {
     data class Text(val text: String) : ReplyPart
     data class Visual(val visual: ChatVisual) : ReplyPart
+    /** A spreadsheet, presentation or whiteboard the agent shows. */
+    data class Work(val work: WorkSpec) : ReplyPart
+    /** Cells the agent changed. */
+    data class Change(val change: WorkChange) : ReplyPart
     /** A visual still streaming in. */
     data object PendingVisual : ReplyPart
 }
@@ -142,7 +146,7 @@ object Visuals {
             }
             val body = rest.substring(start + 1, end)
             when {
-                body.startsWith(VISUAL_PREFIX) -> parse(json(body.removePrefix(VISUAL_PREFIX)))?.let { parts += ReplyPart.Visual(it) }
+                body.startsWith(VISUAL_PREFIX) -> visualPart(json(body.removePrefix(VISUAL_PREFIX)))?.let { parts += it }
                 body.startsWith(ASK_PREFIX) -> AgentLogic.parseQuestion(json(body.removePrefix(ASK_PREFIX)))?.let { questions += it }
             }
             rest = rest.substring(end + 1)
@@ -151,6 +155,11 @@ object Visuals {
         pushText(rest)
         return ReplyParts(parts, questions)
     }
+
+    private fun visualPart(spec: JsonElement?): ReplyPart? =
+        parse(spec)?.let { ReplyPart.Visual(it) }
+            ?: Work.parse(spec)?.let { ReplyPart.Work(it) }
+            ?: Work.parseChange(spec)?.let { ReplyPart.Change(it) }
 
     private fun json(text: String): JsonElement? = runCatching { WeldJson.parseToJsonElement(text) }.getOrNull()
 
