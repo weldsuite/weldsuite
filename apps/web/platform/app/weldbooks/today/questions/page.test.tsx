@@ -15,6 +15,7 @@ const env = vi.hoisted(() => ({
   undo: vi.fn(),
   think: vi.fn(),
   idea: null as unknown,
+  asked: [] as unknown[],
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (permission: string) => env.allowed.has(permission) }));
@@ -31,7 +32,10 @@ vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
 vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
   useWorkspaceMembers: () => ({ data: { data: [{ userId: 'user_mila', name: 'Mila Jansen' }] } }),
 }));
-vi.mock('@/hooks/queries/use-weldbooks-questions-queries', () => ({ isQuestionsAvailable: () => true }));
+vi.mock('@/hooks/queries/use-weldbooks-questions-queries', () => ({
+  isQuestionsAvailable: () => true,
+  useInfiniteQuestions: () => ({ data: { items: env.asked, totalCount: env.asked.length } }),
+}));
 vi.mock('../../banking/process/use-process-state', () => ({ useProcessLedger: () => ({ ledgerAccounts: [], taxRates: [] }) }));
 vi.mock('@/hooks/queries/use-weldbooks-assistant-queries', () => ({
   isBooksAssistantAvailable: () => env.available,
@@ -64,6 +68,7 @@ describe('Questions for you', () => {
     env.allowed = new Set(['banking:read', 'banking:update', 'banking:create']);
     env.others = 0;
     env.idea = null;
+    env.asked = [];
     env.answer.mockReset();
     env.undo.mockReset();
     env.think.mockReset();
@@ -164,5 +169,23 @@ describe('Questions for you', () => {
     expect(screen.getByText('No questions left')).toBeInTheDocument();
     expect(screen.getByText('2 questions are waiting for colleagues.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Include colleagues’ questions' })).toBeInTheDocument();
+  });
+
+  it('reads what a colleague answered, and books nothing before a yes', async () => {
+    const user = userEvent.setup();
+    env.asked = [{ recordId: 'btx_1', status: 'answered', askedTo: [], lastReply: { by: { id: 'user_mila', name: 'Mila' }, text: 'Our software' } }];
+    env.think.mockResolvedValue({ action: 'category', answer: software, remember: false, sure: true, why: '' } satisfies Thought);
+    show(testQuestion({ id: 'btx_1' }));
+    expect(screen.getByText('Mila says: “Our software”')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Use this answer' }));
+    expect(env.think).toHaveBeenCalledWith({ lineId: 'btx_1', text: 'Our software' });
+    expect(env.answer).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole('button', { name: 'Yes, do that' }));
+    expect(env.answer.mock.lastCall?.[0]).toMatchObject({ lineId: 'btx_1', input: { accountId: 'acc_sw' } });
+  });
+
+  it('says who has a day off', () => {
+    show(testQuestion({ askedTo: ['user_mila'], waited: true, away: true }));
+    expect(screen.getByText('Meant for Mila Jansen, who has a day off.')).toBeInTheDocument();
   });
 });

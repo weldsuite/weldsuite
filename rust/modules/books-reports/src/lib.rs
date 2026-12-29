@@ -9,9 +9,11 @@
 //! reports` conformance suite (`rust/conformance/suites.json`).
 
 mod annual_reports;
+mod cash;
 mod dashboard;
 mod exports;
 mod fixed_assets;
+mod forecast;
 mod form_1099;
 mod ordered;
 mod payroll;
@@ -62,6 +64,11 @@ where
             dashboard::router(state.clone(), gate),
         ),
         ("/accounting-exports", exports::router(state.clone(), gate)),
+        // Rust only (edition feature `books-assistant`): what the bank does next.
+        (
+            "/accounting-forecast",
+            forecast::router(state.clone(), gate),
+        ),
         // Rust only (edition feature `books-todo`): what needs processing.
         ("/accounting-todo", todo::router(state.clone(), gate)),
         ("/fixed-assets", fixed_assets::router(state.clone(), gate)),

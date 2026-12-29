@@ -130,7 +130,11 @@ paths.
   `get_dns_record`, `create_dns_record`, `update_dns_record`,
   `delete_dns_record`), whose scopes are the `dns:*` permissions the `/v1`
   zone and record routes pin, so a member sees only the DNS tools their role
-  may use (`dns_tests.rs`).
+  may use (`dns_tests.rs`). WeldBooks' 26 bookkeeping tools read the books and
+  make drafts through `/v1/books/*`, which the binary mounts
+  (`bins/weldsuite/src/routes/books_tools.rs`) as named doors onto the
+  `/api` handlers of the books modules, so a rule or a permission is written
+  once. No tool pays a bill or files a VAT return.
 - **Presentation.** `present.rs` is `lib/present.ts`. JavaScript prints keys in
   insertion order and Drizzle rows in schema order; Rust's rows come back
   sorted, so the generator also writes every tenant table's column order and a

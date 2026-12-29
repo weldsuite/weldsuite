@@ -72,6 +72,8 @@ export interface AssistantQuestion {
   /** The members it was meant for; empty is everyone. */
   askedTo: string[];
   waited: boolean;
+  /** Everyone it was meant for has a day off today. */
+  away?: boolean;
   mine: boolean;
 }
 
@@ -124,6 +126,8 @@ export interface DoneItem extends AssistantLine {
   ruleName: string | null;
   account: AssistantAccount | null;
   journalEntryId: string | null;
+  /** The member who answered; absent for what was booked without one. */
+  bookedBy?: string | null;
   invoiceId: string | null;
   billId: string | null;
   change: PriceChange | null;
@@ -147,6 +151,10 @@ export interface AssistantSettings {
   fallbackDays: number;
   /** A payment batch of this much needs a second person; null never does. */
   twoPeopleFrom: number | null;
+  /** What the person likes to keep in the bank; the look ahead warns under it. */
+  keepAtLeast: number | null;
+  /** Who would say the second yes to a payment of the caller's; empty is nobody. */
+  secondPeople?: string[];
 }
 
 export interface AssistantSettingsPatch {
@@ -154,12 +162,71 @@ export interface AssistantSettingsPatch {
   people?: Partial<AssistantSettings['people']>;
   fallbackDays?: number;
   twoPeopleFrom?: number | null;
+  keepAtLeast?: number | null;
+}
+
+export type ForecastKind = 'invoice' | 'bill' | 'habit' | 'usual' | 'vat';
+
+/** One thing that is probably going to happen to the bank balance. */
+export interface ForecastEvent {
+  date: string;
+  /** A decimal string; negative is money out. */
+  amount: string;
+  kind: ForecastKind;
+  /** Who it is with, or the VAT period; empty when the screen names it. */
+  label: string;
+  id: string | null;
+  contactId: string | null;
+}
+
+export interface Forecast {
+  currency: string;
+  today: string;
+  until: string;
+  balance: string;
+  keepAtLeast: number | null;
+  events: ForecastEvent[];
+}
+
+/** Something to try: money every month, money once, or a customer who pays late. */
+export type WhatIf =
+  | { kind: 'monthly' | 'once'; amount: string; estimated: boolean; from: string; label: string }
+  | { kind: 'late'; contactId: string | null; customer: string | null; days: number; label: string }
+  | { kind: 'unclear' };
+
+/** Where a line of the invoice comes from; `name` is the project or the earlier invoice. */
+export interface InvoiceLineReason {
+  lineId: string;
+  kind: 'hours' | 'cost' | 'earlier';
+  name: string;
+  from?: string | null;
+  to?: string | null;
+}
+
+/** The draft a sentence became, or what is still needed to make one. */
+export type InvoiceIdea =
+  | { invoiceId: string; why: InvoiceLineReason[]; noPrice: string[] }
+  | { ask: 'customer' | 'noHours' | 'lines' | 'change'; choices: Array<{ contactId: string; name: string }> };
+
+export interface InvoiceSentence {
+  text: string;
+  /** Changes this draft instead of making one. */
+  invoiceId?: string;
+  /** The customer, when the words name more than one. */
+  contactId?: string;
 }
 
 export const assistantApi = {
+  invoiceFromSentence: (input: InvoiceSentence) =>
+    weldbooksApi.post<DataEnvelope<InvoiceIdea>>('/accounting-invoice-ideas', input),
   questions: (mine: boolean) =>
     weldbooksApi.get<DataEnvelope<AssistantQuestions>>(
       withQuery('/accounting-assistant/questions', mine ? 'mine=true' : ''),
+    ),
+  /** The question about one line; none when it is booked, or not in the current books. */
+  question: (lineId: string) =>
+    weldbooksApi.get<DataEnvelope<AssistantQuestions>>(
+      withQuery('/accounting-assistant/questions', `lineId=${encodeURIComponent(lineId)}`),
     ),
   answer: (lineId: string, input: AnswerInput) =>
     weldbooksApi.post<DataEnvelope<AnswerResult>>(`/accounting-assistant/questions/${lineId}/answer`, input),
@@ -171,6 +238,10 @@ export const assistantApi = {
     if (cursor) params.set('cursor', cursor);
     return weldbooksApi.get<DataEnvelope<DonePage>>(withQuery('/accounting-assistant/done', params.toString()));
   },
+  /** What colleagues answered and nobody has looked at yet, for the accountant. */
+  toReview: () => weldbooksApi.get<DataEnvelope<DonePage>>('/accounting-assistant/done?by=person&limit=5'),
+  forecast: (days: number) => weldbooksApi.get<DataEnvelope<Forecast>>(withQuery('/accounting-forecast', `days=${days}`)),
+  whatIf: (text: string) => weldbooksApi.post<DataEnvelope<WhatIf>>('/accounting-forecast/what-if', { text }),
   settings: () => weldbooksApi.get<DataEnvelope<AssistantSettings>>('/accounting-settings/assistant'),
   updateSettings: (patch: AssistantSettingsPatch) =>
     weldbooksApi.patch<DataEnvelope<AssistantSettings>>('/accounting-settings/assistant', patch),

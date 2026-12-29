@@ -311,6 +311,8 @@ pub struct Filters<'a> {
     pub record_type: Option<&'a str>,
     /// Only the question with this first message.
     pub message_id: Option<&'a str>,
+    /// The questions on one record (with `record_type`).
+    pub record_id: Option<&'a str>,
     /// Only the questions on records of these legal entities (the request's,
     /// [`request_entity`]); a contact has no entity and is not narrowed.
     pub entity: Option<&'a EntityScopeCondition>,
@@ -376,13 +378,15 @@ pub struct Question {
     pub created_at: String,
     pub last_reply_at: Option<String>,
     pub reply_count: i32,
+    /// What was said last, by whom.
+    pub last_reply: Option<(Person, String)>,
     /// The record's legal entity (none for a contact).
     pub entity_id: Option<String>,
 }
 
 impl Question {
     /// The list's JSON: `{ id, recordType, recordId, recordTitle, text,
-    /// status, askedBy, askedTo, createdAt, lastReplyAt, replyCount, entityId,
+    /// status, askedBy, askedTo, createdAt, lastReplyAt, replyCount, lastReply, entityId,
     /// channelId, link }`.
     pub fn json(&self) -> Value {
         let person = |p: &Person| json!({ "id": p.id, "name": p.name });
@@ -398,6 +402,10 @@ impl Question {
             "createdAt": self.created_at,
             "lastReplyAt": self.last_reply_at,
             "replyCount": self.reply_count,
+            "lastReply": self
+                .last_reply
+                .as_ref()
+                .map(|(by, text)| json!({ "by": person(by), "text": text })),
             "entityId": self.entity_id,
             "channelId": self.channel_id,
             "link": entity::provider(&self.record_type)
@@ -474,6 +482,9 @@ async fn scan(db: &PgPool, types: &[&str], filters: &Filters<'_>) -> Result<Vec<
     }
     if let Some(id) = filters.message_id {
         select = select.filter(messages::Column::Id.eq(id));
+    }
+    if let Some(id) = filters.record_id {
+        select = select.filter(channels::Column::EntityId.eq(id));
     }
     if let Some(user) = filters.asked_to {
         select = select.filter(Expr::cust_with_values(
@@ -637,9 +648,57 @@ pub async fn list(
     })
 }
 
+struct Reply {
+    author_id: String,
+    author_name: String,
+    text: String,
+}
+
+/// The newest reply of each question on a page that has one.
+async fn last_replies(db: &PgPool, page: &[&Candidate]) -> Result<HashMap<String, Reply>, DbErr> {
+    let ids: Vec<&str> = page
+        .iter()
+        .filter(|c| c.reply_count > 0)
+        .map(|c| c.id.as_str())
+        .collect();
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let rows: Vec<(Option<String>, String, String, String)> = messages::Entity::find()
+        .select_only()
+        .columns([
+            messages::Column::ParentId,
+            messages::Column::AuthorId,
+            messages::Column::AuthorName,
+            messages::Column::Content,
+        ])
+        .filter(messages::Column::ParentId.is_in(ids))
+        .filter(messages::Column::DeletedAt.is_null())
+        .filter(Expr::cust(
+            "NOT EXISTS (SELECT 1 FROM chat_messages later WHERE later.parent_id = chat_messages.parent_id \
+             AND later.deleted_at IS NULL \
+             AND (later.created_at, later.id) > (chat_messages.created_at, chat_messages.id))",
+        ))
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(parent, author_id, author_name, text)| {
+            let reply = Reply {
+                author_id,
+                author_name,
+                text,
+            };
+            Some((parent?, reply))
+        })
+        .collect())
+}
+
 /// The names of the people on a page and the records' current names and entities.
 async fn hydrate(db: &PgPool, page: &[&Candidate]) -> Result<Vec<Question>, DbErr> {
-    let mut people: Vec<String> = Vec::new();
+    let replies = last_replies(db, page).await?;
+    let mut people: Vec<String> = replies.values().map(|r| r.author_id.clone()).collect();
     for candidate in page {
         people.push(candidate.author_id.clone());
         people.extend(asked_to_of(candidate.metadata.as_ref()));
@@ -707,6 +766,10 @@ async fn hydrate(db: &PgPool, page: &[&Candidate]) -> Result<Vec<Question>, DbEr
                 created_at: iso_timestamp(c.created_at.assume_utc()),
                 last_reply_at: c.last_reply_at.map(|at| iso_timestamp(at.assume_utc())),
                 reply_count: c.reply_count,
+                last_reply: replies.get(&c.id).map(|reply| {
+                    let by = person(&reply.author_id, Some(&reply.author_name));
+                    (by, reply.text.clone())
+                }),
                 entity_id: record.and_then(|r| r.entity_id.clone()),
             }
         })

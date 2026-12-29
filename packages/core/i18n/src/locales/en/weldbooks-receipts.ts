@@ -260,6 +260,7 @@ export const weldbooksReceipts = {
       empty: 'No SEPA files yet.',
       loadFailed: 'The SEPA files could not be loaded.',
       status: {
+        waiting: 'Waiting for a second yes',
         exported: 'Exported',
         cancelled: 'Cancelled',
         completed: 'Completed',

@@ -12,12 +12,14 @@ const env = vi.hoisted(() => ({
   done: { items: [] as unknown[], total: 0 },
   dashboard: undefined as unknown,
   navigate: vi.fn(),
+  returns: [] as unknown[],
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => env.canBank }));
 vi.mock('@/components/edition-unavailable-page', () => ({ EditionUnavailablePage: () => <p>unavailable</p> }));
 vi.mock('@/components/object-panel', () => ({ useObjectPanelUrlSync: vi.fn() }));
 vi.mock('./settings-link', () => ({ AssistantSettingsLink: () => null }));
+vi.mock('./answers-to-review', () => ({ AnswersToReview: () => null }));
 vi.mock('./done/page', () => ({ DoneRow: ({ item }: { item: { id: string } }) => <li>{item.id}</li> }));
 vi.mock('@/lib/router', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -33,7 +35,7 @@ vi.mock('@/components/weldagent/agent-chat-input', () => ({
   AgentChatInput: ({ onSubmit }: { onSubmit: (text: string) => void }) => <button onClick={() => onSubmit(' Who still has to pay me? ')}>ask</button>,
 }));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({ useWeldbooksFormat: () => ({ formatMoney: (a: unknown) => `€${a}`, formatDate: String }) }));
-vi.mock('@/hooks/queries/use-accounting-queries', () => ({ useAccountingDashboard: () => ({ data: env.dashboard }) }));
+vi.mock('@/hooks/queries/use-accounting-queries', () => ({ useAccountingDashboard: () => ({ data: env.dashboard }), useAccountingVatReturns: () => ({ data: { data: env.returns } }) }));
 vi.mock('@/hooks/queries/use-weldbooks-todo-queries', () => ({
   useTodoSummary: () => ({ data: env.summary, isError: env.failed, refetch: vi.fn() }),
 }));
@@ -55,6 +57,7 @@ describe('Today', () => {
 
   it('lists what waits for a yes, and counts bank lines as questions only', () => {
     env.mine = 3;
+    env.returns = [{ id: 'vat_1', status: 'calculated', periodStart: '2026-10-01' }];
     env.summary = {
       total: 9,
       currency: 'EUR',
@@ -75,8 +78,8 @@ describe('Today', () => {
     expect(screen.getByText('What did you buy from Adobe?')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Take me through them' })).toHaveAttribute('href', '/weldbooks/today/questions');
     expect(screen.getByText('€350.00 together')).toBeInTheDocument();
-    const open = screen.getAllByRole('link', { name: 'Open' }).map((link) => link.getAttribute('href'));
-    expect(open).toContain('/weldbooks/bills?show=due');
+    expect(screen.getByRole('link', { name: 'Look and pay' })).toHaveAttribute('href', '/weldbooks/today/pay');
+    expect(screen.getByRole('link', { name: 'Take me through it' })).toHaveAttribute('href', '/weldbooks/vat/vat_1/steps');
   });
 
   it('hands anything else to the agent, in the person’s own words', async () => {

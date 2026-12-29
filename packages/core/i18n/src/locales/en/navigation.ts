@@ -51,6 +51,10 @@ export const navigation = {
     logout: 'Logout',
     /** Static route breadcrumb labels (route `staticData.breadcrumb.labelKey`). */
     breadcrumbs: {
+      booksLookAhead: 'Look ahead',
+      booksSentence: 'From one sentence',
+      booksPayWeek: 'Bills to pay',
+      booksVatSteps: 'Step by step',
       absenteeism: 'Absenteeism',
       adAccounts: 'Ad accounts',
       analytics: 'Analytics',

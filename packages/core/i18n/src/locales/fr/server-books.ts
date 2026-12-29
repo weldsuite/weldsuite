@@ -20,6 +20,17 @@ export const serverStrings = {
     }
   },
   /** What the project's manager is told about an installment that is due ("ready" or "waiting"). */
+  secondPerson: {
+    someone: "Un collègue",
+    ask: {
+      title: "{person} demande votre accord",
+      body: "{amount} à {supplier}. Le paiement part quand vous l’approuvez aussi."
+    },
+    approved: {
+      title: "{person} a dit oui",
+      body: "{amount} à {supplier} peut maintenant partir à la banque."
+    }
+  },
   installments: {
     ready: {
       title: "Brouillon de facture prêt : {name}",

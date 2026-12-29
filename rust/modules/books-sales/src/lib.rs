@@ -33,6 +33,7 @@ mod recurring_tests;
 mod reminders;
 #[cfg(test)]
 mod reminders_tests;
+mod sentence;
 mod template_schema;
 mod templates;
 #[cfg(test)]
@@ -93,6 +94,11 @@ where
         (
             "/accounting-payment-connections",
             online_payments::router(state.clone(), gate),
+        ),
+        // Rust only (edition feature `books-assistant-ai`).
+        (
+            "/accounting-invoice-ideas",
+            sentence::router(state.clone(), gate),
         ),
         // Rust only (edition feature `books-time-billing`).
         (

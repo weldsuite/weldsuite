@@ -23,6 +23,16 @@ The preview next to the form shows the invoice as it will print. The invoice num
 **Create and mark as sent** finalizes the invoice and marks it as sent, but it does not e-mail it. Use it when you send the PDF yourself. To e-mail the invoice from WeldBooks, use **Send** on the invoice.
 {% /callout %}
 
+### Make an invoice from one sentence
+
+Open the menu next to **New invoice** and click **From one sentence**. Type who you want to invoice and for what, for example "Invoice Bakker for last week". WeldBooks finds the customer, the hours and costs in WeldFlow that are not invoiced yet and the prices you used before, and shows the invoice with where each line comes from.
+
+- To change it, type that too: "10% discount" or "30 days to pay".
+- Click **Send it** to finalize and e-mail the invoice, or **Edit it myself** to open the form.
+- WeldBooks never makes up a price. When it does not know one, it asks you.
+
+The invoice stays a draft until you send it. This needs AI to be available in your workspace.
+
 ### Bill to a different address
 
 The **Billing address** comes from the customer. Under **Addresses**, turn on **Ship to a different address** to add a **Shipping address** for this invoice.

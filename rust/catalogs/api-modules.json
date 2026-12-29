@@ -264,6 +264,8 @@
       "/api/accounting-due-dates",
       "/api/accounting-entities",
       "/api/accounting-exports",
+      "/api/accounting-forecast",
+      "/api/accounting-invoice-ideas",
       "/api/accounting-reports",
       "/api/accounting-settings",
       "/api/accounting-todo",

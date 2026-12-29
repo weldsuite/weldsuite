@@ -15,8 +15,10 @@ weldsuite-catalogs = { workspace = true }
 weldsuite-crm-domain = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
+weldsuite-i18n = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-legal-entities = { workspace = true }
+weldsuite-notifications = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-subscribers = { workspace = true }

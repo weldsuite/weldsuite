@@ -92,7 +92,8 @@ vi.mock('@/hooks/queries/use-weldbooks-receipts-queries', () => ({
 }));
 
 import { polyfillRadixSelect, renderWithProviders } from '../../invoices/components/test-utils';
-import PayBillsPage, { payableAccounts } from './page';
+import PayBillsPage from './page';
+import { payableAccounts } from './payable-accounts';
 
 function bill(id: string, overrides: Record<string, unknown> = {}) {
   return {

@@ -7,7 +7,6 @@
  */
 
 import { useMemo, useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
 import { Download, Loader2, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
@@ -28,14 +27,14 @@ import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { JurisdictionGate } from '@/components/accounting/jurisdiction-gate';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { RecordLink } from '@/components/object-panel/record-link';
-import { accountingKeys, useAccountingBankAccounts } from '@/hooks/queries/use-accounting-queries';
+import { useAccountingBankAccounts } from '@/hooks/queries/use-accounting-queries';
 import {
   isSepaBatchesAvailable,
   useCreatePaymentBatch,
   usePayableEurBills,
   usePendingBillMap,
 } from '@/hooks/queries/use-weldbooks-receipts-queries';
-import { accountingApi, type BankAccount } from '@/lib/api/domains/weldbooks';
+import type { BankAccount } from '@/lib/api/domains/weldbooks';
 import type { PaymentBatch } from '@/lib/api/domains/weldbooks-receipts';
 import { plural } from '@/lib/i18n/plural';
 import { getLocale } from '@/lib/i18n';
@@ -46,11 +45,8 @@ import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { BatchesList } from './batches-list';
 import { downloadBatchFile } from './download-batch-file';
 import { batchErrorMessage, canCreateBatch, heldMessage, isSelectable, lacksIban, maskIban, selectedTotal } from './pay-model';
-
-/** Active euro accounts with an IBAN: the ones a SEPA file can be paid from. */
-export function payableAccounts(accounts: readonly BankAccount[]): BankAccount[] {
-  return accounts.filter((account) => account.isActive !== false && (account.currency ?? 'EUR') === 'EUR' && !!account.iban);
-}
+import { payableAccounts } from './payable-accounts';
+import { useSupplierIbans } from './use-supplier-ibans';
 
 export default function PayBillsPage() {
   const { t } = useI18n();
@@ -352,23 +348,7 @@ function PayBills() {
 
   const rows = useMemo(() => bills.data ?? [], [bills.data]);
   const accounts = useMemo(() => payableAccounts(accountsQuery.data?.data ?? []), [accountsQuery.data]);
-  // The supplier's IBAN is on the contact; the cache shares it with the rest of WeldBooks.
-  const contactIds = useMemo(() => [...new Set(rows.map((bill) => bill.contactId).filter(Boolean))], [rows]);
-  const contacts = useQueries({
-    queries: contactIds.map((id) => ({
-      queryKey: accountingKeys.customers.detail(id),
-      queryFn: () => accountingApi.getCustomer(id),
-      staleTime: 60_000,
-    })),
-  });
-  const ibanOf = useMemo(() => {
-    const map = new Map<string, string | null>();
-    contactIds.forEach((id, index) => {
-      const contact = contacts[index]?.data?.data;
-      if (contact) map.set(id, contact.iban?.trim() || null);
-    });
-    return map;
-  }, [contactIds, contacts]);
+  const ibanOf = useSupplierIbans(rows);
 
   const selectable = useMemo(() => rows.filter((bill) => isSelectable(bill, pending, ibanOf)), [rows, pending, ibanOf]);
   // A pick made before its supplier was read falls away when there turns out to be no IBAN.

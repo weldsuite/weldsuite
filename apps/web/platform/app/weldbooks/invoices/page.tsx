@@ -9,6 +9,7 @@ import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel
 import { WeldbooksEntityList, type WeldbooksListSelection } from '@/components/accounting/weldbooks-entity-list';
 import { useBulkRemind } from '@/components/accounting/bulk-remind';
 import { ContactCell, RowAmount, RowChip, RowDate, RowTitle, StatusChip } from '@/components/accounting/weldbooks-row-cells';
+import { isBooksAssistantAiAvailable } from '@/hooks/queries/use-weldbooks-assistant-queries';
 import { isInvoiceEmailAvailable, isRemindersAvailable } from '@/hooks/queries/use-weldbooks-sales-queries';
 import type { EmailHistoryEntry } from '@/lib/api/domains/weldbooks-sales';
 import { getLocale } from '@/lib/i18n';
@@ -248,7 +249,12 @@ export default function InvoicesPage() {
         label: tip.newInvoice,
         onClick: newInvoice,
         // A credit note is written against an invoice: this picks it (edition feature `books-invoice-email`).
-        more: emailOn && canCreate ? [{ label: tl.newCreditNote, onClick: () => setCreditOpen(true) }] : undefined,
+        more: canCreate
+          ? [
+              ...(isBooksAssistantAiAvailable() ? [{ label: t.weldbooksAssistant.say.menu, onClick: () => router.push('/weldbooks/invoices/say') }] : []),
+              ...(emailOn ? [{ label: tl.newCreditNote, onClick: () => setCreditOpen(true) }] : []),
+            ]
+          : undefined,
       }}
       selection={selection}
       emptyState={{

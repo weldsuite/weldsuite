@@ -289,6 +289,15 @@ export function useCreatePaymentBatch() {
   });
 }
 
+/** The second person's yes to a batch that waits. */
+export function useApprovePaymentBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => batchesApi.approve(id),
+    onSuccess: () => invalidateBatches(qc),
+  });
+}
+
 export function useCancelPaymentBatch() {
   const qc = useQueryClient();
   return useMutation({

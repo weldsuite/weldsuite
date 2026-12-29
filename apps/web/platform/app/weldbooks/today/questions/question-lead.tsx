@@ -42,6 +42,8 @@ export interface QuestionLeadProps {
   canRemember: boolean;
   /** Names of the members the question was meant for, when it has waited too long for them. */
   waitedFor: string | null;
+  /** The colleague who was asked, and what they said back when they did. */
+  asked?: { name: string; reply: string | null } | null;
   onAnswer: (input: AnswerInput, accountName: string | null) => void;
   /** Absent where colleagues cannot be asked. */
   onAskSomeone?: () => void;
@@ -182,6 +184,10 @@ function useDetail(step: Step, props: Readonly<QuestionLeadProps>, words: Return
   return props.ideaPending ? copy.thinking : ideaText(props.idea, copy);
 }
 
+function askedText(asked: NonNullable<QuestionLeadProps['asked']>, copy: AssistantCopy['questions']): string {
+  return asked.reply ? fill(copy.said, { name: asked.name, text: asked.reply }) : fill(copy.askedNoAnswer, { name: asked.name });
+}
+
 /** The detail, then what else to know before answering, a line each. */
 function Notes({ lines }: Readonly<{ lines: readonly string[] }>) {
   return lines.map((line) => (
@@ -191,8 +197,30 @@ function Notes({ lines }: Readonly<{ lines: readonly string[] }>) {
   ));
 }
 
+/** What to know before answering, a line each. */
+function notesOf({ question, asked, waitedFor }: Readonly<QuestionLeadProps>, detail: string | null | undefined, copy: AssistantCopy['questions']): string[] {
+  const waited = question.away ? copy.waitedAway : copy.waitedFor;
+  return [
+    asked ? askedText(asked, copy) : null,
+    detail,
+    question.alsoLineIds.length > 0 ? plural(question.alsoLineIds.length, copy.also, getLocale()) : null,
+    waitedFor ? fill(waited, { name: waitedFor }) : null,
+  ].filter((line): line is string => Boolean(line));
+}
+
+/** A colleague's reply is read like the person's own words: it becomes an answer to confirm. */
+function withReply(
+  actions: LeadAction[],
+  reply: string | null | undefined,
+  say: (text: string) => void,
+  copy: AssistantCopy['questions'],
+): LeadAction[] {
+  if (!reply) return actions;
+  return [{ label: copy.useAnswer, onSelect: () => say(reply) }, ...actions.map((action) => ({ ...action, plain: true }))];
+}
+
 export function QuestionLead(props: Readonly<QuestionLeadProps>) {
-  const { question, onAnswer, think, waitedFor } = props;
+  const { question, onAnswer, think, asked } = props;
   const { t } = useI18n();
   const copy = t.weldbooksAssistant.questions;
   const { formatMoney, formatDate } = useWeldbooksFormat();
@@ -205,11 +233,7 @@ export function QuestionLead(props: Readonly<QuestionLeadProps>) {
 
   const step = stepFor(props.readOnly, reading !== null, other || !yes);
   const detail = useDetail(step, props, words, reading?.text ?? null);
-  const lines = [
-    detail,
-    question.alsoLineIds.length > 0 ? plural(question.alsoLineIds.length, copy.also, getLocale()) : null,
-    waitedFor ? fill(copy.waitedFor, { name: waitedFor }) : null,
-  ].filter((line): line is string => Boolean(line));
+  const lines = notesOf(props, detail, copy);
 
   let actions: LeadAction[] = [];
   if (step === 'reading' && reading) {
@@ -225,6 +249,9 @@ export function QuestionLead(props: Readonly<QuestionLeadProps>) {
   } else if (step === 'other') {
     actions = otherAnswers({ props, copy, remember, picking, onPick: () => setPicking(true), onBack: yes ? () => setOther(false) : null });
   }
+
+  const untouched = (step === 'yesOrNo' || step === 'other') && !words.failed && !words.thought;
+  if (think && untouched) actions = withReply(actions, asked?.reply, (text) => void words.say(text), copy);
 
   return (
     <LeadIsland

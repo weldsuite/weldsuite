@@ -19,10 +19,12 @@ import { AppIcon } from '@/components/app-icon';
 import { useAskableMembers } from '@/components/accounting/questions/ask-question-dialog';
 import { useDeleteReconciliationRule, useReconciliationRules } from '@/hooks/queries/use-accounting-queries';
 import { useAssistantSettings, useUpdateAssistantSettings } from '@/hooks/queries/use-weldbooks-assistant-queries';
+import { isSepaBatchesAvailable } from '@/hooks/queries/use-weldbooks-receipts-queries';
 import type { AssistantArea, AssistantSettings, AssistantSettingsPatch, AssistantTask } from '@/lib/api/domains/weldbooks-assistant';
 import { getLocale } from '@/lib/i18n';
 import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
+import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { fill } from '../../today/question-model';
 
 const TASKS = ['matchDocuments', 'applyRules', 'transfers', 'taxPayments'] as const satisfies readonly AssistantTask[];
@@ -30,6 +32,10 @@ const TASKS = ['matchDocuments', 'applyRules', 'transfers', 'taxPayments'] as co
 const ALWAYS_ASKS = ['payBills', 'fileVat'] as const;
 const AREAS = ['sales', 'purchases', 'bank'] as const satisfies readonly AssistantArea[];
 const FALLBACK_DAYS = [0, 1, 2, 3, 5, 7, 14] as const;
+const TWO_PEOPLE_FROM = [500, 1000, 2500, 5000, 10_000] as const;
+const KEEP_AT_LEAST = [1000, 2500, 5000, 10_000, 25_000, 50_000] as const;
+/** A select has no empty value. */
+const NO_AMOUNT = 'none';
 
 function errorText(error: unknown): string | undefined {
   return error instanceof Error ? error.message : undefined;
@@ -131,6 +137,93 @@ function People({
   );
 }
 
+/** One amount of the entity, picked from a few; one set through the API that is not among them still shows. */
+function AmountSelect({
+  label,
+  hint,
+  none,
+  choices,
+  value,
+  disabled,
+  onChange,
+}: Readonly<{
+  label: string;
+  hint: string;
+  /** What `null` means. */
+  none: string;
+  choices: readonly number[];
+  value: number | null;
+  disabled: boolean;
+  onChange: (value: number | null) => void;
+}>) {
+  const id = useId();
+  const { formatMoney } = useWeldbooksFormat();
+  const amounts = [...new Set([...choices, ...(value === null ? [] : [value])])].sort((a, b) => a - b);
+  return (
+    <div className="grid items-center gap-2 sm:grid-cols-[12rem_minmax(0,1fr)]">
+      <div className="space-y-0.5">
+        <Label htmlFor={id} className="font-normal">
+          {label}
+        </Label>
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      </div>
+      <Select
+        value={value === null ? NO_AMOUNT : String(value)}
+        disabled={disabled}
+        onValueChange={(next) => onChange(next === NO_AMOUNT ? null : Number(next))}
+      >
+        <SelectTrigger id={id} aria-describedby={`${id}-hint`} className="sm:w-48">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_AMOUNT}>{none}</SelectItem>
+          {amounts.map((amount) => (
+            <SelectItem key={amount} value={String(amount)}>
+              {formatMoney(amount)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function Amounts({
+  settings,
+  canEdit,
+  save,
+}: Readonly<{ settings: AssistantSettings; canEdit: boolean; save: (patch: AssistantSettingsPatch) => void }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.settings.amounts;
+  return (
+    <section className="space-y-3">
+      <h3 className="text-sm font-medium">{copy.title}</h3>
+      {isSepaBatchesAvailable() ? (
+        <AmountSelect
+          label={copy.twoPeople}
+          hint={copy.twoPeopleHint}
+          none={copy.never}
+          choices={TWO_PEOPLE_FROM}
+          value={settings.twoPeopleFrom}
+          disabled={!canEdit}
+          onChange={(twoPeopleFrom) => save({ twoPeopleFrom })}
+        />
+      ) : null}
+      <AmountSelect
+        label={copy.keep}
+        hint={copy.keepHint}
+        none={copy.noMinimum}
+        choices={KEEP_AT_LEAST}
+        value={settings.keepAtLeast}
+        disabled={!canEdit}
+        onChange={(keepAtLeast) => save({ keepAtLeast })}
+      />
+    </section>
+  );
+}
+
 function AssistantForm({ settings, vatPayments }: Readonly<{ settings: AssistantSettings; vatPayments: boolean }>) {
   const { t } = useI18n();
   const copy = t.weldbooksAssistant.settings;
@@ -179,6 +272,7 @@ function AssistantForm({ settings, vatPayments }: Readonly<{ settings: Assistant
         ))}
       </ul>
       <TaughtRules canForget={canForget} />
+      <Amounts settings={settings} canEdit={canEdit} save={save} />
       <People settings={settings} canEdit={canEdit} save={save} />
     </CardContent>
   );
