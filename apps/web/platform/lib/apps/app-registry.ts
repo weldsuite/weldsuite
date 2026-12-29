@@ -260,12 +260,14 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
   // WeldVPN. Icon-only logo like WeldHR: Lucide's shield, filled, no square.
+  // `?v=2`: same immutable /assets/* caching as WeldBooks below, the redrawn
+  // mark needs a new URL or browsers keep the old square.
   weldvpn: {
     lucideIcon: Waypoints,
-    icon: '/assets/images/weldvpn/icon.svg',
+    icon: '/assets/images/weldvpn/icon.svg?v=2',
     logo: {
-      iconLight: '/assets/images/weldvpn/logo-light.svg',
-      iconDark: '/assets/images/weldvpn/logo-dark.svg',
+      iconLight: '/assets/images/weldvpn/logo-light.svg?v=2',
+      iconDark: '/assets/images/weldvpn/logo-dark.svg?v=2',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
