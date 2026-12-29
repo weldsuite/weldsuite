@@ -1112,6 +1112,11 @@ mod tests {
             person_names(&payload(Some("Mary Ann Smith"), Some("Mary"), None)),
             (Some("Mary".to_owned()), Some("Ann Smith".to_owned()))
         );
+        // A cleared last name stays cleared.
+        assert_eq!(
+            person_names(&payload(Some("Mary"), Some("Mary"), Some(""))),
+            (Some("Mary".to_owned()), Some(String::new()))
+        );
     }
 
     #[test]

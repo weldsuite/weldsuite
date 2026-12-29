@@ -776,7 +776,7 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateAccountingContact
-      summary: Change a contact. Only the fields sent change; a blank email, phone or VAT number clears it.
+      summary: Change a contact. Only the fields sent change; a blank email, phone or VAT number clears it, and so does one blank name of a person.
       parameters:
         - name: id
           in: path
