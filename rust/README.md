@@ -150,10 +150,13 @@ scheduled jobs. It serves every module:
   `MEETING_AI` Workflow ("transcribe afterwards" over the stored MP3 in
   frame-aligned chunks, and the summary of a transcript, each charged per
   meeting minute) is the `meet.meeting-ai` job on `crates/ai` (Voxtral, and
-  the summarize task's model) when an AI provider is configured. Not served:
-  the recording-copy and backfill Workflows (the routes answer as the worker
-  without the binding does), and the recordings bucket, so there is nothing
-  to transcribe yet; see `meet-transcription` and `meet-recordings` below)
+  the summarize task's model) when an AI provider is configured. Recordings
+  are read from the private files bucket, at
+  `workspaces/<workspace>/meeting-recordings/<session>/<file>` (a session
+  names them `<workspace>/<session>/<file>`). Not served: the recording-copy
+  and backfill Workflows (the routes answer as the worker without the binding
+  does), and nothing records a live meeting yet; see `meet-transcription` and
+  `meet-recordings` below)
 - **reach** (WeldReach, cold-email outreach: access, settings, the
   connected domains and mailboxes (a workspace connects
   a mailbox it already has with its SMTP and IMAP login; both are checked
@@ -1652,7 +1655,8 @@ all of it from Flux (`deploy/flux/infrastructure/video`, runbook
    API inside the cluster (`http://livekit.livekit:7880`); the network policy
    must let the server out to it.
 5. Recording later is LiveKit Egress (and its own deployment), writing into
-   the files store; not built (`meet-recordings`).
+   the files store, where recordings already play from; not built
+   (`meet-recordings`).
 
 Checked locally against `livekit/livekit-server:v1.13.10` (`--config` with
 `node_ip: 127.0.0.1`, a webhook to the server) and this server with

@@ -1781,11 +1781,12 @@ fn video_rooms() -> Arc<dyn weldsuite_video_rooms::DynVideoRooms> {
 /// recording tokens), the master database (credits, the AI price list), the
 /// realtime publisher, the video provider (`VIDEO_PROVIDER`, `LIVEKIT_*`,
 /// `CF_REALTIME_*`: `weldsuite_video_rooms::from_env`), invitation mail,
-/// the public bucket (avatars) and the workspaces' tenant databases. The
-/// Kubernetes editions have no recordings bucket (recordings and transcripts
-/// are unavailable features there); of the worker's Workflows only
+/// the public bucket (avatars), the private one (stored recordings, played,
+/// transcribed and deleted there; nothing records a live meeting yet, so
+/// `meet-recordings` and `meet-transcription` stay unavailable features) and
+/// the workspaces' tenant databases. Of the worker's Workflows only
 /// `MEETING_AI` runs, as `weldsuite_meet::MeetingAiJob` on the install's AI
-/// (`AppState::ai`), ready for the day recordings exist.
+/// (`AppState::ai`).
 fn meet_state(state: &AppState) -> weldsuite_meet::MeetState {
     let http = shared_outbound();
     let video = Some(video_rooms());
@@ -1826,7 +1827,10 @@ fn meet_state(state: &AppState) -> weldsuite_meet::MeetState {
         http,
         outbound: deployment_outbound(state),
         files: file_stores(state),
-        recordings: None,
+        recordings: state.infra.files.clone().map(|files| {
+            Arc::new(weldsuite_meet::StoredRecordings(files))
+                as Arc<dyn weldsuite_meet::RecordingsBucket>
+        }),
         workflows: weldsuite_meet::MeetWorkflows {
             ai: (ai.is_some()).then(|| {
                 Arc::new(weldsuite_meet::JobsMeetingAi(Arc::clone(&state.infra.jobs)))

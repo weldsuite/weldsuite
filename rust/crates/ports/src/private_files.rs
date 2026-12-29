@@ -54,8 +54,11 @@ pub fn key_access(key: &str) -> KeyAccess {
     match rest.as_slice() {
         // Payslips, payroll filings and expense receipts; uploads of the
         // public API, read when the message is sent; what a connector fetched
-        // for an invoice or bill, which WeldBooks' own routes serve.
-        ["hr" | "connectors", ..] | ["mail", "uploads", ..] => KeyAccess::Server,
+        // for an invoice or bill, which WeldBooks' own routes serve; meeting
+        // recordings, played through WeldMeet's links.
+        ["hr" | "connectors" | "meeting-recordings", ..] | ["mail", "uploads", ..] => {
+            KeyAccess::Server
+        }
         // The block editor's images, which it uploads as public.
         ["documents", "content", ..] => KeyAccess::Public,
         ["mail", "attachments", ..]
@@ -327,6 +330,7 @@ mod tests {
             "workspaces/ws_1/hr/payslips/2026/slip.pdf",
             "workspaces/ws_1/mail/uploads/mupl_1/a.pdf",
             "workspaces/ws_1/connectors/moneybird/1/bill/2/invoice.pdf",
+            "workspaces/ws_1/meeting-recordings/msn_1/rec_1.mp4",
             "reach/org_1/m.eml",
             "imports/tasks/org_1/p/j.json",
             "port-orders/org_1/o/loa.pdf",
