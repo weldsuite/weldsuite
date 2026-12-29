@@ -162,7 +162,7 @@ export default function ChannelPage() {
   const onMessageCreated = useCallback((message: WeldChatRealtimeMessage) => {
     mergeMessageIntoCache(queryClient, channelId, message as unknown as ChatMessage);
     queryClient.invalidateQueries({ queryKey: weldchatKeys.channels() });
-    if (isDirect) queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
+    if (isDirect) void queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
 
     // Auto mark as read when new message arrives and tab is focused
     if (!document.hidden) {

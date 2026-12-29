@@ -98,7 +98,7 @@ export function DmCreateDialog({ open, onOpenChange, mode = 'message' }: Readonl
     if (userIds.length === 1) {
       onOpenChange(false);
       setSelectedIds([]);
-      navigate(dmLink(userIds[0]));
+      void navigate(dmLink(userIds[0]));
       return;
     }
 
@@ -111,7 +111,7 @@ export function DmCreateDialog({ open, onOpenChange, mode = 'message' }: Readonl
           setSelectedIds([]);
           const channelId = data?.data?.id;
           if (channelId) {
-            navigate({
+            void navigate({
               to: '/weldchat/$channelId',
               params: { channelId },
             });

@@ -234,7 +234,7 @@ function useMemberContactActions(onClose: () => void, member: TeamMemberDetail |
   // No DM with an invitee; the expanded view's chat button and sidebar hang off this too.
   const openChat = isModuleOffered('chat') && !isPendingInvitee(member ?? {})
     ? (userId: string) => {
-        navigate(dmLink(userId));
+        void navigate(dmLink(userId));
         onClose();
       }
     : undefined;

@@ -74,7 +74,7 @@ export function useRememberLastConversation() {
 
   useEffect(() => {
     const page = parseLastWeldChatPage(pathname);
-    if (!workspaceId || !page || page.kind !== 'channel') return;
+    if (!workspaceId || page?.kind !== 'channel') return;
     setLast((prev) => (prev[workspaceId] === page.path ? prev : { ...prev, [workspaceId]: page.path }));
   }, [pathname, workspaceId, setLast]);
 }
