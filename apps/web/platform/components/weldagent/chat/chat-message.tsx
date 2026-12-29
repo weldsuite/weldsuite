@@ -2,7 +2,15 @@ import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CheckCircle2, ChevronRight, Clock, Loader2, XCircle } from 'lucide-react';
-import { hasReplyMarkers, splitReplyParts, type ReplyPart } from '@weldsuite/app-api-client/schemas/chat-visuals';
+import {
+  cellRefFromHref,
+  encodeCellLinks,
+  hasReplyMarkers,
+  shownWork,
+  splitReplyParts,
+  type ReplyPart,
+  type WorkChangeVisual,
+} from '@weldsuite/app-api-client/schemas/chat-visuals';
 import type { ReplyToolStep } from '@weldsuite/app-api-client/schemas/weldagent-tool-steps';
 import { cn } from '@/lib/utils';
 import { getLocale } from '@weldsuite/i18n';
@@ -10,6 +18,9 @@ import { plural } from '@weldsuite/i18n/plural';
 import { getTranslations } from '@/lib/i18n';
 import { renderChatTokens } from '@/app/weldchat/lib/render-tokens';
 import { EntityMentionChip } from '@/app/weldchat/components/entity-mention-chip';
+import { CellLink } from '@/components/weldagent/work/cell-link';
+import { ReplyTimeProvider, ReplyWorkProvider } from '@/components/weldagent/work/reply-context';
+import { WorkChangeLine } from '@/components/weldagent/work/work-change-line';
 
 /** A message's text with the records it tags (`<@sheet:id|Budget>`) shown as chips. */
 function withRecordChips(text: string): ReactNode {
@@ -42,7 +53,53 @@ const MARKDOWN_COMPONENTS: Components = {
       <table {...props} className="my-0! w-full text-[13px]" />
     </div>
   ),
+  // `[€ 3,200](#E3)`: a value the agent took from cells of the spreadsheet it shows.
+  a: ({ node: _node, href, children, ...props }) => {
+    const at = cellRefFromHref(href);
+    if (at) return <CellLink at={at}>{children}</CellLink>;
+    return (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    );
+  },
 };
+
+function ReplyText({ text }: Readonly<{ text: string }>) {
+  return (
+    <Markdown remarkPlugins={REMARK_PLUGINS} components={MARKDOWN_COMPONENTS}>
+      {encodeCellLinks(text)}
+    </Markdown>
+  );
+}
+
+/** What a reply is drawn from: its parts, with the cells changed one after the other in one line. */
+type DrawnPart = ReplyPart | { kind: 'changes'; changes: WorkChangeVisual[] };
+
+/** Groups the changes to one spreadsheet that follow each other, and shows each piece of work once, where it came last. */
+function drawnParts(parts: readonly ReplyPart[]): DrawnPart[] {
+  const drawn: DrawnPart[] = [];
+  parts.forEach((part, i) => {
+    if (part.kind !== 'visual') {
+      drawn.push(part);
+      return;
+    }
+    const { visual } = part;
+    if (visual.type === 'work') {
+      const again = parts.slice(i + 1).some((later) => later.kind === 'visual' && later.visual.type === 'work' && later.visual.id === visual.id);
+      if (!again) drawn.push(part);
+      return;
+    }
+    if (visual.type !== 'work-change') {
+      drawn.push(part);
+      return;
+    }
+    const last = drawn.at(-1);
+    if (last?.kind === 'changes' && last.changes[0]?.id === visual.id) last.changes.push(visual);
+    else drawn.push({ kind: 'changes', changes: [visual] });
+  });
+  return drawn;
+}
 
 // Charts pull in recharts: loaded only when a reply shows a visual.
 const ChatVisual = lazy(() => import('../visuals/chat-visual').then((m) => ({ default: m.ChatVisual })));
@@ -50,15 +107,10 @@ const ChatVisualPlaceholder = lazy(() =>
   import('../visuals/chat-visual').then((m) => ({ default: m.ChatVisualPlaceholder })),
 );
 
-function ReplyPartView({ part }: Readonly<{ part: ReplyPart }>) {
+function ReplyPartView({ part }: Readonly<{ part: DrawnPart }>) {
   if (part.kind === 'tools') return <ToolSteps steps={part.steps} className="not-prose my-2" />;
-  if (part.kind === 'text') {
-    return (
-      <Markdown remarkPlugins={REMARK_PLUGINS} components={MARKDOWN_COMPONENTS}>
-        {part.text}
-      </Markdown>
-    );
-  }
+  if (part.kind === 'text') return <ReplyText text={part.text} />;
+  if (part.kind === 'changes') return <WorkChangeLine changes={part.changes} />;
   return (
     <Suspense fallback={<div className="not-prose my-3 h-48 rounded-xl border" aria-hidden />}>
       {part.kind === 'visual' ? <ChatVisual visual={part.visual} /> : <ChatVisualPlaceholder />}
@@ -85,12 +137,25 @@ export function AssistantMessage({
   content,
   className,
   streaming = false,
-}: Readonly<{ content: string; className?: string; streaming?: boolean }>) {
+  createdAt = null,
+}: Readonly<{
+  content: string;
+  className?: string;
+  streaming?: boolean;
+  /** When the reply was written, for a card to tell what changed since. */
+  createdAt?: string | null;
+}>) {
   const parts = useMemo<ReplyPart[] | null>(() => {
     if (!hasReplyMarkers(content)) return null;
     const all = splitReplyParts(content).parts;
     return streaming ? all : settledParts(all);
   }, [content, streaming]);
+  const drawn = useMemo(() => (parts ? drawnParts(parts) : null), [parts]);
+  // The spreadsheet the reply's links to cells point into.
+  const sheet = useMemo(
+    () => shownWork((parts ?? []).flatMap((part) => (part.kind === 'visual' ? [part.visual] : []))).findLast((work) => work.kind === 'sheet') ?? null,
+    [parts],
+  );
   if (!content.trim() || parts?.length === 0) return streaming ? <TypingIndicator /> : null;
   // The last tool answered and the model is reading it: nothing else on screen moves.
   const last = parts?.at(-1);
@@ -106,13 +171,11 @@ export function AssistantMessage({
         className,
       )}
     >
-      {parts ? (
-        parts.map((part, i) => <ReplyPartView key={`${part.kind}-${i}`} part={part} />)
-      ) : (
-        <Markdown remarkPlugins={REMARK_PLUGINS} components={MARKDOWN_COMPONENTS}>
-          {content}
-        </Markdown>
-      )}
+      <ReplyTimeProvider value={createdAt}>
+        <ReplyWorkProvider value={sheet}>
+          {drawn ? drawn.map((part, i) => <ReplyPartView key={`${part.kind}-${i}`} part={part} />) : <ReplyText text={content} />}
+        </ReplyWorkProvider>
+      </ReplyTimeProvider>
       {thinking && <TypingIndicator />}
     </div>
   );

@@ -43,6 +43,10 @@ export const CHAT_VISUAL_LIMITS = {
   pipelineStages: 12,
   progress: 12,
   activity: 20,
+  workPoints: 8,
+  workNext: 3,
+  workPreviewRows: 6,
+  workPreviewColumns: 5,
 } as const;
 
 export const visualFormatSchema = z
@@ -334,6 +338,74 @@ const activityFields = {
     .describe('Newest first.'),
 };
 
+export const WORK_KINDS = ['sheet', 'presentation', 'board'] as const;
+/** What a piece of work is: a WeldSheets spreadsheet, a WeldSlides presentation or a WeldBoard board. */
+export type WorkKind = (typeof WORK_KINDS)[number];
+
+/** `E3` or `B2:C9`: cells in a spreadsheet tab. */
+const cellRange = z
+  .string()
+  .trim()
+  .max(32)
+  .regex(/^[A-Z]{1,3}[1-9]\d{0,6}(:[A-Z]{1,3}[1-9]\d{0,6})?$/);
+
+const workFields = {
+  kind: z.enum(WORK_KINDS).describe('sheet: a spreadsheet · presentation: slides · board: a whiteboard.'),
+  id: recordId.describe('The id your tools returned for it.'),
+  title: z.string().trim().min(1).max(255).optional().describe('Its name (the tool fills in the current one).'),
+  finding: z
+    .string()
+    .trim()
+    .max(160)
+    .optional()
+    .describe('The one thing that matters in it, as a short sentence, e.g. "Two renewals are at risk".'),
+  detail: z.string().trim().max(300).optional().describe('One sentence more on the finding.'),
+  points: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(120).describe('What to look at there, e.g. "Nordic Foods pays 18% less".'),
+        range: cellRange.optional().describe('Spreadsheet: the cells, e.g. E3 or B2:C9.'),
+        tab: z.string().trim().max(200).optional().describe('Spreadsheet: the tab name; default the first tab.'),
+        slide: z.number().int().min(1).optional().describe('Presentation: the slide number.'),
+      }),
+    )
+    .max(CHAT_VISUAL_LIMITS.workPoints)
+    .optional()
+    .describe('The places to walk the user through, in order.'),
+  next: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(40).describe('The button, e.g. "Find out why".'),
+        prompt: z.string().trim().min(1).max(300).describe('What the user says to you when they press it.'),
+      }),
+    )
+    .max(CHAT_VISUAL_LIMITS.workNext)
+    .optional()
+    .describe('What you could do next, best first.'),
+  // The tool fills in the rest from the item itself; never the model's.
+  preview: z.array(z.array(cellValue).max(CHAT_VISUAL_LIMITS.workPreviewColumns)).max(CHAT_VISUAL_LIMITS.workPreviewRows).optional(),
+  /** Rows a spreadsheet's first tab uses, or a presentation's slides. */
+  size: z.number().int().min(0).optional(),
+};
+
+/** What a spreadsheet cell holds, as it is written back: a formula is text starting with `=`. */
+const cellInputs = z.array(z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])));
+
+const workChangeFields = {
+  /** Names the change, so a client remembers what the person decided about it. */
+  changeId: z.string().min(1).max(100),
+  kind: z.literal('sheet'),
+  id: recordId,
+  title: z.string().max(255).optional(),
+  tab: z.string().max(200).optional(),
+  range: cellRange,
+  /** The cells before and after, when there were few enough to undo it from the chat. */
+  before: cellInputs.optional(),
+  after: cellInputs.optional(),
+  /** The agent added it on its own initiative: the person keeps it or takes it out. */
+  proposal: z.boolean().optional(),
+};
+
 /** Every value has one entry per label. */
 function seriesMatchLabels(spec: { labels: string[]; series: { values: unknown[] }[] }, ctx: z.RefinementCtx) {
   spec.series.forEach((s, i) => {
@@ -384,6 +456,8 @@ export const showPipelineInputSchema = z.object(pipelineFields);
 export const showProgressInputSchema = z.object(progressFields);
 /** Tool input of `show_activity`. */
 export const showActivityInputSchema = z.object(activityFields);
+/** Tool input of `show_work`. */
+export const showWorkInputSchema = z.object(workFields);
 
 const chartVisualSchema = z.object({ type: z.literal('chart'), ...chartFields });
 const statsVisualSchema = z.object({ type: z.literal('stats'), ...statFields });
@@ -397,6 +471,10 @@ const invoicesVisualSchema = z.object({ type: z.literal('invoices'), ...invoiceF
 const pipelineVisualSchema = z.object({ type: z.literal('pipeline'), ...pipelineFields });
 const progressVisualSchema = z.object({ type: z.literal('progress'), ...progressFields });
 const activityVisualSchema = z.object({ type: z.literal('activity'), ...activityFields });
+/** Something in the workspace the agent made or worked on, opened next to the chat. */
+const workVisualSchema = z.object({ type: z.literal('work'), ...workFields });
+/** Cells the agent changed. No `show_*` tool: the spreadsheet write tool leaves it. */
+const workChangeVisualSchema = z.object({ type: z.literal('work-change'), ...workChangeFields });
 
 export const chatVisualSchema = z
   .discriminatedUnion('type', [
@@ -412,6 +490,8 @@ export const chatVisualSchema = z
     pipelineVisualSchema,
     progressVisualSchema,
     activityVisualSchema,
+    workVisualSchema,
+    workChangeVisualSchema,
   ])
   .superRefine((spec, ctx) => {
     if (spec.type === 'chart') seriesMatchLabels(spec, ctx);
@@ -432,6 +512,10 @@ export type InvoicesVisual = Extract<ChatVisual, { type: 'invoices' }>;
 export type PipelineVisual = Extract<ChatVisual, { type: 'pipeline' }>;
 export type ProgressVisual = Extract<ChatVisual, { type: 'progress' }>;
 export type ActivityVisual = Extract<ChatVisual, { type: 'activity' }>;
+export type WorkVisual = Extract<ChatVisual, { type: 'work' }>;
+export type WorkChangeVisual = Extract<ChatVisual, { type: 'work-change' }>;
+export type WorkPoint = NonNullable<WorkVisual['points']>[number];
+export type WorkNext = NonNullable<WorkVisual['next']>[number];
 export type StatItem = StatsVisual['items'][number];
 export type RecordItem = RecordsVisual['items'][number];
 export type TaskItem = TasksVisual['items'][number];
@@ -467,6 +551,7 @@ export const SHOW_VISUAL_TOOLS = {
   show_pipeline: 'pipeline',
   show_progress: 'progress',
   show_activity: 'activity',
+  show_work: 'work',
 } as const satisfies Record<string, ChatVisualType>;
 
 export type ShowVisualToolName = keyof typeof SHOW_VISUAL_TOOLS;
@@ -645,7 +730,20 @@ const KIND_NAME: Record<ChatVisualType, string> = {
   pipeline: 'Pipeline',
   progress: 'Progress',
   activity: 'Activity',
+  work: 'Work',
+  'work-change': 'Changed',
 };
+
+const WORK_KIND_NAME: Record<WorkKind, string> = {
+  sheet: 'Spreadsheet',
+  presentation: 'Presentation',
+  board: 'Board',
+};
+
+/** What a visual is called in one word. */
+function kindName(visual: ChatVisual): string {
+  return visual.type === 'work' ? WORK_KIND_NAME[visual.kind] : KIND_NAME[visual.type];
+}
 
 /**
  * Stable React keys for labels that may repeat (two bars called "Other"): each
@@ -660,10 +758,17 @@ export function uniqueKeys(labels: readonly string[]): string[] {
   });
 }
 
+/** Cells with their tab: `Renewals!E3`, or `E3` without one. */
+function cellsName(at: { tab?: string; range?: string }): string {
+  return [at.tab, at.range].filter(Boolean).join('!');
+}
+
 /** A visual's title, or its first label when it has none. */
 export function visualTitle(visual: ChatVisual): string {
-  if (visual.title) return visual.title;
+  if (visual.title && visual.type !== 'work-change') return visual.title;
   switch (visual.type) {
+    case 'work-change':
+      return cellsName(visual);
     case 'stats':
       return visual.items.map((item) => item.label).join(', ');
     case 'table':
@@ -691,7 +796,7 @@ export function visualTitle(visual: ChatVisual): string {
 /** One line naming a visual: `[Chart: Open tickets per status]`. */
 export function visualSummaryLine(visual: ChatVisual): string {
   const name = visualTitle(visual).slice(0, 120);
-  return name ? `[${KIND_NAME[visual.type]}: ${name}]` : `[${KIND_NAME[visual.type]}]`;
+  return name ? `[${kindName(visual)}: ${name}]` : `[${kindName(visual)}]`;
 }
 
 const DATA_TEXT_LIMIT = 1500;
@@ -785,6 +890,13 @@ function activityText(item: ActivityItem): string {
   return withFacts(`${item.kind} ${item.at} "${item.title}"`, [item.by]);
 }
 
+/** A piece of work as text: `sheet sht_1 "Two renewals are at risk" (E3 Nordic Foods pays 18% less)`. */
+function workText(visual: WorkVisual): string {
+  const finding = visual.finding ? ` "${visual.finding}"` : '';
+  const points = visual.points?.map((p) => [cellsName(p) || (p.slide ? `slide ${p.slide}` : ''), p.label].filter(Boolean).join(' '));
+  return withFacts(`${visual.kind} ${visual.id}${finding}`, points ?? []);
+}
+
 /** A visual's data as compact text the model can read back next turn. */
 function visualDataText(visual: ChatVisual): string {
   switch (visual.type) {
@@ -814,6 +926,10 @@ function visualDataText(visual: ChatVisual): string {
       return visual.items.map(progressText).join(', ');
     case 'activity':
       return visual.items.map(activityText).join(', ');
+    case 'work':
+      return workText(visual);
+    case 'work-change':
+      return `spreadsheet ${visual.id}`;
     default:
       return '';
   }
@@ -841,13 +957,64 @@ export function replyToPlainText(raw: string, options: { detail?: 'title' | 'dat
   const { parts, questions } = splitReplyParts(raw);
   const lines: string[] = [];
   for (const part of parts) {
-    if (part.kind === 'text') lines.push(part.text);
+    if (part.kind === 'text') lines.push(dropCellLinks(part.text));
     else if (part.kind === 'visual') lines.push(visualToPlainText(part.visual, options));
   }
   for (const q of questions) {
     lines.push(`[Asked the user: ${q.question} Options: ${q.options.map((o) => o.label).join(' / ')}]`);
   }
   return lines.join('\n\n');
+}
+
+// ============================================================================
+// Work: cells an answer points at
+// ============================================================================
+
+/** A place in a spreadsheet an answer points at. */
+export interface CellRef {
+  tab?: string;
+  range: string;
+}
+
+/**
+ * The cells a link in an answer points at: `[€ 3,200](#E3)`, or
+ * `(#Renewals!B2:C9)` on a named tab. Null for any other link.
+ */
+export function cellRefFromHref(href: string | undefined): CellRef | null {
+  if (!href?.startsWith('#')) return null;
+  let target = href.slice(1);
+  try {
+    target = decodeURIComponent(target);
+  } catch {
+    return null;
+  }
+  const split = target.lastIndexOf('!');
+  const range = cellRange.safeParse(target.slice(split + 1));
+  if (!range.success) return null;
+  return split > 0 ? { tab: target.slice(0, split), range: range.data } : { range: range.data };
+}
+
+const CELL_LINK = /\[([^\]\n]+)\]\((#[^)\n]+)\)/g;
+
+/** An answer without its links to cells, for a place that cannot point at them. */
+export function dropCellLinks(text: string): string {
+  return text.replace(CELL_LINK, (link, label: string, href: string) => (cellRefFromHref(href) ? label : link));
+}
+
+/** An answer whose links to cells are valid Markdown: a tab name may have spaces (`#Q1 plan!B2`). */
+export function encodeCellLinks(text: string): string {
+  return text.replace(CELL_LINK, (link, label: string, href: string) =>
+    cellRefFromHref(href) ? `[${label}](#${encodeURIComponent(decodeURIComponent(href.slice(1)))})` : link,
+  );
+}
+
+/** The work a reply showed, in order, each item once with its latest spec. */
+export function shownWork(visuals: readonly ChatVisual[]): WorkVisual[] {
+  const byId = new Map<string, WorkVisual>();
+  for (const visual of visuals) {
+    if (visual.type === 'work') byId.set(`${visual.kind}:${visual.id}`, visual);
+  }
+  return [...byId.values()];
 }
 
 // ============================================================================

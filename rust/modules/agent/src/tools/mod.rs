@@ -31,6 +31,7 @@ mod sheet_tools;
 mod slides_tools;
 mod ticket_tools;
 mod visual_tools;
+mod work_tools;
 pub mod workspace;
 
 pub use modules::{ModuleCall, ModuleTools, install_module_tools};
@@ -44,6 +45,7 @@ pub use visual_tools::{
     reply_to_summary_text, shown_visual_marker, visual_to_plain_text,
 };
 pub use weldsuite_sandbox::ToolOutput;
+pub use work_tools::{drop_cell_links, for_room as visuals_for_room};
 pub use workspace::{WorkspaceMember, WorkspaceTools, install_workspace_tools};
 
 use std::sync::LazyLock;
@@ -66,7 +68,7 @@ pub const AGENT_EDIT_TOOL_IDS: [&str; 5] = [
 
 /// Tools every agent has, whatever its grants (`alwaysOn` in
 /// `resolveAgentTools`), the display tools included (they read nothing).
-const ALWAYS_ON: [&str; 19] = [
+const ALWAYS_ON: [&str; 20] = [
     "agent.ask_user",
     "agent.save_setup",
     "agent.save_skill",
@@ -86,6 +88,7 @@ const ALWAYS_ON: [&str; 19] = [
     "agent.show_pipeline",
     "agent.show_progress",
     "agent.show_activity",
+    "agent.show_work",
 ];
 
 /// What a tool answers a person who may not change the agent.
@@ -94,7 +97,7 @@ pub(crate) fn not_editor() -> Value {
 }
 
 /// Tool ids ported to Rust.
-pub const PORTED: [&str; 58] = [
+pub const PORTED: [&str; 59] = [
     "tickets.list",
     "tickets.create",
     "sheets.create",
@@ -137,6 +140,7 @@ pub const PORTED: [&str; 58] = [
     "agent.show_pipeline",
     "agent.show_progress",
     "agent.show_activity",
+    "agent.show_work",
     "agent.save_setup",
     "agent.ask_user",
     "agent.list_routines",
@@ -334,7 +338,11 @@ pub fn resolve_agent_tools(
     tools
         .iter()
         .copied()
-        .filter(|tool| visual_tools::is_fed(tool.id, &tools))
+        // Turned on by name, an agent shows what others made.
+        .filter(|tool| {
+            visual_tools::is_fed(tool.id, &tools)
+                || (tool.id == work_tools::SHOW_WORK && allow.contains(&tool.id))
+        })
         .collect()
 }
 
@@ -524,21 +532,29 @@ pub async fn execute_tool(ctx: &ToolContext, name: &str, args: &Value) -> Result
         .find(|tool| tool.name == name)
         .ok_or_else(|| ToolError::UnknownTool(name.to_owned()))?;
     let args = schema::validate(&tool.parameters, args).map_err(ToolError::InvalidArguments)?;
+    let answer = run_tool(ctx, tool, &args).await?;
+    work_tools::announce(ctx, name, &args, &answer).await;
+    Ok(answer)
+}
+
+/// One tool, its arguments checked.
+async fn run_tool(ctx: &ToolContext, tool: &ToolSpec, args: &Value) -> Result<Value, ToolError> {
     match tool.id {
-        id if visual_tools::is_visual_tool_id(id) => visual_tools::execute(id, &args),
-        id if id.starts_with("agent.") => agent_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("chat.") => chat_tools::execute(ctx, id, &args).await,
+        work_tools::SHOW_WORK => Ok(work_tools::execute(ctx, args).await),
+        id if visual_tools::is_visual_tool_id(id) => visual_tools::execute(id, args),
+        id if id.starts_with("agent.") => agent_tools::execute(ctx, id, args).await,
+        id if id.starts_with("chat.") => chat_tools::execute(ctx, id, args).await,
         // Boxed: the desk writers behind these tools make a large future, and
         // every caller (an agent run, inline in a dispatch) would carry it.
-        id if id.starts_with("tickets.") => Box::pin(ticket_tools::execute(ctx, id, &args)).await,
-        id if id.starts_with("sheets.") => sheet_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("boards.") => board_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("presentations.") => slides_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("merge.") => merge_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("analytics.") => analytics_tools::execute(ctx, id, &args).await,
+        id if id.starts_with("tickets.") => Box::pin(ticket_tools::execute(ctx, id, args)).await,
+        id if id.starts_with("sheets.") => sheet_tools::execute(ctx, id, args).await,
+        id if id.starts_with("boards.") => board_tools::execute(ctx, id, args).await,
+        id if id.starts_with("presentations.") => slides_tools::execute(ctx, id, args).await,
+        id if id.starts_with("merge.") => merge_tools::execute(ctx, id, args).await,
+        id if id.starts_with("analytics.") => analytics_tools::execute(ctx, id, args).await,
         // Needs the turn's sandbox: `execute_tool_with`.
         id if sandbox_tools::is_sandbox_tool(id) => Err(sandbox_tools::unavailable()),
-        id => data_tools::execute(ctx, id, &args).await,
+        id => data_tools::execute(ctx, id, args).await,
     }
 }
 
@@ -642,6 +658,9 @@ mod tests {
         assert!(!names(&[]).contains(&"show_tickets"));
         assert!(names(&["tickets:read"]).contains(&"show_tickets"));
         assert!(!names(&["tickets:read"]).contains(&"show_events"));
+        assert!(!names(&["tickets:read"]).contains(&"show_work"));
+        assert!(names(&["sheets:create"]).contains(&"show_work"));
+        assert!(names(&["boards:read"]).contains(&"show_work"));
     }
 
     #[test]

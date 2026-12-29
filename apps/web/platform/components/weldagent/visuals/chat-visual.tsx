@@ -28,6 +28,7 @@ import { getLocale, getTranslations } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { plural } from '@/lib/i18n/plural';
 import { downloadVisualCsv } from './download';
+import { fill } from './fill';
 import { formatNumber } from './format';
 import { useChatVisualActions } from './visual-actions-context';
 import { ChartDataTable, VisualChart, type ChartPick } from './visual-chart';
@@ -42,11 +43,8 @@ import { VisualInvoices } from './visual-invoices';
 import { VisualPipeline } from './visual-pipeline';
 import { VisualProgress } from './visual-progress';
 import { VisualTickets } from './visual-tickets';
-
-/** `{name}` placeholders filled in. */
-export function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
-}
+import { WorkCard } from '@/components/weldagent/work/work-card';
+import { WorkChangeLine } from '@/components/weldagent/work/work-change-line';
 
 function useVisualStrings() {
   return getTranslations('common').ai.visuals;
@@ -243,7 +241,14 @@ function frameOf(visual: ChatVisualSpec): 'card' | 'open' | 'bare' | 'none' {
   }
 }
 
+/** One visual of a reply. The work an agent shows has a card of its own: it opens the item itself. */
 export function ChatVisual({ visual, className }: Readonly<{ visual: ChatVisualSpec; className?: string }>) {
+  if (visual.type === 'work') return <WorkCard visual={visual} className={className} />;
+  if (visual.type === 'work-change') return <WorkChangeLine changes={[visual]} />;
+  return <DataVisual visual={visual} className={className} />;
+}
+
+function DataVisual({ visual, className }: Readonly<{ visual: ChatVisualSpec; className?: string }>) {
   const t = useVisualStrings();
   const locale = getLocale();
   const { ask } = useChatVisualActions();

@@ -14,6 +14,9 @@ import { AgentAvatar } from '../components/agent-avatar';
 import { agentNeedsSetup } from '../components/agent-state';
 import { ConnectedAgentPanel } from '../components/connected-agent-panel';
 import { AgentChat } from '../components/chat/agent-chat';
+import { WorkProvider } from '@/components/weldagent/work/work-context';
+import { WorkListButton } from '@/components/weldagent/work/work-list';
+import { WorkSplit } from '@/components/weldagent/work/work-split';
 import { AgentChatPageSkeleton } from '../skeletons';
 import { errorMessage } from '../components/chat/labels';
 import { AgentSettingsSheet, SETTINGS_TABS, settingsTabsOf, type SettingsTab } from '../components/settings/agent-settings-sheet';
@@ -137,71 +140,74 @@ export default function AgentDetailPage() {
   };
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-background">
-      {/* Same row as a WeldChat channel header. */}
-      <header className="flex shrink-0 items-center justify-between border-b px-4 py-2.5 max-md:gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 md:hidden"
-            onClick={() => router.push('/agents')}
-            aria-label={t.actions.back}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <button
-            type="button"
-            className="-mx-1.5 -my-1 flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-accent dark:hover:bg-accent/50"
-            onClick={() => openSettings('general')}
-            title={t.detail.settings.title}
-          >
-            <AgentAvatar agent={agent} size="sm" className="h-[26px] w-[26px]" />
-            <span className="truncate font-semibold">{agent.name}</span>
-          </button>
+    <WorkProvider key={agent.id} agentName={agent.name}>
+      <WorkSplit>
+        {/* Same row as a WeldChat channel header. */}
+        <header className="flex shrink-0 items-center justify-between border-b px-4 py-2.5 max-md:gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 md:hidden"
+              onClick={() => router.push('/agents')}
+              aria-label={t.actions.back}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <button
+              type="button"
+              className="-mx-1.5 -my-1 flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-accent dark:hover:bg-accent/50"
+              onClick={() => openSettings('general')}
+              title={t.detail.settings.title}
+            >
+              <AgentAvatar agent={agent} size="sm" className="h-[26px] w-[26px]" />
+              <span className="truncate font-semibold">{agent.name}</span>
+            </button>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-0.5 md:gap-1">
+            {!agent.connected && <ScheduledButton agentId={agent.id} onOpen={() => openSettings('routines')} />}
+            <WorkListButton />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => openSettings()}
+              aria-label={t.detail.settings.title}
+              title={t.detail.settings.title}
+            >
+              <Settings2 className="h-4 w-4" />
+            </Button>
+            {!setup && <StatusButton agentId={agent.id} status={agent.status} connected={agent.connected ?? false} />}
+          </div>
+        </header>
+
+        <div className="min-h-0 flex-1">
+          {agent.connected ? (
+            <ConnectedAgentPanel agent={agent} />
+          ) : (
+            <AgentChat
+              key={agent.id}
+              agentId={agent.id}
+              agentName={agent.name}
+              needsSetup={setup}
+              conversationId={mainChat.data?.id ?? null}
+              openFailed={mainChat.isError && !mainChat.isFetching}
+              onRetryOpen={() => void mainChat.refetch()}
+              onOpenRoutines={() => openSettings('routines')}
+            />
+          )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5 md:gap-1">
-          {!agent.connected && <ScheduledButton agentId={agent.id} onOpen={() => openSettings('routines')} />}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() => openSettings()}
-            aria-label={t.detail.settings.title}
-            title={t.detail.settings.title}
-          >
-            <Settings2 className="h-4 w-4" />
-          </Button>
-          {!setup && <StatusButton agentId={agent.id} status={agent.status} connected={agent.connected ?? false} />}
-        </div>
-      </header>
-
-      <div className="min-h-0 flex-1">
-        {agent.connected ? (
-          <ConnectedAgentPanel agent={agent} />
-        ) : (
-          <AgentChat
-            key={agent.id}
-            agentId={agent.id}
-            agentName={agent.name}
-            needsSetup={setup}
-            conversationId={mainChat.data?.id ?? null}
-            openFailed={mainChat.isError && !mainChat.isFetching}
-            onRetryOpen={() => void mainChat.refetch()}
-            onOpenRoutines={() => openSettings('routines')}
-          />
-        )}
-      </div>
-
-      <AgentSettingsSheet
-        key={agent.id}
-        agent={agent}
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        tab={settingsTabsOf(agent).includes(settingsTab) ? settingsTab : 'general'}
-        onTabChange={setSettingsTab}
-      />
-    </div>
+        <AgentSettingsSheet
+          key={agent.id}
+          agent={agent}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          tab={settingsTabsOf(agent).includes(settingsTab) ? settingsTab : 'general'}
+          onTabChange={setSettingsTab}
+        />
+      </WorkSplit>
+    </WorkProvider>
   );
 }

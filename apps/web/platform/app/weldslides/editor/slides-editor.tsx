@@ -7,6 +7,7 @@ import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { ReturnFocusContext } from '@/app/welddocs/editor/ui';
 import { useI18n } from '@/lib/i18n/provider';
+import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
 import { DeckHeader, type DeckStatus } from '../deck/deck-chrome';
 import { PublishDialog } from '../deck/publish-dialog';
 import { VersionsPanel } from '../deck/versions-panel';
@@ -74,6 +75,8 @@ export interface SlidesEditorProps {
   headerExtra?: ReactNode;
   /** The Share button and its dialog. */
   share?: ReactNode;
+  /** Shown in a panel beside a chat, with the panel's own buttons in the header. */
+  chrome?: EditorPanelChrome;
   /** Goes to the slide show (null in the preview, which has none). */
   onPresent: ((fromStart: boolean) => void) | null;
   /** Opens the presenter view. */
@@ -87,7 +90,7 @@ export interface SlidesEditorProps {
  * the filmstrip, the slide and its notes, and the panel on the right. It is driven entirely by the controller, so a deck from a room
  * and one kept in the browser look the same.
  */
-export function SlidesEditor({ controller: ctl, name, status, canRename, onRename, env, people = [], canEdit, headerExtra, share, onPresent, onPresenter, onDownload }: SlidesEditorProps) {
+export function SlidesEditor({ controller: ctl, name, status, canRename, onRename, env, people = [], canEdit, headerExtra, share, chrome, onPresent, onPresenter, onDownload }: SlidesEditorProps) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   const { t, format } = useI18n();
   const tw = t.weldslides;
@@ -216,7 +219,7 @@ export function SlidesEditor({ controller: ctl, name, status, canRename, onRenam
       <ReturnFocusContext.Provider value={ctl.returnFocus}>
         <TooltipGroup>
           <div className="flex h-full min-h-0 flex-col bg-background">
-            <DeckHeader name={name} canRename={canRename} onRename={onRename} status={status} menus={<MenuBar controller={ctl} actions={actions} />}>
+            <DeckHeader name={name} canRename={canRename} onRename={onRename} status={status} panel={chrome} menus={<MenuBar controller={ctl} actions={actions} />}>
               {headerExtra}
               {onPresent && (
                 <Button size="sm" variant="outline" className="h-8" onClick={() => present(false)}>

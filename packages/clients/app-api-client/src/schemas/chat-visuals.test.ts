@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHAT_VISUAL_LIMITS,
+  cellRefFromHref,
+  dropCellLinks,
+  encodeCellLinks,
   encodeVisualMarker,
   extractVisuals,
   parseChatVisual,
   replyToPlainText,
   showChartInputSchema,
+  shownWork,
   splitReplyParts,
   visualFileName,
   visualFromToolCall,
@@ -475,5 +479,56 @@ describe('the dedicated lists', () => {
       ['2026-12-16T14:00', 'call', 'Call with Sanne', 'Daniel', 'Renewal agreed'],
       ['2026-12-15T09:00', 'note', 'Sent the contract', null, null],
     ]);
+  });
+});
+
+describe('work an agent shows', () => {
+  const work: ChatVisual = {
+    type: 'work',
+    kind: 'sheet',
+    id: 'sht_1',
+    title: 'Renewals',
+    finding: 'Two renewals are at risk',
+    points: [{ label: 'Nordic Foods pays 18% less', range: 'E3' }],
+  };
+
+  it('reads a cell from a link in an answer, with its tab', () => {
+    expect(cellRefFromHref('#E3')).toEqual({ range: 'E3' });
+    expect(cellRefFromHref('#Q1%20plan!B2:C9')).toEqual({ tab: 'Q1 plan', range: 'B2:C9' });
+    for (const other of [undefined, '#pricing', 'https://weldsuite.eu/#E3', '#%E0%A4%A', '#!']) {
+      expect(cellRefFromHref(other)).toBeNull();
+    }
+  });
+
+  it('drops links to cells, and keeps every other link', () => {
+    expect(dropCellLinks('Pays [18% less](#E3) than [last year](https://example.com).')).toBe(
+      'Pays 18% less than [last year](https://example.com).',
+    );
+  });
+
+  it('encodes a tab name with spaces, so the link is Markdown', () => {
+    const once = encodeCellLinks('[total](#Q1 plan!B2)');
+    expect(once).toBe('[total](#Q1%20plan!B2)');
+    expect(encodeCellLinks(once)).toBe(once);
+  });
+
+  it('lists each piece of work once, with its latest finding', () => {
+    const later: ChatVisual = { ...work, finding: 'One renewal is at risk' };
+    const board: ChatVisual = { type: 'work', kind: 'board', id: 'sht_1' };
+    expect(shownWork([work, chart, board, later])).toEqual([later, board]);
+  });
+
+  it('survives its marker and reads as text', () => {
+    const reply = `${encodeVisualMarker(work)}Pays [18% less](#E3).`;
+    expect(splitReplyParts(reply).parts[0]).toEqual({ kind: 'visual', visual: work });
+    const text = replyToPlainText(reply);
+    expect(text).toContain('[Spreadsheet: Renewals]');
+    expect(text).toContain('Pays 18% less.');
+  });
+
+  it('refuses a change whose cells are no range', () => {
+    const change = { type: 'work-change', changeId: 'c1', kind: 'sheet', id: 'sht_1', title: 'Renewals', range: 'E3' };
+    expect(parseChatVisual(change)).not.toBeNull();
+    expect(parseChatVisual({ ...change, range: 'the third row' })).toBeNull();
   });
 });

@@ -71,7 +71,7 @@ const SHARED_ROOM = {
 export function ModuleContent({ children, className, aside }: Readonly<ModuleContentProps>) {
   const pageRef = usePageEntrance<HTMLDivElement>();
   return (
-    <div className="group/row flex min-h-0 flex-1" style={ON_BACKGROUND_STYLE}>
+    <div className="group/row relative flex min-h-0 flex-1" style={ON_BACKGROUND_STYLE}>
       <div className={cn('group/panels relative flex min-w-0 flex-1', SHARED_ROOM.panel)}>
         <div
           ref={pageRef}

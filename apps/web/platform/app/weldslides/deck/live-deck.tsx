@@ -20,6 +20,8 @@ import { useI18n } from '@/lib/i18n/provider';
 import { PresentationConnection } from '../collab/presentation-connection';
 import type { EditorEnv } from '../editor/editor-env';
 import { SlidesController } from '../editor/model/slides-controller';
+import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
+import { openDecks } from '../editor/open-decks';
 import { SlidesEditor } from '../editor/slides-editor';
 import { SourceResolver, driveSource } from '../files';
 import { openDeckWindow, openSlideshow, presenterPath } from '../present/open-windows';
@@ -44,7 +46,7 @@ function roomUrl(ticket: string): string {
  * the deck's room over a socket (PresentationConnection); the name and the
  * other record fields come from the slides module.
  */
-export function LiveDeck({ deckId }: { deckId: string }) {
+export function LiveDeck({ deckId, panel }: { deckId: string; /** Shown in a panel beside a chat. */ panel?: EditorPanelChrome }) {
   const appApi = useAppApi();
   const presentationsApi = useRef(appApi.presentations);
   presentationsApi.current = appApi.presentations;
@@ -179,7 +181,9 @@ export function LiveDeck({ deckId }: { deckId: string }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, []);
 
-  useBreadcrumbs([{ label: tw.breadcrumb.home, href: '/weldslides' }, { label: name || tw.home.untitled }], { enabled: !!controller });
+  useBreadcrumbs([{ label: tw.breadcrumb.home, href: '/weldslides' }, { label: name || tw.home.untitled }], { enabled: !!controller && !panel });
+
+  useEffect(() => (controller ? openDecks.add(deckId, controller) : undefined), [controller, deckId]);
 
   const present = useCallback(
     (fromStart: boolean) => {
@@ -233,6 +237,7 @@ export function LiveDeck({ deckId }: { deckId: string }) {
       onPresent={present}
       onPresenter={presenter}
       onDownload={() => void download(controller.p, label)}
+      chrome={panel}
       headerExtra={
         <CollabPresence
           peers={peers}
