@@ -16,10 +16,11 @@
 //!   without `activities:read` gets none of these numbers.
 //! - A call falls on the day it started (`initiated_at`), also when it was
 //!   answered or ended after midnight.
-//! - **Answered** is by a person: a call the phone menu, the queue or the
-//!   voicemail took has an answer time too, but an `outcome` that says
-//!   nobody got to it. Calls without an outcome (outgoing ones, a member's
-//!   own number) go by the answer time.
+//! - **Answered** is by a person, or by an AI agent that handled the call to
+//!   its end: a call the phone menu, the queue or the voicemail took has an
+//!   answer time too, but an `outcome` that says nobody got to it. Calls
+//!   without an outcome (outgoing ones, a member's own number) go by the
+//!   answer time.
 //! - Calls that have not ended are in the number of calls, not in a share.
 
 use std::sync::LazyLock;
@@ -112,7 +113,7 @@ const ANSWER_RATE: MetricSpec = MetricSpec {
     ..MetricSpec::count(
         "call.answer_rate",
         "call.answerRate",
-        "The share of the ended phone calls that started in the range that a person answered, calls placed and received together; group or filter by direction for either.",
+        "The share of the ended phone calls that started in the range that a person or an AI agent answered, calls placed and received together; group or filter by direction for either.",
     )
 };
 
@@ -123,7 +124,7 @@ const MISSED: MetricSpec = MetricSpec {
     ..MetricSpec::count(
         "call.missed",
         "call.missed",
-        "How many phone calls received in the range ended without a person answering, those that went to voicemail or hung up in the queue included.",
+        "How many phone calls received in the range ended without a person or an AI agent answering, those that went to voicemail or hung up in the queue included.",
     )
 };
 
@@ -194,7 +195,7 @@ impl AppContext for CallAnalytics {
 
 const STARTED: At = At::Naive(r#""voip_calls"."initiated_at""#);
 
-/// A person answered.
+/// A person answered, or an AI agent handled the call.
 const ANSWERED: &str =
     r#"coalesce("voip_calls"."outcome" = 'answered', "voip_calls"."answered_at" is not null)"#;
 

@@ -27,7 +27,7 @@ The numbers are read when you open the page. **Refresh** reads them again.
 | --- | --- |
 | **Calls** | How many calls you made and received in the range, answered or not. |
 | **Talk time (minutes)** | How many minutes the answered calls took together. |
-| **Answer rate** | The share of the calls that were answered by a person, calls you made and calls you received together. The bars show each direction on its own. |
+| **Answer rate** | The share of the calls that were answered by a person or an AI agent, calls you made and calls you received together. The bars show each direction on its own. |
 | **Missed calls** | How many calls you received that nobody answered. A caller who left a voicemail or hung up in the queue counts here too. |
 | **Call length** | How long an answered call takes: the median, so one very long one does not change it much. |
 | **Wait time** | How long callers waited in the queue before someone answered. Callers who hung up are not in it. |
