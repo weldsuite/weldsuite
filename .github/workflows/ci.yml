@@ -1030,12 +1030,12 @@ jobs:
       - name: Run Vitest · shared packages
         run: pnpm --filter "./packages/core/*" --filter "./packages/domains/*" --workspace-concurrency=1 --if-present run test
 
-  # The platform's Vitest run took 9 to 11 minutes on one runner; Vitest's
-  # own --shard splits the test files over two. "Unit · platform" is the
-  # required check and fails unless both shards succeeded. Keep --shard's n
+  # Vitest's own --shard splits the platform's test files over four runners;
+  # over two, a shard took 23 to 24 of its 25 minutes. "Unit · platform" is the
+  # required check and fails unless every shard succeeded. Keep --shard's n
   # equal to the matrix length.
   unit-platform-shards:
-    name: Unit · platform (${{ matrix.shard }}/2)
+    name: Unit · platform (${{ matrix.shard }}/4)
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
     runs-on: ubuntu-latest
@@ -1043,13 +1043,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-monorepo
       - name: Run Vitest
         working-directory: apps/web/platform
-        run: pnpm exec vitest run --shard=${{ matrix.shard }}/2
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/4
 
   unit-platform:
     name: Unit · platform
