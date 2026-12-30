@@ -12,7 +12,7 @@ import { sendWithStepUp } from '@weldsuite/api-client/step-up';
 import { apiUrl } from '@/lib/api/public-env';
 import { confirmStepUp } from '@/lib/api/step-up';
 import { getAuthToken } from '@/lib/auth';
-import { getTranslations } from '@/lib/i18n';
+import { getLocale, getTranslations } from '@/lib/i18n';
 
 const API_PREFIX = '/api';
 
@@ -50,6 +50,8 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   const token = browserTokenGetter ? await browserTokenGetter() : await getAuthToken({ waitForLoad: true }); // before the provider mounts
   return {
     'Content-Type': 'application/json',
+    // The language of the screen, not the browser's: the AI's explanations and the reports come back in it.
+    'Accept-Language': getLocale(),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     // Both names carry the same id: books-api reads X-Legal-Entity-Id first and
     // keeps X-Accounting-Entity-Id for old clients.

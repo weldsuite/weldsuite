@@ -34,6 +34,7 @@ const JURISDICTION_DEFAULTS: Record<string, { baseCurrency: string; locale: stri
   NL: { baseCurrency: 'EUR', locale: 'nl-NL', timezone: 'Europe/Amsterdam', country: 'NL' },
   BE: { baseCurrency: 'EUR', locale: 'nl-BE', timezone: 'Europe/Brussels', country: 'BE' },
   DE: { baseCurrency: 'EUR', locale: 'de-DE', timezone: 'Europe/Berlin', country: 'DE' },
+  FR: { baseCurrency: 'EUR', locale: 'fr-FR', timezone: 'Europe/Paris', country: 'FR' },
   IN: { baseCurrency: 'INR', locale: 'en-IN', timezone: 'Asia/Kolkata', country: 'IN' },
   BR: { baseCurrency: 'BRL', locale: 'pt-BR', timezone: 'America/Sao_Paulo', country: 'BR' },
 };

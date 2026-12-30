@@ -21,6 +21,7 @@ import * as india from '../../../../packages/domains/books/src/jurisdictions/in/
 import * as br from '../../../../packages/domains/books/src/jurisdictions/br/invoice-format';
 import { beNotices } from '../../../../packages/domains/books/src/jurisdictions/be/invoice-format';
 import { deNotices } from '../../../../packages/domains/books/src/jurisdictions/de/invoice-format';
+import { frNotices } from '../../../../packages/domains/books/src/jurisdictions/fr/invoice-format';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -38,6 +39,7 @@ const requirements = {
   US: { any: requirementsOf('US', 'en-US') },
   BE: { nl: requirementsOf('BE', 'nl-BE'), fr: requirementsOf('BE', 'fr-BE'), en: requirementsOf('BE', 'en-US') },
   DE: { de: requirementsOf('DE', 'de-DE'), en: requirementsOf('DE', 'en-US') },
+  FR: { fr: requirementsOf('FR', 'fr-FR'), en: requirementsOf('FR', 'en-US') },
 };
 
 const notices = {
@@ -54,7 +56,7 @@ const notices = {
 };
 
 /** The notices of the countries that word them per language: country, situation, language. */
-const countryNotices = { BE: beNotices, DE: deNotices };
+const countryNotices = { BE: beNotices, DE: deNotices, FR: frNotices };
 
 // Glyph names of the WinAnsi encoding, by Unicode code point.
 const winAnsi = Encodings.WinAnsi;

@@ -31,7 +31,7 @@ use weldsuite_schema::master::{plans, user_workspaces, workspaces};
 use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps};
 
 use crate::caller::OnboardingCaller;
-use crate::onboard::PERSONAL_AUDIENCE;
+use crate::onboard::{PERSONAL_AUDIENCE, ad_source};
 use crate::territory::{
     RequestError, RequestNotice, WorkspaceRequest, create_workspace_request, detected_country,
     is_country_code, normalize_country_code, partner_admin_emails, request_country,
@@ -1306,6 +1306,9 @@ async fn complete(
                 metadata.insert(key.to_owned(), data[key].clone());
             }
         }
+        if let Some(source) = ad_source(data.get("adSource")) {
+            metadata.insert("adSource".to_owned(), source);
+        }
         if !metadata.is_empty() {
             let metadata = Value::Object(metadata);
             let saved = with_identity(identity.as_ref(), |i| {
@@ -1358,6 +1361,7 @@ async fn complete(
         ("lastName", "lastName"),
         ("country", "country"),
         ("referralSource", "referralSource"),
+        ("adSource", "adSource"),
         ("region", "region"),
         ("organizationType", "organizationType"),
         ("organizationSize", "organizationSize"),

@@ -964,6 +964,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         numbers: numbers::paid_by(&owed),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     };
     // The charge row commits with the period it pays for: if Mollie can't
     // be reached, or this run stops before the call, `resend_unsent` sends it.

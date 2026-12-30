@@ -1,38 +1,10 @@
-import { invoiceLabels, type LabelTable } from '../labels';
+import { invoiceLabels, type OwnWords } from '../labels';
 import type { InvoiceRequirements } from '../types';
 
-/** The words on the invoice, in German and English. */
-const labels: LabelTable = {
-  languages: ['de', 'en'],
-  texts: {
-    invoice: ['Rechnung', 'Invoice'],
-    // In German VAT law a "Gutschrift" is an invoice the customer writes (§ 14 (2) UStG).
-    creditNote: ['Rechnungskorrektur', 'Credit note'],
-    invoiceNumber: ['Rechnungsnummer', 'Invoice number'],
-    date: ['Rechnungsdatum', 'Invoice date'],
-    dueDate: ['Fällig am', 'Due date'],
-    from: ['Von', 'From'],
-    billTo: ['Rechnung an', 'Bill to'],
-    shipTo: ['Lieferadresse', 'Ship to'],
-    description: ['Beschreibung', 'Description'],
-    quantity: ['Menge', 'Quantity'],
-    unitPrice: ['Einzelpreis', 'Unit price'],
-    tax: ['USt', 'VAT'],
-    amount: ['Betrag', 'Amount'],
-    subtotal: ['Nettobetrag', 'Total excluding VAT'],
-    discount: ['Rabatt', 'Discount'],
-    taxTotal: ['Umsatzsteuer gesamt', 'VAT total'],
-    total: ['Gesamtbetrag', 'Total'],
-    amountPaid: ['Bezahlt', 'Paid'],
-    balanceDue: ['Offener Betrag', 'Balance due'],
-    paymentInstructions: ['Zahlungsinformationen', 'Payment instructions'],
-    vatNumberLabel: ['USt-IdNr.', 'VAT ID'],
-    registrationLabel: ['Steuernummer', 'Tax number'],
-    draftNotice: ['Entwurf: keine gültige Rechnung', 'Draft: not a valid invoice'],
-    reference: ['Referenz', 'Reference'],
-    notes: ['Anmerkungen', 'Notes'],
-    terms: ['Zahlungsbedingungen', 'Terms'],
-  },
+/** What a German invoice says differently. */
+const ownWords: OwnWords = {
+  vatNumberLabel: { en: 'VAT ID' },
+  registrationLabel: { de: 'Steuernummer', en: 'Tax number' },
 };
 
 /**
@@ -86,6 +58,6 @@ export function getDeInvoiceRequirements(locale = 'de-DE'): InvoiceRequirements 
     // § 14 (4) no. 2 UStG: the tax number or the VAT ID.
     registrationNumberSuffices: true,
     requiredFooter: SUPPLY_DATE[language],
-    labels: invoiceLabels(labels, locale),
+    labels: invoiceLabels(['de', 'en'], ownWords, locale),
   };
 }

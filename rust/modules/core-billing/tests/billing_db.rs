@@ -59,7 +59,8 @@ use weldsuite_core_domain::plan_extras::ExtraKind;
 use weldsuite_core_domain::storage_quota::storage_limit;
 use weldsuite_db::OrmConn;
 use weldsuite_ports::{
-    BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
+    BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, MemoryIdentity, Organization,
+    OutboundHttp, PortError,
 };
 
 const WS: &str = "ws_billingdb1";
@@ -1623,7 +1624,15 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
-    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let mut state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    // Signed up from an ad: onboarding kept it with the organization.
+    state.identity = Some(Arc::new(MemoryIdentity::new().with_organization(
+        Organization {
+            id: ORG.to_owned(),
+            public_metadata: json!({ "adSource": { "source": "google", "campaign": "crm-nl" } }),
+            ..Organization::default()
+        },
+    )));
     let actor = Actor {
         workspace_id: WS.to_owned(),
         user_id: Some("user_billingdb".to_owned()),
@@ -1654,6 +1663,14 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
         workspace(&master).await["status"].is_null(),
         "not before the payment"
     );
+    let source: Value = sqlx::query_scalar(
+        "select metadata->'adSource' from billing_payments where workspace_id = $1 and kind = 'trial'",
+    )
+    .bind(WS)
+    .fetch_one(&master)
+    .await
+    .expect("the trial's charge");
+    assert_eq!(source, json!({ "source": "google", "campaign": "crm-nl" }));
 
     // 2. The card is confirmed: two seats of Business, trialing for 14 days,
     // the first charge at its end, the plan's credits, no invoice, and

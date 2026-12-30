@@ -8,7 +8,7 @@ describe('US adapter registration', () => {
     expect(hasAdapter('us')).toBe(true);
     expect(getAdapter('US')).toBe(usAdapter);
     const codes = listJurisdictions().map((j) => j.code).sort();
-    expect(codes).toEqual(['BE', 'BR', 'DE', 'IN', 'NL', 'US']);
+    expect(codes).toEqual(['BE', 'BR', 'DE', 'FR', 'IN', 'NL', 'US']);
   });
 
   it('is the US in English with US dollars', () => {
