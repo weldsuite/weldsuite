@@ -46,8 +46,9 @@ jobs:
     # images. At 60, two builds in a row (2026-11-19) timed out and nothing
     # deployed. The release build also swaps (see "Add swap and watch
     # memory"), and arm64's MX and sandbox images run their RUN steps under
-    # QEMU.
-    timeout-minutes: ${{ inputs.arch == 'arm64' && 150 || 120 }}
+    # QEMU. amd64 took 120 minutes on 2026-12-30 on a slow runner (the
+    # release build alone 89), and was stopped at its last image.
+    timeout-minutes: 150
     permissions:
       contents: read
       packages: write
