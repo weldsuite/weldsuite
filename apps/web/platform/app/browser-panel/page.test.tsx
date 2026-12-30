@@ -60,11 +60,11 @@ vi.mock('@/hooks/queries/use-customer-deals-queries', () => ({
 vi.mock('@tanstack/react-query', async (original) => ({ ...(await original<object>()), useQueries: () => [] }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => ({}), useAppApiClient: () => ({}) }));
 
-const pass = vi.hoisted(() => ({ items: [] as unknown[], reveal: vi.fn() }));
+const pass = vi.hoisted(() => ({ items: [] as unknown[], reveal: vi.fn(), totp: vi.fn() }));
 vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
   useWeldPassItems: () => ({ data: pass.items, isLoading: false, error: null }),
   useRevealWeldPassItem: () => ({ mutateAsync: pass.reveal, reset: vi.fn() }),
-  useWeldPassTotp: () => ({ mutate: vi.fn(), reset: vi.fn(), isPending: false }),
+  useWeldPassTotp: () => ({ mutate: pass.totp, reset: vi.fn(), isPending: false }),
 }));
 
 const chat = vi.hoisted(() => ({ send: vi.fn(), context: undefined as unknown }));
@@ -256,6 +256,16 @@ describe('the panel next to a website', () => {
       expect(panel.fillLogin).toHaveBeenCalledWith(7, 'https://www.acme-anvils.com', { username: 'jo', password: 'secret' });
     });
 
+    it('copies the sign-in code', async () => {
+      pass.items = [{ ...login('a', 'acme-anvils.com'), hasTotp: true }];
+      pass.totp.mockImplementationOnce((_ref, { onSuccess }) => onSuccess({ code: '123456' }));
+      show('passwords');
+      await userEvent.click(await screen.findByRole('button', { name: 'Copy code' }));
+      expect(pass.totp.mock.calls[0]![0]).toEqual({ vaultId: 'v1', itemId: 'a' });
+      expect(copyText.mock.calls[0]![0]).toBe('123456');
+      expect(toast.success).toHaveBeenCalledWith('Code copied');
+    });
+
     it('fills in nothing on a page that is not encrypted', async () => {
       pass.items = [login('a', 'acme-anvils.com')];
       show('passwords', { page: { ...site, url: 'http://acme-anvils.com/login' } });
@@ -271,6 +281,19 @@ describe('the panel next to a website', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Tab 8' }));
     await userEvent.click(screen.getByRole('button', { name: 'Create group' }));
     expect(panel.group).toHaveBeenCalledWith({ type: 'create', name: 'Acme', record: null, tabIds: [7, 8] });
+  });
+
+  it('names a group after the customer it belongs to', async () => {
+    companies.list = [{ id: 'com_1', displayName: 'Acme BV' }];
+    show('groups');
+    await userEvent.click(await screen.findByRole('button', { name: 'New group' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Company' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Company' }));
+    await userEvent.click(await screen.findByText('Acme BV'));
+    await userEvent.click(screen.getByRole('button', { name: 'Create group' }));
+    expect(panel.group).toHaveBeenCalledWith({
+      type: 'create', name: 'Acme BV', record: { type: 'company', id: 'com_1', name: 'Acme BV' }, tabIds: [7],
+    });
   });
 
   describe('a group', () => {
