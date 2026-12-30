@@ -205,6 +205,8 @@ export interface InvoiceRequirements {
   defaultPadding: number;
   /** Legally required display fields on an invoice. */
   requiredFields: InvoiceField[];
+  /** The registration number does as well where `requiredFields` has the VAT number (DE: the tax number). */
+  registrationNumberSuffices?: boolean;
   /** Fields printed when the entity has them although no law requires them (US: the EIN). */
   recommendedFields?: InvoiceField[];
   /** Free-form legally required text to append to the invoice. */
@@ -319,7 +321,7 @@ export interface TaxReturnArtifact {
 export interface JurisdictionFeatures {
   /** Dutch BTW return (rubrieken), filed through Digipoort. */
   vatReturn: boolean;
-  /** The boxes of the country's own VAT return, which the customer copies into the tax office's site (BE). */
+  /** The boxes of the country's own VAT return, which the customer copies into the tax office's site (BE, DE). */
   vatReport: boolean;
   /** EU ICP listing of intra-community supplies. */
   icp: boolean;
@@ -360,7 +362,7 @@ export type PurchaseTaxTreatment = 'recoverable' | 'cost';
 export interface JurisdictionTerminology {
   tax: 'vat' | 'gst' | 'sales_tax' | 'tributos';
   taxId: 'vat_number' | 'gstin' | 'ein' | 'cnpj';
-  registrationId: 'kvk' | 'kbo' | 'pan' | 'company_number' | 'state_id' | 'ie';
+  registrationId: 'kvk' | 'kbo' | 'steuernummer' | 'pan' | 'company_number' | 'state_id' | 'ie';
   supplier: 'supplier' | 'vendor';
   creditNote: 'credit_note' | 'credit_memo';
 }

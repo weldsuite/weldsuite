@@ -46,7 +46,7 @@ export const vatRubriekenSchema = z
   })
   .passthrough();
 
-/** The boxes of a return copied by hand (Belgium), under the keys of that country's form, with the shared totals. */
+/** The boxes of a return copied by hand (Belgium, Germany), under the keys of that country's form, with the shared totals. */
 export const vatReportBoxesSchema = z
   .object({ r5a: z.number(), r5b: z.number(), r5g: z.number() })
   .catchall(z.number())

@@ -1,7 +1,7 @@
 /**
  * The boxes of a VAT return that the user copies into the site of the tax
  * office (`features.vatReport`): each with its number and its name on the
- * form, a copy button, and the corrections of returns filed before.
+ * form, a copy button, and the amounts only the user knows.
  */
 
 import { useEffect, useId, useState } from 'react';
@@ -34,22 +34,25 @@ import { canFileVatReturn } from './vat-return-model';
 export function CopyByHandNotice({ country }: Readonly<{ country: VatReportCountry }>) {
   const { t } = useI18n();
   const copy = t.weldbooksVatReport;
-  const { portal, portalUrl } = copy.countries[country];
+  const { portal, portalUrl, note } = copy.countries[country];
   return (
-    <InfoBanner
-      variant="info"
-      title={copy.byHandTitle.replace('{portal}', portal)}
-      action={
-        <Button asChild size="sm" variant="outline">
-          <a href={portalUrl} target="_blank" rel="noopener noreferrer">
-            {copy.openPortal.replace('{portal}', portal)}
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </Button>
-      }
-    >
-      {copy.byHand}
-    </InfoBanner>
+    <>
+      <InfoBanner
+        variant="info"
+        title={copy.byHandTitle.replace('{portal}', portal)}
+        action={
+          <Button asChild size="sm" variant="outline">
+            <a href={portalUrl} target="_blank" rel="noopener noreferrer">
+              {copy.openPortal.replace('{portal}', portal)}
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </Button>
+        }
+      >
+        {copy.byHand}
+      </InfoBanner>
+      {note ? <InfoBanner variant="warning">{note}</InfoBanner> : null}
+    </>
   );
 }
 
@@ -57,8 +60,8 @@ function BoxRow({
   box,
   label,
   amount,
-  form,
-}: Readonly<{ box: string; label: string; amount: number; form: VatReportForm }>) {
+  copied,
+}: Readonly<{ box: string; label: string; amount: number; copied: string }>) {
   const { t } = useI18n();
   const copy = t.weldbooksVatReport;
   const { formatMoney } = useWeldbooksFormat();
@@ -78,7 +81,7 @@ function BoxRow({
         className="size-7 flex-shrink-0"
         aria-label={copy.copyBox.replace('{number}', number)}
         onClick={() =>
-          copyText(amountToCopy(amount, form), () => toast.success(copy.copiedBox.replace('{number}', number)))
+          copyText(copied, () => toast.success(copy.copiedBox.replace('{number}', number)))
         }
       >
         <Copy className="h-3.5 w-3.5 text-muted-foreground" />
@@ -87,17 +90,14 @@ function BoxRow({
   );
 }
 
-/** What the user adds for returns that were filed before. */
-function Corrections({
-  vr,
-  form,
-  labels,
-}: Readonly<{ vr: VatReturn; form: VatReportForm; labels: Record<string, string> }>) {
+/** What the user adds: corrections of returns filed before, or amounts the books do not have. */
+function ManualAmounts({ vr, country, form }: Readonly<{ vr: VatReturn; country: VatReportCountry; form: VatReportForm }>) {
   const { t } = useI18n();
   const copy = t.weldbooksVatReport;
+  const { manual: labels, manualTitle, manualHint } = copy.countries[country];
   const id = useId();
   const update = useUpdateVatBoxes(vr.id);
-  const stored = form.corrections.map((key) => {
+  const stored = form.manual.map((key) => {
     const amount = boxAmount(vr.rubrieken, key);
     return amount === 0 ? '' : amountToCopy(amount, form);
   });
@@ -114,7 +114,7 @@ function Corrections({
   const save = () => {
     setChecked(true);
     if (amounts.includes(null)) return;
-    update.mutate(Object.fromEntries(form.corrections.map((key, index) => [key, amounts[index] ?? 0])), {
+    update.mutate(Object.fromEntries(form.manual.map((key, index) => [key, amounts[index] ?? 0])), {
       onSuccess: () => toast.success(copy.saved),
       onError: (error) => toast.error(copy.saveFailed, { description: error instanceof Error ? error.message : undefined }),
     });
@@ -130,10 +130,10 @@ function Corrections({
       }}
     >
       <div>
-        <h3 className="text-sm font-medium">{copy.correctionsTitle}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{copy.correctionsHint}</p>
+        <h3 className="text-sm font-medium">{manualTitle}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">{manualHint}</p>
       </div>
-      {form.corrections.map((key, index) => {
+      {form.manual.map((key, index) => {
         const invalid = checked && amounts[index] === null;
         return (
           <div key={key} className="space-y-1.5">
@@ -213,13 +213,13 @@ export function CountryBoxesTab({ vr, country }: Readonly<{ vr: VatReturn; count
               box={box}
               label={labels.boxes[box] ?? ''}
               amount={boxAmount(vr.rubrieken, box)}
-              form={form}
+              copied={amountToCopy(boxAmount(vr.rubrieken, box), form, group.amounts)}
             />
           ))}
         </section>
       ))}
       {canFileVatReturn(vr.status) && can('reports:update') ? (
-        <Corrections vr={vr} form={form} labels={labels.corrections} />
+        <ManualAmounts vr={vr} country={country} form={form} />
       ) : null}
     </TabListScope>
   );

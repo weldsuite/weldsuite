@@ -1,5 +1,6 @@
 //! The VAT returns of the countries whose customers copy the boxes into the
-//! tax office's own site (adapter feature `vatReport`): Belgium. Nothing is
+//! tax office's own site (adapter feature `vatReport`): Belgium and Germany.
+//! Nothing is
 //! sent and there is no file; a return is marked as filed by hand.
 //!
 //! They live in `vat_returns` like the Dutch BTW-aangifte. `rubrieken` holds
@@ -9,6 +10,7 @@
 //! due, `r5b` VAT deductible, `r5g` the balance, negative for a refund.
 
 mod be;
+mod de;
 mod lines;
 
 use serde_json::{Map, Value};
@@ -30,14 +32,26 @@ pub(crate) struct Form {
     pub periods: &'static [&'static str],
     /// The boxes, in the order of the form.
     boxes: &'static [&'static str],
-    /// Amounts the user adds for an earlier period, each with the box it
-    /// counts in. Calculating again keeps them.
-    corrections: &'static [(&'static str, &'static str)],
+    /// Amounts only the user knows (a correction of an earlier period, the
+    /// import VAT paid to customs), each with the box it counts in.
+    /// Calculating again keeps them.
+    manual: &'static [(&'static str, &'static str)],
     /// Boxes that follow from the others.
     derived: &'static [&'static str],
+    /// How a return that was filed is corrected.
+    pub correction: Correction,
     fill: fn(&mut Boxes, &[Line]),
     /// Works out the derived boxes; VAT due and VAT deductible.
     totals: fn(&mut Boxes) -> (f64, f64),
+}
+
+/// What a taxpayer does about a mistake in a return that was filed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Correction {
+    /// The difference goes in the next return (Belgium).
+    NextReturn,
+    /// The period is filed once more, with all its amounts (Germany).
+    NewReturn,
 }
 
 /// The return of a country, `None` for one whose customers do not copy it
@@ -45,6 +59,7 @@ pub(crate) struct Form {
 pub(crate) fn form_of(country: Option<&str>) -> Option<&'static Form> {
     match country? {
         "BE" => Some(&be::FORM),
+        "DE" => Some(&de::FORM),
         _ => None,
     }
 }
@@ -109,7 +124,7 @@ impl Boxes {
             .boxes
             .iter()
             .copied()
-            .chain(form.corrections.iter().map(|(key, _)| *key))
+            .chain(form.manual.iter().map(|(key, _)| *key))
             .chain(TOTALS);
         Self {
             form,
@@ -157,7 +172,7 @@ impl Boxes {
         self.set(key, sum);
     }
 
-    /// The boxes with what the user filled in. A correction moves the box it
+    /// The boxes with what the user filled in. A manual amount moves the box it
     /// counts in along; derived boxes are worked out again.
     pub(crate) fn adjusted(&self, input: &Map<String, Value>) -> Self {
         let mut next = self.clone();
@@ -167,7 +182,7 @@ impl Boxes {
                 next.set(key, amount);
             }
         }
-        for (key, counted_in) in self.form.corrections {
+        for (key, counted_in) in self.form.manual {
             if let Some(amount) = given(key) {
                 next.add(counted_in, amount - self.get(key));
                 next.set(key, amount);
@@ -176,15 +191,15 @@ impl Boxes {
         next.with_totals()
     }
 
-    /// Freshly calculated boxes with the corrections `before` had.
-    pub(crate) fn keeping_corrections_of(&self, before: &Self) -> Self {
-        let corrections = self
+    /// Freshly calculated boxes with the manual amounts `before` had.
+    pub(crate) fn keeping_manual_of(&self, before: &Self) -> Self {
+        let manual = self
             .form
-            .corrections
+            .manual
             .iter()
             .map(|(key, _)| ((*key).to_owned(), number_value(before.get(key))))
             .collect();
-        self.adjusted(&corrections)
+        self.adjusted(&manual)
     }
 
     fn with_totals(mut self) -> Self {

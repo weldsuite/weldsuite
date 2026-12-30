@@ -582,3 +582,27 @@ describe('a Belgian return, copied by hand', () => {
     expect(screen.queryByText('Corrections of earlier returns')).not.toBeInTheDocument();
   });
 });
+
+describe('a German return, copied by hand', () => {
+  it('copies whole euros without VAT and asks for the import VAT', async () => {
+    jurisdiction.vatReturn = false;
+    jurisdiction.vatReport = true;
+    jurisdiction.code = 'DE';
+    api.patch.mockReset().mockResolvedValue({ data: {} });
+    serve(vatReturn({ rubrieken: { b81: 1000, b66: 38.7, b83: 151.3, m62: 0, m39: 0, r5a: 190, r5b: 38.7, r5g: 151.3 } }));
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    renderPanel();
+    await user.click(await screen.findByRole('tab', { name: 'Return boxes' }));
+    expect(await screen.findByRole('link', { name: /Open ELSTER/ })).toHaveAttribute('href', 'https://www.elster.de');
+    await user.click(screen.getByRole('button', { name: 'Copy the amount of box 81' }));
+    expect(write).toHaveBeenLastCalledWith('1000');
+    await user.click(screen.getByRole('button', { name: 'Copy the amount of box 66' }));
+    expect(write).toHaveBeenLastCalledWith('38,70');
+    await user.type(screen.getByLabelText('Import VAT you paid (counts in box 62)'), '50');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith('/vat-returns/vr_1', { rubrieken: { m62: 50, m39: 0 } }),
+    );
+  });
+});

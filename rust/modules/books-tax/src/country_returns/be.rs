@@ -10,7 +10,7 @@
 //!   or 88, its VAT due in 55, 56 or 57 and deducted in 59.
 //! - One-Stop Shop sales are turnover in 47 as well, without their VAT.
 
-use super::{Boxes, Form, Line, Source};
+use super::{Boxes, Correction, Form, Line, Source};
 
 /// Grids that hold no negative amounts.
 const NOT_NEGATIVE: [&str; 6] = ["b81", "b82", "b83", "b86", "b87", "b88"];
@@ -25,8 +25,9 @@ pub(super) const FORM: Form = Form {
         "b59", "b62", "b64", // deductible
         "b71", "b72", // balance
     ],
-    corrections: &[("m61", "b61"), ("m62", "b62")],
+    manual: &[("m61", "b61"), ("m62", "b62")],
     derived: &["b71", "b72"],
+    correction: Correction::NextReturn,
     fill,
     totals,
 };
@@ -55,7 +56,7 @@ fn sale_grid(line: &Line) -> &'static str {
         "eu_b2b_service" => "b44",
         "reverse_charge" => "b45",
         "eu_b2b_goods" => "b46",
-        "export_goods" | "eu_b2c_distance" | "oss" => "b47",
+        "export_goods" | "outside_scope" | "eu_b2c_distance" | "oss" => "b47",
         _ if line.rate <= 0.0 => "b00",
         _ if line.rate <= 6.0 => "b01",
         _ if line.rate <= 12.0 => "b02",
@@ -281,8 +282,7 @@ mod tests {
 
         let stored = Boxes::read(&FORM, Some(&edited.to_value()));
         assert_eq!(stored.as_ref(), Some(&edited));
-        let again =
-            calculated(&[line("standard", false, 21.0, 200.0)]).keeping_corrections_of(&edited);
+        let again = calculated(&[line("standard", false, 21.0, 200.0)]).keeping_manual_of(&edited);
         assert_eq!(filled(&again), ["b03 200", "b54 42", "b61 4", "b71 46"]);
     }
 }
