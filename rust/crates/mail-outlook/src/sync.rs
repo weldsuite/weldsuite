@@ -216,9 +216,9 @@ impl OutlookMailRouter {
         subscribe(outlook, db, request, &mut mailbox).await?;
         let mut more = false;
         for folder in [Folder::Inbox, Folder::Sent] {
-            more |= self
-                .read_page(outlook, db, &recipient, &mut mailbox, folder)
-                .await?;
+            // Boxed, as below: storing a message is a deep future, and a release
+            // build computes the layout of all of it at once.
+            more |= Box::pin(self.read_page(outlook, db, &recipient, &mut mailbox, folder)).await?;
         }
         let status = if more {
             MailSyncStatus::Syncing
@@ -260,8 +260,7 @@ impl OutlookMailRouter {
             Err(error) => return Err(error),
         };
         for item in page["value"].as_array().into_iter().flatten() {
-            self.take(outlook, db, recipient, mailbox, folder, item)
-                .await?;
+            Box::pin(self.take(outlook, db, recipient, mailbox, folder, item)).await?;
         }
         let link = |key: &str| page[key].as_str().map(str::to_owned);
         let next = link("@odata.nextLink");
@@ -343,7 +342,7 @@ impl OutlookMailRouter {
             received_ms: received * 1000,
             provider_message_id: id.to_owned(),
         };
-        let stored = store_connected_email(
+        let stored = Box::pin(store_connected_email(
             &self.ctx,
             db,
             recipient,
@@ -351,13 +350,16 @@ impl OutlookMailRouter {
             &attachments,
             &threats,
             &connected,
-        )
+        ))
         .await
         .map_err(failed)?;
         let was_there = received < mailbox.connection.connected_at;
         match stored {
             Some(stored) if !sent && !was_there => {
-                finish_workspace_delivery(&self.ctx, recipient, &email, stored).await;
+                Box::pin(finish_workspace_delivery(
+                    &self.ctx, recipient, &email, stored,
+                ))
+                .await;
             }
             Some(_) if sent && !was_there => {
                 upsert_contacts(
