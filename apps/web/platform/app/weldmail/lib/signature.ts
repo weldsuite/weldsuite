@@ -49,7 +49,7 @@ const BLOCKED_STYLE_PROPERTIES = ['position', 'z-index', 'inset', 'top', 'left',
 
 // A whole body being written: also quoted mails, their `cid:` images and the
 // markers this editor and other mail clients leave in the markup.
-const COMPOSER_URI_REGEXP = /^(?:(?:https?|mailto|tel|cid|blob):|data:image\/(?:png|gif|jpeg|webp);|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i;
+const COMPOSER_URI_REGEXP = /^(?:https?:|mailto:|tel:|cid:|blob:|data:image\/(?:png|gif|jpeg|webp);|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i;
 // Page-wide styles and form controls have no place inside the app.
 const COMPOSER_FORBIDDEN_TAGS = [
   'style', 'form', 'input', 'textarea', 'select', 'option', 'button', 'label', 'dialog',
