@@ -19,7 +19,8 @@ use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect,
+    ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
+    QuerySelect,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -453,6 +454,8 @@ pub struct ApprovalExecution {
     pub ok: bool,
     pub result: Option<Value>,
     pub error: Option<String>,
+    /// The agent goes on with what it was doing ([`goes_on`]).
+    pub continues: bool,
 }
 
 impl ApprovalExecution {
@@ -590,6 +593,20 @@ pub(crate) async fn mark_channel_approval_decided(
     }
 }
 
+/// Whether the agent goes on after this approval: the person who asked for the
+/// action approved it, and nothing else in the chat waits for them.
+async fn goes_on(ctx: &ToolContext, approval: &Value) -> bool {
+    if approval["createdBy"].as_str() != Some(ctx.actor_user_id.as_str()) {
+        return false;
+    }
+    let waiting = approvals::Entity::find()
+        .filter(Column::ConversationId.eq(approval["conversationId"].as_str()))
+        .filter(Column::Status.eq("pending"))
+        .count(&orm(&ctx.db))
+        .await;
+    matches!(waiting, Ok(0))
+}
+
 /// `executeDecidedApproval`: run (or decline) the tool call behind a decided
 /// approval, and post the outcome where the request came from.
 ///
@@ -622,7 +639,10 @@ pub async fn execute_decided_approval_with(
         .await
         .ok()
         .flatten();
-    let report = |content: String, invocation: Option<Value>| {
+    let report = |content: String,
+                  outcome: &'static str,
+                  continues: bool,
+                  invocation: Option<Value>| {
         let origin = &origin;
         let agent_known = &agent_known;
         async move {
@@ -644,7 +664,10 @@ pub async fn execute_decided_approval_with(
             }
             if let Origin::Conversation(id) = origin {
                 let invocations = invocation.map(|i| json!([i]));
-                let metadata = json!({ "kind": APPROVAL_OUTCOME_KIND, "approvalId": approval_id });
+                let metadata = json!({
+                    "kind": APPROVAL_OUTCOME_KIND, "approvalId": approval_id,
+                    "toolName": tool_name, "outcome": outcome, "continues": continues,
+                });
                 if let Err(error) = persist_assistant_message(
                     db,
                     id,
@@ -666,12 +689,13 @@ pub async fn execute_decided_approval_with(
         mark_channel_approval_decided(db, channel, approval_id, status).await;
     }
     if status != "approved" {
-        report(rejected_outcome(tool_name, &args), None).await;
+        report(rejected_outcome(tool_name, &args), "rejected", false, None).await;
         return ApprovalExecution {
             ran: false,
             ok: true,
             result: None,
             error: None,
+            continues: false,
         };
     }
     let Some(agent) = agent_known.clone() else {
@@ -680,6 +704,7 @@ pub async fn execute_decided_approval_with(
             ok: false,
             result: None,
             error: Some("Agent not found".to_owned()),
+            continues: false,
         };
     };
     let tool_ctx = ToolContext {
@@ -714,23 +739,37 @@ pub async fn execute_decided_approval_with(
     match executed {
         Err(ToolError::UnknownTool(_)) => {
             let error = "This action is no longer available to this agent, or you lack the permission it needs.";
-            report(failed_outcome(tool_name, &args, error), None).await;
+            report(
+                failed_outcome(tool_name, &args, error),
+                "failed",
+                false,
+                None,
+            )
+            .await;
             ApprovalExecution {
                 ran: false,
                 ok: false,
                 result: None,
                 error: Some(error.to_owned()),
+                continues: false,
             }
         }
         Err(other) => {
             let message = other.message();
             let invocation = json!({ "toolName": tool_name, "state": "error", "args": args, "result": { "error": message } });
-            report(failed_outcome(tool_name, &args, &message), Some(invocation)).await;
+            report(
+                failed_outcome(tool_name, &args, &message),
+                "failed",
+                false,
+                Some(invocation),
+            )
+            .await;
             ApprovalExecution {
                 ran: true,
                 ok: false,
                 result: None,
                 error: Some(message),
+                continues: false,
             }
         }
         Ok(result) => {
@@ -745,16 +784,25 @@ pub async fn execute_decided_approval_with(
                 "args": args,
                 "result": result,
             });
-            let note = match &error {
-                None => approved_outcome(tool_name, &args, &result),
-                Some(error) => failed_outcome(tool_name, &args, error),
+            let (note, outcome) = match &error {
+                None => (approved_outcome(tool_name, &args, &result), "approved"),
+                Some(error) => (failed_outcome(tool_name, &args, error), "failed"),
             };
-            report(note, Some(invocation)).await;
+            // Which cells changed, with the way back, as when it ran at once.
+            let note = match crate::tools::shown_visual_marker(tool_name, &args, &result) {
+                Some(marker) => format!("{note}\n\n{marker}"),
+                None => note,
+            };
+            let continues = !failed_run
+                && matches!(origin, Origin::Conversation(_))
+                && goes_on(ctx, approval).await;
+            report(note, outcome, continues, Some(invocation)).await;
             ApprovalExecution {
                 ran: true,
                 ok: !failed_run,
                 result: Some(result),
                 error,
+                continues,
             }
         }
     }
@@ -965,6 +1013,30 @@ pub(crate) async fn decide(
         ai: caller.ai(&state),
     };
     let execution = execute_decided_approval_with(&ctx, state.sandboxes.as_ref(), &approval).await;
+    if execution.continues {
+        crate::run::continue_turn(
+            ctx.ai.as_ref(),
+            crate::run::TurnParams {
+                db: ctx.db.clone(),
+                workspace_id: ctx.workspace_id.clone(),
+                user_id: ctx.actor_user_id.clone(),
+                conversation_id: approval["conversationId"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned(),
+                content: crate::run::GO_ON.to_owned(),
+                continues: true,
+                agent_id: None,
+                actor_permissions: ctx.actor_permissions.clone().unwrap_or_default(),
+                timezone: None,
+                extra_system: None,
+                wait: false,
+                events: ctx.events.clone(),
+                env: state.run_env(),
+            },
+        )
+        .await;
+    }
     let mut out = approval;
     if let Some(map) = out.as_object_mut() {
         map.insert("execution".into(), execution.to_json());

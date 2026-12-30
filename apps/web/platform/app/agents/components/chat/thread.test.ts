@@ -183,6 +183,27 @@ describe('agentChangesIn', () => {
   });
 });
 
+describe('the note after an approval', () => {
+  const note = (outcome: string, content: string) => ({
+    ...message('a9', 'assistant', content, [{ toolName: 'create_ticket', state: 'result', args: { subject: 'Printer' }, result: { ok: true } }]),
+    metadata: { kind: 'approval_outcome', toolName: 'create_ticket', outcome },
+  });
+
+  it('is worded by the chat, and keeps what the action showed', () => {
+    const [item] = buildThread([note('approved', 'Approved — created the ticket.\n\nshown')]);
+    expect(item).toMatchObject({
+      content: 'shown',
+      steps: [],
+      outcome: { approved: true, toolName: 'create_ticket', args: { subject: 'Printer' } },
+    });
+  });
+
+  it('keeps its own text when the action failed', () => {
+    const [item] = buildThread([note('failed', 'Approved, but I could not create the ticket: no')]);
+    expect(item).toMatchObject({ content: 'Approved, but I could not create the ticket: no', outcome: null });
+  });
+});
+
 describe('unansweredMessage', () => {
   const sentAt = Date.parse('2026-10-14T00:00:00Z');
   const user = message('u1', 'user', 'Support work');
@@ -193,6 +214,13 @@ describe('unansweredMessage', () => {
     // A note about an approval is not the reply.
     expect(unansweredMessage([user, outcome], sentAt + 60_000, 600_000)).toBe(user);
     expect(hasReply([user, outcome], 'u1')).toBe(false);
+  });
+
+  it('is the approval after which the agent goes on by itself', () => {
+    const goesOn = { ...outcome, metadata: { kind: 'approval_outcome', continues: true } };
+    expect(unansweredMessage([user, asked, goesOn], sentAt + 60_000, 600_000)).toBe(goesOn);
+    expect(unansweredMessage([user, asked, goesOn, message('a10', 'assistant', 'Done')], sentAt + 60_000, 600_000)).toBeNull();
+    expect(unansweredMessage([user, asked, outcome], sentAt + 60_000, 600_000)).toBeNull();
   });
 
   it('is nothing once answered, or when it is too old to be answered still', () => {

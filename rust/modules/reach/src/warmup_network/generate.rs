@@ -636,7 +636,8 @@ mod tests {
             calls[0].body["output_config"]["format"]["schema"],
             batch_schema()
         );
-        assert_eq!(calls[0].body["max_tokens"], 8_000);
+        // The 8,000 for the threads, and as much for Claude's thinking.
+        assert_eq!(calls[0].body["max_tokens"], 16_000);
         assert!(
             calls[0].body["messages"][0]["content"][0]["text"]
                 .as_str()

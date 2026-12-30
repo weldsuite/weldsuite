@@ -14,8 +14,8 @@ use serde_json::{Map, Value, json};
 
 use super::sse::SseEvent;
 use super::{
-    ChatAnswer, error_message_of, parse_json_answer, rejects_forced_tool_choice,
-    rejects_sampling_params, schema_tool_name,
+    ChatAnswer, THINKING_ROOM, claude_thinks, error_message_of, parse_json_answer,
+    rejects_forced_tool_choice, rejects_sampling_params, schema_tool_name,
 };
 use crate::catalog::ProviderId;
 use crate::error::AiError;
@@ -313,9 +313,19 @@ pub(crate) fn messages_body(target: &Target, request: &ChatRequest, stream: bool
 
     let mut body = Map::new();
     body.insert("model".to_owned(), json!(target.native_model()));
+    let room = if claude_thinks(&target.model) {
+        THINKING_ROOM
+    } else {
+        0
+    };
     body.insert(
         "max_tokens".to_owned(),
-        json!(request.max_tokens.unwrap_or(DEFAULT_MAX_TOKENS)),
+        json!(
+            request
+                .max_tokens
+                .unwrap_or(DEFAULT_MAX_TOKENS)
+                .saturating_add(room)
+        ),
     );
     if let Some(system) = system {
         body.insert("system".to_owned(), json!(system));
@@ -800,6 +810,22 @@ mod tests {
             "required": ["subject", "body"],
             "additionalProperties": false,
         })
+    }
+
+    #[test]
+    fn a_limit_leaves_claude_room_to_think() {
+        let limit = |model| {
+            let request = ChatRequest::system_user("s", "u").max_tokens(300);
+            messages_body(&target(model), &request, false)["max_tokens"].clone()
+        };
+        for model in [
+            "anthropic/claude-opus-5-5",
+            "anthropic/claude-sonnet-5-5",
+            "anthropic/claude-haiku-5-5",
+        ] {
+            assert_eq!(limit(model), 8_300, "{model}");
+        }
+        assert_eq!(limit("anthropic/claude-haiku-4-5"), 300);
     }
 
     #[test]

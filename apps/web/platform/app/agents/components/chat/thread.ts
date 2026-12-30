@@ -23,6 +23,14 @@ export interface ThreadQuestion {
 export interface ThreadApproval {
   approvalId: string;
   toolName: string;
+  args?: unknown;
+}
+
+/** How an approval ended, as the note after it says. */
+export interface ThreadOutcome {
+  approved: boolean;
+  toolName: string;
+  args?: unknown;
 }
 
 /** A routine the agent scheduled or changed in this reply (`create_routine` / `update_routine`). */
@@ -63,6 +71,8 @@ export type ThreadItem =
       approvals: ThreadApproval[];
       routines: ThreadRoutine[];
       delegations: ThreadDelegation[];
+      /** Set on the note after an action was approved and ran, or rejected. */
+      outcome: ThreadOutcome | null;
       /** Set when a routine run posted this message. */
       routineName: string | null;
     };
@@ -159,6 +169,17 @@ function routineNameOf(metadata: Record<string, unknown> | null | undefined): st
   return typeof metadata.routineName === 'string' ? metadata.routineName : '';
 }
 
+/** A note the chat words itself; how a failed action ended is only in its text. */
+function outcomeOf(m: WeldAgentMessage): ThreadOutcome | null {
+  const { kind, outcome, toolName } = m.metadata ?? {};
+  if (kind !== 'approval_outcome' || typeof toolName !== 'string') return null;
+  if (outcome !== 'approved' && outcome !== 'rejected') return null;
+  return { approved: outcome === 'approved', toolName, args: readInvocations(m.toolInvocations)[0]?.args };
+}
+
+/** What a note says besides its first line: the cells that changed. */
+const afterFirstLine = (content: string) => content.split('\n\n').slice(1).join('\n\n');
+
 function failed(inv: Invocation): boolean {
   if (inv.state === 'error') return true;
   const r = inv.result as { error?: unknown } | null | undefined;
@@ -192,14 +213,49 @@ export function hasReply(messages: WeldAgentMessage[], messageId: string): boole
   return index >= 0 && messages.slice(index + 1).some(isTurnReply);
 }
 
+/** What the agent is to answer: a message of the user, or the approval after which it goes on. */
+function asksForReply(m: WeldAgentMessage): boolean {
+  return m.role === 'user' || (m.metadata?.kind === 'approval_outcome' && m.metadata.continues === true);
+}
+
 /**
- * The user's last message while its reply is still to come, for a chat that is
- * opened mid-turn. One older than `maxAgeMs` is no longer being answered.
+ * The last thing the agent is to answer while its reply is still to come, for
+ * a chat that is opened mid-turn and for an agent that goes on by itself. One older than `maxAgeMs` is no longer being answered.
  */
 export function unansweredMessage(messages: WeldAgentMessage[], now: number, maxAgeMs: number): WeldAgentMessage | null {
-  const last = messages.findLast((m) => m.role === 'user');
+  const last = messages.findLast(asksForReply);
   if (!last || hasReply(messages, last.id)) return null;
   return now - new Date(last.createdAt).getTime() < maxAgeMs ? last : null;
+}
+
+/** A reply's tool calls by how the thread shows them. `answer` is what the user wrote next. */
+function sortInvocations(m: WeldAgentMessage, answer: string | null) {
+  const steps: ToolStep[] = [];
+  const questions: ThreadQuestion[] = [];
+  const approvals: ThreadApproval[] = [];
+  const routines: ThreadRoutine[] = [];
+
+  for (const inv of readInvocations(m.toolInvocations).filter(isNotShownVisual)) {
+    if (inv.toolName === DELEGATION_TOOL_NAME) continue;
+    const routine = scheduledRoutine(inv);
+    if (routine) {
+      routines.push(routine);
+      continue;
+    }
+    if (inv.toolName === ASK_USER_TOOL_NAME && !failed(inv)) {
+      const question = parseAgentQuestion(inv.args);
+      if (question) questions.push({ question, answer });
+      continue;
+    }
+    const approvalId = pendingApprovalId(inv.result);
+    if (approvalId) {
+      approvals.push({ approvalId, toolName: inv.toolName, args: inv.args });
+      continue;
+    }
+    steps.push(toolStep(inv));
+  }
+
+  return { steps, questions, approvals, routines };
 }
 
 export function buildThread(messages: WeldAgentMessage[]): ThreadItem[] {
@@ -211,37 +267,16 @@ export function buildThread(messages: WeldAgentMessage[]): ThreadItem[] {
     }
 
     const nextUser = visible.slice(index + 1).find((later) => later.role === 'user');
-    const steps: ToolStep[] = [];
-    const questions: ThreadQuestion[] = [];
-    const approvals: ThreadApproval[] = [];
-    const routines: ThreadRoutine[] = [];
-
-    for (const inv of readInvocations(m.toolInvocations).filter(isNotShownVisual)) {
-      if (inv.toolName === DELEGATION_TOOL_NAME) continue;
-      const routine = scheduledRoutine(inv);
-      if (routine) {
-        routines.push(routine);
-        continue;
-      }
-      if (inv.toolName === ASK_USER_TOOL_NAME && !failed(inv)) {
-        const question = parseAgentQuestion(inv.args);
-        if (question) questions.push({ question, answer: nextUser?.content ?? null });
-        continue;
-      }
-      const approvalId = pendingApprovalId(inv.result);
-      if (approvalId) {
-        approvals.push({ approvalId, toolName: inv.toolName });
-        continue;
-      }
-      steps.push(toolStep(inv));
-    }
-
+    const { steps, questions, approvals, routines } = sortInvocations(m, nextUser?.content ?? null);
+    const outcome = outcomeOf(m);
     return {
       kind: 'assistant',
       id: m.id,
-      content: m.content,
+      content: outcome ? afterFirstLine(m.content) : m.content,
       createdAt: m.createdAt,
-      steps,
+      outcome,
+      // The note names its one action already.
+      steps: outcome ? [] : steps,
       questions,
       approvals,
       routines,

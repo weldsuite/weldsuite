@@ -11,18 +11,7 @@ import {
   useDecideAgentApproval,
   type AgentApproval,
 } from '@/hooks/queries/use-agent-parity-queries';
-import { humanizeToolName } from '@/components/weldagent/chat/chat-message';
-import { humanizeKey } from './labels';
-
-function argValue(value: unknown): string {
-  if (value == null) return '—';
-  if (typeof value === 'string') return value;
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
-}
+import { approvalAction, approvalDetails } from './approval-text';
 
 function ApprovalRow({
   approval,
@@ -35,7 +24,7 @@ function ApprovalRow({
 }>) {
   const t = getTranslations('common').agents.detail.approvals;
   const [open, setOpen] = useState(false);
-  const entries = Object.entries(approval.args ?? {});
+  const entries = approvalDetails(approval.args);
 
   return (
     <div className="px-3 py-2.5">
@@ -48,7 +37,7 @@ function ApprovalRow({
           aria-expanded={open}
         >
           <span className="truncate">
-            {t.wantsTo.replace('{action}', humanizeToolName(approval.toolName).toLowerCase())}
+            {t.wantsTo.replace('{action}', () => approvalAction(approval.toolName, approval.args))}
           </span>
           {entries.length > 0 && (
             <ChevronDown
@@ -78,10 +67,10 @@ function ApprovalRow({
       </div>
       {open && entries.length > 0 && (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-muted/50 px-3 py-2 text-xs">
-          {entries.map(([key, value]) => (
+          {entries.map(({ key, label, value }) => (
             <div key={key} className="contents">
-              <dt className="text-muted-foreground">{humanizeKey(key)}</dt>
-              <dd className="min-w-0 break-words text-foreground">{argValue(value)}</dd>
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="min-w-0 whitespace-pre-line break-words text-foreground">{value}</dd>
             </div>
           ))}
         </dl>

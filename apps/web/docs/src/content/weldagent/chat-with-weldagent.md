@@ -101,7 +101,7 @@ When an agent needs a choice from you, it asks a question with options. Click an
 
 Some actions wait for a person to approve them, such as creating a contact, a ticket or a task, writing in a spreadsheet, or handing work to another agent. They show above the message box as **Wants to** followed by the action:
 
-- **Approve** runs the action.
+- **Approve** runs the action. Once nothing else waits, the agent goes on by itself with what you asked. When it changed a spreadsheet, the chat says which cells and lets you undo it.
 - **Reject** cancels it. The agent hears that you said no.
 
 When several actions are waiting, the bar says how many more there are. The agent's owner and the person who asked can decide; the owner also gets the requests from routines and events. See [Access and team](/weldagent/access-and-team).
