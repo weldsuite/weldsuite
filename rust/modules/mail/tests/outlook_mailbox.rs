@@ -254,10 +254,10 @@ async fn a_mailbox_is_connected_at_outlook() {
     let path = format!("/api/mail-accounts/{id}");
     let (status, body) = call(&app, ANN, "GET", &path, &json!({})).await;
     assert_eq!(status, StatusCode::OK);
-    for secret in ["accessToken", "refreshToken", "providerConfig"] {
+    for field in ["accessToken", "refreshToken", "providerConfig"] {
         assert!(
-            body["data"].get(secret).is_none_or(Value::is_null),
-            "{secret}: {body}"
+            body["data"].get(field).is_none_or(Value::is_null),
+            "the answer has {field}"
         );
     }
 
