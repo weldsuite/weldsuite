@@ -194,14 +194,21 @@ fn event_body(data: &Ordered) -> Result<Map<String, Value>, String> {
     if let Value::String(title) = field(data, "title") {
         out.insert("subject".to_owned(), json!(title));
     }
-    if let Value::String(description) = field(data, "description") {
+    // What was cleared goes too, or the next pull would bring it back.
+    if data.get("description").is_some() {
+        let description = field(data, "description");
         out.insert(
             "body".to_owned(),
-            json!({ "contentType": "text", "content": description }),
+            json!({
+                "contentType": "text",
+                "content": description.as_str().unwrap_or_default(),
+            }),
         );
     }
-    if field(data, "status") == json!("tentative") {
-        out.insert("showAs".to_owned(), json!("tentative"));
+    if data.get("status").is_some() {
+        let tentative = field(data, "status") == json!("tentative");
+        let show_as = if tentative { "tentative" } else { "busy" };
+        out.insert("showAs".to_owned(), json!(show_as));
     }
     let start = field(data, "startTime");
     if !truthy(&start) {
@@ -274,6 +281,7 @@ mod tests {
             json!({
                 "subject": "Demo",
                 "body": { "contentType": "text", "content": "One\nTwo" },
+                "showAs": "busy",
                 "isAllDay": false,
                 "start": { "dateTime": "2026-07-01T10:00:00", "timeZone": "W. Europe Standard Time" },
                 "end": { "dateTime": "2026-07-01T11:00:00", "timeZone": "W. Europe Standard Time" },
@@ -287,6 +295,18 @@ mod tests {
                     },
                 },
             })
+        );
+    }
+
+    #[test]
+    fn cleared_values_go_too() {
+        assert_eq!(
+            body(&json!({ "description": null, "status": "confirmed" })),
+            json!({ "body": { "contentType": "text", "content": "" }, "showAs": "busy" })
+        );
+        assert_eq!(
+            body(&json!({ "title": "Demo" })),
+            json!({ "subject": "Demo" })
         );
     }
 

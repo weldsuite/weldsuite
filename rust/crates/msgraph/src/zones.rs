@@ -189,10 +189,12 @@ pub fn iana_zone(name: &str) -> Option<&'static str> {
     })
 }
 
-/// Whether two IANA zones are one to Exchange: `Europe/Amsterdam` comes back
-/// as `Europe/Berlin`.
-pub fn same_zone(a: &str, b: &str) -> bool {
-    a.eq_ignore_ascii_case(b) || windows_zone(a).is_some_and(|zone| Some(zone) == windows_zone(b))
+/// Whether an event in the zone `own` comes back from Exchange in the zone
+/// `theirs`: `Europe/Amsterdam` as `Europe/Berlin`, and a zone Exchange has no
+/// name for, which is sent as UTC, as UTC.
+pub fn same_zone(own: &str, theirs: &str) -> bool {
+    own.eq_ignore_ascii_case(theirs)
+        || windows_zone(own).unwrap_or("UTC") == windows_zone(theirs).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -212,6 +214,8 @@ mod tests {
         assert!(same_zone("Europe/Amsterdam", "Europe/Berlin"));
         assert!(!same_zone("Europe/Amsterdam", "Europe/London"));
         assert!(!same_zone("Mars/Base", "Mars/Other"));
+        assert!(same_zone("Asia/Tehran", "UTC"));
+        assert!(!same_zone("Europe/Amsterdam", "UTC"));
     }
 
     #[test]
