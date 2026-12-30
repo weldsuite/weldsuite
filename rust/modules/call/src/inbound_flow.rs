@@ -400,12 +400,16 @@ impl<'a> Live<'a> {
     /// Have a worker join the room (any replica, through the Service); the
     /// join is what answers the carrier's INVITE. Idempotent: a worker that
     /// is in the room says so. The replica is kept for the room's commands.
+    ///
+    /// The worker is not hidden: `LiveKit` SIP picks the call up when it
+    /// subscribes to somebody's audio, and it is never told of a hidden
+    /// participant's. The members' browsers play the caller only.
     pub(crate) async fn place(&self) -> Result<String, String> {
         let worker = self.worker()?;
         let participant = CallParticipant {
             identity: worker_identity(&self.call.id),
             name: "Call worker".to_owned(),
-            hidden: true,
+            publishes_data: false,
         };
         let token = self
             .media

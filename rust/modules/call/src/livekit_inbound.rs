@@ -914,7 +914,9 @@ impl InboundEvent<'_> {
                 Expr::value(reason.map(|(_, name)| name)),
             );
         // The AI agent answered and nobody else had to.
-        if self.call.flow_stage.as_deref() == Some(inbound_flow::STAGE_AI_AGENT) {
+        let with_agent = self.call.answered_at.is_some()
+            && self.call.flow_stage.as_deref() == Some(inbound_flow::STAGE_AI_AGENT);
+        if with_agent {
             update = update.col_expr(voip_calls::Column::Outcome, Expr::value("answered"));
         }
         if let Some((taken, transaction)) = settlement {
@@ -935,7 +937,6 @@ impl InboundEvent<'_> {
         if changed.rows_affected == 0 {
             return Ok(false);
         }
-        let with_agent = self.call.flow_stage.as_deref() == Some(inbound_flow::STAGE_AI_AGENT);
         if self.call.agent_answered_at.is_none() && !with_agent {
             self.unanswered().await;
         }

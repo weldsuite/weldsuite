@@ -454,13 +454,17 @@ impl Live<'_> {
         {
             return Ok(());
         }
-        let first = self
+        let mut start = self
             .update()
             .col_expr(voip_calls::Column::FlowRound, Expr::value(0))
-            .col_expr(voip_calls::Column::AnsweredAt, Expr::value(utc_now()))
-            .col_expr(voip_calls::Column::Status, Expr::value("active"))
+            .col_expr(voip_calls::Column::Status, Expr::value("active"));
+        // The menu they came through was heard, so the call is picked up.
+        if self.stage() == Some(STAGE_MENU) {
+            start = start.col_expr(voip_calls::Column::AnsweredAt, Expr::value(utc_now()));
+        }
+        let first = start
             .filter(voip_calls::Column::FlowStage.eq(STAGE_AI_AGENT))
-            .filter(voip_calls::Column::AnsweredAt.is_null())
+            .filter(voip_calls::Column::Status.ne("active"))
             .exec(&orm(&self.db))
             .await
             .map_err(|error| error.to_string())?;
@@ -483,8 +487,23 @@ impl Live<'_> {
         .await;
         self.publish(&json!({ "id": self.call.id, "status": "active" }));
         // The caller hears the ringback until the greeting is ready: placing
-        // the worker, which `converse` does, is what answers the call.
+        // the worker, which `converse` does, is what answers the call
+        // (`on_picked_up`).
         self.spawn_turn(0, None).await;
+        Ok(())
+    }
+
+    /// The carrier's call is picked up and the caller hears the worker: an
+    /// AI agent's minutes count from here, once.
+    pub(crate) async fn on_picked_up(&self) -> Result<(), String> {
+        self.update()
+            .col_expr(voip_calls::Column::AnsweredAt, Expr::value(utc_now()))
+            .filter(voip_calls::Column::FlowStage.eq(STAGE_AI_AGENT))
+            .filter(voip_calls::Column::AnsweredAt.is_null())
+            .filter(voip_calls::Column::EndedAt.is_null())
+            .exec(&orm(&self.db))
+            .await
+            .map_err(|error| error.to_string())?;
         Ok(())
     }
 

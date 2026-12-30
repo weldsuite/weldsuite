@@ -103,8 +103,6 @@ struct VideoGrant<'a> {
     room_admin: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     room_record: bool,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    hidden: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     can_publish: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -618,10 +616,8 @@ impl DynCallRooms for LiveKit {
                     room_join: true,
                     can_publish: Some(true),
                     can_subscribe: Some(true),
-                    // DTMF digits travel as data messages. The call worker
-                    // (hidden) never publishes data.
-                    can_publish_data: Some(!participant.hidden),
-                    hidden: participant.hidden,
+                    // DTMF digits travel as data messages.
+                    can_publish_data: Some(participant.publishes_data),
                     ..VideoGrant::default()
                 },
             })?;
@@ -1151,7 +1147,7 @@ mod tests {
                 &CallParticipant {
                     identity: "member-user_1~ab".to_owned(),
                     name: "Ann".to_owned(),
-                    hidden: false,
+                    publishes_data: true,
                 },
             )
             .await
@@ -1346,7 +1342,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_worker_token_is_hidden_and_publishes_no_data() {
+    async fn the_worker_token_is_visible_and_publishes_no_data() {
         let fake = Fake::new(|_| answer(200, &json!({})));
         let joined = livekit(&fake)
             .join_token(
@@ -1354,7 +1350,7 @@ mod tests {
                 &CallParticipant {
                     identity: "worker-vcall_1".to_owned(),
                     name: "Call worker".to_owned(),
-                    hidden: true,
+                    publishes_data: false,
                 },
             )
             .await
@@ -1364,7 +1360,7 @@ mod tests {
         assert_eq!(claims["sub"], "worker-vcall_1");
         assert_eq!(
             claims["video"],
-            json!({ "room": "in-31201234567-abc", "roomJoin": true, "hidden": true, "canPublish": true, "canSubscribe": true, "canPublishData": false })
+            json!({ "room": "in-31201234567-abc", "roomJoin": true, "canPublish": true, "canSubscribe": true, "canPublishData": false })
         );
     }
 
