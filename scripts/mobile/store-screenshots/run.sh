@@ -26,8 +26,18 @@ cd "$root/apps/ios"
 if [ "$app" = weldpass ]; then
   # A simulator has no passcode to unlock with; only in this build.
   perl -0pi -e 's/try await context\.evaluatePolicy\([^\n]*\)/true/; s/LAContext\(\)\.canEvaluatePolicy\(\.deviceOwnerAuthentication, error: nil\)/true/' WeldKit/Sources/WeldCore/AppLock.swift
-  git diff --stat
+  # An item keeps itself out of screenshots.
+  perl -pi -e 's/isSecureTextEntry = true/isSecureTextEntry = false/' Apps/WeldPass/Sources/ScreenCapture.swift
 fi
+if [ "$app" = welddrive ]; then
+  # A starred file has the same words as the tab.
+  perl -pi -e 's/label: DriveStrings\.browserStarredLabel/label: "\xE2\x98\x85"/' Apps/WeldDrive/Sources/ItemViews.swift
+fi
+if [ "$app" = weldchat ]; then
+  # This machine is too slow for the time the app gives a chat to lay itself out.
+  perl -pi -e 's/milliseconds\(100\)/seconds(4)/' Apps/WeldChat/Sources/Channel/ChannelView.swift
+fi
+git diff --stat
 if [ "$app" = weldmeet ]; then
   # The invitation link shows the real address, not the demo server's.
   perl -0pi -e 's/return "\\\(base\)\/w\//return "https:\/\/weldsuite.eu\/w\//' Apps/WeldMeet/Sources/MeetLogic.swift

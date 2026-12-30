@@ -44,6 +44,12 @@ def on(android, ios):
     return {"android": android, "ios": ios}
 
 
+
+# WeldChat on iOS scrolls to the newest message after a while, see run.sh.
+def settled(steps):
+    return on(steps, steps + [wait("Nothing says this", 8, optional=True)])
+
+
 BACK = [{"pressKey": "Back"}]
 # Per app: what shows once its first screen has loaded, then the steps before
 # each next picture.
@@ -74,10 +80,11 @@ APPS = {
         on(tap("tab-month"), text("List|Lijst")), link("event/evt_review", "Lina Berg"), on(link("calendars"), link("month"))]),
     "weldpass": ("Harbor Coffee website.*", [
         text("Harbor Coffee website.*"), on(BACK + tap("tab-vaults"), text("Vaults|Kluizen")), tab("generator", "Generator"),
-        on(tap("open-settings") + tap("password-health"), tap("open-account") + tap("open-settings") + tap("password-health"))]),
+        on(tap("open-settings") + tap("password-health"), tap("open-account") + text("Settings|Instellingen") + tap("password-health"))]),
     "weldchat": ("harbor-coffee.*", [
         tab("activity", "Activity.*|Activiteit.*"), tab("calls", "Calls|Gesprekken"),
-        link("channel/chn_harbor", "Just did.*|Net gedaan.*"), link("dm/dm_noah", "Already on it.*|Ben er al.*")]),
+        settled(link("channel/chn_harbor", "Just did.*|Net gedaan.*")),
+        settled(link("dm/dm_noah", "Already on it.*|Ben er al.*"))]),
     "weldbooks": ("(You have enough|Je hebt genoeg).*", [
         # The Android app has no deep links.
         on(tap("tab-invoices"), link("invoices", "2026-0147")),

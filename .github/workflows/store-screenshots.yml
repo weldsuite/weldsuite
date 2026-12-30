@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: [WeldChat ipad, WeldHR iphone, WeldHR ipad, WeldMeet iphone, WeldMeet ipad]
+        scheme: [WeldPass iphone, WeldPass ipad, WeldDrive iphone, WeldDrive ipad, WeldCRM iphone, WeldCRM ipad, WeldChat iphone, WeldChat ipad]
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
@@ -50,4 +50,4 @@ jobs:
           name: ${{ matrix.scheme }}-screenshots
           path: ${{ runner.temp }}/out
           retention-days: 14
-# Run 2026-12-30T17:08:29Z
+# Run 2026-12-30T18:00:51Z
