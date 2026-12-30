@@ -19,6 +19,7 @@
 //!   WeldPanel's store (`S3_BUCKET_PANEL`); [`SSO_CONNECTIONS_FEATURE`],
 //!   unless WeldID is the identity provider (`IDENTITY_PROVIDER=weldid`);
 //!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
+//!   [`BOOKS_PEPPOL_FEATURE`], without a Peppol access point (`PEPPOL_*`);
 //!   [`GOOGLE_CALENDAR_SYNC_FEATURE`], without Google's OAuth client for it
 //!   (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`);
 //!   [`CALL_RECORDING_FEATURE`], without the call engine's recorder
@@ -214,6 +215,11 @@ pub(crate) const COLLAB_ROOMS_FEATURE: &str = "collab-rooms";
 /// purchase. Whether production offers it is a deploy setting.
 pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
 
+/// WeldBooks' e-invoices over Peppol (`/api/peppol`, `/api/invoices/:id/peppol`)
+/// go through the install's account at an access point (`PEPPOL_PROVIDER`,
+/// `PEPPOL_API_KEY`). Without one the platform hides them.
+pub(crate) const BOOKS_PEPPOL_FEATURE: &str = "books-peppol";
+
 /// WeldCalendar's two-way Google Calendar sync (ADR CAL-002): the connect
 /// flow (`/api/integrations/connections/google_calendar/authorize` and its
 /// callback), the `integrations.crm-sync` job, Google's watch webhook
@@ -224,6 +230,16 @@ pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
 /// so the platform hides it. Google is outside the EU: on the EU edition a
 /// workspace admin switches it on as well (`weldsuite_outside_eu`).
 pub(crate) const GOOGLE_CALENDAR_SYNC_FEATURE: &str = "google-calendar-sync";
+
+fn books_peppol_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    let values = ["PEPPOL_PROVIDER", "PEPPOL_API_KEY"].map(|name| (name, lookup(name)));
+    weldsuite_books_domain::peppol::access_point::configured(|wanted| {
+        values
+            .iter()
+            .find(|(name, _)| *name == wanted)
+            .and_then(|(_, value)| value.as_deref())
+    })
+}
 
 /// Whether the environment holds the OAuth client
 /// [`GOOGLE_CALENDAR_SYNC_FEATURE`] signs in with: both halves, not blank.
@@ -449,6 +465,8 @@ pub(crate) struct EditionConfig {
     /// Google Calendar's OAuth client is set (`GOOGLE_CALENDAR_CLIENT_*`):
     /// [`GOOGLE_CALENDAR_SYNC_FEATURE`].
     pub(crate) google_calendar_sync: bool,
+    /// The install has a Peppol access point ([`BOOKS_PEPPOL_FEATURE`]).
+    pub(crate) books_peppol: bool,
     /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
     pub(crate) call_recording: bool,
     /// Carrier numbers take inbound calls: [`CALL_INBOUND_FEATURE`].
@@ -537,6 +555,7 @@ impl Default for EditionConfig {
             ai: None,
             phone_numbers: false,
             google_calendar_sync: false,
+            books_peppol: false,
             call_recording: false,
             call_inbound: false,
             call_voice_agent: false,
@@ -625,6 +644,7 @@ impl EditionConfig {
                 .is_some_and(|url| is_web_origin(url.trim())),
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
             google_calendar_sync: google_calendar_sync_configured(lookup),
+            books_peppol: books_peppol_configured(lookup),
             call_recording: weldsuite_video_rooms::records_calls(lookup)
                 && ["S3_ENDPOINT", "S3_BUCKET_PRIVATE"]
                     .iter()
@@ -755,6 +775,9 @@ impl EditionConfig {
         }
         if !self.books_public_link {
             features.push(BOOKS_PUBLIC_LINK_FEATURE);
+        }
+        if !self.books_peppol {
+            features.push(BOOKS_PEPPOL_FEATURE);
         }
         if !self.google_calendar_sync {
             features.push(GOOGLE_CALENDAR_SYNC_FEATURE);
@@ -1538,6 +1561,19 @@ mod tests {
     /// client it signs in with, both halves, whatever the edition; the CRM
     /// sync and the other integrations stay behind `integration-sync`.
     #[test]
+    fn peppol_follows_its_access_point() {
+        let (off, _) = read(&[("PEPPOL_PROVIDER", "e-invoice.be"), ("PEPPOL_API_KEY", " ")]);
+        assert!(off.unavailable_features().contains(&BOOKS_PEPPOL_FEATURE));
+        let (other, _) = read(&[("PEPPOL_PROVIDER", "other"), ("PEPPOL_API_KEY", "key")]);
+        assert!(other.unavailable_features().contains(&BOOKS_PEPPOL_FEATURE));
+        let (on, _) = read(&[
+            ("PEPPOL_PROVIDER", "e-invoice.be"),
+            ("PEPPOL_API_KEY", "key"),
+        ]);
+        assert!(!on.unavailable_features().contains(&BOOKS_PEPPOL_FEATURE));
+    }
+
+    #[test]
     fn google_calendar_sync_follows_its_oauth_client() {
         let lacks = |vars: &[(&str, &str)]| {
             let (config, problems) = read(vars);
@@ -1756,6 +1792,7 @@ mod tests {
             &COLLAB_ROOMS_FEATURE,
             &PHONE_NUMBER_PURCHASE_FEATURE,
             &GOOGLE_CALENDAR_SYNC_FEATURE,
+            &BOOKS_PEPPOL_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,
             &CALL_VOICE_AGENT_FEATURE,

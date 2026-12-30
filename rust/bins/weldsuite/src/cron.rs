@@ -310,6 +310,7 @@ const JOBS: &[&str] = &[
     "flow-digest-sweep",
     "flow-finance-snapshot",
     "books-sweep",
+    "books-peppol",
     "digipoort-status",
     "domain-auto-renew",
     "desk-sla-sweep",
@@ -400,6 +401,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "social-publish" => Box::pin(social_publish(config)).await,
             "workflow-schedules" => workflow_schedules(config).await,
             "books-sweep" => Box::pin(books_sweep(config)).await,
+            "books-peppol" => Box::pin(books_peppol(config)).await,
             "digipoort-status" => digipoort_status(config).await,
             "domain-auto-renew" => Box::pin(domain_auto_renew(config)).await,
             "desk-sla-sweep" => Box::pin(desk_sla_sweep(config)).await,
@@ -2606,6 +2608,97 @@ async fn books_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
                 "processed": result.processed,
                 "failed": result.failed,
                 "totals": totals.json(),
+            },
+        })
+    );
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(30), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `books-peppol`: WeldBooks' e-invoices over Peppol of the workspaces that
+/// have any due (the master `workspace_due_index`, kind `books-peppol`): the
+/// ones to send again or ask after, and received ones the access point's
+/// calls did not bring. Then the companies of deleted workspaces leave the
+/// network. Nothing without an access point (`PEPPOL_*`).
+async fn books_peppol(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    use weldsuite_books_domain::peppol::{access_point, messages::SWEEP_KIND};
+    let env = crate::routes::books::books_env();
+    if !crate::routes::mounts("books")
+        || !access_point::configured(|name| env.get(name).map(String::as_str))
+    {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "books-peppol", "skipped": "no Peppol access point" })
+        );
+        return Ok(());
+    }
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let mut books = crate::routes::books::sweep_state(&master, &config.keyring);
+    books.realtime = infra.realtime.clone();
+    books.events = infra.events.clone();
+    books.files = infra
+        .files
+        .clone()
+        .map(|private| weldsuite_ports::FileStores {
+            private,
+            public: infra.public_files.clone(),
+        });
+    let now = time::OffsetDateTime::now_utc();
+    let totals = std::sync::Mutex::new(weldsuite_books_purchases::PeppolSwept::default());
+    let result = weldsuite_db::due_index::run_sweep(
+        &master,
+        SWEEP_KIND,
+        now,
+        200,
+        Some(time::Duration::minutes(30)),
+        |workspace_id, now| {
+            let workspaces = Arc::clone(&workspaces);
+            let books = books.clone();
+            let totals = &totals;
+            async move {
+                let tenant = workspaces
+                    .tenant(&workspace_id)
+                    .await
+                    .map_err(|error| error.to_string())?;
+                let (swept, next) = weldsuite_books_purchases::sweep_peppol(&books, &tenant, now)
+                    .await
+                    .map_err(|error| error.to_string())?;
+                if let Ok(mut totals) = totals.lock() {
+                    totals.tried += swept.tried;
+                    totals.received += swept.received;
+                    totals.failed += swept.failed;
+                }
+                Ok::<_, String>(next)
+            }
+        },
+    )
+    .await;
+    let released = weldsuite_books_purchases::release_deleted_peppol(&books, now).await?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "books-peppol",
+            "result": {
+                "due": result.due,
+                "processed": result.processed,
+                "failed": result.failed,
+                "totals": totals.into_inner().unwrap_or_default().to_json(),
+                "released": released,
             },
         })
     );

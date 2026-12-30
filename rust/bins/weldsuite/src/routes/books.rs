@@ -46,6 +46,8 @@ const BOOKS_ENV: &[&str] = &[
     "MOLLIE_CONNECT_CLIENT_ID",
     "MOLLIE_CONNECT_CLIENT_SECRET",
     "MOLLIE_API_URL",
+    // The install's Peppol access point (edition feature `books-peppol`).
+    "PEPPOL_",
     "CONNECTOR_WEBHOOK_BASE_URL",
     "WEBHOOK_BASE_URL",
     "PUBLIC_URL",
@@ -573,6 +575,11 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         weldsuite_books_purchases::public_router(&books, Some(Arc::clone(&state.workspaces)));
     // Focus NFe's webhook (VAT, GST and Brazil).
     let router = router.merge(weldsuite_books_tax::public_router(
+        &books,
+        Some(Arc::clone(&state.workspaces)),
+    ));
+    // The Peppol access point's calls (edition feature `books-peppol`).
+    let router = router.merge(weldsuite_books_purchases::peppol_public_router(
         &books,
         Some(Arc::clone(&state.workspaces)),
     ));

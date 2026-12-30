@@ -184,6 +184,10 @@ pub(crate) const MASTER: &[MasterTable] = &[
     skip("partner_workspace_requests", PARTNERS),
     skip("partners", PARTNERS),
     rows("payroll_usage_events", Workspace),
+    skip(
+        "peppol_participant_index",
+        "a Peppol registration is made with the install's own access point account",
+    ),
     skip("personal_accounts", "the consumer product is retired"),
     skip(
         "personal_addresses",

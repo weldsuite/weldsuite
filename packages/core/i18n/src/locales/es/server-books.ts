@@ -31,6 +31,40 @@ export const serverStrings = {
       body: "{amount} a {supplier} ya puede ir al banco."
     }
   },
+  /** E-invoices over Peppol: a delivery that failed, and the page made of one that came without a PDF. */
+  peppol: {
+    failed: {
+      title: "La factura electrónica {number} no llegó",
+      body: "La factura {number} no se pudo entregar por Peppol. {reason}"
+    },
+    /** Why it was not delivered, when WeldSuite knows; otherwise the access point's own text. */
+    reason: {
+      unconfirmed: "El punto de acceso no confirmó la entrega.",
+      refused: "El proveedor del cliente no la aceptó.",
+      left: "Tu empresa se dio de baja en Peppol antes de enviarla.",
+      unregistered: "Tu empresa no está registrada en Peppol.",
+      invalid: "El emisor o el destinatario no tiene un ID de Peppol válido.",
+      file_missing: "La factura electrónica guardada ya no existe."
+    },
+    otherTotal: "El total de la factura electrónica es {sent}, pero estas líneas suman {bill}. Revisa el IVA antes de aprobarla.",
+    page: {
+      invoice: "Factura",
+      creditNote: "Nota de crédito",
+      date: "Fecha",
+      due: "Vencimiento",
+      description: "Descripción",
+      quantity: "Cantidad",
+      unitPrice: "Precio",
+      tax: "IVA",
+      amount: "Importe",
+      subtotal: "Subtotal",
+      total: "Total",
+      notes: "Notas",
+      payment: "Pago",
+      from: "De",
+      to: "Para"
+    }
+  },
   installments: {
     ready: {
       title: "Borrador de factura listo: {name}",

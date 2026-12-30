@@ -42,6 +42,11 @@ pub struct Model {
     #[sea_orm(column_type = "String(StringLen::N(30))")]
     #[serde(rename = "registrationId")]
     pub registration_id: String,
+    /// The company at the provider, to take it off the network when the
+    /// workspace is gone.
+    #[sea_orm(column_type = "String(StringLen::N(100))")]
+    #[serde(rename = "providerRef")]
+    pub provider_ref: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

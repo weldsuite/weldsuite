@@ -1,5 +1,5 @@
 {
-  "id": "9ca4f2c1-7842-409e-82a2-ca3d7a9491c4",
+  "id": "eb0717fb-63b3-49e8-9f5c-4ebe4b57c9bb",
   "prevId": "8f6ff332-835f-47c4-bc3f-bb646dde2520",
   "version": "7",
   "dialect": "postgresql",
@@ -7931,6 +7931,12 @@
           "type": "varchar(30)",
           "primaryKey": false,
           "notNull": true
+        },
+        "provider_ref": {
+          "name": "provider_ref",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
