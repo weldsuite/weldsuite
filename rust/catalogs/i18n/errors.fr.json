@@ -2657,6 +2657,7 @@
   "Waitlist entry": "Entrée de liste d'attente",
   "Waitlist entry is already resolved": "L'entrée de liste d'attente est déjà traitée",
   "We can't send a code right now. Try again later.": "Nous ne pouvons pas envoyer de code pour le moment. Réessayez plus tard.",
+  "Web pages are for WeldAgent itself, without an agentId": "Les pages web sont pour WeldAgent lui-même, sans agentId",
   "Webhook": "Webhook",
   "WeldAgent is not available on this server": "WeldAgent n’est pas disponible sur ce serveur",
   "WeldBooks is not available on this server": "WeldBooks n'est pas disponible sur ce serveur",

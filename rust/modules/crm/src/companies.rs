@@ -173,6 +173,7 @@ fn filter_of(values: &Map<String, Value>, issues: &mut Issues) -> CompanyFilter 
         industry: text(issues, "industry"),
         list_id: text(issues, "listId"),
         custom_filter: None,
+        domain: text(issues, "domain"),
     }
 }
 

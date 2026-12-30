@@ -110,6 +110,7 @@ import { uiLibrary } from './ui-library';
 import { analytics } from './analytics';
 import { weldinsights } from './weldinsights';
 import { platformShell } from './platform-shell';
+import { browserPanel } from './browser-panel';
 import { weldcall } from './weldcall';
 import { weldagent } from './weldagent';
 import { onboarding } from './onboarding';
@@ -225,6 +226,7 @@ export const fr = {
   analytics,
   weldinsights,
   platformShell,
+  browserPanel,
   weldcall,
   weldagent,
   onboarding,

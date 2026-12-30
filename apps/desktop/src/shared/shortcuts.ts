@@ -24,7 +24,8 @@ export type ShellCommand =
   | 'zoom-out'
   | 'zoom-reset'
   | 'back'
-  | 'forward';
+  | 'forward'
+  | 'address';
 
 export interface KeyPress {
   key: string;

@@ -17,11 +17,16 @@ const actions = (): TabMenuActions => ({
   close: vi.fn(),
   closeOthers: vi.fn(),
   reopen: vi.fn(),
+  openInBrowser: vi.fn(),
+  setGroup: vi.fn(),
+  closeGroup: vi.fn(),
+  manageGroups: vi.fn(),
 });
+const app = { web: false, group: null, groups: [], canMakeGroup: false };
 
 describe('tabMenu', () => {
   it('has everything a tab can do', () => {
-    const items = tabMenu({ pinned: false, only: false, hasOthersToClose: true, canReopen: true }, actions(), text);
+    const items = tabMenu({ pinned: false, only: false, hasOthersToClose: true, canReopen: true, ...app }, actions(), text);
     expect(labels(items)).toEqual([
       'New tab', 'Duplicate tab', 'Pin tab', 'Move tab to new window', '-',
       'Reload', 'Copy link', '-',
@@ -31,11 +36,23 @@ describe('tabMenu', () => {
   });
 
   it('greys out what makes no sense for this tab', () => {
-    const items = tabMenu({ pinned: true, only: true, hasOthersToClose: false, canReopen: false }, actions(), text);
+    const items = tabMenu({ pinned: true, only: true, hasOthersToClose: false, canReopen: false, ...app }, actions(), text);
     expect(find(items, 'Unpin tab')).toBeDefined();
     for (const label of ['Move tab to new window', 'Close other tabs', 'Reopen closed tab']) {
       expect(find(items, label).enabled).toBe(false);
     }
+  });
+
+  it('adds the browser for a website, and its groups', () => {
+    const act = actions();
+    const groups = [{ id: 'g1', name: 'Acme', color: 'blue' as const }, { id: 'g2', name: 'R&D', color: 'red' as const }];
+    const tab = { pinned: false, only: false, hasOthersToClose: true, canReopen: true, web: true, group: 'g1', groups, canMakeGroup: true };
+    const items = tabMenu(tab, act, text);
+    expect(labels(items)).toEqual(expect.arrayContaining(['Open in browser', 'Add to group', 'Remove from group', 'Close group', 'Tab groups…']));
+    const others = find(items, 'Add to group').submenu as MenuItemConstructorOptions[];
+    expect(labels(others)).toEqual(['R&&D']);
+    (others[0]!.click as () => void)();
+    expect(act.setGroup).toHaveBeenCalledWith('g2');
   });
 });
 
@@ -59,15 +76,19 @@ describe('pageMenu', () => {
     dictionarySuggestions: [] as string[],
     editFlags: { canUndo: false, canRedo: false, canCut: true, canCopy: true, canPaste: true, canDelete: true, canSelectAll: true, canEditRichly: false },
   };
-  const noop = { openLinkInTab: vi.fn(), copyText: vi.fn(), replaceMisspelling: vi.fn(), addToDictionary: vi.fn() };
-  const build = (params: Partial<typeof page>, opensInApp = false) => labels(pageMenu({ ...page, ...params }, { opensInApp }, noop, text));
+  const noop = { openLinkInTab: vi.fn(), openLinkBeside: vi.fn(), openLinkInBrowser: vi.fn(), copyText: vi.fn(), replaceMisspelling: vi.fn(), addToDictionary: vi.fn() };
+  const build = (params: Partial<typeof page>, opts: object = {}) =>
+    labels(pageMenu({ ...page, ...params }, { opensInApp: false, website: false, besides: false, ...opts }, noop, text));
 
   it('is empty on the page itself', () => {
     expect(build({})).toEqual([]);
   });
 
-  it('offers a link as a tab only when it is a page of the app', () => {
-    expect(build({ linkURL: 'https://x/' }, true)).toEqual(['Open link in new tab', 'Copy link']);
+  it('offers what fits where a link goes', () => {
+    expect(build({ linkURL: 'https://x/' }, { opensInApp: true })).toEqual(['Open link in new tab', 'Copy link']);
+    expect(build({ linkURL: 'https://x/' }, { website: true, besides: true })).toEqual([
+      'Open link in new tab', 'Open link next to this page', 'Open link in browser', 'Copy link',
+    ]);
     expect(build({ linkURL: 'https://x/', selectionText: 'x' })).toEqual(['Copy link', '-', 'Copy']);
   });
 

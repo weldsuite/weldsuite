@@ -1,6 +1,7 @@
 import type { ContextMenuParams, MenuItemConstructorOptions } from 'electron';
 import type { ShellCommand } from '../shared/shortcuts';
 import type { ShellString } from './strings';
+import type { GroupColor } from './tab-groups';
 
 /**
  * The shell's native menus as templates: a tab's context menu, the list of
@@ -28,13 +29,42 @@ export interface TabMenuActions {
   close(): void;
   closeOthers(): void;
   reopen(): void;
+  openInBrowser(): void;
+  setGroup(id: string | null): void;
+  closeGroup(id: string): void;
+  /** The panel's page for groups: make one, share it, open a closed one. */
+  manageGroups(): void;
 }
 
 export function tabMenu(
-  tab: { pinned: boolean; only: boolean; hasOthersToClose: boolean; canReopen: boolean },
+  tab: {
+    pinned: boolean;
+    only: boolean;
+    hasOthersToClose: boolean;
+    canReopen: boolean;
+    web: boolean;
+    group: string | null;
+    /** The open groups. */
+    groups: ReadonlyArray<{ id: string; name: string; color: GroupColor }>;
+    canMakeGroup: boolean;
+  },
   actions: TabMenuActions,
   text: Text,
 ): Template {
+  const { group } = tab;
+  const others = tab.groups.filter(({ id }) => id !== group);
+  const grouping: Template = [
+    ...(others.length > 0
+      ? [{ label: text('addToGroup'), submenu: others.map(({ id, name }) => ({ label: escapeLabel(name), click: () => actions.setGroup(id) })) }]
+      : []),
+    ...(group
+      ? [
+          { label: text('leaveGroup'), click: () => actions.setGroup(null) },
+          { label: text('closeGroup'), click: () => actions.closeGroup(group) },
+        ]
+      : []),
+    ...(tab.canMakeGroup ? [{ label: text('groups'), click: actions.manageGroups }] : []),
+  ];
   return [
     { label: text('newTab'), click: actions.newTab, ...hint('CmdOrCtrl+T') },
     { label: text('duplicateTab'), click: actions.duplicate },
@@ -43,6 +73,8 @@ export function tabMenu(
     SEPARATOR,
     { label: text('reload'), click: actions.reload, ...hint('CmdOrCtrl+R') },
     { label: text('copyLink'), click: actions.copyLink },
+    ...(tab.web ? [{ label: text('openInBrowser'), click: actions.openInBrowser }] : []),
+    ...(grouping.length > 0 ? [SEPARATOR, ...grouping] : []),
     SEPARATOR,
     { label: text('closeTab'), click: actions.close, ...hint('CmdOrCtrl+W') },
     { label: text('closeOtherTabs'), click: actions.closeOthers, enabled: tab.hasOthersToClose },
@@ -69,6 +101,8 @@ function escapeLabel(label: string): string {
 
 export interface PageMenuActions {
   openLinkInTab(url: string): void;
+  openLinkBeside(url: string): void;
+  openLinkInBrowser(url: string): void;
   copyText(text: string): void;
   replaceMisspelling(word: string): void;
   addToDictionary(word: string): void;
@@ -81,7 +115,7 @@ export interface PageMenuActions {
  */
 export function pageMenu(
   params: Pick<ContextMenuParams, 'linkURL' | 'isEditable' | 'selectionText' | 'misspelledWord' | 'dictionarySuggestions' | 'editFlags'>,
-  opts: { opensInApp: boolean },
+  opts: { opensInApp: boolean; website: boolean; besides: boolean },
   actions: PageMenuActions,
   text: Text,
 ): Template {
@@ -94,7 +128,9 @@ export function pageMenu(
   }
   if (params.linkURL) {
     groups.push([
-      ...(opts.opensInApp ? [{ label: text('openLinkInTab'), click: () => actions.openLinkInTab(params.linkURL) }] : []),
+      ...(opts.opensInApp || opts.website ? [{ label: text('openLinkInTab'), click: () => actions.openLinkInTab(params.linkURL) }] : []),
+      ...(opts.besides ? [{ label: text('openLinkBeside'), click: () => actions.openLinkBeside(params.linkURL) }] : []),
+      ...(opts.website ? [{ label: text('openLinkInBrowser'), click: () => actions.openLinkInBrowser(params.linkURL) }] : []),
       { label: text('copyLink'), click: () => actions.copyText(params.linkURL) },
     ]);
   }

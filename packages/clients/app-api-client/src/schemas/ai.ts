@@ -27,9 +27,19 @@ export const aiOpenSheetSchema = z.object({
   selection: z.string().max(200).optional(),
 });
 
+/** A website open in the desktop app, as text. Someone else wrote it: WeldAgent changes nothing while one is in the chat. */
+export const aiWebPageSchema = z.object({
+  url: z.string().max(4096),
+  title: z.string().max(300).optional(),
+  text: z.string().max(30_000),
+  selection: z.string().max(5000).optional(),
+});
+
 /** What the person has open while they chat. */
 export const aiChatContextSchema = z.object({
   sheet: aiOpenSheetSchema.optional(),
+  /** Without an `agentId` only. */
+  pages: z.array(aiWebPageSchema).max(3).optional(),
 });
 
 export type AiOpenSheet = z.infer<typeof aiOpenSheetSchema>;

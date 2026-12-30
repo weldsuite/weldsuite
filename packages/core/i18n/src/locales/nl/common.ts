@@ -1160,6 +1160,20 @@ export const common = {
           description: 'De app opent WeldSuite vanaf {host}.',
           change: 'Server wijzigen…',
         },
+        links: {
+          label: 'Links naar websites',
+          description: 'Waar een website opent als je op een link klikt. Inlog- en betaalpagina’s openen altijd in je eigen browser.',
+          tab: 'In een tabblad van WeldSuite',
+          beside: 'Naast de pagina waar je bent',
+          browser: 'In je eigen browser',
+        },
+        websiteData: {
+          label: 'Websitegegevens',
+          description: 'Verwijdert de cookies en opgeslagen gegevens van websites die je in tabbladen hebt geopend. Je blijft ingelogd bij WeldSuite.',
+          clear: 'Browsegegevens wissen',
+          cleared: 'Browsegegevens gewist',
+          failed: 'De browsegegevens konden niet worden gewist.',
+        },
         rows: {
           autoLaunch: {
             label: 'Starten bij het opstarten van het systeem',

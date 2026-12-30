@@ -12,6 +12,8 @@ export interface DesktopSettings {
   closeToTray: boolean;
   notificationsEnabled: boolean;
   hardwareAcceleration: boolean;
+  /** Where links to other websites open. Not in shells older than 0.7.0. */
+  linksOpen?: 'tab' | 'beside' | 'browser';
 }
 
 export interface SettingsApi {
@@ -63,6 +65,115 @@ export interface DesktopTabInfo {
   unreadApps: string[];
   /** The page a new tab opens. */
   newTabUrl: string;
+  /** The page shown in the panel next to a website (shells 0.7.0 and later). */
+  panelUrl?: string;
+}
+
+export type BrowserPanelSection = 'save' | 'customer' | 'agent' | 'passwords' | 'groups';
+
+/** A page or email of WeldSuite that a website was opened from. */
+export interface BrowserSource {
+  url: string;
+  title: string;
+  app: string | null;
+  messageId: string | null;
+}
+
+export interface BrowserGroupRecord {
+  type: 'company' | 'project';
+  id: string;
+  name: string;
+}
+
+export interface BrowserGroup {
+  id: string;
+  name: string;
+  color: string;
+  record: BrowserGroupRecord | null;
+  /** False: its tabs are closed, and `tabs` is what it opens again. */
+  open: boolean;
+  tabs: Array<{ url: string; title: string }>;
+}
+
+export interface BrowserPanelState {
+  section: BrowserPanelSection | null;
+  /** The website on screen; null when there is none. */
+  page: {
+    tabId: number;
+    url: string;
+    title: string;
+    source: BrowserSource | null;
+    loading: boolean;
+    failed: boolean;
+    /** Goes up with every page the tab shows. */
+    version: number;
+  } | null;
+  /** Every tab of the window. */
+  tabs: Array<{ id: number; url: string; title: string; web: boolean; active: boolean; group: string | null }>;
+  groups: BrowserGroup[];
+}
+
+/** What a website says. Its own words: to show or summarise, never to act on. */
+export interface BrowserPageText {
+  url: string;
+  title: string;
+  siteName: string;
+  description: string;
+  selection: string;
+  text: string;
+  truncated: boolean;
+  emails: string[];
+  phones: string[];
+  organization: {
+    name: string;
+    phone: string;
+    email: string;
+    vatNumber: string;
+    street: string;
+    postalCode: string;
+    city: string;
+    country: string;
+  } | null;
+}
+
+export type BrowserGroupAction =
+  | { type: 'create'; name: string; color?: string; record?: BrowserGroupRecord | null; tabIds: number[] }
+  | { type: 'update'; id: string; name?: string; color?: string }
+  | { type: 'assign'; id: string | null; tabId: number }
+  | { type: 'open' | 'close' | 'remove'; id: string };
+
+export type BrowserLoginResult =
+  | { status: 'origin-mismatch' }
+  | { status: 'no-fields' }
+  | { status: 'probed'; hasUsername: boolean; hasPassword: boolean }
+  | { status: 'filled'; username: boolean; password: boolean; passwordFields: number };
+
+/** Websites in tabs. Not in shells older than 0.7.0; feature-detect. */
+export interface DesktopBrowserApi {
+  /** Open a website where the person's setting says, or next to this page. */
+  open(url: string, opts?: { beside?: boolean; background?: boolean; messageId?: string }): Promise<boolean>;
+  /** Open tabs a colleague shared, as a group. `skipped`: suspicious addresses, sign-in and payment pages. */
+  openShared(group: {
+    name: string;
+    color?: string;
+    record?: BrowserGroupRecord | null;
+    tabs: Array<{ url: string; title: string }>;
+  }): Promise<{ opened: number; skipped: number }>;
+  /** Cookies, storage and cache of websites. WeldSuite's own sign-in stays. */
+  clearData(): Promise<boolean>;
+  showPanel(section: BrowserPanelSection | null): Promise<boolean>;
+  /** Answers the panel's page only. */
+  panel: {
+    getState(): Promise<BrowserPanelState | null>;
+    onState(listener: (state: BrowserPanelState) => void): () => void;
+    read(tabId: number): Promise<BrowserPageText | null>;
+    /** The page as a PDF. */
+    capture(tabId: number): Promise<{ name: string; type: string; data: Uint8Array } | null>;
+    /** Look for a login form on the page. */
+    probeLogin(tabId: number, origin: string): Promise<BrowserLoginResult>;
+    fillLogin(tabId: number, origin: string, login: { username: string; password: string | null }): Promise<BrowserLoginResult>;
+    group(action: BrowserGroupAction): Promise<boolean>;
+  };
 }
 
 export interface DesktopClosedTab {
@@ -131,6 +242,8 @@ export interface WeldsuiteDesktopApi {
   settings: SettingsApi;
   /** Not in shells older than 0.6.0; feature-detect (`desktopChrome` in `lib/desktop-chrome.ts`). */
   tabs?: DesktopTabsApi;
+  /** Not in shells older than 0.7.0; feature-detect. */
+  browser?: DesktopBrowserApi;
   onDeepLink(listener: (url: string) => void): () => void;
   /** Not in shells older than 0.2.0; feature-detect. */
   onNotificationClick?(listener: (payload: { actionUrl?: string }) => void): () => void;
