@@ -34,6 +34,12 @@ pub fn grantable_agent_permissions(sandbox: bool) -> Vec<String> {
         .collect()
 }
 
+/// Whether a key is in the catalog at all: a model asked for a grant may make
+/// one up, which is not the same as one the granter does not hold.
+pub fn is_permission_key(perm: &str) -> bool {
+    permission_keys::ALL.contains(&perm)
+}
+
 /// `granterHolds(subject, perm)`: agent grants are plain catalog keys
 /// (`people:read`) while a person's may be per app (`weldcrm:people:read`), so
 /// a grant in any app counts; their own denies apply.

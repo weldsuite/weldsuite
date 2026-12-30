@@ -12,6 +12,7 @@
 //! out on messages written by agents (only their @mentions answer), and a chain
 //! of agent-to-agent mentions stops after `agentMaxHops`.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -890,8 +891,8 @@ async fn reply_as_agent(
     typing(ctx.env.realtime.as_ref(), &input.channel_id, &who, true).await;
     let turn = run_turn(TurnInput {
         ai,
-        agent: &room_agent,
-        ctx: &tool_ctx,
+        agent: Cow::Borrowed(&room_agent),
+        ctx: Cow::Borrowed(&tool_ctx),
         system,
         history,
         tools,

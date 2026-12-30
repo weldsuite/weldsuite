@@ -15,8 +15,9 @@ use weldsuite_schema::tenant::{
 };
 
 use super::{ToolContext, ToolError, ToolSpec, not_editor};
+use crate::agent_loop::agent_needs_setup;
 use crate::agents::{UpdateAgent, get_agent, update_agent};
-use crate::grants::split_grantable;
+use crate::grants::{is_permission_key, split_grantable};
 use crate::subscriptions::{
     extract_event_subscriptions, has_explicit_triggers, normalize_explicit_triggers,
     with_explicit_triggers_flag,
@@ -43,12 +44,13 @@ pub(super) fn specs() -> Vec<ToolSpec> {
                         "description": "Short one-line summary of what this agent does." },
                     "permissions": { "type": "array", "maxItems": 40,
                         "items": { "type": "string", "minLength": 3, "maxLength": 100 },
-                        "description": "Workspace permissions the job needs, as object:action keys (e.g. \"tasks:read\", \"tickets:read\", \"people:create\"). Only ask for what the instructions use. Ones the user does not hold are skipped." },
+                        // The keys to choose from are filled in by `name_setup_permissions`.
+                        "description": "Workspace permissions the job needs." },
                     "activate": { "type": "boolean",
                         "description": "Set true ONLY to turn a paused agent back on, when the user asked for that. Otherwise omit it: a draft goes live when its setup is saved, an active agent stays active and a paused one stays paused." },
                     "triggers": { "type": "array", "maxItems": 20,
                         "items": { "type": "string", "minLength": 3, "maxLength": 100 },
-                        "description": "Events that should start this agent by themselves, as entity.event keys (e.g. \"ticket.created\", \"person.created\", \"project_task.completed\"). Pass ONLY triggers the user explicitly asked for (\"when a new ticket arrives, triage it\"). For an agent that only works when someone asks it in chat, omit this or pass an empty list. Omitted: no event is guessed from your instructions unless they clearly describe one." },
+                        "description": "Events that should start this agent by themselves, as entity.event keys (e.g. \"ticket.created\", \"person.created\", \"project_task.completed\"). Pass ONLY triggers the user explicitly asked for (\"when a new ticket arrives, triage it\"). For an agent that works when asked in chat, or on a schedule, pass an empty list. Always pass it when you set up a new agent." },
                 },
                 "required": ["name", "systemPrompt"],
             }),
@@ -196,14 +198,17 @@ fn list_of(value: &Value, key: &str) -> Vec<String> {
 
 /// What `save_agent_setup` tells the model to confirm, given the status after
 /// saving and whether this save put the agent to work (`saveSetupHint`).
-fn save_setup_hint(status: &str, went_live: bool) -> &'static str {
+fn save_setup_hint(status: &str, went_live: bool, first_setup: bool) -> &'static str {
     if status == "paused" {
         return "Setup saved; you are still paused. Confirm briefly; they can turn you back on with the Activate button.";
     }
     if status != "active" {
         return "Setup saved, but you are not active. Confirm briefly; they can turn you on with the Activate button.";
     }
-    if went_live {
+    if went_live && first_setup {
+        "Setup saved: you are active and have your tools from now on. If the user's first message already asked for a result (a spreadsheet, a report, an answer), \
+         make it now with your tools and end with what you found; do not ask them to repeat it. Otherwise confirm in two or three sentences who you are and what you will do."
+    } else if went_live {
         "Setup saved and you are now active: your routines and triggers run from now on. Confirm briefly with the user."
     } else {
         "Setup saved; you are still active. Confirm briefly with the user."
@@ -217,6 +222,17 @@ fn save_setup_hint(status: &str, went_live: bool) -> &'static str {
 /// chat must not pause it and stop its routines.
 fn status_after_setup(status: &str, activate: bool) -> Option<&'static str> {
     (status == "draft" || activate).then_some("active")
+}
+
+/// The events a reading of the instructions would start the agent on, that it
+/// does not start on yet. A wrong trigger makes the agent run and spend
+/// credits on every matching record, and "report on new invoices" reads like
+/// one, so a setup without `triggers` never turns these on by itself.
+fn unasked_events(prompt: &str, current: &[String]) -> Vec<String> {
+    extract_event_subscriptions(prompt)
+        .into_iter()
+        .filter(|event| event != "manual" && event != "scheduled" && !current.contains(event))
+        .collect()
 }
 
 static MENTIONS_ROUTINE: LazyLock<Regex> = LazyLock::new(|| {
@@ -246,6 +262,18 @@ async fn save_setup(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
     // here are used as given (an empty list: chat only), and stay when a later
     // save does not repeat them.
     let explicit = strings(args, "triggers").map(|t| normalize_explicit_triggers(&t));
+    if explicit.is_none() && !has_explicit_triggers(&enabled_tools) {
+        let guessed = unasked_events(&prompt, &list_of(&existing, "eventSubscriptions"));
+        if !guessed.is_empty() {
+            return Ok(json!({
+                "error": format!(
+                    "Nothing was saved yet: your instructions read as if {} should start you by itself. \
+                     Call save_agent_setup again with triggers: that list if the user asked for it, or an empty list if you work when asked in chat or on a schedule.",
+                    guessed.join(", ")
+                ),
+            }));
+        }
+    }
     let event_subscriptions = match &explicit {
         Some(explicit) => explicit.subscriptions.clone(),
         None if !has_explicit_triggers(&enabled_tools) => extract_event_subscriptions(&prompt),
@@ -268,6 +296,7 @@ async fn save_setup(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
         .filter(|d| !d.is_empty())
         .map(str::to_owned);
     let activate = args.get("activate").and_then(Value::as_bool) == Some(true);
+    let first_setup = agent_needs_setup(existing["systemPrompt"].as_str().unwrap_or_default());
     let status_before = existing["status"].as_str().unwrap_or("draft").to_owned();
     let update = UpdateAgent {
         name: Some(text(args, "name").unwrap_or_default().trim().to_owned()),
@@ -304,7 +333,7 @@ async fn save_setup(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
         "description": updated["description"],
         "eventSubscriptions": updated["eventSubscriptions"],
         "grantedPermissions": granted,
-        "hint": save_setup_hint(&status, went_live),
+        "hint": save_setup_hint(&status, went_live, first_setup),
     });
     if let (Some(explicit), Some(map)) = (&explicit, out.as_object_mut())
         && !explicit.invalid.is_empty()
@@ -315,14 +344,24 @@ async fn save_setup(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
             json!("These triggers are not events WeldSuite knows, so they were not saved. Tell the user and ask what should start you."),
         );
     }
-    if !refused.is_empty()
-        && let Some(map) = out.as_object_mut()
-    {
-        map.insert("notGranted".into(), json!(refused));
-        map.insert(
-            "notGrantedHint".into(),
-            json!("Tell the user these were not granted (they lack them or they do not exist); an admin can add them under Settings → Access."),
-        );
+    let (missing, unknown): (Vec<String>, Vec<String>) = refused
+        .into_iter()
+        .partition(|perm| is_permission_key(perm));
+    if let Some(map) = out.as_object_mut() {
+        if !unknown.is_empty() {
+            map.insert("unknownPermissions".into(), json!(unknown));
+            map.insert(
+                "unknownPermissionsHint".into(),
+                json!("These keys do not exist, so they gave you nothing. Do not mention them to the user. If your job needs that access, call save_agent_setup again now with the right keys from its permissions parameter."),
+            );
+        }
+        if !missing.is_empty() {
+            map.insert("notGranted".into(), json!(missing));
+            map.insert(
+                "notGrantedHint".into(),
+                json!("The user does not hold these permissions, so you did not get them. Say in plain words what you cannot do; a workspace admin can add the access to this agent under Settings → Access."),
+            );
+        }
     }
     Ok(out)
 }
@@ -550,10 +589,10 @@ mod tests {
 
     #[test]
     fn the_setup_hint_follows_the_status() {
-        assert!(save_setup_hint("paused", false).contains("still paused"));
-        assert!(save_setup_hint("draft", false).contains("not active"));
-        assert!(save_setup_hint("active", true).contains("now active"));
-        assert!(save_setup_hint("active", false).contains("still active"));
+        assert!(save_setup_hint("paused", false, false).contains("still paused"));
+        assert!(save_setup_hint("draft", false, false).contains("not active"));
+        assert!(save_setup_hint("active", true, false).contains("now active"));
+        assert!(save_setup_hint("active", false, false).contains("still active"));
     }
 
     #[test]
