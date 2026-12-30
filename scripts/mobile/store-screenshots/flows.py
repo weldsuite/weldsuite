@@ -61,7 +61,8 @@ APPS = {
         link("deal/opp_harbor", "Closing date|Verwachte sluitdatum"), link("people", "Jonas Holm"), link("sequences/seq_welcome", "Three friendly.*|Drie vriendelijke.*")]),
     "weldmeet": ("(Design review|Ontwerpoverleg).*", [
         link("history", "Harbor Coffee: (first designs|eerste ontwerpen)"), tab("people", "People|Personen"),
-        link("meeting/mtg_live", "abc-defg-hij"), link("meeting/mtg_h1", "Mila (and the|en het) team.*")]),
+        link("meeting/mtg_live", "abc-defg-hij"), # The iOS app opens a meeting only from a list.
+        on(link("meeting/mtg_h1"), link("history", "Budget Lumen.*|Begroting Lumen.*") + link("meeting/mtg_h1", "Mila (and the|en het) team.*"))]),
     "weldmail": ({"id": "inbox-list"}, [
         tap("open-mailboxes"), tap("folder-inbox") + link("message/msg_harbor", "Reply|Beantwoorden"), link("subscriptions", "Harbour Market|Havenmarkt")]),
     "welddesk": ("Mila Dekker.*", [
@@ -133,8 +134,14 @@ def sign_in(app, platform):
 def flow(app, platform):
     home, steps = APPS[app]
     yield from sign_in(app, platform)
+    if platform == "ios":
+        # Maestro sometimes keeps looking at the closed sign-in page.
+        yield wait(home, 60, optional=True)
+        yield {"runFlow": {"when": {"notVisible": home}, "commands": [{"launchApp": {"stopApp": False}}]}}
     yield wait(home)
     yield SETTLE
+    if platform == "ios":
+        yield {"runFlow": {"when": {"visible": "Don.t Allow"}, "commands": [{"tapOn": "Allow"}, SETTLE]}}
     yield {"takeScreenshot": "01"}
     for number, step in enumerate(steps, 2):
         yield from step[platform] if isinstance(step, dict) else step

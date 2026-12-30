@@ -28,6 +28,11 @@ if [ "$app" = weldpass ]; then
   perl -0pi -e 's/try await context\.evaluatePolicy\([^\n]*\)/true/; s/LAContext\(\)\.canEvaluatePolicy\(\.deviceOwnerAuthentication, error: nil\)/true/' WeldKit/Sources/WeldCore/AppLock.swift
   git diff --stat
 fi
+if [ "$app" = weldmeet ]; then
+  # The invitation link shows the real address, not the demo server's.
+  perl -0pi -e 's/return "\\\(base\)\/w\//return "https:\/\/weldsuite.eu\/w\//' Apps/WeldMeet/Sources/MeetLogic.swift
+  grep -q 'return "https://weldsuite.eu/w/' Apps/WeldMeet/Sources/MeetLogic.swift
+fi
 # A time zone where it is morning now, for the times in the pictures. Only on
 # a CI machine, which is thrown away afterwards; the simulators take it over.
 zone=$(date +%Z)
