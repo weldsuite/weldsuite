@@ -399,14 +399,16 @@ export function InvoiceSalesSections({
   const reminders = isRemindersAvailable() && !isCreditMemo;
   const online = isOnlinePaymentsAvailable() && !isCreditMemo;
   const peppol = isPeppolAvailable();
-  if (!email && !reminders && !online && !peppol && !isQuotesAvailable()) return null;
+  const timeline = email || reminders || online;
+  const cards = timeline || peppol;
+  if (!cards && !isQuotesAvailable()) return null;
   // A draft has nothing to tell and nothing to remind about yet.
   // Neither has a cancelled one: the customer has nothing to open or pay.
   const sent = invoice.status !== 'draft' && invoice.status !== 'cancelled';
   return (
     <div className="@container space-y-4 px-4 pt-4" data-testid="invoice-sales-sections">
       <InvoiceConnections invoice={invoice} onOpenPayments={onOpenPayments} />
-      {sent && (email || reminders || online || peppol) ? (
+      {sent && cards ? (
         <div className="grid gap-3 @md:grid-cols-2">
           {email ? <OnlineLinkCard invoice={invoice} /> : null}
           {online ? <OnlinePaymentCard invoice={invoice} /> : null}
@@ -414,7 +416,7 @@ export function InvoiceSalesSections({
           {reminders ? <RemindersCard invoice={invoice} /> : null}
         </div>
       ) : null}
-      {email || reminders || online ? <InvoiceTimeline invoice={invoice} /> : null}
+      {timeline ? <InvoiceTimeline invoice={invoice} /> : null}
     </div>
   );
 }
