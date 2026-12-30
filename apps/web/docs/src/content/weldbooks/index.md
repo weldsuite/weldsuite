@@ -64,6 +64,7 @@ The WeldBooks sidebar starts with the entity you work in. Click its name to swit
 | Guide | What it covers |
 | --- | --- |
 | [Set up WeldBooks](/weldbooks/get-started) | Your first entity, business details, numbering, ledger accounts and opening balances |
+| [Today and questions](/weldbooks/today) | What needs you now, questions about payments, and what WeldBooks may do without asking |
 | [Overview and To process](/weldbooks/to-process) | The dashboard and the list of things to do |
 | [Invoices and credit notes](/weldbooks/invoices) | Create, finalize and send invoices, record payments, credit notes and write-offs |
 | [Get paid online and send reminders](/weldbooks/get-paid) | The online invoice page, Mollie and payment reminders |

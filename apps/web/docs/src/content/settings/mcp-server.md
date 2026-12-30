@@ -53,6 +53,7 @@ The server offers over 300 tools covering most of the platform:
 | **WeldCRM** | Contacts, customers, leads, opportunities, pipelines, activities, quotes |
 | **WeldDesk** | Tickets, conversations and their messages, help articles |
 | **WeldFlow** | Projects, tasks, comments, tags, sprints, milestones, goals, project files and messages |
+| **WeldBooks** | Reports, open invoices and bills, bank lines and payment questions, VAT returns, draft invoices. It never pays a bill or files a return. |
 | **WeldMail** | Mail accounts, threads, drafts, labels and folders |
 | **WeldChat** | Channels, messages, members, drafts, bookmarks |
 | **WeldCalendar** | Calendars and events |

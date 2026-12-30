@@ -71,7 +71,7 @@ The Belastingdienst takes the return of a period from the 24th of its last month
 
 In both cases, **Download XML** in the **More actions** menu gives you the return as a file.
 
-While a return of a past period is not filed, it shows as **Tax return to file** in **To process**.
+While a return of a past period is not filed, it shows as **Tax return to file** in **To process**. On **Today**, WeldAgent can take you through it step by step. See [Go through the VAT return](/weldbooks/today#go-through-the-vat-return).
 
 ### Sole traders: add your omzetbelastingnummer
 

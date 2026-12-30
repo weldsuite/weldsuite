@@ -65,9 +65,9 @@ When an agent shows something in a [WeldChat](/weldchat) conversation, the card 
 
 ## Ready for you on Home
 
-**Ready for you** at the top of the Home page lists what your agents made in the last week and you haven't seen yet, and actions that wait for your approval. It shows at most four things.
+**Ready for you** at the top of the Home page lists what your agents made in the last week and you haven't seen yet, emails with a [draft answer](/weldmail/ai), and actions that wait for your approval. It shows at most four things.
 
-- Click the button to open the chat with the item next to it.
+- Click the button to open the chat with the item next to it, or the email.
 - Click the cross to take something off the list. The item and the chat stay.
 
 {% figure src="/images/help/weldagent-ready-for-you.png" alt="Ready for you with a spreadsheet and its finding, a presentation, and two actions that wait for approval" caption="Ready for you shows what you haven't seen yet. It disappears when there is nothing." /%}
