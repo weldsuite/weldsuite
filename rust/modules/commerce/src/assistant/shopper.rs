@@ -16,6 +16,7 @@ use time::OffsetDateTime;
 use weldsuite_ai::{ChatRequest, Task};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::contains_pattern;
+use weldsuite_kit::validation::json_body;
 use weldsuite_schema::tenant::products;
 
 use super::{Services, language, settings, text};
@@ -56,7 +57,12 @@ fn invalid(path: &str, message: &str) -> Response {
 }
 
 fn read(bytes: &Bytes) -> Result<Input, &'static str> {
-    let input: Input = serde_json::from_slice(bytes).map_err(|_| "Must be a JSON object")?;
+    // An untyped tree first, as the kit reads every body (the storefront caps
+    // it at 64 KiB), then the fields from it.
+    let input: Input = json_body(Some("application/json"), bytes)
+        .ok()
+        .and_then(|tree| serde_json::from_value(tree).ok())
+        .ok_or("Must be a JSON object")?;
     if input.messages.is_empty() || input.messages.len() > MESSAGES {
         return Err("Send 1 to 12 messages");
     }

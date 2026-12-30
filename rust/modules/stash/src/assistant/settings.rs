@@ -8,8 +8,9 @@ use axum::body::Bytes;
 use axum::extract::State;
 use axum::response::Response;
 use axum::routing::{get, patch};
+use sea_orm::ConnectionTrait;
 use serde_json::{Map, Value, json};
-use weldsuite_catalogs::entity_events::WORKSPACE_SETTINGS_UPDATED;
+use weldsuite_catalogs::entity_events::{EventName, WORKSPACE_SETTINGS_UPDATED};
 use weldsuite_catalogs::permission_keys::{INVENTORY_MANAGE, INVENTORY_READ};
 use weldsuite_core_domain::app_assistant::{self, SaveError, Settings};
 use weldsuite_db::orm;
@@ -49,6 +50,31 @@ async fn show(ctx: Ctx) -> Response {
     answer(result, "Failed to fetch the assistant's settings")
 }
 
+/// The event of a change to the settings row `id`.
+fn updated(id: String) -> (EventName, String, Value) {
+    let data = json!({ "id": id, "section": "assistant.weldstash" });
+    (WORKSPACE_SETTINGS_UPDATED, id, data)
+}
+
+fn refused(error: SaveError) -> Refusal {
+    match error {
+        SaveError::Invalid(message) => Refusal::bad_request(message),
+        SaveError::Database(error) => Refusal::Database(error),
+    }
+}
+
+/// Stores `patch` in the caller's transaction; the event to publish once it
+/// is committed.
+pub(super) async fn store_on<C: ConnectionTrait>(
+    db: &C,
+    patch: &Map<String, Value>,
+) -> Result<(EventName, String, Value), Refusal> {
+    let (id, _) = app_assistant::save_on(db, &SHAPE, patch)
+        .await
+        .map_err(refused)?;
+    Ok(updated(id))
+}
+
 /// Stores `patch` and publishes the change.
 pub(super) async fn store(
     ctx: &Ctx,
@@ -57,16 +83,9 @@ pub(super) async fn store(
 ) -> Result<Settings, Refusal> {
     let (id, settings) = app_assistant::save(ctx.db(), &SHAPE, patch)
         .await
-        .map_err(|error| match error {
-            SaveError::Invalid(message) => Refusal::bad_request(message),
-            SaveError::Database(error) => Refusal::Database(error),
-        })?;
-    ctx.caller.publish(
-        state,
-        WORKSPACE_SETTINGS_UPDATED,
-        &id,
-        &json!({ "id": id, "section": "assistant.weldstash" }),
-    );
+        .map_err(refused)?;
+    let (event, id, data) = updated(id);
+    ctx.caller.publish(state, event, &id, &data);
     Ok(settings)
 }
 

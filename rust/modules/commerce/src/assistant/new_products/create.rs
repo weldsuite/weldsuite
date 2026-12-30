@@ -9,7 +9,7 @@ use time::OffsetDateTime;
 use weldsuite_ai::{ChatRequest, Task};
 use weldsuite_catalogs::entity_events::PRODUCT_CREATED;
 use weldsuite_commerce_domain::money;
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{OrmConn, PgPool, orm};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{product_variants, products};
@@ -98,6 +98,35 @@ async fn known(db: &PgPool, rows: &[Listed]) -> Result<(HashSet<usize>, Vec<Valu
         }
     }
     Ok((skipped, listed))
+}
+
+/// Rows whose SKU or barcode an earlier row of the same list has: a product
+/// is made once.
+fn repeated(rows: &[&Listed]) -> HashSet<usize> {
+    let mut seen = HashSet::new();
+    rows.iter()
+        .enumerate()
+        .filter(|(_, row)| {
+            let codes: Vec<(&str, String)> = [("sku", &row.sku), ("barcode", &row.barcode)]
+                .into_iter()
+                .filter_map(|(field, code)| Some((field, code.as_ref()?.to_lowercase())))
+                .collect();
+            let again = codes.iter().any(|code| seen.contains(code));
+            if !again {
+                seen.extend(codes);
+            }
+            again
+        })
+        .map(|(n, _)| n)
+        .collect()
+}
+
+/// A product to insert, with its category row and its event.
+struct Draft {
+    id: String,
+    product: Map<String, Value>,
+    category: Option<Map<String, Value>>,
+    event: Map<String, Value>,
 }
 
 const SYSTEM: &str = "For each product of a shop's price list, write a short factual description (two or \
@@ -200,12 +229,20 @@ pub(super) async fn create(
         .filter(|(n, _)| !skipped.contains(n))
         .map(|(_, row)| row)
         .collect();
+    let again = repeated(&fresh);
+    let fresh: Vec<&Listed> = fresh
+        .into_iter()
+        .enumerate()
+        .filter(|(n, _)| !again.contains(n))
+        .map(|(_, row)| row)
+        .collect();
     let basis = Basis::load(db).await?;
     let others = Others::load(db, &basis).await?;
     let written = words(caller, services, &fresh, batch.locale.as_deref()).await;
     let currency = currency(db).await?;
     let at = iso_timestamp(OffsetDateTime::now_utc());
 
+    let mut drafts = Vec::with_capacity(fresh.len());
     for (n, row) in fresh.iter().enumerate() {
         let id = generate_id("prod");
         let category = row
@@ -267,6 +304,7 @@ pub(super) async fn create(
             "check": check,
             "usualMargin": usual,
             "known": known,
+            "repeated": again.len(),
         });
         let stamp = now();
         let props = [
@@ -291,16 +329,13 @@ pub(super) async fn create(
             ("createdAt", json!(stamp)),
             ("updatedAt", json!(stamp)),
         ];
-        let mut values = Map::new();
+        let mut product = Map::new();
         for (prop, value) in props {
             if !value.is_null() {
-                PRODUCTS.set(&mut values, prop, value);
+                PRODUCTS.set(&mut product, prop, value);
             }
         }
-        PRODUCTS
-            .insert(db, values, &["id", "createdAt", "updatedAt"])
-            .await?;
-        if let Some(category) = category_id {
+        let category = category_id.map(|category| {
             let mut values = Map::new();
             for (prop, value) in [
                 ("id", json!(generate_id("catp"))),
@@ -310,10 +345,8 @@ pub(super) async fn create(
             ] {
                 CATEGORY_PRODUCTS.set(&mut values, prop, value);
             }
-            CATEGORY_PRODUCTS
-                .insert(db, values, &["id", "createdAt"])
-                .await?;
-        }
+            values
+        });
         let event = json!({
             "name": row.name,
             "sku": row.sku,
@@ -321,8 +354,39 @@ pub(super) async fn create(
             "price": price.map(as_number),
             "currency": currency,
         });
-        let event = event.as_object().cloned().unwrap_or_default();
-        caller.publish(state, PRODUCT_CREATED, &id, &created_event(&id, &event));
+        drafts.push(Draft {
+            event: event.as_object().cloned().unwrap_or_default(),
+            id,
+            product,
+            category,
+        });
+    }
+
+    // The whole list or nothing: a list sent again never doubles what the
+    // first try made.
+    let drafts = weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move {
+            let conn = OrmConn::new(conn);
+            for draft in &drafts {
+                PRODUCTS
+                    .insert_on(
+                        &conn,
+                        draft.product.clone(),
+                        &["id", "createdAt", "updatedAt"],
+                    )
+                    .await?;
+                if let Some(category) = &draft.category {
+                    CATEGORY_PRODUCTS
+                        .insert_on(&conn, category.clone(), &["id", "createdAt"])
+                        .await?;
+                }
+            }
+            Ok::<_, Refusal>(drafts)
+        })
+    })
+    .await?;
+    for Draft { id, event, .. } in &drafts {
+        caller.publish(state, PRODUCT_CREATED, id, &created_event(id, event));
     }
 
     Ok(match batch::load(db, &batch.id).await? {
@@ -334,6 +398,7 @@ pub(super) async fn create(
             "at": at,
             "products": [],
             "known": known,
+            "repeated": again.len(),
         }),
     })
 }

@@ -5034,7 +5034,6 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
                     "how",
                     Z::Enum(
                         &[
-                            "write_off",
                             "count_again",
                             "oldest_first",
                             "leave",

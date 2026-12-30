@@ -344,7 +344,7 @@ export interface RoundWalk {
     quantity: number;
     done: boolean;
     /** What goes in each box, by pick-list line (`POST /pick-lists/:id/items/:itemId/pick`). */
-    lines: Array<{ box: number; pickListId: string; itemId: string; quantity: number; picked: number; short: number }>;
+    lines: Array<{ box: number; pickListId: string; itemId: string; quantity: number; picked: number; short: number; /** Written down already; it can't be picked again. */ done: boolean }>;
   }>;
 }
 

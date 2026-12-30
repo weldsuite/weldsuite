@@ -27,10 +27,15 @@ import { StashPickingSkeleton } from '../skeletons';
 
 type Stop = RoundWalk['stops'][number];
 
-/** `taken` units shared over the stop's boxes, the first box first. */
+/**
+ * `taken` units shared over the stop's boxes, the first box first. A box that
+ * was written down already keeps what it has and is left out: after a save
+ * that failed halfway, only the rest is sent again.
+ */
 export function shareOverBoxes(lines: Stop['lines'], taken: number): Array<{ line: Stop['lines'][number]; quantity: number; short: boolean }> {
-  let left = taken;
-  return lines.map((line) => {
+  const open = lines.filter((line) => !line.done);
+  let left = lines.reduce((rest, line) => (line.done ? Math.max(0, rest - line.picked) : rest), taken);
+  return open.map((line) => {
     const quantity = Math.min(line.quantity, left);
     left -= quantity;
     return { line, quantity, short: quantity < line.quantity };

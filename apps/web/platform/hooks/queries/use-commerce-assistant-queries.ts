@@ -148,7 +148,7 @@ export function useCommerceDone(enabled = true) {
     queryKey: commerceAssistantKeys.done(),
     queryFn: async ({ pageParam }) => (await commerceAssistant.done({ before: pageParam })).data,
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => (last.hasMore ? last.items.at(-1)?.at : undefined),
+    getNextPageParam: (last) => (last.hasMore ? last.items.at(-1)?.id : undefined),
     enabled,
   });
 }

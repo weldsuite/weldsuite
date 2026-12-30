@@ -346,6 +346,10 @@ export const weldcommerceAssistant = {
       one: '{count} line was already in your products, so I left it alone.',
       other: '{count} lines were already in your products, so I left them alone.',
     },
+    repeated: {
+      one: '{count} line was on the list twice, so I left it out.',
+      other: '{count} lines were on the list twice, so I left them out.',
+    },
     source: {
       list: 'From the list',
       rule: 'Fixed rule',

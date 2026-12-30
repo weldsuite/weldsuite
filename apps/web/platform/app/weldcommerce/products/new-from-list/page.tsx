@@ -177,11 +177,16 @@ function Review({ batch, refetch }: Readonly<{ batch: NewProductBatch; refetch: 
     );
   };
 
+  const leftOut = [
+    ...(batch.known.length > 0 ? [plural(batch.known.length, copy.known, locale)] : []),
+    ...(batch.repeated > 0 ? [plural(batch.repeated, copy.repeated, locale)] : []),
+  ];
+
   if (!current) {
     return (
       <EmptyState
         title={copy.allDone}
-        description={batch.known.length > 0 ? plural(batch.known.length, copy.known, locale) : undefined}
+        description={leftOut.length > 0 ? leftOut.join(' ') : undefined}
         action={
           <Button asChild size="sm">
             <Link href="/weldcommerce/products">{copy.toProducts}</Link>
@@ -207,7 +212,11 @@ function Review({ batch, refetch }: Readonly<{ batch: NewProductBatch; refetch: 
           <BackLink />
           <p className="mt-3 text-sm font-medium">{fill(copy.from, { source: batch.source })}</p>
           <p className="text-[13px] text-muted-foreground">{fill(copy.received, { date: dayMonth(batch.at) })}</p>
-          {batch.known.length > 0 ? <p className="mt-1 text-[13px] text-muted-foreground">{plural(batch.known.length, copy.known, locale)}</p> : null}
+          {leftOut.map((line) => (
+            <p key={line} className="mt-1 text-[13px] text-muted-foreground">
+              {line}
+            </p>
+          ))}
           <ul className="mt-3 flex gap-1 overflow-x-auto md:block md:space-y-1">
             {products.map((product) => (
               <li key={product.id} className="shrink-0 md:shrink">

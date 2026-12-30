@@ -63,7 +63,9 @@ pub(super) async fn page(
     limit: u64,
 ) -> Result<Value, Refusal> {
     let db = orm(ctx.db());
-    let mut items = app_assistant::done(&db, APP, before, limit + 1).await?;
+    let mut items = app_assistant::done(&db, APP, before, limit + 1)
+        .await?
+        .ok_or_else(|| super::invalid("before is not a row of this list"))?;
     let has_more = u64::try_from(items.len()).unwrap_or(u64::MAX) > limit;
     items.truncate(usize::try_from(limit).unwrap_or(usize::MAX));
     let yesterday = clock.start_of(clock.today - Duration::days(1));

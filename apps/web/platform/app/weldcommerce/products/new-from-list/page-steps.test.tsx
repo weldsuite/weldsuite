@@ -45,6 +45,7 @@ const batch = {
   source: 'list.pdf',
   at: '2026-12-01',
   known: [{ productId: 'prod_9', name: 'Old plate' }],
+  repeated: 2,
   products: [
     { id: 'prod_1', name: 'Blue bowl', imageUrl: null },
     { id: 'prod_2', name: 'Red cup', imageUrl: null },
@@ -140,6 +141,7 @@ describe('going through the drafts', () => {
     show();
     expect(await screen.findByText('editing Blue bowl')).toBeInTheDocument();
     expect(screen.getByText('1 line was already in your products, so I left it alone.')).toBeInTheDocument();
+    expect(screen.getByText('2 lines were on the list twice, so I left them out.')).toBeInTheDocument();
     await press('Yes, next one');
     expect(client.post).toHaveBeenLastCalledWith('/commerce-assistant/new-products/b1/prod_1', { how: 'publish' });
     expect(await screen.findByText('editing Red cup')).toBeInTheDocument();

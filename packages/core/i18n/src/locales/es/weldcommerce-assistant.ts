@@ -265,6 +265,7 @@ export const weldcommerceAssistant = {
     received: 'Leído el {date}',
     notLive: 'Aún no está en la tienda. Cada campo dice de dónde viene.',
     known: { one: '{count} línea ya estaba en tus productos, así que no la he tocado.', other: '{count} líneas ya estaban en tus productos, así que no las he tocado.' },
+    repeated: { one: '{count} línea estaba repetida en la lista, así que la he omitido.', other: '{count} líneas estaban repetidas en la lista, así que las he omitido.' },
     source: { list: 'De la lista', rule: 'Regla fija', like_others: 'Como tus otros productos', written: 'Mis palabras', guess: 'Mi suposición, revísala' },
     fields: {
       name: 'Nombre',

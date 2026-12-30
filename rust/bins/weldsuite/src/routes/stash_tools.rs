@@ -3,8 +3,8 @@
 //!
 //! They read, answer a question with what the person said, and make draft
 //! purchase orders. Sending an order to a supplier, buying a label, shipping
-//! and changing stock by hand are not on the list: a person does those on the
-//! screen that shows them.
+//! and changing stock (booking a count's difference included) are not on the
+//! list: a person does those on the screen that shows them.
 
 use axum::Router;
 use http::Method;
@@ -22,6 +22,7 @@ static TOOLS: AppTools = AppTools {
 };
 
 const ASK: &str = "/stash-assistant/ask";
+const ANSWER: &str = "/stash-assistant/questions/{id}/answer";
 
 const ROUTES: [(Method, &str, &str); 13] = [
     (Method::GET, "/stash/to-do", "/stash-assistant/today"),
@@ -30,11 +31,7 @@ const ROUTES: [(Method, &str, &str); 13] = [
         "/stash/questions",
         "/stash-assistant/questions",
     ),
-    (
-        Method::POST,
-        "/stash/questions/{id}/answer",
-        "/stash-assistant/questions/{id}/answer",
-    ),
+    (Method::POST, "/stash/questions/{id}/answer", ANSWER),
     (Method::GET, "/stash/done-for-you", "/stash-assistant/done"),
     (Method::GET, "/stash/buying", "/stash-assistant/buying"),
     (
@@ -105,9 +102,27 @@ pub(super) fn routes(state: &AppState) -> Router {
     super::app_tools::routes(&TOOLS, stash)
 }
 
+/// The answers a tool may pass on. `write_off` changes the stock.
+const ANSWERS: [&str; 6] = [
+    "count_again",
+    "oldest_first",
+    "leave",
+    "wait",
+    "handled",
+    "new_date",
+];
+
 fn prepare(target: &str, fields: &mut Map<String, Value>) -> Result<(), ApiError> {
     if target == ASK {
         super::app_tools::only_figures(fields)?;
+    }
+    if target == ANSWER {
+        let how = fields.get("how").and_then(Value::as_str);
+        if !how.is_some_and(|how| ANSWERS.contains(&how)) {
+            return Err(ApiError::bad_request(
+                "A person gives this answer in WeldStash",
+            ));
+        }
     }
     // What happens from now on is the person's to set, on the screen.
     fields.remove("remember");
@@ -136,10 +151,25 @@ mod tests {
     #[test]
     fn an_answer_changes_no_rule() {
         let mut fields = Map::new();
-        fields.insert("how".to_owned(), "write_off".into());
+        fields.insert("how".to_owned(), "oldest_first".into());
         fields.insert("remember".to_owned(), true.into());
         fields.insert("countValue".to_owned(), 900.into());
-        prepare("/stash-assistant/questions/{id}/answer", &mut fields).expect("allowed");
+        prepare(ANSWER, &mut fields).expect("allowed");
         assert_eq!(fields.keys().collect::<Vec<_>>(), ["how"]);
+    }
+
+    #[test]
+    fn booking_a_count_waits_for_a_person() {
+        for how in ["write_off", "ship", ""] {
+            let mut fields = Map::new();
+            fields.insert("how".to_owned(), how.into());
+            assert!(prepare(ANSWER, &mut fields).is_err(), "{how}");
+        }
+        assert!(prepare(ANSWER, &mut Map::new()).is_err());
+        for how in ANSWERS {
+            let mut fields = Map::new();
+            fields.insert("how".to_owned(), how.into());
+            assert!(prepare(ANSWER, &mut fields).is_ok(), "{how}");
+        }
     }
 }

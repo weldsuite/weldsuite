@@ -33,6 +33,7 @@ vi.mock('@/hooks/queries/use-commerce-assistant-queries', () => ({
       source: 'list.pdf',
       at: '2026-12-01T10:00:00Z',
       known: [],
+      repeated: 0,
       products: [
         { id: 'prod_1', name: 'Blue bowl', imageUrl: null },
         { id: 'prod_2', name: 'Red cup', imageUrl: null },

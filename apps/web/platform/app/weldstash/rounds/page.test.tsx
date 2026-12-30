@@ -26,7 +26,7 @@ import { renderWithProviders } from '@/app/weldbooks/banking/components/test-uti
 import StashRoundPage, { shareOverBoxes } from './page';
 
 type Stop = RoundWalk['stops'][number];
-const line = (box: number, quantity: number): Stop['lines'][number] => ({ box, pickListId: `pl_${box}`, itemId: `it_${box}`, quantity, picked: 0, short: 0 });
+const line = (box: number, quantity: number): Stop['lines'][number] => ({ box, pickListId: `pl_${box}`, itemId: `it_${box}`, quantity, picked: 0, short: 0, done: false });
 const stop = (id: string, name: string, over: Partial<Stop> = {}): Stop => ({
   id, locationCode: 'A-02-1', item: { productId: id, variantId: null, name, sku: `SKU-${id}`, imageUrl: null, barcode: `87${id}` }, lotNumber: null, expiresOn: null, quantity: 5, done: false,
   lines: [line(1, 3), line(2, 2)], ...over,
@@ -58,6 +58,13 @@ describe('shareOverBoxes', () => {
   it('fills the first box first', () => {
     expect(shareOverBoxes([line(1, 3), line(2, 2)], 4).map(({ quantity, short }) => [quantity, short])).toEqual([[3, false], [1, true]]);
   });
+
+  it('leaves out a box that was written down already, and counts what it has', () => {
+    const picked = { ...line(1, 3), picked: 3, done: true };
+    const skipped = { ...line(2, 2), done: true };
+    expect(shareOverBoxes([picked, skipped, line(3, 2)], 5).map(({ line: at, quantity, short }) => [at.box, quantity, short])).toEqual([[3, 2, false]]);
+    expect(shareOverBoxes([picked, line(2, 2)], 2).map(({ quantity, short }) => [quantity, short])).toEqual([[0, true]]);
+  });
 });
 
 describe('a stop', () => {
@@ -81,6 +88,19 @@ describe('a stop', () => {
       ['/pick-lists/pl_2/items/it_2/pick', { quantity: 2, productBarcode: '871', locationBarcode: 'A-02-1' }],
     ]);
     expect(screen.queryByRole('button', { name: 'Stop this round' })).not.toBeInTheDocument();
+  });
+
+  it('goes on with the box that failed when it is tried again', async () => {
+    const user = await open(stop('1', 'Oat milk'));
+    env.client.post.mockResolvedValueOnce({ data: {} }).mockRejectedValueOnce(new Error('No connection'));
+    env.api.round.mockResolvedValue({ data: { id: 'rnd_1', number: 7, boxes: [], stops: [stop('1', 'Oat milk', { lines: [{ ...line(1, 3), picked: 3, done: true }, line(2, 2)] })] } });
+    await scan(user, '871');
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'I took them' })).toBeEnabled());
+    env.client.post.mockClear();
+    await user.click(screen.getByRole('button', { name: 'I took them' }));
+    await waitFor(() => expect(env.client.post).toHaveBeenCalled());
+    expect(env.client.post.mock.calls).toEqual([['/pick-lists/pl_2/items/it_2/pick', { quantity: 2, productBarcode: '871', locationBarcode: 'A-02-1' }]]);
   });
 
   it('confirms the bin, and refuses another product', async () => {

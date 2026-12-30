@@ -291,7 +291,11 @@ pub async fn save(
     .await
 }
 
-async fn save_on<C: ConnectionTrait>(
+/// [`save`] in a transaction of the caller's.
+///
+/// # Errors
+/// A patch the shape refuses, or a failed statement.
+pub async fn save_on<C: ConnectionTrait>(
     db: &C,
     shape: &Shape,
     patch: &Map<String, Value>,
@@ -407,7 +411,7 @@ fn done_json(row: &activity_logs::Model) -> Value {
 }
 
 /// What was done, newest first. `before` is the id of the last row of the
-/// page before.
+/// page before; `None` when this app has no such row.
 ///
 /// # Errors
 /// A failed statement.
@@ -416,12 +420,14 @@ pub async fn done<C: ConnectionTrait>(
     app: &str,
     before: Option<&str>,
     limit: u64,
-) -> Result<Vec<Value>, DbErr> {
+) -> Result<Option<Vec<Value>>, DbErr> {
     use activity_logs::Column as C_;
-    let mut query = activity_logs::Entity::find().filter(C_::ActivityType.eq(did_type(app)));
-    if let Some(id) = before
-        && let Some(last) = activity_logs::Entity::find_by_id(id).one(db).await?
-    {
+    let of_app = || activity_logs::Entity::find().filter(C_::ActivityType.eq(did_type(app)));
+    let mut query = of_app();
+    if let Some(id) = before {
+        let Some(last) = of_app().filter(C_::Id.eq(id)).one(db).await? else {
+            return Ok(None);
+        };
         query = query.filter(
             Condition::any().add(C_::CreatedAt.lt(last.created_at)).add(
                 Condition::all()
@@ -436,7 +442,7 @@ pub async fn done<C: ConnectionTrait>(
         .limit(limit)
         .all(db)
         .await?;
-    Ok(rows.iter().map(done_json).collect())
+    Ok(Some(rows.iter().map(done_json).collect()))
 }
 
 /// How many things were done since `since`.

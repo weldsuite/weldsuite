@@ -251,7 +251,7 @@ describe('WeldStash screens', () => {
       id: 'round_1',
       number: 1,
       boxes: [{ number: 1, pickListId: 'pl_1', orderId: 'ord_1', orderNumber: 'WC-1', customerName: 'Lena' }],
-      stops: [{ id: 'li_1', locationCode: 'A-02-1', item: { ...item, barcode: '871' }, lotNumber: null, expiresOn: null, quantity: 2, done: false, lines: [{ box: 1, pickListId: 'pl_1', itemId: 'li_1', quantity: 2, picked: 0, short: 0 }] }],
+      stops: [{ id: 'li_1', locationCode: 'A-02-1', item: { ...item, barcode: '871' }, lotNumber: null, expiresOn: null, quantity: 2, done: false, lines: [{ box: 1, pickListId: 'pl_1', itemId: 'li_1', quantity: 2, picked: 0, short: 0, done: false }] }],
     };
     renderWithProviders(<RoundPage />);
     await userEvent.setup().type(screen.getByRole('textbox'), '871{Enter}');

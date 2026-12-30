@@ -884,6 +884,7 @@ async fn walk<C: ConnectionTrait>(db: &C, id: &str) -> Result<Value, Refusal> {
                         "quantity": l.quantity_required,
                         "picked": data::units(l.quantity_picked),
                         "short": data::units(l.quantity_short),
+                        "done": l.status.as_deref().is_some_and(|s| DONE_LINE.contains(&s)),
                     }))
                     .collect::<Vec<_>>(),
             }))

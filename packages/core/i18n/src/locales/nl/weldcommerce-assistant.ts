@@ -265,6 +265,7 @@ export const weldcommerceAssistant = {
     received: 'Gelezen op {date}',
     notLive: 'Nog niet in de winkel. Bij elk veld staat waar het vandaan komt.',
     known: { one: '{count} regel stond al bij je producten, dus die liet ik zo.', other: '{count} regels stonden al bij je producten, dus die liet ik zo.' },
+    repeated: { one: '{count} regel stond dubbel op de lijst, dus die liet ik weg.', other: '{count} regels stonden dubbel op de lijst, dus die liet ik weg.' },
     source: { list: 'Uit de lijst', rule: 'Vaste regel', like_others: 'Zoals je andere producten', written: 'Mijn woorden', guess: 'Mijn gok, controleer even' },
     fields: {
       name: 'Naam',

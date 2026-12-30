@@ -354,6 +354,14 @@ async fn apply(
         .as_deref()
         .map(str::trim)
         .filter(|c| !c.is_empty());
+    // As long as the order's own page takes: a reason to cancel is shorter.
+    let (most, refusal) = match answer.how.as_str() {
+        "cancel_order" => (500, "Must be text of at most 500 characters"),
+        _ => (2000, "Must be text of at most 2000 characters"),
+    };
+    if comment.is_some_and(|c| c.chars().count() > most) {
+        return Err(invalid("comment", refusal));
+    }
     match (kind, answer.how.as_str()) {
         ("approval", how @ ("approve" | "reject")) => {
             decide_approval(state, caller, order, how == "approve", comment, None).await?;
@@ -377,8 +385,8 @@ async fn apply(
             let from = accounts::company_settings(&mut conn, company)
                 .await
                 .map_err(refuse)?["approvalThreshold"]
-                .as_f64()
-                .and_then(|a| money::parse(&format!("{a:.2}")));
+                .as_str()
+                .and_then(money::parse);
             drop(conn);
             let from =
                 from.ok_or_else(|| invalid("how", "This order has no company limit to raise"))?;

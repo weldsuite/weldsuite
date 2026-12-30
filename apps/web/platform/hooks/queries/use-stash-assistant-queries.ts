@@ -107,8 +107,8 @@ export function useStashDone(options: { enabled?: boolean } = {}) {
     queryKey: stashAssistantKeys.done(),
     queryFn: async ({ pageParam }) => (await api.stashAssistant.done(pageParam ? { before: pageParam } : {})).data,
     initialPageParam: null as string | null,
-    // The next page starts before the oldest row shown.
-    getNextPageParam: (last) => (last.hasMore ? (last.items.at(-1)?.at ?? undefined) : undefined),
+    // The next page starts before the oldest row shown, named by its id.
+    getNextPageParam: (last) => (last.hasMore ? last.items.at(-1)?.id : undefined),
     enabled: options.enabled ?? true,
     select: (data) => ({
       items: data.pages.flatMap((page) => page.items),

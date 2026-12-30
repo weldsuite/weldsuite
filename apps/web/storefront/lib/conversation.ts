@@ -14,9 +14,14 @@ export interface Turn {
 export const MAX_MESSAGES = 12;
 export const MAX_CHARS = 500;
 
+/** The first `MAX_CHARS` characters, counted as the API counts them: an emoji is never cut in half. */
+function cut(text: string): string {
+  return Array.from(text).slice(0, MAX_CHARS).join('').trim();
+}
+
 /** The answer in words, as the model reads it back: the reply, or the products it named. */
 function said(answer: AssistantReply): string {
-  return (answer.reply || answer.products.map((product) => product.name).join(', ')).slice(0, MAX_CHARS).trim();
+  return cut(answer.reply || answer.products.map((product) => product.name).join(', '));
 }
 
 /** The messages to send with `question`: the last turns that were answered, then the question. */
@@ -27,7 +32,7 @@ export function messagesFor(turns: readonly Turn[], question: string): Assistant
     if (!answer) continue;
     messages.push({ role: 'user', text: turn.question }, { role: 'assistant', text: answer });
   }
-  messages.push({ role: 'user', text: question.trim().slice(0, MAX_CHARS) });
+  messages.push({ role: 'user', text: cut(question.trim()) });
   // Whole turns go first, so the conversation always opens with the shopper.
   const spare = messages.length - MAX_MESSAGES;
   return spare > 0 ? messages.slice(spare + (spare % 2)) : messages;

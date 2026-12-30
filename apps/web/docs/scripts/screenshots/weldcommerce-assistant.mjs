@@ -168,6 +168,7 @@ export const batch = {
     },
   ],
   known: [{ productId: 'prod_8', name: BOWLS.name }],
+  repeated: 0,
 }
 
 export const EMAIL = `Hi,

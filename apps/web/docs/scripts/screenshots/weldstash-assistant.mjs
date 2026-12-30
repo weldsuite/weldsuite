@@ -189,9 +189,9 @@ const walk = {
   number: 12,
   boxes: [box(1, 46, 'Lena Hoffmann'), box(2, 45, 'Claire Dubois'), box(3, 43, 'Sofia Marino')],
   stops: [
-    { id: 'pli_1', locationCode: 'A-01-1', item: barcode(MUG), lotNumber: null, expiresOn: null, quantity: 2, done: true, lines: [{ box: 1, pickListId: 'pl_1', itemId: 'pli_1', quantity: 2, picked: 2, short: 0 }] },
-    { id: 'pli_2', locationCode: 'A-02-3', item: barcode(TOWEL), lotNumber: null, expiresOn: null, quantity: 3, done: false, lines: [{ box: 1, pickListId: 'pl_1', itemId: 'pli_2', quantity: 1, picked: 0, short: 0 }, { box: 2, pickListId: 'pl_2', itemId: 'pli_4', quantity: 2, picked: 0, short: 0 }] },
-    { id: 'pli_3', locationCode: 'C-01-1', item: barcode(WRAPS), lotNumber: 'L-2207', expiresOn: day(45), quantity: 3, done: false, lines: [{ box: 3, pickListId: 'pl_3', itemId: 'pli_3', quantity: 3, picked: 0, short: 0 }] },
+    { id: 'pli_1', locationCode: 'A-01-1', item: barcode(MUG), lotNumber: null, expiresOn: null, quantity: 2, done: true, lines: [{ box: 1, pickListId: 'pl_1', itemId: 'pli_1', quantity: 2, picked: 2, short: 0, done: true }] },
+    { id: 'pli_2', locationCode: 'A-02-3', item: barcode(TOWEL), lotNumber: null, expiresOn: null, quantity: 3, done: false, lines: [{ box: 1, pickListId: 'pl_1', itemId: 'pli_2', quantity: 1, picked: 0, short: 0, done: false }, { box: 2, pickListId: 'pl_2', itemId: 'pli_4', quantity: 2, picked: 0, short: 0, done: false }] },
+    { id: 'pli_3', locationCode: 'C-01-1', item: barcode(WRAPS), lotNumber: 'L-2207', expiresOn: day(45), quantity: 3, done: false, lines: [{ box: 3, pickListId: 'pl_3', itemId: 'pli_3', quantity: 3, picked: 0, short: 0, done: false }] },
   ],
 }
 

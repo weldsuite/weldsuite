@@ -45,9 +45,9 @@ const CASES: DomainCase<ReturnType<typeof createCommerceAssistantApi>>[] = [
   },
   { name: 'done from the newest', call: (c) => c.done(), expected: { method: 'GET', path: `${base}/done` } },
   {
-    name: 'done before a moment',
-    call: (c) => c.done({ before: '2026-12-01T10:00:00Z' }),
-    expected: { method: 'GET', path: `${base}/done?before=2026-12-01T10%3A00%3A00Z` },
+    name: 'done before a row',
+    call: (c) => c.done({ before: 'act_1' }),
+    expected: { method: 'GET', path: `${base}/done?before=act_1` },
   },
   { name: 'undo', call: (c) => c.undo('done_1'), expected: { method: 'POST', path: `${base}/done/done_1/undo`, body: {} } },
   {

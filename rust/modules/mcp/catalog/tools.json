@@ -21698,7 +21698,6 @@
       "how": {
        "type": "string",
        "enum": [
-        "write_off",
         "count_again",
         "oldest_first",
         "leave",
@@ -21706,7 +21705,7 @@
         "handled",
         "new_date"
        ],
-       "description": "A count that is off: write_off, count_again or leave. Stock that expires: oldest_first or leave. A stuck parcel: wait or handled. A late delivery: new_date, wait or handled."
+       "description": "A count that is off: count_again or leave; a person books the difference in WeldStash. Stock that expires: oldest_first or leave. A stuck parcel: wait or handled. A late delivery: new_date, wait or handled."
       },
       "note": {
        "type": "string",

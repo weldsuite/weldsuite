@@ -61,7 +61,9 @@ pub(crate) async fn page(
 ) -> Result<(Vec<Value>, bool, i64), Refusal> {
     let since = since_yesterday(db).await?;
     let conn = orm(db);
-    let mut items = app_assistant::done(&conn, APP, before, limit + 1).await?;
+    let mut items = app_assistant::done(&conn, APP, before, limit + 1)
+        .await?
+        .ok_or_else(|| super::invalid("before", "before is not a row of this list"))?;
     let more = items.len() as u64 > limit;
     items.truncate(usize::try_from(limit).unwrap_or(usize::MAX));
     let count = app_assistant::done_since(&conn, APP, since).await?;

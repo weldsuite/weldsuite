@@ -329,6 +329,41 @@ async fn a_small_count_difference_is_booked_and_can_be_taken_back() {
     assert_eq!(status, StatusCode::CONFLICT);
 }
 
+/// The next page of what was done starts after the row named.
+#[tokio::test]
+async fn what_was_done_goes_on_after_the_last_row_shown() {
+    let Some(db) = tenant() else {
+        return;
+    };
+    let app = harness(db.clone(), ALL, None);
+    for _ in 0..2 {
+        let stock = stock(&db).await;
+        count(&app, &stock, 9).await;
+    }
+    let first = app.ok("GET", "/stash-assistant/done?limit=1", None).await;
+    assert_eq!(first["hasMore"], true);
+    let row = first["items"][0]["id"].as_str().expect("id");
+    let next = app
+        .ok(
+            "GET",
+            &format!("/stash-assistant/done?limit=100&before={row}"),
+            None,
+        )
+        .await;
+    let ids: Vec<&str> = next["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .filter_map(|item| item["id"].as_str())
+        .collect();
+    assert!(!ids.is_empty() && !ids.contains(&row), "{ids:?}");
+
+    let (status, _) = app
+        .call("GET", "/stash-assistant/done?before=2026-12-01", None)
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
 #[tokio::test]
 async fn a_big_count_difference_is_a_question_until_answered() {
     let Some(db) = tenant() else {
@@ -358,6 +393,45 @@ async fn a_big_count_difference_is_a_question_until_answered() {
     )
     .await;
     assert_eq!(on_hand(&db, &stock.bucket).await, 0);
+}
+
+/// An answer that can't be booked sets no rule for next time either.
+#[tokio::test]
+async fn an_answer_that_fails_changes_no_rule() {
+    let Some(db) = tenant() else {
+        return;
+    };
+    let stock = stock(&db).await;
+    let app = harness(db.clone(), ALL, None);
+    let (line, _) = count(&app, &stock, 0).await;
+    let answer = format!("/stash-assistant/questions/count:{line}/answer");
+    let settings = async || app.ok("GET", "/stash-assistant/settings", None).await;
+    let before = settings().await;
+
+    // Less is left than the count takes off, so the ledger refuses.
+    exec(
+        &db,
+        "update inventory set quantity_on_hand = 5 where id = $1->>0",
+        json!([stock.bucket]),
+    )
+    .await;
+    let remember =
+        |limit: i64| Some(json!({ "how": "write_off", "remember": true, "countValue": limit }));
+    let (status, body) = app.call("POST", &answer, remember(77)).await;
+    assert!(status.is_client_error(), "{status} {body}");
+    assert_eq!(settings().await, before);
+
+    // A limit out of range books nothing.
+    exec(
+        &db,
+        "update inventory set quantity_on_hand = 10 where id = $1->>0",
+        json!([stock.bucket]),
+    )
+    .await;
+    let (status, body) = app.call("POST", &answer, remember(-1)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    assert_eq!(on_hand(&db, &stock.bucket).await, 10);
+    assert_eq!(settings().await, before);
 }
 
 #[tokio::test]

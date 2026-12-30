@@ -3,6 +3,8 @@
 export const apiErrors: Record<string, string> = {
   'A payment link cannot be sent by email right now': 'Ahora no se puede enviar un enlace de pago por correo',
   'A person gives this answer in WeldCommerce': 'Esta respuesta la da una persona en WeldCommerce',
+  'A person gives this answer in WeldStash': 'Esta respuesta la da una persona en WeldStash',
+  'before is not a row of this list': 'before no es una fila de esta lista',
   'Name an analysis': 'Indica un análisis',
   'Offer': 'Oferta',
   'Site': 'Sitio',

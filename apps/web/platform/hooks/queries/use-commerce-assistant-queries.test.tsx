@@ -221,14 +221,14 @@ describe('the paged lists', () => {
 
   it('goes on with what was done before the oldest row shown', async () => {
     api.done
-      .mockResolvedValueOnce({ data: { items: [{ at: '2026-12-03T09:00:00Z' }, { at: '2026-12-02T09:00:00Z' }], hasMore: true, sinceYesterday: 1 } })
-      .mockResolvedValueOnce({ data: { items: [{ at: '2026-12-01T09:00:00Z' }], hasMore: false, sinceYesterday: 1 } });
+      .mockResolvedValueOnce({ data: { items: [{ id: 'act_3', at: '2026-12-03T09:00:00Z' }, { id: 'act_2', at: '2026-12-02T09:00:00Z' }], hasMore: true, sinceYesterday: 1 } })
+      .mockResolvedValueOnce({ data: { items: [{ id: 'act_1', at: '2026-12-01T09:00:00Z' }], hasMore: false, sinceYesterday: 1 } });
     const { result } = renderHook(() => useCommerceDone(), { wrapper });
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
     await act(async () => {
       await result.current.fetchNextPage();
     });
-    expect(api.done.mock.calls).toEqual([[{ before: undefined }], [{ before: '2026-12-02T09:00:00Z' }]]);
+    expect(api.done.mock.calls).toEqual([[{ before: undefined }], [{ before: 'act_2' }]]);
     await waitFor(() => expect(result.current.hasNextPage).toBe(false));
   });
 });

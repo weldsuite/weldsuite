@@ -324,6 +324,8 @@ export interface NewProductBatch {
   products: NewProduct[];
   /** Lines that were already in the catalogue (by SKU or barcode), left alone. */
   known: Array<{ productId: string; name: string }>;
+  /** Lines left out because an earlier line of the list has the same SKU or barcode. */
+  repeated: number;
 }
 export const answerNewProductSchema = z.object({
   /** `publish`: into the shop; `keep`: stays a draft and leaves the batch; `drop`: deletes the draft. */

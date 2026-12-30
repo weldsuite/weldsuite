@@ -161,5 +161,6 @@ pub(super) async fn load(db: &PgPool, id: &str) -> Result<Option<Value>, Refusal
         "at": at,
         "products": present(db, &found).await?,
         "known": marker.get("known").cloned().unwrap_or_else(|| json!([])),
+        "repeated": marker["repeated"].as_u64().unwrap_or(0),
     })))
 }

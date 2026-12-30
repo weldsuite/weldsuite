@@ -223,7 +223,7 @@ describe('useStashDone', () => {
     await act(async () => {
       await result.current.fetchNextPage();
     });
-    expect(api.done.mock.calls).toEqual([[{}], [{ before: '2026-12-02T09:00:00Z' }]]);
+    expect(api.done.mock.calls).toEqual([[{}], [{ before: 'done_2' }]]);
     await waitFor(() => expect(result.current.data).toEqual({ items: [first, second, third], sinceYesterday: 2 }));
     expect(result.current.hasNextPage).toBe(false);
   });

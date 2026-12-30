@@ -35,6 +35,7 @@ use serde_json::Value;
 use weldsuite_ai::{AiCall, Feature, Task as AiTask, Tier};
 use weldsuite_core_domain::app_assistant::{Limit, Shape, Task};
 use weldsuite_db::{PgPool, Tenant};
+use weldsuite_kit::validation::json_body;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
 
@@ -187,10 +188,15 @@ pub(crate) fn answer(result: Result<Value, Refusal>, failed: &str) -> Response {
     }
 }
 
-/// A request body; `{}` when none was sent.
+/// A request body; `{}` when none was sent. Read the way the kit reads every
+/// route's body: an untyped tree first (axum's limit caps the bytes), then
+/// `T` from that tree.
 pub(crate) fn body<T: DeserializeOwned>(bytes: &Bytes) -> Result<T, Refusal> {
     let bytes: &[u8] = if bytes.is_empty() { b"{}" } else { bytes };
-    serde_json::from_slice(bytes).map_err(|_| invalid("Invalid request body"))
+    json_body(Some("application/json"), bytes)
+        .ok()
+        .and_then(|tree| serde_json::from_value(tree).ok())
+        .ok_or_else(|| invalid("Invalid request body"))
 }
 
 /// A 400 with a message a person can act on. A free function, like

@@ -734,7 +734,7 @@ async fn answer_one(
         }
         let done = match open.kind {
             Kind::Count => answer_count(&ctx, &state, &looking, &open, &said).await?,
-            Kind::Expiry => answer_expiry(&ctx, &state, &open, &said).await?,
+            Kind::Expiry => answer_expiry(&ctx, &state, &looking, &open, &said).await?,
             Kind::Parcel | Kind::Late => {
                 answer_waiting(&ctx, &state, &looking, &open, &said).await?
             }
@@ -787,14 +787,6 @@ async fn answer_count(
             })),
         }
     });
-    // Saved first: a limit out of range refuses the whole answer.
-    let restore = match remember {
-        Some(remember) => {
-            settings::store(ctx, state, remember.patch).await?;
-            Some(remember.restore)
-        }
-        None => None,
-    };
     let user = ctx.caller.user_id.clone();
     let how = said.how.clone();
     let note = said.note.clone();
@@ -827,6 +819,14 @@ async fn answer_count(
             let delta = data::units(line.variance);
             let posted = post_difference(conn, &line, delta, &user, note.clone()).await?;
             let db = OrmConn::new(conn);
+            // With the booking or not at all: a limit out of range refuses
+            // the answer, and an answer that fails changes no rule.
+            let (remembered, restore) = match remember {
+                Some(Remember { patch, restore }) => {
+                    (Some(settings::store_on(&db, &patch).await?), Some(restore))
+                }
+                None => (None, None),
+            };
             set_status(&db, &line.id, "booked").await?;
             let done = app_assistant::record(
                 &db,
@@ -849,6 +849,7 @@ async fn answer_count(
             .await?;
             let mut events = stock_events(&posted, &line.product_id);
             events.push(count_event);
+            events.extend(remembered);
             Ok((Some(done), events))
         })
     })
@@ -860,6 +861,7 @@ async fn answer_count(
 async fn answer_expiry(
     ctx: &Ctx,
     state: &StashState,
+    looking: &Looking,
     open: &Open,
     said: &Said,
 ) -> Result<Option<String>, Refusal> {
@@ -872,25 +874,25 @@ async fn answer_expiry(
     let question = open.id.clone();
     let user = ctx.caller.user_id.clone();
     let how = said.how.clone();
-    // Only when it wasn't on already, so undoing puts it back.
-    let remember = said.remember && how == "oldest_first";
-    if remember {
-        settings::store(
-            ctx,
-            state,
-            object(json!({ "tasks": { "oldestFirst": "auto" } })),
-        )
-        .await?;
-    }
-    let restore = remember.then(|| json!({ "tasks": { "oldestFirst": "ask" } }));
+    // Only when it wasn't on already: undoing the answer switches it off again.
+    let remember = said.remember && how == "oldest_first" && !looking.settings.does("oldestFirst");
     let product_id = product.clone();
-    let done = weldsuite_db::atomically_with(ctx.db(), move |conn| {
+    let (done, remembered) = weldsuite_db::atomically_with(ctx.db(), move |conn| {
         Box::pin(async move {
             let db = OrmConn::new(conn);
             app_assistant::answer(&db, APP, &question, &user, &answered_with(&how, None)).await?;
             if how != "oldest_first" {
-                return Ok::<_, Refusal>(None);
+                return Ok::<_, Refusal>((None, None));
             }
+            let (remembered, restore) = if remember {
+                let patch = object(json!({ "tasks": { "oldestFirst": "auto" } }));
+                (
+                    Some(settings::store_on(&db, &patch).await?),
+                    Some(json!({ "tasks": { "oldestFirst": "ask" } })),
+                )
+            } else {
+                (None, None)
+            };
             let rule = format!("{OLDEST_FIRST_ANSWER}{product}");
             app_assistant::answer(&db, APP, &rule, &user, &answered_with(&how, None)).await?;
             let done = app_assistant::record(
@@ -910,16 +912,14 @@ async fn answer_expiry(
                 },
             )
             .await?;
-            Ok(Some(done))
+            Ok((Some(done), remembered))
         })
     })
     .await?;
-    ctx.caller.publish(
-        state,
-        INVENTORY_UPDATED,
-        &bucket,
-        &json!({ "id": bucket, "productId": product_id }),
-    );
+    let changed = json!({ "id": bucket, "productId": product_id });
+    let mut events = vec![(INVENTORY_UPDATED, bucket, changed)];
+    events.extend(remembered);
+    ctx.caller.publish_in_order(state, events);
     Ok(done)
 }
 

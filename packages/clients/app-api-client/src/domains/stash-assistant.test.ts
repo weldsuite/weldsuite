@@ -33,9 +33,9 @@ const CASES: DomainCase<ReturnType<typeof createStashAssistantApi>>[] = [
   },
   { name: 'done from the newest', call: (c) => c.done(), expected: { method: 'GET', path: `${base}/done` } },
   {
-    name: 'done before a moment',
-    call: (c) => c.done({ before: '2026-12-01T10:00:00Z', limit: 20 }),
-    expected: { method: 'GET', path: `${base}/done?before=2026-12-01T10%3A00%3A00Z&limit=20` },
+    name: 'done before a row',
+    call: (c) => c.done({ before: 'act_1', limit: 20 }),
+    expected: { method: 'GET', path: `${base}/done?before=act_1&limit=20` },
   },
   { name: 'undo', call: (c) => c.undo('done_1'), expected: { method: 'POST', path: `${base}/done/done_1/undo`, body: {} } },
   { name: 'buying', call: (c) => c.buying(), expected: { method: 'GET', path: `${base}/buying` } },

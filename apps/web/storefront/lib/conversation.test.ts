@@ -28,4 +28,11 @@ describe('messagesFor', () => {
     expect(messages.at(-1)?.role).toBe('user');
     expect(messages.every((message) => message.text.length <= MAX_CHARS)).toBe(true);
   });
+
+  it('never cuts an emoji in half', () => {
+    const long = `a${'\u{1F600}'.repeat(MAX_CHARS)}`;
+    const texts = messagesFor([turn(1, reply(long))], long).map((message) => message.text);
+    const cut = `a${'\u{1F600}'.repeat(MAX_CHARS - 1)}`;
+    expect(texts).toEqual(['q1', cut, cut]);
+  });
 });

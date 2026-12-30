@@ -144,3 +144,33 @@ async fn reading_text_needs_ai_and_unknown_things_are_not_found() {
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
 }
+
+/// Two lines of one list with the same SKU or barcode are one product, and
+/// "what was done" goes on from a row it knows.
+#[tokio::test]
+async fn a_line_that_is_on_the_list_twice_is_added_once() {
+    let Some(db) = tenant().await else { return };
+    let app = app(db, ALL);
+    let (sku, code) = (fresh("SKU-"), fresh("EAN-"));
+    let list = format!(
+        "name,sku,ean,cost\nBowl,{sku},{code},4.00\nBowl again,{},,4.10\nBowl in blue,,{code},4.20\nLid,,,1.00\n",
+        sku.to_uppercase()
+    );
+    let (status, batch) = app
+        .post("/commerce-assistant/new-products", &json!({ "text": list }))
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{batch}");
+    let names: Vec<&str> = batch["data"]["products"]
+        .as_array()
+        .expect("products")
+        .iter()
+        .filter_map(|p| p["name"].as_str())
+        .collect();
+    assert_eq!(names.len(), 2, "{batch}");
+    assert!(names.contains(&"Bowl") && names.contains(&"Lid"), "{batch}");
+    assert_eq!(batch["data"]["repeated"], 2);
+    assert_eq!(batch["data"]["known"], json!([]));
+
+    let (status, body) = app.get("/commerce-assistant/done?before=nothing").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+}
