@@ -87,7 +87,7 @@ describe('the list of what was done', () => {
     show();
     await userEvent.click(await screen.findByRole('button', { name: 'Load more' }));
     expect(await screen.findByText('Sent Zeta a new link to pay')).toBeInTheDocument();
-    expect(decodeURIComponent(String(client.get.mock.calls.at(-1)?.[0]))).toContain('before=2026-12-30T08:00:00Z');
+    expect(decodeURIComponent(String(client.get.mock.calls.at(-1)?.[0]))).toContain('before=d1');
     expect(screen.getByText('Sent Acme a new link to pay')).toBeInTheDocument();
   });
 

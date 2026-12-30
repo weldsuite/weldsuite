@@ -56,7 +56,7 @@ describe('Done for you', () => {
     renderWithProviders(<StashDonePage />);
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Show more' }));
     expect(await screen.findByText('Moved Tray')).toBeInTheDocument();
-    expect(env.api.done).toHaveBeenLastCalledWith({ before: '2026-01-05T09:00:00Z' });
+    expect(env.api.done).toHaveBeenLastCalledWith({ before: 'd1' });
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
   });
 
