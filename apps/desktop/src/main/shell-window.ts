@@ -3,6 +3,7 @@ import type { TitlebarState, TitlebarTheme } from '../shared/shell-state';
 import { reservedCommand, type ShellCommand } from '../shared/shortcuts';
 import { classifyWindowOpen, isAppPage, isExternalUrl } from './links';
 import { pageMenu, tabListMenu, tabMenu } from './menus';
+import type { Navigation } from './origins';
 import type { ShellString } from './strings';
 import type { Bounds, SavedTab, SavedWindow } from './tab-session';
 import { TabList, tabLabel, type ClosedTabs } from './tabs';
@@ -62,7 +63,8 @@ export interface ShellHost {
   preload(name: 'index' | 'titlebar'): string;
   shellPageUrl(page: 'titlebar' | 'offline', query?: Record<string, string>): string;
   isOfflinePage(url: string): boolean;
-  shouldOpenExternally(url: string): boolean;
+  /** Where a top-level navigation or redirect of a page goes (origins.ts). */
+  decideNavigation(url: string): Navigation;
   icon(): Electron.NativeImage;
   theme(): TitlebarTheme;
   closedTabs: ClosedTabs<ClosedTab>;
@@ -567,19 +569,14 @@ export class ShellWindow {
     contents.setWindowOpenHandler((details) => tab.window.handleWindowOpen(details));
     contents.on('did-create-window', (child) => {
       // A window the page opened for itself: a link in it goes to the browser.
+      this.keepToOwnPages(child.webContents);
       child.webContents.setWindowOpenHandler(({ url }) => {
         if (isExternalUrl(url)) void shell.openExternal(url);
         return { action: 'deny' };
       });
     });
 
-    const keepSignInOutside = (event: Electron.Event, url: string) => {
-      if (!this.host.shouldOpenExternally(url)) return;
-      event.preventDefault();
-      void shell.openExternal(url);
-    };
-    contents.on('will-navigate', (event) => keepSignInOutside(event, event.url));
-    contents.on('will-redirect', (event) => keepSignInOutside(event, event.url));
+    this.keepToOwnPages(contents);
     contents.on('will-prevent-unload', (event) => tab.window.confirmLeave(event));
 
     let reportTimer: NodeJS.Timeout | undefined;
@@ -642,6 +639,24 @@ export class ShellWindow {
     contents.on('context-menu', (_event, params) => tab.window.showPageMenu(contents, params));
     this.watchKeys(contents, () => tab.window);
     return view;
+  }
+
+  /**
+   * Sends identity providers, plain http elsewhere and mail links out of the
+   * tab to the system browser (origins.ts). Frames inside a page go where they
+   * like.
+   */
+  private keepToOwnPages(contents: WebContents): void {
+    const guard = (event: Electron.Event, url: string) => {
+      const decision = this.host.decideNavigation(url);
+      if (decision === 'stay') return;
+      event.preventDefault();
+      if (decision === 'external') void shell.openExternal(url);
+    };
+    contents.on('will-navigate', (event) => guard(event, event.url));
+    contents.on('will-redirect', (event) => {
+      if (event.isMainFrame) guard(event, event.url);
+    });
   }
 
   private pageMoved(tab: Tab, url: string): void {

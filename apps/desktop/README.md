@@ -57,6 +57,13 @@ draws the state main sends it. `src/main/index.ts` holds the windows.
 - A link the page opens in a new window (`target=_blank`, middle click) becomes
   a tab when it's a page of the server, and otherwise opens in the browser
   (`src/main/links.ts`). Signing in stays in the system browser.
+- A tab also loads other `https` pages it is sent to (connecting an account, a
+  checkout), so they come back to the same session. Identity providers such as
+  Google, plain `http` on another origin and mail links open in the system
+  browser. The bridge answers the server's own pages (a few window things also
+  from its sign-in host and the can't-reach page), and only they get permissions
+  such as the camera; a frame inside one of them may only go full screen and
+  copy (`src/main/origins.ts`).
 - A tab asks before it closes when its page has unsaved work (`beforeunload`).
 - Dragging a tab reorders it, and dropping it outside the window gives it a
   window of its own.
