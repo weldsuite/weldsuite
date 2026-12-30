@@ -98,6 +98,16 @@ where
             axum::routing::delete(crate::delivery::email::revoke_invoice_link)
                 .route_layer(need("invoices:update")),
         )
+        // Rust only (edition feature `books-peppol`): the invoice as an
+        // e-invoice over Peppol.
+        .route(
+            "/{id}/peppol",
+            get(crate::delivery::peppol::status).route_layer(need("invoices:read")),
+        )
+        .route(
+            "/{id}/peppol",
+            post(crate::delivery::peppol::send).route_layer(need("invoices:update")),
+        )
         // Rust only (edition feature `books-contact-page`): the link as it is,
         // never a new one.
         .route(

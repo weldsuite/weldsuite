@@ -1006,6 +1006,7 @@ mod tests {
             digipoort: false,
             software_relation_number: false,
             books_public_link: true,
+            books_peppol: true,
             phone_numbers: false,
             google_calendar_sync: false,
             microsoft_calendar_sync: false,

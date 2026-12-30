@@ -1244,6 +1244,16 @@
     "updated",
     "deleted"
   ],
+  "peppol_message": [
+    "sent",
+    "failed",
+    "received"
+  ],
+  "peppol_registration": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "person": [
     "created",
     "updated",

@@ -76,6 +76,7 @@ import { weldbooksQuestions } from './weldbooks-questions';
 import { weldbooksReceipts } from './weldbooks-receipts';
 import { weldbooksSales } from './weldbooks-sales';
 import { weldbooksPayments } from './weldbooks-payments';
+import { weldbooksPeppol } from './weldbooks-peppol';
 import { admin } from './admin';
 import { partner } from './partner';
 import { reach } from './reach';
@@ -191,6 +192,7 @@ export const fr = {
   weldbooksReceipts,
   weldbooksSales,
   weldbooksPayments,
+  weldbooksPeppol,
   admin,
   partner,
   reach,

@@ -28,6 +28,7 @@ import { EntityInboxCard } from './components/entity-inbox-card';
 import { EuKorCard } from './components/eu-kor-card';
 import { KorCard } from './components/kor-card';
 import { OnlinePaymentsCard } from './components/online-payments-card';
+import { PeppolCard } from './components/peppol-card';
 import { RemindersCard } from './components/reminders-card';
 import { LedgerCatchUpCard } from './components/ledger-catch-up-card';
 import { FiscalSettingsCard } from './components/fiscal-settings-card';
@@ -302,6 +303,9 @@ export function WeldbooksEntitySettings({
 
       {/* Rust only: the entity's own Mollie account, so customers can pay invoices online. */}
       {isFeatureAvailable('books-online-payments') && <OnlinePaymentsCard />}
+
+      {/* Rust only: e-invoices over Peppol, where the install has an access point. */}
+      {isFeatureAvailable('books-peppol') && <PeppolCard />}
 
       {features.smallBusinessScheme && <KorCard />}
       {features.smallBusinessScheme && <EuKorCard />}

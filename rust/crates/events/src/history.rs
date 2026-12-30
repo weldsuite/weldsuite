@@ -59,6 +59,7 @@ const APPS: &[(&str, &str)] = &[
     ("payment_*", "weldbooks"),
     ("payroll_*", "weldbooks"),
     ("purchase_order", "weldbooks"),
+    ("peppol_*", "weldbooks"),
     ("quote", "weldbooks"),
     ("received_fiscal_document", "weldbooks"),
     ("reconciliation_rule", "weldbooks"),
