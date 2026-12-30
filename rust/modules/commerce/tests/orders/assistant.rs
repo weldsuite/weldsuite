@@ -4,7 +4,7 @@
 use http::StatusCode;
 use serde_json::{Value, json};
 
-use crate::harness::{app, fresh, lazy_pool, priced, read, tenant};
+use crate::harness::{app, fresh, isolated, lazy_pool, priced, read, tenant};
 
 const ALL: &[&str] = &[
     "products:read",
@@ -94,6 +94,34 @@ async fn an_order_shows_in_the_list_and_figures_are_counted_without_ai() {
     ] {
         read(&app, path).await;
     }
+}
+
+/// A shop for consumers keeps its prices with VAT in them: the margin is of
+/// what is left without it.
+#[tokio::test]
+async fn a_margin_leaves_out_the_vat_in_a_consumer_price() {
+    let Some(iso) = isolated().await else { return };
+    iso.seller("NL", true).await;
+    let app = app(iso.db.clone(), ALL);
+    let product = priced(&app, "12.10").await;
+    sqlx::query("update products set cost_price = 8 where id = $1")
+        .bind(&product)
+        .execute(&iso.db)
+        .await
+        .expect("cost price");
+    let margin = async || read(&app, "/commerce-assistant/products").await[0]["margin"].clone();
+    assert_eq!(margin().await, json!(34), "no shop has VAT in its prices");
+    sqlx::query(
+        "insert into commerce_channels (id, name, type, audience, status, prices_include_tax) \
+         values ($1, 'Shop', 'online_store', 'b2c', 'active', true)",
+    )
+    .bind(fresh("chan_"))
+    .execute(&iso.db)
+    .await
+    .expect("channel");
+    assert_eq!(margin().await, json!(20));
+    read(&app, "/commerce-assistant/today").await;
+    iso.drop_schema().await;
 }
 
 #[tokio::test]

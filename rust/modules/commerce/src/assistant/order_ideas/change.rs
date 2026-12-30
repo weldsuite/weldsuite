@@ -24,7 +24,8 @@ struct Line {
     variant_id: Option<String>,
     name: String,
     quantity: i64,
-    unit_price: f64,
+    /// `None`: the catalogue's.
+    unit_price: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -73,7 +74,12 @@ fn schema() -> Value {
 
 /// A line's quantity and price after one change; `None`: removed. The price
 /// only moves by a number the person wrote.
-fn changed(said: &[i64], quantity: i64, price: Cents, change: &Value) -> Option<(i64, Cents)> {
+fn changed(
+    said: &[i64],
+    quantity: i64,
+    price: Option<Cents>,
+    change: &Value,
+) -> Option<(i64, Option<Cents>)> {
     if change["remove"].as_bool() == Some(true) {
         return None;
     }
@@ -87,13 +93,13 @@ fn changed(said: &[i64], quantity: i64, price: Cents, change: &Value) -> Option<
         .map_or(quantity, |q| (q.round() as i64).clamp(1, 100_000));
     let mut price = price;
     if let Some(new) = change["unitPrice"].as_f64().and_then(written) {
-        price = new;
+        price = Some(new);
     } else if let Some(percent) = change["discountPercent"]
         .as_f64()
         .filter(|p| *p > 0.0 && *p <= 100.0)
         .and_then(written)
     {
-        price = div_round(price * (10_000 - percent), 10_000);
+        price = price.map(|price| div_round(price * (10_000 - percent), 10_000));
     }
     Some((quantity, price))
 }
@@ -156,13 +162,26 @@ async fn apply(caller: &Caller, services: &Services, input: &Input) -> Result<Va
 
     let ids: Vec<String> = input.lines.iter().map(|l| l.product_id.clone()).collect();
     let known = catalog::by_ids(&caller.db, &ids).await?;
-    let mut out: Vec<(Sellable, i64, Cents)> = Vec::new();
+    let unpriced: Vec<&Sellable> = input
+        .lines
+        .iter()
+        .filter(|line| line.unit_price.is_none())
+        .filter_map(|line| known.get(&(line.product_id.clone(), line.variant_id.clone())))
+        .collect();
+    let catalogue = unit_prices(&caller.db, &unpriced, &currency(&caller.db).await?).await?;
+    // With the line it was; `None` for one that was added.
+    let mut out: Vec<(Option<usize>, Sellable, i64, Option<Cents>)> = Vec::new();
     for (n, line) in input.lines.iter().enumerate() {
         let Some(item) = known.get(&(line.product_id.clone(), line.variant_id.clone())) else {
             return Err(invalid("lines", "A product on the order does not exist"));
         };
-        let price = money::parse(&format!("{:.2}", line.unit_price))
-            .ok_or_else(|| invalid("lines", "A price on the order is not valid"))?;
+        let price = match line.unit_price {
+            Some(price) => Some(
+                money::parse(&format!("{price:.2}"))
+                    .ok_or_else(|| invalid("lines", "A price on the order is not valid"))?,
+            ),
+            None => catalogue.get(&item.key()).copied(),
+        };
         let change = found["changes"]
             .as_array()
             .into_iter()
@@ -174,7 +193,7 @@ async fn apply(caller: &Caller, services: &Services, input: &Input) -> Result<Va
             None => Some((line.quantity, price)),
         };
         if let Some((quantity, price)) = after {
-            out.push((item.clone(), quantity, price));
+            out.push((Some(n), item.clone(), quantity, price));
         }
     }
 
@@ -206,24 +225,29 @@ async fn apply(caller: &Caller, services: &Services, input: &Input) -> Result<Va
         let prices = unit_prices(&caller.db, &items, &currency(&caller.db).await?).await?;
         for (add, item) in found {
             match prices.get(&item.key()) {
-                Some(price) => out.push((item.clone(), add.quantity, *price)),
+                Some(price) => out.push((None, item.clone(), add.quantity, Some(*price))),
                 None => understood = false,
             }
         }
     }
 
     let mut known: Vec<i64> = said;
-    for (_, quantity, price) in &out {
+    for (_, _, quantity, price) in &out {
         known.push(quantity * 100);
-        known.extend(i64::try_from(*price).ok());
+        known.extend(price.and_then(|price| i64::try_from(price).ok()));
     }
     let reply = text::said(&found["reply"], 300)
         .filter(|reply| text::only_known_numbers(reply, &known))
         .unwrap_or_default();
     let lines: Vec<Value> = out
         .iter()
-        .map(|(item, quantity, price)| {
-            json!({ "item": item.json(), "quantity": quantity, "unitPrice": as_number(*price) })
+        .map(|(line, item, quantity, price)| {
+            json!({
+                "line": line,
+                "item": item.json(),
+                "quantity": quantity,
+                "unitPrice": price.map(as_number),
+            })
         })
         .collect();
     Ok(json!({ "understood": understood, "lines": lines, "reply": reply }))
@@ -238,10 +262,18 @@ mod tests {
         let said = text::numbers("10% off the bowls, 6 of them");
         let change =
             json!({ "quantity": 6, "discountPercent": 10, "unitPrice": null, "remove": false });
-        assert_eq!(changed(&said, 4, 1000, &change), Some((6, 900)));
+        assert_eq!(changed(&said, 4, Some(1000), &change), Some((6, Some(900))));
         let invented =
             json!({ "quantity": null, "discountPercent": null, "unitPrice": 3.5, "remove": false });
-        assert_eq!(changed(&said, 4, 1000, &invented), Some((4, 1000)));
-        assert_eq!(changed(&said, 4, 1000, &json!({ "remove": true })), None);
+        assert_eq!(
+            changed(&said, 4, Some(1000), &invented),
+            Some((4, Some(1000)))
+        );
+        assert_eq!(
+            changed(&said, 4, Some(1000), &json!({ "remove": true })),
+            None
+        );
+        // Without a price there is nothing to take a percentage off.
+        assert_eq!(changed(&said, 4, None, &change), Some((6, None)));
     }
 }

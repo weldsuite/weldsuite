@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 use time::Duration;
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_catalogs::permission_keys::{INVENTORY_READ, INVENTORY_UPDATE};
-use weldsuite_core_domain::app_assistant;
+use weldsuite_core_domain::app_assistant::{self, TakeBack};
 use weldsuite_db::{OrmConn, orm};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
@@ -95,8 +95,12 @@ async fn undo(State(state): State<StashState>, ctx: Ctx, Path(id): Path<String>)
         let after = weldsuite_db::atomically_with(ctx.db(), move |conn| {
             Box::pin(async move {
                 let db = OrmConn::new(conn);
-                let Some(undo) = app_assistant::take_back(&db, APP, &row, &user).await? else {
-                    return Err(super::conflict("This can't be undone anymore"));
+                let undo = match app_assistant::take_back(&db, APP, &row, &user).await? {
+                    TakeBack::Open(undo) => undo,
+                    TakeBack::Closed => {
+                        return Err(super::conflict("This can't be undone anymore"));
+                    }
+                    TakeBack::Unknown => return Err(Refusal::not_found("Activity", &row)),
                 };
                 match undo.what.as_str() {
                     "booked_count" | "answered_count" => {

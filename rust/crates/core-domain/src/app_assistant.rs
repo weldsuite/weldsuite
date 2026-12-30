@@ -140,6 +140,10 @@ impl Settings {
     /// # Errors
     /// What is wrong with the patch, for the person who sent it.
     pub fn changed(mut self, shape: &Shape, patch: &Map<String, Value>) -> Result<Self, String> {
+        const SECTIONS: [&str; 4] = ["tasks", "limits", "people", "fallbackDays"];
+        if let Some(name) = patch.keys().find(|name| !SECTIONS.contains(&name.as_str())) {
+            return Err(format!("Unknown setting: {name}"));
+        }
         let fields = |name: &str| match patch.get(name) {
             None => Ok(Map::new()),
             Some(Value::Object(fields)) => Ok(fields.clone()),
@@ -464,9 +468,18 @@ pub struct Undo {
     pub data: Value,
 }
 
+/// Whether a row can be taken back.
+#[derive(Debug, Clone, PartialEq)]
+pub enum TakeBack {
+    /// No such row of this app.
+    Unknown,
+    /// It can't be taken back, or it already was.
+    Closed,
+    Open(Undo),
+}
+
 /// Marks a row as taken back and says what that needs, in the caller's
-/// transaction (a refused undo rolls the mark back). `None`: no such row, it
-/// can't be taken back, or it already was.
+/// transaction (a refused undo rolls the mark back).
 ///
 /// # Errors
 /// A failed statement.
@@ -475,20 +488,22 @@ pub async fn take_back<C: ConnectionTrait>(
     app: &str,
     id: &str,
     user_id: &str,
-) -> Result<Option<Undo>, DbErr> {
+) -> Result<TakeBack, DbErr> {
     use activity_logs::Column as C_;
     let row = activity_logs::Entity::find_by_id(id)
         .filter(C_::ActivityType.eq(did_type(app)))
         .lock_exclusive()
         .one(db)
         .await?;
-    let Some(row) = row else { return Ok(None) };
+    let Some(row) = row else {
+        return Ok(TakeBack::Unknown);
+    };
     let Some(Value::Object(mut meta)) = row.metadata else {
-        return Ok(None);
+        return Ok(TakeBack::Closed);
     };
     let data = meta.get("undo").cloned().unwrap_or(Value::Null);
     if data.is_null() || meta.get("undoneAt").is_some_and(|at| !at.is_null()) {
-        return Ok(None);
+        return Ok(TakeBack::Closed);
     }
     let what = meta["what"].as_str().unwrap_or_default().to_owned();
     let now = weldsuite_events::iso_timestamp(OffsetDateTime::now_utc());
@@ -499,7 +514,7 @@ pub async fn take_back<C: ConnectionTrait>(
         .filter(C_::Id.eq(id))
         .exec(db)
         .await?;
-    Ok(Some(Undo {
+    Ok(TakeBack::Open(Undo {
         what,
         entity_id: row.entity_id,
         data,
@@ -663,6 +678,7 @@ mod tests {
             json!({ "people": { "stock": "user_1" } }),
             json!({ "fallbackDays": 90 }),
             json!({ "tasks": [] }),
+            json!({ "nonsense": true }),
         ] {
             assert!(
                 Settings::new(&SHAPE)

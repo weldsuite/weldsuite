@@ -14,13 +14,13 @@ use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events::{COMMERCE_COMPANY_SETTINGS_UPDATED, DISCOUNT_UPDATED};
 use weldsuite_catalogs::permission_keys::{COMPANIES_UPDATE, DISCOUNTS_UPDATE, ORDERS_READ};
 use weldsuite_commerce_domain::{accounts, money};
-use weldsuite_core_domain::app_assistant;
+use weldsuite_core_domain::app_assistant::{self, TakeBack};
 use weldsuite_db::{OrmConn, PgPool, orm};
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::discounts;
 
-use super::{APP, gone, time_zone};
+use super::{APP, time_zone};
 use crate::wire::refuse;
 use crate::{Caller, CommerceState, Refusal, now};
 
@@ -85,6 +85,11 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     }
 }
 
+/// It can't be taken back, or it already was.
+fn closed() -> Refusal {
+    ApiError::conflict("This can't be undone anymore").into()
+}
+
 async fn undo(
     State(state): State<CommerceState>,
     caller: Caller,
@@ -97,8 +102,10 @@ async fn undo(
             let conn = OrmConn::new(&mut tx);
             app_assistant::take_back(&conn, APP, &id, &caller.user_id).await?
         };
-        let Some(taken) = taken else {
-            return Err(gone());
+        let taken = match taken {
+            TakeBack::Open(taken) => taken,
+            TakeBack::Closed => return Err(closed()),
+            TakeBack::Unknown => return Err(Refusal::not_found("Activity", &id)),
         };
         let entity = taken.entity_id.clone().unwrap_or_default();
         match taken.what.as_str() {
@@ -128,7 +135,7 @@ async fn undo(
                     .exec(&conn)
                     .await?;
             }
-            _ => return Err(gone()),
+            _ => return Err(closed()),
         }
         tx.commit().await?;
         Ok::<_, Refusal>((taken.what, entity))

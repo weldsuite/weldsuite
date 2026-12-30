@@ -172,7 +172,8 @@ fn tenant() -> Option<PgPool> {
         eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
         return None;
     };
-    Some(master_pool(&url, 4).expect("tenant pool"))
+    // One connection, as the server gives a workspace.
+    Some(master_pool(&url, 1).expect("tenant pool"))
 }
 
 async fn exec(db: &PgPool, sql: &'static str, values: Value) {

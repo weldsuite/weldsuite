@@ -24,7 +24,7 @@ impl Basis {
             .column(commerce_channels::Column::Id)
             .filter(commerce_channels::Column::DeletedAt.is_null())
             .filter(commerce_channels::Column::Status.eq("active"))
-            .filter(commerce_channels::Column::Audience.eq("consumer"))
+            .filter(commerce_channels::Column::Audience.eq("b2c"))
             .filter(commerce_channels::Column::PricesIncludeTax.eq(true))
             .into_tuple()
             .one(&orm(db))
@@ -33,7 +33,10 @@ impl Basis {
             .acquire()
             .await
             .map_err(weldsuite_commerce_domain::db::from_sqlx)?;
-        let country = match weldsuite_commerce_domain::vat::seller_entity_id(&mut conn).await? {
+        let seller = weldsuite_commerce_domain::vat::seller_entity_id(&mut conn).await?;
+        // Given back first: on a pool of one, the next query would wait for it.
+        drop(conn);
+        let country = match seller {
             Some(id) => {
                 entities::Entity::find_by_id(id)
                     .select_only()
