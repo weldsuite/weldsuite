@@ -9,6 +9,7 @@ use weldsuite_emails::booking::{BookingEmail, BookingKind, BookingLocation};
 use weldsuite_emails::calendar::{CalendarEventEmail, CalendarEventKind};
 use weldsuite_emails::commerce::{
     ApprovalDecided, ApprovalRequested, BuyerInvitation, OrderConfirmation, OrderConfirmationLine,
+    PaymentLink,
 };
 use weldsuite_emails::desk::{
     DeskReport, DeskReportAgent, DeskReportBacklog, DeskReportChart, DeskReportKpi,
@@ -354,6 +355,17 @@ fn render(case: &Case) -> RenderedEmail {
                 order_url: opt("orderUrl"),
                 awaiting_approval: p["awaitingApproval"].as_bool().unwrap_or(false),
                 on_invoice: p["onInvoice"].as_bool().unwrap_or(false),
+            },
+        ),
+        "commerce.payment-link" => commerce::payment_link(
+            locale,
+            &brand,
+            &PaymentLink {
+                shop_name: s(p, "shopName"),
+                order_number: s(p, "orderNumber"),
+                currency: s(p, "currency"),
+                total: s(p, "total"),
+                payment_url: s(p, "paymentUrl"),
             },
         ),
         "commerce.approval-requested" => commerce::approval_requested(
