@@ -39,6 +39,7 @@ const routes: SmokeRoute[] = [
   { path: '/settings/integrations/github' },
   { path: '/settings/integrations/gmail' },
   { path: '/settings/integrations/google-calendar' },
+  { path: '/settings/integrations/outlook-calendar' },
   { path: '/settings/integrations/google-sheets' },
   { path: '/settings/integrations/hubspot' },
   { path: '/settings/integrations/mcp-servers' },

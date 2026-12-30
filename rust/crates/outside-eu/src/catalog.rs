@@ -171,9 +171,10 @@ pub const SERVICES: &[Service] = &[
         name: "Microsoft",
         company: "Microsoft Corporation",
         country: "US",
-        data: "Managed devices, repositories and pull requests, and Teams messages",
+        data: "Managed devices, repositories and pull requests, Teams messages, and calendar events",
         account: Account::Workspace,
         uses: &[
+            used("calendar", "calendar-outlook", "Outlook Calendar sync"),
             used(
                 "core",
                 "assets-intune",
@@ -429,8 +430,8 @@ impl ServiceId {
             "google" | "gmail" | "google_sheets" | "google_calendar" | "google_drive" => {
                 Self::Google
             }
-            "microsoft" | "microsoft_intune" | "intune" | "teams" | "microsoft_teams"
-            | "azure_devops" | "azure" => Self::Microsoft,
+            "microsoft" | "microsoft_calendar" | "microsoft_intune" | "intune" | "teams"
+            | "microsoft_teams" | "azure_devops" | "azure" => Self::Microsoft,
             "slack" => Self::Slack,
             "discord" => Self::Discord,
             "hubspot" => Self::HubSpot,
@@ -486,6 +487,7 @@ pub const INTEGRATION_CODES: &[&str] = &[
     "google_calendar",
     "google_drive",
     "microsoft",
+    "microsoft_calendar",
     "microsoft_intune",
     "intune",
     "teams",

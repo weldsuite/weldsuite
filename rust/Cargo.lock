@@ -10722,6 +10722,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mail-domain",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -11200,6 +11201,7 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -12104,6 +12106,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -12552,6 +12555,14 @@ dependencies = [
  "tokio",
  "url",
  "weldsuite-ports",
+]
+
+[[package]]
+name = "weldsuite-msgraph"
+version = "0.0.0"
+dependencies = [
+ "jiff 0.2.38",
+ "serde_json",
 ]
 
 [[package]]

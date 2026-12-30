@@ -2031,6 +2031,8 @@ pub(crate) fn calendar_state(state: &AppState) -> weldsuite_calendar::CalendarSt
         "APP_URL",
         "GOOGLE_CALENDAR_CLIENT_ID",
         "GOOGLE_CALENDAR_CLIENT_SECRET",
+        "MICROSOFT_CLIENT_ID",
+        "MICROSOFT_CLIENT_SECRET",
         // The public booking routes: the manage token's key, the links in the
         // mail, and the sender's address (which `mail.rs` has always read).
         "INTERNAL_API_SECRET",

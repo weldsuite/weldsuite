@@ -21,6 +21,8 @@
 //!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
 //!   [`GOOGLE_CALENDAR_SYNC_FEATURE`], without Google's OAuth client for it
 //!   (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`);
+//!   [`MICROSOFT_CALENDAR_SYNC_FEATURE`], without the Microsoft app
+//!   (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`);
 //!   [`CALL_RECORDING_FEATURE`], without the call engine's recorder
 //!   (`LIVEKIT_EGRESS_ENABLED`) and the private bucket,
 //!   [`CALL_INBOUND_FEATURE`], without the inbound trunk, the call worker and
@@ -225,12 +227,18 @@ pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
 /// workspace admin switches it on as well (`weldsuite_outside_eu`).
 pub(crate) const GOOGLE_CALENDAR_SYNC_FEATURE: &str = "google-calendar-sync";
 
-/// Whether the environment holds the OAuth client
-/// [`GOOGLE_CALENDAR_SYNC_FEATURE`] signs in with: both halves, not blank.
-fn google_calendar_sync_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
-    ["GOOGLE_CALENDAR_CLIENT_ID", "GOOGLE_CALENDAR_CLIENT_SECRET"]
-        .iter()
-        .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty()))
+/// The same sync with Outlook (Microsoft 365 and Outlook.com) over Microsoft
+/// Graph, whose notifications come in on `/webhook/msgraph/:id`. It needs the
+/// install's Microsoft app (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`).
+pub(crate) const MICROSOFT_CALENDAR_SYNC_FEATURE: &str = "microsoft-calendar-sync";
+
+/// Whether the environment holds the OAuth client a calendar sync signs in
+/// with ([`GOOGLE_CALENDAR_SYNC_FEATURE`],
+/// [`MICROSOFT_CALENDAR_SYNC_FEATURE`]): both halves, not blank.
+fn oauth_client_configured(lookup: &impl Fn(&str) -> Option<String>, prefix: &str) -> bool {
+    ["CLIENT_ID", "CLIENT_SECRET"].iter().all(|name| {
+        lookup(&format!("{prefix}_{name}")).is_some_and(|value| !value.trim().is_empty())
+    })
 }
 
 /// WeldCall: recording calls on carrier numbers (phase 4 of
@@ -449,6 +457,9 @@ pub(crate) struct EditionConfig {
     /// Google Calendar's OAuth client is set (`GOOGLE_CALENDAR_CLIENT_*`):
     /// [`GOOGLE_CALENDAR_SYNC_FEATURE`].
     pub(crate) google_calendar_sync: bool,
+    /// The Microsoft app is set (`MICROSOFT_CLIENT_*`):
+    /// [`MICROSOFT_CALENDAR_SYNC_FEATURE`].
+    pub(crate) microsoft_calendar_sync: bool,
     /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
     pub(crate) call_recording: bool,
     /// Carrier numbers take inbound calls: [`CALL_INBOUND_FEATURE`].
@@ -537,6 +548,7 @@ impl Default for EditionConfig {
             ai: None,
             phone_numbers: false,
             google_calendar_sync: false,
+            microsoft_calendar_sync: false,
             call_recording: false,
             call_inbound: false,
             call_voice_agent: false,
@@ -624,7 +636,8 @@ impl EditionConfig {
             books_public_link: lookup("PAY_PORTAL_PUBLIC_URL")
                 .is_some_and(|url| is_web_origin(url.trim())),
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
-            google_calendar_sync: google_calendar_sync_configured(lookup),
+            google_calendar_sync: oauth_client_configured(lookup, "GOOGLE_CALENDAR"),
+            microsoft_calendar_sync: oauth_client_configured(lookup, "MICROSOFT"),
             call_recording: weldsuite_video_rooms::records_calls(lookup)
                 && ["S3_ENDPOINT", "S3_BUCKET_PRIVATE"]
                     .iter()
@@ -758,6 +771,9 @@ impl EditionConfig {
         }
         if !self.google_calendar_sync {
             features.push(GOOGLE_CALENDAR_SYNC_FEATURE);
+        }
+        if !self.microsoft_calendar_sync {
+            features.push(MICROSOFT_CALENDAR_SYNC_FEATURE);
         }
         if !self.live_editing {
             features.push(COLLAB_ROOMS_FEATURE);
@@ -916,7 +932,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 23
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 24
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1152,8 +1168,9 @@ mod tests {
             DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
             BOOKS_PUBLIC_LINK_FEATURE,
-            // No Google OAuth client.
+            // No Google OAuth client, and no Microsoft app.
             GOOGLE_CALENDAR_SYNC_FEATURE,
+            MICROSOFT_CALENDAR_SYNC_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
         // A blank list is no service.
@@ -1578,6 +1595,27 @@ mod tests {
         assert!(!UNAVAILABLE_FEATURES.contains(&GOOGLE_CALENDAR_SYNC_FEATURE));
     }
 
+    #[test]
+    fn outlook_calendar_sync_follows_the_microsoft_app() {
+        let (off, _) = read(&[("MICROSOFT_CLIENT_ID", "id")]);
+        assert!(
+            off.unavailable_features()
+                .contains(&MICROSOFT_CALENDAR_SYNC_FEATURE)
+        );
+        let (on, _) = read(&[
+            ("MICROSOFT_CLIENT_ID", "id"),
+            ("MICROSOFT_CLIENT_SECRET", "secret"),
+        ]);
+        assert!(
+            !on.unavailable_features()
+                .contains(&MICROSOFT_CALENDAR_SYNC_FEATURE)
+        );
+        assert!(
+            on.unavailable_features()
+                .contains(&GOOGLE_CALENDAR_SYNC_FEATURE)
+        );
+    }
+
     /// Recording needs the call engine with its recorder and the private
     /// bucket; transcripts need that and an AI provider.
     #[test]
@@ -1756,6 +1794,7 @@ mod tests {
             &COLLAB_ROOMS_FEATURE,
             &PHONE_NUMBER_PURCHASE_FEATURE,
             &GOOGLE_CALENDAR_SYNC_FEATURE,
+            &MICROSOFT_CALENDAR_SYNC_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,
             &CALL_VOICE_AGENT_FEATURE,
