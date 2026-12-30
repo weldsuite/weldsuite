@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WHITE_DAILY_2026, WHITE_MONTHLY_2026, WHITE_MONTHLY_2027_PRINSJESDAG } from './fixtures/white-tables';
+import { WHITE_DAILY_2026, WHITE_DAILY_2027, WHITE_MONTHLY_2026, WHITE_MONTHLY_2027 } from './fixtures/white-tables';
 import { nlRulesForYear } from './rules';
 import { anonymousTax, periodWageTax, PERIOD_FACTOR, specialRewardPercent, specialRewardTax, type NlAgeColumn } from './wage-tax';
 
@@ -40,8 +40,12 @@ describe('white period tables (rekenvoorschriften 2026)', () => {
     checkTable(WHITE_DAILY_2026, PERIOD_FACTOR.day, 2026);
   });
 
-  it(`reproduces ${WHITE_MONTHLY_2027_PRINSJESDAG.length} rows of the 2027 Prinsjesdag white monthly table`, () => {
-    checkTable(WHITE_MONTHLY_2027_PRINSJESDAG, PERIOD_FACTOR.month, 2027);
+  it(`reproduces ${WHITE_MONTHLY_2027.length} rows of the official 2027 white monthly table`, () => {
+    checkTable(WHITE_MONTHLY_2027, PERIOD_FACTOR.month, 2027);
+  });
+
+  it(`reproduces ${WHITE_DAILY_2027.length} rows of the official 2027 white daily table`, () => {
+    checkTable(WHITE_DAILY_2027, PERIOD_FACTOR.day, 2027);
   });
 
   it('reads a wage between two table rows at the lower row (annual wage rounded down to a multiple of Lv)', () => {
@@ -102,9 +106,10 @@ describe('special-reward table (witte tabel bijzondere beloningen 2026)', () => 
     expect(specialRewardPercent(5_000_000, 'belowAow', true, rules2026, 'white')).toBe(50.47);
   });
 
-  it('2027 Prinsjesdag table', () => {
-    expect(specialRewardPercent(5_000_000, 'belowAow', true, rules2027)).toBe(51.31);
-    expect(specialRewardPercent(5_000_000, 'belowAow', false, rules2027)).toBe(38.16);
+  it('2027 tables', () => {
+    expect(specialRewardPercent(5_000_000, 'belowAow', true, rules2027)).toBe(50.87);
+    expect(specialRewardPercent(5_000_000, 'belowAow', false, rules2027)).toBe(38.02);
+    expect(specialRewardPercent(5_000_000, 'belowAow', true, rules2027, 'green')).toBe(44.36);
   });
 });
 

@@ -128,7 +128,9 @@ export const NL_RULES_2026: NlRuleSet = {
   expat: {
     // HB §19.4.3: at most 30% of the wage including the allowance in 2025 and 2026 (the
     // percentage in force comes with the employee); Annex table 12: salary norm 48.013, WNT norm 262.000.
+    maxPercent: 30,
     salaryNormCents: 4_801_300,
+    transitionSalaryNormCents: 4_801_300,
     wntCapCents: 26_200_000,
   },
 

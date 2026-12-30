@@ -632,100 +632,92 @@
    "homeWorkingPerDayCents": 245
   },
   "expat": {
+   "maxPercent": 30,
    "salaryNormCents": 4801300,
+   "transitionSalaryNormCents": 4801300,
    "wntCapCents": 26200000
   },
   "dgaUsualSalaryCents": 5800000
  },
  "2027": {
   "year": 2027,
-  "id": "nl-2027.0-prinsjesdag",
-  "provisional": true,
-  "unverified": [
-   "premiums.maxPremieloon",
-   "premiums.zvwEmployerLevyPercent",
-   "premiums.zvwWithheldPercent",
-   "minimumWage",
-   "wkr.perKmCents",
-   "wkr.homeWorkingPerDayCents",
-   "expat.salaryNormCents",
-   "expat.wntCapCents",
-   "dgaUsualSalaryCents"
-  ],
+  "id": "nl-2027.1",
+  "provisional": false,
+  "unverified": [],
   "aowAge": {
    "years": 67,
    "months": 0
   },
   "wageTax": {
    "lv": 54,
-   "lmax": 139050,
+   "lmax": 136890,
    "belowAow": {
-    "a2": 39247,
-    "a3": 78426,
-    "b1": 36.23,
-    "b2": 38.16,
+    "a2": 39337,
+    "a3": 80819,
+    "b1": 35.84,
+    "b2": 38.02,
     "b3": 49.5,
-    "c2": 14219,
-    "c3": 29169
+    "c2": 14098,
+    "c3": 29869
    },
    "aow1945": {
-    "a2": 41637,
-    "a3": 78426,
-    "b1": 18.33,
-    "b2": 38.16,
+    "a2": 41763,
+    "a3": 80819,
+    "b1": 17.94,
+    "b2": 38.02,
     "b3": 49.5,
-    "c2": 7632,
-    "c3": 21670
+    "c2": 7492,
+    "c3": 22341
    },
    "aow1946": {
-    "a2": 39247,
-    "a3": 78426,
-    "b1": 18.33,
-    "b2": 38.16,
+    "a2": 39337,
+    "a3": 80819,
+    "b1": 17.94,
+    "b2": 38.02,
     "b3": 49.5,
-    "c2": 7193,
-    "c3": 22143
+    "c2": 7057,
+    "c3": 22828
    },
    "ahk": {
     "g1": 30910,
-    "g2": 78426,
+    "g2": 80819,
     "belowAow": {
-     "m1": 3154,
-     "a1": 0.06638
+     "m1": 3164,
+     "a1": 0.0634
     },
     "aow": {
-     "m1": 1596,
-     "a1": 0.03358
+     "m1": 1585,
+     "a1": 0.03174
     }
    },
    "ouk": {
-    "m1": 1993,
-    "g1": 46577,
-    "g2": 59864,
+    "m1": 2100,
+    "g1": 46718,
+    "g2": 60718,
     "a1": 0.15
    },
    "ark": {
     "g1": 12438,
     "g2": 26865,
-    "g3": 47834,
-    "g4": 138910,
+    "g3": 47784,
+    "g4": 136740,
     "belowAow": {
-     "o1": 0.09503,
-     "o2": 0.30207,
-     "o3": 0.01855,
+     "o1": 0.08273,
+     "o2": 0.30297,
+     "o3": 0.01869,
      "a1": 0.0651,
-     "m1": 1182,
-     "m2": 5540,
-     "m3": 5929
+     "m1": 1029,
+     "m2": 5400,
+     "m3": 5791
     },
     "aow": {
-     "o1": 0.04808,
-     "o2": 0.15283,
-     "o3": 0.00938,
-     "a1": 0.03294,
-     "m1": 599,
-     "m2": 2803,
-     "m3": 3001
+     "o1": 0.04142,
+     "o2": 0.15165,
+     "o3": 0.00935,
+     "a1": 0.03259,
+     "m1": 516,
+     "m2": 2705,
+     "m3": 2900
     }
    },
    "anonymousRatePercent": 52
@@ -734,35 +726,35 @@
    {
     "from": 0,
     "belowAow": {
-     "without": 36.23,
+     "without": 35.84,
      "standard": 0,
      "offset": 0
     },
     "aow1945": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     }
    },
    {
-    "from": 11801,
+    "from": 11478,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
-     "offset": -9.5
+     "without": 35.84,
+     "standard": 35.84,
+     "offset": -8.27
     },
     "aow1945": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     }
@@ -770,17 +762,17 @@
    {
     "from": 13434,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
-     "offset": -30.21
+     "without": 35.84,
+     "standard": 35.84,
+     "offset": -30.3
     },
     "aow1945": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     }
@@ -788,17 +780,17 @@
    {
     "from": 24876,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
-     "offset": -1.86
+     "without": 35.84,
+     "standard": 35.84,
+     "offset": -1.87
     },
     "aow1945": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     }
@@ -806,149 +798,149 @@
    {
     "from": 30911,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
-     "offset": 4.78
+     "without": 35.84,
+     "standard": 35.84,
+     "offset": 4.47
     },
     "aow1945": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     }
    },
    {
-    "from": 34593,
+    "from": 35284,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
-     "offset": 4.78
+     "without": 35.84,
+     "standard": 35.84,
+     "offset": 4.47
     },
     "aow1945": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 2.42
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 2.24
     },
     "aow1946": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 2.42
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 2.24
     }
    },
    {
-    "from": 37229,
+    "from": 38005,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
-     "offset": 4.78
+     "without": 35.84,
+     "standard": 35.84,
+     "offset": 4.47
     },
     "aow1945": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 2.42
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 2.24
     },
     "aow1946": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 2.42
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 2.24
     }
    },
    {
-    "from": 39248,
+    "from": 39338,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 4.78
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 4.47
     },
     "aow1945": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 2.42
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 2.24
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 2.42
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 2.24
     }
    },
    {
-    "from": 41638,
+    "from": 41764,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 4.78
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 4.47
     },
     "aow1945": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 2.42
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 2.24
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 2.42
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 2.24
     }
    },
    {
-    "from": 46578,
+    "from": 46719,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 4.78
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 4.47
     },
     "aow1945": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 17.42
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 17.24
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 17.42
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 17.24
     }
    },
    {
-    "from": 47835,
+    "from": 47785,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 13.15
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 12.85
     },
     "aow1945": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 21.65
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 21.43
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 21.65
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 21.43
     }
    },
    {
-    "from": 59865,
+    "from": 60719,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 13.15
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 12.85
     },
     "aow1945": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 6.65
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 6.43
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 6.65
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 6.43
     }
    },
    {
-    "from": 78427,
+    "from": 80820,
     "belowAow": {
      "without": 49.5,
      "standard": 49.5,
@@ -957,16 +949,16 @@
     "aow1945": {
      "without": 49.5,
      "standard": 49.5,
-     "offset": 3.29
+     "offset": 3.26
     },
     "aow1946": {
      "without": 49.5,
      "standard": 49.5,
-     "offset": 3.29
+     "offset": 3.26
     }
    },
    {
-    "from": 150024,
+    "from": 147680,
     "belowAow": {
      "without": 49.5,
      "standard": 49.5,
@@ -988,167 +980,167 @@
    {
     "from": 0,
     "belowAow": {
-     "without": 36.23,
+     "without": 35.84,
      "standard": 0,
      "offset": 0
     },
     "aow1945": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     }
    },
    {
-    "from": 8706,
+    "from": 8829,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
+     "without": 35.84,
+     "standard": 35.84,
      "offset": 0
     },
     "aow1945": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
+     "without": 17.94,
      "standard": 0,
      "offset": 0
     }
    },
    {
-    "from": 19580,
+    "from": 20541,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
+     "without": 35.84,
+     "standard": 35.84,
      "offset": 0
     },
     "aow1945": {
-     "without": 18.33,
-     "standard": 18.33,
+     "without": 17.94,
+     "standard": 17.94,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
-     "standard": 18.33,
+     "without": 17.94,
+     "standard": 17.94,
      "offset": 0
     }
    },
    {
-    "from": 22565,
+    "from": 23601,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
+     "without": 35.84,
+     "standard": 35.84,
      "offset": 0
     },
     "aow1945": {
-     "without": 18.33,
-     "standard": 18.33,
+     "without": 17.94,
+     "standard": 17.94,
      "offset": 0
     },
     "aow1946": {
-     "without": 18.33,
-     "standard": 18.33,
+     "without": 17.94,
+     "standard": 17.94,
      "offset": 0
     }
    },
    {
     "from": 30911,
     "belowAow": {
-     "without": 36.23,
-     "standard": 36.23,
-     "offset": 6.64
+     "without": 35.84,
+     "standard": 35.84,
+     "offset": 6.34
     },
     "aow1945": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 3.36
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 3.17
     },
     "aow1946": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 3.36
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 3.17
     }
    },
    {
-    "from": 39248,
+    "from": 39338,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 6.64
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 6.34
     },
     "aow1945": {
-     "without": 18.33,
-     "standard": 18.33,
-     "offset": 3.36
+     "without": 17.94,
+     "standard": 17.94,
+     "offset": 3.17
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 3.36
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 3.17
     }
    },
    {
-    "from": 41638,
+    "from": 41764,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 6.64
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 6.34
     },
     "aow1945": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 3.36
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 3.17
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 3.36
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 3.17
     }
    },
    {
-    "from": 46578,
+    "from": 46719,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 6.64
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 6.34
     },
     "aow1945": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 18.36
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 18.17
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 18.36
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 18.17
     }
    },
    {
-    "from": 59865,
+    "from": 60719,
     "belowAow": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 6.64
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 6.34
     },
     "aow1945": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 3.36
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 3.17
     },
     "aow1946": {
-     "without": 38.16,
-     "standard": 38.16,
-     "offset": 3.36
+     "without": 38.02,
+     "standard": 38.02,
+     "offset": 3.17
     }
    },
    {
-    "from": 78427,
+    "from": 80820,
     "belowAow": {
      "without": 49.5,
      "standard": 49.5,
@@ -1242,35 +1234,37 @@
     "69": 1.55
    },
    "maxPremieloon": {
-    "year": 7940900,
-    "month": 661741,
-    "day": 30541
+    "year": 8254300,
+    "month": 687858,
+    "day": 31747
    },
-   "zvwEmployerLevyPercent": 6.1,
-   "zvwWithheldPercent": 4.85
+   "zvwEmployerLevyPercent": 6.27,
+   "zvwWithheldPercent": 5.02
   },
   "minimumWage": [
    {
     "from": "2027-01-01",
     "perHour": {
-     "15": 450,
-     "16": 517,
-     "17": 592,
-     "18": 750,
-     "19": 899,
-     "20": 1199,
-     "21": 1499
+     "15": 459,
+     "16": 612,
+     "17": 765,
+     "18": 956,
+     "19": 1147,
+     "20": 1338,
+     "21": 1529
     }
    }
   ],
   "wkr": {
    "perKmCents": 25,
-   "homeWorkingPerDayCents": 245
+   "homeWorkingPerDayCents": 250
   },
   "expat": {
-   "salaryNormCents": 4801300,
-   "wntCapCents": 26200000
+   "maxPercent": 27,
+   "salaryNormCents": 5388700,
+   "transitionSalaryNormCents": 4926200,
+   "wntCapCents": 27300000
   },
-  "dgaUsualSalaryCents": 5800000
+  "dgaUsualSalaryCents": 6000000
  }
 }

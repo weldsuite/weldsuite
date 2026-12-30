@@ -535,10 +535,15 @@ export function calculateNlPayslip(input: NlPayslipInput): PayslipResult {
     let partPeriod = round((cashPeriod * expatPct) / 100);
     let partBb = round((cashBb * expatPct) / 100);
     const share = employed ? proration : 0;
-    const normPeriod = (rules.expat.salaryNormCents / 12) * share;
+    // Above this year's percentage only the transition rules apply (wage with the ruling in 2023),
+    // and those employees also keep the lower salary norm.
+    const transitionRules = expatPct > rules.expat.maxPercent;
+    if (transitionRules) issues.push({ severity: 'warning', code: 'expat_transition_percent', params: { percent: expatPct, maxPercent: rules.expat.maxPercent } });
+    const normCents = transitionRules ? rules.expat.transitionSalaryNormCents : rules.expat.salaryNormCents;
+    const normPeriod = (normCents / 12) * share;
     if (cashPeriod - partPeriod < normPeriod) {
       partPeriod = Math.max(0, Math.floor(cashPeriod - normPeriod));
-      issues.push({ severity: 'warning', code: 'expat_salary_norm', params: { normCents: rules.expat.salaryNormCents } });
+      issues.push({ severity: 'warning', code: 'expat_salary_norm', params: { normCents } });
     }
     const cap = round(((rules.expat.wntCapCents * expatPct) / 100 / 12) * (employed ? share : 1));
     partPeriod = Math.min(partPeriod, cap);

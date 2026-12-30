@@ -139,7 +139,9 @@ pub struct Wkr {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Expat {
+    pub max_percent: f64,
     pub salary_norm_cents: Cents,
+    pub transition_salary_norm_cents: Cents,
     pub wnt_cap_cents: Cents,
 }
 
