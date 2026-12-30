@@ -1269,6 +1269,17 @@ export const mail = {
       createEmail: 'E-mail aanmaken',
     },
 
+    // A mailbox connected at Outlook
+    outlook: {
+      heading: 'Een bestaande mailbox koppelen',
+      title: 'Outlook',
+      description: 'Lees en verstuur je mail van Microsoft 365 of Outlook.com hier',
+      connecting: 'Je mailbox wordt gekoppeld...',
+      connected: '{email} is gekoppeld. De mail van de laatste 30 dagen komt binnen.',
+      cancelled: 'Het inloggen is geannuleerd of niet afgemaakt. Probeer het opnieuw.',
+      connectFailed: 'De Outlook-mailbox koppelen is mislukt',
+    },
+
     // Setup add account dialog
     addAccount: {
       addEmailAccount: 'E-mailaccount toevoegen',

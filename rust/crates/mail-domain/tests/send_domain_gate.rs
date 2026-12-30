@@ -64,6 +64,7 @@ async fn send_from(
         db: tenant,
         guard: &guard,
         transport: Some(transport),
+        connected: None,
         files: None,
         mx: &mx,
         public_url: None,

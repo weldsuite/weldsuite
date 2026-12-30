@@ -551,6 +551,7 @@ fn mail_inbound_handler(
             "mail-inbound: WeldBooks is not served here; accounting inboxes are skipped"
         );
     }
+    let outlook_ctx = ctx.clone();
     let reach = reach_inbound(inbound, workspaces, &ctx, services.ai.clone());
     let dmarc = dmarc_reports(inbound, workspaces, &ctx);
     let mail: Arc<dyn BatchHandler> = Arc::new(weldsuite_mail_inbound::MailInboundSubscriber::new(
@@ -565,14 +566,22 @@ fn mail_inbound_handler(
         }),
         None => mail,
     };
-    Ok(match dmarc {
+    let mail: Arc<dyn BatchHandler> = match dmarc {
         Some(dmarc) => Arc::new(weldsuite_mail_inbound::dmarc::DmarcReportRouter {
             dmarc: Arc::new(dmarc),
             mail,
             spool,
         }),
         None => mail,
-    })
+    };
+    // The reads of mailboxes connected at Outlook (ADR MAIL-022).
+    Ok(Arc::new(weldsuite_mail_outlook::OutlookMailRouter {
+        outlook: crate::routes::outlook_mail(),
+        ctx: outlook_ctx,
+        bus: Arc::new(services.bus.clone()),
+        subject: inbound.subject.clone(),
+        mail,
+    }))
 }
 
 /// DMARC aggregate reports at `MAIL_DMARC_REPORTS_ADDRESS` (ADR MAIL-015),

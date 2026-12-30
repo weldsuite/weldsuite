@@ -1215,6 +1215,13 @@ async fn update_account(
             )));
         }
         if let Some(email) = data.text("email") {
+            if let Some(mailbox) = super::mail_outlook::connected(&caller, &id).await?
+                && mailbox.email != email
+            {
+                return Err(MailError::conflict(
+                    "This mailbox is connected to a Microsoft account and has that account's address.",
+                ));
+            }
             confirm_new_address(&state, &caller, &step_up, &id, email).await?;
         }
         confirm_wider_access(
@@ -1299,6 +1306,12 @@ async fn trigger_sync(
             .filter(mail_accounts::Column::Id.eq(&id))
             .exec(&orm(&caller.db))
             .await?;
+        if super::mail_outlook::connected(&caller, &id)
+            .await?
+            .is_some()
+        {
+            super::mail_outlook::read(&state, &caller.workspace_id, &id).await;
+        }
         bump_mailbox_directory(&caller, &state).await;
         Ok(Data(json!({ "id": id, "syncStatus": "syncing" })).into_response())
     }
@@ -1471,6 +1484,9 @@ async fn remove(
                 .map_err(MailError::api)?;
         }
         refuse_login_address(&state, &caller, &email).await?;
+        if let Some(mailbox) = super::mail_outlook::connected(&caller, &id).await? {
+            super::mail_outlook::disconnect(&state, &caller, &mailbox).await?;
+        }
         let at = utc_now();
         mail_accounts::Entity::update_many()
             .col_expr(mail_accounts::Column::DeletedAt, Expr::value(at))

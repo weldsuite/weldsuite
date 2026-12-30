@@ -10091,6 +10091,7 @@ dependencies = [
  "weldsuite-mail-dmarc",
  "weldsuite-mail-domain",
  "weldsuite-mail-inbound",
+ "weldsuite-mail-outlook",
  "weldsuite-mcp",
  "weldsuite-meet",
  "weldsuite-merge",
@@ -12288,7 +12289,10 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-mail-dmarc",
  "weldsuite-mail-domain",
+ "weldsuite-mail-outlook",
+ "weldsuite-msgraph",
  "weldsuite-notifications",
+ "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -12377,6 +12381,32 @@ dependencies = [
  "weldsuite-notifications",
  "weldsuite-ports",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-mail-outlook"
+version = "0.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "url",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-kit",
+ "weldsuite-mail-domain",
+ "weldsuite-mail-inbound",
+ "weldsuite-msgraph",
+ "weldsuite-outside-eu",
+ "weldsuite-ports",
+ "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -12562,6 +12592,7 @@ name = "weldsuite-msgraph"
 version = "0.0.0"
 dependencies = [
  "jiff 0.2.38",
+ "serde",
  "serde_json",
 ]
 

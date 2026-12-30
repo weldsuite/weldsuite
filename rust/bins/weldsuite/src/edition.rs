@@ -232,6 +232,10 @@ pub(crate) const GOOGLE_CALENDAR_SYNC_FEATURE: &str = "google-calendar-sync";
 /// install's Microsoft app (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`).
 pub(crate) const MICROSOFT_CALENDAR_SYNC_FEATURE: &str = "microsoft-calendar-sync";
 
+/// Mailboxes connected at Outlook (ADR MAIL-022): with the Microsoft app and
+/// `NATS_MAIL_INBOUND_SUBJECT`, the queue their mail is read through.
+pub(crate) const OUTLOOK_MAIL_FEATURE: &str = "outlook-mail";
+
 /// Whether the environment holds the OAuth client a calendar sync signs in
 /// with ([`GOOGLE_CALENDAR_SYNC_FEATURE`],
 /// [`MICROSOFT_CALENDAR_SYNC_FEATURE`]): both halves, not blank.
@@ -460,6 +464,8 @@ pub(crate) struct EditionConfig {
     /// The Microsoft app is set (`MICROSOFT_CLIENT_*`):
     /// [`MICROSOFT_CALENDAR_SYNC_FEATURE`].
     pub(crate) microsoft_calendar_sync: bool,
+    /// Mailboxes can be connected at Outlook: [`OUTLOOK_MAIL_FEATURE`].
+    pub(crate) outlook_mail: bool,
     /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
     pub(crate) call_recording: bool,
     /// Carrier numbers take inbound calls: [`CALL_INBOUND_FEATURE`].
@@ -549,6 +555,7 @@ impl Default for EditionConfig {
             phone_numbers: false,
             google_calendar_sync: false,
             microsoft_calendar_sync: false,
+            outlook_mail: false,
             call_recording: false,
             call_inbound: false,
             call_voice_agent: false,
@@ -638,6 +645,8 @@ impl EditionConfig {
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
             google_calendar_sync: oauth_client_configured(lookup, "GOOGLE_CALENDAR"),
             microsoft_calendar_sync: oauth_client_configured(lookup, "MICROSOFT"),
+            outlook_mail: oauth_client_configured(lookup, "MICROSOFT")
+                && lookup("NATS_MAIL_INBOUND_SUBJECT").is_some_and(|v| !v.trim().is_empty()),
             call_recording: weldsuite_video_rooms::records_calls(lookup)
                 && ["S3_ENDPOINT", "S3_BUCKET_PRIVATE"]
                     .iter()
@@ -774,6 +783,9 @@ impl EditionConfig {
         }
         if !self.microsoft_calendar_sync {
             features.push(MICROSOFT_CALENDAR_SYNC_FEATURE);
+        }
+        if !self.outlook_mail {
+            features.push(OUTLOOK_MAIL_FEATURE);
         }
         if !self.live_editing {
             features.push(COLLAB_ROOMS_FEATURE);
@@ -932,7 +944,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 24
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 25
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1171,6 +1183,7 @@ mod tests {
             // No Google OAuth client, and no Microsoft app.
             GOOGLE_CALENDAR_SYNC_FEATURE,
             MICROSOFT_CALENDAR_SYNC_FEATURE,
+            OUTLOOK_MAIL_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
         // A blank list is no service.
@@ -1596,6 +1609,24 @@ mod tests {
     }
 
     #[test]
+    fn outlook_mail_needs_the_microsoft_app_and_the_mail_queue() {
+        let app = [
+            ("MICROSOFT_CLIENT_ID", "id"),
+            ("MICROSOFT_CLIENT_SECRET", "secret"),
+        ];
+        let queue = ("NATS_MAIL_INBOUND_SUBJECT", "mail.inbound");
+        for lacking in [&app[..], &[queue], &[]] {
+            let (off, _) = read(lacking);
+            assert!(
+                off.unavailable_features().contains(&OUTLOOK_MAIL_FEATURE),
+                "{lacking:?}"
+            );
+        }
+        let (on, _) = read(&[app[0], app[1], queue]);
+        assert!(!on.unavailable_features().contains(&OUTLOOK_MAIL_FEATURE));
+    }
+
+    #[test]
     fn outlook_calendar_sync_follows_the_microsoft_app() {
         let (off, _) = read(&[("MICROSOFT_CLIENT_ID", "id")]);
         assert!(
@@ -1795,6 +1826,7 @@ mod tests {
             &PHONE_NUMBER_PURCHASE_FEATURE,
             &GOOGLE_CALENDAR_SYNC_FEATURE,
             &MICROSOFT_CALENDAR_SYNC_FEATURE,
+            &OUTLOOK_MAIL_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,
             &CALL_VOICE_AGENT_FEATURE,

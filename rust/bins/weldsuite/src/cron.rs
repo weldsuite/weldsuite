@@ -45,6 +45,10 @@
 //! - `mail-follow-ups` (every minute): `WeldMail`'s "remind me if nobody
 //!   replies" reminders that came due, for the workspaces the
 //!   `mail_follow_up` due index lists (`weldsuite_mail::cron::follow_ups`).
+//! - `outlook-mail` (every 5 minutes): asks for a read of the mailboxes
+//!   connected at Outlook, for the workspaces the `outlook_mail` due index
+//!   lists (`weldsuite_mail_outlook::due`). Nothing without the Microsoft
+//!   app and `NATS_URL`.
 //! - `pass-leak-check` (daily, 04:25 UTC): `WeldPass`'s weekly check for
 //!   leaked passwords, for the workspaces the `pass_leak_check` due index
 //!   lists (`weldsuite_pass::breach_sweep`).
@@ -303,6 +307,7 @@ const JOBS: &[&str] = &[
     "drive-trash-purge",
     "mail-trash-purge",
     "mail-follow-ups",
+    "outlook-mail",
     "pass-leak-check",
     "flow-approval-due",
     "flow-benefit-measure",
@@ -391,6 +396,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "mail-trash-purge" => Box::pin(mail_trash_purge(config)).await,
             "crm-signals-sweep" => Box::pin(crm_signals_sweep(config)).await,
             "mail-follow-ups" => Box::pin(mail_follow_ups(config)).await,
+            "outlook-mail" => Box::pin(outlook_mail(config)).await,
             "pass-leak-check" => Box::pin(pass_leak_check(config)).await,
             "flow-approval-due" => flow_approval_due(config).await,
             "flow-benefit-measure" => flow_benefit_measure(config).await,
@@ -2073,6 +2079,58 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
                     "raised": rules.raised,
                     "closed": rules.closed,
                 },
+            },
+        })
+    );
+    Ok(())
+}
+
+/// `outlook-mail`: the due workspaces' mailboxes connected at Outlook are
+/// read by the `mail-inbound` subscriber (ADR MAIL-022).
+async fn outlook_mail(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(outlook) = crate::routes::outlook_mail() else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "outlook-mail", "skipped": "no Microsoft app" })
+        );
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let Some(bus) = infra.events.bus() else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "outlook-mail", "skipped": "no NATS_URL" })
+        );
+        return Ok(());
+    };
+    let subject =
+        std::env::var("NATS_MAIL_INBOUND_SUBJECT").unwrap_or_else(|_| "mail.inbound".to_owned());
+    let sweep = weldsuite_mail_outlook::due::run(
+        &master,
+        &weldsuite_mail_inbound::WorkspaceDbs(workspaces),
+        bus.as_ref(),
+        &subject,
+        outlook.is_notified(),
+        time::OffsetDateTime::now_utc(),
+    )
+    .await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "outlook-mail",
+            "result": {
+                "due": sweep.due,
+                "processed": sweep.processed,
+                "failed": sweep.failed,
             },
         })
     );

@@ -567,8 +567,8 @@ impl Provider {
     }
 }
 
-/// How long an Outlook subscription lives: Graph allows seven days at most.
-const SUBSCRIPTION_LIFETIME: time::Duration = time::Duration::minutes(7 * 24 * 60 - 60);
+/// How long an Outlook subscription lives.
+const SUBSCRIPTION_LIFETIME: time::Duration = time::Duration::minutes(graph::SUBSCRIPTION_MINUTES);
 
 /// A Graph subscription to the person's events. Graph asks `target_url` to
 /// repeat a token before it answers. The secret has the shape of Google's, so

@@ -2739,6 +2739,13 @@ cron:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 55
+    # WeldMail: the mailboxes connected at Outlook are read again, for the
+    # workspaces the outlook_mail due index lists. Nothing without
+    # MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.
+    outlook-mail:
+      enabled: true
+      schedule: "*/5 * * * *"
+      activeDeadlineSeconds: 240
     # WeldPass: the weekly check for leaked passwords at Have I Been Pwned,
     # for the workspaces the pass_leak_check due index lists: on the EU
     # edition those that switched the service on, else none without

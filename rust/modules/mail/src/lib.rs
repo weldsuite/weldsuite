@@ -75,6 +75,9 @@ pub struct MailState {
     /// with AI off, and the AI routes answer 503 `ai_unavailable` as mail-api
     /// does without its gateway. A conformance request carries its own.
     pub ai: Option<weldsuite_ai::Ai>,
+    /// The install's Microsoft app, for mailboxes connected at Outlook
+    /// (MAIL-022); `None` offers none.
+    pub outlook: Option<Arc<weldsuite_mail_outlook::Outlook>>,
     /// The worker's env values the routes read (`OUTBOUND_ADMIN_SECRET`,
     /// `ABUSE_NOTIFY_EMAIL`, …), from the process.
     pub env: Arc<HashMap<String, String>>,
@@ -87,6 +90,7 @@ impl std::fmt::Debug for MailState {
             .field("outbound", &self.outbound)
             .field("domains", &self.domains.as_ref().map(|d| d.provider()))
             .field("ai", &self.ai.is_some())
+            .field("outlook", &self.outlook.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -113,6 +117,7 @@ pub fn env_from_process() -> HashMap<String, String> {
         "ENVIRONMENT",
         "R2_PUBLIC_URL",
         "WELDMAIL_DOMAIN",
+        "NATS_MAIL_INBOUND_SUBJECT",
         // WeldHost's DNS host: a mail domain's records are written there.
         "HETZNER_DNS_API_TOKEN",
         "WELDHOST_NAMESERVERS",
@@ -137,6 +142,7 @@ where
     Router::new()
         .merge(routes::mail_sending::routes(state.clone(), gate))
         .merge(routes::mail_accounts::routes(state.clone(), gate))
+        .merge(routes::mail_outlook::routes(state.clone(), gate))
         .merge(routes::mail_folders::routes(state.clone(), gate))
         .merge(routes::mail_labels::routes(state.clone(), gate))
         .merge(routes::mail_groups::routes(state.clone(), gate))
@@ -168,6 +174,15 @@ where
     S: Clone + Send + Sync + 'static,
 {
     routes::mailboxes::routes(state)
+}
+
+/// `/webhook/outlook-mail`: Microsoft Graph's notifications of new mail in
+/// connected mailboxes (MAIL-022), before any authentication.
+pub fn outlook_webhook_router<S>(state: MailState) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    routes::mail_outlook::webhook(state)
 }
 
 /// `/internal/outbound`: the outbound guard's staff API for the admin

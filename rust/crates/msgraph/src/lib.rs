@@ -1,12 +1,16 @@
-//! Microsoft Graph, as far as `WeldCalendar`'s Outlook sync shares it between
+//! Microsoft Graph, as far as `WeldMail`'s connected Outlook mailboxes
+//! (`weldsuite-mail-outlook`) and `WeldCalendar`'s Outlook sync share it, the latter between
 //! the connect flow (`modules/core-integrations`), the pull
 //! (`modules/integrations`) and the push (`modules/calendar`): the endpoints
-//! and scopes, Microsoft's names for time zones, and recurrence patterns.
+//! and scopes, Microsoft's names for time zones, recurrence patterns, and
+//! whether a notification is Graph's.
 //! Nothing here makes a request.
 
+mod notifications;
 mod recurrence;
 mod zones;
 
+pub use notifications::is_from_graph;
 pub use recurrence::recurrence;
 pub use zones::{iana_zone, same_zone, windows_zone};
 
@@ -19,6 +23,13 @@ pub const API_BASE: &str = "https://graph.microsoft.com/v1.0";
 /// default calendar. `User.Read` says whose account it is, `offline_access`
 /// gives the refresh token.
 pub const CALENDAR_SCOPES: &str = "offline_access User.Read Calendars.ReadWrite";
+
+/// What a mailbox connected to `WeldMail` asks for: its messages are read,
+/// and a message written here is made as a draft (`Mail.ReadWrite`) and sent.
+pub const MAIL_SCOPES: &str = "offline_access User.Read Mail.ReadWrite Mail.Send";
+
+/// How long a subscription is asked to live: Graph allows seven days at most.
+pub const SUBSCRIPTION_MINUTES: i64 = 7 * 24 * 60 - 60;
 
 /// Ids that stay the same when an event moves within the mailbox. Every
 /// request that reads or writes an event sends it, as the two kinds of id
