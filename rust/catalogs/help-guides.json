@@ -8363,7 +8363,7 @@
     },
     {
       "app": "WeldKnow",
-      "description": "Your team's wiki, with private pages, shared teamspaces and nested pages you edit together.",
+      "description": "Your team's wiki that answers questions from its own pages, asks when something changed, and keeps your pages in teamspaces.",
       "path": "/weldknow",
       "sections": [
         {
@@ -8373,17 +8373,17 @@
         },
         {
           "id": "what-you-can-do",
-          "text": "- **Write pages** with headings, lists, tables, images, files, embeds and links to other pages.\n- **Nest pages** under other pages to build a page tree.\n- **Edit together**: everyone on a page sees the others' changes as they type.\n- **Keep notes to yourself** in your **Private** section.\n- **Share knowledge** in teamspaces, each with its own members and roles.\n- **Pin pages** you open often under **Favorites**.\n- **Ask WeldAgent** about a passage: select text and click **Ask Agent**.",
+          "text": "- **Ask a question** and get the answer from your pages, with the page it comes from.\n- **Tell WeldKnow something once**, and it proposes the change on every page that says something about it.\n- **Write pages** with headings, lists, tables, images, files, embeds and links to other pages.\n- **Nest pages** under other pages to build a page tree.\n- **Edit together**: everyone on a page sees the others' changes as they type.\n- **Keep notes to yourself** in your **Private** section.\n- **Share knowledge** in teamspaces, each with its own members and roles.\n- **Pin pages** you open often under **Favorites**.\n- **Ask WeldAgent** about a passage: select text and click **Ask Agent**.",
           "title": "What you can do"
         },
         {
           "id": "where-things-are",
-          "text": "Open **WeldKnow** from the app rail. WeldKnow has no home screen: it opens the page that was changed most recently in your own sections.\n\nThe sidebar has up to three sections:\n\n| Section | What it shows |\n| --- | --- |\n| **Favorites** | The pages you added to your favorites. It shows once you have one. |\n| **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |\n| **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |\n\nBelow the sections you find [**Analytics**](/weldknow/analytics) and, if you may restore pages, **Trash**.\n\nPoint at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.\n\nWhen WeldKnow is still empty it offers **New teamspace** (when there is no teamspace yet) or **New page** (when there are no pages yet).",
+          "text": "Open **WeldKnow** from the app rail. It opens on [**Today**](/weldknow/today), with what needs you and a box to ask or tell something. **Questions for you** and **Done for you** are right below it in the sidebar.\n\nUnder those the sidebar has up to three sections:\n\n| Section | What it shows |\n| --- | --- |\n| **Favorites** | The pages you added to your favorites. It shows once you have one. |\n| **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |\n| **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |\n\nBelow the sections you find **Bring in pages**, [**Analytics**](/weldknow/analytics) and, if you may restore pages, **Trash**.\n\nPoint at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.\n\nWhen no page says anything yet, **Today** helps you make the first ones. See [The first day](/weldknow/today#the-first-day).",
           "title": "Where things are"
         },
         {
           "id": "find-a-page",
-          "text": "The search in the header looks through the whole workspace. It finds WeldKnow pages by their title or text, listed under **Knowledge pages**, but only pages in open teamspaces. That includes open teamspaces you have not joined, so you can read them without joining.\n\nPages in your **Private** section and in closed or private teamspaces don't show up in that search. Find them in the sidebar.\n\nInside a page, type `@` to find another page by its title and link to it. See [Write and organize pages](/weldknow/write-pages).",
+          "text": "The search in the header looks through the whole workspace. It finds WeldKnow pages by their title or text, listed under **Knowledge pages**, but only pages in open teamspaces. That includes open teamspaces you have not joined, so you can read them without joining.\n\nPages in your **Private** section and in closed or private teamspaces don't show up in that search. Find them in the sidebar.\n\nWhen you type a question in that search, choose **Ask your pages** to get the answer in WeldKnow. That also reads the pages you can open in closed and private teamspaces.\n\nInside a page, type `@` to find another page by its title and link to it. See [Write and organize pages](/weldknow/write-pages).",
           "title": "Find a page"
         },
         {
@@ -8393,12 +8393,12 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |\n| [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Today and questions](/weldknow/today) | Ask your pages, answer WeldKnow's questions, bring in pages, and decide what it may do |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |\n| [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |",
           "title": "Guides"
         },
         {
           "id": "next-steps",
-          "text": "- [Write and organize pages](/weldknow/write-pages)\n- [Teamspaces and members](/weldknow/teamspaces)\n- [WeldDrive](/welddrive): store the files your pages refer to",
+          "text": "- [Today and questions](/weldknow/today)\n- [Write and organize pages](/weldknow/write-pages)\n- [Teamspaces and members](/weldknow/teamspaces)\n- [WeldDrive](/welddrive): store the files your pages refer to",
           "title": "Next steps"
         }
       ],
@@ -8444,6 +8444,64 @@
     },
     {
       "app": "WeldKnow",
+      "description": "Ask your pages, tell WeldKnow what changed, answer its questions one at a time, bring in pages, and decide what it may do without asking.",
+      "path": "/weldknow/today",
+      "sections": [
+        {
+          "id": null,
+          "text": "WeldKnow answers your team from its own pages, and asks you when something on a page may be wrong or missing. **Today** shows what needs you, **Questions for you** asks one thing at a time, and **Done for you** lists what was changed.",
+          "title": null
+        },
+        {
+          "id": "today",
+          "text": "WeldKnow opens on **Today**. Under **Ready for you** you find:\n\n- the questions WeldKnow has for you\n- pages it wrote that you can keep or throw away\n- answers colleagues gave to what you asked them\n- a page of yours that nobody changed for half a year. Click **Still right**, or open the page and change it.\n\nWhen you open **Today**, WeldKnow looks for what is new since the last time, at most every six hours: notes of meetings you were in, projects of yours that finished and tickets that were solved. It only reads what you may open yourself, and what it finds is only for you until you answer.",
+          "title": "Today"
+        },
+        {
+          "id": "ask-your-pages",
+          "text": "Type a question in the box at the bottom of **Today** and press Enter.\n\n- The answer only uses pages you can open, and names each page it comes from.\n- When two pages say something different, you see both.\n- When no page says it, WeldKnow says so. It shows the closest pages and who may know, and you can ask that colleague. They get the question in WeldChat and in **Questions for you**, and their answer can become a page.\n- **This is not right** lets you say how it is, so the page gets changed.\n\nYou can also ask from the search in the header: type your question and choose **Ask your pages**. And you can ask [WeldAgent](/weldagent/chat-with-weldagent), which reads the same pages.",
+          "title": "Ask your pages"
+        },
+        {
+          "id": "tell-it-once",
+          "text": "Type what changed in the same box, such as \"a brand workshop costs 1,450 euros from January\". WeldKnow shows the lines it would change, on every page that says something about it. Nothing changes until you say yes. When no page says anything about it yet, it proposes a new page.",
+          "title": "Tell it once"
+        },
+        {
+          "id": "answer-the-questions",
+          "text": "The number next to **Questions for you** in the sidebar shows how many wait for you. The page the question is about is on the screen, with the line marked, and the question is at the bottom.\n\n| Question | What you can answer |\n| --- | --- |\n| **A page that may be out of date** | Change it, change only one of the pages, or leave it |\n| **Two pages that say something different** | Choose the page that is right. The other one gets the same line. |\n| **A page WeldKnow wrote** | Choose the teamspace and keep it, or throw it away |\n| **A question no page answers** | Say it in your own words. WeldKnow makes a page of it that you read first. |\n\n- Press a button to answer. The next question comes up by itself.\n- Or type how it really is. WeldKnow shows how it read your words before anything changes.\n- **Ask a colleague** passes the question on. Without an answer it comes back to you after a few days.\n- **Undo** takes an answer back.",
+          "title": "Answer the questions"
+        },
+        {
+          "id": "done-for-you",
+          "text": "**Done for you** lists what WeldKnow changed or wrote, with the reason and the time. Click **Undo** to put the page back as it was. That works as long as nobody changed the page after it.\n\nYou also see how many questions were answered this week. Nobody sees who asked what.",
+          "title": "Done for you"
+        },
+        {
+          "id": "the-first-day",
+          "text": "When no page says anything yet, **Today** offers to make the first ones. Tick what WeldKnow may read: your finished projects, notes of your meetings, solved tickets and, if you want, the mail you sent. Click **Start reading**. It writes down what it thinks it knows, and you keep or throw away each page. Nobody else sees a page until you say yes.",
+          "title": "The first day"
+        },
+        {
+          "id": "bring-in-pages",
+          "text": "1. Click **Bring in pages** in the sidebar.\n2. Drop your files, or click **choose files**. You can use Word (`.docx`), Markdown, HTML and text files, or the whole `.zip` export of Notion or Confluence.\n3. Look at the list, choose the teamspace, and bring the pages in.\n\nPages keep their place under each other. Pictures inside the files don't come along.",
+          "title": "Bring in pages"
+        },
+        {
+          "id": "decide-what-weld-know-may-do",
+          "text": "Open **Settings** → **Apps** → **WeldKnow**, or click **What I may do** on **Today**. You need permission to manage WeldKnow to change these settings.\n\n- Choose **On my own** or **After your yes** for four things: answering your team, keeping a colleague's phone number or email address up to date, changing what a page says, and writing a new page. The last two ask you first until you change that.\n- Choosing between two pages that disagree always waits for a person.\n- **Who gets which question** sends questions about the work, prices and customers, or leave and the office to the people you choose.\n\n### Where your pages may be used\n\nFor each teamspace you decide where its pages may be used:\n\n| Switch | What it does |\n| --- | --- |\n| **For the team** | Answers colleagues from these pages. Each person only gets pages they may open. On from the start for open teamspaces. |\n| **For customers** | Uses these pages in [draft answers in WeldMail](/weldmail/ai) and when the AI agent of WeldCall answers the phone. Off until you turn it on. |\n\n**Read the pages before you turn on “For customers”**\nCustomers can hear everything on the pages of that teamspace. Keep internal prices and notes in another teamspace.\n\nYour **Private** pages are only used in your own answers.",
+          "title": "Decide what WeldKnow may do"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Write and organize pages](/weldknow/write-pages)\n- [Teamspaces and members](/weldknow/teamspaces)\n- [WeldKnow overview](/weldknow)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Today and questions"
+    },
+    {
+      "app": "WeldKnow",
       "description": "Create pages and sub-pages, use the block editor, show live data, edit together, export, and rename, move, favorite or delete and restore pages.",
       "path": "/weldknow/write-pages",
       "sections": [
@@ -8454,7 +8512,7 @@
         },
         {
           "id": "create-a-page",
-          "text": "1. In the WeldKnow sidebar, point at **Private** or at a teamspace and click **+**. An empty **Private** section also shows a **New page** button.\n2. The new page opens with the cursor in the title. Type a title and press Enter to start on the body.\n\nTo create a sub-page, point at a page in the sidebar and click its **+** (**Add page**). You can also type `/` in a page and pick **Page**: it creates a sub-page inside the page you are on.\n\nA page without a title shows as **Untitled** until you give it one. You can add pages to your own **Private** section and to teamspaces where you are an owner or editor.",
+          "text": "1. In the WeldKnow sidebar, point at **Private** or at a teamspace and click **+**. An empty **Private** section also shows a **New page** button.\n2. The new page opens with the cursor in the title. Type a title and press Enter to start on the body.\n\nTo create a sub-page, point at a page in the sidebar and click its **+** (**Add page**). You can also type `/` in a page and pick **Page**: it creates a sub-page inside the page you are on.\n\nTo put many pages in at once, from Word, Notion or Confluence, see [Bring in pages](/weldknow/today#bring-in-pages).\n\nA page without a title shows as **Untitled** until you give it one. You can add pages to your own **Private** section and to teamspaces where you are an owner or editor.\n\n### Around the text\n\n- **Add an icon** above the title picks an emoji for the page. Click the icon to change or remove it.\n- Under the title you see the teamspace, when the page last changed and who changed it.\n- The star at the top right adds the page to your favorites.\n- **Pages under this one** at the bottom lists the sub-pages.\n- When WeldKnow has a question about the page, it shows above the text. Click it to answer.",
           "title": "Create a page"
         },
         {
@@ -8522,7 +8580,7 @@
         },
         {
           "id": "get-a-draft-answer-ready",
-          "text": "WeldMail can write the answer before you open the email. When someone asks something in a new email, a **Draft answer** appears under it. Nothing is sent until you press **Send**.\n\n- **Send** sends the draft as it is, with your signature for replies.\n- **Change** opens it in the reply box, where you can edit it and add files.\n- **Remove draft** takes it away for everyone in the mailbox.\n\nWhere WeldMail doesn't know something, such as a date or a price, the draft has a part between square brackets. Fill that in with **Change** first.\n\nNewsletters, automatic messages, spam and emails that ask nothing get no draft. If **Ready for you** is on, emails with a draft answer also show on your Home page.\n\nDraft answers are off until you switch on **Write draft answers** in the mailbox's AI settings, see below. They use AI credits: a little to check each email a person sends you, and more for each draft.",
+          "text": "WeldMail can write the answer before you open the email. When someone asks something in a new email, a **Draft answer** appears under it. Nothing is sent until you press **Send**.\n\n- **Send** sends the draft as it is, with your signature for replies.\n- **Change** opens it in the reply box, where you can edit it and add files.\n- **Remove draft** takes it away for everyone in the mailbox.\n\nDraft answers can use your WeldKnow pages, from the teamspaces that are turned on [for customers](/weldknow/today#where-your-pages-may-be-used). Under such a draft you see which pages it used.\n\nWhere WeldMail doesn't know something, such as a date or a price, the draft has a part between square brackets. Fill that in with **Change** first.\n\nNewsletters, automatic messages, spam and emails that ask nothing get no draft. If **Ready for you** is on, emails with a draft answer also show on your Home page.\n\nDraft answers are off until you switch on **Write draft answers** in the mailbox's AI settings, see below. They use AI credits: a little to check each email a person sends you, and more for each draft.",
           "title": "Get a draft answer ready"
         },
         {
