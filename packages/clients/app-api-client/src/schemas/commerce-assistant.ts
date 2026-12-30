@@ -256,13 +256,25 @@ export interface OrderIdea {
 export const changeOrderIdeaSchema = z.object({
   /** What to change, like "10% off the bowls". */
   text: z.string().trim().min(1).max(500),
-  lines: z.array(z.object({ productId: z.string().max(30), variantId: z.string().max(30).nullish(), name: z.string().max(255), quantity: z.number().int().min(1), unitPrice: z.number().min(0) })).max(200),
+  lines: z
+    .array(
+      z.object({
+        productId: z.string().max(30),
+        variantId: z.string().max(30).nullish(),
+        name: z.string().max(255),
+        quantity: z.number().int().min(1),
+        /** `null`: the catalogue's. */
+        unitPrice: z.number().min(0).nullable(),
+      }),
+    )
+    .max(200),
   locale: z.string().max(10).optional(),
 });
 export type ChangeOrderIdeaInput = z.infer<typeof changeOrderIdeaSchema>;
 export interface OrderIdeaChange {
   understood: boolean;
-  lines: Array<{ item: ShopItem; quantity: number; unitPrice: number }>;
+  /** `line`: which of the lines sent this was; `null` for one that was added. */
+  lines: Array<{ line: number | null; item: ShopItem; quantity: number; unitPrice: number | null }>;
   reply: string;
 }
 

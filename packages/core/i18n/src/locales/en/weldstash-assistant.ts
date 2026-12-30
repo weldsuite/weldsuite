@@ -146,6 +146,7 @@ export const weldstashAssistant = {
     bin: 'Bin {code}',
     parcelTo: 'Parcel to {name}',
     parcelNoName: 'A parcel',
+    supplierNoName: 'A supplier',
     order: 'Order {number}',
     cols: {
       books: 'Books',
@@ -174,7 +175,10 @@ export const weldstashAssistant = {
       say: 'Or say what happened, like "they broke on Monday"',
     },
     expiry: {
-      title: '{count} of {name} expire on {date}. Pick those first?',
+      title: {
+        one: '{count} of {name} expires on {date}. Pick it first?',
+        other: '{count} of {name} expire on {date}. Pick those first?',
+      },
       detail: 'Pickers now go to {other}, where the newer ones are. I would send them to {oldest} until the older ones are gone.',
       detailNoBins: 'Newer stock is picked while older stock expires. I would pick the older stock first.',
       yes: 'Yes, oldest first',
@@ -183,7 +187,14 @@ export const weldstashAssistant = {
       say: 'Or say what you want',
     },
     parcel: {
-      title: 'The parcel to {name} has not moved for {count} days. What now?',
+      title: {
+        one: 'The parcel to {name} has not moved for {count} day. What now?',
+        other: 'The parcel to {name} has not moved for {count} days. What now?',
+      },
+      titleNoName: {
+        one: 'A parcel has not moved for {count} day. What now?',
+        other: 'A parcel has not moved for {count} days. What now?',
+      },
       detail: 'No scan since {date}. {carrier} carries it.',
       detailNoCarrier: 'No scan since {date}.',
       detailNever: 'It was never scanned.',
@@ -193,7 +204,10 @@ export const weldstashAssistant = {
       say: 'Or say what you want',
     },
     late: {
-      title: '{name} is {count} days late with order {number}. What now?',
+      title: {
+        one: '{name} is {count} day late with order {number}. What now?',
+        other: '{name} is {count} days late with order {number}. What now?',
+      },
       detail: 'It was expected on {date}.',
       runsOut: 'While you wait, {products} runs out.',
       newDate: 'Save the new date',
@@ -470,6 +484,7 @@ export const weldstashAssistant = {
     file: 'Choose a file',
     reading: 'Reading the slip',
     readFailed: 'I could not read the slip. Count it yourself below.',
+    readFailedNoOrder: 'I could not read the slip. Try another photo, or open the order first.',
     tooBig: 'The file is too large. Use at most 10 MB.',
     chooseOrder: 'Which order is this?',
     noOrder: 'I could not find the order of this slip.',

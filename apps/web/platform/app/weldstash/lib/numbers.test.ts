@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
-import { formatDate, formatMoney, formatNumber, isoDatePart, toNumber, toNumberOrNull } from './numbers';
+import { formatDate, formatMoney, formatNumber, isoDatePart, quantityIn, toNumber, toNumberOrNull } from './numbers';
 
 describe('toNumber and toNumberOrNull', () => {
   it('reads the text the API sends and falls back to 0 (or null) for anything else', () => {
@@ -15,6 +15,17 @@ describe('toNumber and toNumberOrNull', () => {
     expect(toNumberOrNull('')).toBeNull();
     expect(toNumberOrNull('abc')).toBeNull();
     expect(toNumberOrNull(Number.POSITIVE_INFINITY)).toBeNull();
+  });
+});
+
+describe('quantityIn', () => {
+  it('reads a whole number of pieces, however the digits are grouped', () => {
+    const said = ['make it 48', '1,200 please', 'neem er 1.200', 'il en faut 1 200', '1,200,000'];
+    expect(said.map(quantityIn)).toEqual([48, 1200, 1200, 1200, 1_200_000]);
+  });
+
+  it('takes nothing that is not a number of pieces', () => {
+    expect(['twenty', '1.5', '2,5', '0', '12 3', '1.2.3'].map(quantityIn)).toEqual([null, null, null, null, null, null]);
   });
 });
 

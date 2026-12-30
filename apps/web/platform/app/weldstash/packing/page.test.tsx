@@ -104,3 +104,57 @@ describe('WeldStashPackingPage carrier labels', () => {
     expect(screen.queryByRole('button', { name: tl.createAction })).not.toBeInTheDocument();
   });
 });
+
+describe('WeldStashPackingPage actions', () => {
+  const t = en.common.weldstash.packing;
+  type Callbacks = { onSuccess?: () => void; onError: (error: Error) => void };
+  const press = async (row: string, name: string) => {
+    const user = userEvent.setup();
+    await user.click(within(screen.getByTestId(row)).getByRole('button', { name }));
+    return user;
+  };
+
+  it('packs a picked list and says which', async () => {
+    env.pack.mockImplementation((_id: string, { onSuccess }: Callbacks) => onSuccess?.());
+    render(<WeldStashPackingPage />);
+    await press('row-c1', t.pack);
+    expect(env.pack).toHaveBeenCalledWith('c1', expect.anything());
+    expect(toast.success).toHaveBeenCalledWith(t.toastPacked.replace('{number}', 'PL-c1'));
+    // A packed list cannot be packed again, and a picked one not shipped yet.
+    expect(within(screen.getByTestId('row-p1')).queryByRole('button', { name: t.pack })).not.toBeInTheDocument();
+    expect(within(screen.getByTestId('row-c1')).queryByRole('button', { name: t.markShipped })).not.toBeInTheDocument();
+  });
+
+  it('says why packing or printing failed', async () => {
+    env.pack.mockImplementation((_id: string, { onError }: Callbacks) => onError(new Error('Not picked')));
+    env.printSlip.mockImplementation((_id: string, { onError }: Callbacks) => onError(new Error('No slip')));
+    render(<WeldStashPackingPage />);
+    await press('row-c1', t.pack);
+    expect(toast.error).toHaveBeenCalledWith('Not picked');
+    await press('row-c1', t.printSlip);
+    expect(env.printSlip).toHaveBeenCalledWith('c1', expect.anything());
+    expect(toast.error).toHaveBeenCalledWith('No slip');
+  });
+
+  it('marks a list as shipped only after a yes', async () => {
+    env.ship.mutateAsync.mockResolvedValue({});
+    render(<WeldStashPackingPage />);
+    const user = await press('row-p1', t.markShipped);
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    expect(env.ship.mutateAsync).not.toHaveBeenCalled();
+    await user.click(within(screen.getByTestId('row-p1')).getByRole('button', { name: t.markShipped }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: t.markShipped }));
+    expect(env.ship.mutateAsync).toHaveBeenCalledWith('p1');
+    expect(toast.success).toHaveBeenCalledWith(t.toastShipped);
+    expect(env.open).not.toHaveBeenCalled();
+  });
+
+  it('keeps asking when shipping failed', async () => {
+    env.ship.mutateAsync.mockRejectedValue(new Error(''));
+    render(<WeldStashPackingPage />);
+    const user = await press('row-p1', t.markShipped);
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: t.markShipped }));
+    expect(toast.error).toHaveBeenCalledWith(t.shipFailed);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+});

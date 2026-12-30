@@ -80,6 +80,7 @@ export function useUpdateCommerceAssistantSettings() {
       qc.setQueryData(commerceAssistantKeys.settings(), res.data);
       // Who a question is for may have changed.
       void qc.invalidateQueries({ queryKey: commerceAssistantKeys.questions() });
+      void qc.invalidateQueries({ queryKey: commerceAssistantKeys.today() });
     },
   });
 }
@@ -157,7 +158,8 @@ export function useUndoCommerceDone() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => commerceAssistant.undo(id).then((res) => res.data),
-    onSuccess: () => refresh(qc),
+    // Also when it failed: somebody else may have taken it back already.
+    onSettled: () => refresh(qc),
   });
 }
 

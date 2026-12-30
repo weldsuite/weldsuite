@@ -61,9 +61,16 @@ export function SourceInput({
     if (busy) return;
     const words = text.trim();
     if (!words && !file) return;
+    let data = '';
+    try {
+      if (file) data = await toBase64(file);
+    } catch {
+      return setProblem(copy.readFailed);
+    }
+    setProblem(null);
     onSubmit({
       ...(words ? { text: words } : {}),
-      ...(file ? { file: { name: file.name, mime: file.type, data: await toBase64(file) } } : {}),
+      ...(file ? { file: { name: file.name, mime: file.type, data } } : {}),
     });
   };
 

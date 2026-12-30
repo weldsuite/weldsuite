@@ -47,6 +47,16 @@ vi.mock('./components/products-list', () => ({
     </div>
   ),
 }));
+vi.mock('./components/products-help', () => ({
+  ProductsHelp: ({ view, search, onSearch }: { view: string; search: string; onSearch: (value: string) => void }) => (
+    <div>
+      <p>simple list:{view}</p>
+      <p>words:{search}</p>
+      <button type="button" onClick={() => onSearch('coat')}>search simple</button>
+      <button type="button" onClick={() => onSearch('')}>clear simple</button>
+    </div>
+  ),
+}));
 
 import CommerceProductsPage from './page';
 
@@ -97,5 +107,29 @@ describe('WeldCommerce products page', () => {
     render(<CommerceProductsPage />);
     await userEvent.click(screen.getByRole('button', { name: 'load more' }));
     expect(env.fetchNextPage).not.toHaveBeenCalled();
+  });
+
+  it('shows the simple list, with its words in the URL', async () => {
+    env.search = 'view=better&search=shirt';
+    render(<CommerceProductsPage />);
+    expect(screen.getByText('simple list:better')).toBeInTheDocument();
+    expect(screen.getByText('words:shirt')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'search simple' }));
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/products?view=better&search=coat');
+    await userEvent.click(screen.getByRole('button', { name: 'clear simple' }));
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/products?view=better');
+  });
+
+  it('shows all products for a link without a view, or with one it does not know', () => {
+    env.search = 'view=nonsense';
+    render(<CommerceProductsPage />);
+    expect(screen.getByText('simple list:all')).toBeInTheDocument();
+  });
+
+  it('leaves no question mark behind when the last words are cleared', async () => {
+    env.search = 'search=shirt';
+    render(<CommerceProductsPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'clear simple' }));
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/products');
   });
 });

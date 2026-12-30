@@ -27,7 +27,7 @@ vi.mock('@/hooks/queries/use-commerce-orders-queries', () => ({ useCreateCommerc
 vi.mock('@/hooks/queries/use-commerce-assistant-queries', () => ({
   isCommerceAiAvailable: () => true,
   useOrderIdea: () => ({ mutate: env.read, isPending: false, isError: false }),
-  useChangeOrderIdea: () => ({ mutate: vi.fn(), isPending: false }),
+  useChangeOrderIdea: () => ({ reset: () => {}, mutate: vi.fn(), isPending: false }),
 }));
 
 import OrderFromTextPage from './page';

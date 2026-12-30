@@ -24,7 +24,7 @@ import type { AssistantCopy } from '../../lib/assistant-text';
 import { SourceInput, type ReadSource } from '../../lib/file-source';
 import { errorMessage, fill } from '../../lib/text';
 import { DraftOrder, SourceText } from './draft-view';
-import { isReadableFile, nextQuestion, toDraft, toOrderInput, withItem, type Draft, type DraftCustomer, type DraftLine, type Pending } from './model';
+import { isReadableFile, linesToChange, nextQuestion, toDraft, toOrderInput, withChange, withItem, type Draft, type DraftCustomer, type DraftLine, type Pending } from './model';
 
 function BackLink() {
   const { t } = useI18n();
@@ -201,38 +201,25 @@ export default function OrderFromTextPage() {
   const pending = nextQuestion(draft);
   const activeKey = pending.kind === 'line' ? pending.line.key : null;
 
+  // A reply is about the draft as it was, also one that is still on its way.
+  const edit = (next: Draft | null) => {
+    change.reset();
+    setSaid(null);
+    setDraft(next);
+  };
+
   const sayIt = (words: string) => {
     setSaid(null);
     change.mutate(
       {
         text: words,
         locale: getLocale(),
-        lines: draft.lines.flatMap((line) =>
-          line.item
-            ? [{ productId: line.item.productId, variantId: line.item.variantId, name: line.item.name, quantity: line.quantity, unitPrice: line.unitPrice ?? 0 }]
-            : [],
-        ),
+        lines: linesToChange(draft),
       },
       {
         onSuccess: (result) => {
           setSaid(result.reply || (result.understood ? copy.changed : t.weldcommerceAssistant.question.notUnderstood));
-          if (!result.understood) return;
-          const lines: DraftLine[] = result.lines.map((next, index) => {
-            const before = draft.lines.find((line) => line.item?.productId === next.item.productId && line.item.variantId === next.item.variantId);
-            return {
-              key: before?.key ?? `changed-${index}`,
-              quote: before?.quote ?? '',
-              item: next.item,
-              candidates: before?.candidates ?? [],
-              sure: true,
-              because: before?.because ?? null,
-              quantity: next.quantity,
-              unitPrice: next.unitPrice,
-              free: before?.free ?? null,
-            };
-          });
-          // Lines nobody has decided on yet were not sent along; they stay.
-          setDraft({ ...draft, lines: [...lines, ...draft.lines.filter((line) => !line.item)] });
+          if (result.understood) setDraft(withChange(draft, result.lines));
         },
         onError: (error) => setSaid(errorMessage(error, t.weldcommerceAssistant.common.failed)),
       },
@@ -258,7 +245,7 @@ export default function OrderFromTextPage() {
       <UnsavedChangesGuard dirty={!placed} />
       <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
         <BackLink />
-        <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
+        <Button variant="ghost" size="sm" onClick={() => edit(null)}>
           {copy.startOver}
         </Button>
       </div>
@@ -268,15 +255,15 @@ export default function OrderFromTextPage() {
           <DraftOrder
             draft={draft}
             activeKey={activeKey}
-            onLine={(next) => setDraft({ ...draft, lines: draft.lines.map((line) => (line.key === next.key ? next : line)) })}
-            onRemove={(key) => setDraft({ ...draft, lines: draft.lines.filter((line) => line.key !== key) })}
+            onLine={(next) => edit({ ...draft, lines: draft.lines.map((line) => (line.key === next.key ? next : line)) })}
+            onRemove={(key) => edit({ ...draft, lines: draft.lines.filter((line) => line.key !== key) })}
           />
         </div>
       </div>
       <Question
         draft={draft}
         pending={pending}
-        setDraft={setDraft}
+        setDraft={edit}
         onPlace={place}
         placing={create.isPending}
         onSay={sayIt}

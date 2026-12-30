@@ -2,7 +2,7 @@
 import { useEffect, useId, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import type { ShopItem } from '@weldsuite/app-api-client/schemas/commerce-assistant';
@@ -64,6 +64,7 @@ export function WriteTextDialog({ item, onClose }: Readonly<{ item: ShopItem; on
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{fill(copy.title, { name: item.name })}</DialogTitle>
+          <DialogDescription>{copy.read}</DialogDescription>
         </DialogHeader>
         {body}
         <DialogFooter>

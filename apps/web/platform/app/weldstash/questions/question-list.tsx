@@ -58,7 +58,7 @@ function rowText(question: StashQuestion, copy: Copy, format: StashFormat): RowT
     case 'parcel_still':
       return {
         name: question.orderNumber ? fill(copy.order, { number: question.orderNumber }) : copy.parcelNoName,
-        sub: fill(copy.parcelTo, { name: [question.customerName, question.city].filter(Boolean).join(', ') || copy.parcelNoName }),
+        sub: question.customerName || question.city ? fill(copy.parcelTo, { name: [question.customerName, question.city].filter(Boolean).join(', ') }) : '',
         cols: [
           { label: cols.carrier, value: question.carrier ?? '—' },
           { label: cols.lastScan, value: question.lastScanAt ? shortDay(question.lastScanAt) : '—' },

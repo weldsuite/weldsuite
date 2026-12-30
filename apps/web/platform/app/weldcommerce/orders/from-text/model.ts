@@ -2,7 +2,7 @@
  * The draft of an order read from someone's words: what is still to be asked,
  * the marks in their text, and the order that is placed. Pure functions.
  */
-import type { OrderIdea, OrderIdeaLine, ShopItem } from '@weldsuite/app-api-client/schemas/commerce-assistant';
+import type { ChangeOrderIdeaInput, OrderIdea, OrderIdeaChange, OrderIdeaLine, ShopItem } from '@weldsuite/app-api-client/schemas/commerce-assistant';
 import type { OrderInput } from '@/hooks/queries/use-commerce-orders-queries';
 
 export interface DraftLine {
@@ -55,6 +55,32 @@ export function withItem(line: DraftLine, item: ShopItem): DraftLine {
   // Another product than the one the price and stock were read for.
   const same = line.item?.productId === item.productId && line.item.variantId === item.variantId;
   return { ...line, item, sure: true, unitPrice: same ? line.unitPrice : null, free: same ? line.free : null, because: same ? line.because : null };
+}
+
+/** The lines a change in words is about: those with a product. */
+export function linesToChange(draft: Draft): ChangeOrderIdeaInput['lines'] {
+  return draft.lines.flatMap(({ item, quantity, unitPrice }) =>
+    item ? [{ productId: item.productId, variantId: item.variantId, name: item.name, quantity, unitPrice }] : [],
+  );
+}
+
+/** The draft after a change in words. Each line stays itself, also when two are the same product. */
+export function withChange(draft: Draft, changed: OrderIdeaChange['lines']): Draft {
+  const sent = draft.lines.filter((line) => line.item);
+  const taken = new Set(draft.lines.map((line) => line.key));
+  let added = 0;
+  const newKey = () => {
+    do added += 1;
+    while (taken.has(`added-${added}`));
+    return `added-${added}`;
+  };
+  const lines = changed.map(({ line, item, quantity, unitPrice }): DraftLine => {
+    const before = line === null ? undefined : sent[line];
+    if (before) return { ...before, item, quantity, unitPrice };
+    return { key: newKey(), quote: '', item, candidates: [], sure: true, because: null, quantity, unitPrice, free: null };
+  });
+  // Lines without a product were not sent along; they stay.
+  return { ...draft, lines: [...lines, ...draft.lines.filter((line) => !line.item)] };
 }
 
 export interface Segment {

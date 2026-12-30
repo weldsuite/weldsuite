@@ -22,6 +22,7 @@ import { Link } from '@/lib/router';
 import { useStashFormat, type StashFormat } from '../assistant/format';
 import { StashGate } from '../assistant/gate';
 import { StashTabs } from '../components/section-tabs';
+import { quantityIn } from '../lib/numbers';
 import { StashListSkeleton } from '../skeletons';
 import { BuyingLines, SupplierCard, lineQuantity, linesTotal, runsOutText } from './buying-table';
 
@@ -186,12 +187,11 @@ function Buying({ data }: Readonly<{ data: StashBuying }>) {
     );
 
   const onSay = (text: string) => {
-    const number = /\d+/.exec(text);
-    if (!number || !current) {
+    const quantity = quantityIn(text);
+    if (quantity === null || !current) {
       setSaid(copy.sayNoNumber);
       return;
     }
-    const quantity = Math.max(1, Number(number[0]));
     setQuantity(current.planId, quantity);
     setSaid(`${current.item.name}. ${fill(copy.saySaid, { count: format.number(quantity) })}`);
   };

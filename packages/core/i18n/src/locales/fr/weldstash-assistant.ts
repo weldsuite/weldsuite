@@ -146,6 +146,7 @@ export const weldstashAssistant = {
     bin: 'Casier {code}',
     parcelTo: 'Colis pour {name}',
     parcelNoName: 'Un colis',
+    supplierNoName: 'Un fournisseur',
     order: 'Commande {number}',
     cols: {
       books: 'Enregistré',
@@ -174,7 +175,10 @@ export const weldstashAssistant = {
       say: 'Ou dites ce qui s’est passé, comme « ils ont été cassés lundi »',
     },
     expiry: {
-      title: '{count} {name} périment le {date}. Les prélever d’abord ?',
+      title: {
+        one: '{count} {name} périme le {date}. Le prélever d’abord ?',
+        other: '{count} {name} périment le {date}. Les prélever d’abord ?',
+      },
       detail: 'Les préparateurs vont en {other}, là où sont les plus récents. Je les enverrais en {oldest} jusqu’à épuisement des plus anciens.',
       detailNoBins: 'Le stock récent est prélevé pendant que l’ancien périme. Je prélèverais l’ancien d’abord.',
       yes: 'Oui, le plus ancien d’abord',
@@ -183,7 +187,14 @@ export const weldstashAssistant = {
       say: 'Ou dites ce que vous voulez',
     },
     parcel: {
-      title: 'Le colis pour {name} n’a pas bougé depuis {count} jours. Que faire ?',
+      title: {
+        one: 'Le colis pour {name} n’a pas bougé depuis {count} jour. Que faire ?',
+        other: 'Le colis pour {name} n’a pas bougé depuis {count} jours. Que faire ?',
+      },
+      titleNoName: {
+        one: 'Un colis n’a pas bougé depuis {count} jour. Que faire ?',
+        other: 'Un colis n’a pas bougé depuis {count} jours. Que faire ?',
+      },
       detail: 'Aucun scan depuis le {date}. {carrier} le transporte.',
       detailNoCarrier: 'Aucun scan depuis le {date}.',
       detailNever: 'Il n’a jamais été scanné.',
@@ -193,7 +204,10 @@ export const weldstashAssistant = {
       say: 'Ou dites ce que vous voulez',
     },
     late: {
-      title: '{name} a {count} jours de retard sur la commande {number}. Que faire ?',
+      title: {
+        one: '{name} a {count} jour de retard sur la commande {number}. Que faire ?',
+        other: '{name} a {count} jours de retard sur la commande {number}. Que faire ?',
+      },
       detail: 'Elle était attendue le {date}.',
       runsOut: 'En attendant, {products} s’épuise.',
       newDate: 'Enregistrer la nouvelle date',
@@ -470,6 +484,7 @@ export const weldstashAssistant = {
     file: 'Choisir un fichier',
     reading: 'Lecture du bon',
     readFailed: 'Je n’ai pas pu lire le bon. Comptez vous-même ci-dessous.',
+    readFailedNoOrder: 'Je n’ai pas pu lire le bon. Essayez une autre photo, ou ouvrez d’abord la commande.',
     tooBig: 'Le fichier est trop volumineux. 10 Mo au maximum.',
     chooseOrder: 'De quelle commande s’agit-il ?',
     noOrder: 'Je n’ai pas trouvé la commande de ce bon.',

@@ -143,7 +143,9 @@ export function useUpdateStashAssistantSettings() {
     mutationFn: async (patch: UpdateStashAssistantSettingsInput) => (await api.stashAssistant.updateSettings(patch)).data,
     onSuccess: (data) => {
       qc.setQueryData(stashAssistantKeys.settings(), data);
+      // Who a question is for may have changed.
       void qc.invalidateQueries({ queryKey: stashAssistantKeys.questions() });
+      void qc.invalidateQueries({ queryKey: stashAssistantKeys.today() });
     },
   });
 }

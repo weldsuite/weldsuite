@@ -98,6 +98,19 @@ function ChooseOrder({ candidates, onChoose }: Readonly<{ candidates: ReadSlip['
   );
 }
 
+function SlipStatus({ reading, tooBig, unread, canCount }: Readonly<{ reading: boolean; tooBig: boolean; unread: boolean; canCount: boolean }>) {
+  const copy = useI18n().t.weldstashAssistant.receive;
+  let problem = '';
+  if (tooBig) problem = copy.tooBig;
+  else if (unread) problem = canCount ? copy.readFailed : copy.readFailedNoOrder;
+  return (
+    <div role="status" className="text-sm">
+      {reading ? <span className="animate-pulse text-muted-foreground">{copy.reading}</span> : null}
+      {problem && !reading ? <span className="text-destructive">{problem}</span> : null}
+    </div>
+  );
+}
+
 function Receive() {
   const { t } = useI18n();
   const copy = t.weldstashAssistant.receive;
@@ -106,7 +119,7 @@ function Receive() {
   const read = useReadSlip();
   const [slip, setSlip] = useState<ReadSlip | null>(null);
   const [myself, setMyself] = useState(false);
-  const [tooBig, setTooBig] = useState(false);
+  const [badFile, setBadFile] = useState<'tooBig' | 'unreadable' | null>(null);
   const [last, setLast] = useState<ReadSlipInput | null>(null);
 
   const send = (input: ReadSlipInput) => {
@@ -121,13 +134,19 @@ function Receive() {
 
   const onFile = async (file: File) => {
     setSlip(null);
-    setTooBig(file.size > MAX_BYTES);
-    if (file.size > MAX_BYTES) return;
-    send({ mime: file.type, data: await fileToBase64(file), ...(orderId ? { purchaseOrderId: orderId } : {}) });
+    const tooBig = file.size > MAX_BYTES;
+    setBadFile(tooBig ? 'tooBig' : null);
+    if (tooBig) return;
+    try {
+      send({ mime: file.type, data: await fileToBase64(file), ...(orderId ? { purchaseOrderId: orderId } : {}) });
+    } catch {
+      setBadFile('unreadable');
+    }
   };
 
   const found = slip?.purchaseOrder ?? null;
-  const manual = orderId !== '' && !slip && !read.isPending && (myself || !ai || read.isError);
+  const unread = read.isError || badFile === 'unreadable';
+  const manual = orderId !== '' && !slip && !read.isPending && (myself || !ai || unread);
 
   return (
     <div className="space-y-4">
@@ -137,11 +156,7 @@ function Receive() {
       </header>
 
       {ai ? <SlipButtons onFile={(file) => void onFile(file)} again={slip !== null} busy={read.isPending} /> : null}
-      <div role="status" className="text-sm">
-        {read.isPending ? <span className="animate-pulse text-muted-foreground">{copy.reading}</span> : null}
-        {tooBig ? <span className="text-destructive">{copy.tooBig}</span> : null}
-        {read.isError ? <span className="text-destructive">{copy.readFailed}</span> : null}
-      </div>
+      <SlipStatus reading={read.isPending} tooBig={badFile === 'tooBig'} unread={unread} canCount={orderId !== ''} />
 
       {slip && found ? (
         <div className="space-y-3">

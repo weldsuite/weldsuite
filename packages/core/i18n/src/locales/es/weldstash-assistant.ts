@@ -146,6 +146,7 @@ export const weldstashAssistant = {
     bin: 'Hueco {code}',
     parcelTo: 'Paquete para {name}',
     parcelNoName: 'Un paquete',
+    supplierNoName: 'Un proveedor',
     order: 'Pedido {number}',
     cols: {
       books: 'Registrado',
@@ -174,7 +175,10 @@ export const weldstashAssistant = {
       say: 'O di lo que pasó, como "se rompieron el lunes"',
     },
     expiry: {
-      title: '{count} de {name} caducan el {date}. ¿Recoger esos primero?',
+      title: {
+        one: '{count} de {name} caduca el {date}. ¿Recogerlo primero?',
+        other: '{count} de {name} caducan el {date}. ¿Recoger esos primero?',
+      },
       detail: 'Ahora se recoge en {other}, donde están los nuevos. Yo enviaría a {oldest} hasta que se acaben los antiguos.',
       detailNoBins: 'Se recoge lo nuevo mientras lo antiguo caduca. Yo recogería primero lo antiguo.',
       yes: 'Sí, lo más antiguo primero',
@@ -183,7 +187,14 @@ export const weldstashAssistant = {
       say: 'O di lo que quieres',
     },
     parcel: {
-      title: 'El paquete para {name} no se mueve desde hace {count} días. ¿Qué hacemos?',
+      title: {
+        one: 'El paquete para {name} no se mueve desde hace {count} día. ¿Qué hacemos?',
+        other: 'El paquete para {name} no se mueve desde hace {count} días. ¿Qué hacemos?',
+      },
+      titleNoName: {
+        one: 'Un paquete no se mueve desde hace {count} día. ¿Qué hacemos?',
+        other: 'Un paquete no se mueve desde hace {count} días. ¿Qué hacemos?',
+      },
       detail: 'Sin escaneo desde el {date}. Lo lleva {carrier}.',
       detailNoCarrier: 'Sin escaneo desde el {date}.',
       detailNever: 'Nunca se ha escaneado.',
@@ -193,7 +204,10 @@ export const weldstashAssistant = {
       say: 'O di lo que quieres',
     },
     late: {
-      title: '{name} lleva {count} días de retraso con el pedido {number}. ¿Qué hacemos?',
+      title: {
+        one: '{name} lleva {count} día de retraso con el pedido {number}. ¿Qué hacemos?',
+        other: '{name} lleva {count} días de retraso con el pedido {number}. ¿Qué hacemos?',
+      },
       detail: 'Se esperaba el {date}.',
       runsOut: 'Mientras esperas, se agota {products}.',
       newDate: 'Guardar la nueva fecha',
@@ -470,6 +484,7 @@ export const weldstashAssistant = {
     file: 'Elegir un archivo',
     reading: 'Leyendo el albarán',
     readFailed: 'No he podido leer el albarán. Cuéntalo tú abajo.',
+    readFailedNoOrder: 'No he podido leer el albarán. Prueba con otra foto o abre antes el pedido.',
     tooBig: 'El archivo es demasiado grande. Usa como máximo 10 MB.',
     chooseOrder: '¿Qué pedido es?',
     noOrder: 'No he encontrado el pedido de este albarán.',

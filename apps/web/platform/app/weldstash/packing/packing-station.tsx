@@ -229,9 +229,9 @@ function Station({
         <header className="space-y-1">
           <h1 className="text-[29px] font-medium leading-tight tracking-tight">{data.customerName ?? data.orderNumber}</h1>
           <p className="text-sm text-muted-foreground">
-            {[data.orderNumber, where].filter(Boolean).join(', ')}
-            {'. '}
-            {after > 0 ? plural(after, copy.ordersAfter) : copy.lastOrder}
+            {[[data.orderNumber, where].filter(Boolean).join(', '), after > 0 ? plural(after, copy.ordersAfter) : copy.lastOrder]
+              .filter(Boolean)
+              .join('. ')}
           </p>
         </header>
         <Items items={items} counts={counts} />

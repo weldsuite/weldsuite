@@ -146,6 +146,7 @@ export const weldstashAssistant = {
     bin: 'Vak {code}',
     parcelTo: 'Pakket naar {name}',
     parcelNoName: 'Een pakket',
+    supplierNoName: 'Een leverancier',
     order: 'Bestelling {number}',
     cols: {
       books: 'Administratie',
@@ -174,7 +175,10 @@ export const weldstashAssistant = {
       say: 'Of zeg wat er gebeurde, zoals "ze zijn maandag gebroken"',
     },
     expiry: {
-      title: '{count} van {name} verlopen op {date}. Die eerst picken?',
+      title: {
+        one: '{count} van {name} verloopt op {date}. Die eerst picken?',
+        other: '{count} van {name} verlopen op {date}. Die eerst picken?',
+      },
       detail: 'Pickers gaan nu naar {other}, waar de nieuwere liggen. Ik zou ze naar {oldest} sturen tot de oudere op zijn.',
       detailNoBins: 'Nieuwere voorraad wordt gepickt terwijl oudere verloopt. Ik zou de oudere eerst picken.',
       yes: 'Ja, oudste eerst',
@@ -183,7 +187,14 @@ export const weldstashAssistant = {
       say: 'Of zeg wat je wilt',
     },
     parcel: {
-      title: 'Het pakket naar {name} beweegt al {count} dagen niet. Wat nu?',
+      title: {
+        one: 'Het pakket naar {name} beweegt al {count} dag niet. Wat nu?',
+        other: 'Het pakket naar {name} beweegt al {count} dagen niet. Wat nu?',
+      },
+      titleNoName: {
+        one: 'Een pakket beweegt al {count} dag niet. Wat nu?',
+        other: 'Een pakket beweegt al {count} dagen niet. Wat nu?',
+      },
       detail: 'Geen scan sinds {date}. {carrier} vervoert het.',
       detailNoCarrier: 'Geen scan sinds {date}.',
       detailNever: 'Het is nooit gescand.',
@@ -193,7 +204,10 @@ export const weldstashAssistant = {
       say: 'Of zeg wat je wilt',
     },
     late: {
-      title: '{name} is {count} dagen te laat met bestelling {number}. Wat nu?',
+      title: {
+        one: '{name} is {count} dag te laat met bestelling {number}. Wat nu?',
+        other: '{name} is {count} dagen te laat met bestelling {number}. Wat nu?',
+      },
       detail: 'Hij werd op {date} verwacht.',
       runsOut: 'Terwijl je wacht, raakt {products} op.',
       newDate: 'Nieuwe datum opslaan',
@@ -470,6 +484,7 @@ export const weldstashAssistant = {
     file: 'Bestand kiezen',
     reading: 'Ik lees de bon',
     readFailed: 'Ik kon de bon niet lezen. Tel hieronder zelf.',
+    readFailedNoOrder: 'Ik kon de pakbon niet lezen. Probeer een andere foto, of open eerst de bestelling.',
     tooBig: 'Het bestand is te groot. Gebruik maximaal 10 MB.',
     chooseOrder: 'Welke bestelling is dit?',
     noOrder: 'Ik kon de bestelling bij deze bon niet vinden.',

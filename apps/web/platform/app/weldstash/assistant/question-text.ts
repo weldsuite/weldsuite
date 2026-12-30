@@ -35,7 +35,7 @@ export function questionText(question: StashQuestion, copy: Copy, format: StashF
     case 'expires_first': {
       const c = copy.expiry;
       return {
-        title: fill(c.title, { count: format.number(question.expiring), name: question.item.name, date: day(question.expiresOn) }),
+        title: fill(format.plural(question.expiring, c.title), { count: format.number(question.expiring), name: question.item.name, date: day(question.expiresOn) }),
         detail:
           question.otherLocationCode && question.expiringLocationCode
             ? fill(c.detail, { other: question.otherLocationCode, oldest: question.expiringLocationCode })
@@ -50,7 +50,7 @@ export function questionText(question: StashQuestion, copy: Copy, format: StashF
         detail = fill(template, { date: day(question.lastScanAt), carrier: question.carrier ?? '' });
       }
       return {
-        title: fill(c.title, { name: question.customerName ?? copy.parcelNoName, count: question.daysStill }),
+        title: fill(format.plural(question.daysStill, question.customerName ? c.title : c.titleNoName), { name: question.customerName ?? '', count: question.daysStill }),
         detail,
       };
     }
@@ -59,7 +59,7 @@ export function questionText(question: StashQuestion, copy: Copy, format: StashF
       const parts = [fill(c.detail, { date: day(question.expectedDate) })];
       if (question.runsOut.length > 0) parts.push(fill(c.runsOut, { products: question.runsOut.map((item) => item.name).join(', ') }));
       return {
-        title: fill(c.title, { name: question.supplierName ?? '', count: question.daysLate, number: question.poNumber }),
+        title: fill(format.plural(question.daysLate, c.title), { name: question.supplierName ?? copy.supplierNoName, count: question.daysLate, number: question.poNumber }),
         detail: parts.join(' '),
       };
     }

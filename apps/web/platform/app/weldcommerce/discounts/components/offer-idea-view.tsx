@@ -25,6 +25,15 @@ export function ideaTitle(row: Pick<OfferIdea, 'reason' | 'units' | 'item'>, tit
   return fill(titles[row.reason], { units: number(row.units), name: row.item.name });
 }
 
+/** The whole percentage someone says, as "20% off"; `null` for one that is no offer here, like 12.5% or 120%. */
+function percentIn(text: string): number | null {
+  const sign = text.indexOf('%');
+  if (sign < 0) return null;
+  const said = text.slice(0, sign).trimEnd().split(/[^\d.,]+/).at(-1) ?? '';
+  const value = Number(said.replace(',', '.'));
+  return Number.isInteger(value) && value >= 1 && value <= 90 ? value : null;
+}
+
 /** The percentage proposed first: the best discount, else the first one. */
 export function firstPercent(options: readonly OfferOption[]): number {
   const discounts = options.filter((option) => option.code === 'discount');
@@ -161,9 +170,8 @@ export function OfferIdeaView({
           onSay={
             canStart
               ? (text) => {
-                  const found = /(\d{1,2})\s*%/.exec(text);
-                  const value = found ? Number(found[1]) : 0;
-                  if (value >= 1 && value <= 90) {
+                  const value = percentIn(text);
+                  if (value !== null) {
                     setPercent(value);
                     setSaid(null);
                   } else {
