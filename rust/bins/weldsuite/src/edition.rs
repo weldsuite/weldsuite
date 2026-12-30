@@ -1175,6 +1175,8 @@ mod tests {
             DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
             BOOKS_PUBLIC_LINK_FEATURE,
+            // No Peppol access point.
+            BOOKS_PEPPOL_FEATURE,
             // No Google OAuth client.
             GOOGLE_CALENDAR_SYNC_FEATURE,
         ]);

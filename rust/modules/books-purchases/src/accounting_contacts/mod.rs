@@ -1848,6 +1848,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[allow(clippy::unwrap_used, reason = "a test")]
     async fn a_peppol_id_is_checked_and_kept_in_one_form() {
         use crate::test_support::{World, answer_of};
         let Some(world) = World::new() else { return };
