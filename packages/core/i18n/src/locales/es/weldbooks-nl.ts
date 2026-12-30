@@ -125,7 +125,7 @@ export const weldbooksNl = {
     quarterName: 'Trimestre {quarter} de {year}',
     loadFailed: 'No se pudo cargar la declaración OSS',
     notRegisteredTitle: 'Sin registro OSS en este trimestre',
-    notRegistered: 'Cuando te hayas registrado en la Belastingdienst, añade el registro a la empresa con su fecha de inicio. Desde esa fecha, las facturas a consumidores de otros países de la UE pueden llevar el IVA de su país.',
+    notRegistered: 'Cuando te hayas registrado en tu administración fiscal, añade el registro a la empresa con su fecha de inicio. Desde esa fecha, las facturas a consumidores de otros países de la UE pueden llevar el IVA de su país.',
     due: 'Presenta y paga a más tardar el {date}, también si no hay nada que declarar.',
     filed: 'Has marcado esta declaración como presentada.',
     markFiled: 'Marcar como presentada',
@@ -156,7 +156,7 @@ export const weldbooksNl = {
     thresholdOf: '{turnover} de {limit}',
     thresholdHint: 'Facturas contabilizadas a clientes sin número de IVA en otros países de la UE, sin IVA. Aquí cuentan todas las líneas. La ley solo cuenta los bienes y los servicios digitales, así que puede ser más de lo que cuenta.',
     near: 'Estás cerca del umbral. Por encima, los bienes y servicios digitales a consumidores llevan el IVA de su país, así que regístrate en la OSS a tiempo.',
-    over: 'Has superado el umbral. Los bienes y servicios digitales a consumidores de otros países de la UE llevan ahora el IVA de su país. Regístrate en la OSS ante la Belastingdienst.',
+    over: 'Has superado el umbral. Los bienes y servicios digitales a consumidores de otros países de la UE llevan ahora el IVA de su país. Regístrate en la OSS ante tu administración fiscal.',
     overPrevious: 'Superaste el umbral el año pasado, así que también se aplica durante todo este año.',
     invoice: {
       applies: 'El cliente es un consumidor en {country}. Las líneas llevan el IVA de {country}, para tu declaración OSS. Para un servicio que no sea digital, elige tu propio tipo de IVA.',

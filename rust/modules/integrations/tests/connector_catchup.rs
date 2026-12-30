@@ -132,6 +132,7 @@ async fn the_catch_up_probes_what_is_due_and_says_when_next() {
         weldsuite_db::Keyring { v1: None, v2: None },
         Some(OutboundHttp(Arc::clone(&picqer) as Arc<dyn DynOutboundHttp>)),
         weldsuite_events::EntityEventPublisher::new(None, weldsuite_events::TaskTracker::new()),
+        None,
     );
     let connect = Connect::default();
     let mut counts = CatchupCounts::default();

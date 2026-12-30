@@ -10617,6 +10617,7 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-books",
  "weldsuite-books-domain",
+ "weldsuite-books-purchases",
  "weldsuite-books-sales",
  "weldsuite-catalogs",
  "weldsuite-db",

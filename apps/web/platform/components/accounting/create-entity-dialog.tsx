@@ -25,7 +25,9 @@ import { AddressFields } from '@/components/address/address-fields';
 import { cleanPostalAddress, type PostalAddress } from '@/components/address/postal-address';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { weldbooksApi } from '@/lib/api/weldbooks-client';
+import { BooksLanguageField } from '@/components/accounting/books-language-field';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
+import { booksLocale, defaultBooksLanguage, type BooksLanguage } from '@/lib/weldbooks/books-language';
 import { useDocumentTexts } from '@/lib/weldbooks/use-document-texts';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
@@ -41,6 +43,7 @@ interface Jurisdiction {
 /** Example tax IDs and time zones; locale and currency come from the jurisdiction list. */
 const JURISDICTION_HINTS: Record<string, { vatHint: string; timezone: string }> = {
   NL: { vatHint: 'NL123456789B01', timezone: 'Europe/Amsterdam' },
+  BE: { vatHint: 'BE0123456749', timezone: 'Europe/Brussels' },
   IN: { vatHint: '27AABCU9603R1ZN', timezone: 'Asia/Kolkata' },
   BR: { vatHint: '11.222.333/0001-81', timezone: 'America/Sao_Paulo' },
 };
@@ -56,7 +59,7 @@ function browserTimeZone(): string | undefined {
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'DKK', 'NOK', 'PLN', 'INR', 'BRL'];
 
 /** The country of the business address that goes with a jurisdiction. */
-const ADDRESS_COUNTRY: Record<string, string> = { NL: 'NL', IN: 'IN', BR: 'BR' };
+const ADDRESS_COUNTRY: Record<string, string> = { NL: 'NL', BE: 'BE', IN: 'IN', BR: 'BR' };
 
 /** A business address an invoice can print: street, city and country. */
 function isUsableAddress(address: PostalAddress): boolean {
@@ -65,6 +68,7 @@ function isUsableAddress(address: PostalAddress): boolean {
 
 const FALLBACK_JURISDICTIONS = [
   { code: 'NL', name: 'Netherlands' },
+  { code: 'BE', name: 'Belgium' },
   { code: 'IN', name: 'India' },
   { code: 'BR', name: 'Brazil' },
 ];
@@ -109,7 +113,7 @@ interface CreateEntityDialogProps {
 export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly<CreateEntityDialogProps>) {
   const t = useTranslations();
   const tus = useDocumentTexts().createEntity;
-  const { t: tr } = useI18n();
+  const { t: tr, language } = useI18n();
   const tin = tr.weldbooksIn.address;
   const tbr = tr.weldbooksBr.entity;
   const router = useRouter();
@@ -122,6 +126,7 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
   const [name, setName] = useState('');
   const [jurisdictionCode, setJurisdictionCode] = useState('NL');
   const [baseCurrency, setBaseCurrency] = useState('EUR');
+  const [booksLanguage, setBooksLanguage] = useState<BooksLanguage>(() => defaultBooksLanguage(language));
   const [vatNumber, setVatNumber] = useState('');
   const [address, setAddress] = useState<PostalAddress>({ country: ADDRESS_COUNTRY.NL });
 
@@ -153,7 +158,7 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
         jurisdictionCode,
         baseCurrency,
         // Omitted locale falls back to the adapter's default on the server.
-        locale: selectedJurisdiction?.defaultLocale,
+        locale: booksLocale(jurisdictionCode, booksLanguage) ?? selectedJurisdiction?.defaultLocale,
         timezone: JURISDICTION_HINTS[jurisdictionCode]?.timezone ?? browserTimeZone(),
         taxIdentifiers: vatNumber ? { vatNumber } : undefined,
         address: cleanPostalAddress(address),
@@ -192,6 +197,7 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
   const jurisdictionOptions = jurisdictions.length > 0 ? jurisdictions : FALLBACK_JURISDICTIONS;
   const jurisdictionLabel = (j: { code: string; name: string }): string => {
     if (j.code === 'NL') return t('sweep.weldbooks.createEntity.netherlandsOption');
+    if (j.code === 'BE') return t('sweep.weldbooks.createEntity.belgiumOption');
     if (j.code === 'IN') return t('sweep.weldbooks.createEntity.indiaOption');
     if (j.code === 'BR') return t('sweep.weldbooks.createEntity.brazilOption');
     return `${j.name} (${j.code})`;
@@ -267,6 +273,10 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
             </div>
             )}
           </div>
+          )}
+
+          {newMode && (
+            <BooksLanguageField jurisdictionCode={jurisdictionCode} value={booksLanguage} onChange={setBooksLanguage} />
           )}
 
           {isUs && (

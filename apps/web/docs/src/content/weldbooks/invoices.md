@@ -121,7 +121,7 @@ When you no longer expect a customer to pay:
 1. Open the invoice. In the **More actions** menu, click **Mark as uncollectible**.
 2. Read what will be booked, then click **Write off**.
 
-The open balance is booked as bad debt. For a Dutch entity, the VAT on the unpaid part is not expensed: it is deducted in the VAT return of the period you write it off in. If the customer pays after all, use **Record payment after write-off**; that VAT is then owed again.
+The open balance is booked as bad debt. For a Dutch or Belgian entity, the VAT on the unpaid part is not expensed: it is deducted in the VAT return of the period you write it off in. If the customer pays after all, use **Record payment after write-off**; that VAT is then owed again.
 
 ---
 

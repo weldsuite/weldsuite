@@ -212,6 +212,15 @@ fn ingest_checksum(provider: &str, record: &Value) -> String {
         );
         return record_checksum(&Value::Object(versioned));
     }
+    // An Exact Online document comes with its own time or that of its
+    // payment terms, whichever changed: neither is part of what it says.
+    if provider == crate::exact::PROVIDER
+        && let Some(object) = record.as_object()
+    {
+        let mut timeless = object.clone();
+        timeless.remove("updated_at");
+        return record_checksum(&Value::Object(timeless));
+    }
     record_checksum(record)
 }
 

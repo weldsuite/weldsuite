@@ -45,7 +45,7 @@ use weldsuite_books_domain::http::{
     BooksState, Caller, Refusal, Reply, created, no_content, now, ok, reply, validate,
 };
 use weldsuite_books_domain::js::locale_compare;
-use weldsuite_books_domain::jurisdictions::{self, TaxIdField, br, india, us};
+use weldsuite_books_domain::jurisdictions::{self, TaxIdField, TemplateKind, br, india, us};
 use weldsuite_books_domain::table::TxError;
 use weldsuite_books_domain::tables::{ACCOUNTS, ENTITIES, SETTINGS, TAX_RATES};
 use weldsuite_catalogs::entity_events::{
@@ -961,6 +961,7 @@ async fn create_entity(
             base_currency: &base_currency,
             padding: adapter.default_padding,
             kind: &kind,
+            locale: &locale,
             timezone: timezone.as_deref(),
             seed_chart: data.seed_defaults,
             at: &at,
@@ -1034,6 +1035,7 @@ struct SeedDefaults<'a> {
     /// `adapter.getInvoiceRequirements(locale).defaultPadding`.
     padding: i64,
     kind: &'a EntityKind,
+    locale: &'a str,
     timezone: Option<&'a str>,
     seed_chart: bool,
     at: &'a str,
@@ -1107,6 +1109,7 @@ async fn seed_defaults(
             jurisdiction: args.code,
             base_currency: args.base_currency,
             kind: args.kind,
+            locale: Some(args.locale),
             tax_year: tax_year_of(args.timezone),
             now: args.at,
         })
@@ -1116,8 +1119,11 @@ async fn seed_defaults(
     } else {
         jurisdictions::tax_categories(
             args.code,
-            args.kind.entity_type.as_deref(),
-            args.kind.tax_classification.as_deref(),
+            TemplateKind {
+                entity_type: args.kind.entity_type.as_deref(),
+                classification: args.kind.tax_classification.as_deref(),
+                locale: Some(args.locale),
+            },
         )
     };
     let entity_id = args.entity_id;

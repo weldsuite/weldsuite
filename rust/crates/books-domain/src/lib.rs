@@ -113,5 +113,6 @@ pub mod tax;
 pub mod tax_calendar;
 pub mod time_billing;
 pub mod unapplied_credit;
+pub mod vat_deadline;
 pub mod vendor_tax;
 pub mod vies;

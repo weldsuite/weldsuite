@@ -76,6 +76,7 @@ impl Test {
             http: Some(fake.http()),
             events: EntityEventPublisher::new(None, TaskTracker::new()),
             due: None,
+            exact: None,
         };
         Some(Self {
             ean: ean(&tag),

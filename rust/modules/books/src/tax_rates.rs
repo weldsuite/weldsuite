@@ -24,7 +24,7 @@ use weldsuite_books_domain::guards::{AuditInput, change, write_accounting_audit}
 use weldsuite_books_domain::http::{
     BooksState, Caller, Query, Refusal, Reply, created, no_content, now, ok, reply, validate,
 };
-use weldsuite_books_domain::jurisdictions::{self, nl};
+use weldsuite_books_domain::jurisdictions::{self, TemplateKind, nl};
 use weldsuite_books_domain::tables::TAX_RATES as T;
 use weldsuite_catalogs::entity_events::{TAX_RATE_CREATED, TAX_RATE_DELETED, TAX_RATE_UPDATED};
 use weldsuite_db::orm;
@@ -327,7 +327,7 @@ pub(crate) async fn ensure_standard_tax_rates(db: &PgPool, entity_id: &str) -> R
     if !rates
         .iter()
         .any(|r| r["taxCategoryCode"].as_str() == Some("eu_b2b_goods"))
-        && let Some(template) = jurisdictions::tax_categories("NL", None, None)
+        && let Some(template) = jurisdictions::tax_categories("NL", TemplateKind::default())
             .iter()
             .find(|t| t["name"].as_str() == Some(nl::icl_goods_rate_name()))
     {

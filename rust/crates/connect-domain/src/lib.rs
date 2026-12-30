@@ -25,7 +25,8 @@
 //!   reads, behind one [`provider::ProviderClient`];
 //! - [`sync`], [`ingest`], [`mappers`], [`tables`]: the sync engine
 //!   (`connectors/sync.ts`, `ingest.ts`, the mappers);
-//! - [`auth`]: WooCommerce's app authorisation and the Moneybird OAuth flow;
+//! - [`auth`]: WooCommerce's app authorisation and the Moneybird and Exact Online OAuth
+//!   flow;
 //! - [`webhooks`]: provider webhook registration and ingest;
 //! - [`moneybird_push`]: the WeldBooks to Moneybird push;
 //! - [`catchup`]: the connector catch-up's due times and probe;
@@ -33,6 +34,8 @@
 //!   replenishment, on this backend only;
 //! - [`bol`]: the bol marketplace connector: orders in, offers, stock and
 //!   shipments out;
+//! - [`exact`]: the Exact Online connector: contacts, sales and purchase
+//!   invoices in (ADR INT-017);
 //! - [`feeds`]: reading RSS and Atom feeds, for WeldConnect's feed trigger;
 //! - [`square`]: the Square connector, which syncs nothing and holds the
 //!   token the apps' `/v1/square` calls use (ADR INT-015).
@@ -58,6 +61,7 @@ pub mod catchup;
 pub mod clients;
 pub mod connections;
 pub mod crypto;
+pub mod exact;
 pub mod feeds;
 pub mod github_app;
 pub mod github_connections;

@@ -171,6 +171,55 @@
     },
     {
       "auth": {
+        "fields": [],
+        "kind": "oauth2"
+      },
+      "category": "accounting",
+      "delivery": "poll",
+      "description": "Sync contacts, sales invoices, and purchase invoices from Exact Online into WeldBooks, with what has been paid of them.",
+      "icon": "book-open",
+      "label": "Exact Online",
+      "provider": "exact",
+      "syncs": [
+        {
+          "externalEntityType": "exact_contact",
+          "internalEntity": "party",
+          "model": "ExactContact",
+          "settingKey": "contacts",
+          "syncName": "exact-contacts"
+        },
+        {
+          "externalEntityType": "exact_sales_invoice",
+          "internalEntity": "invoice",
+          "model": "ExactReceivable",
+          "settingKey": "invoices",
+          "syncName": "exact-receivables"
+        },
+        {
+          "externalEntityType": "exact_sales_invoice",
+          "internalEntity": "invoice",
+          "model": "ExactSalesInvoice",
+          "settingKey": "invoices",
+          "syncName": "exact-sales-invoices"
+        },
+        {
+          "externalEntityType": "exact_purchase_invoice",
+          "internalEntity": "bill",
+          "model": "ExactPayment",
+          "settingKey": "bills",
+          "syncName": "exact-payments"
+        },
+        {
+          "externalEntityType": "exact_purchase_invoice",
+          "internalEntity": "bill",
+          "model": "ExactPurchaseInvoice",
+          "settingKey": "bills",
+          "syncName": "exact-purchase-invoices"
+        }
+      ]
+    },
+    {
+      "auth": {
         "fields": [
           {
             "key": "subdomain",

@@ -63,8 +63,12 @@ pub struct Totals {
 
 /// `SELF_ASSESSED_PURCHASE_CATEGORIES`: EU acquisitions and services,
 /// imports and domestic reverse charge; the supplier charges no tax.
-const SELF_ASSESSED_PURCHASE_CATEGORIES: [&str; 3] =
-    ["eu_b2b_service", "import_goods", "reverse_charge"];
+const SELF_ASSESSED_PURCHASE_CATEGORIES: [&str; 4] = [
+    "eu_b2b_goods",
+    "eu_b2b_service",
+    "import_goods",
+    "reverse_charge",
+];
 
 /// `parseQuantity(raw)`: 1 when it does not parse.
 fn parse_quantity(raw: &str) -> f64 {

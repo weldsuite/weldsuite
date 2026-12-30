@@ -22,6 +22,7 @@ vi.mock('@/lib/api/weldbooks-client', () => ({
     get: async () => ({
       data: [
         { code: 'NL', name: 'Netherlands', defaultLocale: 'nl-NL', defaultCurrency: 'EUR' },
+        { code: 'BE', name: 'Belgium', defaultLocale: 'nl-BE', defaultCurrency: 'EUR' },
         { code: 'IN', name: 'India', defaultLocale: 'en-IN', defaultCurrency: 'INR' },
         { code: 'US', name: 'United States', defaultLocale: 'en-US', defaultCurrency: 'USD' },
       ],
@@ -84,6 +85,28 @@ describe('CreateEntityDialog', { timeout: 30_000 }, () => {
       jurisdictionCode: 'NL',
       baseCurrency: 'EUR',
       address: { line1: 'Damrak 1', postalCode: '1012 LG', city: 'Amsterdam', country: 'NL' },
+    });
+  });
+
+  it('creates a Belgian entity with its books in the chosen language', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CreateEntityDialog open onOpenChange={vi.fn()} />);
+
+    expect(screen.queryByRole('combobox', { name: 'Language of your books' })).not.toBeInTheDocument();
+    await chooseJurisdiction(user, /Belgium/);
+    await user.click(await screen.findByRole('combobox', { name: 'Language of your books' }));
+    await user.click(await screen.findByRole('option', { name: 'French' }));
+    await user.type(screen.getByLabelText(/Name/), 'WeldCorp SRL');
+    await user.type(screen.getByLabelText('Address line 1'), 'Rue Neuve 1');
+    await user.type(screen.getByLabelText('City'), 'Bruxelles');
+    await user.click(screen.getByRole('button', { name: /^Create/ }));
+
+    await waitFor(() => expect(env.post).toHaveBeenCalledTimes(1));
+    expect(env.post.mock.calls[0][1]).toMatchObject({
+      jurisdictionCode: 'BE',
+      locale: 'fr-BE',
+      timezone: 'Europe/Brussels',
+      address: { country: 'BE' },
     });
   });
 

@@ -46,6 +46,12 @@ export const vatRubriekenSchema = z
   })
   .passthrough();
 
+/** The boxes of a return copied by hand (Belgium), under the keys of that country's form, with the shared totals. */
+export const vatReportBoxesSchema = z
+  .object({ r5a: z.number(), r5b: z.number(), r5g: z.number() })
+  .catchall(z.number())
+  .refine((boxes) => !('r1a' in boxes), 'A Dutch return has all its boxes');
+
 /** A `vat_returns` row, its rubrieken in the current layout. */
 export const vatReturnSchema = z
   .object({
@@ -56,7 +62,7 @@ export const vatReturnSchema = z
     periodEnd: z.string(),
     periodLabel: nullableString,
     status: z.string(),
-    rubrieken: vatRubriekenSchema.nullable(),
+    rubrieken: z.union([vatRubriekenSchema, vatReportBoxesSchema]).nullable(),
     filingReference: nullableString,
     filedAt: nullableString,
     correctionOfId: nullableString,
@@ -69,7 +75,7 @@ export const vatReturnSchema = z
 /** `POST /api/vat-returns/calculate`. */
 export const vatReturnCalculatedSchema = z.object({
   id: z.string(),
-  rubrieken: vatRubriekenSchema,
+  rubrieken: z.union([vatRubriekenSchema, vatReportBoxesSchema]),
   recalculated: z.boolean(),
 });
 
@@ -96,7 +102,7 @@ export const vatSuppletieSchema = z
     message: z.string(),
     foldIntoNextReturn: z.boolean().optional(),
     id: z.string().optional(),
-    recalculated: vatRubriekenSchema.optional(),
+    recalculated: z.union([vatRubriekenSchema, vatReportBoxesSchema]).optional(),
     suppletieDeadline: z.string().optional(),
   })
   .strict();

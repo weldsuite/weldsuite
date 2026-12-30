@@ -3435,6 +3435,7 @@ async fn connectors(config: Config, job: &str) -> Result<(), Box<dyn std::error:
             config.keyring.clone(),
             crate::routes::connect_http(),
             infra.events.clone(),
+            weldsuite_integrations::connectors::ExactApp::from_process(),
         );
         let (result, counts) = weldsuite_integrations::connectors::run_connector_catchup_sweep(
             &master,

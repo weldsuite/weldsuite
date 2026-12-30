@@ -11,6 +11,7 @@ use http::HeaderMap;
 use serde_json::{Value, json};
 use weldsuite_catalogs::entity_events::CONNECTOR_CONNECTION_SYNC_STARTED;
 use weldsuite_connect_domain::connections::get_connection;
+use weldsuite_connect_domain::exact::ExactApp;
 use weldsuite_connect_domain::moneybird_push::{push_to_moneybird, schedule_backlog, two_way};
 use weldsuite_connect_domain::sync::{SyncArgs, SyncEnv, Trigger, sync_connection};
 use weldsuite_db::PgPool;
@@ -39,6 +40,10 @@ pub(crate) fn sync_env(overrides: &Overrides, state: &IntegrationsState) -> Sync
                 master,
                 workspace_id: String::new(),
             }),
+        exact: ExactApp::new(
+            overrides.env(state, "EXACT_ONLINE_CLIENT_ID"),
+            overrides.env(state, "EXACT_ONLINE_CLIENT_SECRET"),
+        ),
     }
 }
 

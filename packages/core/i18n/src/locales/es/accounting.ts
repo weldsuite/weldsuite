@@ -2844,12 +2844,14 @@ export const accounting = {
     legalNamePlaceholder2: 'WeldCorp Sociedad Limitada',
     displayNamePlaceholders: {
       NL: 'WeldCorp BV',
+      BE: 'WeldCorp BV',
       IN: 'WeldCorp Pvt Ltd',
       US: 'WeldCorp Inc.',
       BR: 'WeldCorp Ltda',
     },
     legalNamePlaceholders: {
       NL: 'WeldCorp Besloten Vennootschap',
+      BE: 'WeldCorp BV',
       IN: 'WeldCorp Private Limited',
       US: 'WeldCorp, Inc.',
       BR: 'WeldCorp Tecnologia Ltda',
@@ -3226,6 +3228,8 @@ export const accounting = {
     bv: 'BV (sociedad de responsabilidad limitada)',
     nv: 'NV (sociedad anónima)',
     vof: 'VOF (sociedad colectiva)',
+    cv: 'CV (sociedad cooperativa)',
+    commv: 'CommV (sociedad comanditaria)',
     sole: 'Empresario individual',
     pvt_ltd: 'Sociedad de responsabilidad limitada (Pvt Ltd)',
     llp: 'Sociedad de responsabilidad limitada de profesionales (LLP)',
