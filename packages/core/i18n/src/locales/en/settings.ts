@@ -629,6 +629,8 @@ export const settings = {
         panel_report: 'Report',
         payment_connection: 'Payment connection',
         payment_run: 'Payment run',
+        peppol_message: 'Peppol e-invoice',
+        peppol_registration: 'Peppol registration',
         photo: 'Photo',
         photo_album: 'Photo album',
         picklist: 'Pick list',
