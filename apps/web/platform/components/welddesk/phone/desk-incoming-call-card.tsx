@@ -204,6 +204,7 @@ function Card({ incomingCall, accept, decline, acceptLiveKit, declineLiveKit }: 
   const handleAccept = async () => {
     if (busy) return;
     setBusy(true);
+    if (liveKit) setEvent({ ...liveKit, answering: true });
     try {
       const callDetails = details
         ? {
@@ -223,6 +224,7 @@ function Card({ incomingCall, accept, decline, acceptLiveKit, declineLiveKit }: 
         toast.error(acceptErrorMessage(result.error, t));
         // The call is gone for this member: the card goes too.
         if (liveKit && (result.error === 'answered_elsewhere' || result.error === 'not_ringing')) setEvent(null);
+        else if (liveKit) setEvent((prev) => (prev?.callId === liveKit.callId ? { ...prev, answering: false } : prev));
       }
     } finally {
       setBusy(false);
