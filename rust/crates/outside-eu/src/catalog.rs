@@ -152,10 +152,11 @@ pub const SERVICES: &[Service] = &[
         name: "Microsoft",
         company: "Microsoft Corporation",
         country: "US",
-        data: "Managed devices, repositories and pull requests, Teams messages, and calendar events",
+        data: "Managed devices, repositories and pull requests, Teams messages, calendar events, and the mail of connected mailboxes",
         account: Account::Workspace,
         uses: &[
             used("calendar", "calendar-outlook", "Outlook Calendar sync"),
+            used("mail", "mail-outlook", "WeldMail mailboxes at Outlook"),
             used(
                 "core",
                 "assets-intune",

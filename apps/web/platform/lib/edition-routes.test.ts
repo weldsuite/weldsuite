@@ -246,6 +246,17 @@ describe('route availability', () => {
     setRuntimeConfig(null);
   });
 
+  it('offers the return page of an Outlook mailbox with outlook-mail and WeldMail', () => {
+    const callback = '/settings/integrations/outlook-mail/callback';
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'mail'], unavailableFeatures: ['integration-sync'] });
+    expect(isRouteOffered(callback)).toBe(true);
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'mail'], unavailableFeatures: ['outlook-mail'] });
+    expect(isRouteOffered(callback)).toBe(false);
+    setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: [] });
+    expect(isRouteOffered(callback)).toBe(false);
+    setRuntimeConfig(null);
+  });
+
   it('offers the connectors and workflow providers without integration-sync, and only those', () => {
     const core = [
       '/settings/integrations/callback',

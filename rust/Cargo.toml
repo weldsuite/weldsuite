@@ -122,6 +122,7 @@ weldsuite-payroll-domain = { path = "crates/payroll-domain" }
 weldsuite-migrations = { path = "crates/migrations" }
 weldsuite-mollie = { path = "crates/mollie" }
 weldsuite-msgraph = { path = "crates/msgraph" }
+weldsuite-mail-outlook = { path = "crates/mail-outlook" }
 weldsuite-outside-eu = { path = "crates/outside-eu" }
 weldsuite-square = { path = "crates/square" }
 weldsuite-sign = { path = "modules/sign" }

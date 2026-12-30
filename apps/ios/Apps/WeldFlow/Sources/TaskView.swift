@@ -346,42 +346,21 @@ private struct TaskTimeCard: View {
                     .padding(.top, 6)
                     .accessibilityIdentifier("timer-elsewhere")
             }
-            HStack(spacing: Tokens.Spacing.s) {
-                if runningHere {
-                    Button {
-                        model.stop(onStopped: stopped) { failure in toaster.show(failure.text(fallback: FlowStrings.timeStopFailed)) }
-                    } label: {
-                        Label(FlowStrings.timeStop, systemImage: "stop.fill").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(model.busy)
-                    .accessibilityIdentifier("timer-stop")
-                    Button { confirmDiscard = true } label: {
-                        Label(FlowStrings.timeDiscard, systemImage: "trash")
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(Tokens.Status.danger)
-                    .disabled(model.busy)
-                    .accessibilityIdentifier("timer-discard")
-                } else {
-                    Button {
-                        if runningElsewhere {
-                            confirmSwitch = true
-                        } else {
-                            model.start { failure in toaster.show(failure.text(fallback: FlowStrings.timeStartFailed)) }
-                        }
-                    } label: {
-                        Label(FlowStrings.timeStart, systemImage: "play.fill").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(model.busy || store.timer == .unknown)
-                    .accessibilityIdentifier("timer-start")
+            // Side by side while every label fits on one line; otherwise the
+            // main button gets a row of its own.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Tokens.Spacing.s) {
+                    mainButton(runningHere: runningHere, runningElsewhere: runningElsewhere)
+                    if runningHere { discardButton(fill: false) }
+                    logButton(fill: false)
                 }
-                Button { logging = true } label: {
-                    Label(FlowStrings.timeLogTime, systemImage: "plus")
+                VStack(spacing: Tokens.Spacing.s) {
+                    mainButton(runningHere: runningHere, runningElsewhere: runningElsewhere)
+                    HStack(spacing: Tokens.Spacing.s) {
+                        if runningHere { discardButton(fill: true) }
+                        logButton(fill: true)
+                    }
                 }
-                .buttonStyle(.soft)
-                .accessibilityIdentifier("log-time")
             }
             .font(.inter(.subheadline, weight: .medium))
             .padding(.top, 14)
@@ -410,6 +389,52 @@ private struct TaskTimeCard: View {
         .sheet(isPresented: $logging) {
             LogTimeSheet(model: model)
         }
+    }
+
+    /// Stops the timer when it runs here, starts it otherwise.
+    @ViewBuilder
+    private func mainButton(runningHere: Bool, runningElsewhere: Bool) -> some View {
+        if runningHere {
+            Button {
+                model.stop(onStopped: stopped) { failure in toaster.show(failure.text(fallback: FlowStrings.timeStopFailed)) }
+            } label: {
+                Label(FlowStrings.timeStop, systemImage: "stop.fill").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.prominent)
+            .disabled(model.busy)
+            .accessibilityIdentifier("timer-stop")
+        } else {
+            Button {
+                if runningElsewhere {
+                    confirmSwitch = true
+                } else {
+                    model.start { failure in toaster.show(failure.text(fallback: FlowStrings.timeStartFailed)) }
+                }
+            } label: {
+                Label(FlowStrings.timeStart, systemImage: "play.fill").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.prominent)
+            .disabled(model.busy || store.timer == .unknown)
+            .accessibilityIdentifier("timer-start")
+        }
+    }
+
+    private func discardButton(fill: Bool) -> some View {
+        Button { confirmDiscard = true } label: {
+            Label(FlowStrings.timeDiscard, systemImage: "trash").frame(maxWidth: fill ? .infinity : nil)
+        }
+        .buttonStyle(.bordered)
+        .tint(Tokens.Status.danger)
+        .disabled(model.busy)
+        .accessibilityIdentifier("timer-discard")
+    }
+
+    private func logButton(fill: Bool) -> some View {
+        Button { logging = true } label: {
+            Label(FlowStrings.timeLogTime, systemImage: "plus").frame(maxWidth: fill ? .infinity : nil)
+        }
+        .buttonStyle(.soft)
+        .accessibilityIdentifier("log-time")
     }
 
     private func stopped(_ minutes: Double) {

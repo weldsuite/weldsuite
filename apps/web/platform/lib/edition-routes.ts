@@ -90,6 +90,8 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   ['/settings/integrations/google-calendar/callback', { feature: 'google-calendar-sync' }],
   // Outlook has only its calendar sync, which needs the install's Microsoft app.
   ['/settings/integrations/outlook-calendar', { feature: 'microsoft-calendar-sync' }],
+  // An Outlook mailbox is WeldMail's; only the sign-in returns under the integrations.
+  ['/settings/integrations/outlook-mail', { modules: ['mail'], feature: 'outlook-mail' }],
   // Integrations are core platform (ADR INT-014), served on both backends
   // whatever the workspace has installed: the OAuth return page, the store,
   // accounting and ERP connectors (`/api/connectors`), and the providers
