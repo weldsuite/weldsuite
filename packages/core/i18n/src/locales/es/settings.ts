@@ -607,6 +607,8 @@ export const settings = {
       panel_report: 'Informe',
       payment_connection: 'Conexión de pago',
       payment_run: 'Remesa de pagos',
+      peppol_message: 'Factura electrónica Peppol',
+      peppol_registration: 'Registro en Peppol',
       photo: 'Foto',
       photo_album: 'Álbum de fotos',
       picklist: 'Lista de picking',

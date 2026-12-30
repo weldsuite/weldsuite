@@ -414,6 +414,13 @@ export const EDITION_FEATURES = [
    */
   'books-online-payments',
   /**
+   * WeldBooks e-invoices over Peppol (`/api/peppol`, `/api/invoices/:id/peppol`):
+   * a company registers on the network, sends invoices and credit notes as
+   * e-invoices and receives its suppliers' as draft bills. Unavailable while the
+   * install has no account at an access point (`PEPPOL_*`).
+   */
+  'books-peppol',
+  /**
    * WeldBooks contact page: one page per customer or supplier with a timeline
    * of everything about them, a summary (to receive, to pay, overdue, credit,
    * quotes, unbilled hours), a statement of open items as PDF, stored defaults

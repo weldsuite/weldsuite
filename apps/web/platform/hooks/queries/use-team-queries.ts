@@ -5,7 +5,7 @@
  * `teamMembers` domain client (useAppApi).
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
 import type { ListMembersQuery, Member } from '@weldsuite/core-api-client/schemas/members';
 import type {
@@ -27,6 +27,18 @@ export const teamKeys = {
   activity: (userId: string, params?: ListMemberActivityQuery) =>
     [...teamKeys.all, 'activity', userId, params ?? {}] as const,
 };
+
+/**
+ * Refetch the member lists after someone is invited, removed or changed: the
+ * team lists, and the directory every avatar and picker reads
+ * (`useWorkspaceMemberDirectory`), which is a cache of its own.
+ */
+export function invalidateMemberDirectories(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['settings', 'members'] }),
+    queryClient.invalidateQueries({ queryKey: teamKeys.all }),
+  ]);
+}
 
 export function useTeamMembers(params?: ListMembersQuery | undefined) {
   const { teamMembers: team } = useAppApi();
@@ -183,7 +195,7 @@ export function useRemoveMember() {
   return useMutation({
     mutationFn: (id: string) => team.removeMember(id),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: teamKeys.all });
+      void invalidateMemberDirectories(qc);
     },
   });
 }

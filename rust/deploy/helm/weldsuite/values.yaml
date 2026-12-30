@@ -870,6 +870,12 @@ config:
 #                                WeldBooks' entities connect the same way with this app: register
 #                                https://app.<domain>/public/weldbooks/mollie/callback as well
 #                                (both redirect URIs on the Connect app)
+#   PEPPOL_PROVIDER              WeldBooks' e-invoices over Peppol (feature books-peppol): the
+#   PEPPOL_API_KEY               access point (e-invoice.be) and the key of the install's reseller
+#                                account there (both or neither; optional). PEPPOL_ENV=production
+#                                sends real e-invoices; anything else is the sandbox, where
+#                                nothing reaches the network. The access point calls
+#                                https://app.<domain>/public/peppol-webhooks/<token>
 #   SOCIAL_META_APP_ID           WeldSocial's app at Meta (Facebook Pages and Instagram; ADR
 #   SOCIAL_META_APP_SECRET       SOC-009), both or neither. Its redirect URI is
 #                                https://app.<domain>/api/social-accounts/callback/meta
@@ -2623,6 +2629,13 @@ cron:
       enabled: true
       schedule: "45 3 * * *"
       activeDeadlineSeconds: 900
+    # WeldBooks' e-invoices over Peppol to send again, ask after or fetch
+    # (the master workspace_due_index, kind books-peppol). Nothing without
+    # PEPPOL_PROVIDER and PEPPOL_API_KEY.
+    books-peppol:
+      enabled: true
+      schedule: "*/5 * * * *"
+      activeDeadlineSeconds: 280
     # WeldBooks' bank feeds whose next sync is due (the master
     # bank_feed_connection_index): the polled providers' syncs and the daily
     # safety net for the ones with webhooks (integration-sync-worker's cron).

@@ -185,6 +185,8 @@
   "payroll_connection",
   "fiscal_document",
   "received_fiscal_document",
+  "peppol_registration",
+  "peppol_message",
   "inventory",
   "picker",
   "picklist",

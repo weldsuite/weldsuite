@@ -8,7 +8,7 @@ import {
   usePendingMembers,
   useRemoveMember,
   useResendInvite,
-  teamKeys,
+  invalidateMemberDirectories,
 } from '@/hooks/queries/use-team-queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from '@/lib/router';
@@ -97,7 +97,7 @@ export default function TeamSettingsPage() {
   const selectedMember = selectedMemberId ? allMembers.find((u) => u.id === selectedMemberId) ?? null : null;
 
   const refreshMembers = () => {
-    queryClient.invalidateQueries({ queryKey: teamKeys.all });
+    void invalidateMemberDirectories(queryClient);
   };
 
   const handleViewMember = (memberId: string) => {

@@ -18,6 +18,7 @@ mod document_booking;
 mod ocr;
 mod ocr_arrival;
 mod payment_runs;
+mod peppol;
 mod public_w9;
 mod rows;
 #[cfg(test)]
@@ -32,6 +33,10 @@ use weldsuite_legal_entities::{LegalEntityApp, LegalEntityContextOptions, legal_
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
 pub use ocr_arrival::{BOOKS_OCR_TOPICS, OcrOnArrivalSubscriber};
+pub use peppol::{
+    Swept as PeppolSwept, public_router as peppol_public_router,
+    release_deleted as release_deleted_peppol, sweep_workspace as sweep_peppol,
+};
 pub use public_w9::public_router;
 
 /// The routers, by `/api` prefix (`app.route(prefix, routes)` in
@@ -69,6 +74,8 @@ where
             "/payment-batches",
             payment_runs::batches_router(state.clone(), gate),
         ),
+        // Rust only (edition feature `books-peppol`).
+        ("/peppol", peppol::router(state.clone(), gate)),
         ("/w9-requests", w9_requests::router(state.clone(), gate)),
     ]
     .into_iter()

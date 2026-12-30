@@ -282,6 +282,7 @@
       "/api/invoice-templates",
       "/api/journal-entries",
       "/api/payments",
+      "/api/peppol",
       "/api/reconciliation-rules",
       "/api/recurring-invoices",
       "/api/tax-rates",
@@ -313,7 +314,8 @@
       "/api/br-tax",
       "/api/fiscal-documents",
       "/api/received-fiscal-documents",
-      "/public/fiscal-webhooks"
+      "/public/fiscal-webhooks",
+      "/public/peppol-webhooks"
     ],
     "rust": true,
     "rustOnly": false,

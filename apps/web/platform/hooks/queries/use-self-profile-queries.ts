@@ -13,7 +13,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useUser } from '@/lib/auth';
-import { teamKeys } from '@/hooks/queries/use-team-queries';
+import { invalidateMemberDirectories } from '@/hooks/queries/use-team-queries';
 
 /** Shape returned by GET|PUT /api/settings/profile. */
 export interface SelfProfile {
@@ -106,11 +106,4 @@ export function useUploadSelfAvatar() {
       void user?.reload().catch(() => {});
     },
   });
-}
-
-function invalidateMemberDirectories(queryClient: ReturnType<typeof useQueryClient>) {
-  return Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['settings', 'members'] }),
-    queryClient.invalidateQueries({ queryKey: teamKeys.all }),
-  ]);
 }

@@ -63,6 +63,7 @@ pub mod partner_territories;
 pub mod partner_workspace_requests;
 pub mod partners;
 pub mod payroll_usage_events;
+pub mod peppol_participant_index;
 pub mod personal_accounts;
 pub mod personal_addresses;
 pub mod phone_number_registry;
@@ -172,6 +173,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<partner_members::Entity>(&partner_members::DDL),
         crate::snapshot::table::<partner_statement_lines::Entity>(&partner_statement_lines::DDL),
         crate::snapshot::table::<partner_statements::Entity>(&partner_statements::DDL),
+        crate::snapshot::table::<peppol_participant_index::Entity>(&peppol_participant_index::DDL),
         crate::snapshot::table::<partner_territories::Entity>(&partner_territories::DDL),
         crate::snapshot::table::<partner_workspace_requests::Entity>(
             &partner_workspace_requests::DDL,
@@ -368,6 +370,9 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(partner_statement_lines::Entity::find().all(db)).await?)
         }
         "partner_statements" => json(Box::pin(partner_statements::Entity::find().all(db)).await?),
+        "peppol_participant_index" => {
+            json(Box::pin(peppol_participant_index::Entity::find().all(db)).await?)
+        }
         "partner_territories" => json(Box::pin(partner_territories::Entity::find().all(db)).await?),
         "partner_workspace_requests" => {
             json(Box::pin(partner_workspace_requests::Entity::find().all(db)).await?)

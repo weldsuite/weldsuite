@@ -31,6 +31,41 @@ export const serverStrings = {
       body: "{amount} à {supplier} peut maintenant partir à la banque."
     }
   },
+  /** E-invoices over Peppol: a delivery that failed, and the page made of one that came without a PDF. */
+  peppol: {
+    failed: {
+      title: "La facture électronique {number} n’est pas arrivée",
+      body: "La facture {number} n’a pas pu être remise via Peppol. {reason}"
+    },
+    /** Why it was not delivered, when WeldSuite knows; otherwise the access point's own text. */
+    reason: {
+      unconfirmed: "Le point d’accès n’a pas confirmé la remise.",
+      refused: "Le fournisseur du client ne l’a pas acceptée.",
+      left: "Votre entreprise a quitté Peppol avant l’envoi.",
+      unregistered: "Votre entreprise n’est pas inscrite sur Peppol.",
+      invalid: "L’expéditeur ou le destinataire n’a pas d’identifiant Peppol valide.",
+      file_missing: "La facture électronique enregistrée n’existe plus."
+    },
+    notFetched: "Une facture électronique est arrivée par Peppol, mais elle n’a pas pu être récupérée. Demandez à l’expéditeur de la renvoyer ou de l’envoyer par e-mail. Référence : {reference}",
+    otherTotal: "Le total de la facture électronique est de {sent}, mais ces lignes font {bill}. Vérifiez la TVA avant de l’approuver.",
+    page: {
+      invoice: "Facture",
+      creditNote: "Avoir",
+      date: "Date",
+      due: "Échéance",
+      description: "Description",
+      quantity: "Quantité",
+      unitPrice: "Prix",
+      tax: "TVA",
+      amount: "Montant",
+      subtotal: "Sous-total",
+      total: "Total",
+      notes: "Remarques",
+      payment: "Paiement",
+      from: "De",
+      to: "À"
+    }
+  },
   installments: {
     ready: {
       title: "Brouillon de facture prêt : {name}",

@@ -8,7 +8,7 @@ use weldsuite_books_domain::vendor_tax::{DEFAULT_BOX_MESSAGE, VendorTaxInput, re
 use weldsuite_kit::validation::{Field, Format, Invalid, Issues, Number, Presence, Text};
 
 /// Fields a blank string clears on update (sent as null).
-const CLEARABLE_FIELDS: [&str; 16] = [
+const CLEARABLE_FIELDS: [&str; 17] = [
     "email",
     "phone",
     "vatNumber",
@@ -17,6 +17,7 @@ const CLEARABLE_FIELDS: [&str; 16] = [
     "kvkNumber",
     "iban",
     "bic",
+    "peppolId",
     "notes",
     "defaultRevenueAccountId",
     "defaultExpenseAccountId",
@@ -125,6 +126,8 @@ pub(crate) struct ContactPayload {
     pub registration_number: Field<String>,
     pub iban: Field<String>,
     pub bic: Field<String>,
+    /// Where the contact's e-invoices go (`scheme:value`).
+    pub peppol_id: Field<String>,
     pub billing_address: Field<Value>,
     pub shipping_address: Field<Value>,
     pub payment_terms_days: Field<i64>,
@@ -178,6 +181,7 @@ impl ContactPayload {
             "registrationNumber" => defined(&self.registration_number),
             "iban" => defined(&self.iban),
             "bic" => defined(&self.bic),
+            "peppolId" => defined(&self.peppol_id),
             "billingAddress" => defined(&self.billing_address),
             "shippingAddress" => defined(&self.shipping_address),
             "paymentTermsDays" => defined(&self.payment_terms_days),
@@ -215,7 +219,7 @@ impl ContactPayload {
 }
 
 /// The schema's keys, in its order (`Object.keys(data)` keeps it).
-pub(crate) const PAYLOAD_KEYS: [&str; 43] = [
+pub(crate) const PAYLOAD_KEYS: [&str; 44] = [
     "role",
     "kind",
     "companyId",
@@ -231,6 +235,7 @@ pub(crate) const PAYLOAD_KEYS: [&str; 43] = [
     "registrationNumber",
     "iban",
     "bic",
+    "peppolId",
     "billingAddress",
     "shippingAddress",
     "paymentTermsDays",
@@ -484,6 +489,7 @@ pub(crate) fn read_payload(
         registration_number: issues.text(body, "registrationNumber", nullish, None, Some(100)),
         iban: issues.text(body, "iban", nullish, None, Some(34)),
         bic: issues.text(body, "bic", nullish, None, Some(11)),
+        peppol_id: issues.text(body, "peppolId", nullish, None, Some(80)),
         ..ContactPayload::default()
     };
     data.billing_address = read_address(issues, body, "billingAddress");
