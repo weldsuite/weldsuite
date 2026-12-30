@@ -21,7 +21,9 @@ use weldsuite_ai::{Ai, AiConfig, FakeProvider, ProviderId};
 
 use crate::agent_loop::STOPPED_EARLY;
 use crate::agents::{CreateAgent, POLICY_DEFAULT_MODEL, create_agent};
-use crate::approvals::{decide_approval, execute_decided_approval, list_approvals};
+use crate::approvals::{
+    create_approval, decide_approval, execute_decided_approval, list_approvals,
+};
 use crate::assistant::{AgentChat, chat_once, chat_stream};
 use crate::conversations::get_or_create_main;
 use crate::run::{GO_ON, RunEnv, TurnParams, agent_turn, continue_turn, tool_context};
@@ -523,4 +525,34 @@ async fn an_approved_change_can_be_undone_and_the_agent_goes_on() {
     assert_eq!(said[4]["content"], "The total is in E3.");
     let asked = fake.calls()[3].body["messages"].to_string();
     assert!(asked.contains("Go on with what they asked"), "{asked}");
+
+    // Two approved before either has run: the agent goes on once, not twice.
+    let mut together = Vec::new();
+    for value in [3, 4] {
+        let waiting = create_approval(
+            &db,
+            &agent_id,
+            Some(&chat_id),
+            "write_spreadsheet_range",
+            &write(value),
+            Some(&user),
+        )
+        .await
+        .expect("approval");
+        together.push(waiting["id"].as_str().unwrap().to_owned());
+    }
+    let mut decided = Vec::new();
+    for id in &together {
+        decided.push(
+            decide_approval(&db, id, "approved", &user, None)
+                .await
+                .expect("decide")
+                .expect("pending"),
+        );
+    }
+    let mut went_on = Vec::new();
+    for approval in &decided {
+        went_on.push(execute_decided_approval(&ctx, approval).await.continues);
+    }
+    assert_eq!(went_on, [false, true]);
 }

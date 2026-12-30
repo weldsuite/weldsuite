@@ -67,6 +67,7 @@ Use the arrow keys to move through the list and **Enter** to open the selected i
 Click the WeldSuite logo at the top of the app rail to go home. Your home page has:
 
 - A greeting and a box where you can ask WeldAgent something. Suggestions above the box help you get started.
+- **Ready for you**, when there is something in it: what your agents made for you, emails with a draft answer and actions that wait for your approval. See [See what an agent made](/weldagent/see-what-an-agent-made#ready-for-you-on-home).
 - Two **widgets** of your choice, for example **My tasks**, **Open tickets**, **WeldMail inbox**, **Upcoming meetings** or **Important dates** (invoices due, VAT and OSS returns and signature requests about to expire in the next 30 days).
 
 To choose the widgets, click **Customize widgets** (or **Set up home widgets** when your home is still empty). This opens **Settings** → **Apps** → **WeldSuite**, where you pick a widget for **Widget 1** and **Widget 2**, adjust its settings and select **Save**. Your widgets are personal; your teammates choose their own.

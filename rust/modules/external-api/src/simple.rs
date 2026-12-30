@@ -216,10 +216,18 @@ async fn list(
         if let Some(hidden) = &hidden {
             hidden.hide(&mut row);
         }
-        row
+        named(spec, row)
     };
     let page = list_query(&q);
     Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?)
+}
+
+/// The row as `/v1` documents it, where its names differ from the columns'.
+fn named(spec: &Simple, mut row: Value) -> Value {
+    if spec.scope == "project_messages" {
+        crate::flow::message_names(&mut row);
+    }
+    row
 }
 
 async fn detail(
@@ -241,7 +249,7 @@ async fn detail(
     if let Some(hidden) = HiddenRates::of(&caller, spec.scope).await? {
         hidden.hide(&mut row);
     }
-    let mut rows = crate::flow::decorate(&caller.db, spec.stats, vec![row]).await?;
+    let mut rows = crate::flow::decorate(&caller.db, spec.stats, vec![named(spec, row)]).await?;
     ok(rows.pop().unwrap_or(Value::Null))
 }
 
@@ -334,7 +342,7 @@ async fn create(
     if spec.scope == "projects" {
         crate::flow::add_creator(&state, &caller, &id).await;
     }
-    created(row)
+    created(named(spec, row))
 }
 
 async fn update(
@@ -401,7 +409,7 @@ async fn update(
     if let Some(stamps) = stamps {
         crate::flow::publish_sprint_stamps(&state, &caller, &id, &row, stamps);
     }
-    ok(row)
+    ok(named(spec, row))
 }
 
 async fn remove(

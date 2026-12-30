@@ -13,7 +13,7 @@ WeldFlow is where your team plans and runs its work: your own tasks, shared proj
 
 - **My Tasks**: every task assigned to you, across all projects, as a list or a board.
 - **Projects**: shared spaces with members, tasks and subtasks, a board, a Gantt chart, documents and files.
-- **Agile delivery**: a backlog, sprints with reports and retrospectives, epics and WIP limits, for Scrum, Kanban and hybrid projects.
+- **Agile delivery**: a backlog, sprints with reports and retrospectives, epics, releases and WIP limits, for Scrum, Kanban and hybrid projects.
 - **Scheduling**: task dependencies, the critical path, phases with stage gates and a signed-off baseline.
 - **Project control**: a RAID log, status reports, decisions, change requests, stakeholders, scope, deliverables and business value.
 - **Time and money**: timesheets with a timer, project costs, a forecast and earned value, and unbilled hours you can invoice in WeldBooks.
@@ -66,7 +66,7 @@ Open a project to see its tabs. Each tab is one way to look at or manage the pro
 | [Tasks and subtasks](/weldflow/tasks) | The task list, the task panel, subtasks, dependencies, labels and import |
 | [Pipeline and workload](/weldflow/pipeline-and-workload) | The board view and the team's workload |
 | [Gantt, dependencies and phases](/weldflow/gantt) | Timeline, milestones, baseline, critical path and stage gates |
-| [Sprints, backlog and epics](/weldflow/agile) | Scrum, Kanban and hybrid projects |
+| [Sprints, backlog and epics](/weldflow/agile) | Scrum, Kanban and hybrid projects, and releases with release notes |
 | [Documents and files](/weldflow/documents-and-files) | Documents, files, sheets and whiteboards |
 | [Goals, scope and business value](/weldflow/scope-and-goals) | Goals, the scope statement, deliverables and benefits |
 | [RAID log](/weldflow/raid-log) | Risks, assumptions, issues and dependencies |

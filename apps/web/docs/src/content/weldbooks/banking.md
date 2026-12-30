@@ -32,7 +32,7 @@ There are two ways, and you can use both side by side.
 4. Check the preview: the date range, the opening and closing balance, how many lines are new and how many were already imported.
 5. Click **Import**.
 
-Lines you imported before are skipped, so importing an overlapping statement is safe. If WeldBooks thinks the file belongs to another account, it asks before it imports.
+Lines you imported before are skipped, so importing an overlapping statement is safe. If WeldBooks thinks the file belongs to another account, it asks before it imports. From a file with statements of several accounts, only those of the account you chose are imported. When none of them is for that account, nothing is imported.
 
 For a CSV file, WeldBooks recognises the columns of most banks. If it can't, or the dates are ambiguous, click **Review CSV layout** and tell it which column holds the date, the amount and the description. The layout is saved for the bank account, so the next file imports without asking.
 
