@@ -16,6 +16,8 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: en, language: 'en' }) };
 });
 
+vi.mock('@/lib/router', async () => ({ Link: (await import('../test/setup')).LinkStub }));
+
 import Page from './figures-page';
 
 afterEach(cleanup);

@@ -4,6 +4,7 @@ import PageComponent from '@/app/weldstash/purchase-orders/page';
 import { StashPurchaseOrdersSkeleton } from '@/app/weldstash/skeletons';
 
 export const Route = createFileRoute('/weldstash/purchase-orders/')({
+  staticData: { breadcrumb: { labelKey: 'stashPurchaseOrders' } },
   component: inStashSection(PageComponent, 'buying', 'onItsWay'),
   pendingComponent: StashPurchaseOrdersSkeleton,
 });

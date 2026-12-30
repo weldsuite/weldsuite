@@ -3,17 +3,41 @@ title: Orders and payments
 description: Create and follow orders, give discount codes, take payments through Mollie, refund them, and approve the orders of business customers.
 ---
 
-Every order lands in **Orders**: from your online store, from a connected Shopify or WooCommerce shop, or created by hand. From an order you take the payment, follow its status and see its fulfilment in WeldStash. {% .lead %}
+Every order lands in **Orders**: from your online store, from a connected Shopify or WooCommerce shop, from an email you paste, or created by hand. From an order you take the payment, follow its status and see its fulfilment in WeldStash. {% .lead %}
+
+---
+
+## See what happens with each order
+
+Open **WeldCommerce** and go to **Orders**. The tabs show the orders that are **Open**, the ones that wait for you, the ones that are **Done**, and **Everything**. The column **What happens now** says where each order is, such as **In picking round 12** or **Waits for the payment**.
+
+The orders that are stuck come with a question at the bottom of the page. See [Today and questions](/weldcommerce/today#answer-the-questions-about-orders).
 
 ---
 
 ## Find an order
 
-Open **WeldCommerce** and go to **Orders**. Search by order number, customer or reference, and narrow the list with the filters for **Status**, **Payment**, **Fulfilment**, **Approval**, **Source**, **Channel** and a date range. **Clear filters** shows everything again.
+Click **All columns and filters** on the **Orders** page. Search by order number, customer or reference, and narrow the list with the filters for **Status**, **Payment**, **Fulfilment**, **Approval**, **Source**, **Channel** and a date range. **Clear filters** shows everything again.
 
 Click an order to open its panel. It shows the status, the payment and fulfilment, the items, the totals and VAT, the addresses and the notes. The **Payments** section lists every online payment attempt and refund.
 
 The **Source** tells you where an order came from: **Manual**, **Storefront**, **Shopify**, **WooCommerce** or **Picqer**. Orders from Shopify and WooCommerce arrive once the shop is connected under **Settings** → **Integrations**, see [Integrations](/settings/integrations).
+
+---
+
+## Make an order from an email
+
+A customer sent their order by email, as a PDF or as a photo? You don't have to type it over.
+
+1. Go to **Orders** and click **Paste an order or email**.
+2. Paste the text, or drop a PDF or photo of at most 10 MB, and click **Read it**.
+3. WeldCommerce fills in the customer, the products, the numbers and the prices next to what they sent. It asks when it is not sure which customer or product is meant.
+4. Change what is wrong, or say it, such as "10% off the bowls".
+5. Click **Place the order**. It becomes a confirmed order, and VAT and delivery are worked out.
+
+{% figure src="/images/help/weldcommerce-order-from-email.png" alt="An order read from an email: what the customer wrote on one side, and the customer, products, numbers and prices on the other" caption="The email on one side, the order it becomes on the other." /%}
+
+Nothing is saved until you place the order. This needs AI in your workspace.
 
 ---
 
@@ -47,7 +71,7 @@ WeldCommerce calculates the VAT from the country of the shipping address, or els
 | **Completed** | Done |
 | **Cancelled** | Cancelled; it cannot be reopened |
 
-Move an order on with the button in its panel: **Confirm order**, **Start processing** and **Mark as completed**. The payment status (**Unpaid**, **Paid**, **On invoice**, **Partially refunded**, **Refunded**, **Failed**) and the fulfilment status (**Unfulfilled**, **Partially fulfilled**, **Fulfilled**) are kept apart. Fulfilment is recorded in [WeldStash](/weldstash) when the order is picked and shipped. With WeldStash installed, **Create pick list** in the order panel starts that: see [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping).
+Move an order on with the button in its panel: **Confirm order**, **Start processing** and **Mark as completed**. The payment status (**Unpaid**, **Paid**, **On invoice**, **Partially refunded**, **Refunded**, **Failed**) and the fulfilment status (**Unfulfilled**, **Partially fulfilled**, **Fulfilled**) are kept apart. Fulfilment is recorded in [WeldStash](/weldstash) when the order is picked and shipped. With WeldStash installed, **Create pick list** in the order panel starts that: see [Picking, packing and shipping](/weldstash/pick-lists-and-shipping).
 
 ### Change or cancel an order
 
@@ -57,9 +81,23 @@ Move an order on with the button in its panel: **Confirm order**, **Start proces
 
 ---
 
+## Offers
+
+**Offers** suggests what to do with stock that will expire, stands still, or is more than you sell.
+
+{% figure src="/images/help/weldcommerce-offers.png" alt="An idea for an offer: what happens without one, and with 10, 15 or 25 percent off, with what each earns" caption="Each choice shows how many pieces you would sell and what you would earn." /%}
+
+1. Open **Offers** and choose an idea on the tab **Ideas**.
+2. Compare the choices: doing nothing, or one of the percentages. For each you see how many you would sell, how many are left and what it earns. The best one is marked.
+3. Click **Start the offer**, choose **Another percentage**, or **Not now**.
+
+The expected numbers come from how the product sells now and, where there was one, from an earlier offer. They are an estimate. An offer is a discount code that customers enter at checkout, and it stops by itself on the date shown. **Running** and **Past** show how your offers do.
+
+---
+
 ## Discount codes
 
-1. Go to **Discounts** and click **New discount**.
+1. Go to **Offers** → **Codes** and click **New offer**.
 2. Enter a **Name** and the **Code** customers type. Codes have no spaces, and capital letters don't matter.
 3. Choose the **Type**: **Percentage**, **Fixed amount** or **Free shipping**. For an amount, set the **Currency**. **Maximum discount** caps what the code takes off one order.
 4. Under **Conditions**, choose what it **Applies to**: **Everything on the order**, **Specific products** or **Specific categories**, and set a **Minimum order amount** or **Minimum quantity** if you want one.

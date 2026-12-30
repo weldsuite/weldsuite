@@ -60,6 +60,26 @@ If free addresses or custom domains are not set up on your installation yet, the
 
 ---
 
+## Change the store by saying it
+
+Open **Online store** and type what you want to change under **Say what you want to change**, such as "a warmer welcome on the home page, and put the bowls first". WeldCommerce makes numbered changes and shows them in the preview.
+
+- **Keep** or **Take out** each change.
+- The changes are in your draft. Customers see them once you click **Put it live**.
+- **Edit by hand** opens the editor described below.
+
+This needs AI in your workspace, and a store with an address for the preview.
+
+---
+
+## The shop assistant
+
+Shoppers can ask your store a question, such as "which mug keeps coffee warm?". The assistant answers from your own products and shows the ones that fit. It never makes up a price, and it does not know delivery times or your policies.
+
+Turn it on under **Settings** → **Apps** → **WeldCommerce** → **What I may do** → **Let the shop assistant answer shoppers**. The store then shows a link to it in the header. Answers use your workspace's AI credits.
+
+---
+
 ## Edit the store
 
 Click **Edit** on the store's card to open the editor. It saves your changes by itself; the top bar shows **All changes saved**.

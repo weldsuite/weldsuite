@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
+import { Button } from '@weldsuite/ui/components/button';
 import { CircleX, Package, PackageOpen, Receipt, ShoppingCart, Undo2, Wallet } from 'lucide-react';
 import { AnalyticsOverviewPage } from '@/components/analytics/analytics-overview-page';
 import { useKeyedBreakdown } from '@/components/analytics/use-keyed-breakdown';
 import { countryOptions } from '@/components/address/countries';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 
 /** The icon of each KPI tile, by metric id. */
 const ICONS = {
@@ -34,14 +36,23 @@ export default function CommerceFiguresPage() {
   );
   const renderBreakdown = useKeyedBreakdown(rowLabels);
   return (
-    <AnalyticsOverviewPage
-      app="weldcommerce"
-      apiPrefix="/api/commerce-analytics"
-      icons={ICONS}
-      kpiHints={{
-        'commerce.awaiting_fulfilment': ta.nowHint,
-      }}
-      renderBreakdown={renderBreakdown}
-    />
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 justify-end border-b px-4 py-2">
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/weldcommerce/analytics">{t.weldcommerceAssistant.analytics.backToQuestions}</Link>
+        </Button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <AnalyticsOverviewPage
+          app="weldcommerce"
+          apiPrefix="/api/commerce-analytics"
+          icons={ICONS}
+          kpiHints={{
+            'commerce.awaiting_fulfilment': ta.nowHint,
+          }}
+          renderBreakdown={renderBreakdown}
+        />
+      </div>
+    </div>
   );
 }

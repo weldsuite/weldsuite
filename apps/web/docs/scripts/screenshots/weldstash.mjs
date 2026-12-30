@@ -115,8 +115,8 @@ export default [
       await page.getByText('Ceramic bowl set (4)').waitFor()
     },
   }),
-  moduleShot('weldstash-products.png', '/weldstash/products', 'text=Picks yesterday', { mockRoutes }),
-  moduleShot('weldstash-new-product.png', '/weldstash/products', 'text=Picks yesterday', {
+  moduleShot('weldstash-products.png', '/weldstash/products', 'text=Stoneware mug, sand', { mockRoutes }),
+  moduleShot('weldstash-new-product.png', '/weldstash/products', 'text=Stoneware mug, sand', {
     mockRoutes,
     steps: async (page) => {
       await page.getByRole('button', { name: 'New product' }).first().click()

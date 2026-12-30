@@ -192,13 +192,14 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => {
       const copy = t.navigation.moduleSidebar.weldcommerce;
       const menu = t.weldcommerceAssistant.menu;
-      const path = window.location.pathname;
+      // The help screenshots mount the app under `/preview`.
+      const path = window.location.pathname.replace(/^\/preview(?=\/)/, '');
       const under = (...prefixes: string[]) => prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
       return [
         {
           group: t.navigation.moduleSidebar.groups.general,
           items: [
-            { title: menu.today, href: '/weldcommerce', icon: LayoutDashboard },
+            { title: menu.today, href: '/weldcommerce', icon: LayoutDashboard, isActive: path === '/weldcommerce' || path === '/weldcommerce/' },
             { title: copy.orders, href: '/weldcommerce/orders', icon: ClipboardList, permission: 'orders:read' },
             {
               title: copy.products,

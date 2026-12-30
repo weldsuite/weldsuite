@@ -6204,6 +6204,86 @@ Dit bericht is verstuurd namens Acme Wholesale.
 Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'commerce.payment-link' / 'default' / 'en' > matches the text snapshot 1`] = `
+"Your payment for order ORD-10043
+
+Acme Wholesale
+
+Payment not completed
+
+Order ORD-10043
+
+The payment for your order ORD-10043 at Acme Wholesale did not go through. You can pay EUR 1250.00 with this new link.
+
+Pay now https://shop.acme.example/pay/ORD-10043
+
+Or open this link: https://shop.acme.example/pay/ORD-10043
+
+This message was sent on behalf of Acme Wholesale.
+
+Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.payment-link' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tu pago del pedido ORD-10043
+
+Acme Wholesale
+
+Pago no completado
+
+Pedido ORD-10043
+
+El pago de tu pedido ORD-10043 en Acme Wholesale no se ha completado. Puedes pagar EUR 1250.00 con este nuevo enlace.
+
+Pagar ahora https://shop.acme.example/pay/ORD-10043
+
+O abre este enlace: https://shop.acme.example/pay/ORD-10043
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.payment-link' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Votre paiement pour la commande ORD-10043
+
+Acme Wholesale
+
+Paiement non abouti
+
+Commande ORD-10043
+
+Le paiement de votre commande ORD-10043 sur Acme Wholesale n’a pas abouti. Vous pouvez payer EUR 1250.00 avec ce nouveau lien.
+
+Payer maintenant https://shop.acme.example/pay/ORD-10043
+
+Ou ouvrez ce lien : https://shop.acme.example/pay/ORD-10043
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.payment-link' / 'default' / 'nl' > matches the text snapshot 1`] = `
+"Je betaling voor bestelling ORD-10043
+
+Acme Wholesale
+
+Betaling niet gelukt
+
+Bestelling ORD-10043
+
+De betaling voor je bestelling ORD-10043 bij Acme Wholesale is niet gelukt. Met deze nieuwe link kun je EUR 1250.00 betalen.
+
+Nu betalen https://shop.acme.example/pay/ORD-10043
+
+Of open deze link: https://shop.acme.example/pay/ORD-10043
+
+Dit bericht is verstuurd namens Acme Wholesale.
+
+Verzonden via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'desk.report' / 'overview' / 'en' > matches the text snapshot 1`] = `
 "WeldDesk report: Overview (Mar 9 to Mar 15, 2026)
 

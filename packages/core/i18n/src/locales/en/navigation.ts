@@ -51,6 +51,14 @@ export const navigation = {
     logout: 'Logout',
     /** Static route breadcrumb labels (route `staticData.breadcrumb.labelKey`). */
     breadcrumbs: {
+      shopCategories: 'Categories',
+      stashProducts: 'Products',
+      stashSuppliers: 'Suppliers',
+      stashWarehouses: 'Warehouses',
+      stashPickLists: 'Pick lists',
+      stashPurchaseOrders: 'Purchase orders',
+      stashReplenishment: 'Replenishment',
+      stashShipments: 'Shipments',
       stashPicking: 'Picking',
       stashPacking: 'Packing',
       stashReceive: 'Receive a delivery',

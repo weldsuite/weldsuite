@@ -4140,17 +4140,22 @@
       "sections": [
         {
           "id": null,
-          "text": "**Analytics** in the WeldCommerce sidebar shows how your sales are doing, on one page: what you sold and for how much, which products and channels bring it in, and what was refunded or cancelled.",
+          "text": "**Analytics** in the WeldCommerce sidebar answers questions about your shop. **All figures** shows how your sales are doing on one page: what you sold and for how much, which products and channels bring it in, and what was refunded or cancelled.",
           "title": null
         },
         {
-          "id": "open-analytics",
-          "text": "Click **Analytics** in the WeldCommerce sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
-          "title": "Open Analytics"
+          "id": "ask-a-question",
+          "text": "Open **Analytics** and choose a question, or type your own when AI is available in your workspace. The answer starts with one sentence, followed by the numbers behind it.\n\nYou can ask how last week was, what you earn per channel, who bought three times or more, what sells together and what you keep on each product. Every number is calculated from your own orders; AI only adds the explanation beside it.",
+          "title": "Ask a question"
+        },
+        {
+          "id": "open-the-figures",
+          "text": "Click **All figures** on the **Analytics** page. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open the figures"
         },
         {
           "id": "what-the-numbers-mean",
-          "text": "| Number | What it counts |\n| --- | --- |\n| **Revenue** | What the orders placed in the range come to, VAT and shipping included. Refunds are not taken off. Amounts in different currencies are shown apart and never added up. |\n| **Orders** | How many orders were placed in the range, from every channel. |\n| **Average order value** | What one of those orders comes to on average, per currency. |\n| **Units sold** | How many units those orders hold. |\n| **Refunds** | What was paid back to customers in the range through WeldCommerce's payments, on the day of the refund, whenever the order was placed. Refunds you make in Shopify or WooCommerce itself are not in it. |\n| **Cancellation rate** | The share of the orders placed in the range that has been cancelled since. Lower is better. |\n| **Awaiting fulfilment** | How many orders still have something to pick, pack or ship: the same number as on the WeldCommerce overview. It shows the state right now and doesn't change with the range. |\n\nCancelled orders, and orders whose payment failed, count as no sale: they are in none of the first four numbers.\n\nBelow the numbers, charts show the revenue, orders and refunds over time. Bars show your best products by revenue and by units, and the revenue per sales channel, per source (such as **Storefront**, **Manual** or **Shopify**) and per country the orders go to. Product revenue is what the order lines come to, without shipping.",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Revenue** | What the orders placed in the range come to, VAT and shipping included. Refunds are not taken off. Amounts in different currencies are shown apart and never added up. |\n| **Orders** | How many orders were placed in the range, from every channel. |\n| **Average order value** | What one of those orders comes to on average, per currency. |\n| **Units sold** | How many units those orders hold. |\n| **Refunds** | What was paid back to customers in the range through WeldCommerce's payments, on the day of the refund, whenever the order was placed. Refunds you make in Shopify or WooCommerce itself are not in it. |\n| **Cancellation rate** | The share of the orders placed in the range that has been cancelled since. Lower is better. |\n| **Awaiting fulfilment** | How many orders still have something to pick, pack or ship. It shows the state right now and doesn't change with the range. |\n\nCancelled orders, and orders whose payment failed, count as no sale: they are in none of the first four numbers.\n\nBelow the numbers, charts show the revenue, orders and refunds over time. Bars show your best products by revenue and by units, and the revenue per sales channel, per source (such as **Storefront**, **Manual** or **Shopify**) and per country the orders go to. Product revenue is what the order lines come to, without shipping.",
           "title": "What the numbers mean"
         },
         {
@@ -4178,7 +4183,7 @@
         },
         {
           "id": "what-you-can-do",
-          "text": "- **Sell your catalogue**: products with variants, prices per currency and a VAT category, grouped in categories you fill by hand or by rules.\n- **Take orders** from your online store, from Shopify and WooCommerce, or create one by hand for a customer.\n- **Give discounts** with codes that take a percentage or an amount off an order, or make shipping free.\n- **Get paid** online through your own Mollie account: payment links, payments in your online store and refunds. A paid order gets its invoice in WeldBooks.\n- **Build an online store** with a theme, sections, pages and menus, and publish it on a free address or your own domain. Or let your developer upload a shop they built. Published stores aren't served to shoppers on weldsuite.eu yet: see [Online store](/weldcommerce/online-store).\n- **Sell to businesses**: B2B channels with buyers per company, spend limits and orders that wait for approval.\n\nWeldCommerce is new and grows with each update. Shipping happens in [WeldStash](/weldstash): an order is picked, packed and shipped there.",
+          "text": "- **See what needs you** on [Today](/weldcommerce/today), and answer questions about orders one at a time.\n- **Sell your catalogue**: products with variants, prices per currency and a VAT category, grouped in categories you fill by hand or by rules.\n- **Take orders** from your online store, from Shopify and WooCommerce, from a pasted email, or create one by hand for a customer.\n- **Start offers** for stock that stands still, and **give discounts** with codes that take a percentage or an amount off an order, or make shipping free.\n- **Get paid** online through your own Mollie account: payment links, payments in your online store and refunds. A paid order gets its invoice in WeldBooks.\n- **Build an online store** with a theme, sections, pages and menus, and publish it on a free address or your own domain. Or let your developer upload a shop they built. Published stores aren't served to shoppers on weldsuite.eu yet: see [Online store](/weldcommerce/online-store).\n- **Sell to businesses**: B2B channels with buyers per company, spend limits and orders that wait for approval.\n\nWeldCommerce is new and grows with each update. Shipping happens in [WeldStash](/weldstash): an order is picked, packed and shipped there.",
           "title": "What you can do"
         },
         {
@@ -4188,7 +4193,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What you find there |\n| --- | --- |\n| **Overview** | Products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days per currency, and the most recent orders |\n| **Orders** | Every order, with filters, and **New order** |\n| **Products** | Your catalogue, the same products WeldStash keeps stock of |\n| **Categories** | Groups of products, by hand or by rules |\n| **Discounts** | Discount codes and how often they were used |\n| **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |\n| **Analytics** | What you sold, what sells best and what was refunded, see [Analytics](/weldcommerce/analytics) |\n\nYou only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).",
+          "text": "| Sidebar item | What you find there |\n| --- | --- |\n| **Today** | What needs you now, and what was done for you, see [Today and questions](/weldcommerce/today) |\n| **Orders** | Every order and what happens with it now, **Paste an order or email** and **New order** |\n| **Products** | Your catalogue and what would help each product sell; also drafts and categories |\n| **Offers** | Ideas for offers, running offers and discount codes |\n| **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |\n| **Analytics** | Answers to questions about your shop, and all figures, see [Analytics](/weldcommerce/analytics) |\n| **Done for you** | What was done without asking |\n\nYou only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).",
           "title": "Where things are"
         },
         {
@@ -4198,17 +4203,17 @@
         },
         {
           "id": "settings",
-          "text": "WeldCommerce's settings are in **Settings** → **Apps** → **WeldCommerce**, in four tabs:\n\n| Tab | What it holds |\n| --- | --- |\n| **General** | The order number prefix (such as `WC-`), the next order number, and the default currency for new orders and discount codes |\n| **Channels** | Your sales channels, each with its audience, currency, selling countries, payment methods, storefront keys and shipping rates |\n| **Payments** | The Mollie connection, test mode and, if your plan has one, the transaction fee on online store sales |\n| **Online store** | The language, addresses, custom domains, visibility and deployments of each online store |\n\n### Sales channels\n\nA channel is a place where you sell. Create one with **New channel** on the **Channels** tab:\n\n| Field | What it does |\n| --- | --- |\n| **Type** | **Storefront** for your online store or your own shop code, **Manual** for orders you book by hand. Channels of a connected Shopify or WooCommerce shop are created for you. |\n| **Audience** | **Consumers (B2C)** or **Businesses (B2B)** |\n| **Currency** | The currency of the channel's prices, orders and shipping rates. It cannot change once the channel has orders. |\n| **Prices include VAT** | On for consumer channels, off for business channels |\n| **Selling countries** | The countries the channel sells to. EU member states only for now. |\n| **Guest checkout** | Lets shoppers order without an account |\n| **Payment methods** | **Online payment (Mollie)**, and for business channels **Pay on invoice** |\n\nOpen a storefront channel to add **Shipping rates** per zone, with a price and an optional amount above which shipping is free, and **Storefront keys** for a shop your developer builds. Archiving a channel stops its keys at once; orders already placed stay as they are.",
+          "text": "WeldCommerce's settings are in **Settings** → **Apps** → **WeldCommerce**. [What I may do](/weldcommerce/today#decide-what-weldcommerce-may-do) decides what happens without asking. The other settings are in four tabs:\n\n| Tab | What it holds |\n| --- | --- |\n| **General** | The order number prefix (such as `WC-`), the next order number, and the default currency for new orders and discount codes |\n| **Channels** | Your sales channels, each with its audience, currency, selling countries, payment methods, storefront keys and shipping rates |\n| **Payments** | The Mollie connection, test mode and, if your plan has one, the transaction fee on online store sales |\n| **Online store** | The language, addresses, custom domains, visibility and deployments of each online store |\n\n### Sales channels\n\nA channel is a place where you sell. Create one with **New channel** on the **Channels** tab:\n\n| Field | What it does |\n| --- | --- |\n| **Type** | **Storefront** for your online store or your own shop code, **Manual** for orders you book by hand. Channels of a connected Shopify or WooCommerce shop are created for you. |\n| **Audience** | **Consumers (B2C)** or **Businesses (B2B)** |\n| **Currency** | The currency of the channel's prices, orders and shipping rates. It cannot change once the channel has orders. |\n| **Prices include VAT** | On for consumer channels, off for business channels |\n| **Selling countries** | The countries the channel sells to. EU member states only for now. |\n| **Guest checkout** | Lets shoppers order without an account |\n| **Payment methods** | **Online payment (Mollie)**, and for business channels **Pay on invoice** |\n\nOpen a storefront channel to add **Shipping rates** per zone, with a price and an optional amount above which shipping is free, and **Storefront keys** for a shop your developer builds. Archiving a channel stops its keys at once; orders already placed stay as they are.",
           "title": "Settings"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Products and categories](/weldcommerce/products-and-categories) | Variants, prices per currency, VAT categories, manual and automated categories |\n| [Orders and payments](/weldcommerce/orders-and-payments) | New orders, order statuses, discount codes, Mollie, payment links, refunds, B2B approval |\n| [Online store](/weldcommerce/online-store) | Create a store, edit it, publish it, addresses and domains |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Today and questions](/weldcommerce/today) | What needs you, questions, and what WeldCommerce may do on its own |\n| [Products and categories](/weldcommerce/products-and-categories) | Products from a list, variants, prices per currency, VAT categories, manual and automated categories |\n| [Orders and payments](/weldcommerce/orders-and-payments) | Orders from an email, order statuses, offers, discount codes, Mollie, payment links, refunds, B2B approval |\n| [Online store](/weldcommerce/online-store) | Create a store, edit it, publish it, addresses and domains |",
           "title": "Guides"
         },
         {
           "id": "next-steps",
-          "text": "- [Products and categories](/weldcommerce/products-and-categories)\n- [Orders and payments](/weldcommerce/orders-and-payments)\n- [Online store](/weldcommerce/online-store)\n- [WeldStash overview](/weldstash)",
+          "text": "- [Today and questions](/weldcommerce/today)\n- [Products and categories](/weldcommerce/products-and-categories)\n- [Orders and payments](/weldcommerce/orders-and-payments)\n- [Online store](/weldcommerce/online-store)\n- [WeldStash overview](/weldstash)",
           "title": "Next steps"
         }
       ],
@@ -4238,6 +4243,16 @@
           "id": "give-the-store-an-address",
           "text": "The preview and the published store need an address. Open **Settings** → **Apps** → **WeldCommerce** → **Online store**, or click **Domains and visibility** on the **Online store** page.\n\n### Free address\n\nUnder **Free address**, enter the **Shop name in the address** (lowercase letters, numbers and hyphens) and click **Claim address**. The address works at once.\n\n### Your own domain\n\n1. Under **Custom domains**, enter the domain, such as `shop.example.com`, and click **Add domain**.\n2. Create the DNS records shown under **DNS records to create** at your domain provider: a TXT record that proves the domain is yours, and a record that sends visitors to the shop. A domain without a subdomain (such as `example.com`) gets A records instead of a CNAME record.\n3. Wait for the status to change from **Waiting for DNS** to **Active**. WeldSuite checks the records every few minutes; click **Check again** to check now. The HTTPS certificate follows by itself and shows **HTTPS ready**.\n\nIf the domain is in WeldHost, add the records on its **DNS Records** tab, see [Add DNS records](/weldhost/manage-dns-records).\n\nA store with several addresses sends visitors to the **Primary** one. Use **Make primary** to change it, and **Remove** to take an address away.\n\nIf free addresses or custom domains are not set up on your installation yet, the tab says so.",
           "title": "Give the store an address"
+        },
+        {
+          "id": "change-the-store-by-saying-it",
+          "text": "Open **Online store** and type what you want to change under **Say what you want to change**, such as \"a warmer welcome on the home page, and put the bowls first\". WeldCommerce makes numbered changes and shows them in the preview.\n\n- **Keep** or **Take out** each change.\n- The changes are in your draft. Customers see them once you click **Put it live**.\n- **Edit by hand** opens the editor described below.\n\nThis needs AI in your workspace, and a store with an address for the preview.",
+          "title": "Change the store by saying it"
+        },
+        {
+          "id": "the-shop-assistant",
+          "text": "Shoppers can ask your store a question, such as \"which mug keeps coffee warm?\". The assistant answers from your own products and shows the ones that fit. It never makes up a price, and it does not know delivery times or your policies.\n\nTurn it on under **Settings** → **Apps** → **WeldCommerce** → **What I may do** → **Let the shop assistant answer shoppers**. The store then shows a link to it in the header. Answers use your workspace's AI credits.",
+          "title": "The shop assistant"
         },
         {
           "id": "edit-the-store",
@@ -4274,13 +4289,23 @@
       "sections": [
         {
           "id": null,
-          "text": "Every order lands in **Orders**: from your online store, from a connected Shopify or WooCommerce shop, or created by hand. From an order you take the payment, follow its status and see its fulfilment in WeldStash.",
+          "text": "Every order lands in **Orders**: from your online store, from a connected Shopify or WooCommerce shop, from an email you paste, or created by hand. From an order you take the payment, follow its status and see its fulfilment in WeldStash.",
           "title": null
         },
         {
+          "id": "see-what-happens-with-each-order",
+          "text": "Open **WeldCommerce** and go to **Orders**. The tabs show the orders that are **Open**, the ones that wait for you, the ones that are **Done**, and **Everything**. The column **What happens now** says where each order is, such as **In picking round 12** or **Waits for the payment**.\n\nThe orders that are stuck come with a question at the bottom of the page. See [Today and questions](/weldcommerce/today#answer-the-questions-about-orders).",
+          "title": "See what happens with each order"
+        },
+        {
           "id": "find-an-order",
-          "text": "Open **WeldCommerce** and go to **Orders**. Search by order number, customer or reference, and narrow the list with the filters for **Status**, **Payment**, **Fulfilment**, **Approval**, **Source**, **Channel** and a date range. **Clear filters** shows everything again.\n\nClick an order to open its panel. It shows the status, the payment and fulfilment, the items, the totals and VAT, the addresses and the notes. The **Payments** section lists every online payment attempt and refund.\n\nThe **Source** tells you where an order came from: **Manual**, **Storefront**, **Shopify**, **WooCommerce** or **Picqer**. Orders from Shopify and WooCommerce arrive once the shop is connected under **Settings** → **Integrations**, see [Integrations](/settings/integrations).",
+          "text": "Click **All columns and filters** on the **Orders** page. Search by order number, customer or reference, and narrow the list with the filters for **Status**, **Payment**, **Fulfilment**, **Approval**, **Source**, **Channel** and a date range. **Clear filters** shows everything again.\n\nClick an order to open its panel. It shows the status, the payment and fulfilment, the items, the totals and VAT, the addresses and the notes. The **Payments** section lists every online payment attempt and refund.\n\nThe **Source** tells you where an order came from: **Manual**, **Storefront**, **Shopify**, **WooCommerce** or **Picqer**. Orders from Shopify and WooCommerce arrive once the shop is connected under **Settings** → **Integrations**, see [Integrations](/settings/integrations).",
           "title": "Find an order"
+        },
+        {
+          "id": "make-an-order-from-an-email",
+          "text": "A customer sent their order by email, as a PDF or as a photo? You don't have to type it over.\n\n1. Go to **Orders** and click **Paste an order or email**.\n2. Paste the text, or drop a PDF or photo of at most 10 MB, and click **Read it**.\n3. WeldCommerce fills in the customer, the products, the numbers and the prices next to what they sent. It asks when it is not sure which customer or product is meant.\n4. Change what is wrong, or say it, such as \"10% off the bowls\".\n5. Click **Place the order**. It becomes a confirmed order, and VAT and delivery are worked out.\n\nNothing is saved until you place the order. This needs AI in your workspace.",
+          "title": "Make an order from an email"
         },
         {
           "id": "create-an-order-by-hand",
@@ -4289,12 +4314,17 @@
         },
         {
           "id": "order-statuses",
-          "text": "| Status | Meaning |\n| --- | --- |\n| **Pending** | Created but not confirmed yet |\n| **Confirmed** | Accepted |\n| **Processing** | Being prepared |\n| **Completed** | Done |\n| **Cancelled** | Cancelled; it cannot be reopened |\n\nMove an order on with the button in its panel: **Confirm order**, **Start processing** and **Mark as completed**. The payment status (**Unpaid**, **Paid**, **On invoice**, **Partially refunded**, **Refunded**, **Failed**) and the fulfilment status (**Unfulfilled**, **Partially fulfilled**, **Fulfilled**) are kept apart. Fulfilment is recorded in [WeldStash](/weldstash) when the order is picked and shipped. With WeldStash installed, **Create pick list** in the order panel starts that: see [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping).\n\n### Change or cancel an order\n\n- **Edit order** changes the order. Once it is paid, has fulfilled items or is finished, only the addresses, the reference and the notes can still change.\n- **Mark as paid** records a payment that arrived another way, such as a bank transfer, with the date, method and reference.\n- **Cancel order** cancels it with an optional reason. Its discount code can then be used again. An order with fulfilled items cannot be cancelled.",
+          "text": "| Status | Meaning |\n| --- | --- |\n| **Pending** | Created but not confirmed yet |\n| **Confirmed** | Accepted |\n| **Processing** | Being prepared |\n| **Completed** | Done |\n| **Cancelled** | Cancelled; it cannot be reopened |\n\nMove an order on with the button in its panel: **Confirm order**, **Start processing** and **Mark as completed**. The payment status (**Unpaid**, **Paid**, **On invoice**, **Partially refunded**, **Refunded**, **Failed**) and the fulfilment status (**Unfulfilled**, **Partially fulfilled**, **Fulfilled**) are kept apart. Fulfilment is recorded in [WeldStash](/weldstash) when the order is picked and shipped. With WeldStash installed, **Create pick list** in the order panel starts that: see [Picking, packing and shipping](/weldstash/pick-lists-and-shipping).\n\n### Change or cancel an order\n\n- **Edit order** changes the order. Once it is paid, has fulfilled items or is finished, only the addresses, the reference and the notes can still change.\n- **Mark as paid** records a payment that arrived another way, such as a bank transfer, with the date, method and reference.\n- **Cancel order** cancels it with an optional reason. Its discount code can then be used again. An order with fulfilled items cannot be cancelled.",
           "title": "Order statuses"
         },
         {
+          "id": "offers",
+          "text": "**Offers** suggests what to do with stock that will expire, stands still, or is more than you sell.\n\n1. Open **Offers** and choose an idea on the tab **Ideas**.\n2. Compare the choices: doing nothing, or one of the percentages. For each you see how many you would sell, how many are left and what it earns. The best one is marked.\n3. Click **Start the offer**, choose **Another percentage**, or **Not now**.\n\nThe expected numbers come from how the product sells now and, where there was one, from an earlier offer. They are an estimate. An offer is a discount code that customers enter at checkout, and it stops by itself on the date shown. **Running** and **Past** show how your offers do.",
+          "title": "Offers"
+        },
+        {
           "id": "discount-codes",
-          "text": "1. Go to **Discounts** and click **New discount**.\n2. Enter a **Name** and the **Code** customers type. Codes have no spaces, and capital letters don't matter.\n3. Choose the **Type**: **Percentage**, **Fixed amount** or **Free shipping**. For an amount, set the **Currency**. **Maximum discount** caps what the code takes off one order.\n4. Under **Conditions**, choose what it **Applies to**: **Everything on the order**, **Specific products** or **Specific categories**, and set a **Minimum order amount** or **Minimum quantity** if you want one.\n5. Under **Limits and dates**, set the **Total uses**, the **Uses per customer** and the **Starts** and **Ends** dates. Leave a limit empty for no limit.\n6. Set the **Status** to **Active** and save.\n\nThe list shows how often each code was used and whether it is **Active**, **Scheduled**, **Draft**, **Expired**, **Used up** or **Archived**. Open a code and go to **Redemptions** to see the orders that used it.",
+          "text": "1. Go to **Offers** → **Codes** and click **New offer**.\n2. Enter a **Name** and the **Code** customers type. Codes have no spaces, and capital letters don't matter.\n3. Choose the **Type**: **Percentage**, **Fixed amount** or **Free shipping**. For an amount, set the **Currency**. **Maximum discount** caps what the code takes off one order.\n4. Under **Conditions**, choose what it **Applies to**: **Everything on the order**, **Specific products** or **Specific categories**, and set a **Minimum order amount** or **Minimum quantity** if you want one.\n5. Under **Limits and dates**, set the **Total uses**, the **Uses per customer** and the **Starts** and **Ends** dates. Leave a limit empty for no limit.\n6. Set the **Status** to **Active** and save.\n\nThe list shows how often each code was used and whether it is **Active**, **Scheduled**, **Draft**, **Expired**, **Used up** or **Archived**. Open a code and go to **Redemptions** to see the orders that used it.",
           "title": "Discount codes"
         },
         {
@@ -4326,6 +4356,16 @@
           "title": null
         },
         {
+          "id": "see-what-would-help-a-product-sell",
+          "text": "Open **WeldCommerce** and go to **Products**. The list shows the price, what you keep on each sale, the free stock, what you sold in 30 days and **What would help**: a longer text, a photo, a cost price, an offer or new stock.\n\n**Could do better** shows only those products. Click what would help to do it at once. For a text, WeldCommerce writes a proposal that you read and change before you save it.",
+          "title": "See what would help a product sell"
+        },
+        {
+          "id": "add-products-from-a-photo-or-a-price-list",
+          "text": "1. On the **Products** page, click **Add from photo or list**.\n2. Paste the list, or drop a PDF, a photo or a CSV file. Enter the supplier if you like, and click **Fill them in**.\n3. Go through the products one at a time. Every field says where it comes from: the list, a fixed rule, your other products, or a guess to check.\n4. Click **Yes, next one** to put a product in the shop, or **Keep as draft**.\n\nThe products are saved as drafts, so you can go on later. Products you already have are left alone. Photos are added on the product itself. This needs AI in your workspace.",
+          "title": "Add products from a photo or a price list"
+        },
+        {
           "id": "add-a-product",
           "text": "1. Open **WeldCommerce** and go to **Products**.\n2. Click **New product**.\n3. Fill in the **Name**, and where you have them the **SKU**, **Barcode**, **Description**, **Price**, **Cost price**, **Brand** and **Low stock at**.\n4. Choose the **VAT category** (see below) and the **Status**.\n5. Save the product.\n\nThe list shows each product's name, SKU, price, number of variants, stock, brand and status. Use the search box at the top to find a product. Click a product to open its panel with the tabs **Details**, **Variants**, **Prices**, **Categories**, **Stock** and **Movements**.\n\nA product you add here also appears in [WeldStash](/weldstash), where its stock is kept per warehouse.\n\n### VAT category\n\nThe **VAT category** sets the VAT rate of the product in each country you sell to:\n\n| Category | Rate |\n| --- | --- |\n| **Standard rate** | The country's standard rate |\n| **Reduced rate** | The country's higher reduced rate |\n| **Super-reduced rate** | The country's lowest rate |\n| **Zero rate (0%)** | No VAT |\n| **Exempt (0%)** | Exempt from VAT |\n\nA variant can have its own VAT category or use the product's.",
           "title": "Add a product"
@@ -4342,7 +4382,7 @@
         },
         {
           "id": "categories",
-          "text": "Categories group your products, for example for the menu of your online store or for a discount code.\n\n1. Go to **Categories** and click **New category**.\n2. Enter a **Name**. The **Slug** is made from the name if you leave it empty.\n3. Choose a **Parent category** to make it a subcategory, or **No parent (top level)**.\n4. Choose the **Type**:\n   - **Manual**: you choose the products.\n   - **Automated**: every product that matches the rules belongs to it.\n5. Save.\n\nTurn off **Active** to hide a category from your stores.\n\n### Add products to a manual category\n\nOpen the category, go to the **Products** tab and click **Add products**. Pick the products and add them. To take a product out, remove it from the same tab.\n\n### Rules for an automated category\n\nUnder **Rules**, choose whether products must match **All rules** or **Any rule**, then add rules of a field, a condition and a value. For example: **Brand** **is equal to** `Acme`, or **Price** **is greater than** `50`.\n\n| Fields | Conditions |\n| --- | --- |\n| Product name, product type, vendor, brand, SKU, status, tag, price, compare-at price, weight, stock | Is equal to, is not equal to, contains, does not contain, starts with, ends with, is greater than, is less than |\n\n**Matching products** shows which products the rules find before you save. A category can have up to 50 rules. Products of an automated category cannot be added or removed by hand.\n\nA category with subcategories cannot be deleted until you move or delete the subcategories.",
+          "text": "Categories group your products, for example for the menu of your online store or for a discount code.\n\n1. Go to **Products** → **Categories** and click **New category**.\n2. Enter a **Name**. The **Slug** is made from the name if you leave it empty.\n3. Choose a **Parent category** to make it a subcategory, or **No parent (top level)**.\n4. Choose the **Type**:\n   - **Manual**: you choose the products.\n   - **Automated**: every product that matches the rules belongs to it.\n5. Save.\n\nTurn off **Active** to hide a category from your stores.\n\n### Add products to a manual category\n\nOpen the category, go to the **Products** tab and click **Add products**. Pick the products and add them. To take a product out, remove it from the same tab.\n\n### Rules for an automated category\n\nUnder **Rules**, choose whether products must match **All rules** or **Any rule**, then add rules of a field, a condition and a value. For example: **Brand** **is equal to** `Acme`, or **Price** **is greater than** `50`.\n\n| Fields | Conditions |\n| --- | --- |\n| Product name, product type, vendor, brand, SKU, status, tag, price, compare-at price, weight, stock | Is equal to, is not equal to, contains, does not contain, starts with, ends with, is greater than, is less than |\n\n**Matching products** shows which products the rules find before you save. A category can have up to 50 rules. Products of an automated category cannot be added or removed by hand.\n\nA category with subcategories cannot be deleted until you move or delete the subcategories.",
           "title": "Categories"
         },
         {
@@ -4352,6 +4392,44 @@
         }
       ],
       "title": "Products and categories"
+    },
+    {
+      "app": "WeldCommerce",
+      "description": "See what needs you in your shop, answer questions about orders one at a time, and decide what WeldCommerce may do without asking.",
+      "path": "/weldcommerce/today",
+      "sections": [
+        {
+          "id": null,
+          "text": "WeldCommerce goes through your orders and products and shows you only what needs a person. **Today** shows what waits for you, **Orders** asks about the orders that are stuck, and **Done for you** lists what was done without asking.",
+          "title": null
+        },
+        {
+          "id": "today",
+          "text": "WeldCommerce opens on **Today**. At the top you see what yesterday brought in and whether that is normal for that day. Click **See why** for the answer about last week.\n\nUnder **Ready for you** you find:\n\n- orders that wait for you, and how many go out without you\n- new products that are filled in and only need reading\n- stock that will expire or stands still, with an offer to look at\n- products that could sell better\n\nAt the bottom you can ask about your shop or say what should happen, when AI is available in your workspace.",
+          "title": "Today"
+        },
+        {
+          "id": "answer-the-questions-about-orders",
+          "text": "Open **Orders**. The column **What happens now** says in words where each order is. Orders that are stuck say **Waits for you** and why, and the question about the first one stands at the bottom of the page. On a phone it starts folded: tap it to open.\n\n| Question | What you can answer |\n| --- | --- |\n| **An order above an approval limit** | Let it through, do not let it through, or raise the limit from now on |\n| **An address that cannot be delivered to** | Fill in the right address, write to the customer, or say you have sorted it |\n| **A failed payment** | Send a new link, wait, or cancel the order |\n| **A product WeldCommerce does not know** | Say which of your products it is |\n| **Not enough stock** | Wait for it, write to the customer, or cancel the order |\n\nYou can also type your answer. WeldCommerce shows how it read your words and does nothing until you press **Yes, do that**.",
+          "title": "Answer the questions about orders"
+        },
+        {
+          "id": "done-for-you",
+          "text": "**Done for you** lists what WeldCommerce did on its own and what you answered, with the reason and the time. Where something can be taken back, there is an **Undo** button.",
+          "title": "Done for you"
+        },
+        {
+          "id": "decide-what-weld-commerce-may-do",
+          "text": "Open **Settings** → **Apps** → **WeldCommerce** and go to **What I may do**, or click **What I may do** on the **Done for you** page.\n\n| Task | What it does |\n| --- | --- |\n| **Send a new link when a payment fails** | Emails the customer of that order a new payment link, once. This is on from the start. |\n| **Let orders of good customers through** | Approves an order that is a little over the limit, when the customer always paid on time. You set how far over the limit. |\n| **Let the shop assistant answer shoppers** | Turns on the assistant in your [online store](/weldcommerce/online-store#the-shop-assistant) |\n\nThe last two are off until you choose **Just do it**.\n\nGiving money back, changing a price, starting an offer and putting the online store live always wait for your yes.\n\n**Who gets the questions** sends questions about orders, products and the online store to the people you choose. When nobody answers, everyone gets them after the number of days you set.",
+          "title": "Decide what WeldCommerce may do"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Orders and payments](/weldcommerce/orders-and-payments)\n- [Products and categories](/weldcommerce/products-and-categories)\n- [Offers](/weldcommerce/orders-and-payments#offers)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Today and questions"
     },
     {
       "app": "WeldConnect",
@@ -11460,17 +11538,22 @@
       "sections": [
         {
           "id": null,
-          "text": "**Analytics** in the WeldStash sidebar shows how your warehouses are doing, on one page: how much stock came in and went out, how many corrections you made, how fast your pickers work, and what you hold right now.",
+          "text": "**Analytics** in the WeldStash sidebar answers questions about your stock. **The figures** shows how your warehouses are doing on one page: how much stock came in and went out, how many corrections you made, how fast your pickers work, and what you hold right now.",
           "title": null
         },
         {
-          "id": "open-analytics",
-          "text": "Click **Analytics** in the WeldStash sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
-          "title": "Open Analytics"
+          "id": "ask-a-question",
+          "text": "Open **Analytics** and choose a question, or type your own when AI is available in your workspace. The answer starts with one sentence, followed by the numbers behind it.\n\nYou can ask why products run out, which suppliers are late, what stands still, where counts differ, how fast you pick and what your stock is worth. Every number is calculated from your own data; AI only adds the explanation beside it.",
+          "title": "Ask a question"
+        },
+        {
+          "id": "open-the-figures",
+          "text": "Click **The figures** on the **Analytics** page. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open the figures"
         },
         {
           "id": "what-the-numbers-mean",
-          "text": "| Number | What it counts |\n| --- | --- |\n| **Units in** | The units that came into stock in the range: goods received, returns and increases made by hand. Moving stock between your own warehouses doesn't count. |\n| **Units out** | The units that left stock in the range: shipped, damaged or removed. Moving stock between your own warehouses doesn't count. |\n| **Stock adjustments** | How many corrections were made by hand (an increase, decrease, correction or damage) or by a cycle count in the range. Goods received, shipped and moved are not corrections. |\n| **Pick lists completed** | How many pick lists were finished in the range. |\n| **Pick time** | How long a pick list took, from the start of picking to its completion: the median, with the average under it. Shorter is better. |\n| **Stock value** | What the stock you hold right now is worth at cost: the item's cost in that warehouse, else the product's cost price. Stock without a cost adds nothing. It shows the state right now and doesn't change with the range. |\n| **Low stock items** | The products at or below their low-stock level right now (a product without a level never counts), counted once per warehouse that holds them: the same number as the low-stock card on the WeldStash overview. It doesn't change with the range. |\n| **Out of stock items** | The products with nothing on hand right now, counted once per warehouse. It doesn't change with the range. |\n\nBelow the numbers, charts show the units in and out day by day. Bars show the numbers per warehouse, the adjustments per type (**Increase**, **Decrease**, **Correction**, **Damage**, **Return**, **Received**, **Shipped** and **Cycle count**) and the pick lists per picker.",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Units in** | The units that came into stock in the range: goods received, returns and increases made by hand. Moving stock between your own warehouses doesn't count. |\n| **Units out** | The units that left stock in the range: shipped, damaged or removed. Moving stock between your own warehouses doesn't count. |\n| **Stock adjustments** | How many corrections were made by hand (an increase, decrease, correction or damage) or by a cycle count in the range. Goods received, shipped and moved are not corrections. |\n| **Pick lists completed** | How many pick lists were finished in the range. |\n| **Pick time** | How long a pick list took, from the start of picking to its completion: the median, with the average under it. Shorter is better. |\n| **Stock value** | What the stock you hold right now is worth at cost: the item's cost in that warehouse, else the product's cost price. Stock without a cost adds nothing. It shows the state right now and doesn't change with the range. |\n| **Low stock items** | The products at or below their low-stock level right now (a product without a level never counts), counted once per warehouse that holds them: the same products as **Low stock at** on the [Stock](/weldstash/stock) page marks as low. It doesn't change with the range. |\n| **Out of stock items** | The products with nothing on hand right now, counted once per warehouse. It doesn't change with the range. |\n\nBelow the numbers, charts show the units in and out day by day. Bars show the numbers per warehouse, the adjustments per type (**Increase**, **Decrease**, **Correction**, **Damage**, **Return**, **Received**, **Shipped** and **Cycle count**) and the pick lists per picker.",
           "title": "What the numbers mean"
         },
         {
@@ -11480,7 +11563,7 @@
         },
         {
           "id": "next-steps",
-          "text": "- [Stock levels and adjustments](/weldstash/stock)\n- [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping)",
+          "text": "- [Stock levels and counting](/weldstash/stock)\n- [Picking, packing and shipping](/weldstash/pick-lists-and-shipping)",
           "title": "Next steps"
         }
       ],
@@ -11498,22 +11581,22 @@
         },
         {
           "id": "what-you-can-do",
-          "text": "- **Keep a product catalogue** with SKUs, barcodes, prices, images and a low-stock level. WeldCommerce uses the same catalogue.\n- **Record suppliers** and link each product to the suppliers that sell it, with their price and lead time.\n- **Set up warehouses** and see what is on hand, allocated and available in each one.\n- **Adjust stock** after a count, for damage, or for goods that arrive without a purchase order. Every change is kept as a movement.\n- **Buy stock** with purchase orders: approve them, mark them as ordered and receive the goods into a warehouse.\n- **Know what to reorder**: replenishment forecasts demand and suggests draft purchase orders.\n- **Pick, pack and ship** orders, print packing slips, and create PostNL or DHL Parcel labels with tracking.",
+          "text": "- **See what needs you** on [Today](/weldstash/today), and answer questions about your stock one at a time.\n- **Keep a product catalogue** with SKUs, barcodes, prices, images and a low-stock level. WeldCommerce uses the same catalogue.\n- **Record suppliers** and link each product to the suppliers that sell it, with their price and lead time.\n- **Set up warehouses** and see what is on hand, allocated and available in each one.\n- **Count stock** on a phone, and **adjust** it for damage or for goods that arrive without a purchase order. Every change is kept as a movement.\n- **Buy stock** with purchase orders: approve them, mark them as ordered and receive the goods into a warehouse.\n- **Know what to reorder**: replenishment forecasts demand and suggests draft purchase orders.\n- **Pick, pack and ship** orders, print packing slips, and create PostNL or DHL Parcel labels with tracking.",
           "title": "What you can do"
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar page | What it shows |\n| --- | --- |\n| **Overview** | How many products, suppliers and warehouses you have, and how many items are low on stock |\n| **Products** | Your product catalogue |\n| **Suppliers** | The companies you buy from |\n| **Warehouses** | The places you keep stock |\n| **Stock** | Stock per product and warehouse |\n| **Purchase orders** | Orders to your suppliers, and the goods received on them |\n| **Replenishment** | What to reorder, and when |\n| **Pick lists** | The items to collect for each order |\n| **Packing** | Completed picks waiting to be packed and shipped |\n| **Shipments** | Parcels with a carrier label, and their tracking status |\n| **Analytics** | How much stock came in and went out, how fast you pick, and what you hold now |\n\nYou only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.",
+          "text": "| Sidebar page | What it shows |\n| --- | --- |\n| **Today** | What needs you now, and what was done for you |\n| **Shipping** | The rounds to pick, the orders to pack, what was sent, and all pick lists |\n| **Stock** | How much you have, how many days it lasts and what happens next; also counts, products and stock per location |\n| **Buying** | What to order from which supplier, orders on their way, suppliers and all suggestions |\n| **Warehouse** | A map of your bins, the list of bins, and your warehouses |\n| **Analytics** | Answers to questions about your stock, and all figures |\n| **Questions** | What WeldStash cannot decide alone |\n| **Done for you** | What was done without asking, with undo |\n\nYou only see the pages your role allows.",
           "title": "Where things are"
         },
         {
           "id": "a-typical-flow",
-          "text": "1. Add your [warehouses and products](/weldstash/products).\n2. Book your opening stock with **Adjust stock** on the [Stock](/weldstash/stock) page, or receive it on a [purchase order](/weldstash/purchase-orders).\n3. Let [replenishment](/weldstash/replenishment) work out what to order, and turn its suggestions into draft purchase orders.\n4. [Generate a pick list](/weldstash/pick-lists-and-shipping) for an order, pick it on the picking screen, pack it, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.",
+          "text": "1. Add your [warehouses and products](/weldstash/products).\n2. Book your opening stock with **Adjust stock** on the [Stock](/weldstash/stock) page, or receive it on a [purchase order](/weldstash/purchase-orders).\n3. Let [Buying](/weldstash/replenishment) work out what to order, and turn its suggestions into draft purchase orders.\n4. [Start a picking round](/weldstash/pick-lists-and-shipping), walk it with your phone, pack the orders, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.",
           "title": "A typical flow"
         },
         {
           "id": "settings",
-          "text": "**Settings** → **Apps** → **WeldStash** holds the settings for [replenishment](/weldstash/replenishment#settings), the sales history import, and the [carrier accounts](/weldstash/pick-lists-and-shipping#connect-a-carrier) you create shipping labels with.",
+          "text": "**Settings** → **Apps** → **WeldStash** holds [what WeldStash may do on its own](/weldstash/today#decide-what-weldstash-may-do), the settings for [replenishment](/weldstash/replenishment#settings), the sales history import, and the [carrier accounts](/weldstash/pick-lists-and-shipping#connect-a-carrier) you create shipping labels with.",
           "title": "Settings"
         },
         {
@@ -11523,12 +11606,12 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Products, suppliers and warehouses](/weldstash/products) | The catalogue, supplier terms per product, and warehouses |\n| [Stock levels and adjustments](/weldstash/stock) | On hand, allocated and available stock, low stock, adjustments and movements |\n| [Purchase orders and receiving](/weldstash/purchase-orders) | Ordering from a supplier and booking what arrives |\n| [Replenishment](/weldstash/replenishment) | Reorder suggestions, reorder rules, settings and sales history |\n| [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping) | Pick lists, packing slips, carriers, labels and shipments |\n| [Analytics](/weldstash/analytics) | How much stock came in and went out, how fast you pick, and what you hold now |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Today and questions](/weldstash/today) | What needs you, questions, and what WeldStash may do on its own |\n| [Products, suppliers and warehouses](/weldstash/products) | The catalogue, supplier terms per product, and warehouses |\n| [Stock levels and counting](/weldstash/stock) | How long your stock lasts, counting, the warehouse map, adjustments and movements |\n| [Purchase orders and receiving](/weldstash/purchase-orders) | Ordering from a supplier and booking what arrives |\n| [Buying and replenishment](/weldstash/replenishment) | What to order from whom, reorder suggestions, reorder rules, settings and sales history |\n| [Picking, packing and shipping](/weldstash/pick-lists-and-shipping) | Picking rounds, the packing station, packing slips, carriers, labels and shipments |\n| [Analytics](/weldstash/analytics) | How much stock came in and went out, how fast you pick, and what you hold now |",
           "title": "Guides"
         },
         {
           "id": "next-steps",
-          "text": "- [Products, suppliers and warehouses](/weldstash/products)\n- [Stock levels and adjustments](/weldstash/stock)\n- [WeldCommerce](/weldcommerce)",
+          "text": "- [Today and questions](/weldstash/today)\n- [Products, suppliers and warehouses](/weldstash/products)\n- [Stock levels and counting](/weldstash/stock)\n- [WeldCommerce](/weldcommerce)",
           "title": "Next steps"
         }
       ],
@@ -11536,28 +11619,28 @@
     },
     {
       "app": "WeldStash",
-      "description": "Generate pick lists for orders, pick them by scanning, pack them, print packing slips, create PostNL or DHL Parcel labels, mark orders as shipped and follow each parcel.",
+      "description": "Pick several orders in one round with your phone, pack them with every item checked, print packing slips, create PostNL or DHL Parcel labels, mark orders as shipped and follow each parcel.",
       "path": "/weldstash/pick-lists-and-shipping",
       "sections": [
         {
           "id": null,
-          "text": "A pick list tells your warehouse what to collect for an order. Once it is picked, you pack it, create shipping labels if you use a carrier, and mark it as shipped.",
+          "text": "WeldStash turns your paid orders into picking rounds. You walk a round with your phone, pack the orders at the packing station, create shipping labels if you use a carrier, and mark them as shipped.",
           "title": null
         },
         {
-          "id": "generate-a-pick-list",
-          "text": "1. Open **WeldStash** and choose **Pick lists** in the sidebar.\n2. Click **Generate pick list**.\n3. Under **Order**, choose the order. The list shows the [WeldCommerce](/weldcommerce) orders that still have something to pick; search it by order number or customer.\n4. Choose the **Warehouse** to pick from, or leave it on **Default warehouse**.\n5. Optionally choose who to assign it to under **Assign to**.\n6. Click **Generate pick list**.\n\nYou can also open an order in WeldCommerce and click **Create pick list**, which fills in the order for you.\n\nWeldStash lists the order's items and sets the stock aside for them: it moves from available to allocated on the [Stock](/weldstash/stock) page until the order ships.\n\nThe **Pick lists** page shows each list's number, status, progress (items picked out of the total), assignee and number of orders. Click a list to see its items. While a list is not started yet, you can assign it to someone from its panel: choose a member and click **Assign**.",
-          "title": "Generate a pick list"
+          "id": "pick-a-round",
+          "text": "Open **WeldStash** and choose **Shipping** in the sidebar. The tab **To pick** shows the rounds that are ready: orders that go well together, in the order of the shortest walk.\n\n**What I left out** lists orders that cannot go out yet and why: not paid, waiting for approval, not enough stock, or an address that is not complete.\n\n1. Click **Start this round**. On a phone the round opens as one stop at a time.\n2. Go to the bin on the screen and take the number shown. The screen says how many go in which box.\n3. Scan the bin or the product with a barcode scanner, or press **I took them**.\n4. Not enough in the bin? Press **Not enough** and enter how many you could take. The rest of the stock set aside is released.\n5. After the last stop the orders go to the packing station.",
+          "title": "Pick a round"
         },
         {
-          "id": "pick-the-items",
-          "text": "Open a pick list that is **Pending**, **Assigned** or **In progress** and click **Start picking** (it says **Continue picking** once picking has begun). You find the button in the list's row on the **Pick lists** page and in its panel. The picking screen opens and starts the list.\n\nEach line shows where the item is (its **Location**), the product, its **SKU** and how many to take. Lines are in walking order. The screen works on a handheld scanner or phone as well as on a keyboard.\n\n- **Scan:** click the **Scan a product** field, scan the barcode (or type the SKU) and press Enter. Each scan counts one unit on the matching line, and a message under the field says what was counted, or that no open line matches the code. When the count reaches the quantity asked, the line is picked.\n- **Mark picked:** takes the whole quantity of a line without scanning. This needs the line's SKU; without one, scan the barcode instead.\n- **Short pick:** use the **+** and **−** buttons (or type) to set the quantity you found, then click **Short pick**. The rest of the stock set aside for the line is released.\n- **Skip line:** picks nothing for the line and releases its stock. Use it when the item cannot be found.\n\nA line you pick, pick short or skip is done and cannot be changed on this screen. A bar at the bottom shows how many lines are done. When every line is picked, short or skipped, click **Complete pick list**. The list becomes **Completed** and you go to **Packing**.",
-          "title": "Pick the items"
+          "id": "pack-an-order",
+          "text": "The tab **To pack** is the packing station. It takes the orders in turn.\n\n1. Scan each item, or press **It is in** when it has no barcode. Breakable items say so.\n2. Take the box WeldStash suggests, or choose another one.\n3. Press **Close the box** when everything is in.\n4. Print the packing slip and, with a carrier, create the labels. See [Create shipping labels](#create-shipping-labels).\n5. Mark the order as shipped. This takes the stock out of the warehouse.\n\nWeldStash can only suggest a box when your products and packages have sizes. **All packing lists** opens the list of all orders to pack.",
+          "title": "Pack an order"
         },
         {
-          "id": "pack-and-ship",
-          "text": "The **Packing** page lists the pick lists that are completed or packed.\n\n1. Click **Pack** on a completed list.\n2. Click **Print packing slip** to print the slip that goes in the box.\n3. If you ship with PostNL or DHL Parcel, click **Create labels**. See [Create shipping labels](#create-shipping-labels).\n4. Click **Mark as shipped** and confirm.\n\nMarking a list as shipped takes the picked stock out of the warehouse, marks the order as shipped and ships any labelled parcels with it. You don't need a carrier for this: if you ship another way, skip the labels and mark the list as shipped.",
-          "title": "Pack and ship"
+          "id": "work-with-pick-lists",
+          "text": "A round is made of pick lists, one per order. You can also make and pick them yourself.\n\n### Generate a pick list\n\n1. Open **WeldStash** and go to **Shipping** → **Pick lists**.\n2. Click **Generate pick list**.\n3. Under **Order**, choose the order. The list shows the [WeldCommerce](/weldcommerce) orders that still have something to pick; search it by order number or customer.\n4. Choose the **Warehouse** to pick from, or leave it on **Default warehouse**.\n5. Optionally choose who to assign it to under **Assign to**.\n6. Click **Generate pick list**.\n\nYou can also open an order in WeldCommerce and click **Create pick list**, which fills in the order for you.\n\nWeldStash lists the order's items and sets the stock aside for them: it moves from available to allocated on the [Stock](/weldstash/stock) page until the order ships.\n\nThe **Pick lists** page shows each list's number, status, progress (items picked out of the total), assignee and number of orders. Click a list to see its items. While a list is not started yet, you can assign it to someone from its panel: choose a member and click **Assign**.\n\n### Pick the items of one list\n\nOpen a pick list that is **Pending**, **Assigned** or **In progress** and click **Start picking** (it says **Continue picking** once picking has begun). You find the button in the list's row on the **Pick lists** page and in its panel. The picking screen opens and starts the list.\n\nEach line shows where the item is (its **Location**), the product, its **SKU** and how many to take. Lines are in walking order. The screen works on a handheld scanner or phone as well as on a keyboard.\n\n- **Scan:** click the **Scan a product** field, scan the barcode (or type the SKU) and press Enter. Each scan counts one unit on the matching line, and a message under the field says what was counted, or that no open line matches the code. When the count reaches the quantity asked, the line is picked.\n- **Mark picked:** takes the whole quantity of a line without scanning. This needs the line's SKU; without one, scan the barcode instead.\n- **Short pick:** use the **+** and **−** buttons (or type) to set the quantity you found, then click **Short pick**. The rest of the stock set aside for the line is released.\n- **Skip line:** picks nothing for the line and releases its stock. Use it when the item cannot be found.\n\nA line you pick, pick short or skip is done and cannot be changed on this screen. A bar at the bottom shows how many lines are done. When every line is picked, short or skipped, click **Complete pick list**. The list becomes **Completed** and you go to **Packing**.\n\n### Pack and ship from the list\n\n**All packing lists**, on the tab **To pack**, lists the pick lists that are completed or packed.\n\n1. Click **Pack** on a completed list.\n2. Click **Print packing slip** to print the slip that goes in the box.\n3. If you ship with PostNL or DHL Parcel, click **Create labels**. See [Create shipping labels](#create-shipping-labels).\n4. Click **Mark as shipped** and confirm.\n\nMarking a list as shipped takes the picked stock out of the warehouse, marks the order as shipped and ships any labelled parcels with it. You don't need a carrier for this: if you ship another way, skip the labels and mark the list as shipped.",
+          "title": "Work with pick lists"
         },
         {
           "id": "connect-a-carrier",
@@ -11566,21 +11649,21 @@
         },
         {
           "id": "create-shipping-labels",
-          "text": "Click **Create labels** on a packed list on the **Packing** page, or in the **Shipping** section of the pick list's panel.\n\n1. Choose the **Carrier** and the carrier's **Product** for this destination.\n2. Under **Pieces**, enter the **Weight (kg)** of each box. Dimensions are optional. Use **Add piece** for each extra box.\n3. Under **Options**, tick what you need. The carrier's product decides which options you see, such as **Signature on delivery**, **Age check**, **Do not deliver to neighbours**, **Evening delivery**, **Saturday delivery**, **Insurance** or **Mailbox parcel**.\n4. To deliver to a pickup point, choose a product that delivers to a service point. A **Service point** section appears: pick one near the recipient with **Find service points**.\n5. Tick **Include a return label** to print a return label with it, if the product offers one.\n6. Check the **Recipient** address.\n7. If the parcel leaves the EU, fill in **Customs**: the **Content**, the **Invoice number**, the **Currency** and each item with its **Description**, **Quantity**, **Value**, **Weight (g)**, **HS code** and **Origin country**.\n8. Click **Create labels**.\n\nOn the WeldSuite contract, the **Price** in credits shows before you create the labels and is taken from your credit balance when they are created.\n\nWhen the labels are ready, you see the tracking number of each parcel. **Print** or **Download** the labels, the return label and any customs document. Then click **Mark as shipped**.\n\nMade a mistake? Click **Void labels** to cancel them and create new ones. On the WeldSuite contract the credits are refunded. Labels can no longer be voided once the list is shipped.",
+          "text": "Click **Create labels** on a packed list under **All packing lists**, or in the **Shipping** section of the pick list's panel.\n\n1. Choose the **Carrier** and the carrier's **Product** for this destination.\n2. Under **Pieces**, enter the **Weight (kg)** of each box. Dimensions are optional. Use **Add piece** for each extra box.\n3. Under **Options**, tick what you need. The carrier's product decides which options you see, such as **Signature on delivery**, **Age check**, **Do not deliver to neighbours**, **Evening delivery**, **Saturday delivery**, **Insurance** or **Mailbox parcel**.\n4. To deliver to a pickup point, choose a product that delivers to a service point. A **Service point** section appears: pick one near the recipient with **Find service points**.\n5. Tick **Include a return label** to print a return label with it, if the product offers one.\n6. Check the **Recipient** address.\n7. If the parcel leaves the EU, fill in **Customs**: the **Content**, the **Invoice number**, the **Currency** and each item with its **Description**, **Quantity**, **Value**, **Weight (g)**, **HS code** and **Origin country**.\n8. Click **Create labels**.\n\nOn the WeldSuite contract, the **Price** in credits shows before you create the labels and is taken from your credit balance when they are created.\n\nWhen the labels are ready, you see the tracking number of each parcel. **Print** or **Download** the labels, the return label and any customs document. Then click **Mark as shipped**.\n\nMade a mistake? Click **Void labels** to cancel them and create new ones. On the WeldSuite contract the credits are refunded. Labels can no longer be voided once the list is shipped.",
           "title": "Create shipping labels"
         },
         {
           "id": "follow-your-shipments",
-          "text": "The **Shipments** page lists every parcel with a label, with its status, tracking number, carrier, recipient, order and dates. Search by tracking number, order or recipient, and filter by **Status**.\n\n| Status | What it means |\n| --- | --- |\n| **Label created** | The label exists; the parcel has not been handed to the carrier yet |\n| **Shipped**, **In transit** | The carrier has the parcel |\n| **At service point** | Waiting for the recipient at a pickup point |\n| **Delivered** | The recipient has it |\n| **Problem** | The carrier reported an issue |\n| **Returned**, **Cancelled** | The parcel came back, or the label was cancelled |\n\nWeldStash checks the carrier for tracking updates by itself. Click a parcel to see its tracking history and documents. Use **Refresh tracking** to check right away, and **Create return label** when a customer sends something back. Return parcels are marked **Return**.",
+          "text": "The tab **Sent** lists every parcel with a label, with its status, tracking number, carrier, recipient, order and dates. Search by tracking number, order or recipient, and filter by **Status**.\n\n| Status | What it means |\n| --- | --- |\n| **Label created** | The label exists; the parcel has not been handed to the carrier yet |\n| **Shipped**, **In transit** | The carrier has the parcel |\n| **At service point** | Waiting for the recipient at a pickup point |\n| **Delivered** | The recipient has it |\n| **Problem** | The carrier reported an issue |\n| **Returned**, **Cancelled** | The parcel came back, or the label was cancelled |\n\nWeldStash checks the carrier for tracking updates by itself. Click a parcel to see its tracking history and documents. Use **Refresh tracking** to check right away, and **Create return label** when a customer sends something back. Return parcels are marked **Return**.",
           "title": "Follow your shipments"
         },
         {
           "id": "next-steps",
-          "text": "- [Stock levels and adjustments](/weldstash/stock)\n- [Products, suppliers and warehouses](/weldstash/products)\n- [WeldStash overview](/weldstash)",
+          "text": "- [Stock levels and counting](/weldstash/stock)\n- [Products, suppliers and warehouses](/weldstash/products)\n- [WeldStash overview](/weldstash)",
           "title": "Next steps"
         }
       ],
-      "title": "Pick lists, packing and shipping"
+      "title": "Picking, packing and shipping"
     },
     {
       "app": "WeldStash",
@@ -11594,7 +11677,7 @@
         },
         {
           "id": "add-a-product",
-          "text": "1. Open **WeldStash** and choose **Products** in the sidebar.\n2. Click **New product**.\n3. Fill in the fields you need. Only **Name** is required.\n4. Click **Create**.\n\n| Field | What it is for |\n| --- | --- |\n| **Name** | The product name your team and your customers see |\n| **SKU** | Your own article code. The sales history import matches products on it. |\n| **Barcode** | The EAN or other barcode on the product |\n| **Price** and **Cost price** | What you sell it for and what it costs you |\n| **Currency** | A three-letter code such as `EUR`. A new product starts in your main legal entity's currency, or in euro when you have no legal entity. |\n| **Brand** | The brand name |\n| **Low stock at** | The quantity at which the product counts as low on stock. It starts at 5. |\n| **Status** | **Active**, **Draft** or **Inactive** |\n| **Description** | A longer text about the product |\n| **Images** | Up to 20 images. The first one becomes the featured image; use **Make featured** to pick another. Add alt text to each image for accessibility. |\n\nIf one of your legal entities is in the United States, the form also has a **Sales tax** section. Turn off **Taxable** for a product that is never taxed, or choose a **Tax code** so WeldBooks invoices work out US sales tax correctly.\n\n**One catalogue for WeldStash and WeldCommerce**\nWeldStash and [WeldCommerce](/weldcommerce) share the same products. A product you add or change in one app appears in the other.",
+          "text": "1. Open **WeldStash** and go to **Stock** → **Products**.\n2. Click **New product**.\n3. Fill in the fields you need. Only **Name** is required.\n4. Click **Create**.\n\n| Field | What it is for |\n| --- | --- |\n| **Name** | The product name your team and your customers see |\n| **SKU** | Your own article code. The sales history import matches products on it. |\n| **Barcode** | The EAN or other barcode on the product |\n| **Price** and **Cost price** | What you sell it for and what it costs you |\n| **Currency** | A three-letter code such as `EUR`. A new product starts in your main legal entity's currency, or in euro when you have no legal entity. |\n| **Brand** | The brand name |\n| **Low stock at** | The quantity at which the product counts as low on stock. It starts at 5. |\n| **Status** | **Active**, **Draft** or **Inactive** |\n| **Description** | A longer text about the product |\n| **Images** | Up to 20 images. The first one becomes the featured image; use **Make featured** to pick another. Add alt text to each image for accessibility. |\n\nIf one of your legal entities is in the United States, the form also has a **Sales tax** section. Turn off **Taxable** for a product that is never taxed, or choose a **Tax code** so WeldBooks invoices work out US sales tax correctly.\n\n**One catalogue for WeldStash and WeldCommerce**\nWeldStash and [WeldCommerce](/weldcommerce) share the same products. A product you add or change in one app appears in the other.",
           "title": "Add a product"
         },
         {
@@ -11604,22 +11687,22 @@
         },
         {
           "id": "add-a-supplier",
-          "text": "1. Choose **Suppliers** in the sidebar.\n2. Click **New supplier**.\n3. Enter the **Name** and, if you like, a **Code**, **Contact**, **Lead time (days)**, **Email**, **Phone**, **City**, **Country** and **Description**.\n4. Click **Create**.\n\nThe supplier's **Lead time (days)** is the number of days between ordering and delivery. Replenishment uses it when a product has no lead time of its own.",
+          "text": "1. Go to **Buying** → **Suppliers**.\n2. Click **New supplier**.\n3. Enter the **Name** and, if you like, a **Code**, **Contact**, **Lead time (days)**, **Email**, **Phone**, **City**, **Country** and **Description**.\n4. Click **Create**.\n\nThe supplier's **Lead time (days)** is the number of days between ordering and delivery. Replenishment uses it when a product has no lead time of its own.",
           "title": "Add a supplier"
         },
         {
           "id": "link-a-supplier-to-a-product",
-          "text": "A product supplier records where you buy a product, at what price and how fast it arrives. [Replenishment](/weldstash/replenishment) needs it to suggest orders.\n\n1. Open the product and go to the **Suppliers** tab. You can also open a supplier and use its **Products** tab.\n2. Click **Add supplier** (or **Add product** on a supplier).\n3. Fill in the terms:\n   - **Supplier SKU** and **Supplier product name**: how the supplier calls the product.\n   - **Unit cost** and **Currency**: what you pay per unit.\n   - **Lead time (days)**: leave it empty to use the supplier's default.\n   - **Minimum order quantity**: the least the supplier accepts.\n   - **Order multiple**: quantities round up to a multiple of this, such as a case size.\n4. Click **Link supplier**.\n\nWhen a product has more than one supplier, mark one as **Preferred** with **Make preferred**. Orders for the product go to its preferred supplier.",
+          "text": "A product supplier records where you buy a product, at what price and how fast it arrives. [Buying and replenishment](/weldstash/replenishment) needs it to suggest orders.\n\n1. Open the product and go to the **Suppliers** tab. You can also open a supplier and use its **Products** tab.\n2. Click **Add supplier** (or **Add product** on a supplier).\n3. Fill in the terms:\n   - **Supplier SKU** and **Supplier product name**: how the supplier calls the product.\n   - **Unit cost** and **Currency**: what you pay per unit.\n   - **Lead time (days)**: leave it empty to use the supplier's default.\n   - **Minimum order quantity**: the least the supplier accepts.\n   - **Order multiple**: quantities round up to a multiple of this, such as a case size.\n4. Click **Link supplier**.\n\nWhen a product has more than one supplier, mark one as **Preferred** with **Make preferred**. Orders for the product go to its preferred supplier.",
           "title": "Link a supplier to a product"
         },
         {
           "id": "add-a-warehouse",
-          "text": "1. Choose **Warehouses** in the sidebar.\n2. Click **New warehouse**.\n3. Enter the **Name** and, if you like, a **Code**, **Address**, **City**, **Postal code**, **Country**, **Contact** and **Description**.\n4. Switch on **Default** for the warehouse you use most. A pick list uses it when you don't choose a warehouse.\n5. Click **Create**.\n\nClick a warehouse to see its details and the stock it holds. A warehouse address is also the sender address on shipping labels, unless the carrier account has its own.",
+          "text": "1. Go to **Warehouse** → **Warehouses**.\n2. Click **New warehouse**.\n3. Enter the **Name** and, if you like, a **Code**, **Address**, **City**, **Postal code**, **Country**, **Contact** and **Description**.\n4. Switch on **Default** for the warehouse you use most. A pick list uses it when you don't choose a warehouse.\n5. Click **Create**.\n\nClick a warehouse to see its details and the stock it holds. A warehouse address is also the sender address on shipping labels, unless the carrier account has its own.",
           "title": "Add a warehouse"
         },
         {
           "id": "next-steps",
-          "text": "- [Stock levels and adjustments](/weldstash/stock)\n- [Purchase orders and receiving](/weldstash/purchase-orders)\n- [WeldStash overview](/weldstash)",
+          "text": "- [Stock levels and counting](/weldstash/stock)\n- [Purchase orders and receiving](/weldstash/purchase-orders)\n- [WeldStash overview](/weldstash)",
           "title": "Next steps"
         }
       ],
@@ -11637,7 +11720,7 @@
         },
         {
           "id": "create-a-purchase-order",
-          "text": "1. Open **WeldStash** and choose **Purchase orders** in the sidebar.\n2. Click **New purchase order**.\n3. Choose the **Supplier**.\n4. Choose where the goods go in **Deliver to warehouse**. You need a warehouse to receive the goods later.\n5. Optionally fill in the **Expected date**, **Currency**, **Payment terms**, **Shipping**, **Discount**, **Notes for the supplier** and **Internal notes**.\n6. Click **Create order**. The order opens as a **Draft**.\n\nReplenishment can also create draft orders for you, grouped by supplier and warehouse. See [Replenishment](/weldstash/replenishment).",
+          "text": "1. Open **WeldStash** and go to **Buying** → **On its way**.\n2. Click **New purchase order**.\n3. Choose the **Supplier**.\n4. Choose where the goods go in **Deliver to warehouse**. You need a warehouse to receive the goods later.\n5. Optionally fill in the **Expected date**, **Currency**, **Payment terms**, **Shipping**, **Discount**, **Notes for the supplier** and **Internal notes**.\n6. Click **Create order**. The order opens as a **Draft**.\n\n**Buying** can also create draft orders for you, one per supplier. See [Buying and replenishment](/weldstash/replenishment).",
           "title": "Create a purchase order"
         },
         {
@@ -11652,7 +11735,7 @@
         },
         {
           "id": "receive-goods",
-          "text": "When a delivery arrives:\n\n1. Open the purchase order and click **Receive goods**.\n2. For each line, check **Received**. It starts at what is still to receive; change it to what actually arrived.\n3. Enter anything you refuse, such as damaged goods, under **Rejected**. Rejected goods are not added to stock.\n4. Leave **Location** on **Default location**, or choose a location if your warehouse has them.\n5. For products that track lots or expiry dates, enter the **Lot number** and **Expiry date**.\n6. Optionally add **Notes**, then click **Receive**.\n\nWeldStash adds the received quantities to the order's warehouse and sets the status to **Partly received** or **Received**. You can receive a delivery in several parts; each one is listed on the **Receipts** tab with who received it and when.\n\n**No warehouse on the order?**\nGoods can only be received into a warehouse. If the order has none, click **Edit** and choose one under **Deliver to warehouse** first.",
+          "text": "### With a photo of the packing slip\n\nOn the day a delivery is expected, **Today** shows it with the button **Receive it**. This works well on a phone:\n\n1. Click **Take a photo** and photograph the packing slip, or choose a file.\n2. WeldStash reads the slip, finds the order and shows per product what you ordered and what the slip says.\n3. Check the numbers against what is in the box and change them where needed.\n4. Click **Receive**. What is missing stays open on the order.\n\nReading a slip needs AI. Without it, click **Count them myself** and enter the numbers by hand.\n\n### On the purchase order\n\n1. Open the purchase order and click **Receive goods**.\n2. For each line, check **Received**. It starts at what is still to receive; change it to what actually arrived.\n3. Enter anything you refuse, such as damaged goods, under **Rejected**. Rejected goods are not added to stock.\n4. Leave **Location** on **Default location**, or choose a location if your warehouse has them.\n5. For products that track lots or expiry dates, enter the **Lot number** and **Expiry date**.\n6. Optionally add **Notes**, then click **Receive**.\n\nWeldStash adds the received quantities to the order's warehouse and sets the status to **Partly received** or **Received**. You can receive a delivery in several parts; each one is listed on the **Receipts** tab with who received it and when.\n\n**No warehouse on the order?**\nGoods can only be received into a warehouse. If the order has none, click **Edit** and choose one under **Deliver to warehouse** first.",
           "title": "Receive goods"
         },
         {
@@ -11667,7 +11750,7 @@
         },
         {
           "id": "next-steps",
-          "text": "- [Replenishment](/weldstash/replenishment)\n- [Stock levels and adjustments](/weldstash/stock)\n- [Products, suppliers and warehouses](/weldstash/products)",
+          "text": "- [Buying and replenishment](/weldstash/replenishment)\n- [Stock levels and counting](/weldstash/stock)\n- [Products, suppliers and warehouses](/weldstash/products)",
           "title": "Next steps"
         }
       ],
@@ -11680,12 +11763,17 @@
       "sections": [
         {
           "id": null,
-          "text": "Replenishment looks at how fast each product sells in each warehouse, works out when it runs out, and suggests what to order from which supplier. You check the list and turn it into draft purchase orders. Nothing is ordered automatically.",
+          "text": "WeldStash looks at how fast each product sells in each warehouse, works out when it runs out, and suggests what to order from which supplier. You check the list and turn it into draft purchase orders. Nothing is ordered automatically.",
           "title": null
         },
         {
+          "id": "order-what-runs-out",
+          "text": "Open **WeldStash** and choose **Buying** in the sidebar. The tab **To order** lists what needs an order, per supplier: how much you have, how much you sell a day, when it runs out, how many to order and why.\n\n1. Change a quantity where you know better.\n2. When another supplier is cheaper or faster, WeldStash asks whether to buy there this time. The price difference and the delivery time are in the question.\n3. Press **Yes, make the orders**. WeldStash saves one draft order per supplier. Nothing is sent to a supplier: open the drafts to check and send them.\n\n- **No supplier yet** lists products WeldStash cannot order because nobody sells them to you yet. Click **Set a supplier**.\n- **Can wait** lists products with enough stock, and when they come up.\n- **Says 7 days, takes 10** next to a supplier compares what they promise with how long their last deliveries took.\n\n**On its way** shows your [purchase orders](/weldstash/purchase-orders), and **All suggestions** opens the full reorder list described below.",
+          "title": "Order what runs out"
+        },
+        {
           "id": "turn-on-replenishment",
-          "text": "1. Open **WeldStash** and choose **Replenishment** in the sidebar.\n2. Click **Turn on replenishment**.\n\nThe first calculation starts right away, and after that it runs every night. Only someone who can manage inventory can turn it on; everyone else sees a message to ask them.\n\nFor good suggestions, make sure that:\n\n- your products have at least one supplier, with a lead time (see [Link a supplier to a product](/weldstash/products#link-a-supplier-to-a-product)), and\n- there is sales history: orders in WeldSuite, or past sales you [import from a CSV file](#import-sales-history).",
+          "text": "1. Open **WeldStash** and go to **Buying** → **All suggestions**.\n2. Click **Turn on replenishment**.\n\nThe first calculation starts right away, and after that it runs every night. Only someone who can manage inventory can turn it on; everyone else sees a message to ask them.\n\nFor good suggestions, make sure that:\n\n- your products have at least one supplier, with a lead time (see [Link a supplier to a product](/weldstash/products#link-a-supplier-to-a-product)), and\n- there is sales history: orders in WeldSuite, or past sales you [import from a CSV file](#import-sales-history).",
           "title": "Turn on replenishment"
         },
         {
@@ -11724,31 +11812,46 @@
           "title": "Next steps"
         }
       ],
-      "title": "Replenishment"
+      "title": "Buying and replenishment"
     },
     {
       "app": "WeldStash",
-      "description": "See how much of each product is on hand, allocated and available in every warehouse, find low stock, and adjust stock levels.",
+      "description": "See how long your stock lasts and what happens next, count bins on a phone, find a better place for products, and adjust stock levels.",
       "path": "/weldstash/stock",
       "sections": [
         {
           "id": null,
-          "text": "The **Stock** page shows how much of each product every warehouse holds. Stock only changes through adjustments, receipts and shipments, so every change has a record.",
+          "text": "The **Stock** page shows how much you have of each product, how many days it lasts and what happens next. Stock only changes through counts, adjustments, receipts and shipments, so every change has a record.",
           "title": null
         },
         {
-          "id": "read-the-stock-list",
-          "text": "Open **WeldStash** and choose **Stock** in the sidebar. Each row is one product in one warehouse:\n\n| Column | What it means |\n| --- | --- |\n| **On hand** | What is physically in the warehouse |\n| **Allocated** | What is set aside for pick lists that have not shipped yet |\n| **Available** | What is left to sell: on hand minus allocated |\n\nUse the search box to find a product. Click a row to open the product, with its stock per warehouse on the **Stock** tab and its history on the **Movements** tab.\n\nYou can't type a new number into the list. To change a level, adjust it as described below, so the change is kept in the product's history.",
-          "title": "Read the stock list"
+          "id": "see-what-needs-you-first",
+          "text": "Open **WeldStash** and choose **Stock** in the sidebar. The tab **Needs you first** lists the products that need attention: sold out, about to run out, or about to expire. **All** shows every product.\n\n| Column | What it means |\n| --- | --- |\n| **Free** | What is left to sell: on the shelf, minus what is set aside for open orders |\n| **Days left** | How many days that lasts at the pace you sell now |\n| **What I do** | What happens next: how many to order, what arrives and when, or what expires |\n\nClick a product to look 30 days ahead.\n\nThe panel shows what is on the shelf, what is set aside for open orders and what is on its way, followed by everything that happened to the product. From here you can go to the order, adjust the stock or open the product.",
+          "title": "See what needs you first"
+        },
+        {
+          "id": "count-your-stock",
+          "text": "Counting works best on a phone. Go to **Stock** → **Counts**.\n\n1. WeldStash suggests bins to count: the ones you pick from often and have not counted lately. Start one, or start them all.\n2. Go to the bin on the screen and enter how many you see. WeldStash does not say what the books expect, so you count with fresh eyes.\n3. Go on until every bin is counted.\n\nA count changes your stock:\n\n- When the count matches the books, nothing changes.\n- A small difference is booked at once, up to the amount you set under [What I may do](/weldstash/today#decide-what-weldstash-may-do). You can undo it under **Done for you**.\n- Any other difference becomes a [question](/weldstash/today#answer-the-questions): write it off, or count again first.\n\nStock of a product that expires is counted per lot.",
+          "title": "Count your stock"
+        },
+        {
+          "id": "see-your-warehouse-as-a-map",
+          "text": "**Warehouse** draws your bins by aisle, rack and shelf. The darker a bin, the more often it was picked from this month. The numbers show the walk of the current picking round. Click a bin to see what is in it and when it was last counted.\n\nWhen a product that is picked often stands far away, WeldStash suggests a free bin that is closer. Move the goods first, then press **Yes, I moved them**: the stock moves to the new bin. The **Bins** tab shows the same as a list. Bins without an aisle are listed under the map.",
+          "title": "See your warehouse as a map"
+        },
+        {
+          "id": "read-the-stock-per-warehouse",
+          "text": "The tab **Per location** lists each product in each warehouse:\n\n| Column | What it means |\n| --- | --- |\n| **On hand** | What is physically in the warehouse |\n| **Allocated** | What is set aside for pick lists that have not shipped yet |\n| **Available** | What is left to sell: on hand minus allocated |\n\nUse the search box to find a product. Click a row to open the product, with its stock per warehouse on the **Stock** tab and its history on the **Movements** tab.\n\nYou can't type a new number into the list. To change a level, adjust it as described below, so the change is kept in the product's history.",
+          "title": "Read the stock per warehouse"
         },
         {
           "id": "find-low-stock",
-          "text": "Every product has a **Low stock at** level, set on the product (5 unless you change it; leave it empty to never count the product as low). A product counts as low on stock in a warehouse when its stock on hand there is at or below that level.\n\nOn the WeldStash **Overview**, the **Low-stock items** card shows how many there are. Click it to open the stock list with just those items.\n\nTo work out what to order and when, rather than just what is low today, use [replenishment](/weldstash/replenishment).",
+          "text": "Every product has a **Low stock at** level, set on the product (5 unless you change it; leave it empty to never count the product as low). A product counts as low on stock in a warehouse when its stock on hand there is at or below that level.\n\nTo work out what to order and when, rather than just what is low today, use [Buying](/weldstash/replenishment).",
           "title": "Find low stock"
         },
         {
           "id": "adjust-stock",
-          "text": "Use an adjustment for a stock count, damaged or lost goods, or goods that arrive without a purchase order. To book goods from a supplier against their order, [receive them on the purchase order](/weldstash/purchase-orders#receive-goods) instead.\n\n1. On the **Stock** page, click **Adjust stock**.\n2. Choose the **Product** and the **Warehouse**.\n3. Enter the **Quantity change**: a positive number adds stock, a negative number removes it. For example, enter `-2` to write off two damaged items.\n4. Optionally enter the **Unit cost** and a **Lot number**.\n5. Enter a **Reason**, such as \"Stock take\" or \"Damage write-off\".\n6. Click **Apply**.\n\nWeldStash confirms the change and records it as a movement on the product.\n\n**Book your opening stock**\nWhen you start with WeldStash, add the stock you already have with one adjustment per product and warehouse, with a reason such as \"Opening stock\".",
+          "text": "Use an adjustment for damaged or lost goods, or goods that arrive without a purchase order. To book goods from a supplier against their order, [receive them on the purchase order](/weldstash/purchase-orders#receive-goods) instead.\n\n1. On the **Stock** page, open the tab **Per location** and click **Adjust stock**. You can also click **Adjust stock** in the panel of a product.\n2. Choose the **Product** and the **Warehouse**.\n3. Enter the **Quantity change**: a positive number adds stock, a negative number removes it. For example, enter `-2` to write off two damaged items.\n4. Optionally enter the **Unit cost** and a **Lot number**.\n5. Enter a **Reason**, such as \"Stock take\" or \"Damage write-off\".\n6. Click **Apply**.\n\nWeldStash confirms the change and records it as a movement on the product.\n\n**Book your opening stock**\nWhen you start with WeldStash, add the stock you already have with one adjustment per product and warehouse, with a reason such as \"Opening stock\".",
           "title": "Adjust stock"
         },
         {
@@ -11758,11 +11861,49 @@
         },
         {
           "id": "next-steps",
-          "text": "- [Purchase orders and receiving](/weldstash/purchase-orders)\n- [Replenishment](/weldstash/replenishment)\n- [Products, suppliers and warehouses](/weldstash/products)",
+          "text": "- [Purchase orders and receiving](/weldstash/purchase-orders)\n- [Buying and replenishment](/weldstash/replenishment)\n- [Products, suppliers and warehouses](/weldstash/products)",
           "title": "Next steps"
         }
       ],
-      "title": "Stock levels and adjustments"
+      "title": "Stock levels and counting"
+    },
+    {
+      "app": "WeldStash",
+      "description": "See what needs you in your warehouse, answer WeldStash's questions one at a time, and decide what it may do without asking.",
+      "path": "/weldstash/today",
+      "sections": [
+        {
+          "id": null,
+          "text": "WeldStash looks after your stock and tells you what needs a person. **Today** shows what to do, **Questions** asks one thing at a time, and **Done for you** lists what was done without asking.",
+          "title": null
+        },
+        {
+          "id": "today",
+          "text": "WeldStash opens on **Today**. Under **Ready for you** you find what needs you, the most important first:\n\n- products to order before they run out, with the total and how many suppliers they come from\n- orders that can be picked, how many rounds that is and about how long it takes\n- picked orders that wait to be packed\n- questions about your stock\n- deliveries that arrive today, or that should have arrived already\n\nEach line has a button that takes you straight to the work. **Done for you**, below it, shows the latest things that were done without asking.\n\nAt the bottom you can ask about your stock or say what should happen, when AI is available in your workspace.",
+          "title": "Today"
+        },
+        {
+          "id": "answer-the-questions",
+          "text": "The number next to **Questions** in the sidebar shows how many wait for you. Open it to see them all. The one being asked is marked in purple, with its question at the bottom of the page.\n\nWeldStash asks about four things:\n\n| Question | What you can answer |\n| --- | --- |\n| **A count that differs from the books** | Write off or book the difference, or have it counted again first |\n| **Stock that expires while newer stock is picked** | Pick the oldest first, or leave it |\n| **A parcel that stopped moving** | Wait another day, write to the customer or the carrier, or say you took care of it |\n| **A supplier who is late** | Save the new date, wait another day, write to the supplier, or say you took care of it |\n\n- Press a button to answer. The next question comes up by itself.\n- Or type what happened, such as \"they broke on Monday\". WeldStash shows how it read your words, and does nothing until you press **Yes, do that**. This needs AI.\n- Tick **Next time** or **Do this for everything** to have the same thing done without a question from then on.\n- **Undo** takes an answer back.\n\nA message to a customer, carrier or supplier is only written for you. You read it and send it from your own mail.",
+          "title": "Answer the questions"
+        },
+        {
+          "id": "done-for-you",
+          "text": "**Done for you** lists what WeldStash did on its own and what you answered, with the reason and the time. Click **Undo** to take a booked count back.\n\nOnly two things can happen without asking:\n\n- booking small differences after a count. This is on from the start, up to 10 per product in your currency.\n- sending pickers to the oldest stock first, for products with an expiry date. This is off until you turn it on.",
+          "title": "Done for you"
+        },
+        {
+          "id": "decide-what-weld-stash-may-do",
+          "text": "Open **Settings** → **Apps** → **WeldStash** and go to **What I may do**, or click **What I may do** on the **Done for you** page.\n\n- Choose **Just do it** or **Ask me** for each of the two tasks. For small differences, set the largest amount per product.\n- **Always your yes** lists what always waits for a person: ordering from a supplier, writing off more than your limit, and cancelling a parcel or delivery.\n- **Who gets the questions** sends questions about stock, buying and shipping to the people you choose. When nobody answers, everyone gets the question after the number of days you set.",
+          "title": "Decide what WeldStash may do"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Stock levels and counting](/weldstash/stock)\n- [Buying](/weldstash/replenishment)\n- [Picking, packing and shipping](/weldstash/pick-lists-and-shipping)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Today and questions"
     }
   ],
   "site": "https://help.weldsuite.eu"

@@ -12,6 +12,7 @@ export const Route = createFileRoute('/weldstash/replenishment/')({
     tab: typeof search.tab === 'string' ? search.tab : undefined,
     plan: typeof search.plan === 'string' ? search.plan : undefined,
   }),
+  staticData: { breadcrumb: { labelKey: 'stashReplenishment' } },
   component: inStashSection(PageComponent, 'buying', 'suggestions'),
   pendingComponent: StashReplenishmentSkeleton,
 });
