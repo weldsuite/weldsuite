@@ -50,6 +50,10 @@ export const navigation = {
   profile: 'Profil',
   logout: 'Se déconnecter',
   breadcrumbs: {
+    stashPicking: 'Préparation',
+    stashPacking: 'Emballage',
+    stashReceive: 'Recevoir une livraison',
+    stashCounting: 'Comptage',
     booksLookAhead: 'Regarder devant',
     booksSentence: 'En une phrase',
     booksPayWeek: 'Factures à payer',
