@@ -395,6 +395,9 @@ export const platformSyncMap: EntitySyncMap = {
   quote: inv(['accounting', 'quotes'], ['accounting', 'invoices'], ['accounting', 'customers', 'detail']),
   // The entity's Mollie connection (edition feature books-online-payments).
   payment_connection: inv(['accounting', 'payment-connections'], ['accounting', 'bank-accounts']),
+  // E-invoices (edition feature books-peppol): one that was sent, failed or arrived.
+  peppol_registration: inv(['accounting', 'peppol']),
+  peppol_message: inv(['accounting', 'peppol'], ['accounting', 'documents'], ['accounting', 'bills'], ['accounting', 'invoices'], ['accounting', 'todo']),
   fixed_asset: inv(['accounting', 'fixed-assets']),
   accounting_dimension: inv(['accounting', 'dimensions']),
   invoice_template: inv(['accounting', 'invoice-templates']),

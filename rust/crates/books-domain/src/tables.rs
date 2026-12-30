@@ -7297,6 +7297,12 @@ pub const PARTIES: Table = Table {
             default_fn: false,
         },
         Column {
+            prop: "peppolId",
+            name: "peppol_id",
+            kind: Kind::Text,
+            default_fn: false,
+        },
+        Column {
             prop: "defaultRevenueAccountId",
             name: "default_revenue_account_id",
             kind: Kind::Text,

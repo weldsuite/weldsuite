@@ -189,6 +189,11 @@ pub struct Model {
     #[sea_orm(column_type = "String(StringLen::N(30))")]
     #[serde(rename = "defaultTaxRateId", skip_serializing_if = "Option::is_none")]
     pub default_tax_rate_id: Option<String>,
+    /// Where the contact receives e-invoices on Peppol (`scheme:value`), when
+    /// it was set by hand; else it is derived from the company's numbers.
+    #[sea_orm(column_type = "String(StringLen::N(80))")]
+    #[serde(rename = "peppolId", skip_serializing_if = "Option::is_none")]
+    pub peppol_id: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

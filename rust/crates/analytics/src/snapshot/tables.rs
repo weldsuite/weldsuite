@@ -76,6 +76,8 @@ pub static TABLES: &[SnapshotTable] = &[
         .only(&[Only::IsNot("method", "sepa")]),
     SnapshotTable::of::<tenant::payroll_connections::Entity>("payroll_connection"),
     SnapshotTable::of::<tenant::payroll_imports::Entity>("payroll_import"),
+    SnapshotTable::of::<tenant::peppol_messages::Entity>("peppol_message"),
+    SnapshotTable::of::<tenant::peppol_registrations::Entity>("peppol_registration"),
     SnapshotTable::of::<tenant::purchase_orders::Entity>("purchase_order"),
     SnapshotTable::of::<tenant::crm_quotes::Entity>("quote"),
     SnapshotTable::of::<tenant::received_fiscal_documents::Entity>("received_fiscal_document"),
