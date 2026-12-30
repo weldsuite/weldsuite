@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WeldBooks: Lucide "coins" as bare lines at Lucide's own 2 stroke, no square. Padded to draw 23px in a 24px slot, same as WeldSheets. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.522 0.522 22.957 22.957">
+  <g fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8" cy="8" r="6"/>
+    <path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4m9.71 3.88.7.71-2.82 2.82"/>
+  </g>
+</svg>

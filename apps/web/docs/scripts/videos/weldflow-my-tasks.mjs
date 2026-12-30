@@ -113,48 +113,47 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  // Park the cursor in the content area so it does not sweep over the app rail tooltips.
-  await page.mouse.move(760, 420)
-  await d.pause(700)
-
-  await d.caption('Open WeldFlow: My Tasks lists everything assigned to you', { holdMs: 2200 })
-
-  await d.caption('Click New Task')
+  await d.caption('Click **New Task** at the top right')
   await d.click(page.getByRole('button', { name: 'New Task' }).first())
-  const titleField = page.getByPlaceholder('Task name...')
-  await titleField.waitFor({ state: 'visible' })
-  await d.pause(600)
+  const title = page.getByPlaceholder('Task name...')
+  await title.waitFor({ state: 'visible' })
 
-  await d.caption('Enter a title for the task')
-  await d.type(titleField, NEW_TASK)
+  await d.caption('Enter a name for the task')
+  await d.type(title, NEW_TASK)
 
-  await d.caption('Set a priority')
-  await d.click(page.getByRole('button', { name: 'Priority', exact: true }))
-  await d.click(page.getByRole('button', { name: 'High', exact: true }))
+  const dialog = page.getByRole('dialog').first()
+  await d.caption('Choose the project')
+  await d.click(dialog.getByRole('button', { name: /^Project/ }))
+  await d.click(page.getByRole('option', { name: PROJECTS[1].name }))
+  await page.keyboard.press('Escape')
 
-  await d.caption('Click Create task')
+  await d.caption('Set the priority')
+  await d.click(dialog.getByRole('button', { name: /^Priority/ }))
+  await d.click(page.getByRole('option', { name: 'High', exact: true }))
+
+  await d.caption('Click **Create task**')
   await d.click(page.getByRole('button', { name: 'Create task' }))
   await page.getByText('Task created').first().waitFor({ state: 'visible' })
-  await d.pause(1600)
 
-  await d.caption('Your new task appears in the list', { numbered: false, holdMs: 1800 })
+  await d.caption('The new task is now in your list', { leadMs: 200 })
+  await d.moveTo(page.getByText(NEW_TASK, { exact: true }).first())
+  await d.pause(600)
 
-  await d.caption('When the work is finished, tick the checkbox')
-  const row = page.locator('div.cursor-pointer', { hasText: DONE_TASK })
-  await d.click(row.getByRole('checkbox'))
-  await d.pause(1800)
+  await d.caption('Tick the checkbox when a task is finished')
+  await d.click(page.locator('div.cursor-pointer', { hasText: DONE_TASK }).getByRole('checkbox'))
+  await d.pause(600)
 
-  await d.caption('Done! Completed tasks are crossed out and move to Done', { numbered: false })
-  await d.pause(2600)
-  await d.hideCaption()
+  await d.caption('Finished tasks move to **Done**')
+  await d.pause(1200)
 }
 
 export default {
   name: 'weldflow-my-tasks',
+  app: 'weldflow',
   url: (env) => `${env.platformBase}/preview/weldflow`,
   readySelector: 'text=Review homepage copy',
-  intro: { eyebrow: 'WeldFlow', title: 'How to manage your tasks', subtitle: 'Add a task in My Tasks and mark work as done' },
-  outro: { eyebrow: 'WeldFlow', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to manage your tasks', subtitle: 'Add a task in My Tasks and mark work as done' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

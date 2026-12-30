@@ -13,7 +13,9 @@ Your products live in one catalogue that WeldCommerce shares with WeldStash. In 
 2. Click **New product**.
 3. Fill in the **Name**, and where you have them the **SKU**, **Barcode**, **Description**, **Price**, **Cost price**, **Brand** and **Low stock at**.
 4. Choose the **VAT category** (see below) and the **Status**.
-5. Save the product.
+5. Click **Create**.
+
+{% video src="/videos/help/weldcommerce-products-and-categories.mp4" poster="/videos/help/weldcommerce-products-and-categories.jpg" title="How to add a product to sell in WeldCommerce" caption="Click New product, enter the name and price, choose the VAT category, and click Create." /%}
 
 The list shows each product's name, SKU, price, number of variants, stock, brand and status. Use the search box at the top to find a product. Click a product to open its panel with the tabs **Details**, **Variants**, **Prices**, **Categories**, **Stock** and **Movements**.
 

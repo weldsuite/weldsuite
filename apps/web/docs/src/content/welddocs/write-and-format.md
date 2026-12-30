@@ -26,6 +26,8 @@ Select text, then use the toolbar:
 
 Headings you add show up in **View → Show outline**, the **Document outline** beside the page. Click a heading there to go to it.
 
+{% video src="/videos/help/welddocs-write-and-format.mp4" poster="/videos/help/welddocs-write-and-format.jpg" title="How to write a document in WeldDocs" caption="Start a blank document, add a heading, make a word bold, and make a list." /%}
+
 ---
 
 ## Paragraphs and lists

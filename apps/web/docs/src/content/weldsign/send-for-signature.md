@@ -5,6 +5,8 @@ description: Create a WeldSign request, add documents and recipients, place the 
 
 A request is prepared on one page: the documents on the left, with the fields on their pages, and the request's details on the right. {% .lead %}
 
+{% video src="/videos/help/weldsign-send-for-signature.mp4" poster="/videos/help/weldsign-send-for-signature.jpg" title="How to send a document for signature" caption="Create a request, add the PDF and the person who signs, place the Signature field and click Send." /%}
+
 {% figure src="/images/help/weldsign-request-editor.png" alt="A draft service agreement with Signature and Date signed fields placed for two signers in their own colours, and the Documents, Recipients and Fields sections on the right" caption="A draft request: the PDF with its fields on the left, and the documents, recipients and fields on the right." /%}
 
 ---
@@ -14,7 +16,7 @@ A request is prepared on one page: the documents on the left, with the fields on
 1. In WeldSign, click **New request**. A draft named **Untitled request** opens.
 2. Click the title at the top and give the request a name. Signers see it in their email.
 
-Your changes are saved as you make them, except the document you write and the fields. Those are saved with **Save** at the top; the fields also when you send or leave the page.
+Your changes are saved as you make them, except the document you write. That is saved with **Save** at the top.
 
 The panel on the right has four sections: **Documents**, **Recipients**, **Fields** and **Settings**. For advanced or qualified signatures, the credits the request takes are shown under them.
 
@@ -90,7 +92,8 @@ Without a signing order, all signers get the email at once.
 2. Pick a field type.
 3. Click on a page to place it. Press Esc to stop placing.
 4. Drag a field to move it, or drag one of its corners to resize it. With the keyboard, the arrow keys move the selected field and **Shift** with an arrow key resizes it.
-5. Click **Save**.
+
+The fields are saved by themselves a moment after your last change. **Save** at the top saves them right away.
 
 | Field | What the signer does |
 | --- | --- |

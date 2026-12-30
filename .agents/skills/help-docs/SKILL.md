@@ -142,7 +142,6 @@ Guides can embed a screen recording of the **real** platform UI:
 | Layer | Path |
 | --- | --- |
 | Video scripts (fixtures + steps) | `apps/web/docs/scripts/videos/<name>.mjs` |
-| Registry | `apps/web/docs/scripts/videos.config.mjs` |
 | Recorder (cursor, captions, 1080p H.264) | `apps/web/docs/scripts/video-director.mjs` |
 | API fixtures helper | `apps/web/docs/scripts/mock-api.mjs` |
 | Output | `apps/web/docs/public/videos/help/<name>.{mp4,jpg}` |
@@ -155,11 +154,35 @@ sends a placeholder token instead of a session token, so every API call goes
 out and Playwright answers it from the video's fixtures (`mockApi`). Unmatched
 calls get a 404, which shell widgets tolerate.
 
-Record (platform dev server running):
+Record (platform dev server running; without names it does every video):
 
 ```bash
+PLATFORM_URL=http://localhost:3000 pnpm --filter docs record-videos --check   # do the steps still work?
 PLATFORM_URL=http://localhost:3000 pnpm --filter docs record-videos <name>
 ```
+
+It records with Playwright's Chromium, or the installed Google Chrome where
+that is missing. `--check` records nothing. It leaves each video's last screen
+in `$TMPDIR/weldsuite-help-videos/<name>.jpg`, and for a script that got stuck
+also `<name>.yml`: every button and field on that screen by role and name,
+which is what a broken step needs. A recording plays in real time, so record at
+most three at once (one process each).
+
+The style, the same in every video:
+
+- The app at laptop size (1440x810) and never zoomed, no sound, no presenter.
+- Title card first: the app's logo (`app`, a name in `public/images/apps`),
+  "How to …" and one line. "That's it" card last.
+- One caption per step, in a dark box over the picture. An instruction, not
+  something a presenter would say: "Click **New person** at the top right". No
+  full stop, names of buttons and fields between `**` exactly as the app spells
+  them. The recorder puts it at the top where the bottom would hide a dialog,
+  what is being typed or the thing being clicked. For anything else that has to
+  stay in sight, such as a bar with buttons at the bottom, call
+  `d.keepVisible(...)`.
+- Leave cursor and typing speed to the recorder.
+- After recording, look at frames of the whole video: captions match what
+  happens, no error messages, spinners or empty screens.
 
 Adding a video for another module:
 
@@ -169,13 +192,17 @@ Adding a video for another module:
 2. Open the preview in a browser, list the `/api/*` requests it makes, and add
    fixtures for the ones the screen needs (copy shapes from
    `@weldsuite/app-api-client` domain types).
-3. Script the steps with the `Director` (`caption`, `click`, `type`, `pause`),
+3. Script the steps with the `Director` (`caption`, `click`, `type`, `write`,
+   `moveTo`, `pause`),
    prefer `getByRole` / `getByTestId` / placeholders over CSS selectors, and
    give it `intro` / `outro` cards.
-4. Register it in `videos.config.mjs`, record, embed, commit MP4 + poster.
+4. Record, embed, commit MP4 + poster. The recorder finds the script by itself.
 
 Keep videos short (under a minute), one task per video, and fixture data
 fictional (`*.example` / `example.com` addresses).
+
+All videos are recorded again on the 1st of every month. A change that renames
+or moves a step in one still updates that video in the same pull request.
 
 ## Rules
 

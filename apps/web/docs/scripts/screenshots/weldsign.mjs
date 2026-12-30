@@ -8,7 +8,7 @@ import { daysAgo, daysFromNow, fixtures, hoursAgo, list, moduleShot, PREVIEW_API
 // A one-page agreement as a PDF (A4, Helvetica), signature blocks mid-page.
 // ---------------------------------------------------------------------------
 
-const PAGE = { width: 595, height: 842 }
+export const PAGE = { width: 595, height: 842 }
 
 const esc = (s) => s.replaceAll('\\', '\\\\').replaceAll('(', '\\(').replaceAll(')', '\\)')
 
@@ -101,8 +101,8 @@ function buildPdf(stream) {
   return Buffer.from(out, 'latin1')
 }
 
-const agreement = agreementContent()
-const agreementPdf = buildPdf(agreement.stream)
+export const agreement = agreementContent()
+export const agreementPdf = buildPdf(agreement.stream)
 
 // ---------------------------------------------------------------------------
 // Requests
@@ -140,7 +140,7 @@ export const envelopes = [
   summary(11, 'Data processing agreement', 'completed', { signers: 1, signed: 1, cc: 1 }, ['Noah Jansen'], 1, daysAgo(27)),
 ]
 
-const recipient = (id, role, name, email, order, extra = {}) => ({
+export const recipient = (id, role, name, email, order, extra = {}) => ({
   id,
   role,
   roleName: null,
@@ -219,7 +219,7 @@ export const draft = {
   mySignerId: null,
 }
 
-const templates = [
+export const templates = [
   {
     id: 'stpl_nda',
     title: 'Mutual NDA',
@@ -234,7 +234,7 @@ const templates = [
   },
 ]
 
-const capabilities = { seal: false, levels: ['ses'], provider: null, prices: { aes: null, qes: null } }
+export const capabilities = { seal: false, levels: ['ses'], provider: null, prices: { aes: null, qes: null } }
 
 const handlers = fixtures([
   [/^GET \/api\/sign\/capabilities$/, () => ({ data: capabilities })],
@@ -248,7 +248,7 @@ const handlers = fixtures([
  * pdf.js 6 calls `Map.prototype.getOrInsertComputed`, which current Chrome has
  * and Playwright's Chromium does not yet: add it for the capture.
  */
-function upsertShim() {
+export function upsertShim() {
   for (const C of [Map, WeakMap]) {
     if (!C.prototype.getOrInsert) {
       C.prototype.getOrInsert = function (key, value) {

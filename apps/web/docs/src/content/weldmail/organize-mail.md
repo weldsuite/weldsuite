@@ -47,9 +47,11 @@ Pinned conversations stay at the top of the list.
 
 Labels group conversations by client, project or anything else. A conversation can have several labels, and each mailbox has its own.
 
-1. In the sidebar, under **Labels**, click **Add label**.
+1. In the sidebar, under **Labels**, click **Add label**. If you already have labels, point at **Labels** and click the **+** next to it.
 2. Enter a **Name** and pick a colour.
 3. Click **Create**.
+
+{% video src="/videos/help/weldmail-organize-mail.mp4" poster="/videos/help/weldmail-organize-mail.jpg" title="How to sort your email with labels" caption="Click Add label, give the label a name and a colour, then right-click an email and choose Label as." /%}
 
 To label a conversation, drag the label from the sidebar onto it, or choose **Label as** in its menu. Click a label in the sidebar to see its conversations. Remove a label with the cross on its badge at the top of the conversation.
 

@@ -133,14 +133,24 @@
   --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* The sticky header's height: pages scroll their headings clear of it. */
+/* The website's header, and with it the sticky header's height: on phones and
+   tablets the bar with the contents and search sits under it. Pages scroll
+   their headings clear of both. */
 :root {
-  --site-header-height: 68px;
+  --site-nav-height: 57px;
+  --site-header-height: calc(var(--site-nav-height) + 63px);
 }
 
-@media (width < 64rem) {
+@media (width >= 40rem) {
   :root {
-    --site-header-height: 115px;
+    --site-nav-height: 61px;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --site-nav-height: 73px;
+    --site-header-height: var(--site-nav-height);
   }
 }
 
@@ -163,11 +173,20 @@
   }
 }
 
+/* The website's page frame, so the page lines up with the header. */
 @utility container {
   margin-inline: auto;
   width: 100%;
-  max-width: 1440px;
-  padding-inline: 1.5rem;
+  max-width: 1364px;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
 }
 
 /* The small uppercase label over a group of links. */
@@ -179,8 +198,8 @@
   text-transform: uppercase;
 }
 
-/* Outline and solid buttons. Their states use @variant rather than nesting
-   with &, which reads as a selector without a root outside a style rule. */
+/* Outline buttons. Their states use @variant rather than nesting with &, which
+   reads as a selector without a root outside a style rule. */
 @utility button-outline {
   border-color: var(--color-strong-stroke);
   background-color: var(--color-primary-background);
@@ -194,36 +213,6 @@
   @variant active {
     background-color: var(--color-surface-subtle);
     color: var(--color-black-300);
-  }
-}
-
-@utility button-solid {
-  border-color: var(--color-black-600);
-  background-color: var(--color-black-200);
-  color: var(--color-white-300);
-
-  @variant hover {
-    border-color: var(--color-black-700);
-    background-color: var(--color-black-400);
-  }
-
-  @variant active {
-    background-color: var(--color-black-300);
-  }
-}
-
-@utility button-ghost {
-  border-color: transparent;
-  color: var(--color-black-400);
-
-  @variant hover {
-    background-color: var(--color-surface-subtle);
-    color: var(--color-black-300);
-  }
-
-  @variant active {
-    background-color: var(--color-surface);
-    color: var(--color-black-200);
   }
 }
 
@@ -451,60 +440,6 @@
     &:not(:has(ul, li)) {
       padding-bottom: 0.125rem;
     }
-  }
-}
-
-/* The header's Apps menu: under its button where anchor positioning is
-   supported, under the header's nav elsewhere. */
-.apps-menu {
-  position: fixed;
-  inset: auto;
-  top: 60px;
-  left: max(1.5rem, calc((100vw - 1440px) / 2 + 1.5rem + 124px));
-  margin: 0;
-  overflow: visible;
-  opacity: 0;
-  transition-property: opacity, translate, overlay, display;
-  transition-duration: 150ms;
-  transition-timing-function: ease-out;
-  /* On its own: in the shorthand, browsers without it drop the whole transition. */
-  transition-behavior: allow-discrete;
-
-  &:popover-open {
-    opacity: 1;
-
-    @starting-style {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    translate: 0 -4px;
-
-    &:popover-open {
-      translate: 0 0;
-
-      @starting-style {
-        translate: 0 -4px;
-      }
-    }
-  }
-}
-
-@supports (position-area: block-end) {
-  .apps-menu {
-    position-anchor: --apps-menu;
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-inline;
-    top: auto;
-    left: auto;
-    margin-top: 0.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .apps-menu {
-    transition-duration: 100ms;
   }
 }
 

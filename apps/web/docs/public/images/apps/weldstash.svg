@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WeldStash: a package seen from a corner, its three faces in one colour and pulled apart so the gaps draw the edges. No tile. Padded to draw at 23px in a 24px slot, same as WeldSheets. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.565 1.335 20.87 20.87">
+  <g fill="#ea580c" stroke="#ea580c" stroke-width=".9" stroke-linejoin="round">
+    <path d="M12 2.68 19.275 6.88 12 11.08 4.725 6.88Z"/>
+    <path d="M3.929 8.26 11.203 12.46V20.86L3.929 16.66Z"/>
+    <path d="M12.797 12.46 20.071 8.26V16.66L12.797 20.86Z"/>
+  </g>
+</svg>

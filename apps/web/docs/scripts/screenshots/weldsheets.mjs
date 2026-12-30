@@ -6,9 +6,9 @@ import { hidePreviewNote, seedLocalFiles } from './weldboard.mjs'
 
 const FRAME = '[data-video-frame]'
 const home = 'text=Start a new spreadsheet'
-const NOTE = 'This preview keeps spreadsheets in your browser.'
+export const NOTE = 'This preview keeps spreadsheets in your browser.'
 
-const sheets = [
+export const sheets = [
   ['Event budget 2027', minutesAgo(40), daysAgo(3)],
   ['Sales forecast Q1', hoursAgo(4), daysAgo(21)],
   ['Price list 2027', daysAgo(1), daysAgo(35)],

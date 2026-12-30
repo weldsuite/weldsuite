@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WeldAgent: a friendly face (two short rounded eyes and a smile) cut out of a squircle tile. The squircle is rounder than the other module tiles on purpose. Padded to draw at 23px in a 24px slot, same as WeldSheets. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.565 1.565 20.87 20.87">
+  <defs>
+    <mask id="weldagent-icon-face" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="#fff"/>
+      <g fill="#000">
+        <rect x="7.95" y="8.15" width="3.1" height="4.5" rx="1.55"/>
+        <rect x="12.95" y="8.15" width="3.1" height="4.5" rx="1.55"/>
+      </g>
+      <path d="M9.25 15.2q2.75 2 5.5 0" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <path fill="#8d65ef" mask="url(#weldagent-icon-face)" d="M12 2C19.6 2 22 4.4 22 12s-2.4 10-10 10S2 19.6 2 12 4.4 2 12 2Z"/>
+</svg>

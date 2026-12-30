@@ -160,7 +160,9 @@ describe('a guide', () => {
     expect(screen.getAllByRole('link', { name: /Open WeldSuite/ })[0]?.getAttribute('href')).toBe(
       'https://app.weldsuite.eu',
     )
-    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]?.getAttribute('href')).toBe('https://app.weldsuite.eu')
+    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]?.getAttribute('href')).toBe(
+      'https://app.weldsuite.eu/auth/login',
+    )
   })
 
   it('shows code with its highlighting, and warnings', async () => {
@@ -237,11 +239,53 @@ describe('the phone layout', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
-  it('opens the menu with the header\'s links', async () => {
+  it('opens the menu with the website\'s links, and closes it on Escape', async () => {
     await renderApp('/weldhost')
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Menu' })
-    expect(within(dialog).getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/getting-started')
-    expect(within(dialog).getByRole('link', { name: 'WeldMail' }).getAttribute('href')).toBe('/weldmail')
+    const menu = screen.getByRole('navigation', { name: 'Menu' })
+    expect(within(menu).getByRole('link', { name: 'Start free trial' }).getAttribute('href')).toBe(
+      'https://app.weldsuite.eu/auth/register',
+    )
+    expect(within(menu).queryByRole('link', { name: /WeldMail/ })).toBeNull()
+    fireEvent.click(within(menu).getByRole('button', { name: 'Products' }))
+    expect(within(menu).getByRole('link', { name: /WeldMail/ }).getAttribute('href')).toBe(
+      'https://www.weldsuite.eu/products/mail',
+    )
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
+  })
+})
+
+describe('the header', () => {
+  it('opens one of the website\'s menus at a time, and closes it on Escape', async () => {
+    await renderApp('/weldhost')
+    const main = screen.getByRole('navigation', { name: 'Main' })
+    const productsButton = within(main).getByRole('button', { name: 'Products' })
+    const resourcesButton = within(main).getByRole('button', { name: 'Resources' })
+    expect(within(main).getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe(
+      'https://www.weldsuite.eu/pricing',
+    )
+    fireEvent.click(productsButton)
+    expect(productsButton.getAttribute('aria-expanded')).toBe('true')
+    expect(within(main).getByRole('link', { name: /WeldCRM/ }).getAttribute('href')).toBe(
+      'https://www.weldsuite.eu/products/crm',
+    )
+    fireEvent.click(resourcesButton)
+    expect(productsButton.getAttribute('aria-expanded')).toBe('false')
+    expect(resourcesButton.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(resourcesButton.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('an app\'s logo', () => {
+  it('stands beside the title of the app\'s first page, not of its guides', async () => {
+    await renderApp('/weldhost')
+    const title = await screen.findByRole('heading', { level: 1, name: 'WeldHost' })
+    expect(title.parentElement?.querySelector('img')?.getAttribute('src')).toBe('/images/apps/weldhost.svg')
+    cleanup()
+    await renderApp('/weldhost/manage-dns-records')
+    const guide = await screen.findByRole('heading', { level: 1, name: 'Add DNS records' })
+    expect(guide.parentElement?.querySelector('img')).toBeNull()
   })
 })

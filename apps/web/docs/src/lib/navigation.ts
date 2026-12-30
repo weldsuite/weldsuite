@@ -5,7 +5,8 @@
 // src/content must be listed here (tests/content.test.ts).
 
 export type NavLink = { title: string; href: string }
-export type NavSection = { title: string; links: Array<NavLink> }
+/** `app` names the app's logo, public/images/apps/<app>.svg. */
+export type NavSection = { title: string; app?: string; links: Array<NavLink> }
 export type NavGroupIcon =
   | 'start'
   | 'sales'
@@ -41,6 +42,7 @@ export const groups: Array<NavGroup> = [
     sections: [
       {
         title: 'WeldCRM',
+        app: 'weldcrm',
         links: [
           { title: 'Overview', href: '/weldcrm' },
           { title: 'Inbox', href: '/weldcrm/inbox' },
@@ -56,6 +58,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldData',
+        app: 'welddata',
         links: [
           { title: 'Overview', href: '/welddata' },
           { title: 'Find and save leads', href: '/welddata/find-leads' },
@@ -65,6 +68,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldReach',
+        app: 'weldreach',
         links: [
           { title: 'Overview', href: '/weldreach' },
           { title: 'Mailboxes and warmup', href: '/weldreach/mailboxes-and-warmup' },
@@ -77,6 +81,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldBound',
+        app: 'weldbound',
         links: [
           { title: 'Overview', href: '/weldbound' },
           { title: 'Set up WeldBound', href: '/weldbound/get-started' },
@@ -90,6 +95,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldSocial',
+        app: 'social',
         links: [
           { title: 'Overview', href: '/social' },
           { title: 'Plan posts', href: '/social/posts' },
@@ -99,6 +105,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldAds',
+        app: 'weldads',
         links: [
           { title: 'Overview', href: '/weldads' },
           { title: 'Analytics', href: '/weldads/analytics' },
@@ -112,6 +119,7 @@ export const groups: Array<NavGroup> = [
     sections: [
       {
         title: 'WeldDesk',
+        app: 'welddesk',
         links: [
           { title: 'Overview', href: '/welddesk' },
           { title: 'Handle conversations', href: '/welddesk/handle-tickets' },
@@ -135,6 +143,7 @@ export const groups: Array<NavGroup> = [
     sections: [
       {
         title: 'WeldMail',
+        app: 'weldmail',
         links: [
           { title: 'Overview', href: '/weldmail' },
           { title: 'Add an email address', href: '/weldmail/connect-account' },
@@ -151,6 +160,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldChat',
+        app: 'weldchat',
         links: [
           { title: 'Overview', href: '/weldchat' },
           { title: 'Channels and messages', href: '/weldchat/channels-and-messages' },
@@ -163,6 +173,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldMeet',
+        app: 'weldmeet',
         links: [
           { title: 'Overview', href: '/weldmeet' },
           { title: 'In a meeting', href: '/weldmeet/in-a-meeting' },
@@ -172,6 +183,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldCall',
+        app: 'weldcall',
         links: [
           { title: 'Overview', href: '/weldcall' },
           { title: 'Phone numbers', href: '/weldcall/phone-numbers' },
@@ -182,6 +194,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldCalendar',
+        app: 'weldcalendar',
         links: [
           { title: 'Overview', href: '/weldcalendar' },
           { title: 'Create and edit events', href: '/weldcalendar/create-events' },
@@ -199,6 +212,7 @@ export const groups: Array<NavGroup> = [
     sections: [
       {
         title: 'WeldFlow',
+        app: 'weldflow',
         links: [
           { title: 'Overview', href: '/weldflow' },
           { title: 'Manage your tasks', href: '/weldflow/my-tasks' },
@@ -221,6 +235,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldDocs',
+        app: 'welddocs',
         links: [
           { title: 'Overview', href: '/welddocs' },
           { title: 'Write and format', href: '/welddocs/write-and-format' },
@@ -230,6 +245,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldSheets',
+        app: 'weldsheets',
         links: [
           { title: 'Overview', href: '/weldsheets' },
           { title: 'Cells and formulas', href: '/weldsheets/cells-and-formulas' },
@@ -239,6 +255,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldBoard',
+        app: 'weldboard',
         links: [
           { title: 'Overview', href: '/weldboard' },
           { title: 'Draw on a board', href: '/weldboard/draw-on-a-board' },
@@ -247,6 +264,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldSlides',
+        app: 'weldslides',
         links: [
           { title: 'Overview', href: '/weldslides' },
           { title: 'Create a presentation', href: '/weldslides/create-a-presentation' },
@@ -262,6 +280,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldForms',
+        app: 'weldforms',
         links: [
           { title: 'Overview', href: '/weldforms' },
           { title: 'Create a form', href: '/weldforms/create-a-form' },
@@ -278,6 +297,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldSign',
+        app: 'weldsign',
         links: [
           { title: 'Overview', href: '/weldsign' },
           { title: 'Send a document for signature', href: '/weldsign/send-for-signature' },
@@ -289,6 +309,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldKnow',
+        app: 'weldknow',
         links: [
           { title: 'Overview', href: '/weldknow' },
           { title: 'Write and organize pages', href: '/weldknow/write-pages' },
@@ -298,6 +319,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldDrive',
+        app: 'welddrive',
         links: [
           { title: 'Overview', href: '/welddrive' },
           { title: 'Upload and organize files', href: '/welddrive/manage-files' },
@@ -312,6 +334,7 @@ export const groups: Array<NavGroup> = [
     sections: [
       {
         title: 'WeldBooks',
+        app: 'weldbooks',
         links: [
           { title: 'Overview', href: '/weldbooks' },
           { title: 'Set up WeldBooks', href: '/weldbooks/get-started' },
@@ -335,6 +358,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldBooks US',
+        app: 'weldbooks',
         links: [
           { title: 'US businesses overview', href: '/weldbooks/us' },
           { title: 'Set up a US company', href: '/weldbooks/us/setup' },
@@ -351,6 +375,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldHR',
+        app: 'weldhr',
         links: [
           { title: 'Overview', href: '/weldhr' },
           { title: 'Employees and departments', href: '/weldhr/employees' },
@@ -367,6 +392,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldCommerce',
+        app: 'weldcommerce',
         links: [
           { title: 'Overview', href: '/weldcommerce' },
           { title: 'Products and categories', href: '/weldcommerce/products-and-categories' },
@@ -377,6 +403,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldStash',
+        app: 'weldstash',
         links: [
           { title: 'Overview', href: '/weldstash' },
           { title: 'Products, suppliers and warehouses', href: '/weldstash/products' },
@@ -395,6 +422,7 @@ export const groups: Array<NavGroup> = [
     sections: [
       {
         title: 'WeldHost',
+        app: 'weldhost',
         links: [
           { title: 'Overview', href: '/weldhost' },
           { title: 'Connect external domain', href: '/weldhost/connect-external-domain' },
@@ -405,6 +433,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldPanel',
+        app: 'weldpanel',
         links: [
           { title: 'Overview', href: '/weldpanel' },
           { title: 'Set up a project', href: '/weldpanel/get-started' },
@@ -426,6 +455,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldMerge',
+        app: 'weldmerge',
         links: [
           { title: 'Overview', href: '/weldmerge' },
           { title: 'Connect Git providers', href: '/weldmerge/connect-git-providers' },
@@ -438,6 +468,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldPass',
+        app: 'weldpass',
         links: [
           { title: 'Overview', href: '/weldpass' },
           { title: 'Store and use passwords', href: '/weldpass/passwords' },
@@ -456,6 +487,7 @@ export const groups: Array<NavGroup> = [
     sections: [
       {
         title: 'WeldConnect',
+        app: 'weldconnect',
         links: [
           { title: 'Overview', href: '/weldconnect' },
           { title: 'Create a workflow', href: '/weldconnect/create-workflow' },
@@ -469,6 +501,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldAgent',
+        app: 'weldagent',
         links: [
           { title: 'Overview', href: '/weldagent' },
           { title: 'Chat with WeldAgent', href: '/weldagent/chat-with-weldagent' },
@@ -481,6 +514,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldApps',
+        app: 'weldapps',
         links: [
           { title: 'Overview', href: '/weldapps' },
           { title: 'Install and manage apps', href: '/weldapps/install-apps' },
@@ -496,6 +530,7 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldInsights',
+        app: 'weldinsights',
         links: [{ title: 'WeldInsights', href: '/weldinsights' }],
       },
     ],
@@ -547,6 +582,13 @@ export const navigation: Array<NavSection> = [
 /** A section's own page: its Overview, if it has one. */
 export function sectionHref(section: NavSection): string | undefined {
   return section.links.find((link) => link.title === 'Overview')?.href
+}
+
+/** The logo of the app a page introduces: on the app's first page, not on its guides. */
+export function appLogo(pathname: string): string | undefined {
+  const section = locate(pathname)?.section
+  if (!section?.app || section.links[0]?.href !== pathname) return undefined
+  return `/images/apps/${section.app}.svg`
 }
 
 /** A section's pages other than its Overview. */

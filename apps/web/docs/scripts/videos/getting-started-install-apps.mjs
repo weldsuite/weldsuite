@@ -67,41 +67,35 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('Click the + App Store button in the left rail')
+  await d.caption('Click **+** in the left rail to open the App Store')
   await d.click(page.getByTestId('app-nav-appstore'))
-  await d.pause(600)
 
-  await d.caption(`Click the app you want, here ${TARGET.name}`)
+  await d.caption('Click the app you want to add')
   await d.click(page.getByRole('link', { name: new RegExp(TARGET.name) }))
   await page.getByRole('heading', { name: TARGET.name, level: 1 }).waitFor({ state: 'visible' })
-  await d.pause(1500)
-
-  await d.caption('Read the description, then click Install')
-  await d.pause(700)
-  await d.click(page.getByRole('button', { name: 'Install', exact: true }))
-  await page.getByRole('button', { name: 'Uninstall', exact: true }).waitFor({ state: 'visible' })
   await d.pause(900)
 
-  await d.caption(`${TARGET.name} now appears in the left rail`)
-  const railIcon = page.getByTestId(`app-nav-${TARGET.code}`)
-  await d.moveTo(railIcon, { durationMs: 900 })
-  await d.pause(2200)
+  await d.caption('Click **Install**')
+  await d.click(page.getByRole('button', { name: 'Install', exact: true }).first())
+  await page.getByRole('button', { name: 'Uninstall', exact: true }).first().waitFor({ state: 'visible' })
 
-  await d.caption('Back in the App Store, the app is marked Installed', { numbered: false })
-  await d.click(page.getByRole('button', { name: 'Back' }))
+  await d.caption('The app now appears in the left rail')
+  await d.moveTo(page.getByTestId(`app-nav-${TARGET.code}`))
+  await d.pause(900)
+
+  await d.caption('The App Store marks it as **Installed**')
+  await d.click(page.getByRole('link', { name: 'Back to the App Store' }))
   await page.getByText('Installed', { exact: true }).first().waitFor({ state: 'visible' })
-  await d.pause(2600)
-  await d.hideCaption()
+  await d.pause(1200)
 }
 
 export default {
   name: 'getting-started-install-apps',
+  app: 'weldapps',
   url: (env) => `${env.platformBase}/preview/appstore`,
   readySelector: 'text=WeldStash',
-  intro: { eyebrow: 'Getting started', title: 'How to install an app', subtitle: 'Add apps to your workspace from the App Store' },
-  outro: { eyebrow: 'Getting started', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to install an app', subtitle: 'Add apps to your workspace from the App Store' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

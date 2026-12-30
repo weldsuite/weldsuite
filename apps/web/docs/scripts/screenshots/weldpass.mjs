@@ -41,7 +41,7 @@ const vault = (id, kind, name, description, role, itemCount, memberCount, update
   memberCount,
 })
 
-const vaults = [
+export const vaults = [
   vault('vlt_personal', 'personal', 'Personal', null, 'manager', 3, 1, 4),
   vault('vlt_engineering', 'shared', 'Engineering', 'Servers, databases and deploy accounts', 'manager', 4, 6, 1),
   vault('vlt_finance', 'shared', 'Finance', 'Bank, payroll and the company card', 'editor', 3, 3, 9),
@@ -51,7 +51,7 @@ const vaults = [
 
 
 /** One list row: what the server sends for a list, nothing secret. */
-const item = (id, vaultId, type, title, subtitle, host, updated, extra = {}) => ({
+export const item = (id, vaultId, type, title, subtitle, host, updated, extra = {}) => ({
   id,
   vaultId,
   type,
@@ -71,7 +71,7 @@ const item = (id, vaultId, type, title, subtitle, host, updated, extra = {}) => 
   ...extra,
 })
 
-const items = [
+export const items = [
   item('pw_mail', 'vlt_personal', 'login', 'Webmail', 'alex@acme.example', 'mail.acme.example', 4, { hasTotp: true }),
   item('pw_travel', 'vlt_personal', 'login', 'Rail travel account', 'alex.morgan', 'tickets.railway.example', 21),
   item('pw_passport', 'vlt_personal', 'note', 'Passport', null, null, 60, { templateId: 'identity_document' }),

@@ -10,7 +10,7 @@ const APRON = 'prod_7'
 const SIZES = ['S', 'M', 'L', 'XL']
 
 const brands = { prod_6: 'Glashuis', prod_9: 'Bijenwas & Co' }
-const products = stashProducts.map((p) => ({
+export const products = stashProducts.map((p) => ({
   ...p,
   brand: brands[p.id] ?? 'Acme Studio',
   vendor: null,

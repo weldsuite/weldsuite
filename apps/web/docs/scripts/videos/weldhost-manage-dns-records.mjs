@@ -63,49 +63,44 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('Open WeldHost → Domains and select your domain. The DNS tab opens first')
-  await d.click(page.getByText(MAIN.fullDomain, { exact: true }).first())
+  await d.caption('Click your domain')
+  await d.click(page.getByText(MAIN.fullDomain, { exact: true }).first(), { spot: true })
   await page.getByRole('button', { name: 'Add record' }).waitFor({ state: 'visible' })
-  await d.pause(900)
 
-  await d.caption('Expand the panel for more room')
+  await d.caption('Click **Expand** for more room')
   await d.click(page.getByRole('button', { name: 'Expand' }))
-  await d.pause(900)
 
-  await d.caption('The DNS tab lists all records. Click Add record')
+  await d.caption('Click **Add record**')
   await d.click(page.getByRole('button', { name: 'Add record' }))
   await page.getByText('New record', { exact: false }).first().waitFor({ state: 'visible' })
-  await d.pause(600)
 
-  await d.caption('Choose a Type: CNAME')
+  await d.caption('Choose the record type')
   await d.click(page.getByRole('combobox').first())
   await d.click(page.getByRole('option', { name: RECORD.type, exact: true }))
 
-  await d.caption('Enter the Name: www')
-  await d.type(page.getByLabel('Name', { exact: false }).first(), RECORD.name, { delay: 110 })
+  await d.caption('Enter the name, here **www**')
+  await d.type(page.getByLabel('Name', { exact: false }).first(), RECORD.name)
 
-  await d.caption('Enter the Value the provider gave you')
-  await d.type(page.getByLabel('Value', { exact: false }).first(), RECORD.value, { delay: 80 })
-  await d.pause(700)
+  await d.caption(`Enter the value, here **${RECORD.value}**`)
+  await d.type(page.getByLabel('Value', { exact: false }).first(), RECORD.value)
 
-  await d.caption('Leave TTL at the default, then save the record')
+  await d.caption('Click **Add record** to save it')
   await d.click(page.getByRole('button', { name: 'Add record' }).last())
-  await page.getByText('www', { exact: true }).first().waitFor({ state: 'visible' })
-  await d.pause(1800)
+  const added = page.getByText('www', { exact: true }).first()
+  await added.waitFor({ state: 'visible' })
 
-  await d.caption('The new record now appears in the DNS table', { numbered: false })
-  await d.pause(2200)
-  await d.hideCaption()
+  await d.caption('The new record is now in the list')
+  await d.moveTo(added)
+  await d.pause(1200)
 }
 
 export default {
   name: 'weldhost-manage-dns-records',
+  app: 'weldhost',
   url: (env) => `${env.platformBase}/preview/weldhost/domains`,
   readySelector: `text=${MAIN.fullDomain}`,
-  intro: { eyebrow: 'WeldHost', title: 'How to add a DNS record', subtitle: 'Point a name at a server, alias or service' },
-  outro: { eyebrow: 'WeldHost', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to add a DNS record', subtitle: 'Point a name at a server, alias or service' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

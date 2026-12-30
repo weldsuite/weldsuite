@@ -29,8 +29,10 @@ To change the name or colour later, open the calendar's menu ("Options for" foll
 ## Share a calendar
 
 1. Open the calendar's menu and choose **Share Calendar**.
-2. Under **Add member**, search for a team member by name or email.
-3. Choose their **Permission**:
+2. Under **Add member**, first choose what the team member can do: **Can view**, **Can edit** or **Can manage**.
+3. Search for the team member by name or email and click them. The calendar is shared right away.
+
+{% video src="/videos/help/weldcalendar-calendars-and-sharing.mp4" poster="/videos/help/weldcalendar-calendars-and-sharing.jpg" title="How to share a calendar" caption="Create a calendar, open its menu, click Share Calendar, choose what your teammate can do and click their name." /%}
 
 | Permission | What they can do |
 | --- | --- |
