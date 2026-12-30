@@ -9,6 +9,7 @@ import {
   KeyRound,
   LayoutDashboard,
   MailWarning,
+  Megaphone,
   History,
   ListTree,
   PackagePlus,
@@ -81,6 +82,7 @@ export function getNavAreas(): NavArea[] {
           { title: t.users, href: '/users', icon: UserRound },
           { title: billing.plans, href: '/plans', icon: CreditCard },
           { title: billing.activity, href: '/activity', icon: History },
+          { title: billing.adResults, href: '/ad-results', icon: Megaphone },
           { title: billing.staff, href: '/staff', icon: UserCog },
           { title: billing.flags, href: '/flags', icon: Flag },
         ],
@@ -202,7 +204,7 @@ export function getNavAreas(): NavArea[] {
     name: billing.billingArea,
     icon: CreditCard,
     href: '/plans',
-    matches: ['/activity'],
+    matches: ['/activity', '/ad-results'],
     groups: [
       {
         group: billing.catalogGroup,
@@ -214,6 +216,10 @@ export function getNavAreas(): NavArea[] {
       {
         group: billing.auditGroup,
         items: [{ title: billing.activity, href: '/activity', icon: History }],
+      },
+      {
+        group: billing.adResults,
+        items: [{ title: billing.adResults, href: '/ad-results', icon: Megaphone }],
       },
     ],
   },

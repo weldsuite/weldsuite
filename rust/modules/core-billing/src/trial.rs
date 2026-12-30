@@ -34,6 +34,8 @@
 //!   are emailed the date of the deletion ([`mail_deletion`]).
 
 use http::StatusCode;
+use std::collections::BTreeMap;
+
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, JoinType, QueryFilter, QueryOrder,
@@ -141,6 +143,21 @@ fn verification_charge(country: &str, method: TrialMethod) -> Charge {
     charge
 }
 
+/// The ad that brought the workspace: the `adSource` its sign-up left in the
+/// organization's metadata. It never stops a trial: a provider that can't be
+/// read only leaves the source out.
+async fn ad_source(state: &BillingState, organization: &str) -> Option<BTreeMap<String, String>> {
+    match state.identity.as_ref()?.organization(organization).await {
+        Ok(organization) => {
+            serde_json::from_value(organization.public_metadata["adSource"].clone()).ok()
+        }
+        Err(error) => {
+            tracing::warn!(%error, organization, "billing: the trial's ad source is unreadable");
+            None
+        }
+    }
+}
+
 /// `POST /api/billing/trial`: the hosted checkout that starts the
 /// workspace's trial of `input`'s plan, seats and cycle once `method` is
 /// confirmed.
@@ -213,6 +230,7 @@ pub async fn checkout(
         numbers: Vec::new(),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: ad_source(state, workspace.organization()).await,
     };
     let row = ChargeRow::create(
         master,

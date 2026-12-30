@@ -290,6 +290,7 @@ pub(crate) fn meta_of(
         numbers,
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     }
 }
 

@@ -11,6 +11,7 @@ export const admin = {
     newPlan: 'Nieuw plan',
     auditGroup: 'Audit',
     activity: 'Activiteitenlogboek',
+    adResults: 'Advertentieresultaten',
     databases: 'Databases',
     databasesGroup: 'Infrastructuur',
     databasesOverview: 'Overzicht',
@@ -21,6 +22,25 @@ export const admin = {
     flagsGroup: 'Uitrol',
     flagsList: 'Alle flags',
     licenceGroup: 'Self-hosted',
+  },
+
+  adResults: {
+    title: 'Advertentieresultaten',
+    description:
+      'Werkruimtes die via een advertentie kwamen, van hun proefperiode tot wat ze betaalden. Betalingen zijn zonder btw en min terugbetalingen.',
+    groupBy: 'Toon per',
+    campaign: 'Campagne',
+    ad: 'Advertentie',
+    keyword: 'Zoekwoord',
+    source: 'Bron',
+    checkouts: 'Koos een proefperiode',
+    trials: 'Proefperiodes gestart',
+    customers: 'Betalende klanten',
+    revenue: 'Betaald (excl. btw)',
+    noAd: 'Geen advertentie',
+    unnamed: 'Niet genoemd',
+    empty: 'Nog geen werkruimte heeft een proefperiode gekozen.',
+    total: 'Totaal uit advertenties',
   },
 
   signIn: {
