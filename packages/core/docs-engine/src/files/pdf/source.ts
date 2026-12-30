@@ -19,7 +19,8 @@ const TAIL_BYTES = 64;
 const XREF_ENTRY = 20;
 /** How far the document may expand when it is read. */
 const MAX_SOURCE_BYTES = 128 * 1024 * 1024;
-const ENTRY = /\/PieceInfo << \/WeldDocs << \/LastModified \([^)]*\) \/Private (\d+) 0 R >> >>/;
+/** The date is `pdfDate`'s, of a fixed length, so that a crafted file can't make the search slow. */
+const ENTRY = /\/PieceInfo << \/WeldDocs << \/LastModified \(D:\d{14}Z\) \/Private (\d{1,10}) 0 R >> >>/;
 
 /** Writes the document and returns the catalog entry that points at it. Discussions are left out: they are not on the pages. */
 export async function writePdfSource(pdf: PdfWriter, doc: DocModel, date: Date): Promise<string> {
@@ -64,7 +65,7 @@ function streamOf(bytes: Uint8Array, n: number): Uint8Array | null {
 
 /** Inflates UTF-8 text; null when it expands past `limit`. */
 async function inflateText(data: Uint8Array, limit: number): Promise<string | null> {
-  const reader = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const reader = new Blob([data as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
   const decoder = new TextDecoder();
   let text = '';
   let size = 0;
