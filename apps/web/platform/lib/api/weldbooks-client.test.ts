@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatErrorMessage, setWeldbooksTokenGetter, weldbooksApi } from './weldbooks-client';
 import { setStepUpHandler } from './step-up';
+import { getLocale, setLocale } from '@/lib/i18n';
 
 describe('formatErrorMessage', () => {
   it('reads the API error envelope', () => {
@@ -69,5 +70,30 @@ describe('weldbooksApi step-up (ADR SEC-022)', () => {
       status: 403,
       code: 'REVERIFICATION_REQUIRED',
     });
+  });
+});
+
+describe('weldbooksApi language', () => {
+  const before = getLocale();
+
+  afterEach(() => {
+    setLocale(before);
+    setWeldbooksTokenGetter(null);
+    vi.unstubAllGlobals();
+  });
+
+  it('asks for the language of the screen', async () => {
+    const seen: Array<string | null> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        seen.push(new Headers(init.headers).get('Accept-Language'));
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+    setWeldbooksTokenGetter(() => Promise.resolve('at-1'));
+    setLocale('nl');
+    await weldbooksApi.post('/accounting-assistant/questions/btx_1/think', {});
+    expect(seen).toEqual(['nl']);
   });
 });
