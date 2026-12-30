@@ -42,11 +42,11 @@ const BOOKS_ENV: &[&str] = &[
     // signs the link (else derived from the field encryption key).
     "PAY_PORTAL_PUBLIC_URL",
     "BOOKS_DOCUMENT_TOKEN_SECRET",
-    // WeldBooks online payments (edition feature `books-online-payments`): the
-    // Mollie Connect app, the install's public address (Mollie's webhook and
-    // the OAuth callback are on it) and where the platform is served.
-    "MOLLIE_CONNECT_CLIENT_ID",
-    "MOLLIE_CONNECT_CLIENT_SECRET",
+    // WeldBooks online payments (edition feature `books-online-payments`): its
+    // own Mollie Connect app, the install's public address (Mollie's webhook
+    // and the OAuth callback are on it) and where the platform is served.
+    "MOLLIE_BOOKS_CLIENT_ID",
+    "MOLLIE_BOOKS_CLIENT_SECRET",
     "MOLLIE_API_URL",
     // The install's Peppol access point (edition feature `books-peppol`).
     "PEPPOL_",

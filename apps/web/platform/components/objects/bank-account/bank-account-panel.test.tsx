@@ -169,7 +169,7 @@ describe('BankAccountPanel of a payment provider (Mollie)', () => {
   const RUST = { backend: 'rust', modules: ['core', 'books'], unavailableFeatures: [] as string[] };
   const connection = (overrides: Record<string, unknown> = {}) => ({
     id: 'pc_1',
-    status: 'active',
+    status: 'connected',
     settlementsAvailable: true,
     bankAccountId: 'ba_1',
     ...overrides,

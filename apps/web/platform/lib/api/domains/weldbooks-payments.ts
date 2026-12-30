@@ -12,7 +12,7 @@ import { weldbooksApi } from '../weldbooks-client';
 
 const BASE = '/accounting-payment-connections';
 
-export type PaymentConnectionStatus = 'active' | 'needs_reauth' | 'disconnected' | 'error' | (string & {});
+export type PaymentConnectionStatus = 'connected' | 'needs_reauth' | 'disconnected' | (string & {});
 export type PaymentAuthMethod = 'oauth' | 'api_key';
 
 /** The entity's payment connection as the settings card reads it. */
