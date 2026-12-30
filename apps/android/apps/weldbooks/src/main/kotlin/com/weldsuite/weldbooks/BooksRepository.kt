@@ -1,6 +1,8 @@
 package com.weldsuite.weldbooks
 
 import com.weldsuite.weldbooks.logic.Address
+import com.weldsuite.weldbooks.logic.Ahead
+import com.weldsuite.weldbooks.logic.AheadEvent
 import com.weldsuite.weldbooks.logic.Amounts
 import com.weldsuite.weldbooks.logic.BalanceRow
 import com.weldsuite.weldbooks.logic.BalanceSheet
@@ -13,6 +15,7 @@ import com.weldsuite.weldbooks.logic.ContactBalance
 import com.weldsuite.weldbooks.logic.ContactIdentityDraft
 import com.weldsuite.weldbooks.logic.ContactPerson
 import com.weldsuite.weldbooks.logic.Dashboard
+import com.weldsuite.weldbooks.logic.Days
 import com.weldsuite.weldbooks.logic.DocumentLine
 import com.weldsuite.weldbooks.logic.Entity
 import com.weldsuite.weldbooks.logic.EntityUpdateValues
@@ -21,11 +24,21 @@ import com.weldsuite.weldbooks.logic.GlAccount
 import com.weldsuite.weldbooks.logic.Invoice
 import com.weldsuite.weldbooks.logic.Jurisdiction
 import com.weldsuite.weldbooks.logic.LineInputValues
+import com.weldsuite.weldbooks.logic.LookAhead
 import com.weldsuite.weldbooks.logic.MatchSuggestion
 import com.weldsuite.weldbooks.logic.Page
 import com.weldsuite.weldbooks.logic.PrefillLine
 import com.weldsuite.weldbooks.logic.ProfitLoss
+import com.weldsuite.weldbooks.logic.Question
+import com.weldsuite.weldbooks.logic.QuestionAccount
+import com.weldsuite.weldbooks.logic.QuestionAnswer
+import com.weldsuite.weldbooks.logic.QuestionIdea
+import com.weldsuite.weldbooks.logic.QuestionList
+import com.weldsuite.weldbooks.logic.QuestionMatch
 import com.weldsuite.weldbooks.logic.QuickExpense
+import com.weldsuite.weldbooks.logic.ReadReceipt
+import com.weldsuite.weldbooks.logic.Ready
+import com.weldsuite.weldbooks.logic.ReadyItem
 import com.weldsuite.weldbooks.logic.ReconciliationStats
 import com.weldsuite.weldbooks.logic.Statuses
 import com.weldsuite.weldbooks.logic.TaxRow
@@ -46,6 +59,11 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody
 import org.weldsuite.api.weldbooks.apis.DefaultApi
+import org.weldsuite.api.weldbooks.models.AssistantAccount
+import org.weldsuite.api.weldbooks.models.AssistantAnswerInput
+import org.weldsuite.api.weldbooks.models.AssistantQuestion
+import org.weldsuite.api.weldbooks.models.AssistantThinkInput
+import org.weldsuite.api.weldbooks.models.AttachDocumentInput
 import org.weldsuite.api.weldbooks.models.EntityBankDetails
 import org.weldsuite.api.weldbooks.models.EntityInput
 import org.weldsuite.api.weldbooks.models.EntityTaxIdentifiers
@@ -74,6 +92,7 @@ import org.weldsuite.api.weldbooks.models.AccountingEntity as ApiEntity
 import org.weldsuite.api.weldbooks.models.Bill as ApiBill
 import org.weldsuite.api.weldbooks.models.BillInput as ApiBillInput
 import org.weldsuite.api.weldbooks.models.ContactInput as ApiContactInput
+import org.weldsuite.api.weldbooks.models.ContactUpdateInput
 import org.weldsuite.api.weldbooks.models.DocumentInput as ApiDocumentInput
 import org.weldsuite.api.weldbooks.models.DocumentItem as ApiItem
 import org.weldsuite.api.weldbooks.models.Invoice as ApiInvoice
@@ -202,6 +221,32 @@ private interface RawApi {
     @GET("api/storage/private/{key}")
     suspend fun privateFile(@Path("key", encoded = true) key: String): Response<ResponseBody>
 }
+
+/**
+ * What changes a contact. The server keeps what isn't sent, so a blank name of
+ * a person, email address, phone or tax number goes out empty: that clears it.
+ * The address is left as it is when `billingAddress` is null.
+ */
+internal fun contactUpdate(values: NewContact, withTaxId: Boolean): ContactUpdateInput {
+    val identity = values.identity
+    val isPerson = identity.kind == "person"
+    return ContactUpdateInput(
+        fullName = identity.fullName,
+        companyName = identity.companyName,
+        firstName = if (isPerson) identity.firstName.orEmpty() else null,
+        lastName = if (isPerson) identity.lastName.orEmpty() else null,
+        email = values.email.orEmpty(),
+        phone = values.phone.orEmpty(),
+        vatNumber = if (withTaxId && identity.kind == "company") identity.vatNumber.orEmpty() else null,
+        role = ContactUpdateInput.Role.entries.firstOrNull { it.value == values.role },
+        billingAddress = values.billingAddress?.let(::postal),
+    )
+}
+
+private fun postal(address: Address) = PostalAddress(
+    line1 = address.line1, line2 = address.line2, city = address.city, state = address.state,
+    postalCode = address.postalCode, country = address.country, county = address.county,
+)
 
 /**
  * Every WeldBooks call, for the active workspace and company. Maps the
@@ -657,6 +702,11 @@ class BooksRepository(private val env: AppEnvironment) {
         return call { api.createAccountingContact(input) }.data.id
     }
 
+    /** Changes a contact; see [contactUpdate]. */
+    suspend fun updateContact(id: String, values: NewContact, withTaxId: Boolean) {
+        call { api.updateAccountingContact(id, contactUpdate(values, withTaxId)) }
+    }
+
     suspend fun deleteContact(id: String) {
         callNoContent { api.deleteAccountingContact(id) }
     }
@@ -727,6 +777,105 @@ class BooksRepository(private val env: AppEnvironment) {
         call { api.reconcileTransaction(transactionId, ReconcileInput(type = type, entityId = suggestion.id)) }
     }
 
+    // ── the assistant: questions about payments, and what is ready ──
+
+    /** What Home opens with. Each part that fails, or that this member may not see, is left out. */
+    suspend fun ready(): Ready = coroutineScope {
+        val questions = async { runCatching { questions().questions.size }.getOrDefault(0) }
+        val todo = async { runCatching { call { api.getAccountingTodoSummary() }.data.kinds }.getOrNull() }
+        val ahead = async { runCatching { ahead() }.getOrNull() }
+        val kinds = todo.await()
+        val items = listOf(
+            "vat" to kinds?.vatReturn,
+            "billsDue" to kinds?.billsDue,
+            "billsToApprove" to kinds?.billsToApprove,
+            "invoicesOverdue" to kinds?.invoicesOverdue,
+        ).mapNotNull { (kind, found) ->
+            found?.takeIf { it.count > 0 }?.let {
+                ReadyItem(kind, it.count, it.amount.takeIf { _ -> it.mixedCurrency != true }?.let(Amounts::of), it.currency)
+            }
+        }
+        val asked = questions.await()
+        Ready(ahead.await(), if (asked > 0) listOf(ReadyItem("questions", asked)) + items else items, known = kinds != null)
+    }
+
+    private suspend fun ahead(): Ahead? {
+        val data = call { api.getAccountingForecast(LookAhead.DAYS) }.data
+        val today = Days.of(data.today) ?: return null
+        val events = data.events.map { AheadEvent(it.date, Amounts.of(it.amount)) }
+        return LookAhead.of(Amounts.of(data.balance), data.currency, today, data.keepAtLeast?.let(Amounts::of), events)
+    }
+
+    /** The payments the books could not place that are this member's to answer. */
+    suspend fun questions(): QuestionList {
+        val data = call { api.listAssistantQuestions(mine = true) }.data
+        return QuestionList(data.questions.map(::question), data.others)
+    }
+
+    /** Book [answer]; the bank lines that were booked with it. */
+    suspend fun answer(questionId: String, answer: QuestionAnswer): List<String> {
+        val input = AssistantAnswerInput(
+            how = AssistantAnswerInput.How.entries.first { it.value == answer.how },
+            targetType = AssistantAnswerInput.TargetType.entries.find { it.value == answer.targetType },
+            targetId = answer.targetId,
+            accountId = answer.accountId,
+            taxRateId = answer.taxRateId,
+            contactId = answer.contactId,
+            bankAccountId = answer.bankAccountId,
+            alsoLineIds = answer.alsoLineIds.ifEmpty { null },
+        )
+        return call { api.answerAssistantQuestion(questionId, input) }.data.booked
+    }
+
+    /** What a payment probably is, from the person's [words] or a receipt that was read. Books nothing. */
+    suspend fun think(questionId: String, words: String? = null, documentId: String? = null): QuestionIdea {
+        val data = call { api.thinkAboutAssistantQuestion(questionId, AssistantThinkInput(text = words, documentId = documentId)) }.data
+        return QuestionIdea(
+            action = data.action,
+            account = data.answer?.let(::questionAccount),
+            why = data.why,
+            receipt = data.receipt?.let {
+                ReadReceipt(it.total?.let(Amounts::of), it.currency?.ifBlank { null }, it.matches, it.vatBack?.let(Amounts::of))
+            },
+        )
+    }
+
+    /** Keep a receipt with the payment it is for. */
+    suspend fun attachReceipt(questionId: String, documentId: String) {
+        call { api.attachBankTransactionDocument(questionId, AttachDocumentInput(documentId)) }
+    }
+
+    /** Set a photo aside that was taken again. */
+    suspend fun dropReceipt(documentId: String) {
+        call { api.rejectAccountingDocument(documentId) }
+    }
+
+    /** Take an answer back: every line it booked is a question again. */
+    suspend fun undoAnswer(lineIds: List<String>) {
+        for (id in lineIds) call { api.undoBankTransaction(id) }
+    }
+
+    private fun questionAccount(row: AssistantAccount) =
+        QuestionAccount(row.accountId, row.name, row.taxRateId?.ifBlank { null }, row.contactId?.ifBlank { null })
+
+    private fun question(row: AssistantQuestion) = Question(
+        id = row.id,
+        kind = row.kind,
+        date = row.line.date,
+        amount = Amounts.of(row.line.amount),
+        currency = row.line.currency,
+        counterparty = row.line.counterpartyName,
+        contactId = row.line.contactId?.ifBlank { null },
+        match = row.suggestion?.let { QuestionMatch(it.type, it.id, it.number?.ifBlank { null }, it.contactName) },
+        transferTo = row.transferTo?.ifBlank { null },
+        account = row.answer?.let(::questionAccount),
+        choices = row.choices.map(::questionAccount),
+        changeFrom = row.change?.from?.let(Amounts::of),
+        changeTo = row.change?.to?.let(Amounts::of),
+        alsoLineIds = row.alsoLineIds,
+        hasDocument = row.hasDocument,
+    )
+
     // ── calls ──
 
     /** The body of a successful call; a refusal as [ApiException] (or [CompanyFieldsMissing]). */
@@ -760,11 +909,6 @@ class BooksRepository(private val env: AppEnvironment) {
     }
 
     // ── mapping ──
-
-    private fun postal(address: Address) = PostalAddress(
-        line1 = address.line1, line2 = address.line2, city = address.city, state = address.state,
-        postalCode = address.postalCode, country = address.country, county = address.county,
-    )
 
     private fun address(postal: PostalAddress?): Address? = postal?.let {
         Address(it.line1, it.line2, it.city, it.state, it.postalCode, it.country, it.county).takeUnless { address -> address.isEmpty }
@@ -911,6 +1055,9 @@ class BooksRepository(private val env: AppEnvironment) {
             id = row.id,
             name = row.name,
             kind = kind,
+            companyName = row.companyName?.ifBlank { null },
+            firstName = row.firstName?.ifBlank { null },
+            lastName = row.lastName?.ifBlank { null },
             role = row.role,
             email = row.email?.ifBlank { null },
             phone = row.phone?.ifBlank { null },

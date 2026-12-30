@@ -51,6 +51,8 @@ struct TaxPreview: Hashable, Sendable {
 }
 
 struct NewInvoice: Hashable, Sendable {
+    /// The contact that was picked; else the name finds one, or makes a new one.
+    var contactId: String?
     var contactName: String
     var contactEmail: String?
     var issueDate: String
@@ -177,6 +179,8 @@ final class BooksStore {
     @ObservationIgnored var entityId: String?
 
     @ObservationIgnored let env: AppEnvironment
+    /// Names looked up for the dashboard's payments, by contact id.
+    @ObservationIgnored private var contactNames: [String: String] = [:]
 
     init(env: AppEnvironment) {
         self.env = env
@@ -292,6 +296,17 @@ final class BooksStore {
 
     // MARK: - Dashboard and reports
 
+    /// Looks up the names of these contacts that aren't known yet; one that can't be read stays without.
+    private func nameContacts(_ ids: [String]) async {
+        let unknown = Set(ids).filter { contactNames[$0] == nil }
+        await withTaskGroup(of: (String, String?).self) { group in
+            for id in unknown {
+                group.addTask { (id, try? await self.contact(id: id).name) }
+            }
+            for await (id, name) in group { contactNames[id] = name?.nilIfBlank }
+        }
+    }
+
     /// The dashboard's figures, plus the approved bills (first page) whose due
     /// date falls in the week: the platform's "Due this week" where the server
     /// has no to-process list.
@@ -323,6 +338,10 @@ final class BooksStore {
                     dueDate: bill.dueDate, amount: bill.balanceDue, currency: bill.currency
                 )
             }
+            // A payment names its contact by id only.
+            let payments = data.recentPayments ?? []
+            for bill in approvedBills { if let name = bill.contactName { contactNames[bill.contactId] = name } }
+            await nameContacts(payments.compactMap(\.contactId))
             return Dashboard(
                 currency: data.currency,
                 outstanding: Amounts.of(data.receivables.outstanding),
@@ -336,10 +355,11 @@ final class BooksStore {
                 bankAccountCount: accounts.count,
                 pendingDocuments: data.pendingDocuments,
                 dueThisWeek: DashboardSeries.dueThisWeek(invoicesDue + billsDue),
-                recentPayments: (data.recentPayments ?? []).map { row in
+                recentPayments: payments.map { row in
                     RecentPayment(
                         id: row.id, type: row._type, date: row.date, amount: Amounts.of(row.amount), currency: row.currency,
-                        method: row.paymentMethod, reference: row.reference, invoiceId: row.invoiceId, billId: row.billId
+                        method: row.paymentMethod, reference: row.reference,
+                        contactName: row.contactId.flatMap { contactNames[$0] }, invoiceId: row.invoiceId, billId: row.billId
                     )
                 },
                 trend: (data.monthlyTrend ?? []).map { row in
@@ -448,7 +468,10 @@ final class BooksStore {
     /// Creates the draft (and its contact when the name is new); returns its id.
     func createInvoice(_ values: NewInvoice) async throws -> String {
         try await call {
-            let contactId = try await resolveContactId(name: values.contactName, email: values.contactEmail)
+            let contactId: String
+            if let picked = values.contactId { contactId = picked } else {
+                contactId = try await resolveContactId(name: values.contactName, email: values.contactEmail)
+            }
             let input = Components.Schemas.InvoiceInput(
                 contactId: contactId,
                 contactName: values.contactName,
@@ -911,6 +934,35 @@ final class BooksStore {
         }
     }
 
+    /// What changes a contact. The server keeps what isn't sent, so a blank name of
+    /// a person, e-mail address, phone or tax number goes out empty: that clears it.
+    /// The address is left as it is when `billingAddress` is nil.
+    static func contactUpdate(_ values: NewContact, withTaxId: Bool) -> Components.Schemas.ContactUpdateInput {
+        let identity = values.identity
+        let isPerson = identity.kind == "person"
+        return Components.Schemas.ContactUpdateInput(
+            fullName: identity.fullName,
+            companyName: identity.companyName,
+            firstName: isPerson ? identity.firstName ?? "" : nil,
+            lastName: isPerson ? identity.lastName ?? "" : nil,
+            email: values.email ?? "",
+            phone: values.phone ?? "",
+            vatNumber: withTaxId && identity.kind == "company" ? identity.vatNumber ?? "" : nil,
+            role: Components.Schemas.ContactUpdateInput.RolePayload(rawValue: values.role),
+            billingAddress: values.billingAddress.map(Self.postal)
+        )
+    }
+
+    func updateContact(id: String, _ values: NewContact, withTaxId: Bool) async throws {
+        let input = Self.contactUpdate(values, withTaxId: withTaxId)
+        try await call {
+            switch try await client().updateAccountingContact(path: .init(id: id), body: .json(input)) {
+            case .ok: contactNames[id] = nil
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
     func deleteContact(id: String) async throws {
         try await call {
             switch try await client().deleteAccountingContact(path: .init(id: id)) {
@@ -1043,6 +1095,160 @@ final class BooksStore {
             case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
             }
         }
+    }
+
+    // MARK: - The assistant: questions about payments, and what is ready
+
+    /// What Home opens with. Each part that fails, or that this member may not see, is left out.
+    func ready() async -> Ready {
+        async let asked = try? questions()
+        async let todo = try? todoKinds()
+        async let ahead = try? lookAhead()
+        let kinds = await todo
+        var items: [ReadyItem] = []
+        if let count = await asked?.questions.count, count > 0 { items.append(ReadyItem(kind: "questions", count: count)) }
+        let found: [(String, Components.Schemas.AccountingTodoKind?)] = [
+            ("vat", kinds?.vatReturn), ("billsDue", kinds?.billsDue),
+            ("billsToApprove", kinds?.billsToApprove), ("invoicesOverdue", kinds?.invoicesOverdue),
+        ]
+        for (kind, waiting) in found {
+            guard let waiting, waiting.count > 0 else { continue }
+            // Amounts in different currencies don't add up to one.
+            let amount = waiting.mixedCurrency == true ? nil : waiting.amount.map { Amounts.of($0) }
+            items.append(ReadyItem(kind: kind, count: waiting.count, amount: amount, currency: waiting.currency))
+        }
+        return Ready(ahead: await ahead, items: items, known: kinds != nil)
+    }
+
+    private func todoKinds() async throws -> Components.Schemas.AccountingTodoKinds {
+        try await call {
+            switch try await client().getAccountingTodoSummary() {
+            case let .ok(ok): return try ok.body.json.data.kinds
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    private func lookAhead() async throws -> Ahead? {
+        let data: Components.Schemas.AccountingForecast = try await call {
+            switch try await client().getAccountingForecast(query: .init(days: LookAhead.days)) {
+            case let .ok(ok): return try ok.body.json.data
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+        guard let today = Days.of(data.today) else { return nil }
+        return LookAhead.of(
+            balance: Amounts.of(data.balance), currency: data.currency, today: today,
+            keepAtLeast: data.keepAtLeast.map { Amounts.of($0) },
+            events: data.events.map { AheadEvent(date: $0.date, amount: Amounts.of($0.amount)) }
+        )
+    }
+
+    /// The payments the books could not place that are this member's to answer.
+    func questions() async throws -> QuestionList {
+        try await call {
+            switch try await client().listAssistantQuestions(query: .init(mine: true)) {
+            case let .ok(ok):
+                let data = try ok.body.json.data
+                return QuestionList(questions: data.questions.map(Self.question), others: data.others)
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Book `answer`; the bank lines that were booked with it.
+    func answer(questionId: String, _ answer: QuestionAnswer) async throws -> [String] {
+        typealias Input = Components.Schemas.AssistantAnswerInput
+        guard let how = Input.HowPayload(rawValue: answer.how) else { throw BooksError.unreachable }
+        let input = Input(
+            how: how,
+            targetType: answer.targetType.flatMap { Input.TargetTypePayload(rawValue: $0) },
+            targetId: answer.targetId,
+            accountId: answer.accountId,
+            taxRateId: answer.taxRateId,
+            contactId: answer.contactId,
+            bankAccountId: answer.bankAccountId,
+            alsoLineIds: answer.alsoLineIds.isEmpty ? nil : answer.alsoLineIds
+        )
+        return try await call {
+            switch try await client().answerAssistantQuestion(path: .init(id: questionId), body: .json(input)) {
+            case let .ok(ok): return try ok.body.json.data.booked
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// What a payment probably is, from the person's `words` or a receipt that was read. Books nothing.
+    func think(questionId: String, words: String? = nil, documentId: String? = nil) async throws -> QuestionIdea {
+        let input = Components.Schemas.AssistantThinkInput(text: words, documentId: documentId)
+        return try await call {
+            switch try await client().thinkAboutAssistantQuestion(path: .init(id: questionId), body: .json(input)) {
+            case let .ok(ok):
+                let data = try ok.body.json.data
+                let receipt = data.receipt.map { read in
+                    ReadReceipt(
+                        total: read.value1.total.map { Amounts.of($0) }, currency: read.value1.currency?.nilIfBlank,
+                        matches: read.value1.matches, vatBack: read.value1.vatBack.map { Amounts.of($0) }
+                    )
+                }
+                return QuestionIdea(action: data.action, account: data.answer.map { Self.questionAccount($0.value1) }, why: data.why, receipt: receipt)
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Keep a receipt with the payment it is for.
+    func attachReceipt(questionId: String, documentId: String) async throws {
+        try await call {
+            switch try await client().attachBankTransactionDocument(path: .init(id: questionId), body: .json(.init(documentId: documentId))) {
+            case .ok: return
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Set a photo aside that was taken again.
+    func dropReceipt(documentId: String) async throws {
+        try await call {
+            switch try await client().rejectAccountingDocument(path: .init(id: documentId)) {
+            case .ok: return
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Take an answer back: every line it booked is a question again.
+    func undoAnswer(lineIds: [String]) async throws {
+        for id in lineIds {
+            try await call {
+                switch try await client().undoBankTransaction(path: .init(id: id)) {
+                case .ok: return
+                case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+                }
+            }
+        }
+    }
+
+    nonisolated private static func questionAccount(_ row: Components.Schemas.AssistantAccount) -> QuestionAccount {
+        QuestionAccount(id: row.accountId, name: row.name, taxRateId: row.taxRateId?.nilIfBlank, contactId: row.contactId?.nilIfBlank)
+    }
+
+    nonisolated private static func question(_ row: Components.Schemas.AssistantQuestion) -> Question {
+        var question = Question(
+            id: row.id, kind: row.kind, date: row.line.date, amount: Amounts.of(row.line.amount), currency: row.line.currency,
+            counterparty: row.line.counterpartyName, contactId: row.line.contactId?.nilIfBlank
+        )
+        if let match = row.suggestion?.value1 {
+            question.match = QuestionMatch(type: match._type, id: match.id, number: match.number?.nilIfBlank, contactName: match.contactName)
+        }
+        question.transferTo = row.transferTo?.nilIfBlank
+        question.account = (row.answer?.value1).map { questionAccount($0) }
+        question.choices = row.choices.map { questionAccount($0) }
+        question.changeFrom = (row.change?.value1.from).map { Amounts.of($0) }
+        question.changeTo = (row.change?.value1.to).map { Amounts.of($0) }
+        question.alsoLineIds = row.alsoLineIds
+        question.hasDocument = row.hasDocument
+        return question
     }
 
     // MARK: - Raw calls
@@ -1289,7 +1495,10 @@ final class BooksStore {
             shippingAddress: address(row.shippingAddress?.value1),
             is1099Vendor: row.is1099Vendor == true,
             tinType: row.tinType.flatMap { ["ein", "ssn", "itin"].contains($0) ? $0 : nil },
-            tinLast4: row.tinLast4.flatMap { $0.fullyMatches("\\d{4}") ? $0 : nil }
+            tinLast4: row.tinLast4.flatMap { $0.fullyMatches("\\d{4}") ? $0 : nil },
+            companyName: row.companyName?.nilIfBlank,
+            firstName: row.firstName?.nilIfBlank,
+            lastName: row.lastName?.nilIfBlank
         )
     }
 

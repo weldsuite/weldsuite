@@ -7,6 +7,7 @@
 //! a provider both answer what the worker answers without its model: 503
 //! `ai_unavailable`.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use axum::response::{IntoResponse, Response};
@@ -182,6 +183,8 @@ pub struct TurnParams {
     pub agent_id: Option<String>,
     pub actor_permissions: Vec<String>,
     pub timezone: Option<String>,
+    /// More for the agent to know this turn: what the person has open.
+    pub extra_system: Option<String>,
     /// Block until the reply is persisted.
     pub wait: bool,
     pub events: Option<EventSink>,
@@ -418,8 +421,8 @@ pub async fn run_agent(ai: Option<&Ai>, params: RunParams) -> Result<RunOutcome,
         .map(|access| (access.sandboxes.clone(), access.session.clone()));
     let turn = run_turn(TurnInput {
         ai,
-        agent: &agent,
-        ctx: &ctx,
+        agent: Cow::Borrowed(&agent),
+        ctx: Cow::Borrowed(&ctx),
         system,
         history: vec![ChatMsg::user(params.user_message.clone())],
         tools,
@@ -600,9 +603,13 @@ async fn finish_turn(ai: &Ai, params: &TurnParams, accepted: &Accepted) -> Value
         sandbox.as_ref(),
         tools_for(&accepted.agent, &ctx, accepted.user_turns),
     );
-    let extra = params.timezone.as_deref().map(|tz| {
+    let timezone = params.timezone.as_deref().map(|tz| {
         format!("The user's timezone is {tz}. Read and schedule times (routines included) in it unless they say otherwise.")
     });
+    let extra = [timezone, params.extra_system.clone()]
+        .into_iter()
+        .flatten()
+        .reduce(|all, more| format!("{all}\n\n{more}"));
     let system = build_system(
         db,
         &accepted.agent,
@@ -612,8 +619,8 @@ async fn finish_turn(ai: &Ai, params: &TurnParams, accepted: &Accepted) -> Value
     .await;
     let turn = run_turn(TurnInput {
         ai,
-        agent: &accepted.agent,
-        ctx: &ctx,
+        agent: Cow::Borrowed(&accepted.agent),
+        ctx: Cow::Borrowed(&ctx),
         system,
         history: accepted.history.clone(),
         tools,

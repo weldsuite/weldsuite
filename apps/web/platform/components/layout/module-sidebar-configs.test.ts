@@ -44,7 +44,13 @@ describe('the WeldBooks menu', () => {
   it('leads with Overview and To process, with no heading over them', () => {
     const [first] = groups();
     expect(first?.group).toBe('');
-    expect(first?.items.map((item) => item.href)).toEqual(['/weldbooks', '/weldbooks/to-process']);
+    expect(first?.items.map((item) => item.href)).toEqual([
+      '/weldbooks/today',
+      '/weldbooks/today/questions',
+      '/weldbooks/today/done',
+      '/weldbooks',
+      '/weldbooks/to-process',
+    ]);
   });
 
   it('follows the owner-first order and names the accountant\'s books last before tax', () => {

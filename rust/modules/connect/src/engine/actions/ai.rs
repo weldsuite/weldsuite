@@ -714,8 +714,11 @@ mod tests {
             format!("mistral/{}", body["model"].as_str().unwrap()),
             model
         );
-        assert_eq!(body["max_tokens"], 64);
-        assert_eq!(body["temperature"], 0.5);
+        assert_eq!(body["max_tokens"], 8_064);
+        // The step's temperature is passed on; the default Mistral 5 model
+        // refuses one, so the adapter leaves it out.
+        assert_eq!(input.request().unwrap().temperature, Some(0.5));
+        assert!(body.get("temperature").is_none());
         assert_eq!(
             body["messages"][0],
             json!({ "role": "system", "content": "You are terse" })

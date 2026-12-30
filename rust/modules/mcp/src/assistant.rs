@@ -84,12 +84,19 @@ fn parts(tenant: &Tenant) -> Parts {
     parts
 }
 
-/// Whether a tool that changes data waits for the person's yes: it deletes
-/// or replaces data (`destructiveHint`), or reaches people or systems
-/// outside the workspace (`openWorldHint`: a reply to a customer, a public
-/// file or article, a campaign launch, DNS, a webhook). A tool that doesn't
-/// say is taken to do both, the spec's own default.
-pub(crate) fn asks_first(definition: &Value) -> bool {
+/// Whether a tool that changes data waits for the person's yes: its hints
+/// warn ([`warns`]), and it isn't an everyday change that runs as soon as the
+/// person asks for it ([`crate::annotations::runs_when_asked`]).
+pub(crate) fn asks_first(entry: &Entry) -> bool {
+    !entry.runs_when_asked && warns(&entry.definition)
+}
+
+/// Whether a tool's hints warn: it deletes or replaces data
+/// (`destructiveHint`), or reaches people or systems outside the workspace
+/// (`openWorldHint`: a reply to a customer, a public file or article, a
+/// campaign launch, DNS, a webhook). A tool that doesn't say is taken to do
+/// both, the spec's own default.
+fn warns(definition: &Value) -> bool {
     let hint = |key: &str| {
         definition
             .pointer(&format!("/annotations/{key}"))
@@ -104,7 +111,7 @@ pub(crate) fn asks_first(definition: &Value) -> bool {
 /// `asksFirst` on a write that waits for the person's yes.
 fn summary(entry: &Entry) -> Value {
     let mut summary = entry.summary();
-    if asks_first(&entry.definition)
+    if asks_first(entry)
         && let Some(object) = summary.as_object_mut()
     {
         object.insert("asksFirst".to_owned(), Value::Bool(true));
@@ -231,7 +238,7 @@ async fn answer(
     };
     match call {
         Call::Read if !entry.read_only() => return Err(text_of(&refused_write(name))),
-        Call::Change { confirmed: false } if asks_first(&entry.definition) => {
+        Call::Change { confirmed: false } if asks_first(&entry) => {
             return Err(not_confirmed(name, &entry.definition));
         }
         _ => {}
@@ -527,20 +534,20 @@ mod tests {
     }
 
     #[test]
-    fn asks_first_follows_the_hints_and_a_missing_one_asks() {
+    fn hints_warn_and_a_missing_one_does_too() {
         let tool = |annotations: Value| json!({ "annotations": annotations });
-        assert!(!asks_first(&tool(json!({ "readOnlyHint": true }))));
-        assert!(!asks_first(&tool(
+        assert!(!warns(&tool(json!({ "readOnlyHint": true }))));
+        assert!(!warns(&tool(
             json!({ "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false })
         )));
-        assert!(asks_first(&tool(
+        assert!(warns(&tool(
             json!({ "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false })
         )));
-        assert!(asks_first(&tool(
+        assert!(warns(&tool(
             json!({ "readOnlyHint": false, "destructiveHint": false, "openWorldHint": true })
         )));
-        assert!(asks_first(&tool(json!({ "readOnlyHint": false }))));
-        assert!(asks_first(&json!({})));
+        assert!(warns(&tool(json!({ "readOnlyHint": false }))));
+        assert!(warns(&json!({})));
     }
 
     #[test]

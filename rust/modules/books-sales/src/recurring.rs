@@ -14,7 +14,7 @@ use axum::extract::{Path, State};
 use axum::response::Response;
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
-use sea_orm::sea_query::Expr;
+use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_books_domain::address::normalize_postal_address;
@@ -569,6 +569,12 @@ async fn update(
                 .filter(|n| !n.is_empty())
             {
                 update.insert("nextIssueDate".into(), json!(js_date(next)?));
+                // Another date is on its own day of the month.
+                if !data.contains_key("dayOfMonth")
+                    && day_of(Some(next)) != day_of(text(&rec, "nextIssueDate"))
+                {
+                    update.insert("dayOfMonth".into(), Value::Null);
+                }
             }
             if let Some(end) = data
                 .get("endDate")
@@ -701,17 +707,28 @@ async fn resume(
 
 // ── POST /:id/generate ──────────────────────────────────────────────────────
 
-/// `nextScheduleDate(from, frequency)` in the Workers' local time (UTC).
-pub(crate) fn next_schedule_date(from_ms: i64, frequency: &str) -> i64 {
+/// The day of the month a schedule is on. `day_of_month` holds it where a
+/// short month moved the date forward: a date on the last day of its month
+/// stands for the later day stored. Any other date is its own day.
+fn schedule_day(from_ms: i64, day_of_month: Option<i64>) -> i64 {
+    let (y, m, d) = js::civil_from_days(from_ms.div_euclid(DAY_MS));
+    day_of_month
+        .filter(|day| *day > d && d == days_in_month(y, m))
+        .unwrap_or(d)
+}
+
+/// `nextScheduleDate(from, frequency)` in the Workers' local time (UTC), for
+/// a schedule on the `day` of the month ([`schedule_day`]).
+fn next_schedule_date(from_ms: i64, frequency: &str, day: i64) -> i64 {
     let days = from_ms.div_euclid(DAY_MS);
     let time = from_ms.rem_euclid(DAY_MS);
-    let (y, m, d) = js::civil_from_days(days);
+    let (y, m, _) = js::civil_from_days(days);
     let add_months = |months: i64| {
         // The day is clamped to the last day of the target month: 31 Jan plus
-        // a month is 28/29 Feb, not 3 Mar.
+        // a month is 28/29 Feb, not 3 Mar, and the month after is 31 Mar.
         let total = y * 12 + (m - 1) + months;
         let (ny, nm) = (total.div_euclid(12), total.rem_euclid(12) + 1);
-        js::days_from_civil(ny, nm, d.min(days_in_month(ny, nm)))
+        js::days_from_civil(ny, nm, day.min(days_in_month(ny, nm)))
     };
     let new_days = match frequency {
         "weekly" => days + 7,
@@ -916,10 +933,6 @@ pub(crate) async fn generate_recurring_invoice(
 
 /// One period of a recurring invoice on a tenant database, as `user` (the
 /// request's, or `None`: the system, as the daily books sweep runs it).
-#[allow(
-    clippy::too_many_lines,
-    reason = "the service's steps in its order: claim, template, tax, rows, finalize"
-)]
 async fn generate_on(
     db: &weldsuite_db::PgPool,
     user: Option<&str>,
@@ -960,8 +973,9 @@ async fn generate_on(
     // and leaves the schedule alone. Either way the invoice is dated today: a
     // schedule resumed after a pause must not back-date into closed periods.
     let period_due = current_ms.div_euclid(DAY_MS) <= at_ms.div_euclid(DAY_MS);
+    let day = schedule_day(current_ms, rec["dayOfMonth"].as_i64());
     let next_ms = if period_due {
-        next_schedule_date(current_ms, text(rec, "frequency").unwrap_or_default())
+        next_schedule_date(current_ms, text(rec, "frequency").unwrap_or_default(), day)
     } else {
         current_ms
     };
@@ -972,15 +986,71 @@ async fn generate_on(
             .is_some_and(|end| next_ms > end);
     let status: &'static str = if ended { "completed" } else { "active" };
     let issue_at = at.clone();
-    let issue_ms = at_ms;
 
     if period_due {
         // claimPeriod: only the run that still sees the old nextIssueDate wins.
-        let claimed = claim_period(db, rec, next_ms, status, stamp, &current_next).await?;
+        let claimed = claim_period(db, rec, next_ms, day, status, stamp, &current_next).await?;
         if !claimed {
             return Err(GenerateError::AlreadyGenerated);
         }
     }
+    let period = Period {
+        entity_id,
+        at,
+        stamp,
+        issue_at,
+        issue_ms: at_ms,
+        next_iso,
+        status,
+    };
+    let made = make_invoice(db, user, rt, rec, period).await;
+    if made.is_err() && period_due {
+        // No invoice was made: the period is due again, so the next run (or
+        // the next click) makes it. Left claimed, it would be skipped.
+        if let Err(error) = release_period(db, rec, next_ms, &current_next).await {
+            tracing::error!(
+                recurring = text(rec, "id").unwrap_or_default(),
+                error = %error.message(),
+                "recurring invoice: the period of a failed run stayed claimed"
+            );
+        }
+    }
+    Ok(made?)
+}
+
+/// What [`make_invoice`] reads of the run.
+struct Period {
+    entity_id: String,
+    at: String,
+    stamp: time::PrimitiveDateTime,
+    issue_at: String,
+    issue_ms: i64,
+    next_iso: String,
+    status: &'static str,
+}
+
+/// The invoice of a claimed period, finalized when the schedule says so. An
+/// error means that no invoice was stored.
+#[allow(
+    clippy::too_many_lines,
+    reason = "the service's steps in its order: template, tax, rows, finalize"
+)]
+async fn make_invoice(
+    db: &weldsuite_db::PgPool,
+    user: Option<&str>,
+    rt: &Runtime,
+    rec: &Value,
+    period: Period,
+) -> Result<Generated, SalesError> {
+    let Period {
+        entity_id,
+        at,
+        stamp,
+        issue_at,
+        issue_ms,
+        next_iso,
+        status,
+    } = period;
 
     let raw = rec
         .get("templateData")
@@ -1348,15 +1418,22 @@ async fn claim_period(
     db: &weldsuite_db::PgPool,
     rec: &Value,
     next_ms: i64,
+    day: i64,
     status: &str,
     stamp: time::PrimitiveDateTime,
     current_next: &str,
 ) -> Result<bool, SalesError> {
     let invalid = || SalesError::from(Refusal::Internal("Invalid time value".to_owned()));
+    // A day some months don't have: kept, so the date returns to it.
+    let day_of_month = i32::try_from(day).ok().filter(|day| *day > 28).map_or_else(
+        || recurring_invoices::Column::DayOfMonth.into_expr(),
+        Expr::value,
+    );
     let next = millis_timestamp(next_ms).ok_or_else(invalid)?;
     let current = timestamp_of(current_next).ok_or_else(invalid)?;
     let claimed = recurring_invoices::Entity::update_many()
         .col_expr(recurring_invoices::Column::NextIssueDate, Expr::value(next))
+        .col_expr(recurring_invoices::Column::DayOfMonth, day_of_month)
         .col_expr(recurring_invoices::Column::Status, Expr::value(status))
         .col_expr(recurring_invoices::Column::UpdatedAt, Expr::value(stamp))
         .filter(recurring_invoices::Column::Id.eq(text(rec, "id").unwrap_or_default()))
@@ -1364,6 +1441,41 @@ async fn claim_period(
         .exec(&orm(db))
         .await?;
     Ok(claimed.rows_affected > 0)
+}
+
+/// Gives a claimed period back after a run that made no invoice, while the
+/// schedule still stands where [`claim_period`] put it.
+async fn release_period(
+    db: &weldsuite_db::PgPool,
+    rec: &Value,
+    next_ms: i64,
+    current_next: &str,
+) -> Result<(), SalesError> {
+    let invalid = || SalesError::from(Refusal::Internal("Invalid time value".to_owned()));
+    let next = millis_timestamp(next_ms).ok_or_else(invalid)?;
+    let current = timestamp_of(current_next).ok_or_else(invalid)?;
+    // Paused by someone in the meantime: it stays paused.
+    let status = Expr::case(recurring_invoices::Column::Status.eq("completed"), "active")
+        .finally(recurring_invoices::Column::Status.into_expr());
+    recurring_invoices::Entity::update_many()
+        .col_expr(
+            recurring_invoices::Column::NextIssueDate,
+            Expr::value(current),
+        )
+        .col_expr(recurring_invoices::Column::Status, status.into())
+        .filter(recurring_invoices::Column::Id.eq(text(rec, "id").unwrap_or_default()))
+        .filter(recurring_invoices::Column::NextIssueDate.eq(next))
+        // An invoice that was stored after all counted up.
+        .filter(sea_orm::ExprTrait::eq(
+            Expr::from(Func::coalesce([
+                recurring_invoices::Column::GeneratedCount.into_expr(),
+                Expr::val(0),
+            ])),
+            rec["generatedCount"].as_i64().unwrap_or(0),
+        ))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
 }
 
 /// What [`generate_recurring_invoice_as_system`] made: the invoice number,
@@ -1444,25 +1556,51 @@ mod tests {
     fn month_end_clamps_to_the_last_day_of_the_month() {
         // 31 Jan monthly is 28 Feb (29 in a leap year), never 3 Mar.
         assert_eq!(
-            next_schedule_date(ms(2026, 1, 31), "monthly"),
+            next_schedule_date(ms(2026, 1, 31), "monthly", 31),
             ms(2026, 2, 28)
         );
         assert_eq!(
-            next_schedule_date(ms(2028, 1, 31), "monthly"),
+            next_schedule_date(ms(2028, 1, 31), "monthly", 31),
             ms(2028, 2, 29)
         );
         assert_eq!(
-            next_schedule_date(ms(2026, 11, 30), "quarterly"),
+            next_schedule_date(ms(2026, 11, 30), "quarterly", 30),
             ms(2027, 2, 28)
         );
         assert_eq!(
-            next_schedule_date(ms(2028, 2, 29), "yearly"),
+            next_schedule_date(ms(2028, 2, 29), "yearly", 29),
             ms(2029, 2, 28)
         );
         assert_eq!(
-            next_schedule_date(ms(2026, 8, 31), "biannually"),
+            next_schedule_date(ms(2026, 8, 31), "biannually", 31),
             ms(2027, 2, 28)
         );
+    }
+
+    #[test]
+    fn a_schedule_on_the_31st_returns_to_the_31st() {
+        let mut at = ms(2026, 1, 31);
+        let mut day = None;
+        let mut dates = Vec::new();
+        for _ in 0..4 {
+            let on = schedule_day(at, day);
+            day = Some(on);
+            at = next_schedule_date(at, "monthly", on);
+            dates.push(at);
+        }
+        assert_eq!(
+            dates,
+            [
+                ms(2026, 2, 28),
+                ms(2026, 3, 31),
+                ms(2026, 4, 30),
+                ms(2026, 5, 31)
+            ]
+        );
+        // A date that is not the end of its month is its own day.
+        assert_eq!(schedule_day(ms(2026, 3, 28), Some(31)), 28);
+        assert_eq!(schedule_day(ms(2026, 3, 31), Some(15)), 31);
+        assert_eq!(schedule_day(ms(2026, 2, 28), None), 28);
     }
 
     #[test]
@@ -1551,19 +1689,19 @@ mod tests {
     #[test]
     fn other_dates_step_by_the_frequency() {
         assert_eq!(
-            next_schedule_date(ms(2026, 1, 15), "monthly"),
+            next_schedule_date(ms(2026, 1, 15), "monthly", 15),
             ms(2026, 2, 15)
         );
         assert_eq!(
-            next_schedule_date(ms(2026, 12, 15), "monthly"),
+            next_schedule_date(ms(2026, 12, 15), "monthly", 15),
             ms(2027, 1, 15)
         );
         assert_eq!(
-            next_schedule_date(ms(2026, 1, 15), "weekly"),
+            next_schedule_date(ms(2026, 1, 15), "weekly", 15),
             ms(2026, 1, 22)
         );
         assert_eq!(
-            next_schedule_date(ms(2026, 1, 15), "biweekly"),
+            next_schedule_date(ms(2026, 1, 15), "biweekly", 15),
             ms(2026, 1, 29)
         );
     }

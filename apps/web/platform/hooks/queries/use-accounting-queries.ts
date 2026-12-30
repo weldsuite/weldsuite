@@ -1082,10 +1082,11 @@ export function useDeleteReconciliationRule() {
 // VAT Returns
 // ============================================================================
 
-export function useAccountingVatReturns() {
+export function useAccountingVatReturns(options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: accountingKeys.vatReturns.list(),
     queryFn: () => accountingApi.listVatReturns(),
+    enabled: options.enabled ?? true,
   });
 }
 

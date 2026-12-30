@@ -122,6 +122,8 @@ import {
   Bug,
   ScrollText,
   ChartNoAxesCombined,
+  Sun,
+  CheckCheck,
 } from 'lucide-react';
 import type { MenuGroupProps, AppLogo } from '@/components/app-sidebar-layout';
 import { HR_DASHBOARD_PERMISSIONS, MY_HR_GROUP_KEY, MY_HR_PATHS } from '@/app/weldhr/access';
@@ -241,6 +243,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         group: t.navigation.moduleSidebar.groups.general,
         items: [
           { title: t.navigation.moduleSidebar.welddata.findLeads, href: '/welddata', icon: Search, permission: 'prospects:read' },
+          { title: t.navigation.moduleSidebar.welddata.analytics, href: '/welddata/analytics', icon: BarChart3, permission: 'welddata:analytics:read' },
         ],
       },
     ],
@@ -368,6 +371,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldmerge.releases, href: '/weldmerge/releases', icon: Rocket, permission: 'merge_releases:read' },
           // Hidden until the weldmerge-security flag is on (see useWeldmergeSidebarItems).
           { title: t.navigation.moduleSidebar.weldmerge.security, href: '/weldmerge/security', icon: ShieldAlert, permission: 'merge_security:read' },
+          { title: t.navigation.moduleSidebar.weldmerge.analytics, href: '/weldmerge/analytics', icon: BarChart3, permission: 'weldmerge:analytics:read' },
         ],
       },
     ],
@@ -669,6 +673,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldmeet.upcoming, href: '/weldmeet/upcoming', icon: Calendar },
           { title: t.navigation.moduleSidebar.weldmeet.history, href: '/weldmeet/history', icon: History },
           { title: t.navigation.moduleSidebar.weldmeet.people, href: '/weldmeet/people', icon: User },
+          { title: t.navigation.moduleSidebar.weldmeet.analytics, href: '/weldmeet/analytics', icon: BarChart3, permission: 'weldmeet:analytics:read' },
         ],
       },
     ],
@@ -696,6 +701,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldcall.newCall, href: '/weldcall', icon: Plus },
           { title: t.navigation.moduleSidebar.weldcall.history, href: '/weldcall/history', icon: History },
           { title: t.navigation.moduleSidebar.weldcall.people, href: '/weldcall/people', icon: User },
+          { title: t.navigation.moduleSidebar.weldcall.analytics, href: '/weldcall/analytics', icon: BarChart3, permission: 'weldcall:analytics:read' },
         ],
       },
     ],
@@ -731,9 +737,13 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       const groups = t.navigation.moduleSidebar.groups;
       return [
         {
-          // No heading: Overview and To process head the menu.
+          // No heading: Today, Overview and To process head the menu.
           group: '',
           items: [
+            // Only where the edition has the assistant (`books-assistant`): the route guard, the menu hook and the palette hide them elsewhere.
+            { title: t.weldbooksAssistant.menu.today, href: '/weldbooks/today', icon: Sun },
+            { title: t.weldbooksAssistant.menu.questions, href: '/weldbooks/today/questions', icon: MessageCircleQuestion },
+            { title: t.weldbooksAssistant.menu.done, href: '/weldbooks/today/done', icon: CheckCheck },
             { title: nav.overview, href: '/weldbooks', icon: LayoutDashboard },
             // Only where the edition serves `/api/accounting-todo` (the route guard hides it elsewhere).
             { title: nav.toProcess, href: '/weldbooks/to-process', icon: ListChecks },

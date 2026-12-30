@@ -19,6 +19,7 @@
 mod agent_tools;
 mod analytics_tools;
 mod board_tools;
+mod books_tools;
 mod chat_tools;
 mod data_tools;
 mod merge_tools;
@@ -31,6 +32,7 @@ mod sheet_tools;
 mod slides_tools;
 mod ticket_tools;
 mod visual_tools;
+mod work_tools;
 pub mod workspace;
 
 pub use modules::{ModuleCall, ModuleTools, install_module_tools};
@@ -39,11 +41,14 @@ pub use sandbox_tools::{
 };
 pub use sheet_tools::{SHEET_SCOPED_TOOL_IDS, sheet_call_allowed, sheet_not_allowed};
 pub(crate) use visual_tools::is_display_tool;
+#[cfg(test)]
+pub(crate) use visual_tools::marker_of as visual_marker;
 pub use visual_tools::{
     VISUAL_TOOL_IDS, extract_visuals, is_fed as display_tool_is_fed, reply_to_plain_text,
     reply_to_summary_text, shown_visual_marker, visual_to_plain_text,
 };
 pub use weldsuite_sandbox::ToolOutput;
+pub use work_tools::{drop_cell_links, for_room as visuals_for_room};
 pub use workspace::{WorkspaceMember, WorkspaceTools, install_workspace_tools};
 
 use std::sync::LazyLock;
@@ -66,7 +71,7 @@ pub const AGENT_EDIT_TOOL_IDS: [&str; 5] = [
 
 /// Tools every agent has, whatever its grants (`alwaysOn` in
 /// `resolveAgentTools`), the display tools included (they read nothing).
-const ALWAYS_ON: [&str; 19] = [
+const ALWAYS_ON: [&str; 20] = [
     "agent.ask_user",
     "agent.save_setup",
     "agent.save_skill",
@@ -86,6 +91,7 @@ const ALWAYS_ON: [&str; 19] = [
     "agent.show_pipeline",
     "agent.show_progress",
     "agent.show_activity",
+    "agent.show_work",
 ];
 
 /// What a tool answers a person who may not change the agent.
@@ -94,7 +100,9 @@ pub(crate) fn not_editor() -> Value {
 }
 
 /// Tool ids ported to Rust.
-pub const PORTED: [&str; 58] = [
+pub const PORTED: [&str; 61] = [
+    "bills.list",
+    "invoices.list",
     "tickets.list",
     "tickets.create",
     "sheets.create",
@@ -137,6 +145,7 @@ pub const PORTED: [&str; 58] = [
     "agent.show_pipeline",
     "agent.show_progress",
     "agent.show_activity",
+    "agent.show_work",
     "agent.save_setup",
     "agent.ask_user",
     "agent.list_routines",
@@ -173,8 +182,8 @@ pub struct ToolSpec {
 }
 
 /// `PLATFORM_TOOLS`: every tool this edition can run, in catalog order — the
-/// TypeScript array's order (agent, people, tickets, tasks, projects, sheets,
-/// boards, merge, then analytics, display, chat, browser), which the builder's catalog and the
+/// TypeScript array's order (agent, people, tickets, tasks, projects, bills,
+/// invoices, sheets, boards, merge, then analytics, display, chat, browser), which the builder's catalog and the
 /// `toolPermissions` list follow.
 pub fn platform_tools() -> &'static [ToolSpec] {
     static TOOLS: LazyLock<Vec<ToolSpec>> = LazyLock::new(|| {
@@ -185,6 +194,7 @@ pub fn platform_tools() -> &'static [ToolSpec] {
         tools.extend(people);
         tools.extend(ticket_tools::specs());
         tools.extend(records);
+        tools.extend(books_tools::specs());
         tools.extend(sheet_tools::specs());
         tools.extend(board_tools::specs());
         tools.extend(slides_tools::specs());
@@ -193,9 +203,36 @@ pub fn platform_tools() -> &'static [ToolSpec] {
         tools.extend(visual_tools::specs());
         tools.extend(chat_tools::specs());
         tools.extend(sandbox_tools::specs());
+        name_setup_permissions(&mut tools);
         tools
     });
     &TOOLS
+}
+
+/// Names the permission keys `save_agent_setup` may ask for in its schema.
+/// Without them a model invents keys ("spreadsheets:create"), which nobody can
+/// be granted, and the new agent goes live without the access its job needs.
+fn name_setup_permissions(tools: &mut [ToolSpec]) {
+    let mut keys: Vec<&str> = Vec::new();
+    for key in tools
+        .iter()
+        .filter(|tool| !is_sandbox_tool(tool.id))
+        .flat_map(|tool| tool.required_permissions)
+    {
+        if !keys.contains(key) {
+            keys.push(key);
+        }
+    }
+    let text = format!(
+        "Workspace permissions the job needs, as object:action keys. Your tools work with exactly these: {}. \
+         Use the keys as written here; do not make up others. Ask for everything the instructions use and nothing else, \
+         reading as well as writing: an agent that reports costs in a spreadsheet needs bills:read, sheets:create, sheets:read and sheets:update. \
+         Ones the user does not hold are skipped.",
+        keys.join(", ")
+    );
+    for tool in tools.iter_mut().filter(|t| t.id == "agent.save_setup") {
+        tool.parameters["properties"]["permissions"]["description"] = json!(text);
+    }
 }
 
 /// The tools the builder's catalog lists: the platform tools and the cloud
@@ -334,7 +371,11 @@ pub fn resolve_agent_tools(
     tools
         .iter()
         .copied()
-        .filter(|tool| visual_tools::is_fed(tool.id, &tools))
+        // Turned on by name, an agent shows what others made.
+        .filter(|tool| {
+            visual_tools::is_fed(tool.id, &tools)
+                || (tool.id == work_tools::SHOW_WORK && allow.contains(&tool.id))
+        })
         .collect()
 }
 
@@ -524,21 +565,30 @@ pub async fn execute_tool(ctx: &ToolContext, name: &str, args: &Value) -> Result
         .find(|tool| tool.name == name)
         .ok_or_else(|| ToolError::UnknownTool(name.to_owned()))?;
     let args = schema::validate(&tool.parameters, args).map_err(ToolError::InvalidArguments)?;
+    let answer = run_tool(ctx, tool, &args).await?;
+    work_tools::announce(ctx, name, &args, &answer).await;
+    Ok(answer)
+}
+
+/// One tool, its arguments checked.
+async fn run_tool(ctx: &ToolContext, tool: &ToolSpec, args: &Value) -> Result<Value, ToolError> {
     match tool.id {
-        id if visual_tools::is_visual_tool_id(id) => visual_tools::execute(id, &args),
-        id if id.starts_with("agent.") => agent_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("chat.") => chat_tools::execute(ctx, id, &args).await,
+        work_tools::SHOW_WORK => Ok(work_tools::execute(ctx, args).await),
+        id if visual_tools::is_visual_tool_id(id) => visual_tools::execute(id, args),
+        id if id.starts_with("agent.") => agent_tools::execute(ctx, id, args).await,
+        id if id.starts_with("chat.") => chat_tools::execute(ctx, id, args).await,
         // Boxed: the desk writers behind these tools make a large future, and
         // every caller (an agent run, inline in a dispatch) would carry it.
-        id if id.starts_with("tickets.") => Box::pin(ticket_tools::execute(ctx, id, &args)).await,
-        id if id.starts_with("sheets.") => sheet_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("boards.") => board_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("presentations.") => slides_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("merge.") => merge_tools::execute(ctx, id, &args).await,
-        id if id.starts_with("analytics.") => analytics_tools::execute(ctx, id, &args).await,
+        id if id.starts_with("tickets.") => Box::pin(ticket_tools::execute(ctx, id, args)).await,
+        "bills.list" | "invoices.list" => books_tools::execute(ctx, tool.id, args).await,
+        id if id.starts_with("sheets.") => sheet_tools::execute(ctx, id, args).await,
+        id if id.starts_with("boards.") => board_tools::execute(ctx, id, args).await,
+        id if id.starts_with("presentations.") => slides_tools::execute(ctx, id, args).await,
+        id if id.starts_with("merge.") => merge_tools::execute(ctx, id, args).await,
+        id if id.starts_with("analytics.") => analytics_tools::execute(ctx, id, args).await,
         // Needs the turn's sandbox: `execute_tool_with`.
         id if sandbox_tools::is_sandbox_tool(id) => Err(sandbox_tools::unavailable()),
-        id => data_tools::execute(ctx, id, &args).await,
+        id => data_tools::execute(ctx, id, args).await,
     }
 }
 
@@ -619,6 +669,30 @@ mod tests {
     }
 
     #[test]
+    fn the_setup_tool_names_the_grants_that_exist() {
+        let setup = platform_tools()
+            .iter()
+            .find(|t| t.id == "agent.save_setup")
+            .unwrap();
+        let text = setup.parameters["properties"]["permissions"]["description"]
+            .as_str()
+            .unwrap();
+        for key in [
+            "sheets:create",
+            "sheets:update",
+            "bills:read",
+            "tickets:read",
+        ] {
+            assert!(text.contains(key), "{key}");
+        }
+        for tool in platform_tools() {
+            for key in tool.required_permissions {
+                assert!(crate::grants::is_permission_key(key), "{key}");
+            }
+        }
+    }
+
+    #[test]
     fn an_app_scoped_grant_counts_for_any_app() {
         assert!(agent_has_grants(
             &s(&["weldcrm:people:read"]),
@@ -642,6 +716,9 @@ mod tests {
         assert!(!names(&[]).contains(&"show_tickets"));
         assert!(names(&["tickets:read"]).contains(&"show_tickets"));
         assert!(!names(&["tickets:read"]).contains(&"show_events"));
+        assert!(!names(&["tickets:read"]).contains(&"show_work"));
+        assert!(names(&["sheets:create"]).contains(&"show_work"));
+        assert!(names(&["boards:read"]).contains(&"show_work"));
     }
 
     #[test]

@@ -1220,6 +1220,8 @@ export const settings = {
       storage100: '100 GB de almacenamiento adicional',
       storage500: '500 GB de almacenamiento adicional',
       perMonth: '{amount} al mes cada uno, IVA incl.',
+      perMonthExclVat: '{amount} al mes cada uno, IVA no incl.',
+      vatAdded: 'A estos importes se les suma el IVA.',
       have: 'Tienes {count}',
       haveUntil: 'Tienes {count} hasta el {date}, después {next}',
       add: 'Añadir',
@@ -3516,6 +3518,9 @@ export const settings = {
       threadSummaries: 'Resumir conversaciones largas',
       threadSummariesDescription:
         'WeldMail escribe un resumen con IA cuando alguien abre una conversación de cuatro mensajes o más, y otro después de cada mensaje nuevo. Todos los usuarios del buzón ven el mismo resumen. Consume créditos de IA.',
+      draftAnswers: 'Escribir borradores de respuesta',
+      draftAnswersDescription:
+        'Cuando alguien pregunta algo en un correo nuevo, WeldMail pone debajo un borrador de respuesta. Todos los usuarios del buzón pueden modificarlo, enviarlo o quitarlo, y nada se envía solo. Consume créditos de IA, un poco por cada correo que te envía una persona.',
       cancel: 'Cancelar',
       save: 'Guardar',
       messages: {
@@ -4666,6 +4671,7 @@ export const settings = {
         board: 'WeldBoard',
         connect: 'WeldConnect',
         'books-ocr': 'Lectura de documentos de WeldBooks',
+        books: 'Preguntas y facturas de WeldBooks con tus palabras',
         files: 'Archivos',
         data: 'WeldData',
         search: 'Búsqueda',

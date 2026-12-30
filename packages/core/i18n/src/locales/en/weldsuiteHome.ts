@@ -1,5 +1,7 @@
 export const weldsuiteHome = {
   settingsPage: {
+    ready: 'Show “Ready for you”',
+    readyDescription: 'What your agents made for you, mail with a draft answer and what waits for your yes, at the top of Home.',
     title: 'WeldSuite',
     description: 'Pick the two widgets that show on your home dashboard, and configure them.',
     slot1: 'Widget 1',
@@ -282,6 +284,22 @@ export const weldsuiteHome = {
     renameChatTitle: 'Rename chat',
     deleteChatTitle: 'Delete chat?',
     deleteChatDescription: '"{name}" and its messages will be permanently deleted.',
+  },
+  /** What agents made and the person has not seen yet (components/home). */
+  ready: {
+    title: 'Ready for you',
+    takeMeThrough: 'Take me through it',
+    showMe: 'Show me',
+    look: 'Have a look',
+    source: '{name}, from {agent}',
+    from: 'From {agent}',
+    approvals: { one: '{count} action waits for your yes', other: '{count} actions wait for your yes' },
+    dismiss: 'Take off the list: {title}',
+    dismissShort: 'Take off the list',
+    mailTitle: '{name} is waiting for an answer',
+    mailSource: '{subject}, with a draft answer',
+    mailOpen: 'Open the email',
+    mailNoSubject: 'No subject',
   },
   page: {
     greetingMorning: 'Good morning',

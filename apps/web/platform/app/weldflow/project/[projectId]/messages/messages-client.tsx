@@ -163,6 +163,8 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
       const result = await messagesApi.delete(projectId, messageId);
       if (result.success) {
         setMessages(messages.filter(msg => msg.id !== messageId));
+      } else {
+        toast.error(result.error);
       }
     } catch (err) {
       console.error('Failed to delete message:', err);

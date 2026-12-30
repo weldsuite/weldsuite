@@ -148,13 +148,16 @@
     <string name="weldchat_channel_unpin_body">Ela será desafixada para todos neste canal.</string>
     <string name="weldchat_channel_unpin_title">Desafixar mensagem?</string>
     <string name="weldchat_channel_visual_kinds_activity">Atividade</string>
+    <string name="weldchat_channel_visual_kinds_board">Quadro branco</string>
     <string name="weldchat_channel_visual_kinds_chart">Gráfico</string>
     <string name="weldchat_channel_visual_kinds_emails">E-mails</string>
     <string name="weldchat_channel_visual_kinds_events">Eventos</string>
     <string name="weldchat_channel_visual_kinds_invoices">Faturas</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Funil</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Apresentação</string>
     <string name="weldchat_channel_visual_kinds_progress">Progresso</string>
     <string name="weldchat_channel_visual_kinds_records">Registros</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Planilha</string>
     <string name="weldchat_channel_visual_kinds_stats">Números</string>
     <string name="weldchat_channel_visual_kinds_table">Tabela</string>
     <string name="weldchat_channel_visual_kinds_tasks">Tarefas</string>

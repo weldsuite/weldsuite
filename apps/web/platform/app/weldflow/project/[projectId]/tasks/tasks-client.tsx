@@ -2358,9 +2358,9 @@ export function TasksClient({
           }
           // Only a changed duration is sent: the dialog echoes the current value
           // back on every save, and a write re-plans the task's calendar block.
-          if (data.duration !== undefined && data.duration !== editingCrmTask?.duration) {
+          if (data.duration !== undefined && data.duration !== (editingCrmTask?.duration ?? null)) {
             projectData.duration = data.duration;
-            localPatch.duration = data.duration;
+            localPatch.duration = data.duration ?? undefined;
           }
           if (data.labels !== undefined) {
             projectData.labels = data.labels;

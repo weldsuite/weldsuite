@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Assistent",
   "billing.inboxRestOfMonth": "Chaschetta d'entrada WeldReach, il rest dal mais",
   "billing.inboxes": "Chaschettas d'entrada WeldReach",
   "billing.invoiceNote": "Pajà via Mollie ({payment}). Spazi da lavur: {workspace}.",

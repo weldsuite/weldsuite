@@ -17,9 +17,12 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 use std::time::Duration;
 
+use weldsuite_core_domain::storage_notice::LOOK_KIND;
 use weldsuite_core_domain::storage_quota::{
-    NewUpload, StorageContext, StorageFull, release, reserve, settle, storage_limit, storage_usage,
+    NewUpload, StorageContext, StorageFull, planned_storage_limit, release, reserve, settle,
+    storage_limit, storage_usage, stored_kinds,
 };
+use weldsuite_db::due_index::read_due;
 use weldsuite_db::{PgPool, master_pool};
 use weldsuite_ports::{DynCache, MemoryCache};
 
@@ -80,6 +83,14 @@ async fn workspace(
         "mail_messages",
         "mail_attachments",
         "chat_messages",
+        "helpdesk_conversation_messages",
+        "voip_calls",
+        "documents",
+        "hr_declarations",
+        "social_media",
+        "sign_documents",
+        "form_response_files",
+        "storefront_deployments",
         "pending_uploads",
     ] {
         write!(
@@ -232,6 +243,66 @@ async fn mail_and_files_count_together_and_each_object_once() {
 }
 
 #[tokio::test]
+async fn the_other_apps_files_count_too() {
+    let Some(ws) = workspace("apps", "sq-apps", 9, 1, r#"{"fileStorageGbPerSeat": 1}"#).await
+    else {
+        return;
+    };
+    // Each app has a size of its own, so a sum shows which are in it. What was
+    // deleted, and what another service keeps, doesn't count.
+    for sql in [
+        "insert into voip_calls (id, user_id, provider, direction, from_number, to_number, recording_storage_key, recording_file_size)
+         values ('vc_1', 'u', 'p', 'inbound', '1', '2', 'rec', 1), ('vc_2', 'u', 'p', 'inbound', '1', '2', null, 5000)",
+        r#"insert into helpdesk_conversation_messages (id, conversation_id, author_name, author_type, content, attachments, deleted_at)
+           values ('hm_1', 'c', 'U', 'customer', '', '[{"url": "https://files.example.com/desk/ws/a", "contentType": "image/png", "filesize": 10},
+                                                       {"url": "https://files.example.com/workspaces/org/helpdesk/b", "fileSize": 100},
+                                                       {"url": "https://files.slack.com/c", "filesize": 5000}]', null),
+                  ('hm_2', 'c', 'U', 'agent', 'the same file', '[{"url": "https://files.example.com/desk/ws/a", "filesize": 10}]', null),
+                  ('hm_3', 'c', 'U', 'agent', '', '[{"url": "https://files.example.com/desk/ws/d", "filesize": 5000}]', now())"#,
+        "insert into documents (id, type, file_name, file_key, file_size, deleted_at)
+         values ('d_1', 'receipt', 'a', 'doc', 1000, null), ('d_2', 'receipt', 'b', 'doc2', 5000, now())",
+        "insert into hr_declarations (id, employee_id, expense_date, category, description, amount, receipt_file_key, receipt_size)
+         values ('dec_1', 'e', now(), 'travel', '', 1, 'receipt', 10000)",
+        "insert into social_media (id, file_name, mime_type, file_size, media_type, storage_path, uploaded_by_user_id, deleted_at)
+         values ('sm_1', 'a', 'video/mp4', 100000, 'video', 'social', 'u', null), ('sm_2', 'b', 'video/mp4', 5000, 'video', 'social2', 'u', now())",
+        "insert into form_response_files (id, response_id, form_id, block_id, kind, storage_key, name, content_type, size_bytes)
+         values ('ffl_1', 'r', 'f', 'b', 'upload', 'form', 'a', 'x', 1000000)",
+        "insert into sign_documents (id, envelope_id, name, storage_key, size_bytes, page_count, page_sizes, sha256)
+         values ('sd_1', 'e', 'a', 'sign', 10000000, 1, '[]', 'x')",
+        "insert into storefront_deployments (id, site_id, channel_id, total_bytes, deleted_at)
+         values ('sfd_1', 's', 'c', 100000000, null), ('sfd_2', 's', 'c', 5000, now())",
+    ] {
+        exec(&ws.tenant, sql).await;
+    }
+    let mut conn = ws.tenant.acquire().await.expect("connection");
+    let kinds = stored_kinds(&mut conn).await.expect("kinds");
+    assert_eq!(kinds.photos, 10);
+    assert_eq!(kinds.videos, 100_000);
+    assert_eq!(kinds.other, 111_011_101);
+    assert_eq!(kinds.mail, 0);
+}
+
+#[tokio::test]
+async fn an_upload_that_fills_a_workspace_up_has_it_looked_at() {
+    let Some(ws) = workspace("look", "sq-look", 9, 1, r#"{"fileStorageGbPerSeat": 10}"#).await
+    else {
+        return;
+    };
+    exec(
+        &ws.master,
+        "delete from workspace_due_index where workspace_id = 'ws_sq_look'",
+    )
+    .await;
+    let look = || read_due(&ws.master, LOOK_KIND, &ws.id);
+    ws.upload("small", 7 * GB).await.expect("fits");
+    assert_eq!(look().await.expect("reads"), None);
+    ws.upload("large", 2 * GB).await.expect("fits");
+    let row = look().await.expect("reads").expect("is looked at");
+    ws.upload("last", 1).await.expect("fits");
+    assert_eq!(look().await.expect("reads"), Some(row), "due already");
+}
+
+#[tokio::test]
 async fn the_plan_row_decides_the_limit() {
     let Some(ws) = workspace("plan", "sq-plan", 24, 3, r#"{"fileStorageGbPerSeat": 2}"#).await
     else {
@@ -255,6 +326,27 @@ async fn the_plan_row_decides_the_limit() {
         assert_eq!(limit().await, None);
         assert_eq!(ws.upload("b", 9_000 * GB).await, Ok(None));
     }
+}
+
+#[tokio::test]
+async fn a_planned_limit_counts_as_if_the_row_stated_it() {
+    let Some(ws) = workspace("planned", "sq-planned", 9, 3, "{}").await else {
+        return;
+    };
+    let limit = async |slug: &str| {
+        let planned = [(slug.to_owned(), 250)].into();
+        planned_storage_limit(&ws.master, &ws.id, &planned)
+            .await
+            .expect("limit")
+    };
+    let plan = Some("sq-planned".to_owned());
+    assert_eq!(limit("sq-planned").await, (plan.clone(), Some(750 * GB)));
+    // Another plan's number says nothing about this workspace.
+    assert_eq!(limit("sq-other").await, (plan, None));
+    assert_eq!(
+        storage_limit(&ws.master, &ws.id).await.expect("limit"),
+        None
+    );
 }
 
 #[tokio::test]

@@ -62,9 +62,7 @@ struct ReceiptPreview: View {
                     ProgressView()
                 } else if pdf {
                     VStack(spacing: Tokens.Spacing.xs) {
-                        Image(systemName: "doc.richtext")
-                            .font(.inter(.title2))
-                            .accessibilityHidden(true)
+                        LucideIcon(name: "lucide-file-text", size: 24)
                         Text(BooksStrings.receiptPdf).font(.inter(.footnote))
                     }
                     .foregroundStyle(Tokens.Palette.mutedForeground)
@@ -98,7 +96,7 @@ private struct ReceiptFullScreenView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
+        ZStack(alignment: .topLeading) {
             Color.black.ignoresSafeArea()
             Image(uiImage: image)
                 .resizable()
@@ -144,15 +142,18 @@ private struct ReceiptFullScreenView: View {
             Button {
                 dismiss()
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                    .padding(10)
-                    .background(Color.black.opacity(0.4), in: Circle())
+                LucideIcon(name: "lucide-x", size: 20)
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
+            .scanGlass(Circle())
+            // White on the dark photo, and where every other cross is.
+            .environment(\.colorScheme, .dark)
             .accessibilityLabel(BooksStrings.receiptClose)
             .tagged("receipt-close")
-            .padding(Tokens.Spacing.l)
+            .padding(.horizontal, Tokens.Spacing.l)
         }
     }
 
@@ -249,7 +250,6 @@ private enum BillConfirmKind {
     case reject, delete
 }
 
-
 /// One bill: approve or reject it while it awaits approval, record its payment once approved.
 struct BillDetailView: View {
     let id: String
@@ -287,22 +287,20 @@ struct BillDetailView: View {
             )
         }
         .groupedBackground()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("")
+        .toolbarRole(.editor)
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                BillNavTitle(title: title, subtitle: loaded.data?.contactName)
-            }
-            ToolbarItem(placement: .primaryAction) {
-                if let bill = loaded.data, Statuses.billAwaitsApproval(bill) {
-                    Button(role: .destructive) {
-                        confirm = .delete
-                    } label: {
-                        Label(BooksStrings.billDetailDeleteBill, systemImage: "trash")
-                            .labelStyle(.iconOnly)
+            if let bill = loaded.data {
+                RecordIdentityItem(name: title, tag: "bill-number", placement: .principal) { ContactTile(name: bill.contactName, size: 30) }
+                if Statuses.billAwaitsApproval(bill) {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        MoreMenu(tag: "bill-actions") {
+                            Button(role: .destructive) { confirm = .delete } label: {
+                                Label(BooksStrings.billDetailDeleteBill, image: "lucide-trash-2")
+                            }
+                            .accessibilityIdentifier("delete-bill")
+                        }
                     }
-                    .tint(Tokens.Status.danger)
-                    .tagged("delete-bill")
                 }
             }
         }
@@ -376,28 +374,7 @@ struct BillDetailView: View {
     }
 }
 
-/// The title and the supplier under it, in the navigation bar.
-private struct BillNavTitle: View {
-    let title: String
-    let subtitle: String?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(title)
-                .font(.inter(.headline))
-                .lineLimit(1)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.inter(.caption))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
+/// The bill as the platform's object panel: its fields and receipt under the balance, its lines with the totals, and what to do next at the bottom.
 private struct BillBodyView: View {
     let bill: Bill
     let mutations: Mutations
@@ -406,89 +383,85 @@ private struct BillBodyView: View {
     let reload: () async -> Void
 
     @Environment(Books.self) private var books
+    @Environment(BooksNavigator.self) private var navigator
     @Environment(Toaster.self) private var toaster
+    @State private var tab = "details"
+
+    private var currency: String { bill.currency ?? books.currency }
 
     var body: some View {
-        let currency = bill.currency ?? books.currency
-        // US: the vendor's tax is part of the cost; use tax accrued where it charged none is owed to the state.
-        let useTax: Decimal = books.isUs ? TaxBreakdown.useTaxTotal(bill.taxBreakdown) : 0
-        ScrollView {
-            VStack(spacing: 0) {
-                actions
-                if let error = mutations.error {
-                    Banner(error, tone: "error", onClose: { mutations.clear() })
-                }
-                details(currency: currency)
-                StoredReceiptPreview(documentId: bill.sourceDocumentId)
-                DocumentLines(lines: bill.lines, currency: currency, title: BooksStrings.billDetailLineItems, isInvoice: false)
-                DocumentTotals(
-                    subtotal: bill.subtotal,
-                    taxTotal: bill.taxTotal,
-                    total: bill.total,
-                    amountPaid: bill.amountPaid,
-                    balanceDue: bill.balanceDue,
-                    currency: currency,
-                    taxLabel: books.isUs ? BooksStrings.billDetailTaxPaid(tax: books.labels.tax) : books.labels.tax,
-                    taxBreakdown: bill.taxBreakdown,
-                    isInvoice: false,
-                    extraRows: useTax > 0 ? [(BooksStrings.salesTaxUseTaxAccrued, books.money(useTax, currency: currency))] : []
-                )
-                if !books.isUs, TaxBreakdown.hasTreatments(bill.taxBreakdown) {
-                    TreatmentBreakdownCard(rows: bill.taxBreakdown, currency: currency)
-                }
-                if useTax > 0 {
-                    TaxBreakdownCard(
-                        rows: bill.taxBreakdown,
-                        warnings: [],
-                        currency: currency,
-                        title: BooksStrings.salesTaxUseTaxAccrued,
-                        footnote: BooksStrings.billDetailUseTaxHint(supplier: books.labels.supplierLower)
-                    )
-                }
-                notes
-            }
-            .padding(.bottom, Tokens.Spacing.xl)
-        }
-        .tagged("bill-detail")
-    }
-
-    /// The platform's properties: the figures and status, the supplier, the dates, the reference.
-    private func details(currency: String) -> some View {
-        PanelSection {
-            DocumentFigures(
-                total: bill.total,
-                amountPaid: bill.amountPaid,
-                balanceDue: bill.balanceDue,
-                currency: currency,
-                status: bill.displayStatus(),
-                isInvoice: false
-            )
-            PropertyRow("building.2", books.labels.supplier, bill.contactName)
-            PropertyRow("calendar", BooksStrings.billDetailIssueDate, books.date(bill.issueDate))
-            DueDateRow(label: BooksStrings.billDetailDueDate, dueDate: bill.dueDate, balanceDue: bill.balanceDue, isInvoice: false)
-            PropertyRow("number", BooksStrings.billDetailReference, bill.reference)
-            if books.isUs {
-                let delivered = Addresses.lines(bill.deliveryAddress)
-                if !delivered.isEmpty {
-                    PropertyRow("shippingbox", BooksStrings.billDetailDeliveredTo, delivered.joined(separator: "\n"))
-                }
-            }
+        RecordPage(
+            tabs: [
+                RecordTab("details", BooksStrings.billDetailDetails, icon: "lucide-chart-no-axes-gantt"),
+                RecordTab("lines", BooksStrings.billDetailLineItems, icon: "lucide-list", count: bill.lines.count),
+            ],
+            active: $tab, tag: "bill-detail"
+        ) { key in
+            if key == "lines" { lines } else { details }
+        } actions: {
+            actions
         }
     }
 
     @ViewBuilder
-    private var notes: some View {
-        if let notes = bill.notes {
-            PanelSection(title: BooksStrings.billDetailNotes) {
-                Text(notes)
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+    private var lines: some View {
+        // US: the vendor's tax is part of the cost; use tax accrued where it charged none is owed to the state.
+        let useTax: Decimal = books.isUs ? TaxBreakdown.useTaxTotal(bill.taxBreakdown) : 0
+        DocumentLines(lines: bill.lines, currency: currency, isInvoice: false)
+        DocumentTotals(
+            subtotal: bill.subtotal,
+            taxTotal: bill.taxTotal,
+            total: bill.total,
+            amountPaid: bill.amountPaid,
+            balanceDue: bill.balanceDue,
+            currency: currency,
+            taxLabel: books.isUs ? BooksStrings.billDetailTaxPaid(tax: books.labels.tax) : books.labels.tax,
+            taxBreakdown: bill.taxBreakdown,
+            isInvoice: false,
+            extraRows: useTax > 0 ? [(BooksStrings.salesTaxUseTaxAccrued, books.money(useTax, currency: currency))] : []
+        )
+        if !books.isUs, TaxBreakdown.hasTreatments(bill.taxBreakdown) {
+            TreatmentBreakdownCard(rows: bill.taxBreakdown, currency: currency)
+        }
+        if useTax > 0 {
+            TaxBreakdownCard(
+                rows: bill.taxBreakdown,
+                warnings: [],
+                currency: currency,
+                title: BooksStrings.salesTaxUseTaxAccrued,
+                footnote: BooksStrings.billDetailUseTaxHint(supplier: books.labels.supplierLower)
+            )
         }
     }
 
-    /// The platform's action bar under the title: approve or reject while it awaits approval; pay once approved.
+    @ViewBuilder
+    private var details: some View {
+        DocumentBalance(
+            total: bill.total, balanceDue: bill.balanceDue, dueDate: bill.dueDate,
+            currency: currency, status: bill.displayStatus(), isInvoice: false
+        )
+        if let error = mutations.error {
+            Banner(error, tone: "error", onClose: { mutations.clear() })
+        }
+        FieldList {
+            FieldRow(books.labels.supplier, bill.contactName ?? "") { navigator.open(.contact(id: bill.contactId)) }
+            if bill.amountPaid > 0 {
+                FieldRow(BooksStrings.billDetailTotal, books.money(bill.total, currency: currency))
+                FieldRow(BooksStrings.billDetailPaid, books.money(bill.amountPaid, currency: currency))
+            }
+            FieldRow(BooksStrings.billDetailIssueDate, books.date(bill.issueDate))
+            FieldRow(BooksStrings.billDetailDueDate, books.date(bill.dueDate))
+            if let reference = bill.reference { FieldRow(BooksStrings.billDetailReference, reference) }
+            if books.isUs {
+                let delivered = Addresses.lines(bill.deliveryAddress)
+                if !delivered.isEmpty { FieldRow(BooksStrings.billDetailDeliveredTo, delivered.joined(separator: "\n")) }
+            }
+            if let notes = bill.notes { FieldRow(BooksStrings.billDetailNotes, notes) }
+        }
+        StoredReceiptPreview(documentId: bill.sourceDocumentId)
+    }
+
+    /// Approve or reject while it awaits approval; pay once approved.
     @ViewBuilder
     private var actions: some View {
         let store = books.store
@@ -496,39 +469,22 @@ private struct BillBodyView: View {
         let awaits = Statuses.billAwaitsApproval(bill)
         let payable = Statuses.billIsPayable(bill)
         if awaits || payable {
-            HStack(spacing: Tokens.Spacing.s) {
-                if awaits {
-                    Button {
-                        mutations.run(toaster, success: BooksStrings.billDetailApproved, reload: reload) {
-                            _ = try await store.approveBill(id: billId)
-                        }
-                    } label: {
-                        Label(BooksStrings.billDetailApprove, systemImage: "checkmark")
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(mutations.busy)
-                    .tagged("approve-bill")
-                    Button(action: onReject) {
-                        Label(BooksStrings.billDetailReject, systemImage: "xmark")
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(Tokens.Status.danger)
-                    .disabled(mutations.busy)
-                    .tagged("reject-bill")
-                }
+            PinnedActions {
                 if payable {
-                    Button(action: onPay) {
-                        Label(BooksStrings.billDetailRecordPayment, systemImage: "banknote")
-                    }
-                    .buttonStyle(.prominent)
-                    .disabled(mutations.busy)
-                    .tagged("record-bill-payment")
+                    ActionButton(BooksStrings.billDetailRecordPayment, look: .main, tag: "record-bill-payment", action: onPay)
                 }
-                Spacer(minLength: 0)
+                if awaits {
+                    HStack(spacing: Tokens.Spacing.s) {
+                        ActionButton(BooksStrings.billDetailApprove, look: .main, tag: "approve-bill") {
+                            mutations.run(toaster, success: BooksStrings.billDetailApproved, reload: reload) {
+                                _ = try await store.approveBill(id: billId)
+                            }
+                        }
+                        ActionButton(BooksStrings.billDetailReject, look: .danger, tag: "reject-bill", action: onReject)
+                    }
+                }
             }
-            .font(.inter(.subheadline, weight: .medium))
-            .padding(.horizontal, Tokens.Spacing.l)
-            .padding(.vertical, Tokens.Spacing.s)
+            .disabled(mutations.busy)
         }
     }
 }
@@ -560,6 +516,8 @@ struct BillFormView: View {
     @Environment(Toaster.self) private var toaster
 
     @State private var name = ""
+    /// The supplier picked from the contacts, for as long as the name stays theirs.
+    @State private var picked: Contact?
     @State private var number = ""
     @State private var issueDate = Days.today()
     @State private var dueDate = Days.today().adding(days: 30)
@@ -586,69 +544,63 @@ struct BillFormView: View {
     private var mode: TaxMode { TaxMode.of(isUs: books.isUs, isInvoice: false) }
     private var defaultRate: String { Jurisdictions.defaultTaxRate(books.code) }
     private var accruesUseTax: Bool { isUs && lines.contains { $0.accrueUseTax } }
+    /// A scanned receipt counts: it would have to be scanned again.
+    private var typed: Bool {
+        documentId != nil || receipt != nil || [name, number, reference, notes].contains { !$0.isBlank }
+            || LineItems.isTyped(lines) || !deliveredTo.isBlank
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                ocrBanner
-                LocalReceiptPreview(path: receipt, mimeType: receiptType)
-                SectionCard(title: books.labels.supplier) {
-                    FormField(
-                        BooksStrings.billNewName,
-                        text: Binding(get: { name }, set: { value in
-                            name = value
-                            nameError = nil
-                        }),
-                        placeholder: BooksStrings.billNewNamePlaceholder(supplier: books.labels.supplierLower),
-                        error: nameError,
-                        helper: BooksStrings.billNewNameHint,
-                        tag: "bill-supplier"
-                    )
-                    FormField(BooksStrings.billNewBillNumber, text: $number, placeholder: BooksStrings.billNewBillNumberPlaceholder)
-                }
-                SectionCard(title: BooksStrings.billNewDates) {
+        FormPage(tag: "bill-form") {
+            ocrBanner.padding(.top, Tokens.Spacing.s)
+            LocalReceiptPreview(path: receipt, mimeType: receiptType)
+            FormGroup {
+                ContactNameField(
+                    label: BooksStrings.billNewName,
+                    role: "supplier",
+                    text: Binding(get: { name }, set: { value in
+                        name = value
+                        nameError = nil
+                    }),
+                    placeholder: BooksStrings.billNewNamePlaceholder(supplier: books.labels.supplierLower),
+                    error: nameError,
+                    helper: BooksStrings.billNewNameHint,
+                    tag: "bill-supplier",
+                    onPick: { picked = $0 }
+                )
+                FormField(BooksStrings.billNewBillNumber, text: $number, placeholder: BooksStrings.billNewBillNumberPlaceholder)
+                SideBySide {
                     DateField(BooksStrings.billNewIssueDate, value: $issueDate)
                     DateField(BooksStrings.billNewDueDate, value: $dueDate, error: dueError)
                 }
-                LineItemsEditor(lines: $lines, mode: mode, defaultTaxRate: defaultRate, currency: books.currency, error: itemsError)
-                if accruesUseTax {
-                    SectionCard(title: BooksStrings.billNewDeliveredTo) {
-                        HintText(BooksStrings.billNewDeliveredToHint)
-                        AddressFields(
-                            value: Binding(get: { deliveredTo }, set: { value in
-                                deliveredTo = value
-                                deliveredProblems = UsAddressProblems()
-                            }),
-                            problems: deliveredProblems
-                        )
-                        HintText(BooksStrings.billNewUseTaxNote)
-                    }
-                }
-                SectionCard(title: BooksStrings.billNewExtras) {
-                    FormField(BooksStrings.billNewNotes, text: $notes, placeholder: BooksStrings.billNewNotesPlaceholder, lines: 3)
-                    FormField(
-                        BooksStrings.billNewReference,
-                        text: $reference,
-                        placeholder: BooksStrings.billNewReferencePlaceholder(supplier: books.labels.supplierLower)
-                    )
-                }
-                Button(action: save) {
-                    Text(BooksStrings.billNewCreate)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.prominent)
-                .controlSize(.large)
-                .disabled(saving)
-                .tagged("create-bill")
-                .padding(Tokens.Spacing.m)
             }
-            .padding(.bottom, Tokens.Spacing.xl)
+            .zIndex(1)
+            LineItemsEditor(lines: $lines, mode: mode, defaultTaxRate: defaultRate, currency: books.currency, error: itemsError)
+            if accruesUseTax {
+                FormGroup(BooksStrings.billNewDeliveredTo) {
+                    HintText(BooksStrings.billNewDeliveredToHint)
+                    AddressFields(
+                        value: Binding(get: { deliveredTo }, set: { value in
+                            deliveredTo = value
+                            deliveredProblems = UsAddressProblems()
+                        }),
+                        problems: deliveredProblems
+                    )
+                    HintText(BooksStrings.billNewUseTaxNote)
+                }
+            }
+            FormGroup(BooksStrings.billNewExtras) {
+                FormField(
+                    BooksStrings.billNewReference,
+                    text: $reference,
+                    placeholder: BooksStrings.billNewReferencePlaceholder(supplier: books.labels.supplierLower)
+                )
+                FormField(BooksStrings.billNewNotes, text: $notes, placeholder: BooksStrings.billNewNotesPlaceholder, lines: 3)
+            }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .groupedBackground()
-        .tagged("bill-form")
         .navigationTitle(BooksStrings.billNewTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .formSave(BooksStrings.billNewCreate, tag: "create-bill", saving: saving, action: save)
+        .asksBeforeLeaving(typed: typed)
         .onAppear {
             if lines.isEmpty { lines = [LineItems.empty(taxRate: defaultRate)] }
         }
@@ -715,7 +667,7 @@ struct BillFormView: View {
         let matchedId = match?.matchedContactId
         let sameSupplier = matchedId != nil && contactName == match?.contactName?.trimmed
         let values = NewBill(
-            contactId: sameSupplier ? matchedId : nil,
+            contactId: picked?.name == contactName ? picked?.id : (sameSupplier ? matchedId : nil),
             contactName: contactName,
             billNumber: number.trimmed.nilIfEmpty,
             currency: match?.currency,

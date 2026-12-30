@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Βοηθός",
   "billing.inboxRestOfMonth": "Γραμματοκιβώτιο WeldReach, υπόλοιπο του μήνα",
   "billing.inboxes": "Γραμματοκιβώτια WeldReach",
   "billing.invoiceNote": "Πληρώθηκε μέσω Mollie ({payment}). Χώρος εργασίας: {workspace}.",

@@ -23,13 +23,14 @@ describe('WeldMerge module registration', () => {
       ['/weldmerge/cycles', 'merge_issues:read'],
       ['/weldmerge/releases', 'merge_releases:read'],
       ['/weldmerge/security', 'merge_security:read'],
+      ['/weldmerge/analytics', 'weldmerge:analytics:read'],
     ]);
   });
 
   it('translates the section names', () => {
     const titles = (language: typeof en) => config.getMenuItems(language).flatMap((group) => group.items.map((item) => item.title));
-    expect(titles(en)).toEqual(['Inbox', 'Pull requests', 'Issues', 'Cycles', 'Releases', 'Security']);
-    expect(titles(nl as unknown as typeof en)).toEqual(['Inbox', 'Pull requests', 'Issues', 'Cycli', 'Releases', 'Beveiliging']);
+    expect(titles(en)).toEqual(['Inbox', 'Pull requests', 'Issues', 'Cycles', 'Releases', 'Security', 'Analytics']);
+    expect(titles(nl as unknown as typeof en)).toEqual(['Inbox', 'Pull requests', 'Issues', 'Cycli', 'Releases', 'Beveiliging', 'Analyse']);
   });
 
   it('has an icon and its permission objects', () => {

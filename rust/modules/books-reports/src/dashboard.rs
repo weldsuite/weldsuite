@@ -17,12 +17,12 @@ use weldsuite_books_domain::entity_context::resolve_entity_id;
 use weldsuite_books_domain::http::{BooksState, Caller, Refusal, Reply, reply};
 use weldsuite_books_domain::js::{days_from_civil, parse_float};
 use weldsuite_books_domain::reports_basis::{
-    AggregateOptions, DateRange, LedgerFilters, LedgerRange, ReportColumn, create_ledger, money,
-    resolve_basis, today_for,
+    DateRange, LedgerFilters, ReportColumn, create_ledger, money, resolve_basis, today_for,
 };
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{bank_accounts, documents, entities, invoices, payments};
 
+use crate::cash::cash_balance;
 use crate::ordered::Json;
 use crate::reports::build::{self, BuildError, balance_in_base};
 use crate::rows::{js, js_rows, money_text, timestamp_of_millis};
@@ -72,7 +72,7 @@ type BankAccountRow = (
     Option<String>,
 );
 
-fn refusal(error: BuildError) -> Refusal {
+pub(crate) fn refusal(error: BuildError) -> Refusal {
     match error {
         BuildError::Input(error) => Refusal::Internal(error.0),
         BuildError::Database(error) => Refusal::Database(error),
@@ -208,80 +208,7 @@ async fn build_dashboard(caller: &Caller) -> Reply {
         .all(&orm)
         .await?;
 
-    // Cash: the ledger balance of the money accounts. `currentBalance` above
-    // moves only with bank transactions, so a payment recorded without a
-    // statement line would not show in it.
-    let mut money_account_ids: Vec<String> = Vec::new();
-    for (.., ledger_account_id) in &bank_accounts {
-        if let Some(id) = ledger_account_id.as_ref().filter(|id| !id.is_empty())
-            && !money_account_ids.contains(id)
-        {
-            money_account_ids.push(id.clone());
-        }
-    }
-    let any_linked_bank: Option<String> = bank_accounts::Entity::find()
-        .select_only()
-        .column(bank_accounts::Column::Id)
-        .filter(bank_accounts::Column::EntityId.eq(&entity_id))
-        .filter(bank_accounts::Column::DeletedAt.is_null())
-        .filter(bank_accounts::Column::LedgerAccountId.is_not_null())
-        .into_tuple()
-        .one(&orm)
-        .await?;
-    if any_linked_bank.is_none() {
-        // No bank account is linked to the ledger: payments post to the
-        // chart's bank account (see `resolve_money_account`).
-        let template_code = if entity.get("jurisdictionCode").and_then(Value::as_str) == Some("IN")
-        {
-            "1200"
-        } else {
-            "1100"
-        };
-        let chart = || ledger.accounts().iter().filter(|a| !a.virtual_account);
-        let fallback = chart()
-            .find(|a| a.code == template_code && a.subtype.as_deref() == Some("bank"))
-            .or_else(|| chart().find(|a| a.subtype.as_deref() == Some("bank")));
-        if let Some(fallback) = fallback
-            && !money_account_ids.contains(&fallback.id)
-        {
-            money_account_ids.push(fallback.id.clone());
-        }
-    }
-    let cash_balance = if money_account_ids.is_empty() {
-        0.0
-    } else {
-        let ids: Vec<&str> = money_account_ids.iter().map(String::as_str).collect();
-        let today_end = days_from_civil(
-            year,
-            month,
-            today.get(8..10).and_then(|d| d.parse().ok()).unwrap_or(1),
-        ) * 86_400_000
-            + 86_399_999;
-        ledger
-            .aggregate(
-                LedgerRange {
-                    from: None,
-                    to: today_end,
-                },
-                AggregateOptions {
-                    account_ids: &ids,
-                    ..AggregateOptions::default()
-                },
-            )
-            .await?
-            .iter()
-            .fold(0.0, |total, row| {
-                let credit_side = ledger
-                    .account(&row.account_id)
-                    .is_some_and(|a| a.normal_side == "credit");
-                total
-                    + if credit_side {
-                        row.credit - row.debit
-                    } else {
-                        row.debit - row.credit
-                    }
-            })
-    };
+    let cash_balance = cash_balance(db, &entity_id, &entity, &ledger, &today).await?;
 
     // Recent payments (last 10).
     let recent_payments = payments::Entity::find()

@@ -1,7 +1,14 @@
 /** The WeldCRM Inbox's domain client: `/api/crm-signals` (Rust backend). */
 
 import type { ClientApi, DataResponse, ListResponse } from '../types';
-import type { CrmSignal, CrmSignalAction, ListCrmSignalsQuery } from '../schemas/crm-signals';
+import type {
+  CrmSignal,
+  CrmSignalAction,
+  CrmSignalRule,
+  CrmSignalRuleInput,
+  CrmSignalRulePreview,
+  ListCrmSignalsQuery,
+} from '../schemas/crm-signals';
 
 export function createCrmSignalsApi(api: ClientApi) {
   const step = (id: string, name: string, body?: unknown) =>
@@ -44,6 +51,31 @@ export function createCrmSignalsApi(api: ClientApi) {
     /** Puts a handled or snoozed signal back. */
     reopen(id: string) {
       return step(id, 'reopen');
+    },
+
+    /** The workspace's own rules; changing them takes `settings:manage`. */
+    rules: {
+      list(): Promise<DataResponse<CrmSignalRule[]>> {
+        return api.get<DataResponse<CrmSignalRule[]>>('/crm-signals/rules');
+      },
+
+      create(rule: CrmSignalRuleInput): Promise<DataResponse<CrmSignalRule>> {
+        return api.post<DataResponse<CrmSignalRule>>('/crm-signals/rules', rule);
+      },
+
+      /** What a rule looks for (trigger, record and field) can't change. */
+      update(id: string, rule: CrmSignalRuleInput): Promise<DataResponse<CrmSignalRule>> {
+        return api.put<DataResponse<CrmSignalRule>>(`/crm-signals/rules/${encodeURIComponent(id)}`, rule);
+      },
+
+      remove(id: string): Promise<void> {
+        return api.delete<void>(`/crm-signals/rules/${encodeURIComponent(id)}`);
+      },
+
+      /** How many records a rule would be about, before it is saved. */
+      preview(rule: CrmSignalRuleInput): Promise<DataResponse<CrmSignalRulePreview>> {
+        return api.post<DataResponse<CrmSignalRulePreview>>('/crm-signals/rules/preview', rule);
+      },
     },
   };
 }

@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Avustaja",
   "billing.inboxRestOfMonth": "WeldReach-postilaatikko, kuukauden loppuosa",
   "billing.inboxes": "WeldReach-postilaatikot",
   "billing.invoiceNote": "Maksettu Mollien kautta ({payment}). Työtila: {workspace}.",

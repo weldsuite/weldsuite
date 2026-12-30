@@ -16,4 +16,9 @@ export const serverStrings = {
     failed: "Sorry, ik kon dit niet afmaken: {reason}",
     tooLong: "(De rest van dit antwoord was te lang om te plaatsen.)",
   },
+  // The agent every workspace has from the start.
+  defaultAgent: {
+    name: "Assistent",
+    description: "Helpt iedereen in de workspace: zoekt dingen op, beantwoordt vragen en maakt of wijzigt gegevens, spreadsheets en presentaties als je erom vraagt.",
+  },
 };

@@ -4591,6 +4591,7 @@
     "payment_run.approved",
     "payment_run.exported",
     "payment_batch.created",
+    "payment_batch.approved",
     "payment_batch.cancelled",
     "w9_request.created",
     "w9_request.updated",

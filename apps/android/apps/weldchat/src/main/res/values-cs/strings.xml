@@ -152,13 +152,16 @@
     <string name="weldchat_channel_unpin_body">Bude odepnuta pro všechny v tomto kanálu.</string>
     <string name="weldchat_channel_unpin_title">Odepnout zprávu?</string>
     <string name="weldchat_channel_visual_kinds_activity">Aktivita</string>
+    <string name="weldchat_channel_visual_kinds_board">Tabule</string>
     <string name="weldchat_channel_visual_kinds_chart">Graf</string>
     <string name="weldchat_channel_visual_kinds_emails">E-maily</string>
     <string name="weldchat_channel_visual_kinds_events">Události</string>
     <string name="weldchat_channel_visual_kinds_invoices">Faktury</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Prezentace</string>
     <string name="weldchat_channel_visual_kinds_progress">Průběh</string>
     <string name="weldchat_channel_visual_kinds_records">Záznamy</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Tabulka</string>
     <string name="weldchat_channel_visual_kinds_stats">Údaje</string>
     <string name="weldchat_channel_visual_kinds_table">Tabulka</string>
     <string name="weldchat_channel_visual_kinds_tasks">Úkoly</string>

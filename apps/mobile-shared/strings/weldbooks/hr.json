@@ -63,7 +63,12 @@
     "offlineError": "Niste na mreži. Provjerite vezu i pokušajte ponovno.",
     "notAvailableTitle": "Nije dostupno",
     "notAvailableDescription": "Ovo nije dostupno za državu vaše tvrtke.",
-    "edit": "Uredi"
+    "edit": "Uredi",
+    "leaveTitle": "Napustiti bez spremanja?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Odbaci",
+    "keepEditing": "Nastavi uređivati",
+    "openNamed": "Otvori {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "few": "{count} otvorena ulazna računa",
       "other": "{count} otvorenih ulaznih računa"
     },
-    "documents": "Dokumenti za obradu",
+    "documents": "Dokumenti",
     "documentsWaiting": "Čeka knjiženje",
     "dueThisWeek": "Dospijeva ovaj tjedan",
     "noDueThisWeek": "Ništa ne dospijeva ovaj tjedan.",
@@ -418,6 +423,106 @@
     "noRecentPayments": "Nema nedavnih plaćanja.",
     "paymentReceived": "Primljeno",
     "paymentSent": "Plaćeno"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Trenutačno ništa ne traži vašu pažnju.",
+    "questions": {
+      "one": "{count} pitanje o plaćanju",
+      "few": "{count} pitanja o plaćanjima",
+      "other": "{count} pitanja o plaćanjima"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} prijava PDV-a spremna je za provjeru",
+      "few": "{count} prijave PDV-a spremne su za provjeru",
+      "other": "{count} prijava PDV-a spremno je za provjeru"
+    },
+    "billsDue": {
+      "one": "{count} ulazni račun dospijeva",
+      "few": "{count} ulazna računa dospijevaju",
+      "other": "{count} ulaznih računa dospijeva"
+    },
+    "billsToApprove": {
+      "one": "{count} ulazni račun čeka vaše odobrenje",
+      "few": "{count} ulazna računa čekaju vaše odobrenje",
+      "other": "{count} ulaznih računa čeka vaše odobrenje"
+    },
+    "invoicesOverdue": {
+      "one": "{count} račun kasni s plaćanjem",
+      "few": "{count} računa kasne s plaćanjem",
+      "other": "{count} računa kasni s plaćanjem"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Pitanja nije bilo moguće učitati.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} pitanje čeka kolegu.",
+      "few": "{count} pitanja čekaju kolege.",
+      "other": "{count} pitanja čeka kolege."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Još {count} ovakvo plaćanje dobiva isti odgovor.",
+      "few": "Još {count} ovakva plaćanja dobivaju isti odgovor.",
+      "other": "Još {count} ovakvih plaćanja dobiva isti odgovor."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Pošalji",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Natrag",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Dobra",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Poništi",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Računi",
@@ -491,8 +596,8 @@
     "addCompanyDetails": "Dodaj podatke o tvrtki",
     "finalise": "Finaliziraj račun",
     "finalised": "Račun je finaliziran",
-    "send": "Pošalji račun",
-    "sent": "Račun je poslan",
+    "send": "Označi kao poslano",
+    "sent": "Račun je označen kao poslan",
     "recordPayment": "Evidentiraj plaćanje",
     "paymentRecorded": "Plaćanje je evidentirano",
     "actionsTitle": "Radnje s računom",
@@ -521,7 +626,13 @@
       "one": "Dospijeva za {count} dan",
       "few": "Dospijeva za {count} dana",
       "other": "Dospijeva za {count} dana"
-    }
+    },
+    "draftTitle": "Skica računa",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Označi kao poslano"
   },
   "invoiceDocument": {
     "title": "Dokument računa",
@@ -885,7 +996,8 @@
     "address": "Adresa",
     "create": "Kreiraj kontakt",
     "created": "Kontakt je kreiran",
-    "createFailed": "Kontakt nije bilo moguće izraditi"
+    "createFailed": "Kontakt nije bilo moguće izraditi",
+    "kind": "Vrsta"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -917,7 +1029,13 @@
     "deleteTitle": "Izbrisati ovaj kontakt?",
     "deleteMessage": "Kontakti s računima ili ulaznim računima ne mogu se izbrisati.",
     "deleted": "Kontakt je izbrisan",
-    "deleteFailed": "Kontakt nije bilo moguće izbrisati"
+    "deleteFailed": "Kontakt nije bilo moguće izbrisati",
+    "editContact": "Uredi kontakt",
+    "save": "Spremi promjene",
+    "saved": "Kontakt je ažuriran",
+    "saveFailed": "Could not update the contact",
+    "call": "Poziv",
+    "sendEmail": "Pošalji e-poštu"
   },
   "settings": {
     "title": "Postavke",
@@ -990,6 +1108,7 @@
   "lineItems": {
     "title": "Stavke",
     "add": "Dodaj",
+    "addLine": "Dodaj stavku",
     "item": "Stavka {index}",
     "remove": "Ukloni stavku {index}",
     "description": "Opis",
@@ -1036,5 +1155,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ništa nije pronađeno",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

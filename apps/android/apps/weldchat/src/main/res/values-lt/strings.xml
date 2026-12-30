@@ -152,13 +152,16 @@
     <string name="weldchat_channel_unpin_body">Ji bus atsegta visiems šiame kanale.</string>
     <string name="weldchat_channel_unpin_title">Atsegti žinutę?</string>
     <string name="weldchat_channel_visual_kinds_activity">Veikla</string>
+    <string name="weldchat_channel_visual_kinds_board">Lenta</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagrama</string>
     <string name="weldchat_channel_visual_kinds_emails">El. laiškai</string>
     <string name="weldchat_channel_visual_kinds_events">Įvykiai</string>
     <string name="weldchat_channel_visual_kinds_invoices">Sąskaitos faktūros</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pardavimų procesas</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Pristatymas</string>
     <string name="weldchat_channel_visual_kinds_progress">Eiga</string>
     <string name="weldchat_channel_visual_kinds_records">Įrašai</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Skaičiuoklė</string>
     <string name="weldchat_channel_visual_kinds_stats">Skaičiai</string>
     <string name="weldchat_channel_visual_kinds_table">Lentelė</string>
     <string name="weldchat_channel_visual_kinds_tasks">Užduotys</string>

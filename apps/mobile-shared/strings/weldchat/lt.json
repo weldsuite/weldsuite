@@ -175,7 +175,10 @@
       "invoices": "Sąskaitos faktūros",
       "pipeline": "Pardavimų procesas",
       "progress": "Eiga",
-      "activity": "Veikla"
+      "activity": "Veikla",
+      "sheet": "Skaičiuoklė",
+      "presentation": "Pristatymas",
+      "board": "Lenta"
     },
     "replyCount": {
       "one": "{count} atsakymas",

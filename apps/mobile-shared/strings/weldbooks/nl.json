@@ -63,7 +63,12 @@
     "offlineError": "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
     "notAvailableTitle": "Niet beschikbaar",
     "notAvailableDescription": "Dit is niet beschikbaar voor het land van je bedrijf.",
-    "edit": "Bewerken"
+    "edit": "Bewerken",
+    "leaveTitle": "Weggaan zonder op te slaan?",
+    "leaveMessage": "Wat je hebt ingevuld, gaat verloren.",
+    "leaveConfirm": "Weggooien",
+    "keepEditing": "Verder bewerken",
+    "openNamed": "Open {name}"
   },
   "terminology": {
     "tax": {
@@ -400,10 +405,10 @@
     },
     "toPay": "Te betalen",
     "openBillCount": {
-      "one": "1 openstaande inkoopfactuur",
-      "other": "{count} openstaande inkoopfacturen"
+      "one": "1 inkoopfactuur",
+      "other": "{count} inkoopfacturen"
     },
-    "documents": "Te verwerken documenten",
+    "documents": "Documenten",
     "documentsWaiting": "Wachten op boeking",
     "dueThisWeek": "Vervalt deze week",
     "noDueThisWeek": "Er vervalt deze week niets.",
@@ -411,6 +416,99 @@
     "noRecentPayments": "Geen recente betalingen.",
     "paymentReceived": "Ontvangen",
     "paymentSent": "Betaald"
+  },
+  "ready": {
+    "enough": "Je hebt genoeg geld voor de komende 8 weken",
+    "tight": "Rond {date} kom je onder wat je wilt overhouden",
+    "short": "Op {date} kom je {amount} tekort",
+    "inBank": "{amount} nu op de bank",
+    "title": "Klaar voor jouw ja",
+    "allDone": "Er is nu niets waar ik je voor nodig heb.",
+    "questions": {
+      "one": "{count} vraag over een betaling",
+      "other": "{count} vragen over betalingen"
+    },
+    "questionsHint": "De meeste kosten één tik, en elk antwoord kun je terugdraaien.",
+    "vat": {
+      "one": "{count} btw-aangifte staat klaar om na te kijken",
+      "other": "{count} btw-aangiftes staan klaar om na te kijken"
+    },
+    "billsDue": {
+      "one": "{count} rekening moet worden betaald",
+      "other": "{count} rekeningen moeten worden betaald"
+    },
+    "billsToApprove": {
+      "one": "{count} rekening wacht op je goedkeuring",
+      "other": "{count} rekeningen wachten op je goedkeuring"
+    },
+    "invoicesOverdue": {
+      "one": "{count} factuur is over de vervaldatum",
+      "other": "{count} facturen zijn over de vervaldatum"
+    },
+    "together": "Samen {amount}"
+  },
+  "questions": {
+    "title": "Vragen voor jou",
+    "step": "{index} van {total}",
+    "loadError": "De vragen konden niet worden geladen.",
+    "emptyTitle": "Geen vragen meer",
+    "emptyDescription": "Alles op de bank heeft een plek. Nieuwe vragen verschijnen hier zodra er betalingen binnenkomen.",
+    "emptyOthers": {
+      "one": "{count} vraag wacht op een collega.",
+      "other": "{count} vragen wachten op collega’s."
+    },
+    "someone": "een onbekende afzender",
+    "matchInvoice": "Heeft {name} hiermee factuur {number} betaald?",
+    "matchBill": "Heb je hiermee rekening {number} van {name} betaald?",
+    "matchPayment": "Is dit de betaling die je al had genoteerd voor {name}?",
+    "matchDeposit": "Is dit de storting die je al had genoteerd?",
+    "transfer": "Heb je dit geld tussen je eigen rekeningen verplaatst?",
+    "rule": "Zal ik dit boeken op {account}, zoals je me hebt geleerd?",
+    "priceChange": "{name} ging van {from} naar {to}. Klopt dat?",
+    "usual": "Weer {name}. Boeken op {account}, net als eerder?",
+    "newOut": "Wat heb je bij {name} gekocht?",
+    "newIn": "Waar heeft {name} je voor betaald?",
+    "also": {
+      "one": "{count} andere betaling zoals deze krijgt hetzelfde antwoord.",
+      "other": "{count} andere betalingen zoals deze krijgen hetzelfde antwoord."
+    },
+    "hasDocument": "Er zit een bon bij.",
+    "noDocument": "Ik heb er geen bon van gevonden.",
+    "idea": "Mijn gok: {account}.",
+    "yes": "Ja, dat klopt",
+    "yesBook": "Ja, boek op {account}",
+    "no": "Nee, iets anders",
+    "private": "Het was privé",
+    "transferAnswer": "Tussen mijn eigen rekeningen",
+    "skip": "Sla deze over",
+    "ownWords": "Of zeg wat het was…",
+    "send": "Verstuur",
+    "understood": "Ik begrijp het: {account}.",
+    "understoodPrivate": "Ik begrijp het: dit was privé.",
+    "understoodTransfer": "Ik begrijp het: tussen je eigen rekeningen.",
+    "notUnderstood": "Ik weet niet goed wat ik daarmee moet doen. Kies een antwoord of vertel iets meer.",
+    "confirm": "Ja, doe dat",
+    "back": "Terug",
+    "takePhoto": "Maak een foto van de bon",
+    "choosePhoto": "Kies een foto",
+    "reading": "Ik lees de bon…",
+    "receiptAccount": "Ik boek het op {account}.",
+    "vatBack": "Je krijgt {amount} {tax} terug.",
+    "otherAmount": "Op deze bon staat {amount} en de betaling is {payment}. Is het de goede?",
+    "good": "Goed",
+    "again": "Maak een andere foto",
+    "unread": "Ik kon die foto niet lezen. Maak een andere, of zeg wat het was.",
+    "receiptUnclear": "Ik heb de bon gelezen, maar ik weet niet waar ik hem op moet boeken. Zeg wat het was.",
+    "receiptKept": "Ik bewaar de foto bij de betaling.",
+    "receiptNotKept": "Het is geboekt, maar de foto kon niet worden toegevoegd. Voeg hem toe op het web.",
+    "booked": "Geboekt op {account}.",
+    "bookedMatch": "Gekoppeld. Die is geregeld.",
+    "bookedPrivate": "Geboekt als privé.",
+    "bookedTransfer": "Geboekt als overboeking tussen je eigen rekeningen.",
+    "bookFailed": "Dit kon niet worden geboekt.",
+    "undo": "Ongedaan maken",
+    "undone": "Teruggedraaid. De vraag staat er weer.",
+    "undoFailed": "Dit kon niet worden teruggedraaid."
   },
   "invoices": {
     "title": "Facturen",
@@ -484,14 +582,14 @@
     "addCompanyDetails": "Bedrijfsgegevens toevoegen",
     "finalise": "Factuur afronden",
     "finalised": "Factuur afgerond",
-    "send": "Factuur versturen",
-    "sent": "Factuur verstuurd",
+    "send": "Markeer als verzonden",
+    "sent": "Factuur staat op verzonden",
     "recordPayment": "Betaling vastleggen",
     "paymentRecorded": "Betaling vastgelegd",
     "actionsTitle": "Factuuracties",
     "duplicate": "Dupliceren",
     "duplicated": "Factuur gedupliceerd",
-    "createCreditNote": "Een {creditNote} maken",
+    "createCreditNote": "Maak {creditNote}",
     "cancelInvoice": "Factuur annuleren",
     "deleteDraft": "Concept verwijderen",
     "deleteTitle": "Dit concept verwijderen?",
@@ -512,7 +610,13 @@
     "dueIn": {
       "one": "Vervalt over {count} dag",
       "other": "Vervalt over {count} dagen"
-    }
+    },
+    "draftTitle": "Conceptfactuur",
+    "finaliseTitle": "Deze factuur afronden?",
+    "finaliseMessage": "De factuur aan {customer} van {amount} wordt geboekt. Daarna kun je hem niet meer wijzigen.",
+    "sendTitle": "Deze factuur als verzonden markeren?",
+    "sendMessage": "De app stuurt geen e-mail naar {customer}. Deel het document, of verstuur de factuur in WeldBooks op het web.",
+    "sendConfirm": "Markeren"
   },
   "invoiceDocument": {
     "title": "Factuurdocument",
@@ -577,7 +681,7 @@
     "office": "Kantoor",
     "travel": "Reizen",
     "supplies": "Voorraad",
-    "utilities": "Nutsvoorzieningen",
+    "utilities": "Energie",
     "insurance": "Verzekering",
     "other": "Overig"
   },
@@ -874,7 +978,8 @@
     "address": "Adres",
     "create": "Contact aanmaken",
     "created": "Contact aangemaakt",
-    "createFailed": "Contact aanmaken is mislukt"
+    "createFailed": "Contact aanmaken is mislukt",
+    "kind": "Soort"
   },
   "contactDetail": {
     "title": "Contact",
@@ -906,7 +1011,13 @@
     "deleteTitle": "Dit contact verwijderen?",
     "deleteMessage": "Contacten met facturen of inkoopfacturen kunnen niet worden verwijderd.",
     "deleted": "Contact verwijderd",
-    "deleteFailed": "Contact verwijderen is mislukt"
+    "deleteFailed": "Contact verwijderen is mislukt",
+    "editContact": "Contact bewerken",
+    "save": "Wijzigingen opslaan",
+    "saved": "Contact bijgewerkt",
+    "saveFailed": "Contact bijwerken is mislukt",
+    "call": "Bellen",
+    "sendEmail": "E-mail sturen"
   },
   "settings": {
     "title": "Instellingen",
@@ -978,6 +1089,7 @@
   "lineItems": {
     "title": "Regels",
     "add": "Toevoegen",
+    "addLine": "Regel toevoegen",
     "item": "Regel {index}",
     "remove": "Regel {index} verwijderen",
     "description": "Omschrijving",
@@ -987,7 +1099,7 @@
     "totals": "Totalen",
     "subtotal": "Subtotaal",
     "total": "Totaal",
-    "taxPaidPercent": "Betaalde belasting %",
+    "taxPaidPercent": "Sales tax %",
     "taxPaid": "Betaalde belasting (deel van de kosten)",
     "accrueUseTax": "Use tax opbouwen",
     "accrueUseTaxHint": "De leverancier heeft geen sales tax berekend over deze regel.",
@@ -1024,5 +1136,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Zoek facturen, uitgaven en contacten",
+    "noResults": "Niets gevonden",
+    "noResultsHint": "Probeer een andere naam, een ander nummer of een ander bedrag."
   }
 }

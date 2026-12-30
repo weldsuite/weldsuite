@@ -11,6 +11,8 @@
  */
 
 import { z } from 'zod';
+import type { WorkVisual } from './chat-visuals';
+import { aiChatContextSchema } from './ai';
 
 // ---------------------------------------------------------------------------
 // Request schemas (zValidator on the server, input types on the client)
@@ -34,6 +36,8 @@ export const completeTurnSchema = z.object({
   wait: z.boolean().optional(),
   /** The user's IANA timezone (e.g. "Europe/Amsterdam"), so the agent schedules in local time. */
   timezone: z.string().min(1).max(64).optional(),
+  /** What the person has open next to the chat (a spreadsheet, the cells they selected). */
+  context: aiChatContextSchema.optional(),
 });
 
 export const updateConversationSchema = z.object({
@@ -142,4 +146,23 @@ export interface CompleteTurnResult {
   creditsUsed?: number;
   success?: boolean;
   error?: string;
+}
+
+/** Work an agent made, on Home until its person saw it. */
+export interface ReadyWork {
+  messageId: string;
+  conversationId: string;
+  /** Null for the general assistant. */
+  agentId: string | null;
+  agentName: string | null;
+  createdAt: string;
+  /** Always with a `finding`. */
+  work: WorkVisual;
+}
+
+/** `GET /weldagent/ready`. */
+export interface AgentReady {
+  work: ReadyWork[];
+  /** Actions that wait for the person's yes, per agent. */
+  approvals: { agentId: string; agentName: string; count: number }[];
 }

@@ -146,9 +146,9 @@ jobs:
   # Three jobs and one aggregator, as OPS-007 does it: "Rust" is the check to
   # require in branch protection; the jobs under it can change freely.
   #
-  # "Rust · checks" is two runners side by side, build and test, and the job
-  # that fails unless both succeeded. As one job it ran 29 to 31 minutes
-  # against a 30-minute limit whenever the Rust cache missed: clippy 5 to 6.5,
+  # "Rust · checks" is three runners side by side, build and the tests in two
+  # parts, and the job that fails unless all succeeded. As one job it ran 29 to
+  # 31 minutes against a 30-minute limit whenever the Rust cache missed: clippy 5 to 6.5,
   # the test build 10 to 14, the tests 6, and 5 more to build the binary for
   # the realtime parity (`cargo build -p weldsuite` unifies features over the
   # binary's dependencies only, not the workspace's and its dev-dependencies',
@@ -176,7 +176,7 @@ jobs:
   # runner, which runs whatever code the job checks out, is the repository's
   # setting that every external contributor's run waits for a maintainer's
   # approval: never approve a fork's run that changes .github/. It runs one
-  # job at a time, so build and test run one after the other there; their
+  # job at a time, so build and tests run one after the other there; their
   # services listen on fixed ports.
   rust-checks-build:
     name: Rust · checks (build)
@@ -241,14 +241,25 @@ jobs:
           pnpm exec tsx scripts/rust-realtime-parity.ts --bin "${CARGO_TARGET_DIR:-rust/target}/debug/weldsuite" \
             --pg postgres://weldsuite:weldsuite@127.0.0.1:5432/scratch --valkey "$WELDSUITE_TEST_VALKEY_URL"
 
+  # The tests in two parts. Together they took 38 minutes with a warm cache
+  # and 46 with a cold one (December 2026): 7 to compile the dependencies when
+  # the cache misses, 6 for the workspace, 15 to link some 400 test binaries
+  # and 15 to run them. That hit the time limit, and a main build whose tests
+  # are cut off doesn't reach production. "crates" is what rust/crates holds;
+  # "modules" is every other workspace member (rust/modules, rust/bins), so a
+  # new directory is tested without a change here.
   rust-checks-test:
-    name: Rust · checks (test)
+    name: Rust · checks (test ${{ matrix.part }})
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
     runs-on: ${{ vars.RUST_CHECKS_RUNNER == 'hetzner' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "hetzner-ci"]') || 'ubuntu-latest' }}
-    # main runs this in 22-28 minutes; a pull request that changes Cargo.lock
-    # compiles its new crates without a cache (save-if below) and takes longer.
+    # A pull request that changes Cargo.lock compiles its new crates without a
+    # cache (save-if below) and takes longer than main.
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [crates, modules]
     env:
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
       # The integration tests run against these (started below): a scratch
@@ -302,11 +313,24 @@ jobs:
         if: runner.environment == 'github-hosted'
         with:
           workspaces: rust
+          # The parts compile their dependencies with different features.
+          key: ${{ matrix.part }}
           save-if: ${{ github.event_name != 'pull_request' }}
           cache-on-failure: true
       - name: Test
         working-directory: rust
-        run: cargo test --workspace --locked
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          crates="$(cargo metadata --no-deps --locked --format-version 1 |
+            jq -er '(.workspace_root + "/crates/") as $dir | .packages[] | select(.manifest_path | startswith($dir)) | .name')"
+          args=()
+          for crate in $crates; do
+            if [ "$PART" = "crates" ]; then args+=(-p "$crate"); else args+=(--exclude "$crate"); fi
+          done
+          if [ "$PART" != "crates" ]; then args+=(--workspace); fi
+          cargo test --locked "${args[@]}"
 
   rust-checks:
     name: Rust · checks
@@ -844,13 +868,13 @@ jobs:
         run: |
           set -euo pipefail
           clang_version=21
-          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key
+          curl -fsSL --retry 8 --retry-all-errors https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key
           gpg --show-keys --with-colons /tmp/llvm.key | awk -F: '$1 == "fpr" { print $10 }' | grep -qx 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
           sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg /tmp/llvm.key
           codename="$(lsb_release -cs)"
           echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-${clang_version} main" | sudo tee /etc/apt/sources.list.d/llvm.list >/dev/null
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends "clang-${clang_version}" libglib2.0-dev libssl-dev libx11-dev libxext-dev libgl1-mesa-dev
+          sudo apt-get -o Acquire::Retries=8 -o APT::Update::Error-Mode=any update
+          sudo apt-get -o Acquire::Retries=8 install -y --no-install-recommends "clang-${clang_version}" libglib2.0-dev libssl-dev libx11-dev libxext-dev libgl1-mesa-dev
           curl -fsSL -o /tmp/libwebrtc.zip https://github.com/livekit/rust-sdks/releases/download/webrtc-a6e4448/webrtc-linux-x64-release.zip
           echo "f132b5744dc5b3d0a4a5cf5e06b8331a0a71fc955e73901cacb9f0ca027031fa  /tmp/libwebrtc.zip" | sha256sum -c -
           unzip -q /tmp/libwebrtc.zip -d "$RUNNER_TEMP/libwebrtc"
@@ -1030,12 +1054,12 @@ jobs:
       - name: Run Vitest · shared packages
         run: pnpm --filter "./packages/core/*" --filter "./packages/domains/*" --workspace-concurrency=1 --if-present run test
 
-  # The platform's Vitest run took 9 to 11 minutes on one runner; Vitest's
-  # own --shard splits the test files over two. "Unit · platform" is the
-  # required check and fails unless both shards succeeded. Keep --shard's n
+  # Vitest's own --shard splits the platform's test files over four runners;
+  # over two, a shard took 23 to 24 of its 25 minutes. "Unit · platform" is the
+  # required check and fails unless every shard succeeded. Keep --shard's n
   # equal to the matrix length.
   unit-platform-shards:
-    name: Unit · platform (${{ matrix.shard }}/2)
+    name: Unit · platform (${{ matrix.shard }}/4)
     needs: [changes]
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
     runs-on: ubuntu-latest
@@ -1043,13 +1067,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-monorepo
       - name: Run Vitest
         working-directory: apps/web/platform
-        run: pnpm exec vitest run --shard=${{ matrix.shard }}/2
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/4
 
   unit-platform:
     name: Unit · platform

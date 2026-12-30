@@ -175,7 +175,10 @@
       "invoices": "Faktury",
       "pipeline": "Pipeline",
       "progress": "Průběh",
-      "activity": "Aktivita"
+      "activity": "Aktivita",
+      "sheet": "Tabulka",
+      "presentation": "Prezentace",
+      "board": "Tabule"
     },
     "replyCount": {
       "one": "{count} odpověď",

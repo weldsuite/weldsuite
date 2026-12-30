@@ -157,13 +157,7 @@ async fn stream(
         return not_found();
     };
     let key = text(&grant, "key").unwrap_or_default().to_owned();
-    let prefix = format!(
-        "{}/{}/",
-        crate::js::present(grant.get("orgId")).map_or_else(|| "undefined".to_owned(), js_string),
-        crate::js::present(grant.get("sessionId"))
-            .map_or_else(|| "undefined".to_owned(), js_string),
-    );
-    if !key.starts_with(&prefix) {
+    if !is_of_the_grants_session(&grant, &key) {
         return not_found();
     }
     let head = match bucket.head(&key).await {
@@ -216,7 +210,7 @@ async fn stream(
             );
             (StatusCode::RANGE_NOT_SATISFIABLE, headers).into_response()
         }
-        Range::Part { offset, length } => match bucket.get(&key, Some((offset, length))).await {
+        Range::Part { offset, length } => match bucket.open(&key, Some((offset, length))).await {
             Ok(Some(bytes)) => {
                 set(
                     &mut headers,
@@ -224,7 +218,12 @@ async fn stream(
                     &format!("bytes {offset}-{}/{}", offset + length - 1, head.size),
                 );
                 set(&mut headers, header::CONTENT_LENGTH, &length.to_string());
-                (StatusCode::PARTIAL_CONTENT, headers, Body::from(bytes)).into_response()
+                (
+                    StatusCode::PARTIAL_CONTENT,
+                    headers,
+                    Body::from_stream(bytes),
+                )
+                    .into_response()
             }
             Ok(None) => not_found(),
             Err(error) => {
@@ -232,10 +231,10 @@ async fn stream(
                 failed()
             }
         },
-        Range::Whole => match bucket.get(&key, None).await {
+        Range::Whole => match bucket.open(&key, None).await {
             Ok(Some(bytes)) => {
                 set(&mut headers, header::CONTENT_LENGTH, &head.size.to_string());
-                (StatusCode::OK, headers, Body::from(bytes)).into_response()
+                (StatusCode::OK, headers, Body::from_stream(bytes)).into_response()
             }
             Ok(None) => not_found(),
             Err(error) => {
@@ -246,12 +245,17 @@ async fn stream(
     }
 }
 
-/// `${value}` of a JSON value.
-fn js_string(value: &Value) -> String {
-    match value {
-        Value::String(text) => text.clone(),
-        other => other.to_string(),
-    }
+/// Whether `key` is a file of the session a link was made for: under its
+/// workspace's id, or the organization's for an older recording.
+fn is_of_the_grants_session(grant: &Value, key: &str) -> bool {
+    let named = |field: &str| text(grant, field).filter(|value| !value.is_empty());
+    let Some(session_id) = named("sessionId") else {
+        return false;
+    };
+    ["workspaceId", "orgId"]
+        .into_iter()
+        .filter_map(named)
+        .any(|owner| key.starts_with(&format!("{owner}/{session_id}/")))
 }
 
 #[cfg(test)]
@@ -295,5 +299,25 @@ mod tests {
         );
         assert!(valid_token(&"a".repeat(32)));
         assert!(!valid_token("short"));
+    }
+
+    #[test]
+    fn a_grant_covers_its_own_sessions_files_only() {
+        let grant = json!({ "workspaceId": "ws_1", "orgId": "org_1", "sessionId": "msn_1" });
+        assert!(is_of_the_grants_session(&grant, "ws_1/msn_1/rec.mp4"));
+        assert!(is_of_the_grants_session(&grant, "org_1/msn_1/rec.mp4"));
+        for key in [
+            "ws_1/msn_10/rec.mp4",
+            "ws_2/msn_1/rec.mp4",
+            "/msn_1/rec.mp4",
+            "",
+        ] {
+            assert!(!is_of_the_grants_session(&grant, key), "{key:?}");
+        }
+        // A link from before the workspace's id was in it.
+        let older = json!({ "orgId": "org_1", "sessionId": "msn_1" });
+        assert!(is_of_the_grants_session(&older, "org_1/msn_1/rec.mp4"));
+        let nobody = json!({ "orgId": "", "sessionId": "" });
+        assert!(!is_of_the_grants_session(&nobody, "//rec.mp4"));
     }
 }

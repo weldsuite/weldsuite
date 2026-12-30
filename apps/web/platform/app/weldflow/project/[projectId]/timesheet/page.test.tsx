@@ -84,4 +84,19 @@ describe('logging time after closing an edit', () => {
     expect(timeEntriesApi.create).toHaveBeenCalledWith('prj_1', expect.objectContaining({ description: 'Phone call', durationMinutes: 90 }));
     expect(timeEntriesApi.update).not.toHaveBeenCalled();
   });
+
+  it('saves what an edit clears, the linked task included', async () => {
+    vi.mocked(timeEntriesApi.update).mockResolvedValue({ success: true, data: {} } as never);
+    const user = userEvent.setup();
+    const edit = await openEdit(user);
+    await user.clear(within(edit).getByPlaceholderText(page.addDescriptionPlaceholder));
+    await user.click(within(edit).getAllByRole('button').at(-1)!);
+
+    await waitFor(() => expect(timeEntriesApi.update).toHaveBeenCalledTimes(1));
+    expect(timeEntriesApi.update).toHaveBeenCalledWith(
+      'prj_1',
+      'te_1',
+      expect.objectContaining({ taskId: null, description: null, startTime: null, endTime: null, durationMinutes: 150 }),
+    );
+  });
 });

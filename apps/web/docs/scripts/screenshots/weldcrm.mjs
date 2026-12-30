@@ -360,6 +360,12 @@ const signals = [
   signal(1, 'reply_interested', 'open', 0, people[7], 'Laurent & Fils', {
     type: 'reach_message', id: 'msg_1', details: { threadKey: 'thread-1' },
   }, { label: 'meeting_request' }),
+  {
+    ...signal(7, 'rule', 'task', 1, people[1], 'Brightwater Hotels', {
+      type: 'opportunity', id: 'opp_1', details: { title: 'New booking website', balanceDue: '18500', currency: 'EUR', stage: 'Proposal' },
+    }, { ruleId: 'crul_2', trigger: 'deal_stuck', days: 14 }),
+    rule: { id: 'crul_2', name: 'Big deals that stand still', subject: null, body: null },
+  },
   signal(2, 'invoice_overdue', 'email', 1, people[4], 'Marino Foods', {
     type: 'invoice',
     id: 'inv_1',
@@ -379,8 +385,39 @@ const signals = [
   }),
 ]
 
+// The workspace's own rules, in the shape `GET /api/crm-signals/rules` answers.
+const rule = (id, name, trigger, days, action, changes = {}) => ({
+  id: `crul_${id}`,
+  name,
+  enabled: true,
+  trigger,
+  days,
+  record: 'company',
+  fieldId: null,
+  companyStatus: null,
+  pipelineId: null,
+  minAmount: null,
+  action,
+  subject: null,
+  body: null,
+  ...changes,
+})
+
+const inboxRules = [
+  rule(1, 'Customers we have not spoken to', 'no_contact', 30, 'email'),
+  rule(2, 'Big deals that stand still', 'deal_stuck', 14, 'task', { record: 'opportunity', minAmount: 10000 }),
+  rule(3, 'Contracts that end soon', 'date_near', 60, 'call', { fieldId: 'cf_1' }),
+]
+
+const inboxKinds = ['invoice_overdue', 'sign_stalled', 'reply_interested', 'support_unhappy', 'support_late', 'usage_up', 'usage_down']
+
 const inboxRoutes = extend(contactsVideo.mockRoutes, [
   ...shared,
+  ['GET /api/crm-signals/rules', () => ({ data: inboxRules })],
+  ['POST /api/crm-signals/rules/preview', () => ({ data: { matches: 6, shown: 50 } })],
+  ['GET /api/crm-settings', () => ({
+    data: { signals: { kinds: Object.fromEntries(inboxKinds.map((kind) => [kind, true])), usagePeople: false } },
+  })],
   ['GET /api/crm-signals', () => list(signals)],
   ['GET /api/crm-signals/count', () => ({ data: { open: signals.length } })],
 ])
@@ -391,6 +428,25 @@ export default [
     mockRoutes: inboxRoutes,
     steps: async (page) => {
       await page.mouse.move(160, 800)
+    },
+  }),
+  moduleShot('weldcrm-inbox-rules.png', '/settings/apps/weldcrm?tab=inbox', 'text=Contracts that end soon', {
+    selector: '[data-video-frame]',
+    mockRoutes: inboxRoutes,
+    steps: async (page) => {
+      await page.getByRole('heading', { name: 'Your own rules' }).evaluate((heading) => heading.scrollIntoView({ block: 'center' }))
+      await page.mouse.move(160, 800)
+    },
+  }),
+  moduleShot('weldcrm-inbox-rule.png', '/settings/apps/weldcrm?tab=inbox', 'text=Contracts that end soon', {
+    selector: '[role="dialog"]',
+    viewport: { width: 1480, height: 1240 },
+    mockRoutes: inboxRoutes,
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'A quote has no answer' }).click()
+      const dialog = page.getByRole('dialog')
+      await dialog.getByLabel('Worth at least').fill('1000')
+      await dialog.getByText('Finds 6 right now.').waitFor()
     },
   }),
   moduleShot('weldcrm-people.png', '/weldcrm/people', 'text=Hannah Whitfield', {

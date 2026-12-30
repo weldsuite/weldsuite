@@ -589,7 +589,6 @@ async fn speech_runs_on_mistral_and_comes_back_as_16_bit() {
     let speech = Speech {
         text: "Goedemorgen, waarmee kan ik u helpen?".to_owned(),
         voice: "voice_3145".to_owned(),
-        language: Some("nl".to_owned()),
     };
     let spoken = ai.speak(&call, speech.clone()).await.expect("speech");
     assert_eq!(spoken.served.model, "mistral/voxtral-mini-tts-3-0");
@@ -608,7 +607,6 @@ async fn speech_runs_on_mistral_and_comes_back_as_16_bit() {
             "voice_id": "voice_3145",
             "response_format": "wav",
             "stream": false,
-            "language": "nl",
         })
     );
 
@@ -690,6 +688,8 @@ fn sampling_rules_follow_sampling_ts() {
         "anthropic/claude-fable-1",
         "openai/gpt-5",
         "openai/gpt-5-mini",
+        "mistral/mistral-5-0-flash",
+        "mistral/mistral-5-0-nano",
     ] {
         assert!(rejects_sampling_params(fixed), "{fixed}");
     }
@@ -700,6 +700,8 @@ fn sampling_rules_follow_sampling_ts() {
         "anthropic/claude-sonnet-50",
         "openai/gpt-4o",
         "mistral/mistral-large-4-0",
+        "mistral/mistral-medium-3-5",
+        "mistral/mistral-small-2603",
     ] {
         assert!(!rejects_sampling_params(free), "{free}");
     }

@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/componen
 import { Label } from '@weldsuite/ui/components/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
+import { Switch } from '@weldsuite/ui/components/switch';
+import { isReadyOffered } from '@/components/home/use-ready-items';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { useUserPreferences, useUpdateUserPreferences } from '@/hooks/queries/use-settings-queries';
@@ -207,11 +209,15 @@ export default function WeldsuiteSettingsForm() {
 
   const initial = React.useMemo(() => readSlotsFrom(prefsQuery.data), [prefsQuery.data]);
   const [slots, setSlots] = React.useState<[NullableSlot, NullableSlot]>(initial);
+  const savedReady = prefsQuery.data?.uiPreferences?.homeReady !== false;
+  const [ready, setReady] = React.useState(savedReady);
   const [dirty, setDirty] = React.useState(false);
 
   React.useEffect(() => {
-    if (!dirty) setSlots(initial);
-  }, [initial, dirty]);
+    if (dirty) return;
+    setSlots(initial);
+    setReady(savedReady);
+  }, [initial, savedReady, dirty]);
 
   if (prefsQuery.isLoading) return <AppSettingsSkeleton />;
 
@@ -229,6 +235,7 @@ export default function WeldsuiteSettingsForm() {
       await update.mutateAsync({
         uiPreferences: {
           homeWidgets: { slots },
+          homeReady: ready,
         },
       });
       toast.success(tH.settingsPage.saved);
@@ -240,6 +247,7 @@ export default function WeldsuiteSettingsForm() {
 
   const handleCancel = () => {
     setSlots(initial);
+    setReady(savedReady);
     setDirty(false);
   };
 
@@ -249,6 +257,26 @@ export default function WeldsuiteSettingsForm() {
         <h1 className="text-2xl font-semibold tracking-tight">{tH.settingsPage.title}</h1>
         <p className="text-muted-foreground">{tH.settingsPage.description}</p>
       </div>
+
+      {isReadyOffered() && (
+        <div className="flex items-center justify-between gap-6 rounded-xl border px-6 py-4">
+          <div className="min-w-0 space-y-0.5">
+            <Label htmlFor="home-ready">{tH.settingsPage.ready}</Label>
+            <p id="home-ready-description" className="text-sm text-muted-foreground">
+              {tH.settingsPage.readyDescription}
+            </p>
+          </div>
+          <Switch
+            id="home-ready"
+            aria-describedby="home-ready-description"
+            checked={ready}
+            onCheckedChange={(on) => {
+              setReady(on);
+              setDirty(true);
+            }}
+          />
+        </div>
+      )}
 
       <div className="space-y-4">
         <SlotEditor slotIndex={0} value={slots[0]} onChange={setSlot(0)} />

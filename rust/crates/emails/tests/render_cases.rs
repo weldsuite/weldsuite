@@ -662,6 +662,7 @@ fn render(case: &Case) -> RenderedEmail {
             &WorkspaceStorage {
                 workspace_name: s(p, "workspaceName"),
                 almost_full: p["almostFull"].as_bool().unwrap_or(false),
+                work: p["work"].as_bool().unwrap_or(false),
                 used: s(p, "used"),
                 limit: s(p, "limit"),
                 kinds: p["kinds"]

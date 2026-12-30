@@ -8,18 +8,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { completeSignIn, getAccountUrl, isWeldIdProvider, redirectToSignIn, usesBrowserSignIn } from '@/lib/auth';
-import { sameOriginPath } from '@/lib/auth/same-origin-path';
+import { returnPath } from '@/lib/auth/return-path';
 import { getTranslations } from '@/lib/i18n';
 import { useRouter } from '@/lib/router';
 import { BrowserSignInScreen } from './browser-sign-in-screen';
-
-/** Only paths on this origin; anything else lands on the dashboard. */
-function returnPath(): string {
-  if (typeof window === 'undefined') return '/';
-  const params = new URLSearchParams(window.location.search);
-  // `callbackUrl` is what the app shell sends a signed-out visitor with.
-  return sameOriginPath(params.get('callbackUrl') ?? params.get('redirect_url'));
-}
 
 /**
  * `/auth/login`, `/auth/register`, password reset: off to the provider's own

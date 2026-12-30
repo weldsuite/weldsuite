@@ -169,4 +169,32 @@
         <item quantity="other">Zobrazit všech %1$d řádků</item>
         <item quantity="many">Zobrazit všech %1$d řádků</item>
     </plurals>
+    <string name="weldagent_work_added">Added %1$s</string>
+    <string name="weldagent_work_ask_about">About %1$s in %2$s: %3$s</string>
+    <string name="weldagent_work_ask_placeholder">Ask about %1$s…</string>
+    <string name="weldagent_work_changed">Changed %1$s</string>
+    <string name="weldagent_work_empty">This spreadsheet is empty.</string>
+    <string name="weldagent_work_kinds_board">Tabule</string>
+    <string name="weldagent_work_kinds_presentation">Prezentace</string>
+    <string name="weldagent_work_kinds_sheet">Tabulka</string>
+    <string name="weldagent_work_missing">%1$s was deleted, or it is not shared with you.</string>
+    <string name="weldagent_work_missing_title">You can’t open this</string>
+    <string name="weldagent_work_more">There is more in this spreadsheet. Open it in the browser to see it all.</string>
+    <string name="weldagent_work_next">Další</string>
+    <string name="weldagent_work_on_web">Open in the browser</string>
+    <string name="weldagent_work_open_named">Otevřít %1$s</string>
+    <string name="weldagent_work_previous">Předchozí</string>
+    <plurals name="weldagent_work_rows">
+        <item quantity="one">%1$d řádek</item>
+        <item quantity="few">%1$d řádky</item>
+        <item quantity="other">%1$d řádků</item>
+        <item quantity="many">%1$d řádků</item>
+    </plurals>
+    <plurals name="weldagent_work_slides">
+        <item quantity="one">%1$d snímek</item>
+        <item quantity="few">%1$d snímky</item>
+        <item quantity="other">%1$d snímků</item>
+        <item quantity="many">%1$d snímků</item>
+    </plurals>
+    <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

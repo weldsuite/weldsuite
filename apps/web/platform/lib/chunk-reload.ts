@@ -1,18 +1,19 @@
 // Recovery from "stale chunk" failures after a redeploy.
 //
-// The platform is a Vite SPA on Cloudflare Pages. Each build emits
-// content-hashed chunks (e.g. `call-overlay-DxU6oOZU.js`). When a new build is
-// deployed, every hash changes and Pages only serves the *latest* deployment on
-// the production alias, so a tab still running the previous build's entry asks
-// for a chunk that no longer exists.
+// The platform is a Vite SPA served by the WeldSuite server. Each build emits
+// content-hashed chunks (e.g. `call-overlay-DxU6oOZU.js`), and an image carries
+// only its own, so a tab still running the previous build's entry asks for
+// chunks the new release doesn't have. The server answers those from the copies
+// it keeps in the bucket for about a week after a release
+// (`rust/bins/weldsuite/src/spa_archive.rs`), so a tab in a call can open every
+// screen. What is below is for when that has no answer: a tab older than that,
+// an install without object storage, or a copy that failed.
 //
-// Historically Pages answered that miss with the SPA fallback `index.html`
-// (200, MIME `text/html`), and the dynamic `import()` threw either "Failed to
-// fetch dynamically imported module" or the stricter "Expected a
-// JavaScript-or-Wasm module script but the server responded with a MIME type of
-// text/html". `public/assets/404.html` makes misses under /assets/ return a
-// real 404 instead; both error shapes are still handled here for older deploys
-// and for any edge that still has a poisoned HTML response cached.
+// Such a miss is a real 404 (`public/assets/404.html`), and the dynamic
+// `import()` throws "Failed to fetch dynamically imported module". A host that
+// answers with the SPA fallback `index.html` instead (200, MIME `text/html`)
+// makes it "Expected a JavaScript-or-Wasm module script but the server
+// responded with a MIME type of text/html". Both shapes are handled here.
 //
 // The cure is to force the stale tab to reload once so it boots the new
 // `index.html` with the current hash map. The guard below prevents a genuinely

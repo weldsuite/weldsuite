@@ -27,6 +27,9 @@ vi.mock('@/contexts/presence-context', () => ({ usePresence: () => ({ getStatus:
 vi.mock('@/contexts/compose-context', () => ({ useComposeSafe: () => null }));
 vi.mock('@/contexts/weldchat-call-context', () => ({ useWeldChatCall: () => ({ startCall: vi.fn() }) }));
 vi.mock('@/hooks/queries/use-team-queries', () => ({ useMemberProfile: () => idle }));
+vi.mock('@/hooks/weldchat/use-dm-link', () => ({
+  useDmLink: () => (userId: string) => ({ to: '/weldchat/dm/$userId', params: { userId } }),
+}));
 vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
   useDmByUser: (userId: string) => {
     state.dmByUser(userId);

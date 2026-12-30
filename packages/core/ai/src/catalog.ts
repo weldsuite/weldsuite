@@ -63,6 +63,7 @@ export type AiFeature =
   | "slides"
   | "connect"
   | "books-ocr"
+  | "books"
   | "files"
   | "data"
   | "search"
@@ -488,6 +489,13 @@ export const AI_FEATURES: readonly AiFeatureEntry[] = [
     overridable: true,
   },
   { id: "books-ocr", tasks: ["ocr"], needs: ["file_input"], overridable: true },
+  // What a payment is, or what an invoice should say, from a sentence.
+  {
+    id: "books",
+    tasks: ["classify", "draft"],
+    needs: ["json_schema"],
+    overridable: true,
+  },
   {
     id: "files",
     tasks: ["summarize"],

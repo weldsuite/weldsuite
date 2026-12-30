@@ -1,10 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
-import { Calendar, CalendarDays } from 'lucide-react';
+import { BarChart3, Calendar, CalendarDays } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import { useAtomValue } from 'jotai';
 import { useCan } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/provider';
 import { usePathname } from '@/lib/router';
 import { draftBookingPageTitleAtom } from '../lib/draft-booking-page';
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
@@ -22,6 +23,7 @@ import { GoogleCalendarSidebarSection } from '../components/google-calendar-side
 import { CreateCalendarDialog } from '../components/create-calendar-dialog';
 
 export function useCalendarSidebarItems(enabled: boolean): { menuGroups: MenuGroupProps[]; dialogs?: React.ReactNode } {
+  const { t: tAll } = useI18n();
   const t = getTranslations('weldcalendar');
   const navigate = useNavigate();
   const pathname = usePathname();
@@ -141,6 +143,16 @@ export function useCalendarSidebarItems(enabled: boolean): { menuGroups: MenuGro
         icon: CalendarDays,
       })),
       onAdd: handleAddBookingPage,
+    }, {
+      group: tAll.navigation.moduleSidebar.groups.general,
+      items: [
+        {
+          title: tAll.navigation.moduleSidebar.weldcalendar.analytics,
+          href: '/weldcalendar/analytics',
+          icon: BarChart3,
+          permission: 'weldcalendar:analytics:read',
+        },
+      ],
     });
   }
 

@@ -4,10 +4,10 @@
  * events, so a colleague's click and a new signal show up by themselves.
  */
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client';
 import { useCanAny } from '@weldsuite/permissions/react';
-import type { CrmSignalAction, ListCrmSignalsQuery } from '@weldsuite/app-api-client/schemas/crm-signals';
+import type { CrmSignalAction, CrmSignalRuleInput, ListCrmSignalsQuery } from '@weldsuite/app-api-client/schemas/crm-signals';
 import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { useAppApi } from '@/lib/api/use-app-api';
 
@@ -18,6 +18,8 @@ export const crmSignalKeys = {
   all: ['crm-signals'] as const,
   list: (query: ListCrmSignalsQuery) => [...crmSignalKeys.all, 'list', query] as const,
   count: () => [...crmSignalKeys.all, 'count'] as const,
+  rules: () => [...crmSignalKeys.all, 'rules'] as const,
+  preview: (rule: CrmSignalRuleInput | null) => [...crmSignalKeys.all, 'rule-preview', rule] as const,
 };
 
 export function useCrmSignals(query: ListCrmSignalsQuery) {
@@ -74,6 +76,49 @@ export function useHandleCrmSignal() {
           return crmSignals.reopen(input.id);
       }
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: crmSignalKeys.all }),
+  });
+}
+
+/** The workspace's own rules for the Inbox. */
+export function useCrmSignalRules() {
+  const { crmSignals } = useAppApi();
+  return useQuery({
+    queryKey: crmSignalKeys.rules(),
+    queryFn: () => crmSignals.rules.list(),
+    select: (res) => res.data,
+  });
+}
+
+/** How many records a rule would be about now; `null` while it isn't complete. */
+export function useCrmSignalRulePreview(rule: CrmSignalRuleInput | null) {
+  const { crmSignals } = useAppApi();
+  return useQuery({
+    queryKey: crmSignalKeys.preview(rule),
+    queryFn: () => crmSignals.rules.preview(rule as CrmSignalRuleInput),
+    select: (res) => res.data,
+    enabled: rule !== null,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+/** Adds a rule, or saves the one with `id`. */
+export function useSaveCrmSignalRule() {
+  const { crmSignals } = useAppApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, rule }: { id?: string; rule: CrmSignalRuleInput }) =>
+      id ? crmSignals.rules.update(id, rule) : crmSignals.rules.create(rule),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: crmSignalKeys.all }),
+  });
+}
+
+export function useDeleteCrmSignalRule() {
+  const { crmSignals } = useAppApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => crmSignals.rules.remove(id),
     onSettled: () => queryClient.invalidateQueries({ queryKey: crmSignalKeys.all }),
   });
 }

@@ -1,5 +1,7 @@
 export const weldsuiteHome = {
   settingsPage: {
+    ready: 'Afficher « Prêt pour vous »',
+    readyDescription: 'Ce que vos agents ont préparé pour vous, les e-mails avec un brouillon de réponse et ce qui attend votre accord, en haut de l’accueil.',
     title: 'WeldSuite',
     description: 'Choisissez les deux widgets affichés sur votre tableau de bord d’accueil, puis configurez-les.',
     slot1: 'Widget 1',
@@ -375,6 +377,22 @@ export const weldsuiteHome = {
     renameChatTitle: 'Renommer le chat',
     deleteChatTitle: 'Supprimer le chat ?',
     deleteChatDescription: '"{name}" et ses messages seront définitivement supprimés.',
+  },
+  /** What agents made and the person has not seen yet (components/home). */
+  ready: {
+    title: 'Prêt pour vous',
+    takeMeThrough: 'Guidez-moi',
+    showMe: 'Montrez-moi',
+    look: 'Regarder',
+    source: '{name}, de {agent}',
+    from: 'De {agent}',
+    approvals: { one: '{count} action attend votre accord', other: '{count} actions attendent votre accord' },
+    dismiss: 'Retirer de la liste : {title}',
+    dismissShort: 'Retirer de la liste',
+    mailTitle: '{name} attend une réponse',
+    mailSource: '{subject}, avec un brouillon de réponse',
+    mailOpen: 'Ouvrir l’e-mail',
+    mailNoSubject: 'Sans objet',
   },
   page: {
     greetingMorning: 'Bonjour',

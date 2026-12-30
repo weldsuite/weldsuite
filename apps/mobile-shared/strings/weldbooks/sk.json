@@ -63,7 +63,12 @@
     "offlineError": "Ste offline. Skontrolujte pripojenie a skúste to znova.",
     "notAvailableTitle": "Nie je k dispozícii",
     "notAvailableDescription": "Toto nie je pre krajinu vašej spoločnosti dostupné.",
-    "edit": "Upraviť"
+    "edit": "Upraviť",
+    "leaveTitle": "Odísť bez uloženia?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Zahodiť",
+    "keepEditing": "Pokračovať v úpravách",
+    "openNamed": "Otvoriť {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "other": "{count} otvorených faktúr dodávateľov",
       "many": "{count} otvorených faktúr dodávateľov"
     },
-    "documents": "Doklady na spracovanie",
+    "documents": "Doklady",
     "documentsWaiting": "Čaká na zaúčtovanie",
     "dueThisWeek": "Splatné tento týždeň",
     "noDueThisWeek": "Tento týždeň nie je nič splatné.",
@@ -425,6 +430,113 @@
     "noRecentPayments": "Žiadne nedávne platby.",
     "paymentReceived": "Prijaté",
     "paymentSent": "Zaplatené"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Momentálne nič nevyžaduje vašu pozornosť.",
+    "questions": {
+      "one": "{count} otázka k platbe",
+      "few": "{count} otázky k platbám",
+      "other": "{count} otázok k platbám",
+      "many": "{count} otázok k platbám"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} priznanie k DPH je pripravené na kontrolu",
+      "few": "{count} priznania k DPH sú pripravené na kontrolu",
+      "other": "{count} priznaní k DPH je pripravených na kontrolu",
+      "many": "{count} priznaní k DPH je pripravených na kontrolu"
+    },
+    "billsDue": {
+      "one": "{count} faktúra dodávateľa je splatná",
+      "few": "{count} faktúry dodávateľov sú splatné",
+      "other": "{count} faktúr dodávateľov je splatných",
+      "many": "{count} faktúr dodávateľov je splatných"
+    },
+    "billsToApprove": {
+      "one": "{count} faktúra dodávateľa čaká na vaše schválenie",
+      "few": "{count} faktúry dodávateľov čakajú na vaše schválenie",
+      "other": "{count} faktúr dodávateľov čaká na vaše schválenie",
+      "many": "{count} faktúr dodávateľov čaká na vaše schválenie"
+    },
+    "invoicesOverdue": {
+      "one": "{count} faktúra je po termíne splatnosti",
+      "few": "{count} faktúry sú po termíne splatnosti",
+      "other": "{count} faktúr je po termíne splatnosti",
+      "many": "{count} faktúr je po termíne splatnosti"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Otázky sa nepodarilo načítať.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} otázka čaká na kolegu.",
+      "few": "{count} otázky čakajú na kolegov.",
+      "other": "{count} otázok čaká na kolegov.",
+      "many": "{count} otázok čaká na kolegov."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Rovnakú odpoveď dostane ešte {count} takáto platba.",
+      "few": "Rovnakú odpoveď dostanú ešte {count} takéto platby.",
+      "other": "Rovnakú odpoveď dostane ešte {count} takýchto platieb.",
+      "many": "Rovnakú odpoveď dostane ešte {count} takýchto platieb."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Odoslať",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Späť",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Dobré",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Späť",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Faktúry",
@@ -498,8 +610,8 @@
     "addCompanyDetails": "Pridať údaje o spoločnosti",
     "finalise": "Finalizovať faktúru",
     "finalised": "Faktúra bola finalizovaná",
-    "send": "Odoslať faktúru",
-    "sent": "Faktúra bola odoslaná",
+    "send": "Označiť ako odoslanú",
+    "sent": "Faktúra bola označená ako odoslaná",
     "recordPayment": "Zaznamenať platbu",
     "paymentRecorded": "Platba bola zaznamenaná",
     "actionsTitle": "Akcie faktúry",
@@ -530,7 +642,13 @@
       "few": "Splatné o {count} dni",
       "other": "Splatné o {count} dní",
       "many": "Splatné o {count} dní"
-    }
+    },
+    "draftTitle": "Koncept faktúry",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Označiť ako odoslanú"
   },
   "invoiceDocument": {
     "title": "Dokument faktúry",
@@ -896,7 +1014,8 @@
     "address": "Adresa",
     "create": "Vytvoriť kontakt",
     "created": "Kontakt bol vytvorený",
-    "createFailed": "Kontakt sa nepodarilo vytvoriť"
+    "createFailed": "Kontakt sa nepodarilo vytvoriť",
+    "kind": "Typ"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -928,7 +1047,13 @@
     "deleteTitle": "Odstrániť tento kontakt?",
     "deleteMessage": "Kontakty s faktúrami alebo faktúrami dodávateľov sa nedajú odstrániť.",
     "deleted": "Kontakt bol odstránený",
-    "deleteFailed": "Kontakt sa nepodarilo odstrániť"
+    "deleteFailed": "Kontakt sa nepodarilo odstrániť",
+    "editContact": "Upraviť kontakt",
+    "save": "Uložiť zmeny",
+    "saved": "Kontakt bol aktualizovaný",
+    "saveFailed": "Could not update the contact",
+    "call": "Zavolať",
+    "sendEmail": "Odoslať e-mail"
   },
   "settings": {
     "title": "Nastavenia",
@@ -1002,6 +1127,7 @@
   "lineItems": {
     "title": "Položky",
     "add": "Pridať",
+    "addLine": "Pridať riadok",
     "item": "Položka {index}",
     "remove": "Odstrániť položku {index}",
     "description": "Popis",
@@ -1048,5 +1174,10 @@
   },
   "document": {
     "status": "Stav"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nič sa nenašlo",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

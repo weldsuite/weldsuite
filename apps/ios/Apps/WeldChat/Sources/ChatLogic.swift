@@ -1243,7 +1243,14 @@ enum AgentVisuals {
     static let kinds: Set<String> = [
         "chart", "stats", "table", "records", "tasks",
         "events", "tickets", "emails", "invoices", "pipeline", "progress", "activity",
+        "sheet", "presentation", "board",
     ]
+
+    /// What to name an attached visual by: work goes by what it is, everything else by its type.
+    static func kind(type: String?, kind: String?) -> String? {
+        guard let name = type == "work" ? kind : type, kinds.contains(name) else { return nil }
+        return name
+    }
 
     static func line(_ visual: AgentVisualRef) -> String {
         let kind: String
@@ -1259,6 +1266,9 @@ enum AgentVisuals {
         case "pipeline": kind = ChatStrings.channelVisualKindsPipeline
         case "progress": kind = ChatStrings.channelVisualKindsProgress
         case "activity": kind = ChatStrings.channelVisualKindsActivity
+        case "sheet": kind = ChatStrings.channelVisualKindsSheet
+        case "presentation": kind = ChatStrings.channelVisualKindsPresentation
+        case "board": kind = ChatStrings.channelVisualKindsBoard
         default: kind = ChatStrings.channelVisualKindsRecords
         }
         return ChatStrings.channelVisualShown(kind: kind, title: visual.title)

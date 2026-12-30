@@ -101,6 +101,17 @@
       ]
     },
     {
+      "id": "books",
+      "needs": [
+        "json_schema"
+      ],
+      "overridable": true,
+      "tasks": [
+        "classify",
+        "draft"
+      ]
+    },
+    {
       "id": "files",
       "needs": [
         "file_input"

@@ -57,10 +57,16 @@ paths.
   /v1/custom-objects/agent-tools`), name collisions suffixed `_2`, `_3`.
   Each is listed with a title (`search_tasks` → "Search tasks"; a WeldApps
   tool's "App: List items") and annotations derived from the HTTP method it
-  calls (`lib/tool-annotations.ts`): GET is read-only, DELETE destructive,
-  PATCH/PUT idempotent, an unknown method a destructive write; a few tools
-  set their own on top (`openWorldHint` when the call leaves the workspace,
-  `destructiveHint` when it replaces data).
+  calls (`src/annotations.rs`): GET is read-only, PATCH, PUT and DELETE
+  destructive and idempotent, an unknown method a destructive write; a few
+  tools set their own on top (`openWorldHint` when the call leaves the
+  workspace, `destructiveHint` when a POST overwrites, takes away or sends
+  something, `readOnlyHint` on `weldpanel_query`, a POST that only reads).
+  This follows OpenAI's plugin rules (guideline 6.3), which count
+  overwriting, revoking access and sending a message as destructive: they
+  refused WeldSuite in December 2026 because `update_file`, which can take a
+  public link away, said it wasn't. A new write tool's hints are set by the
+  same rules; `annotations.rs`'s tests hold the list.
 - **Calling a tool.** The SDK validates the arguments with the Zod shape (an
   error result `MCP error -32602: Input validation error: …`, one line per
   issue). `lib/proxy.ts` fills the path from the inputs, puts the rest on the
@@ -75,7 +81,9 @@ paths.
   `scopes` = effective permissions), `requireScope` is method-aware against the
   permission catalog (`lib/permissions.ts`: GET needs `read`, POST `create` or
   `update`, PATCH/PUT `update`, DELETE `delete`, aliases such as
-  `drive`→`files`, and WeldReach's pinned action routes), and a few routes
+  `drive`→`files`, `time_entries`→`time` in WeldFlow (external-api's own scope
+  table), and WeldReach's pinned action routes), a member reaches the rows the
+  app shows them (`person_access.rs`, `chat_access.rs`), and a few routes
   differ: tickets and conversations record `via: 'mcp'`, creating a project
   makes the creator its owner member and maps `ownerId` to the project
   manager, the knowledge-page tree walk is cycle-safe, WeldReach mounts no reply route (MCP never sends
@@ -124,7 +132,11 @@ paths.
   `get_dns_record`, `create_dns_record`, `update_dns_record`,
   `delete_dns_record`), whose scopes are the `dns:*` permissions the `/v1`
   zone and record routes pin, so a member sees only the DNS tools their role
-  may use (`dns_tests.rs`).
+  may use (`dns_tests.rs`). WeldBooks' 26 bookkeeping tools read the books and
+  make drafts through `/v1/books/*`, which the binary mounts
+  (`bins/weldsuite/src/routes/books_tools.rs`) as named doors onto the
+  `/api` handlers of the books modules, so a rule or a permission is written
+  once. No tool pays a bill or files a VAT return.
 - **Presentation.** `present.rs` is `lib/present.ts`. JavaScript prints keys in
   insertion order and Drizzle rows in schema order; Rust's rows come back
   sorted, so the generator also writes every tenant table's column order and a
@@ -253,6 +265,11 @@ tools instead (ADR API-020, `src/compact.rs`), and `/mcp/full` and
 tools themselves. Both take any tool's own name in `tools/call`, and the four.
 Each path has its own resource metadata; the picker keeps `/full` in the
 addresses it offers.
+
+OpenAI's clients (ChatGPT, its plugin review's scan) get every tool at `/mcp`
+too (`is_openai` in `src/auth.rs`, by `User-Agent` or the token's client).
+Their plugin guidelines (6.2) refuse tools that find and run others, and the
+address of a plugin that exists can't be changed to `/mcp/full`.
 
 - **`search_tools`** ranks the member's own tool list (the one `/mcp/full`
   gives) by a query, or picks tools by name, and gives each one's input

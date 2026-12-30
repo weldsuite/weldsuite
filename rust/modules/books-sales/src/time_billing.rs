@@ -388,7 +388,7 @@ pub(crate) async fn base_currency(caller: &Caller) -> Result<String, DbErr> {
 }
 
 /// The kinds of cost the caller may read.
-fn readable_costs(caller: &Caller) -> CostFilter<'static> {
+pub(crate) fn readable_costs(caller: &Caller) -> CostFilter<'static> {
     CostFilter {
         bills: caller.can("bills:read"),
         declarations: caller.can("declarations:read"),
@@ -839,15 +839,25 @@ pub(crate) async fn entity_locale(db: &PgPool, entity_id: &str) -> Result<&'stat
     ))
 }
 
-#[allow(
-    clippy::too_many_lines,
-    reason = "the route's checks, lines and write in order"
-)]
 pub(crate) async fn invoice_from_time(
     caller: &Caller,
     state: &BooksState,
     body: FromTime,
 ) -> Result<Response, SalesError> {
+    let (response, _) = invoice_with_id_from_time(caller, state, body).await?;
+    Ok(response)
+}
+
+/// [`invoice_from_time`], and the invoice's id.
+#[allow(
+    clippy::too_many_lines,
+    reason = "the route's checks, lines and write in order"
+)]
+pub(crate) async fn invoice_with_id_from_time(
+    caller: &Caller,
+    state: &BooksState,
+    body: FromTime,
+) -> Result<(Response, String), SalesError> {
     let db = &caller.db;
     // The target: a draft of the request's choosing, or a new one.
     let existing = match &body.invoice_id {
@@ -1102,7 +1112,7 @@ pub(crate) async fn invoice_from_time(
             json!({ "id": cost.document_id, "invoiceId": invoice_id }),
         );
     }
-    Ok(response)
+    Ok((response, invoice_id))
 }
 
 // ── GET /api/accounting-projects/:projectId/finance ─────────────────────────

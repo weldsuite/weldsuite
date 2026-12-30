@@ -1,5 +1,7 @@
 export const weldsuiteHome = {
   settingsPage: {
+    ready: '‘Klaar voor jou’ tonen',
+    readyDescription: 'Wat je agents voor je hebben gemaakt, e-mail met een conceptantwoord en wat op je akkoord wacht, bovenaan je homepagina.',
     title: 'WeldSuite',
     description: 'Kies de twee widgets die op je homepagina verschijnen en stel ze in.',
     slot1: 'Widget 1',
@@ -282,6 +284,22 @@ export const weldsuiteHome = {
     renameChatTitle: 'Chat hernoemen',
     deleteChatTitle: 'Chat verwijderen?',
     deleteChatDescription: '"{name}" en alle berichten worden definitief verwijderd.',
+  },
+  /** What agents made and the person has not seen yet (components/home). */
+  ready: {
+    title: 'Klaar voor jou',
+    takeMeThrough: 'Loop erdoorheen',
+    showMe: 'Laat zien',
+    look: 'Bekijken',
+    source: '{name}, van {agent}',
+    from: 'Van {agent}',
+    approvals: { one: '{count} actie wacht op je akkoord', other: '{count} acties wachten op je akkoord' },
+    dismiss: 'Van de lijst halen: {title}',
+    dismissShort: 'Van de lijst halen',
+    mailTitle: '{name} wacht op antwoord',
+    mailSource: '{subject}, met een conceptantwoord',
+    mailOpen: 'E-mail openen',
+    mailNoSubject: 'Geen onderwerp',
   },
   page: {
     greetingMorning: 'Goedemorgen',

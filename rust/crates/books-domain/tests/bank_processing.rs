@@ -404,7 +404,9 @@ async fn a_split_books_one_balanced_entry_with_the_vat_of_each_part() {
     );
     let reset = reload(&db, text(&txn, "id")).await;
     assert_eq!(text(&reset, "status"), "unreconciled");
-    assert!(reset["journalEntryId"].is_null() && reset["reconciliationType"].is_null());
+    // Taken back by a person: the automatic matcher leaves it alone.
+    assert!(reset["journalEntryId"].is_null());
+    assert_eq!(text(&reset, "reconciliationType"), "undone");
 }
 
 #[tokio::test]
@@ -920,6 +922,34 @@ async fn a_vat_payment_to_the_tax_authority_is_booked_only_when_it_names_a_retur
             "unreconciled"
         );
     }
+}
+
+#[tokio::test]
+async fn lines_nothing_matches_do_not_keep_new_ones_out() {
+    let Some(db) = pool().await else { return };
+    let (entity, bank) = company(&db, "bv", "NL91ABNA0417164300").await;
+    sqlx::query(
+        "insert into bank_transactions (id, entity_id, bank_account_id, date, amount, description, status, created_at) \
+         select $1 || '_' || n, $2, $1, '2026-01-05', -12.34, 'Unknown', 'unreconciled', now() - interval '1 day' \
+         from generate_series(1, 1000) n",
+    )
+    .bind(&bank)
+    .bind(&entity)
+    .execute(&db)
+    .await
+    .unwrap();
+    line(
+        &db,
+        &entity,
+        &bank,
+        "2026-11-20",
+        "-1000.00",
+        "Betaling BTW aangifte 2026 Q3",
+        Some("NL86 INGB 0002 4455 88"),
+    )
+    .await;
+    let (count, _) = auto_reconcile_batch(&db, None, &bank, None).await.unwrap();
+    assert_eq!(count, 1);
 }
 
 #[tokio::test]

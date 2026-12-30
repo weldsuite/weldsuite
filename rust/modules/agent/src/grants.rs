@@ -19,7 +19,7 @@ const NEVER_GRANTED: [&str; 6] = [
 /// Global, and on the install's own sandbox (`weldsuite-sandbox`) on the
 /// Kubernetes editions; without one (`agent-sandbox`) they are never offered
 /// or granted.
-const SANDBOX_GRANTS: [&str; 2] = ["computer:use", "browser:use"];
+pub(crate) const SANDBOX_GRANTS: [&str; 2] = ["computer:use", "browser:use"];
 
 /// `grantableAgentPermissions()`: catalog keys an agent may hold, in catalog
 /// order. `sandbox` is false on the Kubernetes editions, where the sandbox and
@@ -32,6 +32,12 @@ pub fn grantable_agent_permissions(sandbox: bool) -> Vec<String> {
         .filter(|key| sandbox || !SANDBOX_GRANTS.contains(key))
         .map(str::to_owned)
         .collect()
+}
+
+/// Whether a key is in the catalog at all: a model asked for a grant may make
+/// one up, which is not the same as one the granter does not hold.
+pub fn is_permission_key(perm: &str) -> bool {
+    permission_keys::ALL.contains(&perm)
 }
 
 /// `granterHolds(subject, perm)`: agent grants are plain catalog keys

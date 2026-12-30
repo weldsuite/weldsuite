@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -41,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -297,7 +297,7 @@ private fun LazyListScope.joinCode(context: Context, code: String, meeting: Meet
                             runCatching { context.startActivity(Intent.createChooser(send, null)) }
                         },
                         modifier = Modifier.tagged("meeting-share"),
-                    ) { Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.weldmeet_meeting_share)) }
+                    ) { Icon(painterResource(R.drawable.lucide_share), contentDescription = stringResource(R.string.weldmeet_meeting_share)) }
                 }
             },
         )

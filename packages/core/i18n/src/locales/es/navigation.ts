@@ -50,6 +50,10 @@ export const navigation = {
   profile: 'Perfil',
   logout: 'Cerrar sesión',
   breadcrumbs: {
+    booksLookAhead: 'Mirar adelante',
+    booksSentence: 'Con una frase',
+    booksPayWeek: 'Facturas por pagar',
+    booksVatSteps: 'Paso a paso',
     absenteeism: 'Absentismo',
     adAccounts: 'Cuentas publicitarias',
     analytics: 'Analítica',
@@ -179,6 +183,7 @@ export const navigation = {
       analytics: 'Analítica',    },
     welddata: {
       findLeads: 'Buscar leads',
+      analytics: 'Analítica',
     },
     weldpass: {
       passwords: 'Contraseñas',
@@ -243,6 +248,7 @@ export const navigation = {
       releases: 'Versiones',
       security: 'Seguridad',
       settings: 'Configuración',
+      analytics: 'Analítica',
     },
     weldphotos: {
       photos: 'Fotos',
@@ -357,11 +363,22 @@ export const navigation = {
       upcoming: 'Próximas',
       history: 'Historial',
       people: 'Personas',
+      analytics: 'Analítica',
+    },
+    weldcalendar: {
+      analytics: 'Analítica',
+    },
+    weldknow: {
+      analytics: 'Analítica',
+    },
+    weldchat: {
+      analytics: 'Analítica',
     },
     weldcall: {
       newCall: 'Nueva llamada',
       history: 'Historial',
       people: 'Personas',
+      analytics: 'Analítica',
     },
     welddrive: {
       myDrive: 'Mi Drive',

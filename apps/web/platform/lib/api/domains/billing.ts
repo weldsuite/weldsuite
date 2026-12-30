@@ -104,6 +104,8 @@ export interface BillingExtraItem {
 /** Extra members and storage on the plan (`rust/modules/core-billing/src/extras.rs`). */
 export interface BillingExtras {
   currency: string;
+  /** Whether the prices have VAT in them: a private plan's do, a business plan's don't. */
+  includesVat: boolean;
   /** When they are billed next, and when fewer applies. */
   nextChargeAt: string;
   /** Why nothing can be added now. */

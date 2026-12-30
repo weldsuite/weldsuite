@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Ќе биде откачена за сите во овој канал.</string>
     <string name="weldchat_channel_unpin_title">Да се откачи пораката?</string>
     <string name="weldchat_channel_visual_kinds_activity">Активност</string>
+    <string name="weldchat_channel_visual_kinds_board">Табла за цртање</string>
     <string name="weldchat_channel_visual_kinds_chart">Графикон</string>
     <string name="weldchat_channel_visual_kinds_emails">Е-пораки</string>
     <string name="weldchat_channel_visual_kinds_events">Настани</string>
     <string name="weldchat_channel_visual_kinds_invoices">Фактури</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Продажен тек</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Презентација</string>
     <string name="weldchat_channel_visual_kinds_progress">Напредок</string>
     <string name="weldchat_channel_visual_kinds_records">Записи</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Табела</string>
     <string name="weldchat_channel_visual_kinds_stats">Бројки</string>
     <string name="weldchat_channel_visual_kinds_table">Табела</string>
     <string name="weldchat_channel_visual_kinds_tasks">Задачи</string>

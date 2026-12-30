@@ -16,6 +16,7 @@ mod admin_outside_eu;
 mod admin_phone_numbers;
 mod admin_platform;
 mod admin_storage;
+mod admin_storage_used;
 mod admin_weldpass;
 mod ai;
 mod billing;
@@ -57,6 +58,7 @@ mod routes;
 mod sandbox;
 mod server;
 mod spa;
+mod spa_archive;
 mod storefront;
 mod telemetry;
 
@@ -231,11 +233,21 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         config.infra.test_fixtures_token.clone(),
     ));
 
+    // With a bucket, the platform's files outlive their release there, for
+    // the tabs still open on it.
+    let spa_archive = infra
+        .files
+        .clone()
+        .map(|store| Arc::new(spa_archive::SpaArchive::new(store)));
     let spa = config
         .spa_dir
         .as_deref()
         .map(spa::Spa::load)
         .transpose()?
+        .map(|spa| match &spa_archive {
+            Some(archive) => spa.with_archive(Arc::clone(archive)),
+            None => spa,
+        })
         .map(Arc::new);
     if let Some(spa) = &spa {
         tracing::info!(dir = %spa.root().display(), "serving the SPA");
@@ -330,7 +342,11 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     };
 
     monitoring::sample_pools(&state.workspaces);
+    let provisioner = state.infra.provisioner.clone();
     let (stopping, stop) = tokio::sync::watch::channel(false);
+    if let (Some(archive), Some(dir)) = (spa_archive, config.spa_dir.clone()) {
+        tokio::spawn(archive.keep(dir, stopping.subscribe()));
+    }
     let jobs = serve_jobs(&config, &state, stop);
     let gateway = realtime::start(&config, &state).await?;
     // The listeners of customers' own host names: the storefront edge (every
@@ -361,6 +377,9 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
                 tracing::error!(%error, "{name} stopped");
             }
         });
+    }
+    if let Some(provisioner) = provisioner {
+        tokio::spawn(prepare_databases(provisioner, stopping.subscribe()));
     }
     tracing::info!(listen = %config.listen, version = env!("CARGO_PKG_VERSION"), "serving");
     // Served as `into_make_service()`, never as the bare router. Handed a
@@ -393,6 +412,33 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     }
     tracing::info!("stopped");
     Ok(())
+}
+
+/// How often [`prepare_databases`] looks again: a shard that couldn't be
+/// reached, or a template an older server's rollout dropped.
+const PREPARE_EVERY: std::time::Duration = std::time::Duration::from_secs(600);
+
+/// Keep the prepared tenant database that new workspaces are copied from at
+/// this binary's schema version, from start until `stop`. A failure only
+/// makes signups slower, so it is logged and tried again.
+async fn prepare_databases(
+    provisioner: Arc<dyn weldsuite_ports::DatabaseProvisioner>,
+    mut stop: tokio::sync::watch::Receiver<bool>,
+) {
+    loop {
+        match provisioner.prepare().await {
+            Ok(0) => {}
+            Ok(built) => tracing::info!(
+                built,
+                "prepared the tenant database signups are copied from"
+            ),
+            Err(error) => tracing::warn!(%error, "could not prepare a tenant database"),
+        }
+        tokio::select! {
+            () = tokio::time::sleep(PREPARE_EVERY) => {}
+            _ = stop.changed() => return,
+        }
+    }
 }
 
 /// The install's licence (ADR OPS-028): `WELDSUITE_LICENCE` if set, else

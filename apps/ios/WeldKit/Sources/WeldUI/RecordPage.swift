@@ -24,23 +24,34 @@ private struct RecordIcon: View {
 
 /// The panel's header beside the back button: the record's avatar (30 points)
 /// in a glass circle the size of that button's, the name beside it without glass.
+///
+/// `.principal` on a page with `.toolbarRole(.editor)` puts it in the title's
+/// place, which looks the same. As a leading item iOS melts its whole width into
+/// the back button of the page opened from here: a white square for a second.
 public struct RecordIdentityItem<Mark: View>: ToolbarContent {
     let name: String
     let tag: String
+    let placement: ToolbarItemPlacement
     let mark: Mark
 
-    public init(name: String, tag: String = "record-name", @ViewBuilder mark: () -> Mark) {
+    public init(
+        name: String,
+        tag: String = "record-name",
+        placement: ToolbarItemPlacement = .topBarLeading,
+        @ViewBuilder mark: () -> Mark
+    ) {
         self.name = name
         self.tag = tag
+        self.placement = placement
         self.mark = mark()
     }
 
     public var body: some ToolbarContent {
         if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarLeading) { identity }
+            ToolbarItem(placement: placement) { identity }
                 .sharedBackgroundVisibility(.hidden)
         } else {
-            ToolbarItem(placement: .topBarLeading) { identity }
+            ToolbarItem(placement: placement) { identity }
         }
     }
 

@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Fästningen tas bort för alla i den här kanalen.</string>
     <string name="weldchat_channel_unpin_title">Ta bort fästningen från meddelandet?</string>
     <string name="weldchat_channel_visual_kinds_activity">Aktivitet</string>
+    <string name="weldchat_channel_visual_kinds_board">Whiteboard</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagram</string>
     <string name="weldchat_channel_visual_kinds_emails">E-post</string>
     <string name="weldchat_channel_visual_kinds_events">Händelser</string>
     <string name="weldchat_channel_visual_kinds_invoices">Fakturor</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Presentation</string>
     <string name="weldchat_channel_visual_kinds_progress">Förlopp</string>
     <string name="weldchat_channel_visual_kinds_records">Poster</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Kalkylblad</string>
     <string name="weldchat_channel_visual_kinds_stats">Siffror</string>
     <string name="weldchat_channel_visual_kinds_table">Tabell</string>
     <string name="weldchat_channel_visual_kinds_tasks">Uppgifter</string>

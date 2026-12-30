@@ -1,25 +1,25 @@
-//! Tells the members of a private person's workspace that its storage fills
-//! up, and turns deferring new mail on and off
-//! ([`weldsuite_core_domain::storage_notice`] has the rules): `weldsuite cron
-//! storage-notices`, hourly.
+//! Tells people that their workspace's storage fills up, and turns deferring
+//! new mail on and off ([`weldsuite_core_domain::storage_notice`] has the
+//! rules): `weldsuite cron storage-notices`, hourly.
 //!
 //! Each run first takes in the workspaces that came onto a plan for private
 //! people since the last one, then looks at those whose look is due in
-//! master's due index: only their databases are opened. A workspace on a
-//! business plan is never looked at, and one that went to such a plan is
-//! forgotten.
+//! master's due index: only their databases are opened. A workspace on a plan
+//! for work is there only while it is filling up, put there by an upload.
 
 use std::sync::Arc;
 
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, QueryTrait};
+use sea_orm::{
+    ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect, QueryTrait,
+};
 use serde::Serialize;
 use time::{Duration, OffsetDateTime};
 use weldsuite_core_domain::storage_notice::{
-    LOOK_KIND, Notice, StorageState, load_state, look_again, save_state,
+    LOOK_KIND, Notice, StorageState, load_state, look_again, look_again_at_work, save_state,
 };
 use weldsuite_core_domain::storage_quota::{StoredKinds, storage_limit, stored_kinds};
 use weldsuite_db::due_index::{insert_due, run_sweep};
-use weldsuite_db::{PgPool, orm, plan_is_personal};
+use weldsuite_db::{PgPool, orm, plan_is_personal, utc_timestamp};
 use weldsuite_emails::workspace::{StorageKind, WorkspaceStorage, storage};
 use weldsuite_emails::{
     EmailBrand, EmailLocale, SystemEmail, send_system_email, workspace_app_url,
@@ -28,7 +28,9 @@ use weldsuite_i18n::Locale;
 use weldsuite_notifications::{NewNotification, Notifier, create_and_deliver};
 use weldsuite_ports::DynSystemMail;
 use weldsuite_schema::master::{plans, workspace_due_index, workspaces};
-use weldsuite_schema::tenant::{user_preferences, workspace_members, workspace_settings};
+use weldsuite_schema::tenant::{
+    pending_uploads, user_preferences, workspace_members, workspace_settings,
+};
 
 use crate::TenantDatabases;
 
@@ -40,6 +42,8 @@ const RETRY_AFTER: Duration = Duration::hours(1);
 
 /// Where there is something to delete.
 const MAKE_SPACE_PATH: &str = "/welddrive";
+/// Where a workspace on a plan for work sees its storage and buys more.
+const MORE_SPACE_PATH: &str = "/settings/billing";
 
 type SweepError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -73,11 +77,22 @@ impl std::fmt::Debug for StorageNotices {
     }
 }
 
-/// A workspace on a plan for private people.
 struct Workspace {
     id: String,
     name: String,
     clerk_org_id: Option<String>,
+    /// On a plan for private people, not one for work.
+    personal: bool,
+}
+
+impl Workspace {
+    fn path(&self) -> &'static str {
+        if self.personal {
+            MAKE_SPACE_PATH
+        } else {
+            MORE_SPACE_PATH
+        }
+    }
 }
 
 /// Someone to tell, in their language.
@@ -160,7 +175,7 @@ impl StorageNotices {
         let limit = storage_limit(&self.master, workspace_id).await?;
         let Some(limit) = limit.filter(|limit| *limit > 0) else {
             self.forget(workspace_id, &before, now).await?;
-            return Ok(Some(now + Duration::days(1)));
+            return Ok(workspace.personal.then(|| now + Duration::days(1)));
         };
         let tenant = (self.tenants)(workspace_id.to_owned()).await?;
         let kinds = {
@@ -169,10 +184,13 @@ impl StorageNotices {
         };
         let used = kinds.bytes().total();
         let mut after = before.next(used, limit, now);
+        if !workspace.personal {
+            after = after.at_work();
+        }
         let notice = before.notice(&after);
         let holds_mail = after.deferred && !before.deferred;
         if notice.is_some() || holds_mail {
-            let members = members(&tenant).await?;
+            let members = members(&tenant, workspace.personal).await?;
             if let Some(notice) = notice {
                 let sizes = Sizes { used, limit, kinds };
                 if self.email(&workspace, &members, notice, &sizes).await {
@@ -192,7 +210,17 @@ impl StorageNotices {
             }
         }
         save_state(&self.master, workspace_id, &before, &after, now).await?;
-        Ok(Some(look_again(used, limit, now)))
+        if workspace.personal {
+            return Ok(Some(look_again(used, limit, now)));
+        }
+        // An upload brings the look forward before its bytes arrive: not let
+        // go until it did, or this would be the only look at it.
+        let arriving = pending_uploads::Entity::find()
+            .filter(pending_uploads::Column::ExpiresAt.gt(utc_timestamp(now)))
+            .count(&orm(&tenant))
+            .await?;
+        Ok(look_again_at_work(used, limit, now)
+            .or_else(|| (arriving > 0).then(|| now + Duration::hours(1))))
     }
 
     async fn forget(
@@ -205,7 +233,7 @@ impl StorageNotices {
         save_state(&self.master, workspace_id, before, &nothing, now).await
     }
 
-    /// The workspace, when it is there and on a plan for private people.
+    /// The workspace, when it is there and has a plan.
     async fn workspace(&self, workspace_id: &str) -> Result<Option<Workspace>, DbErr> {
         let db = orm(&self.master);
         let row: Option<(String, Option<String>, Option<String>)> =
@@ -229,16 +257,15 @@ impl StorageNotices {
             .into_tuple()
             .one(&db)
             .await?;
-        Ok(
-            plan_is_personal(features.flatten().as_ref()).then(|| Workspace {
-                id: workspace_id.to_owned(),
-                name,
-                clerk_org_id: clerk_org_id.filter(|org| !org.is_empty()),
-            }),
-        )
+        Ok(Some(Workspace {
+            id: workspace_id.to_owned(),
+            name,
+            clerk_org_id: clerk_org_id.filter(|org| !org.is_empty()),
+            personal: plan_is_personal(features.flatten().as_ref()),
+        }))
     }
 
-    /// Emails every member. `false` when nothing went out and it is worth
+    /// Emails `members`. `false` when nothing went out and it is worth
     /// trying again: an address that is refused is not.
     async fn email(
         &self,
@@ -254,7 +281,7 @@ impl StorageNotices {
             );
             return true;
         };
-        let url = workspace_app_url(app_url, workspace.clerk_org_id.as_deref(), MAKE_SPACE_PATH);
+        let url = workspace_app_url(app_url, workspace.clerk_org_id.as_deref(), workspace.path());
         let (mut done, mut failed) = (false, false);
         for member in members {
             let Some(email) = member.email.as_deref().filter(|e| !e.trim().is_empty()) else {
@@ -287,7 +314,7 @@ impl StorageNotices {
         done || !failed
     }
 
-    /// Tells every member in the app: `drive.storage.<text>`.
+    /// Tells `members` in the app: `drive.storage.<text>`.
     async fn notify(
         &self,
         tenant: &PgPool,
@@ -316,7 +343,7 @@ impl StorageNotices {
                 notification_type: "storage".to_owned(),
                 entity_type: "workspace".to_owned(),
                 entity_id: workspace.id.clone(),
-                action_url: MAKE_SPACE_PATH.to_owned(),
+                action_url: workspace.path().to_owned(),
                 severity: "warning".to_owned(),
                 actor_type: Some("system".to_owned()),
                 // The notice has an email of its own.
@@ -381,6 +408,7 @@ fn message(
         &WorkspaceStorage {
             workspace_name: workspace.name.clone(),
             almost_full,
+            work: !workspace.personal,
             used: size_text(numbers, sizes.used),
             limit: size_text(numbers, sizes.limit),
             kinds: kinds
@@ -412,10 +440,11 @@ fn size_text(locale: Locale, bytes: i64) -> String {
     }
 }
 
-/// The active members, each with their own language, else the workspace's.
-async fn members(tenant: &PgPool) -> Result<Vec<Member>, DbErr> {
+/// The active members, each with their own language, else the workspace's:
+/// `everyone`, or the owners and admins, who can buy storage.
+async fn members(tenant: &PgPool, everyone: bool) -> Result<Vec<Member>, DbErr> {
     let db = orm(tenant);
-    let people: Vec<(String, Option<String>)> = workspace_members::Entity::find()
+    let mut people = workspace_members::Entity::find()
         .select_only()
         .columns([
             workspace_members::Column::UserId,
@@ -424,10 +453,11 @@ async fn members(tenant: &PgPool) -> Result<Vec<Member>, DbErr> {
         .filter(workspace_members::Column::Status.eq("ACTIVE"))
         .filter(workspace_members::Column::MemberType.ne("agent"))
         .filter(workspace_members::Column::DeletedAt.is_null())
-        .filter(workspace_members::Column::UserId.ne(""))
-        .into_tuple()
-        .all(&db)
-        .await?;
+        .filter(workspace_members::Column::UserId.ne(""));
+    if !everyone {
+        people = people.filter(workspace_members::Column::Role.is_in(["OWNER", "ADMIN"]));
+    }
+    let people: Vec<(String, Option<String>)> = people.into_tuple().all(&db).await?;
     let own: Vec<(String, String)> = user_preferences::Entity::find()
         .select_only()
         .columns([

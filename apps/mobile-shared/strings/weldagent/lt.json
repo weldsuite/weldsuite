@@ -159,6 +159,38 @@
       "id": "ID"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Skaičiuoklė",
+      "presentation": "Pristatymas",
+      "board": "Lenta"
+    },
+    "rows": {
+      "one": "{count} eilutė",
+      "few": "{count} eilutės",
+      "other": "{count} eilučių",
+      "many": "{count} eilučių"
+    },
+    "slides": {
+      "one": "{count} skaidrė",
+      "few": "{count} skaidrės",
+      "other": "{count} skaidrių",
+      "many": "{count} skaidrių"
+    },
+    "openNamed": "Atidaryti {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Ankstesnis",
+    "next": "Toliau",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Veikla",
     "emptyTitle": "Kol kas nieko",

@@ -8,10 +8,34 @@ use weldsuite_external_api::MemberScopeRule;
 pub use weldsuite_permissions::Grants;
 use weldsuite_permissions::has_app_permission;
 
-/// Route resources whose name differs from the catalog object.
-fn catalog_object(scope: &str) -> &str {
+/// Route resources whose name differs from the catalog object, with the app
+/// whose grants count (`None`: any app's).
+fn catalog_object(scope: &str) -> (&str, Option<&'static str>) {
     let object = scope.split(':').next().unwrap_or_default();
-    match object {
+    // Named otherwise than the catalog's object, so without this only an
+    // owner's `*` reached them. The same table caps personal keys, and the
+    // routes keep a member to the rows the app shows them.
+    if matches!(
+        object,
+        "calendar_events"
+            | "channel_members"
+            | "chat_bookmarks"
+            | "chat_drafts"
+            | "chat_messages"
+            | "chat_sections"
+            | "pipeline_stages"
+            | "social_accounts"
+            | "social_analytics"
+            | "social_campaigns"
+            | "social_posts"
+            | "task_comments"
+            | "task_tags"
+            | "time_entries"
+    ) && let Some(mapped) = weldsuite_external_api::scope_object(object)
+    {
+        return mapped;
+    }
+    let object = match object {
         "drive" => "files",
         "members" => "team",
         "workflows" => "helpdesk-workflows",
@@ -23,7 +47,8 @@ fn catalog_object(scope: &str) -> &str {
         // and the lexicon; the routes pinned below read the rest.
         "panel" => "panel_reports",
         other => other,
-    }
+    };
+    (object, None)
 }
 
 /// Routes whose permission is not the one their method implies, by method
@@ -47,7 +72,7 @@ pub fn has_permission(grants: &Grants, key: &str) -> bool {
 /// `canPerform(grants, scope, method, route)`: may the member run this
 /// request?
 pub fn can_perform(grants: &Grants, scope: &str, method: &Method, route: Option<&str>) -> bool {
-    let object = catalog_object(scope);
+    let (object, app) = catalog_object(scope);
     if object.is_empty() {
         return false;
     }
@@ -55,7 +80,7 @@ pub fn can_perform(grants: &Grants, scope: &str, method: &Method, route: Option<
         return has_permission(grants, pinned);
     }
     if let Some(verb) = literal_verb(scope.split(':').nth(1)) {
-        return has_permission(grants, &format!("{object}:{verb}"));
+        return has_app_permission(grants, &format!("{object}:{verb}"), app);
     }
     let actions: &[&str] = match method.as_str() {
         "GET" | "HEAD" => &["read"],
@@ -66,18 +91,18 @@ pub fn can_perform(grants: &Grants, scope: &str, method: &Method, route: Option<
     };
     actions
         .iter()
-        .any(|action| has_permission(grants, &format!("{object}:{action}")))
+        .any(|action| has_app_permission(grants, &format!("{object}:{action}"), app))
 }
 
 /// `canUseScope(grants, scope)`: is the tool worth offering?
 pub fn can_use_scope(grants: &Grants, scope: &str) -> bool {
-    let object = catalog_object(scope);
+    let (object, app) = catalog_object(scope);
     if object.is_empty() {
         return false;
     }
     let raw_verb = scope.split(':').nth(1);
     if let Some(verb) = literal_verb(raw_verb) {
-        return has_permission(grants, &format!("{object}:{verb}"));
+        return has_app_permission(grants, &format!("{object}:{verb}"), app);
     }
     let actions: &[&str] = if raw_verb == Some("read") {
         &["read"]
@@ -86,7 +111,7 @@ pub fn can_use_scope(grants: &Grants, scope: &str) -> bool {
     };
     actions
         .iter()
-        .any(|action| has_permission(grants, &format!("{object}:{action}")))
+        .any(|action| has_app_permission(grants, &format!("{object}:{action}"), app))
 }
 
 /// The member's rule on `/v1` (`src/api/lib/scopes.ts`).
@@ -163,6 +188,25 @@ mod tests {
             "user-apps:manage"
         ));
         assert!(can_use_scope(&grants(&["*"]), "custom-objects:read"));
+    }
+
+    #[test]
+    fn a_member_reaches_what_their_role_covers_in_the_app() {
+        for (scope, permission) in [
+            ("time_entries:write", "time:create"),
+            ("calendar_events:read", "events:read"),
+            ("task_comments:write", "tasks:create"),
+            ("chat_messages:write", "messages:create"),
+            ("social_posts:write", "posts:create"),
+            ("social_accounts:read", "weldsocial:accounts:read"),
+        ] {
+            assert!(can_use_scope(&grants(&[permission]), scope), "{scope}");
+            assert!(!can_use_scope(&grants(&["leads:read"]), scope), "{scope}");
+        }
+        // Another app's accounts say nothing about WeldSocial's.
+        let mail = grants(&["weldmail:accounts:read"]);
+        assert!(!can_use_scope(&mail, "social_accounts:read"));
+        assert!(can_use_scope(&mail, "mail_accounts:read"));
     }
 
     #[test]

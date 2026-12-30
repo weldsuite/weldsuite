@@ -3,10 +3,9 @@
 //! reciprocal side kept in sync, and the `parentTaskId` / `projectId`
 //! checks of a write.
 //!
-//! The public API's workspace-wide keys and the MCP server check no
-//! per-user project boundary ([`LinkAccess::Unchecked`]); flow-api adds the
-//! caller's accessible projects ([`LinkAccess::Projects`]), as its own copy
-//! of the plan does.
+//! A caller without a person behind it (a workspace-wide key) has no per-user
+//! project boundary ([`LinkAccess::Unchecked`]); for a person the links stay
+//! within the projects they may open ([`LinkAccess::Projects`]).
 //!
 //! FLOW-015, transition release: the arrays stay and are kept in step with the
 //! typed `task_dependencies` rows (a new pair becomes an `fs` / lag 0 row, a
@@ -392,16 +391,17 @@ async fn any_cycle(db: &PgPool, blocked: &[String], depends_on: &[String]) -> Re
 }
 
 /// `checkNewTaskLinks(db, input)`: the links of a task about to be
-/// created exist and close no cycle.
+/// created exist, are open to the caller and close no cycle.
 pub async fn check_new_task_links(
     db: &PgPool,
     input: &LinkInput,
+    access: &LinkAccess,
 ) -> Result<Option<DependencyFailure>, DbErr> {
     let depends_on = unique(input.depends_on.as_deref().unwrap_or_default());
     let blocks = unique(input.blocks.as_deref().unwrap_or_default());
     let mut all = depends_on.clone();
     all.extend(blocks.iter().cloned());
-    if let Some(failure) = check_links(db, None, &all, &LinkAccess::Unchecked).await? {
+    if let Some(failure) = check_links(db, None, &all, access).await? {
         return Ok(Some(failure));
     }
     if depends_on.iter().any(|id| blocks.contains(id))

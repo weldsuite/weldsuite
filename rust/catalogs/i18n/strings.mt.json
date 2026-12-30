@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Assistent",
   "billing.inboxRestOfMonth": "Inbox ta' WeldReach, il-bqija tax-xahar",
   "billing.inboxes": "Inboxes ta' WeldReach",
   "billing.invoiceNote": "Imħallas permezz ta' Mollie ({payment}). Spazju tax-xogħol: {workspace}.",

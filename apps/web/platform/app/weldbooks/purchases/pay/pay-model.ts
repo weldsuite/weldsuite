@@ -29,9 +29,9 @@ export function selectedTotal(bills: ReadonlyArray<{ id: string; balanceDue: str
   return fromCents(cents);
 }
 
-/** What a batch shows: cancelled and exported are the server's; completed is worked out when every bill in it is paid. */
+/** What a batch shows: cancelled, waiting (for a second person) and exported are the server's; completed is worked out when every bill in it is paid. */
 export function batchStatus(batch: Pick<PaymentBatch, 'status' | 'billCount' | 'paidBillCount'>): BatchStatus {
-  if (batch.status === 'cancelled') return 'cancelled';
+  if (batch.status === 'cancelled' || batch.status === 'waiting') return batch.status;
   if (batch.billCount > 0 && batch.paidBillCount >= batch.billCount) return 'completed';
   return 'exported';
 }

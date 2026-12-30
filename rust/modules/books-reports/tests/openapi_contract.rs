@@ -34,7 +34,13 @@ const ORG: &str = "org_books_reports_openapi";
 const WORKSPACE: &str = "ws_books_reports_openapi";
 
 /// The operations of weldbooks.yaml this crate serves.
-const REPORT_OPERATIONS: &[&str] = &["getAccountingDashboard", "getProfitLoss", "getBalanceSheet"];
+const REPORT_OPERATIONS: &[&str] = &[
+    "getAccountingDashboard",
+    "getProfitLoss",
+    "getBalanceSheet",
+    "getAccountingTodoSummary",
+    "getAccountingForecast",
+];
 
 struct NoQueries;
 
@@ -261,6 +267,24 @@ async fn books_reports_answer_what_the_native_apps_read() {
             .as_array()
             .is_some_and(|rows| rows.iter().any(|row| row["accountId"].is_null())),
         "the calculated equity rows have no account: {sheet}"
+    );
+
+    // What needs a person now, and the coming eight weeks on the bank.
+    let todo = contract
+        .success(&app, "getAccountingTodoSummary", &[], &[], None)
+        .await;
+    assert_eq!(
+        todo["data"]["kinds"]["invoices_overdue"]["count"], 1,
+        "{todo}"
+    );
+    let ahead = contract
+        .success(&app, "getAccountingForecast", &[], &[("days", "56")], None)
+        .await;
+    assert!(
+        ahead["data"]["events"]
+            .as_array()
+            .is_some_and(|events| !events.is_empty()),
+        "{ahead}"
     );
 
     // Refusals: no company resolved, and a period that ends before it starts.

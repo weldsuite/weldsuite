@@ -17,19 +17,28 @@ use weldsuite_analytics::{
     AccessScope, AnalyticsApp, AnalyticsError, AppContext, MetricsRequest, MetricsResponse,
     OverviewResponse, Served, Via,
 };
+use weldsuite_calendar_domain::analytics::{self as calendar, CalendarAnalytics};
+use weldsuite_call_domain::analytics::{self as call, CallAnalytics};
 use weldsuite_catalogs::permission_keys::{
-    ABSENCES_READ, ACTIVITIES_SCOPE_ALL, AD_CAMPAIGNS_READ, EMPLOYEES_READ, FORM_RESPONSES_READ,
-    FORMS_MANAGE, LEADS_SCOPE_ALL, LEAVE_READ, OPPORTUNITIES_SCOPE_ALL, ORDERS_READ,
-    REACH_CAMPAIGNS_READ, SIGN_ENVELOPES_MANAGE,
+    ABSENCES_READ, ACTIVITIES_READ, ACTIVITIES_SCOPE_ALL, AD_CAMPAIGNS_READ, BOOKINGS_READ,
+    BOOKINGS_SCOPE_ALL, EMPLOYEES_READ, EVENTS_READ, FORM_RESPONSES_READ, FORMS_MANAGE,
+    KNOWLEDGE_READ, LEADS_SCOPE_ALL, LEAVE_READ, MEETINGS_READ, MEETINGS_SCOPE_ALL,
+    MERGE_ISSUES_READ, MERGE_PULL_REQUESTS_READ, MESSAGES_READ, OPPORTUNITIES_SCOPE_ALL,
+    ORDERS_READ, PROSPECTS_READ, REACH_CAMPAIGNS_READ, SIGN_ENVELOPES_MANAGE,
 };
+use weldsuite_chat_domain::analytics::{self as chat, ChatAnalytics};
 use weldsuite_commerce_domain::analytics::{self as commerce, CommerceAnalytics};
 use weldsuite_crm_domain::analytics::{self as crm, CrmAnalytics, SeeAll};
+use weldsuite_data_domain::analytics::{self as data, DataAnalytics};
 use weldsuite_db::PgPool;
 use weldsuite_forms_domain::analytics::{self as forms, FormsAccess, FormsAnalytics};
 use weldsuite_hr_domain::analytics::{self as hr, HrAnalytics};
+use weldsuite_know_domain::analytics::{self as know, KnowAnalytics};
 use weldsuite_legal_entities::EntityScopeCondition;
 use weldsuite_mail_domain::access::MailPrincipal;
 use weldsuite_mail_domain::analytics::{self as mail, MailAnalytics};
+use weldsuite_meet_domain::analytics::{self as meet, MeetAnalytics};
+use weldsuite_merge_domain::analytics::{self as merge, MergeAnalytics};
 use weldsuite_permissions::{Grants, ResolvedPermissions, has_app_permission};
 use weldsuite_reach_domain::analytics::{self as reach, ReachAnalytics};
 use weldsuite_sign_domain::analytics::{self as sign, SignAnalytics};
@@ -47,11 +56,18 @@ pub enum App {
     Reach,
     Hr,
     Ads,
+    Call,
+    Meet,
+    Calendar,
+    Merge,
+    Know,
+    Chat,
+    Data,
 }
 
 impl App {
     /// Every app with a catalogue, in the order WeldInsights lists them.
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 16] = [
         Self::Crm,
         Self::Mail,
         Self::Stash,
@@ -61,6 +77,13 @@ impl App {
         Self::Reach,
         Self::Hr,
         Self::Ads,
+        Self::Call,
+        Self::Meet,
+        Self::Calendar,
+        Self::Merge,
+        Self::Know,
+        Self::Chat,
+        Self::Data,
     ];
 
     pub fn analytics(self) -> AnalyticsApp {
@@ -74,6 +97,13 @@ impl App {
             Self::Reach => reach::APP,
             Self::Hr => hr::APP,
             Self::Ads => ads::APP,
+            Self::Call => call::APP,
+            Self::Meet => meet::APP,
+            Self::Calendar => calendar::APP,
+            Self::Merge => merge::APP,
+            Self::Know => know::APP,
+            Self::Chat => chat::APP,
+            Self::Data => data::APP,
         }
     }
 
@@ -113,6 +143,13 @@ impl App {
             Self::Reach => catalogue_json::<ReachAnalytics>(),
             Self::Hr => catalogue_json::<HrAnalytics>(),
             Self::Ads => catalogue_json::<AdsAnalytics>(),
+            Self::Call => catalogue_json::<CallAnalytics>(),
+            Self::Meet => catalogue_json::<MeetAnalytics>(),
+            Self::Calendar => catalogue_json::<CalendarAnalytics>(),
+            Self::Merge => catalogue_json::<MergeAnalytics>(),
+            Self::Know => catalogue_json::<KnowAnalytics>(),
+            Self::Chat => catalogue_json::<ChatAnalytics>(),
+            Self::Data => catalogue_json::<DataAnalytics>(),
         }
     }
 
@@ -128,6 +165,13 @@ impl App {
             Self::Reach => headline_ids::<ReachAnalytics>(),
             Self::Hr => headline_ids::<HrAnalytics>(),
             Self::Ads => headline_ids::<AdsAnalytics>(),
+            Self::Call => headline_ids::<CallAnalytics>(),
+            Self::Meet => headline_ids::<MeetAnalytics>(),
+            Self::Calendar => headline_ids::<CalendarAnalytics>(),
+            Self::Merge => headline_ids::<MergeAnalytics>(),
+            Self::Know => headline_ids::<KnowAnalytics>(),
+            Self::Chat => headline_ids::<ChatAnalytics>(),
+            Self::Data => headline_ids::<DataAnalytics>(),
         }
     }
 
@@ -182,6 +226,12 @@ impl Asker<'_> {
         App::ALL.into_iter().filter(|app| self.may_read(*app))
     }
 
+    /// Whether every record of `app` counts for them: with its `scope:all`
+    /// key, or for a caller without a user.
+    fn sees_all(&self, key: &str, app: App) -> bool {
+        self.user_id.is_none() || self.holds(key, app)
+    }
+
     fn owner(&self) -> Option<String> {
         self.user_id.map(str::to_owned)
     }
@@ -198,7 +248,7 @@ impl Asker<'_> {
     /// WeldCRM: everything of a record type they have `scope:all` for, else
     /// their own; a caller without a user sees it all.
     fn crm(&self) -> (CrmAnalytics, AccessScope) {
-        let all = |key: &str| self.user_id.is_none() || self.holds(key, App::Crm);
+        let all = |key: &str| self.sees_all(key, App::Crm);
         let see_all = SeeAll {
             deals: all(OPPORTUNITIES_SCOPE_ALL),
             leads: all(LEADS_SCOPE_ALL),
@@ -309,6 +359,92 @@ impl Asker<'_> {
             ads::scope(self.workspace_id, self.owner(), self.via),
         )
     }
+
+    /// WeldCall: every call with `activities:scope:all`, else the ones in
+    /// their own history.
+    fn call(&self) -> (CallAnalytics, AccessScope) {
+        let see_all = self.sees_all(ACTIVITIES_SCOPE_ALL, App::Call);
+        (
+            CallAnalytics {
+                db: self.db.clone(),
+                calls: self.holds(ACTIVITIES_READ, App::Call),
+            },
+            call::scope(self.workspace_id, self.owner(), self.via, see_all),
+        )
+    }
+
+    /// WeldMeet: every meeting with `meetings:scope:all`, else the ones they
+    /// organize.
+    fn meet(&self) -> (MeetAnalytics, AccessScope) {
+        let see_all = self.sees_all(MEETINGS_SCOPE_ALL, App::Meet);
+        (
+            MeetAnalytics {
+                db: self.db.clone(),
+                meetings: self.holds(MEETINGS_READ, App::Meet),
+            },
+            meet::scope(self.workspace_id, self.owner(), self.via, see_all),
+        )
+    }
+
+    /// WeldCalendar: every booking with `bookings:scope:all`, else those on
+    /// their own pages; the events of the calendars they see.
+    fn calendar(&self) -> (CalendarAnalytics, AccessScope) {
+        let see_all = self.sees_all(BOOKINGS_SCOPE_ALL, App::Calendar);
+        (
+            CalendarAnalytics {
+                db: self.db.clone(),
+                bookings: self.holds(BOOKINGS_READ, App::Calendar),
+                events: self.holds(EVENTS_READ, App::Calendar),
+                calendars: self.owner(),
+            },
+            calendar::scope(self.workspace_id, self.owner(), self.via, see_all),
+        )
+    }
+
+    /// WeldMerge: every pull request and issue to whoever may read them.
+    fn merge(&self) -> (MergeAnalytics, AccessScope) {
+        (
+            MergeAnalytics {
+                db: self.db.clone(),
+                pull_requests: self.holds(MERGE_PULL_REQUESTS_READ, App::Merge),
+                issues: self.holds(MERGE_ISSUES_READ, App::Merge),
+            },
+            merge::scope(self.workspace_id, self.owner(), self.via),
+        )
+    }
+
+    /// WeldKnow: the pages of the spaces they may read; a caller without a
+    /// user, the open teamspaces'.
+    async fn know(&self) -> Result<(KnowAnalytics, AccessScope), AnalyticsError> {
+        let scope = know::scope(self.db, self.workspace_id, self.owner(), self.via).await?;
+        let ctx = KnowAnalytics {
+            db: self.db.clone(),
+            pages: self.holds(KNOWLEDGE_READ, App::Know),
+        };
+        Ok((ctx, scope))
+    }
+
+    /// WeldChat: the conversations it lists for them; a caller without a
+    /// user, the public channels.
+    async fn chat(&self) -> Result<(ChatAnalytics, AccessScope), AnalyticsError> {
+        let messages = self.holds(MESSAGES_READ, App::Chat);
+        let ctx = ChatAnalytics::load(self.db.clone(), self.user_id, None, messages)
+            .await
+            .map_err(AnalyticsError::Database)?;
+        let scope = chat::scope(self.workspace_id, self.owner(), self.via);
+        Ok((ctx, scope))
+    }
+
+    /// WeldData: every lead to whoever may read leads.
+    fn data(&self) -> (DataAnalytics, AccessScope) {
+        (
+            DataAnalytics {
+                db: self.db.clone(),
+                leads: self.holds(PROSPECTS_READ, App::Data),
+            },
+            data::scope(self.workspace_id, self.owner(), self.via),
+        )
+    }
 }
 
 /// `app`'s metrics for `asker` ([`Served`]), as `$served` in `$answer`: each
@@ -334,6 +470,13 @@ macro_rules! with_app {
             App::Reach => answer!($asker.reach()),
             App::Hr => answer!($asker.hr().await?),
             App::Ads => answer!($asker.ads()),
+            App::Call => answer!($asker.call()),
+            App::Meet => answer!($asker.meet()),
+            App::Calendar => answer!($asker.calendar()),
+            App::Merge => answer!($asker.merge()),
+            App::Know => answer!($asker.know().await?),
+            App::Chat => answer!($asker.chat().await?),
+            App::Data => answer!($asker.data()),
         }
     }};
 }

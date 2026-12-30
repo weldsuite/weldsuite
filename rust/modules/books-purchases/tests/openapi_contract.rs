@@ -49,9 +49,11 @@ const PURCHASES_OPERATIONS: &[&str] = &[
     "createAccountingDocument",
     "getAccountingDocument",
     "processAccountingDocument",
+    "rejectAccountingDocument",
     "listAccountingContacts",
     "createAccountingContact",
     "getAccountingContact",
+    "updateAccountingContact",
     "deleteAccountingContact",
     "getContactBalance",
     "listContactInvoices",
@@ -317,6 +319,53 @@ async fn books_purchases_answers_what_the_native_apps_read() {
             })),
         )
         .await);
+
+    // Both changed as the apps' form sends them: every field it shows, blank
+    // ones to clear, and the address only when it changed.
+    let changed = contract
+        .success(
+            &app,
+            "updateAccountingContact",
+            &[("id", supplier.as_str())],
+            &[],
+            Some(&json!({
+                "fullName": format!("Office Goods {run}"),
+                "companyName": format!("Office Goods {run} B.V."),
+                "email": format!("billing.{run}@office-goods.test"),
+                "phone": "",
+                "vatNumber": "NL123456789B01",
+                "role": "both",
+                "billingAddress": {
+                    "line1": "Oudegracht 20",
+                    "city": "Utrecht",
+                    "postalCode": "3511AP",
+                    "country": "NL",
+                },
+            })),
+        )
+        .await;
+    assert_eq!(changed["data"]["role"], "both");
+    assert_eq!(changed["data"]["phone"], Value::Null);
+    assert_eq!(changed["data"]["billingAddress"]["city"], "Utrecht");
+    let changed = contract
+        .success(
+            &app,
+            "updateAccountingContact",
+            &[("id", temporary.as_str())],
+            &[],
+            Some(&json!({
+                "fullName": "Temp",
+                "firstName": "Temp",
+                "lastName": "",
+                "email": format!("temp.{run}@example.test"),
+                "phone": "",
+                "role": "none",
+            })),
+        )
+        .await;
+    assert_eq!(changed["data"]["name"], "Temp");
+    assert_eq!(changed["data"]["firstName"], "Temp");
+    assert_eq!(changed["data"]["lastName"], "", "the last name is cleared");
     let paper = format!("{tag}_sup");
     let customer = format!("{tag}_cus");
     for contact in [&supplier, &temporary, &paper, &customer] {
@@ -595,6 +644,17 @@ async fn books_purchases_answers_what_the_native_apps_read() {
         )
         .await;
     assert_eq!(missing.status, 404);
+
+    // The photo was taken again: this one is set aside.
+    contract
+        .success(
+            &app,
+            "rejectAccountingDocument",
+            &[("id", receipt.as_str())],
+            &[],
+            None,
+        )
+        .await;
 
     contract.finish_only(PURCHASES_OPERATIONS);
 }

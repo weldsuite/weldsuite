@@ -129,6 +129,7 @@ clients:
   # public client's loopback redirect on any port, everything else exactly
   # (clients.rs, loopback_matches). No post-logout URI: signing out opens
   # WeldID's sign-out in the browser, which then shows WeldID's own page.
+  # Stays signed in as long as the mobile apps (ADR SEC-023).
   - id: weldsuite-desktop
     issuer: platform
     kind: public
@@ -138,6 +139,8 @@ clients:
     scopes: [openid, profile, email, offline_access]
     audience: [weldsuite-api]
     firstParty: true
+    refreshIdleDays: 90
+    refreshAbsoluteDays: 365
 
   # The WeldPass browser extension (apps/web/weldpass-extension, ADR
   # PASS-009): one public client, PKCE from the extension's service worker

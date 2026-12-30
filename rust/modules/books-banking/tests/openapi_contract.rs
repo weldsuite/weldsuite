@@ -20,6 +20,8 @@ use axum::extract::Request;
 use axum::middleware::Next;
 use http::HeaderValue;
 use serde_json::{Value, json};
+use weldsuite_ai::config::Endpoint;
+use weldsuite_ai::{Ai, AiConfig, FakeProvider, ProviderId};
 use weldsuite_auth::AuthContext;
 use weldsuite_books_banking::BooksState;
 use weldsuite_db::{PgPool, Tenant, WorkspaceRestrictions, master_pool};
@@ -40,6 +42,11 @@ const BANKING_OPERATIONS: &[&str] = &[
     "listBankTransactions",
     "listMatchSuggestions",
     "reconcileTransaction",
+    "attachBankTransactionDocument",
+    "undoBankTransaction",
+    "listAssistantQuestions",
+    "answerAssistantQuestion",
+    "thinkAboutAssistantQuestion",
 ];
 
 struct NoQueries;
@@ -69,12 +76,35 @@ impl PermissionQueries for NoQueries {
     }
 }
 
+/// An AI provider that says the payment is for the general expenses, and then
+/// that it cannot tell.
+fn ai() -> Ai {
+    let config = AiConfig {
+        default_provider: Some(ProviderId::Mistral),
+        mistral: Endpoint {
+            base_url: "https://api.mistral.ai/v1".to_owned(),
+            api_key: Some("key".to_owned()),
+        },
+        ..AiConfig::default()
+    };
+    let fake = FakeProvider::new()
+        .reply_json(&json!({
+            "action": "category", "accountCode": "4000", "remember": false, "sure": true,
+            "why": "A monitor for the office.",
+        }))
+        .reply_json(&json!({
+            "action": "unclear", "accountCode": "", "remember": false, "sure": false, "why": "",
+        }));
+    Ai::fake(config, fake)
+}
+
 /// The banking routers under `/api`, behind the session, tenant and
 /// permission layers, for the workspace owner; `entity` is the company the
 /// requests name.
 fn app(db: &PgPool, entity: Option<&str>) -> Router {
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
-    let books = BooksState::new(EntityEventPublisher::new(None, TaskTracker::new()));
+    let mut books = BooksState::new(EntityEventPublisher::new(None, TaskTracker::new()));
+    books.ai = Some(ai());
     let resolved = ResolvedPermissions {
         permissions: vec!["*".to_owned()],
         role: "OWNER".to_owned(),
@@ -192,7 +222,16 @@ insert into bank_transactions (id, entity_id, bank_account_id, date, description
     ('{p}_t_int', '{p}_ent', '{p}_ba1', now(), 'Interest', 15.00, 1310.06, 'ABN AMRO', null, null,
         'unreconciled', 'manual'),
     ('{p}_t_done', '{p}_ent', '{p}_ba2', now() - interval '30 days', 'Opening deposit', 500.00,
-        500.00, null, null, 'OPEN', 'reconciled', 'manual');
+        500.00, null, null, 'OPEN', 'reconciled', 'manual'),
+    ('{p}_t_shop', '{p}_ent', '{p}_ba1', now(), 'SMIT 41', -389.00, null, 'Elektro Smit', null, null,
+        'unreconciled', 'manual');
+
+insert into tax_rates (id, entity_id, jurisdiction_code, name, rate, type) values
+    ('{p}_btw', '{p}_ent', 'NL', 'BTW 21%', 21, 'purchase');
+insert into documents (id, entity_id, type, file_name, file_key, source, status, ocr_result) values
+    ('{p}_doc', '{p}_ent', 'receipt', 'bon.jpg', 'k/{p}', 'scan', 'processed',
+        '{{"vendor": {{"name": "Elektro Smit"}}, "currency": "EUR", "total": 389,
+           "lineItems": [{{"description": "Monitor"}}], "taxBreakdown": [{{"rate": 21}}]}}');
 "#
     )
 }
@@ -247,7 +286,7 @@ async fn books_banking_answers_what_the_native_apps_read() {
     let lines = contract
         .success(&app, "listBankTransactions", &[], &[], None)
         .await;
-    assert_eq!(ids(&lines).len(), 4, "{lines}");
+    assert_eq!(ids(&lines).len(), 5, "{lines}");
     let ba1 = id("ba1");
     let page = contract
         .success(
@@ -311,6 +350,78 @@ async fn books_banking_answers_what_the_native_apps_read() {
         )
         .await;
     assert_eq!(reconciled["data"]["status"], "reconciled", "{reconciled}");
+
+    // The payments as questions, and a receipt that answers one: read,
+    // attached, booked, and taken back.
+    let questions = contract
+        .success(
+            &app,
+            "listAssistantQuestions",
+            &[],
+            &[("mine", "true")],
+            None,
+        )
+        .await;
+    let kinds: Vec<&str> = questions["data"]["questions"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|question| question["kind"].as_str())
+        .collect();
+    assert!(
+        kinds.contains(&"match") && kinds.contains(&"new"),
+        "{questions}"
+    );
+    let (shop, document) = (id("t_shop"), id("doc"));
+    let read = contract
+        .success(
+            &app,
+            "thinkAboutAssistantQuestion",
+            &[("id", shop.as_str())],
+            &[],
+            Some(&json!({ "documentId": document })),
+        )
+        .await;
+    assert_eq!(read["data"]["receipt"]["vatBack"], 67.51, "{read}");
+    let unclear = contract
+        .success(
+            &app,
+            "thinkAboutAssistantQuestion",
+            &[("id", shop.as_str())],
+            &[],
+            Some(&json!({ "text": "no idea" })),
+        )
+        .await;
+    assert_eq!(unclear["data"]["action"], "unclear", "{unclear}");
+    contract
+        .success(
+            &app,
+            "attachBankTransactionDocument",
+            &[("id", shop.as_str())],
+            &[],
+            Some(&json!({ "documentId": document })),
+        )
+        .await;
+    let booked = contract
+        .success(
+            &app,
+            "answerAssistantQuestion",
+            &[("id", shop.as_str())],
+            &[],
+            Some(&json!({ "how": "category", "accountId": id("exp"), "taxRateId": id("btw") })),
+        )
+        .await;
+    assert_eq!(booked["data"]["booked"], json!([shop]), "{booked}");
+    let undone = contract
+        .success(
+            &app,
+            "undoBankTransaction",
+            &[("id", shop.as_str())],
+            &[],
+            None,
+        )
+        .await;
+    assert_eq!(undone["data"]["undone"], "category", "{undone}");
 
     // Refusals decode as the file's error: a manual match without an
     // account, an unknown type, and a line that doesn't exist.

@@ -153,6 +153,34 @@
       "id": "Id"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Regneark",
+      "presentation": "Præsentation",
+      "board": "Whiteboard"
+    },
+    "rows": {
+      "one": "{count} række",
+      "other": "{count} rækker"
+    },
+    "slides": {
+      "one": "{count} dias",
+      "other": "{count} dias"
+    },
+    "openNamed": "Åbn {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Forrige",
+    "next": "Næste",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Aktivitet",
     "emptyTitle": "Intet endnu",

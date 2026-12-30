@@ -63,7 +63,12 @@
     "offlineError": "Sunteți offline. Verificați conexiunea și încercați din nou.",
     "notAvailableTitle": "Indisponibil",
     "notAvailableDescription": "Aceasta nu este disponibilă pentru țara companiei dumneavoastră.",
-    "edit": "Editați"
+    "edit": "Editați",
+    "leaveTitle": "Ieșiți fără a salva?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Renunțați",
+    "keepEditing": "Continuați editarea",
+    "openNamed": "Deschideți {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "few": "{count} facturi furnizor deschise",
       "other": "{count} de facturi furnizor deschise"
     },
-    "documents": "Documente de procesat",
+    "documents": "Documente",
     "documentsWaiting": "În așteptarea înregistrării",
     "dueThisWeek": "Scadente în această săptămână",
     "noDueThisWeek": "Nu există scadențe în această săptămână.",
@@ -418,6 +423,106 @@
     "noRecentPayments": "Nu există plăți recente.",
     "paymentReceived": "Încasat",
     "paymentSent": "Plătit"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Nimic nu necesită atenția dumneavoastră acum.",
+    "questions": {
+      "one": "{count} întrebare despre o plată",
+      "few": "{count} întrebări despre plăți",
+      "other": "{count} de întrebări despre plăți"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} decont de TVA este gata de verificat",
+      "few": "{count} deconturi de TVA sunt gata de verificat",
+      "other": "{count} de deconturi de TVA sunt gata de verificat"
+    },
+    "billsDue": {
+      "one": "{count} factură furnizor este scadentă",
+      "few": "{count} facturi furnizor sunt scadente",
+      "other": "{count} de facturi furnizor sunt scadente"
+    },
+    "billsToApprove": {
+      "one": "{count} factură furnizor așteaptă aprobarea dvs.",
+      "few": "{count} facturi furnizor așteaptă aprobarea dvs.",
+      "other": "{count} de facturi furnizor așteaptă aprobarea dvs."
+    },
+    "invoicesOverdue": {
+      "one": "{count} factură este restantă",
+      "few": "{count} facturi sunt restante",
+      "other": "{count} de facturi sunt restante"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Întrebările nu au putut fi încărcate.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} întrebare așteaptă un coleg.",
+      "few": "{count} întrebări așteaptă colegi.",
+      "other": "{count} de întrebări așteaptă colegi."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Încă {count} plată de acest fel primește același răspuns.",
+      "few": "Încă {count} plăți de acest fel primesc același răspuns.",
+      "other": "Încă {count} de plăți de acest fel primesc același răspuns."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Trimiteți",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Înapoi",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Bună",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Anulați acțiunea",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Facturi",
@@ -491,8 +596,8 @@
     "addCompanyDetails": "Adăugați datele companiei",
     "finalise": "Finalizați factura",
     "finalised": "Factura a fost finalizată",
-    "send": "Trimiteți factura",
-    "sent": "Factura a fost trimisă",
+    "send": "Marcați ca trimisă",
+    "sent": "Factura a fost marcată ca trimisă",
     "recordPayment": "Înregistrați plata",
     "paymentRecorded": "Plata a fost înregistrată",
     "actionsTitle": "Acțiuni pentru factură",
@@ -521,7 +626,13 @@
       "one": "Scadentă peste {count} zi",
       "few": "Scadentă peste {count} zile",
       "other": "Scadentă peste {count} de zile"
-    }
+    },
+    "draftTitle": "Factură ciornă",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Marcați ca trimisă"
   },
   "invoiceDocument": {
     "title": "Document factură",
@@ -885,7 +996,8 @@
     "address": "Adresă",
     "create": "Creați contact",
     "created": "Contactul a fost creat",
-    "createFailed": "Contactul nu a putut fi creat"
+    "createFailed": "Contactul nu a putut fi creat",
+    "kind": "Tip"
   },
   "contactDetail": {
     "title": "Contact",
@@ -917,7 +1029,13 @@
     "deleteTitle": "Ștergeți acest contact?",
     "deleteMessage": "Contactele cu facturi sau facturi furnizor nu pot fi șterse.",
     "deleted": "Contactul a fost șters",
-    "deleteFailed": "Contactul nu a putut fi șters"
+    "deleteFailed": "Contactul nu a putut fi șters",
+    "editContact": "Editați contactul",
+    "save": "Salvați modificările",
+    "saved": "Contactul a fost actualizat",
+    "saveFailed": "Could not update the contact",
+    "call": "Apelați",
+    "sendEmail": "Trimiteți e-mail"
   },
   "settings": {
     "title": "Setări",
@@ -990,6 +1108,7 @@
   "lineItems": {
     "title": "Poziții",
     "add": "Adăugați",
+    "addLine": "Adăugați poziție",
     "item": "Articolul {index}",
     "remove": "Eliminați articolul {index}",
     "description": "Descriere",
@@ -1036,5 +1155,10 @@
   },
   "document": {
     "status": "Stare"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nimic găsit",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

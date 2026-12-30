@@ -580,17 +580,15 @@ async fn pick_agent_by_load(
     if let Some(department_id) = department_id {
         available = available.filter(Column::DepartmentId.eq(department_id));
     }
-    let load = if round_robin {
-        Column::TicketsAssigned
+    available = if round_robin {
+        available.order_by_asc(Column::TicketsAssigned)
     } else {
-        Column::CurrentActiveTickets
+        available
+            .order_by_asc(crate::agent_load::open_conversations())
+            .order_by_asc(Column::CurrentActiveTickets)
     };
-    let agent: Option<(String, String, String)> = available
-        .order_by_asc(load)
-        .into_tuple()
-        .one(&orm_db)
-        .await
-        .map_err(thrown)?;
+    let agent: Option<(String, String, String)> =
+        available.into_tuple().one(&orm_db).await.map_err(thrown)?;
     let Some((id, user_id, name)) = agent else {
         return Ok(Err("No available agents found".to_owned()));
     };

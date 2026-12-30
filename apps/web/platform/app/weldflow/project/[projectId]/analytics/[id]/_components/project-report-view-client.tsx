@@ -1,5 +1,6 @@
 
 import { useState, useEffect, useRef, useTransition, useMemo } from 'react';
+import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Link } from '@/lib/router';
@@ -201,7 +202,7 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
   // Save layout changes
   const saveLayoutChanges = () => {
     startTransition(async () => {
-      await analyticsApi.updateReport(reportId, {
+      const report = await analyticsApi.updateReport(reportId, {
         title: pageTitle,
         description: pageDescription,
       });
@@ -218,7 +219,14 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
         },
       }));
 
-      await analyticsApi.updateChartLayouts(reportId, layoutUpdates);
+      const placed = await analyticsApi.updateChartLayouts(reportId, layoutUpdates);
+
+      // Stay in edit mode with the changes, so they can be saved again.
+      const failed = [report, placed].find((result) => !result.success);
+      if (failed) {
+        toast.error(failed.error);
+        return;
+      }
 
       setHasUnsavedChanges(false);
       setIsEditMode(false);

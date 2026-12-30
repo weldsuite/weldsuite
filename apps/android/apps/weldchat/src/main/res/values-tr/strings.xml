@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Bu kanaldaki herkes için sabitlemesi kaldırılacak.</string>
     <string name="weldchat_channel_unpin_title">Sabitleme kaldırılsın mı?</string>
     <string name="weldchat_channel_visual_kinds_activity">Etkinlik</string>
+    <string name="weldchat_channel_visual_kinds_board">Beyaz tahta</string>
     <string name="weldchat_channel_visual_kinds_chart">Grafik</string>
     <string name="weldchat_channel_visual_kinds_emails">E-postalar</string>
     <string name="weldchat_channel_visual_kinds_events">Olaylar</string>
     <string name="weldchat_channel_visual_kinds_invoices">Faturalar</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Satış hattı</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Sunum</string>
     <string name="weldchat_channel_visual_kinds_progress">İlerleme</string>
     <string name="weldchat_channel_visual_kinds_records">Kayıtlar</string>
+    <string name="weldchat_channel_visual_kinds_sheet">E-tablo</string>
     <string name="weldchat_channel_visual_kinds_stats">Rakamlar</string>
     <string name="weldchat_channel_visual_kinds_table">Tablo</string>
     <string name="weldchat_channel_visual_kinds_tasks">Görevler</string>

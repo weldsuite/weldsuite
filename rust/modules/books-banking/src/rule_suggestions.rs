@@ -34,12 +34,12 @@ const HISTORY: u64 = 1000;
 /// suggested.
 const TIMES: usize = 2;
 
-fn filled<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
+pub(crate) fn filled<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
     text(row, key).map(str::trim).filter(|v| !v.is_empty())
 }
 
 /// `in` or `out`; `None` for an amount of nothing.
-fn direction_of(row: &Value) -> Option<&'static str> {
+pub(crate) fn direction_of(row: &Value) -> Option<&'static str> {
     let amount = parse_float(text(row, "amount").unwrap_or("0"));
     if amount > 0.0 {
         Some("in")
@@ -52,13 +52,13 @@ fn direction_of(row: &Value) -> Option<&'static str> {
 
 /// Who the counterparty is, for comparing lines: the IBAN, else the
 /// normalised name (its tokens without legal suffixes or bank words).
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum Who {
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) enum Who {
     Iban(String),
     Name(String),
 }
 
-fn who(row: &Value) -> Option<Who> {
+pub(crate) fn who(row: &Value) -> Option<Who> {
     if let Some(iban) = filled(row, "counterpartyIban") {
         return Some(Who::Iban(normalize_iban(iban)));
     }
@@ -73,7 +73,7 @@ fn who(row: &Value) -> Option<Who> {
 
 /// The condition that finds the same counterparty again: its IBAN, else its
 /// name (the line's own spelling; rules compare case-insensitively).
-fn counterparty_condition(row: &Value) -> Option<(Value, String)> {
+pub(crate) fn counterparty_condition(row: &Value) -> Option<(Value, String)> {
     if let Some(iban) = filled(row, "counterpartyIban") {
         return Some((
             json!({ "field": "counterpartyIban", "operator": "equals", "value": normalize_iban(iban) }),
@@ -88,7 +88,7 @@ fn counterparty_condition(row: &Value) -> Option<(Value, String)> {
 }
 
 /// The pre-filled rule.
-async fn prefill(
+pub(crate) async fn prefill(
     db: &PgPool,
     row: &Value,
     category_account_id: &str,
@@ -133,7 +133,7 @@ async fn prefill(
 }
 
 /// The category `row` was booked to by hand or by a rule, when it was.
-fn booked_category(row: &Value) -> Option<&str> {
+pub(crate) fn booked_category(row: &Value) -> Option<&str> {
     let by_category = matches!(text(row, "reconciliationType"), Some("manual" | "auto"))
         && filled(row, "reconciledPaymentId").is_none()
         && filled(row, "journalEntryId").is_some();
@@ -144,7 +144,7 @@ fn booked_category(row: &Value) -> Option<&str> {
 
 /// The most frequent value, the most recent first on a tie (`values` come
 /// newest first).
-fn most_common<'a>(values: impl Iterator<Item = &'a str>) -> Option<&'a str> {
+pub(crate) fn most_common<'a>(values: impl Iterator<Item = &'a str>) -> Option<&'a str> {
     let mut counts: Vec<(&str, usize)> = Vec::new();
     for value in values {
         match counts.iter_mut().find(|(known, _)| *known == value) {

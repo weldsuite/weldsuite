@@ -440,6 +440,7 @@ final class BooksLogicTests: XCTestCase {
         XCTAssertEqual(Addresses.usProblems(AddressDraft(), requireStateAndZip: true).state, "required")
         XCTAssertTrue(AddressDraft(state: "IL", postalCode: "62704").isUsTaxable)
         XCTAssertEqual(Addresses.cityLine(Address(city: "Springfield", state: "IL", postalCode: "62704")), "Springfield, IL 62704")
+        XCTAssertEqual(Addresses.cityLine(Address(city: "Amsterdam", postalCode: "1012 AB", country: "NL")), "1012 AB Amsterdam")
     }
 
     // MARK: - Jurisdictions
@@ -645,7 +646,7 @@ final class BooksLogicTests: XCTestCase {
     }
 
     @MainActor
-    func testTheNavigatorPushesSwitchesTabsAndReplacesForms() {
+    func testTheNavigatorPushesSwitchesTabsAndReplacesForms() async {
         let navigator = BooksNavigator()
         navigator.open(.newInvoice)
         XCTAssertEqual(navigator.homePath, [.newInvoice])
@@ -661,15 +662,55 @@ final class BooksLogicTests: XCTestCase {
         XCTAssertEqual(navigator.invoicesPath, [])
         navigator.select(.scan)
         XCTAssertTrue(navigator.scanning)
+        // The bar goes along to Scan for a moment, then the tab it came from is back.
+        for _ in 0..<100 where navigator.tab == .scan { await Task.yield() }
         XCTAssertEqual(navigator.tab, .invoices)
         navigator.open(.scan)
         navigator.closeScanner()
         XCTAssertFalse(navigator.scanning)
+        navigator.scannerClosed()
+        XCTAssertEqual(navigator.invoicesPath, [])
+        // What was scanned opens its form once the scanner is gone, and only once.
+        navigator.open(.scan)
+        navigator.continueFromScan(.newInvoice)
+        XCTAssertFalse(navigator.scanning)
+        XCTAssertEqual(navigator.invoicesPath, [])
+        navigator.scannerClosed()
+        navigator.scannerClosed()
+        XCTAssertEqual(navigator.invoicesPath, [.newInvoice])
         navigator.pending = .settings
         XCTAssertEqual(navigator.takePending(), .settings)
         XCTAssertNil(navigator.takePending())
         navigator.reset()
         XCTAssertEqual(navigator.tab, .home)
+    }
+
+    // MARK: - Trades
+
+    func testATradeIsReadFromTheName() {
+        let trades = [
+            "Van Dijk Architecten": "drafting-compass", "Bloemisterij Lente": "flower-2", "Tandartspraktijk Oosterpark": "smile",
+            "Hotel De Zeeuwse Kust": "bed-double", "Koffiebranderij Zwartwit": "coffee", "Cultuurhuis Arnhem": "drama",
+            "Brouwerij Het Veerhuis": "beer", "Fysiotherapie Molenstraat": "heart-pulse", "Drukkerij Van Loon": "printer",
+            "Papierhandel Smits": "notebook", "Havengebouw Beheer": "building-2", "Energie van Noord": "zap", "Kade Hosting": "server",
+            "Fotostudio Licht": "camera", "Bel & Data": "smartphone", "Lunchroom De Kade": "utensils", "Reisbureau Rail": "plane",
+            "Hudson Coffee Roasters": "coffee", "Maple & Main Hotel": "bed-double", "Brightside Dental": "smile",
+            "Canal Street Print Co.": "printer", "Lower East Workspace": "building-2", "CAFÉ ’T HOEKJE": "coffee",
+            // The trade comes first; the flower is only what the bakery is called.
+            "Bakkerij de Korenbloem": "croissant",
+            "Autobedrijf Smit": "car", "Kunststof Techniek": "factory",
+        ]
+        for (name, icon) in trades { XCTAssertEqual(Trade.of(name)?.icon, icon, name) }
+    }
+
+    func testAPersonsNameHasNoTrade() {
+        for name in ["Rosa Meijer", "Jan Bakker", "Lente de Boer", "Pieter Visser", "Barbara Sprint", "Emma Baker", "Tom Timmers"] {
+            XCTAssertNil(Trade.of(name)?.icon, name)
+            XCTAssertFalse(Trade.isCompany(name), name)
+        }
+        for name in ["Zwart B.V.", "Smit & Zonen", "Coop", "Blauw GmbH", "Studio 54", "Oak Inc."] {
+            XCTAssertTrue(Trade.isCompany(name), name)
+        }
     }
 
     // MARK: - Text helpers
@@ -704,6 +745,13 @@ final class BooksLogicTests: XCTestCase {
         XCTAssertEqual(revenue.lastYearTotal, d("150"))
         XCTAssertEqual(revenue.points.count, 12)
         XCTAssertNil(revenue.points[2].value)
+        // A month on its own: what it added to each year's running total.
+        XCTAssertEqual(revenue.month(0), YearToDate.Month(value: d("200"), lastYear: d("100"), own: d("200"), ownLastYear: d("100")))
+        XCTAssertEqual(revenue.month(1), YearToDate.Month(value: d("230"), lastYear: d("150"), own: d("30"), ownLastYear: d("50")))
+        // Still to come this year: only last year's.
+        XCTAssertEqual(revenue.month(2), YearToDate.Month(value: nil, lastYear: d("1149"), own: nil, ownLastYear: d("999")))
+        XCTAssertNil(revenue.month(3))
+        XCTAssertNil(revenue.month(12))
         XCTAssertEqual(DashboardSeries.yearToDate(months, metric: "profit").total, d("205"))
         XCTAssertTrue(DashboardSeries.hasTrend(months))
     }
@@ -725,5 +773,113 @@ final class BooksLogicTests: XCTestCase {
         XCTAssertTrue(fitted.contains("<meta name=\"viewport\" content=\"width=800\">"))
         XCTAssertFalse(fitted.contains("device-width"))
         XCTAssertTrue(DocumentHtml.fitToPage("<html><head><title>x</title></head></html>").hasPrefix("<html><head><meta name=\"viewport\""))
+    }
+
+    // MARK: - Contacts to edit, typed lines, late items, the minus
+
+    private func contact(_ name: String, kind: String?, company: String? = nil, first: String? = nil, last: String? = nil) -> Contact {
+        var contact = Contact(id: "c1", name: name, kind: kind, role: "customer", is1099Vendor: false)
+        contact.companyName = company
+        contact.firstName = first
+        contact.lastName = last
+        contact.vatNumber = "NL001"
+        return contact
+    }
+
+    func testContactToEdit() {
+        let company = ContactIdentityDraft(contact("Smit", kind: "company", company: "Bakkerij Smit B.V."))
+        XCTAssertEqual(company.companyName, "Bakkerij Smit B.V.")
+        XCTAssertEqual(company.nameOnInvoices, "Smit")
+        XCTAssertEqual(company.taxId, "NL001")
+        let plain = ContactIdentityDraft(contact("Bakkerij Smit", kind: nil))
+        XCTAssertEqual(plain.companyName, "Bakkerij Smit")
+        XCTAssertEqual(plain.nameOnInvoices, "")
+        let person = ContactIdentityDraft(contact("Eva de Vries", kind: "person"))
+        XCTAssertEqual(person.firstName, "Eva")
+        XCTAssertEqual(person.lastName, "de Vries")
+        let named = ContactIdentityDraft(contact("Eva", kind: "person", first: "Eva"))
+        XCTAssertEqual(named.firstName, "Eva")
+        XCTAssertEqual(named.lastName, "")
+    }
+
+    func testLateDueItem() {
+        let today = Day(iso: "2026-12-27")!
+        func item(_ due: String) -> DueItem { DueItem(kind: "invoice", id: "1", dueDate: due, amount: 1) }
+        XCTAssertTrue(item("2026-12-26").isLate(today: today))
+        XCTAssertFalse(item("2026-12-27T00:00:00Z").isLate(today: today))
+        XCTAssertFalse(item("").isLate(today: today))
+    }
+
+    /// A filter the server doesn't know looks through the pages until one has a match.
+    @MainActor
+    func testFilterLooksOnThroughPages() async {
+        let list = PagedList<Int>(fetch: { page, _, _ in
+            Page(items: [page * 10, page * 10 + 1], totalCount: 10, hasMore: page < 5)
+        })
+        await list.load(search: nil, status: nil, wanted: { $0 == 31 })
+        XCTAssertEqual(list.items, [10, 11, 20, 21, 30, 31])
+        XCTAssertTrue(list.hasMore)
+        await list.loadMore(search: nil, status: nil, wanted: { $0 == 31 })
+        XCTAssertEqual(list.items.count, 10)
+        XCTAssertFalse(list.hasMore)
+        XCTAssertFalse(list.loadingMore)
+    }
+
+    /// A first page that fails while the list still looks on: the look stops, and the
+    /// next filter's pages don't go under the items of the one before.
+    @MainActor
+    func testAFailedFilterEndsTheLookThroughPages() async {
+        var hold: CheckedContinuation<Void, Never>?
+        let list = PagedList<Int>(fetch: { page, _, status in
+            if status == "sent" { throw URLError(.notConnectedToInternet) }
+            if page == 2 { await withCheckedContinuation { hold = $0 } }
+            return Page(items: [page], totalCount: 9, hasMore: true)
+        })
+        let look = Task { await list.load(search: nil, status: nil, wanted: { $0 == 9 }) }
+        while hold == nil { await Task.yield() }
+        XCTAssertTrue(list.loadingMore)
+        await list.load(search: nil, status: "sent", wanted: { $0 == 9 })
+        XCTAssertFalse(list.loadingMore)
+        XCTAssertFalse(list.hasMore)
+        XCTAssertNotNil(list.error)
+        XCTAssertEqual(list.items, [1])
+        hold?.resume()
+        await look.value
+        XCTAssertEqual(list.items, [1])
+        XCTAssertFalse(list.loadingMore)
+        // The filter that worked goes on where it was.
+        await list.load(search: nil, status: nil)
+        XCTAssertTrue(list.hasMore)
+        XCTAssertNil(list.error)
+    }
+
+    @MainActor
+    func testABlankNameOfAPersonIsClearedAndACompanySendsNone() {
+        func update(_ identity: ContactIdentityDraft) -> Components.Schemas.ContactUpdateInput {
+            BooksStore.contactUpdate(
+                NewContact(identity: identity.payload(withTaxId: true), email: nil, phone: nil, role: "customer", billingAddress: nil), withTaxId: true
+            )
+        }
+        let person = update(ContactIdentityDraft(kind: "person", firstName: "Jan"))
+        XCTAssertEqual(person.fullName, "Jan")
+        XCTAssertEqual(person.firstName, "Jan")
+        XCTAssertEqual(person.lastName, "")
+        XCTAssertNil(person.vatNumber)
+        let company = update(ContactIdentityDraft(companyName: "Acme"))
+        XCTAssertNil(company.firstName)
+        XCTAssertNil(company.lastName)
+        XCTAssertEqual(company.vatNumber, "")
+        XCTAssertEqual(company.email, "")
+        XCTAssertNil(company.billingAddress)
+    }
+
+    func testMinusAndSign() {
+        let nl = Locale(identifier: "nl_NL"), us = Locale(identifier: "en_US")
+        XCTAssertEqual(formatMoney(d("-12.5"), currency: "USD", locale: us), "−$12.50")
+        XCTAssertTrue(formatMoney(d("-12.5"), currency: "EUR", locale: nl).hasPrefix("−€"))
+        XCTAssertEqual(formatCompact(d("-12345"), currency: "USD", locale: us), "−$12.3K")
+        XCTAssertEqual(currencySign("EUR", locale: nl).text, "€")
+        XCTAssertTrue(currencySign("EUR", locale: nl).before)
+        XCTAssertFalse(currencySign("EUR", locale: Locale(identifier: "de_DE")).before)
     }
 }

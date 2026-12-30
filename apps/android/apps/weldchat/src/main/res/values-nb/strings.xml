@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Den løsnes for alle i denne kanalen.</string>
     <string name="weldchat_channel_unpin_title">Løsne meldingen?</string>
     <string name="weldchat_channel_visual_kinds_activity">Aktivitet</string>
+    <string name="weldchat_channel_visual_kinds_board">Tavle</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagram</string>
     <string name="weldchat_channel_visual_kinds_emails">E-poster</string>
     <string name="weldchat_channel_visual_kinds_events">Hendelser</string>
     <string name="weldchat_channel_visual_kinds_invoices">Fakturaer</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Pipeline</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Presentasjon</string>
     <string name="weldchat_channel_visual_kinds_progress">Fremdrift</string>
     <string name="weldchat_channel_visual_kinds_records">Poster</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Regneark</string>
     <string name="weldchat_channel_visual_kinds_stats">Tall</string>
     <string name="weldchat_channel_visual_kinds_table">Tabell</string>
     <string name="weldchat_channel_visual_kinds_tasks">Oppgaver</string>

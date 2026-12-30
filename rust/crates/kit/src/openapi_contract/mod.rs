@@ -118,6 +118,7 @@ pub const CHECKED_IN: &[(&str, &[&str])] = &[
         &[
             "modules/agent/tests/openapi_contract.rs",
             "modules/core-platform/tests/openapi_contract_weldagent.rs",
+            "modules/sheets/tests/weldagent_openapi_contract.rs",
         ],
     ),
     (

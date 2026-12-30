@@ -51,6 +51,10 @@ export const navigation = {
     logout: 'Uitloggen',
     /** Static route breadcrumb labels (route `staticData.breadcrumb.labelKey`). */
     breadcrumbs: {
+      booksLookAhead: 'Vooruitkijken',
+      booksSentence: 'Met één zin',
+      booksPayWeek: 'Te betalen facturen',
+      booksVatSteps: 'Stap voor stap',
       absenteeism: 'Verzuim',
       adAccounts: 'Advertentieaccounts',
       analytics: 'Analytics',
@@ -180,6 +184,7 @@ export const navigation = {
       },
       welddata: {
         findLeads: 'Leads zoeken',
+        analytics: 'Analyse',
       },
       weldpass: {
         passwords: 'Wachtwoorden',
@@ -244,6 +249,7 @@ export const navigation = {
         releases: 'Releases',
         security: 'Beveiliging',
         settings: 'Instellingen',
+        analytics: 'Analyse',
       },
       weldphotos: {
         photos: "Foto's",
@@ -358,11 +364,22 @@ export const navigation = {
         upcoming: 'Aankomend',
         history: 'Geschiedenis',
         people: 'Personen',
+        analytics: 'Analyse',
+      },
+      weldcalendar: {
+        analytics: 'Analyse',
+      },
+      weldknow: {
+        analytics: 'Analyse',
+      },
+      weldchat: {
+        analytics: 'Analyse',
       },
       weldcall: {
         newCall: 'Nieuw gesprek',
         history: 'Geschiedenis',
         people: 'Personen',
+        analytics: 'Analyse',
       },
       welddrive: {
         myDrive: 'Mijn Drive',

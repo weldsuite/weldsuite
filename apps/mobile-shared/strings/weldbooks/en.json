@@ -63,7 +63,12 @@
     "offlineError": "You're offline. Check your connection and try again.",
     "notAvailableTitle": "Not available",
     "notAvailableDescription": "This isn't available for your company's country.",
-    "edit": "Edit"
+    "edit": "Edit",
+    "leaveTitle": "Leave without saving?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Discard",
+    "keepEditing": "Keep editing",
+    "openNamed": "Open {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "1 open bill",
       "other": "{count} open bills"
     },
-    "documents": "Documents to process",
+    "documents": "Documents",
     "documentsWaiting": "Waiting to be booked",
     "dueThisWeek": "Due this week",
     "noDueThisWeek": "Nothing falls due this week.",
@@ -411,6 +416,99 @@
     "noRecentPayments": "No recent payments.",
     "paymentReceived": "Received",
     "paymentSent": "Paid"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Nothing needs you right now.",
+    "questions": {
+      "one": "{count} question about a payment",
+      "other": "{count} questions about payments"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} VAT return is ready to check",
+      "other": "{count} VAT returns are ready to check"
+    },
+    "billsDue": {
+      "one": "{count} bill is due",
+      "other": "{count} bills are due"
+    },
+    "billsToApprove": {
+      "one": "{count} bill waits for your approval",
+      "other": "{count} bills wait for your approval"
+    },
+    "invoicesOverdue": {
+      "one": "{count} invoice is past its due date",
+      "other": "{count} invoices are past their due date"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "The questions could not be loaded.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} question is waiting for a colleague.",
+      "other": "{count} questions are waiting for colleagues."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "{count} more payment like this gets the same answer.",
+      "other": "{count} more payments like this get the same answer."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Send",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Back",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Good",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Undo",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Invoices",
@@ -484,8 +582,8 @@
     "addCompanyDetails": "Add company details",
     "finalise": "Finalise invoice",
     "finalised": "Invoice finalised",
-    "send": "Send invoice",
-    "sent": "Invoice sent",
+    "send": "Mark as sent",
+    "sent": "Invoice marked as sent",
     "recordPayment": "Record payment",
     "paymentRecorded": "Payment recorded",
     "actionsTitle": "Invoice actions",
@@ -512,7 +610,13 @@
     "dueIn": {
       "one": "Due in {count} day",
       "other": "Due in {count} days"
-    }
+    },
+    "draftTitle": "Draft invoice",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Mark as sent"
   },
   "invoiceDocument": {
     "title": "Invoice document",
@@ -874,7 +978,8 @@
     "address": "Address",
     "create": "Create contact",
     "created": "Contact created",
-    "createFailed": "Could not create the contact"
+    "createFailed": "Could not create the contact",
+    "kind": "Type"
   },
   "contactDetail": {
     "title": "Contact",
@@ -906,7 +1011,13 @@
     "deleteTitle": "Delete this contact?",
     "deleteMessage": "Contacts with invoices or bills cannot be deleted.",
     "deleted": "Contact deleted",
-    "deleteFailed": "Could not delete the contact"
+    "deleteFailed": "Could not delete the contact",
+    "editContact": "Edit contact",
+    "save": "Save changes",
+    "saved": "Contact updated",
+    "saveFailed": "Could not update the contact",
+    "call": "Call",
+    "sendEmail": "Send email"
   },
   "settings": {
     "title": "Settings",
@@ -978,6 +1089,7 @@
   "lineItems": {
     "title": "Line items",
     "add": "Add",
+    "addLine": "Add line",
     "item": "Item {index}",
     "remove": "Remove item {index}",
     "description": "Description",
@@ -1024,5 +1136,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nothing found",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

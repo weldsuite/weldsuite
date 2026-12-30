@@ -101,6 +101,26 @@ async fn mcp_lists_four_tools_and_mcp_full_every_tool() {
     );
 }
 
+/// `ChatGPT`'s plugin review wants every operation listed as its own tool.
+#[tokio::test]
+async fn openai_gets_every_tool_at_mcp_too() {
+    let state = server();
+    let session = member(&["*"]);
+    let mut parts = parts_at("/mcp");
+    parts.headers.insert(
+        http::header::USER_AGENT,
+        http::HeaderValue::from_static("openai-mcp/1.0.0"),
+    );
+    let ask = |method: &str| json!({ "jsonrpc": "2.0", "id": 1, "method": method });
+    let list = rpc::handle(&state, &session, &parts, &ask("tools/list")).await;
+    let full = send(&state, &session, "/mcp/full", "tools/list", json!({})).await;
+    assert_eq!(list["result"], full);
+    assert!(!names(&full).contains(&"call_write_tool".to_owned()));
+    let hello = rpc::handle(&state, &session, &parts, &ask("initialize")).await;
+    let instructions = hello["result"]["instructions"].as_str().unwrap_or_default();
+    assert!(!instructions.is_empty() && !instructions.contains("search_tools"));
+}
+
 #[tokio::test]
 async fn search_tools_finds_only_what_the_member_may_use() {
     let state = server();

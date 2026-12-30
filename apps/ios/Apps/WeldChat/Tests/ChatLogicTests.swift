@@ -736,6 +736,9 @@ final class ChatLogicTests: XCTestCase {
         XCTAssertEqual(line, ChatStrings.channelVisualShown(kind: ChatStrings.channelVisualKindsChart, title: "Revenue"))
         XCTAssertTrue(AgentVisuals.kinds.contains("table"))
         XCTAssertFalse(AgentVisuals.kinds.contains("image"))
+        XCTAssertEqual(AgentVisuals.kind(type: "work", kind: "sheet"), "sheet")
+        XCTAssertEqual(AgentVisuals.kind(type: "chart", kind: "bar"), "chart")
+        XCTAssertNil(AgentVisuals.kind(type: "work", kind: "other"))
     }
 
     // MARK: Members

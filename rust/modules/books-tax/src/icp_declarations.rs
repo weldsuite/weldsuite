@@ -30,7 +30,7 @@ use weldsuite_books_domain::vies::{NormalizedVat, normalize_vat_number};
 use weldsuite_catalogs::entity_events::{
     VAT_RETURN_CREATED, VAT_RETURN_DELETED, VAT_RETURN_UPDATED,
 };
-use weldsuite_db::{orm, utc_now};
+use weldsuite_db::{OrmConn, orm, utc_now};
 use weldsuite_kit::generate_id;
 use weldsuite_legal_entities::{EntityRecordGuard, EntityTable};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -357,6 +357,8 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
     let label = data.period_label.filter(|l| !l.is_empty());
     // `total_amount` is `numeric(15, 2)`: the total as `toFixed(2)` wrote it.
     let total_amount = decimal_of(&js::to_fixed(total, 2))?;
+    // The declaration and its lines together: they always add up.
+    let mut tx = db.begin().await?;
     let id = if let Some(existing) = &existing {
         let id = text(existing, "id").unwrap_or_default().to_owned();
         let label = label
@@ -389,11 +391,11 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
             .col_expr(icp_declarations::Column::Notes, Expr::value(notes.clone()))
             .col_expr(icp_declarations::Column::UpdatedAt, Expr::value(stamp))
             .filter(icp_declarations::Column::Id.eq(&id))
-            .exec(&orm(db))
+            .exec(&OrmConn::new(&mut tx))
             .await?;
         icp_lines::Entity::delete_many()
             .filter(icp_lines::Column::DeclarationId.eq(&id))
-            .exec(&orm(db))
+            .exec(&OrmConn::new(&mut tx))
             .await?;
         id
     } else {
@@ -412,7 +414,7 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
             updated_at: Set(stamp),
             ..Default::default()
         })
-        .exec_without_returning(&orm(db))
+        .exec_without_returning(&OrmConn::new(&mut tx))
         .await?;
         id
     };
@@ -438,9 +440,11 @@ async fn calculate_declaration(caller: &Caller, state: &BooksState, data: Period
             })
             .collect::<Result<Vec<_>, DbErr>>()?;
         icp_lines::Entity::insert_many(lines)
-            .exec_without_returning(&orm(db))
+            .exec_without_returning(&OrmConn::new(&mut tx))
             .await?;
     }
+
+    tx.commit().await?;
 
     let recalculated = existing.is_some();
     write_accounting_audit(

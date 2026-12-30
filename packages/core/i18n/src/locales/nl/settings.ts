@@ -1242,6 +1242,8 @@ export const settings = {
         storage100: '100 GB extra opslag',
         storage500: '500 GB extra opslag',
         perMonth: '{amount} per maand per stuk, incl. btw',
+        perMonthExclVat: '{amount} per maand per stuk, excl. btw',
+        vatAdded: 'Over deze bedragen komt nog btw.',
         have: 'Je hebt er {count}',
         haveUntil: 'Je hebt er {count} tot {date}, daarna {next}',
         add: 'Toevoegen',
@@ -3625,6 +3627,9 @@ export const settings = {
         threadSummaries: 'Lange gesprekken samenvatten',
         threadSummariesDescription:
           'WeldMail maakt een AI-samenvatting als iemand een gesprek van vier of meer berichten opent, en een nieuwe na elk nieuw bericht. Iedereen in de mailbox ziet dezelfde samenvatting. Dit kost AI-tegoed.',
+        draftAnswers: 'Conceptantwoorden schrijven',
+        draftAnswersDescription:
+          'Als iemand iets vraagt in een nieuwe e-mail, zet WeldMail er een conceptantwoord onder. Iedereen in de mailbox kan het aanpassen, versturen of verwijderen, en er wordt niets vanzelf verstuurd. Dit kost AI-tegoed, een klein beetje voor elke e-mail die een persoon je stuurt.',
         cancel: 'Annuleren',
         save: 'Opslaan',
         messages: {
@@ -4787,6 +4792,7 @@ export const settings = {
           board: 'WeldBoard',
           connect: 'WeldConnect',
           'books-ocr': 'WeldBooks-documentherkenning',
+          books: 'WeldBooks-vragen en facturen in je eigen woorden',
           files: 'Bestanden',
           data: 'WeldData',
           search: 'Zoeken',

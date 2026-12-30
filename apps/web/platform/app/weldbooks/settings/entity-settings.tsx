@@ -21,6 +21,7 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { accountingApi, type AccountingEntity } from '@/lib/api/domains/weldbooks';
 import type { JurisdictionFeatures } from '@/lib/weldbooks/jurisdiction';
 import { useI18n } from '@/lib/i18n/provider';
+import { AssistantCard } from './components/assistant-card';
 import { DifferencesCard } from './components/differences-card';
 import { EmailTemplatesCard } from './components/email-templates-card';
 import { EntityInboxCard } from './components/entity-inbox-card';
@@ -233,7 +234,10 @@ function EcdExportCard() {
 export function WeldbooksEntitySettings({
   entity,
   features,
-}: Readonly<{ entity: Pick<AccountingEntity, 'id' | 'name'>; features: JurisdictionFeatures }>) {
+}: Readonly<{
+  entity: Pick<AccountingEntity, 'id' | 'name'> & Partial<Pick<AccountingEntity, 'jurisdictionCode'>>;
+  features: JurisdictionFeatures;
+}>) {
   const { t } = useI18n();
   const te = t.accounting.entityEdit;
   const tu = t.weldbooksUs.setup;
@@ -266,6 +270,9 @@ export function WeldbooksEntitySettings({
           {te.weldbooksSwitched.replace('{name}', entity.name)}
         </p>
       )}
+
+      {/* Rust only: what is booked without asking, and who gets which question. */}
+      {isFeatureAvailable('books-assistant') && <AssistantCard vatPayments={entity.jurisdictionCode?.toUpperCase() === 'NL'} />}
 
       <LinkCard
         title={tu.dimensions.settingsCardTitle}

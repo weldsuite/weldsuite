@@ -149,6 +149,32 @@ pub(crate) enum Hook {
     /// `personal` makes it theirs. A personal response is visible in the
     /// picker to its owner only (`/search`).
     CannedResponseOwner,
+    /// helpdesk-agents: a read answers `currentActiveTickets` as the open
+    /// conversations of the agent; the column only ever goes up.
+    AgentLoad,
+}
+
+/// What a read adds to the rows of [`Hook::AgentLoad`].
+async fn read_hook(
+    crud: Handler,
+    db: &weldsuite_db::PgPool,
+    rows: &mut [Value],
+) -> Result<(), DbErr> {
+    if crud.hook != Hook::AgentLoad {
+        return Ok(());
+    }
+    let ids: Vec<&str> = rows
+        .iter()
+        .filter_map(|row| crate::js::text(row, "id"))
+        .collect();
+    let load = weldsuite_desk_domain::agent_load::open_conversations_of(db, &ids).await?;
+    for row in rows {
+        let open = crate::js::text(row, "id")
+            .and_then(|id| load.get(id))
+            .copied();
+        row["currentActiveTickets"] = json!(open.unwrap_or(0));
+    }
+    Ok(())
 }
 
 type Handler = &'static Crud;
@@ -430,7 +456,10 @@ async fn list(
         slice_count: crud.slice_count,
     };
     match fetch(listing, &caller.db, query.as_deref()).await {
-        Ok(fetched) => page_list(fetched.rows, fetched.limit, fetched.total),
+        Ok(mut fetched) => match read_hook(crud, &caller.db, &mut fetched.rows).await {
+            Ok(()) => page_list(fetched.rows, fetched.limit, fetched.total),
+            Err(error) => Refusal::from(error).respond(crud.messages.list),
+        },
         Err(error) => error.respond(crud.messages.list),
     }
 }
@@ -472,7 +501,16 @@ pub(crate) fn page_of<T>(
 
 async fn detail(crud: Handler, caller: Caller, Path(id): Path<String>) -> Response {
     match crud.table.find_live(&caller.db, &id).await {
-        Ok(Some(row)) => Data(row).into_response(),
+        Ok(Some(row)) => {
+            let mut rows = [row];
+            match read_hook(crud, &caller.db, &mut rows).await {
+                Ok(()) => {
+                    let [row] = rows;
+                    Data(row).into_response()
+                }
+                Err(error) => Refusal::from(error).respond(crud.messages.fetch),
+            }
+        }
         Ok(None) => Refusal::not_found(crud.resource, &id).respond(crud.messages.fetch),
         Err(error) => Refusal::from(error).respond(crud.messages.fetch),
     }

@@ -703,6 +703,25 @@ paths:
                 $ref: '#/components/schemas/ProcessedDocumentResponse'
         default:
           $ref: '#/components/responses/Error'
+  /api/accounting-documents/{id}/reject:
+    patch:
+      operationId: rejectAccountingDocument
+      summary: Set a document aside, such as a photo that was taken again.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountingMessageResponse'
+        default:
+          $ref: '#/components/responses/Error'
   /api/accounting-contacts:
     get:
       operationId: listAccountingContacts
@@ -765,6 +784,30 @@ paths:
           required: true
           schema:
             type: string
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateAccountingContact
+      summary: Change a contact. Only the fields sent change; a blank email, phone or VAT number clears it, and so does one blank name of a person.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactUpdateInput'
       responses:
         '200':
           description: OK.
@@ -953,6 +996,152 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReconcileResultResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/bank-transactions/{id}/attach-document:
+    post:
+      operationId: attachBankTransactionDocument
+      summary: Put a receipt with a bank line.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachDocumentInput'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachedDocumentResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/bank-transactions/{id}/undo:
+    post:
+      operationId: undoBankTransaction
+      summary: Take back how a bank line was booked; it is a question again.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UndoneResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/accounting-assistant/questions:
+    get:
+      operationId: listAssistantQuestions
+      summary: The payments the books could not place, as questions.
+      parameters:
+        - name: mine
+          in: query
+          required: false
+          description: Only the questions meant for the caller.
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantQuestionsResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/accounting-assistant/questions/{id}/answer:
+    post:
+      operationId: answerAssistantQuestion
+      summary: Book the answer to a question.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantAnswerInput'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantAnswerResultResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/accounting-assistant/questions/{id}/think:
+    post:
+      operationId: thinkAboutAssistantQuestion
+      summary: What a payment probably is, from the person's words or a receipt that was read. Costs AI credits; books nothing.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantThinkInput'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantThoughtResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/accounting-todo/summary:
+    get:
+      operationId: getAccountingTodoSummary
+      summary: What needs a person now, counted.
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountingTodoResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/accounting-forecast:
+    get:
+      operationId: getAccountingForecast
+      summary: What is going to happen to the bank balance.
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountingForecastResponse'
         default:
           $ref: '#/components/responses/Error'
 components:
@@ -1362,6 +1551,9 @@ components:
           type: string
           nullable: true
         reference:
+          type: string
+          nullable: true
+        contactId:
           type: string
           nullable: true
         invoiceId:
@@ -2273,6 +2465,12 @@ components:
         companyName:
           type: string
           nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
         email:
           type: string
           nullable: true
@@ -2326,6 +2524,29 @@ components:
         kind:
           type: string
           enum: [company, person]
+        fullName:
+          type: string
+        companyName:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        vatNumber:
+          type: string
+        role:
+          type: string
+          enum: [customer, supplier, both, none]
+        billingAddress:
+          $ref: '#/components/schemas/PostalAddress'
+    ContactUpdateInput:
+      type: object
+      description: 'What a contact is stays as it was made: a company or a person.'
+      properties:
         fullName:
           type: string
         companyName:
@@ -2506,5 +2727,335 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/ReconcileResult'
+    AttachDocumentInput:
+      type: object
+      required: [documentId]
+      properties:
+        documentId:
+          type: string
+    AttachedDocument:
+      type: object
+      required: [documentId]
+      properties:
+        documentId:
+          type: string
+    AttachedDocumentResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AttachedDocument'
+    Undone:
+      type: object
+      required: [id, undone]
+      properties:
+        id:
+          type: string
+        undone:
+          type: string
+    UndoneResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Undone'
+    AccountingMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    AccountingMessageResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AccountingMessage'
+    AssistantLine:
+      type: object
+      description: 'A bank line. The amount is a decimal string, negative for money out.'
+      required: [id, date, amount, currency]
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+        description:
+          type: string
+          nullable: true
+        counterpartyName:
+          type: string
+          nullable: true
+        contactId:
+          type: string
+          nullable: true
+    AssistantAccount:
+      type: object
+      required: [accountId, code, name]
+      properties:
+        accountId:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        taxRateId:
+          type: string
+          nullable: true
+        contactId:
+          type: string
+          nullable: true
+    AssistantSuggestion:
+      type: object
+      required: [type, id]
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        number:
+          type: string
+          nullable: true
+        contactName:
+          type: string
+          nullable: true
+    AssistantPriceChange:
+      type: object
+      required: [from, to]
+      properties:
+        from:
+          type: number
+          format: double
+        to:
+          type: number
+          format: double
+    AssistantQuestion:
+      type: object
+      description: 'A payment the books could not place. `kind` is match, transfer, rule, price_change, usual or new; read one you do not know as new.'
+      required: [id, kind, line, choices, alsoLineIds, hasDocument, canRemember]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        line:
+          $ref: '#/components/schemas/AssistantLine'
+        suggestion:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AssistantSuggestion'
+        transferTo:
+          type: string
+          nullable: true
+        answer:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AssistantAccount'
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantAccount'
+        change:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AssistantPriceChange'
+        alsoLineIds:
+          type: array
+          items:
+            type: string
+        hasDocument:
+          type: boolean
+        canRemember:
+          type: boolean
+    AssistantQuestions:
+      type: object
+      required: [questions, mine, others]
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantQuestion'
+        mine:
+          type: integer
+        others:
+          type: integer
+    AssistantQuestionsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AssistantQuestions'
+    AssistantAnswerInput:
+      type: object
+      required: [how]
+      properties:
+        how:
+          type: string
+          enum: [match, category, rule, transfer, private]
+        targetType:
+          type: string
+          enum: [invoice, bill, payment, deposit, rule]
+        targetId:
+          type: string
+        accountId:
+          type: string
+        taxRateId:
+          type: string
+        contactId:
+          type: string
+        bankAccountId:
+          type: string
+        alsoLineIds:
+          type: array
+          items:
+            type: string
+        remember:
+          type: boolean
+    AssistantAnswerResult:
+      type: object
+      required: [id, booked]
+      properties:
+        id:
+          type: string
+        booked:
+          type: array
+          items:
+            type: string
+    AssistantAnswerResultResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AssistantAnswerResult'
+    AssistantThinkInput:
+      type: object
+      properties:
+        text:
+          type: string
+        documentId:
+          type: string
+    AssistantReceipt:
+      type: object
+      description: 'What the receipt says. `matches`: it is for the same amount as the payment. `vatBack`: the VAT that comes back.'
+      required: [matches]
+      properties:
+        name:
+          type: string
+          nullable: true
+        total:
+          type: number
+          format: double
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+        matches:
+          type: boolean
+        vatBack:
+          type: number
+          format: double
+          nullable: true
+    AssistantThought:
+      type: object
+      description: '`action` is category, private, transfer or unclear; read one you do not know as unclear.'
+      required: [action, sure, why]
+      properties:
+        action:
+          type: string
+        answer:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AssistantAccount'
+        sure:
+          type: boolean
+        why:
+          type: string
+        receipt:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AssistantReceipt'
+    AssistantThoughtResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AssistantThought'
+    AccountingTodoKind:
+      type: object
+      required: [count]
+      properties:
+        count:
+          type: integer
+        amount:
+          type: string
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+        mixedCurrency:
+          type: boolean
+    AccountingTodoKinds:
+      type: object
+      properties:
+        vat_return:
+          $ref: '#/components/schemas/AccountingTodoKind'
+        bills_due:
+          $ref: '#/components/schemas/AccountingTodoKind'
+        bills_to_approve:
+          $ref: '#/components/schemas/AccountingTodoKind'
+        invoices_overdue:
+          $ref: '#/components/schemas/AccountingTodoKind'
+    AccountingTodo:
+      type: object
+      required: [total, kinds]
+      properties:
+        total:
+          type: integer
+        kinds:
+          $ref: '#/components/schemas/AccountingTodoKinds'
+    AccountingTodoResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AccountingTodo'
+    AccountingForecastEvent:
+      type: object
+      required: [date, amount]
+      properties:
+        date:
+          type: string
+        amount:
+          type: string
+    AccountingForecast:
+      type: object
+      required: [currency, today, until, balance, events]
+      properties:
+        currency:
+          type: string
+        today:
+          type: string
+        until:
+          type: string
+        balance:
+          type: string
+        keepAtLeast:
+          type: number
+          format: double
+          nullable: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountingForecastEvent'
+    AccountingForecastResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AccountingForecast'
 security:
   - bearer: []

@@ -63,7 +63,12 @@
     "offlineError": "Jeni jashtë linje. Kontrolloni lidhjen dhe provoni përsëri.",
     "notAvailableTitle": "Nuk disponohet",
     "notAvailableDescription": "Kjo nuk është e disponueshme për shtetin e kompanisë suaj.",
-    "edit": "Ndrysho"
+    "edit": "Ndrysho",
+    "leaveTitle": "Të largoheni pa ruajtur?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Hiq",
+    "keepEditing": "Vazhdo ndryshimin",
+    "openNamed": "Hap {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} faturë furnitori e hapur",
       "other": "{count} fatura furnitorësh të hapura"
     },
-    "documents": "Dokumente për përpunim",
+    "documents": "Dokumentet",
     "documentsWaiting": "Në pritje të regjistrimit",
     "dueThisWeek": "Skadon këtë javë",
     "noDueThisWeek": "Asgjë nuk skadon këtë javë.",
@@ -411,6 +416,99 @@
     "noRecentPayments": "Nuk ka pagesa të fundit.",
     "paymentReceived": "Marrë",
     "paymentSent": "Paguar"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Tani asgjë nuk ka nevojë për ju.",
+    "questions": {
+      "one": "{count} question about a payment",
+      "other": "{count} questions about payments"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} VAT return is ready to check",
+      "other": "{count} VAT returns are ready to check"
+    },
+    "billsDue": {
+      "one": "{count} bill is due",
+      "other": "{count} bills are due"
+    },
+    "billsToApprove": {
+      "one": "{count} bill waits for your approval",
+      "other": "{count} bills wait for your approval"
+    },
+    "invoicesOverdue": {
+      "one": "{count} invoice is past its due date",
+      "other": "{count} invoices are past their due date"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Pyetjet nuk mund të ngarkoheshin.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} question is waiting for a colleague.",
+      "other": "{count} questions are waiting for colleagues."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "{count} more payment like this gets the same answer.",
+      "other": "{count} more payments like this get the same answer."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Dërgo",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Prapa",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "E mirë",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Zhbëj",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Faturat",
@@ -484,8 +582,8 @@
     "addCompanyDetails": "Shto detajet e kompanisë",
     "finalise": "Finalizo faturën",
     "finalised": "Fatura u finalizua",
-    "send": "Dërgo faturën",
-    "sent": "Fatura u dërgua",
+    "send": "Shënoje si të dërguar",
+    "sent": "Fatura u shënua si e dërguar",
     "recordPayment": "Regjistro pagesën",
     "paymentRecorded": "Pagesa u regjistrua",
     "actionsTitle": "Veprimet e faturës",
@@ -512,7 +610,13 @@
     "dueIn": {
       "one": "Afati pas {count} ditë",
       "other": "Afati pas {count} ditësh"
-    }
+    },
+    "draftTitle": "Faturë skicë",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Shënoje si të dërguar"
   },
   "invoiceDocument": {
     "title": "Dokumenti i faturës",
@@ -874,7 +978,8 @@
     "address": "Adresa",
     "create": "Krijo kontakt",
     "created": "Kontakti u krijua",
-    "createFailed": "Kontakti nuk mund të krijohej"
+    "createFailed": "Kontakti nuk mund të krijohej",
+    "kind": "Lloji"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -906,7 +1011,13 @@
     "deleteTitle": "Të fshihet ky kontakt?",
     "deleteMessage": "Kontaktet me fatura ose fatura furnitorësh nuk mund të fshihen.",
     "deleted": "Kontakti u fshi",
-    "deleteFailed": "Kontakti nuk mund të fshihej"
+    "deleteFailed": "Kontakti nuk mund të fshihej",
+    "editContact": "Ndrysho kontaktin",
+    "save": "Ruaj ndryshimet",
+    "saved": "Kontakti u përditësua",
+    "saveFailed": "Could not update the contact",
+    "call": "Thirr",
+    "sendEmail": "Dërgo email"
   },
   "settings": {
     "title": "Cilësimet",
@@ -978,6 +1089,7 @@
   "lineItems": {
     "title": "Zërat e faturës",
     "add": "Shto",
+    "addLine": "Shto rresht",
     "item": "Artikulli {index}",
     "remove": "Hiq artikullin {index}",
     "description": "Përshkrimi",
@@ -1024,5 +1136,10 @@
   },
   "document": {
     "status": "Statusi"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nuk u gjet asgjë",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

@@ -148,13 +148,16 @@
     <string name="weldchat_channel_unpin_body">Tas tiks atsprausts visiem šajā kanālā.</string>
     <string name="weldchat_channel_unpin_title">Vai atspraust ziņojumu?</string>
     <string name="weldchat_channel_visual_kinds_activity">Aktivitāte</string>
+    <string name="weldchat_channel_visual_kinds_board">Tāfele</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagramma</string>
     <string name="weldchat_channel_visual_kinds_emails">E-pasti</string>
     <string name="weldchat_channel_visual_kinds_events">Notikumi</string>
     <string name="weldchat_channel_visual_kinds_invoices">Rēķini</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Piltuve</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Prezentācija</string>
     <string name="weldchat_channel_visual_kinds_progress">Progress</string>
     <string name="weldchat_channel_visual_kinds_records">Ieraksti</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Izklājlapa</string>
     <string name="weldchat_channel_visual_kinds_stats">Rādītāji</string>
     <string name="weldchat_channel_visual_kinds_table">Tabula</string>
     <string name="weldchat_channel_visual_kinds_tasks">Uzdevumi</string>

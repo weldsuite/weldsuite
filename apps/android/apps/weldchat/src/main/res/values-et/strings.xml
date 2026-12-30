@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">Kinnitus eemaldatakse kõigilt selles kanalis.</string>
     <string name="weldchat_channel_unpin_title">Eemaldada sõnumi kinnitus?</string>
     <string name="weldchat_channel_visual_kinds_activity">Tegevus</string>
+    <string name="weldchat_channel_visual_kinds_board">Tahvel</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagramm</string>
     <string name="weldchat_channel_visual_kinds_emails">E-kirjad</string>
     <string name="weldchat_channel_visual_kinds_events">Sündmused</string>
     <string name="weldchat_channel_visual_kinds_invoices">Arved</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Müügitorustik</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Esitlus</string>
     <string name="weldchat_channel_visual_kinds_progress">Edenemine</string>
     <string name="weldchat_channel_visual_kinds_records">Kirjed</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Arvutustabel</string>
     <string name="weldchat_channel_visual_kinds_stats">Arvud</string>
     <string name="weldchat_channel_visual_kinds_table">Tabel</string>
     <string name="weldchat_channel_visual_kinds_tasks">Ülesanded</string>

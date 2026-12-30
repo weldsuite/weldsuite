@@ -156,6 +156,36 @@
       "id": "Id"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Izklājlapa",
+      "presentation": "Prezentācija",
+      "board": "Tāfele"
+    },
+    "rows": {
+      "zero": "{count} rindu",
+      "one": "{count} rinda",
+      "other": "{count} rindas"
+    },
+    "slides": {
+      "zero": "{count} slaidu",
+      "one": "{count} slaids",
+      "other": "{count} slaidi"
+    },
+    "openNamed": "Atvērt {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Iepriekšējā",
+    "next": "Tālāk",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Aktivitāte",
     "emptyTitle": "Pagaidām nekā",

@@ -40,7 +40,8 @@
 //!   Trash and Spam. Nothing without `S3_BUCKET_MAIL`.
 //! - `crm-signals-sweep` (daily, 03:55 UTC): signals in the `WeldCRM` Inbox
 //!   that nobody handled in time expire, and handled ones go after 90 days,
-//!   for the workspaces the `crm_signals` due index lists.
+//!   for the workspaces the `crm_signals` due index lists. First it runs the
+//!   rules workspaces wrote for the Inbox (`crm_inbox_rules`, ADR CRM-012).
 //! - `mail-follow-ups` (every minute): `WeldMail`'s "remind me if nobody
 //!   replies" reminders that came due, for the workspaces the
 //!   `mail_follow_up` due index lists (`weldsuite_mail::cron::follow_ups`).
@@ -152,10 +153,12 @@
 //!   nobody finished within the seven days they can be resumed
 //!   (`weldsuite_core_files::sweep_unfinished_uploads`). Lists the file
 //!   buckets' unfinished multipart uploads; opens no database.
-//! - `storage-notices` (hourly, at :40): the storage of the workspaces on a
-//!   plan for private people: tells their members at 80% and 95%, and has new
-//!   mail deferred while one is too full (`weldsuite_core_files::StorageNotices`;
-//!   the due index, kind `storage_look`).
+//! - `storage-notices` (hourly, at :40): tells people at 80% and 95% that
+//!   their storage fills up: the members on a plan for private people, whose
+//!   new mail is also deferred while it is too full, and the owners and admins
+//!   on a plan for work, looked at only while it is filling up
+//!   (`weldsuite_core_files::StorageNotices`; the due index, kind
+//!   `storage_look`).
 //! - `panel-usage` (every 5 minutes): settles what WeldPanel's collector
 //!   counted in Valkey into `panel_usage_monthly`, with the overage charged
 //!   where plans are billed, the quota state the collector reads and the
@@ -1146,8 +1149,8 @@ async fn storage_upload_sweep(config: Config) -> Result<(), Box<dyn std::error::
     Ok(())
 }
 
-/// `weldsuite cron storage-notices`: tells the members of private people's
-/// workspaces that their storage fills up.
+/// `weldsuite cron storage-notices`: tells people that their workspace's
+/// storage fills up.
 async fn storage_notices(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
@@ -2027,7 +2030,8 @@ async fn mail_trash_purge(config: Config) -> Result<(), Box<dyn std::error::Erro
     Ok(())
 }
 
-/// `crm-signals-sweep`: the due workspaces' expired and long handled signals.
+/// `crm-signals-sweep`: the rules workspaces wrote for the Inbox, then the
+/// due workspaces' expired and long handled signals.
 async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
@@ -2036,6 +2040,9 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
         config.keyring.clone(),
         config.workspaces.clone(),
     ));
+    // The rule check waits for each event it publishes.
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra = crate::infra::connect(&config.infra, &master, &config.keyring, tracker).await?;
     let tenants: weldsuite_crm::SweepTenants = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
@@ -2047,6 +2054,7 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
         })
     });
     let now = time::OffsetDateTime::now_utc();
+    let rules = weldsuite_crm::run_rule_check(&master, &tenants, &infra.events, now).await;
     let tick = weldsuite_crm::run_signal_sweep(&master, &tenants, now).await;
     println!(
         "{}",
@@ -2058,6 +2066,13 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
                 "failed": tick.sweep.failed,
                 "expired": tick.expired,
                 "deleted": tick.deleted,
+                "rules": {
+                    "due": rules.sweep.due,
+                    "processed": rules.sweep.processed,
+                    "failed": rules.sweep.failed,
+                    "raised": rules.raised,
+                    "closed": rules.closed,
+                },
             },
         })
     );

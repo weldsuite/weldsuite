@@ -22,41 +22,6 @@ private func bankSubtitle(_ account: BankAccount) -> String? {
     Payments.accountSubtitle(account, typeLabel: bankAccountTypeLabel)
 }
 
-/// The title, and a line under it, in the navigation bar.
-private struct FinanceNavTitle: View {
-    let title: String
-    let subtitle: String?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(title)
-                .font(.inter(.headline))
-                .lineLimit(1)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.inter(.caption))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
-private extension View {
-    /// A pushed screen's inline title, with an optional subtitle under it.
-    func financeTitle(_ title: String, subtitle: String? = nil) -> some View {
-        navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    FinanceNavTitle(title: title, subtitle: subtitle)
-                }
-            }
-    }
-}
-
 // MARK: - Bank accounts
 
 /// Balances across every bank account; a total only when they share a currency.
@@ -73,7 +38,7 @@ struct BankAccountsView: View {
             FinanceBankAccountsList(accounts: accounts)
         }
         .realtimeRefresh(books.env, topics: BooksTopics.banking) { await loaded.load() }
-        .financeTitle(BooksStrings.bankTitle)
+        .navigationTitle(BooksStrings.bankTitle)
     }
 }
 
@@ -81,11 +46,6 @@ private struct FinanceBankAccountsList: View {
     let accounts: [BankAccount]
 
     @Environment(Books.self) private var books
-    @Environment(BooksNavigator.self) private var navigator
-
-    init(accounts: [BankAccount]) {
-        self.accounts = accounts
-    }
 
     /// The sum of the balances, when every account is in the same currency.
     private var total: String? {
@@ -97,37 +57,44 @@ private struct FinanceBankAccountsList: View {
     var body: some View {
         List {
             if let total {
-                KpiCard(label: BooksStrings.bankTotalBalance, value: total, systemImage: "building.columns", tag: "bank-total")
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Tokens.Palette.background)
+                AmountHeader(label: BooksStrings.bankTotalBalance, amount: total, tag: "bank-total")
+                    .messageRow()
             }
             ForEach(accounts) { account in
-                accountRow(account)
-                    .platformRow()
+                NavigationLink(value: Route.bankAccount(id: account.id)) {
+                    RecordRow(
+                        title: account.name,
+                        subtitle: bankSubtitle(account),
+                        amount: books.money(account.balance, currency: account.currency),
+                        amountColor: account.balance < 0 ? Tokens.Status.danger : nil
+                    ) { BankMark(account: account) }
+                }
+                .navigationLinkIndicatorVisibility(.hidden)
+                .platformRow(last: account.id == accounts.last?.id)
+                .tagged("bank-account-row")
             }
         }
         .platformList()
         .overlay {
             if accounts.isEmpty {
-                BooksEmptyState(systemImage: "building.columns", title: BooksStrings.bankEmptyTitle, description: BooksStrings.bankEmptyDescription)
+                BooksEmptyState(icon: "lucide-landmark", title: BooksStrings.bankEmptyTitle, description: BooksStrings.bankEmptyDescription)
             }
         }
         .tagged("bank-accounts")
     }
 
-    private func accountRow(_ account: BankAccount) -> some View {
-        let meta = account.lastImportDate.map { BooksStrings.bankLastImport(date: books.date($0)) } ?? BooksStrings.bankNeverImported
-        let color: Color? = account.balance < 0 ? Tokens.Status.danger : nil
-        return RecordRow(
-            title: account.name,
-            subtitle: bankSubtitle(account),
-            meta: meta,
-            amount: books.money(account.balance, currency: account.currency),
-            amountColor: color,
-            tag: "bank-account-row",
-            onTap: { navigator.open(.bankAccount(id: account.id)) },
-            leading: { EmptyView() },
-            badge: { EmptyView() }
+}
+
+/// An account's tile: a bank, or a piggy bank for savings, in the bank's colour.
+private struct BankMark: View {
+    let account: BankAccount
+    var size: CGFloat = IconTile.side
+
+    var body: some View {
+        let savings = account.accountType == "savings" || account.name.containsMatch("spaar|saving|sparkonto|epargne|ahorro", ignoringCase: true)
+        SoftTile(
+            icon: savings ? "lucide-piggy-bank" : "lucide-landmark",
+            color: PlatformColors.avatarHex(account.bankName ?? account.name), size: size
         )
     }
 }
@@ -137,12 +104,13 @@ private struct FinanceBankPage {
     var transactions: [BankTransaction]
 }
 
-/// One bank account: its balance and the 50 latest transactions.
+/// One bank account: its balance and the 50 latest transactions, filtered by status.
 struct BankAccountView: View {
     let id: String
 
     @Environment(Books.self) private var books
     @State private var loaded = Loaded<FinanceBankPage>()
+    @State private var filter = "all"
 
     init(id: String) {
         self.id = id
@@ -154,46 +122,58 @@ struct BankAccountView: View {
             let result = try await books.store.bankAccount(id: id)
             return FinanceBankPage(account: result.account, transactions: result.transactions)
         } content: { page in
-            FinanceBankAccountDetail(account: page.account, transactions: page.transactions)
+            FinanceBankAccountDetail(account: page.account, transactions: page.transactions, filter: filter)
         }
         .realtimeRefresh(books.env, topics: BooksTopics.banking) { await loaded.load() }
-        .financeTitle(account?.name ?? BooksStrings.bankDetailTitle, subtitle: account.flatMap { bankSubtitle($0) })
+        .navigationTitle("")
+        .toolbarRole(.editor)
+        .toolbar {
+            if let account {
+                RecordIdentityItem(name: account.name, tag: "bank-account-name", placement: .principal) { BankMark(account: account, size: 30) }
+                ToolbarItem(placement: .topBarTrailing) {
+                    FilterMenu(choices: [Choice("all", BooksStrings.commonAll)] + transactionGroups, selected: $filter)
+                }
+            }
+        }
     }
+}
+
+/// The statuses a bank line is grouped under.
+private var transactionGroups: [Choice] {
+    [
+        Choice("unreconciled", BooksStrings.groupsUnreconciled),
+        Choice("reconciled", BooksStrings.groupsReconciled),
+        Choice("excluded", BooksStrings.groupsExcluded),
+    ]
 }
 
 private struct FinanceBankAccountDetail: View {
     let account: BankAccount
     let transactions: [BankTransaction]
+    let filter: String
 
     @Environment(Books.self) private var books
 
-    init(account: BankAccount, transactions: [BankTransaction]) {
-        self.account = account
-        self.transactions = transactions
-    }
-
     var body: some View {
         List {
-            balanceCard
-                .listRowSeparator(.hidden)
-                .listRowBackground(Tokens.Palette.background)
+            balance
+                .messageRow()
             if transactions.isEmpty {
                 BooksEmptyState(
-                    systemImage: "arrow.left.arrow.right",
+                    icon: "lucide-arrow-left-right",
                     title: BooksStrings.bankDetailEmptyTitle,
                     description: BooksStrings.bankDetailEmptyDescription
                 )
-                .listRowSeparator(.hidden)
-                .listRowBackground(Tokens.Palette.background)
+                .messageRow()
             }
             // Grouped by status like the platform's transaction list.
-            ForEach(groups, id: \.key) { group in
+            ForEach(transactionGroups.filter { filter == "all" || $0.key == filter }) { group in
                 let rows = transactions.filter { transactionGroup($0) == group.key }
                 if !rows.isEmpty {
                     Section {
                         ForEach(rows) { line in
                             FinanceTransactionRow(line: line, currency: account.currency)
-                                .platformRow()
+                                .platformRow(last: line.id == rows.last?.id)
                         }
                     } header: {
                         GroupHeader(label: group.label, count: rows.count)
@@ -206,42 +186,35 @@ private struct FinanceBankAccountDetail: View {
         .tagged("bank-account")
     }
 
-    private var groups: [Choice] {
-        [
-            Choice("unreconciled", BooksStrings.groupsUnreconciled),
-            Choice("reconciled", BooksStrings.groupsReconciled),
-            Choice("excluded", BooksStrings.groupsExcluded),
-        ]
-    }
-
     private func transactionGroup(_ line: BankTransaction) -> String {
         line.status == "reconciled" || line.status == "excluded" ? line.status : "unreconciled"
     }
 
-    /// The balance as the platform's KPI card, then the account's properties.
-    private var balanceCard: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-            KpiCard(
+    /// The balance and when it was last imported, then what identifies the account.
+    private var balance: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            AmountHeader(
                 label: BooksStrings.bankDetailCurrentBalance,
-                value: books.money(account.balance, currency: account.currency),
-                hint: account.bankName,
-                systemImage: "building.columns",
-                tone: account.balance < 0 ? Tokens.Status.danger : nil,
+                amount: books.money(account.balance, currency: account.currency),
+                note: account.lastImportDate.map { BooksStrings.bankLastImport(date: books.date($0)) } ?? BooksStrings.bankNeverImported,
                 tag: "bank-balance"
             )
             if account.routingNumber != nil || account.accountNumberLast4 != nil {
-                if let type = account.accountType, Payments.bankAccountTypes.contains(type) {
-                    PropertyRow("building.columns", BooksStrings.bankDetailAccountType, bankAccountTypeLabel(type))
+                FieldList {
+                    if let type = account.accountType, Payments.bankAccountTypes.contains(type) {
+                        FieldRow(BooksStrings.bankDetailAccountType, bankAccountTypeLabel(type))
+                    }
+                    if let routing = account.routingNumber {
+                        FieldRow(BooksStrings.bankDetailRoutingNumber, routing)
+                    }
+                    if let number = Payments.masked(account.accountNumberLast4) {
+                        FieldRow(BooksStrings.bankDetailAccountNumber, number)
+                    }
                 }
-                if let routing = account.routingNumber {
-                    PropertyRow("number", BooksStrings.bankDetailRoutingNumber, routing)
-                }
-                if let number = Payments.masked(account.accountNumberLast4) {
-                    PropertyRow("creditcard", BooksStrings.bankDetailAccountNumber, number)
-                }
+            } else if let subtitle = bankSubtitle(account) {
+                FieldList { FieldRow(BooksStrings.bankDetailAccountNumber, subtitle) }
             }
         }
-        .padding(.vertical, Tokens.Spacing.xs)
     }
 }
 
@@ -251,34 +224,30 @@ private struct FinanceTransactionRow: View {
 
     @Environment(Books.self) private var books
 
-    init(line: BankTransaction, currency: String?) {
-        self.line = line
-        self.currency = currency
-    }
-
-    /// A bank line as the platform's transaction list draws it: the description,
-    /// the counterparty, the date, the amount (green coming in) and the status chip.
+    /// Money in or out as its tile, the description, the counterparty and the
+    /// date, the amount (green coming in). Its group says how it stands.
     var body: some View {
         let incoming = line.amount >= 0
         let amountColor: Color? = incoming ? Tones.positive : nil
         RecordRow(
             title: line.description ?? line.counterpartyName ?? BooksStrings.bankDetailTransaction,
-            // The counterparty and the bank's reference: the platform's Counterparty and Reference columns.
-            subtitle: [line.description != nil ? line.counterpartyName : nil, line.reference].compactMap { $0 }.joined(separator: " · ").nilIfEmpty,
+            subtitle: line.description != nil ? line.counterpartyName : line.reference,
             meta: books.shortDate(line.date),
             amount: books.money(line.amount, currency: currency),
             amountColor: amountColor,
-            tag: "transaction-row",
-            badge: {
-                switch line.status {
-                case "reconciled":
-                    StatusBadge(BooksStrings.bankDetailReconciled, color: Tones.green)
-                case "excluded":
-                    StatusBadge(BooksStrings.bankDetailExcluded, color: Tones.gray)
-                default:
-                    StatusBadge(BooksStrings.bankDetailUnmatched, color: Tones.gray)
-                }
-            }
+            tag: "transaction-row"
+        ) { DirectionTile(incoming: incoming) }
+    }
+}
+
+/// Money coming in, or going out.
+private struct DirectionTile: View {
+    let incoming: Bool
+
+    var body: some View {
+        IconTile(
+            icon: incoming ? "lucide-arrow-down-left" : "lucide-arrow-up-right",
+            color: incoming ? TileColors.green : TileColors.amber
         )
     }
 }
@@ -315,7 +284,7 @@ struct ReconciliationView: View {
             }
         }
         .realtimeRefresh(books.env, topics: BooksTopics.banking) { await loaded.load() }
-        .financeTitle(BooksStrings.reconciliationTitle)
+        .navigationTitle(BooksStrings.reconciliationTitle)
     }
 
     private func match(_ line: UnmatchedTransaction, _ suggestion: MatchSuggestion) {
@@ -331,6 +300,7 @@ struct ReconciliationView: View {
                     next.lines.removeAll { $0.id == line.id }
                     next.stats.unmatched = max(next.stats.unmatched - 1, 0)
                     next.stats.matched += 1
+                    next.stats.pendingAmount = max(next.stats.pendingAmount - line.transaction.amount.magnitude, 0)
                     return next
                 }
             } catch {
@@ -348,29 +318,23 @@ private struct FinanceReconciliationBody: View {
 
     @Environment(Books.self) private var books
 
-    init(page: FinanceReconciliationPage, matching: String?, onMatch: @escaping (UnmatchedTransaction, MatchSuggestion) -> Void) {
-        self.page = page
-        self.matching = matching
-        self.onMatch = onMatch
-    }
-
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 // Without a bank account there is nothing to reconcile: "everything reconciled" would be a lie.
                 if !page.hasBankAccount {
-                    BooksEmptyState(systemImage: "building.columns", title: BooksStrings.bankEmptyTitle, description: BooksStrings.bankEmptyDescription)
+                    BooksEmptyState(icon: "lucide-landmark", title: BooksStrings.bankEmptyTitle, description: BooksStrings.bankEmptyDescription)
                 } else {
                     statsRow
                     if page.lines.isEmpty {
                         BooksEmptyState(
-                            systemImage: "arrow.triangle.merge",
+                            icon: "lucide-circle-check",
                             title: BooksStrings.reconciliationEmptyTitle,
                             description: BooksStrings.reconciliationEmptyDescription
                         )
                     }
                     ForEach(page.lines) { line in
-                        FinanceUnmatchedCard(line: line, busy: matching == line.id) { suggestion in
+                        FinanceUnmatchedLine(line: line, busy: matching == line.id) { suggestion in
                             onMatch(line, suggestion)
                         }
                     }
@@ -382,65 +346,61 @@ private struct FinanceReconciliationBody: View {
         .tagged("reconciliation")
     }
 
-    /// The platform's KPI cards: what is open, what is done, and the money still to match.
+    /// The money still to match, then what is open and what is done.
     private var statsRow: some View {
-        VStack(spacing: Tokens.Spacing.m) {
-            HStack(spacing: Tokens.Spacing.m) {
-                KpiCard(label: BooksStrings.reconciliationUnmatched, value: String(page.stats.unmatched), tag: "stat-unmatched")
-                KpiCard(label: BooksStrings.reconciliationReconciled, value: String(page.stats.matched), tone: Tones.positive, tag: "stat-reconciled")
+        VStack(spacing: 0) {
+            AmountHeader(label: BooksStrings.reconciliationPending, amount: books.money(page.stats.pendingAmount), tag: "stat-pending")
+            SideBySide {
+                KpiCard(
+                    label: BooksStrings.reconciliationUnmatched, value: String(page.stats.unmatched),
+                    icon: "lucide-circle-dot", color: TileColors.amber, tag: "stat-unmatched"
+                )
+                KpiCard(
+                    label: BooksStrings.reconciliationReconciled, value: String(page.stats.matched),
+                    icon: "lucide-circle-check", color: TileColors.green, tag: "stat-reconciled"
+                )
             }
-            KpiCard(label: BooksStrings.reconciliationPending, value: books.money(page.stats.pendingAmount), tag: "stat-pending")
+            .padding(.horizontal, Tokens.Spacing.l)
+            .padding(.top, Tokens.Spacing.xs)
+            .padding(.bottom, Tokens.Spacing.l)
+            if !page.lines.isEmpty { RowLine() }
         }
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.s)
     }
 }
 
-private struct FinanceUnmatchedCard: View {
+/// An open bank line, and under it what it may have paid: a tap on one reconciles it.
+private struct FinanceUnmatchedLine: View {
     let line: UnmatchedTransaction
     let busy: Bool
     let onMatch: (MatchSuggestion) -> Void
 
     @Environment(Books.self) private var books
 
-    init(line: UnmatchedTransaction, busy: Bool, onMatch: @escaping (MatchSuggestion) -> Void) {
-        self.line = line
-        self.busy = busy
-        self.onMatch = onMatch
-    }
-
     var body: some View {
         let tx = line.transaction
         let incoming = tx.amount >= 0
-        SectionCard {
-            HStack(spacing: Tokens.Spacing.m) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tx.description ?? tx.counterpartyName ?? BooksStrings.reconciliationTransaction)
-                        .font(.inter(.subheadline, weight: .medium))
-                        .lineLimit(1)
-                    Text(books.shortDate(tx.date))
-                        .font(.inter(.caption))
-                        .monospacedDigit()
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Text(books.money(tx.amount))
-                    .font(.inter(.subheadline, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(incoming ? Tones.positive : Tokens.Palette.foreground)
-            }
+        VStack(alignment: .leading, spacing: Tokens.Spacing.m) {
+            RecordRow(
+                title: tx.description ?? tx.counterpartyName ?? BooksStrings.reconciliationTransaction,
+                subtitle: line.suggestions.isEmpty ? nil : tx.counterpartyName,
+                meta: books.shortDate(tx.date),
+                amount: books.money(tx.amount),
+                amountColor: incoming ? Tones.positive : nil
+            ) { DirectionTile(incoming: incoming) }
             if line.suggestions.isEmpty {
                 HintText(BooksStrings.reconciliationNoSuggestions)
             } else {
-                Hairline().padding(.vertical, Tokens.Spacing.m)
-                Text(BooksStrings.reconciliationSuggestedMatches)
-                    .font(.inter(.caption, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                ForEach(line.suggestions) { suggestion in
-                    suggestionRow(suggestion)
+                VStack(spacing: Tokens.Spacing.s) {
+                    ForEach(line.suggestions) { suggestion in
+                        suggestionRow(suggestion)
+                    }
                 }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(BooksStrings.reconciliationSuggestedMatches)
             }
         }
+        .padding(.bottom, 5)
+        .pageRow(last: false)
         .accessibilityElement(children: .contain)
         .tagged("unmatched-transaction")
     }
@@ -458,37 +418,36 @@ private struct FinanceUnmatchedCard: View {
         } else {
             tone = Tones.gray
         }
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Button {
             onMatch(suggestion)
         } label: {
             HStack(spacing: Tokens.Spacing.s) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(description)
-                        .font(.inter(.subheadline))
-                        .lineLimit(1)
-                    Text(books.money(suggestion.amount))
-                        .font(.inter(.footnote))
+                    Text(suggestion.contactName ?? description)
+                        .font(.inter(size: 15, weight: .medium))
+                        .foregroundStyle(Tokens.Palette.foreground)
+                    Text([kind, suggestion.number, books.money(suggestion.amount)].compactMap { $0 }.joined(separator: " · "))
+                        .font(.inter(size: 13))
                         .foregroundStyle(Tokens.Palette.mutedForeground)
                 }
+                .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 StatusBadge("\(percent)%", color: tone)
-                Image(systemName: "checkmark")
-                    .font(.inter(.footnote))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .accessibilityHidden(true)
+                LucideIcon(name: "lucide-check", size: 18)
+                    .foregroundStyle(Tokens.Palette.foreground)
             }
-            .padding(Tokens.Spacing.m)
-            .overlay(
-                RoundedRectangle(cornerRadius: Tokens.Radius.medium)
-                    .stroke(Tokens.Palette.border, lineWidth: 1)
-            )
-            .contentShape(Rectangle())
+            .padding(.horizontal, Tokens.Spacing.m)
+            .padding(.vertical, 6)
+            .frame(minHeight: 56)
+            .background(Tokens.Palette.card, in: shape)
+            .overlay { shape.strokeBorder(Tokens.Palette.mutedForeground.opacity(0.35), lineWidth: 1) }
+            .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FormPressStyle())
         .disabled(busy)
         .accessibilityLabel(BooksStrings.reconciliationMatchWith(description: description))
         .tagged("match-suggestion")
-        .padding(.top, Tokens.Spacing.s)
     }
 }
 
@@ -497,7 +456,8 @@ private struct FinanceUnmatchedCard: View {
 private struct FinanceReport: Identifiable {
     let title: String
     let subtitle: String
-    let systemImage: String
+    let icon: String
+    let color: Color
     let route: Route
     let tag: String
 
@@ -506,56 +466,34 @@ private struct FinanceReport: Identifiable {
 
 /// The reports there are on a phone: profit and loss, and the balance sheet.
 struct ReportsView: View {
-    @Environment(BooksNavigator.self) private var navigator
-
     init() {}
 
     private var reports: [FinanceReport] {
         [
             FinanceReport(
                 title: BooksStrings.reportsProfitLoss, subtitle: BooksStrings.reportsProfitLossSub,
-                systemImage: "chart.line.uptrend.xyaxis", route: .profitLoss, tag: "report-profit-loss"
+                icon: "lucide-chart-column", color: TileColors.green, route: .profitLoss, tag: "report-profit-loss"
             ),
             FinanceReport(
                 title: BooksStrings.reportsBalanceSheet, subtitle: BooksStrings.reportsBalanceSheetSub,
-                systemImage: "scalemass", route: .balanceSheet, tag: "report-balance-sheet"
+                icon: "lucide-scale", color: TileColors.violet, route: .balanceSheet, tag: "report-balance-sheet"
             ),
         ]
     }
 
     var body: some View {
         List {
-            Section {
-                ForEach(reports) { report in
-                    Button {
-                        navigator.open(report.route)
-                    } label: {
-                        HStack(spacing: Tokens.Spacing.m) {
-                            ListIcon(report.systemImage)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(report.title)
-                                    .font(.inter(.subheadline, weight: .medium))
-                                    .foregroundStyle(Tokens.Palette.foreground)
-                                Text(report.subtitle)
-                                    .font(.inter(.footnote))
-                                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "chevron.right")
-                                .font(.inter(.footnote, weight: .semibold))
-                                .foregroundStyle(Tokens.Palette.mutedForeground)
-                                .accessibilityHidden(true)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .platformRow()
-                    .tagged(report.tag)
+            ForEach(reports) { report in
+                NavigationLink(value: report.route) {
+                    RecordRow(title: report.title, subtitle: report.subtitle) { IconTile(icon: report.icon, color: report.color) }
                 }
+                .platformRow(last: report.id == reports.last?.id)
+                .tagged(report.tag)
             }
         }
         .platformList()
         .tagged("reports")
-        .financeTitle(BooksStrings.reportsTitle)
+        .navigationTitle(BooksStrings.reportsTitle)
     }
 }
 
@@ -574,71 +512,80 @@ struct ProfitLossView: View {
 
     var body: some View {
         let dates = range
-        VStack(spacing: 0) {
-            Picker(BooksStrings.profitLossTitle, selection: $period) {
-                Text(BooksStrings.profitLossThisMonth)
-                    .accessibilityIdentifier("period-month")
-                    .tag("month")
-                Text(BooksStrings.profitLossThisYear)
-                    .accessibilityIdentifier("period-year")
-                    .tag("year")
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.horizontal, Tokens.Spacing.m)
-            .padding(.vertical, Tokens.Spacing.s)
-            LoadedContent(loaded, loadError: BooksStrings.profitLossLoadError, id: period) {
-                try await books.store.profitLoss(from: dates.from.iso, to: dates.to.iso)
-            } content: { data in
-                FinanceProfitLossBody(data: data)
-            }
+        LoadedContent(loaded, loadError: BooksStrings.profitLossLoadError, id: period) {
+            try await books.store.profitLoss(from: dates.from.iso, to: dates.to.iso)
+        } content: { data in
+            FinanceProfitLossBody(data: data, dates: "\(books.date(dates.from.iso)) – \(books.date(dates.to.iso))")
         }
         .groupedBackground()
         .realtimeRefresh(books.env, topics: BooksTopics.reports) { await loaded.load() }
-        .financeTitle(
-            BooksStrings.profitLossTitle,
-            subtitle: "\(books.date(dates.from.iso)) – \(books.date(dates.to.iso))"
-        )
+        .navigationTitle(BooksStrings.profitLossTitle)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                FilterMenu(
+                    choices: [Choice("month", BooksStrings.profitLossThisMonth), Choice("year", BooksStrings.profitLossThisYear)],
+                    selected: $period
+                )
+            }
+        }
     }
 }
 
 private struct FinanceProfitLossBody: View {
     let data: ProfitLoss
+    /// "1 Dec 2026 – 31 Dec 2026".
+    let dates: String
 
     @Environment(Books.self) private var books
-
-    init(data: ProfitLoss) {
-        self.data = data
-    }
 
     var body: some View {
         let profitable = data.netProfit >= 0
         let net = profitable ? BooksStrings.profitLossNetProfit : BooksStrings.profitLossNetLoss
         ScrollView {
-            VStack(spacing: 0) {
-                KpiCard(
-                    label: net,
-                    value: books.money(data.netProfit.magnitude),
-                    hint: BooksStrings.profitLossMargin(percent: "\(Amounts.plain(data.margin))%"),
-                    systemImage: "chart.line.uptrend.xyaxis",
-                    tone: profitable ? Tones.positive : Tokens.Status.danger,
+            VStack(alignment: .leading, spacing: 0) {
+                AmountHeader(
+                    label: "\(net) · \(dates)",
+                    amount: books.money(data.netProfit),
+                    note: BooksStrings.profitLossMargin(percent: "\(books.typed(Amounts.plain(data.margin)))%"),
+                    amountColor: profitable ? Tones.positive : Tokens.Status.danger,
                     tag: "net-profit"
                 )
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.s)
-                SectionCard(title: BooksStrings.profitLossBreakdown) {
-                    TotalsBlock(
-                        rows: [
-                            (BooksStrings.profitLossRevenue, books.money(data.revenue)),
-                            (BooksStrings.profitLossExpenses, "−" + books.money(data.expenses)),
-                        ],
-                        total: (net, books.money(data.netProfit))
-                    )
+                VStack(spacing: 0) {
+                    line(BooksStrings.profitLossRevenue, data.revenue, icon: "lucide-arrow-down-left", color: TileColors.green)
+                    line(BooksStrings.profitLossExpenses, -data.expenses, icon: "lucide-arrow-up-right", color: TileColors.amber)
+                    TotalRow(label: net, amount: books.money(data.netProfit))
                 }
+                .overlay(alignment: .top) { RowLine() }
+                .padding(.top, Tokens.Spacing.s)
             }
             .padding(.bottom, Tokens.Spacing.xl)
         }
         .tagged("profit-loss")
+    }
+
+    private func line(_ label: String, _ amount: Decimal, icon: String, color: Color) -> some View {
+        RecordRow(title: label, amount: books.money(amount)) { IconTile(icon: icon, color: color) }
+            .accessibilityElement(children: .combine)
+            .pageRow(last: false)
+    }
+}
+
+/// The total under a report's rows.
+private struct TotalRow: View {
+    let label: String
+    let amount: String
+
+    var body: some View {
+        HStack {
+            Text(label)
+            Spacer(minLength: Tokens.Spacing.m)
+            Text(amount).monospacedDigit()
+        }
+        .font(.inter(.callout, weight: .semibold))
+        .foregroundStyle(Tokens.Palette.foreground)
+        .padding(.horizontal, Tokens.Spacing.l)
+        .frame(minHeight: 56)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -656,7 +603,8 @@ struct BalanceSheetView: View {
             FinanceBalanceSheetBody(data: data)
         }
         .realtimeRefresh(books.env, topics: BooksTopics.reports) { await loaded.load() }
-        .financeTitle(BooksStrings.balanceSheetTitle)
+        .groupedBackground()
+        .navigationTitle(BooksStrings.balanceSheetTitle)
     }
 }
 
@@ -665,21 +613,10 @@ private struct FinanceBalanceSheetBody: View {
 
     @Environment(Books.self) private var books
 
-    init(data: BalanceSheet) {
-        self.data = data
-    }
-
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                KpiCard(
-                    label: BooksStrings.balanceSheetTotalAssets,
-                    value: books.money(data.totalAssets),
-                    systemImage: "scalemass",
-                    tag: "total-assets"
-                )
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.s)
+                AmountHeader(label: BooksStrings.balanceSheetTotalAssets, amount: books.money(data.totalAssets), tag: "total-assets")
                 if !data.isBalanced {
                     Banner(
                         BooksStrings.balanceSheetUnbalancedBody(
@@ -708,16 +645,9 @@ private struct FinanceBalanceSheetBody: View {
                     rows: data.equity,
                     total: data.totalEquity
                 )
-                SectionCard {
-                    HStack {
-                        Text(BooksStrings.balanceSheetLiabilitiesAndEquity)
-                            .font(.inter(.subheadline, weight: .semibold))
-                        Spacer()
-                        Text(books.money(data.totalLiabilitiesAndEquity))
-                            .font(.inter(.subheadline, weight: .semibold))
-                    }
-                    .accessibilityElement(children: .combine)
-                }
+                TotalRow(label: BooksStrings.balanceSheetLiabilitiesAndEquity, amount: books.money(data.totalLiabilitiesAndEquity))
+                    .overlay(alignment: .top) { RowLine() }
+                    .padding(.top, Tokens.Spacing.s)
             }
             .padding(.bottom, Tokens.Spacing.xl)
         }
@@ -734,41 +664,17 @@ private struct FinanceBalanceSection: View {
 
     @Environment(Books.self) private var books
 
-    init(title: String, totalLabel: String, rows: [BalanceRow], total: Decimal) {
-        self.title = title
-        self.totalLabel = totalLabel
-        self.rows = rows
-        self.total = total
-    }
-
     var body: some View {
         if !rows.isEmpty || total != 0 {
-            SectionCard(title: title) {
-                ForEach(rows.indices, id: \.self) { index in
-                    let row = rows[index]
-                    HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(row.name).font(.inter(.subheadline))
-                            if !row.code.isBlank {
-                                Text(row.code)
-                                    .font(.inter(.caption))
-                                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                            }
-                        }
-                        Spacer(minLength: Tokens.Spacing.m)
-                        Text(books.money(row.balance)).font(.inter(.subheadline))
-                    }
-                    .padding(.vertical, 5)
+            GroupHeader(label: title)
+            ForEach(rows.indices, id: \.self) { index in
+                let row = rows[index]
+                RecordRow(title: row.name, subtitle: row.code.nilIfEmpty, amount: books.money(row.balance)) { EmptyView() }
                     .accessibilityElement(children: .combine)
-                }
-                Hairline().padding(.vertical, Tokens.Spacing.s)
-                HStack {
-                    Text(totalLabel).font(.inter(.subheadline, weight: .semibold))
-                    Spacer()
-                    Text(books.money(total)).font(.inter(.subheadline, weight: .semibold))
-                }
-                .accessibilityElement(children: .combine)
+                    .pageRow(last: false)
             }
+            TotalRow(label: totalLabel, amount: books.money(total))
+                .padding(.bottom, Tokens.Spacing.s)
         }
     }
 }
@@ -792,90 +698,78 @@ struct VatReturnsView: View {
 
 private struct FinanceVatReturnsList: View {
     @Environment(Books.self) private var books
-    @State private var year: Int?
+    @State private var year = "all"
     @State private var loaded = Loaded<[VatReturn]>()
-    private let thisYear: Int
 
-    init() {
-        let year = Days.today().year
-        thisYear = year
-        _year = State(initialValue: year)
+    init() {}
+
+    private var years: [Choice] {
+        let thisYear = Days.today().year
+        return [Choice("all", BooksStrings.vatAllYears)]
+            + [thisYear, thisYear - 1, thisYear - 2].map { Choice(String($0), String($0)) }
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            yearChips
-            LoadedContent(loaded, loadError: BooksStrings.vatLoadError) {
-                try await books.store.vatReturns()
-            } content: { all in
-                FinanceVatReturnRows(returns: all.filter { year == nil || $0.year == year }, year: year)
-            }
+        LoadedContent(loaded, loadError: BooksStrings.vatLoadError) {
+            try await books.store.vatReturns()
+        } content: { all in
+            FinanceVatReturnRows(returns: all.filter { year == "all" || String($0.year) == year }, year: year == "all" ? nil : year)
         }
+        .groupedBackground()
         .realtimeRefresh(books.env, topics: BooksTopics.vat) { await loaded.load() }
-        .financeTitle(BooksStrings.vatTitle)
-    }
-
-    private var yearChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                chip(BooksStrings.vatAllYears, selected: year == nil, tag: "vat-year-all") { year = nil }
-                ForEach([thisYear, thisYear - 1, thisYear - 2], id: \.self) { option in
-                    chip(String(option), selected: year == option, tag: "vat-year-\(option)") { year = option }
-                }
-            }
-            .padding(.horizontal, Tokens.Spacing.l)
-            .padding(.vertical, Tokens.Spacing.s)
+        .navigationTitle(BooksStrings.vatTitle)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { FilterMenu(choices: years, selected: $year) }
         }
-    }
-
-    private func chip(_ label: String, selected: Bool, tag: String, action: @escaping () -> Void) -> some View {
-        FilterChipView(label: label, on: selected, action: action)
-            .tagged(tag)
     }
 }
 
+/// The returns under their years, the latest first.
 private struct FinanceVatReturnRows: View {
     let returns: [VatReturn]
-    let year: Int?
+    let year: String?
 
     @Environment(Books.self) private var books
-    @Environment(BooksNavigator.self) private var navigator
-
-    init(returns: [VatReturn], year: Int?) {
-        self.returns = returns
-        self.year = year
-    }
 
     private var emptyText: String {
         guard let year else { return BooksStrings.vatEmptyAll }
-        return BooksStrings.vatEmptyYear(year: String(year))
+        return BooksStrings.vatEmptyYear(year: year)
     }
 
     var body: some View {
+        let years = Set(returns.map(\.year)).sorted(by: >)
         List {
-            ForEach(returns) { item in
-                row(item)
-                    .platformRow()
+            ForEach(years, id: \.self) { year in
+                let rows = returns.filter { $0.year == year }
+                Section {
+                    ForEach(rows) { item in
+                        NavigationLink(value: Route.vatReturn(id: item.id)) { row(item) }
+                            .navigationLinkIndicatorVisibility(.hidden)
+                            .platformRow(last: item.id == rows.last?.id)
+                            .tagged("vat-return-row")
+                    }
+                } header: {
+                    GroupHeader(label: String(year), count: rows.count)
+                        .groupHeaderInsets()
+                }
             }
         }
         .platformList()
         .overlay {
             if returns.isEmpty {
-                BooksEmptyState(systemImage: "checkmark.seal", title: BooksStrings.vatEmptyTitle, description: emptyText)
+                BooksEmptyState(icon: "lucide-percent", title: BooksStrings.vatEmptyTitle, description: emptyText)
             }
         }
         .tagged("vat-returns")
     }
 
     private func row(_ item: VatReturn) -> some View {
-        let color: Color? = item.netAmount < 0 ? Tones.positive : nil
-        return RecordRow(
+        RecordRow(
             title: item.period,
-            subtitle: BooksStrings.vatOutputInput(output: books.money(item.salesTax), input: books.money(item.purchaseTax)),
+            subtitle: [item.periodStart, item.periodEnd].compactMap { $0.map { books.shortDate($0) } }.joined(separator: " – "),
             amount: books.money(item.netAmount),
-            amountColor: color,
-            tag: "vat-return-row",
-            onTap: { navigator.open(.vatReturn(id: item.id)) },
+            amountColor: item.netAmount < 0 ? Tones.positive : nil,
+            leading: { IconTile(icon: "lucide-percent", color: TileColors.amber) },
             badge: { StatusPill(item.status) }
         )
     }
@@ -920,7 +814,14 @@ private struct FinanceVatReturnDetail: View {
             FinanceVatReturnBody(item: item, filing: filing) { confirming = true }
         }
         .realtimeRefresh(books.env, topics: BooksTopics.vat) { await loaded.load() }
-        .financeTitle(loaded.data?.period ?? BooksStrings.vatDetailTitle)
+        .groupedBackground()
+        .navigationTitle("")
+        .toolbarRole(.editor)
+        .toolbar {
+            RecordIdentityItem(name: loaded.data?.period ?? BooksStrings.vatDetailTitle, tag: "vat-period", placement: .principal) {
+                IconTile(icon: "lucide-percent", color: TileColors.amber, size: 30)
+            }
+        }
         .confirmDialog(
             BooksStrings.vatDetailFileTitle,
             isPresented: $confirming,
@@ -963,11 +864,7 @@ private struct FinanceVatReturnBody: View {
 
     @Environment(Books.self) private var books
 
-    init(item: VatReturn, filing: Bool, onFile: @escaping () -> Void) {
-        self.item = item
-        self.filing = filing
-        self.onFile = onFile
-    }
+    @State private var tab = "details"
 
     private var boxes: [FinanceVatBox] {
         let all = [
@@ -988,67 +885,58 @@ private struct FinanceVatReturnBody: View {
     }
 
     var body: some View {
-        let payable = item.netAmount >= 0
-        ScrollView {
-            VStack(spacing: 0) {
-                KpiCard(
-                    label: payable ? BooksStrings.vatDetailToPay : BooksStrings.vatDetailToReclaim,
-                    value: books.money(item.netAmount.magnitude),
-                    systemImage: "checkmark.seal",
-                    tone: payable ? nil : Tones.positive,
-                    tag: "vat-net"
-                )
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.s)
-                HStack {
-                    StatusPill(item.status)
-                    Spacer()
-                }
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.xs)
-                if item.isFiled {
-                    Banner(filedText, tone: "success")
-                }
-                SectionCard(title: BooksStrings.vatDetailPeriod) {
-                    DetailRow(BooksStrings.vatDetailPeriod, item.period)
-                    if let start = item.periodStart {
-                        DetailRow(BooksStrings.vatDetailFrom, books.date(start))
-                    }
-                    if let end = item.periodEnd {
-                        DetailRow(BooksStrings.vatDetailTo, books.date(end))
-                    }
-                }
-                SectionCard(title: BooksStrings.vatDetailSummary) {
-                    TotalsBlock(
-                        rows: [
-                            (BooksStrings.vatDetailOutputVat, books.money(item.salesTax)),
-                            (BooksStrings.vatDetailInputVat, books.money(item.purchaseTax)),
-                        ],
-                        total: (payable ? BooksStrings.vatDetailPayable : BooksStrings.vatDetailReclaimable, books.money(item.netAmount.magnitude))
-                    )
-                }
-                if !boxes.isEmpty {
-                    SectionCard(title: BooksStrings.vatDetailRubrieken) {
-                        ForEach(boxes) { box in
-                            DetailRow(box.label, books.money(item.boxes[box.key] ?? 0))
-                        }
-                    }
-                }
-                if item.isFileable {
-                    Button(action: onFile) {
-                        Label(BooksStrings.vatDetailFileReturn, systemImage: "paperplane")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.prominent)
-                    .controlSize(.large)
-                    .disabled(filing)
-                    .tagged("file-vat-return")
-                    .padding(Tokens.Spacing.m)
+        RecordPage(
+            tabs: [RecordTab("details", BooksStrings.invoiceDetailDetails, icon: "lucide-chart-no-axes-gantt")]
+                + (boxes.isEmpty ? [] : [RecordTab("boxes", BooksStrings.vatDetailRubrieken, icon: "lucide-list", count: boxes.count)]),
+            active: $tab, tag: "vat-return"
+        ) { key in
+            if key == "boxes" { boxRows } else { details }
+        } actions: {
+            if item.isFileable {
+                PinnedActions {
+                    ActionButton(BooksStrings.vatDetailFileReturn, look: .main, tag: "file-vat-return", action: onFile)
+                        .disabled(filing)
                 }
             }
-            .padding(.bottom, Tokens.Spacing.xl)
         }
-        .groupedBackground()
-        .tagged("vat-return")
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        let payable = item.netAmount >= 0
+        AmountHeader(
+            label: payable ? BooksStrings.vatDetailToPay : BooksStrings.vatDetailToReclaim,
+            amount: books.money(item.netAmount.magnitude),
+            status: item.status,
+            note: item.isFiled ? filedText : nil,
+            amountColor: payable ? nil : Tones.positive,
+            tag: "vat-net"
+        )
+        FieldList {
+            FieldRow(BooksStrings.vatDetailOutputVat, books.money(item.salesTax))
+            FieldRow(BooksStrings.vatDetailInputVat, books.money(item.purchaseTax))
+            FieldRow(payable ? BooksStrings.vatDetailPayable : BooksStrings.vatDetailReclaimable, books.money(item.netAmount.magnitude))
+            if let start = item.periodStart { FieldRow(BooksStrings.vatDetailFrom, books.date(start)) }
+            if let end = item.periodEnd { FieldRow(BooksStrings.vatDetailTo, books.date(end)) }
+        }
+    }
+
+    /// The boxes the return fills in.
+    private var boxRows: some View {
+        ForEach(boxes) { box in
+            HStack(spacing: Tokens.Spacing.m) {
+                Text(box.label)
+                    .font(.inter(size: 15))
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(books.money(item.boxes[box.key] ?? 0))
+                    .font(.inter(.callout, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Tokens.Palette.foreground)
+            }
+            .frame(minHeight: 40)
+            .accessibilityElement(children: .combine)
+            .pageRow(last: box.id == boxes.last?.id)
+        }
     }
 }

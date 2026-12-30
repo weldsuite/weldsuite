@@ -167,7 +167,10 @@
       "invoices": "Faturalar",
       "pipeline": "Satış hattı",
       "progress": "İlerleme",
-      "activity": "Etkinlik"
+      "activity": "Etkinlik",
+      "sheet": "E-tablo",
+      "presentation": "Sunum",
+      "board": "Beyaz tahta"
     },
     "replyCount": {
       "one": "{count} yanıt",

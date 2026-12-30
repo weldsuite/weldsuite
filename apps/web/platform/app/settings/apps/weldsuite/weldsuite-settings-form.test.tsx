@@ -118,7 +118,10 @@ describe('WeldsuiteSettingsForm', () => {
 
     await userEvent.click(screen.getByRole('button', { name: page.save }));
     expect(m.mutateAsync).toHaveBeenCalledWith({
-      uiPreferences: { homeWidgets: { slots: [{ widgetId: 'weldsocial-upcoming', settings: { maxCount: 10 } }, null] } },
+      uiPreferences: {
+        homeWidgets: { slots: [{ widgetId: 'weldsocial-upcoming', settings: { maxCount: 10 } }, null] },
+        homeReady: true,
+      },
     });
     await waitFor(() => expect(m.toastSuccess).toHaveBeenCalledWith(page.saved));
     expect(screen.queryByRole('button', { name: page.save })).toBeNull();
@@ -156,5 +159,14 @@ describe('WeldsuiteSettingsForm', () => {
     await userEvent.click(screen.getByRole('button', { name: page.cancel }));
     expect(screen.getByText(widgets['weldsocial-approvals'].description)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: page.save })).toBeNull();
+  });
+
+  it('turns "Ready for you" on Home off', async () => {
+    render(<WeldsuiteSettingsForm />);
+    const ready = screen.getByRole('switch', { name: page.ready });
+    expect(ready).toBeChecked();
+    await userEvent.click(ready);
+    await userEvent.click(screen.getByRole('button', { name: page.save }));
+    expect(m.mutateAsync).toHaveBeenCalledWith({ uiPreferences: { homeWidgets: { slots: [null, null] }, homeReady: false } });
   });
 });

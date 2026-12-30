@@ -130,6 +130,54 @@ async fn without_a_sheet_or_the_permission_the_persona_has_no_sheet_tools() {
     assert!(lookup_tool_names(&fake.calls()[0]).is_empty());
 }
 
+#[tokio::test]
+async fn the_persona_makes_a_spreadsheet_and_shows_it() {
+    let Some(tenant) = tenant() else { return };
+    crate::tools::module_tools_tests::install_fake();
+    let fake = FakeProvider::new()
+        .reply_tool_call(
+            "create_spreadsheet",
+            &json!({ "name": "Renewals", "values": [["Customer", "Now"]] }),
+        )
+        .reply_tool_call(
+            "write_spreadsheet_range",
+            &json!({ "spreadsheetId": "sht_t", "range": "E3", "values": [[3200]] }),
+        )
+        .reply_tool_call(
+            "show_work",
+            &json!({ "kind": "sheet", "id": "sht_t", "finding": "Two renewals are at risk" }),
+        )
+        .reply_text("Acme pays [3200](#E3).");
+    let router = app_as(
+        tenant,
+        Some(Ai::fake(config(), fake.clone())),
+        &[
+            "agents:read",
+            "weldagent:use",
+            "sheets:read",
+            "sheets:create",
+            "sheets:update",
+        ],
+        "user_sheet_maker",
+    );
+    let (status, text, _) = post(&router, "/ai/chat", &hello()).await;
+    assert_eq!(status, StatusCode::OK, "{text}");
+    let reply = json_of(&text)["data"]["text"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    let (_, visuals) = crate::tools::extract_visuals(&reply);
+    let types: Vec<&str> = visuals.iter().filter_map(|v| v["type"].as_str()).collect();
+    assert_eq!(types, ["work-change", "work"], "{reply}");
+    assert_eq!(visuals[1]["title"], "Renewals");
+    let reached = crate::tools::module_tools_tests::calls_of("user_sheet_maker");
+    assert_eq!(reached[0].1, "create");
+    assert_eq!(reached[1].1, "write");
+    // The next turn may work in what it showed.
+    let shown = crate::assistant::tags::shown_sheets(&[("assistant".to_owned(), reply)]);
+    assert_eq!(shown, [("sht_t".to_owned(), Some("Renewals".to_owned()))]);
+}
+
 #[test]
 fn a_tag_names_the_sheet_once_and_the_open_sheet_leads() {
     use crate::assistant::persona::{OpenSheet, PersonaSheets, open_sheet_instructions};
@@ -154,6 +202,7 @@ fn a_tag_names_the_sheet_once_and_the_open_sheet_leads() {
             ..OpenSheet::default()
         }),
         tagged,
+        ..PersonaSheets::default()
     };
     assert_eq!(sheets.ids(), ["s2", "s1"]);
     let note = open_sheet_instructions("sht_1", Some(" Sales "), Some("Q4"), None);

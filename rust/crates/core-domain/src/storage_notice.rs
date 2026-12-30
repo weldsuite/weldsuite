@@ -1,6 +1,11 @@
-//! What happens to the workspace of private people as its storage fills up:
-//! who is told, and when new mail is turned away for a while. Uploads are
-//! [`crate::storage_quota`]'s; business plans never come here.
+//! What happens as a workspace's storage fills up: who is told, and when new
+//! mail is turned away for a while. Uploads are [`crate::storage_quota`]'s.
+//!
+//! On a plan for private people every member is told, and mail can be
+//! deferred. On a plan for work the owners and admins are told, and mail
+//! always arrives. Such a workspace is first looked at after an upload that
+//! leaves it at [`FILLING`]% or more ([`look_soon`]), and no longer once it
+//! has space again: one that isn't filling up is never opened for this.
 //!
 //! | In use | |
 //! |---|---|
@@ -91,6 +96,16 @@ impl StorageState {
         }
     }
 
+    /// The same on a plan for work, where new mail is never deferred.
+    #[must_use]
+    pub fn at_work(self) -> Self {
+        Self {
+            full_since: None,
+            deferred: false,
+            ..self
+        }
+    }
+
     /// The state at `now`, with `used` of `limit` bytes in use.
     #[must_use]
     pub fn next(&self, used: i64, limit: i64, now: OffsetDateTime) -> Self {
@@ -126,6 +141,12 @@ pub fn look_again(used: i64, limit: i64, now: OffsetDateTime) -> OffsetDateTime 
         Duration::days(1)
     };
     now + wait
+}
+
+/// [`look_again`] on a plan for work: daily while a notice may have to be
+/// taken back, else `None`, until an upload fills it up again.
+pub fn look_again_at_work(used: i64, limit: i64, now: OffsetDateTime) -> Option<OffsetDateTime> {
+    reaches(used, limit, FILLING - MARGIN).then(|| now + Duration::days(1))
 }
 
 /// Reads a workspace's state.
@@ -196,8 +217,7 @@ pub async fn save_state(
 }
 
 /// An upload left `used` of `limit` bytes in use: a workspace that is filling
-/// up is looked at in the next run. Only one that is looked at already (a
-/// private person's) has a row to move. Best effort.
+/// up is looked at in the next run. Best effort.
 pub(crate) async fn look_soon(master: &PgPool, workspace_id: &str, used: i64, limit: i64) {
     if !reaches(used, limit, FILLING) {
         return;
@@ -211,7 +231,18 @@ pub(crate) async fn look_soon(master: &PgPool, workspace_id: &str, used: i64, li
         .filter(Expr::col(D::NextDueAt).gt(Expr::current_timestamp()))
         .exec(&orm(master))
         .await;
-    if let Err(error) = moved {
+    let looked = match moved {
+        // Due already, or (on a plan for work) not looked at until now.
+        Ok(moved) if moved.rows_affected == 0 => {
+            let now = weldsuite_db::utc_now().assume_utc();
+            insert_due(master, LOOK_KIND, workspace_id, now)
+                .await
+                .map(drop)
+        }
+        Ok(_) => Ok(()),
+        Err(error) => Err(error),
+    };
+    if let Err(error) = looked {
         tracing::warn!(%error, workspace_id, "[storage] the next look wasn't brought forward");
     }
 }
@@ -366,6 +397,21 @@ mod tests {
         assert!(over.deferred);
         assert!(over.next(percent(105), LIMIT, at(1)).deferred);
         assert!(!over.next(LIMIT - 1, LIMIT, at(1)).deferred);
+    }
+
+    #[test]
+    fn work_is_told_but_keeps_its_mail_and_is_let_go_once_there_is_space() {
+        let empty = StorageState::default();
+        let over = empty.next(percent(120), LIMIT, at(0)).at_work();
+        assert_eq!(empty.notice(&over), Some(Notice::AlmostFull));
+        assert!(!over.deferred);
+        assert!(!over.next(LIMIT, LIMIT, at(40)).at_work().deferred);
+
+        let next = |used| look_again_at_work(used, LIMIT, at(0));
+        assert_eq!(next(percent(75)), Some(at(1)));
+        assert_eq!(next(percent(74)), None);
+        // Let go only when both notices can be given again.
+        assert_eq!(over.next(percent(74), LIMIT, at(1)).at_work(), empty);
     }
 
     #[test]

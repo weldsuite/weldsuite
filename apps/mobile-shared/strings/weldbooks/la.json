@@ -63,7 +63,12 @@
     "offlineError": "Offline es. Coniunctionem tuam proba et iterum conare.",
     "notAvailableTitle": "Non praesto",
     "notAvailableDescription": "Hoc pro terra societatis tuae praesto non est.",
-    "edit": "Recensere"
+    "edit": "Recensere",
+    "leaveTitle": "Relinquere sine servando?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Abice",
+    "keepEditing": "Pergere recensere",
+    "openNamed": "Aperi {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} ratio accepta aperta",
       "other": "{count} rationes acceptae apertae"
     },
-    "documents": "Documenta tractanda",
+    "documents": "Documenta",
     "documentsWaiting": "Registrationem exspectant",
     "dueThisWeek": "Hac hebdomade solvendae",
     "noDueThisWeek": "Nihil hac hebdomade solvendum est.",
@@ -411,6 +416,99 @@
     "noRecentPayments": "Nullae solutiones recentes.",
     "paymentReceived": "Acceptum",
     "paymentSent": "Solutum"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Nihil nunc te requirit.",
+    "questions": {
+      "one": "{count} question about a payment",
+      "other": "{count} questions about payments"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} VAT return is ready to check",
+      "other": "{count} VAT returns are ready to check"
+    },
+    "billsDue": {
+      "one": "{count} bill is due",
+      "other": "{count} bills are due"
+    },
+    "billsToApprove": {
+      "one": "{count} bill waits for your approval",
+      "other": "{count} bills wait for your approval"
+    },
+    "invoicesOverdue": {
+      "one": "{count} invoice is past its due date",
+      "other": "{count} invoices are past their due date"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Quaestiones onerari non potuerunt.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} question is waiting for a colleague.",
+      "other": "{count} questions are waiting for colleagues."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "{count} more payment like this gets the same answer.",
+      "other": "{count} more payments like this get the same answer."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Mitte",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Retro",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Bona",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Revocare",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Rationes",
@@ -484,8 +582,8 @@
     "addCompanyDetails": "Adde singula societatis",
     "finalise": "Finire libellum",
     "finalised": "Libellus finitus",
-    "send": "Libellum rationum mittere",
-    "sent": "Libellus missus",
+    "send": "Notare ut missum",
+    "sent": "Ratio ut missa notata",
     "recordPayment": "Notare solutionem",
     "paymentRecorded": "Solutio notata",
     "actionsTitle": "Actiones libelli",
@@ -512,7 +610,13 @@
     "dueIn": {
       "one": "Debitum in {count} die",
       "other": "Debitum in {count} diebus"
-    }
+    },
+    "draftTitle": "Exemplar libelli rationum",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Notare ut missum"
   },
   "invoiceDocument": {
     "title": "Documentum libelli",
@@ -874,7 +978,8 @@
     "address": "Locus",
     "create": "Creare contactum",
     "created": "Contactus creatus",
-    "createFailed": "Contactus creari non potuit"
+    "createFailed": "Contactus creari non potuit",
+    "kind": "Genus"
   },
   "contactDetail": {
     "title": "Contactus",
@@ -906,7 +1011,13 @@
     "deleteTitle": "Hunc contactum delere?",
     "deleteMessage": "Contactus cum libellis vel libellis creditorum deleri non possunt.",
     "deleted": "Contactus deletus",
-    "deleteFailed": "Contactus deleri non potuit"
+    "deleteFailed": "Contactus deleri non potuit",
+    "editContact": "Recensere contactum",
+    "save": "Servare mutationes",
+    "saved": "Contactus renovatus",
+    "saveFailed": "Could not update the contact",
+    "call": "Voca",
+    "sendEmail": "Mittere epistulam electronicam"
   },
   "settings": {
     "title": "Optiones",
@@ -978,6 +1089,7 @@
   "lineItems": {
     "title": "Lineae",
     "add": "Addere",
+    "addLine": "Addere lineam",
     "item": "Res {index}",
     "remove": "Removere rem {index}",
     "description": "Descriptio",
@@ -1024,5 +1136,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nihil inventum",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

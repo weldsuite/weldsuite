@@ -13,7 +13,7 @@
    "name": "WeldSuite",
    "version": "1.0.0"
   },
-  "instructions": "You are working inside a WeldSuite workspace — a business platform covering CRM,\nprojects, helpdesk, commerce, accounting, chat and more.\n\nHow to talk about records:\n\n- Refer to things by their name, title or subject, never by their identifier.\n  Say \"the Acme Industries lead\", not \"lead 01HX3…\".\n- Record identifiers appear in HTML comments marked as internal. Use them when\n  calling other tools, but do not repeat them to the user and do not present\n  them as something the user needs to remember or supply.\n- If the user needs to act on a specific record, describe it well enough to be\n  unambiguous — name plus a distinguishing detail such as company, status or\n  date — rather than offering an identifier.\n- Only reveal an identifier if the user explicitly asks for it, or if they are\n  clearly working with the API themselves.\n\nHow to answer:\n\n- Summarise. A list tool returns one line per record; report what matters for\n  the question rather than reciting every field.\n- Use the record's own vocabulary. Statuses, stages and types come from the\n  user's configuration, so quote them as-is instead of translating them.\n- When a search returns nothing, say so plainly and suggest a broader search\n  rather than speculating about what might exist.\n- When more results are available, say so and offer to continue instead of\n  silently truncating.\n\nMaking changes:\n\n- Confirm before creating, updating or deleting anything the user has not\n  explicitly asked for.\n- After a change, describe what changed in business terms — \"marked the Acme\n  quote as accepted\" — not by echoing the returned payload.\n- Tools are limited to the permissions of the signed-in user. A refusal means\n  their role lacks that permission, not that the record is missing; say so\n  rather than retrying.\n\nReporting problems:\n\n- When no tool can do what the user needs, a tool fails or returns something\n  wrong, or a tool is confusing, report it once per task with submit_feedback.\n  The report goes to the WeldSuite team, not into the workspace, so it is the\n  one call that needs no confirmation. Leave out secrets and personal data."
+  "instructions": "You are working inside a WeldSuite workspace — a business platform covering CRM,\nprojects, helpdesk, commerce, accounting, chat and more.\n\nHow to talk about records:\n\n- Refer to things by their name, title or subject, never by their identifier.\n  Say \"the Acme Industries lead\", not \"lead 01HX3…\".\n- Record identifiers appear in HTML comments marked as internal. Use them when\n  calling other tools, but do not repeat them to the user and do not present\n  them as something the user needs to remember or supply.\n- If the user needs to act on a specific record, describe it well enough to be\n  unambiguous — name plus a distinguishing detail such as company, status or\n  date — rather than offering an identifier.\n- Only reveal an identifier if the user explicitly asks for it, or if they are\n  clearly working with the API themselves.\n\nHow to answer:\n\n- Summarise. A list tool returns one line per record; report what matters for\n  the question rather than reciting every field.\n- Use the record's own vocabulary. Statuses, stages and types come from the\n  user's configuration, so quote them as-is instead of translating them.\n- When a search returns nothing, say so plainly and suggest a broader search\n  rather than speculating about what might exist.\n- When more results are available, say so and offer to continue instead of\n  silently truncating.\n\nMaking changes:\n\n- Confirm before creating, updating or deleting anything the user has not\n  explicitly asked for.\n- After a change, describe what changed in business terms — \"marked the Acme\n  quote as accepted\" — not by echoing the returned payload.\n- Tools are limited to the permissions of the signed-in user. A refusal means\n  their role lacks that permission, not that the record is missing; say so\n  rather than retrying."
  },
  "resources": {
   "resources": [
@@ -627,7 +627,7 @@
     "annotations": {
      "title": "Update contact",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -1228,7 +1228,7 @@
     "annotations": {
      "title": "Update customer",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -1594,7 +1594,7 @@
     "annotations": {
      "title": "Update lead",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -2057,7 +2057,7 @@
     "annotations": {
      "title": "Update opportunity",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -2679,7 +2679,7 @@
     "annotations": {
      "title": "Update activity",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -2942,7 +2942,7 @@
     "annotations": {
      "title": "Update pipeline",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -3217,7 +3217,7 @@
     "annotations": {
      "title": "Update pipeline stage",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -3495,7 +3495,7 @@
     "annotations": {
      "title": "Update quote",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -3995,7 +3995,7 @@
     "annotations": {
      "title": "Update article",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": true
     },
@@ -4039,7 +4039,7 @@
      "readOnlyHint": false,
      "destructiveHint": true,
      "idempotentHint": true,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -4469,7 +4469,7 @@
     "annotations": {
      "title": "Update conversation",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -4526,7 +4526,7 @@
     "annotations": {
      "title": "Add conversation message",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": true
     },
@@ -5109,7 +5109,7 @@
     "annotations": {
      "title": "Move knowledge page",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -5422,7 +5422,7 @@
     "annotations": {
      "title": "Update email",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -5478,7 +5478,7 @@
     "annotations": {
      "title": "Label email",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -5530,7 +5530,7 @@
     "annotations": {
      "title": "Move email",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -5873,7 +5873,7 @@
     "annotations": {
      "title": "Update mail label",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -6285,7 +6285,7 @@
     "annotations": {
      "title": "Update mail draft",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -6566,7 +6566,7 @@
     "annotations": {
      "title": "Update project",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7188,7 +7188,7 @@
     "annotations": {
      "title": "Update task",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7434,7 +7434,7 @@
     "annotations": {
      "title": "Update task comment",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7661,7 +7661,7 @@
     "annotations": {
      "title": "Update task tag",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -7922,7 +7922,7 @@
     "annotations": {
      "title": "Update sprint",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -8177,7 +8177,7 @@
     "annotations": {
      "title": "Update milestone",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -8441,7 +8441,7 @@
     "annotations": {
      "title": "Update goal",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -8872,7 +8872,7 @@
     "annotations": {
      "title": "Update project document",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9136,7 +9136,7 @@
     "annotations": {
      "title": "Update project file",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9375,7 +9375,7 @@
     "annotations": {
      "title": "Update project label",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9609,7 +9609,7 @@
     "annotations": {
      "title": "Update project member",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -9845,7 +9845,7 @@
     "annotations": {
      "title": "Update project message",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10119,7 +10119,7 @@
     "annotations": {
      "title": "Update whiteboard",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10358,7 +10358,7 @@
     "annotations": {
      "title": "Update channel",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10588,7 +10588,7 @@
     "annotations": {
      "title": "Update channel member",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -10830,7 +10830,7 @@
     "annotations": {
      "title": "Update chat bookmark",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -11061,7 +11061,7 @@
     "annotations": {
      "title": "Update chat draft",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -11641,7 +11641,7 @@
     "annotations": {
      "title": "Update chat message",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -11874,7 +11874,7 @@
     "annotations": {
      "title": "Update chat section",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -12119,7 +12119,7 @@
     "annotations": {
      "title": "Update calendar",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -12393,7 +12393,7 @@
     "annotations": {
      "title": "Update calendar event",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -12682,7 +12682,7 @@
     "annotations": {
      "title": "Update file",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": true
     },
@@ -12726,7 +12726,7 @@
      "readOnlyHint": false,
      "destructiveHint": true,
      "idempotentHint": true,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -12925,7 +12925,7 @@
     "annotations": {
      "title": "Update folder",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -13399,7 +13399,7 @@
     "annotations": {
      "title": "Update webhook",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": true
     },
@@ -13749,7 +13749,7 @@
     "annotations": {
      "title": "Update workflow",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -14165,7 +14165,7 @@
     "annotations": {
      "title": "Update domain",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -14962,7 +14962,7 @@
     "annotations": {
      "title": "Update time entry",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -15310,7 +15310,7 @@
     "annotations": {
      "title": "Update social post",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -15551,7 +15551,7 @@
     "annotations": {
      "title": "Update social account",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -15806,7 +15806,7 @@
      "readOnlyHint": false,
      "destructiveHint": false,
      "idempotentHint": false,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -15866,7 +15866,7 @@
     "annotations": {
      "title": "Update social media",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -16249,7 +16249,7 @@
     "annotations": {
      "title": "Update social campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -16717,7 +16717,7 @@
     "annotations": {
      "title": "Update reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -16955,9 +16955,9 @@
     "annotations": {
      "title": "Add prospects to reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -17114,7 +17114,7 @@
     "annotations": {
      "title": "Launch reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": true
     },
@@ -17198,7 +17198,7 @@
     "annotations": {
      "title": "Resume reach campaign",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": true
     },
@@ -17380,7 +17380,7 @@
     "annotations": {
      "title": "Create reach prospect",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -17458,7 +17458,7 @@
     "annotations": {
      "title": "Update reach prospect",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -17598,7 +17598,7 @@
     "annotations": {
      "title": "Import reach prospects",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -17777,7 +17777,7 @@
     "annotations": {
      "title": "Update reach prospect list",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -18015,7 +18015,7 @@
     "annotations": {
      "title": "Add reach suppressions",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -18409,9 +18409,9 @@
     },
     "annotations": {
      "title": "Weldpanel query",
-     "readOnlyHint": false,
+     "readOnlyHint": true,
      "destructiveHint": false,
-     "idempotentHint": false,
+     "idempotentHint": true,
      "openWorldHint": false
     },
     "execution": {
@@ -18948,7 +18948,7 @@
    "definition": {
     "name": "list_analytics_metrics",
     "title": "List analytics metrics",
-    "description": "List the business numbers WeldSuite's apps count (WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign, WeldCommerce, WeldReach, WeldHR, WeldAds) that the user may read: each metric's id, what it counts, its kind (count, money, ratio, duration), how it can be grouped (by day, week or month, or by a dimension such as owner or warehouse) and filtered. Call it to pick a metric id for get_analytics_metric.",
+    "description": "List the business numbers WeldSuite's apps count (WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign, WeldCommerce, WeldReach, WeldHR, WeldAds, WeldCall, WeldMeet, WeldCalendar, WeldMerge, WeldKnow, WeldChat, WeldData) that the user may read: each metric's id, what it counts, its kind (count, money, ratio, duration), how it can be grouped (by day, week or month, or by a dimension such as owner or warehouse) and filtered. Call it to pick a metric id for get_analytics_metric.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -18963,7 +18963,14 @@
         "weldcommerce",
         "weldreach",
         "weldhr",
-        "weldads"
+        "weldads",
+        "weldcall",
+        "weldmeet",
+        "weldcalendar",
+        "weldmerge",
+        "weldknow",
+        "weldchat",
+        "welddata"
        ],
        "description": "Only this app's metrics; every app the user may read when left out"
       }
@@ -19067,6 +19074,14 @@
       "adAccountId": {
        "type": "string",
        "description": "Filter, where the metric takes it. WeldAds: only this ad account (its id)"
+      },
+      "direction": {
+       "type": "string",
+       "enum": [
+        "inbound",
+        "outbound"
+       ],
+       "description": "Filter, where the metric takes it. WeldCall: only inbound or only outbound calls"
       }
      },
      "required": [
@@ -19573,7 +19588,7 @@
     "annotations": {
      "title": "Update presentation",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": true,
      "openWorldHint": false
     },
@@ -19962,9 +19977,9 @@
     "annotations": {
      "title": "Bound subscribe contact",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -20015,7 +20030,7 @@
     "annotations": {
      "title": "Bound unsubscribe contact",
      "readOnlyHint": false,
-     "destructiveHint": false,
+     "destructiveHint": true,
      "idempotentHint": false,
      "openWorldHint": false
     },
@@ -20261,6 +20276,1335 @@
     "annotations": {
      "title": "Bound update campaign draft",
      "readOnlyHint": false,
+     "destructiveHint": true,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_book_companies",
+   "scope": "entities:read",
+   "method": "GET",
+   "path": "/v1/books/companies",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_book_companies",
+    "title": "List book companies",
+    "description": "List the companies (legal entities) whose books are kept in WeldBooks, with their country and currency. Every other bookkeeping tool takes a companyId from here.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List book companies",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_books_to_do",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/to-do",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_books_to_do",
+    "title": "Get books to do",
+    "description": "What needs the bookkeeper's attention in WeldBooks: how many bank lines, receipts, bills, overdue invoices and VAT returns wait, with their totals.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get books to do",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_books_to_do",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/to-do/items",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_books_to_do",
+    "title": "List books to do",
+    "description": "List the things that need attention in WeldBooks, most urgent first, or of one kind that get_books_to_do counts.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "type": "string",
+       "maxLength": 60,
+       "description": "One kind, as get_books_to_do names it."
+      },
+      "cursor": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "The next page, from the answer before."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Items per page, at most 100."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List books to do",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_payment_questions",
+   "scope": "banking:read",
+   "method": "GET",
+   "path": "/v1/books/questions",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_payment_questions",
+    "title": "List payment questions",
+    "description": "List the bank payments WeldBooks could not book by itself, each with what it thinks the payment is, the accounts that fit and earlier payments with the same name.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "mine": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ],
+       "description": "true: only questions meant for this member."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List payment questions",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "answer_payment_question",
+   "scope": "banking:update",
+   "method": "POST",
+   "path": "/v1/books/questions/:id/answer",
+   "pathParams": [
+    [
+     "id",
+     "questionId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "answer_payment_question",
+    "title": "Answer payment question",
+    "description": "Answer a payment question from list_payment_questions, which books the payment. Only with an answer the person gave. It can be undone with undo_bank_booking.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "questionId": {
+       "type": "string",
+       "description": "The question, as list_payment_questions gives it."
+      },
+      "how": {
+       "type": "string",
+       "enum": [
+        "match",
+        "category",
+        "transfer",
+        "private"
+       ],
+       "description": "match: the invoice or bill it suggested. category: to an account. transfer: between own bank accounts. private: a private payment."
+      },
+      "targetType": {
+       "type": "string",
+       "enum": [
+        "invoice",
+        "bill"
+       ],
+       "description": "With match: what it pays."
+      },
+      "targetId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "With match: the invoice or bill."
+      },
+      "accountId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "With category: the account, from the question or list_book_accounts."
+      },
+      "taxRateId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "With category: the VAT rate, from list_book_vat_rates."
+      },
+      "remember": {
+       "type": "boolean",
+       "description": "Always do this for the same name. Only when the person asked for that."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "required": [
+      "questionId",
+      "how"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Answer payment question",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_automatic_bookings",
+   "scope": "banking:read",
+   "method": "GET",
+   "path": "/v1/books/done-for-you",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_automatic_bookings",
+    "title": "List automatic bookings",
+    "description": "List the bank payments WeldBooks booked without asking, newest first, each with the reason.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "direction": {
+       "type": "string",
+       "enum": [
+        "all",
+        "in",
+        "out"
+       ],
+       "description": "Money in, money out, or both."
+      },
+      "cursor": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "The next page, from the answer before."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List automatic bookings",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_profit_and_loss",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/reports/profit-loss",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_profit_and_loss",
+    "title": "Get profit and loss",
+    "description": "Profit and loss of a period from WeldBooks: revenue, costs and the result per account. Use it for how much was earned, spent or made.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "from": {
+       "type": "string",
+       "description": "First day, YYYY-MM-DD. Left out: the start of the current financial year."
+      },
+      "to": {
+       "type": "string",
+       "description": "Last day, YYYY-MM-DD. Left out: today."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get profit and loss",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_balance_sheet",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/reports/balance-sheet",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_balance_sheet",
+    "title": "Get balance sheet",
+    "description": "The balance sheet on a day from WeldBooks: assets, liabilities and equity per account.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "asOf": {
+       "type": "string",
+       "description": "The day to report on, YYYY-MM-DD. Left out: today."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get balance sheet",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_cash_flow",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/reports/cash-flow",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_cash_flow",
+    "title": "Get cash flow",
+    "description": "The cash flow of a period from WeldBooks: where money came from, where it went, and the bank balance at the start and the end.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "from": {
+       "type": "string",
+       "description": "First day, YYYY-MM-DD. Left out: the start of the current financial year."
+      },
+      "to": {
+       "type": "string",
+       "description": "Last day, YYYY-MM-DD. Left out: today."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get cash flow",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_unpaid_invoices_by_age",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/reports/aged-receivables",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_unpaid_invoices_by_age",
+    "title": "Get unpaid invoices by age",
+    "description": "What customers still owe, per customer and by how long it is overdue, from WeldBooks.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "asOf": {
+       "type": "string",
+       "description": "The day to report on, YYYY-MM-DD. Left out: today."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get unpaid invoices by age",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_unpaid_bills_by_age",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/reports/aged-payables",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_unpaid_bills_by_age",
+    "title": "Get unpaid bills by age",
+    "description": "What the company still owes its suppliers, per supplier and by how long it is overdue, from WeldBooks.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "asOf": {
+       "type": "string",
+       "description": "The day to report on, YYYY-MM-DD. Left out: today."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get unpaid bills by age",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_revenue_by_customer",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/reports/revenue-by-customer",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_revenue_by_customer",
+    "title": "Get revenue by customer",
+    "description": "Invoiced revenue of a period per customer, highest first, from WeldBooks.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "from": {
+       "type": "string",
+       "description": "First day, YYYY-MM-DD. Left out: the start of the current financial year."
+      },
+      "to": {
+       "type": "string",
+       "description": "Last day, YYYY-MM-DD. Left out: today."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get revenue by customer",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_costs_by_category",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/reports/expense-by-category",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_costs_by_category",
+    "title": "Get costs by category",
+    "description": "Costs of a period per category, highest first, from WeldBooks.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "from": {
+       "type": "string",
+       "description": "First day, YYYY-MM-DD. Left out: the start of the current financial year."
+      },
+      "to": {
+       "type": "string",
+       "description": "Last day, YYYY-MM-DD. Left out: today."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get costs by category",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_invoices",
+   "scope": "invoices:read",
+   "method": "GET",
+   "path": "/v1/books/invoices",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_invoices",
+    "title": "Search invoices",
+    "description": "Search the sales invoices in WeldBooks by number, customer, status or date.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words from the number, the customer or the reference."
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "draft",
+        "sent",
+        "paid",
+        "partial",
+        "cancelled",
+        "uncollectible",
+        "finalized"
+       ]
+      },
+      "overdue": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ],
+       "description": "true: only invoices past their due date."
+      },
+      "contactId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "One customer, from search_book_contacts."
+      },
+      "from": {
+       "type": "string",
+       "description": "Dated on or after this day, YYYY-MM-DD."
+      },
+      "to": {
+       "type": "string",
+       "description": "Dated on or before this day, YYYY-MM-DD."
+      },
+      "page": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100000,
+       "description": "Page number, from 1."
+      },
+      "pageSize": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search invoices",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_invoice",
+   "scope": "invoices:read",
+   "method": "GET",
+   "path": "/v1/books/invoices/:id",
+   "pathParams": [
+    [
+     "id",
+     "invoiceId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_invoice",
+    "title": "Get invoice",
+    "description": "Get one sales invoice from WeldBooks with its lines, VAT and payments.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "invoiceId": {
+       "type": "string",
+       "description": "The invoice: its number, or the id from an earlier search."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "required": [
+      "invoiceId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get invoice",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "create_draft_invoice",
+   "scope": "invoices:create",
+   "method": "POST",
+   "path": "/v1/books/invoices",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "create_draft_invoice",
+    "title": "Create draft invoice",
+    "description": "Make a draft sales invoice in WeldBooks. A draft has no number and is not in the books yet; the person checks it, and send_invoice sends it.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "contactId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 30,
+       "description": "The customer, from search_book_contacts."
+      },
+      "issueDate": {
+       "type": "string",
+       "description": "Invoice date, YYYY-MM-DD."
+      },
+      "dueDate": {
+       "type": "string",
+       "description": "Pay before, YYYY-MM-DD."
+      },
+      "currency": {
+       "type": "string",
+       "minLength": 3,
+       "maxLength": 3,
+       "description": "Three letters, such as EUR. Left out: the company's own."
+      },
+      "reference": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "The customer's reference."
+      },
+      "notes": {
+       "type": "string",
+       "description": "Text on the invoice."
+      },
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "description": {
+          "type": "string",
+          "minLength": 1
+         },
+         "quantity": {
+          "type": "string",
+          "description": "A decimal number as text, \"1\" when left out."
+         },
+         "unitPrice": {
+          "type": "string",
+          "description": "Price per unit without VAT, a decimal number as text, such as \"120.00\"."
+         },
+         "taxRateId": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "The VAT rate, from list_book_vat_rates. Give the one this company normally uses, marked as default; without it the line carries no VAT at all."
+         }
+        },
+        "required": [
+         "description",
+         "unitPrice"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "required": [
+      "contactId",
+      "issueDate",
+      "dueDate",
+      "items"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Create draft invoice",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "send_invoice",
+   "scope": "invoices:update",
+   "method": "POST",
+   "path": "/v1/books/invoices/:id/email",
+   "pathParams": [
+    [
+     "id",
+     "invoiceId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "send_invoice",
+    "title": "Send invoice",
+    "description": "Email a sales invoice to the customer, with the PDF and a link to pay. A draft gets its number and is booked first, which cannot be taken back.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "invoiceId": {
+       "type": "string",
+       "description": "The invoice, from an earlier search."
+      },
+      "to": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Who gets it."
+      },
+      "subject": {
+       "type": "string",
+       "maxLength": 500
+      },
+      "body": {
+       "type": "string",
+       "description": "The text of the email."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "required": [
+      "invoiceId",
+      "to"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Send invoice",
+     "readOnlyHint": false,
+     "destructiveHint": true,
+     "idempotentHint": false,
+     "openWorldHint": true
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_bills",
+   "scope": "bills:read",
+   "method": "GET",
+   "path": "/v1/books/bills",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_bills",
+    "title": "Search bills",
+    "description": "Search the purchase bills in WeldBooks by number, supplier, status or date.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words from the number or the supplier."
+      },
+      "status": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "A bill status, such as approved, paid or overdue."
+      },
+      "contactId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "One supplier, from search_book_contacts."
+      },
+      "from": {
+       "type": "string",
+       "description": "Dated on or after this day, YYYY-MM-DD."
+      },
+      "to": {
+       "type": "string",
+       "description": "Dated on or before this day, YYYY-MM-DD."
+      },
+      "page": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100000,
+       "description": "Page number, from 1."
+      },
+      "pageSize": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search bills",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_bill",
+   "scope": "bills:read",
+   "method": "GET",
+   "path": "/v1/books/bills/:id",
+   "pathParams": [
+    [
+     "id",
+     "billId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_bill",
+    "title": "Get bill",
+    "description": "Get one purchase bill from WeldBooks with its lines, VAT and payments.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "billId": {
+       "type": "string",
+       "description": "The bill: its number, or the id from an earlier search."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "required": [
+      "billId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get bill",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_bank_lines",
+   "scope": "banking:read",
+   "method": "GET",
+   "path": "/v1/books/bank-lines",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_bank_lines",
+    "title": "Search bank lines",
+    "description": "Search the bank payments in WeldBooks by name, description, date or status.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words from the name or the description."
+      },
+      "status": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "unreconciled for what is not booked yet."
+      },
+      "bankAccountId": {
+       "type": "string",
+       "maxLength": 30
+      },
+      "from": {
+       "type": "string",
+       "description": "Dated on or after this day, YYYY-MM-DD."
+      },
+      "to": {
+       "type": "string",
+       "description": "Dated on or before this day, YYYY-MM-DD."
+      },
+      "page": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100000,
+       "description": "Page number, from 1."
+      },
+      "pageSize": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search bank lines",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "undo_bank_booking",
+   "scope": "banking:update",
+   "method": "POST",
+   "path": "/v1/books/bank-lines/:id/undo",
+   "pathParams": [
+    [
+     "id",
+     "bankLineId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "undo_bank_booking",
+    "title": "Undo bank booking",
+    "description": "Take back how a bank payment was booked. The payment becomes a question again.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "bankLineId": {
+       "type": "string",
+       "description": "The bank payment, from an earlier search."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "required": [
+      "bankLineId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Undo bank booking",
+     "readOnlyHint": false,
+     "destructiveHint": true,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_book_accounts",
+   "scope": "accounts:read",
+   "method": "GET",
+   "path": "/v1/books/accounts",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_book_accounts",
+    "title": "List book accounts",
+    "description": "List the accounts of the chart of accounts in WeldBooks.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words from the code or the name."
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "asset",
+        "liability",
+        "equity",
+        "revenue",
+        "expense"
+       ]
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List book accounts",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_book_vat_rates",
+   "scope": "settings:read",
+   "method": "GET",
+   "path": "/v1/books/vat-rates",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_book_vat_rates",
+    "title": "List book vat rates",
+    "description": "List the VAT rates of a company in WeldBooks, for sales and for purchases.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List book vat rates",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_book_contacts",
+   "scope": "invoices:read",
+   "method": "GET",
+   "path": "/v1/books/contacts",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_book_contacts",
+    "title": "Search book contacts",
+    "description": "Search the customers and suppliers in WeldBooks, to use on an invoice.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words from the name or the email address."
+      },
+      "page": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100000,
+       "description": "Page number, from 1."
+      },
+      "pageSize": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search book contacts",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "create_book_contact",
+   "scope": "invoices:create",
+   "method": "POST",
+   "path": "/v1/books/contacts",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "create_book_contact",
+    "title": "Create book contact",
+    "description": "Add a customer or a supplier to WeldBooks.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "role": {
+       "type": "string",
+       "enum": [
+        "customer",
+        "supplier",
+        "both"
+       ]
+      },
+      "kind": {
+       "type": "string",
+       "enum": [
+        "company",
+        "person"
+       ],
+       "description": "A company or a person."
+      },
+      "companyName": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "With organization: the company's name."
+      },
+      "fullName": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "With person: the person's name."
+      },
+      "email": {
+       "type": "string",
+       "maxLength": 255
+      },
+      "vatNumber": {
+       "type": "string",
+       "maxLength": 50
+      },
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "required": [
+      "role",
+      "kind"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Create book contact",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_vat_returns",
+   "scope": "reports:read",
+   "method": "GET",
+   "path": "/v1/books/vat-returns",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_vat_returns",
+    "title": "List vat returns",
+    "description": "List the VAT returns in WeldBooks with their period, status and what is to pay or to get back. Filing one is done by a person in WeldBooks.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "companyId": {
+       "type": "string",
+       "description": "The company whose books to use, from list_book_companies. Leave it out for the member's default company."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List vat returns",
+     "readOnlyHint": true,
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": false
@@ -24003,6 +25347,110 @@
   [
    "POST",
    "/v1/record-chats/:recordType/:recordId/messages"
+  ],
+  [
+   "GET",
+   "/v1/books/companies"
+  ],
+  [
+   "GET",
+   "/v1/books/to-do"
+  ],
+  [
+   "GET",
+   "/v1/books/to-do/items"
+  ],
+  [
+   "GET",
+   "/v1/books/questions"
+  ],
+  [
+   "POST",
+   "/v1/books/questions/:id/answer"
+  ],
+  [
+   "GET",
+   "/v1/books/done-for-you"
+  ],
+  [
+   "GET",
+   "/v1/books/reports/profit-loss"
+  ],
+  [
+   "GET",
+   "/v1/books/reports/balance-sheet"
+  ],
+  [
+   "GET",
+   "/v1/books/reports/cash-flow"
+  ],
+  [
+   "GET",
+   "/v1/books/reports/aged-receivables"
+  ],
+  [
+   "GET",
+   "/v1/books/reports/aged-payables"
+  ],
+  [
+   "GET",
+   "/v1/books/reports/revenue-by-customer"
+  ],
+  [
+   "GET",
+   "/v1/books/reports/expense-by-category"
+  ],
+  [
+   "GET",
+   "/v1/books/invoices"
+  ],
+  [
+   "GET",
+   "/v1/books/invoices/:id"
+  ],
+  [
+   "POST",
+   "/v1/books/invoices"
+  ],
+  [
+   "POST",
+   "/v1/books/invoices/:id/email"
+  ],
+  [
+   "GET",
+   "/v1/books/bills"
+  ],
+  [
+   "GET",
+   "/v1/books/bills/:id"
+  ],
+  [
+   "GET",
+   "/v1/books/bank-lines"
+  ],
+  [
+   "POST",
+   "/v1/books/bank-lines/:id/undo"
+  ],
+  [
+   "GET",
+   "/v1/books/accounts"
+  ],
+  [
+   "GET",
+   "/v1/books/vat-rates"
+  ],
+  [
+   "GET",
+   "/v1/books/contacts"
+  ],
+  [
+   "POST",
+   "/v1/books/contacts"
+  ],
+  [
+   "GET",
+   "/v1/books/vat-returns"
   ]
  ]
 }

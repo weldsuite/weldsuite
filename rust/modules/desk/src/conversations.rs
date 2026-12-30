@@ -977,11 +977,17 @@ async fn events(caller: Caller, Path(id): Path<String>, RawQuery(query): RawQuer
     let public = query_param(query, "isPublic").map(|p| p == "true");
     let rows = tenant::helpdesk_conversation_events::Entity::find()
         .filter(tenant::helpdesk_conversation_events::Column::ConversationId.eq(&id))
-        .order_by_asc(tenant::helpdesk_conversation_events::Column::CreatedAt)
+        .order_by_desc(tenant::helpdesk_conversation_events::Column::CreatedAt)
         .limit(200)
         .all(&orm(&caller.db))
         .await
-        .and_then(|rows| rows.into_iter().map(js).collect::<Result<Vec<_>, _>>());
+        // The last 200, oldest first.
+        .and_then(|rows| {
+            rows.into_iter()
+                .rev()
+                .map(js)
+                .collect::<Result<Vec<_>, _>>()
+        });
     match rows {
         Ok(rows) => Data(
             rows.into_iter()
@@ -1578,14 +1584,12 @@ async fn assign(
     }
     let name = name.filter(|n| !n.is_empty());
     let avatar = avatar.filter(|a| !a.is_empty());
-    let mut update =
-        convs::Entity::update_many().col_expr(convs::Column::AssigneeId, Expr::value(&assignee));
-    if let Some(name) = &name {
-        update = update.col_expr(convs::Column::AssigneeName, Expr::value(name));
-    }
-    if let Some(avatar) = &avatar {
-        update = update.col_expr(convs::Column::AssigneeAvatar, Expr::value(avatar));
-    }
+    // The name and picture go with the assignee: the previous agent's never
+    // stay behind.
+    let update = convs::Entity::update_many()
+        .col_expr(convs::Column::AssigneeId, Expr::value(&assignee))
+        .col_expr(convs::Column::AssigneeName, Expr::value(name.clone()))
+        .col_expr(convs::Column::AssigneeAvatar, Expr::value(avatar.clone()));
     let updated = update
         .col_expr(convs::Column::UpdatedAt, Expr::value(utc_now()))
         .filter(convs::Column::Id.eq(&id))
@@ -2142,7 +2146,7 @@ async fn auto_link_contact(
     let found: Result<Option<String>, DbErr> = people::Entity::find()
         .select_only()
         .column(people::Column::Id)
-        .filter(people::Column::Email.eq(&email))
+        .filter(weldsuite_db::email_is(people::Column::Email, &email))
         .filter(people::Column::DeletedAt.is_null())
         .limit(1)
         .into_tuple()

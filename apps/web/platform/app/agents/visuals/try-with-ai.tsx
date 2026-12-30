@@ -18,7 +18,7 @@ import { getTranslations } from '@/lib/i18n';
 import { useWeldAgentChat } from '@/hooks/queries/use-ai-chat';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { runsHere } from '../components/agent-state';
-import { fill } from '@/components/weldagent/visuals/chat-visual';
+import { fill } from '@/components/weldagent/visuals/fill';
 
 const PERSONA = '__weldagent__';
 

@@ -63,7 +63,12 @@
     "offlineError": "Jesteś offline. Sprawdź połączenie i spróbuj ponownie.",
     "notAvailableTitle": "Niedostępne",
     "notAvailableDescription": "To nie jest dostępne w kraju Twojej firmy.",
-    "edit": "Edytuj"
+    "edit": "Edytuj",
+    "leaveTitle": "Wyjść bez zapisywania?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Odrzuć zmiany",
+    "keepEditing": "Kontynuuj edycję",
+    "openNamed": "Otwórz {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "many": "{count} otwartych faktur zakupowych",
       "other": "{count} otwartej faktury zakupowej"
     },
-    "documents": "Dokumenty do przetworzenia",
+    "documents": "Dokumenty",
     "documentsWaiting": "Oczekuje na zaksięgowanie",
     "dueThisWeek": "Płatne w tym tygodniu",
     "noDueThisWeek": "W tym tygodniu nie ma płatności.",
@@ -425,6 +430,113 @@
     "noRecentPayments": "Brak ostatnich płatności.",
     "paymentReceived": "Otrzymane",
     "paymentSent": "Wypłacone"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Teraz nic nie wymaga twojej uwagi.",
+    "questions": {
+      "one": "{count} pytanie o płatność",
+      "few": "{count} pytania o płatności",
+      "many": "{count} pytań o płatności",
+      "other": "{count} pytania o płatności"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} deklaracja VAT jest gotowa do sprawdzenia",
+      "few": "{count} deklaracje VAT są gotowe do sprawdzenia",
+      "many": "{count} deklaracji VAT jest gotowych do sprawdzenia",
+      "other": "{count} deklaracji VAT jest gotowe do sprawdzenia"
+    },
+    "billsDue": {
+      "one": "{count} faktura zakupowa do zapłaty",
+      "few": "{count} faktury zakupowe do zapłaty",
+      "many": "{count} faktur zakupowych do zapłaty",
+      "other": "{count} faktury zakupowej do zapłaty"
+    },
+    "billsToApprove": {
+      "one": "{count} faktura zakupowa czeka na Twoją akceptację",
+      "few": "{count} faktury zakupowe czekają na Twoją akceptację",
+      "many": "{count} faktur zakupowych czeka na Twoją akceptację",
+      "other": "{count} faktury zakupowej czeka na Twoją akceptację"
+    },
+    "invoicesOverdue": {
+      "one": "{count} faktura jest po terminie",
+      "few": "{count} faktury są po terminie",
+      "many": "{count} faktur jest po terminie",
+      "other": "{count} faktury jest po terminie"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Nie udało się wczytać pytań.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} pytanie czeka na odpowiedź współpracownika.",
+      "few": "{count} pytania czekają na odpowiedź współpracowników.",
+      "many": "{count} pytań czeka na odpowiedź współpracowników.",
+      "other": "{count} pytania czeka na odpowiedź współpracowników."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Jeszcze {count} taka płatność dostanie tę samą odpowiedź.",
+      "few": "Jeszcze {count} takie płatności dostaną tę samą odpowiedź.",
+      "many": "Jeszcze {count} takich płatności dostanie tę samą odpowiedź.",
+      "other": "Jeszcze {count} takiej płatności dostanie tę samą odpowiedź."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Wyślij",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Wstecz",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Dobre",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Cofnij",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Faktury",
@@ -498,8 +610,8 @@
     "addCompanyDetails": "Dodaj dane firmy",
     "finalise": "Sfinalizuj fakturę",
     "finalised": "Faktura sfinalizowana",
-    "send": "Wyślij fakturę",
-    "sent": "Faktura wysłana",
+    "send": "Oznacz jako wysłaną",
+    "sent": "Faktura oznaczona jako wysłana",
     "recordPayment": "Zarejestruj płatność",
     "paymentRecorded": "Płatność zarejestrowano",
     "actionsTitle": "Działania na fakturze",
@@ -530,7 +642,13 @@
       "few": "Termin za {count} dni",
       "many": "Termin za {count} dni",
       "other": "Termin za {count} dnia"
-    }
+    },
+    "draftTitle": "Wersja robocza faktury",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Oznacz jako wysłaną"
   },
   "invoiceDocument": {
     "title": "Dokument faktury",
@@ -896,7 +1014,8 @@
     "address": "Adres",
     "create": "Utwórz kontakt",
     "created": "Kontakt utworzono",
-    "createFailed": "Nie udało się utworzyć kontaktu"
+    "createFailed": "Nie udało się utworzyć kontaktu",
+    "kind": "Typ"
   },
   "contactDetail": {
     "title": "Kontakt",
@@ -928,7 +1047,13 @@
     "deleteTitle": "Usunąć ten kontakt?",
     "deleteMessage": "Kontaktów z fakturami lub fakturami zakupowymi nie można usunąć.",
     "deleted": "Kontakt usunięto",
-    "deleteFailed": "Nie udało się usunąć kontaktu"
+    "deleteFailed": "Nie udało się usunąć kontaktu",
+    "editContact": "Edytuj kontakt",
+    "save": "Zapisz zmiany",
+    "saved": "Kontakt zaktualizowano",
+    "saveFailed": "Could not update the contact",
+    "call": "Połączenie",
+    "sendEmail": "Wyślij e-mail"
   },
   "settings": {
     "title": "Ustawienia",
@@ -1002,6 +1127,7 @@
   "lineItems": {
     "title": "Pozycje",
     "add": "Dodaj",
+    "addLine": "Dodaj pozycję",
     "item": "Pozycja {index}",
     "remove": "Usuń pozycję {index}",
     "description": "Opis",
@@ -1048,5 +1174,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nic nie znaleziono",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

@@ -103,6 +103,8 @@ export interface BoardEditorProps {
   /** Called when presenting starts or stops (the page tells the room). */
   onPresentingChange?: (presenting: boolean) => void;
   back?: ReactNode;
+  /** Last in the header: the buttons of the panel the board is shown in, beside a chat. The page's title stays the page's then. */
+  panelActions?: ReactNode;
   /** Top-centre notice (following someone, someone presenting). */
   banner?: ReactNode;
 }
@@ -288,7 +290,7 @@ export function BoardEditor(props: BoardEditorProps) {
   const imageAt = useRef<Point | null>(null);
   const presentation = usePresentation(c);
   const canvasBackground = useCanvasBackground(c);
-  useOwnPageTitle(props.name);
+  useOwnPageTitle(props.panelActions ? null : props.name);
   // Renaming starts with the whole name selected, so typing replaces it.
   const nameInput = useRef<HTMLInputElement>(null);
   const renamingBoard = nameDraft !== null;
@@ -682,6 +684,7 @@ export function BoardEditor(props: BoardEditorProps) {
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
+              {props.panelActions}
             </div>
           </div>
 

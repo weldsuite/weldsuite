@@ -15,6 +15,7 @@ import { getAppApiUrl } from '@/lib/api/public-env';
 import { useI18n } from '@/lib/i18n/provider';
 import { BoardConnection } from '../collab/board-connection';
 import { BoardEditor, type BoardEditorProps, type BoardStatus } from '../editor/board-editor';
+import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
 import { BoardController, peerRoster } from '../editor/model/board-controller';
 import { boardsQueryKey, useBoardMutations } from '../store/use-board-store';
 import { useImageLoader, useUploadFile, useUploadImage } from '../use-board-files';
@@ -45,6 +46,8 @@ export interface LiveBoardProps {
   /** Where the back arrow goes (a project's whiteboards, or the WeldBoard home). */
   backTo?: string;
   backLabel?: string;
+  /** Shown in a panel beside a chat: the panel's own buttons in the header. */
+  panel?: EditorPanelChrome;
   /** Breadcrumbs above the board, given its name (a project's pages set their own). */
   breadcrumbs?: (name: string) => { label: string; href?: string }[];
   /** Panels and controls the later parts of WeldBoard add (comments, versions, facilitation). */
@@ -57,7 +60,7 @@ export interface LiveBoardProps {
  * record fields come from board-api. An old WeldFlow whiteboard is converted
  * first, keeping its id.
  */
-export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrumbs, extend }: LiveBoardProps) {
+export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrumbs, extend, panel }: LiveBoardProps) {
   const appApi = useAppApi();
   const boardsApi = useRef(appApi.boards);
   boardsApi.current = appApi.boards;
@@ -204,7 +207,7 @@ export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrum
     return () => window.removeEventListener('beforeunload', warn);
   }, []);
 
-  useBreadcrumbs(breadcrumbs ? breadcrumbs(name || tw.home.untitled) : [{ label: tw.breadcrumb.home, href: '/weldboard' }, { label: name || tw.home.untitled }], { enabled: !!controller });
+  useBreadcrumbs(breadcrumbs ? breadcrumbs(name || tw.home.untitled) : [{ label: tw.breadcrumb.home, href: '/weldboard' }, { label: name || tw.home.untitled }], { enabled: !!controller && !panel });
 
   const projectId = record.data?.projectId ?? null;
   const extension = useMemo(() => (controller && extend ? extend(controller, { boardId, projectId, mode, name, peers }) : {}), [controller, extend, boardId, projectId, mode, name, peers]);
@@ -250,7 +253,8 @@ export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrum
         headerExtra={<PeerAvatars controller={controller} peers={peers} />}
         banner={<FollowBanner controller={controller} peers={peers} />}
         onShare={fileId && !record.data?.projectId ? () => setShareTarget({ kind: 'item', fileId, name: name || tw.home.untitled, link, description: tw.editor.shareDescription }) : undefined}
-        back={<BackLink to={backTo} label={backLabel ?? tw.home.backHome} />}
+        back={panel?.lead ?? <BackLink to={backTo} label={backLabel ?? tw.home.backHome} />}
+        panelActions={panel?.actions}
         record={records.record}
         recordVersion={records.version}
         savedColors={savedColors}

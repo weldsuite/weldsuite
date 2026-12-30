@@ -33,9 +33,13 @@ use serde_json::{Map, Value, json};
 use weldsuite_ai::{Ai, AiCall, AiError, ChatRequest, ChatResponse, Feature, Task, Tier};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_mail_domain::access::{accessible_account_ids, check_account_access};
-use weldsuite_mail_domain::messages::iso;
+pub(crate) use weldsuite_mail_domain::ai_writing::{
+    AccountContext, base_system, length_line, load_account_context, tone_line,
+};
+use weldsuite_mail_domain::draft_answers;
+use weldsuite_mail_domain::messages::{iso, keep_derived};
 use weldsuite_mail_domain::text::{js_trim, plain_text_body, utf16_prefix};
-use weldsuite_schema::tenant::{mail_accounts, mail_messages};
+use weldsuite_schema::tenant::mail_messages;
 
 use crate::routes::mail_messages::message_json;
 
@@ -232,69 +236,6 @@ impl AccountGate {
 // Context loaders
 // ---------------------------------------------------------------------------
 
-/// `AccountContext`: the account's `aiSettings` and display name.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub(crate) struct AccountContext {
-    /// `aiSettings` (`null` when unset).
-    pub(crate) ai_settings: Value,
-    pub(crate) display_name: Option<String>,
-}
-
-impl AccountContext {
-    /// `aiSettings?.<key>` as text, when it is a string.
-    fn setting(&self, key: &str) -> Option<&str> {
-        self.ai_settings.get(key).and_then(Value::as_str)
-    }
-
-    /// A setting that is set at all (`?? ` keeps any non-null value).
-    fn setting_set(&self, key: &str) -> bool {
-        self.ai_settings.get(key).is_some_and(|v| !v.is_null())
-    }
-
-    /// `aiSettings.modelPreference`, when non-empty.
-    pub(crate) fn model_preference(&self) -> Option<&str> {
-        self.setting("modelPreference").filter(|m| !m.is_empty())
-    }
-
-    /// `aiSettings.threadSummaries`: long conversations get a summary unless
-    /// the mailbox switched it off.
-    pub(crate) fn thread_summaries(&self) -> bool {
-        self.ai_settings.get("threadSummaries") != Some(&Value::Bool(false))
-    }
-
-    fn default_tone(&self) -> Option<&str> {
-        self.setting_set("defaultTone")
-            .then(|| self.setting("defaultTone").unwrap_or_default())
-    }
-
-    fn default_length(&self) -> Option<&str> {
-        self.setting_set("defaultLength")
-            .then(|| self.setting("defaultLength").unwrap_or_default())
-    }
-}
-
-/// `loadAccountContext(db, accountId)`: a live account's AI settings.
-pub(crate) async fn load_account_context(
-    db: &PgPool,
-    account_id: &str,
-) -> Result<Option<AccountContext>, DbErr> {
-    let row: Option<(Option<Value>, Option<String>)> = mail_accounts::Entity::find()
-        .select_only()
-        .columns([
-            mail_accounts::Column::AiSettings,
-            mail_accounts::Column::DisplayName,
-        ])
-        .filter(mail_accounts::Column::Id.eq(account_id))
-        .filter(mail_accounts::Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&orm(db))
-        .await?;
-    Ok(row.map(|(ai_settings, display_name)| AccountContext {
-        ai_settings: ai_settings.unwrap_or(Value::Null),
-        display_name,
-    }))
-}
-
 /// `loadMessage(db, messageId)`: a live message row, camelCased.
 async fn load_message(db: &PgPool, message_id: &str) -> Result<Option<Value>, DbErr> {
     let row = mail_messages::Entity::find_by_id(message_id.to_owned())
@@ -381,47 +322,6 @@ fn first_truthy<'a>(values: &[&'a Value]) -> &'a str {
         .iter()
         .find_map(|v| v.as_str().filter(|s| !s.is_empty()))
         .unwrap_or_default()
-}
-
-/// `baseSystem(accountCtx, role)`.
-pub(crate) fn base_system(account: Option<&AccountContext>, role: &str) -> String {
-    let mut parts = vec![role.to_owned()];
-    if let Some(name) = account
-        .and_then(|a| a.display_name.as_deref())
-        .filter(|n| !n.is_empty())
-    {
-        parts.push(format!("You are writing on behalf of {name}."));
-    }
-    if let Some(instructions) = account
-        .and_then(|a| a.setting("customInstructions"))
-        .filter(|i| !i.is_empty())
-    {
-        parts.push(format!("Always follow these instructions: {instructions}"));
-    }
-    parts.push(
-        "Write plain text only — no markdown, and no preamble like \"Here is your email\"."
-            .to_owned(),
-    );
-    parts.join("\n")
-}
-
-/// `toneLine(tone)`.
-pub(crate) fn tone_line(tone: Option<&str>) -> &'static str {
-    match tone {
-        Some("friendly") => "Tone: warm and friendly.",
-        Some("casual") => "Tone: casual and conversational.",
-        Some("brief") => "Tone: brief and direct.",
-        _ => "Tone: professional and polished.",
-    }
-}
-
-/// `lengthLine(length)`.
-pub(crate) fn length_line(length: Option<&str>) -> &'static str {
-    match length {
-        Some("short") => "Length: 1–2 short paragraphs.",
-        Some("long") => "Length: thorough and detailed.",
-        _ => "Length: a few concise paragraphs.",
-    }
 }
 
 /// `messageContext(m)`.
@@ -1045,28 +945,6 @@ pub(crate) fn kept_summary(messages: &[ThreadMessage]) -> Option<Value> {
     (kept["summary"].is_string() && covered >= messages.len()).then(|| kept.clone())
 }
 
-/// Keeps `summary` with the message it was made up to. It is derived from the
-/// messages and changes none of them, so `updatedAt` stays and no event goes
-/// out.
-async fn keep_summary(db: &PgPool, message_id: &str, summary: &Value) -> Result<(), DbErr> {
-    let column = mail_messages::Column::CustomFields;
-    mail_messages::Entity::update_many()
-        .col_expr(
-            column,
-            Expr::cust_with_exprs(
-                "coalesce(nullif($1, 'null'::jsonb), '{}'::jsonb) || $2",
-                [
-                    Expr::col(column),
-                    Expr::value(json!({ THREAD_SUMMARY_KEY: summary })),
-                ],
-            ),
-        )
-        .filter(mail_messages::Column::Id.eq(message_id))
-        .exec(&orm(db))
-        .await?;
-    Ok(())
-}
-
 /// The summary of a message's conversation: `{ summary, messageCount,
 /// createdAt }`, with a `null` summary for a short conversation or a mailbox
 /// that switched it off. It is made when somebody first opens the
@@ -1125,12 +1003,52 @@ pub(crate) async fn thread_summary(
         "createdAt": iso(time::OffsetDateTime::now_utc()),
         "ai": response.served.meta(),
     });
-    keep_summary(&cx.db, &newest.id, &kept).await?;
+    keep_derived(&cx.db, &newest.id, THREAD_SUMMARY_KEY, &kept).await?;
     let served = kept["ai"].take();
     Ok(Answer {
         data: pick(&kept, &["summary", "messageCount", "createdAt"]),
         served: Some(served),
     })
+}
+
+/// The draft answer waiting under a message: `{ draft }`, `null` without one
+/// (or in a mailbox that switched them off).
+pub(crate) async fn draft_answer(cx: &MailAi, message_id: &str) -> MailAiResult<Answer> {
+    let message = load_accessible_message(cx, &mut AccountGate::new(NO_ACCESS), message_id)
+        .await?
+        .ok_or(MailAiError::MessageNotFound("Message not found"))?;
+    let account = message_account(cx, &message).await?;
+    let kept = message["customFields"]
+        .get(draft_answers::KEY)
+        .filter(|kept| kept["body"].is_string())
+        .filter(|_| account.is_some_and(|a| a.draft_answers()));
+    Ok(Answer {
+        data: json!({
+            "draft": kept.map(|kept| pick(kept, &["subject", "body", "createdAt"])),
+        }),
+        served: kept
+            .and_then(|kept| kept.get("ai"))
+            .filter(|ai| ai.is_object())
+            .cloned(),
+    })
+}
+
+/// Removes the draft answer waiting under a message, for everyone in the
+/// mailbox.
+pub(crate) async fn remove_draft_answer(cx: &MailAi, message_id: &str) -> MailAiResult<()> {
+    load_accessible_message(cx, &mut AccountGate::new(NO_ACCESS), message_id)
+        .await?
+        .ok_or(MailAiError::MessageNotFound("Message not found"))?;
+    draft_answers::remove(&cx.db, message_id).await?;
+    Ok(())
+}
+
+/// The caller's mail with a draft answer that nobody sent or removed yet,
+/// newest first, for Home.
+pub(crate) async fn waiting_draft_answers(cx: &MailAi) -> MailAiResult<Value> {
+    let accounts = accessible_account_ids(&cx.db, &cx.user_id).await?;
+    let waiting = draft_answers::waiting(&cx.db, &accounts, utc_now()).await?;
+    serde_json::to_value(waiting).map_err(|error| MailAiError::Internal(error.to_string()))
 }
 
 /// `smartReplies`: `{ replies }`, at most three.

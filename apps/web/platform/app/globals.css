@@ -13,6 +13,10 @@
 @custom-variant desktop-mac (&:is([data-desktop='mac'] *));
 
 :root {
+  /* The colour of an AI agent in someone's work: what it points at, what it shows. */
+  --agent: #8d65ef;
+  --agent-ink: #6d45d0;
+  --agent-soft: #f3effe;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -94,6 +98,9 @@
      red-500   #ff5b59  destructive
      green-500 #0fc27b  success
      yellow-500 #f5b900 warning */
+  --agent: #9d7bf5;
+  --agent-ink: #bfa6ff;
+  --agent-soft: #2f2a45;
   --shell-chrome: #282828;
   --background: #1c1d1f;
   --foreground: #ffffff;
@@ -433,6 +440,9 @@
   --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --font-outfit: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --color-agent: var(--agent);
+  --color-agent-ink: var(--agent-ink);
+  --color-agent-soft: var(--agent-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

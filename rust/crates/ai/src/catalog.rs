@@ -259,6 +259,8 @@ pub enum Feature {
     Slides,
     Connect,
     BooksOcr,
+    /// WeldBooks' assistant: what a payment is, in the person's own words.
+    Books,
     Files,
     Data,
     Search,
@@ -283,7 +285,7 @@ pub enum Feature {
 }
 
 impl Feature {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 21] = [
         Self::Mail,
         Self::DeskTranslate,
         Self::Forms,
@@ -291,6 +293,7 @@ impl Feature {
         Self::Slides,
         Self::Connect,
         Self::BooksOcr,
+        Self::Books,
         Self::Files,
         Self::Data,
         Self::Search,
@@ -315,6 +318,7 @@ impl Feature {
             Self::Slides => "slides",
             Self::Connect => "connect",
             Self::BooksOcr => "books-ocr",
+            Self::Books => "books",
             Self::Files => "files",
             Self::Data => "data",
             Self::Search => "search",

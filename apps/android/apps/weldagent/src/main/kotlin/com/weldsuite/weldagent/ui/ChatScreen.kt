@@ -37,7 +37,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,7 +67,12 @@ import com.weldsuite.weldagent.ChatMessage
 import com.weldsuite.weldagent.Credits
 import com.weldsuite.weldagent.R
 import com.weldsuite.weldagent.ReplyPart
+import com.weldsuite.weldagent.CellPlace
+import com.weldsuite.weldagent.SheetCells
 import com.weldsuite.weldagent.Visuals
+import com.weldsuite.weldagent.Work
+import com.weldsuite.weldagent.WorkSpec
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -105,6 +120,8 @@ class ChatModel(private val repository: AgentRepository, private val id: String)
         private set
     var credits by mutableStateOf<Credits?>(null)
         private set
+    /** Whether the server knows the person saw what this chat shows; asked once per reply with work. */
+    private var seenWork = 0
     /** Text put back in the composer (a send that failed, a follow-up from a visual). */
     var draft by mutableStateOf("")
 
@@ -197,6 +214,16 @@ class ChatModel(private val repository: AgentRepository, private val id: String)
         }
     }
 
+    /** Cells of a spreadsheet the agent shows. */
+    suspend fun cells(sheetId: String, tab: String?, row: Int?): SheetCells = repository.sheetCells(sheetId, tab, row, Locale.getDefault().language)
+
+    /** Work on screen is no news on Home any more. A failure is tried again with the next reply. */
+    fun sawWork() {
+        val shown = messages.orEmpty().filter { !it.isUser }
+        if (shown.size == seenWork || !Work.shown(shown.drop(seenWork))) return
+        viewModelScope.launch { runCatching { repository.markWorkSeen(id) }.onSuccess { seenWork = shown.size } }
+    }
+
     private suspend fun awaitReply(userMessageId: String) {
         withTimeoutOrNull(POLL_TIMEOUT_MS) {
             while (true) {
@@ -230,6 +257,12 @@ fun ChatScreen(env: AppEnvironment, repository: AgentRepository, id: String, onB
     var reporting by remember { mutableStateOf<String?>(null) }
     val onReport: ((String) -> Unit)? = if (env.isAvailable(REPLY_REPORTS)) { messageId -> reporting = messageId } else null
     val ask: ((String) -> Unit)? = if (held) null else { prompt -> model.draft = prompt }
+    val say: ((String) -> Unit)? = if (held) null else { text -> model.send(text, onError) }
+    var opened by remember { mutableStateOf<OpenedWork?>(null) }
+    val uri = LocalUriHandler.current
+    // A spreadsheet opens in the app; a presentation and a whiteboard have no screen here.
+    val openWork: (OpenedWork) -> Unit = { if (it.work.kind == "sheet") opened = it else openOnWeb(uri::openUri, env.serverOrigin, it.work) }
+    LaunchedEffect(model.messages) { model.sawWork() }
 
     Column(Modifier.fillMaxSize().tagged("chat")) {
         BackBar(title, onBack)
@@ -238,10 +271,24 @@ fun ChatScreen(env: AppEnvironment, repository: AgentRepository, id: String, onB
             when {
                 messages == null && model.error != null -> LoadErrorState(model.error, model::load, Modifier.tagged("load-error"))
                 messages == null -> CenteredProgress()
-                else -> ChatThread(env, model, messages, ask, onReport, onCredits, onError)
+                else -> ChatThread(env, model, messages, ask, say, openWork, onReport, onCredits, onError)
             }
         }
         Composer(model, held = held, aiAvailable = aiAvailable, onError = onError)
+    }
+    opened?.let { work ->
+        WorkDialog(
+            opened = work,
+            serverOrigin = env.serverOrigin,
+            load = { tab, row -> model.cells(work.work.id, tab, row) },
+            onSay = say?.let { send ->
+                { text ->
+                    opened = null
+                    send(text)
+                }
+            },
+            onClose = { opened = null },
+        )
     }
     reporting?.let { messageId ->
         ReportDialog(
@@ -260,6 +307,8 @@ private fun ChatThread(
     model: ChatModel,
     messages: List<ChatMessage>,
     ask: ((String) -> Unit)?,
+    say: ((String) -> Unit)?,
+    openWork: (OpenedWork) -> Unit,
     onReport: ((String) -> Unit)?,
     onCredits: () -> Unit,
     onError: (Throwable) -> Unit,
@@ -269,6 +318,7 @@ private fun ChatThread(
         val last = list.layoutInfo.totalItemsCount - 1
         if (last >= 0) list.animateScrollToItem(last)
     }
+    val sheets = remember(messages) { Work.sheets(messages) }
     LazyColumn(
         state = list,
         contentPadding = PaddingValues(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.m),
@@ -293,6 +343,9 @@ private fun ChatThread(
                     serverOrigin = env.serverOrigin,
                     answerable = index == messages.lastIndex && !model.sending && !model.outOfCredits,
                     ask = ask,
+                    say = say.takeIf { index == messages.lastIndex },
+                    sheet = sheets[message.id],
+                    openWork = openWork,
                     onReport = onReport,
                     onAnswer = { model.send(it, onError) },
                 )
@@ -326,16 +379,33 @@ private fun ChatThread(
  * cards whose options answer it (only on the latest message).
  */
 @Composable
-private fun Message(message: ChatMessage, serverOrigin: String, answerable: Boolean, ask: ((String) -> Unit)?, onReport: ((String) -> Unit)?, onAnswer: (String) -> Unit) {
+private fun Message(
+    message: ChatMessage,
+    serverOrigin: String,
+    answerable: Boolean,
+    ask: ((String) -> Unit)?,
+    say: ((String) -> Unit)?,
+    /** The spreadsheet the links in its text point into. */
+    sheet: WorkSpec?,
+    openWork: (OpenedWork) -> Unit,
+    onReport: ((String) -> Unit)?,
+    onAnswer: (String) -> Unit,
+) {
     Column(Modifier.fillMaxWidth().tagged("message-${message.id}"), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
         if (message.isUser) {
             Bubble(message.content, mine = true)
         } else {
             val reply = Visuals.splitReplyParts(message.content)
-            reply.parts.forEach { part ->
+            Work.once(reply.parts).forEach { part ->
                 when (part) {
-                    is ReplyPart.Text -> Bubble(part.text, mine = false)
+                    is ReplyPart.Text -> Bubble(part.text, mine = false, openCells = sheet?.let { { at -> openWork(OpenedWork(it, at)) } })
                     is ReplyPart.Visual -> ChatVisualCard(part.visual, serverOrigin, ask)
+                    is ReplyPart.Work -> WorkCard(part.work, onOpen = { openWork(OpenedWork(part.work, null)) }, onSay = say)
+                    is ReplyPart.Change -> WorkChangeLine(part.change) {
+                        val spec = sheet?.takeIf { it.id == part.change.id }
+                            ?: WorkSpec("sheet", part.change.id, part.change.title, null, null, emptyList(), emptyList(), emptyList(), null)
+                        openWork(OpenedWork(spec, part.change.place))
+                    }
                     ReplyPart.PendingVisual -> Unit
                 }
             }
@@ -383,10 +453,16 @@ private fun ReportDialog(onDismiss: () -> Unit, onSend: (String) -> Unit) {
 }
 
 @Composable
-private fun Bubble(text: String, mine: Boolean, muted: Boolean = false, tag: String? = null) {
+private fun Bubble(text: String, mine: Boolean, muted: Boolean = false, tag: String? = null, openCells: ((CellPlace) -> Unit)? = null) {
+    val link = Tokens.Palette.agentInk.current()
+    // The links open the sheet the reply shows now, also when that became known after the text.
+    val opening = rememberUpdatedState(openCells)
+    val written = remember(text, mine, link, openCells != null) {
+        if (mine) AnnotatedString(text) else withCellLinks(text, link, openCells?.let { { at -> opening.value?.invoke(at) } })
+    }
     Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
         Text(
-            text,
+            written,
             style = MaterialTheme.typography.bodyLarge,
             color = when {
                 mine -> MaterialTheme.colorScheme.onPrimary
@@ -399,6 +475,19 @@ private fun Bubble(text: String, mine: Boolean, muted: Boolean = false, tag: Str
                 .padding(horizontal = 14.dp, vertical = 10.dp)
                 .tagged(tag),
         )
+    }
+}
+
+/** An answer's text with its links to cells: they open the spreadsheet there, or are plain words without one. */
+private fun withCellLinks(text: String, colour: Color, open: ((CellPlace) -> Unit)?): AnnotatedString = buildAnnotatedString {
+    Work.pieces(text).forEach { piece ->
+        val place = piece.place
+        if (place == null || open == null) {
+            append(piece.text)
+        } else {
+            val style = TextLinkStyles(SpanStyle(color = colour, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline))
+            withLink(LinkAnnotation.Clickable("cells", style) { open(place) }) { append(piece.text) }
+        }
     }
 }
 

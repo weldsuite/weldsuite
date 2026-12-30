@@ -5,16 +5,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const postMock = vi.fn();
 const getMock = vi.fn();
+const patchMock = vi.fn(async () => ({ data: { id: 'task_1' } }));
 
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({
-    getClient: async () => ({ post: postMock, get: getMock }),
+    getClient: async () => ({ post: postMock, get: getMock, patch: patchMock }),
   }),
 }));
 vi.mock('@weldsuite/realtime/react', () => ({ useTopic: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-import { hydrate, useCreateTask, useCrmTasks, type RawTask } from './use-crm-tasks';
+import { crmTasksKeys, hydrate, useCreateTask, useCrmTasks, useUpdateTask, type RawTask } from './use-crm-tasks';
 import { calendarKeys } from '@/hooks/queries/use-calendar-queries';
 
 const base: RawTask = {
@@ -144,5 +145,18 @@ describe('useCreateTask()', () => {
     await waitFor(() =>
       expect(invalidate).toHaveBeenCalledWith({ queryKey: calendarKeys.all }),
     );
+  });
+});
+
+describe('useUpdateTask()', () => {
+  it.each([[null, undefined], [45, 45]])('saves a duration of %s', async (duration, shown) => {
+    const client = new QueryClient();
+    client.setQueryData(crmTasksKeys.list(), [hydrate({ ...base, duration: 30 })]);
+    const { result } = renderHook(() => useUpdateTask(), {
+      wrapper: ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children),
+    });
+    result.current.mutate({ taskId: 'task_1', data: { duration } });
+    await waitFor(() => expect(patchMock).toHaveBeenLastCalledWith('/tasks/task_1', { duration }));
+    expect(client.getQueryData<{ duration?: number }[]>(crmTasksKeys.list())?.[0]?.duration).toBe(shown);
   });
 });

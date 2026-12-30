@@ -31,6 +31,19 @@ impl ModuleTools for Fake {
                 ("sheets", "find") => {
                     Ok(json!([{ "id": "sht_t", "name": "Budget", "role": "owner" }]))
                 }
+                ("sheets", "create") => Ok(json!({ "id": "sht_t", "name": "Renewals" })),
+                ("sheets", "write") => Ok(
+                    json!({ "ok": true, "name": "Renewals", "tabName": "Sheet1", "before": [[null]],
+                    "range": { "r1": 2, "c1": 4, "r2": 2, "c2": 4 } }),
+                ),
+                ("sheets", "tabs") if call.id == Some("sht_t") => {
+                    Ok(json!({ "id": "sht_t", "name": "Renewals",
+                    "tabs": [{ "id": "t1", "name": "Sheet1", "hidden": false, "used": { "r1": 0, "c1": 0, "r2": 8, "c2": 4 } }] }))
+                }
+                ("sheets", "read") if call.id == Some("sht_t") => {
+                    Ok(json!({ "ok": true, "values": [["Customer", "Now"], ["Acme", 1200]] }))
+                }
+                ("sheets", "tabs") => Err("Spreadsheet not found".to_owned()),
                 ("sheets", "read") => Err("Spreadsheet with ID 'nope' not found".to_owned()),
                 ("boards", "create") => Ok(
                     json!({ "id": "brd_t", "name": call.input["name"], "url": "/weldboard/brd_t" }),
@@ -225,6 +238,8 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
             "tasks.create",
             "projects.list",
             "projects.get",
+            "bills.list",
+            "invoices.list",
             "sheets.find",
             "sheets.create",
             "sheets.list_tabs",
@@ -265,6 +280,7 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
             "agent.show_pipeline",
             "agent.show_progress",
             "agent.show_activity",
+            "agent.show_work",
             "chat.message_agent",
             "chat.create_agent_group",
             "browser.open",
@@ -275,7 +291,7 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
     assert!(!ids.contains(&"sandbox.exec"));
     assert!(!ids.contains(&"web.search"));
     let permissions = super::list_tool_permissions();
-    assert_eq!(permissions.len(), 26, "{permissions:?}");
+    assert_eq!(permissions.len(), 28, "{permissions:?}");
     assert!(!permissions.iter().any(|p| p == "computer:use"));
     // The model is still offered the sandbox tools.
     assert!(
@@ -307,4 +323,76 @@ fn every_global_tool_is_in_the_registry() {
     ] {
         assert!(permissions.iter().any(|p| p == key), "{key}");
     }
+}
+
+#[tokio::test]
+async fn work_is_shown_from_the_item_itself() {
+    let c = ctx(&["sheets:read"], "u_work");
+    let args = json!({ "kind": "sheet", "id": "sht_t", "finding": "Two renewals are at risk",
+        "points": [{ "label": "Nordic Foods", "range": "E3" }] });
+    let answer = execute_tool(&c, "show_work", &args).await.unwrap();
+    assert_eq!(answer["ok"], true, "{answer}");
+    let marker = super::shown_visual_marker("show_work", &args, &answer).unwrap();
+    let (_, visuals) = super::extract_visuals(&marker);
+    assert_eq!(visuals[0]["type"], "work");
+    assert_eq!(visuals[0]["title"], "Renewals");
+    assert_eq!(visuals[0]["size"], 9);
+    assert_eq!(visuals[0]["preview"][1][0], "Acme");
+    assert_eq!(visuals[0]["points"][0]["range"], "E3");
+
+    // An id that does not exist, cells that are none, a kind it has no grant for.
+    for (bad, says) in [
+        (json!({ "kind": "sheet", "id": "nope" }), "not found"),
+        (
+            json!({ "kind": "sheet", "id": "sht_t", "points": [{ "label": "x", "range": "row 3" }] }),
+            "E3 or B2:C9",
+        ),
+        (json!({ "kind": "board", "id": "brd_t" }), "no access"),
+    ] {
+        let answer = execute_tool(&c, "show_work", &bad).await.unwrap();
+        assert_eq!(answer["ok"], false);
+        assert!(answer["error"].as_str().unwrap().contains(says), "{answer}");
+        assert!(super::shown_visual_marker("show_work", &bad, &answer).is_none());
+    }
+}
+
+#[tokio::test]
+async fn the_chat_hears_of_the_work_while_it_is_being_made() {
+    let hub = std::sync::Arc::new(weldsuite_ports::RecordingRealtime::default());
+    let mut c = ctx(&["sheets:read", "sheets:create", "sheets:update"], "u_live");
+    c.realtime = Some(hub.clone());
+    c.conversation_id = Some("conv_1".into());
+    c.events = Some(super::EventSink {
+        publisher: weldsuite_events::EntityEventPublisher::new(
+            None,
+            weldsuite_events::TaskTracker::new(),
+        ),
+        context: weldsuite_events::EventContext::new(
+            "org_live",
+            "u_live",
+            weldsuite_events::EventSource::System,
+        ),
+    });
+    let write = json!({ "spreadsheetId": "sht_t", "range": "E3", "values": [[3200]] });
+    execute_tool(&c, "write_spreadsheet_range", &write)
+        .await
+        .unwrap();
+    // Reading says nothing.
+    execute_tool(
+        &c,
+        "read_spreadsheet_range",
+        &json!({ "spreadsheetId": "sht_t" }),
+    )
+    .await
+    .unwrap();
+    let sent = hub.messages();
+    assert_eq!(sent.len(), 1, "{sent:?}");
+    assert_eq!(sent[0].channel, "workspace:org_live");
+    let payload = &sent[0].payload;
+    assert_eq!(payload["topic"], "inbox.u_live");
+    assert_eq!(payload["event"], "weldagent.work");
+    assert_eq!(payload["data"]["conversationId"], "conv_1");
+    assert_eq!(payload["data"]["work"]["id"], "sht_t");
+    assert!(payload["data"]["at"]["range"].is_string());
+    assert_eq!(payload["data"]["_access"]["userIds"], json!(["u_live"]));
 }

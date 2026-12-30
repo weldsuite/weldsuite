@@ -156,6 +156,36 @@
       "id": "ID"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Foglio di calcolo",
+      "presentation": "Presentazione",
+      "board": "Lavagna"
+    },
+    "rows": {
+      "one": "{count} riga",
+      "other": "{count} righe",
+      "many": "{count} righe"
+    },
+    "slides": {
+      "one": "{count} diapositiva",
+      "other": "{count} diapositive",
+      "many": "{count} diapositive"
+    },
+    "openNamed": "Apri {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Precedente",
+    "next": "Avanti",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Attività",
     "emptyTitle": "Ancora niente",

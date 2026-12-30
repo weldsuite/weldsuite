@@ -4042,3 +4042,82 @@ async fn extras_on_a_yearly_plan_are_billed_every_month() {
     assert_eq!(set.refund, 346, "26 of 30 days, twice");
     reset(&master, &tenant).await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_company_pays_vat_on_top_of_extra_storage_and_has_no_withdrawal() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let before: Option<Value> = sqlx::query_scalar("select features from plans where id = $1")
+        .bind(PLAN)
+        .fetch_one(&master)
+        .await
+        .expect("features");
+    set_features(
+        &master,
+        Some(&json!({
+            "limits": { "fileStorageGbPerSeat": 1024 },
+            "extras": { "storage100": { "price": 500, "max": 10 } }
+        })),
+    )
+    .await;
+    let mollie = Arc::new(FakeMollie::default());
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
+    let state = state(
+        &master,
+        &tenant,
+        &mollie,
+        &Arc::new(CountingIssuer::default()),
+        &Arc::new(FakeInboxes::default()),
+        &Arc::new(RecordingMailer::default()),
+    );
+    subscribe(
+        &state,
+        &master,
+        &tenant,
+        &mollie,
+        datetime!(2026-11-14 10:00:00 UTC),
+    )
+    .await;
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let set = async |quantity: i64, now: OffsetDateTime| {
+        extras::set(
+            &state,
+            &master,
+            None,
+            &actor,
+            ExtraKind::Storage100,
+            quantity,
+            now,
+        )
+        .await
+        .expect("set")
+    };
+
+    // Ten days in: 20 of the 30 days, €5 × 20/30 = €3.33, + 21% = €4.03.
+    let ordered = set(1, datetime!(2026-11-24 09:00:00 UTC)).await;
+    assert_eq!((ordered.quantity, ordered.charged), (1, 403));
+    assert_eq!(mollie.last_created()["amount"]["value"], "4.03");
+    let gb = storage_limit(&master, WS)
+        .await
+        .expect("limit")
+        .expect("a limit")
+        / (1024 * 1024 * 1024);
+    assert_eq!(gb, 3 * 1024 + 100);
+
+    // The next day: it runs to the end of the month, nothing goes back.
+    let lowered = set(0, datetime!(2026-11-25 09:00:00 UTC)).await;
+    assert_eq!((lowered.quantity, lowered.refund), (1, 0));
+    assert!(lowered.scheduled.is_some());
+
+    set_features(&master, before.as_ref()).await;
+    reset(&master, &tenant).await;
+}

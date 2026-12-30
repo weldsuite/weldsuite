@@ -26,6 +26,11 @@ use weldsuite_ports::{
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
 
+/// Held while a whole journal, master or tenant, is applied. That is one
+/// transaction with a lock on every table, and two at once can fill the
+/// server's lock table ("out of shared memory").
+static WHOLE_JOURNAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 fn unique(label: &str) -> String {
     format!(
         "{label}{}x{}",
@@ -85,9 +90,11 @@ impl Fixture {
         let mut conn = PgConnection::connect_with(&master_options)
             .await
             .expect("master");
+        let turn = WHOLE_JOURNAL.lock().await;
         migrate(&mut conn, Journal::embedded(Folder::Master))
             .await
             .expect("master schema");
+        drop(turn);
         conn.close().await.expect("close");
         let master = PgPool::connect_with(master_options).await.expect("pool");
         Some(Self {
@@ -98,6 +105,16 @@ impl Fixture {
             master,
             admin,
         })
+    }
+
+    /// A superuser connection to another database of the server.
+    async fn connect(&self, database: &str) -> PgConnection {
+        let options = PgConnectOptions::from_str(&self.admin_url)
+            .expect("url")
+            .database(database);
+        PgConnection::connect_with(&options)
+            .await
+            .expect("connection")
     }
 
     fn shard(&self, name: &str, admin_url: &str, max_databases: i16) -> CnpgShard {
@@ -249,6 +266,7 @@ async fn provisions_migrates_records_and_tears_down_a_workspace_database() {
     let Some(mut fx) = Fixture::new().await else {
         return;
     };
+    let _turn = WHOLE_JOURNAL.lock().await;
     let shard = fx.shard(&unique("tenants-a"), &fx.admin_url.clone(), 10);
     let key = shard.key();
     // The real tenant journal, through the runner's library function.
@@ -497,50 +515,71 @@ async fn placement_follows_capacity_pins_and_never_touches_foreign_databases() {
     fx.finish().await;
 }
 
+/// The Flux clusters' setup: a `CREATEDB CREATEROLE` owner role, and the
+/// extensions in the template (pgvector is not a trusted extension).
+struct PlainAdmin {
+    role: String,
+    base: String,
+    url: String,
+}
+
+impl PlainAdmin {
+    async fn new(fx: &mut Fixture) -> Self {
+        let role = unique("cnpg_admin_");
+        let base = unique("cnpg_tpl_");
+        run(
+            &mut fx.admin,
+            &format!("create role {role} login createdb createrole password 'admin-pw'"),
+        )
+        .await;
+        run(&mut fx.admin, &format!("create database {base}")).await;
+        let mut conn = fx.connect(&base).await;
+        run(
+            &mut conn,
+            "create extension vector; create extension pg_trgm",
+        )
+        .await;
+        conn.close().await.expect("close");
+        run(
+            &mut fx.admin,
+            &format!("alter database {base} is_template true"),
+        )
+        .await;
+        let url = format!(
+            "postgres://{role}:admin-pw@{}:{}/postgres",
+            fx.host, fx.port
+        );
+        Self { role, base, url }
+    }
+
+    fn provisioner(&self, fx: &Fixture, shard: CnpgShard, journal: Journal) -> CnpgProvisioner {
+        let mut options = CnpgOptions::new(vec![shard], keyring());
+        "test".clone_into(&mut options.region);
+        options.template = Some(self.base.clone());
+        CnpgProvisioner::new(fx.master.clone(), options)
+            .expect("options")
+            .with_journal(Box::leak(Box::new(journal)))
+    }
+
+    async fn finish(self, fx: &mut Fixture) {
+        run(
+            &mut fx.admin,
+            &format!("alter database {} is_template false", self.base),
+        )
+        .await;
+        run(&mut fx.admin, &format!("drop database {}", self.base)).await;
+        run(&mut fx.admin, &format!("drop role {}", self.role)).await;
+    }
+}
+
 #[tokio::test]
 async fn works_with_an_admin_that_has_createdb_and_createrole_only() {
     let Some(mut fx) = Fixture::new().await else {
         return;
     };
-    // The Flux clusters' setup: a CREATEDB CREATEROLE owner role, and the
-    // extensions in the template (pgvector is not a trusted extension).
-    let admin_role = unique("cnpg_admin_");
-    let template = unique("cnpg_tpl_");
-    run(
-        &mut fx.admin,
-        &format!("create role {admin_role} login createdb createrole password 'admin-pw'"),
-    )
-    .await;
-    run(&mut fx.admin, &format!("create database {template}")).await;
-    let template_options = PgConnectOptions::from_str(&fx.admin_url)
-        .expect("url")
-        .database(&template);
-    let mut tpl = PgConnection::connect_with(&template_options)
-        .await
-        .expect("template");
-    run(
-        &mut tpl,
-        "create extension vector; create extension pg_trgm",
-    )
-    .await;
-    tpl.close().await.expect("close");
-    run(
-        &mut fx.admin,
-        &format!("alter database {template} is_template true"),
-    )
-    .await;
-
-    let admin_url = format!(
-        "postgres://{admin_role}:admin-pw@{}:{}/postgres",
-        fx.host, fx.port
-    );
-    let shard = fx.shard(&unique("tenants-g"), &admin_url, 10);
-    let mut options = CnpgOptions::new(vec![shard], keyring());
-    "test".clone_into(&mut options.region);
-    options.template = Some(template.clone());
-    let provisioner = CnpgProvisioner::new(fx.master.clone(), options)
-        .expect("options")
-        .with_journal(small_journal());
+    let admin = PlainAdmin::new(&mut fx).await;
+    let shard = fx.shard(&unique("tenants-g"), &admin.url, 10);
+    let provisioner = admin.provisioner(&fx, shard, small_journal().clone());
 
     let workspace = fx.workspace("nonsuper").await;
     let made = provisioner
@@ -561,12 +600,199 @@ async fn works_with_an_admin_that_has_createdb_and_createrole_only() {
     assert!(!fx.database_exists(&made.placement.database_name).await);
     assert!(!fx.role_exists(&made.placement.role_name).await);
 
+    admin.finish(&mut fx).await;
+    fx.finish().await;
+}
+
+/// Every object of a tenant database that isn't an extension's, with its
+/// owner and definition, and every row the migrations wrote, counted.
+async fn describe(conn: &mut PgConnection, role: &str) -> Vec<String> {
+    let mut lines: Vec<String> = sqlx::query_scalar(
+        r"
+        with ours as (
+          select 'pg_class'::regclass as cat, c.oid, pg_get_userbyid(c.relowner)::text as owner,
+                 c.relkind::text || ' ' || c.relname || ' ' || coalesce(c.relacl::text, '') || ' ' ||
+                 coalesce(case when c.relkind in ('i', 'I') then pg_get_indexdef(c.oid)
+                               when c.relkind = 'v' then pg_get_viewdef(c.oid)
+                          end, '') as line
+          from pg_class c where c.relnamespace = 'public'::regnamespace
+          union all
+          select 'pg_proc'::regclass, p.oid, pg_get_userbyid(p.proowner)::text,
+                 case when p.prokind in ('f', 'p') then pg_get_functiondef(p.oid) else p.proname end
+          from pg_proc p where p.pronamespace = 'public'::regnamespace
+          union all
+          select 'pg_type'::regclass, t.oid, pg_get_userbyid(t.typowner)::text,
+                 'type ' || t.typname || ' ' || coalesce((select string_agg(e.enumlabel, ',' order by e.enumsortorder)
+                                                          from pg_enum e where e.enumtypid = t.oid), '')
+          from pg_type t where t.typnamespace = 'public'::regnamespace
+        )
+        select owner || ' ' || line from ours
+        where not exists (select 1 from pg_depend d
+                          where d.classid = ours.cat and d.objid = ours.oid and d.deptype = 'e')
+        union all
+        select table_name || '.' || column_name || ' ' || ordinal_position || ' ' || udt_name || ' ' ||
+               is_nullable || ' ' || coalesce(column_default, '')
+        from information_schema.columns where table_schema = 'public'
+        union all
+        select conrelid::regclass || ' ' || conname || ' ' || pg_get_constraintdef(oid)
+        from pg_constraint where connamespace = 'public'::regnamespace
+        union all
+        select tgrelid::regclass || ' ' || pg_get_triggerdef(oid) from pg_trigger where not tgisinternal
+        union all
+        select table_name || ' rows ' ||
+               (xpath('/row/n/text()', query_to_xml(format('select count(*) as n from public.%I', table_name),
+                                                    false, true, '')))[1]::text
+        from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'",
+    )
+    .fetch_all(&mut *conn)
+    .await
+    .expect("describe");
+    for line in &mut lines {
+        *line = line.replace(role, "<owner>");
+    }
+    lines.sort();
+    lines
+}
+
+/// The copy is the same database as a migrated one, all of it the
+/// workspace's own.
+async fn assert_same_database(
+    fx: &Fixture,
+    plain: &ProvisionedDatabase,
+    copy: &ProvisionedDatabase,
+) {
+    let mut described = Vec::new();
+    for made in [plain, copy] {
+        let mut conn = fx.connect(&made.placement.database_name).await;
+        described.push(describe(&mut conn, &made.placement.role_name).await);
+        conn.close().await.expect("close");
+    }
+    assert!(described[0].len() > 5_000);
+    assert!(
+        described[1]
+            .iter()
+            .all(|line| !line.contains("tenant_tpl_"))
+    );
+    assert!(described[0] == described[1], "the copy differs");
+}
+
+/// A call that stopped between copying and handing over is finished.
+async fn assert_finishes_a_copy(
+    fx: &mut Fixture,
+    admin: &PlainAdmin,
+    provisioner: &CnpgProvisioner,
+    template: &str,
+) -> String {
+    let half_ws = fx.workspace("half").await;
+    let half_db = format!("ws_{half_ws}");
+    let mut plain_admin = PgConnection::connect(&admin.url).await.expect("admin");
+    for statement in [
+        "set createrole_self_grant = 'set, inherit'".to_owned(),
+        format!("create role role_{half_ws} login"),
+        format!("create database {half_db} owner role_{half_ws} template {template}"),
+    ] {
+        run(&mut plain_admin, &statement).await;
+    }
+    plain_admin.close().await.expect("close");
+    let half = provisioner
+        .provision(&ProvisionRequest::new(&half_ws))
+        .await
+        .expect("finished");
+    assert!(!half.created);
+    let mut conn = fx.connect(&half_db).await;
+    let owners: Vec<String> = sqlx::query_scalar(
+        "select distinct tableowner::text from pg_tables where schemaname = 'public'",
+    )
+    .fetch_all(&mut conn)
+    .await
+    .expect("owners");
+    conn.close().await.expect("close");
+    assert_eq!(owners, [half.placement.role_name]);
+    half_ws
+}
+
+/// The one test that prepares: preparing drops the templates of shorter
+/// journals on the whole server, so the cases run in turn.
+#[tokio::test]
+async fn a_new_database_is_a_copy_of_the_prepared_one() {
+    let Some(mut fx) = Fixture::new().await else {
+        return;
+    };
+    let _turn = WHOLE_JOURNAL.lock().await;
+    let admin = PlainAdmin::new(&mut fx).await;
+    let shard = fx.shard(&unique("tenants-t"), &admin.url, 10);
+    let templates = "select datname::text from pg_database
+                     where starts_with(datname::text, 'tenant_tpl_') and pg_get_userbyid(datdba) = $1";
+    let mine = async |fx: &mut Fixture| -> Vec<String> {
+        sqlx::query_scalar(templates)
+            .bind(&admin.role)
+            .fetch_all(&mut fx.admin)
+            .await
+            .expect("templates")
+    };
+
+    // An older version's template is there; this version's replaces it.
+    let older = admin.provisioner(&fx, shard.clone(), small_journal().clone());
+    assert_eq!(older.prepare().await.expect("prepare"), 1);
+    let old_template = mine(&mut fx).await;
+    assert_eq!(old_template.len(), 1);
+
+    let provisioner = admin.provisioner(&fx, shard, Journal::embedded(Folder::Tenant).clone());
+    // Before there is one, the journal is applied.
+    let plain_ws = fx.workspace("plain").await;
+    let plain = provisioner
+        .provision(&ProvisionRequest::new(&plain_ws))
+        .await
+        .expect("without a template");
+    assert!(plain.migrations_applied > 0);
+
+    assert_eq!(provisioner.prepare().await.expect("prepare"), 1);
+    assert_eq!(provisioner.prepare().await.expect("again"), 0);
+    let new_template = mine(&mut fx).await;
+    assert_eq!(new_template.len(), 1);
+    assert_ne!(new_template, old_template);
+    assert!(!fx.role_exists(&old_template[0]).await);
+
+    let copy_ws = fx.workspace("copy").await;
+    let started = std::time::Instant::now();
+    let copy = provisioner
+        .provision(&ProvisionRequest::new(&copy_ws))
+        .await
+        .expect("a copy");
+    eprintln!("copied in {:?}", started.elapsed());
+    assert!(copy.created);
+    assert_eq!(copy.migrations_applied, 0, "nothing left to migrate");
+    assert_eq!(copy.schema_version, plain.schema_version);
+    assert_tenant_database(&copy).await;
+
+    assert_same_database(&fx, &plain, &copy).await;
+
+    // Its role can do what later migrations do.
+    let mut tenant = PgConnection::connect(copy.database_url.expose())
+        .await
+        .expect("tenant login");
     run(
-        &mut fx.admin,
-        &format!("alter database {template} is_template false"),
+        &mut tenant,
+        "alter table workspace_members add column later text; create table later (id text)",
     )
     .await;
-    run(&mut fx.admin, &format!("drop database {template}")).await;
-    run(&mut fx.admin, &format!("drop role {admin_role}")).await;
+    tenant.close().await.expect("close");
+
+    let half_ws = assert_finishes_a_copy(&mut fx, &admin, &provisioner, &new_template[0]).await;
+
+    // A half-built template (open to connections) isn't copied, and is rebuilt.
+    run(
+        &mut fx.admin,
+        &format!("alter database {} allow_connections true", new_template[0]),
+    )
+    .await;
+    assert_eq!(provisioner.prepare().await.expect("rebuilt"), 1);
+
+    for workspace in [&plain_ws, &copy_ws, &half_ws] {
+        provisioner.teardown(workspace).await.expect("teardown");
+    }
+    run(&mut fx.admin, &format!("drop database {}", new_template[0])).await;
+    run(&mut fx.admin, &format!("drop role {}", new_template[0])).await;
+    admin.finish(&mut fx).await;
     fx.finish().await;
 }

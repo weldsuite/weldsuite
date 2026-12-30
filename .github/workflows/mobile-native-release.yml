@@ -173,11 +173,10 @@ jobs:
           releaseFiles: ${{ env.BUNDLE }}
           mappingFile: ${{ env.MAPPING }}
           track: internal
-          # WeldCRM, WeldAgent, WeldMeet and WeldDrive are new in Play Console and stay
-          # draft apps until their first release is published by hand, and a
-          # draft app takes only draft releases. Move an app to `completed`
-          # here once it is published.
-          status: ${{ (inputs.app == 'weldcrm' || inputs.app == 'weldagent' || inputs.app == 'weldmeet' || inputs.app == 'welddrive') && 'draft' || 'completed' }}
+          # WeldAgent is new in Play Console and stays a draft app until Google
+          # approves its first release, and a draft app takes only draft
+          # releases. Move it to `completed` here once it is published.
+          status: ${{ inputs.app == 'weldagent' && 'draft' || 'completed' }}
 
       - name: Summary
         env:

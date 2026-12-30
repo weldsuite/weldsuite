@@ -12,10 +12,12 @@
 //! - `/`, or a path with no file (a client route): `index.html`, revalidated
 //!   on every load (`no-cache`, an `ETag` of its content), so a release
 //!   reaches every tab on its next navigation;
+//! - a file under `/assets/` that only an earlier release had, for a tab
+//!   still open on that release: from the bucket ([`crate::spa_archive`]);
 //! - a path with no file under a directory that has a `404.html` (the
 //!   platform's `assets/404.html`): that page with a 404, so a stale tab
-//!   asking for an old chunk gets an error, not HTML it would run as a
-//!   script;
+//!   asking for a chunk that is gone gets an error, not HTML it would run as
+//!   a script;
 //! - headers: the rules of the build's `_headers` file (Pages' format), then
 //!   the defaults: `/assets/*` (Vite's content-hashed output) cached for a
 //!   year, everything else `no-cache`, `nosniff`. Error pages `no-store`.
@@ -43,6 +45,8 @@ use axum::response::{IntoResponse, Response};
 use tower::ServiceExt;
 use tower_http::services::ServeDir;
 use weldsuite_kit::ApiError;
+
+use crate::spa_archive::SpaArchive;
 
 /// Paths the backend owns even where it has no route: never the SPA.
 /// The realtime gateway's are here too, so a socket never gets `index.html`
@@ -84,6 +88,8 @@ pub(crate) struct Spa {
     /// `404.html` pages by their directory (`""` for the root, `assets`, …).
     not_found_pages: HashMap<String, Bytes>,
     rules: Vec<HeaderRule>,
+    /// The files of earlier releases, when there is a bucket for them.
+    archive: Option<Arc<SpaArchive>>,
 }
 
 impl fmt::Debug for Spa {
@@ -126,7 +132,15 @@ impl Spa {
             index: Bytes::from(index),
             not_found_pages,
             rules,
+            archive: None,
         })
+    }
+
+    /// Answers with `archive`'s files where this build has none.
+    #[must_use]
+    pub(crate) fn with_archive(mut self, archive: Arc<SpaArchive>) -> Self {
+        self.archive = Some(archive);
+        self
     }
 
     pub(crate) fn root(&self) -> &Path {
@@ -151,6 +165,11 @@ impl Spa {
                 }
                 _ => return no_store(response),
             }
+        }
+        if let (Some(archive), Some(name)) = (&self.archive, path.strip_prefix(HASHED_PREFIX))
+            && let Some(response) = archive.respond(name, &conditions).await
+        {
+            return self.with_headers(&path, response);
         }
         if let Some(page) = self.not_found_page(&path) {
             return no_store(
@@ -710,6 +729,51 @@ mod tests {
             assert_eq!(answer.body, "<p>Asset not found.</p>");
             assert_eq!(answer.header("cache-control"), "no-store");
         }
+    }
+
+    /// A tab in a call opens a screen for the first time after a release:
+    /// its chunk comes from the bucket, where the old release's server put it.
+    #[tokio::test]
+    async fn a_tab_open_on_an_earlier_release_still_gets_its_files() {
+        let old = Build::new("earlier");
+        std::fs::write(old.0.join("assets/crm-OldHash1.js"), "crm").expect("write");
+        let new = Build::new("later");
+        let archive = Arc::new(SpaArchive::new(Arc::new(
+            weldsuite_ports::MemoryFileStore::default(),
+        )));
+        let (stop, stopped) = tokio::sync::watch::channel(false);
+        let server = tokio::spawn(Arc::clone(&archive).keep(old.0.clone(), stopped));
+        let spa = Arc::new(
+            Spa::load(&new.0)
+                .expect("load")
+                .with_archive(Arc::clone(&archive)),
+        );
+        let mut answer = fetch(&spa, "/assets/crm-OldHash1.js").await;
+        for _ in 0..200 {
+            if answer.status == StatusCode::OK {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            answer = fetch(&spa, "/assets/crm-OldHash1.js").await;
+        }
+        assert_eq!(answer.status, StatusCode::OK);
+        assert_eq!(answer.body, "crm");
+        assert_eq!(answer.header("content-type"), "text/javascript");
+        assert_eq!(
+            answer.header("cache-control"),
+            "public, max-age=31536000, immutable"
+        );
+        assert_eq!(answer.header("x-content-type-options"), "nosniff");
+
+        // The release's own server stops, and the file stays.
+        stop.send(true).expect("send");
+        server.await.expect("stopped");
+        let answer = fetch(&spa, "/assets/crm-OldHash1.js").await;
+        assert_eq!(answer.status, StatusCode::OK);
+        // What no release had is still a 404 that nobody keeps.
+        let answer = fetch(&spa, "/assets/crm-NoSuchHash.js").await;
+        assert_eq!(answer.status, StatusCode::NOT_FOUND);
+        assert_eq!(answer.header("cache-control"), "no-store");
     }
 
     #[tokio::test]

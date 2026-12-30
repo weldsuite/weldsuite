@@ -179,7 +179,10 @@
       "invoices": "Sonraisc",
       "pipeline": "Píblíne",
       "progress": "Dul chun cinn",
-      "activity": "Gníomhaíocht"
+      "activity": "Gníomhaíocht",
+      "sheet": "Scarbhileog",
+      "presentation": "Cur i láthair",
+      "board": "Clár bán"
     },
     "replyCount": {
       "one": "{count} freagra",

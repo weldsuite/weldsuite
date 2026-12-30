@@ -63,7 +63,12 @@
     "offlineError": "Vous êtes hors ligne. Vérifiez votre connexion et réessayez.",
     "notAvailableTitle": "Non disponible",
     "notAvailableDescription": "Cette fonctionnalité n’est pas disponible dans le pays de votre entreprise.",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "leaveTitle": "Leave without saving?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Abandonner",
+    "keepEditing": "Keep editing",
+    "openNamed": "Open {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "other": "{count} factures fournisseur ouvertes",
       "many": "{count} factures fournisseur ouvertes"
     },
-    "documents": "Documents à traiter",
+    "documents": "Documents",
     "documentsWaiting": "En attente de comptabilisation",
     "dueThisWeek": "À échéance cette semaine",
     "noDueThisWeek": "Rien n’arrive à échéance cette semaine.",
@@ -418,6 +423,106 @@
     "noRecentPayments": "Aucun paiement récent.",
     "paymentReceived": "Reçu",
     "paymentSent": "Payée"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Nothing needs you right now.",
+    "questions": {
+      "one": "{count} question about a payment",
+      "other": "{count} questions about payments",
+      "many": "{count} questions about payments"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} VAT return is ready to check",
+      "other": "{count} VAT returns are ready to check",
+      "many": "{count} VAT returns are ready to check"
+    },
+    "billsDue": {
+      "one": "{count} bill is due",
+      "other": "{count} bills are due",
+      "many": "{count} bills are due"
+    },
+    "billsToApprove": {
+      "one": "{count} bill waits for your approval",
+      "other": "{count} bills wait for your approval",
+      "many": "{count} bills wait for your approval"
+    },
+    "invoicesOverdue": {
+      "one": "{count} invoice is past its due date",
+      "other": "{count} invoices are past their due date",
+      "many": "{count} invoices are past their due date"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "The questions could not be loaded.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} question is waiting for a colleague.",
+      "other": "{count} questions are waiting for colleagues.",
+      "many": "{count} questions are waiting for colleagues."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "{count} more payment like this gets the same answer.",
+      "other": "{count} more payments like this get the same answer.",
+      "many": "{count} more payments like this get the same answer."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Envoyer",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Retour",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Good",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Annuler",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Factures",
@@ -491,8 +596,8 @@
     "addCompanyDetails": "Ajouter les informations de l’entreprise",
     "finalise": "Finaliser la facture",
     "finalised": "Facture finalisée",
-    "send": "Envoyer la facture",
-    "sent": "Facture envoyée",
+    "send": "Mark as sent",
+    "sent": "Invoice marked as sent",
     "recordPayment": "Enregistrer un paiement",
     "paymentRecorded": "Paiement enregistré",
     "actionsTitle": "Actions de la facture",
@@ -521,7 +626,13 @@
       "one": "Échéance dans {count} jour",
       "other": "Échéance dans {count} jours",
       "many": "Échéance dans {count} jours"
-    }
+    },
+    "draftTitle": "Draft invoice",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Mark as sent"
   },
   "invoiceDocument": {
     "title": "Document de facture",
@@ -885,7 +996,8 @@
     "address": "Adresse",
     "create": "Créer le contact",
     "created": "Contact créé",
-    "createFailed": "Impossible de créer le contact"
+    "createFailed": "Impossible de créer le contact",
+    "kind": "Type"
   },
   "contactDetail": {
     "title": "Contact",
@@ -917,7 +1029,13 @@
     "deleteTitle": "Supprimer ce contact ?",
     "deleteMessage": "Les contacts ayant des factures ou des factures fournisseur ne peuvent pas être supprimés.",
     "deleted": "Contact supprimé",
-    "deleteFailed": "Impossible de supprimer le contact"
+    "deleteFailed": "Impossible de supprimer le contact",
+    "editContact": "Edit contact",
+    "save": "Enregistrer les modifications",
+    "saved": "Contact updated",
+    "saveFailed": "Could not update the contact",
+    "call": "Appel",
+    "sendEmail": "Envoyer un e-mail"
   },
   "settings": {
     "title": "Paramètres",
@@ -990,6 +1108,7 @@
   "lineItems": {
     "title": "Lignes de facture",
     "add": "Ajouter",
+    "addLine": "Add line",
     "item": "Article {index}",
     "remove": "Supprimer l’article {index}",
     "description": "Description",
@@ -1036,5 +1155,10 @@
   },
   "document": {
     "status": "Statut"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nothing found",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

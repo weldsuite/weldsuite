@@ -33,14 +33,14 @@ use crate::bank_processing::{
 use crate::common::find_transaction;
 use crate::rule_suggestions::suggest;
 
-struct World {
-    db: PgPool,
-    state: BooksState,
+pub(crate) struct World {
+    pub(crate) db: PgPool,
+    pub(crate) state: BooksState,
     bus: Arc<RecordingEventBus>,
 }
 
 impl World {
-    fn new() -> Option<Self> {
+    pub(crate) fn new() -> Option<Self> {
         let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
             eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
             return None;
@@ -55,7 +55,7 @@ impl World {
         Some(Self { db, state, bus })
     }
 
-    fn caller(&self, entity: &str) -> Caller {
+    pub(crate) fn caller(&self, entity: &str) -> Caller {
         Caller::in_process(
             self.db.clone(),
             "ws_proc_test",
@@ -68,7 +68,7 @@ impl World {
 
     /// The events published since the last call, as `entityType.action`
     /// with their data, in order.
-    async fn events(&self) -> Vec<(String, Value)> {
+    pub(crate) async fn events(&self) -> Vec<(String, Value)> {
         // The caller's outbox task ends with the caller, so let it run
         // instead of waiting for the tracker.
         for _ in 0..200 {
@@ -94,11 +94,11 @@ impl World {
     }
 }
 
-fn fresh(prefix: &str) -> String {
+pub(crate) fn fresh(prefix: &str) -> String {
     weldsuite_kit::generate_id(prefix)
 }
 
-async fn account(
+pub(crate) async fn account(
     db: &PgPool,
     entity: &str,
     code: &str,
@@ -123,7 +123,7 @@ async fn account(
 }
 
 /// A Dutch BV with a bank account: (entity, bank account, its ledger account).
-async fn company(db: &PgPool, iban: &str) -> (String, String, String) {
+pub(crate) async fn company(db: &PgPool, iban: &str) -> (String, String, String) {
     let entity = fresh("ent");
     sqlx::query(
         r#"insert into entities (id, name, jurisdiction_code, base_currency, entity_type, is_active,
@@ -154,7 +154,7 @@ async fn company(db: &PgPool, iban: &str) -> (String, String, String) {
     (entity, bank, ledger)
 }
 
-async fn line(
+pub(crate) async fn line(
     db: &PgPool,
     entity: &str,
     bank: &str,
@@ -181,16 +181,16 @@ async fn line(
     id
 }
 
-async fn row(db: &PgPool, id: &str) -> Value {
+pub(crate) async fn row(db: &PgPool, id: &str) -> Value {
     BANK_TRANSACTIONS.find_live(db, id).await.unwrap().unwrap()
 }
 
-fn text<'a>(row: &'a Value, key: &str) -> &'a str {
+pub(crate) fn text<'a>(row: &'a Value, key: &str) -> &'a str {
     row[key].as_str().unwrap_or_default()
 }
 
 /// A handler's answer as (status, body).
-async fn answer(reply: Reply) -> (u16, Value) {
+pub(crate) async fn answer(reply: Reply) -> (u16, Value) {
     let response: Response = match reply {
         Ok(response) => response,
         Err(refusal) => refusal.respond("Failed"),
@@ -205,7 +205,7 @@ async fn answer(reply: Reply) -> (u16, Value) {
     )
 }
 
-fn data(body: &Value) -> &Value {
+pub(crate) fn data(body: &Value) -> &Value {
     &body["data"]
 }
 

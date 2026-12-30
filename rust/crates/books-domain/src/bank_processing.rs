@@ -24,7 +24,7 @@ use crate::document_posting::{load_entity, text};
 use crate::http::now;
 use crate::js::{js_number_value, parse_float, round_money};
 use crate::jurisdictions::nl;
-use crate::posting::{PostError, account_for_role, load_entity_accounts};
+use crate::posting::{EntityAccounts, PostError, account_for_role, load_entity_accounts};
 use crate::reconciliation_rules::{load_active_rules, rule_matches};
 use crate::system_accounts::{TRANSFERS_IN_TRANSIT, ensure_role_account};
 use crate::tables::BANK_TRANSACTIONS;
@@ -313,6 +313,21 @@ fn processed_as(txn: &Value) -> Undone {
     }
 }
 
+/// The `reconciliationType` of an unprocessed line a person took back. The
+/// automatic matcher leaves it to a person.
+pub const UNDONE: &str = "undone";
+
+/// A person took the booking of a line back: from here on it waits for a
+/// person, or the next lines that arrive would book it the same way again.
+pub async fn taken_back(db: &PgPool, id: &str) -> Result<(), PostError> {
+    let mut set = Map::new();
+    set.insert("reconciliationType".to_owned(), json!(UNDONE));
+    BANK_TRANSACTIONS
+        .patch_raw(db, id, BANK_TRANSACTIONS.values(&set), false)
+        .await?;
+    Ok(())
+}
+
 /// One undo for every kind of processing: a payment match (voiding the
 /// payment it created, or only unlinking one that was there), a deposit
 /// link, a categorisation, a transfer or a private booking (their entry is
@@ -342,6 +357,7 @@ pub async fn undo_line(
         Some(_) => {
             let undone = processed_as(txn);
             unreconcile(db, txn, user_id).await?;
+            taken_back(db, text(txn, "id").unwrap_or_default()).await?;
             Ok(undone)
         }
     }
@@ -465,43 +481,70 @@ pub async fn auto_tax_authority(
 ///
 /// `None` when the line was not booked automatically.
 pub async fn automatic_reason(db: &PgPool, txn: &Value) -> Result<Option<Value>, PostError> {
-    if text(txn, "reconciliationType") != Some("auto") || text(txn, "status") != Some("reconciled")
-    {
+    if !booked_automatically(txn) {
         return Ok(None);
     }
-    let entity_id = text(txn, "entityId").unwrap_or_default();
-    if filled(txn, "reconciledPaymentId").is_some() {
-        return Ok(Some(json!({ "reason": "document_match" })));
+    let reasons = AutomaticReasons::load(db, text(txn, "entityId").unwrap_or_default()).await?;
+    Ok(reasons.of(txn))
+}
+
+fn booked_automatically(txn: &Value) -> bool {
+    text(txn, "reconciliationType") == Some("auto") && text(txn, "status") == Some("reconciled")
+}
+
+/// What [`automatic_reason`] reads of an entity, once for many lines.
+pub struct AutomaticReasons {
+    accounts: EntityAccounts,
+    rules: Vec<Value>,
+}
+
+impl AutomaticReasons {
+    pub async fn load(db: &PgPool, entity_id: &str) -> Result<Self, PostError> {
+        Ok(Self {
+            accounts: load_entity_accounts(db, entity_id).await?,
+            rules: load_active_rules(db, entity_id).await?,
+        })
     }
-    let category = filled(txn, "categoryAccountId");
-    let accounts = load_entity_accounts(db, entity_id).await?;
-    let account_id = |role: &str, fallback: &[&str]| {
-        account_for_role(&accounts, role, fallback)
-            .and_then(|a| text(a, "id"))
-            .map(str::to_owned)
-    };
-    if category.is_some() && category == account_id(TRANSFERS_IN_TRANSIT, &[]).as_deref() {
-        return Ok(Some(json!({ "reason": "own_account_transfer" })));
+
+    /// The entity's accounts, as they were read.
+    pub fn accounts(&self) -> &EntityAccounts {
+        &self.accounts
     }
-    if category.is_some()
-        && text(txn, "counterpartyIban").is_some_and(nl::is_tax_authority_iban)
-        && category == account_id("tax_payable", &["1700"]).as_deref()
-    {
-        return Ok(Some(json!({ "reason": "tax_authority" })));
+
+    /// Why `txn` was booked automatically (see [`automatic_reason`]).
+    pub fn of(&self, txn: &Value) -> Option<Value> {
+        if !booked_automatically(txn) {
+            return None;
+        }
+        if filled(txn, "reconciledPaymentId").is_some() {
+            return Some(json!({ "reason": "document_match" }));
+        }
+        let category = filled(txn, "categoryAccountId");
+        let account_id = |role: &str, fallback: &[&str]| {
+            account_for_role(&self.accounts, role, fallback).and_then(|a| text(a, "id"))
+        };
+        if category.is_some() && category == account_id(TRANSFERS_IN_TRANSIT, &[]) {
+            return Some(json!({ "reason": "own_account_transfer" }));
+        }
+        if category.is_some()
+            && text(txn, "counterpartyIban").is_some_and(nl::is_tax_authority_iban)
+            && category == account_id("tax_payable", &["1700"])
+        {
+            return Some(json!({ "reason": "tax_authority" }));
+        }
+        let rule = self.rules.iter().find(|rule| {
+            rule_matches(txn, rule)
+                && crate::reconciliation_rules::action(rule, "categoryAccountId") == category
+        });
+        Some(match rule {
+            Some(rule) => json!({
+                "reason": "rule",
+                "ruleId": rule.get("id"),
+                "ruleName": rule.get("name"),
+            }),
+            None => json!({ "reason": "rule" }),
+        })
     }
-    let rules = load_active_rules(db, entity_id).await?;
-    let rule = rules.iter().find(|rule| {
-        rule_matches(txn, rule)
-            && crate::reconciliation_rules::action(rule, "categoryAccountId") == category
-    });
-    Ok(Some(match rule {
-        Some(rule) => json!({
-            "reason": "rule",
-            "ruleId": rule.get("id"),
-            "ruleName": rule.get("name"),
-        }),
-        None => json!({ "reason": "rule" }),
-    }))
 }
 
 #[cfg(test)]

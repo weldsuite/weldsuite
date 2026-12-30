@@ -62,7 +62,7 @@ export const ACCOUNTING_ENTITY_EVENTS = {
   payment_run: ['created', 'updated', 'deleted', 'approved', 'exported'],
   // A SEPA credit-transfer batch for supplier bills (Rust backend only, edition feature
   // `books-sepa-batches`).
-  payment_batch: ['created', 'cancelled'],
+  payment_batch: ['created', 'approved', 'cancelled'],
   w9_request: ['created', 'updated', 'deleted', 'completed'],
   fixed_asset: ['created', 'updated', 'deleted', 'disposed'],
   accounting_dimension: ['created', 'updated', 'deleted'],

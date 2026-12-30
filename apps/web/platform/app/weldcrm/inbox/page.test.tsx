@@ -15,6 +15,8 @@ const m = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   taskDialog: {} as Record<string, unknown>,
+  rules: [] as unknown[],
+  canManage: false,
 }));
 
 vi.mock('sonner', () => ({ toast: { success: m.toastSuccess, error: m.toastError } }));
@@ -45,7 +47,10 @@ vi.mock('./lib/use-signal-call', () => ({
   useSignalCall: () => ({ call: m.call, busy: false }),
   signalPhone: (signal: CrmSignal) => (signal.person?.doNotCall ? null : (signal.person?.phone ?? null)),
 }));
+vi.mock('@/components/object-panel', () => ({ useObjectPanelUrlSync: vi.fn() }));
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => m.canManage }) }));
 vi.mock('@/hooks/queries/use-crm-signals-queries', () => ({
+  useCrmSignalRules: () => ({ data: m.rules }),
   useCrmSignals: (query: unknown) => {
     m.query(query);
     return { ...m.state, data: { pages: [{ data: m.signals }] }, hasNextPage: false, refetch: vi.fn() };
@@ -55,7 +60,7 @@ vi.mock('@/hooks/queries/use-crm-signals-queries', () => ({
 }));
 
 import CrmInboxPage from './page';
-import { makeSignal } from './lib/signal.fixture';
+import { makeRuleSignal, makeSignal } from './lib/signal.fixture';
 
 const copy = en.crmInbox;
 
@@ -63,12 +68,39 @@ async function openMenu() {
   await userEvent.click(screen.getByRole('button', { name: `${copy.actions.more}: Jo Smit` }));
 }
 
+// Radix selects need these, and jsdom has neither.
+Element.prototype.hasPointerCapture = () => false;
+Element.prototype.scrollIntoView = () => undefined;
+
 describe('the WeldCRM Inbox', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m.signals = [makeSignal()];
     m.state = { isPending: false, isError: false };
     m.hasCompose = true;
+    m.rules = [];
+    m.canManage = false;
+  });
+
+  it('shows what an own rule found, and filters on that rule by its name', async () => {
+    m.signals = [makeRuleSignal()];
+    m.rules = [{ id: 'crul_1', name: 'Quiet deals' }];
+    render(<CrmInboxPage />);
+    const row = screen.getByRole('listitem', { name: 'Jo Smit' });
+    expect(row).toHaveTextContent('Quiet deals');
+    expect(row).toHaveTextContent(en.crmInboxRules.next.task);
+    await userEvent.click(screen.getByRole('combobox', { name: copy.kindFilter }));
+    await userEvent.click(screen.getByRole('option', { name: 'Quiet deals' }));
+    expect(m.query).toHaveBeenLastCalledWith({ view: 'open', kind: undefined, rule: 'crul_1', owner: undefined });
+  });
+
+  it('links to the rules only for who may change them', () => {
+    const { rerender } = render(<CrmInboxPage />);
+    const link = () => screen.queryByRole('link', { name: en.crmInboxRules.manage });
+    expect(link()).toBeNull();
+    m.canManage = true;
+    rerender(<CrmInboxPage />);
+    expect(link()).toHaveAttribute('href', '/settings/apps/weldcrm?tab=inbox');
   });
 
   it('says who, what happened and what to do, with links to both records', () => {

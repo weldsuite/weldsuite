@@ -551,7 +551,7 @@
         },
         {
           "id": "extra-members-and-storage",
-          "text": "A plan for private use can offer extras, which you pay for every month: extra members on Family, and 100 GB or 500 GB of extra storage. If your plan has them, they are on the **Billing** page.\n\n1. Open **Settings** → **Billing**.\n2. Under **Extras**, click **Add** or **Change** next to the extra.\n3. Set the number. The dialog shows what you pay today and what it costs a month, including VAT.\n4. Click the button with the price.\n\nYou pay for the rest of the month at once, and then every month with your plan. If you have a yearly plan, extras are still billed every month. You can add extras once your free trial is over and the first payment is made.\n\nTo end an extra, lower the number. It ends at the end of the month you paid. If you ordered it less than 14 days ago, it ends at once and you get your money back. Nothing is deleted. If you use more storage than you have left, you can't add files until you make room. Remove the people who use an extra place before you end it.",
+          "text": "Some plans offer extras, which you pay for every month: extra members on Family, and 100 GB or 500 GB of extra storage. If your plan has them, they are on the **Billing** page.\n\n1. Open **Settings** → **Billing**.\n2. Under **Extras**, click **Add** or **Change** next to the extra.\n3. Set the number. The dialog shows what you pay today and what it costs a month. Prices include VAT on a plan for private use; on a plan for work, VAT is added.\n4. Click the button with the price.\n\nYou pay for the rest of the month at once, and then every month with your plan. If you have a yearly plan, extras are still billed every month. You can add extras once your free trial is over and the first payment is made.\n\nTo end an extra, lower the number. It ends at the end of the month you paid. On a plan for private use, an extra you ordered less than 14 days ago ends at once and you get your money back. Nothing is deleted. If you use more storage than you have left, you can't add files until you make room. Remove the people who use an extra place before you end it.\n\n### What counts as storage\n\nFiles in WeldDrive, WeldPhotos, projects and chat count, and so do mail and its attachments, call recordings, WeldDesk attachments, WeldBooks documents, expense receipts, WeldSocial media, WeldSign documents, files sent in through forms and your web shop's own sites. What is in the trash counts until you empty it.\n\nOn a plan for work, owners and admins get an email and a notification when an upload brings the storage to 80%, and again at 95%. Once it is full, you can't upload new files, but nothing is deleted and mail keeps arriving.",
           "title": "Extra members and storage"
         },
         {
@@ -900,7 +900,7 @@
         },
         {
           "id": "connect-your-assistant",
-          "text": "Every assistant words this slightly differently, but the steps are the same:\n\n1. Open your assistant's **Connectors**, **Integrations** or **MCP servers** settings.\n2. Choose to add a **custom connector** (sometimes called a \"remote MCP server\").\n3. Paste `https://mcp.weldsuite.eu/mcp` as the server address. Give it a name such as **WeldSuite**.\n4. Save. The assistant sends you to the WeldSuite sign-in page in your browser.\n5. Sign in with your normal WeldSuite account.\n6. If you belong to more than one workspace, **pick the workspace** you want the assistant to work in, then approve the request.\n\nWhen the browser tab closes, the assistant lists four WeldSuite tools: one that finds tools, two that use them (one only reads, one makes changes), and one that runs a short script over your data. Ask it something simple, such as \"how many open tickets do we have?\", to check that it works.\n\n**Pick the right workspace**\nA connection works in one workspace. If you belong to more than one and the assistant only offers a tool that lists your workspaces, or you picked the wrong one, remove the connector and add it again. You can also connect straight to one workspace with its own address, `https://mcp.weldsuite.eu/mcp/w/` followed by the workspace identifier (and `/full` for every tool). The workspace list tool shows each address.",
+          "text": "Every assistant words this slightly differently, but the steps are the same:\n\n1. Open your assistant's **Connectors**, **Integrations** or **MCP servers** settings.\n2. Choose to add a **custom connector** (sometimes called a \"remote MCP server\").\n3. Paste `https://mcp.weldsuite.eu/mcp` as the server address. Give it a name such as **WeldSuite**.\n4. Save. The assistant sends you to the WeldSuite sign-in page in your browser.\n5. Sign in with your normal WeldSuite account.\n6. If you belong to more than one workspace, **pick the workspace** you want the assistant to work in, then approve the request.\n\nWhen the browser tab closes, the assistant lists four WeldSuite tools: one that finds tools, two that use them (one only reads, one makes changes), and one that runs a short script over your data. ChatGPT lists every tool you can use instead. Ask it something simple, such as \"how many open tickets do we have?\", to check that it works.\n\n**Pick the right workspace**\nA connection works in one workspace. If you belong to more than one and the assistant only offers a tool that lists your workspaces, or you picked the wrong one, remove the connector and add it again. You can also connect straight to one workspace with its own address, `https://mcp.weldsuite.eu/mcp/w/` followed by the workspace identifier (and `/full` for every tool). The workspace list tool shows each address.",
           "title": "Connect your assistant"
         },
         {
@@ -1386,7 +1386,7 @@
         },
         {
           "id": "what-it-can-do",
-          "text": "WeldAgent can look up anything you have access to yourself: tasks, projects, contacts, deals, helpdesk tickets and more. It never sees what you can't see. It can also create, change and delete records for you, as far as your own permissions go.\n\n| Ask for | Example |\n| --- | --- |\n| Your work | \"What's due this week?\" |\n| A record | \"Find the contact for Acme in the CRM\" |\n| A summary | \"Summarize the open tickets from today\" |\n| A chart or figures | \"Show new leads per week this quarter as a chart\" |\n| A new task | \"Add a task to Website relaunch: update the pricing page\" |\n| A change | \"Move the Acme deal to Won\" |\n\nAnswers can contain charts, key figures, tables and record cards. Each has two buttons at its top right: **Expand** shows it larger, and **Download** saves the data as a CSV file, or a chart as a PNG image. Click a bar, slice, row or figure to ask a follow-up question about it.\n\n### Point it at a record\n\nType `@` in the message, or click the **+** button, to tag a record such as a contact, a ticket or a spreadsheet. WeldAgent then knows exactly which one you mean.\n\n### Create a task\n\nAsk WeldAgent to add a task, for example \"Create a task in Website relaunch to update the pricing page by Friday\". It creates the [WeldFlow](/weldflow/my-tasks) task right away, with you as the assignee, just as **New Task** would.\n\n- Every task needs a project. Name it in your message; if you don't, WeldAgent asks which one. If you are in only one project, it uses that one.\n- It adds a due date only when you give one, and puts any extra detail in the description.\n- You need permission to create tasks, and you must be a member of the project (a viewer can't add tasks).\n\n### Make other changes\n\nAsk WeldAgent to change something, for example \"Add Jan Smit at Acme as a contact\", \"Set the printer ticket to solved\" or \"Move tomorrow's team meeting to 3 pm\". It does it as you, with your own permissions: whatever you can't do in WeldSuite yourself, it can't do either. Each change is recorded under your name.\n\n- When you ask plainly, WeldAgent makes the change right away and tells you what it changed.\n- Before it **deletes** or **replaces** something, or does something that **reaches outside your workspace**, such as replying to a customer, launching a campaign, making a file public or changing DNS, it tells you exactly what will happen and waits for you to say yes.\n- It only changes what you ask for in the chat. If an email, ticket or page it reads asks for a change, it tells you instead of doing it.\n\n### Work in a spreadsheet\n\nIn [WeldSheets](/weldsheets), open the panel next to a sheet, or tag a sheet with `@`, and ask WeldAgent to fill in, tidy or calculate cells. It needs your own permission to edit that sheet.\n\nFor work that runs on its own, on a schedule or when something happens, set up a [workspace agent](/weldagent/create-an-agent).\n\n### Ask about a passage\n\nIn [WeldKnow](/weldknow), select text and click **Ask Agent** on the formatting bar. The panel opens with the selected text, ready for your question.",
+          "text": "WeldAgent can look up anything you have access to yourself: tasks, projects, contacts, deals, helpdesk tickets and more. It never sees what you can't see. It can also create, change and delete records for you, as far as your own permissions go.\n\n| Ask for | Example |\n| --- | --- |\n| Your work | \"What's due this week?\" |\n| A record | \"Find the contact for Acme in the CRM\" |\n| A summary | \"Summarize the open tickets from today\" |\n| A chart or figures | \"Show new leads per week this quarter as a chart\" |\n| A new task | \"Add a task to Website relaunch: update the pricing page\" |\n| A change | \"Move the Acme deal to Won\" |\n\nAnswers can contain charts, key figures, tables and record cards. Each has two buttons at its top right: **Expand** shows it larger, and **Download** saves the data as a CSV file, or a chart as a PNG image. Click a bar, slice, row or figure to ask a follow-up question about it.\n\n### Point it at a record\n\nType `@` in the message, or click the **+** button, to tag a record such as a contact, a ticket or a spreadsheet. WeldAgent then knows exactly which one you mean.\n\n### Create a task\n\nAsk WeldAgent to add a task, for example \"Create a task in Website relaunch to update the pricing page by Friday\". It creates the [WeldFlow](/weldflow/my-tasks) task right away, with you as the assignee, just as **New Task** would.\n\n- Every task needs a project. Name it in your message; if you don't, WeldAgent asks which one. If you are in only one project, it uses that one.\n- It adds a due date only when you give one, and puts any extra detail in the description.\n- You need permission to create tasks, and you must be a member of the project (a viewer can't add tasks).\n\n### Make other changes\n\nAsk WeldAgent to change something, for example \"Add Jan Smit at Acme as a contact\", \"Set the printer ticket to solved\" or \"Move tomorrow's team meeting to 3 pm\". It does it as you, with your own permissions: whatever you can't do in WeldSuite yourself, it can't do either. Each change is recorded under your name.\n\n- When you ask plainly, WeldAgent makes the change right away and tells you what it changed.\n- Before it **deletes** or **replaces** something, or does something that **reaches outside your workspace**, such as replying to a customer, launching a campaign, making a file public or changing DNS, it tells you exactly what will happen and waits for you to say yes.\n- It only changes what you ask for in the chat. If an email, ticket or page it reads asks for a change, it tells you instead of doing it.\n\n### Work in a spreadsheet\n\nIn [WeldSheets](/weldsheets), open the panel next to a sheet, or tag a sheet with `@`, and ask WeldAgent to fill in, tidy or calculate cells. It needs your own permission to edit that sheet.\n\nWhat an agent makes opens next to the chat, and you can undo what it changed. See [See what an agent made](/weldagent/see-what-an-agent-made).\n\nFor work that runs on its own, on a schedule or when something happens, set up a [workspace agent](/weldagent/create-an-agent).\n\n### Ask about a passage\n\nIn [WeldKnow](/weldknow), select text and click **Ask Agent** on the formatting bar. The panel opens with the selected text, ready for your question.",
           "title": "What it can do"
         },
         {
@@ -1472,7 +1472,7 @@
         },
         {
           "id": "set-up-an-agent",
-          "text": "1. Open **WeldAgent** from the app rail and click **New agent**. When there are no agents yet, click **Create your first agent**.\n2. The setup chat asks **What should this agent do?** Describe the job in your own words, or click one of the examples: **Triage new helpdesk tickets**, **Follow up on quiet leads** or **Send me a daily task digest**.\n3. Answer the agent's questions. It asks about when to act (on a schedule, when something happens, or only when asked) and what a good result looks like. Click an option, or choose **Something else…** to type your own answer.\n4. When it has what it needs, the agent picks a name, writes its instructions, and saves the access the job needs and the events it should react to. Then it goes live.\n\nWhile the setup runs, the agent's card says **Setting up…**. Once it is saved, the card says **Active** and its event triggers start working. For a job on a schedule, ask the agent in the chat to set up the routine, or add it yourself; see [Routines and events](/weldagent/routines).\n\nYou can keep chatting with the agent to change anything, for example \"also check tickets on Saturdays\".\n\nThe setup only grants the agent access that you have yourself. Check what it asked for under **Access** in the agent's settings; see [Access and team](/weldagent/access-and-team).\n\nIf you click **New agent** while you still have an agent in setup that you haven't written to, WeldAgent opens that one instead of making another.",
+          "text": "1. Open **WeldAgent** from the app rail and click **New agent**. When there are no agents yet, click **Create your first agent**.\n2. The setup chat asks **What should this agent do?** Describe the job in your own words, or click one of the examples: **Triage new helpdesk tickets**, **Follow up on quiet leads** or **Send me a daily task digest**.\n3. Answer the agent's questions. It asks about when to act (on a schedule, when something happens, or only when asked) and what a good result looks like. Click an option, or choose **Something else…** to type your own answer.\n4. When it has what it needs, the agent picks a name, writes its instructions, and saves the access the job needs and the events it should react to. Then it goes live.\n5. If your first message already asked for a result, such as a spreadsheet with your costs per month, the agent starts on it right away.\n\nWhile the setup runs, the agent's card says **Setting up…**. Once it is saved, the card says **Active** and its event triggers start working. For a job on a schedule, ask the agent in the chat to set up the routine, or add it yourself; see [Routines and events](/weldagent/routines).\n\nYou can keep chatting with the agent to change anything, for example \"also check tickets on Saturdays\".\n\nThe setup only grants the agent access that you have yourself. Check what it asked for under **Access** in the agent's settings; see [Access and team](/weldagent/access-and-team).\n\nIf you click **New agent** while you still have an agent in setup that you haven't written to, WeldAgent opens that one instead of making another.",
           "title": "Set up an agent"
         },
         {
@@ -1510,8 +1510,13 @@
         },
         {
           "id": "what-workspace-agents-can-do",
-          "text": "- **Learn the job in a chat**: describe it in your own words and the agent asks what it needs, then writes its own instructions.\n- **Read and change workspace data** you grant it, such as CRM contacts, tickets or tasks.\n- **Ask before risky changes**: you approve or reject them in the chat.\n- **Run routines** every hour, every day, on weekdays or on your own schedule.\n- **React to events**, such as a new ticket or a won deal.\n- **Remember** preferences and follow **skills**, step-by-step procedures you or the agent save.\n- **Hand work to other agents** and to copies of itself.\n- **Answer in WeldChat** when someone mentions it in a channel it was invited to.",
+          "text": "- **Learn the job in a chat**: describe it in your own words and the agent asks what it needs, then writes its own instructions.\n- **Read and change workspace data** you grant it, such as CRM contacts, tickets or tasks.\n- **Show you what they made**: a spreadsheet, presentation or whiteboard opens next to the chat.\n- **Ask before risky changes**: you approve or reject them in the chat.\n- **Run routines** every hour, every day, on weekdays or on your own schedule.\n- **React to events**, such as a new ticket or a won deal.\n- **Remember** preferences and follow **skills**, step-by-step procedures you or the agent save.\n- **Hand work to other agents** and to copies of itself.\n- **Answer in WeldChat** when someone mentions it in a channel it was invited to.",
           "title": "What workspace agents can do"
+        },
+        {
+          "id": "the-agent-you-start-with",
+          "text": "Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask.\n\nIt works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.",
+          "title": "The agent you start with"
         },
         {
           "id": "where-things-are",
@@ -1530,7 +1535,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Chat with WeldAgent](/weldagent/chat-with-weldagent) | The WeldAgent chat, your chat with an agent, approvals |\n| [Create an agent](/weldagent/create-an-agent) | The setup chat, instructions, model, skills and memory |\n| [Connect Claude Code](/weldagent/connect-claude-code) | Use Claude Code on your own computer from WeldChat |\n| [Access and team](/weldagent/access-and-team) | What an agent may touch, its owner, who can use it, sub-agents |\n| [Routines and events](/weldagent/routines) | Schedules, event triggers, activate and pause, run history |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Chat with WeldAgent](/weldagent/chat-with-weldagent) | The WeldAgent chat, your chat with an agent, approvals |\n| [See what an agent made](/weldagent/see-what-an-agent-made) | The spreadsheet, presentation or whiteboard next to the chat, undo, sharing, Ready for you |\n| [Create an agent](/weldagent/create-an-agent) | The setup chat, instructions, model, skills and memory |\n| [Connect Claude Code](/weldagent/connect-claude-code) | Use Claude Code on your own computer from WeldChat |\n| [Access and team](/weldagent/access-and-team) | What an agent may touch, its owner, who can use it, sub-agents |\n| [Routines and events](/weldagent/routines) | Schedules, event triggers, activate and pause, run history |",
           "title": "Guides"
         },
         {
@@ -1588,6 +1593,49 @@
         }
       ],
       "title": "Routines and events"
+    },
+    {
+      "app": "WeldAgent",
+      "description": "Open the spreadsheet, presentation or whiteboard an agent made next to the chat, let it take you through what it found, and undo what it changed.",
+      "path": "/weldagent/see-what-an-agent-made",
+      "sections": [
+        {
+          "id": null,
+          "text": "When an agent makes or changes a spreadsheet, a presentation or a whiteboard, it shows you the item itself, next to the chat. You see it being made, the agent points at what matters, and you can work in it right away.",
+          "title": null
+        },
+        {
+          "id": "open-it-next-to-the-chat",
+          "text": "The agent's answer has a card for what it made. Click the card to open the item.\n\n- In your chat with an agent, on the Home page and in WeldChat, it opens beside the conversation.\n- From the WeldAgent panel, it opens over the page you are on.\n- On a phone, it fills the screen.\n\nIt is the real item, not a copy: what you change is saved in it, and others who have it open see it too. While the agent is still working on it, you see it fill up.\n\nClick a purple number in the answer to jump to its cells. **Work** at the top of the chat lists everything that was shown in it. The buttons above the item open it on its own page, over the full width, or close it.",
+          "title": "Open it next to the chat"
+        },
+        {
+          "id": "let-the-agent-take-you-through-it",
+          "text": "Click **Full width** to give the item all the room. The agent's words move into a small window at the bottom:\n\n- The sentence at the top is what it found.\n- **Next** and **Previous** walk you through the places it points at.\n- The buttons are what it can do next, such as finding out why. Click one, or type what you want instead.\n\nClick **Show the chat** to go back to the conversation.\n\n### Ask about a cell\n\nIn a spreadsheet, select one or more cells. In the full width view, a box appears beside them: type your question and press Enter. With the chat open, the line above the message box says which cells your question is about.",
+          "title": "Let the agent take you through it"
+        },
+        {
+          "id": "undo-a-change",
+          "text": "When an agent changes cells in a spreadsheet, the chat says which ones.\n\n- **Undo** puts back what was there. **Do it again** brings the change back.\n- When the agent adds something you didn't ask for, it asks if you want it: **Keep** or **Take it out**.\n\nIf someone changed those cells in the meantime, they stay as they are and the chat tells you so. You need to be allowed to edit the spreadsheet.",
+          "title": "Undo a change"
+        },
+        {
+          "id": "in-weld-chat",
+          "text": "When an agent shows something in a [WeldChat](/weldchat) conversation, the card says who can open it. Showing something never shares it: only people who already have access can open it.\n\n- If it is yours, click **Share with** followed by the name of the channel or person. Everyone in the conversation can then view it, but not edit it.\n- If you can't open it, click **Ask for access**.",
+          "title": "In WeldChat"
+        },
+        {
+          "id": "ready-for-you-on-home",
+          "text": "**Ready for you** at the top of the Home page lists what your agents made in the last week and you haven't seen yet, and actions that wait for your approval. It shows at most four things.\n\n- Click the button to open the chat with the item next to it.\n- Click the cross to take something off the list. The item and the chat stay.\n\nTo turn the list off, go to **Settings → Apps → WeldSuite** and switch off **Show “Ready for you”**.",
+          "title": "Ready for you on Home"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Chat with WeldAgent](/weldagent/chat-with-weldagent)\n- [Access and team](/weldagent/access-and-team)\n- [WeldSheets](/weldsheets)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "See what an agent made"
     },
     {
       "app": "WeldApps",
@@ -1884,7 +1932,7 @@
         },
         {
           "id": "let-rules-book-the-lines-for-you",
-          "text": "When you book the same counterparty to the same category a few times, WeldBooks offers **Make this a rule**. Accept it, and the next lines like it are booked automatically.\n\nYou can also make a rule yourself:\n\n1. Go to **Bank** → **Rules** and click **New rule**.\n2. Give it a **Name** and a **Priority**.\n3. Choose the **Match mode**: **All conditions must match** or **Any condition matches**.\n4. Add **Conditions** on the **Description**, **Counterparty name**, **Counterparty IBAN**, **Reference**, **Amount** or **Direction**.\n5. Under **Actions**, choose the **Category account**, **Tax rate**, **Contact** or a **Description override**.\n6. Leave **Active (apply during auto-reconcile)** on and click **Create rule**.\n\nThe **Booked automatically** tab shows every line booked without a person, with the reason: **Matched to a document**, **Transfer between your own accounts**, **Payment to the tax authority** or the rule that applied. Each one can be undone.",
+          "text": "When you book the same counterparty to the same category a few times, WeldBooks offers **Make this a rule**. Accept it, and the next lines like it are booked automatically.\n\nYou can also make a rule yourself:\n\n1. Go to **Bank** → **Rules** and click **New rule**.\n2. Give it a **Name** and a **Priority**.\n3. Choose the **Match mode**: **All conditions must match** or **Any condition matches**.\n4. Add **Conditions** on the **Description**, **Counterparty name**, **Counterparty IBAN**, **Reference**, **Amount** or **Direction**.\n5. Under **Actions**, choose the **Category account**, **Tax rate**, **Contact** or a **Description override**.\n6. Leave **Active (apply during auto-reconcile)** on and click **Create rule**.\n\nThe **Booked automatically** tab shows every line booked without a person, with the reason: **Matched to a document**, **Transfer between your own accounts**, **Payment to the tax authority** or the rule that applied. Each one can be undone, and is then not booked by itself again. [Today and questions](/weldbooks/today) explains how to choose what is booked without asking.",
           "title": "Let rules book the lines for you"
         },
         {
@@ -2114,7 +2162,7 @@
         },
         {
           "id": "find-your-way-around",
-          "text": "The WeldBooks sidebar starts with the entity you work in. Click its name to switch to another entity or to create one. Below it:\n\n| Menu | What is in it |\n| --- | --- |\n| **Overview** | Today's figures, charts you can arrange, what is due this week |\n| **To process** | Everything that needs a person: bank lines, documents, bills, overdue invoices |\n| **Sales** | **Invoices** (credit notes are a filter here), **Quotes**, **Unbilled time**, **Recurring** |\n| **Purchases** | **Inbox**, **Bills & receipts**, **Pay bills** |\n| **Bank** | **Transactions**, **Accounts**, **Rules**, **Import**, **Bank feeds** |\n| **Contacts** | Customers and suppliers in one list |\n| **Reports** | Profit & loss, balance sheet, the tax return of your country, aged receivables and payables, cash flow, general ledger |\n| **Accountant** | **Questions**, **Journal entries**, **Ledger accounts**, **Fiscal periods**, **Trial balance**, **Annual reports** (Netherlands), **Fixed assets**, **Payroll** |\n\n**To process**, **Inbox** and **Transactions** show how many items wait. Menus that belong to one country only, such as US sales tax, show up only for entities of that country.",
+          "text": "The WeldBooks sidebar starts with the entity you work in. Click its name to switch to another entity or to create one. Below it:\n\n| Menu | What is in it |\n| --- | --- |\n| **Today**, **Questions for you**, **Done for you** | What needs you now, payments to answer, and what was booked without asking. See [Today and questions](/weldbooks/today). |\n| **Overview** | Today's figures, charts you can arrange, what is due this week |\n| **To process** | Everything that needs a person: bank lines, documents, bills, overdue invoices |\n| **Sales** | **Invoices** (credit notes are a filter here), **Quotes**, **Unbilled time**, **Recurring** |\n| **Purchases** | **Inbox**, **Bills & receipts**, **Pay bills** |\n| **Bank** | **Transactions**, **Accounts**, **Rules**, **Import**, **Bank feeds** |\n| **Contacts** | Customers and suppliers in one list |\n| **Reports** | Profit & loss, balance sheet, the tax return of your country, aged receivables and payables, cash flow, general ledger |\n| **Accountant** | **Questions**, **Journal entries**, **Ledger accounts**, **Fiscal periods**, **Trial balance**, **Annual reports** (Netherlands), **Fixed assets**, **Payroll** |\n\n**To process**, **Inbox** and **Transactions** show how many items wait. Menus that belong to one country only, such as US sales tax, show up only for entities of that country.",
           "title": "Find your way around"
         },
         {
@@ -2175,7 +2223,7 @@
         },
         {
           "id": "create-an-invoice",
-          "text": "1. Go to **Sales** → **Invoices** and click **New invoice**.\n2. Under **Basic information**, choose the **Customer**. If you have no customers yet, click **Add customer**. New customers are added in **Contacts**; see [Contacts](/weldbooks/contacts).\n3. Check the **Issue date** and **Due date**. The due date follows the customer's payment terms.\n4. Optionally fill in a **Reference**, such as the customer's PO number, and pick a **Template** for the layout.\n5. Under **Line items**, describe each line with a **Description**, **Quantity**, **Unit price** and **Tax rate**. Add a **Discount %** if you give one. Click **Add line** for more lines, or pick a product to fill a line in.\n6. Under **Notes**, write what the customer should read in **Notes (visible on invoice)**. **Internal notes** stay inside WeldBooks.\n7. Click **Create draft**.\n\nThe preview next to the form shows the invoice as it will print. The invoice number is given when you save.\n\n**Create and mark as sent**\n**Create and mark as sent** finalizes the invoice and marks it as sent, but it does not e-mail it. Use it when you send the PDF yourself. To e-mail the invoice from WeldBooks, use **Send** on the invoice.\n\n### Bill to a different address\n\nThe **Billing address** comes from the customer. Under **Addresses**, turn on **Ship to a different address** to add a **Shipping address** for this invoice.\n\n### Invoice in another currency\n\nChoose the **Currency** under **Basic information**. The **Exchange rate** is **Automatic**: WeldBooks uses the rate of the issue date. To use your own rate, type the amount in that currency for one unit of your own currency. The ledger and your reports stay in your own currency.",
+          "text": "1. Go to **Sales** → **Invoices** and click **New invoice**.\n2. Under **Basic information**, choose the **Customer**. If you have no customers yet, click **Add customer**. New customers are added in **Contacts**; see [Contacts](/weldbooks/contacts).\n3. Check the **Issue date** and **Due date**. The due date follows the customer's payment terms.\n4. Optionally fill in a **Reference**, such as the customer's PO number, and pick a **Template** for the layout.\n5. Under **Line items**, describe each line with a **Description**, **Quantity**, **Unit price** and **Tax rate**. Add a **Discount %** if you give one. Click **Add line** for more lines, or pick a product to fill a line in.\n6. Under **Notes**, write what the customer should read in **Notes (visible on invoice)**. **Internal notes** stay inside WeldBooks.\n7. Click **Create draft**.\n\nThe preview next to the form shows the invoice as it will print. The invoice number is given when you save.\n\n**Create and mark as sent**\n**Create and mark as sent** finalizes the invoice and marks it as sent, but it does not e-mail it. Use it when you send the PDF yourself. To e-mail the invoice from WeldBooks, use **Send** on the invoice.\n\n### Make an invoice from one sentence\n\nOpen the menu next to **New invoice** and click **From one sentence**. Type who you want to invoice and for what, for example \"Invoice Bakker for last week\". WeldBooks finds the customer, the hours and costs in WeldFlow that are not invoiced yet and the prices you used before, and shows the invoice with where each line comes from.\n\n- To change it, type that too: \"10% discount\" or \"30 days to pay\".\n- Click **Send it** to finalize and e-mail the invoice, or **Edit it myself** to open the form.\n- WeldBooks never makes up a price. When it does not know one, it asks you.\n\nThe invoice stays a draft until you send it. This needs AI to be available in your workspace.\n\n### Bill to a different address\n\nThe **Billing address** comes from the customer. Under **Addresses**, turn on **Ship to a different address** to add a **Shipping address** for this invoice.\n\n### Invoice in another currency\n\nChoose the **Currency** under **Basic information**. The **Exchange rate** is **Automatic**: WeldBooks uses the rate of the issue date. To use your own rate, type the amount in that currency for one unit of your own currency. The ledger and your reports stay in your own currency.",
           "title": "Create an invoice"
         },
         {
@@ -2440,6 +2488,59 @@
         }
       ],
       "title": "Overview and To process"
+    },
+    {
+      "app": "WeldBooks",
+      "description": "Let WeldBooks book what is certain, answer its questions one at a time, and decide what it may do without asking.",
+      "path": "/weldbooks/today",
+      "sections": [
+        {
+          "id": null,
+          "text": "WeldBooks books the payments it is sure about and asks you about the rest. **Today** shows what needs you, **Questions for you** asks one thing at a time, and **Done for you** lists everything that was booked without asking.",
+          "title": null
+        },
+        {
+          "id": "today",
+          "text": "WeldBooks opens on **Today**. At the top you see what is in the bank, what customers still owe you and what you still have to pay.\n\n- **Ready for you**: what needs you, the most important first. Payments WeldBooks could not place come at the top: click **Take me through them**. A VAT return to check, bills to approve or pay, invoices past their due date and receipts to check follow: the button opens the list, or takes you through it.\n- **What I was not sure about**: payments a colleague answered, for whoever checks the books. Click **Agree**, or ask your colleague. An answer shows here until someone agrees.\n- **Done for you**: the latest payments that were booked without asking. Click **See all** for the whole list.\n\nAt the bottom you can ask WeldAgent anything, when AI is available in your workspace.\n\nYour figures and charts are under **Overview**.",
+          "title": "Today"
+        },
+        {
+          "id": "answer-the-questions",
+          "text": "Open **Questions for you** in the WeldBooks sidebar. You see the payments that need an answer. WeldAgent goes through them with you: the payment it asks about is marked in purple, with earlier payments of the same name under it.\n\n1. Click **Yes** when the suggestion is right. The payment is booked and the next question comes up.\n2. Click **No, something else** to choose an account, **It was private** or **Between my own accounts**. **Another account** lets you search all your accounts.\n3. Select **Always do this for** the name to have the next payments of that name booked without a question.\n\nYou can also type what it was in your own words, for example \"lunch with a customer\". WeldBooks tells you what it understood, and books it only after you click **Yes, do that**. This needs AI to be available in your workspace.\n\nPayments of the same name are one question: your answer books them all. An answered payment stays in the list for as long as you are on the page. **Undo** puts the payments back and forgets what you taught with that answer.\n\nNot sure? Use the arrows or click another payment to answer that one first, or click **Ask someone else** to send the question to a colleague or your accountant.\n\n### Ask a colleague\n\nYour colleague gets the question in WeldChat, with the payment and the likely answers as buttons under it. Someone who may work on the bank books it with one tap. Anyone else sends their answer to you: it shows with the question, for example *Tom says: \"Paint for the kitchen\"*. Click **Use this answer** to have WeldBooks read it, then **Yes, do that** to book it. Nothing is booked from a colleague's words without a yes.\n\n**Suggestions are never booked**\nA suggestion by AI is only a suggestion. Payments are booked without a question only when a fixed rule is certain: the amount and the name or number match an invoice or bill, the money moved between your own accounts, it is your VAT payment, or you taught WeldBooks what to do.",
+          "title": "Answer the questions"
+        },
+        {
+          "id": "see-what-was-done-for-you",
+          "text": "**Done for you** lists every payment that was booked without asking, with the reason. A payment that is higher or lower than usual says so. Click **Undo** to put a payment back as a question. It is not booked by itself again.",
+          "title": "See what was done for you"
+        },
+        {
+          "id": "look-ahead",
+          "text": "Click **Look ahead** on **Today** to see your bank balance for the coming months. WeldBooks counts your open invoices on the day each customer usually pays, your open bills on their due date, payments that come back regularly and the VAT you owe so far. The list under the chart shows everything it counted, and why.\n\nType what you want to try, for example \"Can I hire someone for two days a week?\" or \"What if my largest customer pays a month late?\". The chart shows your balance with and without it, and WeldBooks says whether it fits. When the amount is an estimate, it says so. Nothing in your books changes. This needs AI to be available in your workspace.",
+          "title": "Look ahead"
+        },
+        {
+          "id": "pay-this-weeks-bills",
+          "text": "When bills are due, click **Look and pay** on **Today**. You see each bill and who says yes to it.\n\n1. Click **Yes, pay them** to approve, or **Let me choose** to pick the bills yourself.\n2. Download the file and give it to your bank. WeldBooks never moves money itself.\n\nYou can ask a second person for large payments. Set the amount under **Ask a second person from** in [What I may do](#choose-what-weldbooks-may-do). When one supplier gets that amount or more in one go, a colleague gets a notification and has to say yes too. The person who prepared the payment can't approve it. Colleagues are asked in this order: the people you chose for money that goes out, else the owners and administrators of the workspace.",
+          "title": "Pay this week's bills"
+        },
+        {
+          "id": "go-through-the-vat-return",
+          "text": "When a period has ended, click **Take me through it** next to the VAT return on **Today**. WeldAgent shows what you pay or get back, then what is still open in the period, such as payments that are not booked or expenses without a receipt, and lets you solve it or go on without. At the end you file it, or click **Let my accountant look first**. It is never filed without your click.",
+          "title": "Go through the VAT return"
+        },
+        {
+          "id": "choose-what-weld-books-may-do",
+          "text": "1. Click **What I may do** on **Today**, or open **Settings**, then **Entities**, choose the entity and open the **WeldBooks** tab.\n2. Under **What I may do**, choose **On my own** or **After your yes** for each kind of payment.\n3. Under **What you taught me**, click **Forget** to stop booking a name automatically.\n4. Under **Amounts**, choose from which amount a payment needs a second person, and how much you like to keep in the bank. **Look ahead** warns you when you would go under it.\n5. Under **Who gets which question**, choose the people for money that comes in, money that goes out and everything else. Leave it empty to ask everyone who works on the bank.\n\nA question that waits longer than the number of days you set is shown to who keeps the books too. When everyone it is for has an approved day off in WeldHR, it is shown to them at once. Paying bills and filing the VAT return always ask you.\n\nYou need permission to change the ledger accounts to change these settings.",
+          "title": "Choose what WeldBooks may do"
+        },
+        {
+          "id": "answer-questions-on-your-phone",
+          "text": "The WeldBooks app for iPhone and Android opens with the same start: whether there is enough in the bank for the coming weeks, and what is ready for you.\n\n1. Tap the questions under **Ready for your yes**.\n2. Tap **Take a photo of the receipt**. WeldBooks reads it and says what you bought, which account it goes to and which VAT comes back. When the receipt is for another amount than the payment, it says so.\n3. Tap **Good** to book it. The photo is kept with the payment.\n\nYou can also choose an account, say that it was private, or type what it was in your own words. Nothing is booked before you say yes, and **Undo** takes the last answer back.",
+          "title": "Answer questions on your phone"
+        }
+      ],
+      "title": "Today and questions"
     },
     {
       "app": "WeldBooks US",
@@ -3295,6 +3396,39 @@
     },
     {
       "app": "WeldCalendar",
+      "description": "See how many bookings your booking pages bring in, how many are cancelled and how much time your events take.",
+      "path": "/weldcalendar/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldCalendar sidebar shows what gets booked and where the time goes, on one page: the bookings on your booking pages, and the events in the calendars you see.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldCalendar sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Bookings made** | How many bookings people made on the booking pages in the range, by the day they booked. Cancelled ones are included. |\n| **Appointments** | How many booked appointments take place in the range. Cancelled ones are left out. |\n| **Booked time (minutes)** | How many minutes those appointments take together. |\n| **Cancellation rate** | The share of the bookings planned in the range that were cancelled. Lower is better. |\n| **Events** | How many events in your calendars start in the range. Cancelled ones are left out. |\n| **Event time (minutes)** | How many minutes those events take together. All-day events have no minutes. |\n\nAn event that repeats counts once, on its first day.\n\nBelow the numbers, charts show the bookings, appointments and events over time. Bars show the bookings and cancellations per booking page, the appointments per person, the events per calendar, and the time per type of event.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "what-counts-for-you",
+          "text": "For the bookings, you see the numbers of your own booking pages. If your role lets you see all bookings, you see those of every booking page.\n\nFor the events, you see the calendars you own and the ones that are shared with you, whatever your role.\n\nTo open Analytics at all, a role needs the WeldCalendar **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "What counts for you"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Booking pages](/weldcalendar/booking-pages)\n- [Calendars and sharing](/weldcalendar/calendars-and-sharing)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldCalendar",
       "description": "Set up WeldCalendar booking pages with your availability, appointment length, buffers, location and booking form.",
       "path": "/weldcalendar/booking-pages",
       "sections": [
@@ -3439,12 +3573,12 @@
         },
         {
           "id": "find-your-way-around",
-          "text": "The toolbar at the top holds:\n\n| Control | What it does |\n| --- | --- |\n| **Today** and the arrows | Jump to today, or move one period back or forward. |\n| The view menu | **Day**, **4 Days**, **Week**, **Month**, **Year** or **Schedule**, a list of what's coming up. |\n| **Search events** | Searches all dates, not just the period on screen. |\n| **Filter** | Show only certain **Type**, **Calendar**, **Status** or **Priority** values, or only all-day events. |\n| **New Event** | Creates an event. |\n\nThe sidebar shows a small month calendar to jump to a date, then **My Calendars**, **Shared with Me** and **Booking pages**.\n\nTimes are shown in the time zone of the computer or phone you're using.",
+          "text": "The toolbar at the top holds:\n\n| Control | What it does |\n| --- | --- |\n| **Today** and the arrows | Jump to today, or move one period back or forward. |\n| The view menu | **Day**, **4 Days**, **Week**, **Month**, **Year** or **Schedule**, a list of what's coming up. |\n| **Search events** | Searches all dates, not just the period on screen. |\n| **Filter** | Show only certain **Type**, **Calendar**, **Status** or **Priority** values, or only all-day events. |\n| **New Event** | Creates an event. |\n\nThe sidebar shows a small month calendar to jump to a date, then **My Calendars**, **Shared with Me**, **Booking pages** and [**Analytics**](/weldcalendar/analytics).\n\nTimes are shown in the time zone of the computer or phone you're using.",
           "title": "Find your way around"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Create and edit events](/weldcalendar/create-events) | Events, guests, video meetings, rescheduling and cancelling |\n| [Calendars and sharing](/weldcalendar/calendars-and-sharing) | Create calendars, colours, showing and hiding, sharing |\n| [Tasks in your calendar](/weldcalendar/tasks-in-your-calendar) | Add tasks, automatic scheduling and WeldCalendar settings |\n| [Booking pages](/weldcalendar/booking-pages) | Availability, appointment length, buffers and the booking form |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Create and edit events](/weldcalendar/create-events) | Events, guests, video meetings, rescheduling and cancelling |\n| [Calendars and sharing](/weldcalendar/calendars-and-sharing) | Create calendars, colours, showing and hiding, sharing |\n| [Tasks in your calendar](/weldcalendar/tasks-in-your-calendar) | Add tasks, automatic scheduling and WeldCalendar settings |\n| [Booking pages](/weldcalendar/booking-pages) | Availability, appointment length, buffers and the booking form |\n| [Analytics](/weldcalendar/analytics) | Bookings, cancellations and the time events take |",
           "title": "Guides"
         },
         {
@@ -3492,6 +3626,39 @@
         }
       ],
       "title": "Tasks in your calendar"
+    },
+    {
+      "app": "WeldCall",
+      "description": "See how many calls you make and take, how long they last and how many are answered or missed, per person and team.",
+      "path": "/weldcall/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldCall sidebar shows how your phone calls are going, on one page: how many there are, how much time they take, and how many callers get someone on the line.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldCall sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Calls** | How many calls you made and received in the range, answered or not. |\n| **Talk time (minutes)** | How many minutes the answered calls took together. |\n| **Answer rate** | The share of the calls that were answered by a person or an AI agent, calls you made and calls you received together. The bars show each direction on its own. |\n| **Missed calls** | How many calls you received that nobody answered. A caller who left a voicemail or hung up in the queue counts here too. |\n| **Call length** | How long an answered call takes: the median, so one very long one does not change it much. |\n| **Wait time** | How long callers waited in the queue before someone answered. Callers who hung up are not in it. |\n\nA call counts on the day it started. A call that is still going is in the number of calls, but not yet in the answer rate or the talk time.\n\nBelow the numbers, charts show calls, talk time, missed calls and the answer rate over time. Bars show the calls per direction and person, the talk time per person, and the missed calls per department.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-calls-count",
+          "text": "You see the numbers of the calls in your own call history. If your role lets you see everyone's activities, you see the calls of the whole workspace.\n\nTo open Analytics at all, a role needs the WeldCall **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose calls count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Call history](/weldcall/call-history)\n- [Make calls](/weldcall/make-calls)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
     },
     {
       "app": "WeldCall",
@@ -3548,7 +3715,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |\n| **Analytics** | How many calls there are, how long they take and how many are missed |",
           "title": "The sidebar"
         },
         {
@@ -3558,7 +3725,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Make calls](/weldcall/make-calls) | The dialer, calling people from your CRM, and the controls during a call |\n| [Call history](/weldcall/call-history) | Find past calls, filter them and open a call's details |\n| [Phone numbers](/weldcall/phone-numbers) | Get a number, registration with the carrier, calls to your numbers, and managing them |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Make calls](/weldcall/make-calls) | The dialer, calling people from your CRM, and the controls during a call |\n| [Call history](/weldcall/call-history) | Find past calls, filter them and open a call's details |\n| [Phone numbers](/weldcall/phone-numbers) | Get a number, registration with the carrier, calls to your numbers, and managing them |\n| [Analytics](/weldcall/analytics) | Calls, talk time, answered and missed calls |",
           "title": "Guides"
         },
         {
@@ -3654,6 +3821,39 @@
         }
       ],
       "title": "Phone numbers"
+    },
+    {
+      "app": "WeldChat",
+      "description": "See how many messages, files and calls there are in your conversations, per channel.",
+      "path": "/weldchat/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldChat sidebar shows how busy your conversations are, on one page: messages, replies, files and calls, and in which channels they happen.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldChat sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Messages** | How many messages were sent in the range, replies in threads included. Deleted messages are left out. |\n| **Replies in threads** | How many of those messages were sent in a thread. |\n| **Files shared** | How many of those messages have a file. |\n| **Calls** | How many voice and video calls were started, answered or not. |\n| **Call time (minutes)** | How many minutes the answered calls took together. |\n\nBelow the numbers, charts show the messages, replies, calls and call time over time. Bars show the messages, files and call time per channel, and the messages per type of channel. All direct messages and group conversations are one row together.\n\n**No numbers per person**\nWeldChat Analytics shows how much is said, never who says it. There is no list of messages per person, for anyone, whatever their role.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "which-conversations-count",
+          "text": "You see the numbers of the conversations you can open yourself: public channels, private channels you are in, and your own direct messages and group conversations. A colleague can see other numbers, and nobody sees numbers of a private conversation they are not in.\n\nTo open Analytics at all, a role needs the WeldChat **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Which conversations count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Channels and messages](/weldchat/channels-and-messages)\n- [Calls and voice clips](/weldchat/calls-and-clips)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
     },
     {
       "app": "WeldChat",
@@ -3796,12 +3996,12 @@
         },
         {
           "id": "the-sidebar-and-the-conversation-list",
-          "text": "| Item | What it shows |\n| --- | --- |\n| **Chats** | All your conversations: channels, direct messages, group conversations and the record chats you follow |\n| **Activity** | Mentions, replies and missed calls, with **Mark all read** |\n| **Saved items** | Messages you saved for later |\n| **Drafts** | Messages you started but didn't send |\n| **Directories** | Everyone in your workspace, to start a direct message |\n\nNext to the sidebar, the conversation list shows your conversations, newest first, with **Filter**, search and **New** above it. Click a conversation to open it beside the list.\n\nWhen you open WeldChat, it goes back to the page you had open last.",
+          "text": "| Item | What it shows |\n| --- | --- |\n| **Chats** | All your conversations: channels, direct messages, group conversations and the record chats you follow |\n| **Activity** | Mentions, replies and missed calls, with **Mark all read** |\n| **Saved items** | Messages you saved for later |\n| **Drafts** | Messages you started but didn't send |\n| **Directories** | Everyone in your workspace, to start a direct message |\n| **Analytics** | How many messages, files and calls there are, per channel |\n\nNext to the sidebar, the conversation list shows your conversations, newest first, with **Filter**, search and **New** above it. Click a conversation to open it beside the list.\n\nWhen you open WeldChat, it goes back to the page you had open last.",
           "title": "The sidebar and the conversation list"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Channels and messages](/weldchat/channels-and-messages) | Create channels, start direct messages, invite people |\n| [Write and manage messages](/weldchat/messages-and-threads) | Formatting, files, mentions, threads, reactions, pins |\n| [Organise your conversations](/weldchat/organize-your-sidebar) | Filters, sections, activity, drafts, saved items, record chats |\n| [Calls and voice clips](/weldchat/calls-and-clips) | Voice and video calls, clips and transcripts |\n| [Channel settings](/weldchat/channel-settings) | Name, topic, features, slow mode, muting, archiving |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Channels and messages](/weldchat/channels-and-messages) | Create channels, start direct messages, invite people |\n| [Write and manage messages](/weldchat/messages-and-threads) | Formatting, files, mentions, threads, reactions, pins |\n| [Organise your conversations](/weldchat/organize-your-sidebar) | Filters, sections, activity, drafts, saved items, record chats |\n| [Calls and voice clips](/weldchat/calls-and-clips) | Voice and video calls, clips and transcripts |\n| [Channel settings](/weldchat/channel-settings) | Name, topic, features, slow mode, muting, archiving |\n| [Analytics](/weldchat/analytics) | Messages, files and calls per channel |",
           "title": "Guides"
         },
         {
@@ -4552,7 +4752,7 @@
         },
         {
           "id": "what-shows-up",
-          "text": "| Signal | When | First suggestion |\n| --- | --- | --- |\n| **Overdue invoice** | An invoice in WeldBooks is past its due date and not paid | Send an email |\n| **Signature request stalled** | Someone declined a WeldSign request, or it expired before they signed | Call |\n| **Interested reply** | A prospect answers a WeldReach email with interest or asks for a meeting | Open the reply |\n| **Unhappy customer** | A customer rates a WeldDesk conversation 1 or 2 out of 5 | Create a task |\n| **Support is late** | A WeldDesk conversation has missed its response target | Open the conversation |\n| **More usage** | A customer used your own product much more in the last seven days than usual | Send an email |\n| **Less usage** | A company used your own product much less in the last seven days than usual | Create a task |\n\nA signal is about a person or company in WeldCRM. If the customer is not in WeldCRM, nothing shows up.\n\nThe number next to **Inbox** in the sidebar is how many signals you can still follow up.",
+          "text": "| Signal | When | First suggestion |\n| --- | --- | --- |\n| **Overdue invoice** | An invoice in WeldBooks is past its due date and not paid | Send an email |\n| **Signature request stalled** | Someone declined a WeldSign request, or it expired before they signed | Call |\n| **Interested reply** | A prospect answers a WeldReach email with interest or asks for a meeting | Open the reply |\n| **Unhappy customer** | A customer rates a WeldDesk conversation 1 or 2 out of 5 | Create a task |\n| **Support is late** | A WeldDesk conversation has missed its response target | Open the conversation |\n| **More usage** | A customer used your own product much more in the last seven days than usual | Send an email |\n| **Less usage** | A company used your own product much less in the last seven days than usual | Create a task |\n\nYour [own rules](#make-your-own-rules) add more.\n\nA signal is about a person or company in WeldCRM. If the customer is not in WeldCRM, nothing shows up.\n\nThe number next to **Inbox** in the sidebar is how many signals you can still follow up.",
           "title": "What shows up"
         },
         {
@@ -4574,6 +4774,11 @@
           "id": "choose-what-the-inbox-shows",
           "text": "Go to **Settings → Apps → WeldCRM → Inbox** and turn a kind of signal off to hide it for everyone. You need permission to manage settings.",
           "title": "Choose what the Inbox shows"
+        },
+        {
+          "id": "make-your-own-rules",
+          "text": "Add a rule for what you want to follow up yourself. Click **Make your own rules** at the top of the Inbox, or go to **Settings → Apps → WeldCRM → Inbox**. You need permission to manage settings.\n\n1. Pick a suggestion, or click **Add rule**.\n2. Under **What to look for**, choose what the rule watches, and after how many days.\n3. Narrow it down if you want, for example to one company status, one pipeline, or deals and quotes above an amount. The form shows how many the rule finds right now.\n4. Choose the next step the Inbox suggests: an email, a task or a call. You can write your own email or task title.\n5. Give the rule a name and click **Save rule**.\n\n| What to look for | Finds |\n| --- | --- |\n| **Nobody was in touch** | Companies or people without an email, call, meeting or support conversation for a number of days |\n| **A deal stands still** | Open deals that stay on the same stage |\n| **A deal should close soon** | Open deals with an expected close date coming up |\n| **A deal is past its close date** | Open deals that should have closed already |\n| **A deal was won** | Won deals, a number of days later, to ask how it is going |\n| **A quote has no answer** | Quotes you sent that were not accepted or declined |\n| **A quote expires soon** | Quotes without an answer that are almost no longer valid |\n| **A date is coming up** | Companies, people or deals with a date in a [custom field](/settings/custom-fields), such as the end of a contract |\n\nWeldCRM checks your rules right after you save them, and then once a day. What a rule finds leaves the Inbox by itself when it no longer applies, for example when someone calls the customer or the deal moves on. The filter at the top of the Inbox lists your rules by name.\n\nGood to know:\n\n- You can have up to 20 rules. Each shows at most 50 signals at a time; the next ones follow when you handle those.\n- A signal you handled or dismissed stays quiet for 30 days.\n- One of these signals that nobody handles comes back after 30 days while the rule still applies.\n- You can't change what a rule looks for once it is saved. Add a new rule instead.\n- Turning a rule off or deleting it removes what it found from the Inbox. Handled signals stay under **Done**.",
+          "title": "Make your own rules"
         },
         {
           "id": "next-steps",
@@ -4878,7 +5083,7 @@
         },
         {
           "id": "inbox",
-          "text": "Choose which signals the [Inbox](/weldcrm/inbox) shows: overdue invoices, stalled signature requests, interested replies, unhappy customers, late support, and customers who use your own product much more or less. All are on by default, except **Usage of individual people**. A kind you turn off disappears from the Inbox for everyone.",
+          "text": "Choose which signals the [Inbox](/weldcrm/inbox) shows: overdue invoices, stalled signature requests, interested replies, unhappy customers, late support, and customers who use your own product much more or less. All are on by default, except **Usage of individual people**. A kind you turn off disappears from the Inbox for everyone.\n\nUnder **Your own rules** you add what you want to follow up yourself, such as customers nobody spoke to for 30 days. See [Make your own rules](/weldcrm/inbox#make-your-own-rules).",
           "title": "Inbox"
         },
         {
@@ -4936,6 +5141,39 @@
         }
       ],
       "title": "Tasks and notes"
+    },
+    {
+      "app": "WeldData",
+      "description": "See how many leads you save, how many you move to WeldCRM and what finding their details costs.",
+      "path": "/welddata/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldData sidebar shows what your lead lists bring you, on one page: how many leads you save, how many go to WeldCRM, and what looking up their details costs.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldData sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Leads saved** | How many people and companies were saved to a list in the range. Leads you removed since are left out. |\n| **Converted to WeldCRM** | How many leads were moved to WeldCRM in the range. |\n| **Conversion rate** | The share of the leads saved in the range that have been moved to WeldCRM since. |\n| **Enrichments** | How many times a detail of a lead was looked up and found, such as an email address. |\n| **Credits used** | How many credits those lookups cost, those that found nothing included. |\n\nBelow the numbers, charts show the leads saved, leads converted, enrichments and credits over time. Bars show the leads per list, person and industry, and the conversion rate and credits per list.\n\nWhen you delete a list, its leads leave the numbers.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-leads-count",
+          "text": "Everyone who may open **Analytics** and read leads sees the leads of every list.\n\nTo open Analytics at all, a role needs the WeldData **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose leads count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Find and save leads](/welddata/find-leads)\n- [Lists, enrichment and CRM](/welddata/lists-and-enrichment)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
     },
     {
       "app": "WeldData",
@@ -4997,12 +5235,12 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Find Leads** | The search, with filters on the left and results on the right |\n| **Lists** | Your saved lists. **New list** creates one. |",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Find Leads** | The search, with filters on the left and results on the right |\n| **Analytics** | How many leads you save and convert, and what they cost |\n| **Lists** | Your saved lists. **New list** creates one. |",
           "title": "Where things are"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Find and save leads](/welddata/find-leads) | Search with filters and keywords, and save results in a list |\n| [Lists, enrichment and CRM](/welddata/lists-and-enrichment) | Work a list, find emails and phone numbers, and move leads to WeldCRM |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Find and save leads](/welddata/find-leads) | Search with filters and keywords, and save results in a list |\n| [Lists, enrichment and CRM](/welddata/lists-and-enrichment) | Work a list, find emails and phone numbers, and move leads to WeldCRM |\n| [Analytics](/welddata/analytics) | Leads saved and converted, and the credits they cost |",
           "title": "Guides"
         },
         {
@@ -7827,7 +8065,7 @@
         },
         {
           "id": "what-the-dashboard-shows",
-          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n| WeldCommerce | **Analytics** in WeldCommerce |\n| WeldReach | **Analytics** in WeldReach |\n| WeldHR | **Analytics** in WeldHR |\n| WeldAds | **Analytics** in WeldAds |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
+          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n| WeldCommerce | **Analytics** in WeldCommerce |\n| WeldReach | **Analytics** in WeldReach |\n| WeldHR | **Analytics** in WeldHR |\n| WeldAds | **Analytics** in WeldAds |\n| WeldCall | **Analytics** in WeldCall |\n| WeldMeet | **Analytics** in WeldMeet |\n| WeldCalendar | **Analytics** in WeldCalendar |\n| WeldMerge | **Analytics** in WeldMerge |\n| WeldKnow | **Analytics** in WeldKnow |\n| WeldChat | **Analytics** in WeldChat |\n| WeldData | **Analytics** in WeldData |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
           "title": "What the dashboard shows"
         },
         {
@@ -7850,6 +8088,39 @@
     },
     {
       "app": "WeldKnow",
+      "description": "See how many pages your team writes and edits, and which pages nobody has touched for half a year.",
+      "path": "/weldknow/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldKnow sidebar shows whether your knowledge stays alive, on one page: how many pages are written and edited, and how many could use a fresh look.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldKnow sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Pages created** | How many pages were made in the range. |\n| **Edits** | How many times a new version of a page was saved. While someone keeps typing, WeldKnow saves at most one version every ten minutes, so this is not the number of changes. |\n| **Pages** | How many pages there are right now. It doesn't change with the range. |\n| **Pages to review** | How many pages nobody has changed in the last 180 days, right now. Open them to check whether they are still correct. |\n\nPages in the trash don't count.\n\nBelow the numbers, charts show the pages created and the edits over time. Bars show the pages, edits and pages to review per space, and the pages and edits per person.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "which-pages-count",
+          "text": "You see the numbers of the pages you can read: your own private pages, the teamspaces you joined and the teamspaces that are open to everyone. Nobody sees the numbers of someone else's private pages.\n\nTo open Analytics at all, a role needs the WeldKnow **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Which pages count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Write and organize pages](/weldknow/write-pages)\n- [Teamspaces and members](/weldknow/teamspaces)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldKnow",
       "description": "Your team's wiki, with private pages, shared teamspaces and nested pages you edit together.",
       "path": "/weldknow",
       "sections": [
@@ -7865,7 +8136,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "Open **WeldKnow** from the app rail. WeldKnow has no home screen: it opens the page that was changed most recently in your own sections.\n\nThe sidebar has up to three sections:\n\n| Section | What it shows |\n| --- | --- |\n| **Favorites** | The pages you added to your favorites. It shows once you have one. |\n| **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |\n| **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |\n\nPoint at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.\n\nWhen WeldKnow is still empty it offers **New teamspace** (when there is no teamspace yet) or **New page** (when there are no pages yet).",
+          "text": "Open **WeldKnow** from the app rail. WeldKnow has no home screen: it opens the page that was changed most recently in your own sections.\n\nThe sidebar has up to three sections:\n\n| Section | What it shows |\n| --- | --- |\n| **Favorites** | The pages you added to your favorites. It shows once you have one. |\n| **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |\n| **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |\n\nBelow the sections you find [**Analytics**](/weldknow/analytics) and, if you may restore pages, **Trash**.\n\nPoint at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.\n\nWhen WeldKnow is still empty it offers **New teamspace** (when there is no teamspace yet) or **New page** (when there are no pages yet).",
           "title": "Where things are"
         },
         {
@@ -7880,7 +8151,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |\n| [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |",
           "title": "Guides"
         },
         {
@@ -8008,13 +8279,18 @@
           "title": "Reply with Auto Draft"
         },
         {
+          "id": "get-a-draft-answer-ready",
+          "text": "WeldMail can write the answer before you open the email. When someone asks something in a new email, a **Draft answer** appears under it. Nothing is sent until you press **Send**.\n\n- **Send** sends the draft as it is, with your signature for replies.\n- **Change** opens it in the reply box, where you can edit it and add files.\n- **Remove draft** takes it away for everyone in the mailbox.\n\nWhere WeldMail doesn't know something, such as a date or a price, the draft has a part between square brackets. Fill that in with **Change** first.\n\nNewsletters, automatic messages, spam and emails that ask nothing get no draft. If **Ready for you** is on, emails with a draft answer also show on your Home page.\n\nDraft answers are off until you switch on **Write draft answers** in the mailbox's AI settings, see below. They use AI credits: a little to check each email a person sends you, and more for each draft.",
+          "title": "Get a draft answer ready"
+        },
+        {
           "id": "read-the-summary-of-a-long-conversation",
           "text": "When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: one sentence on what it is about, then a few points on what was agreed and what is still open. Click **Summary** to fold it down to one line, or the arrows on the right to **Summarize again**.\n\nThe summary is made the first time someone opens the conversation and kept for everyone in the mailbox. After a new message, the next person to open the conversation gets a new one. Drafts and mail in the trash or in spam are left out.\n\nSummaries are on for every mailbox. To stop them, switch off **Summarize long conversations** in the mailbox's AI settings, see below.",
           "title": "Read the summary of a long conversation"
         },
         {
           "id": "set-the-ai-defaults-of-a-mailbox",
-          "text": "Every mailbox has its own defaults for AI drafts. Members who may manage mailboxes, usually admins, set them in **Settings → Apps → WeldMail**:\n\n1. On the **Accounts** tab, open the mailbox's menu and choose **AI Settings**.\n2. Fill in what you want:\n\n| Setting | What it does |\n| --- | --- |\n| **Custom Instructions** | Rules for every draft, such as *Always reply in Dutch* or how to sign off |\n| **Default Tone** | **Professional**, **Friendly** or **Casual** |\n| **Default Length** | **Short**, **Medium** or **Long** |\n| **Model Preference** | **Use workspace default**, or one of the AI models your workspace allows |\n| **Summarize long conversations** | Whether conversations of four or more messages get a summary |\n\n3. Click **Save**.",
+          "text": "Every mailbox has its own defaults for AI drafts. Members who may manage mailboxes, usually admins, set them in **Settings → Apps → WeldMail**:\n\n1. On the **Accounts** tab, open the mailbox's menu and choose **AI Settings**.\n2. Fill in what you want:\n\n| Setting | What it does |\n| --- | --- |\n| **Custom Instructions** | Rules for every draft, such as *Always reply in Dutch* or how to sign off |\n| **Default Tone** | **Professional**, **Friendly** or **Casual** |\n| **Default Length** | **Short**, **Medium** or **Long** |\n| **Model Preference** | **Use workspace default**, or one of the AI models your workspace allows |\n| **Summarize long conversations** | Whether conversations of four or more messages get a summary |\n| **Write draft answers** | Whether new emails that ask something get a draft answer. Off by default |\n\n3. Click **Save**.",
           "title": "Set the AI defaults of a mailbox"
         },
         {
@@ -8502,6 +8778,39 @@
     },
     {
       "app": "WeldMeet",
+      "description": "See how many meetings you hold, how much time they take and how many people join, per organizer.",
+      "path": "/weldmeet/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldMeet sidebar shows how much you meet, on one page: how many meetings you hold, how long they take and how many people join.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldMeet sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Meetings** | How many meetings were held in the range. A meeting that was opened on two days counts twice. |\n| **Meeting time (minutes)** | How many minutes those meetings took together, however many people were in them. |\n| **Participants** | How many people joined, guests included. Someone who was in two meetings counts twice. |\n| **Meeting length** | How long a meeting takes: the median, so one very long one does not change it much. |\n| **Recorded meetings** | How many of the meetings have a recording. A recording you deleted no longer counts. |\n\nA meeting counts on the day it started. Meetings that nobody opened are not in the numbers, and the meeting time and length only count meetings that have ended.\n\nBelow the numbers, charts show the meetings, meeting time and participants over time. Bars show the meetings, meeting time and recordings per organizer, and the meetings with video and with audio only.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-meetings-count",
+          "text": "You see the numbers of the meetings you organized. If your role lets you see all meetings, you see the meetings of the whole workspace.\n\nTo open Analytics at all, a role needs the WeldMeet **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose meetings count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [In a meeting](/weldmeet/in-a-meeting)\n- [WeldCalendar](/weldcalendar)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldMeet",
       "description": "Choose what participants can turn on, make people wait for the host, and mute or remove people in a WeldMeet meeting.",
       "path": "/weldmeet/host-controls",
       "sections": [
@@ -8608,7 +8917,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |\n| **Analytics** | How many meetings you hold and how long they take |",
           "title": "The sidebar"
         },
         {
@@ -8638,7 +8947,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |\n| [Analytics](/weldmeet/analytics) | Meetings held, time spent and participants |",
           "title": "Guides"
         },
         {
@@ -8648,6 +8957,39 @@
         }
       ],
       "title": "WeldMeet"
+    },
+    {
+      "app": "WeldMerge",
+      "description": "See how many pull requests are merged, how long that takes and how many issues are completed, per repository, person and team.",
+      "path": "/weldmerge/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldMerge sidebar shows how fast work gets done, on one page: how many pull requests are merged, how many issues are completed, and how long both take.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldMerge sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Pull requests merged** | How many pull requests were merged in the range. |\n| **Time to merge** | How long those pull requests took from the moment they were opened until they were merged: the median, so one very long one does not change it much. Lower is better. |\n| **Open pull requests** | How many pull requests are open right now, drafts included. It doesn't change with the range. |\n| **Issues completed** | How many issues were completed in the range. |\n| **Time to complete an issue** | How long those issues took from the moment someone started on them until they were completed. Issues that were never set to started are left out. |\n| **Open issues** | How many issues are not completed or cancelled right now. It doesn't change with the range. |\n\nPull requests count in the repositories that are connected to WeldMerge now. When you disconnect a repository, its pull requests leave the numbers.\n\nBelow the numbers, charts show the pull requests opened and merged, the time to merge and the completed issues over time. Bars show the merged pull requests per repository and author, the time to merge per repository, the completed issues per assignee, and the open issues per team.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "what-counts-for-you",
+          "text": "Everyone who may read pull requests sees the numbers of every connected repository, and everyone who may read issues sees those of every team. If you can read only one of the two, you see only those numbers.\n\nTo open Analytics at all, a role needs the WeldMerge **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "What counts for you"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Pull requests and reviews](/weldmerge/pull-requests)\n- [Issues and cycles](/weldmerge/issues)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
     },
     {
       "app": "WeldMerge",
@@ -8719,7 +9061,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Inbox** | What needs you right now |\n| **Pull requests** | Pull requests from every repository you follow |\n| **Issues** | Issues per team, as a list or a board |\n| **Cycles** | Time-boxed groups of issues, with progress |\n| **Releases** | Draft and shipped releases with their notes |\n| **Security** | Findings from security scanning, once it is turned on for your workspace |\n\nWeldMerge's settings are in **Settings → Apps → WeldMerge**:\n\n| Tab | What it holds |\n| --- | --- |\n| **Git providers** | Connections and the repositories WeldMerge follows |\n| **Teams** | Teams and their issue keys |\n| **Labels** | Labels for issues |\n| **Your accounts** | Your own account on each provider |\n| **Security scanning** | The security policy, when scanning is on |\n| **Notifications** | WeldChat channels that receive WeldMerge updates |\n\nYou only see the tabs your role allows.",
+          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Inbox** | What needs you right now |\n| **Pull requests** | Pull requests from every repository you follow |\n| **Issues** | Issues per team, as a list or a board |\n| **Cycles** | Time-boxed groups of issues, with progress |\n| **Releases** | Draft and shipped releases with their notes |\n| **Security** | Findings from security scanning, once it is turned on for your workspace |\n| **Analytics** | How many pull requests and issues get done, and how long they take |\n\nWeldMerge's settings are in **Settings → Apps → WeldMerge**:\n\n| Tab | What it holds |\n| --- | --- |\n| **Git providers** | Connections and the repositories WeldMerge follows |\n| **Teams** | Teams and their issue keys |\n| **Labels** | Labels for issues |\n| **Your accounts** | Your own account on each provider |\n| **Security scanning** | The security policy, when scanning is on |\n| **Notifications** | WeldChat channels that receive WeldMerge updates |\n\nYou only see the tabs your role allows.",
           "title": "Where things are"
         },
         {
@@ -8739,7 +9081,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Connect Git providers](/weldmerge/connect-git-providers) | Connect a provider, add repositories, link your own account |\n| [Pull requests and reviews](/weldmerge/pull-requests) | The inbox, the pull request list, reviewing and merging |\n| [Issues and cycles](/weldmerge/issues) | Teams, labels, issues, the board, provider sync and cycles |\n| [Releases](/weldmerge/releases) | Collect merged work, write notes, ship and publish |\n| [Security scanning](/weldmerge/security) | Findings, pull request checks, SBOM export and the policy |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Connect Git providers](/weldmerge/connect-git-providers) | Connect a provider, add repositories, link your own account |\n| [Pull requests and reviews](/weldmerge/pull-requests) | The inbox, the pull request list, reviewing and merging |\n| [Issues and cycles](/weldmerge/issues) | Teams, labels, issues, the board, provider sync and cycles |\n| [Releases](/weldmerge/releases) | Collect merged work, write notes, ship and publish |\n| [Security scanning](/weldmerge/security) | Findings, pull request checks, SBOM export and the policy |\n| [Analytics](/weldmerge/analytics) | Merged pull requests, completed issues and how long they take |",
           "title": "Guides"
         },
         {

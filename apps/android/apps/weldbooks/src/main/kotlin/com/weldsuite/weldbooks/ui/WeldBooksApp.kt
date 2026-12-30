@@ -225,6 +225,7 @@ private fun BooksNavigation(env: AppEnvironment, session: SessionState.Ready, ap
                         },
                     )
                 }
+                composable("questions") { QuestionsScreen(back) }
                 composable("bank") { BankAccountsScreen(back, open) }
                 composable("bank/{id}") { entry -> BankAccountScreen(entry.arguments?.getString("id").orEmpty(), back) }
                 composable("reconciliation") { ReconciliationScreen(back) }
@@ -235,6 +236,7 @@ private fun BooksNavigation(env: AppEnvironment, session: SessionState.Ready, ap
                 composable("vat/{id}") { entry -> VatReturnScreen(entry.arguments?.getString("id").orEmpty(), back) }
                 composable("contacts") { ContactsScreen(back, open) }
                 composable("contacts/new") { ContactFormScreen(back, onCreated = { id -> nav.navigate("contacts/$id") { popUpTo("contacts/new") { inclusive = true } } }) }
+                composable("contacts/{id}/edit") { entry -> ContactEditScreen(entry.arguments?.getString("id").orEmpty(), back) }
                 composable("contacts/{id}") { entry -> ContactScreen(entry.arguments?.getString("id").orEmpty(), back, open) }
                 composable("settings") { SettingsScreen(env, session, appearance, back, onSwitchWorkspace) }
             }

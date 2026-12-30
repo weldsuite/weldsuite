@@ -273,7 +273,7 @@ export const BATCH_ERROR_CODES = [
 ] as const;
 export type BatchErrorCode = (typeof BATCH_ERROR_CODES)[number];
 
-export type BatchStatus = 'exported' | 'cancelled' | 'completed';
+export type BatchStatus = 'waiting' | 'exported' | 'cancelled' | 'completed';
 
 export interface BatchBill {
   billId: string;
@@ -311,6 +311,10 @@ export interface PaymentBatch {
   fileGeneratedAt: string | null;
   createdBy: string | null;
   createdAt: string;
+  /** Who said yes, who made it first. */
+  approvals?: Array<{ userId: string; at: string }>;
+  /** 2 when a second person has to say yes. */
+  requiredApprovals?: number;
   bills: BatchBill[];
   held: BatchHeld[];
 }
@@ -340,6 +344,8 @@ export const batchesApi = {
   create: (input: CreateBatchInput) => weldbooksApi.post<DataEnvelope<PaymentBatch>>('/payment-batches', input),
   /** The pain.001 XML, as text. */
   file: (id: string) => weldbooksApi.get<string>(`/payment-batches/${encodeURIComponent(id)}/file`),
+  /** The second person's yes; refused for who made the batch. */
+  approve: (id: string) => weldbooksApi.post<DataEnvelope<PaymentBatch>>(`/payment-batches/${encodeURIComponent(id)}/approve`),
   cancel: (id: string) => weldbooksApi.post<DataEnvelope<PaymentBatch>>(`/payment-batches/${encodeURIComponent(id)}/cancel`),
   pendingBills: () => weldbooksApi.get<DataEnvelope<PendingBill[]>>('/payment-batches/pending-bills'),
 };

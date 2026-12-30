@@ -31,7 +31,7 @@ use weldsuite_kit::generate_id;
 use weldsuite_kit::validation::{Field, Format, Issues, Number, Presence, Text};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::master::mail_account_registry;
-use weldsuite_schema::tenant::{settings, workflow_templates};
+use weldsuite_schema::tenant::{settings, workflow_templates, workspace_members};
 
 use crate::orm_bridge::to_json;
 
@@ -91,6 +91,18 @@ where
             "/reminders",
             axum::routing::put(update_reminders)
                 .patch(update_reminders)
+                .route_layer(need("accounts:update")),
+        )
+        // Rust only (edition feature `books-assistant`): what the assistant does
+        // by itself, who it asks, and when a payment needs two people.
+        .route(
+            "/assistant",
+            get(read_assistant).route_layer(gate.require(["accounts:read", "banking:read"])),
+        )
+        .route(
+            "/assistant",
+            axum::routing::put(update_assistant)
+                .patch(update_assistant)
                 .route_layer(need("accounts:update")),
         )
         // The Dutch small-business scheme: its dates and limit, and the year's
@@ -726,6 +738,135 @@ async fn update_reminders(
         }
         .await,
         "Failed to update the reminder settings",
+    )
+}
+
+// ── GET|PUT|PATCH /assistant ────────────────────────────────────────────────
+
+fn assistant_json(entity_id: &str, settings: Option<&Value>) -> Value {
+    let mut answer = weldsuite_books_domain::assistant::AssistantSettings::of(settings).to_json();
+    answer["entityId"] = json!(entity_id);
+    answer
+}
+
+fn assistant_answer(entity_id: &str, settings: Option<&Value>) -> Response {
+    ok(assistant_json(entity_id, settings))
+}
+
+async fn read_assistant(caller: Caller) -> Response {
+    reply(
+        async {
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let (settings, _) = entity_settings_row(&caller, &entity_id).await?;
+            let mut answer = assistant_json(&entity_id, settings.as_ref());
+            // Who would say the second yes to a payment of the caller's.
+            answer["secondPeople"] = json!(
+                weldsuite_books_domain::second_person::asked(
+                    &caller.db,
+                    &entity_id,
+                    &caller.user_id
+                )
+                .await?
+            );
+            Ok(ok(answer))
+        }
+        .await,
+        "Failed to fetch the assistant's settings",
+    )
+}
+
+/// Everyone the settings name for the first time is an active member.
+async fn check_people(caller: &Caller, people: &[&str]) -> Result<(), Refusal> {
+    if people.is_empty() {
+        return Ok(());
+    }
+    let active: Vec<String> = workspace_members::Entity::find()
+        .select_only()
+        .column(workspace_members::Column::UserId)
+        .filter(workspace_members::Column::UserId.is_in(people.iter().copied()))
+        .filter(workspace_members::Column::DeletedAt.is_null())
+        .filter(workspace_members::Column::Status.eq("ACTIVE"))
+        .into_tuple()
+        .all(&orm(&caller.db))
+        .await?;
+    if people
+        .iter()
+        .all(|id| active.iter().any(|known| known == id))
+    {
+        Ok(())
+    } else {
+        Err(Refusal::bad_request(
+            "Only active members of the workspace can be asked",
+        ))
+    }
+}
+
+/// `{ tasks?, people?, fallbackDays?, twoPeopleFrom?, keepAtLeast? }`: what is not named
+/// stays.
+async fn update_assistant(
+    caller: Caller,
+    State(state): State<BooksState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    use weldsuite_books_domain::assistant::AssistantSettings;
+    reply(
+        async {
+            let body = weldsuite_books_domain::http::json_of(&headers, &body)?;
+            let patch = body
+                .as_object()
+                .ok_or_else(|| Refusal::bad_request("The body must be an object"))?;
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let (settings, _) = entity_settings_row(&caller, &entity_id).await?;
+            let before = AssistantSettings::of(settings.as_ref());
+            let after = before
+                .clone()
+                .changed(patch)
+                .map_err(Refusal::bad_request)?;
+            if before == after {
+                return Ok(assistant_answer(&entity_id, settings.as_ref()));
+            }
+            // Someone who has left since may stay named; nobody new may be unknown.
+            let known = before.everyone();
+            let added: Vec<&str> = after
+                .everyone()
+                .into_iter()
+                .filter(|id| !known.contains(id))
+                .collect();
+            check_people(&caller, &added).await?;
+            let next = after.stored_in(settings.as_ref());
+            weldsuite_books_domain::differences::store(&caller.db, &entity_id, &next).await?;
+            let mut changes = Map::new();
+            changes.insert(
+                "assistant".to_owned(),
+                change(before.to_json(), after.to_json()),
+            );
+            write_accounting_audit(
+                &caller,
+                &caller.db,
+                AuditInput {
+                    accounting_entity_id: Some(&entity_id),
+                    entity_type: "accounting_settings",
+                    entity_id: &entity_id,
+                    action: "updated",
+                    changes: Some(changes),
+                },
+            )
+            .await;
+            caller.publish(
+                &state,
+                ACCOUNTING_SETTINGS_UPDATED,
+                &entity_id,
+                json!({ "entityId": entity_id, "assistant": after.to_json() }),
+            );
+            Ok(assistant_answer(&entity_id, Some(&next)))
+        }
+        .await,
+        "Failed to update the assistant's settings",
     )
 }
 

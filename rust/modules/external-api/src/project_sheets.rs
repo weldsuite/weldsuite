@@ -10,8 +10,9 @@ use serde_json::{Value, json};
 use weldsuite_schema::tenant::files;
 
 use crate::ExternalApiState;
-use crate::crud::{Answer, Caller, page, text};
-use crate::list::when;
+use crate::crud::{Answer, Caller, list_query, text};
+use crate::list::{list_page_mapped, when};
+use crate::person_access;
 use crate::schemas::LIST_PROJECT_SHEETS;
 use crate::simple::scoped;
 use crate::tables_gen::FILES;
@@ -38,5 +39,13 @@ fn sheets_list(f: &Value) -> Condition {
 async fn list_sheets(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
     let q = zod::query(&LIST_PROJECT_SHEETS, raw.as_deref())?;
     let filters = json!({ "projectId": text(&q, "projectId") });
-    page(&caller.db, sheets_list, &FILES, &q, filters).await
+    let open = person_access::listed(&caller, "project_sheets").await?;
+    Ok(list_page_mapped(
+        &caller.db,
+        &FILES.entity,
+        sheets_list(&filters).add_option(open),
+        &list_query(&q),
+        |row| FILES.js(row),
+    )
+    .await?)
 }

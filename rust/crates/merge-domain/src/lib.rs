@@ -9,5 +9,6 @@
 //! - [`member_token`]: a member's linked GitHub token as stored (no
 //!   refresh), which WeldConnect proves an install with.
 
+pub mod analytics;
 pub mod installations;
 pub mod member_token;

@@ -250,7 +250,7 @@ const ROUTE_PERMISSIONS: [(&str, &str, &str); 33] = [
 ];
 
 /// The catalog object and app a scope's namespace acts on.
-fn scope_object(namespace: &str) -> Option<(&'static str, Option<&'static str>)> {
+pub fn scope_object(namespace: &str) -> Option<(&'static str, Option<&'static str>)> {
     SCOPE_OBJECTS
         .iter()
         .find(|(name, _, _)| *name == namespace)

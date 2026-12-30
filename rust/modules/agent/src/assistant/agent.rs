@@ -11,6 +11,7 @@
 use axum::body::Bytes;
 use futures_util::stream::BoxStream;
 use serde_json::{Value, json};
+use std::borrow::Cow;
 use tokio::sync::mpsc;
 use weldsuite_ai::{Ai, Role};
 
@@ -158,8 +159,8 @@ pub async fn chat_once(ai: Option<&Ai>, chat: AgentChat) -> Result<Value, RunErr
     let p = prepare(ai, &chat).await;
     let done = run_turn(TurnInput {
         ai,
-        agent: &p.agent,
-        ctx: &p.ctx,
+        agent: Cow::Borrowed(&p.agent),
+        ctx: Cow::Borrowed(&p.ctx),
         system: p.system,
         history: p.history,
         tools: p.tools,
@@ -215,8 +216,8 @@ pub async fn chat_stream(
         stream_turn(
             TurnInput {
                 ai: &ai,
-                agent: &p.agent,
-                ctx: &p.ctx,
+                agent: Cow::Borrowed(&p.agent),
+                ctx: Cow::Borrowed(&p.ctx),
                 system: p.system.clone(),
                 history: p.history.clone(),
                 tools: p.tools.clone(),

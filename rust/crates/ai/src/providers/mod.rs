@@ -76,10 +76,15 @@ pub(crate) struct ChatAnswer {
     pub(crate) finish_reason: FinishReason,
 }
 
-/// `sampling.ts`'s `rejectsSamplingParams`, plus `OpenAI`'s GPT-5 family: the
-/// models that refuse a non-default temperature (`top_p`, `top_k`), so the
-/// adapters leave it out.
+/// `sampling.ts`'s `rejectsSamplingParams`, plus `OpenAI`'s GPT-5 family and
+/// Mistral 5: the models that refuse a non-default temperature (`top_p`,
+/// `top_k`), so the adapters leave it out.
 pub fn rejects_sampling_params(model: &str) -> bool {
+    // "temperature is controlled by reasoning_effort for this model; omit it
+    // or use 1.0": Mistral 5 Nano and Flash answer 400 otherwise.
+    if model.starts_with("mistral/mistral-5-") {
+        return true;
+    }
     if let Some(rest) = model.strip_prefix("anthropic/claude-") {
         let family_5 = ["opus", "sonnet", "haiku"].iter().any(|family| {
             rest.strip_prefix(family)

@@ -18,6 +18,7 @@ mod holds;
 mod nacha;
 mod positive_pay;
 mod runs;
+mod second_person;
 mod sepa;
 mod settings;
 
@@ -629,8 +630,8 @@ where
 
 /// `/api/payment-batches` (Rust only, edition feature `books-sepa-batches`):
 /// SEPA credit-transfer batches for supplier bills ([`sepa`]). Reading needs
-/// `bills:read`, making and cancelling one `banking:create`, and the file
-/// `banking:manage`, as the payment runs' files do.
+/// `bills:read`, making and cancelling one `banking:create`, and the second
+/// person's approval and the file `banking:manage`, as the payment runs' files do.
 pub(crate) fn batches_router<S, Q>(state: BooksState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -648,6 +649,10 @@ where
         .route(
             "/{id}/file",
             get(sepa::file).route_layer(need("banking:manage")),
+        )
+        .route(
+            "/{id}/approve",
+            post(sepa::approve).route_layer(need("banking:manage")),
         )
         .route(
             "/{id}/cancel",

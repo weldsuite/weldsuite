@@ -267,8 +267,10 @@ export function useUpdateTask() {
     }: {
       taskId: string;
       data: Partial<
-        Pick<Task, 'status' | 'priority' | 'title' | 'description' | 'labels' | 'duration'>
+        Pick<Task, 'status' | 'priority' | 'title' | 'description' | 'labels'>
       > & {
+        /** `null` clears it. */
+        duration?: number | null;
         /** `null` clears the due date (`undefined` is dropped by JSON and keeps the stored one). */
         dueDate?: Task['dueDate'] | null;
         /** `null` removes the recurrence. */
@@ -307,12 +309,13 @@ export function useUpdateTask() {
         old?.map((task) => {
           if (task.id !== taskId) return task;
           // A cleared date / recurrence (`null` on the wire) is "unset" on the cached row.
-          const { dueDate, repeat, ...rest } = data;
+          const { dueDate, repeat, duration, ...rest } = data;
           return {
             ...task,
             ...rest,
             ...(dueDate !== undefined && { dueDate: dueDate ?? undefined }),
             ...(repeat !== undefined && { repeat: repeat ?? undefined }),
+            ...(duration !== undefined && { duration: duration ?? undefined }),
           } as Task;
         }),
       );

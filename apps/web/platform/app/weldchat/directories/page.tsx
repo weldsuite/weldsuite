@@ -19,6 +19,7 @@ import { getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useDmLink } from '@/hooks/weldchat/use-dm-link';
 import { isPendingInvitee } from '../lib/dm-availability';
 import {
   EntityList,
@@ -78,6 +79,7 @@ export default function DirectoriesPage() {
   const t = getTranslations('weldchat');
   const st = useTranslations();
   const navigate = useRowNavigate();
+  const dmLink = useDmLink();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -155,7 +157,7 @@ export default function DirectoriesPage() {
   // under its header, and a ⋯ menu in the last 40px the header keeps free.
   const renderRow = useCallback((item: DirectoryItem) => {
     const openDm = () =>
-      navigate({ to: '/weldchat/dm/$userId', params: { userId: item.userId ?? item.id } });
+      navigate(dmLink(item.userId ?? item.id));
     return (
       <div
         key={item.id}
@@ -226,7 +228,7 @@ export default function DirectoriesPage() {
         </div>
       </div>
     );
-  }, [navigate, presenceMap, st, t, copyEmail]);
+  }, [navigate, dmLink, presenceMap, st, t, copyEmail]);
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">

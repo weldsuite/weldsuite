@@ -63,7 +63,12 @@
     "offlineError": "Jūs esat bezsaistē. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "notAvailableTitle": "Nav pieejams",
     "notAvailableDescription": "Tas nav pieejams jūsu uzņēmuma valstī.",
-    "edit": "Rediģēt"
+    "edit": "Rediģēt",
+    "leaveTitle": "Pamest nesaglabājot?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Atmest",
+    "keepEditing": "Turpināt rediģēt",
+    "openNamed": "Atvērt {name}"
   },
   "terminology": {
     "tax": {
@@ -410,7 +415,7 @@
       "one": "{count} atvērts piegādātāja rēķins",
       "other": "{count} atvērti piegādātāju rēķini"
     },
-    "documents": "Apstrādājamie dokumenti",
+    "documents": "Dokumenti",
     "documentsWaiting": "Gaida grāmatošanu",
     "dueThisWeek": "Termiņš šonedēļ",
     "noDueThisWeek": "Šonedēļ nekam nav termiņa.",
@@ -418,6 +423,106 @@
     "noRecentPayments": "Nav nesen veiktu maksājumu.",
     "paymentReceived": "Saņemts",
     "paymentSent": "Samaksāts"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Pašlaik nekas nav jādara.",
+    "questions": {
+      "zero": "{count} jautājumu par maksājumiem",
+      "one": "{count} jautājums par maksājumu",
+      "other": "{count} jautājumi par maksājumiem"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "zero": "{count} PVN deklarāciju ir gatavas pārbaudei",
+      "one": "{count} PVN deklarācija ir gatava pārbaudei",
+      "other": "{count} PVN deklarācijas ir gatavas pārbaudei"
+    },
+    "billsDue": {
+      "zero": "{count} piegādātāju rēķinu jāapmaksā",
+      "one": "{count} piegādātāja rēķins jāapmaksā",
+      "other": "{count} piegādātāju rēķini jāapmaksā"
+    },
+    "billsToApprove": {
+      "zero": "{count} piegādātāju rēķinu gaida jūsu apstiprinājumu",
+      "one": "{count} piegādātāja rēķins gaida jūsu apstiprinājumu",
+      "other": "{count} piegādātāju rēķini gaida jūsu apstiprinājumu"
+    },
+    "invoicesOverdue": {
+      "zero": "{count} rēķinu ir nokavēti",
+      "one": "{count} rēķins ir nokavēts",
+      "other": "{count} rēķini ir nokavēti"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Jautājumus nevarēja ielādēt.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "zero": "{count} jautājumu gaida kolēģus.",
+      "one": "{count} jautājums gaida kolēģi.",
+      "other": "{count} jautājumi gaida kolēģus."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "zero": "Vēl {count} šādu maksājumu saņems to pašu atbildi.",
+      "one": "Vēl {count} šāds maksājums saņems to pašu atbildi.",
+      "other": "Vēl {count} šādi maksājumi saņems to pašu atbildi."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Sūtīt",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Atpakaļ",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Laba",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Atsaukt",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Rēķini",
@@ -491,8 +596,8 @@
     "addCompanyDetails": "Pievienot uzņēmuma datus",
     "finalise": "Pabeigt rēķinu",
     "finalised": "Rēķins pabeigts",
-    "send": "Sūtīt rēķinu",
-    "sent": "Rēķins nosūtīts",
+    "send": "Atzīmēt kā nosūtītu",
+    "sent": "Rēķins atzīmēts kā nosūtīts",
     "recordPayment": "Reģistrēt maksājumu",
     "paymentRecorded": "Maksājums reģistrēts",
     "actionsTitle": "Rēķina darbības",
@@ -521,7 +626,13 @@
       "zero": "Termiņš pēc {count} dienām",
       "one": "Termiņš pēc {count} dienas",
       "other": "Termiņš pēc {count} dienām"
-    }
+    },
+    "draftTitle": "Rēķina melnraksts",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Atzīmēt kā nosūtītu"
   },
   "invoiceDocument": {
     "title": "Rēķina dokuments",
@@ -885,7 +996,8 @@
     "address": "Adrese",
     "create": "Izveidot kontaktpersonu",
     "created": "Kontaktpersona izveidota",
-    "createFailed": "Kontaktpersonu nevarēja izveidot"
+    "createFailed": "Kontaktpersonu nevarēja izveidot",
+    "kind": "Veids"
   },
   "contactDetail": {
     "title": "Kontaktpersona",
@@ -917,7 +1029,13 @@
     "deleteTitle": "Dzēst šo kontaktpersonu?",
     "deleteMessage": "Kontaktpersonas ar rēķiniem vai piegādātāju rēķiniem nevar dzēst.",
     "deleted": "Kontaktpersona dzēsta",
-    "deleteFailed": "Kontaktpersonu nevarēja dzēst"
+    "deleteFailed": "Kontaktpersonu nevarēja dzēst",
+    "editContact": "Rediģēt kontaktpersonu",
+    "save": "Saglabāt izmaiņas",
+    "saved": "Kontaktpersona atjaunināta",
+    "saveFailed": "Could not update the contact",
+    "call": "Zvanīt",
+    "sendEmail": "Sūtīt e-pastu"
   },
   "settings": {
     "title": "Iestatījumi",
@@ -990,6 +1108,7 @@
   "lineItems": {
     "title": "Rindas",
     "add": "Pievienot",
+    "addLine": "Pievienot rindu",
     "item": "Vienums {index}",
     "remove": "Noņemt vienumu {index}",
     "description": "Apraksts",
@@ -1036,5 +1155,10 @@
   },
   "document": {
     "status": "Statuss"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nekas nav atrasts",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

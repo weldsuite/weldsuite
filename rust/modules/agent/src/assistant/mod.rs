@@ -175,8 +175,43 @@ impl ChatInput {
         persona::PersonaSheets {
             open: self.sheet.clone(),
             tagged: tags::tagged_sheets(&self.messages),
+            shown: tags::shown_sheets(&self.messages),
         }
     }
+}
+
+/// `context.sheet` (`aiChatContextSchema`): the spreadsheet open next to the
+/// chat.
+pub(crate) fn open_sheet(
+    issues: &mut weldsuite_kit::validation::Issues,
+    fields: &serde_json::Map<String, Value>,
+) -> Option<persona::OpenSheet> {
+    issues
+        .nested(fields, "context", Presence::Optional, |issues, context| {
+            issues
+                .nested(context, "sheet", Presence::Optional, |issues, sheet| {
+                    let mut text = |key: &str, max: usize| {
+                        issues
+                            .text(sheet, key, Presence::Optional, None, Some(max))
+                            .into_option()
+                    };
+                    let name = text("name", 255);
+                    let tab = text("tab", 200);
+                    let selection = text("selection", 200);
+                    persona::OpenSheet {
+                        id: issues
+                            .text(sheet, "id", Presence::Required, Some(1), Some(64))
+                            .into_option()
+                            .unwrap_or_default(),
+                        name,
+                        tab,
+                        selection,
+                    }
+                })
+                .into_option()
+        })
+        .into_option()
+        .flatten()
 }
 
 /// `chatSchema`. `context.sheet` is the spreadsheet open next to the chat.
@@ -226,32 +261,7 @@ fn read_chat(
             .into_option(),
         sheet: None,
     };
-    let sheet = issues
-        .nested(fields, "context", Presence::Optional, |issues, context| {
-            issues
-                .nested(context, "sheet", Presence::Optional, |issues, sheet| {
-                    let mut text = |key: &str, max: usize| {
-                        issues
-                            .text(sheet, key, Presence::Optional, None, Some(max))
-                            .into_option()
-                    };
-                    let name = text("name", 255);
-                    let tab = text("tab", 200);
-                    let selection = text("selection", 200);
-                    persona::OpenSheet {
-                        id: issues
-                            .text(sheet, "id", Presence::Required, Some(1), Some(64))
-                            .into_option()
-                            .unwrap_or_default(),
-                        name,
-                        tab,
-                        selection,
-                    }
-                })
-                .into_option()
-        })
-        .into_option()
-        .flatten();
+    let sheet = open_sheet(issues, fields);
     ChatInput { sheet, ..input }
 }
 
@@ -452,12 +462,7 @@ async fn with_agent(
     // The agent works on the open sheet with its own spreadsheet tools, if it has them.
     let extra_system = match &input.sheet {
         Some(sheet) => {
-            let open = persona::open_sheet_instructions(
-                &sheet.id,
-                sheet.name.as_deref(),
-                sheet.tab.as_deref(),
-                sheet.selection.as_deref(),
-            );
+            let open = sheet.instructions();
             Some(match extra_system.filter(|extra| !extra.is_empty()) {
                 Some(extra) => format!("{extra}\n\n{open}"),
                 None => open,
@@ -565,6 +570,7 @@ async fn chat(
         extra_system.as_deref(),
         &input.sheets(),
         Some(event_sink(&state, &caller)),
+        state.realtime.clone(),
     )
     .await;
     match persona::run(
@@ -636,6 +642,7 @@ async fn chat_stream_route(
         extra_system.as_deref(),
         &input.sheets(),
         Some(event_sink(&state, &caller)),
+        state.realtime.clone(),
     )
     .await;
     let (out, chunks) = mpsc::channel::<String>(32);

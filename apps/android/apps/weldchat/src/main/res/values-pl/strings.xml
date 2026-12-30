@@ -152,13 +152,16 @@
     <string name="weldchat_channel_unpin_body">Zostanie odpięta dla wszystkich w tym kanale.</string>
     <string name="weldchat_channel_unpin_title">Odpiąć wiadomość?</string>
     <string name="weldchat_channel_visual_kinds_activity">Aktywność</string>
+    <string name="weldchat_channel_visual_kinds_board">Tablica</string>
     <string name="weldchat_channel_visual_kinds_chart">Wykres</string>
     <string name="weldchat_channel_visual_kinds_emails">E-maile</string>
     <string name="weldchat_channel_visual_kinds_events">Zdarzenia</string>
     <string name="weldchat_channel_visual_kinds_invoices">Faktury</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Lejek</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Prezentacja</string>
     <string name="weldchat_channel_visual_kinds_progress">Postęp</string>
     <string name="weldchat_channel_visual_kinds_records">Rekordy</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Arkusz kalkulacyjny</string>
     <string name="weldchat_channel_visual_kinds_stats">Wartości</string>
     <string name="weldchat_channel_visual_kinds_table">Tabela</string>
     <string name="weldchat_channel_visual_kinds_tasks">Zadania</string>

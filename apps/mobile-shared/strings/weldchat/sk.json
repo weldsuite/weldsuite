@@ -175,7 +175,10 @@
       "invoices": "Faktúry",
       "pipeline": "Obchodný proces",
       "progress": "Priebeh",
-      "activity": "Aktivita"
+      "activity": "Aktivita",
+      "sheet": "Tabuľka",
+      "presentation": "Prezentácia",
+      "board": "Tabuľa"
     },
     "replyCount": {
       "one": "{count} odpoveď",

@@ -152,13 +152,16 @@
     <string name="weldchat_channel_unpin_body">Оно будет откреплено для всех в этом канале.</string>
     <string name="weldchat_channel_unpin_title">Открепить сообщение?</string>
     <string name="weldchat_channel_visual_kinds_activity">Активность</string>
+    <string name="weldchat_channel_visual_kinds_board">Доска</string>
     <string name="weldchat_channel_visual_kinds_chart">График</string>
     <string name="weldchat_channel_visual_kinds_emails">E-mail</string>
     <string name="weldchat_channel_visual_kinds_events">События</string>
     <string name="weldchat_channel_visual_kinds_invoices">Счета</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Воронка</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Презентация</string>
     <string name="weldchat_channel_visual_kinds_progress">Прогресс</string>
     <string name="weldchat_channel_visual_kinds_records">Записи</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Таблица</string>
     <string name="weldchat_channel_visual_kinds_stats">Показатели</string>
     <string name="weldchat_channel_visual_kinds_table">Таблица</string>
     <string name="weldchat_channel_visual_kinds_tasks">Задачи</string>

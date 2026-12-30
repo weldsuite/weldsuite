@@ -87,6 +87,16 @@ struct TaxFacts<'a> {
     contact: Option<&'a str>,
 }
 
+/// Whether the tax on a purchase of `txn`'s day comes back: not under the
+/// Dutch KOR, and not where purchase tax is a cost.
+pub fn purchase_tax_is_deductible(entity: &Value, txn: &Value) -> bool {
+    let code = text(entity, "jurisdictionCode").unwrap_or_default();
+    let is_cost = jurisdictions::has_adapter(code)
+        && jurisdictions::adapter(code).and_then(|a| a.purchase_tax) == Some("cost");
+    let at = text(txn, "date").and_then(millis_of).unwrap_or(0);
+    !is_cost && !is_kor_active(code, entity.get("jurisdictionSettings"), at)
+}
+
 fn part_tax(rate: &Value, facts: &TaxFacts<'_>) -> Result<PartTax, PostError> {
     let TaxFacts {
         gross,
@@ -99,13 +109,9 @@ fn part_tax(rate: &Value, facts: &TaxFacts<'_>) -> Result<PartTax, PostError> {
     } = *facts;
     let percent = crate::js::js_number_value(rate.get("rate"));
     let code = text(entity, "jurisdictionCode").unwrap_or_default();
-    let known = jurisdictions::has_adapter(code);
-    let sales_tax_entity = known && jurisdictions::features(Some(code))["salesTax"] == json!(true);
-    let purchase_is_cost =
-        known && jurisdictions::adapter(code).and_then(|a| a.purchase_tax) == Some("cost");
-    let at = text(txn, "date").and_then(millis_of).unwrap_or(0);
-    let deductible = money_in
-        || (!is_kor_active(code, entity.get("jurisdictionSettings"), at) && !purchase_is_cost);
+    let sales_tax_entity = jurisdictions::has_adapter(code)
+        && jurisdictions::features(Some(code))["salesTax"] == json!(true);
+    let deductible = money_in || purchase_tax_is_deductible(entity, txn);
     if !deductible {
         return Ok(PartTax {
             tax: 0.0,
@@ -381,12 +387,10 @@ pub async fn book_split(db: &PgPool, txn: &Value, split: Split<'_>) -> Result<Bo
             lines: posting_lines,
             tax_lines,
             created_by: user_id.map(str::to_owned),
-            also_write: vec![update_with_entry(
-                &BANK_TRANSACTIONS,
-                txn_id,
-                set,
-                Some("journalEntryId"),
-            )],
+            also_write: vec![
+                crate::bank_matching::claim_line_first(txn_id.clone()),
+                update_with_entry(&BANK_TRANSACTIONS, txn_id, set, Some("journalEntryId")),
+            ],
             ..PostJournalEntryInput::default()
         },
     )

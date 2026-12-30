@@ -895,12 +895,17 @@ pub(crate) async fn create_bill(
     bill.insert("createdBy".into(), json!(caller.user_id));
     bill.insert("createdAt".into(), json!(now));
     bill.insert("updatedAt".into(), json!(now));
-    BILLS.insert_raw(db, BILLS.values(&bill)).await?;
+    // The bill, its lines and its document together: a bill never stays
+    // behind without its lines.
+    let mut tx = db.begin().await?;
+    BILLS.insert_raw(&mut *tx, BILLS.values(&bill)).await?;
 
     let records = item_records(&entity_id, &bill_id, &item_ids, &lines, &totals, &now);
     for record in &records {
         if let Value::Object(record) = record {
-            BILL_ITEMS.insert_raw(db, BILL_ITEMS.values(record)).await?;
+            BILL_ITEMS
+                .insert_raw(&mut *tx, BILL_ITEMS.values(record))
+                .await?;
         }
     }
     if let Some(document_id) = data.source_document_id.as_deref().filter(|d| !d.is_empty()) {
@@ -913,9 +918,10 @@ pub(crate) async fn create_bill(
             )
             .col_expr(documents::Column::UpdatedAt, Expr::value(utc_now()))
             .filter(documents::Column::Id.eq(document_id))
-            .exec(&orm(db))
+            .exec(&OrmConn::new(&mut tx))
             .await?;
     }
+    tx.commit().await?;
     if let Some(contact_id) = data.contact_id.as_deref() {
         promote_accounting_role(db, contact_id, PromoteTo::Supplier).await?;
     }

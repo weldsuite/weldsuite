@@ -48,6 +48,7 @@ import {
   shortTime,
   type RowLayout,
 } from './message-bubble';
+import { MessagePaymentQuestion } from '@/components/accounting/questions/message-payment-question';
 import { MessageQuestionBar } from '@/components/accounting/questions/question-status';
 import type { ChatMessage } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatAttachment, ChatClipAttachment } from '@weldsuite/db/schema';
@@ -995,7 +996,7 @@ function MessageExtras({
   return (
     <>
       {/* Charts, figures, tables and record cards the agent showed */}
-      <MessageVisuals message={message} />
+      <MessageVisuals message={message} channelId={channelId} />
 
       {/* A poll's options, under its question */}
       <MessagePoll message={message} channelId={channelId} membersMap={membersMap} />
@@ -1008,6 +1009,9 @@ function MessageExtras({
 
       {/* A question to the accountant on a WeldBooks record: its status and the actions on it */}
       <MessageQuestionBar message={message} channelId={channelId} membersMap={membersMap} />
+
+      {/* The bank payment the question is about, with the answers a tap away */}
+      <MessagePaymentQuestion message={message} channelId={channelId} membersMap={membersMap} />
 
       {/* Forwarded message snapshot */}
       {message.forwardedFrom && (

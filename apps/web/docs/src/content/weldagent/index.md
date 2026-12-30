@@ -20,12 +20,21 @@ WeldAgent is the AI in WeldSuite. Ask it about your tasks, contacts and tickets 
 
 - **Learn the job in a chat**: describe it in your own words and the agent asks what it needs, then writes its own instructions.
 - **Read and change workspace data** you grant it, such as CRM contacts, tickets or tasks.
+- **Show you what they made**: a spreadsheet, presentation or whiteboard opens next to the chat.
 - **Ask before risky changes**: you approve or reject them in the chat.
 - **Run routines** every hour, every day, on weekdays or on your own schedule.
 - **React to events**, such as a new ticket or a won deal.
 - **Remember** preferences and follow **skills**, step-by-step procedures you or the agent save.
 - **Hand work to other agents** and to copies of itself.
 - **Answer in WeldChat** when someone mentions it in a channel it was invited to.
+
+---
+
+## The agent you start with
+
+Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask.
+
+It works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.
 
 ---
 
@@ -79,6 +88,7 @@ The **Sandbox** (a private computer that runs scripts) and **Web** (search and b
 | Guide | What it covers |
 | --- | --- |
 | [Chat with WeldAgent](/weldagent/chat-with-weldagent) | The WeldAgent chat, your chat with an agent, approvals |
+| [See what an agent made](/weldagent/see-what-an-agent-made) | The spreadsheet, presentation or whiteboard next to the chat, undo, sharing, Ready for you |
 | [Create an agent](/weldagent/create-an-agent) | The setup chat, instructions, model, skills and memory |
 | [Connect Claude Code](/weldagent/connect-claude-code) | Use Claude Code on your own computer from WeldChat |
 | [Access and team](/weldagent/access-and-team) | What an agent may touch, its owner, who can use it, sub-agents |

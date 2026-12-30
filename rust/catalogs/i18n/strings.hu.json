@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Asszisztens",
   "billing.inboxRestOfMonth": "WeldReach-postafiók, a hónap hátralévő része",
   "billing.inboxes": "WeldReach-postafiókok",
   "billing.invoiceNote": "Mollie-n keresztül fizetve ({payment}). Munkaterület: {workspace}.",

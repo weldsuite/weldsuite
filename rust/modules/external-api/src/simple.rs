@@ -22,10 +22,11 @@ use weldsuite_schema::tenant::chat_messages;
 
 use crate::chat_access::ChatObject;
 use crate::crud::{
-    Answer, Caller, Fail, created, dates, flag, get_live, list_query, live_or_404, no_content, now,
-    ok, page, pick, soft_delete, text, to_date, with_id, with_updated,
+    Answer, Caller, Fail, created, dates, flag, list_query, live_or_404, no_content, now, ok, pick,
+    soft_delete, text, to_date, with_id, with_updated,
 };
 use crate::list::{Filter, list_page_mapped};
+use crate::person_access::{self, Act, HiddenRates};
 use crate::session::{conflict, not_found, require_scope};
 use crate::table::Table;
 use crate::zod::{self, Parsed, Z};
@@ -201,16 +202,24 @@ async fn list(
         let map = |row| spec.table.js(row);
         return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
     }
+    let mut condition =
+        (spec.filter)(&filters).add_option(person_access::listed(&caller, spec.scope).await?);
     if spec.scope == "task_comments" {
-        let condition = (spec.filter)(&filters).add(crate::flow::comments_open_to(&caller));
-        let page = list_query(&q);
-        let map = |row| spec.table.js(row);
-        return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
+        condition = condition.add(crate::flow::comments_open_to(&caller));
     }
-    if spec.stats == Stats::None {
-        return page(&caller.db, spec.filter, spec.table, &q, filters).await;
+    if spec.stats != Stats::None {
+        return crate::flow::decorated_page(&caller, spec, &q, condition).await;
     }
-    crate::flow::decorated_page(&caller, spec, &q, filters).await
+    let hidden = HiddenRates::of(&caller, spec.scope).await?;
+    let map = |row| {
+        let mut row = spec.table.js(row);
+        if let Some(hidden) = &hidden {
+            hidden.hide(&mut row);
+        }
+        row
+    };
+    let page = list_query(&q);
+    Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?)
 }
 
 async fn detail(
@@ -224,13 +233,14 @@ async fn detail(
         access.read(&caller, spec.label, &row).await?;
         return ok(row);
     }
+    person_access::guard(&caller, spec.scope, spec.label, &id, Act::Read).await?;
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
     }
-    if spec.stats == Stats::None {
-        return get_live(&caller.db, spec.table, spec.label, &id).await;
+    let mut row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
+    if let Some(hidden) = HiddenRates::of(&caller, spec.scope).await? {
+        hidden.hide(&mut row);
     }
-    let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
     let mut rows = crate::flow::decorate(&caller.db, spec.stats, vec![row]).await?;
     ok(rows.pop().unwrap_or(Value::Null))
 }
@@ -268,6 +278,7 @@ async fn create(
     if spec.scope == "task_comments" {
         crate::flow::guard_comment_task(&caller, &body).await?;
     }
+    person_access::write(&caller, spec.scope, &mut body, None).await?;
     if let Some(access) = access {
         access.create(&caller, &mut body).await?;
     }
@@ -320,6 +331,9 @@ async fn create(
     if let Some(stamps) = stamps {
         crate::flow::publish_sprint_stamps(&state, &caller, &id, &row, stamps);
     }
+    if spec.scope == "projects" {
+        crate::flow::add_creator(&state, &caller, &id).await;
+    }
     created(row)
 }
 
@@ -334,6 +348,8 @@ async fn update(
 ) -> Answer {
     let parsed = zod::json(spec.update, &headers, &body)?;
     let mut body = parsed.body.clone();
+    person_access::guard(&caller, spec.scope, spec.label, &id, Act::Update).await?;
+    person_access::write(&caller, spec.scope, &mut body, Some(&id)).await?;
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
         crate::flow::guard_comment_task(&caller, &body).await?;
@@ -399,6 +415,7 @@ async fn remove(
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         access.remove(&caller, spec.label, &row).await?;
     }
+    person_access::guard(&caller, spec.scope, spec.label, &id, Act::Delete).await?;
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
     }

@@ -116,9 +116,20 @@ public struct LoadErrorView: View {
 @Observable
 public final class Toaster {
     public private(set) var message: String?
+    /// How far up a message goes to clear what a screen has pinned to its bottom.
+    public private(set) var lift: CGFloat = 0
+    @ObservationIgnored private var lifts: [UUID: CGFloat] = [:]
     @ObservationIgnored private var hideTask: Task<Void, Never>?
 
     public init() {}
+
+    /// Keeps messages above something `height` tall at the bottom, until `owner` gives nil.
+    /// Each owner has its own: a screen that opens reports before the one under it leaves.
+    public func lift(_ height: CGFloat?, for owner: UUID) {
+        lifts[owner] = height
+        let highest = lifts.values.max() ?? 0
+        if highest != lift { lift = highest }
+    }
 
     public func show(_ text: String) {
         message = text
@@ -138,15 +149,22 @@ public final class Toaster {
 extension View {
     /// Shows the toaster's message over this view, and puts the toaster in the environment.
     public func toastOverlay(_ toaster: Toaster) -> some View {
-        environment(toaster)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return environment(toaster)
             .overlay(alignment: .bottom) {
                 if let message = toaster.message {
                     Text(message)
                         .font(.inter(.subheadline))
                         .padding(.horizontal, Tokens.Spacing.l)
                         .padding(.vertical, Tokens.Spacing.m)
-                        .background(.thinMaterial, in: Capsule())
-                        .padding(.bottom, 90)
+                        .foregroundStyle(Tokens.Palette.foreground)
+                        .multilineTextAlignment(.center)
+                        // Solid: what is under it doesn't read through the words.
+                        .background(Tokens.Palette.card, in: shape)
+                        .overlay { shape.strokeBorder(Tokens.Palette.border, lineWidth: 1) }
+                        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+                        .padding(.horizontal, Tokens.Spacing.l)
+                        .padding(.bottom, 90 + toaster.lift)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .accessibilityIdentifier("toast")
                 }

@@ -23,6 +23,7 @@ import { weldstash } from './weldstash';
 import { commerce } from './commerce';
 import { crm } from './crm';
 import { crmInbox } from './crm-inbox';
+import { crmInboxRules } from './crm-inbox-rules';
 import { projects } from './projects';
 import { task } from './task';
 import { helpdesk } from './helpdesk';
@@ -71,6 +72,7 @@ import { weldbooksNl } from './weldbooks-nl';
 import { weldbooksBr } from './weldbooks-br';
 import { weldbooksConnected } from './weldbooks-connected';
 import { weldbooksContactPage } from './weldbooks-contact-page';
+import { weldbooksAssistant } from './weldbooks-assistant';
 import { weldbooksQuestions } from './weldbooks-questions';
 import { weldbooksReceipts } from './weldbooks-receipts';
 import { weldbooksSales } from './weldbooks-sales';
@@ -136,6 +138,7 @@ export const fr = {
   commerce,
   crm,
   crmInbox,
+  crmInboxRules,
   projects,
   task,
   helpdesk,
@@ -184,6 +187,7 @@ export const fr = {
   weldbooksBr,
   weldbooksConnected,
   weldbooksContactPage,
+  weldbooksAssistant,
   weldbooksQuestions,
   weldbooksReceipts,
   weldbooksSales,

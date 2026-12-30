@@ -111,8 +111,9 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // WeldMeet recordings: RealtimeKit's recorder uploads the file and the
     // worker's MEETING_RECORDING_COPY Workflow copies it into the private
     // MEETING_RECORDINGS bucket. On LiveKit that would be an Egress into the
-    // files store, which isn't built: access, streaming and deletes answer
-    // 503 "Recording storage is not configured".
+    // files store, which isn't built: no meeting can be recorded. A recording
+    // that is in the store (`weldsuite_meet::StoredRecordings`) plays,
+    // downloads and deletes.
     "meet-recordings",
     // Choosing where a new workspace's data is stored: Global puts each
     // workspace's database in the Neon region picked at signup. A Kubernetes
@@ -147,6 +148,9 @@ pub(crate) const AI_FEATURES: &[&str] = &[
     "weldconnect-ai",
     // WeldBooks document OCR (`POST /api/accounting-documents/:id/process`).
     "books-ocr",
+    // WeldBooks: an answer or an invoice in the person's own words
+    // (`/api/accounting-assistant/questions/:id/think`).
+    "books-assistant-ai",
     // WeldDesk's inbox translation (`POST /api/desk/conversations/:id/translate`
     // and `/translate-reply`).
     "desk-ai",

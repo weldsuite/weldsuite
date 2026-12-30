@@ -140,6 +140,13 @@ export interface ControllerOptions {
   applyOp?: (op: Op) => Op;
 }
 
+/** Where an agent points in the sheet: the cells it talks about, tinted, with its name on a flag. */
+export interface AgentPointer {
+  sheetId: string;
+  name: string;
+  ranges: Range[];
+}
+
 const UNDO_LIMIT = 200;
 /** Rows looked at when sizing rows to their text after one change. */
 const ROW_FIT_LIMIT = 2000;
@@ -207,6 +214,8 @@ export class SheetController {
   private contentVersion = 0;
   /** Other people in a co-edited sheet, with where they are (drawn on the grid). */
   peers: Peer[] = [];
+  /** What an agent in the chat beside the sheet points at. */
+  pointer: AgentPointer | null = null;
   /** When each of them last moved (epoch ms): their name shows for a moment after. */
   private readonly peerMoves = new Map<string, number>();
 
@@ -597,6 +606,15 @@ export class SheetController {
   /** When this person last moved to another cell or sheet, or started or stopped typing; undefined if never seen moving. */
   peerMovedAt(clientId: string): number | undefined {
     return this.peerMoves.get(clientId);
+  }
+
+  /** Shows what an agent points at, on another sheet if need be; the grid scrolls to it. The person's own selection stays. */
+  pointAt(pointer: AgentPointer | null): void {
+    if (!pointer && !this.pointer) return;
+    if (pointer && !this.engine.workbook.getSheet(pointer.sheetId)) return;
+    this.pointer = pointer;
+    if (pointer && !this.editing) this.setActiveSheet(pointer.sheetId);
+    this.emit();
   }
 
   /** Jumps to a cell, on another sheet if need be (following someone in the sheet). */

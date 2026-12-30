@@ -30,7 +30,7 @@ import type { SheetController } from '../model/sheet-controller';
 import { fitToData, fittedHeight } from './autofit';
 import { GridContextMenu } from './grid-context-menu';
 import { TableChip } from './table-chip';
-import { FloatingCommentCard } from '../comments/floating-card';
+import { FloatingAskCard, FloatingCommentCard } from '../comments/floating-card';
 import {
   colLeft,
   computeLayout,
@@ -102,6 +102,8 @@ const ADD_ROWS_HEIGHT = 48;
 const ADD_ROWS_DEFAULT = '1000';
 const TABLE_CHIP_HEIGHT = 22;
 const HINT_ID = 'sheet-cell-hint';
+/** An agent's colour on the grid, in both themes (`--agent`; white text on it stays readable). */
+const AGENT_COLOR = '#7c53e0';
 /** For the canvas: an edit is going on, in no cell of the sheet it draws. */
 const ELSEWHERE = { row: -1, col: -1 };
 
@@ -115,6 +117,34 @@ interface Props {
   tableLabels?: Record<string, string>;
   /** The comment card (the page's: it needs the sheet's chat), floated beside its cell. */
   commentCard?: ReactNode;
+  /** Beside the active cell, while no comment is there: asking an agent about it. */
+  askCard?: ReactNode;
+}
+
+/**
+ * Where the other people in a co-edited sheet are, on this sheet, and when the
+ * next name is due to hide. Their name shows for a moment after they move (it
+ * covers the cell above theirs), and while the pointer is on their cell.
+ */
+function remoteCursors(controller: SheetController, hoverCell: CellPos | null): { remote: RemoteCursor[]; nextHide: number } {
+  const now = Date.now();
+  const { sheet, pointer } = controller;
+  const hovered = hoverCell ? (sheet.mergeAt(hoverCell.row, hoverCell.col) ?? { r1: hoverCell.row, c1: hoverCell.col }) : null;
+  let nextHide = Number.POSITIVE_INFINITY;
+  const remote: RemoteCursor[] = controller.peers.flatMap((p) => {
+    if (p.presence?.sheetId !== controller.activeSheetId) return [];
+    const { active, ranges } = p.presence;
+    const until = (controller.peerMovedAt(p.clientId) ?? 0) + NAME_LABEL_MS;
+    if (until > now) nextHide = Math.min(nextHide, until);
+    const pointedAt = hovered?.r1 === active.row && hovered.c1 === active.col;
+    return [{ name: p.name, color: p.color, ranges, active, showName: until > now || pointedAt }];
+  });
+  // What the agent in the chat beside the sheet points at, its name always on it.
+  const [pointed] = pointer?.sheetId === controller.activeSheetId ? pointer.ranges : [];
+  if (pointer && pointed) {
+    remote.push({ name: pointer.name, color: AGENT_COLOR, ranges: pointer.ranges, active: { row: pointed.r1, col: pointed.c1 }, outline: true, showName: true });
+  }
+  return { remote, nextHide };
 }
 
 /**
@@ -122,7 +152,7 @@ interface Props {
  * supplies scrollbars and wheel/touch scrolling), and one textarea that is
  * both the keyboard sink and the in-cell editor.
  */
-export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels, commentCard }: Props) {
+export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels, commentCard, askCard }: Props) {
   const version = useSyncExternalStore(controller.subscribe, controller.getVersion);
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -223,20 +253,8 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
       }))
     : [];
 
-  // Where the other people in a co-edited sheet are, on this sheet.
-  // Their name shows for a moment after they move (it covers the cell above
-  // theirs), and while the pointer is on their cell.
-  const now = Date.now();
-  const hovered = hoverCell ? (sheet.mergeAt(hoverCell.row, hoverCell.col) ?? { r1: hoverCell.row, c1: hoverCell.col }) : null;
-  let nextHide = Number.POSITIVE_INFINITY;
-  const remote: RemoteCursor[] = controller.peers.flatMap((p) => {
-    if (p.presence?.sheetId !== controller.activeSheetId) return [];
-    const { active, ranges } = p.presence;
-    const until = (controller.peerMovedAt(p.clientId) ?? 0) + NAME_LABEL_MS;
-    if (until > now) nextHide = Math.min(nextHide, until);
-    const pointedAt = hovered?.r1 === active.row && hovered.c1 === active.col;
-    return [{ name: p.name, color: p.color, ranges, active, showName: until > now || pointedAt }];
-  });
+  const { pointer } = controller;
+  const { remote, nextHide } = remoteCursors(controller, hoverCell);
 
   // Draw again when the next name is due to hide.
   useEffect(() => {
@@ -324,6 +342,23 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
     // On the last row, go on to the end so the add-rows bar under it shows too.
     if (canAddRows && row === sheet.rowCount - 1) scroller.scrollTop = scroller.scrollHeight;
   }, [version, controller, sheet, content.width, content.height, viewW, viewH, size.width, canAddRows]);
+
+  // What an agent points at scrolls into view when it points somewhere else, after the active cell's own scrolling.
+  const lastPointer = useRef<typeof pointer>(null);
+  useEffect(() => {
+    if (pointer === lastPointer.current) return;
+    const l = layoutRef.current;
+    const scroller = scrollerRef.current;
+    const at = pointer?.sheetId === sheet.id ? pointer.ranges[0] : undefined;
+    // Not laid out yet: the next render with a size scrolls.
+    if (pointer && (!l || !scroller || l.width === 0)) return;
+    lastPointer.current = pointer;
+    if (!at || !l || !scroller) return;
+    const next = scrollIntoView(l, sheet, Math.min(at.r1, sheet.rowCount - 1), Math.min(at.c1, sheet.colCount - 1));
+    if (!next) return;
+    scroller.scrollLeft = toPhysicalScroll(next.scrollX, content.width, viewW);
+    scroller.scrollTop = toPhysicalScroll(next.scrollY, content.height, viewH);
+  }, [pointer, version, sheet, size.width, content.width, content.height, viewW, viewH]);
 
   // A chart that gets picked (a new one lands where it covers no data, maybe below the fold) or that
   // a side panel narrows the grid around scrolls into view, whole when it fits; its top left wins when it doesn't.
@@ -1168,6 +1203,14 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
           {commentCard}
         </FloatingCommentCard>
       )}
+      <FloatingAskCard
+        cell={cellRect(controller.selection.active.row, controller.selection.active.col)}
+        covered={[commentCell, edit]}
+        view={{ ...size, headerW }}
+        onWheel={scrollBy}
+      >
+        {askCard}
+      </FloatingAskCard>
       {editorVisible && (
         <CellAssistPopup
           assist={assist}

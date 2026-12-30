@@ -1246,6 +1246,8 @@ export const settings = {
         storage100: '100 GB extra storage',
         storage500: '500 GB extra storage',
         perMonth: '{amount} a month each, incl. VAT',
+        perMonthExclVat: '{amount} a month each, excl. VAT',
+        vatAdded: 'VAT is added to these amounts.',
         have: 'You have {count}',
         haveUntil: 'You have {count} until {date}, then {next}',
         add: 'Add',
@@ -3629,6 +3631,9 @@ export const settings = {
         threadSummaries: 'Summarize long conversations',
         threadSummariesDescription:
           'WeldMail writes an AI summary when someone opens a conversation of four or more messages, and a new one after each new message. Everyone in the mailbox sees the same summary. This uses AI credits.',
+        draftAnswers: 'Write draft answers',
+        draftAnswersDescription:
+          'When someone asks something in a new email, WeldMail puts a draft answer under it. Everyone in the mailbox can change, send or remove it, and nothing is sent by itself. This uses AI credits, a little for each email a person sends you.',
         cancel: 'Cancel',
         save: 'Save',
         messages: {
@@ -4791,6 +4796,7 @@ export const settings = {
           board: 'WeldBoard',
           connect: 'WeldConnect',
           'books-ocr': 'WeldBooks document reading',
+          books: 'WeldBooks questions and invoices in your own words',
           files: 'Files',
           data: 'WeldData',
           search: 'Search',

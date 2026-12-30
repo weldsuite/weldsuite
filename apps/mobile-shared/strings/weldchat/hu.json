@@ -167,7 +167,10 @@
       "invoices": "Számlák",
       "pipeline": "Értékesítési csatorna",
       "progress": "Előrehaladás",
-      "activity": "Tevékenység"
+      "activity": "Tevékenység",
+      "sheet": "Táblázat",
+      "presentation": "Prezentáció",
+      "board": "Tábla"
     },
     "replyCount": {
       "one": "{count} válasz",

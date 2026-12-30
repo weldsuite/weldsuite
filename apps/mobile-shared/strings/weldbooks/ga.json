@@ -63,7 +63,12 @@
     "offlineError": "Níl tú ar líne. Seiceáil do cheangal agus bain triail eile as.",
     "notAvailableTitle": "Níl ar fáil",
     "notAvailableDescription": "Níl sé seo ar fáil do thír do chuideachta.",
-    "edit": "Cuir in eagar"
+    "edit": "Cuir in eagar",
+    "leaveTitle": "An bhfuil tú ag iarraidh imeacht gan sábháil?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Caith amach",
+    "keepEditing": "Lean ort ag cur in eagar",
+    "openNamed": "Oscail {name}"
   },
   "terminology": {
     "tax": {
@@ -424,7 +429,7 @@
       "many": "{count} mbille oscailte",
       "other": "{count} bille oscailte"
     },
-    "documents": "Doiciméid le próiseáil",
+    "documents": "Doiciméid",
     "documentsWaiting": "Ag fanacht le leabú",
     "dueThisWeek": "Dlite an tseachtain seo",
     "noDueThisWeek": "Níl aon rud dlite an tseachtain seo.",
@@ -432,6 +437,120 @@
     "noRecentPayments": "Níl aon íocaíocht le déanaí ann.",
     "paymentReceived": "Faighte",
     "paymentSent": "Íoctha"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Níl aon rud ag teastáil uait faoi láthair.",
+    "questions": {
+      "one": "{count} cheist faoi íocaíocht",
+      "two": "{count} cheist faoi íocaíochtaí",
+      "few": "{count} cheist faoi íocaíochtaí",
+      "many": "{count} gceist faoi íocaíochtaí",
+      "other": "{count} ceist faoi íocaíochtaí"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "Tá {count} tuairisceán CBL réidh le seiceáil",
+      "two": "Tá {count} thuairisceán CBL réidh le seiceáil",
+      "few": "Tá {count} thuairisceán CBL réidh le seiceáil",
+      "many": "Tá {count} dtuairisceán CBL réidh le seiceáil",
+      "other": "Tá {count} tuairisceán CBL réidh le seiceáil"
+    },
+    "billsDue": {
+      "one": "Tá {count} bhille le híoc",
+      "two": "Tá {count} bhille le híoc",
+      "few": "Tá {count} bhille le híoc",
+      "many": "Tá {count} mbille le híoc",
+      "other": "Tá {count} bille le híoc"
+    },
+    "billsToApprove": {
+      "one": "Tá {count} bhille ag fanacht le do cheadú",
+      "two": "Tá {count} bhille ag fanacht le do cheadú",
+      "few": "Tá {count} bhille ag fanacht le do cheadú",
+      "many": "Tá {count} mbille ag fanacht le do cheadú",
+      "other": "Tá {count} bille ag fanacht le do cheadú"
+    },
+    "invoicesOverdue": {
+      "one": "Tá {count} sonrasc thar a dháta dlite",
+      "two": "Tá {count} shonrasc thar a ndáta dlite",
+      "few": "Tá {count} shonrasc thar a ndáta dlite",
+      "many": "Tá {count} sonrasc thar a ndáta dlite",
+      "other": "Tá {count} sonrasc thar a ndáta dlite"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Níorbh fhéidir na ceisteanna a luchtú.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "Tá {count} cheist ag fanacht le comhghleacaí.",
+      "two": "Tá {count} cheist ag fanacht le comhghleacaithe.",
+      "few": "Tá {count} cheist ag fanacht le comhghleacaithe.",
+      "many": "Tá {count} gceist ag fanacht le comhghleacaithe.",
+      "other": "Tá {count} ceist ag fanacht le comhghleacaithe."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Gheobhaidh {count} íocaíocht eile mar seo an freagra céanna.",
+      "two": "Gheobhaidh {count} íocaíocht eile mar seo an freagra céanna.",
+      "few": "Gheobhaidh {count} íocaíocht eile mar seo an freagra céanna.",
+      "many": "Gheobhaidh {count} n-íocaíocht eile mar seo an freagra céanna.",
+      "other": "Gheobhaidh {count} íocaíocht eile mar seo an freagra céanna."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Seol",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Ar ais",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Maith",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Cealaigh",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Sonraisc",
@@ -505,8 +624,8 @@
     "addCompanyDetails": "Cuir sonraí cuideachta leis",
     "finalise": "Críochnaigh an sonrasc",
     "finalised": "Críochnaíodh an sonrasc",
-    "send": "Seol sonraisc",
-    "sent": "Seoladh an sonrasc",
+    "send": "Marcáil mar sheolta",
+    "sent": "Marcáladh an sonrasc mar sheolta",
     "recordPayment": "Taifead íocaíocht",
     "paymentRecorded": "Taifeadadh an íocaíocht",
     "actionsTitle": "Gníomhartha an tsonraisc",
@@ -539,7 +658,13 @@
       "few": "Dlite i gceann {count} lá",
       "many": "Dlite i gceann {count} lá",
       "other": "Dlite i gceann {count} lá"
-    }
+    },
+    "draftTitle": "Dréachtsonrasc",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Marcáil mar sheolta"
   },
   "invoiceDocument": {
     "title": "Doiciméad sonraisc",
@@ -907,7 +1032,8 @@
     "address": "Seoladh",
     "create": "Cruthaigh teagmhálaí",
     "created": "Cruthaíodh an teagmhálaí",
-    "createFailed": "Níorbh fhéidir an teagmhálaí a chruthú"
+    "createFailed": "Níorbh fhéidir an teagmhálaí a chruthú",
+    "kind": "Cineál"
   },
   "contactDetail": {
     "title": "Teagmhálaí",
@@ -939,7 +1065,13 @@
     "deleteTitle": "An bhfuil tú ag iarraidh an teagmhálaí seo a scriosadh?",
     "deleteMessage": "Ní féidir teagmhálaithe a bhfuil sonraisc nó billí acu a scriosadh.",
     "deleted": "Scriosadh an teagmhálaí",
-    "deleteFailed": "Níorbh fhéidir an teagmhálaí a scriosadh"
+    "deleteFailed": "Níorbh fhéidir an teagmhálaí a scriosadh",
+    "editContact": "Cuir an teagmhálaí in eagar",
+    "save": "Sábháil na hathruithe",
+    "saved": "Nuashonraíodh an teagmhálaí",
+    "saveFailed": "Could not update the contact",
+    "call": "Glaoigh",
+    "sendEmail": "Seol ríomhphost"
   },
   "settings": {
     "title": "Socruithe",
@@ -1014,6 +1146,7 @@
   "lineItems": {
     "title": "Línte",
     "add": "Cuir leis",
+    "addLine": "Cuir líne leis",
     "item": "Mír {index}",
     "remove": "Bain mír {index}",
     "description": "Cur síos",
@@ -1060,5 +1193,10 @@
   },
   "document": {
     "status": "Stádas"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Níor aimsíodh aon rud",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

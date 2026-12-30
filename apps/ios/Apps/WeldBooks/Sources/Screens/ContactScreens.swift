@@ -15,69 +15,41 @@ private func contactRoleLabel(_ role: String, labels: Labels) -> String {
     }
 }
 
-/// The platform's row avatar of a contact: a building for a company, a person for a private individual; an older contact keeps the building.
-private struct ContactKindTile: View {
-    let kind: String?
-    var size: CGFloat = 24
+/// A contact in a list: its tile, its name, its role and e-mail address; the caller wraps it in a link.
+/// Held, it offers to call, to write and to edit it.
+struct ContactRow: View {
+    let contact: Contact
+
+    @Environment(Books.self) private var books
+    @Environment(BooksNavigator.self) private var navigator
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        RowAvatar(name: nil, systemImage: kind == "person" ? "person.fill" : "building.2", size: size)
-    }
-}
-
-/// The platform's chip colour of a role: customers blue, suppliers purple, both indigo.
-private func contactRoleTone(_ role: String) -> Color {
-    switch role {
-    case "both": return Tones.indigo
-    case "supplier": return Tones.purple
-    default: return Tones.blue
-    }
-}
-
-/// The title, and a line under it, in the navigation bar.
-private struct ContactNavTitle: View {
-    let title: String
-    let subtitle: String?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(title)
-                .font(.inter(.headline))
-                .lineLimit(1)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.inter(.caption))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-                    .lineLimit(1)
-            }
+        let name = contact.name.isBlank ? BooksStrings.contactsUnnamed : contact.name
+        RecordRow(title: name, subtitle: contactRoleLabel(contact.role, labels: books.labels), meta: contact.email) {
+            ContactTile(name: name, kind: contact.kind)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
-private extension View {
-    /// A pushed screen's inline title, with an optional subtitle under it.
-    func contactTitle(_ title: String, subtitle: String? = nil) -> some View {
-        navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    ContactNavTitle(title: title, subtitle: subtitle)
-                }
+        .contextMenu {
+            if let phone = contact.phone, let url = URL(string: "tel:\(phone.filter { $0.isNumber || $0 == "+" })") {
+                Button { openURL(url) } label: { Label(BooksStrings.contactDetailCall, image: "lucide-phone") }
             }
+            if let email = contact.email, let url = URL(string: "mailto:\(email)") {
+                Button { openURL(url) } label: { Label(BooksStrings.contactDetailSendEmail, image: "lucide-mail") }
+            }
+            Button { navigator.open(.editContact(contact)) } label: {
+                Label(BooksStrings.contactDetailEditContact, image: "lucide-pencil")
+            }
+        }
     }
 }
 
 // MARK: - Contacts
 
-/// The customers and suppliers, searched (as typed, after a pause) and filtered by role.
+/// The customers and suppliers, filtered by role. Searching is the header's search page.
 struct ContactsView: View {
     @Environment(Books.self) private var books
     @Environment(BooksNavigator.self) private var navigator
-    @State private var searchText = ""
-    /// What is searched: `searchText` once typing pauses.
-    @State private var query = ""
     @State private var filter = "all"
     @State private var loaded = Loaded<[Contact]>()
 
@@ -100,64 +72,40 @@ struct ContactsView: View {
     }
 
     var body: some View {
-        let count = loaded.data?.count ?? 0
-        let currentRole = role
-        let currentQuery = query
-        let key: String = currentQuery + "|" + (currentRole ?? "")
-        VStack(spacing: 0) {
-            SearchAndFilters(
-                search: $searchText,
-                placeholder: BooksStrings.contactsSearchPlaceholder,
-                filters: filters,
-                selected: $filter
-            )
-            LoadedContent(loaded, loadError: BooksStrings.contactsLoadError, id: key) {
-                try await books.store.contacts(search: currentQuery.trimmed.nilIfEmpty, role: currentRole)
-            } content: { contacts in
-                ContactsList(contacts: contacts, searching: !searchText.isEmpty)
-            }
+        let role = role
+        LoadedContent(loaded, loadError: BooksStrings.contactsLoadError, id: filter) {
+            try await books.store.contacts(search: nil, role: role)
+        } content: { contacts in
+            ContactsList(contacts: contacts, filtering: role != nil)
         }
-        .debounced(searchText, milliseconds: 300) { query = searchText }
+        .groupedBackground()
         .realtimeRefresh(books.env, topics: BooksTopics.contacts) { await loaded.load() }
-        .contactTitle(BooksStrings.contactsTitle, subtitle: count > 0 ? BooksStrings.contactsShown(count: count) : nil)
+        .navigationTitle(BooksStrings.contactsTitle)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    navigator.open(.newContact)
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel(BooksStrings.contactsNewContact)
-                .tagged("contacts-new")
+            ToolbarItem(placement: .topBarLeading) {
+                AddButton(label: BooksStrings.contactsNewContact, tag: "contacts-new") { navigator.open(.newContact) }
             }
+            ToolbarItem(placement: .topBarTrailing) { FilterMenu(choices: filters, selected: $filter) }
+            HeaderGap()
+            ToolbarItem(placement: .topBarTrailing) { SearchButton(kind: .contacts).environment(navigator) }
         }
     }
 }
 
 private struct ContactsList: View {
     let contacts: [Contact]
-    let searching: Bool
+    let filtering: Bool
 
     @Environment(Books.self) private var books
     @Environment(BooksNavigator.self) private var navigator
 
-    init(contacts: [Contact], searching: Bool) {
-        self.contacts = contacts
-        self.searching = searching
-    }
-
     var body: some View {
         List {
             ForEach(contacts) { contact in
-                RecordRow(
-                    title: contact.name.isBlank ? BooksStrings.contactsUnnamed : contact.name,
-                    subtitle: contact.email,
-                    tag: "contact-row",
-                    onTap: { navigator.open(.contact(id: contact.id)) },
-                    leading: { ContactKindTile(kind: contact.kind) },
-                    badge: { StatusBadge(contactRoleLabel(contact.role, labels: books.labels), color: contactRoleTone(contact.role)) }
-                )
-                .platformRow()
+                NavigationLink(value: Route.contact(id: contact.id)) { ContactRow(contact: contact) }
+                    .navigationLinkIndicatorVisibility(.hidden)
+                    .platformRow(last: contact.id == contacts.last?.id)
+                    .tagged("contact-row")
             }
         }
         .platformList()
@@ -169,15 +117,15 @@ private struct ContactsList: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        if searching {
+        if filtering {
             BooksEmptyState(
-                systemImage: "magnifyingglass",
+                icon: "lucide-search-x",
                 title: BooksStrings.contactsNoMatchTitle,
                 description: BooksStrings.contactsNoMatchDescription
             )
         } else {
             BooksEmptyState(
-                systemImage: "person.2",
+                icon: "lucide-users",
                 title: BooksStrings.contactsEmptyTitle,
                 description: BooksStrings.contactsEmptyDescription(suppliers: books.labels.suppliersLower),
                 action: BooksStrings.contactsNewContact,
@@ -218,11 +166,12 @@ private enum ContactLoader {
     }
 }
 
-/// One contact: profile, open balance and the documents issued to it.
+/// One contact, as the platform's object panel: its fields with the open balance, and the documents issued to it.
 struct ContactView: View {
     let id: String
 
     @Environment(Books.self) private var books
+    @Environment(BooksNavigator.self) private var navigator
     @Environment(Toaster.self) private var toaster
     @Environment(\.dismiss) private var dismiss
     @State private var loaded = Loaded<ContactPage>()
@@ -242,22 +191,24 @@ struct ContactView: View {
             ContactBody(page: page)
         }
         .realtimeRefresh(books.env, topics: BooksTopics.contacts) { await loaded.load() }
-        .contactTitle(
-            contact?.name ?? BooksStrings.contactDetailTitle,
-            subtitle: contact.map { contactRoleLabel($0.role, labels: books.labels) }
-        )
+        .groupedBackground()
+        .navigationTitle("")
+        .toolbarRole(.editor)
         .toolbar {
-            if contact != nil {
+            if let contact {
+                RecordIdentityItem(name: contact.name, tag: "contact-name", placement: .principal) { ContactTile(name: contact.name, kind: contact.kind, size: 30) }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(role: .destructive) {
-                        confirming = true
-                    } label: {
-                        Image(systemName: "trash")
+                    MoreMenu(tag: "contact-actions") {
+                        Button { navigator.open(.editContact(contact)) } label: {
+                            Label(BooksStrings.contactDetailEditContact, image: "lucide-pencil")
+                        }
+                        .accessibilityIdentifier("edit-contact")
+                        Button(role: .destructive) { confirming = true } label: {
+                            Label(BooksStrings.contactDetailDeleteContact, image: "lucide-trash-2")
+                        }
+                        .accessibilityIdentifier("delete-contact")
                     }
-                    .tint(Tokens.Status.danger)
                     .disabled(mutations.busy)
-                    .accessibilityLabel(BooksStrings.contactDetailDeleteContact)
-                    .tagged("delete-contact")
                 }
             }
         }
@@ -289,189 +240,60 @@ struct ContactView: View {
 private struct ContactBody: View {
     let page: ContactPage
 
-    @Environment(Books.self) private var books
-    @Environment(BooksNavigator.self) private var navigator
+    @State private var tab = "details"
 
-    init(page: ContactPage) {
-        self.page = page
+    private var tabs: [RecordTab] {
+        [
+            RecordTab("details", BooksStrings.contactDetailDetails, icon: "lucide-chart-no-axes-gantt"),
+            RecordTab("invoices", BooksStrings.contactDetailInvoices, icon: "lucide-receipt-text", count: page.invoices.count),
+            RecordTab("bills", BooksStrings.tabsExpenses, icon: "lucide-credit-card", count: page.bills.count),
+        ]
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                header
-                if let balance = page.balance {
-                    balanceCard(balance)
+        RecordPage(tabs: tabs, active: $tab, tag: "contact-detail") { key in
+            switch key {
+            case "invoices":
+                if page.invoices.isEmpty {
+                    BooksEmptyState(icon: "lucide-receipt-text", title: BooksStrings.invoicesEmptyTitle)
                 }
-                ContactInfoCard(contact: page.contact)
-                ContactTaxReportingCard(contact: page.contact)
-                if !page.invoices.isEmpty {
-                    invoicesList
+                ForEach(page.invoices) { invoice in
+                    NavigationLink(value: Route.invoice(id: invoice.id)) { InvoiceRow(invoice: invoice, showsContact: false) }
+                        .buttonStyle(FormPressStyle())
+                        .pageRow(last: invoice.id == page.invoices.last?.id)
+                        .tagged("contact-invoice")
                 }
-                if !page.bills.isEmpty {
-                    billsList
+            case "bills":
+                if page.bills.isEmpty {
+                    BooksEmptyState(icon: "lucide-credit-card", title: BooksStrings.expensesEmptyTitle)
                 }
-            }
-            .padding(.bottom, Tokens.Spacing.xl)
-        }
-        .groupedBackground()
-        .tagged("contact-detail")
-    }
-
-    /// The platform's page header: the avatar, the name, the kind and the role.
-    private var header: some View {
-        let contact = page.contact
-        return HStack(spacing: Tokens.Spacing.m) {
-            ContactKindTile(kind: contact.kind, size: 40)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(contact.name)
-                    .font(.inter(.headline))
-                HStack(spacing: 6) {
-                    if let kind = contact.kind {
-                        StatusBadge(
-                            kind == "person" ? BooksStrings.contactsKindsPerson : BooksStrings.contactsKindsCompany,
-                            color: Tones.gray
-                        )
-                    }
-                    StatusBadge(contactRoleLabel(contact.role, labels: books.labels), color: contactRoleTone(contact.role))
+                ForEach(page.bills) { bill in
+                    NavigationLink(value: Route.bill(id: bill.id)) { BillRow(bill: bill, showsContact: false) }
+                        .buttonStyle(FormPressStyle())
+                        .pageRow(last: bill.id == page.bills.last?.id)
+                        .tagged("contact-bill")
                 }
+            default:
+                ContactFields(contact: page.contact, balance: page.balance)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.m)
-    }
-
-    /// What they still owe and what is still to pay them, as the platform's KPI cards.
-    private func balanceCard(_ balance: ContactBalance) -> some View {
-        HStack(spacing: Tokens.Spacing.m) {
-            KpiCard(
-                label: BooksStrings.contactDetailReceivable,
-                value: books.money(balance.receivable),
-                systemImage: "arrow.down",
-                tone: balance.receivable > 0 ? Tones.amber : nil,
-                tag: "contact-receivable"
-            )
-            KpiCard(
-                label: BooksStrings.contactDetailPayable,
-                value: books.money(balance.payable),
-                systemImage: "arrow.up",
-                tone: balance.payable > 0 ? Tones.amber : nil,
-                tag: "contact-payable"
-            )
-        }
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.s)
-    }
-
-    private var invoicesList: some View {
-        VStack(spacing: 0) {
-            PanelSection(title: BooksStrings.contactDetailInvoices) {}
-            ForEach(Array(page.invoices.prefix(5))) { invoice in
-                Hairline()
-                RecordRow(
-                    title: invoice.number ?? BooksStrings.commonDraft,
-                    meta: books.shortDate(invoice.issueDate),
-                    amount: books.money(invoice.total, currency: invoice.currency),
-                    tag: "contact-invoice",
-                    onTap: { navigator.open(.invoice(id: invoice.id)) },
-                    badge: { StatusPill(invoice.displayStatus()) }
-                )
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.s)
-            }
-            Hairline()
-        }
-    }
-
-    private var billsList: some View {
-        VStack(spacing: 0) {
-            PanelSection(title: BooksStrings.contactDetailBills) {}
-            ForEach(Array(page.bills.prefix(5))) { bill in
-                Hairline()
-                RecordRow(
-                    title: bill.number ?? BooksStrings.commonDraft,
-                    meta: books.shortDate(bill.issueDate),
-                    amount: books.money(bill.total, currency: bill.currency),
-                    tag: "contact-bill",
-                    onTap: { navigator.open(.bill(id: bill.id)) },
-                    badge: { StatusPill(bill.displayStatus()) }
-                )
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, Tokens.Spacing.s)
-            }
-            Hairline()
         }
     }
 }
 
-/// How to reach the contact; only when a main field is there (a city alone doesn't make the card).
-private struct ContactInfoCard: View {
+/// What they owe and are owed, who they are and how to reach them.
+private struct ContactFields: View {
     let contact: Contact
+    let balance: ContactBalance?
 
     @Environment(Books.self) private var books
-
-    init(contact: Contact) {
-        self.contact = contact
-    }
+    @Environment(\.openURL) private var openURL
 
     private var billing: [String] { Addresses.lines(contact.billingAddress) }
     private var shipping: [String] { Addresses.lines(contact.shippingAddress) }
 
-    private var personText: String? {
+    private var person: String? {
         guard let person = contact.contactPerson else { return nil }
-        let parts: [String?] = [person.name, person.email, person.phone]
-        return parts.compactMap { $0 }.joined(separator: "\n")
-    }
-
-    private var shown: Bool {
-        contact.email != nil || contact.phone != nil || contact.vatNumber != nil || contact.contactPerson != nil || !billing.isEmpty
-    }
-
-    var body: some View {
-        if shown {
-            PanelSection(title: BooksStrings.contactDetailDetails) {
-                if let personText {
-                    PropertyRow("person", BooksStrings.contactDetailContactPerson, personText)
-                }
-                if let email = contact.email {
-                    PropertyRow("envelope", BooksStrings.contactDetailEmail, email)
-                }
-                if let phone = contact.phone {
-                    PropertyRow("phone", BooksStrings.contactDetailPhone, phone)
-                }
-                if let vat = contact.vatNumber {
-                    PropertyRow("person.text.rectangle", books.labels.taxId, vat)
-                }
-                addressRows
-            }
-        }
-    }
-
-    /// US: the billing and (when different) shipping address; elsewhere the city.
-    @ViewBuilder
-    private var addressRows: some View {
-        if books.isUs {
-            if !billing.isEmpty {
-                PropertyRow("mappin.and.ellipse", BooksStrings.contactDetailBillingAddress, billing.joined(separator: "\n"))
-            }
-            if !shipping.isEmpty, shipping != billing {
-                PropertyRow("shippingbox", BooksStrings.contactDetailShippingAddress, shipping.joined(separator: "\n"))
-            }
-        } else if let city = contact.city, !city.isBlank {
-            PropertyRow("mappin.and.ellipse", BooksStrings.contactDetailCity, city)
-        }
-    }
-}
-
-/// US: whether the contact gets a 1099, and which taxpayer ID is on file (last four only; entered on the web).
-private struct ContactTaxReportingCard: View {
-    let contact: Contact
-
-    @Environment(Books.self) private var books
-
-    init(contact: Contact) {
-        self.contact = contact
+        return [person.name, person.email, person.phone].compactMap { $0 }.joined(separator: "\n").nilIfEmpty
     }
 
     private var tinType: String {
@@ -484,43 +306,96 @@ private struct ContactTaxReportingCard: View {
     }
 
     var body: some View {
-        if books.isUs, contact.is1099Vendor || contact.tinLast4 != nil {
-            PanelSection(title: BooksStrings.contactDetailTaxReporting) {
-                if contact.is1099Vendor {
-                    PropertyRow("doc.plaintext", BooksStrings.contactDetailVendor1099, BooksStrings.contactDetailYes)
-                }
+        FieldList {
+            if let balance {
+                FieldRow(BooksStrings.contactDetailReceivable, books.money(balance.receivable), tag: "contact-receivable")
+                FieldRow(BooksStrings.contactDetailPayable, books.money(balance.payable), tag: "contact-payable")
+            }
+            FieldRow(BooksStrings.contactNewRole, contactRoleLabel(contact.role, labels: books.labels))
+            if let kind = contact.kind {
+                FieldRow(BooksStrings.contactNewKind, kind == "person" ? BooksStrings.contactsKindsPerson : BooksStrings.contactsKindsCompany)
+            }
+            if let person { FieldRow(BooksStrings.contactDetailContactPerson, person) }
+            if let email = contact.email {
+                FieldRow(BooksStrings.contactDetailEmail, email) { open("mailto", email) }
+            }
+            if let phone = contact.phone {
+                FieldRow(BooksStrings.contactDetailPhone, phone) { open("tel", phone.filter { $0.isNumber || $0 == "+" }) }
+            }
+            if let vat = contact.vatNumber { FieldRow(books.labels.taxId, vat) }
+            addresses
+            // US: whether the contact gets a 1099, and which taxpayer ID is on file (last four only; entered on the web).
+            if books.isUs {
+                if contact.is1099Vendor { FieldRow(BooksStrings.contactDetailVendor1099, BooksStrings.contactDetailYes) }
                 if let last4 = contact.tinLast4 {
-                    PropertyRow("person.text.rectangle", BooksStrings.contactDetailTaxpayerId, BooksStrings.contactDetailTinOnFile(type: tinType, last4: last4).trimmed)
+                    FieldRow(BooksStrings.contactDetailTaxpayerId, BooksStrings.contactDetailTinOnFile(type: tinType, last4: last4).trimmed)
                 }
             }
         }
     }
+
+    /// The billing and (when different) shipping address; the city when there is no more.
+    @ViewBuilder
+    private var addresses: some View {
+        if !billing.isEmpty {
+            FieldRow(BooksStrings.contactDetailBillingAddress, billing.joined(separator: "\n"))
+        } else if let city = contact.city, !city.isBlank {
+            FieldRow(BooksStrings.contactDetailCity, city)
+        }
+        if !shipping.isEmpty, shipping != billing {
+            FieldRow(BooksStrings.contactDetailShippingAddress, shipping.joined(separator: "\n"))
+        }
+    }
+
+    private func open(_ scheme: String, _ address: String) {
+        if let url = URL(string: "\(scheme):\(address)") { openURL(url) }
+    }
 }
 
-// MARK: - New contact
+// MARK: - New contact, edit a contact
 
-/// A new contact: a company (name, name on invoices, tax number) or a person
+/// A contact: a company (name, name on invoices, tax number) or a person
 /// (first and last name), its role, and how to reach it. A US contact has an
 /// address and no tax ID: a vendor's TIN is entered on the web, never here.
+/// A company stays a company and a person a person, so editing doesn't ask;
+/// it does show the address, which a new contact outside the US starts without.
 struct ContactFormView: View {
+    private let contact: Contact?
+
     @Environment(Books.self) private var books
     @Environment(BooksNavigator.self) private var navigator
     @Environment(Toaster.self) private var toaster
-    @State private var identity = ContactIdentityDraft()
+    @State private var identity: ContactIdentityDraft
     @State private var identityProblem: String?
-    @State private var email = ""
-    @State private var phone = ""
-    @State private var role = "customer"
-    @State private var address = AddressDraft()
+    @State private var email: String
+    @State private var phone: String
+    @State private var role: String
+    @State private var address: AddressDraft
     @State private var addressProblems = UsAddressProblems()
     @State private var submitting = false
 
-    init() {}
+    /// A new contact, or `contact` to change.
+    init(editing contact: Contact? = nil) {
+        self.contact = contact
+        _identity = State(initialValue: contact.map { ContactIdentityDraft($0) } ?? ContactIdentityDraft())
+        _email = State(initialValue: contact?.email ?? "")
+        _phone = State(initialValue: contact?.phone ?? "")
+        _role = State(initialValue: contact?.role ?? "customer")
+        _address = State(initialValue: AddressDraft.of(contact?.billingAddress))
+    }
 
     private var isCompany: Bool { identity.kind == "company" }
+    private var addressChanged: Bool { address != AddressDraft.of(contact?.billingAddress) }
 
-    private var kind: Binding<String> {
-        Binding(get: { identity.kind }, set: { value in edit { $0.kind = value } })
+    private var typed: Bool {
+        identity != (contact.map { ContactIdentityDraft($0) } ?? ContactIdentityDraft(kind: identity.kind))
+            || email != (contact?.email ?? "") || phone != (contact?.phone ?? "")
+            || (contact != nil && role != contact?.role) || addressChanged
+    }
+
+    private var roles: [String] {
+        // A contact without a role keeps it until one is picked.
+        ["customer", "supplier", "both"] + (contact?.role == "none" ? ["none"] : [])
     }
 
     private func field(_ path: WritableKeyPath<ContactIdentityDraft, String>) -> Binding<String> {
@@ -536,28 +411,29 @@ struct ContactFormView: View {
 
     var body: some View {
         let isUs = books.isUs
-        Form {
-            Section(BooksStrings.contactNewContact) {
-                Picker(BooksStrings.contactNewContact, selection: kind) {
-                    Text(BooksStrings.contactsKindsCompany)
-                        .accessibilityIdentifier("contact-kind-company")
-                        .tag("company")
-                    Text(BooksStrings.contactsKindsPerson)
-                        .accessibilityIdentifier("contact-kind-person")
-                        .tag("person")
+        FormPage(tag: "contact-form") {
+            FormGroup {
+                if contact?.kind == nil {
+                    Dropdown(
+                        BooksStrings.contactNewKind,
+                        value: identity.kind,
+                        options: [
+                            Choice("company", BooksStrings.contactsKindsCompany),
+                            Choice("person", BooksStrings.contactsKindsPerson),
+                        ],
+                        helper: BooksStrings.contactNewKindHelp,
+                        tag: "contact-kind"
+                    ) { value in edit { $0.kind = value } }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                HintText(BooksStrings.contactNewKindHelp)
                 identityFields(isUs: isUs)
                 Dropdown(
                     BooksStrings.contactNewRole,
                     value: role,
-                    options: ["customer", "supplier", "both"].map { Choice($0, contactRoleLabel($0, labels: books.labels)) },
+                    options: roles.map { Choice($0, contactRoleLabel($0, labels: books.labels)) },
                     tag: "contact-role"
                 ) { role = $0 }
             }
-            Section(BooksStrings.contactNewDetails) {
+            FormGroup(BooksStrings.contactNewDetails) {
                 FormField(
                     BooksStrings.contactNewEmail,
                     text: $email,
@@ -565,6 +441,8 @@ struct ContactFormView: View {
                     keyboard: .emailAddress,
                     tag: "contact-email"
                 )
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
                 FormField(
                     BooksStrings.contactNewPhone,
                     text: $phone,
@@ -583,23 +461,32 @@ struct ContactFormView: View {
                 }
             }
             if isUs {
-                Section(BooksStrings.contactNewAddress) {
+                FormGroup(BooksStrings.contactNewAddress) {
                     AddressFields(value: addressText, problems: addressProblems)
                 }
-            }
-            Section {
-                Button(action: save) {
-                    Text(BooksStrings.contactNewCreate).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.prominent)
-                .disabled(submitting)
-                .tagged("create-contact")
+            } else if contact != nil {
+                FormGroup(BooksStrings.contactNewAddress) { plainAddress }
             }
         }
-        .tagged("contact-form")
-        .environment(\.booksPlainFields, true)
-        .navigationTitle(BooksStrings.contactNewTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(contact == nil ? BooksStrings.contactNewTitle : BooksStrings.contactDetailEditContact)
+        .formSave(
+            contact == nil ? BooksStrings.contactNewCreate : BooksStrings.contactDetailSave,
+            tag: contact == nil ? "create-contact" : "save-contact", saving: submitting, action: save
+        )
+        .asksBeforeLeaving(typed: typed)
+    }
+
+    /// An address outside the US, as the company's own form asks it.
+    @ViewBuilder
+    private var plainAddress: some View {
+        FormField(BooksStrings.addressLine1, text: addressText.line1, placeholder: BooksStrings.addressLine1Placeholder, tag: "contact-line1")
+        SideBySide {
+            FormField(
+                BooksStrings.companyPostalCode, text: addressText.postalCode,
+                placeholder: BooksStrings.companyPostalCodePlaceholder, tag: "contact-postal-code"
+            )
+            FormField(BooksStrings.addressCity, text: addressText.city, tag: "contact-city")
+        }
     }
 
     @ViewBuilder
@@ -661,10 +548,14 @@ struct ContactFormView: View {
             email: email.trimmed.nilIfEmpty,
             phone: phone.trimmed.nilIfEmpty,
             role: role,
-            billingAddress: isUs && !address.isBlank ? Addresses.usAddress(address) : nil
+            billingAddress: savedAddress(isUs: isUs)
         )
         let store = books.store
         submitting = true
+        if let contact {
+            update(contact, values, withTaxId: !isUs)
+            return
+        }
         Task {
             do {
                 let id = try await store.createContact(values)
@@ -675,6 +566,29 @@ struct ContactFormView: View {
                 toaster.show(ErrorTexts.describe(error, fallback: BooksStrings.contactNewCreateFailed))
                 submitting = false
             }
+        }
+    }
+
+    /// Nil for one that wasn't filled in, or (editing) that wasn't changed.
+    private func savedAddress(isUs: Bool) -> Address? {
+        guard addressChanged else { return nil }
+        let stored = contact?.billingAddress
+        let next = isUs ? Addresses.usAddress(address) : Addresses.genericAddress(address, country: stored?.country ?? books.code ?? Jurisdictions.defaultCode(), stored: stored)
+        // Emptied: the stored one goes.
+        return next ?? Address()
+    }
+
+    private func update(_ contact: Contact, _ values: NewContact, withTaxId: Bool) {
+        let store = books.store
+        Task {
+            do {
+                try await store.updateContact(id: contact.id, values, withTaxId: withTaxId)
+                toaster.show(BooksStrings.contactDetailSaved)
+                navigator.back()
+            } catch {
+                toaster.show(ErrorTexts.describe(error, fallback: BooksStrings.contactDetailSaveFailed))
+            }
+            submitting = false
         }
     }
 }

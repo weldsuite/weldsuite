@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Asistenti",
   "billing.inboxRestOfMonth": "Kuti hyrëse e WeldReach, pjesa e mbetur e muajit",
   "billing.inboxes": "Kutitë hyrëse të WeldReach",
   "billing.invoiceNote": "Paguar përmes Mollie ({payment}). Hapësira e punës: {workspace}.",

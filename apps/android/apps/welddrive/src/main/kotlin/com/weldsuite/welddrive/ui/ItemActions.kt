@@ -165,7 +165,7 @@ private fun ItemMenu(drive: Drive, item: DriveItem, onClose: () -> Unit) {
             }
             SheetRow(stringResource(R.string.welddrive_actions_copy_link), "action-copy-link", R.drawable.lucide_link, onClick = then { drive.copyLink(item) })
             if (file != null && hasBytes) {
-                SheetRow(stringResource(R.string.welddrive_actions_send_copy), "action-send", R.drawable.lucide_share_2, onClick = then { drive.sendCopy(file) })
+                SheetRow(stringResource(R.string.welddrive_actions_send_copy), "action-send", R.drawable.lucide_share, onClick = then { drive.sendCopy(file) })
                 SheetRow(stringResource(R.string.welddrive_actions_download), "action-download", R.drawable.lucide_download, onClick = then { drive.download(file) })
             }
             if (item.canChange) {

@@ -7,6 +7,7 @@
 //! of `weldsuite-schema` (ADR DATA-019).
 
 pub mod access;
+pub mod analytics;
 pub mod live;
 pub mod pages;
 

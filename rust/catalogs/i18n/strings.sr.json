@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Асистент",
   "billing.inboxRestOfMonth": "WeldReach сандуче, остатак месеца",
   "billing.inboxes": "WeldReach сандучићи",
   "billing.invoiceNote": "Плаћено преко Mollie ({payment}). Радни простор: {workspace}.",

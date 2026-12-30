@@ -13100,6 +13100,198 @@ Je krijgt deze e-mail omdat je lid bent van Sanne de Vries.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'workspace.storage' / 'work' / 'en' > matches the text snapshot 1`] = `
+"Your storage is filling up: 205 GB of 250 GB used
+
+Storage
+
+Your storage is filling up
+
+Acme BV uses 205 GB of its 250 GB of storage. Nothing changes until it is full.
+
+To make space, delete mail or files you no longer need, and empty the trash too.
+
+Need more? Get extra storage or a larger plan under Settings → Billing.
+
+Open Billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you are an owner or admin of Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.storage' / 'work' / 'es' > matches the text snapshot 1`] = `
+"Tu almacenamiento se está llenando: 205 GB de 250 GB en uso
+
+Almacenamiento
+
+Tu almacenamiento se está llenando
+
+Acme BV usa 205 GB de sus 250 GB de almacenamiento. No cambia nada hasta que esté lleno.
+
+Para liberar espacio, elimina el correo o los archivos que ya no necesites y vacía también la papelera.
+
+¿Necesitas más? Añade almacenamiento extra o elige un plan mayor en Configuración → Facturación.
+
+Abrir Facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque eres propietario o administrador de Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.storage' / 'work' / 'fr' > matches the text snapshot 1`] = `
+"Votre stockage se remplit : 205 GB sur 250 GB utilisés
+
+Stockage
+
+Votre stockage se remplit
+
+Acme BV utilise 205 GB de ses 250 GB de stockage. Rien ne change tant qu’il n’est pas plein.
+
+Pour libérer de la place, supprimez les e-mails ou les fichiers dont vous n’avez plus besoin, et videz aussi la corbeille.
+
+Besoin de plus ? Ajoutez du stockage ou choisissez une offre supérieure dans Paramètres → Facturation.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous êtes propriétaire ou administrateur de Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.storage' / 'work' / 'nl' > matches the text snapshot 1`] = `
+"Je opslag raakt vol: 205 GB van 250 GB gebruikt
+
+Opslag
+
+Je opslag raakt vol
+
+Acme BV gebruikt 205 GB van de 250 GB opslag. Er verandert niets tot de opslag vol is.
+
+Maak ruimte door mail of bestanden te verwijderen die je niet meer nodig hebt, en leeg ook de prullenbak.
+
+Meer nodig? Neem extra opslag of een groter abonnement via Instellingen → Facturering.
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je eigenaar of beheerder bent van Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.storage' / 'workAlmostFull' / 'en' > matches the text snapshot 1`] = `
+"Your storage is almost full: 241 GB of 250 GB used
+
+Storage
+
+Your storage is almost full
+
+Acme BV uses 241 GB of its 250 GB of storage. Once it is full, you can't upload new files. You can still open, download and delete everything you have, and nothing is deleted for you. This is what takes up the most space:
+
+Other files: 180 GB
+
+Mail and attachments: 61 GB
+
+To make space, delete mail or files you no longer need, and empty the trash too.
+
+Need more? Get extra storage or a larger plan under Settings → Billing.
+
+Open Billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you are an owner or admin of Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.storage' / 'workAlmostFull' / 'es' > matches the text snapshot 1`] = `
+"Tu almacenamiento está casi lleno: 241 GB de 250 GB en uso
+
+Almacenamiento
+
+Tu almacenamiento está casi lleno
+
+Acme BV usa 241 GB de sus 250 GB de almacenamiento. Cuando esté lleno, no podrás subir archivos nuevos. Podrás seguir abriendo, descargando y eliminando todo lo que tienes, y no eliminaremos nada. Esto es lo que más espacio ocupa:
+
+Other files: 180 GB
+
+Mail and attachments: 61 GB
+
+Para liberar espacio, elimina el correo o los archivos que ya no necesites y vacía también la papelera.
+
+¿Necesitas más? Añade almacenamiento extra o elige un plan mayor en Configuración → Facturación.
+
+Abrir Facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque eres propietario o administrador de Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.storage' / 'workAlmostFull' / 'fr' > matches the text snapshot 1`] = `
+"Votre stockage est presque plein : 241 GB sur 250 GB utilisés
+
+Stockage
+
+Votre stockage est presque plein
+
+Acme BV utilise 241 GB de ses 250 GB de stockage. Une fois plein, vous ne pourrez plus importer de fichiers. Vous pourrez toujours ouvrir, télécharger et supprimer tout ce que vous avez, et nous ne supprimons rien. Voici ce qui prend le plus de place :
+
+Other files: 180 GB
+
+Mail and attachments: 61 GB
+
+Pour libérer de la place, supprimez les e-mails ou les fichiers dont vous n’avez plus besoin, et videz aussi la corbeille.
+
+Besoin de plus ? Ajoutez du stockage ou choisissez une offre supérieure dans Paramètres → Facturation.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous êtes propriétaire ou administrateur de Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.storage' / 'workAlmostFull' / 'nl' > matches the text snapshot 1`] = `
+"Je opslag is bijna vol: 241 GB van 250 GB gebruikt
+
+Opslag
+
+Je opslag is bijna vol
+
+Acme BV gebruikt 241 GB van de 250 GB opslag. Is de opslag vol, dan kun je geen nieuwe bestanden uploaden. Alles wat je hebt kun je blijven openen, downloaden en verwijderen, en wij verwijderen niets. Dit neemt de meeste ruimte in:
+
+Other files: 180 GB
+
+Mail and attachments: 61 GB
+
+Maak ruimte door mail of bestanden te verwijderen die je niet meer nodig hebt, en leeg ook de prullenbak.
+
+Meer nodig? Neem extra opslag of een groter abonnement via Instellingen → Facturering.
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je eigenaar of beheerder bent van Acme BV.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'workspace.unused' / 'default' / 'en' > matches the text snapshot 1`] = `
 "Sanne de Vries will be deleted on 24 december 2026
 

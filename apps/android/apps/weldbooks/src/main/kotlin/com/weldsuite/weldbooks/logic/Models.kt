@@ -195,6 +195,10 @@ data class Contact(
     val name: String,
     /** `company`, `person`, or null for an older contact. */
     val kind: String?,
+    /** The names behind [name]: a company's own, or a person's two. */
+    val companyName: String? = null,
+    val firstName: String? = null,
+    val lastName: String? = null,
     /** `customer`, `supplier`, `both` or `none`. */
     val role: String,
     val email: String?,

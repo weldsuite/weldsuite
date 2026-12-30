@@ -8,9 +8,11 @@ name: EU production watch
 # eu-continuous workflow, which checks it again and pins production to it.
 # This log names only the two builds.
 #
-# It runs when CI finishes on main, the moment a build can first count, and
-# then keeps checking for up to WAIT_MINUTES, since the build may still be
-# rolling out on test or soaking. The 10-minute schedule is the fallback:
+# It runs when CI and when "Rust images" finish on main, since a build counts
+# once both have, in either order. It then keeps checking for up to
+# WAIT_MINUTES, since the build may still be rolling out on test or soaking.
+# The images often finish last: with CI alone, the run handed on the build
+# before it and nothing looked again. The 10-minute schedule is the fallback:
 # GitHub runs a schedule late or not at all under load (on 12-13 Nov it ran
 # 4 times in 21 hours).
 #
@@ -31,7 +33,7 @@ name: EU production watch
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Rust images]
     types: [completed]
     branches: [main]
   schedule:
@@ -52,7 +54,7 @@ env:
 jobs:
   watch:
     name: Compare test and production
-    # CI finishing counts only for a passing push to main in this repo: a pull
+    # A workflow finishing counts only for a passing push to main in this repo: a pull
     # request from a fork also completes CI, workflow_run runs with this
     # repo's environments, and a fork's branch can be called main too.
     if: >-
@@ -74,7 +76,7 @@ jobs:
         id: compare
         env:
           GH_TOKEN: ${{ github.token }}
-          # How long a run started by CI keeps checking; others check once.
+          # How long a run started by CI or the images keeps checking; others check once.
           WAIT_MINUTES: ${{ github.event_name == 'workflow_run' && '30' || '0' }}
         run: |
           set -euo pipefail

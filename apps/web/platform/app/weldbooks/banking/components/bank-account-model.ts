@@ -80,6 +80,27 @@ export function bankAccountProblems(values: BankAccountFormValues, options: { is
   return problems;
 }
 
+/** The ledger account that was picked, or '' for none or a new one. */
+function chosenLedgerAccount(ledgerAccountId: string): string {
+  return ledgerAccountId === CREATE_LEDGER_ACCOUNT || ledgerAccountId === NO_LEDGER_ACCOUNT ? '' : ledgerAccountId;
+}
+
+/** The fields every bank account has, whatever its country. */
+function sharedFields(values: BankAccountFormValues, isEdit: boolean): SaveBankAccountInput {
+  // Editing: '' (not undefined, which JSON drops) is what clears an emptied field.
+  const blank = isEdit ? '' : undefined;
+  return {
+    name: values.name.trim(),
+    iban: values.iban || blank,
+    bic: values.bic || blank,
+    bankName: values.bankName.trim() || blank,
+    accountHolderName: values.accountHolderName.trim() || blank,
+    currency: values.currency,
+    isDefault: values.isDefault,
+    autoReconcile: values.autoReconcile,
+  };
+}
+
 /**
  * The request for the form's values. For a US entity: the account type, the
  * routing and account number and the next check number go along, and a ledger
@@ -89,33 +110,17 @@ export function buildBankAccountPayload(
   values: BankAccountFormValues,
   options: { isUs: boolean; isEdit: boolean },
 ): SaveBankAccountInput {
-  const base: SaveBankAccountInput = {
-    name: values.name.trim(),
-    iban: values.iban || undefined,
-    bic: values.bic || undefined,
-    bankName: values.bankName.trim() || undefined,
-    accountHolderName: values.accountHolderName.trim() || undefined,
-    currency: values.currency,
-    isDefault: values.isDefault,
-    autoReconcile: values.autoReconcile,
-  };
+  const base = sharedFields(values, options.isEdit);
+  const chosenLedger = chosenLedgerAccount(values.ledgerAccountId);
 
   if (!options.isUs) {
-    return {
-      ...base,
-      ledgerAccountId:
-        values.ledgerAccountId && values.ledgerAccountId !== NO_LEDGER_ACCOUNT && values.ledgerAccountId !== CREATE_LEDGER_ACCOUNT
-          ? values.ledgerAccountId
-          : undefined,
-    };
+    return { ...base, ledgerAccountId: chosenLedger || undefined };
   }
 
   const { iban: _iban, bic: _bic, ...us } = base;
   const routing = hasRoutingNumber(values.accountType) ? values.routingNumber.trim() : '';
   const nextCheck = hasRoutingNumber(values.accountType) ? Number.parseInt(values.nextCheckNumber, 10) : Number.NaN;
   const accountNumber = values.accountNumber.trim() ? normalizeAccountNumber(values.accountNumber) : null;
-  const chosenLedger =
-    values.ledgerAccountId !== CREATE_LEDGER_ACCOUNT && values.ledgerAccountId !== NO_LEDGER_ACCOUNT ? values.ledgerAccountId : '';
 
   const payload: SaveBankAccountInput = {
     ...us,

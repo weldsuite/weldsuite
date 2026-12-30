@@ -63,7 +63,12 @@
     "offlineError": "Esate neprisijungę. Patikrinkite ryšį ir bandykite dar kartą.",
     "notAvailableTitle": "Nepasiekiama",
     "notAvailableDescription": "Tai nepasiekiama jūsų įmonės šalyje.",
-    "edit": "Redaguoti"
+    "edit": "Redaguoti",
+    "leaveTitle": "Išeiti neišsaugojus?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Atmesti",
+    "keepEditing": "Tęsti redagavimą",
+    "openNamed": "Atidaryti {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "other": "{count} neapmokėtų tiekėjų sąskaitų",
       "many": "{count} neapmokėtų tiekėjų sąskaitų"
     },
-    "documents": "Apdorotini dokumentai",
+    "documents": "Dokumentai",
     "documentsWaiting": "Laukia įrašymo",
     "dueThisWeek": "Terminas šią savaitę",
     "noDueThisWeek": "Šią savaitę nėra mokėtinų sumų.",
@@ -425,6 +430,113 @@
     "noRecentPayments": "Naujausių mokėjimų nėra.",
     "paymentReceived": "Gauta",
     "paymentSent": "Sumokėta"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Šiuo metu nieko nereikia daryti.",
+    "questions": {
+      "one": "{count} klausimas apie mokėjimą",
+      "few": "{count} klausimai apie mokėjimus",
+      "other": "{count} klausimų apie mokėjimus",
+      "many": "{count} klausimų apie mokėjimus"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} PVM deklaracija paruošta patikrinti",
+      "few": "{count} PVM deklaracijos paruoštos patikrinti",
+      "other": "{count} PVM deklaracijų paruošta patikrinti",
+      "many": "{count} PVM deklaracijų paruošta patikrinti"
+    },
+    "billsDue": {
+      "one": "{count} tiekėjo sąskaitą laikas apmokėti",
+      "few": "{count} tiekėjų sąskaitas laikas apmokėti",
+      "other": "{count} tiekėjų sąskaitų laikas apmokėti",
+      "many": "{count} tiekėjų sąskaitų laikas apmokėti"
+    },
+    "billsToApprove": {
+      "one": "{count} tiekėjo sąskaita laukia jūsų patvirtinimo",
+      "few": "{count} tiekėjų sąskaitos laukia jūsų patvirtinimo",
+      "other": "{count} tiekėjų sąskaitų laukia jūsų patvirtinimo",
+      "many": "{count} tiekėjų sąskaitų laukia jūsų patvirtinimo"
+    },
+    "invoicesOverdue": {
+      "one": "{count} sąskaita faktūra pradelsta",
+      "few": "{count} sąskaitos faktūros pradelstos",
+      "other": "{count} sąskaitų faktūrų pradelsta",
+      "many": "{count} sąskaitų faktūrų pradelsta"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Nepavyko įkelti klausimų.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} klausimas laukia kolegos.",
+      "few": "{count} klausimai laukia kolegų.",
+      "other": "{count} klausimų laukia kolegų.",
+      "many": "{count} klausimų laukia kolegų."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Dar {count} toks mokėjimas gaus tą patį atsakymą.",
+      "few": "Dar {count} tokie mokėjimai gaus tą patį atsakymą.",
+      "other": "Dar {count} tokių mokėjimų gaus tą patį atsakymą.",
+      "many": "Dar {count} tokių mokėjimų gaus tą patį atsakymą."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Siųsti",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Atgal",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Geras",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Atšaukti veiksmą",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Sąskaitos faktūros",
@@ -498,8 +610,8 @@
     "addCompanyDetails": "Pridėti įmonės duomenis",
     "finalise": "Užbaigti sąskaitą faktūrą",
     "finalised": "Sąskaita faktūra užbaigta",
-    "send": "Siųsti sąskaitą faktūrą",
-    "sent": "Sąskaita faktūra išsiųsta",
+    "send": "Pažymėti kaip išsiųstą",
+    "sent": "Sąskaita faktūra pažymėta kaip išsiųsta",
     "recordPayment": "Užregistruoti mokėjimą",
     "paymentRecorded": "Mokėjimas užregistruotas",
     "actionsTitle": "Sąskaitos faktūros veiksmai",
@@ -530,7 +642,13 @@
       "few": "Terminas po {count} dienų",
       "other": "Terminas po {count} dienų",
       "many": "Terminas po {count} dienų"
-    }
+    },
+    "draftTitle": "Sąskaitos faktūros juodraštis",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Pažymėti kaip išsiųstą"
   },
   "invoiceDocument": {
     "title": "Sąskaitos faktūros dokumentas",
@@ -896,7 +1014,8 @@
     "address": "Adresas",
     "create": "Sukurti kontaktą",
     "created": "Kontaktas sukurtas",
-    "createFailed": "Nepavyko sukurti kontakto"
+    "createFailed": "Nepavyko sukurti kontakto",
+    "kind": "Tipas"
   },
   "contactDetail": {
     "title": "Kontaktas",
@@ -928,7 +1047,13 @@
     "deleteTitle": "Ištrinti šį kontaktą?",
     "deleteMessage": "Kontaktų, turinčių sąskaitų faktūrų ar sąskaitų, ištrinti negalima.",
     "deleted": "Kontaktas ištrintas",
-    "deleteFailed": "Nepavyko ištrinti kontakto"
+    "deleteFailed": "Nepavyko ištrinti kontakto",
+    "editContact": "Redaguoti kontaktą",
+    "save": "Išsaugoti pakeitimus",
+    "saved": "Kontaktas atnaujintas",
+    "saveFailed": "Could not update the contact",
+    "call": "Skambinti",
+    "sendEmail": "Siųsti el. laišką"
   },
   "settings": {
     "title": "Nustatymai",
@@ -1002,6 +1127,7 @@
   "lineItems": {
     "title": "Eilutės",
     "add": "Pridėti",
+    "addLine": "Pridėti eilutę",
     "item": "Elementas {index}",
     "remove": "Pašalinti elementą {index}",
     "description": "Aprašas",
@@ -1048,5 +1174,10 @@
   },
   "document": {
     "status": "Būsena"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Nieko nerasta",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

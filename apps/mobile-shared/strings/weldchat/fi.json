@@ -167,7 +167,10 @@
       "invoices": "Laskut",
       "pipeline": "Myyntiputki",
       "progress": "Eteneminen",
-      "activity": "Toiminta"
+      "activity": "Toiminta",
+      "sheet": "Taulukko",
+      "presentation": "Esitys",
+      "board": "Valkotaulu"
     },
     "replyCount": {
       "one": "{count} vastaus",

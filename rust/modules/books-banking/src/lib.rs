@@ -8,6 +8,9 @@
 //! TypeScript worker's; its tests run against this crate in the `books:
 //! banking` conformance suite (`rust/conformance/suites.json`).
 
+mod assistant;
+#[cfg(test)]
+mod assistant_tests;
 mod bank_accounts;
 mod bank_connections;
 mod bank_deposits;
@@ -22,6 +25,7 @@ mod import;
 mod parsers;
 #[cfg(test)]
 mod processing_tests;
+mod receipt_idea;
 mod reconciliation_rules;
 mod rule_suggestions;
 
@@ -53,6 +57,12 @@ where
             .scoped(),
     );
     vec![
+        // Rust only (edition feature `books-assistant`): the lines to book as
+        // questions with an answer ready, and what was booked without asking.
+        (
+            "/accounting-assistant",
+            assistant::router(state.clone(), gate),
+        ),
         ("/bank-accounts", bank_accounts::router(state.clone(), gate)),
         (
             "/bank-connections",

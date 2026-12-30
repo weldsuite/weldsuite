@@ -7,6 +7,7 @@ import { usePreviewMode } from '@/contexts/preview-mode-context';
 import type { SheetController, SidePanel } from '../editor/model/sheet-controller';
 import { useI18n } from '@/lib/i18n/provider';
 import { useOwnPageTitle } from '@/hooks/use-page-title';
+import type { EditorPanelChrome } from '@/components/weldagent/work/panel-chrome';
 
 /** What the header says about the sheet's changes. */
 export type SheetStatus = 'saved' | 'saving' | 'failed' | 'reconnecting' | 'offline-pending' | 'view-only' | 'comment-only';
@@ -19,6 +20,7 @@ export function SheetHeader({
   status,
   children,
   onBack,
+  panel,
 }: {
   name: string;
   canRename: boolean;
@@ -28,13 +30,15 @@ export function SheetHeader({
   children?: ReactNode;
   /** Where the back chevron goes when not to WeldSheets (a sheet opened inside another page, such as a WeldFlow project). */
   onBack?: () => void;
+  /** In a panel beside a chat: its lead in place of the back chevron, its buttons last. */
+  panel?: EditorPanelChrome;
 }) {
   const { t } = useI18n();
   const preview = usePreviewMode();
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
   // The browser tab is named after the spreadsheet while it is open.
-  useOwnPageTitle(name);
+  useOwnPageTitle(panel ? null : name);
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.weldsheets.home.untitled;
@@ -47,11 +51,13 @@ export function SheetHeader({
   return (
     <div className="flex h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 md:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-1">
-        {onBack ? (
+        {panel?.lead}
+        {!panel && onBack && (
           <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" onClick={onBack} aria-label={back} title={back}>
             <ChevronLeft className="!size-[18px]" />
           </Button>
-        ) : (
+        )}
+        {!panel && !onBack && (
           <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
             <Link to={preview ? '/preview/weldsheets' : '/weldsheets'} aria-label={back} title={back}>
               <ChevronLeft className="!size-[18px]" />
@@ -80,7 +86,10 @@ export function SheetHeader({
         />
         <StatusLabel status={status} />
       </div>
-      <div className="flex shrink-0 items-center gap-1 sm:gap-2">{children}</div>
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        {children}
+        {panel?.actions}
+      </div>
     </div>
   );
 }

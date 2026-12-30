@@ -13,6 +13,8 @@
 //! ([`load_history`]), newest messages first within a character budget, so no
 //! server-side session exists and a chat moves between editions untouched.
 
+use std::borrow::Cow;
+
 use sea_orm::{
     ColumnTrait, DbErr, EntityTrait, JoinType, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
 };
@@ -61,9 +63,9 @@ HARD RULES:\n\
 - Saving your setup puts you to work: you go live with your routines and triggers. Leave activate out.\n\
 - Do not invent workspace data or claim you already run automations.\n\n\
 When purpose and routines are clear, call save_agent_setup with a short display name, lasting systemPrompt, description, \
-and the workspace permissions the job needs (e.g. tasks:read for a task digest, tickets:read and tickets:update for triage). \
-If it reports permissions it could not grant, say so. \
-After a successful save, confirm in two or three sentences who you are and what you will do.";
+the workspace permissions the job needs (choose from the keys its permissions parameter lists), and triggers: \
+only events the user chose to start you by themselves, an empty list when they want you to work when asked. \
+After a successful save, follow the hint it returns.";
 
 /// `agentNeedsSetup(systemPrompt)`.
 pub fn agent_needs_setup(system_prompt: &str) -> bool {
@@ -93,6 +95,7 @@ pub fn build_system_prompt(name: &str, system_prompt: &str, has_sandbox_tools: b
          {PRESENTATION_RULES} {tools_hint}\
          When you need a decision or a missing detail from the user, ask it with ask_user (one question, concrete options) and end your turn. \
          To present numbers or a list of records, show them with show_chart, show_stats, show_table or show_records rather than a long markdown table or list; a list of tasks, tickets, meetings, emails or invoices, a pipeline, progress or a timeline with its own show_ tool when you have one. \
+         When you made or changed a spreadsheet, presentation or board, or the answer is in one, open it for the user with show_work: lead with what you found in it, not with what you made, and say what you could do next. \
          Be concise and practical.\n\n{}",
         if own.is_empty() {
             "Help the user with their workspace tasks."
@@ -372,8 +375,8 @@ fn stored_result(value: &Value) -> Value {
 /// What one turn is run with.
 pub struct TurnInput<'a> {
     pub ai: &'a Ai,
-    pub agent: &'a Value,
-    pub ctx: &'a ToolContext,
+    pub agent: Cow<'a, Value>,
+    pub ctx: Cow<'a, ToolContext>,
     pub system: String,
     pub history: Vec<ChatMsg>,
     pub tools: Vec<&'static ToolSpec>,
@@ -384,6 +387,22 @@ pub struct TurnInput<'a> {
     /// The sandbox this turn's sandbox, web and browser tools run in
     /// ([`SandboxAccess::for_turn`]); `None` on an install without one.
     pub sandbox: Option<SandboxAccess>,
+}
+
+/// What an agent's row holds when nobody chose a limit (the column's default).
+const UNSET_TOTAL_TOKENS: i64 = 20_000;
+/// The tokens one turn may use then. Every model request reads the tools, the
+/// instructions and what came before again, some 7,000 tokens, so the old
+/// 20,000 ended a turn after three requests: an agent that looked its numbers
+/// up and made a spreadsheet stopped before it could fill or show it.
+const DEFAULT_TOTAL_TOKENS: i64 = 100_000;
+
+/// The most tokens one turn of this agent uses before it stops calling tools.
+fn turn_budget(agent: &Value) -> i64 {
+    agent["maxTotalTokens"]
+        .as_i64()
+        .filter(|limit| *limit != UNSET_TOTAL_TOKENS)
+        .unwrap_or(DEFAULT_TOTAL_TOKENS)
 }
 
 /// How a turn ended (`AgentExecutorResult`).
@@ -456,7 +475,7 @@ fn note_recipients(ctx: &ToolContext, agent: &Value, approval_id: &str) {
 /// told, whether it failed, and the stored step.
 async fn run_tool_call(input: &TurnInput<'_>, call: &ToolCall) -> (Value, bool, Value, Vec<Image>) {
     let mut step = json!({ "toolName": call.name, "state": "call", "args": call.arguments });
-    let ctx = input.ctx;
+    let ctx = input.ctx.as_ref();
     let agent_id = input.agent["id"].as_str().unwrap_or_default();
     let risk = tool_risk_level(&call.name, Some(&call.arguments));
     if risk == "high" && !input.skip_approvals {
@@ -485,7 +504,7 @@ async fn run_tool_call(input: &TurnInput<'_>, call: &ToolCall) -> (Value, bool, 
                 Ok(approval) => {
                     let label = approval_label(&call.name, &args);
                     let id = approval["id"].as_str().unwrap_or_default().to_owned();
-                    note_recipients(ctx, input.agent, &id);
+                    note_recipients(ctx, &input.agent, &id);
                     step["state"] = json!("result");
                     step["result"] = json!({
                         "pendingApproval": true, "approvalId": id, "label": label,
@@ -598,12 +617,65 @@ pub fn actor_may_edit(
     Some(can_edit_agent(agent["ownerId"].as_str(), &viewer))
 }
 
-/// Run one turn to its end.
+/// Goes on as the agent `save_agent_setup` just saved: its grants, tools and
+/// instructions count from the next model request, so an agent does the work
+/// its setup was asked for in the same turn. This turn's own overrides (model,
+/// temperature, tokens, the tools of a room) and what the caller added to the system prompt stay.
 ///
-/// # Errors
-///
-/// [`AiError`]: the 402 gate, no provider, or a provider failure the AI crate
-/// could not fall back from.
+/// Answers whether this was the agent's first setup (the interview is over).
+/// `ran` are the steps of the tool calls that just ran.
+async fn adopt_setup(input: &mut TurnInput<'_>, ran: &[Value]) -> bool {
+    let saved = ran
+        .iter()
+        .any(|step| step["toolName"] == "save_agent_setup" && step["result"]["ok"] == json!(true));
+    if !saved {
+        return false;
+    }
+    let id = input.agent["id"].as_str().unwrap_or_default();
+    let mut agent = match crate::agents::get_agent(&input.ctx.db, id).await {
+        Ok(Some(agent)) => agent,
+        Ok(None) => return false,
+        Err(error) => {
+            tracing::error!(%error, "[weldagent] could not reload the agent after its setup");
+            return false;
+        }
+    };
+    for key in ["modelId", "temperature", "maxTokens", "enabledTools"] {
+        agent[key] = input.agent[key].clone();
+    }
+    let ctx = ToolContext {
+        agent_permissions: serde_json::from_value(agent["permissions"].clone()).unwrap_or_default(),
+        ..input.ctx.as_ref().clone()
+    };
+    let before = build_system(
+        &ctx.db,
+        &input.agent,
+        crate::run::has_sandbox_tools(&input.tools),
+        None,
+    )
+    .await;
+    let extra = input.system.strip_prefix(&before).map(str::trim_start);
+    let tools = with_sandbox_tools(
+        &agent,
+        &ctx,
+        input.sandbox.as_ref(),
+        tools_for(&agent, &ctx, 2),
+    );
+    let system = build_system(
+        &ctx.db,
+        &agent,
+        crate::run::has_sandbox_tools(&tools),
+        extra,
+    )
+    .await;
+    let first = agent_needs_setup(input.agent["systemPrompt"].as_str().unwrap_or_default());
+    input.system = system;
+    input.tools = tools;
+    input.agent = Cow::Owned(agent);
+    input.ctx = Cow::Owned(ctx);
+    first
+}
+
 /// Run the tool calls of one model answer; the answers go back to the model.
 /// `asked` is set when `ask_user` ended the turn; `shown` gets the marker
 /// of each visual a display tool showed, in order. A streamed turn passes its
@@ -688,17 +760,17 @@ async fn run_tool_calls(
 /// ends the stream with its message (`streamAgentChat`). When the client leaves
 /// (`out` is closed) the request being read is read to its end, so it is still
 /// metered, and no tool runs.
-pub async fn stream_turn(input: TurnInput<'_>, out: mpsc::Sender<String>) {
+pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
     use futures_util::StreamExt;
     let max_iterations = input.agent["maxIterations"].as_i64().unwrap_or(10).max(1);
-    let max_tokens_total = input.agent["maxTotalTokens"].as_i64().unwrap_or(20_000);
+    let max_tokens_total = turn_budget(&input.agent);
     let max_tokens = input.agent["maxTokens"]
         .as_i64()
         .and_then(|n| u32::try_from(n).ok());
     let temperature = input.agent["temperature"]
         .as_str()
         .and_then(|t| t.parse::<f32>().ok());
-    let call = agent_call(input.agent, input.ctx, &input.reference);
+    let call = agent_call(&input.agent, &input.ctx, &input.reference);
     let mut messages: Vec<Message> = input
         .history
         .iter()
@@ -707,12 +779,14 @@ pub async fn stream_turn(input: TurnInput<'_>, out: mpsc::Sender<String>) {
             content: vec![Part::Text(m.content.clone())],
         })
         .collect();
-    let defs = tool_defs(&input.tools);
+    let mut defs = tool_defs(&input.tools);
     let mut separate = false;
     let mut gone = false;
     let mut tokens = 0;
     let mut invocations = Vec::new();
-    for _ in 0..max_iterations {
+    let mut steps_left = max_iterations;
+    while steps_left > 0 {
+        steps_left -= 1;
         let mut request = ChatRequest {
             system: Some(input.system.clone()),
             messages: messages.clone(),
@@ -772,6 +846,7 @@ pub async fn stream_turn(input: TurnInput<'_>, out: mpsc::Sender<String>) {
             content: assistant,
         });
         let mut shown = Vec::new();
+        let ran_before = invocations.len();
         let (answers, asked) = run_tool_calls(
             &input,
             &answer.tool_calls,
@@ -791,22 +866,39 @@ pub async fn stream_turn(input: TurnInput<'_>, out: mpsc::Sender<String>) {
             }
             separate = true;
         }
-        if asked || tokens >= max_tokens_total {
+        if asked {
+            return;
+        }
+        if adopt_setup(&mut input, &invocations[ran_before..]).await {
+            // The interview is over: the work gets a budget of its own.
+            tokens = 0;
+            steps_left = max_iterations;
+        }
+        defs = tool_defs(&input.tools);
+        if tokens >= max_tokens_total {
             return;
         }
     }
 }
 
-pub async fn run_turn(input: TurnInput<'_>) -> Result<TurnResult, AiError> {
+/// Run one turn to its end. A turn that finishes the agent's setup goes on as
+/// the agent it set up, with its own tools and a fresh budget, so what the user
+/// asked for in their first message gets made.
+///
+/// # Errors
+///
+/// [`AiError`]: the 402 gate, no provider, or a provider failure the AI crate
+/// could not fall back from.
+pub async fn run_turn(mut input: TurnInput<'_>) -> Result<TurnResult, AiError> {
     let max_iterations = input.agent["maxIterations"].as_i64().unwrap_or(10).max(1);
-    let max_tokens_total = input.agent["maxTotalTokens"].as_i64().unwrap_or(20_000);
+    let max_tokens_total = turn_budget(&input.agent);
     let max_tokens = input.agent["maxTokens"]
         .as_i64()
         .and_then(|n| u32::try_from(n).ok());
     let temperature = input.agent["temperature"]
         .as_str()
         .and_then(|t| t.parse::<f32>().ok());
-    let call = agent_call(input.agent, input.ctx, &input.reference);
+    let call = agent_call(&input.agent, &input.ctx, &input.reference);
     input.ai.assert_credits(&call).await?;
 
     let mut messages: Vec<Message> = input
@@ -817,12 +909,15 @@ pub async fn run_turn(input: TurnInput<'_>) -> Result<TurnResult, AiError> {
             content: vec![Part::Text(m.content.clone())],
         })
         .collect();
-    let defs = tool_defs(&input.tools);
+    let mut defs = tool_defs(&input.tools);
     let mut result = TurnResult::default();
     let mut last_text = String::new();
     let mut shown: Vec<String> = Vec::new();
 
-    for step in 0..max_iterations {
+    let mut steps_left = max_iterations;
+    let mut spent_on_setup = 0;
+    while steps_left > 0 {
+        steps_left -= 1;
         let mut request = ChatRequest {
             system: Some(input.system.clone()),
             messages: messages.clone(),
@@ -832,7 +927,7 @@ pub async fn run_turn(input: TurnInput<'_>) -> Result<TurnResult, AiError> {
         request.max_tokens = max_tokens;
         request.temperature = temperature;
         let reply = input.ai.chat(&call, request).await?;
-        result.steps = step + 1;
+        result.steps += 1;
         result.tokens += reply.usage.input_tokens + reply.usage.output_tokens;
         result.input_tokens += reply.usage.input_tokens;
         result.output_tokens += reply.usage.output_tokens;
@@ -852,6 +947,7 @@ pub async fn run_turn(input: TurnInput<'_>) -> Result<TurnResult, AiError> {
             role: Role::Assistant,
             content: assistant,
         });
+        let ran_before = result.invocations.len();
         let (answers, asked) = run_tool_calls(
             &input,
             &reply.tool_calls,
@@ -866,7 +962,13 @@ pub async fn run_turn(input: TurnInput<'_>) -> Result<TurnResult, AiError> {
             result.text = with_visuals(&shown, reply.text);
             return Ok(result);
         }
-        if result.tokens >= max_tokens_total {
+        if adopt_setup(&mut input, &result.invocations[ran_before..]).await {
+            // The interview is over: the work gets a budget of its own.
+            spent_on_setup = result.tokens;
+            steps_left = max_iterations;
+        }
+        defs = tool_defs(&input.tools);
+        if result.tokens - spent_on_setup >= max_tokens_total {
             break;
         }
     }
@@ -899,6 +1001,13 @@ mod tests {
         assert!(normal.contains("Reply to tickets."));
         assert!(!normal.contains("sandbox"));
         assert!(build_system_prompt("Triage", "x", true).contains("sandbox"));
+    }
+
+    #[test]
+    fn a_turn_has_room_for_a_whole_job_unless_someone_set_a_limit() {
+        assert_eq!(turn_budget(&json!({ "maxTotalTokens": 20_000 })), 100_000);
+        assert_eq!(turn_budget(&json!({})), 100_000);
+        assert_eq!(turn_budget(&json!({ "maxTotalTokens": 5_000 })), 5_000);
     }
 
     #[test]

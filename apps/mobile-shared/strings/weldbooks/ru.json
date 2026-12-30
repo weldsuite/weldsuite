@@ -63,7 +63,12 @@
     "offlineError": "Нет подключения к сети. Проверьте подключение и повторите попытку.",
     "notAvailableTitle": "Недоступно",
     "notAvailableDescription": "Это недоступно для страны вашей компании.",
-    "edit": "Изменить"
+    "edit": "Изменить",
+    "leaveTitle": "Выйти без сохранения?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Отменить",
+    "keepEditing": "Продолжить редактирование",
+    "openNamed": "Открыть {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "many": "{count} открытых счетов поставщика",
       "other": "{count} открытого счёта поставщика"
     },
-    "documents": "Документы к обработке",
+    "documents": "Документы",
     "documentsWaiting": "Ожидают проводки",
     "dueThisWeek": "Срок на этой неделе",
     "noDueThisWeek": "На этой неделе ничего не наступает к сроку.",
@@ -425,6 +430,113 @@
     "noRecentPayments": "Последних платежей нет.",
     "paymentReceived": "Получено",
     "paymentSent": "Оплачено"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Сейчас от вас ничего не требуется.",
+    "questions": {
+      "one": "{count} вопрос о платеже",
+      "few": "{count} вопроса о платежах",
+      "many": "{count} вопросов о платежах",
+      "other": "{count} вопроса о платежах"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} декларация по НДС готова к проверке",
+      "few": "{count} декларации по НДС готовы к проверке",
+      "many": "{count} деклараций по НДС готовы к проверке",
+      "other": "{count} декларации по НДС готовы к проверке"
+    },
+    "billsDue": {
+      "one": "{count} счёт поставщика пора оплатить",
+      "few": "{count} счёта поставщиков пора оплатить",
+      "many": "{count} счетов поставщиков пора оплатить",
+      "other": "{count} счёта поставщиков пора оплатить"
+    },
+    "billsToApprove": {
+      "one": "{count} счёт поставщика ждёт вашего одобрения",
+      "few": "{count} счёта поставщиков ждут вашего одобрения",
+      "many": "{count} счетов поставщиков ждут вашего одобрения",
+      "other": "{count} счёта поставщиков ждут вашего одобрения"
+    },
+    "invoicesOverdue": {
+      "one": "{count} счёт просрочен",
+      "few": "{count} счёта просрочены",
+      "many": "{count} счетов просрочены",
+      "other": "{count} счёта просрочены"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Не удалось загрузить вопросы.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} вопрос ждёт ответа коллеги.",
+      "few": "{count} вопроса ждут ответа коллег.",
+      "many": "{count} вопросов ждут ответа коллег.",
+      "other": "{count} вопроса ждут ответа коллег."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Ещё {count} такой платёж получит тот же ответ.",
+      "few": "Ещё {count} таких платежа получат тот же ответ.",
+      "many": "Ещё {count} таких платежей получат тот же ответ.",
+      "other": "Ещё {count} таких платежа получат тот же ответ."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Отправить",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Назад",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Хорошая",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Отменить",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Счета",
@@ -498,8 +610,8 @@
     "addCompanyDetails": "Добавить данные компании",
     "finalise": "Финализировать счёт",
     "finalised": "Счёт финализирован",
-    "send": "Отправить счёт",
-    "sent": "Счёт отправлен",
+    "send": "Отметить как отправленный",
+    "sent": "Счёт отмечен как отправленный",
     "recordPayment": "Зарегистрировать платёж",
     "paymentRecorded": "Платёж зарегистрирован",
     "actionsTitle": "Действия со счётом",
@@ -530,7 +642,13 @@
       "few": "Срок через {count} дня",
       "many": "Срок через {count} дней",
       "other": "Срок через {count} дня"
-    }
+    },
+    "draftTitle": "Черновик счёта",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Отметить как отправленный"
   },
   "invoiceDocument": {
     "title": "Документ счёта",
@@ -896,7 +1014,8 @@
     "address": "Адрес",
     "create": "Создать контакт",
     "created": "Контакт создан",
-    "createFailed": "Не удалось создать контакт"
+    "createFailed": "Не удалось создать контакт",
+    "kind": "Тип"
   },
   "contactDetail": {
     "title": "Контакт",
@@ -928,7 +1047,13 @@
     "deleteTitle": "Удалить этот контакт?",
     "deleteMessage": "Контакты, по которым есть счета или счета поставщиков, нельзя удалить.",
     "deleted": "Контакт удалён",
-    "deleteFailed": "Не удалось удалить контакт"
+    "deleteFailed": "Не удалось удалить контакт",
+    "editContact": "Изменить контакт",
+    "save": "Сохранить изменения",
+    "saved": "Контакт обновлён",
+    "saveFailed": "Could not update the contact",
+    "call": "Звонок",
+    "sendEmail": "Отправить email"
   },
   "settings": {
     "title": "Настройки",
@@ -1002,6 +1127,7 @@
   "lineItems": {
     "title": "Позиции",
     "add": "Добавить",
+    "addLine": "Добавить позицию",
     "item": "Позиция {index}",
     "remove": "Удалить позицию {index}",
     "description": "Описание",
@@ -1048,5 +1174,10 @@
   },
   "document": {
     "status": "Статус"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ничего не найдено",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

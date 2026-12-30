@@ -27,6 +27,10 @@ const CLEARABLE_FIELDS: [&str; 16] = [
     "achAccountType",
 ];
 
+/// The two names of a person. On update a blank one beside a filled one clears
+/// that name; two blanks say nothing, the names then come from `fullName`.
+const PERSON_NAMES: [&str; 2] = ["firstName", "lastName"];
+
 /// `[alias, field]`: the platform's names onto the schema's.
 const FIELD_ALIASES: [(&str, &str); 3] = [
     ("name", "fullName"),
@@ -59,6 +63,11 @@ pub(crate) fn normalize(input: &Value, update: bool) -> Value {
     let Value::Object(fields) = input else {
         return input.clone();
     };
+    let names_person = PERSON_NAMES.iter().any(|key| {
+        fields
+            .get(*key)
+            .is_some_and(|v| v.is_string() && !is_blank(v))
+    });
     let mut body = Map::new();
     for (key, value) in fields {
         if key == "contactPerson"
@@ -70,6 +79,8 @@ pub(crate) fn normalize(input: &Value, update: bool) -> Value {
         if is_blank(value) {
             if update && CLEARABLE_FIELDS.contains(&key.as_str()) {
                 body.insert(key.clone(), Value::Null);
+            } else if update && names_person && PERSON_NAMES.contains(&key.as_str()) {
+                body.insert(key.clone(), Value::String(String::new()));
             }
             continue;
         }
@@ -586,6 +597,21 @@ mod tests {
             false,
         );
         assert_eq!(created, json!({ "fullName": "Own" }));
+    }
+
+    #[test]
+    fn a_blank_name_beside_a_filled_one_is_cleared_on_update() {
+        let one = json!({ "fullName": "Jan", "firstName": "Jan", "lastName": " " });
+        assert_eq!(
+            normalize(&one, true),
+            json!({ "fullName": "Jan", "firstName": "Jan", "lastName": "" })
+        );
+        assert_eq!(
+            normalize(&one, false),
+            json!({ "fullName": "Jan", "firstName": "Jan" })
+        );
+        let none = json!({ "fullName": "Jan Smit", "firstName": "", "lastName": "" });
+        assert_eq!(normalize(&none, true), json!({ "fullName": "Jan Smit" }));
     }
 
     #[test]

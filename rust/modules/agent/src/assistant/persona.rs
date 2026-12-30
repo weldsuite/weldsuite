@@ -21,7 +21,11 @@
 //! writes in the spreadsheets the person points it at, the one open next to
 //! the chat and the ones tagged in it (AGENT-015), with the person's own
 //! `sheets:*` permissions (reading needs `sheets:read`, writing
-//! `sheets:update` as well) and their edit access to each sheet.
+//! `sheets:update` as well) and their edit access to each sheet. With
+//! `sheets:create` it also makes a spreadsheet of its own in their My Drive,
+//! works in it, and shows it next to the chat (`show_work`).
+
+use std::sync::{Mutex, PoisonError};
 
 use tokio::sync::mpsc;
 use weldsuite_ai::{
@@ -49,6 +53,26 @@ or what happened with show_events, show_emails, show_invoices, show_pipeline or 
 Call it where the visual belongs in your answer, then add at most a sentence or two on what stands out.\n\
 - Only show data your lookups returned or the user gave you. For a single number or a yes/no, just answer in text.";
 
+/// How the persona shows a spreadsheet, presentation or board.
+const SHOWING_WORK: &str = "SHOWING WORK\n\
+- show_work opens a spreadsheet, presentation or board next to the chat. Use it after you made or changed one that is not open \
+next to the chat already, and when the answer is in one.\n\
+- Lead with what you found in it, not with what you made: the finding as one sentence, the places to look at as points, \
+and what you could do next. Then answer in one or two sentences.\n\
+- In a spreadsheet, write each number or name you mention as a link to its cells, like [\u{20ac} 3,200](#E3).";
+
+/// How the persona makes a spreadsheet of its own.
+const CREATING_SHEETS: &str = "CREATING SPREADSHEETS\n\
+- When the user asks for a spreadsheet, or for a list, comparison or calculation they will keep working in, create it with create_spreadsheet \
+(filled with values from your lookups, formulas for what is calculated), then show it with show_work. It goes in their My Drive, private to them. \
+You can keep working in a spreadsheet you created.";
+
+/// What the person may open lets the persona show it.
+const SHOWN_KINDS: [&str; 3] = ["sheets:read", "presentations:read", "boards:read"];
+
+/// The tool that makes a spreadsheet, in the person's My Drive.
+const CREATE_SHEET: &str = "sheets.create";
+
 /// Stands in for the agent id the tools attribute work to.
 pub(super) const PERSONA_AGENT_ID: &str = "agt_weldagent_default";
 
@@ -62,11 +86,23 @@ pub(super) const SHEET_MAX_STEPS: usize = 12;
 
 /// The spreadsheet open next to the chat (`context.sheet`, `AiOpenSheet`).
 #[derive(Debug, Clone, Default)]
-pub(super) struct OpenSheet {
+pub(crate) struct OpenSheet {
     pub(super) id: String,
     pub(super) name: Option<String>,
     pub(super) tab: Option<String>,
     pub(super) selection: Option<String>,
+}
+
+impl OpenSheet {
+    /// What a workspace agent is told about it ([`open_sheet_instructions`]).
+    pub(crate) fn instructions(&self) -> String {
+        open_sheet_instructions(
+            &self.id,
+            self.name.as_deref(),
+            self.tab.as_deref(),
+            self.selection.as_deref(),
+        )
+    }
 }
 
 /// The spreadsheets the person points the persona at (`PersonaSheets`): the
@@ -75,6 +111,8 @@ pub(super) struct OpenSheet {
 pub(super) struct PersonaSheets {
     pub(super) open: Option<OpenSheet>,
     pub(super) tagged: Vec<(String, Option<String>)>,
+    /// The ones it showed in earlier replies (id, name).
+    pub(super) shown: Vec<(String, Option<String>)>,
 }
 
 impl PersonaSheets {
@@ -86,6 +124,7 @@ impl PersonaSheets {
             .iter()
             .map(|sheet| sheet.id.clone())
             .chain(self.tagged.iter().map(|(id, _)| id.clone()))
+            .chain(self.shown.iter().map(|(id, _)| id.clone()))
         {
             if !id.is_empty() && !ids.contains(&id) {
                 ids.push(id);
@@ -142,7 +181,7 @@ pub(crate) fn open_sheet_instructions(
 }
 
 /// The default WeldAgent's own platform tools: reads, and creating a task.
-const TOOL_IDS: [&str; 7] = [
+const TOOL_IDS: [&str; 8] = [
     "people.list",
     "people.get",
     "tickets.list",
@@ -150,6 +189,7 @@ const TOOL_IDS: [&str; 7] = [
     "tasks.create",
     "projects.list",
     "projects.get",
+    CREATE_SHEET,
 ];
 
 /// The one record the persona creates: a task, in a project the person may
@@ -258,20 +298,27 @@ fn sheets_section(sheets: &PersonaSheets, can_write: bool, changes_records: bool
         ));
     }
     let open_id = sheets.open.as_ref().map(|sheet| sheet.id.as_str());
-    let tagged: Vec<String> = sheets
-        .tagged
-        .iter()
-        .filter(|(id, _)| Some(id.as_str()) != open_id)
-        .map(|(id, label)| {
-            let name = label
-                .as_deref()
-                .filter(|l| !l.is_empty())
-                .map_or_else(|| "a spreadsheet".to_owned(), |l| format!("\"{l}\""));
-            format!("{name} (spreadsheetId {id})")
-        })
-        .collect();
-    if !tagged.is_empty() {
-        lines.push(format!("The user tagged: {}.", tagged.join(", ")));
+    let named = |list: &[(String, Option<String>)]| -> String {
+        list.iter()
+            .filter(|(id, _)| Some(id.as_str()) != open_id)
+            .map(|(id, label)| {
+                let name = label
+                    .as_deref()
+                    .filter(|l| !l.is_empty())
+                    .map_or_else(|| "a spreadsheet".to_owned(), |l| format!("\"{l}\""));
+                format!("{name} (spreadsheetId {id})")
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    for (who, list) in [
+        ("The user tagged", &sheets.tagged),
+        ("You showed the user", &sheets.shown),
+    ] {
+        let list = named(list);
+        if !list.is_empty() {
+            lines.push(format!("{who}: {list}."));
+        }
     }
     if can_write {
         let exception = if changes_records {
@@ -321,10 +368,10 @@ pub(super) struct Persona {
     ctx: ToolContext,
     /// The person, for the workspace reads; `None` when they aren't offered.
     member: Option<WorkspaceMember>,
-    /// The spreadsheets the sheet tools may work in (the open one and the
-    /// tagged ones); a call for any other is refused before it reaches the
+    /// The spreadsheets the sheet tools may work in (the open one, the tagged
+    /// ones, the ones it showed and the ones it creates in this reply); a call for any other is refused before it reaches the
     /// sheets module.
-    sheet_ids: Vec<String>,
+    sheet_ids: Mutex<Vec<String>>,
     /// Model requests one reply may take.
     pub(super) max_steps: usize,
 }
@@ -336,7 +383,8 @@ fn select_sheet_tools(
     holds: &impl Fn(&str) -> bool,
     sheets: &PersonaSheets,
 ) -> Vec<&'static ToolSpec> {
-    if sheets.ids().is_empty() || !holds("sheets:read") {
+    // With none to work in, only for the one it creates.
+    if (sheets.ids().is_empty() && !holds("sheets:create")) || !holds("sheets:read") {
         return Vec::new();
     }
     platform_tools()
@@ -359,6 +407,8 @@ fn select_tools(holds: &impl Fn(&str) -> bool) -> Vec<&'static ToolSpec> {
     tools
         .into_iter()
         .filter(|tool| tool.id != CREATE_TASK || finds_projects)
+        // It works in the spreadsheet it made, so it must be able to read it.
+        .filter(|tool| tool.id != CREATE_SHEET || holds("sheets:read"))
         .collect()
 }
 
@@ -455,6 +505,14 @@ When there are none, say they have no open tasks assigned to them; do not talk a
         sections.push(SHOWING_DATA.to_owned());
     }
 
+    if has(CREATE_SHEET) {
+        sections.push(CREATING_SHEETS.to_owned());
+    }
+
+    if has("agent.show_work") {
+        sections.push(SHOWING_WORK.to_owned());
+    }
+
     if let Some(extra) = extra_system.filter(|extra| !extra.is_empty()) {
         sections.push(extra.to_owned());
     }
@@ -481,10 +539,14 @@ pub(super) async fn build(
     extra_system: Option<&str>,
     sheets: &PersonaSheets,
     events: Option<EventSink>,
+    realtime: Option<std::sync::Arc<dyn weldsuite_ports::DynRealtimePublisher>>,
 ) -> Persona {
     let holds = |key: &str| caller.permissions.has_any(&[key]);
     let own_tools = select_tools(&holds);
     let sheet_tools = select_sheet_tools(&holds, sheets);
+    // What it may make itself, or show the person: a sheet it created is one
+    // it may work in, like the ones the person points at.
+    let shows_work = SHOWN_KINDS.iter().any(|key| holds(key));
     let workspace_tools: Vec<&'static ToolSpec> = lookups::workspace_tools().collect();
     let mut timezone = timezone;
     if (!own_tools.is_empty() || !workspace_tools.is_empty()) && timezone.is_none() {
@@ -498,7 +560,10 @@ pub(super) async fn build(
         platform_tools()
             .iter()
             .filter(|tool| VISUAL_TOOL_IDS.contains(&tool.id))
-            .filter(|tool| display_tool_is_fed(tool.id, &own_tools)),
+            .filter(|tool| {
+                display_tool_is_fed(tool.id, &own_tools)
+                    || (tool.id == "agent.show_work" && shows_work)
+            }),
     );
     // The keys the persona's tools need that this person holds, checked
     // deny-aware like any route (`personaPermissions`).
@@ -508,6 +573,7 @@ pub(super) async fn build(
         .filter(|tool| TOOL_IDS.contains(&tool.id) || SHEET_SCOPED_TOOL_IDS.contains(&tool.id))
         .flat_map(|tool| tool.required_permissions.iter().copied())
         .chain([SCOPE_PEOPLE, SCOPE_PROJECTS])
+        .chain(SHOWN_KINDS)
     {
         if !held.iter().any(|k| k == key) && holds(key) {
             held.push(key.to_owned());
@@ -535,7 +601,7 @@ pub(super) async fn build(
         agent_hop: 0,
         max_agent_hops: 2,
         master: None,
-        realtime: None,
+        realtime,
         push_http: None,
         ai: None,
     };
@@ -546,16 +612,12 @@ pub(super) async fn build(
             extra_system,
             &today_in(timezone.as_deref()),
             timezone.as_deref(),
-            with_sheets.then_some(sheets),
+            (with_sheets && !sheets.ids().is_empty()).then_some(sheets),
         ),
         tools,
         ctx,
         member: (!workspace_tools.is_empty()).then(|| caller.member()),
-        sheet_ids: if with_sheets {
-            sheets.ids()
-        } else {
-            Vec::new()
-        },
+        sheet_ids: Mutex::new(sheets.ids()),
         max_steps: if with_sheets {
             SHEET_MAX_STEPS
         } else {
@@ -579,6 +641,7 @@ impl Persona {
             response_schema: None,
             max_tokens,
             temperature,
+            quick: false,
         }
     }
 
@@ -612,7 +675,13 @@ impl Persona {
             .find(|tool| tool.name == call.name)
             .is_some_and(|tool| {
                 SHEET_SCOPED_TOOL_IDS.contains(&tool.id)
-                    && !sheet_call_allowed(&self.sheet_ids, &call.arguments)
+                    && !sheet_call_allowed(
+                        &self
+                            .sheet_ids
+                            .lock()
+                            .unwrap_or_else(PoisonError::into_inner),
+                        &call.arguments,
+                    )
             });
         let mut shown = None;
         let (content, is_error) = if outside_sheets {
@@ -621,6 +690,14 @@ impl Persona {
             match execute_tool(&self.ctx, &call.name, &call.arguments).await {
                 Ok(value) => {
                     shown = shown_visual_marker(&call.name, &call.arguments, &value);
+                    if call.name == "create_spreadsheet"
+                        && let Some(id) = value["id"].as_str()
+                    {
+                        self.sheet_ids
+                            .lock()
+                            .unwrap_or_else(PoisonError::into_inner)
+                            .push(id.to_owned());
+                    }
                     (value.to_string(), false)
                 }
                 Err(error @ crate::tools::ToolError::InvalidArguments(_)) => (

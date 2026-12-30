@@ -17,6 +17,7 @@ use weldsuite_schema::tenant::{bank_transactions, bills, invoices, payment_alloc
 use crate::bad_debt::{
     find_recovery_entries, post_bad_debt_recovery, settle_written_off, written_off_balance,
 };
+use crate::bank_matching::claim_line;
 use crate::currency::calculate_fx_gain_loss;
 pub use crate::document_posting::PaymentDifference;
 use crate::document_posting::{
@@ -31,7 +32,7 @@ use crate::guards::PostingLockKind;
 use crate::js::{millis_of, round_money, to_fixed};
 use crate::posting::{
     AlsoWrite, PostError, PostJournalEntryInput, PostingLine, ReverseArgs, account_for_role,
-    load_entity_accounts, post_journal_entry, reverse_journal_entry,
+    load_entity_accounts, post_journal_entry, refused, reverse_journal_entry,
 };
 use crate::tables::{PAYMENT_ALLOCATIONS, PAYMENTS};
 
@@ -584,6 +585,31 @@ struct PaymentWrite {
     stamp: PrimitiveDateTime,
 }
 
+/// What the allocation's document still has open, with the document locked:
+/// two payments recorded at the same moment can't both settle it.
+async fn locked_open_balance(
+    conn: &OrmConn<'_>,
+    allocation: &PaymentAllocationInput,
+) -> Result<f64, DbErr> {
+    let filled = |id: &Option<String>| id.clone().filter(|id| !id.is_empty());
+    let (row, invoice) = if let Some(id) = filled(&allocation.invoice_id) {
+        let row = invoices::Entity::find_by_id(id)
+            .lock_exclusive()
+            .one(conn)
+            .await?;
+        (row.map(js).transpose()?, true)
+    } else if let Some(id) = filled(&allocation.bill_id) {
+        let row = bills::Entity::find_by_id(id)
+            .lock_exclusive()
+            .one(conn)
+            .await?;
+        (row.map(js).transpose()?, false)
+    } else {
+        return Ok(f64::INFINITY);
+    };
+    Ok(row.map_or(0.0, |row| open_balance_of(&Document { row, invoice })))
+}
+
 /// The payment, its allocations, the documents' new paid amounts and the
 /// bank-line match, written with its entry (`paymentStatements`).
 #[allow(clippy::too_many_lines)] // one statement per table, as the worker
@@ -592,6 +618,22 @@ fn payment_statements(w: PaymentWrite) -> AlsoWrite {
         Box::pin(async move {
             let entry_id = posted.journal_entry_id.clone();
             let input = &w.input;
+            // Read before the transaction, so checked again inside it.
+            if let Some(line) = input
+                .bank_transaction_id
+                .as_deref()
+                .filter(|id| !id.is_empty())
+            {
+                claim_line(&OrmConn::new(&mut *conn), line).await?;
+            }
+            for a in &w.allocations {
+                let open = locked_open_balance(&OrmConn::new(&mut *conn), a).await?;
+                if a.amount > open + 0.005 {
+                    return Err(refused(
+                        "This invoice or bill was paid in the meantime. Reload it and try again.",
+                    ));
+                }
+            }
             let single = (w.allocations.len() == 1).then(|| &w.allocations[0]);
             let opt = |v: &Option<String>| v.as_ref().map_or(Value::Null, |v| json!(v));
             let mut row = Map::new();

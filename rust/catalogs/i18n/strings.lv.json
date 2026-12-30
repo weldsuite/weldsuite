@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Asistents",
   "billing.inboxRestOfMonth": "WeldReach iesūtne, mēneša atlikušajā daļā",
   "billing.inboxes": "WeldReach iesūtnes",
   "billing.invoiceNote": "Apmaksāts, izmantojot Mollie ({payment}). Darbvieta: {workspace}.",

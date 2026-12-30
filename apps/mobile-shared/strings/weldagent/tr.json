@@ -153,6 +153,34 @@
       "id": "Kimlik"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "E-tablo",
+      "presentation": "Sunum",
+      "board": "Beyaz tahta"
+    },
+    "rows": {
+      "one": "{count} satır",
+      "other": "{count} satır"
+    },
+    "slides": {
+      "one": "{count} slayt",
+      "other": "{count} slayt"
+    },
+    "openNamed": "{name} aç",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Önceki",
+    "next": "İleri",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Etkinlik",
     "emptyTitle": "Henüz yok",

@@ -39,7 +39,9 @@
 
 pub mod accounting_entity;
 pub mod address;
+pub mod assistant;
 pub mod attachments;
+pub mod away;
 pub mod backup_withholding;
 pub mod bad_debt;
 pub mod bank_accounts;
@@ -68,6 +70,7 @@ pub mod entity_settings;
 pub mod epc;
 pub mod eu_kor;
 pub mod fiscal_year;
+pub mod forecast;
 pub mod form_1099;
 pub mod fx;
 pub mod guards;
@@ -96,6 +99,7 @@ pub mod reminders;
 pub mod reports_basis;
 pub mod roles;
 pub mod sales_tax;
+pub mod second_person;
 pub mod sepa;
 pub mod simple_pdf;
 pub mod statement;

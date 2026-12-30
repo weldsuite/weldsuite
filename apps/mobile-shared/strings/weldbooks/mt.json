@@ -63,7 +63,12 @@
     "offlineError": "Int offline. Iċċekkja l-konnessjoni tiegħek u erġa' pprova.",
     "notAvailableTitle": "Mhux disponibbli",
     "notAvailableDescription": "Dan mhuwiex disponibbli għall-pajjiż tal-kumpanija tiegħek.",
-    "edit": "Editja"
+    "edit": "Editja",
+    "leaveTitle": "Titlaq mingħajr ma tissejvja?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Irrifjuta",
+    "keepEditing": "Kompli editja",
+    "openNamed": "Iftaħ {name}"
   },
   "terminology": {
     "tax": {
@@ -424,7 +429,7 @@
       "many": "{count} fattura tal-fornitur miftuħa",
       "other": "{count} fattura tal-fornitur miftuħa"
     },
-    "documents": "Dokumenti li jridu jiġu pproċessati",
+    "documents": "Dokumenti",
     "documentsWaiting": "Jistennew li jiġu rreġistrati",
     "dueThisWeek": "Dovuti din il-ġimgħa",
     "noDueThisWeek": "Ma jiskadi xejn din il-ġimgħa.",
@@ -432,6 +437,120 @@
     "noRecentPayments": "Ebda ħlas riċenti.",
     "paymentReceived": "Riċevut",
     "paymentSent": "Imħallas"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Xejn ma jeħtieġek bħalissa.",
+    "questions": {
+      "one": "Mistoqsija {count} dwar ħlas",
+      "two": "{count} mistoqsijiet dwar ħlasijiet",
+      "few": "{count} mistoqsijiet dwar ħlasijiet",
+      "many": "{count}-il mistoqsija dwar ħlasijiet",
+      "other": "{count} mistoqsija dwar ħlasijiet"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "Dikjarazzjoni {count} tal-VAT lesta għall-verifika",
+      "two": "{count} dikjarazzjonijiet tal-VAT lesti għall-verifika",
+      "few": "{count} dikjarazzjonijiet tal-VAT lesti għall-verifika",
+      "many": "{count}-il dikjarazzjoni tal-VAT lesti għall-verifika",
+      "other": "{count} dikjarazzjoni tal-VAT lesti għall-verifika"
+    },
+    "billsDue": {
+      "one": "Fattura {count} tal-fornitur trid titħallas",
+      "two": "{count} fatturi tal-fornituri jridu jitħallsu",
+      "few": "{count} fatturi tal-fornituri jridu jitħallsu",
+      "many": "{count}-il fattura tal-fornituri jridu jitħallsu",
+      "other": "{count} fattura tal-fornituri jridu jitħallsu"
+    },
+    "billsToApprove": {
+      "one": "Fattura {count} tal-fornitur qed tistenna l-approvazzjoni tiegħek",
+      "two": "{count} fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek",
+      "few": "{count} fatturi tal-fornituri qed jistennew l-approvazzjoni tiegħek",
+      "many": "{count}-il fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek",
+      "other": "{count} fattura tal-fornituri qed jistennew l-approvazzjoni tiegħek"
+    },
+    "invoicesOverdue": {
+      "one": "Fattura {count} għaddietlha d-data tal-iskadenza",
+      "two": "{count} fatturi għaddietilhom id-data tal-iskadenza",
+      "few": "{count} fatturi għaddietilhom id-data tal-iskadenza",
+      "many": "{count}-il fattura għaddietilhom id-data tal-iskadenza",
+      "other": "{count} fattura għaddietilhom id-data tal-iskadenza"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Il-mistoqsijiet ma setgħux jitgħabbew.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "Mistoqsija {count} qed tistenna kollega.",
+      "two": "{count} mistoqsijiet qed jistennew lill-kollegi.",
+      "few": "{count} mistoqsijiet qed jistennew lill-kollegi.",
+      "many": "{count}-il mistoqsija qed jistennew lill-kollegi.",
+      "other": "{count} mistoqsija qed jistennew lill-kollegi."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Ħlas {count} ieħor bħal dan jieħu l-istess risposta.",
+      "two": "{count} ħlasijiet oħra bħal dan jieħdu l-istess risposta.",
+      "few": "{count} ħlasijiet oħra bħal dan jieħdu l-istess risposta.",
+      "many": "{count}-il ħlas ieħor bħal dan jieħdu l-istess risposta.",
+      "other": "{count} ħlas ieħor bħal dan jieħdu l-istess risposta."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Ibgħat",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Lura",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Tajjeb",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Irrevoka",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Fatturi",
@@ -505,8 +624,8 @@
     "addCompanyDetails": "Żid id-dettalji tal-kumpanija",
     "finalise": "Iffinalizza l-fattura",
     "finalised": "Il-fattura ġiet iffinalizzata",
-    "send": "Ibgħat il-fattura",
-    "sent": "Il-fattura intbagħtet",
+    "send": "Immarka bħala mibgħuta",
+    "sent": "Il-fattura ġiet immarkata bħala mibgħuta",
     "recordPayment": "Irreġistra ħlas",
     "paymentRecorded": "Il-ħlas ġie rreġistrat",
     "actionsTitle": "Azzjonijiet tal-fattura",
@@ -539,7 +658,13 @@
       "few": "Dovut fi {count} ijiem",
       "many": "Dovut fi {count} jum",
       "other": "Dovut fi {count} jum"
-    }
+    },
+    "draftTitle": "Abbozz ta' fattura",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Immarka bħala mibgħuta"
   },
   "invoiceDocument": {
     "title": "Dokument tal-fattura",
@@ -907,7 +1032,8 @@
     "address": "Indirizz",
     "create": "Oħloq kuntatt",
     "created": "Il-kuntatt inħoloq",
-    "createFailed": "Il-kuntatt ma setax jinħoloq"
+    "createFailed": "Il-kuntatt ma setax jinħoloq",
+    "kind": "Tip"
   },
   "contactDetail": {
     "title": "Kuntatt",
@@ -939,7 +1065,13 @@
     "deleteTitle": "Tħassar dan il-kuntatt?",
     "deleteMessage": "Il-kuntatti b'fatturi jew fatturi tal-fornituri ma jistgħux jitħassru.",
     "deleted": "Il-kuntatt tħassar",
-    "deleteFailed": "Il-kuntatt ma setax jitħassar"
+    "deleteFailed": "Il-kuntatt ma setax jitħassar",
+    "editContact": "Editja l-kuntatt",
+    "save": "Issejvja t-tibdiliet",
+    "saved": "Il-kuntatt ġie aġġornat",
+    "saveFailed": "Could not update the contact",
+    "call": "Sejħa",
+    "sendEmail": "Ibgħat email"
   },
   "settings": {
     "title": "Settings",
@@ -1014,6 +1146,7 @@
   "lineItems": {
     "title": "Linji tal-oġġetti",
     "add": "Żid",
+    "addLine": "Żid linja",
     "item": "Oġġett {index}",
     "remove": "Neħħi l-oġġett {index}",
     "description": "Deskrizzjoni",
@@ -1060,5 +1193,10 @@
   },
   "document": {
     "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Ma nstab xejn",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

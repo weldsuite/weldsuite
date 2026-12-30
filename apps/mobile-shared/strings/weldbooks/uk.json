@@ -63,7 +63,12 @@
     "offlineError": "Ви не в мережі. Перевірте з'єднання і спробуйте ще раз.",
     "notAvailableTitle": "Недоступно",
     "notAvailableDescription": "Це недоступно для країни вашої компанії.",
-    "edit": "Редагувати"
+    "edit": "Редагувати",
+    "leaveTitle": "Залишити без збереження?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Скасувати зміни",
+    "keepEditing": "Продовжити редагування",
+    "openNamed": "Відкрити {name}"
   },
   "terminology": {
     "tax": {
@@ -417,7 +422,7 @@
       "many": "{count} відкритих рахунків постачальників",
       "other": "{count} відкритого рахунку постачальника"
     },
-    "documents": "Документи для обробки",
+    "documents": "Документи",
     "documentsWaiting": "Очікують на проведення",
     "dueThisWeek": "Термін на цьому тижні",
     "noDueThisWeek": "На цьому тижні нічого не настає до сплати.",
@@ -425,6 +430,113 @@
     "noRecentPayments": "Немає останніх платежів.",
     "paymentReceived": "Отримано",
     "paymentSent": "Сплачено"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "Зараз нічого не потребує вашої уваги.",
+    "questions": {
+      "one": "{count} запитання про платіж",
+      "few": "{count} запитання про платежі",
+      "many": "{count} запитань про платежі",
+      "other": "{count} запитання про платежі"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} декларація з ПДВ готова до перевірки",
+      "few": "{count} декларації з ПДВ готові до перевірки",
+      "many": "{count} декларацій з ПДВ готові до перевірки",
+      "other": "{count} декларації з ПДВ готові до перевірки"
+    },
+    "billsDue": {
+      "one": "{count} рахунок постачальника час оплатити",
+      "few": "{count} рахунки постачальників час оплатити",
+      "many": "{count} рахунків постачальників час оплатити",
+      "other": "{count} рахунка постачальників час оплатити"
+    },
+    "billsToApprove": {
+      "one": "{count} рахунок постачальника чекає на ваше схвалення",
+      "few": "{count} рахунки постачальників чекають на ваше схвалення",
+      "many": "{count} рахунків постачальників чекають на ваше схвалення",
+      "other": "{count} рахунка постачальників чекають на ваше схвалення"
+    },
+    "invoicesOverdue": {
+      "one": "{count} рахунок прострочено",
+      "few": "{count} рахунки прострочено",
+      "many": "{count} рахунків прострочено",
+      "other": "{count} рахунка прострочено"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Не вдалося завантажити запитання.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} запитання чекає на колегу.",
+      "few": "{count} запитання чекають на колег.",
+      "many": "{count} запитань чекають на колег.",
+      "other": "{count} запитання чекають на колег."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "Ще {count} такий платіж отримає ту саму відповідь.",
+      "few": "Ще {count} такі платежі отримають ту саму відповідь.",
+      "many": "Ще {count} таких платежів отримають ту саму відповідь.",
+      "other": "Ще {count} такого платежу отримають ту саму відповідь."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Надіслати",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Назад",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Добрий",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Скасувати дію",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Рахунки-фактури",
@@ -498,8 +610,8 @@
     "addCompanyDetails": "Додати дані компанії",
     "finalise": "Завершити рахунок-фактуру",
     "finalised": "Рахунок-фактуру завершено",
-    "send": "Надіслати рахунок-фактуру",
-    "sent": "Рахунок-фактуру надіслано",
+    "send": "Позначити як надіслане",
+    "sent": "Рахунок-фактуру позначено як надісланий",
     "recordPayment": "Зареєструвати платіж",
     "paymentRecorded": "Платіж зареєстровано",
     "actionsTitle": "Дії з рахунком-фактурою",
@@ -530,7 +642,13 @@
       "few": "Термін через {count} дні",
       "many": "Термін через {count} днів",
       "other": "Термін через {count} днів"
-    }
+    },
+    "draftTitle": "Чернетка рахунку-фактури",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Позначити як надіслане"
   },
   "invoiceDocument": {
     "title": "Документ рахунку-фактури",
@@ -896,7 +1014,8 @@
     "address": "Адреса",
     "create": "Створити контакт",
     "created": "Контакт створено",
-    "createFailed": "Контакт не вдалося створити"
+    "createFailed": "Контакт не вдалося створити",
+    "kind": "Тип"
   },
   "contactDetail": {
     "title": "Контакт",
@@ -928,7 +1047,13 @@
     "deleteTitle": "Видалити цей контакт?",
     "deleteMessage": "Контакти з рахунками-фактурами або рахунками постачальників видалити не можна.",
     "deleted": "Контакт видалено",
-    "deleteFailed": "Контакт не вдалося видалити"
+    "deleteFailed": "Контакт не вдалося видалити",
+    "editContact": "Редагувати контакт",
+    "save": "Зберегти зміни",
+    "saved": "Контакт оновлено",
+    "saveFailed": "Could not update the contact",
+    "call": "Дзвінок",
+    "sendEmail": "Надіслати електронний лист"
   },
   "settings": {
     "title": "Налаштування",
@@ -1002,6 +1127,7 @@
   "lineItems": {
     "title": "Позиції",
     "add": "Додати",
+    "addLine": "Додати рядок",
     "item": "Позиція {index}",
     "remove": "Вилучити позицію {index}",
     "description": "Опис",
@@ -1048,5 +1174,10 @@
   },
   "document": {
     "status": "Статус"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Нічого не знайдено",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

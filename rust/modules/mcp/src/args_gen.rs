@@ -4462,6 +4462,13 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
                         "weldreach",
                         "weldhr",
                         "weldads",
+                        "weldcall",
+                        "weldmeet",
+                        "weldcalendar",
+                        "weldmerge",
+                        "weldknow",
+                        "weldchat",
+                        "welddata",
                     ],
                     None,
                 )),
@@ -4493,6 +4500,10 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
                 ("campaignId", Z::Opt(&Z::Str(&[S::Max(100, None)]))),
                 ("departmentId", Z::Opt(&Z::Str(&[S::Max(100, None)]))),
                 ("adAccountId", Z::Opt(&Z::Str(&[S::Max(100, None)]))),
+                (
+                    "direction",
+                    Z::Opt(&Z::Enum(&["inbound", "outbound"], None)),
+                ),
             ],
             Keys::Strip,
         )),
@@ -4706,6 +4717,314 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
             Keys::Strip,
         )),
         "merge_get_scan" => Some(&Z::Obj(&[("scanId", Z::Str(&[]))], Keys::Strip)),
+        "list_book_companies" => Some(&Z::Obj(&[], Keys::Strip)),
+        "get_books_to_do" => Some(&Z::Obj(&[("companyId", Z::Opt(&Z::Str(&[])))], Keys::Strip)),
+        "list_books_to_do" => Some(&Z::Obj(
+            &[
+                ("kind", Z::Opt(&Z::Str(&[S::Max(60, None)]))),
+                ("cursor", Z::Opt(&Z::Str(&[S::Max(120, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_payment_questions" => Some(&Z::Obj(
+            &[
+                ("mine", Z::Opt(&Z::Enum(&["true", "false"], None))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "answer_payment_question" => Some(&Z::Obj(
+            &[
+                ("questionId", Z::Str(&[])),
+                (
+                    "how",
+                    Z::Enum(&["match", "category", "transfer", "private"], None),
+                ),
+                ("targetType", Z::Opt(&Z::Enum(&["invoice", "bill"], None))),
+                ("targetId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("accountId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("taxRateId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("remember", Z::Opt(&Z::Bool)),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_automatic_bookings" => Some(&Z::Obj(
+            &[
+                ("direction", Z::Opt(&Z::Enum(&["all", "in", "out"], None))),
+                ("cursor", Z::Opt(&Z::Str(&[S::Max(120, None)]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_profit_and_loss" => Some(&Z::Obj(
+            &[
+                ("from", Z::Opt(&Z::Str(&[]))),
+                ("to", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_balance_sheet" => Some(&Z::Obj(
+            &[
+                ("asOf", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_cash_flow" => Some(&Z::Obj(
+            &[
+                ("from", Z::Opt(&Z::Str(&[]))),
+                ("to", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_unpaid_invoices_by_age" => Some(&Z::Obj(
+            &[
+                ("asOf", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_unpaid_bills_by_age" => Some(&Z::Obj(
+            &[
+                ("asOf", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_revenue_by_customer" => Some(&Z::Obj(
+            &[
+                ("from", Z::Opt(&Z::Str(&[]))),
+                ("to", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_costs_by_category" => Some(&Z::Obj(
+            &[
+                ("from", Z::Opt(&Z::Str(&[]))),
+                ("to", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "search_invoices" => Some(&Z::Obj(
+            &[
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                (
+                    "status",
+                    Z::Opt(&Z::Enum(
+                        &[
+                            "draft",
+                            "sent",
+                            "paid",
+                            "partial",
+                            "cancelled",
+                            "uncollectible",
+                            "finalized",
+                        ],
+                        None,
+                    )),
+                ),
+                ("overdue", Z::Opt(&Z::Enum(&["true", "false"], None))),
+                ("contactId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("from", Z::Opt(&Z::Str(&[]))),
+                ("to", Z::Opt(&Z::Str(&[]))),
+                (
+                    "page",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100_000.0, true, None),
+                    ])),
+                ),
+                (
+                    "pageSize",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_invoice" => Some(&Z::Obj(
+            &[
+                ("invoiceId", Z::Str(&[])),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "create_draft_invoice" => Some(&Z::Obj(
+            &[
+                ("contactId", Z::Str(&[S::Min(1, None), S::Max(30, None)])),
+                ("issueDate", Z::Str(&[])),
+                ("dueDate", Z::Str(&[])),
+                (
+                    "currency",
+                    Z::Opt(&Z::Str(&[S::Min(3, None), S::Max(3, None)])),
+                ),
+                ("reference", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("notes", Z::Opt(&Z::Str(&[]))),
+                (
+                    "items",
+                    Z::Arr(
+                        &Z::Obj(
+                            &[
+                                ("description", Z::Str(&[S::Min(1, None)])),
+                                ("quantity", Z::Opt(&Z::Str(&[]))),
+                                ("unitPrice", Z::Str(&[])),
+                                ("taxRateId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                            ],
+                            Keys::Strip,
+                        ),
+                        None,
+                        None,
+                    ),
+                ),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "send_invoice" => Some(&Z::Obj(
+            &[
+                ("invoiceId", Z::Str(&[])),
+                ("to", Z::Arr(&Z::Str(&[]), None, None)),
+                ("subject", Z::Opt(&Z::Str(&[S::Max(500, None)]))),
+                ("body", Z::Opt(&Z::Str(&[]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "search_bills" => Some(&Z::Obj(
+            &[
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("status", Z::Opt(&Z::Str(&[S::Max(40, None)]))),
+                ("contactId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("from", Z::Opt(&Z::Str(&[]))),
+                ("to", Z::Opt(&Z::Str(&[]))),
+                (
+                    "page",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100_000.0, true, None),
+                    ])),
+                ),
+                (
+                    "pageSize",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_bill" => Some(&Z::Obj(
+            &[("billId", Z::Str(&[])), ("companyId", Z::Opt(&Z::Str(&[])))],
+            Keys::Strip,
+        )),
+        "search_bank_lines" => Some(&Z::Obj(
+            &[
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("status", Z::Opt(&Z::Str(&[S::Max(40, None)]))),
+                ("bankAccountId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("from", Z::Opt(&Z::Str(&[]))),
+                ("to", Z::Opt(&Z::Str(&[]))),
+                (
+                    "page",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100_000.0, true, None),
+                    ])),
+                ),
+                (
+                    "pageSize",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "undo_bank_booking" => Some(&Z::Obj(
+            &[
+                ("bankLineId", Z::Str(&[])),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_book_accounts" => Some(&Z::Obj(
+            &[
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                (
+                    "type",
+                    Z::Opt(&Z::Enum(
+                        &["asset", "liability", "equity", "revenue", "expense"],
+                        None,
+                    )),
+                ),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_book_vat_rates" => Some(&Z::Obj(&[("companyId", Z::Opt(&Z::Str(&[])))], Keys::Strip)),
+        "search_book_contacts" => Some(&Z::Obj(
+            &[
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                (
+                    "page",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100_000.0, true, None),
+                    ])),
+                ),
+                (
+                    "pageSize",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "create_book_contact" => Some(&Z::Obj(
+            &[
+                ("role", Z::Enum(&["customer", "supplier", "both"], None)),
+                ("kind", Z::Enum(&["company", "person"], None)),
+                ("companyName", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("fullName", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("email", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("vatNumber", Z::Opt(&Z::Str(&[S::Max(50, None)]))),
+                ("companyId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_vat_returns" => Some(&Z::Obj(&[("companyId", Z::Opt(&Z::Str(&[])))], Keys::Strip)),
         _ => None,
     }
 }

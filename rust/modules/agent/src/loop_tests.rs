@@ -127,6 +127,7 @@ async fn a_chat_turn_runs_the_tool_as_the_person_and_stores_the_steps() {
             agent_id: None,
             actor_permissions: strings(&["weldagent:use", "weldagent:read", "sheets:read"]),
             timezone: None,
+            extra_system: None,
             wait: true,
             events: None,
             env: RunEnv::default(),
@@ -240,6 +241,16 @@ async fn a_high_risk_tool_is_held_for_approval_and_the_model_is_told() {
 
 /// An agent's streamed reply, whole.
 async fn streamed(db: &PgPool, agent: Value, fake: &FakeProvider, permissions: &[&str]) -> String {
+    streamed_after(db, agent, fake, permissions, &["Go ahead"]).await
+}
+
+async fn streamed_after(
+    db: &PgPool,
+    agent: Value,
+    fake: &FakeProvider,
+    permissions: &[&str],
+    said: &[&str],
+) -> String {
     use futures_util::StreamExt;
     let ai = Ai::fake(config(), fake.clone());
     let mut chunks = chat_stream(
@@ -249,7 +260,10 @@ async fn streamed(db: &PgPool, agent: Value, fake: &FakeProvider, permissions: &
             workspace_id: "ws_loop".to_owned(),
             actor_user_id: "user_streamer".to_owned(),
             agent,
-            messages: vec![("user".to_owned(), "Go ahead".to_owned())],
+            messages: said
+                .iter()
+                .map(|text| ("user".to_owned(), (*text).to_owned()))
+                .collect(),
             model: None,
             temperature: None,
             max_tokens: None,
@@ -303,5 +317,86 @@ async fn a_streamed_question_reaches_the_chat() {
     assert_eq!(
         serde_json::from_str::<Value>(asked).expect("json"),
         question
+    );
+}
+
+/// Someone asks a new agent for a spreadsheet and answers "only when I ask in
+/// chat": the setup names real grants, turns no trigger on, and the same turn
+/// makes the spreadsheet.
+#[tokio::test]
+async fn a_new_agent_does_what_it_was_asked_right_after_its_setup() {
+    let Some(db) = tenant() else { return };
+    install_fake();
+    let draft = create_agent(
+        &db,
+        CreateAgent {
+            name: "Untitled".to_owned(),
+            created_by: Some("user_streamer".to_owned()),
+            default_model: POLICY_DEFAULT_MODEL.to_owned(),
+            ..CreateAgent::default()
+        },
+    )
+    .await
+    .expect("draft");
+    let id = draft["id"].as_str().unwrap().to_owned();
+    let prompt = "Report costs per month in a spreadsheet when asked in chat. Cover each new invoice and flag big jumps.";
+    let setup = |permissions: &[&str], triggers: Option<&[&str]>| {
+        let mut args = json!({
+            "name": "Monthly Cost Analyst",
+            "systemPrompt": prompt,
+            "permissions": permissions,
+        });
+        if let Some(triggers) = triggers {
+            args["triggers"] = json!(triggers);
+        }
+        args
+    };
+    let fake = FakeProvider::new()
+        // Without triggers the prompt reads like "new invoice": not saved.
+        .reply_tool_call("save_agent_setup", &setup(&["sheets:create"], None))
+        // A made-up key gives nothing, and the model is told so.
+        .reply_tool_call(
+            "save_agent_setup",
+            &setup(&["spreadsheets:create"], Some(&[])),
+        )
+        .reply_tool_call(
+            "save_agent_setup",
+            &setup(&["sheets:create", "sheets:read", "bills:read"], Some(&[])),
+        )
+        .reply_tool_call("create_spreadsheet", &json!({ "name": "Costs" }))
+        .reply_text("Here are your costs.");
+    let text = streamed_after(
+        &db,
+        draft,
+        &fake,
+        &["*"],
+        &["Make a spreadsheet with our costs", "Only when I ask"],
+    )
+    .await;
+    assert!(text.contains("Here are your costs."), "{text}");
+
+    let calls = fake.calls();
+    assert_eq!(calls.len(), 5);
+    let sent = |at: usize| calls[at].body["messages"].to_string();
+    assert_eq!(tool_names(&calls[0]).len(), 2);
+    assert!(sent(1).contains("Nothing was saved yet"), "{}", sent(1));
+    assert!(sent(1).contains("invoice.created"), "{}", sent(1));
+    assert_eq!(tool_names(&calls[1]).len(), 2);
+    assert!(sent(2).contains("unknownPermissions"), "{}", sent(2));
+    assert!(!sent(2).contains("notGranted"), "{}", sent(2));
+    let now = tool_names(&calls[3]);
+    for tool in ["create_spreadsheet", "list_bills", "show_work"] {
+        assert!(now.iter().any(|name| name == tool), "{tool} in {now:?}");
+    }
+    // It goes on as the agent it became, not in the interview.
+    assert!(!calls[3].body.to_string().contains("SETUP MODE"));
+    assert!(calls[3].body.to_string().contains("flag big jumps"));
+
+    let saved = crate::agents::get_agent(&db, &id).await.unwrap().unwrap();
+    assert_eq!(saved["eventSubscriptions"], json!(["manual"]));
+    assert_eq!(saved["status"], "active");
+    assert_eq!(
+        saved["permissions"],
+        json!(["sheets:create", "sheets:read", "bills:read"])
     );
 }

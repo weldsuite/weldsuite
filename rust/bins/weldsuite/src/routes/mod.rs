@@ -8,6 +8,7 @@
 mod access_requests;
 mod agent_modules;
 pub(crate) mod books;
+mod books_tools;
 mod feature_flags;
 pub(crate) mod host;
 pub(crate) mod integrations;
@@ -1781,11 +1782,12 @@ fn video_rooms() -> Arc<dyn weldsuite_video_rooms::DynVideoRooms> {
 /// recording tokens), the master database (credits, the AI price list), the
 /// realtime publisher, the video provider (`VIDEO_PROVIDER`, `LIVEKIT_*`,
 /// `CF_REALTIME_*`: `weldsuite_video_rooms::from_env`), invitation mail,
-/// the public bucket (avatars) and the workspaces' tenant databases. The
-/// Kubernetes editions have no recordings bucket (recordings and transcripts
-/// are unavailable features there); of the worker's Workflows only
+/// the public bucket (avatars), the private one (stored recordings, played,
+/// transcribed and deleted there; nothing records a live meeting yet, so
+/// `meet-recordings` and `meet-transcription` stay unavailable features) and
+/// the workspaces' tenant databases. Of the worker's Workflows only
 /// `MEETING_AI` runs, as `weldsuite_meet::MeetingAiJob` on the install's AI
-/// (`AppState::ai`), ready for the day recordings exist.
+/// (`AppState::ai`).
 fn meet_state(state: &AppState) -> weldsuite_meet::MeetState {
     let http = shared_outbound();
     let video = Some(video_rooms());
@@ -1826,7 +1828,10 @@ fn meet_state(state: &AppState) -> weldsuite_meet::MeetState {
         http,
         outbound: deployment_outbound(state),
         files: file_stores(state),
-        recordings: None,
+        recordings: state.infra.files.clone().map(|files| {
+            Arc::new(weldsuite_meet::StoredRecordings(files))
+                as Arc<dyn weldsuite_meet::RecordingsBucket>
+        }),
         workflows: weldsuite_meet::MeetWorkflows {
             ai: (ai.is_some()).then(|| {
                 Arc::new(weldsuite_meet::JobsMeetingAi(Arc::clone(&state.infra.jobs)))
@@ -3442,6 +3447,10 @@ fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             "/chat-activity",
             weldsuite_chat::activity(chat.clone(), gate),
         )
+        .nest(
+            "/chat-analytics",
+            weldsuite_chat::analytics(chat.clone(), gate),
+        )
         .nest("/chat-clips", weldsuite_chat::clips(chat.clone(), gate))
         .nest(
             "/chat-directories",
@@ -3675,11 +3684,14 @@ fn with_slides(api: Router, state: &AppState) -> Router {
 /// (`weldsuite_mcp::call`), so the flags layer can read them. WeldAgent's side
 /// panel reads through them too ([`agent_modules`]).
 fn mcp_v1(state: &AppState) -> Router {
-    with_slides(
+    let mut v1 = with_slides(
         weldsuite_external_api::router::<()>(external_api_state(state), &mounts),
         state,
-    )
-    .layer(axum::middleware::from_fn_with_state(
+    );
+    if mounts("books") {
+        v1 = v1.merge(books_tools::routes(state));
+    }
+    v1.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.flags),
         weldsuite_pipeline::feature_flags,
     ))

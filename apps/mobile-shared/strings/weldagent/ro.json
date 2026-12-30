@@ -156,6 +156,36 @@
       "id": "ID"
     }
   },
+  "work": {
+    "kinds": {
+      "sheet": "Foaie de calcul",
+      "presentation": "Prezentare",
+      "board": "Tablă albă"
+    },
+    "rows": {
+      "one": "{count} rând",
+      "few": "{count} rânduri",
+      "other": "{count} de rânduri"
+    },
+    "slides": {
+      "one": "{count} diapozitiv",
+      "few": "{count} diapozitive",
+      "other": "{count} de diapozitive"
+    },
+    "openNamed": "Deschideți {name}",
+    "changed": "Changed {cells}",
+    "added": "Added {cells}",
+    "step": "{step} of {total}",
+    "previous": "Anteriorul",
+    "next": "Următorul",
+    "onWeb": "Open in the browser",
+    "missingTitle": "You can’t open this",
+    "missing": "{name} was deleted, or it is not shared with you.",
+    "empty": "This spreadsheet is empty.",
+    "more": "There is more in this spreadsheet. Open it in the browser to see it all.",
+    "askPlaceholder": "Ask about {name}…",
+    "askAbout": "About {cells} in {name}: {question}"
+  },
   "activity": {
     "title": "Activitate",
     "emptyTitle": "Nimic încă",

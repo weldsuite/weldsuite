@@ -144,13 +144,16 @@
     <string name="weldchat_channel_unpin_body">A csatorna minden tagjánál megszűnik a kitűzés.</string>
     <string name="weldchat_channel_unpin_title">Megszünteti az üzenet kitűzését?</string>
     <string name="weldchat_channel_visual_kinds_activity">Tevékenység</string>
+    <string name="weldchat_channel_visual_kinds_board">Tábla</string>
     <string name="weldchat_channel_visual_kinds_chart">Diagram</string>
     <string name="weldchat_channel_visual_kinds_emails">E-mailek</string>
     <string name="weldchat_channel_visual_kinds_events">Események</string>
     <string name="weldchat_channel_visual_kinds_invoices">Számlák</string>
     <string name="weldchat_channel_visual_kinds_pipeline">Értékesítési csatorna</string>
+    <string name="weldchat_channel_visual_kinds_presentation">Prezentáció</string>
     <string name="weldchat_channel_visual_kinds_progress">Előrehaladás</string>
     <string name="weldchat_channel_visual_kinds_records">Rekordok</string>
+    <string name="weldchat_channel_visual_kinds_sheet">Táblázat</string>
     <string name="weldchat_channel_visual_kinds_stats">Számadatok</string>
     <string name="weldchat_channel_visual_kinds_table">Táblázat</string>
     <string name="weldchat_channel_visual_kinds_tasks">Feladatok</string>

@@ -1,15 +1,13 @@
 import type * as React from 'react';
-import { AtSign, Bookmark, BookUser, MessagesSquare, SquarePen } from 'lucide-react';
+import { AtSign, BarChart3, Bookmark, BookUser, MessagesSquare, SquarePen } from 'lucide-react';
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
 import { useChannels, useDmChannels } from '@/hooks/queries/use-weldchat-queries';
 import { useChatActivityUnread, useChatDrafts } from '@/hooks/queries/use-weldchat-extras-queries';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { useI18n } from '@/lib/i18n/provider';
 import { usePathname } from '@/lib/router';
-import { useUser } from '@/lib/auth';
-import { findDmChannelIdForUser } from '../lib/dm-links';
-import { parseWeldChatPath, showsConversationList } from '../lib/route-segments';
-import { countUnreadConversations, type DmConversation } from '../lib/conversation-list';
+import { openConversationId, showsConversationList } from '../lib/route-segments';
+import { countUnreadConversations } from '../lib/conversation-list';
 import { useConversations } from './use-conversations';
 import { useLastConversationHref } from './use-last-weldchat-page';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -32,15 +30,14 @@ export function useWeldchatSidebarItems(isActive: boolean): {
 } {
   const { t } = useI18n();
   const pathname = usePathname() ?? '';
-  const { user } = useUser();
 
   // The hook is mounted in every module. Only talk to chat-api when the
   // workspace has WeldChat: an app a partner licence leaves out answers 403.
   const chatInstalled = useIsAppInstalled('weldchat');
   const chatEnabled = isActive || chatInstalled;
-  // Keeps the channel list warm for the conversation list and the palette.
+  // Keeps the channel and DM lists warm for the conversation list and the palette.
   useChannels(chatEnabled);
-  const { data: dmsData } = useDmChannels(chatEnabled);
+  useDmChannels(chatEnabled);
   const { data: activityUnreadData } = useChatActivityUnread(chatEnabled);
   const { data: draftsData } = useChatDrafts(chatEnabled);
   const { entries } = useConversations(isActive && chatEnabled);
@@ -56,12 +53,7 @@ export function useWeldchatSidebarItems(isActive: boolean): {
 
   // The draft of the conversation being typed in is not a left-behind draft
   // yet (the autosave makes one within seconds), so it isn't counted.
-  const location = parseWeldChatPath(pathname);
-  let openChannelId: string | null = location.channelId || null;
-  if (location.isDmPage && !location.isGroupDm) {
-    const dms = (dmsData?.data ?? []) as DmConversation[];
-    openChannelId = findDmChannelIdForUser(dms, location.channelId, user?.id);
-  }
+  const openChannelId = openConversationId(pathname);
   const drafts = draftsData?.data ?? [];
   const draftCount = drafts.filter((d) => !openChannelId || d?.channelId !== openChannelId).length;
 
@@ -104,6 +96,12 @@ export function useWeldchatSidebarItems(isActive: boolean): {
             title: t.weldchat.directories,
             href: '/weldchat/directories',
             icon: BookUser,
+          },
+          {
+            title: t.navigation.moduleSidebar.weldchat.analytics,
+            href: '/weldchat/analytics',
+            icon: BarChart3,
+            permission: 'weldchat:analytics:read',
           },
         ],
       },

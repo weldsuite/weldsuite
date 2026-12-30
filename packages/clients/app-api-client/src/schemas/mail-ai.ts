@@ -79,6 +79,25 @@ export const threadSummaryMailAiSchema = z.object({
   regenerate: z.boolean().optional(),
 });
 
+/** `data` of `GET /mail-ai/draft-answers/:messageId`: the answer written ahead for a message, null when none waits. */
+export const mailAiDraftAnswerSchema = z.object({
+  draft: z
+    .object({
+      subject: z.string().optional(),
+      body: z.string(),
+      createdAt: z.string().optional(),
+    })
+    .nullable(),
+});
+
+/** A message of `GET /mail-ai/draft-answers`: mail with a draft answer that nobody sent or removed yet. */
+export const mailAiWaitingDraftSchema = z.object({
+  messageId: z.string(),
+  accountId: z.string(),
+  from: z.object({ name: z.string().nullish(), email: z.string().nullish() }),
+  subject: z.string().nullable(),
+});
+
 /**
  * `data` of `POST /mail-ai/thread-summary`. `summary` is null for a short
  * conversation and for a mailbox with `aiSettings.threadSummaries` off.
@@ -98,4 +117,6 @@ export type ClassifyBatchMailAiInput = z.infer<typeof classifyBatchMailAiSchema>
 export type InboxSummaryMailAiInput = z.infer<typeof inboxSummaryMailAiSchema>;
 export type SmartRepliesMailAiInput = z.infer<typeof smartRepliesMailAiSchema>;
 export type ThreadSummaryMailAiInput = z.infer<typeof threadSummaryMailAiSchema>;
+export type MailAiDraftAnswer = z.infer<typeof mailAiDraftAnswerSchema>;
+export type MailAiWaitingDraft = z.infer<typeof mailAiWaitingDraftSchema>;
 export type MailAiThreadSummary = z.infer<typeof mailAiThreadSummarySchema>;

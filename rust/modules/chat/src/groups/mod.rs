@@ -2,6 +2,7 @@
 
 pub(crate) mod accounting_questions;
 pub(crate) mod activity;
+pub(crate) mod analytics;
 pub(crate) mod bookmarks;
 pub(crate) mod channel_members;
 pub(crate) mod channels;

@@ -536,12 +536,13 @@ RUN set -eux; \
     fi; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates curl gnupg pkg-config libglib2.0-dev $cross; \
-    curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key; \
+    curl -fsSL --retry 8 --retry-all-errors https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key; \
     gpg --show-keys --with-colons /tmp/llvm.key | awk -F: '$1 == "fpr" { print $10 }' | grep -qx 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421; \
     gpg --dearmor -o /usr/share/keyrings/llvm.gpg /tmp/llvm.key; \
     echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-${CLANG_VERSION} main" > /etc/apt/sources.list.d/llvm.list; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends "clang-${CLANG_VERSION}"; \
+    # apt.llvm.org is out of reach now and then: keep trying for two minutes.
+    apt-get -o Acquire::Retries=8 -o APT::Update::Error-Mode=any update; \
+    apt-get -o Acquire::Retries=8 install -y --no-install-recommends "clang-${CLANG_VERSION}"; \
     ln -s "/usr/bin/clang-${CLANG_VERSION}" /usr/local/bin/clang; \
     ln -s "/usr/bin/clang++-${CLANG_VERSION}" /usr/local/bin/clang++; \
     rm -rf /var/lib/apt/lists/* /tmp/llvm.key; \

@@ -110,6 +110,9 @@ pub struct ChatRequest {
     /// Dropped for models that reject non-default sampling (Claude 5.x,
     /// `sampling.ts`).
     pub temperature: Option<f32>,
+    /// Think as little as the model allows, for an answer someone waits for
+    /// on the line. Models that don't take an effort ignore it.
+    pub quick: bool,
 }
 
 impl ChatRequest {
@@ -274,8 +277,6 @@ pub struct Speech {
     pub text: String,
     /// The provider's id of the voice.
     pub voice: String,
-    /// ISO 639-1, when known.
-    pub language: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

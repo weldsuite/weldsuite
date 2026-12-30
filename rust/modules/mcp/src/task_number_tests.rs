@@ -14,7 +14,7 @@ use crate::dns_tests::{lazy_pool, member};
 use crate::{McpState, rpc};
 
 /// The MCP server over the public API with only WeldFlow mounted.
-fn server() -> McpState {
+pub(crate) fn server() -> McpState {
     let workspaces = Arc::new(Workspaces::new(
         lazy_pool(),
         Keyring::default(),

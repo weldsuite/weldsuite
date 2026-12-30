@@ -16,4 +16,9 @@ export const serverStrings = {
     failed: "Désolé, je n’ai pas pu terminer : {reason}",
     tooLong: "(La suite de cette réponse était trop longue pour être publiée.)",
   },
+  // The agent every workspace has from the start.
+  defaultAgent: {
+    name: "Assistant",
+    description: "Aide tout l’espace de travail : cherche des informations, répond aux questions et crée ou modifie des fiches, des feuilles de calcul et des présentations à la demande.",
+  },
 };

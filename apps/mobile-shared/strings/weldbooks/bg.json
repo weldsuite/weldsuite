@@ -63,7 +63,12 @@
     "offlineError": "Не сте онлайн. Проверете връзката си и опитайте отново.",
     "notAvailableTitle": "Не е налично",
     "notAvailableDescription": "Това не е налично за държавата на вашата фирма.",
-    "edit": "Редактиране"
+    "edit": "Редактиране",
+    "leaveTitle": "Да напуснете ли без запазване?",
+    "leaveMessage": "What you filled in will be lost.",
+    "leaveConfirm": "Отхвърляне",
+    "keepEditing": "Продължаване на редактирането",
+    "openNamed": "Отваряне на {name}"
   },
   "terminology": {
     "tax": {
@@ -403,7 +408,7 @@
       "one": "{count} неплатена фактура от доставчик",
       "other": "{count} неплатени фактури от доставчици"
     },
-    "documents": "Документи за обработка",
+    "documents": "Документи",
     "documentsWaiting": "Чакат осчетоводяване",
     "dueThisWeek": "Падеж тази седмица",
     "noDueThisWeek": "Тази седмица няма падежи.",
@@ -411,6 +416,99 @@
     "noRecentPayments": "Няма скорошни плащания.",
     "paymentReceived": "Получено",
     "paymentSent": "Платено"
+  },
+  "ready": {
+    "enough": "You have enough money for the next 8 weeks",
+    "tight": "Around {date} you go under what you like to keep",
+    "short": "On {date} you are {amount} short",
+    "inBank": "{amount} in the bank now",
+    "title": "Ready for your yes",
+    "allDone": "В момента нищо не изисква вниманието ви.",
+    "questions": {
+      "one": "{count} question about a payment",
+      "other": "{count} questions about payments"
+    },
+    "questionsHint": "Most take one tap, and you can undo every answer.",
+    "vat": {
+      "one": "{count} VAT return is ready to check",
+      "other": "{count} VAT returns are ready to check"
+    },
+    "billsDue": {
+      "one": "{count} bill is due",
+      "other": "{count} bills are due"
+    },
+    "billsToApprove": {
+      "one": "{count} bill waits for your approval",
+      "other": "{count} bills wait for your approval"
+    },
+    "invoicesOverdue": {
+      "one": "{count} invoice is past its due date",
+      "other": "{count} invoices are past their due date"
+    },
+    "together": "{amount} together"
+  },
+  "questions": {
+    "title": "Questions for you",
+    "step": "{index} of {total}",
+    "loadError": "Въпросите не можаха да бъдат заредени.",
+    "emptyTitle": "No questions left",
+    "emptyDescription": "Everything on the bank has a place. New questions show here as payments come in.",
+    "emptyOthers": {
+      "one": "{count} question is waiting for a colleague.",
+      "other": "{count} questions are waiting for colleagues."
+    },
+    "someone": "an unknown sender",
+    "matchInvoice": "Did {name} pay invoice {number} with this?",
+    "matchBill": "Did you pay bill {number} from {name} with this?",
+    "matchPayment": "Is this the payment you already wrote down for {name}?",
+    "matchDeposit": "Is this the deposit you already wrote down?",
+    "transfer": "Did you move this money between your own accounts?",
+    "rule": "Shall I book this to {account}, as you taught me?",
+    "priceChange": "{name} went from {from} to {to}. Is that right?",
+    "usual": "{name} again. Book it to {account}, like before?",
+    "newOut": "What did you buy from {name}?",
+    "newIn": "What did {name} pay you for?",
+    "also": {
+      "one": "{count} more payment like this gets the same answer.",
+      "other": "{count} more payments like this get the same answer."
+    },
+    "hasDocument": "A receipt is attached.",
+    "noDocument": "I found no receipt for it.",
+    "idea": "My guess: {account}.",
+    "yes": "Yes, that is right",
+    "yesBook": "Yes, book it to {account}",
+    "no": "No, something else",
+    "private": "It was private",
+    "transferAnswer": "Between my own accounts",
+    "skip": "Skip this one",
+    "ownWords": "Or say what it was…",
+    "send": "Изпрати",
+    "understood": "I understand: {account}.",
+    "understoodPrivate": "I understand: this was private.",
+    "understoodTransfer": "I understand: between your own accounts.",
+    "notUnderstood": "I am not sure what to do with that. Pick an answer, or say a bit more.",
+    "confirm": "Yes, do that",
+    "back": "Назад",
+    "takePhoto": "Take a photo of the receipt",
+    "choosePhoto": "Choose a photo",
+    "reading": "I am reading the receipt…",
+    "receiptAccount": "I will book it to {account}.",
+    "vatBack": "You get {amount} {tax} back.",
+    "otherAmount": "This receipt says {amount}, and the payment is {payment}. Is it the right one?",
+    "good": "Добра",
+    "again": "Take another photo",
+    "unread": "I could not read that photo. Take another one, or say what it was.",
+    "receiptUnclear": "I read the receipt, but I do not know what to book it to. Say what it was.",
+    "receiptKept": "I keep the photo with the payment.",
+    "receiptNotKept": "It is booked, but the photo could not be added. Add it on the web.",
+    "booked": "Booked to {account}.",
+    "bookedMatch": "Linked. That one is settled.",
+    "bookedPrivate": "Booked as private.",
+    "bookedTransfer": "Booked as a move between your accounts.",
+    "bookFailed": "This could not be booked.",
+    "undo": "Отмяна",
+    "undone": "Undone. The question is back.",
+    "undoFailed": "This could not be undone."
   },
   "invoices": {
     "title": "Фактури",
@@ -484,8 +582,8 @@
     "addCompanyDetails": "Добавяне на данни за фирмата",
     "finalise": "Финализиране на фактурата",
     "finalised": "Фактурата е финализирана",
-    "send": "Изпращане на фактура",
-    "sent": "Фактурата е изпратена",
+    "send": "Отбелязване като изпратена",
+    "sent": "Фактурата е отбелязана като изпратена",
     "recordPayment": "Записване на плащане",
     "paymentRecorded": "Плащането е записано",
     "actionsTitle": "Действия с фактурата",
@@ -512,7 +610,13 @@
     "dueIn": {
       "one": "Падеж след {count} ден",
       "other": "Падеж след {count} дни"
-    }
+    },
+    "draftTitle": "Чернова на фактура",
+    "finaliseTitle": "Finalise this invoice?",
+    "finaliseMessage": "The invoice to {customer} for {amount} is booked. After that you can't change it any more.",
+    "sendTitle": "Mark this invoice as sent?",
+    "sendMessage": "The app doesn't email {customer}. Share the document, or send the invoice in WeldBooks on the web.",
+    "sendConfirm": "Отбелязване като изпратена"
   },
   "invoiceDocument": {
     "title": "Документ на фактурата",
@@ -874,7 +978,8 @@
     "address": "Адрес",
     "create": "Създаване на контакт",
     "created": "Контактът е създаден",
-    "createFailed": "Контактът не можа да бъде създаден"
+    "createFailed": "Контактът не можа да бъде създаден",
+    "kind": "Вид"
   },
   "contactDetail": {
     "title": "Контакт",
@@ -906,7 +1011,13 @@
     "deleteTitle": "Да се изтрие ли този контакт?",
     "deleteMessage": "Контакти с фактури или фактури от доставчици не могат да се изтриват.",
     "deleted": "Контактът е изтрит",
-    "deleteFailed": "Контактът не можа да бъде изтрит"
+    "deleteFailed": "Контактът не можа да бъде изтрит",
+    "editContact": "Редактиране на контакт",
+    "save": "Запазване на промените",
+    "saved": "Контактът е обновен",
+    "saveFailed": "Could not update the contact",
+    "call": "Обаждане",
+    "sendEmail": "Изпращане на имейл"
   },
   "settings": {
     "title": "Настройки",
@@ -978,6 +1089,7 @@
   "lineItems": {
     "title": "Редове",
     "add": "Добавяне",
+    "addLine": "Добавяне на ред",
     "item": "Артикул {index}",
     "remove": "Премахване на артикул {index}",
     "description": "Описание",
@@ -1024,5 +1136,10 @@
   },
   "document": {
     "status": "Състояние"
+  },
+  "search": {
+    "placeholder": "Search invoices, expenses and contacts",
+    "noResults": "Няма намерено",
+    "noResultsHint": "Try another name, number or amount."
   }
 }

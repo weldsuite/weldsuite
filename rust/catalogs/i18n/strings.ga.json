@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Cúntóir",
   "billing.inboxRestOfMonth": "Bosca poist WeldReach, an chuid eile den mhí",
   "billing.inboxes": "Boscaí poist WeldReach",
   "billing.invoiceNote": "Íocaíodh trí Mollie ({payment}). Spás oibre: {workspace}.",
