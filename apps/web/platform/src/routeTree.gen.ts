@@ -735,11 +735,13 @@ import { Route as PreviewSettingsAppsPhoneNumbersIndexRouteImport } from './rout
 import { Route as PreviewSettingsAppsWeldcrmIndexRouteImport } from './routes/preview/settings/apps/weldcrm/index'
 import { Route as PreviewSettingsAppsWeldhrIndexRouteImport } from './routes/preview/settings/apps/weldhr/index'
 import { Route as PreviewSettingsRolesRoleIdIndexRouteImport } from './routes/preview/settings/roles/$roleId/index'
+import { Route as PreviewWeldbooksInvoicesAddIndexRouteImport } from './routes/preview/weldbooks/invoices/add/index'
 import { Route as PreviewWeldbooksVatEuKorIndexRouteImport } from './routes/preview/weldbooks/vat/eu-kor/index'
 import { Route as PreviewWeldbooksVatOssIndexRouteImport } from './routes/preview/weldbooks/vat/oss/index'
 import { Route as PreviewWeldboundCampaignsCampaignIdIndexRouteImport } from './routes/preview/weldbound/campaigns/$campaignId/index'
 import { Route as PreviewWeldcalendarSchedulingIdIndexRouteImport } from './routes/preview/weldcalendar/scheduling/$id/index'
 import { Route as PreviewWeldcalendarSchedulingNewIndexRouteImport } from './routes/preview/weldcalendar/scheduling/new/index'
+import { Route as PreviewWeldcrmListsListIdIndexRouteImport } from './routes/preview/weldcrm/lists/$listId/index'
 import { Route as PreviewWeldcrmPipelineIdIndexRouteImport } from './routes/preview/weldcrm/pipeline/$id/index'
 import { Route as PreviewWelddataListsIdIndexRouteImport } from './routes/preview/welddata/lists/$id/index'
 import { Route as PreviewWelddeskInboxConversationIdIndexRouteImport } from './routes/preview/welddesk/inbox/$conversationId/index'
@@ -4798,6 +4800,12 @@ const PreviewSettingsRolesRoleIdIndexRoute =
     path: '/roles/$roleId/',
     getParentRoute: () => PreviewSettingsRouteRoute,
   } as any)
+const PreviewWeldbooksInvoicesAddIndexRoute =
+  PreviewWeldbooksInvoicesAddIndexRouteImport.update({
+    id: '/invoices/add/',
+    path: '/invoices/add/',
+    getParentRoute: () => PreviewWeldbooksRouteRoute,
+  } as any)
 const PreviewWeldbooksVatEuKorIndexRoute =
   PreviewWeldbooksVatEuKorIndexRouteImport.update({
     id: '/vat/eu-kor/',
@@ -4827,6 +4835,12 @@ const PreviewWeldcalendarSchedulingNewIndexRoute =
     id: '/scheduling/new/',
     path: '/scheduling/new/',
     getParentRoute: () => PreviewWeldcalendarRouteRoute,
+  } as any)
+const PreviewWeldcrmListsListIdIndexRoute =
+  PreviewWeldcrmListsListIdIndexRouteImport.update({
+    id: '/lists/$listId/',
+    path: '/lists/$listId/',
+    getParentRoute: () => PreviewWeldcrmRouteRoute,
   } as any)
 const PreviewWeldcrmPipelineIdIndexRoute =
   PreviewWeldcrmPipelineIdIndexRouteImport.update({
@@ -6385,11 +6399,13 @@ export interface FileRoutesByFullPath {
   '/preview/settings/apps/weldcrm/': typeof PreviewSettingsAppsWeldcrmIndexRoute
   '/preview/settings/apps/weldhr/': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
+  '/preview/weldbooks/invoices/add/': typeof PreviewWeldbooksInvoicesAddIndexRoute
   '/preview/weldbooks/vat/eu-kor/': typeof PreviewWeldbooksVatEuKorIndexRoute
   '/preview/weldbooks/vat/oss/': typeof PreviewWeldbooksVatOssIndexRoute
   '/preview/weldbound/campaigns/$campaignId/': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id/': typeof PreviewWeldcalendarSchedulingIdIndexRoute
   '/preview/weldcalendar/scheduling/new/': typeof PreviewWeldcalendarSchedulingNewIndexRoute
+  '/preview/weldcrm/lists/$listId/': typeof PreviewWeldcrmListsListIdIndexRoute
   '/preview/weldcrm/pipeline/$id/': typeof PreviewWeldcrmPipelineIdIndexRoute
   '/preview/welddata/lists/$id/': typeof PreviewWelddataListsIdIndexRoute
   '/preview/welddesk/inbox/$conversationId/': typeof PreviewWelddeskInboxConversationIdIndexRoute
@@ -7170,11 +7186,13 @@ export interface FileRoutesByTo {
   '/preview/settings/apps/weldcrm': typeof PreviewSettingsAppsWeldcrmIndexRoute
   '/preview/settings/apps/weldhr': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId': typeof PreviewSettingsRolesRoleIdIndexRoute
+  '/preview/weldbooks/invoices/add': typeof PreviewWeldbooksInvoicesAddIndexRoute
   '/preview/weldbooks/vat/eu-kor': typeof PreviewWeldbooksVatEuKorIndexRoute
   '/preview/weldbooks/vat/oss': typeof PreviewWeldbooksVatOssIndexRoute
   '/preview/weldbound/campaigns/$campaignId': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id': typeof PreviewWeldcalendarSchedulingIdIndexRoute
   '/preview/weldcalendar/scheduling/new': typeof PreviewWeldcalendarSchedulingNewIndexRoute
+  '/preview/weldcrm/lists/$listId': typeof PreviewWeldcrmListsListIdIndexRoute
   '/preview/weldcrm/pipeline/$id': typeof PreviewWeldcrmPipelineIdIndexRoute
   '/preview/welddata/lists/$id': typeof PreviewWelddataListsIdIndexRoute
   '/preview/welddesk/inbox/$conversationId': typeof PreviewWelddeskInboxConversationIdIndexRoute
@@ -8042,11 +8060,13 @@ export interface FileRoutesById {
   '/preview/settings/apps/weldcrm/': typeof PreviewSettingsAppsWeldcrmIndexRoute
   '/preview/settings/apps/weldhr/': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
+  '/preview/weldbooks/invoices/add/': typeof PreviewWeldbooksInvoicesAddIndexRoute
   '/preview/weldbooks/vat/eu-kor/': typeof PreviewWeldbooksVatEuKorIndexRoute
   '/preview/weldbooks/vat/oss/': typeof PreviewWeldbooksVatOssIndexRoute
   '/preview/weldbound/campaigns/$campaignId/': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id/': typeof PreviewWeldcalendarSchedulingIdIndexRoute
   '/preview/weldcalendar/scheduling/new/': typeof PreviewWeldcalendarSchedulingNewIndexRoute
+  '/preview/weldcrm/lists/$listId/': typeof PreviewWeldcrmListsListIdIndexRoute
   '/preview/weldcrm/pipeline/$id/': typeof PreviewWeldcrmPipelineIdIndexRoute
   '/preview/welddata/lists/$id/': typeof PreviewWelddataListsIdIndexRoute
   '/preview/welddesk/inbox/$conversationId/': typeof PreviewWelddeskInboxConversationIdIndexRoute
@@ -8915,11 +8935,13 @@ export interface FileRouteTypes {
     | '/preview/settings/apps/weldcrm/'
     | '/preview/settings/apps/weldhr/'
     | '/preview/settings/roles/$roleId/'
+    | '/preview/weldbooks/invoices/add/'
     | '/preview/weldbooks/vat/eu-kor/'
     | '/preview/weldbooks/vat/oss/'
     | '/preview/weldbound/campaigns/$campaignId/'
     | '/preview/weldcalendar/scheduling/$id/'
     | '/preview/weldcalendar/scheduling/new/'
+    | '/preview/weldcrm/lists/$listId/'
     | '/preview/weldcrm/pipeline/$id/'
     | '/preview/welddata/lists/$id/'
     | '/preview/welddesk/inbox/$conversationId/'
@@ -9700,11 +9722,13 @@ export interface FileRouteTypes {
     | '/preview/settings/apps/weldcrm'
     | '/preview/settings/apps/weldhr'
     | '/preview/settings/roles/$roleId'
+    | '/preview/weldbooks/invoices/add'
     | '/preview/weldbooks/vat/eu-kor'
     | '/preview/weldbooks/vat/oss'
     | '/preview/weldbound/campaigns/$campaignId'
     | '/preview/weldcalendar/scheduling/$id'
     | '/preview/weldcalendar/scheduling/new'
+    | '/preview/weldcrm/lists/$listId'
     | '/preview/weldcrm/pipeline/$id'
     | '/preview/welddata/lists/$id'
     | '/preview/welddesk/inbox/$conversationId'
@@ -10571,11 +10595,13 @@ export interface FileRouteTypes {
     | '/preview/settings/apps/weldcrm/'
     | '/preview/settings/apps/weldhr/'
     | '/preview/settings/roles/$roleId/'
+    | '/preview/weldbooks/invoices/add/'
     | '/preview/weldbooks/vat/eu-kor/'
     | '/preview/weldbooks/vat/oss/'
     | '/preview/weldbound/campaigns/$campaignId/'
     | '/preview/weldcalendar/scheduling/$id/'
     | '/preview/weldcalendar/scheduling/new/'
+    | '/preview/weldcrm/lists/$listId/'
     | '/preview/weldcrm/pipeline/$id/'
     | '/preview/welddata/lists/$id/'
     | '/preview/welddesk/inbox/$conversationId/'
@@ -15902,6 +15928,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewSettingsRolesRoleIdIndexRouteImport
       parentRoute: typeof PreviewSettingsRouteRoute
     }
+    '/preview/weldbooks/invoices/add/': {
+      id: '/preview/weldbooks/invoices/add/'
+      path: '/invoices/add'
+      fullPath: '/preview/weldbooks/invoices/add/'
+      preLoaderRoute: typeof PreviewWeldbooksInvoicesAddIndexRouteImport
+      parentRoute: typeof PreviewWeldbooksRouteRoute
+    }
     '/preview/weldbooks/vat/eu-kor/': {
       id: '/preview/weldbooks/vat/eu-kor/'
       path: '/vat/eu-kor'
@@ -15936,6 +15969,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldcalendar/scheduling/new/'
       preLoaderRoute: typeof PreviewWeldcalendarSchedulingNewIndexRouteImport
       parentRoute: typeof PreviewWeldcalendarRouteRoute
+    }
+    '/preview/weldcrm/lists/$listId/': {
+      id: '/preview/weldcrm/lists/$listId/'
+      path: '/lists/$listId'
+      fullPath: '/preview/weldcrm/lists/$listId/'
+      preLoaderRoute: typeof PreviewWeldcrmListsListIdIndexRouteImport
+      parentRoute: typeof PreviewWeldcrmRouteRoute
     }
     '/preview/weldcrm/pipeline/$id/': {
       id: '/preview/weldcrm/pipeline/$id/'
@@ -19000,6 +19040,7 @@ interface PreviewWeldbooksRouteRouteChildren {
   PreviewWeldbooksDashboardIndexRoute: typeof PreviewWeldbooksDashboardIndexRoute
   PreviewWeldbooksInvoicesIndexRoute: typeof PreviewWeldbooksInvoicesIndexRoute
   PreviewWeldbooksVatIndexRoute: typeof PreviewWeldbooksVatIndexRoute
+  PreviewWeldbooksInvoicesAddIndexRoute: typeof PreviewWeldbooksInvoicesAddIndexRoute
   PreviewWeldbooksVatEuKorIndexRoute: typeof PreviewWeldbooksVatEuKorIndexRoute
   PreviewWeldbooksVatOssIndexRoute: typeof PreviewWeldbooksVatOssIndexRoute
   PreviewWeldbooksInvoicesIdEditIndexRoute: typeof PreviewWeldbooksInvoicesIdEditIndexRoute
@@ -19009,6 +19050,7 @@ const PreviewWeldbooksRouteRouteChildren: PreviewWeldbooksRouteRouteChildren = {
   PreviewWeldbooksDashboardIndexRoute: PreviewWeldbooksDashboardIndexRoute,
   PreviewWeldbooksInvoicesIndexRoute: PreviewWeldbooksInvoicesIndexRoute,
   PreviewWeldbooksVatIndexRoute: PreviewWeldbooksVatIndexRoute,
+  PreviewWeldbooksInvoicesAddIndexRoute: PreviewWeldbooksInvoicesAddIndexRoute,
   PreviewWeldbooksVatEuKorIndexRoute: PreviewWeldbooksVatEuKorIndexRoute,
   PreviewWeldbooksVatOssIndexRoute: PreviewWeldbooksVatOssIndexRoute,
   PreviewWeldbooksInvoicesIdEditIndexRoute:
@@ -19175,6 +19217,7 @@ interface PreviewWeldcrmRouteRouteChildren {
   PreviewWeldcrmPeopleRouteRoute: typeof PreviewWeldcrmPeopleRouteRouteWithChildren
   PreviewWeldcrmAnalyticsRoute: typeof PreviewWeldcrmAnalyticsRoute
   PreviewWeldcrmInboxRoute: typeof PreviewWeldcrmInboxRoute
+  PreviewWeldcrmListsListIdIndexRoute: typeof PreviewWeldcrmListsListIdIndexRoute
   PreviewWeldcrmPipelineIdIndexRoute: typeof PreviewWeldcrmPipelineIdIndexRoute
 }
 
@@ -19184,6 +19227,7 @@ const PreviewWeldcrmRouteRouteChildren: PreviewWeldcrmRouteRouteChildren = {
   PreviewWeldcrmPeopleRouteRoute: PreviewWeldcrmPeopleRouteRouteWithChildren,
   PreviewWeldcrmAnalyticsRoute: PreviewWeldcrmAnalyticsRoute,
   PreviewWeldcrmInboxRoute: PreviewWeldcrmInboxRoute,
+  PreviewWeldcrmListsListIdIndexRoute: PreviewWeldcrmListsListIdIndexRoute,
   PreviewWeldcrmPipelineIdIndexRoute: PreviewWeldcrmPipelineIdIndexRoute,
 }
 
