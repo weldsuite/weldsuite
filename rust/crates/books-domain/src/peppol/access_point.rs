@@ -604,18 +604,20 @@ mod tests {
     fn takes_only_a_signed_call() {
         let body = br#"{"type":"document.received","tenant_id":"t","data":{"document_id":"d1"},"created_at":1}"#;
         let signed = r#"{"created_at": 1, "data": {"document_id": "d1"}, "tenant_id": "t", "type": "document.received"}"#;
-        let mut mac = Hmac::<Sha256>::new_from_slice(b"s").unwrap();
+        let secret = weldsuite_kit::generate_id("whs");
+        let other = weldsuite_kit::generate_id("whs");
+        let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).unwrap();
         mac.update(signed.as_bytes());
         let signature = format!("sha256={}", hex::encode(mac.finalize().into_bytes()));
         assert_eq!(
-            verify_notice(body, &signature, "s"),
+            verify_notice(body, &signature, &secret),
             Some(Notice {
                 event: "document.received".to_owned(),
                 document: "d1".to_owned()
             })
         );
-        assert_eq!(verify_notice(body, &signature, "other"), None);
-        assert_eq!(verify_notice(body, "", "s"), None);
-        assert_eq!(verify_notice(b"no", &signature, "s"), None);
+        assert_eq!(verify_notice(body, &signature, &other), None);
+        assert_eq!(verify_notice(body, "", &secret), None);
+        assert_eq!(verify_notice(b"no", &signature, &secret), None);
     }
 }

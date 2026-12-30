@@ -4,7 +4,7 @@
 #![allow(clippy::unwrap_used, clippy::missing_panics_doc, reason = "tests")]
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use hmac::{Hmac, KeyInit, Mac};
 use serde_json::{Value, json};
@@ -16,7 +16,7 @@ use weldsuite_ports::{
 /// The install's own key.
 pub const RESELLER_KEY: &str = "reseller-key";
 /// What every company's calls are signed with.
-pub const SECRET: &str = "webhook-secret";
+pub static SECRET: LazyLock<String> = LazyLock::new(|| weldsuite_kit::generate_id("whs"));
 const BASE: &str = "https://access-point.test";
 
 #[derive(Debug, Clone)]
@@ -220,7 +220,7 @@ impl FakeAccessPoint {
                     answer(200, &json!({}))
                 }
                 ("POST", ["api", "webhooks"]) => {
-                    answer(200, &json!({ "id": "wh_1", "secret": SECRET }))
+                    answer(200, &json!({ "id": "wh_1", "secret": *SECRET }))
                 }
                 ("GET", ["api", "validate", "peppol-id"]) => {
                     let id: String = form_urlencoded::parse(query.as_bytes())
