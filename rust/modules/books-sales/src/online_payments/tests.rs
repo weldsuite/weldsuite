@@ -276,9 +276,9 @@ async fn env() -> Option<Env> {
         ),
         ("PUBLIC_URL".to_owned(), BOOKS.to_owned()),
         ("PUBLIC_APP_URL".to_owned(), APP.to_owned()),
-        ("MOLLIE_CONNECT_CLIENT_ID".to_owned(), "app_test".to_owned()),
+        ("MOLLIE_BOOKS_CLIENT_ID".to_owned(), "app_test".to_owned()),
         (
-            "MOLLIE_CONNECT_CLIENT_SECRET".to_owned(),
+            "MOLLIE_BOOKS_CLIENT_SECRET".to_owned(),
             "secret_test".to_owned(),
         ),
     ]));

@@ -57,7 +57,7 @@ export function methodList(ids: readonly string[], names: Readonly<Record<string
 
 /** Customers can pay online: the connection works and at least one method is on. */
 export function canPayOnline(connection: Pick<PaymentConnection, 'status' | 'methods'> | null | undefined): boolean {
-  return connection?.status === 'active' && connection.methods.length > 0;
+  return connection?.status === 'connected' && connection.methods.length > 0;
 }
 
 export type PaymentStatus = 'paid' | 'failed' | 'expired' | 'canceled' | 'pending' | 'authorized';
