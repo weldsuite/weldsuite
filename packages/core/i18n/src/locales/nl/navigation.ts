@@ -197,6 +197,12 @@ export const navigation = {
       },
       weldsign: {
         envelopes: 'Ondertekenverzoeken',
+        allRequests: 'Alle verzoeken',
+        actionRequired: 'Actie vereist',
+        drafts: 'Concepten',
+        inProgress: 'Bezig',
+        completed: 'Voltooid',
+        closed: 'Geweigerd en ingetrokken',
         templates: 'Sjablonen',
         analytics: 'Analyse',
       },

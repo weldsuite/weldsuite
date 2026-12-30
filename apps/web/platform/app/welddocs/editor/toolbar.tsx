@@ -37,6 +37,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { clickActed, useFittingGroups } from '@/components/shared/fitting-groups';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import type { DocController, EditMode } from './model/doc-controller';
 import { TableButton } from './table-picker';
 import { BUTTON, ColorButton, Divider, focusDialogItself, IconButton, Menu, MENU_EDGE_GAP, Toggle, useCloseAutoFocus, WithTooltip } from './ui';
@@ -52,7 +53,7 @@ const MODES: EditMode[] = ['editing', 'suggesting', 'viewing'];
 const MODE_ICONS: Record<EditMode, React.ReactNode> = { editing: <Pencil />, suggesting: <FilePen />, viewing: <Eye /> };
 
 /** The row of formatting controls under the name, with the zoom at its right end (the menus are in the header, before the mode menu). */
-export function Toolbar({ controller }: { controller: DocController }) {
+export function Toolbar({ controller, oneRow = false }: Readonly<{ controller: DocController; /** Beside something else on the page: one row, with what does not fit behind "More", from a much narrower width. */ oneRow?: boolean }>) {
   useSyncExternalStore(controller.subscribe, controller.getVersion);
   const { t } = useI18n();
   const tt = t.welddocs.toolbar;
@@ -163,9 +164,11 @@ export function Toolbar({ controller }: { controller: DocController }) {
             <ImagePlus />
           </IconButton>
           <TableButton controller={controller} label={tt.table} disabled={ro} />
-          <IconButton label={/* i18n-ignore: key combination */ `${tr.addComment} (Ctrl+Alt+M)`} onClick={() => controller.startComment()} disabled={!controller.commentsAvailable || (ro && !controller.canComment)}>
-            <MessageSquarePlus />
-          </IconButton>
+          {!controller.forPdf && (
+            <IconButton label={/* i18n-ignore: key combination */ `${tr.addComment} (Ctrl+Alt+M)`} onClick={() => controller.startComment()} disabled={!controller.commentsAvailable || (ro && !controller.canComment)}>
+              <MessageSquarePlus />
+            </IconButton>
+          )}
         </>
       ),
     },
@@ -253,12 +256,20 @@ export function Toolbar({ controller }: { controller: DocController }) {
 
   return (
     <div
-      className="flex shrink-0 items-start border-b bg-muted/30 @3xl/editor:h-12 @3xl/editor:items-center"
+      className={cn('flex shrink-0 items-start border-b bg-muted/30', oneRow ? '@md/editor:h-12 @md/editor:items-center' : '@3xl/editor:h-12 @3xl/editor:items-center')}
       role="toolbar"
       aria-label={t.welddocs.title}
       onMouseDown={keepTypingFocus}
     >
-      <div ref={rowRef} className="relative flex min-w-0 flex-1 flex-wrap items-center gap-0.5 px-2 py-1.5 @3xl/editor:h-full @3xl/editor:flex-nowrap @3xl/editor:overflow-hidden @3xl/editor:py-0">
+      <div
+        ref={rowRef}
+        className={cn(
+          'relative flex min-w-0 flex-1 flex-wrap items-center gap-0.5 px-2 py-1.5',
+          oneRow
+            ? '@md/editor:h-full @md/editor:flex-nowrap @md/editor:overflow-hidden @md/editor:py-0'
+            : '@3xl/editor:h-full @3xl/editor:flex-nowrap @3xl/editor:overflow-hidden @3xl/editor:py-0',
+        )}
+      >
         <div className="pointer-events-none invisible absolute top-0 left-2 h-0 w-0 overflow-hidden" aria-hidden inert>
           <div ref={measureRef} className="flex w-max gap-0.5">
             {groups.map((group) => (

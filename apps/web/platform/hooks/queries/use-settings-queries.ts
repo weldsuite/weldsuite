@@ -40,6 +40,7 @@ import { installedAppsKeys } from '@/hooks/use-installed-apps';
 import { teamKeys } from '@/hooks/queries/use-team-queries';
 import { asText } from '@weldsuite/text';
 import { isAppOffered, offeredModules } from '@/lib/edition';
+import { letterAvatarUrl } from '@/lib/letter-avatar';
 import { getAppName } from '@/lib/apps/app-registry';
 import { appStoreListing } from '@weldsuite/permissions/app-store';
 import { fetchInvitationPreview } from '@/lib/api/invitation-preview';
@@ -134,9 +135,22 @@ export interface WorkspaceMember {
   name?: string | null;
   email?: string | null;
   picture?: string | null;
+  /** The picture their account shows while `picture` is empty (`lib/letter-avatar.ts`); the whole directory has it. */
+  letterAvatar?: string;
   role?: string;
   status?: string;
   memberType?: string;
+}
+
+/** Members with the letter avatar of each who has no picture. Someone invited has no account to take it from yet. */
+function withLetterAvatars(members: WorkspaceMember[]): Promise<WorkspaceMember[]> {
+  return Promise.all(
+    members.map(async (member) => {
+      if (member.picture || !member.userId || member.status === 'PENDING') return member;
+      const letterAvatar = await letterAvatarUrl(member.userId, member.name, member.email).catch(() => undefined);
+      return letterAvatar ? { ...member, letterAvatar } : member;
+    }),
+  );
 }
 
 export function useWorkspaceMembers(page?: number, pageSize?: number, enabled = true) {
@@ -191,7 +205,7 @@ export function useWorkspaceMemberDirectory(enabled = true, options?: { staleTim
           };
         }>(`/team-members${query}`);
       });
-      return { data };
+      return { data: await withLetterAvatars(data) };
     },
   });
 }

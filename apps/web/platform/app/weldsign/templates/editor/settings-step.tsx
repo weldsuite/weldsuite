@@ -11,7 +11,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import type { SignEnvelopeDetail } from '@weldsuite/app-api-client/schemas/weldsign';
 import { useI18n } from '@/lib/i18n/provider';
 import { targetOf, useUpdateSignEnvelope } from '@/hooks/queries/use-weldsign-queries';
-import { MessageField, ReadinessChecklist, ReminderSettings, SigningOrderToggle, SummaryStats } from '../../envelope/settings-fields';
+import { ReminderSettings } from '../../envelope/reminder-settings';
+import { MessageField, ReadinessChecklist, SigningOrderToggle, SummaryStats } from '../../envelope/settings-fields';
 import { readinessProblems } from '../../lib/readiness';
 import { recipientLabel } from '../../lib/recipients';
 import { canUseTemplate } from '../../lib/use-template';
@@ -45,7 +46,8 @@ export function TemplateSettingsStep({ template, editable }: Readonly<{ template
         onChange={(signingOrderEnabled) => update.mutate({ signingOrderEnabled })}
       />
 
-      <ReminderSettings settings={template} editable={editable} save={(input) => update.mutate(input)} />
+      {/* A choice shows at once, while it is being saved. */}
+      <ReminderSettings settings={{ ...template, ...(update.isPending ? update.variables : null) }} editable={editable} save={(input) => update.mutate(input)} />
 
       <SummaryStats
         title={ts.summary}

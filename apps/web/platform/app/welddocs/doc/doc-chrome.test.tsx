@@ -32,6 +32,15 @@ describe('DocHeader', () => {
     document.title = '';
   });
 
+  it('takes the name and the way back of the app it is in', () => {
+    const { unmount } = renderHeader('Budget plan');
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/welddocs');
+    unmount();
+    render(<DocHeader name="Agreement" canRename onRename={vi.fn()} status="saved" host={{ app: 'WeldSign', back: { to: '/weldsign/sgn_1', label: 'Back to the request' } }} />);
+    expect(document.title).toBe('Agreement · WeldSign · WeldSuite');
+    expect(screen.getByRole('link', { name: 'Back to the request' })).toHaveAttribute('href', '/weldsign/sgn_1');
+  });
+
   it('names the tab after the document and renders an sr-only h1', () => {
     renderHeader('Budget plan');
     expect(document.title).toBe('Budget plan · WeldDocs · WeldSuite');

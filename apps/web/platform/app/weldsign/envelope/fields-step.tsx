@@ -1,6 +1,6 @@
 /**
  * Placing fields on the pages. Pick a signer and a field type, then click on a
- * page; drag a field to move it, drag its corner to resize it. The field set is
+ * page; drag a field to move it, drag a corner to resize it. The field set is
  * saved as a whole with "Save" and when the editor is left.
  *
  * `useFieldEditor` holds the field set; `FieldTools` (signer, types, selected
@@ -42,12 +42,14 @@ import {
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { targetOf, useSaveSignFields, useSignDocumentContent, type SignTarget } from '@/hooks/queries/use-weldsign-queries';
-import { moveBox, placeField, pointOnPage, resizeBox, scaleFor, type Box } from '../lib/geometry';
+import { CORNERS, moveBox, placeField, pointOnPage, resizeBox, scaleFor, type Box, type Corner } from '../lib/geometry';
 import { recipientColor, type RecipientColor } from '../lib/recipient-colors';
 import { recipientLabel } from '../lib/recipients';
 import { openPdf } from '../lib/pdf';
 import { apiErrorMessage } from '../lib/errors';
+import { useIsWritten } from '../lib/written';
 import { PdfPage } from './pdf-page';
+import { RecipientAvatar } from './recipient-avatar';
 
 export type DraftField = SignFieldInput & { id: string };
 
@@ -349,6 +351,17 @@ export function FieldsStep({ envelope, editable }: Readonly<{ envelope: SignEnve
   );
 }
 
+/** What placing fields still waits for: a document, then someone who signs. Nothing once both are there. */
+export function FieldsHint({ editor, unsaved = false }: Readonly<{ editor: FieldEditor; /** A document is written but not saved yet. */ unsaved?: boolean }>) {
+  const { t } = useI18n();
+  const tf = t.weldsign.editor.fields;
+  const { envelope, signers } = editor;
+  if (envelope.documents.length > 0 && signers.length > 0) return null;
+  const missingSigner = envelope.kind === 'template' ? tf.needRoles : tf.needSigners;
+  const missingDocument = unsaved ? tf.needSave : tf.needDocuments;
+  return <p className="text-right text-sm text-muted-foreground">{envelope.documents.length === 0 ? missingDocument : missingSigner}</p>;
+}
+
 /**
  * Who fills in the next field, the field types, and the selected field. In a
  * side panel (`panel`) the types sit two by two under the panel's own heading.
@@ -359,30 +372,34 @@ export function FieldTools({ editor, panel = false }: Readonly<{ editor: FieldEd
   const { envelope, signers, editable, armed } = editor;
   const isTemplate = envelope.kind === 'template';
 
-  if (envelope.documents.length === 0) return <p className="text-sm text-muted-foreground">{tf.needDocuments}</p>;
-  if (signers.length === 0) return <p className="text-sm text-muted-foreground">{isTemplate ? tf.needRoles : tf.needSigners}</p>;
+  // In the panel that is said beside the section's title.
+  if (envelope.documents.length === 0 || signers.length === 0) return panel ? null : <FieldsHint editor={editor} />;
 
   const selected = editor.fields.find((f) => f.id === editor.selectedId) ?? null;
 
   return (
     <>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{isTemplate ? tf.role : tf.signer}</h3>
-        {signers.map((signer) => (
-          <SignerButton
-            key={signer.id}
-            label={recipientLabel(signer, envelope.kind)}
-            color={editor.colorOf(signer.id)}
-            active={signer.id === editor.signerId}
-            onClick={() => editor.setSignerId(signer.id)}
-          />
-        ))}
+      <section aria-label={isTemplate ? tf.role : tf.signer} className="flex flex-col gap-2">
+        {!panel && <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{isTemplate ? tf.role : tf.signer}</h3>}
+        <div className="-mx-2.5 flex flex-col gap-0.5">
+          {signers.map((signer) => (
+            <SignerButton
+              key={signer.id}
+              label={recipientLabel(signer, envelope.kind)}
+              email={signer.email}
+              color={editor.colorOf(signer.id)}
+              fieldCount={editor.fields.filter((f) => f.recipientId === signer.id).length}
+              active={signer.id === editor.signerId}
+              onClick={() => editor.setSignerId(signer.id)}
+            />
+          ))}
+        </div>
       </section>
 
       {editable && (
         <section className="flex flex-col gap-2">
           {!panel && <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{tf.fieldTypes}</h3>}
-          <div className={cn('grid grid-cols-2 gap-2', !panel && 'lg:grid-cols-1')}>
+          <div className={cn('grid grid-cols-2', panel ? '-mx-2.5 gap-1' : 'gap-2 lg:grid-cols-1')}>
             {SIGN_FIELD_TYPES.map((type) => {
               const Icon = FIELD_ICONS[type];
               return (
@@ -392,7 +409,8 @@ export function FieldTools({ editor, panel = false }: Readonly<{ editor: FieldEd
                   aria-pressed={armed === type}
                   onClick={() => editor.setArmed(armed === type ? null : type)}
                   className={cn(
-                    'flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors',
+                    'flex items-center gap-2 rounded-md text-left text-sm transition-colors',
+                    panel ? 'px-2.5 py-1.5' : 'border px-3 py-2',
                     armed === type ? 'border-primary bg-primary/10 text-foreground' : 'hover:bg-muted',
                   )}
                 >
@@ -408,6 +426,7 @@ export function FieldTools({ editor, panel = false }: Readonly<{ editor: FieldEd
       {selected && (
         <SelectedFieldPanel
           field={selected}
+          plain={panel}
           signers={signers}
           kind={envelope.kind}
           editable={editor.canEdit}
@@ -419,8 +438,8 @@ export function FieldTools({ editor, panel = false }: Readonly<{ editor: FieldEd
   );
 }
 
-/** Every document's pages, with the fields on top: click to place, drag to move. */
-export function FieldPages({ editor }: Readonly<{ editor: FieldEditor }>) {
+/** Every document's pages, with the fields on top: click to place, drag to move. `onEditDocument` opens a document that was written here. */
+export function FieldPages({ editor, onEditDocument }: Readonly<{ editor: FieldEditor; onEditDocument?: (doc: SignDocumentDto) => void }>) {
   return (
     <div className="flex flex-col items-center gap-8">
       {editor.envelope.documents.map((doc) => (
@@ -436,6 +455,7 @@ export function FieldPages({ editor }: Readonly<{ editor: FieldEditor }>) {
           onPlace={(page, at) => editor.place(doc, page, at)}
           onSelect={editor.setSelectedId}
           onBoxChange={(id, box) => editor.updateField(id, box)}
+          onEdit={onEditDocument && (() => onEditDocument(doc))}
         />
       ))}
     </div>
@@ -446,23 +466,42 @@ function Notice({ text }: Readonly<{ text: string }>) {
   return <div className="p-10 text-center text-sm text-muted-foreground">{text}</div>;
 }
 
-function SignerButton({ label, color, active, onClick }: Readonly<{ label: string; color: RecipientColor; active: boolean; onClick: () => void }>) {
+interface SignerButtonProps {
+  label: string;
+  email: string | null;
+  color: RecipientColor;
+  /** How many fields this signer has on the pages, unsaved ones included. */
+  fieldCount: number;
+  active: boolean;
+  onClick: () => void;
+}
+
+/** A signer to place fields for. The picture lines up with the section's title: the list hangs out by the row's padding. */
+function SignerButton({ label, email, color, fieldCount, active, onClick }: Readonly<SignerButtonProps>) {
+  const { t, plural } = useI18n();
+  const count = t.weldsign.editor.fields.fieldCount;
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={cn('flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors', active ? 'bg-muted' : 'hover:bg-muted/60')}
-      style={active ? { borderColor: color.border } : undefined}
+      className={cn(
+        'flex min-w-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
+        active ? 'bg-muted font-medium' : 'hover:bg-muted/60',
+      )}
     >
-      <span className={cn('size-2.5 shrink-0 rounded-full', color.chip)} />
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <RecipientAvatar label={label} email={email} color={color} size="line" />
+      <span className="min-w-0 flex-1 truncate">{label}</span>{' '}
+      <span className="shrink-0 font-normal tabular-nums text-muted-foreground">
+        {fieldCount === 0 ? count.none : plural(fieldCount, count)}
+      </span>
     </button>
   );
 }
 
 function SelectedFieldPanel({
   field,
+  plain,
   signers,
   kind,
   editable,
@@ -470,6 +509,8 @@ function SelectedFieldPanel({
   onDelete,
 }: Readonly<{
   field: DraftField;
+  /** Under a divider instead of in a box: how the panel shows it. */
+  plain: boolean;
   signers: SignRecipientDto[];
   kind: SignEnvelopeDetail['kind'];
   editable: boolean;
@@ -479,7 +520,7 @@ function SelectedFieldPanel({
   const { t } = useI18n();
   const tf = t.weldsign.editor.fields;
   return (
-    <section className="flex flex-col gap-3 rounded-lg border p-3">
+    <section className={cn('flex flex-col gap-3', plain ? 'border-t pt-4' : 'rounded-lg border p-3')}>
       <h3 className="text-sm font-medium">
         {tf.selected}: {tf.types[field.type]}
       </h3>
@@ -519,7 +560,7 @@ function SelectedFieldPanel({
       )}
       {editable && <p className="text-xs text-muted-foreground">{tf.keyboardHint}</p>}
       {editable && (
-        <Button variant="outline" size="sm" onClick={onDelete}>
+        <Button variant={plain ? 'ghost' : 'outline'} size="sm" className={cn(plain && '-ml-2.5 h-8 self-start')} onClick={onDelete}>
           <Trash2 />
           {tf.delete}
         </Button>
@@ -540,6 +581,7 @@ function DocumentPages({
   onPlace,
   onSelect,
   onBoxChange,
+  onEdit,
 }: Readonly<{
   target: SignTarget;
   doc: SignDocumentDto;
@@ -551,10 +593,13 @@ function DocumentPages({
   onPlace: (page: number, at: { x: number; y: number }) => void;
   onSelect: (id: string | null) => void;
   onBoxChange: (id: string, box: Box) => void;
+  /** Changes the document; only a document written here can be. */
+  onEdit?: () => void;
 }>) {
   const { t, format } = useI18n();
   const tf = t.weldsign.editor.fields;
   const content = useSignDocumentContent(target, doc.id);
+  const written = useIsWritten(target, doc.id);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [failed, setFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -589,7 +634,14 @@ function DocumentPages({
 
   return (
     <section ref={containerRef} id={documentAnchor(doc.id)} className="flex w-full max-w-[900px] scroll-mt-6 flex-col items-center gap-4">
-      <h3 className="self-start text-sm font-medium">{doc.name}</h3>
+      <div className="flex w-full items-center justify-between gap-2">
+        <h3 className="min-w-0 truncate text-sm font-medium">{doc.name}</h3>
+        {written && onEdit && (
+          <Button variant="ghost" size="sm" className="-my-1.5 -mr-2.5 h-8" onClick={onEdit}>
+            {t.common.actions.edit}
+          </Button>
+        )}
+      </div>
       {(content.isError || failed) && <p className="text-sm text-destructive">{format(tf.documentFailed, { name: doc.name })}</p>}
       {!pdf && !content.isError && !failed && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -649,7 +701,54 @@ function DocumentPages({
   );
 }
 
-/** A field on the page; drag or the arrow keys to move, drag the corner or Shift and an arrow to resize. */
+/** How far a corner handle can be grabbed outside the field, and at most inside it, in pixels. */
+const HANDLE_OUTSIDE = 14;
+const HANDLE_INSIDE = 8;
+
+/** A corner of the selected field: a dot on the corner, in an area large enough to grab. */
+function CornerHandle({
+  corner,
+  color,
+  small,
+  inside,
+  onPointerDown,
+}: Readonly<{
+  corner: Corner;
+  color: RecipientColor;
+  /** On a small field: a thinner border, and a smaller dot. */
+  small: boolean;
+  /** How far it reaches into the field, which needs room of its own to be dragged by. */
+  inside: number;
+  onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
+}>) {
+  const border = small ? 1 : 2;
+  const dot = small ? 6 : 10;
+  const vertical = corner.startsWith('n') ? 'top' : 'bottom';
+  const horizontal = corner.endsWith('w') ? 'left' : 'right';
+  // From the outside of the area to the middle of the field's border, less half the dot.
+  const at = HANDLE_OUTSIDE + border / 2 - dot / 2;
+  return (
+    <span
+      aria-hidden
+      data-corner={corner}
+      onPointerDown={onPointerDown}
+      className={cn('absolute', corner === 'nw' || corner === 'se' ? 'cursor-nwse-resize' : 'cursor-nesw-resize')}
+      style={{
+        [vertical]: -(HANDLE_OUTSIDE + border),
+        [horizontal]: -(HANDLE_OUTSIDE + border),
+        width: HANDLE_OUTSIDE + border + inside,
+        height: HANDLE_OUTSIDE + border + inside,
+      }}
+    >
+      <span
+        className={cn('absolute rounded-full bg-white', small ? 'border' : 'border-2')}
+        style={{ [vertical]: at, [horizontal]: at, width: dot, height: dot, borderColor: color.border }}
+      />
+    </span>
+  );
+}
+
+/** A field on the page; drag or the arrow keys to move, drag a corner or Shift and an arrow to resize. */
 function FieldBox({
   field,
   page,
@@ -690,6 +789,7 @@ function FieldBox({
   };
 
   const Icon = FIELD_ICONS[field.type];
+  const width = field.width * scale;
   const height = field.height * scale;
   // On a page drawn small (a phone) a field is a few pixels high: its icon and name shrink with it.
   const small = height < 20;
@@ -699,7 +799,7 @@ function FieldBox({
    * Pointer drag: every move is applied to the box as it was when the pointer
    * went down, so the field follows the pointer exactly.
    */
-  const drag = (mode: 'move' | 'resize') => (e: ReactPointerEvent<HTMLElement>) => {
+  const drag = (mode: 'move' | Corner) => (e: ReactPointerEvent<HTMLElement>) => {
     if (!editable || e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault();
@@ -713,7 +813,7 @@ function FieldBox({
     const onPointerMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      onBoxChange(mode === 'move' ? moveBox(start, dx, dy, scale, page) : resizeBox(start, dx, dy, scale, page));
+      onBoxChange(mode === 'move' ? moveBox(start, dx, dy, scale, page) : resizeBox(start, dx, dy, scale, page, mode));
     };
     const onUp = () => {
       target.removeEventListener('pointermove', onPointerMove);
@@ -738,14 +838,16 @@ function FieldBox({
       }}
       onKeyDown={onArrow}
       className={cn(
-        'absolute flex touch-none select-none items-center gap-1 overflow-hidden rounded-sm font-medium leading-none',
+        'absolute flex touch-none select-none items-center justify-center rounded-sm font-medium leading-none',
         small ? 'border px-0.5' : 'border-2 px-1',
         editable && 'cursor-move',
+        // Its corners stay in reach under a field beside it.
+        selected && 'z-10',
       )}
       style={{
         left: field.x * scale,
         top: field.y * scale,
-        width: field.width * scale,
+        width,
         height,
         fontSize: textSize,
         borderColor: color.border,
@@ -755,19 +857,23 @@ function FieldBox({
       }}
     >
       {field.type !== 'checkbox' && height >= 6 && (
-        <>
+        <span className="flex min-w-0 items-center gap-1 overflow-hidden">
           <Icon className="shrink-0" style={{ width: textSize + 1, height: textSize + 1 }} />
           <span className="truncate leading-tight">{field.label || label}</span>
-        </>
+        </span>
       )}
-      {selected && editable && (
-        <span
-          aria-hidden
-          onPointerDown={drag('resize')}
-          className="absolute right-0 bottom-0 size-3 cursor-se-resize rounded-tl-sm border-t-2 border-l-2 bg-white"
-          style={{ borderColor: color.border }}
-        />
-      )}
+      {selected &&
+        editable &&
+        CORNERS.map((corner) => (
+          <CornerHandle
+            key={corner}
+            corner={corner}
+            color={color}
+            small={small}
+            inside={Math.min(HANDLE_INSIDE, width / 4, height / 4)}
+            onPointerDown={drag(corner)}
+          />
+        ))}
     </button>
   );
 }

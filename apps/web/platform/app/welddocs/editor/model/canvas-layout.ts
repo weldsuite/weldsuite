@@ -10,6 +10,8 @@ export const CARDS_GAP = 24;
 const EDGE = 16;
 /** The smallest the pages are drawn by themselves to make room for the cards; on a phone neither fits, and the canvas scrolls. */
 const MIN_FIT_ZOOM = 0.6;
+/** The smallest the pages are drawn by themselves to fit beside something else on the page. */
+const MIN_WRITING_ZOOM = 0.5;
 
 /** What the canvas has beside pages this wide, for the cards. */
 const besidePages = (canvasWidth: number, maxWidth: number) => canvasWidth - maxWidth - CARDS_GAP - 2 * EDGE;
@@ -35,6 +37,12 @@ export function canvasLayout(canvasWidth: number, maxWidth: number, cards: boole
     /** How wide the content is, cards included (wider than the canvas scrolls sideways). */
     width: cards ? left + maxWidth + CARDS_GAP + cardsWidth + EDGE : maxWidth + 2 * EDGE,
   };
+}
+
+/** The zoom at which pages of `pageWidth` points fit on a canvas this wide; at most 1, and 1 on a phone, where they would be too small to write on. */
+export function zoomToFit(canvasWidth: number, pageWidth: number): number {
+  const zoom = Math.floor(((canvasWidth - 2 * EDGE) / (pageWidth * PX_PER_PT)) * 100) / 100;
+  return zoom >= MIN_WRITING_ZOOM ? Math.min(1, zoom) : 1;
 }
 
 /** The zoom at which pages of `pageWidth` points leave room for the cards on a canvas this wide: 1 when they do at 100%, or could not. */

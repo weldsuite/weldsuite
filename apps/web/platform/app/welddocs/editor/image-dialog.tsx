@@ -11,7 +11,9 @@ import { IMAGE_TYPES, useInsertImageFile } from './use-insert-image-file';
 
 /**
  * Insert an image: upload one (to WeldDrive storage in a workspace; inside
- * the document in the signed-out preview) or point at a web address.
+ * the document in the signed-out preview) or point at a web address. A
+ * document written for a PDF takes uploads only: another site's picture can
+ * usually not be read into the file.
  */
 export function ImageDialog({ controller, onClose }: { controller: DocController; onClose: () => void }) {
   const { t } = useI18n();
@@ -62,24 +64,26 @@ export function ImageDialog({ controller, onClose }: { controller: DocController
               e.target.value = '';
             }}
           />
-          <form
-            className="flex flex-col gap-1"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (/^https:\/\//i.test(url.trim())) void insert(url.trim());
-              else toast.error(ti.invalidUrl);
-            }}
-          >
-            <label htmlFor={urlId} className="text-xs font-medium text-muted-foreground">
-              {ti.byUrl}
-            </label>
-            <div className="flex gap-2">
-              <Input id={urlId} inputMode="url" value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} className="h-8 min-w-0 flex-1" />
-              <Button type="submit" size="sm" disabled={busy || !url.trim()}>
-                {ti.insert}
-              </Button>
-            </div>
-          </form>
+          {!controller.forPdf && (
+            <form
+              className="flex flex-col gap-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (/^https:\/\//i.test(url.trim())) void insert(url.trim());
+                else toast.error(ti.invalidUrl);
+              }}
+            >
+              <label htmlFor={urlId} className="text-xs font-medium text-muted-foreground">
+                {ti.byUrl}
+              </label>
+              <div className="flex gap-2">
+                <Input id={urlId} inputMode="url" value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} className="h-8 min-w-0 flex-1" />
+                <Button type="submit" size="sm" disabled={busy || !url.trim()}>
+                  {ti.insert}
+                </Button>
+              </div>
+            </form>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

@@ -5,7 +5,7 @@
  *
  * Latin text uses the standard 14 fonts (nothing embedded). Characters
  * WinAnsi cannot encode use a TrueType font from `options.fonts`, embedded
- * as a subset; without one they show as '?'. Every character lands where
+ * as a subset and laid out with its own widths; without one they show as '?'. Every character lands where
  * the layout put it: the standard fonts' /Widths are the layout's widths,
  * and runs in an embedded font are positioned glyph by glyph.
  */
@@ -17,7 +17,7 @@ import { outlineLevel } from '../../model/resolve';
 import { DocLayout } from '../../layout/document-layout';
 import { pageDisplay, type DisplayItem, type DisplayOptions } from '../../layout/display';
 import { caretRect } from '../../layout/geometry';
-import { MetricsMeasurer, type FontSpec } from '../../layout/measure';
+import { MetricsMeasurer, type FontMetrics, type FontSpec, type TextMeasurer } from '../../layout/measure';
 import type { PageLayout } from '../../layout/types';
 import { latin1, hex4 } from './bytes';
 import { EmbeddedFont } from './cid-font';
@@ -25,6 +25,7 @@ import { ContentStream, parseColor, type Rgb } from './content';
 import { dataUrlBytes, readImage, type PdfImage } from './images';
 import { PdfWriter, literal, name, num, pdfDate, ref, textString } from './pdf-writer';
 import { FIRST_CHAR, LAST_CHAR, roundWidth, standardFont, standardWidths, winAnsiCode, type StandardFontName } from './standard-fonts';
+import { writePdfSource } from './source';
 import { parseTrueType } from './truetype';
 
 export interface PdfExportOptions {
@@ -42,6 +43,8 @@ export interface PdfExportOptions {
    * for the run's family first, then for `'fallback'`.
    */
   fonts?: (family: string, bold: boolean, italic: boolean) => Promise<Uint8Array | null>;
+  /** Keeps the document itself in the file, so `readPdfSource` can open it again. Whoever has the PDF has it too. */
+  keepSource?: boolean;
 }
 
 const PLACEHOLDER: Rgb = [0.91, 0.91, 0.91];
@@ -51,13 +54,13 @@ const SAFE_LINK = /^(https?:|mailto:|tel:)/i;
 
 export async function exportPdf(doc: DocModel, options: PdfExportOptions = {}): Promise<Uint8Array> {
   const date = options.date ?? new Date();
-  const dl = new DocLayout(doc, { measurer: new MetricsMeasurer() });
-  const pages = dl.update();
   const pdf = new PdfWriter();
   const catalog = pdf.alloc();
   const pagesRef = pdf.alloc();
   const resources = pdf.alloc();
-  const ex = new Exporter(pdf, dl, options);
+  const ex = new Exporter(pdf, options);
+  const dl = await ex.layout(doc);
+  const pages = dl.pages;
 
   // Every page's object number up front: a link may point at a page not written yet.
   const pageRefs = pages.map(() => pdf.alloc());
@@ -98,6 +101,7 @@ export async function exportPdf(doc: DocModel, options: PdfExportOptions = {}): 
   if (outlines) cat += ` /Outlines ${ref(outlines)} /PageMode /UseOutlines`;
   if (options.locale) cat += ` /Lang ${textString(options.locale)}`;
   if (options.title) cat += ' /ViewerPreferences << /DisplayDocTitle true >>';
+  if (options.keepSource) cat += await writePdfSource(pdf, doc, date);
   pdf.set(catalog, `<< ${cat} >>`);
   return pdf.finish(catalog, infoRef);
 }
@@ -258,7 +262,50 @@ function embeddedPart(font: EmbeddedFont, cid: number, target: number, t: TextSt
   return { code: hex4(cid), adjust: (-(target - natural) * 1000) / t.size };
 }
 
+const styleKey = (family: string, bold: boolean, italic: boolean) => `${bold ? 'b' : ''}${italic ? 'i' : ''}|${family}`;
+
+/** Beyond ASCII and Latin-1; most of it is not in WinAnsi either. */
+const BEYOND_LATIN1 = /[^\u0000-\u00ff]/;
+
+/**
+ * The built-in metrics, except for the characters an embedded font draws:
+ * those have that font's widths once they are known (`setWidth`). Until then
+ * they are guessed, and listed in `guessed`.
+ */
+class ExportMeasurer implements TextMeasurer {
+  private readonly builtIn = new MetricsMeasurer();
+  /** Widths of embedded characters, 1/1000 em, by style and character. */
+  private readonly widths = new Map<string, number>();
+  readonly guessed = new Map<string, { ch: string; font: FontSpec }>();
+
+  measure(text: string, font: FontSpec): number {
+    if (!BEYOND_LATIN1.test(text)) return this.builtIn.measure(text, font);
+    let width = 0;
+    for (const ch of text) width += this.char(ch, font);
+    return width;
+  }
+
+  metrics(font: FontSpec): FontMetrics {
+    return this.builtIn.metrics(font);
+  }
+
+  setWidth(key: string, width: number): void {
+    this.widths.set(key, width);
+  }
+
+  private char(ch: string, font: FontSpec): number {
+    if (winAnsiCode(ch.codePointAt(0)!) === null && !INVISIBLE.test(ch)) {
+      const key = `${styleKey(font.family, font.bold, font.italic)}|${ch}`;
+      const width = this.widths.get(key);
+      if (width !== undefined) return (width / 1000) * font.size;
+      this.guessed.set(key, { ch, font });
+    }
+    return this.builtIn.measure(ch, font);
+  }
+}
+
 class Exporter {
+  private readonly measurer = new ExportMeasurer();
   private readonly standard = new Map<StandardFontName, string>();
   private readonly embedded: EmbeddedFont[] = [];
   /** Parsed fonts by provider key; the same bytes under two keys embed once. */
@@ -269,9 +316,26 @@ class Exporter {
 
   constructor(
     private readonly pdf: PdfWriter,
-    private readonly dl: DocLayout,
     private readonly options: PdfExportOptions,
   ) {}
+
+  /** Lays the document out; again when that showed characters whose font has widths of its own. */
+  async layout(doc: DocModel): Promise<DocLayout> {
+    const lay = () => {
+      const dl = new DocLayout(doc, { measurer: this.measurer });
+      dl.update();
+      return dl;
+    };
+    const first = lay();
+    let known = false;
+    for (const [key, { ch, font }] of this.measurer.guessed) {
+      const glyph = await this.glyph(ch, font);
+      if (glyph.kind !== 'cid') continue;
+      this.measurer.setWidth(key, glyph.font.width(glyph.cid));
+      known = true;
+    }
+    return known ? lay() : first;
+  }
 
   // ---------------------------------------------------------------- pages
 
@@ -325,7 +389,7 @@ class Exporter {
     const ws = item.wordSpacing ?? 0;
     const std = standardFont(font);
     const stdWidths = this.widthsOf(std);
-    const measurer = this.dl.measurer;
+    const measurer = this.measurer;
     const t: TextState = { size, spacing, ws, baseline: item.baseline };
     const runs = new TextRuns(c, t, () => this.standardResource(std));
 
@@ -388,7 +452,7 @@ class Exporter {
   private embeddedFont(family: string, bold: boolean, italic: boolean): Promise<EmbeddedFont | null> {
     const fetch = this.options.fonts;
     if (!fetch) return Promise.resolve(null);
-    const key = `${bold ? 'b' : ''}${italic ? 'i' : ''}|${family}`;
+    const key = styleKey(family, bold, italic);
     let p = this.fontKeys.get(key);
     if (!p) {
       p = (async () => {
@@ -426,7 +490,7 @@ class Exporter {
   private widthsOf(font: StandardFontName): number[] {
     let w = this.widthCache.get(font);
     if (!w) {
-      w = standardWidths(font, this.dl.measurer);
+      w = standardWidths(font, this.measurer);
       this.widthCache.set(font, w);
     }
     return w;

@@ -13,7 +13,8 @@
  *
  * These hooks read the live value instead: the current user's from their own
  * profile, everyone else's from the workspace member directory, with the
- * row's copy only as a fallback while those load.
+ * row's copy only as a fallback while those load. A member without a picture
+ * gets the letter avatar they have themselves (`lib/letter-avatar.ts`).
  */
 
 import type { WorkspaceMember } from '@/hooks/queries/use-settings-queries';
@@ -37,43 +38,39 @@ export function useCurrentUserAvatar(): string | undefined {
   return undefined;
 }
 
-type PictureMap = ReadonlyMap<string, string | null>;
+type MemberMap = ReadonlyMap<string, WorkspaceMember>;
 
-const EMPTY_PICTURES: PictureMap = new Map();
-const pictureMaps = new WeakMap<readonly WorkspaceMember[], PictureMap>();
+const NO_MEMBERS: MemberMap = new Map();
+const memberMaps = new WeakMap<readonly WorkspaceMember[], MemberMap>();
 
 /**
- * The picture map's key for an email address. Ids never contain a colon, so
+ * The member map's key for an email address. Ids never contain a colon, so
  * an email key cannot collide with a user or member id.
  */
-export function emailPictureKey(email: string): string {
+function emailKeyOf(email: string): string {
   return `email:${email.trim().toLowerCase()}`;
 }
 
 /** Built once per directory response, however many avatars read it. */
-function picturesFor(members: readonly WorkspaceMember[]): PictureMap {
-  let map = pictureMaps.get(members);
+function membersByKey(members: readonly WorkspaceMember[]): MemberMap {
+  let map = memberMaps.get(members);
   if (!map) {
-    const next = new Map<string, string | null>();
+    const next = new Map<string, WorkspaceMember>();
     for (const member of members) {
-      const picture = member.picture || null;
-      if (member.userId) next.set(member.userId, picture);
-      if (member.id) next.set(member.id, picture);
-      if (member.email) next.set(emailPictureKey(member.email), picture);
+      if (member.userId) next.set(member.userId, member);
+      if (member.id) next.set(member.id, member);
+      if (member.email) next.set(emailKeyOf(member.email), member);
     }
     map = next;
-    pictureMaps.set(members, map);
+    memberMaps.set(members, map);
   }
   return map;
 }
 
-/**
- * Workspace members' current pictures, keyed by user id, by member id and by
- * email (`emailPictureKey`).
- */
-export function useMemberPictures(enabled = true): PictureMap {
+/** The workspace's members, keyed by user id, by member id and by email (`emailKeyOf`). */
+function useMembersByKey(enabled: boolean): MemberMap {
   const { data } = useWorkspaceMemberDirectory(enabled, { staleTime: DIRECTORY_STALE_MS });
-  return data?.data ? picturesFor(data.data) : EMPTY_PICTURES;
+  return data?.data ? membersByKey(data.data) : NO_MEMBERS;
 }
 
 /**
@@ -81,7 +78,8 @@ export function useMemberPictures(enabled = true): PictureMap {
  *
  * @param memberId The member's user id (or workspace member id).
  * @param fallback A picture the row carries (e.g. a message's `authorAvatar`),
- *   used while the directory loads and for people who are not members.
+ *   used while the directory loads, for people who are not members, and
+ *   before a member's letter avatar.
  * @param email The person's email address, for rows that carry no user id (a
  *   mail recipient, an attendee): a member is found by it, anyone else keeps
  *   the row's picture.
@@ -92,12 +90,14 @@ export function useMemberAvatar(
   email?: string | null,
 ): string | undefined {
   const { userId } = useAuth();
-  const isSelf = !!memberId && memberId === userId;
+  const { user } = useUser();
   const self = useCurrentUserAvatar();
-  const emailKey = email?.trim() ? emailPictureKey(email) : null;
-  const pictures = useMemberPictures((!!memberId && !isSelf) || (!isSelf && !!emailKey));
+  const emailKey = email?.trim() ? emailKeyOf(email) : null;
+  const ownEmail = user?.primaryEmailAddress?.emailAddress;
+  // A row without an id can still be the signed-in user, known by their email.
+  const isSelf = memberId ? memberId === userId : !!emailKey && !!ownEmail && emailKey === emailKeyOf(ownEmail);
+  const members = useMembersByKey(!isSelf && (!!memberId || !!emailKey));
   if (isSelf) return self || fallback || undefined;
-  if (memberId && pictures.has(memberId)) return pictures.get(memberId) || fallback || undefined;
-  if (emailKey && pictures.has(emailKey)) return pictures.get(emailKey) || fallback || undefined;
-  return fallback || undefined;
+  const member = (memberId ? members.get(memberId) : undefined) ?? (emailKey ? members.get(emailKey) : undefined);
+  return member?.picture || fallback || member?.letterAvatar || undefined;
 }
