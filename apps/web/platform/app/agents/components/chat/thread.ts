@@ -228,6 +228,36 @@ export function unansweredMessage(messages: WeldAgentMessage[], now: number, max
   return now - new Date(last.createdAt).getTime() < maxAgeMs ? last : null;
 }
 
+/** A reply's tool calls by how the thread shows them. `answer` is what the user wrote next. */
+function sortInvocations(m: WeldAgentMessage, answer: string | null) {
+  const steps: ToolStep[] = [];
+  const questions: ThreadQuestion[] = [];
+  const approvals: ThreadApproval[] = [];
+  const routines: ThreadRoutine[] = [];
+
+  for (const inv of readInvocations(m.toolInvocations).filter(isNotShownVisual)) {
+    if (inv.toolName === DELEGATION_TOOL_NAME) continue;
+    const routine = scheduledRoutine(inv);
+    if (routine) {
+      routines.push(routine);
+      continue;
+    }
+    if (inv.toolName === ASK_USER_TOOL_NAME && !failed(inv)) {
+      const question = parseAgentQuestion(inv.args);
+      if (question) questions.push({ question, answer });
+      continue;
+    }
+    const approvalId = pendingApprovalId(inv.result);
+    if (approvalId) {
+      approvals.push({ approvalId, toolName: inv.toolName, args: inv.args });
+      continue;
+    }
+    steps.push(toolStep(inv));
+  }
+
+  return { steps, questions, approvals, routines };
+}
+
 export function buildThread(messages: WeldAgentMessage[]): ThreadItem[] {
   const visible = messages.filter((m) => m.role === 'user' || m.role === 'assistant');
   return visible.map((m, index): ThreadItem => {
@@ -237,31 +267,7 @@ export function buildThread(messages: WeldAgentMessage[]): ThreadItem[] {
     }
 
     const nextUser = visible.slice(index + 1).find((later) => later.role === 'user');
-    const steps: ToolStep[] = [];
-    const questions: ThreadQuestion[] = [];
-    const approvals: ThreadApproval[] = [];
-    const routines: ThreadRoutine[] = [];
-
-    for (const inv of readInvocations(m.toolInvocations).filter(isNotShownVisual)) {
-      if (inv.toolName === DELEGATION_TOOL_NAME) continue;
-      const routine = scheduledRoutine(inv);
-      if (routine) {
-        routines.push(routine);
-        continue;
-      }
-      if (inv.toolName === ASK_USER_TOOL_NAME && !failed(inv)) {
-        const question = parseAgentQuestion(inv.args);
-        if (question) questions.push({ question, answer: nextUser?.content ?? null });
-        continue;
-      }
-      const approvalId = pendingApprovalId(inv.result);
-      if (approvalId) {
-        approvals.push({ approvalId, toolName: inv.toolName, args: inv.args });
-        continue;
-      }
-      steps.push(toolStep(inv));
-    }
-
+    const { steps, questions, approvals, routines } = sortInvocations(m, nextUser?.content ?? null);
     const outcome = outcomeOf(m);
     return {
       kind: 'assistant',
