@@ -1858,7 +1858,7 @@ mod tests {
 
     #[test]
     fn a_delivery_needs_a_secret_to_be_checked_with() {
-        let (secret, another) = (random_token(16), random_token(16));
+        let (secret, another, empty) = (random_token(16), random_token(16), String::new());
         let signature = hex::encode(Sha256::digest(format!("{secret}[]")));
         let mut headers = HeaderMap::new();
         headers.insert("x-hubspot-signature", signature.parse().expect("header"));
@@ -1866,7 +1866,7 @@ mod tests {
         let signed = |secret: Option<&str>| signed_by(Provider::HubSpot, secret, b"[]", &headers);
         assert!(signed(Some(&secret)));
         assert!(!signed(None));
-        assert!(!signed(Some(&String::new())));
+        assert!(!signed(Some(&empty)));
         assert!(!signed(Some(&another)));
     }
 
