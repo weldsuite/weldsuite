@@ -73,6 +73,8 @@ import { weldbooksBr } from './weldbooks-br';
 import { weldbooksConnected } from './weldbooks-connected';
 import { weldbooksContactPage } from './weldbooks-contact-page';
 import { weldbooksAssistant } from './weldbooks-assistant';
+import { weldstashAssistant } from './weldstash-assistant';
+import { weldcommerceAssistant } from './weldcommerce-assistant';
 import { weldbooksQuestions } from './weldbooks-questions';
 import { weldbooksReceipts } from './weldbooks-receipts';
 import { weldbooksSales } from './weldbooks-sales';
@@ -188,6 +190,8 @@ export const fr = {
   weldbooksConnected,
   weldbooksContactPage,
   weldbooksAssistant,
+  weldstashAssistant,
+  weldcommerceAssistant,
   weldbooksQuestions,
   weldbooksReceipts,
   weldbooksSales,

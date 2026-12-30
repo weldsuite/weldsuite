@@ -285,7 +285,11 @@ fn stash(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     router.merge(
         weldsuite_stash::router(stash, &state.permissions)
             .route_layer(axum::Extension(replenishment))
-            .route_layer(axum::Extension(shipping)),
+            .route_layer(axum::Extension(shipping))
+            .route_layer(axum::Extension(weldsuite_stash::assistant::Services {
+                ai: state.ai.clone(),
+                master: Some(state.workspaces.master().clone()),
+            })),
     )
 }
 
@@ -310,6 +314,10 @@ fn commerce(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         api.layer(axum::Extension(weldsuite_commerce::StorefrontRegistry(
             state.workspaces.master().clone(),
         )))
+        .layer(axum::Extension(weldsuite_commerce::assistant::Services {
+            ai: state.ai.clone(),
+            master: Some(state.workspaces.master().clone()),
+        }))
     };
     router.merge(api)
 }

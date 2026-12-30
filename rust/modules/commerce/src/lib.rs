@@ -46,6 +46,7 @@
 mod tables;
 mod analytics;
 mod args;
+pub mod assistant;
 mod buyers;
 mod categories;
 mod channels;
@@ -141,6 +142,7 @@ where
     Router::new()
         .nest("/commerce", overview::routes(gate))
         .nest("/commerce-analytics", analytics::routes(gate))
+        .nest("/commerce-assistant", assistant::routes(gate))
         .nest("/products", products::routes(gate))
         .nest("/categories", categories::routes(gate))
         .nest("/orders", orders::routes(gate))

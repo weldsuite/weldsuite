@@ -74,6 +74,8 @@ import { createWmsSuppliersApi } from '@weldsuite/app-api-client/domains/wms-sup
 import { createProductSuppliersApi } from '@weldsuite/app-api-client/domains/product-suppliers';
 import { createPurchaseOrdersApi } from '@weldsuite/app-api-client/domains/purchase-orders';
 import { createReplenishmentApi } from '@weldsuite/app-api-client/domains/replenishment';
+import { createStashAssistantApi } from '@weldsuite/app-api-client/domains/stash-assistant';
+import { createCommerceAssistantApi } from '@weldsuite/app-api-client/domains/commerce-assistant';
 import { createShippingApi } from '@weldsuite/app-api-client/domains/shipping';
 import { createFeatureFlagsApi } from '@weldsuite/app-api-client/domains/feature-flags';
 import { createWeldAgentApi } from '@weldsuite/app-api-client/domains/weldagent';
@@ -259,6 +261,8 @@ export function useAppApi() {
       purchaseOrders: createPurchaseOrdersApi(lazyClient),
       productSuppliers: createProductSuppliersApi(lazyClient),
       replenishment: createReplenishmentApi(lazyClient),
+      stashAssistant: createStashAssistantApi(lazyClient),
+      commerceAssistant: createCommerceAssistantApi(lazyClient),
       // WeldStash carrier shipping (Rust backend only).
       shipping: createShippingApi(lazyClient),
       featureFlags: createFeatureFlagsApi(lazyClient),

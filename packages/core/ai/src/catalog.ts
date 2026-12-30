@@ -64,6 +64,8 @@ export type AiFeature =
   | "connect"
   | "books-ocr"
   | "books"
+  | "stash"
+  | "commerce"
   | "files"
   | "data"
   | "search"
@@ -494,6 +496,22 @@ export const AI_FEATURES: readonly AiFeatureEntry[] = [
     id: "books",
     tasks: ["classify", "draft"],
     needs: ["json_schema"],
+    overridable: true,
+  },
+  // WeldStash: a question about the stock, an answer in someone's own words,
+  // and a packing slip read from a photo.
+  {
+    id: "stash",
+    tasks: ["classify", "draft", "ocr"],
+    needs: [],
+    overridable: true,
+  },
+  // WeldCommerce: an order from an email, products from a price list, texts,
+  // changes to the online store and the shop's own assistant.
+  {
+    id: "commerce",
+    tasks: ["draft", "classify", "ocr"],
+    needs: [],
     overridable: true,
   },
   {
