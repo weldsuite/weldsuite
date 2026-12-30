@@ -91,6 +91,6 @@ mod tests {
             offered(readable(), &installed, Some(&licensed)),
             [App::Mail]
         );
-        assert!(offered(readable(), &[], None).is_empty());
+        assert_eq!(offered(readable(), &[], None), Vec::<App>::new());
     }
 }
