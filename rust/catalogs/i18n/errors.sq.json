@@ -1862,6 +1862,7 @@
   "Signups are not available right now": "Regjistrimet nuk janë të disponueshme tani",
   "Single sign-on could not be updated right now. Try again later.": "Hyrja me një klikim (SSO) nuk mund të përditësohej tani. Provoni përsëri më vonë.",
   "Single sign-on was changed by another request. Reload and try again.": "Identifikimi i vetëm u ndryshua nga një kërkesë tjetër. Ringarkoni dhe provoni përsëri.",
+  "Site": "Faqja",
   "Skill": "Aftësia",
   "Slack API error: {0}": "Gabim API i Slack: {0}",
   "Slack client ID not configured": "ID-ja e klientit Slack nuk është konfiguruar",

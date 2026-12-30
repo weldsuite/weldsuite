@@ -21,6 +21,8 @@ fn aliased_module(object: &str) -> Option<&'static str> {
         "agent-bridge" => Some("agent"),
         // The assistants' bookkeeping (`books_tools` in the server).
         "books" => Some("books"),
+        // Theirs for the shop and the warehouse (`commerce_tools`, `stash_tools`).
+        "commerce" => Some("commerce"),
         "knowledge-pages" | "knowledge-spaces" => Some("know"),
         // WeldDesk's BI connector: the OData feed of helpdesk tables.
         "odata" => Some("desk"),
@@ -29,6 +31,7 @@ fn aliased_module(object: &str) -> Option<&'static str> {
         // The Square connector's calls (ADR INT-015). Integrations are core
         // platform and never licence-gated (ADR INT-014).
         "square" => Some("core"),
+        "stash" => Some("stash"),
         _ => None,
     }
 }

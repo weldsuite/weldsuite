@@ -474,6 +474,15 @@
       "tax": "Порез",
       "total": "Укупно",
       "view": "Прикажи вашу наруџбину"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Ова порука је послата у име продавнице {shop}.",
+      "heading": "Наруџбина {order}",
+      "kicker": "Плаћање није завршено",
+      "pay": "Плати сада",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

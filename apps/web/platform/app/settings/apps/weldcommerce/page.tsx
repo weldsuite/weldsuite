@@ -17,6 +17,7 @@ import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useAppAccess } from '@/hooks/use-app-access';
 import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
+import { AssistantSettings } from './assistant-settings';
 import { ChannelsTab } from './channels-tab';
 import { GeneralTab } from './general-tab';
 import { PaymentsTab } from './payments-tab';
@@ -68,7 +69,12 @@ function SettingsContent() {
       </div>
       {tabs.length > 1 && <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={(id) => go({ tab: id as SettingsTab })} overflow="dropdown" />}
       <div className="@container">
-        {activeTab === 'general' && <GeneralTab />}
+        {activeTab === 'general' && (
+          <div className="space-y-8">
+            <AssistantSettings />
+            <GeneralTab />
+          </div>
+        )}
         {activeTab === 'channels' && (
           <ChannelsTab channelId={search.channel} onOpenChannel={(channel) => go({ tab: 'channels', channel })} />
         )}

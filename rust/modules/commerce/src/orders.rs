@@ -1297,7 +1297,7 @@ async fn mark_paid(
 
 /// The staff member as an approval keeps them: `{ userId, name, email }`,
 /// the name read from the master `users` table when the server has one.
-async fn staff_actor(caller: &Caller) -> Value {
+pub(crate) async fn staff_actor(caller: &Caller) -> Value {
     let found: Option<(Option<String>, Option<String>, String)> = match &caller.registry {
         Some(master) => users::Entity::find_by_id(caller.user_id.as_str())
             .select_only()

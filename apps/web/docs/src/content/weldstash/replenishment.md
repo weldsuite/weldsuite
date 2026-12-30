@@ -1,15 +1,33 @@
 ---
-title: Replenishment
+title: Buying and replenishment
 description: Let WeldStash forecast demand per product and warehouse, see what to reorder before it runs out, and turn the suggestions into draft purchase orders.
 ---
 
-Replenishment looks at how fast each product sells in each warehouse, works out when it runs out, and suggests what to order from which supplier. You check the list and turn it into draft purchase orders. Nothing is ordered automatically. {% .lead %}
+WeldStash looks at how fast each product sells in each warehouse, works out when it runs out, and suggests what to order from which supplier. You check the list and turn it into draft purchase orders. Nothing is ordered automatically. {% .lead %}
+
+---
+
+## Order what runs out
+
+Open **WeldStash** and choose **Buying** in the sidebar. The tab **To order** lists what needs an order, per supplier: how much you have, how much you sell a day, when it runs out, how many to order and why.
+
+{% figure src="/images/help/weldstash-buying.png" alt="The Buying page with suggested orders per supplier, quantities you can change, products without a supplier and a question about buying from another supplier" caption="Suggested orders per supplier. Every quantity can be changed." /%}
+
+1. Change a quantity where you know better.
+2. When another supplier is cheaper or faster, WeldStash asks whether to buy there this time. The price difference and the delivery time are in the question.
+3. Press **Yes, make the orders**. WeldStash saves one draft order per supplier. Nothing is sent to a supplier: open the drafts to check and send them.
+
+- **No supplier yet** lists products WeldStash cannot order because nobody sells them to you yet. Click **Set a supplier**.
+- **Can wait** lists products with enough stock, and when they come up.
+- **Says 7 days, takes 10** next to a supplier compares what they promise with how long their last deliveries took.
+
+**On its way** shows your [purchase orders](/weldstash/purchase-orders), and **All suggestions** opens the full reorder list described below.
 
 ---
 
 ## Turn on replenishment
 
-1. Open **WeldStash** and choose **Replenishment** in the sidebar.
+1. Open **WeldStash** and go to **Buying** → **All suggestions**.
 2. Click **Turn on replenishment**.
 
 The first calculation starts right away, and after that it runs every night. Only someone who can manage inventory can turn it on; everyone else sees a message to ask them.

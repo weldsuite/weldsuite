@@ -369,3 +369,15 @@ export const GroupedByStatus: Story = {
     ] as unknown as ListTableGroup<unknown>[],
   },
 };
+
+// ---------------------------------------------------------------------------
+// Marked row — the one a panel or an assistant is about
+// ---------------------------------------------------------------------------
+
+export const MarkedRow: Story = {
+  args: {
+    columns: callColumns as ListTableColumn<unknown>[],
+    data: sampleCalls as unknown[],
+    rowClassName: (row: unknown) => (row === sampleCalls[0] ? 'bg-agent-soft' : undefined),
+  },
+};

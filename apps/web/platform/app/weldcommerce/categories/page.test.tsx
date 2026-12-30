@@ -16,6 +16,8 @@ vi.mock('@/lib/router', () => ({
   useRouter: () => ({ replace: env.replace }),
   useSearchParams: () => new URLSearchParams(env.search),
 }));
+// The tabs shared with Products have their own reads.
+vi.mock('../products/components/products-tabs', () => ({ ProductsTabs: () => null }));
 vi.mock('@/hooks/use-debounce', () => ({ useDebounce: <T,>(value: T) => value }));
 
 function node(id: string, depth: number, children: CommerceCategoryNode[] = []): CommerceCategoryNode {

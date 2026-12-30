@@ -474,6 +474,15 @@
       "tax": "Skatt",
       "total": "Totalt",
       "view": "Visa din beställning"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Det här meddelandet skickades på uppdrag av {shop}.",
+      "heading": "Beställning {order}",
+      "kicker": "Betalningen slutfördes inte",
+      "pay": "Betala nu",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

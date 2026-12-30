@@ -474,6 +474,15 @@
       "tax": "Taxa",
       "total": "Total",
       "view": "Mussar Vossa ordinaziun"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Questa missiva è vegnida trametta per incumbensa da {shop}.",
+      "heading": "Ordinaziun {order}",
+      "kicker": "Pajament betg terminà",
+      "pay": "Pajar ussa",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

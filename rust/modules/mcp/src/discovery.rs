@@ -283,6 +283,9 @@ const SYNONYMS: &[&[&str]] = &[
     &["cost", "expense", "spend", "spent"],
     &["unpaid", "owe", "overdue", "outstanding", "late"],
     &["bill", "purchase", "supplier"],
+    &["stock", "inventory", "warehouse"],
+    &["shop", "store", "webshop", "commerce"],
+    &["discount", "offer", "sale"],
     &["vat", "tax", "btw"],
     &[
         "find", "search", "list", "lookup", "look", "query", "show", "get", "fetch", "read",
@@ -318,6 +321,10 @@ fn app_words(scope: &str) -> &'static str {
         "banking" | "invoices" | "bills" | "reports" | "accounts" | "entities" => {
             "books weldbooks accounting bookkeeping"
         }
+        "inventory" | "picklists" | "purchase_orders" | "suppliers" | "warehouses" => {
+            "stash weldstash warehouse stock"
+        }
+        "orders" | "products" | "discounts" => "commerce weldcommerce shop webshop",
         "panel" => "weldpanel product analytics",
         "analytics" => "weldinsights insights kpi dashboard numbers crm mail stash forms sign",
         "merge_security" => "merge weldmerge security code",

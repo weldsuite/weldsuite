@@ -1013,6 +1013,15 @@
       "open": "Revisa la comanda",
       "footer": "Reps això perquè pots aprovar comandes a {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Pagament no completat",
+      "heading": "Comanda {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Paga ara",
+      "footer": "Aquest missatge s'ha enviat en nom de {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "La comanda {order} s'ha aprovat",
       "subjectRejected": "La comanda {order} s'ha rebutjat",

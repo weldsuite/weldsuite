@@ -1,68 +1,48 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
-import type { AnalyticsOverviewPageProps } from '@/components/analytics/analytics-overview-page';
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-const shell = vi.hoisted(() => ({ props: null as AnalyticsOverviewPageProps | null }));
+const env = vi.hoisted(() => ({ replace: vi.fn(), inputs: [] as unknown[] }));
 
-vi.mock('@/components/analytics/analytics-overview-page', () => ({
-  AnalyticsOverviewPage: (props: AnalyticsOverviewPageProps) => {
-    shell.props = props;
-    return null;
+vi.mock('@/lib/i18n/provider', async () => (await import('../test/setup')).i18nMock());
+vi.mock('@/lib/router', async () => ({
+  Link: (await import('../test/setup')).LinkStub,
+  useRouter: () => ({ replace: env.replace }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
+vi.mock('@/components/app-icon', () => ({ AppIcon: () => null }));
+vi.mock('@/components/app-assistant/composer', () => ({ AssistantComposer: () => null }));
+vi.mock('@/hooks/queries/use-commerce-assistant-queries', () => ({
+  isCommerceAiAvailable: () => true,
+  useCommerceAnswer: (input: unknown) => {
+    env.inputs.push(input);
+    return {
+      data: {
+        analysis: 'last_week',
+        finding: 'lower',
+        params: { difference: -120, currency: 'EUR' },
+        chart: null,
+        figures: [],
+        rows: [],
+        explanation: 'Fewer orders on Monday.',
+        next: ['margins'],
+      },
+      isError: false,
+      isFetching: false,
+    };
   },
 }));
 
-vi.mock('@/lib/i18n/provider', async () => {
-  const { en } = await import('@weldsuite/i18n/locales/en');
-  return { useI18n: () => ({ t: en, language: 'en' }) };
-});
+import CommerceAnalyticsPage from './page';
 
-import Page from './page';
-
-afterEach(cleanup);
-
-/** What the page calls the row of a breakdown that arrives with its raw key. */
-function row(metric: string, dimension: string, key: string): string | undefined {
-  const breakdown = {
-    metric,
-    dimension,
-    rows: [{ key, label: key, value: { kind: 'count' as const, value: 2 }, previous: null }],
-    other: null,
-  };
-  const context = { app: 'weldcommerce', metric: undefined, label: '', locale: 'en', overview: {} as never };
-  const drawn = shell.props?.renderBreakdown?.(breakdown, context) as
-    | { props: { breakdown: typeof breakdown } }
-    | undefined;
-  return drawn?.props.breakdown.rows[0]?.label;
-}
-
-describe('weldcommerce Analytics', () => {
-  it('draws the shared overview from the commerce analytics routes', () => {
-    render(<Page />);
-    expect(shell.props?.app).toBe('weldcommerce');
-    expect(shell.props?.apiPrefix).toBe('/api/commerce-analytics');
-    expect(Object.keys(shell.props?.icons ?? {})).toEqual([
-      'commerce.revenue',
-      'commerce.orders',
-      'commerce.average_order_value',
-      'commerce.units_sold',
-      'commerce.refunds',
-      'commerce.cancellation_rate',
-      'commerce.awaiting_fulfilment',
-    ]);
-  });
-
-  it('says the open numbers are counted now, whatever the range', () => {
-    render(<Page />);
-    expect(shell.props?.kpiHints).toEqual({
-      'commerce.awaiting_fulfilment': 'Right now, whatever the range',
-    });
-  });
-
-  it('names the rows that arrive with a raw key', () => {
-    render(<Page />);
-    expect(row('commerce.revenue', 'source', 'storefront')).toBe('Storefront');
-    expect(row('commerce.revenue', 'country', 'NL')).toBe('Netherlands');
-    expect(row('commerce.revenue', 'source', 'etsy')).toBe('etsy');
-    expect(row('x', 'unknown', 'raw')).toBeUndefined();
+describe('WeldCommerce analytics as a question', () => {
+  it('answers how last week was and offers other questions', async () => {
+    render(<CommerceAnalyticsPage />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/lower than the week before/);
+    expect(screen.getByRole('link', { name: 'All figures' })).toHaveAttribute('href', '/weldcommerce/figures');
+    expect(env.inputs.at(-1)).toMatchObject({ analysis: 'last_week' });
+    await userEvent.click(screen.getByRole('button', { name: 'What do I keep on each product?' }));
+    expect(env.replace).toHaveBeenCalledWith('/weldcommerce/analytics?ask=margins');
   });
 });

@@ -1854,6 +1854,7 @@
   "Signups are not available right now": "Registreringer er ikke tilgjengelige akkurat nå",
   "Single sign-on could not be updated right now. Try again later.": "Enkel pålogging kunne ikke oppdateres akkurat nå. Prøv igjen senere.",
   "Single sign-on was changed by another request. Reload and try again.": "Single sign-on ble endret av en annen forespørsel. Last inn på nytt og prøv igjen.",
+  "Site": "Nettsted",
   "Skill": "Ferdighet",
   "Slack API error: {0}": "Slack API-feil: {0}",
   "Slack client ID not configured": "Slack-klient-ID er ikke konfigurert",

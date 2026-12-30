@@ -76,7 +76,15 @@ where
 }
 
 /// `mapPickError`.
-fn pick_error(error: PickError, fallback: &str) -> Response {
+/// A refused pick-list action as a [`Refusal`], for the routes that carry one.
+pub(crate) fn pick_refusal(error: PickError) -> Refusal {
+    match error {
+        PickError::Database(error) => Refusal::Database(error),
+        error => Refusal::Response(Box::new(pick_error(error, "Failed to pick"))),
+    }
+}
+
+pub(crate) fn pick_error(error: PickError, fallback: &str) -> Response {
     match error {
         PickError::Pick { code, message } => {
             let label = match code {
@@ -253,6 +261,7 @@ async fn generate(
         assigned_to_name: owned("assignedToName"),
         priority: owned("priority"),
         created_by: caller.user_id.clone(),
+        round: None,
     };
     match picking::generate(&caller.db, &params).await {
         Ok(result) => {

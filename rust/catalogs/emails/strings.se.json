@@ -474,6 +474,15 @@
       "tax": "Vearru",
       "total": "Oktiibuot",
       "view": "Geahča du diŋgona"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Dát reive lea sáddejuvvon {shop} ovddas.",
+      "heading": "Diŋgon {order}",
+      "kicker": "Máksu ii čađahuvvon",
+      "pay": "Mákse dál",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

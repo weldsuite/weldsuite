@@ -1862,6 +1862,7 @@
   "Signups are not available right now": "Nýskráningar eru ekki í boði núna",
   "Single sign-on could not be updated right now. Try again later.": "Ekki tókst að uppfæra einfalda innskráningu núna. Reyndu aftur síðar.",
   "Single sign-on was changed by another request. Reload and try again.": "Einhlít innskráning var breytt með annarri beiðni. Endurhladdu og reyndu aftur.",
+  "Site": "Vefsvæði",
   "Skill": "Hæfni",
   "Slack API error: {0}": "Slack API-villa: {0}",
   "Slack client ID not configured": "Slack-biðlaraauðkenni er ekki stillt",

@@ -474,6 +474,15 @@
       "tax": "ДДС",
       "total": "Общо",
       "view": "Преглед на поръчката ви"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Това съобщение е изпратено от името на {shop}.",
+      "heading": "Поръчка {order}",
+      "kicker": "Плащането не е завършено",
+      "pay": "Плащане сега",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

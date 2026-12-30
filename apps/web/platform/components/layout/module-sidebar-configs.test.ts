@@ -130,3 +130,31 @@ describe('getModuleKey', () => {
     expect(getModuleKey('/objects')).toBeNull();
   });
 });
+
+describe('the WeldStash menu', () => {
+  const groupsFor = (path: string) => {
+    window.history.pushState({}, '', path);
+    return MODULE_CONFIGS.weldstash!.getMenuItems(en);
+  };
+  const activeFor = (path: string) =>
+    groupsFor(path)
+      .flatMap((group) => group.items)
+      .filter((item) => item.isActive)
+      .map((item) => item.href);
+
+  it('opens on what needs a person, with the assistant’s own group', () => {
+    const groups = groupsFor('/weldstash');
+    expect(groups.map((group) => group.items.map((item) => item.href))).toEqual([
+      ['/weldstash', '/weldstash/shipping', '/weldstash/stock', '/weldstash/buying', '/weldstash/warehouse', '/weldstash/analytics'],
+      ['/weldstash/questions', '/weldstash/done'],
+    ]);
+  });
+
+  it('highlights the area a record screen belongs to', () => {
+    expect(activeFor('/weldstash')).toEqual(['/weldstash']);
+    expect(activeFor('/weldstash/products')).toEqual(['/weldstash/stock']);
+    expect(activeFor('/weldstash/purchase-orders/po_1')).toEqual(['/weldstash/buying']);
+    expect(activeFor('/weldstash/pick-lists')).toEqual(['/weldstash/shipping']);
+    expect(activeFor('/weldstash/warehouses')).toEqual(['/weldstash/warehouse']);
+  });
+});

@@ -1856,6 +1856,7 @@
   "Signups are not available right now": "Els registres no estan disponibles ara mateix",
   "Single sign-on could not be updated right now. Try again later.": "Ara mateix no s'ha pogut actualitzar l'inici de sessió únic. Torna-ho a provar més tard.",
   "Single sign-on was changed by another request. Reload and try again.": "L'inici de sessió únic l'ha canviat una altra sol·licitud. Torna a carregar i prova-ho de nou.",
+  "Site": "Lloc",
   "Skill": "Competència",
   "Slack API error: {0}": "Error de l'API de Slack: {0}",
   "Slack client ID not configured": "L'identificador de client de Slack no està configurat",

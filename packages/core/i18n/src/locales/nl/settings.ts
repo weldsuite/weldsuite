@@ -4826,6 +4826,8 @@ export const settings = {
           connect: 'WeldConnect',
           'books-ocr': 'WeldBooks-documentherkenning',
           books: 'WeldBooks-vragen en facturen in je eigen woorden',
+          stash: 'WeldStash-vragen en pakbonnen',
+          commerce: 'WeldCommerce-bestellingen, producten en teksten',
           files: 'Bestanden',
           data: 'WeldData',
           search: 'Zoeken',

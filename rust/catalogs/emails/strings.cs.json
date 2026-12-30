@@ -474,6 +474,15 @@
       "tax": "DPH",
       "total": "Celkem",
       "view": "Zobrazit objednávku"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Tato zpráva byla odeslána jménem {shop}.",
+      "heading": "Objednávka {order}",
+      "kicker": "Platba nebyla dokončena",
+      "pay": "Zaplatit nyní",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

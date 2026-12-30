@@ -1864,6 +1864,7 @@
   "Signups are not available right now": "Регистрация сейчас недоступна",
   "Single sign-on could not be updated right now. Try again later.": "Сейчас не удалось обновить единый вход. Попробуйте позже.",
   "Single sign-on was changed by another request. Reload and try again.": "Единый вход изменён другим запросом. Обновите страницу и повторите попытку.",
+  "Site": "Сайт",
   "Skill": "Навык",
   "Slack API error: {0}": "Ошибка при обращении к Slack API: {0}",
   "Slack client ID not configured": "Идентификатор клиента Slack не настроен",

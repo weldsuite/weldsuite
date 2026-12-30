@@ -1841,6 +1841,7 @@
   "Signups are not available right now": "Registréierunge sinn de Moment net verfügbar",
   "Single sign-on could not be updated right now. Try again later.": "Single Sign-on konnt de Moment net aktualiséiert ginn. Probéiert et méi spéit nach eng Kéier.",
   "Single sign-on was changed by another request. Reload and try again.": "Single Sign-on gouf duerch eng aner Ufro geännert. Luet nei a probéiert et nach eng Kéier.",
+  "Site": "Websäit",
   "Skill": "Fäegkeet",
   "Slack API error: {0}": "Slack-API-Feeler: {0}",
   "Slack client ID not configured": "Slack-Client-ID net ageriicht",

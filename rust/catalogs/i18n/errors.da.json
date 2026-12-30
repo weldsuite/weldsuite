@@ -1843,6 +1843,7 @@
   "Signups are not available right now": "Tilmeldinger er ikke tilgængelige lige nu",
   "Single sign-on could not be updated right now. Try again later.": "Single sign-on kunne ikke opdateres lige nu. Prøv igen senere.",
   "Single sign-on was changed by another request. Reload and try again.": "Single sign-on blev ændret af en anden anmodning. Genindlæs og prøv igen.",
+  "Site": "Websted",
   "Skill": "Kompetence",
   "Slack API error: {0}": "Slack API-fejl: {0}",
   "Slack client ID not configured": "Slack-klient-ID er ikke konfigureret",

@@ -1,5 +1,7 @@
 //! `/api/stock-adjustments`: the append-only audit trail (list, detail,
-//! create). There is no update or delete, by design.
+//! create). There is no update or delete, by design. Creating one changes the
+//! stock through the ledger; one that asks for approval only records what was
+//! asked.
 
 use std::sync::Arc;
 
@@ -9,22 +11,25 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use http::HeaderMap;
+use sea_orm::sea_query::Expr;
 use sea_orm::{
     ColumnTrait, Condition, DbErr, EntityTrait, Order, PaginatorTrait, QueryFilter, QueryOrder,
     QuerySelect,
 };
 use serde_json::{Map, Value, json};
-use weldsuite_catalogs::entity_events::WMS_ADJUSTMENT_CREATED;
+use weldsuite_catalogs::entity_events::{INVENTORY_UPDATED, WMS_ADJUSTMENT_CREATED};
 use weldsuite_catalogs::permission_keys::{INVENTORY_CREATE, INVENTORY_READ};
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{OrmConn, PgPool, orm};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{Created, Data, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_schema::tenant::stock_adjustments as adjustments;
+use weldsuite_schema::tenant::{inventory, stock_adjustments as adjustments};
 
 use crate::args::{CursorRow, before, cursor_row, page_list};
 use crate::crud::{cursor_failed, write_failed};
+use crate::inventory::ledger_refusal;
 use crate::js::{js_limit, query_param, query_set, sql_limit};
+use crate::ledger::{StockChange, StockResult, apply_stock_change_in};
 use crate::tables::STOCK_ADJUSTMENTS;
 use crate::{Caller, Refusal, StashState, internal, now, validate};
 
@@ -277,21 +282,90 @@ fn schema(issues: &mut Issues, body: &Body) -> Body {
     out
 }
 
-async fn create(
-    State(state): State<StashState>,
-    caller: Caller,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let data = match validate(&headers, &body, schema) {
-        Ok(data) => data,
-        Err(refusal) => return refusal.respond("Failed to create stock adjustment"),
+/// What the ledger is asked to do for a parsed body.
+fn change_of(data: &Body, user_id: &str) -> StockChange {
+    let text = |key: &str| {
+        data.get(key)
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned)
     };
+    let kind = text("type").unwrap_or_default();
+    StockChange {
+        product_id: text("productId").unwrap_or_default(),
+        warehouse_id: text("warehouseId").unwrap_or_default(),
+        variant_id: text("variantId"),
+        location_id: text("locationId"),
+        lot_number: text("lotNumber"),
+        batch_number: text("batchNumber"),
+        // The difference; the quantities before and after are what the books
+        // say when it is posted, not what the caller last read.
+        delta: data
+            .get("adjustmentQuantity")
+            .and_then(Value::as_i64)
+            .unwrap_or(0),
+        kind,
+        reason: text("reason"),
+        reason_code: text("reasonCode"),
+        notes: text("notes"),
+        source_type: text("sourceType"),
+        source_id: text("sourceId"),
+        source_number: text("sourceNumber"),
+        performed_by: Some(user_id.to_owned()),
+        ..StockChange::default()
+    }
+}
+
+/// Posts the change on one transaction, with the caller's name and notes on
+/// its audit row. The named bucket says where.
+async fn post_change(
+    db: &PgPool,
+    mut change: StockChange,
+    bucket: Option<String>,
+    name: Option<String>,
+    metadata: Option<Value>,
+) -> Result<StockResult, Refusal> {
+    weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move {
+            if let Some(bucket) = bucket {
+                let row = inventory::Entity::find_by_id(bucket.as_str())
+                    .filter(inventory::Column::DeletedAt.is_null())
+                    .one(&OrmConn::new(conn))
+                    .await?
+                    .filter(|row| row.product_id == change.product_id)
+                    .ok_or_else(|| Refusal::not_found("Inventory item", &bucket))?;
+                change.warehouse_id = row.warehouse_id;
+                change.variant_id = row.variant_id;
+                change.location_id = row.location_id;
+                change.lot_number = row.lot_number;
+                change.batch_number = row.batch_number;
+                change.expiry_date = row.expiry_date.map(crate::args::iso);
+            }
+            if change.warehouse_id.is_empty() {
+                return Err(crate::assistant::invalid(
+                    "Say which warehouse or stock this is",
+                ));
+            }
+            let result = apply_stock_change_in(conn, &change)
+                .await
+                .map_err(ledger_refusal)?;
+            if name.is_some() || metadata.is_some() {
+                adjustments::Entity::update_many()
+                    .col_expr(adjustments::Column::PerformedByName, Expr::value(name))
+                    .col_expr(adjustments::Column::Metadata, Expr::value(metadata))
+                    .filter(adjustments::Column::Id.eq(result.adjustment_id.as_str()))
+                    .exec(&OrmConn::new(conn))
+                    .await?;
+            }
+            Ok(result)
+        })
+    })
+    .await
+}
+
+/// The audit row of an adjustment that waits for approval: no stock moves.
+async fn record_request(db: &PgPool, data: &Body, user_id: &str) -> Result<String, Refusal> {
     let id = generate_id("adj");
-    let requires = data
-        .get("requiresApproval")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
     let mut props = Map::new();
     props.insert("id".to_owned(), json!(id));
     for key in [
@@ -309,42 +383,89 @@ async fn create(
         "reason",
         "reasonCode",
         "notes",
-        "performedBy",
         "performedByName",
         "sourceType",
         "sourceId",
         "sourceNumber",
+        "metadata",
     ] {
         if let Some(value) = data.get(key) {
             props.insert(key.to_owned(), value.clone());
         }
     }
-    props.insert("requiresApproval".to_owned(), json!(i32::from(requires)));
-    props.insert(
-        "approvalStatus".to_owned(),
-        json!(if requires { "pending" } else { "approved" }),
-    );
-    if let Some(metadata) = data.get("metadata") {
-        props.insert("metadata".to_owned(), metadata.clone());
-    }
+    props.insert("performedBy".to_owned(), json!(user_id));
+    props.insert("requiresApproval".to_owned(), json!(1));
+    props.insert("approvalStatus".to_owned(), json!("pending"));
     props.insert("createdAt".to_owned(), json!(now()));
     let mut values = Map::new();
     for (prop, value) in &props {
         STOCK_ADJUSTMENTS.set(&mut values, prop, value.clone());
     }
-    if let Err(error) = STOCK_ADJUSTMENTS
-        .insert(&caller.db, values, &["createdAt"])
-        .await
-    {
-        return write_failed(&error, "Failed to create stock adjustment");
+    match STOCK_ADJUSTMENTS.insert(db, values, &["createdAt"]).await {
+        Ok(_) => Ok(id),
+        Err(error) => Err(Refusal::Response(Box::new(write_failed(
+            &error,
+            "Failed to create stock adjustment",
+        )))),
     }
+}
+
+async fn create(
+    State(state): State<StashState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let data = match validate(&headers, &body, schema) {
+        Ok(data) => data,
+        Err(refusal) => return refusal.respond("Failed to create stock adjustment"),
+    };
+    let text = |key: &str| data.get(key).and_then(Value::as_str).map(str::to_owned);
+    let requires = data
+        .get("requiresApproval")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let mut event = Map::new();
-    event.insert("id".to_owned(), json!(id));
     for key in ["productId", "type", "adjustmentQuantity", "newQuantity"] {
         if let Some(value) = data.get(key) {
             event.insert(key.to_owned(), value.clone());
         }
     }
+    let (id, stock) = if requires {
+        match record_request(&caller.db, &data, &caller.user_id).await {
+            Ok(id) => (id, None),
+            Err(refusal) => return refusal.respond("Failed to create stock adjustment"),
+        }
+    } else {
+        let posted = post_change(
+            &caller.db,
+            change_of(&data, &caller.user_id),
+            text("inventoryId").filter(|id| !id.is_empty()),
+            text("performedByName"),
+            data.get("metadata").cloned(),
+        )
+        .await;
+        match posted {
+            Ok(result) => {
+                event.insert("newQuantity".to_owned(), json!(result.new_quantity));
+                (result.adjustment_id.clone(), Some(result))
+            }
+            Err(refusal) => return refusal.respond("Failed to create stock adjustment"),
+        }
+    };
+    event.insert("id".to_owned(), json!(id));
     caller.publish(&state, WMS_ADJUSTMENT_CREATED, &id, &Value::Object(event));
+    if let Some(result) = stock {
+        caller.publish(
+            &state,
+            INVENTORY_UPDATED,
+            &result.inventory_id,
+            &json!({
+                "id": result.inventory_id,
+                "productId": text("productId"),
+                "quantityOnHand": result.new_quantity,
+            }),
+        );
+    }
     Created(json!({ "id": id })).into_response()
 }

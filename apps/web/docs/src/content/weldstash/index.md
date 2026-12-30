@@ -9,15 +9,16 @@ WeldStash is your warehouse in WeldSuite: the products you sell, the suppliers y
 
 ## What you can do
 
+- **See what needs you** on [Today](/weldstash/today), and answer questions about your stock one at a time.
 - **Keep a product catalogue** with SKUs, barcodes, prices, images and a low-stock level. WeldCommerce uses the same catalogue.
 - **Record suppliers** and link each product to the suppliers that sell it, with their price and lead time.
 - **Set up warehouses** and see what is on hand, allocated and available in each one.
-- **Adjust stock** after a count, for damage, or for goods that arrive without a purchase order. Every change is kept as a movement.
+- **Count stock** on a phone, and **adjust** it for damage or for goods that arrive without a purchase order. Every change is kept as a movement.
 - **Buy stock** with purchase orders: approve them, mark them as ordered and receive the goods into a warehouse.
 - **Know what to reorder**: replenishment forecasts demand and suggests draft purchase orders.
 - **Pick, pack and ship** orders, print packing slips, and create PostNL or DHL Parcel labels with tracking.
 
-{% figure src="/images/help/weldstash-products.png" alt="The WeldStash Products page listing products with SKU, stock, low-stock level and status, and the WeldStash sidebar" caption="The product catalogue. Stock at or below its low-stock level is shown in orange." /%}
+{% figure src="/images/help/weldstash-today.png" alt="WeldStash Today with products to order, orders to pick and pack, questions and a delivery" caption="WeldStash opens on Today, with what needs you first." /%}
 
 ---
 
@@ -25,19 +26,16 @@ WeldStash is your warehouse in WeldSuite: the products you sell, the suppliers y
 
 | Sidebar page | What it shows |
 | --- | --- |
-| **Overview** | How many products, suppliers and warehouses you have, and how many items are low on stock |
-| **Products** | Your product catalogue |
-| **Suppliers** | The companies you buy from |
-| **Warehouses** | The places you keep stock |
-| **Stock** | Stock per product and warehouse |
-| **Purchase orders** | Orders to your suppliers, and the goods received on them |
-| **Replenishment** | What to reorder, and when |
-| **Pick lists** | The items to collect for each order |
-| **Packing** | Completed picks waiting to be packed and shipped |
-| **Shipments** | Parcels with a carrier label, and their tracking status |
-| **Analytics** | How much stock came in and went out, how fast you pick, and what you hold now |
+| **Today** | What needs you now, and what was done for you |
+| **Shipping** | The rounds to pick, the orders to pack, what was sent, and all pick lists |
+| **Stock** | How much you have, how many days it lasts and what happens next; also counts, products and stock per location |
+| **Buying** | What to order from which supplier, orders on their way, suppliers and all suggestions |
+| **Warehouse** | A map of your bins, the list of bins, and your warehouses |
+| **Analytics** | Answers to questions about your stock, and all figures |
+| **Questions** | What WeldStash cannot decide alone |
+| **Done for you** | What was done without asking, with undo |
 
-You only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.
+You only see the pages your role allows.
 
 ---
 
@@ -45,14 +43,14 @@ You only see the pages your role allows. On the overview, click **Low-stock item
 
 1. Add your [warehouses and products](/weldstash/products).
 2. Book your opening stock with **Adjust stock** on the [Stock](/weldstash/stock) page, or receive it on a [purchase order](/weldstash/purchase-orders).
-3. Let [replenishment](/weldstash/replenishment) work out what to order, and turn its suggestions into draft purchase orders.
-4. [Generate a pick list](/weldstash/pick-lists-and-shipping) for an order, pick it on the picking screen, pack it, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.
+3. Let [Buying](/weldstash/replenishment) work out what to order, and turn its suggestions into draft purchase orders.
+4. [Start a picking round](/weldstash/pick-lists-and-shipping), walk it with your phone, pack the orders, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.
 
 ---
 
 ## Settings
 
-**Settings** → **Apps** → **WeldStash** holds the settings for [replenishment](/weldstash/replenishment#settings), the sales history import, and the [carrier accounts](/weldstash/pick-lists-and-shipping#connect-a-carrier) you create shipping labels with.
+**Settings** → **Apps** → **WeldStash** holds [what WeldStash may do on its own](/weldstash/today#decide-what-weldstash-may-do), the settings for [replenishment](/weldstash/replenishment#settings), the sales history import, and the [carrier accounts](/weldstash/pick-lists-and-shipping#connect-a-carrier) you create shipping labels with.
 
 ---
 
@@ -68,17 +66,19 @@ A warehouse that is synced from Odoo shows **Managed in Odoo**. Its stock is man
 
 | Guide | What it covers |
 | --- | --- |
+| [Today and questions](/weldstash/today) | What needs you, questions, and what WeldStash may do on its own |
 | [Products, suppliers and warehouses](/weldstash/products) | The catalogue, supplier terms per product, and warehouses |
-| [Stock levels and adjustments](/weldstash/stock) | On hand, allocated and available stock, low stock, adjustments and movements |
+| [Stock levels and counting](/weldstash/stock) | How long your stock lasts, counting, the warehouse map, adjustments and movements |
 | [Purchase orders and receiving](/weldstash/purchase-orders) | Ordering from a supplier and booking what arrives |
-| [Replenishment](/weldstash/replenishment) | Reorder suggestions, reorder rules, settings and sales history |
-| [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping) | Pick lists, packing slips, carriers, labels and shipments |
+| [Buying and replenishment](/weldstash/replenishment) | What to order from whom, reorder suggestions, reorder rules, settings and sales history |
+| [Picking, packing and shipping](/weldstash/pick-lists-and-shipping) | Picking rounds, the packing station, packing slips, carriers, labels and shipments |
 | [Analytics](/weldstash/analytics) | How much stock came in and went out, how fast you pick, and what you hold now |
 
 ---
 
 ## Next steps
 
+- [Today and questions](/weldstash/today)
 - [Products, suppliers and warehouses](/weldstash/products)
-- [Stock levels and adjustments](/weldstash/stock)
+- [Stock levels and counting](/weldstash/stock)
 - [WeldCommerce](/weldcommerce)

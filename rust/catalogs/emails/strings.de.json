@@ -474,6 +474,15 @@
       "tax": "Steuer",
       "total": "Gesamt",
       "view": "Bestellung ansehen"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Diese Nachricht wurde im Namen von {shop} gesendet.",
+      "heading": "Bestellung {order}",
+      "kicker": "Zahlung nicht abgeschlossen",
+      "pay": "Jetzt bezahlen",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

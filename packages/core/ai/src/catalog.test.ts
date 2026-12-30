@@ -105,6 +105,8 @@ describe("AI catalog", () => {
       "connect",
       "books-ocr",
       "books",
+      "stash",
+      "commerce",
       "files",
       "data",
       "search",

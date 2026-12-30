@@ -1013,6 +1013,15 @@
       "open": "Siparişi incele",
       "footer": "{shop} mağazasında siparişleri onaylayabildiğiniz için bunu alıyorsunuz."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Ödeme tamamlanmadı",
+      "heading": "Sipariş {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Şimdi öde",
+      "footer": "Bu mesaj {shop} adına gönderildi."
+    },
     "approvalDecided": {
       "subjectApproved": "{order} siparişi onaylandı",
       "subjectRejected": "{order} siparişi reddedildi",

@@ -1860,6 +1860,7 @@
   "Signups are not available right now": "A regisztrációk jelenleg nem érhetők el",
   "Single sign-on could not be updated right now. Try again later.": "Az egyszeri bejelentkezést jelenleg nem sikerült frissíteni. Próbálja újra később.",
   "Single sign-on was changed by another request. Reload and try again.": "Az egyszeri bejelentkezést egy másik kérés módosította. Töltse újra az oldalt, és próbálja újra.",
+  "Site": "Webhely",
   "Skill": "Készség",
   "Slack API error: {0}": "Slack API-hiba: {0}",
   "Slack client ID not configured": "A Slack ügyfélazonosítója nincs beállítva",

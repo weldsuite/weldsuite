@@ -474,6 +474,15 @@
       "tax": "Impostos",
       "total": "Total",
       "view": "Mostra la teva comanda"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Aquest missatge s'ha enviat en nom de {shop}.",
+      "heading": "Comanda {order}",
+      "kicker": "Pagament no completat",
+      "pay": "Paga ara",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

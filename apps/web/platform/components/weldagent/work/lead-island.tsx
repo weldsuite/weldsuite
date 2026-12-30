@@ -41,6 +41,8 @@ interface LeadIslandProps {
   /** Under the buttons: what the person fills in for one of them. */
   children?: ReactNode;
   className?: string;
+  /** Starts folded on a phone, where the open card would cover the work it is about. */
+  foldOnPhone?: boolean;
 }
 
 function Steps({ index, total, onGo }: Readonly<LeadSteps>) {
@@ -88,9 +90,9 @@ function SayField({ busy, placeholder, onSay }: Readonly<{ busy: boolean; placeh
  * person can decide now, and a field to say something else. Folds away to its
  * headline, so nothing in the work stays covered.
  */
-export function LeadIsland({ headline, detail, actions = [], steps, busy = false, onSay, sayPlaceholder, children, className }: Readonly<LeadIslandProps>) {
+export function LeadIsland({ headline, detail, actions = [], steps, busy = false, onSay, sayPlaceholder, children, className, foldOnPhone = false }: Readonly<LeadIslandProps>) {
   const t = getWorkStrings();
-  const [folded, setFolded] = useState(false);
+  const [folded, setFolded] = useState(() => foldOnPhone && globalThis.matchMedia?.('(max-width: 767px)').matches === true);
   const blocked = actions.find((action) => action.blocked)?.blocked;
   const say = busy ? t.busy : headline;
 

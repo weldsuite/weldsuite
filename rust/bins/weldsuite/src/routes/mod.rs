@@ -7,14 +7,17 @@
 
 mod access_requests;
 mod agent_modules;
+mod app_tools;
 pub(crate) mod books;
 mod books_tools;
+mod commerce_tools;
 mod feature_flags;
 pub(crate) mod host;
 pub(crate) mod integrations;
 pub(crate) mod mail_domains;
 mod me;
 mod slides_v1;
+mod stash_tools;
 
 use std::sync::{Arc, OnceLock};
 
@@ -285,7 +288,11 @@ fn stash(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     router.merge(
         weldsuite_stash::router(stash, &state.permissions)
             .route_layer(axum::Extension(replenishment))
-            .route_layer(axum::Extension(shipping)),
+            .route_layer(axum::Extension(shipping))
+            .route_layer(axum::Extension(weldsuite_stash::assistant::Services {
+                ai: state.ai.clone(),
+                master: Some(state.workspaces.master().clone()),
+            })),
     )
 }
 
@@ -310,6 +317,10 @@ fn commerce(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         api.layer(axum::Extension(weldsuite_commerce::StorefrontRegistry(
             state.workspaces.master().clone(),
         )))
+        .layer(axum::Extension(weldsuite_commerce::assistant::Services {
+            ai: state.ai.clone(),
+            master: Some(state.workspaces.master().clone()),
+        }))
     };
     router.merge(api)
 }
@@ -2166,6 +2177,11 @@ pub(crate) fn commerce_storefront(state: &AppState) -> Router {
             hosting: crate::storefront::online_store(state),
         },
     )
+    // The shop's assistant for shoppers reads with the server's AI.
+    .layer(axum::Extension(weldsuite_commerce::assistant::Services {
+        ai: state.ai.clone(),
+        master: Some(state.workspaces.master().clone()),
+    }))
     // The online store (storefronts plan): the deploy-key upload of shops
     // merchants build (`/storefront-deploy/v1`, a CLI or CI) and the
     // storefront renderer's reads (`/public/storefront`, with its secret).
@@ -2203,6 +2219,7 @@ fn commerce_payments(state: &AppState) -> weldsuite_commerce::PaymentsConfig {
             books::books_state(state),
         ))),
         master: Some(state.workspaces.master().clone()),
+        mail: state.infra.mail.clone(),
         ..weldsuite_commerce::PaymentsConfig::default()
     }
 }
@@ -3725,6 +3742,12 @@ fn mcp_v1(state: &AppState) -> Router {
     );
     if mounts("books") {
         v1 = v1.merge(books_tools::routes(state));
+    }
+    if mounts("stash") {
+        v1 = v1.merge(stash_tools::routes(state));
+    }
+    if mounts("commerce") {
+        v1 = v1.merge(commerce_tools::routes(state));
     }
     v1.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.flags),

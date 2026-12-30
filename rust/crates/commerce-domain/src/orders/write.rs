@@ -1471,6 +1471,64 @@ pub async fn confirm(conn: &mut PgConnection, id: &str) -> Result<(), Error> {
     Ok(())
 }
 
+/// Says which product a line without one is (a marketplace's own number).
+/// Only the product is filled in: what was sold and for how much stays.
+///
+/// # Errors
+/// [`Error::NotFound`] for an order, line or product that is not there.
+pub async fn link_item(
+    conn: &mut PgConnection,
+    order_id: &str,
+    item_id: &str,
+    product_id: &str,
+    variant_id: Option<&str>,
+) -> Result<(), Error> {
+    use weldsuite_schema::tenant::{product_variants, products};
+    let found: Option<String> = products::Entity::find_by_id(product_id)
+        .filter(products::Column::DeletedAt.is_null())
+        .select_only()
+        .column(products::Column::Id)
+        .into_tuple()
+        .one(&db::on(conn))
+        .await?;
+    if found.is_none() {
+        return Err(Error::not_found("Product", product_id));
+    }
+    if let Some(variant) = variant_id {
+        let found: Option<String> = product_variants::Entity::find_by_id(variant)
+            .filter(product_variants::Column::ProductId.eq(product_id))
+            .filter(product_variants::Column::DeletedAt.is_null())
+            .select_only()
+            .column(product_variants::Column::Id)
+            .into_tuple()
+            .one(&db::on(conn))
+            .await?;
+        if found.is_none() {
+            return Err(Error::not_found("Variant", variant));
+        }
+    }
+    let changed = order_items::Entity::update_many()
+        .col_expr(
+            order_items::Column::ProductId,
+            Expr::value(product_id.to_owned()),
+        )
+        .col_expr(
+            order_items::Column::VariantId,
+            Expr::value(variant_id.map(str::to_owned)),
+        )
+        .col_expr(order_items::Column::UpdatedAt, Expr::value(db::now()))
+        .filter(order_items::Column::Id.eq(item_id))
+        .filter(order_items::Column::OrderId.eq(order_id))
+        .filter(order_items::Column::ProductId.is_null())
+        .exec(&db::on(conn))
+        .await?
+        .rows_affected;
+    if changed == 0 {
+        return Err(Error::not_found("Order line", item_id));
+    }
+    Ok(())
+}
+
 /// A storefront order placed on invoice (a B2B channel): the payment is
 /// owed, not pending. It is confirmed too, unless it waits for an approval
 /// (`confirmed` is refused to a pending approval; [`confirm`] follows it).

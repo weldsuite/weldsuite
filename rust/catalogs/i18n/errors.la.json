@@ -1859,6 +1859,7 @@
   "Signups are not available right now": "Inscriptiones novae nunc praesto non sunt",
   "Single sign-on could not be updated right now. Try again later.": "Ingressus unicus nunc renovari non potuit. Postea iterum conare.",
   "Single sign-on was changed by another request. Reload and try again.": "Ingressus unicus ab alia petitione mutatus est. Reonera et iterum conare.",
+  "Site": "Situs",
   "Skill": "Peritia",
   "Slack API error: {0}": "Error API Slack: {0}",
   "Slack client ID not configured": "ID clientis Slack non est configuratum",

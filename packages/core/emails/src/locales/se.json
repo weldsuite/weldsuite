@@ -1013,6 +1013,15 @@
       "open": "Árvvoštala diŋgona",
       "footer": "Don oaččut dán go sáhtát dohkkehit diŋgomiid {shop}:s."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Máksu ii čađahuvvon",
+      "heading": "Diŋgon {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Mákse dál",
+      "footer": "Dát reive lea sáddejuvvon {shop} ovddas."
+    },
     "approvalDecided": {
       "subjectApproved": "Diŋgon {order} dohkkehuvvui",
       "subjectRejected": "Diŋgon {order} hilgojuvvui",

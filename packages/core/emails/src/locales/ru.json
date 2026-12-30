@@ -1013,6 +1013,15 @@
       "open": "Проверить заказ",
       "footer": "Вы получаете это, потому что можете одобрять заказы в {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Платёж не завершён",
+      "heading": "Заказ {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Оплатить сейчас",
+      "footer": "Это сообщение отправлено от имени {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Заказ {order} одобрен",
       "subjectRejected": "Заказ {order} отклонён",
