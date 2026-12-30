@@ -1,37 +1,9 @@
-import { invoiceLabels, type LabelTable } from '../labels';
+import { invoiceLabels, type OwnWords } from '../labels';
 import type { InvoiceRequirements } from '../types';
 
-/** The words on the invoice, in Dutch, French and English. */
-const labels: LabelTable = {
-  languages: ['nl', 'fr', 'en'],
-  texts: {
-    invoice: ['Factuur', 'Facture', 'Invoice'],
-    creditNote: ['Creditnota', 'Note de crédit', 'Credit note'],
-    invoiceNumber: ['Factuurnummer', 'Numéro de facture', 'Invoice number'],
-    date: ['Factuurdatum', 'Date de facture', 'Invoice date'],
-    dueDate: ['Vervaldatum', 'Échéance', 'Due date'],
-    from: ['Van', 'De', 'From'],
-    billTo: ['Factureren aan', 'Facturer à', 'Bill to'],
-    shipTo: ['Leveringsadres', 'Adresse de livraison', 'Ship to'],
-    description: ['Omschrijving', 'Description', 'Description'],
-    quantity: ['Aantal', 'Quantité', 'Quantity'],
-    unitPrice: ['Eenheidsprijs', 'Prix unitaire', 'Unit price'],
-    tax: ['Btw', 'TVA', 'VAT'],
-    amount: ['Bedrag', 'Montant', 'Amount'],
-    subtotal: ['Totaal exclusief btw', 'Total hors TVA', 'Total excluding VAT'],
-    discount: ['Korting', 'Remise', 'Discount'],
-    taxTotal: ['Totaal btw', 'Total TVA', 'VAT total'],
-    total: ['Te betalen', 'À payer', 'Total'],
-    amountPaid: ['Betaald', 'Payé', 'Paid'],
-    balanceDue: ['Openstaand', 'Solde dû', 'Balance due'],
-    paymentInstructions: ['Betalingsgegevens', 'Informations de paiement', 'Payment instructions'],
-    vatNumberLabel: ['Btw-nummer', 'Numéro de TVA', 'VAT number'],
-    registrationLabel: ['Ondernemingsnummer', 'Numéro d’entreprise', 'Enterprise number'],
-    draftNotice: ['Ontwerp: geen geldige factuur', 'Brouillon : pas une facture valable', 'Draft: not a valid invoice'],
-    reference: ['Referentie', 'Référence', 'Reference'],
-    notes: ['Opmerkingen', 'Remarques', 'Notes'],
-    terms: ['Voorwaarden', 'Conditions', 'Terms'],
-  },
+/** What a Belgian invoice says differently. */
+const ownWords: OwnWords = {
+  registrationLabel: { nl: 'Ondernemingsnummer', fr: 'Numéro d’entreprise', en: 'Enterprise number' },
 };
 
 /**
@@ -75,6 +47,6 @@ export function getBeInvoiceRequirements(locale = 'nl-BE'): InvoiceRequirements 
     // The enterprise number is the VAT number without "BE", so it is recommended, not required twice.
     requiredFields: ['vatNumber', 'iban', 'address'],
     recommendedFields: ['registrationNumber'],
-    labels: invoiceLabels(labels, locale),
+    labels: invoiceLabels(['nl', 'fr', 'en'], ownWords, locale),
   };
 }

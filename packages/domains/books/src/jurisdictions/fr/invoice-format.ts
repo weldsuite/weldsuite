@@ -1,37 +1,25 @@
-import { invoiceLabels, type LabelTable } from '../labels';
+import { invoiceLabels, type OwnWords } from '../labels';
 import type { InvoiceRequirements } from '../types';
 
-/** The words on the invoice, in French and English. */
-const labels: LabelTable = {
-  languages: ['fr', 'en'],
-  texts: {
-    invoice: ['Facture', 'Invoice'],
-    creditNote: ['Avoir', 'Credit note'],
-    invoiceNumber: ['Facture n°', 'Invoice number'],
-    date: ['Date d’émission', 'Invoice date'],
-    dueDate: ['Date d’échéance', 'Due date'],
-    from: ['Vendeur', 'From'],
-    billTo: ['Client', 'Bill to'],
-    shipTo: ['Adresse de livraison', 'Ship to'],
-    description: ['Désignation', 'Description'],
-    quantity: ['Quantité', 'Quantity'],
-    unitPrice: ['Prix unitaire HT', 'Unit price'],
-    tax: ['TVA', 'VAT'],
-    amount: ['Montant HT', 'Amount'],
-    subtotal: ['Total HT', 'Total excluding VAT'],
-    discount: ['Remise', 'Discount'],
-    taxTotal: ['Total TVA', 'VAT total'],
-    total: ['Total TTC', 'Total'],
-    amountPaid: ['Déjà réglé', 'Paid'],
-    balanceDue: ['Reste à payer', 'Balance due'],
-    paymentInstructions: ['Modalités de paiement', 'Payment instructions'],
-    vatNumberLabel: ['N° TVA', 'VAT number'],
-    registrationLabel: ['SIREN/SIRET', 'SIREN/SIRET'],
-    draftNotice: ['Brouillon : facture non valable', 'Draft: not a valid invoice'],
-    reference: ['Référence', 'Reference'],
-    notes: ['Remarques', 'Notes'],
-    terms: ['Conditions', 'Terms'],
-  },
+/** What a French invoice says differently. */
+const ownWords: OwnWords = {
+  creditNote: { fr: 'Avoir' },
+  invoiceNumber: { fr: 'Facture n°' },
+  date: { fr: 'Date d’émission' },
+  dueDate: { fr: 'Date d’échéance' },
+  from: { fr: 'Vendeur' },
+  billTo: { fr: 'Client' },
+  description: { fr: 'Désignation' },
+  unitPrice: { fr: 'Prix unitaire HT' },
+  amount: { fr: 'Montant HT' },
+  subtotal: { fr: 'Total HT' },
+  total: { fr: 'Total TTC' },
+  amountPaid: { fr: 'Déjà réglé' },
+  balanceDue: { fr: 'Reste à payer' },
+  paymentInstructions: { fr: 'Modalités de paiement' },
+  vatNumberLabel: { fr: 'N° TVA' },
+  registrationLabel: { fr: 'SIREN/SIRET', en: 'SIREN/SIRET' },
+  draftNotice: { fr: 'Brouillon : facture non valable' },
 };
 
 /**
@@ -85,6 +73,6 @@ export function getFrInvoiceRequirements(locale = 'fr-FR'): InvoiceRequirements 
     requiredFields: ['vatNumber', 'registrationNumber', 'address'],
     recommendedFields: ['iban'],
     requiredFooter: PAYMENT_TERMS[language],
-    labels: invoiceLabels(labels, locale),
+    labels: invoiceLabels(['fr', 'en'], ownWords, locale),
   };
 }
