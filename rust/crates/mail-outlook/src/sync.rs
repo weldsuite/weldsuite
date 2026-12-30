@@ -76,9 +76,9 @@ pub struct OutlookMailRouter {
     pub outlook: Option<Arc<Outlook>>,
     pub ctx: InboundContext,
     pub bus: Arc<dyn DynEventBus>,
-    /// Keeps two workers from reading one mailbox at once ([`turn`]); without
-    /// it they can.
-    pub cache: Option<Arc<dyn DynCache>>,
+    /// Keeps two workers from reading one mailbox at once ([`turn`]): the one
+    /// all replicas share, or this process's own where there is a single one.
+    pub cache: Arc<dyn DynCache>,
     /// The subject requests go to.
     pub subject: String,
     pub mail: Arc<dyn BatchHandler>,
@@ -177,9 +177,7 @@ impl OutlookMailRouter {
         db: &PgPool,
         request: &SyncRequest,
     ) -> Result<bool, GraphError> {
-        let Some(cache) = self.cache.as_deref() else {
-            return Box::pin(self.read_mailbox(outlook, db, request)).await;
-        };
+        let cache = self.cache.as_ref();
         if !turn::take(cache, &request.account_id)
             .await
             .map_err(failed)?

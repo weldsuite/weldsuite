@@ -319,7 +319,7 @@ async fn new_mail_comes_in_once_and_what_was_sent_from_here_is_not_doubled() {
             scanner: None,
         },
         bus: Arc::clone(&bus) as Arc<dyn DynEventBus>,
-        cache: Some(Arc::new(MemoryCache::default())),
+        cache: Arc::new(MemoryCache::default()),
         subject: SUBJECT.to_owned(),
         mail: Arc::new(Refuses),
     };

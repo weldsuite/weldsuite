@@ -42,10 +42,10 @@ export default function OutlookMailCallbackClient() {
 
   return (
     <div className="w-full flex items-center justify-center h-full min-h-[calc(100vh-8rem)] pb-[60px]">
-      <div role="status" className="flex items-center gap-3">
+      <output className="flex items-center gap-3">
         <Loader2 aria-hidden className="h-5 w-5 animate-spin text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">{copy.connecting}</p>
-      </div>
+        <span className="text-sm text-muted-foreground">{copy.connecting}</span>
+      </output>
     </div>
   );
 }

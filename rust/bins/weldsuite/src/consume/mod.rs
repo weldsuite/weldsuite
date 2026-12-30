@@ -579,7 +579,10 @@ fn mail_inbound_handler(
         outlook: crate::routes::outlook_mail(),
         ctx: outlook_ctx,
         bus: Arc::new(services.bus.clone()),
-        cache: services.cache.clone(),
+        cache: services
+            .cache
+            .clone()
+            .unwrap_or_else(|| Arc::new(weldsuite_ports::MemoryCache::new())),
         subject: inbound.subject.clone(),
         mail,
     }))
