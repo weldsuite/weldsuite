@@ -67,14 +67,24 @@ impl Fake {
         };
         let parts: Vec<&str> = path.split('/').collect();
         match (request.method.as_str(), parts.as_slice()) {
-            ("GET", ["v3", "pipelines", "deals"]) => Some(json!({ "results": [{
-                "id": "default", "label": "Sales Pipeline", "stages": [
-                    { "id": "new", "label": "New", "displayOrder": 0,
-                      "metadata": { "isClosed": "false", "probability": "0.2" } },
-                    { "id": "closedwon", "label": "Closed won", "displayOrder": 1,
-                      "metadata": { "isClosed": "true", "probability": "1.0" } },
-                ],
-            }]})),
+            ("GET", ["v3", "pipelines", "deals"]) => {
+                let mut stages = vec![
+                    json!({ "id": "new", "label": "New", "displayOrder": 0,
+                      "metadata": { "isClosed": "false", "probability": "0.2" } }),
+                    json!({ "id": "closedwon", "label": "Closed won", "displayOrder": 1,
+                      "metadata": { "isClosed": "true", "probability": "1.0" } }),
+                ];
+                // The ones a test adds later.
+                stages.extend(
+                    hub.records
+                        .iter()
+                        .filter(|((object, _), _)| *object == "stages")
+                        .map(|(_, stage)| stage.clone()),
+                );
+                Some(json!({ "results": [
+                    { "id": "default", "label": "Sales Pipeline", "stages": stages },
+                ] }))
+            }
             // One record a page.
             ("GET", ["v3", "objects", object]) => {
                 let mut ids: Vec<&str> = hub
@@ -563,5 +573,32 @@ async fn records_come_in_once_and_changes_follow() {
         json!(["1300", "won", "Closed won"])
     );
     assert_eq!(after[1], old_deal);
+
+    // A stage HubSpot gets later is added next to the ones that came in.
+    hub.set(
+        "stages",
+        "talks",
+        json!({ "id": "talks", "label": "Talks", "displayOrder": 2,
+                "metadata": { "isClosed": "false", "probability": "0.5" } }),
+    );
+    hub.set(
+        "deals",
+        "701",
+        json!({ "dealname": "Big deal", "amount": "1300", "pipeline": "default",
+                "dealstage": "talks" }),
+    );
+    let events = json!([event(701, "0-3", "object.propertyChange")]);
+    assert_eq!(install.deliver(&events, "secret").await, StatusCode::OK);
+    assert_eq!(install.rows(DEALS).await[0]["stage"], "Talks");
+    let stages = install
+        .rows(
+            "select s.name from crm_pipeline_stages s join crm_pipelines p on p.id = s.pipeline \
+             where p.name = 'Sales Pipeline (HubSpot)' order by s.position, s.name",
+        )
+        .await;
+    assert_eq!(
+        json!(stages),
+        json!([{ "name": "New" }, { "name": "Closed won" }, { "name": "Talks" }])
+    );
     install.drop().await;
 }

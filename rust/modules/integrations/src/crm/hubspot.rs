@@ -16,6 +16,7 @@ mod map;
 pub(super) mod webhook;
 
 use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::time::Duration;
 
 use sea_orm::ActiveValue::Set;
@@ -675,7 +676,7 @@ impl Import<'_> {
 
     /// The `WeldCRM` stage of each stage these deals are on, by
     /// [`map::stage_key`]. A pipeline of `HubSpot`'s comes in whole, the
-    /// first time a deal is on it.
+    /// first time a deal is on it; later only the stages it got since.
     async fn stages(&self, deals: &[Record]) -> Result<HashMap<String, Stage>, String> {
         let keys: Vec<String> = deals
             .iter()
@@ -687,21 +688,20 @@ impl Import<'_> {
         }
         let answer = self.json("GET", "/crm/v3/pipelines/deals", None).await?;
         for pipeline in map::pipelines(&answer) {
-            let wanted: Vec<&map::StageSpec> = pipeline
-                .stages
+            let all: Vec<String> = pipeline.stages.iter().map(|s| pipeline.key(s)).collect();
+            if !all
                 .iter()
-                .filter(|stage| !found.contains_key(&pipeline.key(stage)))
-                .collect();
-            if !wanted
-                .iter()
-                .any(|stage| keys.contains(&pipeline.key(stage)))
+                .any(|key| keys.contains(key) && !found.contains_key(key))
             {
                 continue;
             }
+            // The deals here may be on none of the stages that came in before.
+            found.extend(self.stages_here(&all).await?);
             let pipeline_id = self.pipeline(&pipeline).await?;
-            for stage in wanted {
-                let key = pipeline.key(stage);
-                found.insert(key, self.stage(&pipeline, &pipeline_id, stage).await?);
+            for (key, stage) in all.into_iter().zip(&pipeline.stages) {
+                if let Entry::Vacant(missing) = found.entry(key) {
+                    missing.insert(self.stage(&pipeline, &pipeline_id, stage).await?);
+                }
             }
         }
         Ok(found)
