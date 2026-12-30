@@ -100,7 +100,7 @@ A supplier without an IBAN is left out of the file, and WeldBooks tells you whic
 
 The bills in the file show **Payment pending**. Each one is marked paid when its bank line arrives and is matched. Under **SEPA files** you can download a file again or **Cancel** it, which makes its bills payable again. If you already uploaded the file, stop it at your bank too.
 
-If your company asks a second person for large payments, a file with such a payment shows **Waiting for a second yes**. You can download it once a colleague has approved it. See [Pay this week's bills](/weldbooks/today#pay-this-week-s-bills).
+If your company asks a second person for large payments, a file with such a payment shows **Waiting for a second yes**. You can download it once a colleague has approved it. See [Pay this week's bills](/weldbooks/today#pay-this-weeks-bills).
 
 ### Record a payment by hand
 
