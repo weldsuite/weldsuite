@@ -138,6 +138,7 @@ impl std::fmt::Debug for Notifier {
 
 /// `CreateNotificationParams`.
 #[derive(Debug, Clone, Default)]
+#[allow(clippy::struct_excessive_bools)] // independent switches per channel
 pub struct NewNotification {
     /// The realtime hub to publish in (the workers pass the org id).
     pub workspace_id: String,

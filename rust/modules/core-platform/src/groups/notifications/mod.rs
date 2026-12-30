@@ -360,9 +360,9 @@ async fn mark_read(
             let existing = own(&caller.db, &id, &caller.user_id)
                 .await
                 .map_err(|error| PlatformError::internal(FAILED, error))?;
-            if existing.is_none() {
+            let Some(existing) = existing else {
                 return Err(ApiError::not_found("Notification", Some(&id)).into());
-            }
+            };
             let row = notifications::Entity::update_many()
                 .col_expr(notifications::Column::IsRead, Expr::value(true))
                 .col_expr(
@@ -377,13 +377,16 @@ async fn mark_read(
                 .into_iter()
                 .next();
             let row = row.ok_or_else(|| PlatformError::internal(FAILED, "row vanished"))?;
-            let read = ReadNotification {
-                id: row.id.clone(),
-                user_id: row.user_id.clone(),
-                category: row.category.clone(),
-                created_at: row.created_at,
-            };
-            clear_phones_later(&state, &caller, vec![read]);
+            // One read before is off the phones already.
+            if existing["isRead"] == json!(false) {
+                let read = ReadNotification {
+                    id: row.id.clone(),
+                    user_id: row.user_id.clone(),
+                    category: row.category.clone(),
+                    created_at: row.created_at,
+                };
+                clear_phones_later(&state, &caller, vec![read]);
+            }
             let row = row_json(row);
             caller.publish(
                 &state,

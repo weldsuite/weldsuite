@@ -80,7 +80,7 @@ pub async fn mark_read(db: &PgPool, about: Condition) -> Result<Vec<ReadNotifica
 /// `read` per member and category, without what is too old to be on a phone.
 pub fn phone_clears(mut read: Vec<ReadNotification>, now: OffsetDateTime) -> Vec<PhoneClear> {
     read.retain(|row| now - row.created_at < SHOWN_FOR);
-    read.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+    read.sort_by_key(|row| std::cmp::Reverse(row.created_at));
     let mut clears: Vec<PhoneClear> = Vec::new();
     for row in read {
         let known = clears
