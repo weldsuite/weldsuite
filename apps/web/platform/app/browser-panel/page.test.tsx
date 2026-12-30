@@ -24,13 +24,20 @@ const APPS = ['weldflow', 'weldcrm', 'welddrive', 'weldpass', 'welddesk', 'weldm
 vi.mock('@/hooks/use-installed-apps', () => ({ useInstalledApps: () => ({ data: APPS }) }));
 vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { id: 'usr_1' } }), useAuth: () => ({}) }));
 vi.mock('@/lib/workspace-url-rewrite', () => ({ publicLink: (path: string) => `https://app.test/w/acme${path}` }));
+const copyText = vi.hoisted(() => vi.fn((_text: string, done: () => void) => done()));
+vi.mock('@/lib/clipboard', () => ({ copyText }));
 vi.mock('@/lib/crm/company-logo', () => ({ useCompanyLogo: () => undefined }));
 
 const createTask = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/queries/use-task-queries', () => ({ useCreateTask: () => ({ mutate: createTask, isPending: false }) }));
-vi.mock('@/hooks/queries/use-notes-queries', () => ({ useCreateNote: () => ({ mutate: vi.fn(), isPending: false }) }));
-vi.mock('@/hooks/queries/use-drive-queries', () => ({ useCreateDriveFile: vi.fn(), useUpdateDriveFile: vi.fn() }));
-vi.mock('@/hooks/use-file-upload', () => ({ useFileUpload: vi.fn() }));
+const createNote = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/queries/use-notes-queries', () => ({ useCreateNote: () => ({ mutate: createNote, isPending: false }) }));
+const drive = vi.hoisted(() => ({ upload: vi.fn(), create: vi.fn(), update: vi.fn() }));
+vi.mock('@/hooks/queries/use-drive-queries', () => ({
+  useCreateDriveFile: () => ({ mutateAsync: drive.create }),
+  useUpdateDriveFile: () => ({ mutateAsync: drive.update }),
+}));
+vi.mock('@/hooks/use-file-upload', () => ({ useFileUpload: () => ({ uploadFile: drive.upload }) }));
 vi.mock('@/components/weldflow/project-select', () => ({ ProjectSelect: () => null }));
 vi.mock('@/hooks/queries/use-projects-queries', () => ({ useProjects: () => ({ data: { data: [] } }) }));
 
@@ -138,6 +145,60 @@ describe('the panel next to a website', () => {
     });
   });
 
+  it('saves the page as a note on the company whose site it is', async () => {
+    companies.list = [{ id: 'com_1', displayName: 'Acme' }];
+    show('save');
+    await userEvent.click(await screen.findByRole('radio', { name: 'Note' }));
+    await userEvent.type(screen.getByLabelText('Comment'), 'Ask <b>Jo</b>');
+    await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    const [note, { onSuccess }] = createNote.mock.calls[0]!;
+    expect(note).toMatchObject({ subject: 'About Acme', recordKind: 'company', recordId: 'com_1', recordName: 'Acme' });
+    expect(note.description).toContain('<p>Ask &lt;b&gt;Jo&lt;/b&gt;</p>');
+    act(() => onSuccess());
+    expect(toast.success).toHaveBeenCalled();
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Comment').value).toBe('');
+  });
+
+  describe('as a PDF', () => {
+    const open = async () => {
+      show('save');
+      await userEvent.click(await screen.findByRole('radio', { name: 'File' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Save to WeldDrive' }));
+    };
+
+    beforeEach(() => {
+      panel.capture.mockResolvedValue({ name: 'About Acme.pdf', type: 'application/pdf', data: new Uint8Array([1, 2, 3]) });
+      drive.upload.mockResolvedValue({ fileKey: 'drive/1.pdf', url: 'https://files.test/1.pdf' });
+      drive.create.mockResolvedValue({ data: { id: 'fil_1' } });
+      drive.update.mockResolvedValue({});
+    });
+
+    it('keeps the page in WeldDrive, with where it came from', async () => {
+      await open();
+      await waitFor(() => expect(toast.success).toHaveBeenCalled());
+      expect(panel.capture).toHaveBeenCalledWith(7);
+      expect(drive.create.mock.calls[0]![0]).toMatchObject({ fileName: 'About Acme.pdf', fileSize: 3, fileKey: 'drive/1.pdf' });
+      expect(drive.update.mock.calls[0]![0]).toMatchObject({ id: 'fil_1', description: expect.stringContaining('From the email') });
+    });
+
+    it('says so when the page gives no PDF', async () => {
+      panel.capture.mockResolvedValue(null);
+      await open();
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(drive.upload).not.toHaveBeenCalled();
+    });
+
+    it('says why when the storage is full', async () => {
+      drive.upload.mockImplementation(async (_file, { onStorageFull }) => {
+        onStorageFull('Storage is full');
+        return null;
+      });
+      await open();
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Storage is full'));
+      expect(drive.create).not.toHaveBeenCalled();
+    });
+  });
+
   it('shows the customer behind the website', async () => {
     companies.list = [{ id: 'com_1', displayName: 'Acme', website: 'acme-anvils.com' }];
     show('customer');
@@ -210,5 +271,48 @@ describe('the panel next to a website', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Tab 8' }));
     await userEvent.click(screen.getByRole('button', { name: 'Create group' }));
     expect(panel.group).toHaveBeenCalledWith({ type: 'create', name: 'Acme', record: null, tabIds: [7, 8] });
+  });
+
+  describe('a group', () => {
+    const group = {
+      id: 'g1', name: 'Acme', color: 'green', open: true, tabs: [{ url: site.url, title: 'About Acme' }],
+      record: { type: 'company' as const, id: 'com_1', name: 'Acme BV' },
+    };
+    const menu = async (more = {}) => {
+      show('groups', { groups: [{ ...group, ...more }] });
+      await userEvent.click(await screen.findByRole('button', { name: /Acme/ }));
+    };
+
+    it('closes and opens again', async () => {
+      show('groups', { groups: [group, { ...group, id: 'g2', open: false }] });
+      const [first, second] = await screen.findAllByRole('listitem');
+      await userEvent.click(within(first!).getAllByRole('button')[0]!);
+      await userEvent.click(within(second!).getAllByRole('button')[0]!);
+      expect(panel.group.mock.calls).toEqual([[{ type: 'close', id: 'g1' }], [{ type: 'open', id: 'g2' }]]);
+    });
+
+    it('takes the tab on screen, and links to its customer', async () => {
+      await menu();
+      expect(screen.getByRole('menuitem', { name: /Acme BV/ }).getAttribute('href')).toBe(
+        'https://app.test/w/acme/weldcrm/companies?stack=company:com_1:panel',
+      );
+      await userEvent.click(screen.getAllByRole('menuitem')[0]!);
+      expect(panel.group).toHaveBeenCalledWith({ type: 'assign', id: 'g1', tabId: 7 });
+    });
+
+    it('is shared as a link that holds its addresses', async () => {
+      await menu();
+      await userEvent.click(screen.getAllByRole('menuitem')[1]!);
+      expect(copyText.mock.calls[0]![0]).toMatch(/^https:\/\/app\.test\/w\/acme\/shared-tabs#.+/);
+      expect(toast.success).toHaveBeenCalled();
+    });
+
+    it('says so when the shell refuses', async () => {
+      panel.group.mockResolvedValueOnce(false);
+      await menu();
+      await userEvent.click(screen.getAllByRole('menuitem').at(-1)!);
+      expect(panel.group).toHaveBeenCalledWith({ type: 'remove', id: 'g1' });
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    });
   });
 });
