@@ -9,12 +9,19 @@ import { useOwnPageTitle } from '@/hooks/use-page-title';
 /** What the header says about the document's changes. */
 export type DocStatus = 'saved' | 'saving' | 'failed' | 'reconnecting' | 'offline-pending' | 'view-only';
 
+/** An app that has the editor in a page of its own: its name in the browser tab, and where the back button goes. */
+export interface DocHost {
+  app: string;
+  back: { to: string; label: string };
+}
+
 /** The bar above the editor: the document's name (renamed in place), its status, and whatever else goes on the right. */
 export function DocHeader({
   name,
   canRename,
   onRename,
   status,
+  host,
   menus,
   children,
 }: {
@@ -22,6 +29,8 @@ export function DocHeader({
   canRename: boolean;
   onRename: (name: string) => void;
   status: DocStatus;
+  /** Default: WeldDocs and its list of documents. */
+  host?: DocHost;
   /** The editor's menus (File … Help), first on the right, before the other buttons; on a narrow window they get a row of their own below the name. */
   menus?: ReactNode;
   children?: ReactNode;
@@ -32,7 +41,8 @@ export function DocHeader({
   useEffect(() => setDraft(name), [name]);
   // The browser tab is named after the document while it is open.
   const heading = name.trim() || t.welddocs.home.untitled;
-  useOwnPageTitle(`${heading} · WeldDocs · WeldSuite`);
+  useOwnPageTitle(`${heading} · ${host?.app ?? 'WeldDocs'} · WeldSuite`);
+  const back = host?.back ?? { to: preview ? '/preview/welddocs' : '/welddocs', label: t.welddocs.home.backHome };
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.welddocs.home.untitled;
@@ -47,7 +57,7 @@ export function DocHeader({
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-border bg-background px-3 @5xl/editor:h-[53px] @5xl/editor:flex-nowrap md:px-4">
       <div className="flex h-[52px] min-w-0 flex-1 items-center gap-1 @5xl/editor:min-w-32">
         <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
-          <Link to={preview ? '/preview/welddocs' : '/welddocs'} aria-label={t.welddocs.home.backHome} title={t.welddocs.home.backHome}>
+          <Link to={back.to} aria-label={back.label} title={back.label}>
             <ChevronLeft className="!size-[18px]" />
           </Link>
         </Button>

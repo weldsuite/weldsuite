@@ -4,6 +4,7 @@ import { useFileUpload } from '@/hooks/use-file-upload';
 import { useI18n } from '@/lib/i18n/provider';
 import type { DocController } from './model/doc-controller';
 import { fileToDataUrl, insertImage } from './model/image-actions';
+import { pdfPicture } from './model/pdf-picture';
 
 /** Largest image a document takes (bigger ones belong in WeldDrive as files). */
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -12,7 +13,7 @@ export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'
 /**
  * Puts image files in the document at the caret, one after another: uploaded
  * to WeldDrive storage in a workspace, kept inside the document in the
- * signed-out preview. Says what went wrong itself; true when all are in.
+ * signed-out preview and in a document written for a PDF. Says what went wrong itself; true when all are in.
  */
 export function useInsertImageFile(controller: DocController) {
   const { t } = useI18n();
@@ -22,6 +23,10 @@ export function useInsertImageFile(controller: DocController) {
 
   const insertOne = async (file: File): Promise<string | null> => {
     if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) return ti.unsupported;
+    if (controller.forPdf) {
+      const picture = await pdfPicture(file).catch(() => null);
+      return picture && (await insertImage(controller, picture.src, { size: picture })) ? null : ti.failed;
+    }
     const src = preview ? await fileToDataUrl(file).catch(() => null) : (await uploadFile(file).catch(() => null))?.url;
     return src && (await insertImage(controller, src)) ? null : ti.failed;
   };

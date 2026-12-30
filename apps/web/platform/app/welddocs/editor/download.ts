@@ -14,12 +14,34 @@ const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingm
 
 export type ImageSource = (src: string) => Promise<{ bytes: Uint8Array; mime: string } | null>;
 
+/**
+ * The font for what the PDF's standard fonts lack (Polish, Czech, Turkish,
+ * Greek, Cyrillic, …): Liberation Sans, which pdf.js brings along. Read only
+ * for a document that has such letters.
+ */
+async function fallbackFont(family: string, bold: boolean, italic: boolean): Promise<Uint8Array | null> {
+  if (family !== 'fallback') return null;
+  const styles = {
+    regular: () => import('pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf?url'),
+    bold: () => import('pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf?url'),
+    italic: () => import('pdfjs-dist/standard_fonts/LiberationSans-Italic.ttf?url'),
+    boldItalic: () => import('pdfjs-dist/standard_fonts/LiberationSans-BoldItalic.ttf?url'),
+  };
+  const slanted = bold ? styles.boldItalic : styles.italic;
+  const upright = bold ? styles.bold : styles.regular;
+  const { default: url } = await (italic ? slanted : upright)();
+  const res = await fetch(url);
+  return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+}
+
 export interface ExportOptions {
   /** Picture bytes for .docx and PDF (without it they are left out). */
   images?: ImageSource;
   locale?: string;
   /** What is said in each comment thread, for .docx (without it comments are left out). */
   comments?: (thread: string) => readonly CommentText[];
+  /** Keeps the document itself in a PDF, so it can be opened and changed again. */
+  keepSource?: boolean;
 }
 
 export interface ExportedFile {
@@ -50,7 +72,7 @@ export async function exportFile(doc: DocModel, name: string, format: DownloadFo
     const bytes = await writeDocx(doc, { title: name, images: async (src) => (src.startsWith('data:') ? dataUrlBytes(src) : images(src)), comments: options.comments });
     return { blob: new Blob([bytes as BlobPart], { type: DOCX_MIME }), filename: `${safeName(name)}.docx`, missingImages: missing };
   }
-  const bytes = await exportPdf(doc, { title: name, locale: options.locale, images });
+  const bytes = await exportPdf(doc, { title: name, locale: options.locale, images, fonts: fallbackFont, keepSource: options.keepSource });
   return { blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }), filename: `${safeName(name)}.pdf`, missingImages: missing };
 }
 

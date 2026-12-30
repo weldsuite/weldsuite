@@ -1,6 +1,6 @@
 /**
  * The last part of a request: the message, reminders and where the signed copy
- * goes (`ReviewSettings`), what is in it (`ReviewSummary`), and Send
+ * goes (`ReviewSettings`), the credits it takes (`ReviewCredits`), and Send
  * (`SendButton`), which stays off while something is missing and says what on
  * hover. Sending asks for the expiry date and then emails the first signers
  * (sign-api checks the draft again before anything goes out).
@@ -24,7 +24,8 @@ import { targetOf, useSendSignEnvelope, useSignCapabilities, useUpdateSignEnvelo
 import type { ReadinessProblem } from '../lib/readiness';
 import { apiErrorMessage } from '../lib/errors';
 import { creditShortfallOf, creditsFor, type CreditShortfallDetails } from '../lib/signature-levels';
-import { describeProblem, MessageField, problemKey, ReminderSettings } from './settings-fields';
+import { ReminderSettings } from './reminder-settings';
+import { describeProblem, MessageField, problemKey } from './settings-fields';
 import { SignedCopy } from './signed-copy';
 
 const DEFAULT_EXPIRY_DAYS = 30;
@@ -39,49 +40,30 @@ function isoDay(days: number): string {
 export function ReviewSettings({ envelope, editable }: Readonly<{ envelope: SignEnvelopeDetail; editable: boolean }>) {
   const update = useUpdateSignEnvelope(targetOf(envelope));
   return (
-    <>
+    <div className="flex flex-col gap-5">
       <MessageField message={envelope.message} disabled={!editable} onSave={(message) => update.mutate({ message })} />
-      <ReminderSettings settings={envelope} editable={editable} save={(input) => update.mutate(input)} />
+      {/* A choice shows at once, while it is being saved. */}
+      <ReminderSettings settings={{ ...envelope, ...(update.isPending ? update.variables : null) }} editable={editable} save={(input) => update.mutate(input)} plain />
       <SignedCopy envelope={envelope} editable={editable} />
-    </>
+    </div>
   );
 }
 
-/** What the request holds, as the totals under an invoice; with advanced or qualified signers, also the credits it takes. */
-export function ReviewSummary({
-  counts,
-  envelope,
-}: Readonly<{ counts: { documents: number; recipients: number; fields: number }; envelope?: Pick<SignEnvelopeDetail, 'recipientList'> }>) {
+/** The credits a request takes with advanced or qualified signers, at the end of the panel; nothing for any other. */
+export function ReviewCredits({ envelope }: Readonly<{ envelope: Pick<SignEnvelopeDetail, 'recipientList'> }>) {
   const { t, format, plural } = useI18n();
-  const tr = t.weldsign.editor.review;
   const te = t.weldsign.eidas;
   const { capabilities } = useSignCapabilities();
-  const credits = envelope ? creditsFor(envelope, capabilities) : { signers: 0, credits: 0 };
-  const rows = [
-    { label: tr.summaryDocuments, value: counts.documents },
-    { label: tr.summaryRecipients, value: counts.recipients },
-    { label: tr.summaryFields, value: counts.fields },
-  ];
+  const credits = creditsFor(envelope, capabilities);
+  if (!capabilities || credits.signers === 0) return null;
   return (
-    <dl className="space-y-2 text-sm">
-      {rows.map((row) => (
-        <div key={row.label} className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">{row.label}</dt>
-          <dd className="text-right font-medium tabular-nums">{row.value}</dd>
-        </div>
-      ))}
-      {capabilities && credits.signers > 0 && (
-        <>
-          <div className="flex justify-between gap-4 border-t pt-2">
-            <dt className="text-muted-foreground">{format(te.creditsLine, { count: credits.signers })}</dt>
-            <dd className="text-right font-medium tabular-nums">
-              {plural(credits.credits, te.creditsTotal)}
-            </dd>
-          </div>
-          <p className="text-xs text-muted-foreground">{te.creditsNote}</p>
-        </>
-      )}
-    </dl>
+    <div className="flex flex-col gap-1 px-5 py-4 text-sm">
+      <dl className="flex justify-between gap-4">
+        <dt className="text-muted-foreground">{format(te.creditsLine, { count: credits.signers })}</dt>
+        <dd className="text-right font-medium tabular-nums">{plural(credits.credits, te.creditsTotal)}</dd>
+      </dl>
+      <p className="text-xs text-muted-foreground">{te.creditsNote}</p>
+    </div>
   );
 }
 

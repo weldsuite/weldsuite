@@ -70,9 +70,9 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
   return (
     <div className="flex flex-wrap items-center gap-0.5 @5xl/editor:flex-nowrap" role="menubar">
       <TopMenu label={tm.file}>
-        <Item onSelect={() => navigate({ to: home }).catch(() => undefined)}>{tm.openHome}</Item>
+        {!controller.forPdf && <Item onSelect={() => navigate({ to: home }).catch(() => undefined)}>{tm.openHome}</Item>}
         {onRename && !ro && <Item onSelect={onRename}>{tm.rename}</Item>}
-        <DropdownMenuSeparator />
+        {!controller.forPdf && <DropdownMenuSeparator />}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>{tm.download}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
@@ -127,15 +127,19 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
         <Item checked={controller.showOutline} onSelect={() => controller.setView({ showOutline: !controller.showOutline })}>
           {tm.showOutline}
         </Item>
-        <Item checked={controller.showComments} onSelect={() => controller.setShowComments(!controller.showComments)}>
-          {tr.showComments}
-        </Item>
-        <Item checked={controller.showResolved} disabled={!controller.showComments} onSelect={() => controller.setShowResolved(!controller.showResolved)}>
-          {tr.showResolved}
-        </Item>
-        <Item checked={!!controller.doc.props.pageless} disabled={ro} onSelect={() => controller.setPageless(!controller.doc.props.pageless)}>
-          {tm.pageless}
-        </Item>
+        {!controller.forPdf && (
+          <>
+            <Item checked={controller.showComments} onSelect={() => controller.setShowComments(!controller.showComments)}>
+              {tr.showComments}
+            </Item>
+            <Item checked={controller.showResolved} disabled={!controller.showComments} onSelect={() => controller.setShowResolved(!controller.showResolved)}>
+              {tr.showResolved}
+            </Item>
+            <Item checked={!!controller.doc.props.pageless} disabled={ro} onSelect={() => controller.setPageless(!controller.doc.props.pageless)}>
+              {tm.pageless}
+            </Item>
+          </>
+        )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>{tm.zoom}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>

@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => api }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('sonner', () => ({ toast }));
 // pdf.js has no place in jsdom: the page is a plain box that carries the field layer.
 vi.mock('../lib/pdf', () => ({ openPdf: () => new Promise(() => undefined) }));
@@ -104,12 +105,12 @@ describe('fields step on a template', () => {
   it('picks the role that fills a field, by role name', () => {
     renderStep(template());
     expect(screen.getByRole('heading', { name: tf.role })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Client' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Client / })).toBeInTheDocument();
     // The usual person is only a default: the role is what a field belongs to.
-    expect(screen.getByRole('button', { name: 'Director' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Director / })).toBeInTheDocument();
     expect(screen.queryByText('Dora Director')).toBeNull();
     // A copy recipient fills in nothing.
-    expect(screen.queryByRole('button', { name: 'Accountant' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Accountant / })).toBeNull();
   });
 
   it('reads the document through the template API', async () => {
@@ -133,7 +134,7 @@ describe('fields step on a template', () => {
     const user = userEvent.setup();
     renderStep(template());
 
-    await user.click(screen.getByRole('button', { name: 'Director' }));
+    await user.click(screen.getByRole('button', { name: /^Director / }));
     await user.click(screen.getByRole('button', { name: tf.types.signature }));
     const layer = screen.getByTestId('page').firstElementChild!;
     fireEvent(layer, new MouseEvent('pointerdown', { bubbles: true, clientX: 120, clientY: 160 }));
@@ -160,9 +161,21 @@ describe('fields step on a request', () => {
   it('picks the signer by name, as before, even when the request came from a template', () => {
     renderStep(detail({ recipientList: [ann, bob] }));
     expect(screen.getByRole('heading', { name: tf.signer })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ann Signer' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'bob@example.com' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Client' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Ann Signer / })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^bob@example\.com / })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Client / })).toBeNull();
+  });
+
+  it('counts the fields each signer has, new ones included', async () => {
+    const user = userEvent.setup();
+    const field = { id: 'sgf_1', documentId: 'sgd_1', recipientId: 'rcp_ann', type: 'signature', page: 0, x: 10, y: 10, width: 160, height: 48, required: true, label: null } as SignFieldDto;
+    renderStep(detail({ recipientList: [ann, bob], fields: [field] }));
+    expect(screen.getByRole('button', { name: 'Ann Signer 1 field' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'bob@example.com No fields' })).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(screen.getByRole('button', { name: tf.types.initials }));
+    fireEvent(screen.getByTestId('page').firstElementChild!, new MouseEvent('pointerdown', { bubbles: true, clientX: 300, clientY: 300 }));
+    expect(screen.getByRole('button', { name: 'Ann Signer 2 fields' })).toBeInTheDocument();
   });
 
   it('reads the document through the request API', async () => {
@@ -238,7 +251,7 @@ describe('fields step on a request', () => {
       const user = userEvent.setup();
       const { rerender } = render(view(detail({ recipientList: [ann, bob] }), client));
 
-      await user.click(screen.getByRole('button', { name: 'bob@example.com' }));
+      await user.click(screen.getByRole('button', { name: /^bob@example\.com / }));
       await user.click(screen.getByRole('button', { name: tf.types.signature }));
       fireEvent(screen.getByTestId('page').firstElementChild!, new MouseEvent('pointerdown', { bubbles: true, clientX: 120, clientY: 160 }));
       expect(onPage()).toHaveLength(1);
@@ -276,8 +289,30 @@ describe('fields with the keyboard', () => {
     expect(screen.getByText(tf.keyboardHint)).toBeInTheDocument();
   });
 
+  it('resizes from each corner of the selected field, the opposite corner staying put', () => {
+    renderStep(detail({ recipientList: [ann], fields: [field] }));
+    expect(box().querySelectorAll('[data-corner]')).toHaveLength(0);
+    fireEvent.click(box());
+    const corners = [...box().querySelectorAll<HTMLElement>('[data-corner]')];
+    expect(corners.map((corner) => corner.dataset.corner)).toEqual(['nw', 'ne', 'sw', 'se']);
+
+    const before = place();
+    const [topLeft] = corners;
+    topLeft!.setPointerCapture = () => undefined;
+    const pointer = (type: string, clientX: number, clientY: number) => fireEvent(topLeft!, new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY }));
+    pointer('pointerdown', 100, 100);
+    pointer('pointermove', 90, 95);
+    pointer('pointerup', 90, 95);
+    const after = place();
+    expect(after.left).toBeCloseTo(before.left - 10, 1);
+    expect(after.top).toBeCloseTo(before.top - 5, 1);
+    expect(after.left + after.width).toBeCloseTo(before.left + before.width, 1);
+  });
+
   it('stays put when the request can no longer be changed', () => {
     renderStep(detail({ recipientList: [ann], fields: [field] }), false);
+    fireEvent.click(box());
+    expect(box().querySelectorAll('[data-corner]')).toHaveLength(0);
     const before = place();
     fireEvent.keyDown(box(), { key: 'ArrowRight' });
     expect(place()).toEqual(before);

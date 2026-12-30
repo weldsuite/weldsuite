@@ -8,6 +8,7 @@ import { ChipBubble } from '../chip-bubble';
 import { ImageOverlay } from '../image-overlay';
 import { LiveBlocks } from '../live-blocks';
 import { LinkBubble, LinkEditor, type TextAnchor } from '../link-popover';
+import { cn } from '@/lib/utils';
 import type { DocController } from '../model/doc-controller';
 import { PX_PER_PT, canvasLayout } from '../model/canvas-layout';
 import { FRAGMENT_TYPE, pastedImages } from '../model/clipboard';
@@ -604,7 +605,11 @@ function PageBox({
   return (
     <div
       ref={refCallback}
-      className="absolute cursor-text select-none shadow-[0_1px_3px_rgba(60,64,67,0.3),0_4px_8px_3px_rgba(60,64,67,0.15)]"
+      className={cn(
+        'absolute cursor-text select-none',
+        // A document that becomes a PDF looks as its pages do in WeldSign: flat, with a thin line around them.
+        controller.forPdf ? 'ring-1 ring-black/10' : 'shadow-[0_1px_3px_rgba(60,64,67,0.3),0_4px_8px_3px_rgba(60,64,67,0.15)]',
+      )}
       style={{ left, top, width: page.width * scale, height: page.height * scale, background: bg }}
       onMouseDown={onMouseDown}
       onContextMenu={onContextMenu}

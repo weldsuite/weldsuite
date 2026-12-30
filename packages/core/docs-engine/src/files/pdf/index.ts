@@ -5,6 +5,7 @@
 
 export { exportPdf } from './export-pdf';
 export type { PdfExportOptions } from './export-pdf';
+export { hasPdfSource, readPdfSource } from './source';
 export { parseTrueType, glyphComponents } from './truetype';
 export type { TrueTypeFont } from './truetype';
 export { FontSubset, assembleFont } from './subset';

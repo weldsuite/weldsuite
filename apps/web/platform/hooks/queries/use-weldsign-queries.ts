@@ -17,9 +17,10 @@
  * kept out of the persisted cache.
  */
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { isFeatureAvailable } from '@/lib/edition';
+import { carryFields } from '@/app/weldsign/lib/carry-fields';
 import type {
   CorrectSignRecipientInput,
   CreateSignEnvelopeInput,
@@ -106,6 +107,9 @@ export function useSignEnvelopes(folder: SignEnvelopeFolder, search = '') {
     queryKey: weldsignKeys.list(folder, search),
     queryFn: ({ pageParam }) => weldsign.list({ folder, search: search || undefined, limit: PAGE_SIZE, cursor: pageParam }),
     initialPageParam: undefined as string | undefined,
+    // A search or filter keeps the shown rows until the next ones arrive: the list's
+    // loading state replaces its toolbar too, which would take the search box away mid-word.
+    placeholderData: keepPreviousData,
     getNextPageParam: (last) => (last.pagination?.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
   });
   return { ...query, envelopes: query.data?.pages.flatMap((page) => page.data) ?? [] };
@@ -242,6 +246,42 @@ export function useSignDocumentMutations(target: SignTarget) {
       onSettled: done,
     }),
   };
+}
+
+/**
+ * Saves a PDF written in WeldSign: as a new document, or in the place of the
+ * one it was opened from (`replaces`), whose fields move to it. Answers whether
+ * any fields moved, as the text under them may have changed.
+ */
+export function useSaveWrittenDocument(target: SignTarget) {
+  const api = useScopedSignApi(target);
+  const invalidate = useInvalidateTarget();
+  return useMutation({
+    mutationFn: async ({ file, replaces }: { file: File; replaces: string | null }): Promise<{ movedFields: boolean }> => {
+      const added = (await api.uploadDocument(target.id, file)).data;
+      if (!replaces) return { movedFields: false };
+
+      let order: string[];
+      let movedFields: boolean;
+      try {
+        const { documents, fields } = (await api.get(target.id)).data;
+        // Removed by someone else meanwhile: the new document stands on its own.
+        if (!documents.some((d) => d.id === replaces)) return { movedFields: false };
+        order = documents.filter((d) => d.id !== added.id).map((d) => (d.id === replaces ? added.id : d.id));
+        const carried = carryFields(fields, replaces, added);
+        movedFields = carried.some((field, i) => field !== fields[i]);
+        if (movedFields) await api.replaceFields(target.id, { fields: carried });
+      } catch (err) {
+        // The old document is untouched, so the request goes back to how it was and saving can be tried again.
+        await api.removeDocument(target.id, added.id).catch(() => undefined);
+        throw err;
+      }
+      await api.removeDocument(target.id, replaces);
+      await api.reorderDocuments(target.id, { documentIds: order });
+      return { movedFields };
+    },
+    onSettled: () => invalidate(target),
+  });
 }
 
 export function useSignRecipientMutations(envelopeId: string) {

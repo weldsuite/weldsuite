@@ -1,24 +1,18 @@
 /**
  * The pieces the settings of a draft and the settings step of a template
- * have in common: message, signing order, reminders, the summary and the list
- * of what is still missing. Each one saves through the callback it is given, so
+ * have in common: message, signing order, the summary and the list of what is
+ * still missing (reminders are in `reminder-settings.tsx`). Each one saves through the callback it is given, so
  * they know nothing about whether they edit a request or a template.
  */
 
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Textarea } from '@weldsuite/ui/components/textarea';
-import type { SignEnvelopeDetail } from '@weldsuite/app-api-client/schemas/weldsign';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
-import type { SignSettingsInput } from '@/hooks/queries/use-weldsign-queries';
 import type { ReadinessProblem } from '../lib/readiness';
-
-const DEFAULT_REMINDERS = { reminderAfterDays: 3, reminderEveryDays: 3, reminderMaxCount: 3 };
-const NO_REMINDERS = { reminderAfterDays: null, reminderEveryDays: null, reminderMaxCount: null };
 
 interface MessageFieldProps {
   message: string | null;
@@ -57,7 +51,7 @@ interface SigningOrderToggleProps {
   checked: boolean;
   disabled: boolean;
   onChange: (checked: boolean) => void;
-  /** Just the switch and its label: no box, and no line saying what the order does. */
+  /** Just the label with the switch at the right: no box, and no line saying what the order does. */
   plain?: boolean;
 }
 
@@ -65,73 +59,13 @@ export function SigningOrderToggle({ checked, disabled, onChange, plain = false 
   const { t } = useI18n();
   const tr = t.weldsign.editor.recipients;
   return (
-    <label className={cn('flex gap-3', plain ? 'items-center' : 'items-start rounded-lg border p-3')}>
+    <label className={cn('flex gap-3', plain ? 'flex-row-reverse items-center justify-between' : 'items-start rounded-lg border p-3')}>
       <Switch checked={checked} disabled={disabled} onCheckedChange={onChange} className={cn(!plain && 'mt-0.5')} />
       <span>
-        <span className="block text-sm font-medium">{tr.signingOrder}</span>
+        <span className={cn('block text-sm', !plain && 'font-medium')}>{tr.signingOrder}</span>
         {!plain && <span className="block text-xs text-muted-foreground">{tr.signingOrderHint}</span>}
       </span>
     </label>
-  );
-}
-
-interface ReminderSettingsProps {
-  settings: Pick<SignEnvelopeDetail, 'reminderAfterDays' | 'reminderEveryDays' | 'reminderMaxCount'>;
-  editable: boolean;
-  save: (input: SignSettingsInput) => void;
-}
-
-/** Automatic reminders: on or off, and when and how often they go out. */
-export function ReminderSettings({ settings, editable, save }: Readonly<ReminderSettingsProps>) {
-  const { t } = useI18n();
-  const tr = t.weldsign.editor.review;
-  const remindersOn = settings.reminderAfterDays !== null;
-
-  return (
-    <section className="flex flex-col gap-3 rounded-lg border p-4">
-      <label className="flex items-center justify-between gap-3">
-        <span>
-          <span className="block text-sm font-medium">{tr.reminders}</span>
-          <span className="block text-xs text-muted-foreground">{tr.remindersOn}</span>
-        </span>
-        <Switch
-          checked={remindersOn}
-          disabled={!editable}
-          onCheckedChange={(on) => save(on ? DEFAULT_REMINDERS : NO_REMINDERS)}
-        />
-      </label>
-      {remindersOn && (
-        <div className="grid items-end gap-3 sm:grid-cols-3">
-          <NumberSetting
-            id="sign-reminder-after"
-            label={tr.reminderAfter}
-            value={settings.reminderAfterDays}
-            min={1}
-            max={90}
-            disabled={!editable}
-            onCommit={(reminderAfterDays) => save({ reminderAfterDays })}
-          />
-          <NumberSetting
-            id="sign-reminder-every"
-            label={tr.reminderEvery}
-            value={settings.reminderEveryDays}
-            min={1}
-            max={90}
-            disabled={!editable}
-            onCommit={(reminderEveryDays) => save({ reminderEveryDays })}
-          />
-          <NumberSetting
-            id="sign-reminder-max"
-            label={tr.reminderMax}
-            value={settings.reminderMaxCount}
-            min={0}
-            max={10}
-            disabled={!editable}
-            onCommit={(reminderMaxCount) => save({ reminderMaxCount })}
-          />
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -199,44 +133,5 @@ export function ReadinessChecklist({ problems, heading, messages }: Readonly<Rea
         </ul>
       )}
     </section>
-  );
-}
-
-interface NumberSettingProps {
-  id: string;
-  label: string;
-  value: number | null;
-  min: number;
-  max: number;
-  disabled: boolean;
-  onCommit: (value: number) => void;
-}
-
-function NumberSetting({ id, label, value, min, max, disabled, onCommit }: Readonly<NumberSettingProps>) {
-  const [text, setText] = useState(value === null ? '' : String(value));
-  useEffect(() => setText(value === null ? '' : String(value)), [value]);
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-xs">
-        {label}
-      </Label>
-      <Input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        min={min}
-        max={max}
-        value={text}
-        disabled={disabled}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => {
-          const n = Number.parseInt(text, 10);
-          if (Number.isNaN(n)) return setText(value === null ? '' : String(value));
-          const clamped = Math.min(Math.max(n, min), max);
-          setText(String(clamped));
-          if (clamped !== value) onCommit(clamped);
-        }}
-      />
-    </div>
   );
 }

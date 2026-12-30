@@ -1,6 +1,6 @@
 ---
 title: Send a document for signature
-description: Create a WeldSign request, add PDFs and recipients, place the signature fields and send it.
+description: Create a WeldSign request, add documents and recipients, place the signature fields and send it.
 ---
 
 A request is prepared on one page: the documents on the left, with the fields on their pages, and the request's details on the right. {% .lead %}
@@ -14,16 +14,22 @@ A request is prepared on one page: the documents on the left, with the fields on
 1. In WeldSign, click **New request**. A draft named **Untitled request** opens.
 2. Click the title at the top and give the request a name. Signers see it in their email.
 
-Your changes are saved as you make them, except the fields: those are saved with **Save** at the top, and when you send or leave the page.
+Your changes are saved as you make them, except the document you write and the fields. Those are saved with **Save** at the top; the fields also when you send or leave the page.
 
-The panel on the right has four sections: **Documents**, **Recipients**, **Fields** and **Settings**. Under them, a summary counts the documents, recipients and fields.
+The panel on the right has four sections: **Documents**, **Recipients**, **Fields** and **Settings**. For advanced or qualified signatures, the credits the request takes are shown under them.
 
 ---
 
 ## Add documents
 
-1. Under **Documents**, click **Add PDFs**.
-2. Choose **From your computer**, or **From WeldDrive** to pick files there. You can also drag PDFs onto the page.
+A new request opens with a blank page, so you can write the document right away. Or click **Import** at the top to use PDFs you already have:
+
+| Choice | What it does |
+| --- | --- |
+| **From your computer** | Uploads PDFs. You can also drag them onto the page |
+| **From WeldDrive** | Copies PDFs from WeldDrive. Later changes in WeldDrive do not affect the request |
+
+To add more documents later, click **Add document** under **Documents** and choose **Write a document**, **From your computer** or **From WeldDrive**.
 
 | Limit | Value |
 | --- | --- |
@@ -31,7 +37,20 @@ The panel on the right has four sections: **Documents**, **Recipients**, **Field
 | Size | Up to 25 MB per file |
 | Files per request | At most 10 |
 
-Files from WeldDrive are copied, so later changes in WeldDrive do not affect the request. The documents are signed in the order shown. Use **Move up** and **Move down** to change it, or **Remove** to take a document out, with the fields placed on it.
+The documents are signed in the order shown. Use **Move up** and **Move down** to change it, or **Remove** to take a document out, with the fields placed on it.
+
+### Write a document
+
+The page works as in WeldDocs, with headings, lists, tables, pictures and page numbers.
+
+1. Write the document on the blank page.
+2. Click **Save** at the top. The document becomes a PDF in the request, ready for its fields. It is named after the request, or after its first line while the request has no name.
+
+What you write is kept once you save it, so WeldSign asks before you leave without saving. When you add another PDF first, what you wrote is saved with it.
+
+A further document you write opens on a page of its own. There you can change its name at the top, and **Add to request** saves it.
+
+To change the document later, click **Edit** above its pages, make your changes and click **Save**. The fields stay where they were on the page, so check that they are still in the right place. You can edit a document until the request is sent, and only a document you wrote in WeldSign.
 
 ---
 
@@ -67,10 +86,10 @@ Without a signing order, all signers get the email at once.
 
 ## Place fields
 
-1. Under **Fields**, choose the **Signer** the field is for. Each signer has their own colour.
+1. Under **Fields**, choose the signer the field is for. Each signer has their own colour, and you see how many fields they have.
 2. Pick a field type.
 3. Click on a page to place it. Press Esc to stop placing.
-4. Drag a field to move it, or drag its corner to resize it. With the keyboard, the arrow keys move the selected field and **Shift** with an arrow key resizes it.
+4. Drag a field to move it, or drag one of its corners to resize it. With the keyboard, the arrow keys move the selected field and **Shift** with an arrow key resizes it.
 5. Click **Save**.
 
 | Field | What the signer does |
@@ -94,8 +113,22 @@ Every signer needs at least one **Signature** field.
 | Setting | What it does |
 | --- | --- |
 | **Message to recipients** | A personal message in the email signers get |
-| **Reminders** | Turn on **Send reminders to people who have not signed**. By default the **First reminder** goes after 3 days, **Then every** 3 days, **At most** 3 reminders |
+| **Reminders** | Emails people who have not signed yet. See [Reminders](#reminders) |
 | **Signed copy** | Where the signed PDF is saved. By default in **WeldSign** and then the year, in your WeldDrive, in a folder only you can see. Click **Change** to choose another WeldDrive folder you can add files to, or **Use default** to go back |
+
+### Reminders
+
+Choose from the menu next to **Reminders** when people who have not signed get a reminder email. The line below it shows the days.
+
+| Choice | Reminders go out |
+| --- | --- |
+| **Standard** | After 3, 6 and 9 days. New requests start with this |
+| **Every day** | Each day, for 5 days |
+| **Every week** | After 7, 14 and 21 days |
+| **Custom** | When you choose: set **First reminder after**, **Number of reminders** (up to 10) and **Time between reminders** |
+| **Off** | Never |
+
+The days count from the moment a person gets the request. Reminders stop when they sign, and when the request expires.
 
 ---
 

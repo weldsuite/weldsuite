@@ -19,17 +19,14 @@ export const weldsign = {
   },
 
   home: {
-    title: 'Signature requests',
     newRequest: 'New request',
     untitled: 'Untitled request',
     searchPlaceholder: 'Search requests',
-    folders: {
-      all: 'All',
-      action_required: 'Action required',
-      drafts: 'Drafts',
-      in_progress: 'In progress',
-      completed: 'Completed',
-      closed: 'Declined & voided',
+    filterSender: 'Sender',
+    unknownSender: 'Unknown sender',
+    groupBy: {
+      label: 'Group by',
+      none: 'None',
     },
     table: {
       title: 'Request',
@@ -44,10 +41,31 @@ export const weldsign = {
     emptyTitle: 'No signature requests yet',
     emptyDescription:
       'Upload a PDF, mark where each person signs and send it. Signers sign in their browser, without an account, and everyone gets the signed PDF.',
-    actionRequiredEmptyTitle: 'Nothing is waiting for your signature',
-    actionRequiredEmptyDescription: 'Requests where it is your turn to sign show up here.',
+    /** Each folder page while it is empty. */
+    folderEmpty: {
+      action_required: {
+        title: 'Nothing is waiting for your signature',
+        description: 'Requests where it is your turn to sign show up here.',
+      },
+      drafts: {
+        title: 'No drafts',
+        description: 'Requests you have not sent yet show up here.',
+      },
+      in_progress: {
+        title: 'No requests in progress',
+        description: 'Sent requests that not everyone has signed yet show up here.',
+      },
+      completed: {
+        title: 'No completed requests yet',
+        description: 'Requests everyone has signed show up here.',
+      },
+      closed: {
+        title: 'No declined or voided requests',
+        description: 'Requests that were declined, voided or expired show up here.',
+      },
+    },
     noResultsTitle: 'No requests found',
-    noResultsDescription: 'Try another folder or search.',
+    noResultsDescription: 'Try another search or filter.',
     createFailed: 'Could not create the request',
     delete: {
       title: 'Delete this draft?',
@@ -103,7 +121,7 @@ export const weldsign = {
 
     documents: {
       title: 'Documents',
-      description: 'Add the PDFs that need signing. They are signed in this order.',
+      description: 'Add the documents that need signing. They are signed in this order.',
       dropHint: 'PDF only, up to {size} MB each, at most {count} files',
       uploading: 'Uploading {name}…',
       uploadFailed: 'Could not add {name}: {reason}',
@@ -115,10 +133,9 @@ export const weldsign = {
       remove: 'Remove',
       removeTitle: 'Remove this document?',
       removeDescription: 'The fields placed on "{name}" are removed too.',
-      fromDrive: 'Add from WeldDrive',
       emptyTitle: 'No documents yet',
-      upload: 'Upload PDFs',
-      add: 'Add PDFs',
+      add: 'Add document',
+      write: 'Write a document',
       source: {
         computer: 'From your computer',
         drive: 'From WeldDrive',
@@ -133,6 +150,22 @@ export const weldsign = {
         confirm: 'Add',
         adding: 'Adding…',
       },
+    },
+
+    /** Writing a document for a request or a template (the WeldDocs editor). */
+    write: {
+      addToRequest: 'Add to request',
+      addToTemplate: 'Add to template',
+      backToRequest: 'Back to the request',
+      backToTemplate: 'Back to the template',
+      cannotEdit: 'This document cannot be changed here. Remove it and add it again.',
+      checkFields: 'The document has changed. Check that its fields are still in the right place.',
+      leaveTitle: 'Leave without adding this document?',
+      leaveDescription: 'What you wrote is not kept.',
+      leaveChangesTitle: 'Leave without saving?',
+      leaveChangesDescription: 'Your changes to this document are lost.',
+      leave: 'Leave',
+      stay: 'Keep writing',
     },
 
     recipients: {
@@ -191,11 +224,13 @@ export const weldsign = {
       title: 'Fields',
       description: 'Choose a signer, then a field, and click on the page to place it.',
       needDocuments: 'Add a document first.',
+      needSave: 'Save the document to place fields.',
       needSigners: 'Add at least one signer first.',
       needRoles: 'Add at least one role that signs first.',
       signer: 'Signer',
       role: 'Role',
       fieldTypes: 'Fields',
+      fieldCount: { none: 'No fields', one: '{count} field', other: '{count} fields' },
       types: {
         signature: 'Signature',
         initials: 'Initials',
@@ -224,13 +259,29 @@ export const weldsign = {
     review: {
       message: 'Message to recipients',
       messagePlaceholder: 'Please review and sign this document.',
-      reminders: 'Reminders',
-      remindersOn: 'Send reminders to people who have not signed',
-      reminderAfter: 'First reminder after (days)',
-      reminderEvery: 'Then every (days)',
-      reminderMax: 'At most (reminders)',
+      reminderSettings: {
+        title: 'Reminders',
+        standard: 'Standard',
+        daily: 'Every day',
+        weekly: 'Every week',
+        custom: 'Custom',
+        customHint: 'Set the days yourself',
+        off: 'Off',
+        offHint: 'Nobody is reminded',
+        /** `{days}` is a list, "3, 6 and 9"; the form goes by the last of them. */
+        after: { one: 'After {days} day', other: 'After {days} days' },
+        sentAfter: {
+          one: 'After {days} day, to anyone who has not signed yet.',
+          other: 'After {days} days, to anyone who has not signed yet.',
+        },
+        none: 'No reminders are sent.',
+        first: 'First reminder after',
+        count: 'Number of reminders',
+        between: 'Time between reminders',
+        /** After the number, in its field. */
+        days: { one: 'day', other: 'days' },
+      },
       summaryDocuments: 'Documents',
-      summaryRecipients: 'Recipients',
       summaryFields: 'Fields',
       noDocuments: 'Add at least one document.',
       noSigners: 'Add at least one signer.',

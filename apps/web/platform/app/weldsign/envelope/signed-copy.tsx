@@ -54,29 +54,27 @@ export function SignedCopy({ envelope, editable }: Readonly<{ envelope: SignEnve
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border p-4" aria-label={ts.title}>
-      <SourceLine source={source} />
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 className="text-sm font-medium">{ts.title}</h3>
-          <p className="text-sm text-muted-foreground">{where}</p>
-          {note && <p className="text-sm text-muted-foreground">{note}</p>}
-        </div>
+    <section className="flex flex-col gap-1" aria-label={ts.title}>
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <h3 className="text-sm font-medium">{ts.title}</h3>
         {editable && (
-          <div className="flex items-center gap-1">
-            {canReadFolders && (
-              <Button variant="outline" size="sm" disabled={setFolder.isPending} onClick={() => setChoosing(true)}>
-                {ts.change}
+          <div className="-mr-3 flex items-center">
+            {folderId !== null && (
+              <Button variant="ghost" size="sm" className="h-8" disabled={setFolder.isPending} onClick={() => void save(null)}>
+                {ts.useDefault}
               </Button>
             )}
-            {folderId !== null && (
-              <Button variant="ghost" size="sm" disabled={setFolder.isPending} onClick={() => void save(null)}>
-                {ts.useDefault}
+            {canReadFolders && (
+              <Button variant="ghost" size="sm" className="h-8" disabled={setFolder.isPending} onClick={() => setChoosing(true)}>
+                {ts.change}
               </Button>
             )}
           </div>
         )}
       </div>
+      <p className="text-sm text-pretty text-muted-foreground">{where}</p>
+      {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      <SourceLine source={source} />
 
       {choosing && (
         <DriveFolderPickerDialog
