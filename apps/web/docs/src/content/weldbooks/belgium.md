@@ -37,7 +37,7 @@ Every Belgian entity starts with the rates of 21%, 12%, 6% and 0%, and with rate
 The ledger account of a purchase decides between 81 (goods for resale and raw materials), 82 (services and other goods) and 83 (investments).
 
 {% callout title="VAT you can only deduct in part" %}
-WeldBooks deducts all the VAT of a purchase rate. For costs with limited deduction, such as a car, correct the amount before you file.
+WeldBooks deducts all the VAT of a line. For costs with limited deduction, such as a car, split the bill over two lines: one with the part you can deduct at 21%, and one with everything else, including its VAT, at **BTW 0%** (**TVA 0 %** in French books).
 {% /callout %}
 
 ---

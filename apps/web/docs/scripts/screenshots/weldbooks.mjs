@@ -400,7 +400,7 @@ export default [
   moduleShot('weldbooks-belgian-vat-return.png', '/weldbooks/vat', 'text=Q3 2026', {
     mockRoutes: belgianRoutes,
     steps: async (page) => {
-      await page.getByText('Q3 2026').first().click()
+      await page.getByRole('button', { name: 'Q3 2026' }).click()
       await page.getByRole('tab', { name: 'Return boxes' }).click()
       await page.getByRole('button', { name: 'Copy all boxes' }).waitFor()
     },
