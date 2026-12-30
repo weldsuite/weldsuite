@@ -62,9 +62,8 @@ export const weldbooksPayments = {
       lastError: 'Último problema: {error}',
     },
     status: {
-      active: 'Conectado',
+      connected: 'Conectado',
       needs_reauth: 'Hay que reconectar',
-      error: 'Problema',
       disconnected: 'Desconectado',
     },
     reconnect: 'Reconectar',
