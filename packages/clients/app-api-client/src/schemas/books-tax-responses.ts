@@ -102,7 +102,7 @@ export const vatSuppletieSchema = z
     message: z.string(),
     foldIntoNextReturn: z.boolean().optional(),
     id: z.string().optional(),
-    recalculated: vatRubriekenSchema.optional(),
+    recalculated: z.union([vatRubriekenSchema, vatReportBoxesSchema]).optional(),
     suppletieDeadline: z.string().optional(),
   })
   .strict();

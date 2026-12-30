@@ -1,87 +1,37 @@
-import type { InvoiceLabels, InvoiceRequirements } from '../types';
+import { invoiceLabels, type LabelTable } from '../labels';
+import type { InvoiceRequirements } from '../types';
 
-const nlLabels: InvoiceLabels = {
-  invoice: 'Factuur',
-  creditNote: 'Creditnota',
-  invoiceNumber: 'Factuurnummer',
-  date: 'Factuurdatum',
-  dueDate: 'Vervaldatum',
-  from: 'Van',
-  billTo: 'Factureren aan',
-  shipTo: 'Leveringsadres',
-  description: 'Omschrijving',
-  quantity: 'Aantal',
-  unitPrice: 'Eenheidsprijs',
-  tax: 'Btw',
-  amount: 'Bedrag',
-  subtotal: 'Totaal exclusief btw',
-  discount: 'Korting',
-  taxTotal: 'Totaal btw',
-  total: 'Te betalen',
-  amountPaid: 'Betaald',
-  balanceDue: 'Openstaand',
-  paymentInstructions: 'Betalingsgegevens',
-  vatNumberLabel: 'Btw-nummer',
-  registrationLabel: 'Ondernemingsnummer',
-  draftNotice: 'Ontwerp: geen geldige factuur',
-  reference: 'Referentie',
-  notes: 'Opmerkingen',
-  terms: 'Voorwaarden',
-};
-
-const frLabels: InvoiceLabels = {
-  invoice: 'Facture',
-  creditNote: 'Note de crédit',
-  invoiceNumber: 'Numéro de facture',
-  date: 'Date de facture',
-  dueDate: 'Échéance',
-  from: 'De',
-  billTo: 'Facturer à',
-  shipTo: 'Adresse de livraison',
-  description: 'Description',
-  quantity: 'Quantité',
-  unitPrice: 'Prix unitaire',
-  tax: 'TVA',
-  amount: 'Montant',
-  subtotal: 'Total hors TVA',
-  discount: 'Remise',
-  taxTotal: 'Total TVA',
-  total: 'À payer',
-  amountPaid: 'Payé',
-  balanceDue: 'Solde dû',
-  paymentInstructions: 'Informations de paiement',
-  vatNumberLabel: 'Numéro de TVA',
-  registrationLabel: 'Numéro d’entreprise',
-  draftNotice: 'Brouillon : pas une facture valable',
-  reference: 'Référence',
-  notes: 'Remarques',
-  terms: 'Conditions',
-};
-
-const enLabels: InvoiceLabels = {
-  invoice: 'Invoice',
-  creditNote: 'Credit note',
-  invoiceNumber: 'Invoice number',
-  date: 'Invoice date',
-  dueDate: 'Due date',
-  from: 'From',
-  billTo: 'Bill to',
-  shipTo: 'Ship to',
-  description: 'Description',
-  quantity: 'Quantity',
-  unitPrice: 'Unit price',
-  tax: 'VAT',
-  amount: 'Amount',
-  subtotal: 'Total excluding VAT',
-  discount: 'Discount',
-  taxTotal: 'VAT total',
-  total: 'Total',
-  amountPaid: 'Paid',
-  balanceDue: 'Balance due',
-  paymentInstructions: 'Payment instructions',
-  vatNumberLabel: 'VAT number',
-  registrationLabel: 'Enterprise number',
-  draftNotice: 'Draft: not a valid invoice',
+/** The words on the invoice, in Dutch, French and English. */
+const labels: LabelTable = {
+  languages: ['nl', 'fr', 'en'],
+  texts: {
+    invoice: ['Factuur', 'Facture', 'Invoice'],
+    creditNote: ['Creditnota', 'Note de crédit', 'Credit note'],
+    invoiceNumber: ['Factuurnummer', 'Numéro de facture', 'Invoice number'],
+    date: ['Factuurdatum', 'Date de facture', 'Invoice date'],
+    dueDate: ['Vervaldatum', 'Échéance', 'Due date'],
+    from: ['Van', 'De', 'From'],
+    billTo: ['Factureren aan', 'Facturer à', 'Bill to'],
+    shipTo: ['Leveringsadres', 'Adresse de livraison', 'Ship to'],
+    description: ['Omschrijving', 'Description', 'Description'],
+    quantity: ['Aantal', 'Quantité', 'Quantity'],
+    unitPrice: ['Eenheidsprijs', 'Prix unitaire', 'Unit price'],
+    tax: ['Btw', 'TVA', 'VAT'],
+    amount: ['Bedrag', 'Montant', 'Amount'],
+    subtotal: ['Totaal exclusief btw', 'Total hors TVA', 'Total excluding VAT'],
+    discount: ['Korting', 'Remise', 'Discount'],
+    taxTotal: ['Totaal btw', 'Total TVA', 'VAT total'],
+    total: ['Te betalen', 'À payer', 'Total'],
+    amountPaid: ['Betaald', 'Payé', 'Paid'],
+    balanceDue: ['Openstaand', 'Solde dû', 'Balance due'],
+    paymentInstructions: ['Betalingsgegevens', 'Informations de paiement', 'Payment instructions'],
+    vatNumberLabel: ['Btw-nummer', 'Numéro de TVA', 'VAT number'],
+    registrationLabel: ['Ondernemingsnummer', 'Numéro d’entreprise', 'Enterprise number'],
+    draftNotice: ['Ontwerp: geen geldige factuur', 'Brouillon : pas une facture valable', 'Draft: not a valid invoice'],
+    reference: ['Referentie', 'Référence', 'Reference'],
+    notes: ['Opmerkingen', 'Remarques', 'Notes'],
+    terms: ['Voorwaarden', 'Conditions', 'Terms'],
+  },
 };
 
 /**
@@ -119,13 +69,12 @@ export const beNotices = {
 } as const;
 
 export function getBeInvoiceRequirements(locale = 'nl-BE'): InvoiceRequirements {
-  const byLanguage: Record<string, InvoiceLabels> = { nl: nlLabels, fr: frLabels };
   return {
     formatInvoiceNumber: (prefix, value, padding) => `${prefix}${String(value).padStart(padding, '0')}`,
     defaultPadding: 4,
     // The enterprise number is the VAT number without "BE", so it is recommended, not required twice.
     requiredFields: ['vatNumber', 'iban', 'address'],
     recommendedFields: ['registrationNumber'],
-    labels: byLanguage[locale.slice(0, 2).toLowerCase()] ?? enLabels,
+    labels: invoiceLabels(labels, locale),
   };
 }
