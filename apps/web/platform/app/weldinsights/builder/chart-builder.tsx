@@ -130,7 +130,7 @@ export function ChartBuilder({ report, catalogue, chart }: Readonly<ChartBuilder
   const periods = useMemo(() => {
     const options: BuilderOption[] = ANALYTICS_RANGE_PRESETS.map((value) => ({ value, label: t.analytics.ranges[value] }));
     // A saved custom period (`from..to`) stays one of the choices.
-    if (!options.some(({ value }) => value === form.timeRange)) options.unshift({ value: form.timeRange, label: form.timeRange.replace('..', ' - ') });
+    if (!options.some(({ value }) => value === form.timeRange)) options.unshift({ value: form.timeRange, label: form.timeRange.replaceAll('..', ' - ') });
     return options;
   }, [t, form.timeRange]);
 
