@@ -329,6 +329,7 @@ async fn bulk_label(
             anchor,
             &json!({ "id": anchor, "accountId": anchor_account, "subject": null, "from": null, "to": null }),
         );
+        caller.settle_notices(state, located.into_iter().map(|(id, _)| id).collect());
         Ok(Data(json!({ "count": affected })).into_response())
     }
     .await;
@@ -418,7 +419,9 @@ async fn apply_to_thread(
             &thread,
             &json!({ "id": thread, "accountId": account, "subject": null, "from": null, "to": null }),
         );
-        Ok(Data(json!({ "affected": ids.len(), "action": action })).into_response())
+        let affected = ids.len();
+        caller.settle_notices(&state, ids);
+        Ok(Data(json!({ "affected": affected, "action": action })).into_response())
     }
     .await;
     answer(result, "Failed to update thread labels")

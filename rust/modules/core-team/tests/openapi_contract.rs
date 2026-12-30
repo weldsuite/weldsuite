@@ -243,7 +243,36 @@ async fn push_tokens_register_and_unregister_as_the_native_apps_call_them() {
         .collect();
     assert_eq!(devices, ["openapi-contract-iphone"], "{listed:?}");
 
-    contract.finish_only(&["registerPushToken", "unregisterPushToken"]);
+    // The app opens with three notifications on the phone: one was read on the
+    // web, one waits, and one is another person's.
+    sqlx::raw_sql(
+        "delete from notifications where id like 'n_openapi_shown_%';
+         insert into notifications (id, user_id, title, category, notification_type, is_read) values
+           ('n_openapi_shown_read', 'user_openapi_contract', 'Read', 'weldchat', 'chat_dm', true),
+           ('n_openapi_shown_waits', 'user_openapi_contract', 'Waits', 'weldchat', 'chat_dm', false),
+           ('n_openapi_shown_other', 'user_openapi_other', 'Other', 'weldchat', 'chat_dm', true);",
+    )
+    .execute(&tenant)
+    .await
+    .expect("seed");
+    let shown = contract
+        .success(
+            &app,
+            "checkShownNotifications",
+            &[],
+            &[],
+            Some(&json!({ "notificationIds": [
+                "n_openapi_shown_read", "n_openapi_shown_waits", "n_openapi_shown_other",
+            ] })),
+        )
+        .await;
+    assert_eq!(shown["data"]["readIds"], json!(["n_openapi_shown_read"]));
+
+    contract.finish_only(&[
+        "registerPushToken",
+        "unregisterPushToken",
+        "checkShownNotifications",
+    ]);
 }
 
 /// `/api/workspace-settings` behind the session, tenant and permission

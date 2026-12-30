@@ -189,6 +189,16 @@ final class ChatLogicTests: XCTestCase {
         XCTAssertTrue(groups[0].channels.isEmpty)
     }
 
+    func testOpeningAConversationReadsItsMessagesAndMissedCalls() {
+        func values(_ channel: String, _ type: String) -> [String: String] {
+            ["chatChannelId": channel, "notificationType": type]
+        }
+        XCTAssertTrue(ChatLogic.isReadWithChannel(values("ch_1", "chat_dm"), channelID: "ch_1"))
+        XCTAssertTrue(ChatLogic.isReadWithChannel(values("ch_1", "chat_missed_call"), channelID: "ch_1"))
+        XCTAssertFalse(ChatLogic.isReadWithChannel(values("ch_2", "chat_dm"), channelID: "ch_1"), "another conversation")
+        XCTAssertFalse(ChatLogic.isReadWithChannel(values("ch_1", "chat_thread_reply"), channelID: "ch_1"), "it may be in a thread")
+    }
+
     func testActivityHoldsMentionsRepliesAndMissedCallsOnly() {
         XCTAssertTrue(ChatLogic.isActivityItem(category: "weldchat", type: "chat_mention"))
         XCTAssertTrue(ChatLogic.isActivityItem(category: "weldchat", type: "chat_thread_reply"))

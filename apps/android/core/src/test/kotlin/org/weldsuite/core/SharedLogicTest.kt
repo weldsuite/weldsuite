@@ -8,6 +8,7 @@ import org.junit.Test
 import org.weldsuite.api.core.models.AccountDeletionStatus as ApiDeletionStatus
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.push.PushPayload
+import org.weldsuite.core.push.PushTag
 import org.weldsuite.core.realtime.realtimeBase
 import org.weldsuite.core.realtime.realtimeTopicMatches
 import java.math.BigDecimal
@@ -76,6 +77,26 @@ class SharedLogicTest {
         assertEquals("chat_dm", payload.notificationType)
         assertNull(payload.entityId)
         assertEquals("ch_1", payload["chatChannelId"])
+    }
+
+    @Test
+    fun aNotificationIsFoundAgainByItsTag() {
+        val chat = PushPayload(mapOf("notificationId" to "notif_1", "entityId" to "chm_1", "chatChannelId" to "ch_1", "notificationType" to "chat_mention"))
+        // As the server writes it (`android_tag`).
+        assertEquals("notif_1|chm_1|ch_1|chat_mention", PushTag.of(chat).toString())
+        assertEquals(PushTag.of(chat), PushTag.parse("notif_1|chm_1|ch_1|chat_mention"))
+        assertEquals("notif_2|msg_1||", PushTag.of(PushPayload(mapOf("notificationId" to "notif_2", "emailId" to "msg_1"))).toString())
+        assertNull(PushTag.of(PushPayload(mapOf("entityId" to "chm_1"))))
+        // FCM's own tags, and another notification of the app.
+        assertNull(PushTag.parse("FCM-Notification:1234"))
+        assertNull(PushTag.parse(null))
+    }
+
+    @Test
+    fun aReadPushNamesWhatGoes() {
+        val push = PushPayload(mapOf("notificationType" to "notifications_read", "notificationIds" to "notif_1,notif_2"))
+        assertEquals(setOf("notif_1", "notif_2"), push.readNotificationIds)
+        assertNull(PushPayload(mapOf("notificationType" to "chat_dm", "notificationIds" to "notif_1")).readNotificationIds)
     }
 
     @Test

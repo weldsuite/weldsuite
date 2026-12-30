@@ -14,6 +14,9 @@ use serde_json::{Value, json};
 use time::{Duration, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::generate_id;
+use weldsuite_notifications::{
+    Notifier, ReadNotification, clear_phones, mark_read as mark_read_notices,
+};
 use weldsuite_schema::tenant::{
     chat_calls as calls, chat_channel_members as members, chat_message_reads as reads,
     chat_messages as messages, notifications,
@@ -84,21 +87,102 @@ pub(crate) async fn unread_counts(
         .collect())
 }
 
-/// Marks the caller's unread Activity items `about` something read.
-async fn mark_activity_read(db: &PgPool, user_id: &str, about: Condition) -> Result<(), DbErr> {
+/// Marks the caller's unread notifications of `types` `about` something read,
+/// and returns them.
+async fn mark_notices_read(
+    db: &PgPool,
+    user_id: &str,
+    types: &[&str],
+    about: Condition,
+) -> Result<Vec<ReadNotification>, DbErr> {
     use notifications::Column;
-    notifications::Entity::update_many()
-        .col_expr(Column::ReadAt, Expr::value(utc_now().assume_utc()))
-        .col_expr(Column::IsRead, Expr::value(true))
-        .filter(Column::UserId.eq(user_id))
-        .filter(Column::Category.eq("weldchat"))
-        .filter(Column::NotificationType.is_in(FEED_TYPES))
-        .filter(Column::ReadAt.is_null())
-        .filter(Column::DeletedAt.is_null())
-        .filter(about)
-        .exec(&orm(db))
-        .await?;
-    Ok(())
+    let mine = Condition::all()
+        .add(Column::UserId.eq(user_id))
+        .add(Column::Category.eq("weldchat"))
+        .add(Column::NotificationType.is_in(types.iter().copied()))
+        .add(about);
+    mark_read_notices(db, mine).await
+}
+
+/// The types of notifications opening a chat reads: the Activity feed's, and
+/// the direct messages it leaves out.
+fn chat_types() -> Vec<&'static str> {
+    FEED_TYPES.into_iter().chain(["chat_dm"]).collect()
+}
+
+/// How long after a chat was read its notifications are looked at again. A
+/// message is on an open screen, and read there, before its notification is
+/// written and pushed.
+pub(crate) const LATE_NOTICES: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// What the caller read: a channel, or one of its threads.
+#[derive(Debug, Clone)]
+pub(crate) struct ReadPlace {
+    pub channel_id: String,
+    pub thread: Option<String>,
+}
+
+impl ReadPlace {
+    /// Whether someone else wrote here after `at`.
+    async fn has_news(
+        &self,
+        db: &PgPool,
+        user_id: &str,
+        at: PrimitiveDateTime,
+    ) -> Result<bool, DbErr> {
+        let place = match &self.thread {
+            Some(parent) => messages::Column::ParentId.eq(parent),
+            None => messages::Column::ParentId.is_null(),
+        };
+        let newer: Option<String> = messages::Entity::find()
+            .select_only()
+            .column(messages::Column::Id)
+            .filter(messages::Column::ChannelId.eq(&self.channel_id))
+            .filter(place)
+            .filter(messages::Column::AuthorId.ne(user_id))
+            .filter(messages::Column::CreatedAt.gt(at))
+            .into_tuple()
+            .one(&orm(db))
+            .await?;
+        Ok(newer.is_some())
+    }
+
+    /// Marks this place's notifications read, and returns them.
+    async fn mark_notices(
+        &self,
+        db: &PgPool,
+        user_id: &str,
+    ) -> Result<Vec<ReadNotification>, DbErr> {
+        match &self.thread {
+            Some(parent) => mark_thread_activity_read(db, &self.channel_id, parent, user_id).await,
+            None => mark_channel_activity_read(db, &self.channel_id, user_id).await,
+        }
+    }
+}
+
+/// Take what was read in `place` at `at` off the caller's phones: `read`, and
+/// the notifications of messages already read when they were written, unless
+/// something new came in meanwhile. Failures are logged.
+pub(crate) async fn clear_read(
+    db: PgPool,
+    notifier: Notifier,
+    user_id: String,
+    place: ReadPlace,
+    at: PrimitiveDateTime,
+    mut read: Vec<ReadNotification>,
+) {
+    tokio::time::sleep(LATE_NOTICES).await;
+    let late = async {
+        if place.has_news(&db, &user_id, at).await? {
+            return Ok::<_, DbErr>(Vec::new());
+        }
+        place.mark_notices(&db, &user_id).await
+    };
+    match late.await {
+        Ok(late) => read.extend(late),
+        Err(error) => tracing::error!(%error, "[app-api/chat] late notifications stay unread"),
+    }
+    clear_phones(&db, &notifier, read).await;
 }
 
 /// The channel's messages, for an activity item's `entity_id`: a stored
@@ -111,14 +195,14 @@ fn message_ids(channel_id: &str) -> SelectStatement {
         .to_owned()
 }
 
-/// Opening a channel reads the Activity items it shows: mentions and replies
-/// in the channel itself, and its missed calls. One in a thread stays until
-/// the thread is opened ([`mark_thread_activity_read`]).
+/// Opening a channel reads the notifications of what it shows: mentions and
+/// replies in the channel itself, its direct messages and missed calls. One in
+/// a thread stays until the thread is opened ([`mark_thread_activity_read`]).
 async fn mark_channel_activity_read(
     db: &PgPool,
     channel_id: &str,
     user_id: &str,
-) -> Result<(), DbErr> {
+) -> Result<Vec<ReadNotification>, DbErr> {
     use notifications::Column;
     let top_level = message_ids(channel_id)
         .and_where(messages::Column::ParentId.is_null())
@@ -138,8 +222,13 @@ async fn mark_channel_activity_read(
             Condition::all()
                 .add(Column::EntityType.eq("chat_call"))
                 .add(Column::EntityId.in_subquery(channel_calls)),
+        )
+        .add(
+            Condition::all()
+                .add(Column::EntityType.eq("chat_channel"))
+                .add(Column::EntityId.eq(channel_id)),
         );
-    mark_activity_read(db, user_id, about).await
+    mark_notices_read(db, user_id, &chat_types(), about).await
 }
 
 /// Opening a thread reads the Activity items of its replies.
@@ -148,7 +237,7 @@ pub(crate) async fn mark_thread_activity_read(
     channel_id: &str,
     parent_id: &str,
     user_id: &str,
-) -> Result<(), DbErr> {
+) -> Result<Vec<ReadNotification>, DbErr> {
     use notifications::Column;
     let replies = message_ids(channel_id)
         .and_where(messages::Column::ParentId.eq(parent_id))
@@ -156,16 +245,17 @@ pub(crate) async fn mark_thread_activity_read(
     let about = Condition::all()
         .add(Column::EntityType.eq("chat_message"))
         .add(Column::EntityId.in_subquery(replies));
-    mark_activity_read(db, user_id, about).await
+    mark_notices_read(db, user_id, &FEED_TYPES, about).await
 }
 
 /// `markChannelRead`: every live message read, the cursor on the newest, and
-/// the channel's Activity items with them.
+/// the channel's notifications with them, which are returned next to the
+/// answer.
 pub(crate) async fn mark_read(
     db: &PgPool,
     channel_id: &str,
     user_id: &str,
-) -> Result<Value, DbErr> {
+) -> Result<(Value, Vec<ReadNotification>), DbErr> {
     let orm = orm(db);
     // Only what is unread: opening a channel with a long history must not
     // read all of it every time.
@@ -231,13 +321,14 @@ pub(crate) async fn mark_read(
         .filter(members::Column::UserId.eq(user_id))
         .exec(&orm)
         .await?;
-    mark_channel_activity_read(db, channel_id, user_id).await?;
-    Ok(json!({
+    let notices = mark_channel_activity_read(db, channel_id, user_id).await?;
+    let answer = json!({
         "channelId": channel_id,
         "lastReadAt": iso(at),
         "lastReadMessageId": latest,
         "previousLastReadAt": previous.flatten().map(iso),
-    }))
+    });
+    Ok((answer, notices))
 }
 
 /// `markChannelUnreadFrom`: unread from `before` onwards; `None` when the

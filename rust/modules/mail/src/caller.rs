@@ -194,6 +194,21 @@ impl Caller {
         )
     }
 
+    /// After a change to `ids`: the notifications of what no longer waits in
+    /// the inbox unread leave the bell and the phones.
+    pub(crate) fn settle_notices(&self, state: &MailState, ids: Vec<String>) {
+        let notifier = weldsuite_notifications::Notifier {
+            http: self.bindings.http(state),
+            ..weldsuite_notifications::Notifier::default()
+        };
+        weldsuite_mail_domain::notices::settle_later(
+            state.events.tracker(),
+            &self.db,
+            notifier,
+            ids,
+        );
+    }
+
     /// `publishEntityEvent({ c, entityType, action, entityId, data })`.
     pub(crate) fn publish(
         &self,

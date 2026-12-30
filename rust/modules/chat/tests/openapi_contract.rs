@@ -776,7 +776,13 @@ async fn weldchat_answers_what_the_native_apps_read() {
         )
         .await;
     contract
-        .success(&app, "markChannelRead", &[("channelId", public)], &[], None)
+        .success(
+            &app,
+            "markChannelRead",
+            &[("channelId", public)],
+            &[],
+            Some(&json!({})),
+        )
         .await;
 
     contract

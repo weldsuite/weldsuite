@@ -118,6 +118,8 @@ fun ThreadScreen(
             parent = loadedParent
             replies = page.items
             loadError = null
+            // Viewing it reads its notifications.
+            scope.launch { quietly { store.repository.markRead(channelId, threadId = messageId) } }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

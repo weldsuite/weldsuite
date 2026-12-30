@@ -22,6 +22,7 @@
 
 mod preview;
 mod push;
+mod read;
 
 use std::sync::{Arc, OnceLock};
 
@@ -44,6 +45,9 @@ pub use push::{
     ApnsConfig, CALL_TOKEN_TYPES, CallCancelReason, FcmConfig, NativeAlert, NativeOutcome,
     NativePush, cancel_incoming_call_push, is_call_token_type, is_native_token_type, native_push,
     send_native_alert, set_native_push,
+};
+pub use read::{
+    PhoneClear, ReadNotification, clear_phone, clear_phones, mark_read, phone_clears, read_among,
 };
 
 /// `pool` as a SeaORM connection, on its own connections (what
@@ -153,6 +157,9 @@ pub struct NewNotification {
     /// `excludeChannels: ['email']`.
     pub exclude_email: bool,
     pub exclude_push: bool,
+    /// The caller sends the push itself (WeldMail's new-email push): the row
+    /// counts as pushed, and nothing is pushed for it here.
+    pub pushed_by_caller: bool,
     pub exclude_in_app: bool,
     /// Extra push data, string values, in order.
     pub data: Vec<(String, String)>,
@@ -429,8 +436,8 @@ pub async fn create_and_deliver(
             "[Notifications] notification email is not sent: its templates are not ported yet"
         );
     }
-    if channels.push {
-        push::deliver_push(db, notifier, params).await;
+    if channels.push && !params.pushed_by_caller {
+        push::deliver_push(db, notifier, params, &id).await;
     }
     Ok(Some(id))
 }
@@ -543,6 +550,7 @@ pub mod chat {
             actor_id: Some(actor_id.to_owned()),
             exclude_email: true,
             exclude_push: false,
+            pushed_by_caller: false,
             exclude_in_app: false,
             data,
             email: None,

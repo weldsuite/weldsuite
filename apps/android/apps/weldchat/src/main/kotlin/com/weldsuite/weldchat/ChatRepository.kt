@@ -20,6 +20,7 @@ import org.weldsuite.api.weldchat.models.DraftInput
 import org.weldsuite.api.weldchat.models.MemberProfile
 import org.weldsuite.api.weldchat.models.MemberStatus
 import org.weldsuite.api.weldchat.models.MarkChatActivityReadInput
+import org.weldsuite.api.weldchat.models.MarkReadInput
 import org.weldsuite.api.weldchat.models.Message
 import org.weldsuite.api.weldchat.models.ChatActivityItem
 import org.weldsuite.api.weldchat.models.PinDmInput
@@ -37,6 +38,7 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.WeldDate
 import org.weldsuite.core.api.apiCall
 import org.weldsuite.core.api.apiCallNoContent
+import org.weldsuite.push.WeldPush
 import retrofit2.Response
 import java.time.Instant
 
@@ -94,8 +96,14 @@ class ChatRepository(private val env: AppEnvironment, private val dmTexts: () ->
         apiCall { api.leaveChannel(id) }
     }
 
-    suspend fun markRead(channelId: String) {
-        apiCall { api.markChannelRead(channelId) }
+    /**
+     * Reads a conversation up to its newest message, or with [threadId] one
+     * thread's notifications. The server takes them off every phone; the
+     * conversation's own messages and missed calls leave this one at once.
+     */
+    suspend fun markRead(channelId: String, threadId: String? = null) {
+        if (threadId == null) WeldPush.clear { ChatLogic.isReadWithChannel(it, channelId) }
+        apiCall { api.markChannelRead(channelId, MarkReadInput(threadParentMessageId = threadId)) }
     }
 
     // Memberships (mute, notification level)

@@ -12,7 +12,7 @@
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::orm;
 use weldsuite_notifications::{
     NativeAlert, NativeOutcome, is_native_token_type, send_native_alert,
 };
@@ -87,15 +87,8 @@ async fn send_native_pushes(
     result
 }
 
-/// `workspaceInboxUnread(db, userId)`: the unread inbox count across the
-/// mailboxes the member may open.
-async fn inbox_unread(db: &PgPool, user_id: &str) -> Result<i64, sea_orm::DbErr> {
-    let accounts = weldsuite_mail_domain::access::accessible_account_ids(db, user_id).await?;
-    let stats = weldsuite_mail_domain::messages::message_stats(db, &accounts).await?;
-    Ok(stats["inboxUnread"].as_i64().unwrap_or(0))
-}
-
-/// `sendNewEmailPushNotification(env, params)`. Failures are logged.
+/// `sendNewEmailPushNotification(env, params)`, for the bell's
+/// `notification_id`. Failures are logged.
 #[allow(clippy::too_many_lines)] // the worker's function, step by step
 pub async fn send_new_email_push(
     ctx: &InboundContext,
@@ -104,6 +97,7 @@ pub async fn send_new_email_push(
     email: &ParsedEmail,
     stored: &Stored,
     preview: &str,
+    notification_id: Option<&str>,
 ) {
     let result = async {
         let db = ctx.tenants.tenant_db(&account.workspace_id).await?;
@@ -137,7 +131,7 @@ pub async fn send_new_email_push(
             .find(|t| !t.is_empty())
             .unwrap_or("New email received")
             .to_owned();
-        let badge = match inbox_unread(&db, user_id).await {
+        let badge = match weldsuite_mail_domain::notices::inbox_unread(&db, user_id).await {
             Ok(count) => Some(count),
             Err(error) => {
                 tracing::error!(%error, "[PushNotify] Failed to count unread inbox messages");
@@ -146,6 +140,10 @@ pub async fn send_new_email_push(
         };
         let mut data = Map::new();
         data.insert("type".to_owned(), json!("new_email"));
+        // What a later push names to take this one off the phone again.
+        if let Some(id) = notification_id {
+            data.insert("notificationId".to_owned(), json!(id));
+        }
         data.insert("emailId".to_owned(), json!(stored.message_id));
         data.insert("emailAccountId".to_owned(), json!(account.account_id));
         data.insert("tenantKind".to_owned(), json!("workspace"));

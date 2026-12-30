@@ -55,6 +55,7 @@ pub mod html;
 pub mod labels;
 pub mod messages;
 pub mod mta_domains;
+pub mod notices;
 pub mod outbound;
 pub mod personal_mailbox;
 pub mod phishing;

@@ -346,6 +346,7 @@ async fn notify_member(
         return published;
     }
     let mut push_allowed = true;
+    let mut notification_id = None;
     if let Some(db) = db {
         let sender = email
             .from
@@ -385,15 +386,18 @@ async fn notify_member(
             actor_type: Some("system".to_owned()),
             actor_id: None,
             exclude_email: true,
-            exclude_push: true,
+            pushed_by_caller: true,
             data: vec![
                 ("emailId".to_owned(), stored.message_id.clone()),
                 ("emailAccountId".to_owned(), account.account_id.clone()),
             ],
             ..NewNotification::default()
         };
-        if let Err(error) = create_and_deliver(db, &notifier, &params).await {
-            tracing::error!(%error, user = %member.user_id, "[Mail] Failed to create bell notification");
+        match create_and_deliver(db, &notifier, &params).await {
+            Ok(id) => notification_id = id,
+            Err(error) => {
+                tracing::error!(%error, user = %member.user_id, "[Mail] Failed to create bell notification");
+            }
         }
         match channel_preferences(db, &member.user_id, "mail").await {
             Ok(channels) => push_allowed = channels.push,
@@ -405,7 +409,16 @@ async fn notify_member(
     if !push_allowed {
         return published;
     }
-    send_new_email_push(ctx, account, &member.user_id, email, stored, preview).await;
+    send_new_email_push(
+        ctx,
+        account,
+        &member.user_id,
+        email,
+        stored,
+        preview,
+        notification_id.as_deref(),
+    )
+    .await;
     published
 }
 
