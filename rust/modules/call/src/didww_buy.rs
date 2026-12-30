@@ -29,8 +29,8 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_core_domain::credits::{Consumed, LedgerEntry, purchase_credits, refund_credits};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_didww::{
-    Didww, DidwwError, NewEmergencyVerification, NewOrder, NewVerification, Order, OrderStatus,
-    Pick, Problem, Validation, Verification,
+    Did, Didww, DidwwError, NewEmergencyVerification, NewOrder, NewVerification, Order,
+    OrderStatus, Pick, Problem, Validation, Verification,
 };
 use weldsuite_kit::validation::{Presence, Text};
 use weldsuite_kit::{ApiError, Created, CreditShortfall, Data, generate_id};
@@ -682,6 +682,7 @@ pub(crate) async fn complete(
             .await
             .map_err(|error| error.to_string())?;
     }
+    add_channels(ctx.didww, &did).await;
     let phone = format!("+{}", did.number);
     let rows = price_list(ctx.master, false)
         .await
@@ -749,6 +750,20 @@ pub(crate) async fn complete(
     let row = reload(ctx.db, &row.id).await?;
     ctx.announce(&row);
     Ok(())
+}
+
+/// Gives a bought number channels to be called on: the cheapest offer comes
+/// with none, and DIDWW then refuses every call to it. The number is bought
+/// and paid either way, so a failure is logged for the install's operator and
+/// doesn't hold it up.
+async fn add_channels(didww: &Didww, did: &Did) {
+    if let Some(group) = &didww.settings().capacity_group_id {
+        if let Err(error) = didww.add_did_to_capacity_group(&did.id, group).await {
+            tracing::error!(%error, did = %did.id, channels = did.channels, "[call] adding a number to the capacity group failed");
+        }
+    } else if did.channels == 0 {
+        tracing::error!(did = %did.id, "[call] a bought number has no channels and can't be called: set DIDWW_CAPACITY_GROUP_ID");
+    }
 }
 
 /// The order was canceled: the money goes back, the number goes.

@@ -32,6 +32,7 @@ fn settings() -> Settings {
         callback_secret: "secret".to_owned(),
         callback_base_url: "https://app.test".to_owned(),
         inbound_trunk_id: "trunk-1".to_owned(),
+        capacity_group_id: None,
     }
 }
 
@@ -87,6 +88,7 @@ fn settings_need_the_key_the_secret_the_origin_and_the_trunk() {
     let settings = Settings::from_lookup(&env("")).expect("configured");
     assert_eq!(settings.api_url, DEFAULT_API_URL);
     assert_eq!(settings.auth_url, DEFAULT_AUTH_URL);
+    assert_eq!(settings.capacity_group_id, None, "optional");
     assert_eq!(
         settings.callback_url(),
         "https://api.weldsuite.eu/public/webhooks/didww"
@@ -594,6 +596,30 @@ async fn an_address_verification_names_the_dids_and_the_callback() {
     assert_eq!(
         sent["data"]["relationships"]["onetime_files"]["data"][0]["type"],
         "encrypted_files"
+    );
+}
+
+#[tokio::test]
+async fn a_number_joins_a_capacity_group() {
+    let (recorded, didww) = client(vec![
+        token("t1"),
+        answer(200, &json!({ "data": { "id": "d1", "type": "dids" } })),
+    ]);
+    didww
+        .add_did_to_capacity_group("d1", "group-1")
+        .await
+        .expect("added");
+    let requests = recorded.requests.lock().expect("lock");
+    assert_eq!(requests[1].url, "https://api.test/v3/dids/d1");
+    assert_eq!(
+        body_of(&requests[1]),
+        json!({ "data": {
+            "id": "d1",
+            "type": "dids",
+            "relationships": { "shared_capacity_group": {
+                "data": { "id": "group-1", "type": "shared_capacity_groups" },
+            } },
+        } })
     );
 }
 

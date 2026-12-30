@@ -1443,6 +1443,15 @@ so it must match `callbackBaseUrl` exactly). Without these, the feature
 a number comes from the master `telephony_number_pricing` rows (an active
 EUR row per country and number type; one token is one euro cent).
 
+A number needs a channel for each call it takes at once, and the offer the
+server buys (the cheapest) has none: DIDWW then refuses every call to it with
+"Dedicated channels capacity exceeded", and the caller hears that the number
+can't be reached. Make a capacity group in DIDWW's panel (Phone Numbers), with
+pay-per-minute channels, which cost nothing until a call uses them, and put
+its id in `config.telephony.didww.capacityGroupId`. Numbers bought from then
+on join it; add the ones bought before it by hand. An error in the server's
+log names a number that got no channel.
+
 ## AI (Mistral)
 
 Every AI feature of the EU edition runs on Mistral, in the EU (ADR AI-012,
