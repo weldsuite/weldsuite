@@ -1,18 +1,45 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isAppPage } from './links';
+import { isObject, shortText } from './read';
+import { readGroupId, readGroups, type TabGroup } from './tab-groups';
+import { parseWebUrl } from './web-pages';
 
 /**
  * The open windows and tabs, kept in `tabs.json` in the user data folder so
- * the app opens the way it was left. Everything read back is checked: a tab
- * only ever opens a page of the server it was saved for.
+ * the app opens the way it was left. Everything read back is checked: an app
+ * tab only ever opens a page of the server it was saved for, and a web tab a
+ * website.
  */
+
+/** The page or email a tab was opened from. */
+export interface TabSource {
+  url: string;
+  title: string;
+  app: string | null;
+  /** The email the link was in, when WeldMail said so. */
+  messageId: string | null;
+}
+
 export interface SavedTab {
+  /** `app`: a page of the server, with the bridge. `web`: any other website, without. */
+  kind: 'app' | 'web';
   url: string;
   title: string;
   icon: string | null;
   app: string | null;
   pinned: boolean;
+  source: TabSource | null;
+  /** Id of its tab group (tab-groups.ts). */
+  group: string | null;
+}
+
+/** An app page and a website next to each other, by their place in the window's tabs. */
+export interface SavedSplit {
+  app: number;
+  web: number;
+  /** The app page's share of the width. */
+  ratio: number;
 }
 
 export interface Bounds {
@@ -27,6 +54,7 @@ export interface SavedWindow {
   maximized: boolean;
   active: number;
   tabs: SavedTab[];
+  split: SavedSplit | null;
 }
 
 export interface TabSession {
@@ -34,6 +62,7 @@ export interface TabSession {
   /** The first-run pins (Mail and Chat) were offered once; unpinning them sticks. */
   defaultsPinned: boolean;
   windows: SavedWindow[];
+  groups: TabGroup<SavedTab>[];
 }
 
 const MAX_WINDOWS = 20;
@@ -43,14 +72,6 @@ const MAX_ICON_LENGTH = 64 * 1024;
 
 export function sessionFilePath(userData: string): string {
   return path.join(userData, 'tabs.json');
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function shortText(value: unknown, max: number): string | null {
-  return typeof value === 'string' && value.length > 0 ? value.slice(0, max) : null;
 }
 
 /** An app icon a page or the session file names: a PNG data URL of a sane size, else null. */
@@ -70,14 +91,34 @@ function restorableUrl(url: string, server: string): string {
   return new URL(url).pathname.startsWith('/auth/') ? `${server}/` : url;
 }
 
-export function readSavedTab(value: unknown, server: string): SavedTab | null {
+export function readMessageId(value: unknown): string | null {
+  return typeof value === 'string' && /^[\w-]{1,128}$/.test(value) ? value : null;
+}
+
+function readSource(value: unknown, server: string): TabSource | null {
   if (!isObject(value) || typeof value.url !== 'string' || !isAppPage(value.url, server)) return null;
   return {
-    url: restorableUrl(value.url, server),
+    url: value.url,
     title: shortText(value.title, 200) ?? 'WeldSuite',
-    icon: readIcon(value.icon),
     app: readAppCode(value.app),
+    messageId: readMessageId(value.messageId),
+  };
+}
+
+export function readSavedTab(value: unknown, server: string): SavedTab | null {
+  if (!isObject(value) || typeof value.url !== 'string') return null;
+  const isApp = isAppPage(value.url, server);
+  const web = !isApp && value.kind === 'web' ? parseWebUrl(value.url) : null;
+  if (!isApp && !web) return null;
+  return {
+    kind: web ? 'web' : 'app',
+    url: web ? web.href : restorableUrl(value.url, server),
+    title: shortText(value.title, 200) ?? web?.host ?? 'WeldSuite',
+    icon: readIcon(value.icon),
+    app: web ? null : readAppCode(value.app),
     pinned: value.pinned === true,
+    source: readSource(value.source, server),
+    group: readGroupId(value.group),
   };
 }
 
@@ -89,22 +130,30 @@ function readBounds(value: unknown): Bounds | null {
   return width > 0 && height > 0 ? { x, y, width, height } : null;
 }
 
+/** Neither half gets narrower than a quarter of the window. */
+export function readRatio(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(0.75, Math.max(0.25, value)) : 0.5;
+}
+
 function readWindow(value: unknown, server: string): SavedWindow | null {
   if (!isObject(value) || !Array.isArray(value.tabs)) return null;
   const tabs = value.tabs.slice(0, MAX_TABS).map((tab) => readSavedTab(tab, server)).filter((tab) => tab !== null);
   if (tabs.length === 0) return null;
+  const kindAt = (index: unknown) => (typeof index === 'number' ? tabs[index]?.kind : undefined);
+  const split = isObject(value.split) && kindAt(value.split.app) === 'app' && kindAt(value.split.web) === 'web' ? value.split : null;
   const active = typeof value.active === 'number' && Number.isInteger(value.active) ? value.active : 0;
   return {
     bounds: readBounds(value.bounds),
     maximized: value.maximized === true,
     active: Math.min(Math.max(active, 0), tabs.length - 1),
     tabs,
+    split: split && { app: Number(split.app), web: Number(split.web), ratio: readRatio(split.ratio) },
   };
 }
 
 /** A saved session, or an empty one for a file that's missing, broken or another server's. */
 export function parseSession(raw: string | null, server: string): TabSession {
-  const empty: TabSession = { server, defaultsPinned: false, windows: [] };
+  const empty: TabSession = { server, defaultsPinned: false, windows: [], groups: [] };
   if (!raw) return empty;
   let value: unknown;
   try {
@@ -117,6 +166,7 @@ export function parseSession(raw: string | null, server: string): TabSession {
     server,
     defaultsPinned: value.defaultsPinned === true,
     windows: value.windows.slice(0, MAX_WINDOWS).map((win) => readWindow(win, server)).filter((win) => win !== null),
+    groups: readGroups(value.groups, (tab) => readSavedTab(tab, server), MAX_TABS),
   };
 }
 

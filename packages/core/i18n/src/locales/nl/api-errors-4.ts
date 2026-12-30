@@ -411,6 +411,7 @@ export const apiErrors: Record<string, string> = {
   "Voice agent {0} is disabled": "Spraakagent {0} is uitgeschakeld",
   "Waitlist entry": "Wachtlijstinschrijving",
   "Waitlist entry is already resolved": "Wachtlijstinschrijving is al afgehandeld",
+  "Web pages are for WeldAgent itself, without an agentId": "Webpagina's zijn voor WeldAgent zelf, zonder agentId",
   "Webhook": "Webhook",
   "WeldBooks is not available on this server": "WeldBooks is niet beschikbaar op deze server",
   "WeldData list": "WeldData-lijst",

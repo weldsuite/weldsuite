@@ -2223,6 +2223,7 @@
     "Wait for the host to let you in",
     "Waitlist entry is already resolved",
     "We can't send a code right now. Try again later.",
+    "Web pages are for WeldAgent itself, without an agentId",
     "WeldAgent is not available on this server",
     "WeldBooks is not available on this server",
     "WeldBound is not available on this server",

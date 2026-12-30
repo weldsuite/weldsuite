@@ -1,7 +1,7 @@
 {
   "name": "desktop",
   "license": "AGPL-3.0-only",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "description": "WeldSuite desktop app — Electron shell around the platform SPA with native screen share, tray, notifications, and deep links.",
   "author": "Weld Corporation <info@weldsuite.eu>",
@@ -28,10 +28,12 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@weldsuite/typescript-config": "workspace:*",
+    "@weldsuite/weldpass-fill": "workspace:*",
     "cross-env": "^10.0.0",
     "electron": "42.11.18",
     "electron-builder": "^26.18.1",
     "electron-vite": "^2.3.0",
+    "jsdom": "^25.0.1",
     "png-to-ico": "^3.0.0",
     "png2icons": "^2.0.1",
     "sharp": "^0.35.5",

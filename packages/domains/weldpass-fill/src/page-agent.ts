@@ -1,7 +1,8 @@
 /**
- * The one function this extension ever runs inside a web page.
+ * The one function WeldPass runs inside a web page: from the browser extension,
+ * and from the desktop app for a website in a tab.
  *
- * It is handed to `chrome.scripting.executeScript({ func })`, which serializes
+ * The extension hands it to `chrome.scripting.executeScript({ func })`, which serializes
  * it with `toString()` and evaluates that source in the page's isolated world.
  * So it must be SELF-CONTAINED: no imports at runtime, no references to
  * anything outside its own body, no helpers hoisted to module scope. Types are
@@ -143,7 +144,7 @@ export function pageAgent(command: PageCommand): PageResult {
     return (
       candidates.find(hasUsernameHint) ??
       candidates.find(looksLikeUsername) ??
-      (inForms.length === 1 ? inForms[0] : null)
+      (inForms.length === 1 ? (inForms[0] ?? null) : null)
     );
   }
 

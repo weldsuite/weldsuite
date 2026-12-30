@@ -411,6 +411,7 @@ export const apiErrors: Record<string, string> = {
   "Voice agent {0} is disabled": "El agente de voz {0} está desactivado",
   "Waitlist entry": "Entrada de lista de espera",
   "Waitlist entry is already resolved": "La entrada de la lista de espera ya está resuelta",
+  "Web pages are for WeldAgent itself, without an agentId": "Las páginas web son para el propio WeldAgent, sin agentId",
   "Webhook": "Webhook",
   "WeldBooks is not available on this server": "WeldBooks no está disponible en este servidor",
   "WeldData list": "Lista de WeldData",

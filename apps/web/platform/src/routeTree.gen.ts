@@ -14,12 +14,14 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as AgentsRouteRouteImport } from './routes/agents/route'
 import { Route as AppstoreRouteRouteImport } from './routes/appstore/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
+import { Route as BrowserPanelRouteImport } from './routes/browser-panel'
 import { Route as CallRoomRouteImport } from './routes/call-room'
 import { Route as CliAuthRouteImport } from './routes/cli-auth'
 import { Route as NewChatRouteImport } from './routes/new-chat'
 import { Route as NewTabRouteImport } from './routes/new-tab'
 import { Route as ObjectsRouteRouteImport } from './routes/objects/route'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
+import { Route as SharedTabsRouteImport } from './routes/shared-tabs'
 import { Route as SocialRouteRouteImport } from './routes/social/route'
 import { Route as WeldadsRouteRouteImport } from './routes/weldads/route'
 import { Route as WeldboardRouteRouteImport } from './routes/weldboard/route'
@@ -894,6 +896,11 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrowserPanelRoute = BrowserPanelRouteImport.update({
+  id: '/browser-panel',
+  path: '/browser-panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CallRoomRoute = CallRoomRouteImport.update({
   id: '/call-room',
   path: '/call-room',
@@ -922,6 +929,11 @@ const ObjectsRouteRoute = ObjectsRouteRouteImport.update({
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedTabsRoute = SharedTabsRouteImport.update({
+  id: '/shared-tabs',
+  path: '/shared-tabs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SocialRouteRoute = SocialRouteRouteImport.update({
@@ -5636,10 +5648,12 @@ export interface FileRoutesByFullPath {
   '/weldstash': typeof WeldstashRouteRouteWithChildren
   '/weldvpn': typeof WeldvpnRouteRouteWithChildren
   '/$': typeof SplatRoute
+  '/browser-panel': typeof BrowserPanelRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/new-tab': typeof NewTabRoute
+  '/shared-tabs': typeof SharedTabsRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
   '/preview/appstore': typeof PreviewAppstoreRouteRouteWithChildren
@@ -6461,10 +6475,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRouteRouteWithChildren
   '/objects': typeof ObjectsRouteRouteWithChildren
   '/$': typeof SplatRoute
+  '/browser-panel': typeof BrowserPanelRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/new-tab': typeof NewTabRoute
+  '/shared-tabs': typeof SharedTabsRoute
   '/preview/objects': typeof PreviewObjectsRouteRouteWithChildren
   '/preview/weldbooks': typeof PreviewWeldbooksRouteRouteWithChildren
   '/preview/weldchat': typeof PreviewWeldchatRouteRouteWithChildren
@@ -7273,10 +7289,12 @@ export interface FileRoutesById {
   '/weldstash': typeof WeldstashRouteRouteWithChildren
   '/weldvpn': typeof WeldvpnRouteRouteWithChildren
   '/$': typeof SplatRoute
+  '/browser-panel': typeof BrowserPanelRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/new-tab': typeof NewTabRoute
+  '/shared-tabs': typeof SharedTabsRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
   '/preview/appstore': typeof PreviewAppstoreRouteRouteWithChildren
@@ -8136,10 +8154,12 @@ export interface FileRouteTypes {
     | '/weldstash'
     | '/weldvpn'
     | '/$'
+    | '/browser-panel'
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
     | '/new-tab'
+    | '/shared-tabs'
     | '/apps/$appCode'
     | '/preview/agents'
     | '/preview/appstore'
@@ -8961,10 +8981,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/objects'
     | '/$'
+    | '/browser-panel'
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
     | '/new-tab'
+    | '/shared-tabs'
     | '/preview/objects'
     | '/preview/weldbooks'
     | '/preview/weldchat'
@@ -9772,10 +9794,12 @@ export interface FileRouteTypes {
     | '/weldstash'
     | '/weldvpn'
     | '/$'
+    | '/browser-panel'
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
     | '/new-tab'
+    | '/shared-tabs'
     | '/apps/$appCode'
     | '/preview/agents'
     | '/preview/appstore'
@@ -10634,10 +10658,12 @@ export interface RootRouteChildren {
   WeldstashRouteRoute: typeof WeldstashRouteRouteWithChildren
   WeldvpnRouteRoute: typeof WeldvpnRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
+  BrowserPanelRoute: typeof BrowserPanelRoute
   CallRoomRoute: typeof CallRoomRoute
   CliAuthRoute: typeof CliAuthRoute
   NewChatRoute: typeof NewChatRoute
   NewTabRoute: typeof NewTabRoute
+  SharedTabsRoute: typeof SharedTabsRoute
   AppsAppCodeRouteRoute: typeof AppsAppCodeRouteRouteWithChildren
   PreviewAgentsRouteRoute: typeof PreviewAgentsRouteRouteWithChildren
   PreviewAppstoreRouteRoute: typeof PreviewAppstoreRouteRouteWithChildren
@@ -10731,6 +10757,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/browser-panel': {
+      id: '/browser-panel'
+      path: '/browser-panel'
+      fullPath: '/browser-panel'
+      preLoaderRoute: typeof BrowserPanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/call-room': {
       id: '/call-room'
       path: '/call-room'
@@ -10771,6 +10804,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared-tabs': {
+      id: '/shared-tabs'
+      path: '/shared-tabs'
+      fullPath: '/shared-tabs'
+      preLoaderRoute: typeof SharedTabsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/social': {
@@ -19468,10 +19508,12 @@ const rootRouteChildren: RootRouteChildren = {
   WeldstashRouteRoute: WeldstashRouteRouteWithChildren,
   WeldvpnRouteRoute: WeldvpnRouteRouteWithChildren,
   SplatRoute: SplatRoute,
+  BrowserPanelRoute: BrowserPanelRoute,
   CallRoomRoute: CallRoomRoute,
   CliAuthRoute: CliAuthRoute,
   NewChatRoute: NewChatRoute,
   NewTabRoute: NewTabRoute,
+  SharedTabsRoute: SharedTabsRoute,
   AppsAppCodeRouteRoute: AppsAppCodeRouteRouteWithChildren,
   PreviewAgentsRouteRoute: PreviewAgentsRouteRouteWithChildren,
   PreviewAppstoreRouteRoute: PreviewAppstoreRouteRouteWithChildren,

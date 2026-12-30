@@ -4,7 +4,7 @@
  * the user opens the popup — there is no host permission for web pages.
  */
 
-import { pageAgent, type PageCommand, type PageResult } from '../page/page-agent';
+import { pageAgent, type PageCommand, type PageResult } from '@weldsuite/weldpass-fill/page-agent';
 import type { PagePort } from './actions';
 
 export interface ActiveTab {
