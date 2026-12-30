@@ -1,7 +1,8 @@
 //! Connecting a store or accounting account (`connectors/auth.ts`,
 //! `@weldsuite/connectors` `woocommerce/auth.ts`): WooCommerce's application
 //! authentication (the shop posts API keys to our callback, the `user_id` an
-//! HMAC-signed state) and Moneybird's OAuth with its administration picker.
+//! HMAC-signed state), and the OAuth of Moneybird and Exact Online
+//! ([`Accounting`]) with their administration picker.
 //! What a finished connection starts in the background (webhooks, the event,
 //! the first sync) runs on the event tracker.
 
@@ -24,6 +25,7 @@ use crate::connections::{
     ensure_pending_connection, get_connection, sanitize_connection, seed_default_field_mappings,
     update_connection_settings, upsert_connection,
 };
+use crate::exact::{self, Exact};
 use crate::moneybird::{self, Administration, Moneybird};
 use crate::sync::{SyncArgs, SyncEnv, Trigger, sync_connection};
 use crate::webhooks::{
@@ -34,7 +36,6 @@ use crate::webhooks::{
 pub const WOOCOMMERCE_APP_NAME: &str = "WeldSuite";
 pub const WOOCOMMERCE_AUTH_CALLBACK_PATH: &str = "/webhooks/woocommerce/auth";
 const WOOCOMMERCE_AUTH_STATE_TTL_SECONDS: i64 = 15 * 60;
-const MONEYBIRD_STATE_PREFIX: &str = "mb_oauth_state:";
 
 /// What the connect flows read (`ConnectorAuthEnv`).
 #[derive(Clone)]
@@ -564,7 +565,141 @@ where
     Ok((true, 200, "connected"))
 }
 
-// ── Moneybird ───────────────────────────────────────────────────────────────
+// ── Moneybird and Exact Online ──────────────────────────────────────────────
+
+/// The accounting packages a person signs in to, and then picks the
+/// administration of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Accounting {
+    Moneybird,
+    Exact,
+}
+
+impl Accounting {
+    /// Their providers, as the routes accept them.
+    pub const PROVIDERS: [&'static str; 2] = ["moneybird", exact::PROVIDER];
+
+    pub fn of(provider: &str) -> Option<Self> {
+        match provider {
+            "moneybird" => Some(Self::Moneybird),
+            exact::PROVIDER => Some(Self::Exact),
+            _ => None,
+        }
+    }
+
+    fn provider(self) -> &'static str {
+        match self {
+            Self::Moneybird => "moneybird",
+            Self::Exact => exact::PROVIDER,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Moneybird => "Moneybird",
+            Self::Exact => "Exact Online",
+        }
+    }
+
+    fn state_key(self, state: &str) -> String {
+        match self {
+            Self::Moneybird => format!("mb_oauth_state:{state}"),
+            Self::Exact => format!("exact_oauth_state:{state}"),
+        }
+    }
+
+    fn authorize_url(self, env: &AuthEnv, state: &str) -> Result<String, Refused> {
+        let redirect = moneybird::redirect_uri(&env.public_app_url());
+        Ok(match self {
+            Self::Moneybird => moneybird::authorize_url(&moneybird_app(env)?.0, &redirect, state),
+            Self::Exact => exact::auth::authorize_url(&exact_app(env)?.client_id, &redirect, state),
+        })
+    }
+
+    /// The credentials the code is worth, and the administrations they open.
+    async fn exchange(
+        self,
+        env: &AuthEnv,
+        code: &str,
+    ) -> Result<(Map<String, Value>, Vec<Administration>), Refused> {
+        let http = env.sync.http.as_ref();
+        let redirect = moneybird::redirect_uri(&env.public_app_url());
+        match self {
+            Self::Moneybird => {
+                let (client_id, client_secret) = moneybird_app(env)?;
+                let tokens =
+                    moneybird::exchange_code(http, &client_id, &client_secret, code, &redirect)
+                        .await
+                        .map_err(|error| refused(error.message, 400))?;
+                let admins = Moneybird::new(&tokens.access_token, None)
+                    .list_administrations(http)
+                    .await
+                    .map_err(|error| refused(error.message, 400))?;
+                let credentials = credential_map(&[
+                    ("accessToken", Some(&tokens.access_token)),
+                    ("refreshToken", tokens.refresh_token.as_deref()),
+                ]);
+                Ok((credentials, admins))
+            }
+            Self::Exact => {
+                let tokens = exact::auth::exchange_code(http, exact_app(env)?, code, &redirect)
+                    .await
+                    .map_err(|error| refused(error.message, 400))?;
+                let mut credentials = Map::new();
+                tokens.write(&mut credentials);
+                let admins = Exact::with_tokens(tokens, "")
+                    .list_administrations(http)
+                    .await
+                    .map_err(|error| refused(error.message, 400))?;
+                Ok((credentials, admins))
+            }
+        }
+    }
+
+    /// The administrations a stored connection opens.
+    async fn administrations(
+        self,
+        db: &PgPool,
+        env: &AuthEnv,
+        connection_id: &str,
+        credentials: &Map<String, Value>,
+    ) -> Result<Vec<Administration>, Refused> {
+        let http = env.sync.http.as_ref();
+        let access = credentials
+            .get("accessToken")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        match self {
+            Self::Moneybird => {
+                Moneybird::new(access, None)
+                    .list_administrations(http)
+                    .await
+            }
+            // Its token may have run out while the person was choosing.
+            Self::Exact => {
+                Exact::from_credentials(credentials, None)
+                    .renewing(
+                        db,
+                        &env.sync.keyring,
+                        env.sync.exact.as_ref(),
+                        connection_id,
+                    )
+                    .list_administrations(http)
+                    .await
+            }
+        }
+        .map_err(|error| refused(error.message, 400))
+    }
+}
+
+fn exact_app(env: &AuthEnv) -> Result<&exact::ExactApp, Refused> {
+    env.sync.exact.as_ref().ok_or_else(|| {
+        refused(
+            "Exact Online connect is not configured (missing EXACT_ONLINE_CLIENT_ID / EXACT_ONLINE_CLIENT_SECRET)",
+            400,
+        )
+    })
+}
 
 fn moneybird_app(env: &AuthEnv) -> Result<(String, String), Refused> {
     match (
@@ -579,7 +714,7 @@ fn moneybird_app(env: &AuthEnv) -> Result<(String, String), Refused> {
     }
 }
 
-/// The OAuth state stored for Moneybird, in the TypeScript payload's key
+/// The OAuth state as stored, in the TypeScript payload's key
 /// order.
 fn oauth_state_json(pairs: &[(&str, Value)]) -> String {
     let parts: Vec<String> = pairs
@@ -589,8 +724,9 @@ fn oauth_state_json(pairs: &[(&str, Value)]) -> String {
     format!("{{{}}}", parts.join(","))
 }
 
-/// `startMoneybirdOAuth(...)`.
-pub async fn start_moneybird_oauth(
+/// `startMoneybirdOAuth(...)`: where the person signs in.
+pub async fn start_accounting_oauth(
+    accounting: Accounting,
     env: &AuthEnv,
     clerk_org_id: &str,
     user_id: &str,
@@ -602,8 +738,8 @@ pub async fn start_moneybird_oauth(
     if !is_allowed_return_url(return_url, env.public_app_url.as_deref()) {
         return Err(refused("Return URL is not a WeldSuite page", 400).into());
     }
-    let (client_id, _) = moneybird_app(env)?;
     let state = uuid::Uuid::new_v4().to_string();
+    let authorize_url = accounting.authorize_url(env, &state)?;
     let mut pairs = vec![
         ("clerkOrgId", json!(clerk_org_id)),
         ("userId", json!(user_id)),
@@ -616,24 +752,19 @@ pub async fn start_moneybird_oauth(
     pairs.push(("entityId", json!(entity_id)));
     cache_put(
         env.cache.as_ref(),
-        &format!("{MONEYBIRD_STATE_PREFIX}{state}"),
+        &accounting.state_key(&state),
         &oauth_state_json(&pairs),
         moneybird::AUTH_STATE_TTL_SECONDS,
     )
     .await
     .map_err(AuthError::Other)?;
-    Ok(json!({
-        "authorizeUrl": moneybird::authorize_url(
-            &client_id,
-            &moneybird::redirect_uri(&env.public_app_url()),
-            &state,
-        ),
-    }))
+    Ok(json!({ "authorizeUrl": authorize_url }))
 }
 
 /// `finishMoneybirdConnection(...)`: mappings, webhooks and the KV mapping
-/// now; the event and the first sync in the background.
-async fn finish_moneybird(
+/// (Exact Online has neither) now; the event and the first sync in the background.
+async fn finish_accounting(
+    accounting: Accounting,
     db: &PgPool,
     env: &AuthEnv,
     row: &Value,
@@ -643,23 +774,24 @@ async fn finish_moneybird(
     credentials: &Map<String, Value>,
 ) -> Result<(), AuthError> {
     let id = row["id"].as_str().unwrap_or_default().to_owned();
-    seed_default_field_mappings(db, &id, "moneybird").await?;
+    seed_default_field_mappings(db, &id, accounting.provider()).await?;
     // The KV mapping goes first: Moneybird calls the delivery URL while it
     // registers and refuses the webhook unless that call gets a 200.
-    if let Err(error) = ensure_connection_webhooks(
-        &EnsureWebhooks {
-            db,
-            http: env.sync.http.as_ref(),
-            keyring: &env.sync.keyring,
-            cache: env.cache.as_ref(),
-            base_url: &env.webhook_base_url,
-            workspace_id,
-            force: true,
-        },
-        row,
-        credentials,
-    )
-    .await
+    if accounting == Accounting::Moneybird
+        && let Err(error) = ensure_connection_webhooks(
+            &EnsureWebhooks {
+                db,
+                http: env.sync.http.as_ref(),
+                keyring: &env.sync.keyring,
+                cache: env.cache.as_ref(),
+                base_url: &env.webhook_base_url,
+                workspace_id,
+                force: true,
+            },
+            row,
+            credentials,
+        )
+        .await
     {
         tracing::error!(%error, "[connectors/auth] Moneybird webhook registration failed");
     }
@@ -679,7 +811,8 @@ fn admins_json(admins: &[Administration]) -> Value {
 }
 
 /// `completeMoneybirdOAuth({ code, state })`.
-pub async fn complete_moneybird_oauth<F, Fut>(
+pub async fn complete_accounting_oauth<F, Fut>(
+    accounting: Accounting,
     env: &AuthEnv,
     code: &str,
     state: &str,
@@ -689,34 +822,16 @@ where
     F: FnOnce(String) -> Fut,
     Fut: Future<Output = Result<TenantRef, String>>,
 {
-    let Some(raw) = take_state(
-        env.cache.as_ref(),
-        &format!("{MONEYBIRD_STATE_PREFIX}{state}"),
-    )
-    .await
-    else {
-        return Err(refused("Unknown or expired Moneybird authorisation", 400).into());
+    let label = accounting.label();
+    let Some(raw) = take_state(env.cache.as_ref(), &accounting.state_key(state)).await else {
+        return Err(refused(format!("Unknown or expired {label} authorisation"), 400).into());
     };
     let Ok(saved) = serde_json::from_str::<Value>(&raw) else {
-        return Err(refused("Corrupt Moneybird authorisation state", 400).into());
+        return Err(refused(format!("Corrupt {label} authorisation state"), 400).into());
     };
-    let (client_id, client_secret) = moneybird_app(env)?;
-    let http = env.sync.http.as_ref();
-    let tokens = moneybird::exchange_code(
-        http,
-        &client_id,
-        &client_secret,
-        code,
-        &moneybird::redirect_uri(&env.public_app_url()),
-    )
-    .await
-    .map_err(|error| refused(error.message, 400))?;
-    let admins = Moneybird::new(&tokens.access_token, None)
-        .list_administrations(http)
-        .await
-        .map_err(|error| refused(error.message, 400))?;
+    let (mut credentials, admins) = accounting.exchange(env, code).await?;
     if admins.is_empty() {
-        return Err(refused("This Moneybird account has no administrations", 400).into());
+        return Err(refused(format!("This {label} account has no administrations"), 400).into());
     }
     let clerk = saved["clerkOrgId"].as_str().unwrap_or_default().to_owned();
     let user = saved["userId"].as_str().unwrap_or_default().to_owned();
@@ -733,12 +848,10 @@ where
     let return_url = saved["returnUrl"].clone();
     let tenant = tenant_for(clerk.clone()).await.map_err(AuthError::Other)?;
     let single = (admins.len() == 1).then(|| admins[0].clone());
-    let credentials = credential_map(&[
-        ("accessToken", Some(&tokens.access_token)),
-        ("refreshToken", tokens.refresh_token.as_deref()),
+    credentials.extend(credential_map(&[
         ("administrationId", single.as_ref().map(|a| a.id.as_str())),
         ("entityId", entity),
-    ]);
+    ]));
     let encrypted =
         encrypt_credentials(&credentials, &env.sync.keyring).map_err(AuthError::Other)?;
     let label = saved["displayName"]
@@ -747,10 +860,9 @@ where
         .filter(|l| !l.is_empty())
         .map_or_else(
             || {
-                single.as_ref().map_or_else(
-                    || "Moneybird".to_owned(),
-                    |a| format!("Moneybird ({})", a.name),
-                )
+                single
+                    .as_ref()
+                    .map_or_else(|| label.to_owned(), |a| format!("{label} ({})", a.name))
             },
             str::to_owned,
         );
@@ -759,7 +871,7 @@ where
         let row = upsert_connection(
             &tenant.db,
             &NewConnection {
-                provider: "moneybird",
+                provider: accounting.provider(),
                 display_name: &label,
                 user_id: &user,
                 credentials: &encrypted,
@@ -769,7 +881,8 @@ where
             },
         )
         .await?;
-        finish_moneybird(
+        finish_accounting(
+            accounting,
             &tenant.db,
             env,
             &row,
@@ -790,7 +903,7 @@ where
     }
     let pending = ensure_pending_connection(
         &tenant.db,
-        "moneybird",
+        accounting.provider(),
         &label,
         &user,
         &enabled,
@@ -834,7 +947,7 @@ where
 }
 
 /// `selectMoneybirdAdministration({ connectionId, administrationId })`.
-pub async fn select_moneybird_administration(
+pub async fn select_administration(
     db: &PgPool,
     env: &AuthEnv,
     connection_id: &str,
@@ -844,41 +957,59 @@ pub async fn select_moneybird_administration(
     user_id: &str,
 ) -> Result<Value, AuthError> {
     let row = get_connection(db, connection_id).await?;
-    let Some(row) = row.filter(|r| r["provider"] == "moneybird") else {
+    let found = row.and_then(|row| {
+        let accounting = Accounting::of(row["provider"].as_str().unwrap_or_default())?;
+        Some((accounting, row))
+    });
+    let Some((accounting, row)) = found else {
         return Err(refused("Connection not found", 404).into());
     };
+    let label = accounting.label();
     let existing = crate::clients::decrypt_credentials(row.get("credentials"), &env.sync.keyring);
-    let Some(access) = existing
-        .get("accessToken")
-        .and_then(Value::as_str)
-        .filter(|t| !t.is_empty())
-    else {
-        return Err(refused("Moneybird authorisation is incomplete — connect again", 400).into());
-    };
-    let admins = Moneybird::new(access, None)
-        .list_administrations(env.sync.http.as_ref())
-        .await
-        .map_err(|error| refused(error.message, 400))?;
+    if crate::js::nonempty(existing.get("accessToken")).is_none() {
+        return Err(refused(
+            format!("{label} authorisation is incomplete — connect again"),
+            400,
+        )
+        .into());
+    }
+    let admins = accounting
+        .administrations(db, env, connection_id, &existing)
+        .await?;
     let Some(chosen) = admins.iter().find(|a| a.id == administration_id) else {
         return Err(refused(
-            "That administration is not available on this Moneybird account",
+            format!("That administration is not available on this {label} account"),
             400,
         )
         .into());
     };
     let mut credentials = existing.clone();
     credentials.insert("administrationId".to_owned(), json!(chosen.id));
-    let encrypted =
-        encrypt_credentials(&credentials, &env.sync.keyring).map_err(AuthError::Other)?;
+    // Exact Online's tokens may just have been renewed: only the choice is
+    // written, not the tokens read before.
+    let encrypted = match accounting {
+        Accounting::Exact => {
+            let id = json!(chosen.id);
+            exact::auth::change_credentials(db, &env.sync.keyring, connection_id, |stored| {
+                stored.insert("administrationId".to_owned(), id);
+            })
+            .await
+            .map_err(|error| AuthError::Other(error.message))?;
+            None
+        }
+        Accounting::Moneybird => {
+            Some(encrypt_credentials(&credentials, &env.sync.keyring).map_err(AuthError::Other)?)
+        }
+    };
     let display = row["display_name"]
         .as_str()
         .filter(|n| n.contains('('))
-        .map_or_else(|| format!("Moneybird ({})", chosen.name), str::to_owned);
+        .map_or_else(|| format!("{label} ({})", chosen.name), str::to_owned);
     update_connection_settings(
         db,
         connection_id,
         &SettingsUpdate {
-            credentials: Some(encrypted),
+            credentials: encrypted,
             external_account_id: Some(Some(chosen.id.clone())),
             display_name: Some(display),
             ..SettingsUpdate::default()
@@ -888,7 +1019,8 @@ pub async fn select_moneybird_administration(
     let fresh = get_connection(db, connection_id)
         .await?
         .unwrap_or_else(|| row.clone());
-    finish_moneybird(
+    finish_accounting(
+        accounting,
         db,
         env,
         &fresh,

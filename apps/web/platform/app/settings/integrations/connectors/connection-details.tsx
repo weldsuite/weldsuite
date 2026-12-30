@@ -143,7 +143,7 @@ function runLabel(run: ConnectorSyncRun, connection: ConnectorConnection, t: Ret
   if (sync) {
     return (tc.settings as Record<string, string>)[sync.settingKey] ?? sync.settingKey;
   }
-  return run.model.replace(/^(Moneybird|Shopify|WooCommerce|Bol|Picqer)/, '').replace(/([A-Z])/g, ' $1').trim();
+  return run.model.replace(/^(Moneybird|Exact|Shopify|WooCommerce|Bol|Picqer)/, '').replace(/([A-Z])/g, ' $1').trim();
 }
 
 function triggerLabel(trigger: string, t: ReturnType<typeof useI18n>['t']): string {
@@ -279,7 +279,7 @@ interface SyncObjectRowProps {
   tc: ConnectorsTranslations;
   /** The object only syncs into WeldSuite (Moneybird bank data). */
   inboundOnly?: boolean;
-  /** The provider has no sync direction to choose (bol). */
+  /** The provider has no sync direction to choose (bol, Exact Online). */
   noDirection?: boolean;
   onToggle: (checked: boolean) => void;
   onDirectionChange: (value: SyncDirection) => void;
@@ -603,7 +603,7 @@ function BolDeliverySettings({
 }
 
 /** Accounting connectors import into a WeldBooks entity. */
-const ENTITY_PROVIDERS = new Set(['moneybird']);
+const ENTITY_PROVIDERS = new Set(['moneybird', 'exact']);
 
 /** Why the settings draft can't be saved, or null. */
 function settingsDraftError(
@@ -689,6 +689,9 @@ function ConnectionSettings({
     resetDraft,
   } = draft;
   const isBol = connection.provider === 'bol';
+  // Polled, and without a direction to choose: bol, and Exact Online, which is only read.
+  const exact = connection.provider === 'exact' ? t.settings.integrations.exact : null;
+  const polled = isBol ? t.settings.integrations.bol : exact;
   const moneybirdTwoWay = isMoneybirdTwoWay(connection);
   const sendsToMoneybird = draftSendsToMoneybird(
     moneybirdTwoWay,
@@ -746,9 +749,8 @@ function ConnectionSettings({
 
       <MoneybirdPushSettings connection={connection} canManage={canManage} twoWay={moneybirdTwoWay} />
 
-      {isBol ? (
-        <BolDeliverySettings value={bolSettings} canManage={canManage} onChange={setBolDraft} />
-      ) : (
+      {isBol ? <BolDeliverySettings value={bolSettings} canManage={canManage} onChange={setBolDraft} /> : null}
+      {polled ? null : (
         <div className="mb-4 space-y-1.5">
           <Label htmlFor="connection-direction">{tc.settings.directionLabel}</Label>
           <p className="text-muted-foreground text-xs">{tc.settings.directionDescription}</p>
@@ -776,7 +778,7 @@ function ConnectionSettings({
       <div className="mb-2">
         <p className="text-sm font-medium">{tc.settings.objectsLabel}</p>
         <p className="text-muted-foreground text-xs">
-          {isBol ? t.settings.integrations.bol.syncDescription : tc.settings.objectsDescription}
+          {polled?.syncDescription ?? tc.settings.objectsDescription}
         </p>
       </div>
       <div className="divide-y rounded-lg border">
@@ -789,7 +791,7 @@ function ConnectionSettings({
             canManage={canManage}
             tc={tc}
             inboundOnly={moneybirdInboundOnly(moneybirdTwoWay, sync.settingKey)}
-            noDirection={isBol}
+            noDirection={polled !== null}
             onToggle={(checked) => {
               const without = currentSyncs.filter(
                 (value) => value !== sync.settingKey && value !== sync.syncName,
@@ -830,7 +832,7 @@ function ConnectionSettings({
         </div>
       )}
       <p className="text-muted-foreground mt-4 text-[11px] leading-relaxed">
-        {isBol ? t.settings.integrations.bol.pollHint : tc.webhookHint}
+        {polled?.pollHint ?? tc.webhookHint}
       </p>
     </>
   );

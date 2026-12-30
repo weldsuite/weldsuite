@@ -35,6 +35,7 @@ const routes: SmokeRoute[] = [
   { path: '/settings/integrations/attio' },
   { path: '/settings/integrations/crm-sync' },
   { path: '/settings/integrations/discord' },
+  { path: '/settings/integrations/exact' },
   { path: '/settings/integrations/github' },
   { path: '/settings/integrations/gmail' },
   { path: '/settings/integrations/google-calendar' },

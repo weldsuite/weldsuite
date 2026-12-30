@@ -33,6 +33,7 @@ use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySele
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_connect_domain::catchup::{self, Backoff};
+pub use weldsuite_connect_domain::exact::ExactApp;
 use weldsuite_connect_domain::sync::SyncEnv;
 use weldsuite_connect_domain::webhooks::{connection_kv_key, registration_kv_key};
 use weldsuite_db::due_index::{SweepResult, run_sweep};
@@ -238,11 +239,13 @@ impl CatchupCounts {
 }
 
 /// What the catch-up's probe reads: the keyring for the stored
-/// credentials and third-party HTTP.
+/// credentials, third-party HTTP, and the Exact Online app to renew its tokens
+/// with.
 pub fn probe_env(
     keyring: weldsuite_db::Keyring,
     http: Option<weldsuite_ports::OutboundHttp>,
     events: weldsuite_events::EntityEventPublisher,
+    exact: Option<ExactApp>,
 ) -> SyncEnv {
     SyncEnv {
         keyring,
@@ -250,6 +253,7 @@ pub fn probe_env(
         http,
         events,
         due: None,
+        exact,
     }
 }
 
@@ -352,7 +356,7 @@ pub async fn catch_up_workspace(
             let probed = if backlog {
                 Ok(true)
             } else {
-                catchup::probe_updates(&connection.row, env).await
+                catchup::probe_updates(db, &connection.row, env).await
             };
             match probed {
                 Ok(false) => {
