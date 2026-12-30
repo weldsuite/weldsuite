@@ -30,7 +30,7 @@ export function useStartDoc(folderId?: string) {
 function DocsIllustration() {
   return (
     <EmptyStateIllustration>
-      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect x="26" y="12" width="68" height="96" rx="6" className="fill-white dark:fill-white/[0.03]" />
         <rect x="26" y="12" width="68" height="96" rx="6" className="stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
         <line x1="38" y1="32" x2="70" y2="32" className="stroke-gray-300 dark:stroke-white/20" strokeWidth="2" opacity="0.7" />

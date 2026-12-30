@@ -23,7 +23,7 @@ type Story = StoryObj<typeof meta>;
 
 function Picture({ x, width }: Readonly<{ x: number; width: number }>) {
   return (
-    <svg viewBox="0 0 96 56" className="block w-full">
+    <svg viewBox="0 0 96 56" className="block w-full" aria-hidden="true">
       <rect x={x} y="14" width={width} height="28" rx="3" className="fill-primary/20 stroke-primary/60" strokeWidth="1" />
     </svg>
   );

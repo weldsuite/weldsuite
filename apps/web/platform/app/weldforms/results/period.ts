@@ -18,7 +18,7 @@ export interface PeriodQuery {
 /** The fewest days a chart over time covers, so a new form's has a line and not a dot. */
 const FEWEST_DAYS = 7;
 
-const isPeriod = (value: unknown): value is ResultPeriod => RESULT_PERIODS.some((period) => period === value);
+const isPeriod = (value: unknown): value is ResultPeriod => (RESULT_PERIODS as readonly unknown[]).includes(value);
 const day = (date: string, time: string) => new Date(`${date}T${time}`);
 
 /** A period from the address; all time when it is not one we know. */

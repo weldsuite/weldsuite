@@ -100,8 +100,9 @@ export class LocalDocStore implements DocDirectory {
     await this.update(id, (meta) => ({ ...meta, name, updatedAt: Date.now() }));
   }
 
-  /** Folders are WeldDrive's: a document kept in the browser is in none. */
-  async move(): Promise<void> {}
+  async move(): Promise<void> {
+    // Folders are WeldDrive's: a document kept in the browser is in none.
+  }
 
   private async update(id: string, change: (meta: DocMeta) => DocMeta, snapshot?: DocSnapshot): Promise<void> {
     const db = await this.open();

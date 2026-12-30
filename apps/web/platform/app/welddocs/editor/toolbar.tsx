@@ -113,15 +113,13 @@ export function Toolbar({ controller, oneRow = false }: Readonly<{ controller: D
       key: 'size',
       divider: true,
       node: (
-        <>
-          <ToolbarFontSize
-            value={style.size}
-            labels={{ size: tt.fontSize, decrease: tt.decreaseSize, increase: tt.increaseSize }}
-            disabled={ro}
-            onChange={(size) => controller.setTextStyle({ size })}
-            onDone={controller.returnFocus}
-          />
-        </>
+        <ToolbarFontSize
+          value={style.size}
+          labels={{ size: tt.fontSize, decrease: tt.decreaseSize, increase: tt.increaseSize }}
+          disabled={ro}
+          onChange={(size) => controller.setTextStyle({ size })}
+          onDone={controller.returnFocus}
+        />
       ),
     },
     {

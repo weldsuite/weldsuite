@@ -127,7 +127,7 @@ export function OfficeFileList<T extends OfficeFile>({
   notice,
   emptyStateClassName,
   deletePermanently,
-}: OfficeFileListProps<T>) {
+}: Readonly<OfficeFileListProps<T>>) {
   const { t, format } = useI18n();
   const [deleting, setDeleting] = useState<T | null>(null);
   const [renaming, setRenaming] = useState<T | null>(null);

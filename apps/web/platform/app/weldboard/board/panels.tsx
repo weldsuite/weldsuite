@@ -102,7 +102,7 @@ export function SidePanels({ controller, boardId, projectId, people, panels, can
 }
 
 /** The menu item that opens a panel: comments in View, the versions in File. */
-export function PanelMenuItem({ panels, panel }: { panels: BoardPanels; panel: PanelKind }) {
+export function PanelMenuItem({ panels, panel }: Readonly<{ panels: BoardPanels; panel: PanelKind }>) {
   const { t } = useI18n();
   const te = t.weldboard.editor;
   return <DropdownMenuItem onSelect={() => panels.toggle(panel)}>{panel === 'comments' ? te.comments.title : te.versions.open}</DropdownMenuItem>;

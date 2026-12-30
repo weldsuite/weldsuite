@@ -8,7 +8,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import type { BoardMeta } from './store/board-store';
 
 /** Making a board a workspace template, which everyone can then start from: asked first, with its category. */
-export function SaveTemplateDialog({ board, onClose, onSave }: { board: BoardMeta | null; onClose: () => void; onSave: (board: BoardMeta, category: BoardTemplateCategory) => void }) {
+export function SaveTemplateDialog({ board, onClose, onSave }: Readonly<{ board: BoardMeta | null; onClose: () => void; onSave: (board: BoardMeta, category: BoardTemplateCategory) => void }>) {
   const { t } = useI18n();
   const tt = t.weldboard.templates;
   const [category, setCategory] = useState<BoardTemplateCategory>('other');

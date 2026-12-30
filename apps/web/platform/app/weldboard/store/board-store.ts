@@ -122,8 +122,9 @@ export class LocalBoardStore implements BoardDirectory {
     await this.update(id, (meta) => ({ ...meta, name, updatedAt: Date.now() }));
   }
 
-  /** Folders are WeldDrive's: a board kept in the browser is in none. */
-  async move(): Promise<void> {}
+  async move(): Promise<void> {
+    // Folders are WeldDrive's: a board kept in the browser is in none.
+  }
 
   private async update(id: string, change: (meta: BoardMeta) => BoardMeta, snapshot?: BoardSnapshot): Promise<void> {
     const db = await this.open();

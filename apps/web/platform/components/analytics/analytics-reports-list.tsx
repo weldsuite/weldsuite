@@ -203,16 +203,15 @@ export function AnalyticsReportsList<Report extends AnalyticsReportItem>({
   const renderRow = (report: Report) => (
     <div
       key={report.id}
-      className="flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer border-b border-gray-200/70 dark:border-border group"
-      onClick={() => router.push(`${basePath}/${report.id}`)}
+      className="relative flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 border-b border-gray-200/70 dark:border-border group"
     >
       <div className="min-w-[200px] flex-1 flex items-center gap-2">
+        {/* The link lies over the whole row; the title is above it, so only pointing at the title underlines it. */}
         <Link
           href={`${basePath}/${report.id}`}
-          className="text-sm font-medium text-foreground truncate hover:underline"
-          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          className="flex min-w-0 text-sm font-medium text-foreground outline-hidden after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
         >
-          {report.title}
+          <span className="relative z-10 truncate hover:underline">{report.title}</span>
         </Link>
       </div>
       <div className="min-w-[200px] flex-1">
@@ -224,7 +223,7 @@ export function AnalyticsReportsList<Report extends AnalyticsReportItem>({
       <div className="w-[120px]">
         <span className="text-sm tabular-nums">{formatDate(report.updatedAt)}</span>
       </div>
-      <div role="presentation" className="w-[40px] flex justify-end" onClick={(e) => e.stopPropagation()}>
+      <div className="relative z-10 w-[40px] flex justify-end">
         {renderActions(report)}
       </div>
     </div>

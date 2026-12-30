@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { templatePicture } from '../templates';
 
 /** The built-in templates, searchable and by category; the list scrolls under the search row. */
-function TemplatesGallery({ onPick }: { onPick: (template: BuiltInTemplate) => void }) {
+function TemplatesGallery({ onPick }: Readonly<{ onPick: (template: BuiltInTemplate) => void }>) {
   const { t, language } = useI18n();
   const tt = t.weldboard.templates;
   const [category, setCategory] = useState<TemplateCategory | 'all'>('all');

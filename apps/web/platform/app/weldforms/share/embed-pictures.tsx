@@ -73,7 +73,7 @@ const PICTURES: Record<EmbedMode, ReactNode> = {
 
 export function EmbedPicture({ mode }: Readonly<{ mode: EmbedMode }>) {
   return (
-    <svg viewBox="0 0 96 58" className="block w-full">
+    <svg viewBox="0 0 96 58" className="block w-full" aria-hidden="true">
       {PICTURES[mode]}
     </svg>
   );
