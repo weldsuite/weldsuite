@@ -79,7 +79,7 @@ const menuRoute = route({
   options: {
     language: 'en-GB',
     menu: {
-      prompt: 'Press 1 for sales',
+      promptAudioKey: 'menu.wav',
       fallbackDigit: '0',
       choices: [
         { digit: '1', label: 'Sales', action: 'agents', departmentId: 'dept_sales' },
@@ -92,6 +92,9 @@ const menuRoute = route({
 });
 
 beforeEach(() => {
+  edition.inbound = true;
+  edition.voiceAgent = true;
+  upload.mockReset();
   save.mockReset();
   save.mockResolvedValue(undefined);
 });
@@ -101,39 +104,37 @@ describe('PhoneRouteForm: fields per action', () => {
     const { unmount } = renderForm(agentsRoute({ whenUnanswered: 'voicemail' }));
     expect(screen.getByTestId('phone-fields-agents')).toBeInTheDocument();
     expect(screen.getByLabelText(t.fields.team)).toBeInTheDocument();
-    expect(screen.getByLabelText(t.fields.greeting)).toBeInTheDocument();
-    expect(screen.getByLabelText(t.fields.language)).toBeInTheDocument();
+    expect(screen.getByTestId('phone-clip-greeting')).toBeInTheDocument();
     expect(screen.getByLabelText(t.fields.ringSeconds)).toBeInTheDocument();
     expect(screen.getByLabelText(t.fields.maxWaitSeconds)).toBeInTheDocument();
     expect(screen.getByLabelText(t.fields.whenUnanswered)).toBeInTheDocument();
-    expect(screen.getByLabelText(t.fields.voicemailGreeting)).toBeInTheDocument();
+    expect(screen.getByTestId('phone-clip-voicemail')).toBeInTheDocument();
     expect(screen.queryByTestId('phone-menu-editor')).not.toBeInTheDocument();
     unmount();
 
     renderForm(agentsRoute({ whenUnanswered: 'hangup' }));
-    expect(screen.queryByLabelText(t.fields.voicemailGreeting)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('phone-clip-voicemail')).not.toBeInTheDocument();
   });
 
-  it('shows only the greeting and language for voicemail', () => {
+  it('shows only the recorded prompt for voicemail', () => {
     renderForm(route({ action: 'voicemail', options: { language: 'nl-NL' } }));
     expect(screen.getByTestId('phone-fields-voicemail')).toBeInTheDocument();
-    expect(screen.getByLabelText(t.fields.language)).toBeInTheDocument();
-    expect(screen.getByLabelText(t.fields.voicemailGreeting)).toBeInTheDocument();
+    expect(screen.getByTestId('phone-clip-voicemail')).toBeInTheDocument();
     expect(screen.queryByLabelText(t.fields.ringSeconds)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(t.fields.team)).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(t.fields.greeting)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('phone-clip-greeting')).not.toBeInTheDocument();
   });
 
   it('shows the prompt, the choices, the fallback and the shared settings for a menu', () => {
     renderForm(menuRoute);
     expect(screen.getByTestId('phone-fields-menu')).toBeInTheDocument();
-    expect(screen.getByLabelText(t.menu.prompt)).toHaveValue('Press 1 for sales');
+    expect(screen.getByTestId('phone-clip-menu')).toBeInTheDocument();
     expect(screen.getAllByTestId('menu-choice')).toHaveLength(4);
     expect(screen.getByLabelText(t.menu.fallback)).toBeInTheDocument();
     // The choices ring agents and take a voicemail, so the shared settings show.
     expect(screen.getByTestId('phone-queue-fields')).toBeInTheDocument();
     expect(screen.getByLabelText(t.fields.ringSeconds)).toBeInTheDocument();
-    expect(screen.getByLabelText(t.fields.voicemailGreeting)).toBeInTheDocument();
+    expect(screen.getByTestId('phone-clip-voicemail')).toBeInTheDocument();
     // The choice targets: team, AI voice agent, number.
     expect(screen.getByLabelText(`${t.fields.team} 1`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${t.fields.voiceAgent} 2`)).toBeInTheDocument();
@@ -144,28 +145,21 @@ describe('PhoneRouteForm: fields per action', () => {
     renderForm(
       route({
         action: 'menu',
-        options: { menu: { prompt: 'p', choices: [{ digit: '1', action: 'forward', forwardToE164: '+31207654321' }] } },
+        options: { menu: { promptAudioKey: 'menu.wav', choices: [{ digit: '1', action: 'forward', forwardToE164: '+31207654321' }] } },
       }),
     );
     expect(screen.queryByTestId('phone-queue-fields')).not.toBeInTheDocument();
     expect(screen.queryByLabelText(t.fields.ringSeconds)).not.toBeInTheDocument();
   });
 
-  it('keeps the AI agent, forward and hang up routes simple', () => {
-    const ai = renderForm(route({ action: 'ai_agent', voiceAgentId: 'dva_1' }));
-    expect(screen.getByTestId('phone-fields-ai-agent')).toBeInTheDocument();
-    expect(screen.queryByLabelText(t.fields.language)).not.toBeInTheDocument();
-    ai.unmount();
-
+  it('keeps the forward and hang up routes simple', () => {
     const fwd = renderForm(route({ action: 'forward', forwardToE164: '+31207654321' }));
     expect(screen.getByLabelText(t.fields.forwardTo)).toHaveValue('+31207654321');
-    expect(screen.queryByLabelText(t.fields.language)).not.toBeInTheDocument();
     fwd.unmount();
 
     renderForm(undefined);
     expect(screen.queryByTestId('phone-fields-agents')).not.toBeInTheDocument();
     expect(screen.queryByTestId('phone-fields-forward')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(t.fields.language)).not.toBeInTheDocument();
   });
 
   it('shows no save button to someone who cannot manage settings', () => {
@@ -184,10 +178,10 @@ describe('PhoneRouteForm: what is sent', () => {
         ringSeconds: 20,
         maxWaitSeconds: 120,
         whenUnanswered: 'voicemail',
+        greetingAudioKey: 'greeting.wav',
+        voicemailAudioKey: 'voicemail.wav',
       }),
     );
-    fireEvent.change(screen.getByLabelText(t.fields.greeting), { target: { value: 'Welcome' } });
-    fireEvent.change(screen.getByLabelText(t.fields.voicemailGreeting), { target: { value: 'Leave a message' } });
     fireEvent.change(screen.getByLabelText(t.fields.maxWaitSeconds), { target: { value: '90' } });
     submit();
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
@@ -195,26 +189,25 @@ describe('PhoneRouteForm: what is sent', () => {
       voipPhoneNumberId: 'vpn_1',
       action: 'agents',
       options: {
-        greeting: 'Welcome',
+        greetingAudioKey: 'greeting.wav',
         departmentId: 'dept_support',
         language: 'nl-NL',
         ringSeconds: 20,
         maxWaitSeconds: 90,
         whenUnanswered: 'voicemail',
-        voicemailGreeting: 'Leave a message',
+        voicemailAudioKey: 'voicemail.wav',
       },
     });
   });
 
   it('sends a voicemail route', async () => {
-    renderForm(route({ action: 'voicemail', options: { language: 'de-DE' } }));
-    fireEvent.change(screen.getByLabelText(t.fields.voicemailGreeting), { target: { value: 'Bitte sprechen Sie' } });
+    renderForm(route({ action: 'voicemail', options: { language: 'de-DE', voicemailAudioKey: 'voicemail.wav' } }));
     submit();
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save).toHaveBeenCalledWith({
       voipPhoneNumberId: 'vpn_1',
       action: 'voicemail',
-      options: { language: 'de-DE', voicemailGreeting: 'Bitte sprechen Sie' },
+      options: { language: 'de-DE', voicemailAudioKey: 'voicemail.wav' },
     });
   });
 
@@ -231,7 +224,7 @@ describe('PhoneRouteForm: what is sent', () => {
         maxWaitSeconds: 300,
         whenUnanswered: 'voicemail',
         menu: {
-          prompt: 'Press 1 for sales',
+          promptAudioKey: 'menu.wav',
           fallbackDigit: '0',
           choices: [
             { digit: '1', label: 'Sales', action: 'agents', departmentId: 'dept_sales' },
@@ -244,7 +237,7 @@ describe('PhoneRouteForm: what is sent', () => {
     });
   });
 
-  it('sends the classic routes as before', async () => {
+  it('sends a forward', async () => {
     renderForm(route({ action: 'forward', forwardToE164: '+31207654321' }));
     fireEvent.change(screen.getByLabelText(t.fields.forwardTo), { target: { value: '+31201111111' } });
     submit();
@@ -272,14 +265,14 @@ describe('PhoneRouteForm: menu choices', () => {
   it('stops offering to add a choice at nine', () => {
     const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
     const choices = digits.map((digit) => ({ digit, action: 'voicemail' as const }));
-    renderForm(route({ action: 'menu', options: { menu: { prompt: 'p', choices } } }));
+    renderForm(route({ action: 'menu', options: { menu: { promptAudioKey: 'menu.wav', choices } } }));
     expect(screen.getByTestId('menu-add-choice')).toBeDisabled();
   });
 
-  it('refuses a menu without a prompt or a choice, and does not call the server', async () => {
-    renderForm(route({ action: 'menu', options: { menu: { prompt: '', choices: [] } } }));
+  it('refuses a menu without a recorded prompt or a choice, and does not call the server', async () => {
+    renderForm(route({ action: 'menu', options: { menu: { choices: [] } } }));
     submit();
-    await waitFor(() => expect(screen.getByText(t.errors.required)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(t.errors.recordingRequired)).toBeInTheDocument());
     expect(screen.getByText(t.errors.choicesRange)).toBeInTheDocument();
     expect(save).not.toHaveBeenCalled();
   });
@@ -290,7 +283,7 @@ describe('PhoneRouteForm: menu choices', () => {
         action: 'menu',
         options: {
           menu: {
-            prompt: 'p',
+            promptAudioKey: 'menu.wav',
             choices: [
               { digit: '1', action: 'ai_agent' },
               { digit: '2', action: 'forward', forwardToE164: '020' },
@@ -346,32 +339,7 @@ describe('PhoneRouteForm: server errors', () => {
   });
 });
 
-
-describe('PhoneRouteForm: a number on a carrier (DIDWW)', () => {
-  const didww: DeskPhoneNumber = { ...number, provider: 'didww' };
-  const renderDidww = (r: DeskPhoneRoute | undefined) =>
-    render(<PhoneRouteForm number={didww} route={r} teams={teams} agents={agents} canEdit onClose={vi.fn()} />);
-
-  beforeEach(() => {
-    edition.inbound = true;
-    edition.voiceAgent = true;
-    upload.mockReset();
-  });
-
-  it('records the greeting and the voicemail prompt instead of typing them', () => {
-    renderDidww(agentsRoute({ whenUnanswered: 'voicemail' }));
-    expect(screen.getByTestId('phone-clip-greeting')).toBeInTheDocument();
-    expect(screen.getByTestId('phone-clip-voicemail')).toBeInTheDocument();
-    expect(screen.queryByLabelText(t.fields.language)).not.toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: t.fields.greeting })).not.toBeInTheDocument();
-  });
-
-  it('records the menu prompt', () => {
-    renderDidww(menuRoute);
-    expect(screen.getByTestId('phone-clip-menu')).toBeInTheDocument();
-    expect(screen.queryByLabelText(t.menu.prompt, { selector: 'textarea' })).not.toBeInTheDocument();
-  });
-
+describe('PhoneRouteForm: recordings and AI voice agents', () => {
   const optionsOf = async (label: string) => {
     fireEvent.keyDown(screen.getByLabelText(label), { key: 'ArrowDown' });
     return (await screen.findAllByRole('option')).map((option) => option.textContent);
@@ -379,17 +347,17 @@ describe('PhoneRouteForm: a number on a carrier (DIDWW)', () => {
 
   it('offers an AI voice agent only where the server runs them', async () => {
     edition.voiceAgent = false;
-    const off = renderDidww(agentsRoute());
+    const off = renderForm(agentsRoute());
     expect(await optionsOf(t.fields.action)).not.toContain(t.actions.ai_agent);
     off.unmount();
 
     edition.voiceAgent = true;
-    renderDidww(agentsRoute());
+    renderForm(agentsRoute());
     expect(await optionsOf(t.fields.action)).toContain(t.actions.ai_agent);
   });
 
   it('asks the language of an AI voice agent and who takes over, and saves both', async () => {
-    renderDidww(
+    renderForm(
       route({ action: 'ai_agent', voiceAgentId: 'dva_1', options: { language: 'nl-NL', departmentId: 'dept_support' } }),
     );
     expect(screen.getByLabelText(t.fields.agentLanguage)).toBeInTheDocument();
@@ -405,44 +373,15 @@ describe('PhoneRouteForm: a number on a carrier (DIDWW)', () => {
   });
 
   it('asks the language of an AI voice agent behind a menu key', () => {
-    renderDidww(menuRoute);
+    renderForm(menuRoute);
     expect(screen.getByLabelText(t.fields.agentLanguage)).toBeInTheDocument();
-  });
-
-  it('refuses a menu with no recorded prompt, on the recorder', async () => {
-    renderDidww(route({ action: 'menu', options: { menu: { choices: [{ digit: '1', label: 'Sales', action: 'voicemail' }] } } }));
-    submit();
-    await waitFor(() => expect(screen.getByText(t.errors.recordingRequired)).toBeInTheDocument());
-    expect(save).not.toHaveBeenCalled();
-  });
-
-  it('sends the stored keys and no spoken text', async () => {
-    renderDidww(
-      route({
-        action: 'agents',
-        options: { greetingAudioKey: 'g.wav', voicemailAudioKey: 'v.wav', whenUnanswered: 'voicemail' },
-      }),
-    );
-    submit();
-    await waitFor(() => expect(save).toHaveBeenCalled());
-    const { options } = save.mock.calls[0][0];
-    expect(options).toMatchObject({ greetingAudioKey: 'g.wav', voicemailAudioKey: 'v.wav' });
-    expect(options).not.toHaveProperty('greeting');
   });
 
   it('says where inbound calls are not set up, and locks the recorders', () => {
     edition.inbound = false;
-    renderDidww(agentsRoute({ whenUnanswered: 'voicemail' }));
+    renderForm(agentsRoute({ whenUnanswered: 'voicemail' }));
     expect(screen.getByTestId('phone-inbound-unavailable')).toHaveTextContent(t.audio.inboundUnavailable);
     const record = within(screen.getByTestId('phone-clip-greeting')).getByRole('button', { name: /upload/i });
     expect(record).toBeDisabled();
-  });
-
-  it('leaves Telnyx numbers on text fields, with no banner', () => {
-    edition.inbound = false;
-    renderForm(agentsRoute({ whenUnanswered: 'voicemail' }));
-    expect(screen.getByLabelText(t.fields.greeting)).toBeInTheDocument();
-    expect(screen.queryByTestId('phone-clip-greeting')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('phone-inbound-unavailable')).not.toBeInTheDocument();
   });
 });

@@ -177,7 +177,7 @@ Root cause hypothesis: video track state isn't restored when toggled / when rout
 | 11 | `task_mpejyr0hi925l6ax` | scroll bug in "my tasks" page | small |
 | 12 | `task_mp4dh2hi7hw7fhpd` | categories customizable | 🛑 likely schema |
 | 13 | `task_mosozqytdmavq0m0` | invited teammembers tonen (zoals Clerk) | Clerk API integration |
-| 14 | `task_momwydxnowk0h2vo` | phone numbers page "failed to load" | Twilio backend |
+| 14 | `task_momwydxnowk0h2vo` | phone numbers page "failed to load" | Telephony backend |
 | 15 | `task_molnwnko5cwrusq7` | inbound calls in CRM | larger feature |
 | 16 | `task_mn9g1bomtnv65jnm` | **GLOBAL** "unsaved changes" warning across hele WeldSuite | platform-wide |
 | 17 | `task_moka8xh0dpxskfnr` | Excel-style WeldFlow tables | large refactor |

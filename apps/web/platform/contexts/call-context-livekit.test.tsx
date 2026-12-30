@@ -147,12 +147,6 @@ describe('placing a call on LiveKit', () => {
     expect(hook.result.current.callStreams.local).toBe(localStream);
   });
 
-  it('needs no Telnyx client: nothing is signed in', async () => {
-    const hook = renderHook(() => useCall(), { wrapper });
-    expect(hook.result.current.isVoipReady).toBe(false);
-    expect((await place(hook))?.success).toBe(true);
-  });
-
   it('refuses without the microphone, releases the call and never joins the room', async () => {
     getUserMedia.mockRejectedValueOnce(Object.assign(new Error('denied'), { name: 'NotAllowedError' }));
     const hook = renderHook(() => useCall(), { wrapper });
@@ -243,7 +237,7 @@ describe('following the phone party', () => {
   it('plays the phone party through the shared audio element and exposes it for the meters', async () => {
     const hook = renderHook(() => useCall(), { wrapper });
     await place(hook);
-    const audio = document.getElementById('telnyx-remote-audio') as HTMLAudioElement;
+    const audio = document.getElementById('call-remote-audio') as HTMLAudioElement;
     const remote = { id: 'remote' } as unknown as MediaStream;
     const track = { kind: 'audio', mediaStream: remote, attach: vi.fn(), detach: vi.fn() };
 
@@ -313,7 +307,7 @@ describe('controls', () => {
 
   it('holds locally: microphone off and the phone party silenced on this device, and resumes both', async () => {
     const hook = await connected();
-    const audio = document.getElementById('telnyx-remote-audio') as HTMLAudioElement;
+    const audio = document.getElementById('call-remote-audio') as HTMLAudioElement;
 
     await act(async () => hook.result.current.toggleHold());
     expect(rooms[0].localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
@@ -398,7 +392,7 @@ describe('controls', () => {
   it('puts the audio element back to normal after a call that ended on hold', async () => {
     vi.useFakeTimers();
     const hook = await connected();
-    const audio = document.getElementById('telnyx-remote-audio') as HTMLAudioElement;
+    const audio = document.getElementById('call-remote-audio') as HTMLAudioElement;
     await act(async () => hook.result.current.toggleHold());
     expect(audio.muted).toBe(true);
     await act(async () => {

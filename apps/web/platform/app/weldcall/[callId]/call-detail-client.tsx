@@ -102,7 +102,7 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
   const [summaryText, setSummaryText] = useState<string | null>(transcription?.summary || call.aiSummary || null);
 
   // A recording in WeldSuite's own storage (calls on LiveKit) plays through a
-  // link that holds for an hour; a Telnyx recording is a URL on the row.
+  // link that holds for an hour; an older recording can be a URL on the row.
   const storedRecording = !!call.recordingStorageKey && !call.recordingStorageUrl;
   const recordingLink = useVoipCallRecordingLink(call.id, storedRecording);
   const mintRecordingLink = useMintVoipCallRecordingLink();

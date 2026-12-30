@@ -1255,9 +1255,8 @@ fn call(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     router.merge(weldsuite_call::router(call, &state.permissions))
 }
 
-/// call-api's routes ahead of the session: billing-worker's phone-number
-/// fulfilment (`/api/internal/telephony`) and the Telnyx webhook
-/// (`/public/webhooks/telnyx`).
+/// `WeldCall`'s routes ahead of the session: the webhooks of the media server
+/// and DIDWW, signed audio links and the call worker's own routes.
 fn call_public(state: &AppState) -> Router<AppState> {
     if !mounts("call") {
         return Router::new();
@@ -1265,8 +1264,7 @@ fn call_public(state: &AppState) -> Router<AppState> {
     weldsuite_call::public_router(call_state(state))
 }
 
-/// WeldCall's handle on the app: events, the master database, Telnyx over the
-/// shared HTTP client, the `STORAGE` bucket, realtime, the workspaces'
+/// WeldCall's handle on the app: events, the master database, realtime, the workspaces'
 /// tenant databases, the media server phone calls run on (`LIVEKIT_*`,
 /// `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, and `LIVEKIT_EGRESS_ENABLED` for its
 /// recorder), the private bucket call recordings land in, the install's AI
@@ -1286,8 +1284,6 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
     weldsuite_call::CallState {
         events: state.infra.events.clone(),
         master: Some(state.workspaces.master().clone()),
-        http: shared_outbound(),
-        storage: state.infra.public_files.clone(),
         realtime: state.infra.realtime.clone(),
         tenants: Some(tenants),
         cache: state.infra.cache.clone(),

@@ -1,7 +1,7 @@
 /**
  * WeldDesk voice agents: the AI agents that answer inbound calls. On carrier
  * numbers the server runs them itself (edition feature `call-voice-agent`),
- * with a voice to choose; on Telnyx numbers each is a Telnyx AI assistant.
+ * with a voice to choose.
  */
 
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -36,7 +36,6 @@ export interface DeskVoiceAgent {
   name: string;
   systemPrompt: string;
   greeting: string | null;
-  telnyxAssistantId: string | null;
   enabled: boolean;
   forwardToE164: string | null;
   model: string | null;
@@ -175,19 +174,6 @@ export default function VoiceAgentsPage() {
         ),
     },
   ];
-  // Only where an agent is a Telnyx assistant is there anything to be in sync with.
-  if (agents.some((agent) => agent.telnyxAssistantId)) {
-    columns.push({
-      id: 'sync',
-      header: tv.columns.sync,
-      width: 'w-[130px]',
-      cell: (agent) => (
-        <span className="text-sm text-muted-foreground">
-          {agent.telnyxAssistantId ? tv.syncedToTelnyx : tv.notSynced}
-        </span>
-      ),
-    });
-  }
 
   const actions: ListTableAction<DeskVoiceAgent>[] = [
     { id: 'edit', label: t.common.actions.edit, icon: Pencil, onClick: openEdit },

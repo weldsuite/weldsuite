@@ -160,7 +160,7 @@ struct StubHttp {
 
 impl DynOutboundHttp for StubHttp {
     fn send(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, PortError>> {
-        // JSON bodies parsed; a form body (Twilio, a token refresh) as its text.
+        // JSON bodies parsed; a form body (a token refresh) as its text.
         let body = request.body.as_deref().map_or(Value::Null, |b| {
             serde_json::from_slice::<Value>(b)
                 .unwrap_or_else(|_| Value::String(String::from_utf8_lossy(b).into_owned()))
@@ -380,13 +380,10 @@ async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_doma
         // The worker's tests bind no push.
         push_http: None,
         runs: Some(Arc::clone(&runs) as Arc<dyn WorkflowRuns>),
-        env: Arc::new(HashMap::from([
-            ("TELNYX_API_KEY".to_owned(), "telnyx-key".to_owned()),
-            (
-                "PUBLIC_APP_URL".to_owned(),
-                "https://app.acme.test".to_owned(),
-            ),
-        ])),
+        env: Arc::new(HashMap::from([(
+            "PUBLIC_APP_URL".to_owned(),
+            "https://app.acme.test".to_owned(),
+        )])),
         events: weldsuite_events::EntityEventPublisher::new(
             Some(Arc::clone(&bus) as Arc<dyn weldsuite_ports::DynEventBus>),
             weldsuite_events::TaskTracker::new(),

@@ -156,8 +156,8 @@ const OPEN = 'Damaged mug #4821'
 // routes play recordings. The clips' keys only need to be there: the recorder
 // shows Play and Remove for a stored clip without loading it.
 const phoneNumbers = [
-  { id: 'vpn_brussels', provider: 'didww', phoneNumber: '+3225550142', displayName: 'Support line', status: 'active', sipTrunkId: null },
-  { id: 'vpn_amsterdam', provider: 'didww', phoneNumber: '+31201234567', displayName: 'Amsterdam office', status: 'active', sipTrunkId: null },
+  { id: 'vpn_brussels', provider: 'didww', phoneNumber: '+3225550142', displayName: 'Support line', status: 'active' },
+  { id: 'vpn_amsterdam', provider: 'didww', phoneNumber: '+31201234567', displayName: 'Amsterdam office', status: 'active' },
 ]
 const phoneRoute = (id, number, action, options) => ({
   id,
@@ -200,7 +200,6 @@ const phoneSettings = fixtures([
   ['GET /api/call-intelligence/phone-numbers', () => ({ data: phoneNumbers })],
   ['GET /api/desk/phone/routes', () => ({ data: phoneRoutes })],
   ['GET /api/desk/phone/agents', () => ({ data: [] })],
-  ['GET /api/desk/phone/sip-trunks', () => ({ data: [] })],
   ['GET /api/helpdesk-departments', () => ({ data: teams, pagination: { totalCount: teams.length, hasMore: false, cursor: null } })],
 ])
 

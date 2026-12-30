@@ -10752,11 +10752,9 @@ dependencies = [
 name = "weldsuite-call"
 version = "0.0.0"
 dependencies = [
- "aws-lc-rs",
  "axum",
  "base64 0.22.1",
  "form_urlencoded",
- "hmac",
  "http",
  "jsonwebtoken 11.1.0",
  "sea-orm",
@@ -10768,8 +10766,6 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
- "url",
- "uuid",
  "weldsuite-ai",
  "weldsuite-analytics",
  "weldsuite-auth",
@@ -10782,7 +10778,6 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-i18n",
  "weldsuite-kit",
- "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -12094,7 +12089,6 @@ dependencies = [
  "sea-orm",
  "serde",
  "serde_json",
- "sha1 0.11.0",
  "sha2 0.11.1",
  "sqlx",
  "time",

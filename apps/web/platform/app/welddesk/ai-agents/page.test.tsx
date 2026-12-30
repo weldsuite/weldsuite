@@ -74,7 +74,6 @@ beforeEach(() => {
       name: 'Support AI',
       systemPrompt: 'Answer politely',
       greeting: 'Hello there',
-      telnyxAssistantId: 'asst_1',
       enabled: true,
       forwardToE164: '+31201234567',
       model: null,
@@ -85,7 +84,6 @@ beforeEach(() => {
       name: 'Night AI',
       systemPrompt: 'Take a message',
       greeting: null,
-      telnyxAssistantId: null,
       enabled: false,
       forwardToE164: null,
       model: null,
@@ -111,15 +109,12 @@ describe('the voice agents list', () => {
     agents = [];
     renderPage();
     expect(await screen.findByText(tv.emptyTitle)).toBeInTheDocument();
-    const { sync, ...columns } = tv.columns;
-    // Telnyx's column shows only with a Telnyx assistant in the list.
-    expect(screen.queryByText(sync)).not.toBeInTheDocument();
-    for (const column of Object.values(columns)) expect(screen.getByText(column)).toBeInTheDocument();
+    for (const column of Object.values(tv.columns)) expect(screen.getByText(column)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: tv.newAgent })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: tv.phoneSettings })).toHaveAttribute('href', '/settings/apps/welddesk/phone');
   });
 
-  it('shows each agent: prompt, status, transfer number and whether it is synced', async () => {
+  it('shows each agent: prompt, status and transfer number', async () => {
     renderPage();
     expect(await screen.findByText('Support AI')).toBeInTheDocument();
     expect(screen.getByText('Answer politely')).toBeInTheDocument();
@@ -127,8 +122,6 @@ describe('the voice agents list', () => {
     expect(screen.getByText(tv.disabled)).toBeInTheDocument();
     expect(screen.getByText('+31201234567')).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument();
-    expect(screen.getByText(tv.syncedToTelnyx)).toBeInTheDocument();
-    expect(screen.getByText(tv.notSynced)).toBeInTheDocument();
   });
 });
 

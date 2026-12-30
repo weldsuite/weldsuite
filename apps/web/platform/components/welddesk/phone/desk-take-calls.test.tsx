@@ -20,7 +20,7 @@ const toast = vi.hoisted(() => ({ warning: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
 const softphone = vi.hoisted(() => ({
-  data: undefined as undefined | { configured: boolean; available: boolean; registered: boolean; sipUsername: string | null },
+  data: undefined as undefined | { configured: boolean; available: boolean; engine: 'livekit' },
 }));
 const setAvailable = vi.hoisted(() => ({ mutateAsync: vi.fn(), isPending: false }));
 vi.mock('@/hooks/queries/use-desk-phone-queries', () => ({
@@ -75,7 +75,7 @@ vi.mock('@weldsuite/ui/components/dropdown-menu', () => ({
 }));
 
 import { DeskTakeCallsMenuItems, useDeskTakeCalls } from './desk-take-calls';
-import { deskSoftphoneRetryAtom, deskSoftphoneStatusAtom } from './desk-phone-state';
+import { deskSoftphoneStatusAtom } from './desk-phone-state';
 
 function TakeCallsRows() {
   const takeCalls = useDeskTakeCalls();
@@ -86,7 +86,7 @@ const store = getDefaultStore();
 
 beforeEach(() => {
   perms.canUpdate = true;
-  softphone.data = { configured: true, available: false, registered: false, sipUsername: null };
+  softphone.data = { configured: true, available: false, engine: 'livekit' };
   setAvailable.mutateAsync.mockReset();
   setAvailable.mutateAsync.mockResolvedValue(undefined);
   requestMic.mockReset();
@@ -94,7 +94,6 @@ beforeEach(() => {
   toast.warning.mockReset();
   toast.error.mockReset();
   store.set(deskSoftphoneStatusAtom, 'off');
-  store.set(deskSoftphoneRetryAtom, 0);
 });
 
 describe('DeskTakeCallsMenuItems', () => {
@@ -104,13 +103,13 @@ describe('DeskTakeCallsMenuItems', () => {
     expect(first.container).toBeEmptyDOMElement();
     first.unmount();
 
-    softphone.data = { configured: false, available: false, registered: false, sipUsername: null };
+    softphone.data = { configured: false, available: false, engine: 'livekit' };
     const second = render(<TakeCallsRows />);
     expect(second.container).toBeEmptyDOMElement();
   });
 
   it('shows whether the member takes calls', () => {
-    softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
+    softphone.data = { configured: true, available: true, engine: 'livekit' };
     render(<TakeCallsRows />);
     expect(screen.getByTestId('desk-take-calls')).toHaveAttribute('aria-checked', 'true');
   });
@@ -136,7 +135,7 @@ describe('DeskTakeCallsMenuItems', () => {
   });
 
   it('switches off without asking for the microphone', async () => {
-    softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
+    softphone.data = { configured: true, available: true, engine: 'livekit' };
     render(<TakeCallsRows />);
     await act(async () => {
       fireEvent.click(screen.getByTestId('desk-take-calls'));
@@ -163,33 +162,23 @@ describe('DeskTakeCallsMenuItems', () => {
   it.each([
     ['connecting', 'Connecting'],
     ['mic_blocked', 'Microphone blocked'],
-    ['failed', 'Not connected'],
   ] as const)('shows the %s state', (status, text) => {
-    softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
+    softphone.data = { configured: true, available: true, engine: 'livekit' };
     store.set(deskSoftphoneStatusAtom, status);
     render(<TakeCallsRows />);
     expect(screen.getByTestId('desk-take-calls-status')).toHaveTextContent(text);
   });
 
   it('shows no state once connected (the status button shows a green phone)', () => {
-    softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
+    softphone.data = { configured: true, available: true, engine: 'livekit' };
     store.set(deskSoftphoneStatusAtom, 'connected');
     render(<TakeCallsRows />);
     expect(screen.queryByTestId('desk-take-calls-status')).toBeNull();
   });
 
-  it('shows no state while the switch is off, and offers "try again" after a failure', () => {
+  it('shows no state while the switch is off', () => {
     store.set(deskSoftphoneStatusAtom, 'connected');
-    const off = render(<TakeCallsRows />);
-    expect(screen.queryByTestId('desk-take-calls-status')).toBeNull();
-    off.unmount();
-
-    softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
-    store.set(deskSoftphoneStatusAtom, 'failed');
     render(<TakeCallsRows />);
-    act(() => {
-      fireEvent.click(screen.getByTestId('desk-take-calls-retry'));
-    });
-    expect(store.get(deskSoftphoneRetryAtom)).toBe(1);
+    expect(screen.queryByTestId('desk-take-calls-status')).toBeNull();
   });
 });

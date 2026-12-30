@@ -14,7 +14,7 @@ export interface CallTranslationLanguage {
   code: string;
   /** English name (the picker shows localised names from the i18n files). */
   name: string;
-  /** Telnyx basic `speak` locale, or null when the language is captions-only. */
+  /** The voice's locale, or null when the language is captions-only. */
   ttsLocale: string | null;
 }
 
@@ -56,7 +56,7 @@ export function callTranslationLanguage(tag: string | null | undefined): CallTra
   return CALL_TRANSLATION_LANGUAGES.find((l) => l.code === code);
 }
 
-/** The Telnyx `speak` locale for a language, or null when it can only be captioned. */
+/** The voice's locale for a language, or null when it can only be captioned. */
 export function callTranslationTtsLocale(tag: string | null | undefined): string | null {
   return callTranslationLanguage(tag)?.ttsLocale ?? null;
 }

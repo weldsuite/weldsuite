@@ -126,14 +126,6 @@ pub(crate) fn e164(raw: &str) -> Option<String> {
     .then_some(number)
 }
 
-/// Where `POST /api/calls` sends an outbound call.
-pub(crate) enum Route {
-    /// Telnyx, as before: the record only, the browser dials.
-    Telnyx,
-    /// The media server.
-    LiveKit(Box<Plan>),
-}
-
 /// An outbound call on the media server.
 pub(crate) struct Plan {
     pub(crate) media: CallMedia,
@@ -170,27 +162,23 @@ async fn carrier_number(
         .await
 }
 
-/// Which way an outbound call goes: the media server when `from` is a number
-/// the workspace holds at the carrier, else Telnyx as before. Refuses (the
-/// response) a carrier number on a server without call media, one that may not
-/// call out, a destination that is not a number and one the rate card blocks.
+/// How `POST /api/calls` places a call: through the media server, from a
+/// number the workspace holds at the carrier. Refuses (the response) a number that is not the
+/// workspace's own or may not call out, a server without call media, a
+/// destination that is not a number and one the rate card blocks.
 pub(crate) async fn route(
     caller: &Caller,
     state: &CallState,
-    direction: &str,
     from: &str,
     to: &str,
-) -> Result<Route, Box<Response>> {
-    if direction != "outbound" || from.trim().is_empty() {
-        return Ok(Route::Telnyx);
-    }
+) -> Result<Plan, Box<Response>> {
     let from = normalize_e164(from);
     let own = match carrier_number(caller, &from).await {
         Ok(own) => own,
         Err(error) => return Err(Box::new(internal(&error, "Internal server error"))),
     };
     let Some((allow_outbound, status, enable_recording)) = own else {
-        return Ok(Route::Telnyx);
+        return Err(Box::new(number_cannot_call()));
     };
     let Some(media) = state.media.clone() else {
         return Err(Box::new(not_set_up()));
@@ -217,13 +205,13 @@ pub(crate) async fn route(
             Err(error) => return Err(Box::new(internal(&error, "Internal server error"))),
         },
     };
-    Ok(Route::LiveKit(Box::new(Plan {
+    Ok(Plan {
         media,
         to,
         from,
         rate,
         records: enable_recording == Some(true) && call_recordings::can_record(state),
-    })))
+    })
 }
 
 /// A call that could not start or be dialled: `failed`, ended now.

@@ -148,7 +148,6 @@ export const EDITION_FEATURES = [
   'chat-clip-transcription',
   /**
    * WeldCall: buying a phone number (offered where DIDWW is configured).
-   * Porting one in is hidden apart from this (`lib/telephony/porting.ts`).
    */
   'phone-number-purchase',
   /**

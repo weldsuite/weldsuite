@@ -104,9 +104,7 @@ pub static TABLES: &[SnapshotTable] = &[
     SnapshotTable::of::<tenant::calendar_events::Entity>("calendar_event"),
     SnapshotTable::of::<tenant::calendar_shares::Entity>("calendar_share"),
     // weldcall
-    SnapshotTable::of::<tenant::voip_sip_trunks::Entity>("sip_trunk"),
     SnapshotTable::of::<tenant::voip_phone_numbers::Entity>("voip_phone_number"),
-    SnapshotTable::of::<tenant::voip_porting_orders::Entity>("voip_porting_order"),
     SnapshotTable::of::<tenant::voip_registration_identities::Entity>("voip_registration"),
     SnapshotTable::of::<tenant::voip_registration_addresses::Entity>("voip_registration"),
     SnapshotTable::of::<tenant::voip_registration_documents::Entity>("voip_registration"),
