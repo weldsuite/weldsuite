@@ -1907,6 +1907,7 @@
   "Someone already decided on this approval": "Algú ja ha decidit sobre aquesta aprovació",
   "Something went wrong": "Alguna cosa ha anat malament",
   "Sources must carry their text; documents and files are not read yet": "Les fonts han d'incloure el seu text; encara no es llegeixen documents ni fitxers",
+  "Space": "Espai",
   "Spreadsheet": "Full de càlcul",
   "Sprint {0} not found in this project": "No s'ha trobat el sprint {0} en aquest projecte",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "L'allotjament estàtic necessita el cubell públic (S3_BUCKET_PUBLIC)",

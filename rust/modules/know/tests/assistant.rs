@@ -249,6 +249,10 @@ async fn an_answer_names_its_pages_and_nothing_else_is_an_answer() {
     assert_eq!(none["answered"], false);
     assert_eq!(none["sources"][0]["pageId"], page, "the closest page");
 
+    know.next(&json!({ "telling": true, "answered": false, "parts": [], "next": "", "task": "" }));
+    let told = ask("Smoked zebrawood needs five days from now on").await;
+    assert_eq!(told["telling"], true);
+
     // Somebody outside the teamspace gets neither the answer nor the page.
     let stranger = know.owner.colleague();
     stranger.join().await;
@@ -642,4 +646,45 @@ async fn the_first_day_writes_down_what_it_reads() {
     know.api
         .expect(404, "GET", &format!("/pages/{page}"), Value::Null)
         .await;
+}
+
+/// Mail and the phone read only the teamspaces an admin switched on for customers.
+#[tokio::test]
+async fn customers_hear_only_what_was_switched_on() {
+    let Some(know) = know().await else { return };
+    let space = know.space().await;
+    let page = know
+        .page(&space, "Prices", &["A visit costs quinquaginta euros"])
+        .await;
+    let heard = async || {
+        let found = weldsuite_know_domain::retrieval::for_customers(
+            &know.db,
+            None,
+            "ws_1",
+            None,
+            "What costs quinquaginta?",
+            5,
+        )
+        .await
+        .expect("a search");
+        found.iter().any(|found| found.page.id == page)
+    };
+    assert!(!heard().await);
+    let manager = api(
+        &know.events,
+        &know.owner.holding(&["knowledge:read", "knowledge:manage"]),
+        None,
+    );
+    let customers = async |on: bool| {
+        manager
+            .patch(
+                "/assistant/settings",
+                json!({ "spaces": { (space.as_str()): { "team": true, "customers": on } } }),
+            )
+            .await;
+    };
+    customers(true).await;
+    assert!(heard().await);
+    customers(false).await;
+    assert!(!heard().await);
 }

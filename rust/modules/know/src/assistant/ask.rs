@@ -54,7 +54,8 @@ where
 }
 
 const SYSTEM: &str = "You answer a colleague's question from their company's own pages, and from \
-nothing else. parts is the answer in order: short plain sentences in the language of the \
+nothing else. telling is true only when they do not ask anything but state how something is or \
+will be from now on, for the pages to say; then answered is false and the rest is empty. parts is the answer in order: short plain sentences in the language of the \
 question, each part with the numbers of the pages it comes from. Start with the answer itself. \
 When two pages say something different, say so and name both. When the pages do not answer the \
 question, answered is false and parts is empty: never guess and never use what you know from \
@@ -67,6 +68,7 @@ fn schema() -> Value {
     json!({
         "type": "object",
         "properties": {
+            "telling": { "type": "boolean" },
             "answered": { "type": "boolean" },
             "parts": { "type": "array", "items": {
                 "type": "object",
@@ -80,7 +82,7 @@ fn schema() -> Value {
             "next": { "type": "string" },
             "task": { "type": "string" },
         },
-        "required": ["answered", "parts", "next", "task"],
+        "required": ["telling", "answered", "parts", "next", "task"],
         "additionalProperties": false,
     })
 }
@@ -204,14 +206,17 @@ async fn ask(ctx: Ctx, bytes: Bytes) -> Response {
                 .map(|found| source(found, &question, &names))
                 .collect();
             return Ok(json!({
-                "answered": false, "pagesOnly": true, "parts": [], "sources": sources,
+                "telling": false, "answered": false, "pagesOnly": true, "parts": [], "sources": sources,
                 "next": null, "people": people(&ctx, &found).await?,
             }));
         }
-        let (parts, next) = if found.is_empty() {
-            (Vec::new(), Value::Null)
-        } else {
-            written(&ctx, &question, asked.locale.as_deref(), &found).await?
+        // Without a page too: they may be telling something, not asking.
+        let written = written(&ctx, &question, asked.locale.as_deref(), &found).await?;
+        let Written::Answer { parts, next } = written else {
+            return Ok(json!({
+                "telling": true, "answered": false, "pagesOnly": false, "parts": [],
+                "sources": [], "next": null, "people": [],
+            }));
         };
         // Only the pages the answer used, numbered as they come up in it.
         let mut used: Vec<usize> = Vec::new();
@@ -246,12 +251,22 @@ async fn ask(ctx: Ctx, bytes: Bytes) -> Response {
             .map(|found| source(found, &question, &names))
             .collect();
         Ok(json!({
-            "answered": answered, "pagesOnly": false, "parts": numbered, "sources": sources,
-            "next": next, "people": people(&ctx, &found).await?,
+            "telling": false, "answered": answered, "pagesOnly": false, "parts": numbered,
+            "sources": sources, "next": next, "people": people(&ctx, &found).await?,
         }))
     }
     .await;
     answer(result, "Failed to answer the question")
+}
+
+/// What a model made of the words.
+enum Written {
+    /// They told something instead of asking.
+    Telling,
+    Answer {
+        parts: Vec<(String, Vec<usize>)>,
+        next: Value,
+    },
 }
 
 async fn written(
@@ -259,7 +274,7 @@ async fn written(
     question: &str,
     locale: Option<&str>,
     found: &[Found],
-) -> Result<(Vec<(String, Vec<usize>)>, Value), Refusal> {
+) -> Result<Written, Refusal> {
     let prompt = format!(
         "Question: {}\nTheir app is in: {}\n\nPages:\n{}",
         json!(question),
@@ -270,13 +285,16 @@ async fn written(
         .ask_model(AiTask::Draft, "know_ask", SYSTEM, prompt, schema(), 1200)
         .await?;
     let parts = parts(&object, found.len());
+    if object["telling"] == true && parts.is_empty() {
+        return Ok(Written::Telling);
+    }
     let next = match (said(&object, "next", 200), said(&object, "task", 1500)) {
         (Some(label), Some(prompt)) if !parts.is_empty() => {
             json!({ "label": label, "prompt": prompt })
         }
         _ => Value::Null,
     };
-    Ok((parts, next))
+    Ok(Written::Answer { parts, next })
 }
 
 async fn search(ctx: Ctx, Query(query): Query<HashMap<String, String>>) -> Response {

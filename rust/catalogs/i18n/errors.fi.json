@@ -1912,6 +1912,7 @@
   "Someone already decided on this approval": "Joku on jo päättänyt tästä hyväksynnästä",
   "Something went wrong": "Jokin meni pieleen",
   "Sources must carry their text; documents and files are not read yet": "Lähteiden on sisällettävä tekstinsä; asiakirjoja ja tiedostoja ei vielä lueta",
+  "Space": "Tila",
   "Spreadsheet": "Taulukko",
   "Sprint": "Sprintti",
   "Sprint {0} not found in this project": "Sprinttiä {0} ei löytynyt tästä projektista",

@@ -1901,6 +1901,7 @@
   "Someone already decided on this approval": "Cineva a decis deja asupra acestei aprobări",
   "Something went wrong": "A apărut o eroare",
   "Sources must carry their text; documents and files are not read yet": "Sursele trebuie să conțină textul lor; documentele și fișierele nu sunt încă citite",
+  "Space": "Spațiu",
   "Spreadsheet": "Foaie de calcul",
   "Sprint {0} not found in this project": "Sprintul {0} nu a fost găsit în acest proiect",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Găzduirea statică necesită bucket-ul public (S3_BUCKET_PUBLIC)",

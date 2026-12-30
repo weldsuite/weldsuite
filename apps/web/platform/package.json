@@ -45,6 +45,7 @@
     "@weldsuite/storefront-theme": "workspace:*",
     "@weldsuite/text": "workspace:*",
     "@weldsuite/ui": "workspace:*",
+    "@weldsuite/zip-xml": "workspace:*",
     "@weldsuite/weldmeet-ui": "workspace:*",
     "@xyflow/react": "^12.10.0",
     "canvas-confetti": "^1.9.4",

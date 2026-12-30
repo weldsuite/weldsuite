@@ -1911,6 +1911,7 @@
   "Someone already decided on this approval": "Valaki már döntött erről a jóváhagyásról",
   "Something went wrong": "Valami elromlott",
   "Sources must carry their text; documents and files are not read yet": "A forrásoknak tartalmazniuk kell a szövegüket; a dokumentumokat és fájlokat még nem olvassuk",
+  "Space": "Tér",
   "Spreadsheet": "Táblázat",
   "Sprint {0} not found in this project": "A(z) {0} sprint nem található ebben a projektben",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "A statikus tárhelyhez a nyilvános tárolóra (S3_BUCKET_PUBLIC) van szükség",

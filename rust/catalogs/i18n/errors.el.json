@@ -1912,6 +1912,7 @@
   "Someone already decided on this approval": "Κάποιος έχει ήδη αποφασίσει για αυτή την έγκριση",
   "Something went wrong": "Κάτι πήγε στραβά",
   "Sources must carry their text; documents and files are not read yet": "Οι πηγές πρέπει να περιέχουν το κείμενό τους· τα έγγραφα και τα αρχεία δεν διαβάζονται ακόμη",
+  "Space": "Χώρος",
   "Spreadsheet": "Υπολογιστικό φύλλο",
   "Sprint {0} not found in this project": "Το sprint {0} δεν βρέθηκε σε αυτό το έργο",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Η στατική φιλοξενία απαιτεί τον δημόσιο κάδο (S3_BUCKET_PUBLIC)",

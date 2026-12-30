@@ -111,6 +111,8 @@ export const EDITION_FEATURES = [
   'books-assistant-ai',
   /** WeldStash in someone's own words: questions about the stock, answers, and packing slips read from a photo (`/api/stash-assistant/*`). */
   'stash-assistant-ai',
+  /** WeldKnow's assistant: answers from the pages, what somebody tells it, and pages it writes (`/api/knowledge/assistant/*`). Without it the pages are still searched and questions still go to a colleague. */
+  'know-assistant-ai',
   /** WeldCommerce in someone's own words: orders from emails, products from price lists, the online store and the shopper's assistant (`/api/commerce-assistant/*`). */
   'commerce-assistant-ai',
   /**

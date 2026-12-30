@@ -181,7 +181,8 @@ pub(crate) fn open_sheet_instructions(
 }
 
 /// The default WeldAgent's own platform tools: reads, and creating a task.
-const TOOL_IDS: [&str; 8] = [
+const TOOL_IDS: [&str; 9] = [
+    "knowledge.search",
     "people.list",
     "people.get",
     "tickets.list",
@@ -347,7 +348,12 @@ fn sheets_section(sheets: &PersonaSheets, can_write: bool, changes_records: bool
 }
 
 /// The persona's lookup guide, by the tool that makes it relevant.
-const GUIDE_BY_TOOL: [(&str, &str); 4] = [
+const GUIDE_BY_TOOL: [(&str, &str); 5] = [
+    (
+        "knowledge.search",
+        "how this company works, its prices, rules and agreements: search_knowledge. Look there first for any question about the \
+         company itself, and link the page a fact comes from",
+    ),
     (
         "people.list",
         "contacts and people in the CRM: list_people (search by name or email), get_person",

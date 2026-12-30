@@ -12,7 +12,7 @@ use std::collections::HashMap;
 
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::Value;
-use weldsuite_ai::{Ai, AiCall};
+use weldsuite_ai::{Ai, AiCall, Feature, Task, Tier};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::knowledge_pages as pages;
 
@@ -66,6 +66,40 @@ pub async fn meaning(ai: &Ai, call: &AiCall, question: &str) -> Option<Meaning> 
             None
         }
     }
+}
+
+/// The pages customers may hear that are about `question`: what a mail draft
+/// and the phone agent answer from. Reads nothing more, and asks no model,
+/// when no teamspace is switched on for customers.
+///
+/// # Errors
+/// A failed statement.
+pub async fn for_customers(
+    db: &PgPool,
+    ai: Option<&Ai>,
+    workspace_id: &str,
+    master: Option<PgPool>,
+    question: &str,
+    limit: usize,
+) -> Result<Vec<Found>, KnowError> {
+    let spaces = crate::space_use::for_customers(db).await?;
+    if spaces.is_empty() {
+        return Ok(Vec::new());
+    }
+    let meaning = match ai {
+        Some(ai) => meaning(ai, &search_call(db, workspace_id, master), question).await,
+        None => None,
+    };
+    find(db, &spaces, question, meaning.as_ref(), limit).await
+}
+
+/// The call a question's vector is charged to when no member asked it.
+#[must_use]
+pub fn search_call(db: &PgPool, workspace_id: &str, master: Option<PgPool>) -> AiCall {
+    AiCall::new(workspace_id, Feature::SearchIndex, Task::Embed, Tier::Free)
+        .tenant(db.clone())
+        .master(master)
+        .op("know_search")
 }
 
 /// A page that is about the question.

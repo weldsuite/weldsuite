@@ -86,6 +86,8 @@ export const mailAiDraftAnswerSchema = z.object({
       subject: z.string().optional(),
       body: z.string(),
       createdAt: z.string().optional(),
+      /** The WeldKnow pages it took something from. */
+      sources: z.array(z.object({ pageId: z.string(), title: z.string() })).optional(),
     })
     .nullable(),
 });

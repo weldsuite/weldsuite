@@ -300,6 +300,7 @@ export const mail = {
       draftAnswerRemove: 'Concept verwijderen',
       draftAnswerGaps: 'Vul de delen tussen vierkante haken in voordat je het verstuurt.',
       draftAnswerTo: 'Aan {to}',
+      draftAnswerPages: 'Uit jullie pagina’s:',
       draftAnswerSignature: 'Je handtekening komt eronder.',
       draftAnswerRemoveFailed: 'Het concept kon niet worden verwijderd. Probeer het opnieuw.',
       insufficientCreditsTitle: 'Geen AI-credits meer',

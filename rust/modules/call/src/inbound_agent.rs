@@ -43,6 +43,8 @@ use weldsuite_ai::{
 };
 use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{orm, utc_now};
+use weldsuite_know_domain::content::lines;
+use weldsuite_know_domain::retrieval;
 use weldsuite_desk_domain::articles::{Reader, search_for_reader, suggest_search};
 use weldsuite_ports::call_worker::{AudioSource, ConverseRequest, UtteranceReason};
 use weldsuite_schema::tenant::{
@@ -91,6 +93,8 @@ const SPOKEN_CHARS: usize = 600;
 const GREETING_CHARS: usize = 1000;
 
 const ARTICLES: i64 = 3;
+/// The pages of `WeldKnow` one search returns.
+const PAGES: usize = 3;
 const ARTICLE_CHARS: usize = 2500;
 const TICKETS: u64 = 5;
 
@@ -269,7 +273,7 @@ fn tools() -> Vec<ToolDef> {
     vec![
         tool(
             "search_help_center",
-            "Search the company's help center. Use it for every question about the company, its products or how something works.",
+            "Search the company's help center and the pages it wrote down for customers. Use it for every question about the company, its products or how something works.",
             json!({
                 "type": "object",
                 "properties": {
@@ -847,8 +851,46 @@ impl Live<'_> {
 
     /// The public articles that match, with their text.
     async fn search_help_center(&self, query: &str, language: &str) -> Result<Value, String> {
+        let (mut articles, pages) =
+            tokio::join!(self.help_articles(query, language), self.pages(query));
+        articles.as_mut().map(|articles| articles.extend(pages)).ok();
+        Ok(json!({ "articles": articles? }))
+    }
+
+    /// What `WeldKnow` says about it, from the teamspaces switched on for
+    /// customers. Without it the help center still answers.
+    async fn pages(&self, query: &str) -> Vec<Value> {
+        let found = retrieval::for_customers(
+            &self.db,
+            self.state.ai.as_ref(),
+            &self.workspace_id,
+            self.ctx.master(self.state),
+            query,
+            PAGES,
+        )
+        .await;
+        match found {
+            Ok(found) => found
+                .iter()
+                .map(|found| {
+                    let text: String = lines(found.page.content_json.as_ref().unwrap_or(&Value::Null))
+                        .join(" ")
+                        .chars()
+                        .take(ARTICLE_CHARS)
+                        .collect();
+                    json!({ "title": found.page.title, "text": text })
+                })
+                .collect(),
+            Err(error) => {
+                tracing::warn!(?error, "[call] no pages for the voice agent");
+                Vec::new()
+            }
+        }
+    }
+
+    async fn help_articles(&self, query: &str, language: &str) -> Result<Vec<Value>, String> {
         let Some(search) = suggest_search(query) else {
-            return Ok(json!({ "articles": [] }));
+            return Ok(Vec::new());
         };
         let locale = base_language(language);
         let found = search_for_reader(
@@ -882,7 +924,7 @@ impl Live<'_> {
                 json!({ "title": row["title"], "text": text })
             })
             .collect();
-        Ok(json!({ "articles": articles }))
+        Ok(articles)
     }
 
     /// The matched contact's open conversations, without what they are about.

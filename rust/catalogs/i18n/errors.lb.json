@@ -1892,6 +1892,7 @@
   "Someone already decided on this approval": "Een huet schonn iwwer dës Genehmegung entscheed",
   "Something went wrong": "Et ass eppes schifgaang",
   "Sources must carry their text; documents and files are not read yet": "Quelle mussen hiren Text matbréngen; Dokumenter a Fichieren ginn nach net gelies",
+  "Space": "Raum",
   "Spreadsheet": "Tabell",
   "Sprint {0} not found in this project": "De Sprint {0} gouf an dësem Projet net fonnt",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Statesch Hosting brauch de ëffentleche Bucket (S3_BUCKET_PUBLIC)",

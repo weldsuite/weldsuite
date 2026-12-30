@@ -75,6 +75,7 @@ import { weldbooksConnected } from './weldbooks-connected';
 import { weldbooksContactPage } from './weldbooks-contact-page';
 import { weldbooksAssistant } from './weldbooks-assistant';
 import { weldstashAssistant } from './weldstash-assistant';
+import { weldknowAssistant } from './weldknow-assistant';
 import { weldcommerceAssistant } from './weldcommerce-assistant';
 import { weldbooksQuestions } from './weldbooks-questions';
 import { weldbooksReceipts } from './weldbooks-receipts';
@@ -194,6 +195,7 @@ export const en = {
   weldbooksContactPage,
   weldbooksAssistant,
   weldstashAssistant,
+  weldknowAssistant,
   weldcommerceAssistant,
   weldbooksQuestions,
   weldbooksReceipts,

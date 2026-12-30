@@ -396,3 +396,65 @@ async fn the_chat_hears_of_the_work_while_it_is_being_made() {
     assert!(payload["data"]["at"]["range"].is_string());
     assert_eq!(payload["data"]["_access"]["userIds"], json!(["u_live"]));
 }
+
+/// The pages about a question, from an open teamspace but not from one the
+/// person is not in, and nothing at all without the grant.
+#[tokio::test]
+async fn search_knowledge_answers_from_the_pages_the_person_may_open() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let mut c = ctx(&["knowledge:read"], "u_pages");
+    c.db = sqlx::PgPool::connect(&url).await.unwrap();
+    let stamp = time::OffsetDateTime::now_utc().unix_timestamp_nanos();
+    let word = format!("zaagblad{stamp}");
+    for (kind, visibility) in [("open", "open"), ("shut", "private")] {
+        let space = format!("ks_{kind}{stamp}");
+        sqlx::query(
+            "insert into knowledge_spaces (id, name, kind, visibility) values ($1, $1, 'team', $2)",
+        )
+        .bind(&space)
+        .bind(visibility)
+        .execute(&c.db)
+        .await
+        .unwrap();
+        let line = format!("Sharpen the {word} every Friday ({kind})");
+        sqlx::query(
+            "insert into knowledge_pages (id, space_id, title, content_json, content_text) \
+             values ($1, $2, 'Workshop', $3, $4)",
+        )
+        .bind(format!("kpag_{kind}{stamp}"))
+        .bind(&space)
+        .bind(json!([{ "type": "paragraph", "content": [{ "type": "text", "text": line }] }]))
+        .bind(&line)
+        .execute(&c.db)
+        .await
+        .unwrap();
+    }
+    let query = json!({ "query": format!("When do we sharpen the {word}?") });
+    let found = execute_tool(&c, "search_knowledge", &query).await.unwrap();
+    let pages = found["pages"].as_array().unwrap();
+    let page = pages
+        .iter()
+        .find(|page| page["text"].as_str().unwrap_or_default().contains(&word))
+        .expect("the open page");
+    assert_eq!(page["url"], format!("/weldknow/page/kpag_open{stamp}"));
+    assert!(!found.to_string().contains(&format!("kpag_shut{stamp}")));
+    sqlx::query("delete from knowledge_pages where id like '%' || $1")
+        .bind(stamp.to_string())
+        .execute(&c.db)
+        .await
+        .unwrap();
+    sqlx::query("delete from knowledge_spaces where id like '%' || $1")
+        .bind(stamp.to_string())
+        .execute(&c.db)
+        .await
+        .unwrap();
+
+    let without = ctx(&["people:read"], "u_pages");
+    assert!(matches!(
+        execute_tool(&without, "search_knowledge", &query).await,
+        Err(ToolError::UnknownTool(_))
+    ));
+}

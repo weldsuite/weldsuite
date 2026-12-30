@@ -267,6 +267,7 @@ import { Route as SettingsAppsWelddriveRouteImport } from './routes/settings/app
 import { Route as SettingsAppsWeldflowRouteImport } from './routes/settings/apps/weldflow'
 import { Route as SettingsAppsWeldformsRouteImport } from './routes/settings/apps/weldforms'
 import { Route as SettingsAppsWeldhrRouteImport } from './routes/settings/apps/weldhr'
+import { Route as SettingsAppsWeldknowRouteImport } from './routes/settings/apps/weldknow'
 import { Route as SettingsAppsWeldmeetRouteImport } from './routes/settings/apps/weldmeet'
 import { Route as SettingsAppsWeldmergeRouteImport } from './routes/settings/apps/weldmerge'
 import { Route as SettingsAppsWeldpanelRouteImport } from './routes/settings/apps/weldpanel'
@@ -423,6 +424,9 @@ import { Route as WeldhrEmployeesIndexRouteImport } from './routes/weldhr/employ
 import { Route as WeldhrLeaveIndexRouteImport } from './routes/weldhr/leave/index'
 import { Route as WeldhrMeIndexRouteImport } from './routes/weldhr/me/index'
 import { Route as WeldhrPayrollIndexRouteImport } from './routes/weldhr/payroll/index'
+import { Route as WeldknowDoneIndexRouteImport } from './routes/weldknow/done/index'
+import { Route as WeldknowImportIndexRouteImport } from './routes/weldknow/import/index'
+import { Route as WeldknowQuestionsIndexRouteImport } from './routes/weldknow/questions/index'
 import { Route as WeldknowTrashIndexRouteImport } from './routes/weldknow/trash/index'
 import { Route as WeldmailAccountIdLabelSlugRouteRouteImport } from './routes/weldmail/$accountId/$labelSlug/route'
 import { Route as WeldmailDomainsIndexRouteImport } from './routes/weldmail/domains/index'
@@ -563,6 +567,8 @@ import { Route as PreviewWeldformsFormIdShareRouteImport } from './routes/previe
 import { Route as PreviewWeldhostDomainsIndexRouteImport } from './routes/preview/weldhost/domains/index'
 import { Route as PreviewWeldhrEmployeesIndexRouteImport } from './routes/preview/weldhr/employees/index'
 import { Route as PreviewWeldhrPayrollIndexRouteImport } from './routes/preview/weldhr/payroll/index'
+import { Route as PreviewWeldknowDoneIndexRouteImport } from './routes/preview/weldknow/done/index'
+import { Route as PreviewWeldknowQuestionsIndexRouteImport } from './routes/preview/weldknow/questions/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugRouteRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/route'
 import { Route as PreviewWeldmeetHistoryIndexRouteImport } from './routes/preview/weldmeet/history/index'
 import { Route as PreviewWeldmeetUpcomingIndexRouteImport } from './routes/preview/weldmeet/upcoming/index'
@@ -2228,6 +2234,11 @@ const SettingsAppsWeldhrRoute = SettingsAppsWeldhrRouteImport.update({
   path: '/apps/weldhr',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const SettingsAppsWeldknowRoute = SettingsAppsWeldknowRouteImport.update({
+  id: '/apps/weldknow',
+  path: '/apps/weldknow',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const SettingsAppsWeldmeetRoute = SettingsAppsWeldmeetRouteImport.update({
   id: '/apps/weldmeet',
   path: '/apps/weldmeet',
@@ -3047,6 +3058,21 @@ const WeldhrPayrollIndexRoute = WeldhrPayrollIndexRouteImport.update({
   path: '/payroll/',
   getParentRoute: () => WeldhrRouteRoute,
 } as any)
+const WeldknowDoneIndexRoute = WeldknowDoneIndexRouteImport.update({
+  id: '/done/',
+  path: '/done/',
+  getParentRoute: () => WeldknowRouteRoute,
+} as any)
+const WeldknowImportIndexRoute = WeldknowImportIndexRouteImport.update({
+  id: '/import/',
+  path: '/import/',
+  getParentRoute: () => WeldknowRouteRoute,
+} as any)
+const WeldknowQuestionsIndexRoute = WeldknowQuestionsIndexRouteImport.update({
+  id: '/questions/',
+  path: '/questions/',
+  getParentRoute: () => WeldknowRouteRoute,
+} as any)
 const WeldknowTrashIndexRoute = WeldknowTrashIndexRouteImport.update({
   id: '/trash/',
   path: '/trash/',
@@ -3814,6 +3840,18 @@ const PreviewWeldhrPayrollIndexRoute =
     id: '/payroll/',
     path: '/payroll/',
     getParentRoute: () => PreviewWeldhrRouteRoute,
+  } as any)
+const PreviewWeldknowDoneIndexRoute =
+  PreviewWeldknowDoneIndexRouteImport.update({
+    id: '/done/',
+    path: '/done/',
+    getParentRoute: () => PreviewWeldknowRouteRoute,
+  } as any)
+const PreviewWeldknowQuestionsIndexRoute =
+  PreviewWeldknowQuestionsIndexRouteImport.update({
+    id: '/questions/',
+    path: '/questions/',
+    getParentRoute: () => PreviewWeldknowRouteRoute,
   } as any)
 const PreviewWeldmailAccountIdLabelSlugRouteRoute =
   PreviewWeldmailAccountIdLabelSlugRouteRouteImport.update({
@@ -6080,6 +6118,7 @@ export interface FileRoutesByFullPath {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldknow': typeof SettingsAppsWeldknowRoute
   '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
@@ -6292,6 +6331,9 @@ export interface FileRoutesByFullPath {
   '/weldhr/leave/': typeof WeldhrLeaveIndexRoute
   '/weldhr/me/': typeof WeldhrMeIndexRoute
   '/weldhr/payroll/': typeof WeldhrPayrollIndexRoute
+  '/weldknow/done/': typeof WeldknowDoneIndexRoute
+  '/weldknow/import/': typeof WeldknowImportIndexRoute
+  '/weldknow/questions/': typeof WeldknowQuestionsIndexRoute
   '/weldknow/trash/': typeof WeldknowTrashIndexRoute
   '/weldmail/domains/': typeof WeldmailDomainsIndexRoute
   '/weldmail/inbox/': typeof WeldmailInboxIndexRoute
@@ -6442,6 +6484,8 @@ export interface FileRoutesByFullPath {
   '/preview/weldhost/domains/': typeof PreviewWeldhostDomainsIndexRoute
   '/preview/weldhr/employees/': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll/': typeof PreviewWeldhrPayrollIndexRoute
+  '/preview/weldknow/done/': typeof PreviewWeldknowDoneIndexRoute
+  '/preview/weldknow/questions/': typeof PreviewWeldknowQuestionsIndexRoute
   '/preview/weldmeet/history/': typeof PreviewWeldmeetHistoryIndexRoute
   '/preview/weldmeet/upcoming/': typeof PreviewWeldmeetUpcomingIndexRoute
   '/preview/weldmerge/issues/': typeof PreviewWeldmergeIssuesIndexRoute
@@ -6903,6 +6947,7 @@ export interface FileRoutesByTo {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldknow': typeof SettingsAppsWeldknowRoute
   '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
@@ -7115,6 +7160,9 @@ export interface FileRoutesByTo {
   '/weldhr/leave': typeof WeldhrLeaveIndexRoute
   '/weldhr/me': typeof WeldhrMeIndexRoute
   '/weldhr/payroll': typeof WeldhrPayrollIndexRoute
+  '/weldknow/done': typeof WeldknowDoneIndexRoute
+  '/weldknow/import': typeof WeldknowImportIndexRoute
+  '/weldknow/questions': typeof WeldknowQuestionsIndexRoute
   '/weldknow/trash': typeof WeldknowTrashIndexRoute
   '/weldmail/domains': typeof WeldmailDomainsIndexRoute
   '/weldmail/inbox': typeof WeldmailInboxIndexRoute
@@ -7258,6 +7306,8 @@ export interface FileRoutesByTo {
   '/preview/weldhost/domains': typeof PreviewWeldhostDomainsIndexRoute
   '/preview/weldhr/employees': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll': typeof PreviewWeldhrPayrollIndexRoute
+  '/preview/weldknow/done': typeof PreviewWeldknowDoneIndexRoute
+  '/preview/weldknow/questions': typeof PreviewWeldknowQuestionsIndexRoute
   '/preview/weldmeet/history': typeof PreviewWeldmeetHistoryIndexRoute
   '/preview/weldmeet/upcoming': typeof PreviewWeldmeetUpcomingIndexRoute
   '/preview/weldmerge/issues': typeof PreviewWeldmergeIssuesIndexRoute
@@ -7798,6 +7848,7 @@ export interface FileRoutesById {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldknow': typeof SettingsAppsWeldknowRoute
   '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
@@ -8010,6 +8061,9 @@ export interface FileRoutesById {
   '/weldhr/leave/': typeof WeldhrLeaveIndexRoute
   '/weldhr/me/': typeof WeldhrMeIndexRoute
   '/weldhr/payroll/': typeof WeldhrPayrollIndexRoute
+  '/weldknow/done/': typeof WeldknowDoneIndexRoute
+  '/weldknow/import/': typeof WeldknowImportIndexRoute
+  '/weldknow/questions/': typeof WeldknowQuestionsIndexRoute
   '/weldknow/trash/': typeof WeldknowTrashIndexRoute
   '/weldmail/domains/': typeof WeldmailDomainsIndexRoute
   '/weldmail/inbox/': typeof WeldmailInboxIndexRoute
@@ -8160,6 +8214,8 @@ export interface FileRoutesById {
   '/preview/weldhost/domains/': typeof PreviewWeldhostDomainsIndexRoute
   '/preview/weldhr/employees/': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll/': typeof PreviewWeldhrPayrollIndexRoute
+  '/preview/weldknow/done/': typeof PreviewWeldknowDoneIndexRoute
+  '/preview/weldknow/questions/': typeof PreviewWeldknowQuestionsIndexRoute
   '/preview/weldmeet/history/': typeof PreviewWeldmeetHistoryIndexRoute
   '/preview/weldmeet/upcoming/': typeof PreviewWeldmeetUpcomingIndexRoute
   '/preview/weldmerge/issues/': typeof PreviewWeldmergeIssuesIndexRoute
@@ -8702,6 +8758,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldknow'
     | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
@@ -8914,6 +8971,9 @@ export interface FileRouteTypes {
     | '/weldhr/leave/'
     | '/weldhr/me/'
     | '/weldhr/payroll/'
+    | '/weldknow/done/'
+    | '/weldknow/import/'
+    | '/weldknow/questions/'
     | '/weldknow/trash/'
     | '/weldmail/domains/'
     | '/weldmail/inbox/'
@@ -9064,6 +9124,8 @@ export interface FileRouteTypes {
     | '/preview/weldhost/domains/'
     | '/preview/weldhr/employees/'
     | '/preview/weldhr/payroll/'
+    | '/preview/weldknow/done/'
+    | '/preview/weldknow/questions/'
     | '/preview/weldmeet/history/'
     | '/preview/weldmeet/upcoming/'
     | '/preview/weldmerge/issues/'
@@ -9525,6 +9587,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldknow'
     | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
@@ -9737,6 +9800,9 @@ export interface FileRouteTypes {
     | '/weldhr/leave'
     | '/weldhr/me'
     | '/weldhr/payroll'
+    | '/weldknow/done'
+    | '/weldknow/import'
+    | '/weldknow/questions'
     | '/weldknow/trash'
     | '/weldmail/domains'
     | '/weldmail/inbox'
@@ -9880,6 +9946,8 @@ export interface FileRouteTypes {
     | '/preview/weldhost/domains'
     | '/preview/weldhr/employees'
     | '/preview/weldhr/payroll'
+    | '/preview/weldknow/done'
+    | '/preview/weldknow/questions'
     | '/preview/weldmeet/history'
     | '/preview/weldmeet/upcoming'
     | '/preview/weldmerge/issues'
@@ -10419,6 +10487,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldknow'
     | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
@@ -10631,6 +10700,9 @@ export interface FileRouteTypes {
     | '/weldhr/leave/'
     | '/weldhr/me/'
     | '/weldhr/payroll/'
+    | '/weldknow/done/'
+    | '/weldknow/import/'
+    | '/weldknow/questions/'
     | '/weldknow/trash/'
     | '/weldmail/domains/'
     | '/weldmail/inbox/'
@@ -10781,6 +10853,8 @@ export interface FileRouteTypes {
     | '/preview/weldhost/domains/'
     | '/preview/weldhr/employees/'
     | '/preview/weldhr/payroll/'
+    | '/preview/weldknow/done/'
+    | '/preview/weldknow/questions/'
     | '/preview/weldmeet/history/'
     | '/preview/weldmeet/upcoming/'
     | '/preview/weldmerge/issues/'
@@ -13016,6 +13090,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsAppsWeldhrRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/settings/apps/weldknow': {
+      id: '/settings/apps/weldknow'
+      path: '/apps/weldknow'
+      fullPath: '/settings/apps/weldknow'
+      preLoaderRoute: typeof SettingsAppsWeldknowRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/settings/apps/weldmeet': {
       id: '/settings/apps/weldmeet'
       path: '/apps/weldmeet'
@@ -14108,6 +14189,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldhrPayrollIndexRouteImport
       parentRoute: typeof WeldhrRouteRoute
     }
+    '/weldknow/done/': {
+      id: '/weldknow/done/'
+      path: '/done'
+      fullPath: '/weldknow/done/'
+      preLoaderRoute: typeof WeldknowDoneIndexRouteImport
+      parentRoute: typeof WeldknowRouteRoute
+    }
+    '/weldknow/import/': {
+      id: '/weldknow/import/'
+      path: '/import'
+      fullPath: '/weldknow/import/'
+      preLoaderRoute: typeof WeldknowImportIndexRouteImport
+      parentRoute: typeof WeldknowRouteRoute
+    }
+    '/weldknow/questions/': {
+      id: '/weldknow/questions/'
+      path: '/questions'
+      fullPath: '/weldknow/questions/'
+      preLoaderRoute: typeof WeldknowQuestionsIndexRouteImport
+      parentRoute: typeof WeldknowRouteRoute
+    }
     '/weldknow/trash/': {
       id: '/weldknow/trash/'
       path: '/trash'
@@ -15087,6 +15189,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldhr/payroll/'
       preLoaderRoute: typeof PreviewWeldhrPayrollIndexRouteImport
       parentRoute: typeof PreviewWeldhrRouteRoute
+    }
+    '/preview/weldknow/done/': {
+      id: '/preview/weldknow/done/'
+      path: '/done'
+      fullPath: '/preview/weldknow/done/'
+      preLoaderRoute: typeof PreviewWeldknowDoneIndexRouteImport
+      parentRoute: typeof PreviewWeldknowRouteRoute
+    }
+    '/preview/weldknow/questions/': {
+      id: '/preview/weldknow/questions/'
+      path: '/questions'
+      fullPath: '/preview/weldknow/questions/'
+      preLoaderRoute: typeof PreviewWeldknowQuestionsIndexRouteImport
+      parentRoute: typeof PreviewWeldknowRouteRoute
     }
     '/preview/weldmail/$accountId/$labelSlug': {
       id: '/preview/weldmail/$accountId/$labelSlug'
@@ -17653,6 +17769,7 @@ interface SettingsRouteRouteChildren {
   SettingsAppsWeldflowRoute: typeof SettingsAppsWeldflowRoute
   SettingsAppsWeldformsRoute: typeof SettingsAppsWeldformsRoute
   SettingsAppsWeldhrRoute: typeof SettingsAppsWeldhrRoute
+  SettingsAppsWeldknowRoute: typeof SettingsAppsWeldknowRoute
   SettingsAppsWeldmeetRoute: typeof SettingsAppsWeldmeetRoute
   SettingsAppsWeldmergeRoute: typeof SettingsAppsWeldmergeRoute
   SettingsAppsWeldpanelRoute: typeof SettingsAppsWeldpanelRoute
@@ -17735,6 +17852,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsAppsWeldflowRoute: SettingsAppsWeldflowRoute,
   SettingsAppsWeldformsRoute: SettingsAppsWeldformsRoute,
   SettingsAppsWeldhrRoute: SettingsAppsWeldhrRoute,
+  SettingsAppsWeldknowRoute: SettingsAppsWeldknowRoute,
   SettingsAppsWeldmeetRoute: SettingsAppsWeldmeetRoute,
   SettingsAppsWeldmergeRoute: SettingsAppsWeldmergeRoute,
   SettingsAppsWeldpanelRoute: SettingsAppsWeldpanelRoute,
@@ -18988,6 +19106,9 @@ const WeldinsightsRouteRouteWithChildren =
 interface WeldknowRouteRouteChildren {
   WeldknowAnalyticsRoute: typeof WeldknowAnalyticsRoute
   WeldknowIndexRoute: typeof WeldknowIndexRoute
+  WeldknowDoneIndexRoute: typeof WeldknowDoneIndexRoute
+  WeldknowImportIndexRoute: typeof WeldknowImportIndexRoute
+  WeldknowQuestionsIndexRoute: typeof WeldknowQuestionsIndexRoute
   WeldknowTrashIndexRoute: typeof WeldknowTrashIndexRoute
   WeldknowPagePageIdIndexRoute: typeof WeldknowPagePageIdIndexRoute
 }
@@ -18995,6 +19116,9 @@ interface WeldknowRouteRouteChildren {
 const WeldknowRouteRouteChildren: WeldknowRouteRouteChildren = {
   WeldknowAnalyticsRoute: WeldknowAnalyticsRoute,
   WeldknowIndexRoute: WeldknowIndexRoute,
+  WeldknowDoneIndexRoute: WeldknowDoneIndexRoute,
+  WeldknowImportIndexRoute: WeldknowImportIndexRoute,
+  WeldknowQuestionsIndexRoute: WeldknowQuestionsIndexRoute,
   WeldknowTrashIndexRoute: WeldknowTrashIndexRoute,
   WeldknowPagePageIdIndexRoute: WeldknowPagePageIdIndexRoute,
 }
@@ -20041,12 +20165,16 @@ const PreviewWeldinsightsRouteRouteWithChildren =
 interface PreviewWeldknowRouteRouteChildren {
   PreviewWeldknowAnalyticsRoute: typeof PreviewWeldknowAnalyticsRoute
   PreviewWeldknowIndexRoute: typeof PreviewWeldknowIndexRoute
+  PreviewWeldknowDoneIndexRoute: typeof PreviewWeldknowDoneIndexRoute
+  PreviewWeldknowQuestionsIndexRoute: typeof PreviewWeldknowQuestionsIndexRoute
   PreviewWeldknowPagePageIdIndexRoute: typeof PreviewWeldknowPagePageIdIndexRoute
 }
 
 const PreviewWeldknowRouteRouteChildren: PreviewWeldknowRouteRouteChildren = {
   PreviewWeldknowAnalyticsRoute: PreviewWeldknowAnalyticsRoute,
   PreviewWeldknowIndexRoute: PreviewWeldknowIndexRoute,
+  PreviewWeldknowDoneIndexRoute: PreviewWeldknowDoneIndexRoute,
+  PreviewWeldknowQuestionsIndexRoute: PreviewWeldknowQuestionsIndexRoute,
   PreviewWeldknowPagePageIdIndexRoute: PreviewWeldknowPagePageIdIndexRoute,
 }
 

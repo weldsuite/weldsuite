@@ -1912,6 +1912,7 @@
   "Someone already decided on this approval": "Nekdo je o tej odobritvi že odločil",
   "Something went wrong": "Nekaj je šlo narobe",
   "Sources must carry their text; documents and files are not read yet": "Viri morajo vsebovati svoje besedilo; dokumenti in datoteke se še ne berejo",
+  "Space": "Prostor",
   "Spreadsheet": "Preglednica",
   "Sprint {0} not found in this project": "Sprint {0} v tem projektu ni bil najden",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Statično gostovanje potrebuje javni vedro (S3_BUCKET_PUBLIC)",

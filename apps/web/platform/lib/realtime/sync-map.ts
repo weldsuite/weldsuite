@@ -757,6 +757,9 @@ export const platformSyncMap: EntitySyncMap = {
       knowledgeKeys.tree(),
       knowledgeKeys.favorites(),
       knowledgeKeys.pages(),
+      // What waits for the person, never an answer: that costs a model call.
+      ['knowledge', 'assistant', 'today'],
+      ['knowledge', 'assistant', 'questions'],
     ],
     updateDetail: detailUpdater(knowledgeKeys.pageDetail),
     remove: detailRemover(knowledgeKeys.pageDetail),

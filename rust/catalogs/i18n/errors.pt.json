@@ -1904,6 +1904,7 @@
   "Someone already decided on this approval": "Alguém já decidiu sobre esta aprovação",
   "Something went wrong": "Algo deu errado",
   "Sources must carry their text; documents and files are not read yet": "As fontes devem conter o próprio texto; documentos e arquivos ainda não são lidos",
+  "Space": "Espaço",
   "Spreadsheet": "Planilha",
   "Sprint {0} not found in this project": "Sprint {0} não encontrado neste projeto",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "A hospedagem estática exige o bucket público (S3_BUCKET_PUBLIC)",

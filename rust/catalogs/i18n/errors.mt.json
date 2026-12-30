@@ -1901,6 +1901,7 @@
   "Someone already decided on this approval": "Xi ħadd diġà ddeċieda fuq din l-approvazzjoni",
   "Something went wrong": "Xi ħaġa marret ħażin",
   "Sources must carry their text; documents and files are not read yet": "Is-sorsi għandhom iġorru t-test tagħhom; id-dokumenti u l-fajls għadhom mhumiex jinqraw",
+  "Space": "Spazju",
   "Sprint {0} not found in this project": "L-Sprint {0} ma nstabx f'dan il-proġett",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "L-hosting statiku jeħtieġ il-bucket pubbliku (S3_BUCKET_PUBLIC)",
   "Status report": "Rapport tal-istatus",

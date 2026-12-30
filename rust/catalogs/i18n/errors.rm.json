@@ -1888,6 +1888,7 @@
   "Someone already decided on this approval": "Insatgi ha gia decidì davart questa approvaziun",
   "Something went wrong": "Insatge n'ha betg funcziunà",
   "Sources must carry their text; documents and files are not read yet": "Las funtaunas ston cuntegnair lur text; documents e datotecas na vegnan anc betg legids",
+  "Space": "Spazi",
   "Spreadsheet": "Tabella",
   "Sprint {0} not found in this project": "Sprint {0} betg chattà en quest project",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "L'hosting static dumonda il bucket public (S3_BUCKET_PUBLIC)",
