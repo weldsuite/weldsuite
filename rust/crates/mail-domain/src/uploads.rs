@@ -54,6 +54,42 @@ impl MailUploadError {
     }
 }
 
+/// The folders of `workspaces/<workspace>/` that hold mail attachments:
+/// compose uploads, uploads of the public API, and the attachments of mails
+/// received or sent.
+const ATTACHMENT_AREAS: [&str; 3] = ["mail-attachments", "mail/uploads", "mail/attachments"];
+
+/// Whether a client may name `key` as a mail attachment: a file of the mail
+/// area of one of `workspaces` (the caller's own references).
+#[must_use]
+pub fn is_mail_attachment_key(key: &str, workspaces: &[&str]) -> bool {
+    weldsuite_ports::is_safe_key(key)
+        && workspaces.iter().filter(|id| !id.is_empty()).any(|id| {
+            key.strip_prefix("workspaces/")
+                .and_then(|rest| rest.strip_prefix(id))
+                .and_then(|rest| rest.strip_prefix('/'))
+                .is_some_and(|rest| {
+                    ATTACHMENT_AREAS.iter().any(|area| {
+                        rest.strip_prefix(area)
+                            .is_some_and(|file| file.starts_with('/'))
+                    })
+                })
+        })
+}
+
+/// [`is_mail_attachment_key`] for the key on a stored attachment row, which
+/// may also be in inbound mail's own `mail/<workspace>/` layout.
+#[must_use]
+pub fn is_stored_mail_attachment_key(key: &str, workspaces: &[&str]) -> bool {
+    is_mail_attachment_key(key, workspaces)
+        || weldsuite_ports::is_safe_key(key)
+            && workspaces.iter().filter(|id| !id.is_empty()).any(|id| {
+                key.strip_prefix("mail/")
+                    .and_then(|rest| rest.strip_prefix(id))
+                    .is_some_and(|rest| rest.starts_with('/'))
+            })
+}
+
 fn upload_prefix(org: &str, id: &str) -> String {
     format!("workspaces/{org}/mail/uploads/{id}/")
 }
@@ -247,6 +283,40 @@ pub async fn resolve_mail_uploads(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_mail_attachment_is_a_file_of_the_mail_area() {
+        let ids = ["org_1", "ws_1"];
+        for key in [
+            "workspaces/org_1/mail-attachments/mail-attachment/mail_1/1_ab/pic 1.png",
+            "workspaces/org_1/mail/uploads/mupl_1/a.pdf",
+            "workspaces/ws_1/mail/attachments/msg_1/1_a..pdf",
+        ] {
+            assert!(is_mail_attachment_key(key, &ids), "{key}");
+            assert!(is_stored_mail_attachment_key(key, &ids), "{key}");
+        }
+        let inbound = "mail/ws_1/acc_1/msg_1/a.pdf";
+        assert!(!is_mail_attachment_key(inbound, &ids));
+        assert!(is_stored_mail_attachment_key(inbound, &ids));
+        for key in [
+            "workspaces/org_1/hr/payslips/2026/slip.pdf",
+            "workspaces/org_1/weldsign/env_1/final.pdf",
+            "workspaces/org_1/meeting-recordings/msn_1/rec_1.mp4",
+            "workspaces/org_1/drive/general/1_a/a.pdf",
+            "workspaces/org_1/mail/signatures/general/1_a/logo.png",
+            "workspaces/org_1/mail-attachments-other/a.pdf",
+            "workspaces/org_1/mail-attachments/../hr/slip.pdf",
+            "workspaces/org_2/mail-attachments/a.pdf",
+            "mail/ws_2/acc_1/msg_1/a.pdf",
+        ] {
+            assert!(!is_mail_attachment_key(key, &ids), "{key}");
+            assert!(!is_stored_mail_attachment_key(key, &ids), "{key}");
+        }
+        assert!(!is_mail_attachment_key(
+            "workspaces//mail-attachments/a",
+            &[""]
+        ));
+    }
 
     #[test]
     fn file_names_are_made_safe_like_the_worker() {

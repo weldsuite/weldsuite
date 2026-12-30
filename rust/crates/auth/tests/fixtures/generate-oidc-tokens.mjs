@@ -96,6 +96,11 @@ const tokens = {
       member: { [ORG]: 'acme.auth.example.test' },
     },
   }),
+  // The platform's own client, one that registered itself, and one named by
+  // its metadata document.
+  ownClient: jwt({ ...base, client_id: 'weldsuite-platform' }),
+  registeredClient: jwt({ ...base, client_id: 'dcr_fixture' }),
+  documentClient: jwt({ ...base, client_id: 'https://assistant.example.test/client.json' }),
   noSid: jwt(without('sid')),
   passwordOnly: jwt({ ...base, amr: ['pwd'] }),
   noAuthTime: jwt(without('auth_time')),

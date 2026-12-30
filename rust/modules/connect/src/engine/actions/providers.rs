@@ -11,7 +11,9 @@ use base64::Engine;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
-use weldsuite_connect_domain::github_connections::installation_of_owner;
+use weldsuite_connect_domain::github_connections::{
+    installation_of_owner, is_connected_installation,
+};
 use weldsuite_db::{Keyring, orm, utc_now};
 use weldsuite_ports::{HttpRequest, HttpResponse, OutboundHttp};
 use weldsuite_schema::tenant::{workflow_integrations as integrations, workspace_members};
@@ -324,6 +326,16 @@ async fn valid_token_for(
                 .await
                 .map_err(|e| ActionError::database(&e))?
                 .unwrap_or(installation);
+        }
+        // The stored id is the workspace's own only while its GitHub
+        // connection says so.
+        if !is_connected_installation(ctx.db, installation)
+            .await
+            .map_err(|e| ActionError::database(&e))?
+        {
+            return Err(ActionError::fatal(&format!(
+                "The \"{row_type}\" connection has no valid installation configured. Reconnect it from WeldConnect → Integrations."
+            )));
         }
         let http = ctx
             .deps

@@ -219,8 +219,8 @@ export const EDITION_FEATURES = [
    * only the connection workflows use. Not WeldConnect's store
    * and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer): the
    * Rust backend runs their syncs, webhooks, catch-up and Moneybird push, so
-   * their pages stay (`lib/edition-routes.ts`). Not Google Calendar's sync
-   * either: that is `google-calendar-sync`.
+   * their pages stay (`lib/edition-routes.ts`). Not the calendar
+   * syncs either: those are `google-calendar-sync` and `microsoft-calendar-sync`.
    */
   'integration-sync',
   /**
@@ -233,6 +233,13 @@ export const EDITION_FEATURES = [
    * Services outside the EU.
    */
   'google-calendar-sync',
+  /**
+   * The same sync with Outlook (Microsoft 365 and Outlook.com): its page
+   * under Settings › Integrations. Unavailable while the install has no
+   * Microsoft app registration (`MICROSOFT_CLIENT_ID`,
+   * `MICROSOFT_CLIENT_SECRET`).
+   */
+  'microsoft-calendar-sync',
   /**
    * WeldStash purchasing and replenishment: purchase-order actions and
    * receipts, product suppliers, the reorder planner, its settings and the

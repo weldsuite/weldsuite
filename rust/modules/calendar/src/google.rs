@@ -8,6 +8,9 @@
 //! Google is a third-party API outside the EU: the HTTP goes through the
 //! [`GoogleHttp`] port, which conformance mode routes into the test's
 //! `fetch` stub.
+//!
+//! Outlook (`microsoft_calendar` connections) goes the same way, with what
+//! Microsoft wants of an event in [`outlook`].
 
 use std::sync::Arc;
 
@@ -26,6 +29,8 @@ use weldsuite_schema::tenant::{
 use crate::access::row_json;
 use crate::js::{Ordered, OrderedValue, iso, now_ms, parse_date, time_zone, truthy};
 use crate::{CalendarState, Caller, now, text};
+
+mod outlook;
 
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const CALENDAR_API_BASE: &str = "https://www.googleapis.com/calendar/v3";
@@ -99,13 +104,53 @@ pub(crate) enum PushAction {
     Deleted,
 }
 
+/// A calendar provider events are pushed to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Target {
+    Google,
+    Outlook,
+}
+
+impl Target {
+    /// Its `integration_connections.provider`.
+    fn provider(self) -> &'static str {
+        match self {
+            Self::Google => "google_calendar",
+            Self::Outlook => "microsoft_calendar",
+        }
+    }
+
+    fn service(self) -> weldsuite_outside_eu::ServiceId {
+        match self {
+            Self::Google => weldsuite_outside_eu::ServiceId::Google,
+            Self::Outlook => weldsuite_outside_eu::ServiceId::Microsoft,
+        }
+    }
+
+    /// A video link the provider made itself, which its event already
+    /// carries.
+    fn is_own_link(self, url: &str) -> bool {
+        match self {
+            Self::Google => is_google_meet(url),
+            Self::Outlook => weldsuite_msgraph::is_teams_link(url),
+        }
+    }
+}
+
+/// The install's OAuth client at a provider.
+#[derive(Clone, Default)]
+struct OAuthClient {
+    id: Option<String>,
+    secret: Option<String>,
+}
+
 /// What a push needs outside the request.
 #[derive(Clone)]
 struct PushContext {
     db: PgPool,
     http: Option<Arc<dyn GoogleHttp>>,
-    client_id: Option<String>,
-    client_secret: Option<String>,
+    google: OAuthClient,
+    microsoft: OAuthClient,
 }
 
 impl PushContext {
@@ -113,8 +158,14 @@ impl PushContext {
         Self {
             db: caller.db.clone(),
             http: caller.google(state),
-            client_id: caller.env(state, "GOOGLE_CALENDAR_CLIENT_ID"),
-            client_secret: caller.env(state, "GOOGLE_CALENDAR_CLIENT_SECRET"),
+            google: OAuthClient {
+                id: caller.env(state, "GOOGLE_CALENDAR_CLIENT_ID"),
+                secret: caller.env(state, "GOOGLE_CALENDAR_CLIENT_SECRET"),
+            },
+            microsoft: OAuthClient {
+                id: caller.env(state, "MICROSOFT_CLIENT_ID"),
+                secret: caller.env(state, "MICROSOFT_CLIENT_SECRET"),
+            },
         }
     }
 
@@ -123,8 +174,14 @@ impl PushContext {
         Self {
             db: db.clone(),
             http: state.google.clone(),
-            client_id: state.env.get("GOOGLE_CALENDAR_CLIENT_ID").cloned(),
-            client_secret: state.env.get("GOOGLE_CALENDAR_CLIENT_SECRET").cloned(),
+            google: OAuthClient {
+                id: state.env.get("GOOGLE_CALENDAR_CLIENT_ID").cloned(),
+                secret: state.env.get("GOOGLE_CALENDAR_CLIENT_SECRET").cloned(),
+            },
+            microsoft: OAuthClient {
+                id: state.env.get("MICROSOFT_CLIENT_ID").cloned(),
+                secret: state.env.get("MICROSOFT_CLIENT_SECRET").cloned(),
+            },
         }
     }
 }
@@ -205,11 +262,23 @@ pub(crate) fn queue_deletes(state: &CalendarState, caller: &Caller, event_ids: V
 /// it goes when the event is deleted or cancelled. Not sooner, as their sync
 /// would take the missing copy for a deletion of the event itself.
 async fn push_event(context: &PushContext, event_id: &str, action: PushAction, data: &Ordered) {
-    // ADR OPS-026: nothing goes to Google while the workspace has it off.
+    for target in [Target::Google, Target::Outlook] {
+        push_to_target(context, target, event_id, action, data).await;
+    }
+}
+
+async fn push_to_target(
+    context: &PushContext,
+    target: Target,
+    event_id: &str,
+    action: PushAction,
+    data: &Ordered,
+) {
+    // ADR OPS-026: nothing goes to a provider while the workspace has it off.
     if !weldsuite_outside_eu::allowed(
         &context.db,
-        weldsuite_outside_eu::ServiceId::Google,
-        &format!("calendar google push {event_id}"),
+        target.service(),
+        &format!("calendar {} push {event_id}", target.provider()),
     )
     .await
     {
@@ -217,7 +286,7 @@ async fn push_event(context: &PushContext, event_id: &str, action: PushAction, d
     }
     let connections: Result<Vec<Value>, DbErr> = async {
         connections::Entity::find()
-            .filter(connections::Column::Provider.eq("google_calendar"))
+            .filter(connections::Column::Provider.eq(target.provider()))
             .filter(connections::Column::Status.eq("active"))
             .filter(connections::Column::DeletedAt.is_null())
             .all(&orm(&context.db))
@@ -254,7 +323,15 @@ async fn push_event(context: &PushContext, event_id: &str, action: PushAction, d
             (false, true) => PushAction::Deleted,
             (false, false) => continue,
         };
-        if let Err(error) = push_to_connection(context, &connection, event_id, action, data).await {
+        let pushed = match target {
+            Target::Google => {
+                push_to_connection(context, &connection, event_id, action, data).await
+            }
+            Target::Outlook => {
+                outlook::push_to_connection(context, &connection, event_id, action, data).await
+            }
+        };
+        if let Err(error) = pushed {
             tracing::error!(
                 error,
                 "[OutboundCalSync] Error for connection {}",
@@ -288,7 +365,19 @@ fn db_error(error: &DbErr) -> String {
 
 /// A usable access token, refreshed and stored when expired
 /// (`resolveAccessToken`); `None` when the connection can't be used.
-async fn access_token(context: &PushContext, connection: &Value) -> Result<Option<String>, String> {
+async fn access_token(
+    context: &PushContext,
+    target: Target,
+    connection: &Value,
+) -> Result<Option<String>, String> {
+    let (client, token_url, label) = match target {
+        Target::Google => (&context.google, TOKEN_URL, "Google"),
+        Target::Outlook => (
+            &context.microsoft,
+            weldsuite_msgraph::TOKEN_URL,
+            "Microsoft",
+        ),
+    };
     let tokens = &connection["oauthTokens"];
     let Some(access) = tokens["accessToken"].as_str().filter(|t| !t.is_empty()) else {
         return Ok(None);
@@ -304,8 +393,8 @@ async fn access_token(context: &PushContext, connection: &Value) -> Result<Optio
     let refresh = tokens["refreshToken"].as_str().filter(|t| !t.is_empty());
     let (Some(refresh), Some(client_id), Some(secret)) = (
         refresh,
-        context.client_id.as_deref().filter(|c| !c.is_empty()),
-        context.client_secret.as_deref().filter(|s| !s.is_empty()),
+        client.id.as_deref().filter(|c| !c.is_empty()),
+        client.secret.as_deref().filter(|s| !s.is_empty()),
     ) else {
         return Ok(None);
     };
@@ -319,7 +408,7 @@ async fn access_token(context: &PushContext, connection: &Value) -> Result<Optio
         context,
         HttpRequest {
             method: "POST".to_owned(),
-            url: TOKEN_URL.to_owned(),
+            url: token_url.to_owned(),
             headers: vec![(
                 "Content-Type".to_owned(),
                 "application/x-www-form-urlencoded".to_owned(),
@@ -330,7 +419,7 @@ async fn access_token(context: &PushContext, connection: &Value) -> Result<Optio
     .await?;
     if !(200..300).contains(&response.status) {
         return Err(format!(
-            "Google token refresh failed: {} {}",
+            "{label} token refresh failed: {} {}",
             response.status,
             String::from_utf8_lossy(&response.body)
         ));
@@ -340,7 +429,12 @@ async fn access_token(context: &PushContext, connection: &Value) -> Result<Optio
     if !data["access_token"].is_null() {
         tokens.insert("accessToken".to_owned(), data["access_token"].clone());
     }
-    tokens.insert("refreshToken".to_owned(), Value::String(refresh.to_owned()));
+    // Microsoft gives a new refresh token with every use; Google keeps its own.
+    let refresh = data["refresh_token"]
+        .as_str()
+        .filter(|t| target == Target::Outlook && !t.is_empty())
+        .unwrap_or(refresh);
+    tokens.insert("refreshToken".to_owned(), json!(refresh));
     if let Some(seconds) = data["expires_in"].as_f64().filter(|s| *s != 0.0) {
         #[allow(clippy::cast_possible_truncation)]
         let at = now_ms() + (seconds * 1000.0) as i64;
@@ -364,6 +458,22 @@ async fn access_token(context: &PushContext, connection: &Value) -> Result<Optio
     Ok(data["access_token"].as_str().map(str::to_owned))
 }
 
+/// The connection's mapping of an event to the provider's.
+async fn mapping_of(
+    context: &PushContext,
+    connection_id: &str,
+    event_id: &str,
+) -> Result<Option<Value>, String> {
+    mappings::Entity::find()
+        .filter(mappings::Column::ConnectionId.eq(connection_id))
+        .filter(mappings::Column::InternalEntityType.eq("calendar_event"))
+        .filter(mappings::Column::InternalEntityId.eq(event_id))
+        .one(&orm(&context.db))
+        .await
+        .and_then(|row| row.map(row_json).transpose())
+        .map_err(|e| db_error(&e))
+}
+
 /// `pushToConnection`: `Err` is what TypeScript throws (logged per connection).
 async fn push_to_connection(
     context: &PushContext,
@@ -372,23 +482,22 @@ async fn push_to_connection(
     action: PushAction,
     data: &Ordered,
 ) -> Result<(), String> {
-    let Some(token) = access_token(context, connection).await? else {
+    let Some(token) = access_token(context, Target::Google, connection).await? else {
         return Ok(());
     };
     let connection_id = text(connection, "id");
-    let mapping = mappings::Entity::find()
-        .filter(mappings::Column::ConnectionId.eq(connection_id))
-        .filter(mappings::Column::InternalEntityType.eq("calendar_event"))
-        .filter(mappings::Column::InternalEntityId.eq(event_id))
-        .one(&orm(&context.db))
-        .await
-        .and_then(|row| row.map(row_json).transpose())
-        .map_err(|e| db_error(&e))?;
+    let mapping = mapping_of(context, connection_id, event_id).await?;
     let authorization = ("Authorization".to_owned(), format!("Bearer {token}"));
 
     if action == PushAction::Deleted {
         return match &mapping {
-            Some(mapping) => delete_mapped(context, mapping, authorization).await,
+            Some(mapping) => {
+                let url = format!(
+                    "{CALENDAR_API_BASE}/calendars/primary/events/{}",
+                    text(mapping, "externalEntityId")
+                );
+                delete_mapped(context, mapping, url, authorization).await
+            }
             None => Ok(()),
         };
     }
@@ -417,7 +526,8 @@ async fn push_to_connection(
     if action == PushAction::Updated && data.get("allDay").is_some() {
         clear_other_time(&mut body);
     }
-    if let Some(location) = pushed_location(context, event_id, action, data).await? {
+    if let Some(location) = pushed_location(context, Target::Google, event_id, action, data).await?
+    {
         body["location"] = Value::String(location);
     }
     let (method, url) = match &external_id {
@@ -470,20 +580,19 @@ async fn push_to_connection(
     .await
 }
 
-/// Delete the Google event of a mapping; one that is gone already is fine.
+/// Delete the provider's event of a mapping, at `url`; one that is gone
+/// already is fine.
 async fn delete_mapped(
     context: &PushContext,
     mapping: &Value,
+    url: String,
     authorization: (String, String),
 ) -> Result<(), String> {
     let response = send(
         context,
         HttpRequest {
             method: "DELETE".to_owned(),
-            url: format!(
-                "{CALENDAR_API_BASE}/calendars/primary/events/{}",
-                text(mapping, "externalEntityId")
-            ),
+            url,
             headers: vec![authorization],
             body: None,
         },
@@ -752,18 +861,22 @@ fn is_google_meet(url: &str) -> bool {
 /// the app, not a place.
 pub(crate) const WELDMEET_LOCATION: &str = "WeldMeet";
 
-/// The location Google shows for an event: the place, else the video link.
-/// Google's API takes no conference link that isn't Google's, so without this
-/// the event in Google has no way to join. The pull (`WeldConnect`'s
+/// The location a provider shows for an event: the place, else the video
+/// link. Google's and Microsoft's APIs take no conference link that isn't
+/// their own, so without this the event there has no way to join. The pull (`WeldConnect`'s
 /// `crm/engine.rs`, `keep_own_link`) knows the link when it comes back.
-fn google_location(location: Option<&str>, meeting_url: Option<&str>) -> Option<String> {
+fn shown_location(
+    target: Target,
+    location: Option<&str>,
+    meeting_url: Option<&str>,
+) -> Option<String> {
     let filled = |value: Option<&str>| {
         value
             .map(str::trim)
             .filter(|v| !v.is_empty())
             .map(str::to_owned)
     };
-    let link = filled(meeting_url).filter(|url| !is_google_meet(url));
+    let link = filled(meeting_url).filter(|url| !target.is_own_link(url));
     match filled(location) {
         Some(place) if place != WELDMEET_LOCATION => Some(place),
         place => link.or(place),
@@ -775,6 +888,7 @@ fn google_location(location: Option<&str>, meeting_url: Option<&str>) -> Option<
 /// Empty clears it in Google.
 async fn pushed_location(
     context: &PushContext,
+    target: Target,
     event_id: &str,
     action: PushAction,
     data: &Ordered,
@@ -796,7 +910,7 @@ async fn pushed_location(
     let Some((location, meeting_url)) = row else {
         return Ok(None);
     };
-    let location = google_location(location.as_deref(), meeting_url.as_deref());
+    let location = shown_location(target, location.as_deref(), meeting_url.as_deref());
     Ok(match action {
         PushAction::Created => location,
         _ => Some(location.unwrap_or_default()),
@@ -928,8 +1042,8 @@ mod tests {
         let context = PushContext {
             db: db.clone(),
             http: Some(google.clone()),
-            client_id: None,
-            client_secret: None,
+            google: OAuthClient::default(),
+            microsoft: OAuthClient::default(),
         };
         let connection =
             json!({ "id": "intc_push_link", "oauthTokens": { "accessToken": "token" } });
@@ -1041,8 +1155,8 @@ insert into calendar_events (id, title, description, type, start_time, end_time,
         let context = PushContext {
             db: db.clone(),
             http: Some(google.clone()),
-            client_id: None,
-            client_secret: None,
+            google: OAuthClient::default(),
+            microsoft: OAuthClient::default(),
         };
         let event = "evt_bkg_push";
         push_booking(&context, event, PushAction::Created).await;
@@ -1135,26 +1249,33 @@ insert into calendar_events (id, title, description, type, start_time, end_time,
     #[test]
     fn google_shows_the_video_link_where_there_is_no_place() {
         let link = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
-        assert_eq!(google_location(None, Some(link)).as_deref(), Some(link));
         assert_eq!(
-            google_location(Some(" "), Some(link)).as_deref(),
+            shown_location(Target::Google, None, Some(link)).as_deref(),
             Some(link)
         );
         assert_eq!(
-            google_location(Some("Room 1"), Some(link)).as_deref(),
+            shown_location(Target::Google, Some(" "), Some(link)).as_deref(),
+            Some(link)
+        );
+        assert_eq!(
+            shown_location(Target::Google, Some("Room 1"), Some(link)).as_deref(),
             Some("Room 1")
         );
         // A booking's own meeting: the app's name is no place to go to.
         assert_eq!(
-            google_location(Some(WELDMEET_LOCATION), Some(link)).as_deref(),
+            shown_location(Target::Google, Some(WELDMEET_LOCATION), Some(link)).as_deref(),
             Some(link)
         );
         // Google's own link is on its event already.
         assert_eq!(
-            google_location(None, Some("https://meet.google.com/abc-defg-hij")),
+            shown_location(
+                Target::Google,
+                None,
+                Some("https://meet.google.com/abc-defg-hij")
+            ),
             None
         );
-        assert_eq!(google_location(None, None), None);
+        assert_eq!(shown_location(Target::Google, None, None), None);
     }
 
     #[test]
@@ -1287,8 +1408,8 @@ insert into integration_entity_mappings (id, connection_id, external_entity_type
         let context = PushContext {
             db: db.clone(),
             http: Some(google.clone()),
-            client_id: None,
-            client_secret: None,
+            google: OAuthClient::default(),
+            microsoft: OAuthClient::default(),
         };
         let connection =
             json!({ "id": "intc_push_day", "oauthTokens": { "accessToken": "token" } });

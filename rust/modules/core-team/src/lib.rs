@@ -53,6 +53,7 @@ pub use exports::{
     CLEANUP_JOB as WORKSPACE_EXPORT_CLEANUP_JOB, EXPORT_JOB as WORKSPACE_EXPORT_JOB, ExportState,
     WorkspaceExportCleanupJob, WorkspaceExportJob, workspace_exports, workspace_exports_public,
 };
+pub use groups::team_members::{invite_seat_refusal, may_invite};
 
 /// What the handlers share, cloned from the app state.
 #[derive(Clone)]

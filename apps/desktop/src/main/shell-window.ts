@@ -4,6 +4,7 @@ import { reservedCommand, type ShellCommand } from '../shared/shortcuts';
 import { TITLEBAR_HEIGHT, windowAreas, type Areas } from './areas';
 import { classifyWindowOpen, isAppPage, isExternalUrl, isServerPage, mailLinkPage } from './links';
 import { pageMenu, tabListMenu, tabMenu } from './menus';
+import type { Navigation } from './origins';
 import type { ShellString } from './strings';
 import type { TabGroup, TabGroups } from './tab-groups';
 import { readMessageId, readRatio, type Bounds, type SavedTab, type SavedWindow, type TabSource } from './tab-session';
@@ -105,7 +106,8 @@ export interface ShellHost {
   preload(name: 'index' | 'titlebar'): string;
   shellPageUrl(page: 'titlebar' | 'offline', query?: Record<string, string>): string;
   isOfflinePage(url: string): boolean;
-  shouldOpenExternally(url: string): boolean;
+  /** Where a top-level navigation or redirect of a page goes (origins.ts). */
+  decideNavigation(url: string): Navigation;
   icon(): Electron.NativeImage;
   theme(): TitlebarTheme;
   closedTabs: ClosedTabs<ClosedTab>;
@@ -965,10 +967,6 @@ export class ShellWindow {
    * in the tab itself, where it would have the bridge.
    */
   private leaveApp(tab: Tab, url: string): void {
-    if (this.host.shouldOpenExternally(url)) {
-      void shell.openExternal(url);
-      return;
-    }
     if (!mailLinkPage(tab.url, this.host.appUrl())) {
       // It wants the person back afterwards, in this tab.
       this.openLink(url, { from: tab, how: 'tab', returnTo: tab.id });
@@ -1051,20 +1049,14 @@ export class ShellWindow {
     contents.setWindowOpenHandler((details) => tab.window.handleWindowOpen(details, tab));
     contents.on('did-create-window', (child) => {
       // A window the page opened for itself: a link in it goes to the browser.
+      this.keepToOwnPages(child.webContents, (url) => void shell.openExternal(url));
       child.webContents.setWindowOpenHandler(({ url }) => {
         if (isExternalUrl(url)) void shell.openExternal(url);
         return { action: 'deny' };
       });
     });
 
-    // Another site never loads in this tab: it would have the bridge.
-    const keepSitesOutside = (event: Electron.Event<{ url: string; isMainFrame: boolean }>) => {
-      if (!event.isMainFrame || !parseWebUrl(event.url) || isServerPage(event.url, this.host.appUrl())) return;
-      event.preventDefault();
-      tab.window.leaveApp(tab, event.url);
-    };
-    contents.on('will-navigate', keepSitesOutside);
-    contents.on('will-redirect', keepSitesOutside);
+    this.keepToOwnPages(contents, (url) => tab.window.leaveApp(tab, url));
     contents.on('will-prevent-unload', (event) => tab.window.confirmLeave(event));
 
     let reportTimer: NodeJS.Timeout | undefined;
@@ -1127,6 +1119,23 @@ export class ShellWindow {
     contents.on('context-menu', (_event, params) => tab.window.showPageMenu(contents, params, tab));
     this.watchKeys(contents, () => tab.window);
     return view;
+  }
+
+  /**
+   * Another site never loads in a page of the server: it would have the
+   * bridge. `leave` takes the person there; identity providers and mail links
+   * go to the system (origins.ts). Frames inside a page go where they like.
+   */
+  private keepToOwnPages(contents: WebContents, leave: (url: string) => void): void {
+    const guard = (event: Electron.Event<{ url: string; isMainFrame: boolean }>) => {
+      const decision = event.isMainFrame ? this.host.decideNavigation(event.url) : 'stay';
+      if (decision === 'stay') return;
+      event.preventDefault();
+      if (decision === 'site') leave(event.url);
+      else if (decision === 'external') void shell.openExternal(event.url);
+    };
+    contents.on('will-navigate', guard);
+    contents.on('will-redirect', guard);
   }
 
   private pageMoved(tab: Tab, url: string): void {

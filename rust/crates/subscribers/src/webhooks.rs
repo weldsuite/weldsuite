@@ -58,6 +58,8 @@ const MAX_RETRY_ATTEMPTS: i32 = 5;
 /// One minute, doubled per later attempt (`RETRY_BASE_DELAY_MS`).
 const RETRY_BASE_DELAY_MS: i64 = 60_000;
 const RESPONSE_BODY_CAPTURE_LIMIT: usize = 2000;
+/// How much of a receiver's answer is read: more than the capture keeps.
+const RESPONSE_READ_LIMIT: usize = 64 * 1024;
 const ERROR_MESSAGE_CAPTURE_LIMIT: usize = 500;
 /// The due-index kind for failed deliveries.
 pub const WEBHOOK_RETRY_KIND: &str = "webhook_retry";
@@ -337,14 +339,20 @@ impl WebhookHttp {
                 request = request.header(name.as_str(), value);
             }
         }
-        let response = request
+        let mut response = request
             .body(body.to_owned())
             .send()
             .await
             .map_err(describe)?;
         let status = response.status().as_u16();
-        let text = response.text().await.unwrap_or_default();
-        Ok((status, text))
+        let mut answer = Vec::new();
+        while answer.len() < RESPONSE_READ_LIMIT
+            && let Ok(Some(chunk)) = response.chunk().await
+        {
+            let room = RESPONSE_READ_LIMIT - answer.len();
+            answer.extend_from_slice(&chunk[..chunk.len().min(room)]);
+        }
+        Ok((status, String::from_utf8_lossy(&answer).into_owned()))
     }
 }
 

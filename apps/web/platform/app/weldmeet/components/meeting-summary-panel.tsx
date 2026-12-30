@@ -2,6 +2,7 @@
 
 import { Loader2, Sparkles } from 'lucide-react';
 import Markdown from 'react-markdown';
+import { UNTRUSTED_MARKDOWN_COMPONENTS, untrustedUrlTransform } from '@/components/markdown/untrusted-markdown';
 import { Button } from '@weldsuite/ui/components/button';
 import type { AiJobStatus } from '@weldsuite/app-api-client/schemas/weldmeet-recordings';
 import { getTranslations } from '@/lib/i18n';
@@ -54,7 +55,9 @@ export function MeetingSummaryPanel({
           {t.recording.summary.title}
         </h2>
         <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-semibold">
-          <Markdown>{summaryText}</Markdown>
+          <Markdown components={UNTRUSTED_MARKDOWN_COMPONENTS} urlTransform={untrustedUrlTransform}>
+            {summaryText}
+          </Markdown>
         </div>
       </div>
     );

@@ -55,6 +55,9 @@ pub enum TokenError {
     WrongIssuer,
     /// OIDC: no `aud` value is a configured audience.
     WrongAudience,
+    /// OIDC: issued to a client that registered itself at the provider, not
+    /// to one of WeldSuite's own apps.
+    OtherClient,
 }
 
 impl fmt::Display for TokenError {
@@ -73,6 +76,7 @@ impl fmt::Display for TokenError {
             Self::EmptySubject => "empty subject claim",
             Self::WrongIssuer => "iss is not the configured issuer",
             Self::WrongAudience => "aud names none of the configured audiences",
+            Self::OtherClient => "issued to a client that registered itself",
         };
         f.write_str(text)
     }

@@ -25,8 +25,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use axum::Router;
+use axum::body::Body;
+use http::Request;
 use serde_json::{Value, json};
 use time::{Duration, OffsetDateTime};
+use tower::ServiceExt as _;
 use weldsuite_auth::AuthContext;
 use weldsuite_db::{PgPool, Tenant, WorkspaceRestrictions, master_pool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
@@ -913,6 +916,24 @@ async fn reads_as(contract: &Contract, member: &Router, invited: bool) {
             .failure(member, "getMeeting", &invited_only, None)
             .await;
         assert_eq!(refused.status, 404);
+    }
+    // The meeting's chat is read by whoever may see the meeting.
+    let chat = [("meetingId", "mt_oc_inv")];
+    if invited {
+        contract
+            .success(member, "listMeetingMessages", &[], &chat, None)
+            .await;
+    } else {
+        let response = member
+            .clone()
+            .oneshot(
+                Request::get("/api/meeting-messages?meetingId=mt_oc_inv")
+                    .body(Body::empty())
+                    .expect("request"),
+            )
+            .await
+            .expect("answers");
+        assert_eq!(response.status(), 404);
     }
     let open = contract
         .success(

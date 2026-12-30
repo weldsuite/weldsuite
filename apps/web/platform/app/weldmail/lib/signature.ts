@@ -8,6 +8,7 @@
  *
  * Signature HTML is written by other members (shared signatures) and lands in
  * this user's editor, so it is reduced to an allowlist before it gets there.
+ * The same goes for every body written into the editor (`sanitizeComposerHtml`).
  */
 import DOMPurify from 'dompurify';
 import type { MailSignatureRow } from '@weldsuite/app-api-client';
@@ -46,6 +47,18 @@ const ALLOWED_URI_REGEXP = /^(?:(?:https?|mailto|tel):|data:image\/(?:png|gif|jp
 // signature out of the editor and over the rest of the app.
 const BLOCKED_STYLE_PROPERTIES = ['position', 'z-index', 'inset', 'top', 'left', 'right', 'bottom', 'transform'];
 
+// A whole body being written: also quoted mails, their `cid:` images and the
+// markers this editor and other mail clients leave in the markup.
+const COMPOSER_URI_REGEXP = /^(?:https?:|mailto:|tel:|cid:|blob:|data:image\/(?:png|gif|jpeg|webp);|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i;
+// Page-wide styles and form controls have no place inside the app.
+const COMPOSER_FORBIDDEN_TAGS = [
+  'style', 'form', 'input', 'textarea', 'select', 'option', 'button', 'label', 'dialog',
+];
+const COMPOSER_MARKERS = [SIGNATURE_ATTRIBUTE, 'data-weld-forward'];
+// The classes mail clients mark quotes and signatures with. Any other class
+// would pick up the app's own styles.
+const MAIL_CLIENT_CLASS = /^(?:gmail|moz|yahoo|protonmail)[-_]/;
+
 let purifier: ReturnType<typeof DOMPurify> | null = null;
 
 function getPurifier() {
@@ -53,6 +66,12 @@ function getPurifier() {
   // Own instance, so these hooks never reach another DOMPurify user.
   purifier = DOMPurify(window);
   purifier.addHook('afterSanitizeAttributes', (node) => {
+    const classes = node.getAttribute('class');
+    if (classes !== null) {
+      const kept = classes.split(/\s+/).filter((name) => MAIL_CLIENT_CLASS.test(name));
+      if (kept.length > 0) node.setAttribute('class', kept.join(' '));
+      else node.removeAttribute('class');
+    }
     if (node.nodeName === 'A' && node.hasAttribute('href')) {
       node.setAttribute('target', '_blank');
       node.setAttribute('rel', 'noopener noreferrer');
@@ -76,6 +95,23 @@ export function sanitizeSignatureHtml(html: string): string {
  */
 export function sanitizeTemplateHtml(html: string): string {
   return sanitizeTo(html, TEMPLATE_TAGS);
+}
+
+/**
+ * A body on its way into the compose editor (a stored draft, an AI text):
+ * any formatting, without scripts, event handlers, page-wide styles, forms or
+ * anything positioned over the app.
+ */
+export function sanitizeComposerHtml(html: string): string {
+  return getPurifier().sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: COMPOSER_FORBIDDEN_TAGS,
+    FORBID_ATTR: ['id', 'name'],
+    ADD_ATTR: COMPOSER_MARKERS,
+    ADD_URI_SAFE_ATTR: COMPOSER_MARKERS,
+    ALLOWED_URI_REGEXP: COMPOSER_URI_REGEXP,
+    ALLOW_DATA_ATTR: false,
+  });
 }
 
 function sanitizeTo(html: string, allowedTags: string[]): string {
@@ -353,7 +389,7 @@ export function replaceBodyKeepingSignature(editor: HTMLElement, html: string): 
   // What was typed into the signature is part of what gets replaced.
   moveTypedTextOutOfSignature(editor);
   const block = editor.querySelector(SIGNATURE_SELECTOR);
-  editor.innerHTML = html;
+  editor.innerHTML = sanitizeComposerHtml(html);
   if (block && !editor.querySelector(SIGNATURE_SELECTOR)) editor.appendChild(block);
 }
 

@@ -588,6 +588,8 @@ import { Route as SettingsIntegrationsHubspotIndexRouteImport } from './routes/s
 import { Route as SettingsIntegrationsHubspotCallbackRouteImport } from './routes/settings/integrations/hubspot/callback'
 import { Route as SettingsIntegrationsMcpServersIndexRouteImport } from './routes/settings/integrations/mcp-servers/index'
 import { Route as SettingsIntegrationsMoneybirdIndexRouteImport } from './routes/settings/integrations/moneybird/index'
+import { Route as SettingsIntegrationsOutlookCalendarIndexRouteImport } from './routes/settings/integrations/outlook-calendar/index'
+import { Route as SettingsIntegrationsOutlookCalendarCallbackRouteImport } from './routes/settings/integrations/outlook-calendar/callback'
 import { Route as SettingsIntegrationsPicqerIndexRouteImport } from './routes/settings/integrations/picqer/index'
 import { Route as SettingsIntegrationsSalesforceIndexRouteImport } from './routes/settings/integrations/salesforce/index'
 import { Route as SettingsIntegrationsSlackIndexRouteImport } from './routes/settings/integrations/slack/index'
@@ -3945,6 +3947,18 @@ const SettingsIntegrationsMoneybirdIndexRoute =
     path: '/integrations/moneybird/',
     getParentRoute: () => SettingsRouteRoute,
   } as any)
+const SettingsIntegrationsOutlookCalendarIndexRoute =
+  SettingsIntegrationsOutlookCalendarIndexRouteImport.update({
+    id: '/integrations/outlook-calendar/',
+    path: '/integrations/outlook-calendar/',
+    getParentRoute: () => SettingsRouteRoute,
+  } as any)
+const SettingsIntegrationsOutlookCalendarCallbackRoute =
+  SettingsIntegrationsOutlookCalendarCallbackRouteImport.update({
+    id: '/integrations/outlook-calendar/callback',
+    path: '/integrations/outlook-calendar/callback',
+    getParentRoute: () => SettingsRouteRoute,
+  } as any)
 const SettingsIntegrationsPicqerIndexRoute =
   SettingsIntegrationsPicqerIndexRouteImport.update({
     id: '/integrations/picqer/',
@@ -6168,6 +6182,7 @@ export interface FileRoutesByFullPath {
   '/settings/integrations/attio/callback': typeof SettingsIntegrationsAttioCallbackRoute
   '/settings/integrations/google-calendar/callback': typeof SettingsIntegrationsGoogleCalendarCallbackRoute
   '/settings/integrations/hubspot/callback': typeof SettingsIntegrationsHubspotCallbackRoute
+  '/settings/integrations/outlook-calendar/callback': typeof SettingsIntegrationsOutlookCalendarCallbackRoute
   '/weldbound/campaigns/$campaignId/report': typeof WeldboundCampaignsCampaignIdReportRoute
   '/weldchat/$channelId/thread/$messageId': typeof WeldchatChannelIdThreadMessageIdRoute
   '/weldchat/dm/group/$channelId': typeof WeldchatDmGroupChannelIdRoute
@@ -6255,6 +6270,7 @@ export interface FileRoutesByFullPath {
   '/settings/integrations/hubspot/': typeof SettingsIntegrationsHubspotIndexRoute
   '/settings/integrations/mcp-servers/': typeof SettingsIntegrationsMcpServersIndexRoute
   '/settings/integrations/moneybird/': typeof SettingsIntegrationsMoneybirdIndexRoute
+  '/settings/integrations/outlook-calendar/': typeof SettingsIntegrationsOutlookCalendarIndexRoute
   '/settings/integrations/picqer/': typeof SettingsIntegrationsPicqerIndexRoute
   '/settings/integrations/salesforce/': typeof SettingsIntegrationsSalesforceIndexRoute
   '/settings/integrations/slack/': typeof SettingsIntegrationsSlackIndexRoute
@@ -6954,6 +6970,7 @@ export interface FileRoutesByTo {
   '/settings/integrations/attio/callback': typeof SettingsIntegrationsAttioCallbackRoute
   '/settings/integrations/google-calendar/callback': typeof SettingsIntegrationsGoogleCalendarCallbackRoute
   '/settings/integrations/hubspot/callback': typeof SettingsIntegrationsHubspotCallbackRoute
+  '/settings/integrations/outlook-calendar/callback': typeof SettingsIntegrationsOutlookCalendarCallbackRoute
   '/weldbound/campaigns/$campaignId/report': typeof WeldboundCampaignsCampaignIdReportRoute
   '/weldchat/$channelId/thread/$messageId': typeof WeldchatChannelIdThreadMessageIdRoute
   '/weldchat/dm/group/$channelId': typeof WeldchatDmGroupChannelIdRoute
@@ -7041,6 +7058,7 @@ export interface FileRoutesByTo {
   '/settings/integrations/hubspot': typeof SettingsIntegrationsHubspotIndexRoute
   '/settings/integrations/mcp-servers': typeof SettingsIntegrationsMcpServersIndexRoute
   '/settings/integrations/moneybird': typeof SettingsIntegrationsMoneybirdIndexRoute
+  '/settings/integrations/outlook-calendar': typeof SettingsIntegrationsOutlookCalendarIndexRoute
   '/settings/integrations/picqer': typeof SettingsIntegrationsPicqerIndexRoute
   '/settings/integrations/salesforce': typeof SettingsIntegrationsSalesforceIndexRoute
   '/settings/integrations/slack': typeof SettingsIntegrationsSlackIndexRoute
@@ -7825,6 +7843,7 @@ export interface FileRoutesById {
   '/settings/integrations/attio/callback': typeof SettingsIntegrationsAttioCallbackRoute
   '/settings/integrations/google-calendar/callback': typeof SettingsIntegrationsGoogleCalendarCallbackRoute
   '/settings/integrations/hubspot/callback': typeof SettingsIntegrationsHubspotCallbackRoute
+  '/settings/integrations/outlook-calendar/callback': typeof SettingsIntegrationsOutlookCalendarCallbackRoute
   '/weldbound/campaigns/$campaignId/report': typeof WeldboundCampaignsCampaignIdReportRoute
   '/weldchat/$channelId/thread/$messageId': typeof WeldchatChannelIdThreadMessageIdRoute
   '/weldchat/dm/group/$channelId': typeof WeldchatDmGroupChannelIdRoute
@@ -7912,6 +7931,7 @@ export interface FileRoutesById {
   '/settings/integrations/hubspot/': typeof SettingsIntegrationsHubspotIndexRoute
   '/settings/integrations/mcp-servers/': typeof SettingsIntegrationsMcpServersIndexRoute
   '/settings/integrations/moneybird/': typeof SettingsIntegrationsMoneybirdIndexRoute
+  '/settings/integrations/outlook-calendar/': typeof SettingsIntegrationsOutlookCalendarIndexRoute
   '/settings/integrations/picqer/': typeof SettingsIntegrationsPicqerIndexRoute
   '/settings/integrations/salesforce/': typeof SettingsIntegrationsSalesforceIndexRoute
   '/settings/integrations/slack/': typeof SettingsIntegrationsSlackIndexRoute
@@ -8698,6 +8718,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/callback'
     | '/settings/integrations/google-calendar/callback'
     | '/settings/integrations/hubspot/callback'
+    | '/settings/integrations/outlook-calendar/callback'
     | '/weldbound/campaigns/$campaignId/report'
     | '/weldchat/$channelId/thread/$messageId'
     | '/weldchat/dm/group/$channelId'
@@ -8785,6 +8806,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/hubspot/'
     | '/settings/integrations/mcp-servers/'
     | '/settings/integrations/moneybird/'
+    | '/settings/integrations/outlook-calendar/'
     | '/settings/integrations/picqer/'
     | '/settings/integrations/salesforce/'
     | '/settings/integrations/slack/'
@@ -9484,6 +9506,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/callback'
     | '/settings/integrations/google-calendar/callback'
     | '/settings/integrations/hubspot/callback'
+    | '/settings/integrations/outlook-calendar/callback'
     | '/weldbound/campaigns/$campaignId/report'
     | '/weldchat/$channelId/thread/$messageId'
     | '/weldchat/dm/group/$channelId'
@@ -9571,6 +9594,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/hubspot'
     | '/settings/integrations/mcp-servers'
     | '/settings/integrations/moneybird'
+    | '/settings/integrations/outlook-calendar'
     | '/settings/integrations/picqer'
     | '/settings/integrations/salesforce'
     | '/settings/integrations/slack'
@@ -10354,6 +10378,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/callback'
     | '/settings/integrations/google-calendar/callback'
     | '/settings/integrations/hubspot/callback'
+    | '/settings/integrations/outlook-calendar/callback'
     | '/weldbound/campaigns/$campaignId/report'
     | '/weldchat/$channelId/thread/$messageId'
     | '/weldchat/dm/group/$channelId'
@@ -10441,6 +10466,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/hubspot/'
     | '/settings/integrations/mcp-servers/'
     | '/settings/integrations/moneybird/'
+    | '/settings/integrations/outlook-calendar/'
     | '/settings/integrations/picqer/'
     | '/settings/integrations/salesforce/'
     | '/settings/integrations/slack/'
@@ -14873,6 +14899,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsIntegrationsMoneybirdIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/settings/integrations/outlook-calendar/': {
+      id: '/settings/integrations/outlook-calendar/'
+      path: '/integrations/outlook-calendar'
+      fullPath: '/settings/integrations/outlook-calendar/'
+      preLoaderRoute: typeof SettingsIntegrationsOutlookCalendarIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/integrations/outlook-calendar/callback': {
+      id: '/settings/integrations/outlook-calendar/callback'
+      path: '/integrations/outlook-calendar/callback'
+      fullPath: '/settings/integrations/outlook-calendar/callback'
+      preLoaderRoute: typeof SettingsIntegrationsOutlookCalendarCallbackRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/settings/integrations/picqer/': {
       id: '/settings/integrations/picqer/'
       path: '/integrations/picqer'
@@ -17083,6 +17123,7 @@ interface SettingsRouteRouteChildren {
   SettingsIntegrationsAttioCallbackRoute: typeof SettingsIntegrationsAttioCallbackRoute
   SettingsIntegrationsGoogleCalendarCallbackRoute: typeof SettingsIntegrationsGoogleCalendarCallbackRoute
   SettingsIntegrationsHubspotCallbackRoute: typeof SettingsIntegrationsHubspotCallbackRoute
+  SettingsIntegrationsOutlookCalendarCallbackRoute: typeof SettingsIntegrationsOutlookCalendarCallbackRoute
   SettingsAppsPhoneNumbersIndexRoute: typeof SettingsAppsPhoneNumbersIndexRoute
   SettingsAppsWeldbooksIndexRoute: typeof SettingsAppsWeldbooksIndexRoute
   SettingsAppsWeldmailIndexRoute: typeof SettingsAppsWeldmailIndexRoute
@@ -17098,6 +17139,7 @@ interface SettingsRouteRouteChildren {
   SettingsIntegrationsHubspotIndexRoute: typeof SettingsIntegrationsHubspotIndexRoute
   SettingsIntegrationsMcpServersIndexRoute: typeof SettingsIntegrationsMcpServersIndexRoute
   SettingsIntegrationsMoneybirdIndexRoute: typeof SettingsIntegrationsMoneybirdIndexRoute
+  SettingsIntegrationsOutlookCalendarIndexRoute: typeof SettingsIntegrationsOutlookCalendarIndexRoute
   SettingsIntegrationsPicqerIndexRoute: typeof SettingsIntegrationsPicqerIndexRoute
   SettingsIntegrationsSalesforceIndexRoute: typeof SettingsIntegrationsSalesforceIndexRoute
   SettingsIntegrationsSlackIndexRoute: typeof SettingsIntegrationsSlackIndexRoute
@@ -17166,6 +17208,8 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
     SettingsIntegrationsGoogleCalendarCallbackRoute,
   SettingsIntegrationsHubspotCallbackRoute:
     SettingsIntegrationsHubspotCallbackRoute,
+  SettingsIntegrationsOutlookCalendarCallbackRoute:
+    SettingsIntegrationsOutlookCalendarCallbackRoute,
   SettingsAppsPhoneNumbersIndexRoute: SettingsAppsPhoneNumbersIndexRoute,
   SettingsAppsWeldbooksIndexRoute: SettingsAppsWeldbooksIndexRoute,
   SettingsAppsWeldmailIndexRoute: SettingsAppsWeldmailIndexRoute,
@@ -17184,6 +17228,8 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
     SettingsIntegrationsMcpServersIndexRoute,
   SettingsIntegrationsMoneybirdIndexRoute:
     SettingsIntegrationsMoneybirdIndexRoute,
+  SettingsIntegrationsOutlookCalendarIndexRoute:
+    SettingsIntegrationsOutlookCalendarIndexRoute,
   SettingsIntegrationsPicqerIndexRoute: SettingsIntegrationsPicqerIndexRoute,
   SettingsIntegrationsSalesforceIndexRoute:
     SettingsIntegrationsSalesforceIndexRoute,

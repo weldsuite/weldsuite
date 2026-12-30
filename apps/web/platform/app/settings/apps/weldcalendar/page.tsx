@@ -11,7 +11,11 @@ import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 export default function WeldCalendarSettingsPage() {
   const ts = getTranslations('settings');
   const { isPersonal } = usePersonalWorkspace();
-  const google = ts.integrations.googleCalendar;
+  const { googleCalendar, outlookCalendar } = ts.integrations;
+  const syncs = [
+    { feature: 'google-calendar-sync', copy: googleCalendar, href: '/settings/integrations/google-calendar' },
+    { feature: 'microsoft-calendar-sync', copy: outlookCalendar, href: '/settings/integrations/outlook-calendar' },
+  ] as const;
 
   return (
     <div className="space-y-6">
@@ -19,20 +23,23 @@ export default function WeldCalendarSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{ts.weldcalendar.title}</h1>
         <p className="text-muted-foreground">{isPersonal ? ts.weldcalendar.personalDescription : ts.weldcalendar.description}</p>
       </div>
-      {/* EU edition: Google Calendar sync sends events to Google, outside the EU (ADR OPS-026). */}
-      <OutsideEuNotice services={['google_calendar']} />
-      {/* Private people have no task apps to schedule from, and no Integrations page to connect Google Calendar on. */}
+      {/* EU edition: the calendar syncs send events to Google and Microsoft, outside the EU (ADR OPS-026). */}
+      <OutsideEuNotice services={['google_calendar', 'microsoft_calendar']} />
+      {/* Private people have no task apps to schedule from, and no Integrations page to connect a calendar on. */}
       {!isPersonal && <TaskSchedulingSwitch preference="autoRescheduleTasks" />}
-      {isPersonal && isFeatureAvailable('google-calendar-sync') && (
-        <SettingRow label={google.title} description={google.description}>
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/settings/integrations/google-calendar">
-              <Calendar className="mr-0.5 h-4 w-4" />
-              {ts.actions.manage}
-            </Link>
-          </Button>
-        </SettingRow>
-      )}
+      {isPersonal &&
+        syncs
+          .filter(({ feature }) => isFeatureAvailable(feature))
+          .map(({ copy, href }) => (
+            <SettingRow key={href} label={copy.title} description={copy.description}>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={href}>
+                  <Calendar className="mr-0.5 h-4 w-4" />
+                  {ts.actions.manage}
+                </Link>
+              </Button>
+            </SettingRow>
+          ))}
     </div>
   );
 }

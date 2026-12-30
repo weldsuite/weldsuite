@@ -2,6 +2,7 @@
 import { formatPhoneNumber } from '@/lib/phone-format';
 import { useState } from 'react';
 import Markdown from 'react-markdown';
+import { UNTRUSTED_MARKDOWN_COMPONENTS, untrustedUrlTransform } from '@/components/markdown/untrusted-markdown';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { MeetingIntelligence } from '@/components/weldcrm/calls/meeting-intelligence';
@@ -186,7 +187,9 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       renderSummary={() =>
         summaryText ? (
           <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-semibold">
-            <Markdown>{summaryText}</Markdown>
+            <Markdown components={UNTRUSTED_MARKDOWN_COMPONENTS} urlTransform={untrustedUrlTransform}>
+              {summaryText}
+            </Markdown>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">{td.summaryEmpty}</p>

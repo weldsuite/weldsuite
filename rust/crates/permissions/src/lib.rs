@@ -10,6 +10,7 @@
 //! (`tests/fixtures/permission-cases.json`, written by `pnpm rust:catalogs`),
 //! so the two implementations can't drift apart unnoticed.
 
+mod api_scopes;
 mod app_scope;
 mod apps;
 mod catalog;
@@ -18,6 +19,9 @@ mod grants;
 mod middleware;
 mod resolver;
 
+pub use api_scopes::{
+    SCOPE_OBJECTS, UNMAPPED_SCOPE_PERMISSION, missing_scope_permission, scope_object,
+};
 pub use app_scope::{
     AppCheckMode, AppPermissionCheck, Grants, LEGACY_UNQUALIFIED_GRANTS, PermissionKeyParts,
     PermissionSubject, check_app_permission, has_any_app_permission, has_app_permission,

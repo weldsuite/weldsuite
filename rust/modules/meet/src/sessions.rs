@@ -11,10 +11,10 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use http::HeaderMap;
-use sea_orm::sea_query::{Expr, Func};
+use sea_orm::sea_query::{Expr, Func, SelectStatement};
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter,
-    QueryOrder, QuerySelect,
+    QueryOrder, QuerySelect, QueryTrait,
 };
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
@@ -33,6 +33,7 @@ use crate::attendees;
 use crate::guest::{invite_only, is_invited};
 use crate::js::{js_limit, js_slice, now_ms, parse_ms, query_param, sql_limit, text, truthy};
 use crate::lifecycle::{self, EndIfEmpty, Env};
+use crate::meetings::Reader;
 use crate::participants::{self, AvatarStore, Input, Link};
 use crate::table::{WriteError, js_instant, now_both, row_json};
 use crate::tables::MEETING_SESSIONS;
@@ -270,6 +271,9 @@ async fn active(
     else {
         return ApiError::bad_request("meetingId query parameter is required").into_response();
     };
+    if let Err(response) = require_meeting(&caller, &meeting_id).await {
+        return *response;
+    }
     match active_session(&state, &caller, &org, &meeting_id).await {
         Ok(session) => Data(session).into_response(),
         Err(error) => internal(&error, "Failed to get active session"),
@@ -339,6 +343,20 @@ async fn active_session(
     Ok(session)
 }
 
+/// The 404 of a meeting the caller may not see ([`may_see`]).
+pub(crate) async fn require_meeting(
+    caller: &Caller,
+    meeting_id: &str,
+) -> Result<(), Box<Response>> {
+    match may_see(caller, meeting_id).await {
+        Ok(true) => Ok(()),
+        Ok(false) => Err(Box::new(
+            ApiError::not_found("Meeting", Some(meeting_id)).into_response(),
+        )),
+        Err(error) => Err(Box::new(internal(&error, "Failed to fetch meeting"))),
+    }
+}
+
 // ── GET /latest ────────────────────────────────────────────────────────────
 
 async fn latest(caller: Caller, RawQuery(query): RawQuery) -> Response {
@@ -349,6 +367,9 @@ async fn latest(caller: Caller, RawQuery(query): RawQuery) -> Response {
     else {
         return ApiError::bad_request("meetingId query parameter is required").into_response();
     };
+    if let Err(response) = require_meeting(&caller, &meeting_id).await {
+        return *response;
+    }
     let row = meeting_sessions::Entity::find()
         .filter(Session::MeetingId.eq(&meeting_id))
         .order_by_desc(Session::CreatedAt)
@@ -746,6 +767,45 @@ async fn stale_session_or_conflict(
     let outcome =
         lifecycle::end_session_if_empty(state, env, db, org, &id, &existing, meeting_id).await?;
     Ok(outcome == EndIfEmpty::Ended)
+}
+
+// ── Who may see a meeting ──────────────────────────────────────────────────
+
+/// Whether the caller may see what belongs to one meeting (its sessions and
+/// chat): with `meetings:scope:all`, or as `GET /api/meetings/:id` reads it,
+/// for whoever may join it ([`may_join`]).
+pub(crate) async fn may_see(caller: &Caller, meeting_id: &str) -> Result<bool, DbErr> {
+    if caller.can("meetings:scope:all") {
+        return Ok(true);
+    }
+    let meeting = meetings::Entity::find_by_id(meeting_id.to_owned())
+        .filter(meetings::Column::DeletedAt.is_null())
+        .one(&orm(&caller.db))
+        .await?
+        .map(row_json)
+        .transpose()?;
+    match meeting {
+        Some(meeting) => may_join(&caller.db, &meeting, &caller.user_id).await,
+        None => Ok(false),
+    }
+}
+
+/// The meetings whose sessions and chat a workspace-wide list shows the
+/// caller, as ids to filter on: those `GET /api/meetings` lists. `None` with
+/// `meetings:scope:all`, which shows every meeting's.
+pub(crate) async fn listed_meetings(caller: &Caller) -> Result<Option<SelectStatement>, DbErr> {
+    if caller.can("meetings:scope:all") {
+        return Ok(None);
+    }
+    let reader = Reader::of(caller).await?;
+    Ok(Some(
+        meetings::Entity::find()
+            .select_only()
+            .column(meetings::Column::Id)
+            .filter(meetings::Column::DeletedAt.is_null())
+            .filter(reader.condition())
+            .into_query(),
+    ))
 }
 
 // ── POST /:id/join ─────────────────────────────────────────────────────────
@@ -1299,16 +1359,20 @@ async fn provider_recordings(
     caller: Caller,
     Path(id): Path<String>,
 ) -> Response {
-    let row: Result<Option<(Option<String>, Option<String>)>, DbErr> =
+    let row: Result<Option<(String, Option<String>, Option<String>)>, DbErr> =
         meeting_sessions::Entity::find()
             .select_only()
-            .columns([Session::CfAppId, Session::RecordingUrl])
+            .columns([Session::MeetingId, Session::CfAppId, Session::RecordingUrl])
             .filter(Session::Id.eq(&id))
             .into_tuple()
             .one(&orm(&caller.db))
             .await;
     let (room, saved) = match row {
-        Ok(Some(row)) => row,
+        Ok(Some((meeting, room, saved))) => match may_see(&caller, &meeting).await {
+            Ok(true) => (room, saved),
+            Ok(false) => return ApiError::not_found("Session", Some(&id)).into_response(),
+            Err(error) => return internal(&error, "Failed to get recordings"),
+        },
         Ok(None) => return ApiError::not_found("Session", Some(&id)).into_response(),
         Err(error) => return internal(&error, "Failed to get recordings"),
     };
@@ -1398,6 +1462,20 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
         },
         None => None,
     };
+    // One meeting's sessions, or those of the meetings the caller lists. Kept
+    // out of `page_and_count`: a cursor never drops it from the count.
+    let visible = match &meeting {
+        Some(meeting) => match may_see(&caller, meeting).await {
+            Ok(true) => Condition::all(),
+            Ok(false) => return page_of(Vec::new(), limit, 0),
+            Err(error) => return internal(&error, "Failed to list meeting sessions"),
+        },
+        None => match listed_meetings(&caller).await {
+            Ok(Some(meetings)) => Condition::all().add(Session::MeetingId.in_subquery(meetings)),
+            Ok(None) => Condition::all(),
+            Err(error) => return internal(&error, "Failed to list meeting sessions"),
+        },
+    };
     let (page, count) = page_and_count(
         vec![
             meeting.map(|meeting| Condition::all().add(Session::MeetingId.eq(meeting))),
@@ -1411,6 +1489,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let db = &orm(db);
     let rows = meeting_sessions::Entity::find()
         .filter(page)
+        .filter(visible.clone())
         .order_by_desc(Session::CreatedAt)
         .order_by_desc(Session::Id)
         .limit(limit_of(limit + 1.0))
@@ -1423,6 +1502,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
         });
     let total = meeting_sessions::Entity::find()
         .filter(count)
+        .filter(visible)
         .count(db)
         .await;
     let (rows, total) = match (rows, total) {
@@ -1459,7 +1539,15 @@ pub(crate) fn page_of(rows: Vec<Value>, limit: f64, total: i64) -> Response {
 }
 
 async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
-    match session(&caller.db, &id).await {
+    let found: Result<Option<Value>, DbErr> = async {
+        let Some(row) = session(&caller.db, &id).await? else {
+            return Ok(None);
+        };
+        let meeting = text(&row, "meetingId").unwrap_or_default();
+        Ok(may_see(&caller, meeting).await?.then_some(row))
+    }
+    .await;
+    match found {
         Ok(Some(row)) => Data(row).into_response(),
         Ok(None) => ApiError::not_found("Meeting session", Some(&id)).into_response(),
         Err(error) => internal(&error, "Failed to fetch meeting session"),

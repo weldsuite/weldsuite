@@ -38,6 +38,7 @@ use std::sync::Arc;
 use axum::Router;
 use weldsuite_db::PgPool;
 use weldsuite_events::EntityEventPublisher;
+use weldsuite_kit::ApiError;
 use weldsuite_ports::{BoxFuture, CountryLookup, DynSystemMail, Identity};
 
 pub use caller::OnboardingCaller;
@@ -60,6 +61,34 @@ pub use sync::{
 };
 
 pub use unused_free::{UnusedFreeReport, UnusedFreeSweep};
+
+/// Who sends `POST /invitations`, and into which workspace.
+#[derive(Debug, Clone)]
+pub struct Inviter {
+    pub tenant: PgPool,
+    /// The workspace as the request names it.
+    pub org: String,
+    pub user_id: String,
+}
+
+/// What `POST /api/team-members/invite` checks, which `POST /invitations`
+/// holds its invitations to. Another module's: the server wires it in.
+pub trait InviteRules: Send + Sync {
+    /// `team:create`, and holding every permission of `role` (`ADMIN` or
+    /// `MEMBER`).
+    fn may_invite<'a>(
+        &'a self,
+        inviter: &'a Inviter,
+        role: &'a str,
+    ) -> BoxFuture<'a, Result<(), ApiError>>;
+
+    /// Why `email` doesn't fit in the workspace's seats; `None` with room.
+    fn seat_refusal<'a>(
+        &'a self,
+        inviter: &'a Inviter,
+        email: &'a str,
+    ) -> BoxFuture<'a, Option<String>>;
+}
 
 /// A workspace's tenant database, by `workspaces.id` or its organization id
 /// (jobs and crons run outside any request).
@@ -93,6 +122,8 @@ pub struct OnboardingState {
     pub geoip: Option<Arc<dyn CountryLookup>>,
     /// `TRUSTED_PROXIES`: which `X-Forwarded-For` hop is the caller's.
     pub trusted_proxies: usize,
+    /// The member invitation checks; `None` sends no invitation.
+    pub invite_rules: Option<Arc<dyn InviteRules>>,
 }
 
 impl std::fmt::Debug for OnboardingState {

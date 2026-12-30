@@ -25,9 +25,11 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_core_domain::plan_counts::Count;
 use weldsuite_db::orm;
 use weldsuite_host_domain::dns_host::{Dns, RecordInput};
+use weldsuite_host_domain::domain_fields::{is_managed_registrar, keep_own_fields};
 use weldsuite_host_domain::record_check::invalid_record;
 use weldsuite_host_domain::records::{self, Refusal};
 use weldsuite_host_domain::{DNS_PROVIDER, DnsSettings, ZoneDns, errors, rows, sync, weldreach};
+use weldsuite_kit::ApiError;
 use weldsuite_kit::id::generate_id;
 use weldsuite_kit::validation::Issues;
 use weldsuite_schema::tenant::enums::{HostDomainRegistrationStatus, HostDomainStatus};
@@ -99,13 +101,9 @@ const DOMAIN_DATES: &[&str] = &[
     "authCodeExpiresAt",
 ];
 
-/// `MANAGED_DOMAIN_REGISTRARS`: never shown; customers see `WeldSuite`.
-const MANAGED_REGISTRARS: &[&str] = &["realtimeregister", "cloudflare", "WeldHost", "WeldSuite"];
-
 /// `toPublicDomain(row)`: a managed (or missing) registrar reads `WeldSuite`.
 fn public_domain(mut row: Value) -> Value {
-    let registrar = row.get("registrar").and_then(Value::as_str).unwrap_or("");
-    let managed = registrar.is_empty() || MANAGED_REGISTRARS.contains(&registrar);
+    let managed = is_managed_registrar(row.get("registrar").and_then(Value::as_str));
     if managed && let Some(object) = row.as_object_mut() {
         object.insert("registrar".into(), json!("WeldSuite"));
     }
@@ -197,6 +195,8 @@ async fn get_domain(caller: Caller, Path(id): Path<String>) -> Answer {
 async fn create_domain(State(state): S, caller: Caller, headers: HeaderMap, body: Bytes) -> Answer {
     let parsed = zod::json(&CREATE_DOMAIN, &headers, &body)?;
     let mut body = parsed.body.clone();
+    // A new row has no name to keep.
+    let _ = keep_own_fields(&mut body, None);
     let mut own = coerce_dates(&mut body, DOMAIN_DATES)?;
     own.extend(["createdAt", "updatedAt"]);
     let id = generate_id("dom");
@@ -222,6 +222,11 @@ async fn update_domain(
         return in_use_by_weldreach();
     }
     let mut body = parsed.body.clone();
+    let existing = DOMAINS
+        .find_live(&caller.db, &id)
+        .await?
+        .ok_or_else(|| not_found("Domain", &id))?;
+    keep_own_fields(&mut body, Some(&existing)).map_err(ApiError::from)?;
     let mut own = coerce_dates(&mut body, DOMAIN_DATES)?;
     own.push("updatedAt");
     let row = DOMAINS

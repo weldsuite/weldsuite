@@ -238,6 +238,16 @@ describe('route availability', () => {
     expect(isRouteOffered(callback)).toBe(true);
   });
 
+  it('offers the Outlook pages with microsoft-calendar-sync', () => {
+    for (const path of ['/settings/integrations/outlook-calendar', '/settings/integrations/outlook-calendar/callback']) {
+      setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: ['integration-sync'] });
+      expect(isRouteOffered(path), path).toBe(true);
+      setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: ['microsoft-calendar-sync'] });
+      expect(isRouteOffered(path), path).toBe(false);
+    }
+    setRuntimeConfig(null);
+  });
+
   it('offers the connectors and workflow providers without integration-sync, and only those', () => {
     const core = [
       '/settings/integrations/callback',

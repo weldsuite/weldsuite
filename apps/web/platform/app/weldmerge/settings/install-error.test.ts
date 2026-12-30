@@ -14,6 +14,7 @@ describe('installErrorMessage', () => {
   it('names each refusal the GitHub setup route sends back', () => {
     const m = en.providers.installErrors;
     expect(installErrorMessage('state_expired', m)).toBe(m.stateExpired);
+    expect(installErrorMessage('invalid_state', m)).toBe(m.stateExpired);
     expect(installErrorMessage('installation_unverified', m)).toBe(m.installationUnverified);
     expect(installErrorMessage('installation_taken', m)).toBe(m.installationTaken);
   });

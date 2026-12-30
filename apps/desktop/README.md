@@ -58,6 +58,13 @@ draws the state main sends it. `src/main/index.ts` holds the windows.
   a tab: one of the platform when it's a page of the server, and a website tab
   otherwise (`src/main/links.ts`, "Websites" below). Signing in to WeldSuite
   stays in the system browser.
+- A platform tab only shows pages of the server. When it is sent to another site
+  (connecting an account), that opens in a website tab and the way back ends in
+  the tab it started from; identity providers such as Google and mail links open
+  in the system browser. The bridge answers the server's own pages (a few window
+  things also from the can't-reach page), and only they get permissions such as
+  the camera; a frame inside one of them may only go full screen and copy
+  (`src/main/origins.ts`).
 - A tab asks before it closes when its page has unsaved work (`beforeunload`).
 - Dragging a tab reorders it, and dropping it outside the window gives it a
   window of its own.

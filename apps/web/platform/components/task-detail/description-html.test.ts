@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { descriptionToHtml, escapeHtml } from './description-html';
+import { commentToHtml, descriptionToHtml, escapeHtml } from './description-html';
 
 function parse(html: string): HTMLDivElement {
   const el = document.createElement('div');
@@ -111,5 +111,15 @@ describe('escapeHtml', () => {
     expect(el.querySelectorAll('img')).toHaveLength(1);
     expect(el.querySelector('img')?.getAttribute('alt')).toBe(name);
     expect(el.querySelector('img')?.hasAttribute('onerror')).toBe(false);
+  });
+});
+
+describe('commentToHtml', () => {
+  it('draws a mention as a badge and everything else as text', () => {
+    const editor = document.createElement('div');
+    editor.innerHTML = commentToHtml('<b>hi</b> <@usr_1> ', new Map([['usr_1', '<img src=x> Jo']]));
+    expect(editor.querySelector('b, img')).toBeNull();
+    expect(editor.querySelector('.comment-mention-badge')?.textContent).toBe('@<img src=x> Jo');
+    expect(editor.textContent).toContain('<b>hi</b>');
   });
 });

@@ -16,6 +16,7 @@ use http::{HeaderValue, StatusCode, header};
 use serde_json::json;
 use weldsuite_mail_domain::access::principal_account_ids;
 use weldsuite_mail_domain::attachments::{AttachmentRow, locate_attachment};
+use weldsuite_mail_domain::uploads::is_stored_mail_attachment_key;
 use weldsuite_ports::get_stored;
 
 use super::MailCaller;
@@ -114,7 +115,16 @@ pub(super) async fn download(
     let Some(row) = reachable(&mail, &id).await? else {
         return Err(not_found("MailAttachment", &id).into());
     };
-    let Some(path) = row.storage_path.clone().filter(|p| !p.is_empty()) else {
+    let session = &mail.caller.session;
+    let refs = [
+        session.clerk_org_id.as_deref().unwrap_or_default(),
+        session.workspace_id.as_str(),
+    ];
+    let Some(path) = row
+        .storage_path
+        .clone()
+        .filter(|path| is_stored_mail_attachment_key(path, &refs))
+    else {
         return Err(not_found("MailAttachment", &id).into());
     };
     if let Some(blocked) = scan_block(&row) {
