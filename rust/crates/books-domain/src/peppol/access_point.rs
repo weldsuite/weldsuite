@@ -604,8 +604,8 @@ mod tests {
     fn takes_only_a_signed_call() {
         let body = br#"{"type":"document.received","tenant_id":"t","data":{"document_id":"d1"},"created_at":1}"#;
         let signed = r#"{"created_at": 1, "data": {"document_id": "d1"}, "tenant_id": "t", "type": "document.received"}"#;
-        let secret = weldsuite_kit::generate_id("whs");
-        let other = weldsuite_kit::generate_id("whs");
+        let secret = uuid::Uuid::new_v4().to_string();
+        let other = uuid::Uuid::new_v4().to_string();
         let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).unwrap();
         mac.update(signed.as_bytes());
         let signature = format!("sha256={}", hex::encode(mac.finalize().into_bytes()));

@@ -16,7 +16,7 @@ use weldsuite_ports::{
 /// The install's own key.
 pub const RESELLER_KEY: &str = "reseller-key";
 /// What every company's calls are signed with.
-pub static SECRET: LazyLock<String> = LazyLock::new(|| weldsuite_kit::generate_id("whs"));
+pub static SECRET: LazyLock<String> = LazyLock::new(|| uuid::Uuid::new_v4().to_string());
 const BASE: &str = "https://access-point.test";
 
 #[derive(Debug, Clone)]
