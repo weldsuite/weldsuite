@@ -190,6 +190,13 @@ function authorizeRedirectCallbacks(tc: ConnectorsTranslations, provider?: strin
   };
 }
 
+/** What connecting asks for, by the connector's kind of sign-in. */
+function signInDescription(tc: ConnectorsTranslations, kind?: string): string {
+  if (kind === 'oauth2') return tc.settings.connectDescriptionOAuth;
+  if (kind === 'app_auth') return tc.settings.connectDescriptionAppAuth;
+  return tc.settings.connectDescription;
+}
+
 export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialogProps>) {
   const { t } = useI18n();
   const tc = t.settings.integrations.connectors;
@@ -208,13 +215,10 @@ export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialo
   const needsEntity = ENTITY_PROVIDERS.has(connector?.provider ?? '');
   const entityBlocked = needsEntity && (!entityId || entities.length === 0);
   const busy = connect.isPending || authorize.isPending;
-  let connectDescription = tc.settings.connectDescription;
-  if (isOAuth2) connectDescription = tc.settings.connectDescriptionOAuth;
-  else if (isAppAuth) connectDescription = tc.settings.connectDescriptionAppAuth;
   const bol = connector?.provider === 'bol' ? t.settings.integrations.bol : null;
   const exact = connector?.provider === 'exact' ? t.settings.integrations.exact : null;
-  if (bol) connectDescription = bol.connectDescription;
-  else if (exact) connectDescription = exact.connectDescription;
+  const connectDescription =
+    (bol ?? exact)?.connectDescription ?? signInDescription(tc, connector?.auth.kind);
 
   useEffect(() => {
     if (connector) setEnabledSyncs(defaultSyncKeys(connector));
