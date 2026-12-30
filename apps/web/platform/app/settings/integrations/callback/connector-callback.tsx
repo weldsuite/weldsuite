@@ -6,14 +6,15 @@ import { parseWorkspacePath } from '@/lib/workspace-url';
 import {
   useConnectorOAuthCallback,
   useSelectConnectorAccount,
-  type MoneybirdAdministration,
+  type ConnectorAdministration,
 } from '@/hooks/queries/use-connector-queries';
-import { clearOAuthFlow } from '@/lib/integrations-oauth-flow';
+import { clearOAuthFlow, type OAuthConnector } from '@/lib/integrations-oauth-flow';
 
 interface ConnectorCallbackProps {
   code: string | undefined;
   state: string | undefined;
   error: string | undefined;
+  provider?: OAuthConnector;
 }
 
 type Status = 'loading' | 'picker' | 'success' | 'error';
@@ -41,16 +42,17 @@ export function safeReturnPath(returnUrl: string | undefined): string {
   return INTEGRATIONS_PATH;
 }
 
-/** Finishes a Moneybird connect, with Moneybird's administration picker. */
-export function ConnectorCallback({ code, state, error }: Readonly<ConnectorCallbackProps>) {
+/** Finishes a Moneybird or Exact Online connect, with the administration picker. */
+export function ConnectorCallback({ code, state, error, provider = 'moneybird' }: Readonly<ConnectorCallbackProps>) {
   const { t } = useI18n();
   const tc = t.settings.integrations.connectors;
+  const texts = provider === 'exact' ? t.settings.integrations.exact : tc;
   const callback = useConnectorOAuthCallback();
   const selectAccount = useSelectConnectorAccount();
   const calledRef = useRef(false);
   const [status, setStatus] = useState<Status>('loading');
   const [errorMessage, setErrorMessage] = useState('');
-  const [administrations, setAdministrations] = useState<MoneybirdAdministration[]>([]);
+  const [administrations, setAdministrations] = useState<ConnectorAdministration[]>([]);
   const [connectionId, setConnectionId] = useState<string | null>(null);
   const [returnPath, setReturnPath] = useState(INTEGRATIONS_PATH);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export function ConnectorCallback({ code, state, error }: Readonly<ConnectorCall
     }
 
     callback.mutate(
-      { provider: 'moneybird', code, state },
+      { provider, code, state },
       {
         onSuccess: (result) => {
           const data = result.data;
@@ -123,20 +125,21 @@ export function ConnectorCallback({ code, state, error }: Readonly<ConnectorCall
         {status === 'loading' && (
           <>
             <Loader2 className="h-12 w-12 animate-spin text-muted-foreground mx-auto mb-4" />
-            <h1 className="text-lg font-semibold">{tc.callbackConnecting}</h1>
+            <h1 className="text-lg font-semibold">{texts.callbackConnecting}</h1>
             <p className="text-sm text-muted-foreground mt-2">{tc.callbackConnectingHint}</p>
           </>
         )}
 
         {status === 'picker' && (
           <>
-            <h1 className="text-lg font-semibold">{tc.pickAdministration}</h1>
-            <p className="text-sm text-muted-foreground mt-2 mb-4">{tc.pickAdministrationHint}</p>
+            <h1 className="text-lg font-semibold">{texts.pickAdministration}</h1>
+            <p className="text-sm text-muted-foreground mt-2 mb-4">{texts.pickAdministrationHint}</p>
             <div className="space-y-2 text-left">
               {administrations.map((admin) => (
                 <button
                   key={admin.id}
                   type="button"
+                  aria-pressed={selectedId === admin.id}
                   onClick={() => setSelectedId(admin.id)}
                   className={`w-full rounded-md border px-3 py-2 text-sm ${
                     selectedId === admin.id ? 'border-primary bg-muted' : 'border-border'

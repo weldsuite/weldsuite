@@ -452,6 +452,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to load version": "Versie laden mislukt",
   "Failed to load your reviews": "Jouw beoordelingen laden mislukt",
   "Failed to look up domain": "Domein opzoeken mislukt",
+  "Failed to look up notifications": "Meldingen opzoeken mislukt",
   "Failed to mark activity as read": "Activiteit als gelezen markeren mislukt",
   "Failed to mark channel read": "Kanaal als gelezen markeren mislukt",
   "Failed to mark domain transfer as failed": "Domeinverhuizing als mislukt markeren mislukt",

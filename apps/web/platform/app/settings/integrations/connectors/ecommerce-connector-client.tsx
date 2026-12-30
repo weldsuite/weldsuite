@@ -32,7 +32,7 @@ function BrandLogo({ slug, alt }: Readonly<{ slug: string; alt: string }>) {
 }
 
 /** The connectors in the connector catalog (`/api/connectors/catalog`), each with its Settings page. */
-export const CONNECTOR_PROVIDERS = ['woocommerce', 'shopify', 'bol', 'moneybird', 'picqer', 'odoo'] as const;
+export const CONNECTOR_PROVIDERS = ['woocommerce', 'shopify', 'bol', 'moneybird', 'exact', 'picqer', 'odoo'] as const;
 export type ConnectorProvider = (typeof CONNECTOR_PROVIDERS)[number];
 
 export function isConnectorProvider(value: string): value is ConnectorProvider {
@@ -44,6 +44,7 @@ const PROVIDER_CATEGORY = {
   shopify: 'ecommerce',
   bol: 'ecommerce',
   moneybird: 'accounting',
+  exact: 'accounting',
   picqer: 'warehouse',
   odoo: 'erp',
 } as const satisfies Record<ConnectorProvider, string>;
@@ -56,6 +57,7 @@ const PROVIDER_DOCS_HREF: Record<ConnectorProvider, string> = {
   bol: 'https://api.bol.com/retailer/public/Retailer-API/authentication.html',
   picqer: 'https://picqer.com/en/api',
   moneybird: 'https://developer.moneybird.com/authentication/',
+  exact: 'https://support.exactonline.com/community/s/knowledge-base',
   odoo: 'https://www.odoo.com/documentation/latest/developer/reference/external_api.html',
 };
 
@@ -65,11 +67,12 @@ const PROVIDER_WEBSITE_HREF: Record<ConnectorProvider, string> = {
   bol: 'https://www.bol.com',
   picqer: 'https://picqer.com',
   moneybird: 'https://www.moneybird.com',
+  exact: 'https://www.exact.com',
   odoo: 'https://www.odoo.com',
 };
 
 function ProviderIcon({ provider, alt }: Readonly<{ provider: ConnectorProvider; alt: string }>) {
-  if (provider === 'moneybird' || provider === 'picqer' || provider === 'odoo') {
+  if (provider === 'moneybird' || provider === 'exact' || provider === 'picqer' || provider === 'odoo') {
     return (
       <img
         src={`https://icons.duckduckgo.com/ip3/${provider}.com.ico`}
@@ -95,9 +98,11 @@ export function EcommerceConnectorSettingsPage({
   const tc = t.settings.integrations.connectors;
   // bol is polled and has accounts, not stores with webhooks.
   const bol = provider === 'bol' ? t.settings.integrations.bol : null;
+  // Exact Online is polled too.
+  const polled = bol ?? (provider === 'exact' ? t.settings.integrations.exact : null);
   // The others are bookkeeping, warehouse and ERP programs: no stores.
   const isStore = provider === 'woocommerce' || provider === 'shopify';
-  const hint = bol?.pollHint ?? tc.webhookHint;
+  const hint = polled?.pollHint ?? tc.webhookHint;
   const addLabel = isStore ? tc.addStore : tc.addAccount;
   const emptyText = bol?.noAccounts ?? (isStore ? tc.noStores : tc.noAccounts);
   const { canAny, isLoading: permissionsLoading } = usePermissions();

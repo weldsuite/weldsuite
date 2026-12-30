@@ -10,9 +10,14 @@ const permissions = vi.hoisted(() => ({ allowed: new Set<string>() }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => permissions.allowed.has(permission) }),
 }));
-const jurisdiction = vi.hoisted(() => ({ vatReturn: true }));
+const jurisdiction = vi.hoisted(() => ({ vatReturn: true, vatReport: false, code: 'NL' }));
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
-  useCurrentJurisdiction: () => ({ features: { vatReturn: jurisdiction.vatReturn }, isResolved: true, isError: false }),
+  useCurrentJurisdiction: () => ({
+    code: jurisdiction.code,
+    features: { vatReturn: jurisdiction.vatReturn, vatReport: jurisdiction.vatReport },
+    isResolved: true,
+    isError: false,
+  }),
 }));
 // Stable, like the real formatter's callbacks: the mark-as-filed dialog resets its form when this changes.
 const today = vi.hoisted(() => () => '2026-04-10');
@@ -99,6 +104,8 @@ beforeEach(() => {
   toast.error.mockReset();
   toast.info.mockReset();
   jurisdiction.vatReturn = true;
+  jurisdiction.vatReport = false;
+  jurisdiction.code = 'NL';
   edition.digipoort = true;
   edition.questions = true;
   permissions.allowed = new Set(['reports:read', 'reports:create', 'reports:update', 'reports:delete']);
@@ -501,5 +508,101 @@ describe('VatReturnPanel: questions to the accountant (books-questions)', () => 
     await screen.findByRole('tab', { name: 'Details' });
     expect(screen.queryByTestId('vat-check')).not.toBeInTheDocument();
     expect(api.get).not.toHaveBeenCalledWith('/vat-returns/vr_1/checks');
+  });
+});
+
+describe('a Belgian return, copied by hand', () => {
+  const belgian = (extra: Partial<VatReturn> = {}) =>
+    vatReturn({
+      rubrieken: { b03: 1000, b54: 210, b61: 0, b82: 200, b59: 42, b71: 168, m61: 0, m62: 0, r5a: 210, r5b: 42, r5g: 168 },
+      ...extra,
+    });
+
+  beforeEach(() => {
+    jurisdiction.vatReturn = false;
+    jurisdiction.vatReport = true;
+    jurisdiction.code = 'BE';
+    api.patch.mockReset().mockResolvedValue({ data: {} });
+    serve(belgian());
+  });
+
+  it('points to Intervat and offers only what applies to it', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    expect(await screen.findByRole('link', { name: /Open Intervat/ })).toHaveAttribute(
+      'href',
+      'https://finance.belgium.be/en/E-services/Intervat',
+    );
+    expect(screen.getByText('VAT due')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark as filed' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^File/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(await screen.findByRole('menuitem', { name: 'Recalculate' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Download XML' })).not.toBeInTheDocument();
+  });
+
+  it('copies a box, copies them all, and shows the empty ones on request', async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    renderPanel();
+    await user.click(await screen.findByRole('tab', { name: 'Return boxes' }));
+    await user.click(await screen.findByRole('button', { name: 'Copy the amount of box 03' }));
+    expect(write).toHaveBeenLastCalledWith('1000,00');
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Copied box 03'));
+    await user.click(screen.getByRole('button', { name: 'Copy all boxes' }));
+    expect(write).toHaveBeenLastCalledWith('03\t1000,00\n82\t200,00\n54\t210,00\n59\t42,00\n71\t168,00');
+    expect(screen.queryByText('Sales at 6%')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show empty boxes' }));
+    expect(screen.getByText('Sales at 6%')).toBeInTheDocument();
+  });
+
+  it('saves a correction of an earlier return', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(await screen.findByRole('tab', { name: 'Return boxes' }));
+    const owed = await screen.findByLabelText('VAT you still owe (counts in box 61)');
+    await user.type(owed, 'ten');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter an amount of 0 or more');
+    expect(api.patch).not.toHaveBeenCalled();
+    await user.clear(owed);
+    await user.type(owed, '12,50');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith('/vat-returns/vr_1', { rubrieken: { m61: 12.5, m62: 0 } }),
+    );
+  });
+
+  it('is only read once it is filed', async () => {
+    serve(belgian({ status: 'filed' }));
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(await screen.findByRole('tab', { name: 'Return boxes' }));
+    expect(await screen.findByText('Sales at 21%')).toBeInTheDocument();
+    expect(screen.queryByText('Corrections of earlier returns')).not.toBeInTheDocument();
+  });
+});
+
+describe('a German return, copied by hand', () => {
+  it('copies whole euros without VAT and asks for the import VAT', async () => {
+    jurisdiction.vatReturn = false;
+    jurisdiction.vatReport = true;
+    jurisdiction.code = 'DE';
+    api.patch.mockReset().mockResolvedValue({ data: {} });
+    serve(vatReturn({ rubrieken: { b81: 1000, b66: 38.7, b83: 151.3, m62: 0, m39: 0, r5a: 190, r5b: 38.7, r5g: 151.3 } }));
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    renderPanel();
+    await user.click(await screen.findByRole('tab', { name: 'Return boxes' }));
+    expect(await screen.findByRole('link', { name: /Open ELSTER/ })).toHaveAttribute('href', 'https://www.elster.de');
+    await user.click(screen.getByRole('button', { name: 'Copy the amount of box 81' }));
+    expect(write).toHaveBeenLastCalledWith('1000');
+    await user.click(screen.getByRole('button', { name: 'Copy the amount of box 66' }));
+    expect(write).toHaveBeenLastCalledWith('38,70');
+    await user.type(screen.getByLabelText('Import VAT you paid (counts in box 62)'), '50');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith('/vat-returns/vr_1', { rubrieken: { m62: 50, m39: 0 } }),
+    );
   });
 });

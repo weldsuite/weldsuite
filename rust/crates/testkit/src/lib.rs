@@ -13,6 +13,8 @@
     reason = "a panic here is a failed test, which is what the caller wants"
 )]
 
+pub mod phones;
+
 use std::sync::Arc;
 
 use axum::Router;

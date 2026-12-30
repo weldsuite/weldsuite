@@ -809,17 +809,17 @@
         },
         {
           "id": "what-you-can-connect",
-          "text": "| Category | Apps | What the connection does |\n| --- | --- | --- |\n| **E-Commerce** | WooCommerce, Shopify | Imports products, orders and customers. Updates arrive over webhooks. |\n| **Accounting** | Moneybird | Imports into WeldBooks, and can send records back. See [Connectors](#connectors). |\n| **Warehouse** | Picqer | Syncs products, stock, orders, pick lists and purchases both ways. |\n| **ERP** | Odoo | Feeds WeldStash replenishment and sends reorders back as requests for quotation. |\n| **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [Connect apps to workflows](/weldconnect/connect-apps). |\n| **AI** | MCP servers | Gives WeldAgent's AI agents access to your own tools. |\n\nSyncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHub are not available on weldsuite.eu yet.",
+          "text": "| Category | Apps | What the connection does |\n| --- | --- | --- |\n| **E-Commerce** | WooCommerce, Shopify | Imports products, orders and customers. Updates arrive over webhooks. |\n| **Accounting** | Moneybird, Exact Online | Imports into WeldBooks. Moneybird can also receive records from WeldBooks. See [Connectors](#connectors). |\n| **Warehouse** | Picqer | Syncs products, stock, orders, pick lists and purchases both ways. |\n| **ERP** | Odoo | Feeds WeldStash replenishment and sends reorders back as requests for quotation. |\n| **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [Connect apps to workflows](/weldconnect/connect-apps). |\n| **AI** | MCP servers | Gives WeldAgent's AI agents access to your own tools. |\n\nSyncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHub are not available on weldsuite.eu yet.",
           "title": "What you can connect"
         },
         {
           "id": "connect-an-app",
-          "text": "How you connect depends on the app:\n\n- **Sign in at the app**: Moneybird, WooCommerce, Slack, Gmail, Google Sheets and Google Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.\n- **Paste a key**: Shopify, Picqer and Odoo. Click **Connect** and paste the values from your account at the app, for example Shopify's custom app credentials or Picqer's subdomain and API key. WeldSuite stores them encrypted and never shows them again.\n\nOnce an app is connected, **Test** checks the connection and **Disconnect** removes it. Disconnecting a connector keeps the records it imported.\n\n### Slack and Google Calendar\n\nOn weldsuite.eu, Slack and Google Calendar connect for **Workflow actions**: workflows can post Slack messages and create calendar events. Turning Slack conversations into WeldDesk tickets and syncing Google calendars are not available yet.",
+          "text": "How you connect depends on the app:\n\n- **Sign in at the app**: Moneybird, Exact Online, WooCommerce, Slack, Gmail, Google Sheets and Google Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.\n- **Paste a key**: Shopify, Picqer and Odoo. Click **Connect** and paste the values from your account at the app, for example Shopify's custom app credentials or Picqer's subdomain and API key. WeldSuite stores them encrypted and never shows them again.\n\nOnce an app is connected, **Test** checks the connection and **Disconnect** removes it. Disconnecting a connector keeps the records it imported.\n\n### Slack and Google Calendar\n\nOn weldsuite.eu, Slack and Google Calendar connect for **Workflow actions**: workflows can post Slack messages and create calendar events. Turning Slack conversations into WeldDesk tickets and syncing Google calendars are not available yet.",
           "title": "Connect an app"
         },
         {
           "id": "connectors",
-          "text": "Connectors import live data from Shopify, WooCommerce, Moneybird, Picqer and Odoo. After the first import, the app pushes changes over webhooks, and a periodic catch-up fills any gaps.\n\n- **Shopify and WooCommerce**: products, orders and customers.\n- **Moneybird**: contacts, sales invoices, products and purchase invoices into WeldBooks. Moneybird stays the book of record: imported invoices and bills do not post to the WeldSuite ledger.\n  - **Live updates**: changes you make in Moneybird show up in WeldSuite within seconds. The connection's **Settings** tab shows whether live updates are **On** or **Off**. If they are off, click **Turn on live updates**; WeldSuite also sets them up again on its own within a few hours.\n  - **Sending to Moneybird**: for contacts, products, sales invoices and bills you can set the direction per object to **Two-way** or **One-way (out to store)**. Only records you make in WeldBooks after switching an object on are created in Moneybird; your existing history is not copied. Records that came from Moneybird are updated in place when you change them in WeldBooks. Invoices made in WeldBooks go to Moneybird once they are sent, as external sales invoices that keep the WeldBooks number (Moneybird does not email them), and bills go once they are approved. Moneybird does not allow sent invoices to be edited, so a sent invoice can only be credited in Moneybird. Choose the revenue ledger (invoices and products) and the expense ledger (bills) in the push settings.\n  - **Bank accounts and bank transactions** always come from Moneybird: bank data arrives through the bank feed there, so these two objects cannot be sent. When you reconcile a bank line in WeldBooks, Moneybird receives it as the payment's bank link.\n- **Picqer**: products, stock, warehouses, orders, pick lists and purchases, both ways.\n- **Odoo**: products, suppliers, stock, purchase orders and sales history for WeldStash replenishment.",
+          "text": "Connectors import live data from Shopify, WooCommerce, Moneybird, Exact Online, Picqer and Odoo. After the first import, most apps push changes over webhooks, and a periodic catch-up fills any gaps. WeldSuite checks Exact Online and Odoo for changes about every 15 minutes.\n\n- **Shopify and WooCommerce**: products, orders and customers.\n- **Moneybird**: contacts, sales invoices, products and purchase invoices into WeldBooks. Moneybird stays the book of record: imported invoices and bills do not post to the WeldSuite ledger.\n  - **Live updates**: changes you make in Moneybird show up in WeldSuite within seconds. The connection's **Settings** tab shows whether live updates are **On** or **Off**. If they are off, click **Turn on live updates**; WeldSuite also sets them up again on its own within a few hours.\n  - **Sending to Moneybird**: for contacts, products, sales invoices and bills you can set the direction per object to **Two-way** or **One-way (out to store)**. Only records you make in WeldBooks after switching an object on are created in Moneybird; your existing history is not copied. Records that came from Moneybird are updated in place when you change them in WeldBooks. Invoices made in WeldBooks go to Moneybird once they are sent, as external sales invoices that keep the WeldBooks number (Moneybird does not email them), and bills go once they are approved. Moneybird does not allow sent invoices to be edited, so a sent invoice can only be credited in Moneybird. Choose the revenue ledger (invoices and products) and the expense ledger (bills) in the push settings.\n  - **Bank accounts and bank transactions** always come from Moneybird: bank data arrives through the bank feed there, so these two objects cannot be sent. When you reconcile a bank line in WeldBooks, Moneybird receives it as the payment's bank link.\n- **Exact Online**: customers and suppliers, sales invoices and purchase invoices into WeldBooks, with what has been paid. It works with the Dutch Exact Online (start.exactonline.nl).\n  - Exact Online stays the book of record: imported invoices and bills do not post to the WeldSuite ledger, and WeldSuite never changes anything in Exact Online.\n  - If you can open more than one administration in Exact Online, you pick one after signing in.\n  - Products, bank transactions and the PDF files of invoices are not imported.\n  - An invoice you delete in Exact Online stays in WeldBooks until you remove it there.\n- **Picqer**: products, stock, warehouses, orders, pick lists and purchases, both ways.\n- **Odoo**: products, suppliers, stock, purchase orders and sales history for WeldStash replenishment.",
           "title": "Connectors"
         },
         {
@@ -1950,6 +1950,54 @@
     },
     {
       "app": "WeldBooks",
+      "description": "Keep the books of a Belgian company in Dutch or French, calculate the periodic VAT return, copy its boxes into Intervat and correct earlier returns.",
+      "path": "/weldbooks/belgium",
+      "sections": [
+        {
+          "id": null,
+          "text": "A Belgian entity starts with the Belgian chart of accounts, the Belgian VAT rates and a VAT return with the box numbers of Intervat. You copy the amounts into Intervat yourself: WeldBooks does not send the return.",
+          "title": null
+        },
+        {
+          "id": "set-up-a-belgian-entity",
+          "text": "1. Create the entity as in [Set up WeldBooks](/weldbooks/get-started) and choose **Belgium (BE)** as the **Jurisdiction**.\n2. Choose the **Language of your books**: **Dutch** or **French**. Your ledger accounts and the legal texts on your invoices are in that language.\n3. Fill in the **VAT number**, like BE0123456749, and the **Business address**, then click **Create entity**.\n\nAn invoice also needs your **IBAN**. Add it under **Settings** → **Legal entities**.",
+          "title": "Set up a Belgian entity"
+        },
+        {
+          "id": "vat-rates-and-boxes",
+          "text": "Every Belgian entity starts with the rates of 21%, 12%, 6% and 0%, and with rates for exempt sales, the cocontractant scheme, other EU countries, import and export. Each one is linked to its boxes, so pick the right rate on each invoice line, bill line and bank line, and the return fills itself in.\n\n| What you book | Boxes |\n| --- | --- |\n| Sales at 6%, 12% or 21% | 01, 02 or 03, and the VAT in 54 |\n| Sales at 0% or exempt | 00 |\n| Sales on which your co-contractor owes the VAT | 45 |\n| Services to businesses in other EU countries | 44 |\n| Goods to businesses in other EU countries | 46 |\n| Export, and sales in the One-Stop Shop | 47 |\n| Credit notes you send | 48 or 49, and the VAT in 64 |\n| Purchases | 81, 82 or 83, and the VAT you deduct in 59 |\n| Purchases on which you owe the VAT | also 86, 87 or 88, and the VAT in 55, 56 or 57 |\n| Credit notes you receive | 84 or 85, and the VAT in 63 |\n\nThe ledger account of a purchase decides between 81 (goods for resale and raw materials), 82 (services and other goods) and 83 (investments).\n\n**VAT you can only deduct in part**\nWeldBooks deducts all the VAT of a line. For costs with limited deduction, such as a car, split the bill over two lines: one with the part you can deduct at 21%, and one with everything else, including its VAT, at **BTW 0%** (**TVA 0 %** in French books).",
+          "title": "VAT rates and boxes"
+        },
+        {
+          "id": "calculate-the-return",
+          "text": "1. Go to **Reports** → **VAT returns** and click **Calculate new return**.\n2. Choose **Quarterly** or **Monthly**, the **Year**, and the **Quarter** or **Month**.\n3. Click **Calculate**.\n\nThe return opens with the VAT due, the deductible VAT and what is left to pay or to get back. **Check before you file** lists what is still open in the period. After you fixed something, open the **More actions** menu and click **Recalculate**.\n\nA quarterly return is due on the 25th of the month after the quarter, and a monthly return on the 20th of the next month. When that is a weekend or a public holiday, it is the next working day. WeldBooks shows the date under **Important dates** on your home page.",
+          "title": "Calculate the return"
+        },
+        {
+          "id": "copy-the-return-into-intervat",
+          "text": "1. Open the return and go to the **Return boxes** tab. Only the boxes with an amount are shown.\n2. Click **Open Intervat** and sign in there.\n3. Copy each amount with the button next to it, or click **Copy all boxes** to take the list with you. Leave the other boxes empty.\n4. Compare box 71 or 72 with the total Intervat works out, and file the return there.\n5. Back in WeldBooks, click **Mark as filed**. Fill in the **Filing reference (optional)** and the date.",
+          "title": "Copy the return into Intervat"
+        },
+        {
+          "id": "correct-an-earlier-return",
+          "text": "If you book something into a period you already filed, open that return and click **Check for corrections** in the **More actions** menu. WeldBooks tells you how much the VAT changed. You add the difference to the next return:\n\n1. Open the next return that is not filed and go to **Return boxes**.\n2. Under **Corrections of earlier returns**, enter the VAT you still owe (box 61) or the VAT you get back (box 62).\n3. Click **Save**. Recalculating the return keeps these amounts.\n\nTo keep filed periods from changing by accident, set the **Tax lock date** on the entity. See [Ledger and closing](/weldbooks/ledger#lock-dates).",
+          "title": "Correct an earlier return"
+        },
+        {
+          "id": "what-weld-books-does-not-make",
+          "text": "You make these in Intervat yourself or with your accountant:\n\n- the yearly list of customers with a VAT number (client listing),\n- the list of sales to businesses in other EU countries (intracommunautaire opgave),\n- the annual accounts for the National Bank.",
+          "title": "What WeldBooks does not make"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Invoices and credit notes](/weldbooks/invoices)\n- [Purchases](/weldbooks/purchases)\n- [Work with your accountant](/weldbooks/accountant)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Belgian VAT"
+    },
+    {
+      "app": "WeldBooks",
       "description": "Keep your customers and suppliers in one list, see everything you have with them, and set the defaults WeldBooks uses for them.",
       "path": "/weldbooks/contacts",
       "sections": [
@@ -2008,7 +2056,7 @@
         },
         {
           "id": "the-reports",
-          "text": "| Report | Where | What it shows |\n| --- | --- | --- |\n| **Profit & loss** | **Reports** | Revenue, expenses and net profit for a period |\n| **Balance sheet** | **Reports** | Assets, liabilities and equity on a date |\n| **Cash flow** | **Reports** | Money in and out of your bank and cash accounts, per month and per activity |\n| **Aged receivables** | **Reports** | Open customer invoices by how long they are overdue |\n| **Aged payables** | **Reports** | Open supplier bills by how long they are overdue |\n| **General ledger** | **Reports** | Every booking on one account, with a running balance |\n| **Trial balance** | **Accountant** | The balance of every account, to check that debits and credits agree |\n\nThe tax return of your country is also under **Reports**, for example **VAT returns** for a Dutch entity. See [Dutch VAT and annual reports](/weldbooks/netherlands).",
+          "text": "| Report | Where | What it shows |\n| --- | --- | --- |\n| **Profit & loss** | **Reports** | Revenue, expenses and net profit for a period |\n| **Balance sheet** | **Reports** | Assets, liabilities and equity on a date |\n| **Cash flow** | **Reports** | Money in and out of your bank and cash accounts, per month and per activity |\n| **Aged receivables** | **Reports** | Open customer invoices by how long they are overdue |\n| **Aged payables** | **Reports** | Open supplier bills by how long they are overdue |\n| **General ledger** | **Reports** | Every booking on one account, with a running balance |\n| **Trial balance** | **Accountant** | The balance of every account, to check that debits and credits agree |\n\nThe tax return of your country is also under **Reports**, for example **VAT returns** for a Dutch entity. See [Dutch VAT and annual reports](/weldbooks/netherlands), [Belgian VAT](/weldbooks/belgium) and [German VAT](/weldbooks/germany).",
           "title": "The reports"
         },
         {
@@ -2033,6 +2081,64 @@
         }
       ],
       "title": "Reports"
+    },
+    {
+      "app": "WeldBooks",
+      "description": "Keep the books of a German company on the SKR03 chart, calculate the Umsatzsteuer-Voranmeldung, copy its boxes into ELSTER and correct a return you filed.",
+      "path": "/weldbooks/germany",
+      "sections": [
+        {
+          "id": null,
+          "text": "A German entity starts with the ledger accounts of the DATEV chart SKR03, the German VAT rates and a VAT return with the box numbers (Kennzahlen) of the Umsatzsteuer-Voranmeldung. You copy the amounts into ELSTER yourself: WeldBooks does not send the return.",
+          "title": null
+        },
+        {
+          "id": "set-up-a-german-entity",
+          "text": "1. Create the entity as in [Set up WeldBooks](/weldbooks/get-started) and choose **Germany (DE)** as the **Jurisdiction**.\n2. Fill in the **VAT number**, like DE136695976, and the **Business address**, then click **Create entity**.\n\nNo VAT ID (USt-IdNr.) yet? Add your **Tax number (Steuernummer)** under **Settings** → **Legal entities** instead. An invoice needs one of the two. For sales to businesses in other EU countries you always need the VAT ID.\n\nYour ledger accounts and VAT rates have their German names, so your tax adviser recognizes them. Invoices are in German for an entity with a German locale, and each one says that the date of supply is the invoice date unless you state another date on the line.",
+          "title": "Set up a German entity"
+        },
+        {
+          "id": "vat-rates-and-boxes",
+          "text": "Every German entity starts with these rates. Each one is linked to its boxes, so pick the right rate on each invoice line, bill line and bank line, and the return fills itself in.\n\n| What you book | Rate | Boxes |\n| --- | --- | --- |\n| Sales at 19% or 7% | **USt 19 %**, **USt 7 %** | 81 or 86 |\n| Solar panels at 0% | **USt 0 % (Photovoltaik)** | 87 |\n| Exempt sales | **Steuerfrei (§ 4 UStG)** | 48 |\n| Sales in Germany on which your customer owes the VAT | **Steuerschuld des Kunden (§ 13b UStG)** | 60 |\n| Services to businesses in other EU countries | **Leistungen an EU-Unternehmen** | 21 |\n| Goods to businesses in other EU countries | **Innergemeinschaftliche Lieferung** | 41 |\n| Goods to customers outside the EU | **Ausfuhr in Drittländer** | 43 |\n| Services to customers outside the EU | **Leistungen außerhalb der EU (nicht steuerbar)** | 45 |\n| Sales in the One-Stop Shop | the rate of the customer's country | 45 |\n| Purchases with VAT | **USt 19 %**, **USt 7 %** | 66 |\n| Goods from other EU countries | **Innergemeinschaftlicher Erwerb** | 89 or 93, and the VAT you deduct in 61 |\n| Services from businesses in other EU countries | **Leistungen von EU-Unternehmen 19 % (§ 13b UStG)** | 46 and 47, and 67 |\n| Other purchases on which you owe the VAT | **Andere Leistungen nach § 13b UStG 19 %** | 84 and 85, and 67 |\n\nA credit note takes its amount off the box of what it credits. An invoice you write off as uncollectible comes off its box as well, and is stated once more in box 50.\n\n**Small businesses (Kleinunternehmer)**\nWeldBooks does not handle the small-business exemption of § 19 UStG for a German entity yet.",
+          "title": "VAT rates and boxes"
+        },
+        {
+          "id": "calculate-the-return",
+          "text": "1. Go to **Reports** → **VAT returns** and click **Calculate new return**.\n2. Choose **Quarterly** or **Monthly**, the **Year**, and the **Quarter** or **Month**. Your tax office decides which one applies to you.\n3. Click **Calculate**.\n\nThe return opens with the VAT due, the deductible VAT and what is left to pay or to get back. **Check before you file** lists what is still open in the period. After you fixed something, open the **More actions** menu and click **Recalculate**.\n\nA return is due on the 10th of the month after the period. When that is a weekend or a public holiday, it is the next working day. WeldBooks shows the date under **Important dates** on your home page. With a filing extension (Dauerfristverlängerung) you have one month more; WeldBooks does not count that in.",
+          "title": "Calculate the return"
+        },
+        {
+          "id": "fill-in-what-weld-books-does-not-know",
+          "text": "Two amounts are not in your invoices and bills. Open the return, go to **Return boxes** and fill them in under **Amounts WeldBooks does not know**:\n\n- **Import VAT you paid**: the VAT on the notice of customs or on the bill of your carrier (box 62). Book it on the account **Bezahlte Einfuhrumsatzsteuer**.\n- **Special prepayment to deduct**: only with a filing extension, in the last return of the year (box 39).\n\nClick **Save**. Recalculating the return keeps these amounts.",
+          "title": "Fill in what WeldBooks does not know"
+        },
+        {
+          "id": "vat-on-the-invoice-date",
+          "text": "WeldBooks counts the VAT on your sales on the date of the invoice (Soll-Versteuerung). Did the tax office allow you to pay it once your customers have paid (Ist-Versteuerung)? WeldBooks does not calculate that return yet, so work out the sales boxes with your tax adviser.",
+          "title": "VAT on the invoice date"
+        },
+        {
+          "id": "copy-the-return-into-elster",
+          "text": "1. Open the return and go to the **Return boxes** tab. Only the boxes with an amount are shown.\n2. Click **Open ELSTER**, sign in and choose the form **Umsatzsteuer-Voranmeldung** of the right year.\n3. Copy each amount with the button next to it, or click **Copy all boxes** to take the list with you. Leave the other boxes empty.\n4. Compare box 83 with the total ELSTER works out, and file the return there.\n5. Back in WeldBooks, click **Mark as filed**. Fill in the **Filing reference (optional)** and the date.\n\nELSTER takes amounts without VAT in whole euros and works out the VAT of 19% and 7% from them. WeldBooks does the same, so the VAT due can differ by some cents from your ledger.",
+          "title": "Copy the return into ELSTER"
+        },
+        {
+          "id": "correct-a-return-you-filed",
+          "text": "In Germany you file the period once more, with all its amounts.\n\n1. Book what was missing. Filing sets the **Tax lock date**, so an admin has to move that date back first. See [Ledger and closing](/weldbooks/ledger#lock-dates).\n2. Open the return you filed and click **Check for corrections** in the **More actions** menu.\n3. When an amount on the return changed, WeldBooks makes a corrected return of the same period and opens it.\n4. Copy its boxes into a new Umsatzsteuer-Voranmeldung in ELSTER and mark it there as a corrected return (berichtigte Anmeldung).\n5. Click **Mark as filed** in WeldBooks.",
+          "title": "Correct a return you filed"
+        },
+        {
+          "id": "what-weld-books-does-not-make",
+          "text": "You make these in ELSTER yourself or with your tax adviser:\n\n- the yearly VAT return (Umsatzsteuererklärung),\n- the list of sales to businesses in other EU countries (Zusammenfassende Meldung),\n- the application for the filing extension,\n- the annual accounts and the E-Bilanz.",
+          "title": "What WeldBooks does not make"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Invoices and credit notes](/weldbooks/invoices)\n- [Purchases](/weldbooks/purchases)\n- [Work with your accountant](/weldbooks/accountant)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "German VAT"
     },
     {
       "app": "WeldBooks",
@@ -2084,7 +2190,7 @@
         },
         {
           "id": "create-your-first-entity",
-          "text": "The first time you open WeldBooks, it shows **Set up your first entity**.\n\n1. Click **Create entity**. The **Welcome to WeldBooks** dialog opens.\n2. Choose **Create a new entity**, or **Use an existing legal entity** if the company is already in **Settings** → **Legal entities** (for example because WeldHR uses it). An existing legal entity brings its name, address and tax numbers.\n3. Fill in **Name**, **Jurisdiction** and **Currency**.\n4. Fill in the **VAT number** if you have one (for India, the **GSTIN**).\n5. Fill in the **Business address**. It is printed on every invoice, and an invoice can't be finalized without it.\n6. Click **Create entity**.\n\nWeldBooks sets up the chart of accounts and the tax rates of the jurisdiction for you. For a Dutch entity, for example, you get the BTW rates (21%, 9%, 0%, reverse charge, EU and export) already linked to the right boxes of the VAT return.\n\nUS and Brazilian companies need more details than this dialog asks for. Choosing **United States (US)** shows **Start US setup**, and choosing **Brazil (BR)** shows **Set up Brazilian entity**. Both open the full form in Settings. See [Set up a US company](/weldbooks/us/setup) and [India and Brazil](/weldbooks/india-and-brazil).\n\n**More than one company**\nEach company gets its own entity with its own books. Click the entity name at the top of the WeldBooks sidebar to switch, or choose **New entity…** to add another. Everything you see in WeldBooks belongs to the entity selected there.",
+          "text": "The first time you open WeldBooks, it shows **Set up your first entity**.\n\n1. Click **Create entity**. The **Welcome to WeldBooks** dialog opens.\n2. Choose **Create a new entity**, or **Use an existing legal entity** if the company is already in **Settings** → **Legal entities** (for example because WeldHR uses it). An existing legal entity brings its name, address and tax numbers.\n3. Fill in **Name**, **Jurisdiction** and **Currency**.\n4. Fill in the **VAT number** if you have one (for India, the **GSTIN**).\n5. Fill in the **Business address**. It is printed on every invoice, and an invoice can't be finalized without it.\n6. Click **Create entity**.\n\nWeldBooks sets up the chart of accounts and the tax rates of the jurisdiction for you. For a Dutch entity, for example, you get the BTW rates (21%, 9%, 0%, reverse charge, EU and export) already linked to the right boxes of the VAT return.\n\nFor a Belgian entity you also choose the **Language of your books**, Dutch or French. See [Belgian VAT](/weldbooks/belgium).\n\nUS and Brazilian companies need more details than this dialog asks for. Choosing **United States (US)** shows **Start US setup**, and choosing **Brazil (BR)** shows **Set up Brazilian entity**. Both open the full form in Settings. See [Set up a US company](/weldbooks/us/setup) and [India and Brazil](/weldbooks/india-and-brazil).\n\n**More than one company**\nEach company gets its own entity with its own books. Click the entity name at the top of the WeldBooks sidebar to switch, or choose **New entity…** to add another. Everything you see in WeldBooks belongs to the entity selected there.",
           "title": "Create your first entity"
         },
         {
@@ -2157,7 +2263,7 @@
         },
         {
           "id": "countries-weld-books-supports",
-          "text": "Each company in WeldBooks is an **entity**, and every entity follows the rules of one country, its **jurisdiction**. The jurisdiction sets the chart of accounts, the tax rates and the tax screens you get.\n\n| Jurisdiction | What you get on top of the basics |\n| --- | --- |\n| Netherlands | VAT return (BTW-aangifte), ICP declaration, small business scheme (KOR), XAF audit file, annual report for the KvK, statutory collection costs on reminders |\n| United States | Sales tax, exemption certificates, sales tax returns, 1099s, checks and ACH payments. See [WeldBooks for US businesses](/weldbooks/us). |\n| India | GST on invoices and the GST return worksheet |\n| Brazil | Tax regimes, NF-e and NFS-e, the monthly apuração and the SPED ECD export |\n\nYou can't create an entity for other countries yet.",
+          "text": "Each company in WeldBooks is an **entity**, and every entity follows the rules of one country, its **jurisdiction**. The jurisdiction sets the chart of accounts, the tax rates and the tax screens you get.\n\n| Jurisdiction | What you get on top of the basics |\n| --- | --- |\n| Netherlands | VAT return (BTW-aangifte), ICP declaration, small business scheme (KOR), XAF audit file, annual report for the KvK, statutory collection costs on reminders |\n| Belgium | Books in Dutch or French, and the periodic VAT return with the boxes of Intervat, to copy by hand. See [Belgian VAT](/weldbooks/belgium). |\n| Germany | Books on the SKR03 chart, and the Umsatzsteuer-Voranmeldung with the boxes of ELSTER, to copy by hand. See [German VAT](/weldbooks/germany). |\n| United States | Sales tax, exemption certificates, sales tax returns, 1099s, checks and ACH payments. See [WeldBooks for US businesses](/weldbooks/us). |\n| India | GST on invoices and the GST return worksheet |\n| Brazil | Tax regimes, NF-e and NFS-e, the monthly apuração and the SPED ECD export |\n\nYou can't create an entity for other countries yet.",
           "title": "Countries WeldBooks supports"
         },
         {
@@ -2167,7 +2273,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Set up WeldBooks](/weldbooks/get-started) | Your first entity, business details, numbering, ledger accounts and opening balances |\n| [Today and questions](/weldbooks/today) | What needs you now, questions about payments, and what WeldBooks may do without asking |\n| [Overview and To process](/weldbooks/to-process) | The dashboard and the list of things to do |\n| [Invoices and credit notes](/weldbooks/invoices) | Create, finalize and send invoices, record payments, credit notes and write-offs |\n| [Get paid online and send reminders](/weldbooks/get-paid) | The online invoice page, Mollie and payment reminders |\n| [Quotes, recurring invoices and time](/weldbooks/quotes-and-recurring) | Quotes, invoices on a schedule and billing WeldFlow hours |\n| [Contacts](/weldbooks/contacts) | Customers and suppliers, statements and defaults |\n| [Purchases](/weldbooks/purchases) | The inbox, bills and receipts, approval and paying bills |\n| [Bank accounts and transactions](/weldbooks/banking) | Bank accounts, statement imports, processing lines and rules |\n| [Ledger and closing](/weldbooks/ledger) | Ledger accounts, journal entries, fiscal periods and lock dates |\n| [Reports](/weldbooks/financial-reports) | Every report, its options and exports |\n| [Work with your accountant](/weldbooks/accountant) | Questions on records, review marks and access |\n| [Dutch VAT and annual reports](/weldbooks/netherlands) | VAT return, ICP, KOR, audit file and the KvK annual report |\n| [India and Brazil](/weldbooks/india-and-brazil) | GST, NF-e and the apuração |\n| [WeldBooks for US businesses](/weldbooks/us) | Sales tax, 1099s, checks and the other US screens |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Set up WeldBooks](/weldbooks/get-started) | Your first entity, business details, numbering, ledger accounts and opening balances |\n| [Today and questions](/weldbooks/today) | What needs you now, questions about payments, and what WeldBooks may do without asking |\n| [Overview and To process](/weldbooks/to-process) | The dashboard and the list of things to do |\n| [Invoices and credit notes](/weldbooks/invoices) | Create, finalize and send invoices, record payments, credit notes and write-offs |\n| [Get paid online and send reminders](/weldbooks/get-paid) | The online invoice page, Mollie and payment reminders |\n| [Quotes, recurring invoices and time](/weldbooks/quotes-and-recurring) | Quotes, invoices on a schedule and billing WeldFlow hours |\n| [Contacts](/weldbooks/contacts) | Customers and suppliers, statements and defaults |\n| [Purchases](/weldbooks/purchases) | The inbox, bills and receipts, approval and paying bills |\n| [Bank accounts and transactions](/weldbooks/banking) | Bank accounts, statement imports, processing lines and rules |\n| [Ledger and closing](/weldbooks/ledger) | Ledger accounts, journal entries, fiscal periods and lock dates |\n| [Reports](/weldbooks/financial-reports) | Every report, its options and exports |\n| [Work with your accountant](/weldbooks/accountant) | Questions on records, review marks and access |\n| [Dutch VAT and annual reports](/weldbooks/netherlands) | VAT return, ICP, KOR, audit file and the KvK annual report |\n| [Belgian VAT](/weldbooks/belgium) | VAT rates, the VAT return and copying it into Intervat |\n| [German VAT](/weldbooks/germany) | VAT rates, the VAT return and copying it into ELSTER |\n| [India and Brazil](/weldbooks/india-and-brazil) | GST, NF-e and the apuração |\n| [WeldBooks for US businesses](/weldbooks/us) | Sales tax, 1099s, checks and the other US screens |",
           "title": "Guides"
         },
         {
@@ -2248,7 +2354,7 @@
         },
         {
           "id": "write-off-an-invoice-you-wont-be-paid-for",
-          "text": "When you no longer expect a customer to pay:\n\n1. Open the invoice. In the **More actions** menu, click **Mark as uncollectible**.\n2. Read what will be booked, then click **Write off**.\n\nThe open balance is booked as bad debt. For a Dutch entity, the VAT on the unpaid part is not expensed: it is deducted in the VAT return of the period you write it off in. If the customer pays after all, use **Record payment after write-off**; that VAT is then owed again.",
+          "text": "When you no longer expect a customer to pay:\n\n1. Open the invoice. In the **More actions** menu, click **Mark as uncollectible**.\n2. Read what will be booked, then click **Write off**.\n\nThe open balance is booked as bad debt. For a Dutch, Belgian or German entity, the VAT on the unpaid part is not expensed: it is deducted in the VAT return of the period you write it off in. If the customer pays after all, use **Record payment after write-off**; that VAT is then owed again.",
           "title": "Write off an invoice you won't be paid for"
         },
         {

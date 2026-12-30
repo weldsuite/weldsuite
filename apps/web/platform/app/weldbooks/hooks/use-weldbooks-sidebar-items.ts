@@ -96,7 +96,7 @@ function isContactsPath(pathname: string): boolean {
  * Adjusts the static WeldBooks menu (MODULE_CONFIGS.weldbooks) to the selected
  * entity's jurisdiction and to the edition:
  * - the tax-return item is shown only when the jurisdiction has a VAT return
- *   (`features.vatReturn`), a GST return (`features.gstReturn`) or a Brazilian apuração
+ *   (`features.vatReturn` or `features.vatReport`), a GST return (`features.gstReturn`) or a Brazilian apuração
  *   (`features.brTaxReturn`) and is labelled from the terminology (VAT / GST / Sales tax / Taxes);
  * - the received NF-e inbox needs `features.fiscalDocuments` (Brazil);
  * - the US screens (Sales Tax Center, nexus, certificates, tax calendar,

@@ -377,7 +377,14 @@ final class MailStore {
         await cache.putMessage(ws, patch.applied(to: cached))
     }
 
+    /// The email was dealt with: its notification goes. The server does the
+    /// same on the person's other phones.
+    private func clearNotification(_ id: String) {
+        Task { await PushCenter.shared.clearDelivered { $0["emailId"] == id } }
+    }
+
     func setRead(_ id: String, _ read: Bool) {
+        if read { clearNotification(id) }
         changeList { list in list.map { message in
             var copy = message
             if message.id == id { copy.isRead = read }
@@ -400,21 +407,25 @@ final class MailStore {
     }
 
     func markSpam(_ id: String) {
+        clearNotification(id)
         changeList { $0.filter { $0.id != id } }
         enqueue(.update(newOpID(), message: id, patch: FlagPatch(isSpam: true), now: Self.nowMillis()))
     }
 
     func archive(_ id: String) {
+        clearNotification(id)
         changeList { $0.filter { $0.id != id } }
         enqueue(.archive(newOpID(), message: id, now: Self.nowMillis()))
     }
 
     func delete(_ id: String) {
+        clearNotification(id)
         changeList { $0.filter { $0.id != id } }
         enqueue(.delete(newOpID(), message: id, now: Self.nowMillis()))
     }
 
     func snooze(_ message: MailMessage, until: String) {
+        clearNotification(message.id)
         changeList { $0.filter { $0.id != message.id } }
         enqueue(.snooze(newOpID(), message: message.id, account: message.accountID, until: until, now: Self.nowMillis()))
     }

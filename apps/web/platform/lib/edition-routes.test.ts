@@ -244,6 +244,7 @@ describe('route availability', () => {
       '/settings/integrations/woocommerce',
       '/settings/integrations/shopify',
       '/settings/integrations/moneybird',
+      '/settings/integrations/exact',
       '/settings/integrations/picqer',
       '/settings/integrations/odoo',
       // Slack, Google Calendar and GitHub show their workflow connection everywhere.

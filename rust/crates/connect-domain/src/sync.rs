@@ -52,6 +52,9 @@ pub struct SyncEnv {
     /// The due index (the Moneybird push backlog, the connector catch-up);
     /// without it nothing is scheduled.
     pub due: Option<DueIndex>,
+    /// `WeldSuite`'s app at Exact Online, to renew a connection's tokens;
+    /// without it Exact Online connections stop when their token runs out.
+    pub exact: Option<crate::exact::ExactApp>,
 }
 
 /// `SyncConnectionArgs.trigger`.
@@ -110,8 +113,10 @@ pub fn skipped_financial_account_ids(connection: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The decrypted credentials and the client.
+/// The decrypted credentials and the client. `db` is the connection's own
+/// database, where Exact Online's renewed tokens are stored.
 pub fn client_for(
+    db: &PgPool,
     connection: &Value,
     env: &SyncEnv,
 ) -> Result<(Map<String, Value>, ProviderClient), ConnectorError> {
@@ -121,6 +126,15 @@ pub fn client_for(
         &credentials,
         text(connection, "external_account_id"),
     )?;
+    let client = match client {
+        ProviderClient::Exact(exact) => ProviderClient::Exact(exact.renewing(
+            db,
+            &env.keyring,
+            env.exact.as_ref(),
+            text(connection, "id").unwrap_or_default(),
+        )),
+        other => other,
+    };
     Ok((credentials, client))
 }
 
@@ -671,7 +685,7 @@ async fn run_syncs(args: &SyncArgs<'_>) -> Result<Vec<String>, SyncError> {
     if to_run.is_empty() {
         return Ok(Vec::new());
     }
-    let (credentials, client) = client_for(args.connection, args.env)?;
+    let (credentials, client) = client_for(args.db, args.connection, args.env)?;
     // Odoo pages, ingests and keeps its watermarks its own way (`crate::odoo`).
     if let ProviderClient::Odoo(odoo) = &client {
         crate::odoo::sync::run(args, &to_run, odoo).await?;

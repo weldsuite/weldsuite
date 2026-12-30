@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { readOAuthFlow, type OAuthFlow } from '@/lib/integrations-oauth-flow';
+import { isOAuthConnector, readOAuthFlow, type OAuthConnector, type OAuthFlow } from '@/lib/integrations-oauth-flow';
 import { ConnectorCallback } from './connector-callback';
 import { WorkflowCallback } from './workflow-callback';
 
@@ -16,9 +16,14 @@ export interface IntegrationsCallbackProps {
   flow?: OAuthFlow['kind'];
 }
 
+/** The connector a recorded flow is of; a flow without one started before Exact Online existed. */
+function connectorOf(flow: OAuthFlow | null): OAuthConnector {
+  return flow?.kind === 'connector' && isOAuthConnector(flow.provider) ? flow.provider : 'moneybird';
+}
+
 /**
- * Where every OAuth flow of Settings → Integrations comes back: the Moneybird
- * connector and the connections workflow steps use (Google, Slack).
+ * Where every OAuth flow of Settings → Integrations comes back: the
+ * accounting connectors and the connections workflow steps use (Google, Slack).
  */
 export default function IntegrationsCallbackPage({ code, state, error, flow }: Readonly<IntegrationsCallbackProps>) {
   const recorded = useMemo(() => readOAuthFlow(), []);
@@ -34,5 +39,5 @@ export default function IntegrationsCallbackPage({ code, state, error, flow }: R
       />
     );
   }
-  return <ConnectorCallback code={code} state={state} error={error} />;
+  return <ConnectorCallback code={code} state={state} error={error} provider={connectorOf(recorded)} />;
 }

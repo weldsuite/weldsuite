@@ -71,6 +71,7 @@ impl BolSyncSubscriber {
                 http,
                 events,
                 due: None,
+                exact: None,
             },
         }
     }
@@ -85,7 +86,9 @@ impl BolSyncSubscriber {
             .await
             .map_err(|error| error.to_string())?;
         for connection in connections.iter().filter(|c| live(c)) {
-            let Ok((_, ProviderClient::Bol(client))) = client_for(connection, &self.env) else {
+            let Ok((_, ProviderClient::Bol(client))) =
+                client_for(&tenant.db, connection, &self.env)
+            else {
                 continue;
             };
             let pass = push::Pass {

@@ -1,6 +1,7 @@
 /** The VAT return as steps: what is due, what is still open in the period, sales in the EU, and filing it. */
 import { canFileVatReturn, VAT_BOXES } from '@/components/objects/vat-return/vat-return-model';
 import type { VatReturn } from '@/lib/api/domains/weldbooks';
+import { boxAmount, vatReportForm, type VatReportCountry } from '@/lib/weldbooks/vat-report';
 import { VAT_CHECK_KEYS, type VatCheck, type VatCheckKey, type VatChecks } from '@/lib/api/domains/weldbooks-questions';
 
 export type VatStep =
@@ -47,6 +48,26 @@ export interface VatRow {
   turnover: number | null;
   vat: number | null;
   total: boolean;
+}
+
+/** A return copied by hand (`features.vatReport`): its filled boxes, then the three totals. */
+export function countryVatRows(vr: Pick<VatReturn, 'rubrieken'>, country: VatReportCountry): VatRow[] {
+  const rows = vatReportForm(country)
+    .groups.filter((group) => group.key !== 'balance')
+    .flatMap((group) =>
+      group.boxes.map((key) => {
+        const amount = boxAmount(vr.rubrieken, key);
+        return {
+          key,
+          turnover: group.amounts === 'base' ? amount : null,
+          vat: group.amounts === 'tax' ? amount : null,
+          total: false,
+        };
+      }),
+    )
+    .filter((row) => row.turnover || row.vat);
+  const totals = ['r5a', 'r5b', 'r5g'].map((key) => ({ key, turnover: null, vat: amountOf(vr, key), total: key === 'r5g' }));
+  return [...rows, ...totals];
 }
 
 /** The boxes with something in them, and the lines of the sum: what is due, what comes back, and what is left. */

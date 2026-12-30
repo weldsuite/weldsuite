@@ -130,7 +130,7 @@ export const weldbooksNl = {
     quarterName: 'Kwartaal {quarter} van {year}',
     loadFailed: 'Kon de OSS-aangifte niet laden',
     notRegisteredTitle: 'Geen OSS-registratie in dit kwartaal',
-    notRegistered: 'Ben je aangemeld bij de Belastingdienst, voeg dan de registratie met de ingangsdatum toe aan het bedrijf. Vanaf die datum kan er op facturen aan particulieren in andere EU-landen de btw van hun land staan.',
+    notRegistered: 'Ben je aangemeld bij je belastingdienst, voeg dan de registratie met de ingangsdatum toe aan het bedrijf. Vanaf die datum kan er op facturen aan particulieren in andere EU-landen de btw van hun land staan.',
     due: 'Doe aangifte en betaal uiterlijk {date}, ook als er niets aan te geven is.',
     filed: 'Je hebt deze aangifte als ingediend gemarkeerd.',
     markFiled: 'Markeren als ingediend',
@@ -161,7 +161,7 @@ export const weldbooksNl = {
     thresholdOf: '{turnover} van {limit}',
     thresholdHint: 'Geboekte facturen aan klanten zonder btw-nummer in andere EU-landen, zonder btw. Hier tellen alle regels mee. De wet telt alleen goederen en digitale diensten, dus dit kan meer zijn dan wat meetelt.',
     near: 'Je zit dicht bij de drempel. Daarboven geldt voor goederen en digitale diensten aan particulieren de btw van hun land, dus meld je op tijd aan voor de OSS.',
-    over: 'Je bent over de drempel. Voor goederen en digitale diensten aan particulieren in andere EU-landen geldt nu de btw van hun land. Meld je bij de Belastingdienst aan voor de OSS.',
+    over: 'Je bent over de drempel. Voor goederen en digitale diensten aan particulieren in andere EU-landen geldt nu de btw van hun land. Meld je bij je belastingdienst aan voor de OSS.',
     overPrevious: 'Je was vorig jaar over de drempel, dus die geldt ook dit hele jaar.',
     invoice: {
       applies: 'De klant is een particulier in {country}. Op de regels staat de btw van {country}, voor je OSS-aangifte. Kies je eigen btw-tarief voor een dienst die niet digitaal is.',

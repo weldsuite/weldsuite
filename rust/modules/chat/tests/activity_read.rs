@@ -28,6 +28,7 @@ use weldsuite_kit::generate_id;
 use weldsuite_permissions::{
     MemberRow, PermissionGate, PermissionQueries, Permissions, ResolvedPermissions,
 };
+use weldsuite_testkit::phones::{Phones, apns_private_key};
 
 /// The channels' name, which the cleanup finds them by.
 const NAME: &str = "activity_read_test";
@@ -62,16 +63,28 @@ impl PermissionQueries for NoQueries {
 }
 
 fn state() -> ChatState {
+    state_with(None, TaskTracker::new())
+}
+
+/// `state`, pushing to `phones`, with the work after a response on `tracker`.
+fn state_with(phones: Option<&Arc<Phones>>, tracker: TaskTracker) -> ChatState {
+    let env = phones.map(|_| {
+        HashMap::from([
+            ("APNS_KEY_ID".to_owned(), "KEY".to_owned()),
+            ("APNS_TEAM_ID".to_owned(), "TEAM".to_owned()),
+            ("APNS_PRIVATE_KEY".to_owned(), apns_private_key()),
+        ])
+    });
     ChatState {
-        events: EntityEventPublisher::new(None, TaskTracker::new()),
+        events: EntityEventPublisher::new(None, tracker),
         realtime: None,
         cache: None,
         files: None,
         jobs: None,
         unpin_jobs: false,
-        http: None,
+        http: phones.map(Phones::http),
         presence: None,
-        env: Arc::new(HashMap::new()),
+        env: Arc::new(env.unwrap_or_default()),
         video: None,
         leave_meetings: None,
         ring_jobs: false,
@@ -82,6 +95,10 @@ fn state() -> ChatState {
 
 /// The channels and activity routers for `user`, who reads channels and messages.
 fn app(db: &PgPool, user: &str) -> Router {
+    app_of(db, user, &state())
+}
+
+fn app_of(db: &PgPool, user: &str, state: &ChatState) -> Router {
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {
         permissions: ["channels:read", "messages:read"]
@@ -93,10 +110,13 @@ fn app(db: &PgPool, user: &str) -> Router {
     let db = db.clone();
     let user = user.to_owned();
     Router::new()
-        .nest("/api/channels", weldsuite_chat::channels(state(), &gate))
+        .nest(
+            "/api/channels",
+            weldsuite_chat::channels(state.clone(), &gate),
+        )
         .nest(
             "/api/chat-activity",
-            weldsuite_chat::activity(state(), &gate),
+            weldsuite_chat::activity(state.clone(), &gate),
         )
         .layer(axum::middleware::from_fn(
             move |mut request: axum::extract::Request, next: axum::middleware::Next| {
@@ -155,6 +175,7 @@ async fn unread(app: &Router) -> i64 {
 /// Everything this test writes, so no row of it outlives the run.
 const CLEANUP: &str = "
     delete from notifications where actor_id = 'u_activity_read_other';
+    delete from device_tokens where user_id like 'u_act_read%';
     delete from chat_calls where channel_id in (select id from chat_channels where name = 'activity_read_test');
     delete from chat_message_reads where channel_id in (select id from chat_channels where name = 'activity_read_test');
     delete from chat_messages where channel_id in (select id from chat_channels where name = 'activity_read_test');
@@ -197,13 +218,14 @@ async fn message(db: &PgPool, channel: &str, parent: Option<&str>) -> String {
 }
 
 /// An Activity item for `user`, stored as `create_and_deliver` stores it.
-async fn activity(db: &PgPool, user: &str, kind: &str, entity: (&str, &str)) {
+async fn activity(db: &PgPool, user: &str, kind: &str, entity: (&str, &str)) -> String {
+    let id = generate_id("ntf");
     sqlx::query(
         "insert into notifications \
-           (id, user_id, title, category, notification_type, entity_type, entity_id, actor_id) \
-         values ($1, $2, 'Someone', 'weldchat', $3, $4, $5, $6)",
+           (id, user_id, title, category, notification_type, entity_type, entity_id, actor_id, delivered_push) \
+         values ($1, $2, 'Someone', 'weldchat', $3, $4, $5, $6, true)",
     )
-    .bind(generate_id("ntf"))
+    .bind(&id)
     .bind(user)
     .bind(kind)
     .bind(entity.0)
@@ -212,6 +234,7 @@ async fn activity(db: &PgPool, user: &str, kind: &str, entity: (&str, &str)) {
     .execute(db)
     .await
     .unwrap();
+    id
 }
 
 #[tokio::test]
@@ -223,6 +246,7 @@ async fn reading_a_chat_reads_its_activity() {
     let db = master_pool(&url, 4).unwrap();
     sqlx::raw_sql(CLEANUP).execute(&db).await.unwrap();
     scenario(&db).await;
+    phones_scenario(&db).await;
     sqlx::raw_sql(CLEANUP).execute(&db).await.unwrap();
 }
 
@@ -279,4 +303,72 @@ async fn scenario(db: &PgPool) {
     let path = format!("/api/channels/{opened}/read");
     let (status, _) = send(&mine, "POST", &path, &json!({ "threadParentMessageId": 1 })).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+/// The ids of the one push the phones got, after the work behind the last
+/// response is done.
+fn cleared(phones: &Phones) -> Vec<String> {
+    let pushed = phones.take();
+    assert_eq!(pushed.len(), 1, "{pushed:?}");
+    let data = &pushed[0].payload["data"];
+    assert_eq!(data["notificationType"], "notifications_read");
+    let ids = data["notificationIds"].as_str().unwrap_or_default();
+    let mut ids: Vec<String> = ids.split(',').map(str::to_owned).collect();
+    ids.sort_unstable();
+    ids
+}
+
+/// Reading a chat anywhere takes its notifications off the phone.
+async fn phones_scenario(db: &PgPool) {
+    let user = generate_id("u_act_read");
+    let phones = Phones::new();
+    let tracker = TaskTracker::new();
+    tracker.close();
+    let mine = app_of(db, &user, &state_with(Some(&phones), tracker.clone()));
+    sqlx::query(
+        "insert into device_tokens (id, user_id, device_id, platform, token, token_type, app_code) \
+         values ($1, $2, 'iphone', 'ios', $3, 'apns', 'weldchat')",
+    )
+    .bind(generate_id("dt"))
+    .bind(&user)
+    .bind("b2".repeat(32))
+    .execute(db)
+    .await
+    .unwrap();
+
+    let opened = channel(db, &user).await;
+    let other = channel(db, &user).await;
+    message(db, &opened, None).await;
+    let first = activity(db, &user, "chat_dm", ("chat_channel", &opened)).await;
+    let elsewhere = activity(db, &user, "chat_dm", ("chat_channel", &other)).await;
+
+    // The message is read on an open screen before its notification exists.
+    read(&mine, &opened, json!({})).await;
+    let late = activity(db, &user, "chat_dm", ("chat_channel", &opened)).await;
+    tracker.wait().await;
+    let mut both = [first, late];
+    both.sort_unstable();
+    assert_eq!(cleared(&phones), both);
+
+    // Read again: nothing left to clear.
+    read(&mine, &opened, json!({})).await;
+    tracker.wait().await;
+    assert_eq!(phones.take(), []);
+
+    // A message that comes in after the chat was read keeps its notification.
+    read(&mine, &opened, json!({})).await;
+    message(db, &opened, None).await;
+    let unseen = activity(db, &user, "chat_dm", ("chat_channel", &opened)).await;
+    tracker.wait().await;
+    assert_eq!(phones.take(), []);
+    read(&mine, &opened, json!({})).await;
+    tracker.wait().await;
+    assert_eq!(cleared(&phones), [unseen]);
+
+    // The last one: the badge goes too.
+    read(&mine, &other, json!({})).await;
+    tracker.wait().await;
+    let pushed = phones.take();
+    assert_eq!(pushed[0].payload["aps"]["badge"], 0);
+    assert_eq!(pushed[0].payload["data"]["notificationIds"], elsewhere);
 }

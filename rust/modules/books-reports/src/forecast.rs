@@ -30,9 +30,7 @@ use weldsuite_books_domain::assistant::AssistantSettings;
 use weldsuite_books_domain::bank_processing::own_accounts;
 use weldsuite_books_domain::dates::{add_days, diff_days, end_of_month, is_iso_date};
 use weldsuite_books_domain::entity_context::resolve_entity_id;
-use weldsuite_books_domain::forecast::{
-    PastLine, expected_day, habits, usual_delay, usual_month, vat_due_of_quarter,
-};
+use weldsuite_books_domain::forecast::{PastLine, expected_day, habits, usual_delay, usual_month};
 use weldsuite_books_domain::http::{BooksState, Caller, Refusal, Reply, ok, reply, validate};
 use weldsuite_books_domain::identifiers::normalize_iban;
 use weldsuite_books_domain::js::{days_from_civil, parse_float};
@@ -40,6 +38,7 @@ use weldsuite_books_domain::posting::load_entity_accounts;
 use weldsuite_books_domain::reports_basis::{
     AggregateOptions, Basis, Ledger, LedgerFilters, LedgerRange, create_ledger, money, today_for,
 };
+use weldsuite_books_domain::vat_deadline::{vat_deadline, vat_due_of_quarter};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::Presence;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -200,6 +199,8 @@ async fn past_lines(
 /// A VAT return of a period that ended.
 struct Return {
     ended: String,
+    /// `monthly`, `quarterly` or `yearly`.
+    period_type: String,
     /// What it asks; negative comes back.
     total: f64,
     name: String,
@@ -221,11 +222,12 @@ fn vat_payments(
     mut owed: f64,
     returns: Vec<Return>,
     past: &[(PastLine, bool)],
+    country: &str,
     today: &str,
 ) -> Vec<Event> {
     let mut out = Vec::new();
     for one in returns {
-        let due = add_days(&one.ended, 1).and_then(|next| end_of_month(&next));
+        let due = vat_deadline(country, &one.period_type, &one.ended);
         let Some(due) = due.filter(|due| due.as_str() > today && !one.is_settled(past)) else {
             continue;
         };
@@ -240,7 +242,7 @@ fn vat_payments(
         }
     }
     if owed.abs() >= 1.0
-        && let Some(due) = vat_due_of_quarter(today)
+        && let Some(due) = vat_due_of_quarter(country, today)
     {
         out.push(Event::new(due, -owed, "vat", String::new()));
     }
@@ -253,6 +255,7 @@ async fn vat_events(
     entity_id: &str,
     ledger: &Ledger,
     past: &[(PastLine, bool)],
+    country: &str,
     today: &str,
 ) -> Result<Vec<Event>, DbErr> {
     use vat_returns::Column as C;
@@ -298,13 +301,14 @@ async fn vat_events(
         .into_iter()
         .map(|row| Return {
             ended: day_of(row.period_end),
+            period_type: row.period_type,
             total: row.rubrieken.as_ref().map_or(0.0, |boxes| {
                 weldsuite_books_domain::js::numeric(&boxes["r5g"])
             }),
             name: row.period_label.unwrap_or_default(),
         })
         .collect();
-    Ok(vat_payments(owed, returns, past, today))
+    Ok(vat_payments(owed, returns, past, country, today))
 }
 
 async fn show(caller: Caller) -> Response {
@@ -344,7 +348,8 @@ async fn forecast(caller: &Caller) -> Reply {
     let balance = cash_balance(db, &entity_id, &entity, &ledger, &today).await?;
     let mut events = documents(db, &entity_id, &today).await?;
     let past = past_lines(db, &entity_id, &today).await?;
-    let vat = vat_events(db, &entity_id, &ledger, &past, &today).await?;
+    let country = entity["jurisdictionCode"].as_str().unwrap_or_default();
+    let vat = vat_events(db, &entity_id, &ledger, &past, country, &today).await?;
     add_habits(&mut events, &past, &today, &until);
     let all: Vec<PastLine> = past.into_iter().map(|(line, _)| line).collect();
     if let Some(usual) = usual_month(&all, &today) {
@@ -664,12 +669,13 @@ mod tests {
         let q4 = |total: f64| {
             vec![Return {
                 ended: "2026-12-31".into(),
+                period_type: "quarterly".into(),
                 total,
                 name: "Q4".into(),
             }]
         };
         let pay = |owed: f64, total: f64, past: &[(PastLine, bool)]| {
-            vat_payments(owed, q4(total), past, "2027-01-25")
+            vat_payments(owed, q4(total), past, "NL", "2027-01-25")
                 .into_iter()
                 .map(|event| (event.date, event.amount))
                 .collect::<Vec<_>>()

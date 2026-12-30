@@ -1783,6 +1783,7 @@ export const settings = {
           shopify: 'Import products, orders, and customers from one or more shops. Updates arrive over webhooks.',
           bol: 'Sell your products on bol and import the orders. New orders arrive about every 15 minutes.',
           moneybird: 'Import contacts, sales invoices, products, and purchase invoices into WeldBooks.',
+          exact: 'Import contacts, sales invoices, and purchase invoices into WeldBooks.',
           picqer: 'Bidirectional sync of products, stock, warehouses, orders, pick lists, and purchases with Picqer WMS.',
           gmail: 'Send email from workflows, and start workflows when new mail arrives.',
           googleSheets: 'Add and update rows from workflows, and start workflows on new rows.',
@@ -1946,6 +1947,22 @@ export const settings = {
           'Import contacts, sales invoices (with PDFs), products, purchase invoices and receipts (with attachments), bank accounts, and bank transactions from Moneybird into WeldBooks.',
         overview:
           'Sign in to Moneybird and choose the WeldBooks business to sync into. After the first import, most changes come in by themselves; bank transactions follow a little later. Imported invoices and bills keep their Moneybird numbers and are not booked again in WeldBooks: your bookkeeping stays in Moneybird. You can open the invoice PDFs and attachments in WeldBooks.',
+      },
+      exact: {
+        title: 'Exact Online',
+        description: 'Import contacts, sales invoices, and purchase invoices from Exact Online into WeldBooks, with what has been paid.',
+        overview: 'Sign in to Exact Online and choose the WeldBooks business to sync into. After the first import, WeldSuite checks for changes about every 15 minutes. Imported invoices keep their Exact Online numbers and are not booked again in WeldBooks: your bookkeeping stays in Exact Online. WeldSuite only reads from Exact Online and never changes anything there. This works with the Dutch Exact Online.',
+        pollHint: 'WeldSuite checks Exact Online for changes about every 15 minutes.',
+        connectDescription: 'Choose what to sync, then Connect. You will approve access in Exact Online.',
+        syncDescription: 'Choose what to import from Exact Online.',
+        objects: {
+          contacts: 'Customers and suppliers, as companies in WeldBooks.',
+          invoices: 'Sales invoices with their lines and what has been paid. They are not posted to the WeldBooks ledger.',
+          bills: 'Purchase invoices with their lines and what has been paid. They are not posted to the WeldBooks ledger.',
+        },
+        callbackConnecting: 'Connecting Exact Online…',
+        pickAdministration: 'Choose an Exact Online administration',
+        pickAdministrationHint: 'You can open more than one administration in Exact Online. Pick the one to sync.',
       },
       square: {
         title: 'Square',

@@ -1777,6 +1777,7 @@ export const settings = {
           shopify: 'Importeer producten, bestellingen en klanten uit een of meer shops. Updates komen binnen via webhooks.',
           bol: 'Verkoop je producten op bol en haal de bestellingen binnen. Nieuwe bestellingen komen ongeveer elk kwartier binnen.',
           moneybird: 'Importeer contacten, verkoopfacturen, producten en inkoopfacturen naar WeldBooks.',
+          exact: 'Importeer contacten, verkoopfacturen en inkoopfacturen naar WeldBooks.',
           picqer: 'Tweerichtingssynchronisatie van producten, voorraad, magazijnen, bestellingen, picklijsten en inkopen met Picqer WMS.',
           gmail: 'Verstuur e-mail vanuit workflows en start workflows wanneer er nieuwe mail binnenkomt.',
           googleSheets: 'Voeg rijen toe en werk ze bij vanuit workflows, en start workflows bij nieuwe rijen.',
@@ -1940,6 +1941,22 @@ export const settings = {
           'Importeer contacten, verkoopfacturen (met PDF), producten, inkoopfacturen en bonnen (met bijlagen), bankrekeningen en banktransacties uit Moneybird naar WeldBooks.',
         overview:
           'Log in bij Moneybird en kies de WeldBooks-administratie waarnaar je synchroniseert. Na de eerste import komen de meeste wijzigingen vanzelf binnen; banktransacties volgen iets later. Geïmporteerde facturen en inkoopfacturen houden hun Moneybird-nummer en worden in WeldBooks niet opnieuw geboekt: je boekhouding blijft in Moneybird. De factuur-PDF’s en bijlagen open je in WeldBooks.',
+      },
+      exact: {
+        title: 'Exact Online',
+        description: 'Importeer contacten, verkoopfacturen en inkoopfacturen uit Exact Online naar WeldBooks, met wat er is betaald.',
+        overview: 'Log in bij Exact Online en kies de WeldBooks-administratie waarnaar je synchroniseert. Na de eerste import kijkt WeldSuite ongeveer elke 15 minuten of er iets is veranderd. Geïmporteerde facturen houden hun Exact Online-nummer en worden in WeldBooks niet opnieuw geboekt: je boekhouding blijft in Exact Online. WeldSuite leest alleen uit Exact Online en verandert daar nooit iets. Dit werkt met de Nederlandse Exact Online.',
+        pollHint: 'WeldSuite kijkt ongeveer elke 15 minuten of er iets is veranderd in Exact Online.',
+        connectDescription: 'Kies wat je wilt synchroniseren en klik op Verbinden. Je geeft toegang in Exact Online.',
+        syncDescription: 'Kies wat je uit Exact Online wilt importeren.',
+        objects: {
+          contacts: 'Klanten en leveranciers, als bedrijven in WeldBooks.',
+          invoices: 'Verkoopfacturen met hun regels en wat er is betaald. Ze worden niet in het grootboek van WeldBooks geboekt.',
+          bills: 'Inkoopfacturen met hun regels en wat er is betaald. Ze worden niet in het grootboek van WeldBooks geboekt.',
+        },
+        callbackConnecting: 'Exact Online verbinden…',
+        pickAdministration: 'Kies een Exact Online-administratie',
+        pickAdministrationHint: 'Je hebt toegang tot meer dan één administratie in Exact Online. Kies welke je wilt synchroniseren.',
       },
       square: {
         title: 'Square',

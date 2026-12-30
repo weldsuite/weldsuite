@@ -161,6 +161,7 @@ export const inAdapter: JurisdictionAdapter = {
   defaultCurrency: 'INR',
   features: {
     vatReturn: false,
+    vatReport: false,
     icp: false,
     xafExport: false,
     smallBusinessScheme: false,

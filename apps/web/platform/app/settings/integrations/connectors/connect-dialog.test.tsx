@@ -313,6 +313,19 @@ describe('ConnectDialog for Moneybird', () => {
   });
 });
 
+describe('ConnectDialog for Exact Online', () => {
+  it('signs in to Exact Online, in its own words', async () => {
+    mocks.entities = [{ id: 'ent_a', name: 'Alpha BV' }];
+    renderDialog({ ...moneybird, provider: 'exact', label: 'Exact Online' });
+    const exact = en.settings.integrations.exact;
+    expect(screen.getByText(exact.connectDescription)).toBeInTheDocument();
+    expect(screen.getByText(exact.objects.contacts)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: tc.connect })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: tc.connect }));
+    expect(mocks.authorize.mutate.mock.calls[0][0].provider).toBe('exact');
+  });
+});
+
 describe('consumeWooCommerceAuthReturn', () => {
   const copy = { authReturned: 'returned', authDenied: 'denied' };
 

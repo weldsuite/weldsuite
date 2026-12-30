@@ -57,6 +57,7 @@ export const nlAdapter: JurisdictionAdapter = {
   defaultCurrency: 'EUR',
   features: {
     vatReturn: true,
+    vatReport: false,
     icp: true,
     xafExport: true,
     smallBusinessScheme: true,

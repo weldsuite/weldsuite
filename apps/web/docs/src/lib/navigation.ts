@@ -327,6 +327,8 @@ export const groups: Array<NavGroup> = [
           { title: 'Reports', href: '/weldbooks/financial-reports' },
           { title: 'Work with your accountant', href: '/weldbooks/accountant' },
           { title: 'Dutch VAT and annual reports', href: '/weldbooks/netherlands' },
+          { title: 'Belgian VAT', href: '/weldbooks/belgium' },
+          { title: 'German VAT', href: '/weldbooks/germany' },
           { title: 'India and Brazil', href: '/weldbooks/india-and-brazil' },
         ],
       },

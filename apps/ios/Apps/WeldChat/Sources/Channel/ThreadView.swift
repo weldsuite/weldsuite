@@ -163,6 +163,8 @@ struct ThreadView: View {
             parent = loadedParent
             replies = page.items
             loadError = nil
+            // Viewing it reads its notifications.
+            Task { try? await store.markRead(channelID, threadID: messageID) }
         } catch {
             loadError = APIError.from(error)
         }

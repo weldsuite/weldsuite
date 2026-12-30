@@ -39,7 +39,9 @@ export function isWeldbooksHrefVisible(
   href: string,
   { known, features }: Readonly<{ known: boolean; features: JurisdictionFeatures }>,
 ): boolean {
-  if (href === WELDBOOKS_TAX_HREF) return known && (features.vatReturn || features.gstReturn || features.brTaxReturn);
+  if (href === WELDBOOKS_TAX_HREF) {
+    return known && Boolean(features.vatReturn || features.vatReport || features.gstReturn || features.brTaxReturn);
+  }
   // The KvK jaarrekening: Dutch entities only (the jurisdiction with the BTW return), on installs that have it.
   if (href === WELDBOOKS_ANNUAL_REPORTS_HREF) return known && features.vatReturn && isFeatureAvailable('annual-reports');
   if (href === WELDBOOKS_RECEIVED_NFE_HREF) return known && features.fiscalDocuments;

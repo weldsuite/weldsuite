@@ -10,6 +10,8 @@ import type { UsEntityTypeSummary } from './us-entity';
 export interface JurisdictionFeatures {
   /** Dutch BTW return (rubrieken), filed through Digipoort. */
   vatReturn: boolean;
+  /** VAT return the user copies by hand into the tax office's site (`lib/weldbooks/vat-report.ts`). Older APIs leave it out. */
+  vatReport?: boolean;
   /** EU ICP listing of intra-community supplies. */
   icp: boolean;
   /** Dutch XAF audit file export. */
@@ -33,7 +35,7 @@ export interface JurisdictionFeatures {
 export interface JurisdictionTerminology {
   tax: 'vat' | 'gst' | 'sales_tax' | 'tributos';
   taxId: 'vat_number' | 'gstin' | 'ein' | 'cnpj';
-  registrationId: 'kvk' | 'pan' | 'company_number' | 'state_id' | 'ie';
+  registrationId: 'kvk' | 'kbo' | 'steuernummer' | 'pan' | 'company_number' | 'state_id' | 'ie';
   supplier: 'supplier' | 'vendor';
   creditNote: 'credit_note' | 'credit_memo';
 }
@@ -54,6 +56,7 @@ export interface JurisdictionSummary {
 /** Every jurisdiction-specific module off — used until the jurisdiction is known. */
 export const NO_JURISDICTION_FEATURES: JurisdictionFeatures = {
   vatReturn: false,
+  vatReport: false,
   icp: false,
   xafExport: false,
   smallBusinessScheme: false,
