@@ -33,6 +33,7 @@ Each company in WeldBooks is an **entity**, and every entity follows the rules o
 | Netherlands | VAT return (BTW-aangifte), ICP declaration, small business scheme (KOR), XAF audit file, annual report for the KvK, statutory collection costs on reminders |
 | Belgium | Books in Dutch or French, and the periodic VAT return with the boxes of Intervat, to copy by hand. See [Belgian VAT](/weldbooks/belgium). |
 | Germany | Books on the SKR03 chart, and the Umsatzsteuer-Voranmeldung with the boxes of ELSTER, to copy by hand. See [German VAT](/weldbooks/germany). |
+| France | Books on the plan comptable général, and the CA3 with the lines of impots.gouv.fr, to copy by hand. See [French VAT](/weldbooks/france). |
 | United States | Sales tax, exemption certificates, sales tax returns, 1099s, checks and ACH payments. See [WeldBooks for US businesses](/weldbooks/us). |
 | India | GST on invoices and the GST return worksheet |
 | Brazil | Tax regimes, NF-e and NFS-e, the monthly apuração and the SPED ECD export |
@@ -80,6 +81,7 @@ The WeldBooks sidebar starts with the entity you work in. Click its name to swit
 | [Dutch VAT and annual reports](/weldbooks/netherlands) | VAT return, ICP, KOR, audit file and the KvK annual report |
 | [Belgian VAT](/weldbooks/belgium) | VAT rates, the VAT return and copying it into Intervat |
 | [German VAT](/weldbooks/germany) | VAT rates, the VAT return and copying it into ELSTER |
+| [French VAT](/weldbooks/france) | VAT rates, the CA3 and copying it into impots.gouv.fr |
 | [India and Brazil](/weldbooks/india-and-brazil) | GST, NF-e and the apuração |
 | [WeldBooks for US businesses](/weldbooks/us) | Sales tax, 1099s, checks and the other US screens |
 

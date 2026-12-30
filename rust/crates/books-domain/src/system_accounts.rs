@@ -51,6 +51,8 @@ pub const PAYMENT_PROVIDER_ACCOUNT_TYPE: &str = "payment_provider";
 ///   or VOF has *privé*.
 /// - DE: a `GmbH`, UG or AG has the director's current account; a sole trader
 ///   or partnership has private withdrawals.
+/// - FR: every company has the partners' current account; a sole trader has
+///   the owner's account.
 /// - BE: a BV, NV or CV has the director's current account; a sole trader
 ///   or partnership has private withdrawals.
 /// - IN: a private limited company has the director's loan account; an LLP
@@ -63,6 +65,7 @@ pub fn private_role(jurisdiction: &str, entity_type: Option<&str>) -> &'static s
         ("NL", Some("bv" | "nv"))
         | ("BE", Some("bv" | "nv" | "cv"))
         | ("DE", Some("gmbh" | "ug" | "ag"))
+        | ("FR", Some("sarl" | "eurl" | "sas" | "sasu" | "sa" | "snc" | "sci"))
         | ("IN", Some("pvt_ltd"))
         | ("US", Some("s_corp" | "c_corp")) => DIRECTOR_CURRENT_ACCOUNT,
         _ => PRIVATE,
@@ -151,6 +154,7 @@ fn spec_for(entity: &Value, role: &str) -> Spec {
                 "BR" => "1.1.1.06",
                 "BE" => "552000",
                 "DE" => "1361",
+                "FR" => "517000",
                 _ => "1130",
             },
             "Mollie",
@@ -490,6 +494,7 @@ mod tests {
         assert_eq!(private_role("BE", Some("cv")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("BE", Some("sole")), PRIVATE);
         assert_eq!(private_role("DE", Some("ug")), DIRECTOR_CURRENT_ACCOUNT);
+        assert_eq!(private_role("FR", Some("sasu")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("IN", Some("llp")), PRIVATE);
         assert_eq!(private_role("US", Some("c_corp")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("US", Some("llc")), PRIVATE);
@@ -521,6 +526,9 @@ mod tests {
             ("DE", Some("gmbh"), DIRECTOR_CURRENT_ACCOUNT, "1709"),
             ("DE", Some("kg"), PRIVATE, "1800"),
             ("DE", None, PAYMENT_PROVIDER, "1361"),
+            ("FR", Some("sas"), DIRECTOR_CURRENT_ACCOUNT, "455000"),
+            ("FR", Some("sole"), PRIVATE, "108000"),
+            ("FR", None, PAYMENT_PROVIDER, "517000"),
         ] {
             let entity = json!({ "jurisdictionCode": code, "entityType": entity_type });
             let spec = spec_for(&entity, role);

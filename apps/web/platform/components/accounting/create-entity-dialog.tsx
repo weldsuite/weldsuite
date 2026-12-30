@@ -45,6 +45,7 @@ const JURISDICTION_HINTS: Record<string, { vatHint: string; timezone: string }> 
   NL: { vatHint: 'NL123456789B01', timezone: 'Europe/Amsterdam' },
   BE: { vatHint: 'BE0123456749', timezone: 'Europe/Brussels' },
   DE: { vatHint: 'DE136695976', timezone: 'Europe/Berlin' },
+  FR: { vatHint: 'FR44732829320', timezone: 'Europe/Paris' },
   IN: { vatHint: '27AABCU9603R1ZN', timezone: 'Asia/Kolkata' },
   BR: { vatHint: '11.222.333/0001-81', timezone: 'America/Sao_Paulo' },
 };
@@ -60,7 +61,7 @@ function browserTimeZone(): string | undefined {
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'DKK', 'NOK', 'PLN', 'INR', 'BRL'];
 
 /** The country of the business address that goes with a jurisdiction. */
-const ADDRESS_COUNTRY: Record<string, string> = { NL: 'NL', BE: 'BE', DE: 'DE', IN: 'IN', BR: 'BR' };
+const ADDRESS_COUNTRY: Record<string, string> = { NL: 'NL', BE: 'BE', DE: 'DE', FR: 'FR', IN: 'IN', BR: 'BR' };
 
 /** A business address an invoice can print: street, city and country. */
 function isUsableAddress(address: PostalAddress): boolean {
@@ -72,6 +73,7 @@ const OPTIONS: Partial<Record<string, string>> = {
   NL: 'netherlandsOption',
   BE: 'belgiumOption',
   DE: 'germanyOption',
+  FR: 'franceOption',
   IN: 'indiaOption',
   BR: 'brazilOption',
 };
@@ -85,6 +87,7 @@ const FALLBACK_JURISDICTIONS = [
   { code: 'NL', name: 'Netherlands' },
   { code: 'BE', name: 'Belgium' },
   { code: 'DE', name: 'Germany' },
+  { code: 'FR', name: 'France' },
   { code: 'IN', name: 'India' },
   { code: 'BR', name: 'Brazil' },
 ];

@@ -9,6 +9,7 @@
     "./jurisdictions/be": "./src/jurisdictions/be/index.ts",
     "./jurisdictions/br": "./src/jurisdictions/br/index.ts",
     "./jurisdictions/de": "./src/jurisdictions/de/index.ts",
+    "./jurisdictions/fr": "./src/jurisdictions/fr/index.ts",
     "./jurisdictions/in": "./src/jurisdictions/in/index.ts",
     "./jurisdictions/nl": "./src/jurisdictions/nl/index.ts",
     "./jurisdictions/registry": "./src/jurisdictions/registry.ts",

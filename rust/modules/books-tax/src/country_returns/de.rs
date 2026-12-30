@@ -128,50 +128,28 @@ fn totals(boxes: &mut Boxes) -> (f64, f64) {
 mod tests {
     use serde_json::json;
 
-    use super::super::Kinds;
+    use super::super::testing::{filled, line};
     use super::*;
-
-    fn line(category: &str, purchase: bool, rate: f64, base: f64) -> Line {
-        Line {
-            category: category.to_owned(),
-            purchase,
-            rate,
-            base,
-            tax: crate::nl::round2(base * rate / 100.0),
-            source: Source::Document,
-            kinds: Kinds::SERVICES,
-        }
-    }
-
-    /// The boxes that are not 0, as `key amount`.
-    fn filled(boxes: &Boxes) -> Vec<String> {
-        FORM.boxes
-            .iter()
-            .filter(|key| boxes.get(key) != 0.0)
-            .map(|key| format!("{key} {}", boxes.get(key)))
-            .collect()
-    }
-
-    fn calculated(lines: &[Line]) -> Boxes {
-        Boxes::calculate(&FORM, lines)
-    }
 
     #[test]
     fn sales_go_to_the_box_of_their_rate_or_treatment() {
-        let boxes = calculated(&[
-            line("standard", false, 19.0, 1000.0),
-            line("reduced", false, 7.0, 200.0),
-            line("zero", false, 0.0, 10.0),
-            line("standard", false, 16.0, 50.0),
-            line("eu_b2b_goods", false, 0.0, 500.0),
-            line("export_goods", false, 0.0, 600.0),
-            line("exempt", false, 0.0, 5.0),
-            line("reverse_charge", false, 0.0, 400.0),
-            line("eu_b2b_service", false, 0.0, 300.0),
-            line("outside_scope", false, 0.0, 70.0),
-            // Sold to a French consumer: French VAT, declared in the OSS return.
-            line("oss", false, 20.0, 30.0),
-        ]);
+        let boxes = Boxes::calculate(
+            &FORM,
+            &[
+                line("standard", false, 19.0, 1000.0),
+                line("reduced", false, 7.0, 200.0),
+                line("zero", false, 0.0, 10.0),
+                line("standard", false, 16.0, 50.0),
+                line("eu_b2b_goods", false, 0.0, 500.0),
+                line("export_goods", false, 0.0, 600.0),
+                line("exempt", false, 0.0, 5.0),
+                line("reverse_charge", false, 0.0, 400.0),
+                line("eu_b2b_service", false, 0.0, 300.0),
+                line("outside_scope", false, 0.0, 70.0),
+                // Sold to a French consumer: French VAT, declared in the OSS return.
+                line("oss", false, 20.0, 30.0),
+            ],
+        );
         assert_eq!(
             filled(&boxes),
             [
@@ -184,33 +162,42 @@ mod tests {
 
     #[test]
     fn the_vat_is_worked_out_from_whole_euros_as_the_form_does() {
-        let boxes = calculated(&[
-            line("standard", false, 19.0, 100.6),
-            line("standard", false, 19.0, 0.39),
-            line("standard", true, 19.0, 10.55),
-        ]);
+        let boxes = Boxes::calculate(
+            &FORM,
+            &[
+                line("standard", false, 19.0, 100.6),
+                line("standard", false, 19.0, 0.39),
+                line("standard", true, 19.0, 10.55),
+            ],
+        );
         assert_eq!(filled(&boxes), ["b81 100", "b66 2", "b83 17"]);
     }
 
     #[test]
     fn credit_notes_come_off_their_box() {
-        let boxes = calculated(&[
-            line("standard", false, 19.0, 100.0),
-            line("standard", false, 19.0, -300.0),
-            line("standard", true, 19.0, 200.0),
-            line("standard", true, 19.0, -100.0),
-        ]);
+        let boxes = Boxes::calculate(
+            &FORM,
+            &[
+                line("standard", false, 19.0, 100.0),
+                line("standard", false, 19.0, -300.0),
+                line("standard", true, 19.0, 200.0),
+                line("standard", true, 19.0, -100.0),
+            ],
+        );
         assert_eq!(filled(&boxes), ["b81 -200", "b66 19", "b83 -57"]);
     }
 
     #[test]
     fn a_purchase_with_vat_owed_by_the_buyer_is_due_and_deducted() {
-        let boxes = calculated(&[
-            line("eu_b2b_goods", true, 19.0, 1000.0),
-            line("eu_b2b_goods", true, 7.0, 100.0),
-            line("eu_b2b_service", true, 19.0, 200.0),
-            line("reverse_charge", true, 19.0, 300.0),
-        ]);
+        let boxes = Boxes::calculate(
+            &FORM,
+            &[
+                line("eu_b2b_goods", true, 19.0, 1000.0),
+                line("eu_b2b_goods", true, 7.0, 100.0),
+                line("eu_b2b_service", true, 19.0, 200.0),
+                line("reverse_charge", true, 19.0, 300.0),
+            ],
+        );
         assert_eq!(
             filled(&boxes),
             [
@@ -227,25 +214,29 @@ mod tests {
             source: Source::WriteOff,
             ..line("standard", false, 19.0, -100.0)
         };
-        let boxes = calculated(&[lost]);
+        let boxes = Boxes::calculate(&FORM, &[lost]);
         assert_eq!(filled(&boxes), ["b81 -100", "b83 -19", "b50 100"]);
         let paid = Line {
             source: Source::WriteOffRecovery,
             ..line("standard", false, 19.0, 100.0)
         };
-        assert_eq!(filled(&calculated(&[paid])), ["b81 100", "b83 19"]);
+        assert_eq!(
+            filled(&Boxes::calculate(&FORM, &[paid])),
+            ["b81 100", "b83 19"]
+        );
     }
 
     #[test]
     fn import_vat_and_the_special_prepayment_are_filled_in() {
-        let boxes = calculated(&[line("standard", false, 19.0, 1000.0)]);
+        let boxes = Boxes::calculate(&FORM, &[line("standard", false, 19.0, 1000.0)]);
         let input = json!({ "m62": 40.5, "m39": 9.5, "b83": 1 });
         let edited = boxes.adjusted(input.as_object().expect("an object"));
         assert_eq!(
             filled(&edited),
             ["b81 1000", "b62 40.5", "b39 9.5", "b83 140"]
         );
-        let again = calculated(&[line("standard", false, 19.0, 2000.0)]).keeping_manual_of(&edited);
+        let again = Boxes::calculate(&FORM, &[line("standard", false, 19.0, 2000.0)])
+            .keeping_manual_of(&edited);
         assert_eq!(again.get("b83"), 330.0);
     }
 }
