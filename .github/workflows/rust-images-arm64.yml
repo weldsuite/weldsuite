@@ -1,0 +1,249 @@
+name: Rust images arm64
+
+# Adds linux/arm64 to a main build that "Rust images" published for
+# linux/amd64. Only self-hosted installs run arm64; the EU clusters are amd64,
+# and production waits for "Rust images" to succeed, so arm64 builds here,
+# after it, and holds up neither that build nor the next one.
+#
+# For every image, the tag sha-<12 characters of the commit> becomes an index
+# of the amd64 image it already named, digest for digest, and the arm64 one;
+# the tag `main` follows if it still names that build. The new index is signed
+# and gets GitHub's build provenance, and the arm64 image its SBOM, as in
+# rust-images.yml. These signatures name this workflow:
+#   https://github.com/weldsuite/weldsuite/.github/workflows/rust-images-arm64.yml@refs/heads/main
+#
+# rust-release.yml releases only builds that have both platforms. A build this
+# skipped (one runs at a time, and the newest waits) or that failed here gets
+# its arm64 images by running this by hand from main with its tag.
+
+on:
+  workflow_run:
+    workflows: [Rust images]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "The main build to add arm64 to: its image tag, sha-<12 characters>"
+        required: true
+        type: string
+
+# One automatic run at a time, the newest build waiting. "Rust images" runs
+# that did not succeed (a busy main drops many) start a run here too, which
+# skips its jobs: in a group of its own, or it would replace the one waiting.
+concurrency:
+  group: rust-images-arm64-${{ github.event.workflow_run.conclusion == 'success' && 'main' || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io/weldsuite
+  # Keep in step with rust-images-build.yml and the attest matrix.
+  IMAGES: >-
+    weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
+    weldsuite-pay-portal weldsuite-present-portal weldsuite-meet-portal weldsuite-booking-portal weldsuite-bound-portal
+    weldsuite-docs weldsuite-api-docs weldsuite-admin weldsuite-collab-rooms
+    weldsuite-haraka weldsuite-sandbox weldsuite-scanner weldsuite-call-worker
+  # The images with no linux/arm64 build: left as they are. None now.
+  AMD64_ONLY_IMAGES: ''
+
+jobs:
+  commit:
+    name: The build's commit
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      tag: ${{ steps.commit.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+      - name: Find the commit
+        id: commit
+        env:
+          BUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.build || format('sha-{0}', github.event.workflow_run.head_sha) }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^sha-([0-9a-f]{12}|[0-9a-f]{40})$ ]] || { echo "::error::build must look like sha-<12 hex characters>, got '$BUILD'"; exit 1; }
+          commit="$(git rev-parse --verify --quiet "${BUILD#sha-}^{commit}")" || { echo "::error::no commit $BUILD in this repository"; exit 1; }
+          git merge-base --is-ancestor "$commit" origin/main || { echo "::error::$commit is not on main"; exit 1; }
+          {
+            echo "commit=$commit"
+            echo "tag=sha-${commit::12}"
+          } >> "$GITHUB_OUTPUT"
+
+  images:
+    name: Rust · images (arm64)
+    needs: [commit]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/rust-images-build.yml
+    with:
+      arch: arm64
+      commit: ${{ needs.commit.outputs.commit }}
+
+  publish:
+    name: Rust · publish (arm64)
+    needs: [commit, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # cosign keyless signing (Fulcio)
+    env:
+      COMMIT: ${{ needs.commit.outputs.commit }}
+      TAG: ${{ needs.commit.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: digests-arm64
+          path: ${{ runner.temp }}/digests
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      # Before any tag changes: the server starts (under QEMU) and names the
+      # commit.
+      - name: The image runs
+        run: |
+          set -euo pipefail
+          version="$(docker run --rm --platform linux/arm64 "$REGISTRY/weldsuite@$(cat "$RUNNER_TEMP/digests/weldsuite.arm64")" version)"
+          echo "$version"
+          case "$version" in
+            *"commit ${COMMIT::12}"*) ;;
+            *) echo "::error::the arm64 image does not name commit ${COMMIT::12}"; exit 1 ;;
+          esac
+      - name: Add arm64 to the tags and sign them
+        run: |
+          set -euo pipefail
+          digest_of() { docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -r .digest; }
+          # Every image's amd64 digest first, so a missing one changes no tag.
+          mkdir -p "$RUNNER_TEMP/amd64"
+          for image in $IMAGES; do
+            docker buildx imagetools inspect "$REGISTRY/$image:$TAG" --raw \
+              | jq -r '[.manifests[]? | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest][0] // ""' \
+              > "$RUNNER_TEMP/amd64/$image"
+            grep -qE '^sha256:[0-9a-f]{64}$' "$RUNNER_TEMP/amd64/$image" \
+              || { echo "::error::$REGISTRY/$image:$TAG has no linux/amd64 image"; exit 1; }
+          done
+          {
+            echo "### linux/arm64 added to $TAG"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for image in $IMAGES; do
+            case " $AMD64_ONLY_IMAGES " in *" $image "*) continue ;; esac
+            before="$(digest_of "$REGISTRY/$image:$TAG")"
+            tags=(--tag "$REGISTRY/$image:$TAG")
+            # `main` moves only while it still names this build.
+            if [ "$(digest_of "$REGISTRY/$image:main")" = "$before" ]; then tags+=(--tag "$REGISTRY/$image:main"); fi
+            docker buildx imagetools create "${tags[@]}" \
+              --annotation "index:org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              --annotation "index:org.opencontainers.image.revision=$COMMIT" \
+              "$REGISTRY/$image@$(cat "$RUNNER_TEMP/amd64/$image")" \
+              "$REGISTRY/$image@$(cat "$RUNNER_TEMP/digests/$image.arm64")"
+            digest="$(digest_of "$REGISTRY/$image:$TAG")"
+            for attempt in 1 2 3; do
+              cosign sign --yes "$REGISTRY/$image@$digest" && break
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 10))
+            done
+            echo "- $REGISTRY/$image:$TAG \`$digest\`, signed" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  # The arm64 image's SBOM and the new index's build provenance. The amd64
+  # image keeps the SBOM rust-images.yml attached to its digest.
+  attest:
+    name: Rust · attest arm64 (${{ matrix.image }})
+    needs: [commit, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # cosign keyless signing, the provenance's signature
+      attestations: write # GitHub's attestation store
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - weldsuite
+          - weldsuite-sign-portal
+          - weldsuite-forms-portal
+          - weldsuite-storefront
+          - weldsuite-pay-portal
+          - weldsuite-present-portal
+          - weldsuite-meet-portal
+          - weldsuite-booking-portal
+          - weldsuite-bound-portal
+          - weldsuite-docs
+          - weldsuite-api-docs
+          - weldsuite-admin
+          - weldsuite-collab-rooms
+          - weldsuite-haraka
+          - weldsuite-sandbox
+          - weldsuite-scanner
+          - weldsuite-call-worker
+    env:
+      IMAGE: ${{ matrix.image }}
+      TAG: ${{ needs.commit.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: digests-arm64
+          path: ${{ runner.temp }}/digests
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: anchore/sbom-action/download-syft@v0
+      - name: SBOM
+        env:
+          # Packages only, for Rekor's size limit: rust-images.yml has the why.
+          SYFT_FILE_METADATA_SELECTION: none
+          SYFT_RELATIONSHIPS_PACKAGE_FILE_OWNERSHIP: 'false'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sbom"
+          for file in "$RUNNER_TEMP/digests/$IMAGE".*; do
+            arch="${file##*.}"
+            digest="$(cat "$file")"
+            sbom="$RUNNER_TEMP/sbom/$IMAGE-linux-$arch.spdx.json"
+            syft scan "registry:$REGISTRY/$IMAGE@$digest" --source-name "$REGISTRY/$IMAGE" -o "spdx-json=$sbom"
+            about="$(jq '.packages | length' "$sbom") packages, $(( $(stat -c %s "$sbom") / 1024 )) KiB"
+            echo "linux/$arch SBOM: $about"
+            for attempt in 1 2 3; do
+              cosign attest --yes --type spdxjson --predicate "$sbom" "$REGISTRY/$IMAGE@$digest" && break
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 10))
+            done
+            echo "- \`$REGISTRY/$IMAGE@$digest\` (linux/$arch): SBOM attested, $about" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: The index
+        id: index
+        run: |
+          set -euo pipefail
+          digest="$(docker buildx imagetools inspect "$REGISTRY/$IMAGE:$TAG" --format '{{json .Manifest}}' | jq -r .digest)"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no index for $IMAGE:$TAG"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ matrix.image }}
+          subject-digest: ${{ steps.index.outputs.digest }}
+          push-to-registry: true
