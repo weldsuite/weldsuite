@@ -408,6 +408,36 @@ const germanReturn = {
   },
 }
 
+const frenchEntity = {
+  ...entity,
+  name: 'Acme Studio Paris SAS',
+  legalName: 'Acme Studio Paris SAS',
+  entityType: 'sas',
+  jurisdictionCode: 'FR',
+  locale: 'fr-FR',
+  timezone: 'Europe/Paris',
+  address: { line1: 'Rue de Bretagne', houseNumber: '21', city: 'Paris', postalCode: '75003', country: 'FR' },
+}
+
+const jurisdictionFR = {
+  ...jurisdictionBE,
+  code: 'FR',
+  name: 'France',
+  defaultLocale: 'fr-FR',
+  terminology: { ...jurisdictionNL.terminology, registrationId: 'siren' },
+}
+
+const frenchReturn = {
+  ...belgianReturn,
+  id: 'vr_fr',
+  rubrieken: {
+    bA1: 49450, bA3: 1980, bB2: 2150, bB5: 850, bE2: 6400, bF2: 3900,
+    b08: 52380, t08: 10476, b09: 1200, t09: 66, b16: 10542, b17: 430,
+    b19: 500, b20: 5461, b21: 170, b23: 6131, b28: 4411,
+    r5a: 10542, r5b: 6131, r5g: 4411,
+  },
+}
+
 /** The routes of an entity whose return is copied by hand. */
 const copiedReturnRoutes = (company, jurisdiction, vatReturn) => fixtures([
   ['GET /api/accounting-entities', () => ({ data: [company] })],
@@ -438,4 +468,5 @@ export default [
   moduleShot('weldbooks-eu-kor-statement.png', '/weldbooks/vat/eu-kor', 'text=Turnover without VAT', { mockRoutes: euKorRoutes }),
   copiedReturnShot('weldbooks-belgian-vat-return.png', copiedReturnRoutes(belgianEntity, jurisdictionBE, belgianReturn)),
   copiedReturnShot('weldbooks-german-vat-return.png', copiedReturnRoutes(germanEntity, jurisdictionDE, germanReturn)),
+  copiedReturnShot('weldbooks-french-vat-return.png', copiedReturnRoutes(frenchEntity, jurisdictionFR, frenchReturn)),
 ]

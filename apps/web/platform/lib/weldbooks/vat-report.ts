@@ -20,8 +20,8 @@ export interface VatReportForm {
   decimal: ',' | '.';
   periods: readonly ('monthly' | 'quarterly' | 'yearly')[];
   groups: readonly VatReportGroup[];
-  /** Whether the form takes amounts without VAT in whole euros. */
-  wholeBase: boolean;
+  /** The amounts the form takes in whole euros: none, those without VAT, or all. */
+  wholeEuros: 'none' | 'base' | 'all';
   /** Amounts only the user knows (`manual` in the labels), such as a correction of an earlier return. */
   manual: readonly string[];
 }
@@ -37,7 +37,7 @@ const FORMS = {
       { key: 'deductible', amounts: 'tax', boxes: ['b59', 'b62', 'b64'] },
       { key: 'balance', amounts: 'tax', boxes: ['b71', 'b72'] },
     ],
-    wholeBase: false,
+    wholeEuros: 'none',
     manual: ['m61', 'm62'],
   },
   DE: {
@@ -56,8 +56,27 @@ const FORMS = {
       { key: 'balance', amounts: 'tax', boxes: ['b83'] },
       { key: 'notes', amounts: 'base', boxes: ['b50'] },
     ],
-    wholeBase: true,
+    wholeEuros: 'base',
     manual: ['m62', 'm39'],
+  },
+  FR: {
+    decimal: ',',
+    periods: ['monthly', 'quarterly'],
+    groups: [
+      { key: 'taxable', amounts: 'base', boxes: ['bA1', 'bA2', 'bA3', 'bA4', 'bB2', 'bB5'] },
+      { key: 'untaxed', amounts: 'base', boxes: ['bE1', 'bE2', 'bE3', 'bF2', 'bF8'] },
+      {
+        key: 'rates',
+        amounts: 'base',
+        boxes: ['b08', 't08', 'b09', 't09', 'b9B', 't9B', 'bT6', 'tT6', 'b13', 't13'],
+      },
+      { key: 'imports', amounts: 'base', boxes: ['bI1', 'tI1', 'bI2', 'tI2', 'bI4', 'tI4', 'bI5', 'tI5'] },
+      { key: 'due', amounts: 'tax', boxes: ['b15', 'b16', 'b17'] },
+      { key: 'deductible', amounts: 'tax', boxes: ['b19', 'b20', 'b21', 'b22', 'b23', 'b24'] },
+      { key: 'balance', amounts: 'tax', boxes: ['b25', 'b28'] },
+    ],
+    wholeEuros: 'all',
+    manual: ['m22'],
   },
 } as const satisfies Record<string, VatReportForm>;
 
@@ -92,7 +111,7 @@ export function boxAmount(amounts: Amounts, box: string): number {
   return Number(amounts?.[box] ?? 0);
 }
 
-/** The number printed on the form: `b03` is box 03. */
+/** The number printed on the form: `b03` is box 03. A line of the French form has two, `b08` without VAT and `t08` its VAT. */
 export function boxNumber(box: string): string {
   return box.slice(1);
 }
@@ -100,10 +119,10 @@ export function boxNumber(box: string): string {
 /** An amount as the tax office's form takes it: no thousands separator, no currency, and cents where it wants them. */
 export function amountToCopy(
   amount: number,
-  form: Pick<VatReportForm, 'decimal' | 'wholeBase'>,
+  form: Pick<VatReportForm, 'decimal' | 'wholeEuros'>,
   amounts: VatReportGroup['amounts'] = 'tax',
 ): string {
-  const decimals = form.wholeBase && amounts === 'base' ? 0 : 2;
+  const decimals = form.wholeEuros === 'all' || form.wholeEuros === amounts ? 0 : 2;
   return amount.toFixed(decimals).replace('.', form.decimal);
 }
 

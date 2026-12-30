@@ -1,7 +1,7 @@
 //! The VAT returns of the countries whose customers copy the boxes into the
-//! tax office's own site (adapter feature `vatReport`): Belgium and Germany.
-//! Nothing is
-//! sent and there is no file; a return is marked as filed by hand.
+//! tax office's own site (adapter feature `vatReport`): Belgium, Germany
+//! and France. Nothing is sent and there is no file; a return is marked as
+//! filed by hand.
 //!
 //! They live in `vat_returns` like the Dutch BTW-aangifte. `rubrieken` holds
 //! the boxes of the country's form under its own keys, and the three totals
@@ -11,6 +11,7 @@
 
 mod be;
 mod de;
+mod fr;
 mod lines;
 
 use serde_json::{Map, Value};
@@ -50,7 +51,7 @@ pub(crate) struct Form {
 pub(crate) enum Correction {
     /// The difference goes in the next return (Belgium).
     NextReturn,
-    /// The period is filed once more, with all its amounts (Germany).
+    /// The period is filed once more, with all its amounts (Germany, France).
     NewReturn,
 }
 
@@ -60,6 +61,7 @@ pub(crate) fn form_of(country: Option<&str>) -> Option<&'static Form> {
     match country? {
         "BE" => Some(&be::FORM),
         "DE" => Some(&de::FORM),
+        "FR" => Some(&fr::FORM),
         _ => None,
     }
 }

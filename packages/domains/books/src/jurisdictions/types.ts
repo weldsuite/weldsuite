@@ -362,7 +362,7 @@ export type PurchaseTaxTreatment = 'recoverable' | 'cost';
 export interface JurisdictionTerminology {
   tax: 'vat' | 'gst' | 'sales_tax' | 'tributos';
   taxId: 'vat_number' | 'gstin' | 'ein' | 'cnpj';
-  registrationId: 'kvk' | 'kbo' | 'steuernummer' | 'pan' | 'company_number' | 'state_id' | 'ie';
+  registrationId: 'kvk' | 'kbo' | 'steuernummer' | 'siren' | 'pan' | 'company_number' | 'state_id' | 'ie';
   supplier: 'supplier' | 'vendor';
   creditNote: 'credit_note' | 'credit_memo';
 }
