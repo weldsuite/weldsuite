@@ -368,6 +368,11 @@ final class WorkTests: XCTestCase {
             TextPiece(text: "A1", place: CellPlace(tab: nil, range: cells(0, 0, 0, 0)), style: .bold),
             TextPiece(text: " and **not yet", place: nil),
         ])
+        XCTAssertEqual(Work.pieces("[**A1**](#A1), [`A1`](#A1)"), [
+            TextPiece(text: "A1", place: CellPlace(tab: nil, range: cells(0, 0, 0, 0)), style: .bold),
+            TextPiece(text: ", ", place: nil),
+            TextPiece(text: "A1", place: CellPlace(tab: nil, range: cells(0, 0, 0, 0))),
+        ])
     }
 
     func testWorkReadsWithWhatFits() throws {

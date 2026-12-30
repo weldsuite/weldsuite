@@ -66,6 +66,11 @@ class WorkTest {
             listOf(TextPiece("A1", CellPlace(null, CellRange(0, 0, 0, 0)), PieceStyle.BOLD), TextPiece(" and **not yet", null)),
             Work.pieces("**[A1](#A1)** and **not yet"),
         )
+        val a1 = CellPlace(null, CellRange(0, 0, 0, 0))
+        assertEquals(
+            listOf(TextPiece("A1", a1, PieceStyle.BOLD), TextPiece(", ", null), TextPiece("A1", a1)),
+            Work.pieces("[**A1**](#A1), [`A1`](#A1)"),
+        )
     }
 
     @Test

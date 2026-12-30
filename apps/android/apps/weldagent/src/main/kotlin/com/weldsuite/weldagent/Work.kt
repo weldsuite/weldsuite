@@ -82,6 +82,9 @@ object Work {
     private val EMPHASIS = Regex(
         "\\*\\*(?=\\S)(.+?)(?<=\\S)\\*\\*|(?<![\\w*])\\*(?=[^\\s*])([^*\\n]+?)(?<=\\S)\\*(?![\\w*])|`([^`\\n]+)`",
     )
+
+    /** A link to cells whose whole label is marked: the marks go around the link, or the link would fall apart. */
+    private val MARKED_LABEL = Regex("\\[(\\*\\*|\\*|`)([^\\[\\]\\n*`]+)\\1](\\(#[^()\\n]{1,300}\\))")
     private val HEADING = Regex("^ {0,3}#{1,6}\\s+(.+?)\\s*#*$")
     private val BULLET = Regex("^(\\s*)[*-]\\s+(?=\\S)")
 
@@ -124,8 +127,16 @@ object Work {
      * An answer's text with its bold, italic and code words, headings and links to cells apart from the rest.
      * Other links stay as they are written.
      */
-    fun pieces(text: String): List<TextPiece> = styled(text).flatMap { run ->
-        if (run.style == PieceStyle.CODE) listOf(run) else linked(run.text).map { it.copy(style = run.style) }
+    fun pieces(text: String): List<TextPiece> {
+        val marked = MARKED_LABEL.replace(text) {
+            val (mark, label, target) = it.destructured
+            // A link can't be inside code: there it loses the marks.
+            val around = if (mark == "`") "" else mark
+            "$around[$label]$target$around"
+        }
+        return styled(marked).flatMap { run ->
+            if (run.style == PieceStyle.CODE) listOf(run) else linked(run.text).map { it.copy(style = run.style) }
+        }
     }
 
     /** The text by how it is written, without the marks. A heading is a bold line, a list item starts with a dot. */

@@ -108,6 +108,11 @@ enum Work {
     private static let emphasisPattern = try? NSRegularExpression(
         pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*|(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=\S)\*(?![\w*])|`([^`\n]+)`"#
     )
+    /// Links to cells whose whole label is marked. The marks go around the link, or the link would fall apart.
+    private static let markedLabelPattern = try? NSRegularExpression(
+        pattern: #"\[(\*\*|\*)([^\[\]\n*`]+)\1\](\(#[^()\n]{1,300}\))"#
+    )
+    private static let codeLabelPattern = try? NSRegularExpression(pattern: #"\[`([^\[\]\n`]+)`\](\(#[^()\n]{1,300}\))"#)
     private static let headingPattern = try? NSRegularExpression(pattern: #"^ {0,3}#{1,6}\s+(.+?)\s*#*$"#)
     private static let bulletPattern = try? NSRegularExpression(pattern: #"^(\s*)[*-]\s+(?=\S)"#)
 
@@ -158,9 +163,16 @@ enum Work {
     /// An answer's text with its bold, italic and code words, headings and links to cells apart from the rest.
     /// Other links stay as they are written.
     static func pieces(_ text: String) -> [TextPiece] {
-        styled(text).flatMap { run in
+        var marked = replace(markedLabelPattern, in: text, with: "$1[$2]$3$1")
+        // A link can't be inside code: there it loses the marks.
+        marked = replace(codeLabelPattern, in: marked, with: "[$1]$2")
+        return styled(marked).flatMap { run in
             run.style == .code ? [run] : linked(run.text).map { TextPiece(text: $0.text, place: $0.place, style: run.style) }
         }
+    }
+
+    private static func replace(_ pattern: NSRegularExpression?, in text: String, with template: String) -> String {
+        pattern?.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: template) ?? text
     }
 
     /// The text by how it is written, without the marks. A heading is a bold line, a list item starts with a dot.
