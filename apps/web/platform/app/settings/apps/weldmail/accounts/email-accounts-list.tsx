@@ -41,9 +41,11 @@ import {
   Loader2,
   EllipsisVertical,
   Pencil,
+  Plug,
 } from 'lucide-react';
 import { useDeleteMailAccount } from '@/hooks/queries/use-mail-queries';
 import { toast } from 'sonner';
+import { useOutlookSignIn } from '@/app/weldmail/setup/connect-outlook';
 import { AiSettingsDialog } from './ai-settings-dialog';
 import { ManageAccessDialog } from './manage-access-dialog';
 import { EditAccountDialog } from './edit-account-dialog';
@@ -106,7 +108,11 @@ interface EmailAccountColumnOptions {
   onManageAccess: (account: EmailAccount) => void;
   onAiSettings: (account: EmailAccount) => void;
   onDelete: (account: EmailAccount) => void;
+  onReconnect: () => void;
 }
+
+/** A mailbox connected at Outlook whose sign-in ended. */
+const isSignedOut = (account: EmailAccount) => account.provider === 'outlook' && account.status === 'error';
 
 // Kept outside the component so the cell renderers are not re-declared as
 // nested component definitions on every render.
@@ -118,6 +124,7 @@ function buildEmailAccountColumns({
   onManageAccess,
   onAiSettings,
   onDelete,
+  onReconnect,
 }: EmailAccountColumnOptions): ColumnDef<EmailAccount>[] {
   return [
   {
@@ -125,7 +132,12 @@ function buildEmailAccountColumns({
     header: ta.columns.email,
     size: 250,
     cell: ({ row }) => (
-      <span className="font-medium">{row.original.email}</span>
+      <div className="flex items-center gap-2">
+        <span className="font-medium">{row.original.email}</span>
+        {isSignedOut(row.original) && (
+          <span className="text-xs text-destructive">{ta.signedOut}</span>
+        )}
+      </div>
     ),
   },
   {
@@ -235,6 +247,12 @@ function buildEmailAccountColumns({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {isSignedOut(account) && isFeatureAvailable('outlook-mail') && (
+                <DropdownMenuItem onClick={onReconnect}>
+                  <Plug className="h-4 w-4 mr-0.5" />
+                  {ta.menuReconnect}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onClick={() => onEdit(account)}
               >
@@ -280,6 +298,7 @@ export function EmailAccountsList({ accounts, emptyMessage }: Readonly<EmailAcco
   const ts = getTranslations('settings');
   const ta = ts.weldmail.accounts;
   const deleteAccountMutation = useDeleteMailAccount();
+  const { signIn: signInAtOutlook } = useOutlookSignIn();
   const [isPending, startTransition] = useTransition();
   const [deletingAccount, setDeletingAccount] = useState<EmailAccount | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -374,6 +393,7 @@ export function EmailAccountsList({ accounts, emptyMessage }: Readonly<EmailAcco
       setDeletingAccount(account);
       setDeleteDialogOpen(true);
     },
+    onReconnect: () => void signInAtOutlook(),
   });
 
   const table = useReactTable({

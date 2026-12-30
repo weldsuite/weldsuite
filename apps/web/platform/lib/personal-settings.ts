@@ -27,11 +27,12 @@ const BUSINESS_SETTINGS_PATHS: readonly string[] = [
 
 /**
  * Pages below those that stay open: connecting a Google or Outlook calendar
- * (reached from the WeldCalendar settings) and the page a connected account returns to.
+ * (reached from the WeldCalendar settings) or an Outlook mailbox (from WeldMail) and the page a connected account returns to.
  */
 const KEPT_PATHS: readonly string[] = [
   '/settings/integrations/google-calendar',
   '/settings/integrations/outlook-calendar',
+  '/settings/integrations/outlook-mail',
   '/settings/integrations/callback',
 ];
 

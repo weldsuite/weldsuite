@@ -1232,6 +1232,17 @@ export const mail = {
     failedToCreateEmailAccount: 'No se pudo crear la cuenta de correo',
     createEmail: 'Crear correo',
   },
+  // A mailbox connected at Outlook
+  outlook: {
+    heading: 'Conectar un buzón existente',
+    title: 'Outlook',
+    description: 'Lee y envía aquí tu correo de Microsoft 365 u Outlook.com',
+    connecting: 'Conectando tu buzón...',
+    connected: '{email} está conectado. Está entrando el correo de los últimos 30 días.',
+    cancelled: 'El inicio de sesión se canceló o no terminó. Inténtalo de nuevo.',
+    connectFailed: 'No se pudo conectar el buzón de Outlook',
+  },
+
   addAccount: {
     addEmailAccount: 'Añadir cuenta de correo',
     createNewEmail: 'Crear nuevo correo',

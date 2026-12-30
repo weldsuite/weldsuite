@@ -1658,6 +1658,7 @@ mod db_tests {
             domains: Some(fake.clone()),
             workspace_tenants: None,
             ai: None,
+            outlook: None,
             env: Arc::new(
                 env.iter()
                     .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))

@@ -157,7 +157,7 @@ pub struct SendEmailResponse {
 }
 
 /// `/^"?([^"<]*)(?:"\s*)?<([^>]+)>$/` on the From value.
-fn parse_from(from: &str) -> MailAddress {
+pub fn parse_from(from: &str) -> MailAddress {
     let parsed = from
         .strip_suffix('>')
         .and_then(|rest| rest.rsplit_once('<'))
