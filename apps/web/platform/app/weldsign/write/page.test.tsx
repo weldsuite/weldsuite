@@ -6,12 +6,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DocModel } from '@weldsuite/docs-engine';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
+import { ApiError } from '@weldsuite/api-client';
 import { SIGN_LIMITS, type SignDocumentDto, type SignEnvelopeDetail, type SignFieldDto } from '@weldsuite/app-api-client/schemas/weldsign';
 import type { DocController } from '@/app/welddocs/editor/model/doc-controller';
 
 const api = vi.hoisted(() => ({
-  weldsign: { get: vi.fn(), documentContent: vi.fn(), uploadDocument: vi.fn(), replaceFields: vi.fn(), removeDocument: vi.fn(), reorderDocuments: vi.fn(), templates: {} as Record<string, unknown> },
+  weldsign: { get: vi.fn(), documentContent: vi.fn(), uploadDocument: vi.fn(), replaceFields: vi.fn(), removeDocument: vi.fn(), reorderDocuments: vi.fn(), templates: { get: vi.fn(), uploadDocument: vi.fn() } },
 }));
+const access = vi.hoisted(() => ({ templates: true }));
 const router = vi.hoisted(() => ({ navigate: vi.fn(), search: {} as { document?: string }, block: { shouldBlockFn: (() => false) as () => boolean }, status: 'idle' }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }));
 const exportFile = vi.hoisted(() => vi.fn());
@@ -19,10 +21,10 @@ const readPdfSource = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => api }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ getToken: async () => 'token' }) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
-vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
+vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => access.templates }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@tanstack/react-router', () => ({
-  useParams: () => ({ envelopeId: 'sgn_1' }),
+  useParams: () => ({ envelopeId: 'sgn_1', templateId: 'sgt_1' }),
   useSearch: () => router.search,
   useNavigate: () => router.navigate,
   useBlocker: (options: { shouldBlockFn: () => boolean }) => {
@@ -54,7 +56,7 @@ vi.mock('@/app/welddocs/editor/doc-editor', () => ({
   ),
 }));
 
-import { WriteForRequestPage } from './page';
+import { WriteForRequestPage, WriteForTemplatePage } from './page';
 
 const te = en.weldsign.editor;
 const A4 = { width: 595, height: 842 };
@@ -67,20 +69,23 @@ const request = (overrides: Partial<SignEnvelopeDetail> = {}) =>
 
 function renderPage(envelope: SignEnvelopeDetail) {
   api.weldsign.get.mockResolvedValue({ data: envelope });
+  show(<WriteForRequestPage />);
+}
+
+function show(page: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <I18nProvider initialLanguage="en">
-        <WriteForRequestPage />
-      </I18nProvider>
+      <I18nProvider initialLanguage="en">{page}</I18nProvider>
     </QueryClientProvider>,
   );
 }
 
 beforeEach(() => {
-  for (const fn of [...Object.values(api.weldsign), ...Object.values(toast), router.navigate, exportFile, readPdfSource]) if (typeof fn === 'function') fn.mockReset();
+  for (const fn of [...Object.values(api.weldsign), ...Object.values(api.weldsign.templates), ...Object.values(toast), router.navigate, exportFile, readPdfSource]) if (typeof fn === 'function') fn.mockReset();
   router.search = {};
   router.status = 'idle';
+  access.templates = true;
   router.navigate.mockResolvedValue(undefined);
   exportFile.mockImplementation(async (_doc: unknown, name: string) => ({ blob: new Blob(['%PDF']), filename: `${name}.pdf`, missingImages: 0 }));
   api.weldsign.documentContent.mockResolvedValue({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) });
@@ -139,9 +144,14 @@ describe('writing a document for a request', () => {
     expect(await screen.findByRole('dialog', { name: te.write.leaveTitle })).toBeInTheDocument();
   });
 
-  it('is not offered once the request is sent', async () => {
+  it('is not offered once the request is sent, or for one that is gone', async () => {
     renderPage(request({ canEdit: false }));
     expect(await screen.findByText(te.readOnly)).toBeInTheDocument();
+    cleanup();
+
+    api.weldsign.get.mockRejectedValue(new ApiError('Not found', 404));
+    show(<WriteForRequestPage />);
+    expect(await screen.findByText(te.notFound)).toBeInTheDocument();
   });
 });
 
@@ -235,5 +245,46 @@ describe('changing a document written before', () => {
     readPdfSource.mockResolvedValue(null);
     renderPage(written());
     expect(await screen.findByText(te.write.cannotEdit)).toBeInTheDocument();
+  });
+});
+
+describe('writing a document for a template', () => {
+  const template = (overrides: Partial<SignEnvelopeDetail> = {}) => request({ id: 'sgt_1', kind: 'template', title: 'Standard agreement', ...overrides });
+
+  it('adds it to the template, and goes back to it', async () => {
+    const user = userEvent.setup();
+    api.weldsign.templates.get.mockResolvedValue({ data: template() });
+    api.weldsign.templates.uploadDocument.mockResolvedValue({ data: pdf('sgd_new') });
+    show(<WriteForTemplatePage />);
+    await user.click(await screen.findByRole('button', { name: 'Type' }));
+    await user.click(screen.getByRole('button', { name: te.write.addToTemplate }));
+
+    await waitFor(() => expect(router.navigate).toHaveBeenCalledWith({ to: '/weldsign/templates/sgt_1' }));
+    expect(api.weldsign.templates.uploadDocument).toHaveBeenCalledWith('sgt_1', expect.objectContaining({ name: 'Standard agreement.pdf' }));
+    expect(api.weldsign.uploadDocument).not.toHaveBeenCalled();
+  });
+
+  it('says why it can not be written', async () => {
+    const tt = en.weldsign.templates;
+    api.weldsign.templates.get.mockResolvedValue({ data: template({ canEdit: false }) });
+    show(<WriteForTemplatePage />);
+    expect(await screen.findByText(tt.editor.readOnly)).toBeInTheDocument();
+    cleanup();
+
+    api.weldsign.templates.get.mockRejectedValue(new Error('offline'));
+    show(<WriteForTemplatePage />);
+    expect(await screen.findByText(tt.editor.loadFailed)).toBeInTheDocument();
+    cleanup();
+
+    api.weldsign.templates.get.mockRejectedValue(new ApiError('Not found', 404));
+    show(<WriteForTemplatePage />);
+    expect(await screen.findByText(tt.editor.notFound)).toBeInTheDocument();
+    cleanup();
+
+    api.weldsign.templates.get.mockClear();
+    access.templates = false;
+    show(<WriteForTemplatePage />);
+    expect(screen.getByText(tt.noAccess)).toBeInTheDocument();
+    expect(api.weldsign.templates.get).not.toHaveBeenCalled();
   });
 });
