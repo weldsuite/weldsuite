@@ -113,7 +113,16 @@ for folder in $devices; do
     bar=$!
     # Maestro writes the flow's pictures to takeScreenshot/ in this folder.
     results="$out/maestro-$folder-$lang"
-    if ! maestro --device "$udid" test --test-output-dir "$results" "$out/flow.yaml"; then
+    # Maestro sometimes hangs, so each try has a time limit; the flow starts
+    # with a clean app. A first try after a slow start can take 10 minutes.
+    done=
+    for try in 1 2 3; do
+      rm -rf "$results"
+      if perl -e 'alarm shift; exec @ARGV' 900 maestro --device "$udid" test --test-output-dir "$results" "$out/flow.yaml"; then done=1; break; fi
+      echo "Try $try failed"
+      pkill -f maestro || true
+    done
+    if [ -z "$done" ]; then
       status=1
       xcrun simctl io "$udid" screenshot --type=jpeg "$out/last-$folder-$lang.jpg" || true
       sips -Z 1000 "$out/last-$folder-$lang.jpg" >/dev/null || true
