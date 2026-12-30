@@ -452,6 +452,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to load version": "No se ha podido cargar la versión",
   "Failed to load your reviews": "No se han podido cargar tus valoraciones",
   "Failed to look up domain": "No se ha podido consultar el dominio",
+  "Failed to look up notifications": "No se han podido consultar las notificaciones",
   "Failed to mark activity as read": "No se ha podido marcar la actividad como leída",
   "Failed to mark channel read": "No se ha podido marcar el canal como leído",
   "Failed to mark domain transfer as failed": "No se ha podido marcar la transferencia de dominio como fallida",
