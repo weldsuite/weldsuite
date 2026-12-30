@@ -25,6 +25,7 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter } from '@/lib/router';
 import { amount, number } from '../../lib/assistant-format';
+import type { AssistantCopy } from '../../lib/assistant-text';
 import { errorMessage, fill } from '../../lib/text';
 import { useConfirmDelete } from '../../lib/use-confirm-delete';
 import { HelpBanner } from './help-banner';
@@ -38,6 +39,77 @@ function EditProduct({ id, onClose }: Readonly<{ id: string; onClose: () => void
   const product = useWeldstashProduct(id);
   if (!product.data) return null;
   return <ProductDialog open onOpenChange={(open) => !open && onClose()} product={product.data.data} showVatCategory />;
+}
+
+/** What would help the product; a link when pressing it does something about it. */
+function HelpCell({ row, action }: Readonly<{ row: ProductRow; action: (() => void) | null }>) {
+  const label = useI18n().t.weldcommerceAssistant.products.help[row.help];
+  if (row.help === 'none') return <span className="text-muted-foreground">{label}</span>;
+  if (!action) return <span>{label}</span>;
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      className="h-auto whitespace-normal p-0 text-left text-agent-ink"
+      onClick={(event) => {
+        event.stopPropagation();
+        action();
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
+/** The menu of a row; an action left out is one the person may not do. */
+function RowActions({ name, onEdit, onWrite, onDelete }: Readonly<{ name: string; onEdit?: () => void; onWrite?: () => void; onDelete?: () => void }>) {
+  const { t } = useI18n();
+  const copy = t.weldcommerceAssistant.products;
+  if (!onEdit && !onDelete) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="size-8" aria-label={fill(copy.edit, { name })} onClick={(event) => event.stopPropagation()}>
+          <MoreHorizontal aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
+        {onEdit ? <DropdownMenuItem onSelect={onEdit}>{t.common.actions.edit}</DropdownMenuItem> : null}
+        {onWrite ? <DropdownMenuItem onSelect={onWrite}>{copy.help.no_text}</DropdownMenuItem> : null}
+        {onDelete ? (
+          <DropdownMenuItem className="text-destructive" onSelect={onDelete}>
+            {t.common.actions.delete}
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** The ways to add products: from a list, which AI reads, or one by hand. */
+function AddProducts({ ai, onCreate }: Readonly<{ ai: boolean; onCreate: () => void }>) {
+  const copy = useI18n().t.weldcommerceAssistant.products;
+  return (
+    <>
+      {ai ? (
+        <Button asChild variant="outline" size="sm">
+          <Link href="/weldcommerce/products/new-from-list">
+            <Camera aria-hidden="true" />
+            {copy.fromList}
+          </Link>
+        </Button>
+      ) : null}
+      <Button size="sm" onClick={onCreate}>
+        <Plus aria-hidden="true" />
+        {copy.newProduct}
+      </Button>
+    </>
+  );
+}
+
+function emptyText(view: View, copy: AssistantCopy['products']): string {
+  if (view === 'better') return copy.emptyBetter;
+  return view === 'draft' ? copy.emptyDrafts : copy.empty;
 }
 
 export function ProductsHelp({ view, search, onSearch }: Readonly<{ view: View; search: string; onSearch: (value: string) => void }>) {
@@ -77,32 +149,12 @@ export function ProductsHelp({ view, search, onSearch }: Readonly<{ view: View; 
 
   const rows = useMemo(() => query.data?.pages.flatMap((page) => page.data) ?? [], [query.data]);
 
-  const help = (row: ProductRow) => {
-    const label = copy.help[row.help];
-    const write = (row.help === 'no_text' || row.help === 'short_text') && ai && canUpdate;
-    if (row.help === 'none') return <span className="text-muted-foreground">{label}</span>;
-    const action = write
-      ? () => setWriting(row.item)
-      : row.help === 'offer'
-        ? () => router.push('/weldcommerce/discounts')
-        : row.help === 'ready_draft'
-          ? () => router.push('/weldcommerce/products/new-from-list')
-          : null;
-    return action ? (
-      <Button
-        variant="link"
-        size="sm"
-        className="h-auto whitespace-normal p-0 text-left text-agent-ink"
-        onClick={(event) => {
-          event.stopPropagation();
-          action();
-        }}
-      >
-        {label}
-      </Button>
-    ) : (
-      <span>{label}</span>
-    );
+  const canWrite = canUpdate && ai;
+  const helpAction = (row: ProductRow): (() => void) | null => {
+    if (canWrite && (row.help === 'no_text' || row.help === 'short_text')) return () => setWriting(row.item);
+    if (row.help === 'offer') return () => router.push('/weldcommerce/discounts');
+    if (row.help === 'ready_draft') return () => router.push('/weldcommerce/products/new-from-list');
+    return null;
   };
 
   const columns: ListTableColumn<ProductRow>[] = [
@@ -119,7 +171,7 @@ export function ProductsHelp({ view, search, onSearch }: Readonly<{ view: View; 
               {row.status === 'draft' ? <SoftBadge tone="warning">{copy.draft}</SoftBadge> : null}
             </span>
             <span className="truncate text-xs text-muted-foreground">{row.categoryName}</span>
-            <span className="text-xs @3xl/products:hidden">{help(row)}</span>
+            <span className="text-xs @3xl/products:hidden"><HelpCell row={row} action={helpAction(row)} /></span>
           </span>
         </span>
       ),
@@ -152,40 +204,23 @@ export function ProductsHelp({ view, search, onSearch }: Readonly<{ view: View; 
       width: 'hidden @5xl/products:block w-[150px] shrink-0',
       cell: (row) => <span className="block truncate">{row.channels.length > 0 ? row.channels.join(', ') : copy.nowhere}</span>,
     },
-    { id: 'help', header: copy.columns.help, width: 'hidden @3xl/products:block w-[22%] min-w-0', cell: help },
+    { id: 'help', header: copy.columns.help, width: 'hidden @3xl/products:block w-[22%] min-w-0', cell: (row) => <HelpCell row={row} action={helpAction(row)} /> },
     {
       id: 'actions',
       header: '',
       width: 'w-9 shrink-0',
-      cell: (row) =>
-        canUpdate || canDelete ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                aria-label={fill(copy.edit, { name: row.item.name })}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <MoreHorizontal aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
-              {canUpdate ? <DropdownMenuItem onSelect={() => setEditing(row.item.productId)}>{t.common.actions.edit}</DropdownMenuItem> : null}
-              {canUpdate && ai ? <DropdownMenuItem onSelect={() => setWriting(row.item)}>{copy.help.no_text}</DropdownMenuItem> : null}
-              {canDelete ? (
-                <DropdownMenuItem className="text-destructive" onSelect={() => confirmDelete.request(row)}>
-                  {t.common.actions.delete}
-                </DropdownMenuItem>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null,
+      cell: (row) => (
+        <RowActions
+          name={row.item.name}
+          onEdit={canUpdate ? () => setEditing(row.item.productId) : undefined}
+          onWrite={canWrite ? () => setWriting(row.item) : undefined}
+          onDelete={canDelete ? () => confirmDelete.request(row) : undefined}
+        />
+      ),
     },
   ];
 
-  const empty = debounced ? copy.noResults : view === 'better' ? copy.emptyBetter : view === 'draft' ? copy.emptyDrafts : copy.empty;
+  const empty = debounced ? copy.noResults : emptyText(view, copy);
 
   let body;
   if (query.isError && rows.length === 0) {
@@ -228,20 +263,7 @@ export function ProductsHelp({ view, search, onSearch }: Readonly<{ view: View; 
           <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
             <Link href="/weldcommerce/products?view=table">{t.weldcommerceAssistant.orders.table}</Link>
           </Button>
-          {canCreate && ai ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href="/weldcommerce/products/new-from-list">
-                <Camera aria-hidden="true" />
-                {copy.fromList}
-              </Link>
-            </Button>
-          ) : null}
-          {canCreate ? (
-            <Button size="sm" onClick={() => setCreating(true)}>
-              <Plus aria-hidden="true" />
-              {copy.newProduct}
-            </Button>
-          ) : null}
+          {canCreate ? <AddProducts ai={ai} onCreate={() => setCreating(true)} /> : null}
         </div>
       </header>
       <div className="@container/products min-h-0 flex-1 overflow-y-auto">

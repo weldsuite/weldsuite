@@ -35,6 +35,21 @@ export function OfferIdeas() {
       </div>
     );
   }
+  let opened;
+  if (idea.data) {
+    opened = (
+      <OfferIdeaView
+        key={idea.data.id}
+        idea={idea.data}
+        steps={{ index, total: rows.length, onGo: (to) => setChosen(rows[to]?.id ?? null) }}
+        onDone={() => setChosen(rows[index + 1]?.id ?? null)}
+      />
+    );
+  } else if (idea.isError) {
+    opened = <ErrorState message={copy.loadFailed} onRetry={() => void idea.refetch()} />;
+  } else {
+    opened = <CommerceListSkeleton />;
+  }
   return (
     <div className="relative h-full min-h-0">
       <div className="h-full overflow-y-auto pb-80">
@@ -54,18 +69,7 @@ export function OfferIdeas() {
               </li>
             ))}
           </ul>
-          {idea.data ? (
-            <OfferIdeaView
-              key={idea.data.id}
-              idea={idea.data}
-              steps={{ index, total: rows.length, onGo: (to) => setChosen(rows[to]?.id ?? null) }}
-              onDone={() => setChosen(rows[index + 1]?.id ?? null)}
-            />
-          ) : idea.isError ? (
-            <ErrorState message={copy.loadFailed} onRetry={() => void idea.refetch()} />
-          ) : (
-            <CommerceListSkeleton />
-          )}
+          {opened}
         </div>
       </div>
     </div>

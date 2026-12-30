@@ -21,7 +21,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter } from '@/lib/router';
 import { CommerceListSkeleton } from '@/app/weldcommerce/skeletons';
 import { amount } from '../../lib/assistant-format';
-import { nowText, waitingText } from '../../lib/assistant-text';
+import { nowText, waitingText, type AssistantCopy } from '../../lib/assistant-text';
 import { OrderIsland, useQuestionQueue } from './order-island';
 
 type View = NonNullable<ListOrdersNowQuery['view']>;
@@ -80,6 +80,11 @@ function viewOf(value: string | null): View {
   return VIEWS.find((view) => view === value) ?? 'open';
 }
 
+function emptyText(view: View, copy: AssistantCopy['orders']): string {
+  if (view === 'waiting') return copy.emptyWaiting;
+  return view === 'done' ? copy.emptyDone : copy.empty;
+}
+
 export function OrdersNow({ view: requested, search, onView, onSearch }: Readonly<{ view: string | null; search: string; onView: (view: string) => void; onSearch: (search: string) => void }>) {
   const { t } = useI18n();
   const copy = t.weldcommerceAssistant.orders;
@@ -132,8 +137,8 @@ export function OrdersNow({ view: requested, search, onView, onSearch }: Readonl
     { id: 'now', header: copy.columns.now, width: 'hidden @3xl/orders:flex w-[38%] min-w-0', cell: (row) => <NowCell row={row} /> },
   ];
 
-  const count = (key: View) => (key === 'open' ? counts.data?.open : key === 'waiting' ? counts.data?.waiting : undefined);
-  const emptyMessage = debounced ? copy.noResults : view === 'waiting' ? copy.emptyWaiting : view === 'done' ? copy.emptyDone : copy.empty;
+  const count = (key: View) => (key === 'open' || key === 'waiting' ? counts.data?.[key] : undefined);
+  const emptyMessage = debounced ? copy.noResults : emptyText(view, copy);
 
   let body;
   if (query.isError && rows.length === 0) {

@@ -25,7 +25,8 @@ import {
   useStashMessageDraft,
 } from '@/hooks/queries/use-stash-assistant-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { useStashFormat } from '../assistant/format';
+import type { TranslationsType } from '@/lib/i18n/types';
+import { useStashFormat, type StashFormat } from '../assistant/format';
 import { questionText } from '../assistant/question-text';
 import { MessageDialog } from './message-dialog';
 
@@ -41,6 +42,137 @@ function readInput(reading: AssistantReading<StashAnswerHow>, said: string): Ans
   if (!reading.how) return null;
   const date = typeof reading.params.date === 'string' ? reading.params.date : undefined;
   return { how: reading.how, note: said, ...(date ? { date } : {}) };
+}
+
+type Copy = TranslationsType['weldstashAssistant']['questions'];
+type Recipient = 'customer' | 'carrier' | 'supplier';
+
+/** Whom a message about a question can be written to. */
+const WRITERS: Partial<Record<StashQuestion['kind'], readonly Recipient[]>> = {
+  parcel_still: ['customer', 'carrier'],
+  late_delivery: ['supplier'],
+};
+
+/** The answers that can be given without asking next time. */
+const REMEMBERED: readonly StashAnswerHow[] = ['write_off', 'oldest_first'];
+
+/** Up to what amount a count like this one may be booked without asking. */
+function amountFor(question: StashQuestion): number | null {
+  return question.kind === 'count_difference' ? rememberAmount(question.value) : null;
+}
+
+/** What "without asking me" would cover for this question; `null` when it cannot be offered. */
+function rememberText(question: StashQuestion, copy: Copy, format: StashFormat): string | null {
+  if (question.kind === 'expires_first') return copy.expiry.remember;
+  const amount = amountFor(question);
+  if (question.kind !== 'count_difference' || amount === null) return null;
+  return fill(copy.countShort.remember, { amount: format.money(amount, question.currency) });
+}
+
+/** The answers to a question, as the island's buttons. */
+function answersTo(
+  question: StashQuestion,
+  copy: Copy,
+  format: StashFormat,
+  answer: (how: StashAnswerHow, extra?: Partial<AnswerStashQuestionInput>) => void,
+  remembering: () => Partial<AnswerStashQuestionInput>,
+): LeadAction[] {
+  switch (question.kind) {
+    case 'count_difference': {
+      const count = format.number(Math.abs(question.difference));
+      return [
+        { label: fill(question.difference < 0 ? copy.countShort.yes : copy.countShort.yesExtra, { count }), onSelect: () => answer('write_off', remembering()) },
+        { label: copy.countShort.again, plain: true, onSelect: () => answer('count_again') },
+      ];
+    }
+    case 'expires_first':
+      return [
+        { label: copy.expiry.yes, onSelect: () => answer('oldest_first', remembering()) },
+        { label: copy.expiry.no, plain: true, onSelect: () => answer('leave') },
+      ];
+    case 'parcel_still':
+      return [
+        { label: copy.parcel.wait, onSelect: () => answer('wait') },
+        { label: copy.parcel.handled, plain: true, onSelect: () => answer('handled') },
+      ];
+    default:
+      return [
+        { label: copy.late.wait, onSelect: () => answer('wait') },
+        { label: copy.late.handled, plain: true, onSelect: () => answer('handled') },
+      ];
+  }
+}
+
+/** The new day a late delivery is expected on. */
+function NewDate({ value, onChange, onSubmit }: Readonly<{ value: string; onChange: (value: string) => void; onSubmit: () => void }>) {
+  const copy = useI18n().t.weldstashAssistant.questions;
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (value) onSubmit();
+      }}
+    >
+      <label className="flex items-center gap-2">
+        {copy.late.newDateLabel}
+        <Input type="date" required value={value} min={new Date().toLocaleDateString('en-CA')} onChange={(event) => onChange(event.target.value)} className="h-8 w-40" />
+      </label>
+      <Button type="submit" variant="outline" size="sm">
+        {copy.late.newDate}
+      </Button>
+    </form>
+  );
+}
+
+/** Letting the assistant write to the people a question is about. */
+function Writers({ recipients, busy, onWrite }: Readonly<{ recipients: readonly Recipient[]; busy: boolean; onWrite: (to: Recipient) => void }>) {
+  const copy = useI18n().t.weldstashAssistant.questions;
+  if (recipients.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {recipients.map((to) => (
+        <Button key={to} variant="ghost" size="sm" disabled={busy} onClick={() => onWrite(to)}>
+          {copy.message[to]}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** Their own words read back, waiting for a press. */
+function ReadBack({
+  reply,
+  proposed,
+  onDo,
+  onDismiss,
+}: Readonly<{
+  reply: string;
+  proposed: AnswerStashQuestionInput | null;
+  onDo: (input: AnswerStashQuestionInput) => void;
+  onDismiss: () => void;
+}>) {
+  const copy = useI18n().t.weldstashAssistant.questions;
+  return (
+    <div className="space-y-2 rounded-xl bg-accent p-3">
+      <p>{reply}</p>
+      {proposed ? (
+        <p className="font-medium">{fill(copy.readAs, { answer: copy.answered[proposed.how] })}</p>
+      ) : (
+        <p className="text-muted-foreground">{copy.readNothing}</p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {proposed ? (
+          <Button size="sm" onClick={() => onDo(proposed)}>
+            {copy.press}
+          </Button>
+        ) : null}
+        <Button size="sm" variant="ghost" onClick={onDismiss}>
+          {copy.notThat}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 export function QuestionLead({
@@ -70,51 +202,30 @@ export function QuestionLead({
   const { title, detail } = questionText(question, copy, format);
 
   const answer = (how: StashAnswerHow, extra: Partial<AnswerStashQuestionInput> = {}) => onAnswer(question, { how, ...extra });
-  const amount = question.kind === 'count_difference' ? rememberAmount(question.value) : null;
+  const amount = amountFor(question);
+  const rememberLabel = rememberText(question, copy, format);
   const remembering = (): Partial<AnswerStashQuestionInput> => {
     if (!remember || !canRemember) return {};
-    return question.kind === 'count_difference' && amount !== null ? { remember: true, countValue: amount } : { remember: true };
+    return amount !== null ? { remember: true, countValue: amount } : { remember: true };
   };
 
-  const actions: LeadAction[] = [];
-  if (canAnswer) {
-    if (question.kind === 'count_difference') {
-      const count = format.number(Math.abs(question.difference));
-      actions.push(
-        { label: fill(question.difference < 0 ? copy.countShort.yes : copy.countShort.yesExtra, { count }), onSelect: () => answer('write_off', remembering()) },
-        { label: copy.countShort.again, plain: true, onSelect: () => answer('count_again') },
-      );
-    } else if (question.kind === 'expires_first') {
-      actions.push(
-        { label: copy.expiry.yes, onSelect: () => answer('oldest_first', remembering()) },
-        { label: copy.expiry.no, plain: true, onSelect: () => answer('leave') },
-      );
-    } else if (question.kind === 'parcel_still') {
-      actions.push(
-        { label: copy.parcel.wait, onSelect: () => answer('wait') },
-        { label: copy.parcel.handled, plain: true, onSelect: () => answer('handled') },
-      );
-    } else {
-      actions.push(
-        { label: copy.late.wait, onSelect: () => answer('wait') },
-        { label: copy.late.handled, plain: true, onSelect: () => answer('handled') },
-      );
-    }
-  }
+  const actions = canAnswer ? answersTo(question, copy, format, answer, remembering) : [];
 
-  const write = (to: 'customer' | 'carrier' | 'supplier') =>
+  const write = (to: Recipient) =>
     draft.mutate(
       { id: question.id, input: { to, locale: language } },
       { onSuccess: setMessage, onError: () => toast.error(copy.message.failed) },
     );
-  const writers: Array<'customer' | 'carrier' | 'supplier'> =
-    question.kind === 'parcel_still' ? ['customer', 'carrier'] : question.kind === 'late_delivery' ? ['supplier'] : [];
 
   const say = (text: string) =>
     read.mutate(
       { id: question.id, input: { text, locale: language } },
       { onSuccess: (result) => setReading({ reading: result, said: text }), onError: () => toast.error(copy.answerFailed) },
     );
+  const answerAsRead = (input: AnswerStashQuestionInput) => {
+    setReading(null);
+    onAnswer(question, { ...input, ...(REMEMBERED.includes(input.how) ? remembering() : {}) });
+  };
   const proposed = reading ? readInput(reading.reading, reading.said) : null;
   const sayPlaceholder = {
     count_difference: copy.countShort.say,
@@ -136,72 +247,30 @@ export function QuestionLead({
         sayPlaceholder={sayPlaceholder}
       >
         <div className="space-y-2.5 text-sm">
-          {canRemember && canAnswer && (question.kind === 'expires_first' || amount !== null) ? (
+          {canRemember && canAnswer && rememberLabel ? (
             <label className="flex items-center gap-2.5 pointer-coarse:min-h-11">
               <Checkbox checked={remember} onCheckedChange={(value) => setRemember(value === true)} />
-              {question.kind === 'count_difference'
-                ? fill(copy.countShort.remember, { amount: format.money(amount!, question.currency) })
-                : copy.expiry.remember}
+              {rememberLabel}
             </label>
           ) : null}
           {question.kind === 'late_delivery' && canAnswer ? (
-            <form
-              className="flex flex-wrap items-center gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (date) answer('new_date', { date });
-              }}
-            >
-              <label className="flex items-center gap-2">
-                {copy.late.newDateLabel}
-                <Input type="date" required value={date} min={new Date().toLocaleDateString('en-CA')} onChange={(event) => setDate(event.target.value)} className="h-8 w-40" />
-              </label>
-              <Button type="submit" variant="outline" size="sm">
-                {copy.late.newDate}
-              </Button>
-            </form>
+            <NewDate value={date} onChange={setDate} onSubmit={() => answer('new_date', { date })} />
           ) : null}
           {question.kind === 'parcel_still' && question.trackingUrl ? (
             <a href={question.trackingUrl} target="_blank" rel="noreferrer" className="inline-block underline underline-offset-4">
               {copy.parcel.track}
             </a>
           ) : null}
-          {ai && writers.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {writers.map((to) => (
-                <Button key={to} variant="ghost" size="sm" disabled={draft.isPending} onClick={() => write(to)}>
-                  {copy.message[to]}
-                </Button>
-              ))}
-            </div>
-          ) : null}
+          {ai ? <Writers recipients={WRITERS[question.kind] ?? []} busy={draft.isPending} onWrite={write} /> : null}
           <div role="status">
             {read.isPending ? <span className="animate-pulse text-muted-foreground">{copy.reading}</span> : null}
             {reading ? (
-              <div className="space-y-2 rounded-xl bg-accent p-3">
-                <p>{reading.reading.reply}</p>
-                {proposed ? (
-                  <p className="font-medium">{fill(copy.readAs, { answer: copy.answered[proposed.how] })}</p>
-                ) : (
-                  <p className="text-muted-foreground">{copy.readNothing}</p>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  {proposed ? (
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        setReading(null);
-                        onAnswer(question, { ...proposed, ...(proposed.how === 'write_off' || proposed.how === 'oldest_first' ? remembering() : {}) });
-                      }}
-                    >
-                      {copy.press}
-                    </Button>
-                  ) : null}
-                  <Button size="sm" variant="ghost" onClick={() => setReading(null)}>
-                    {copy.notThat}
-                  </Button>
-                </div>
-              </div>
+              <ReadBack
+                reply={reading.reading.reply}
+                proposed={proposed}
+                onDo={answerAsRead}
+                onDismiss={() => setReading(null)}
+              />
             ) : null}
           </div>
         </div>

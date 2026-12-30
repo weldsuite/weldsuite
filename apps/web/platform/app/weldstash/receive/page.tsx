@@ -23,7 +23,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 export function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(reader.error);
+    reader.onerror = () => reject(new Error('The file could not be read', { cause: reader.error }));
     reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
     reader.readAsDataURL(file);
   });
@@ -75,6 +75,26 @@ function ByHand({ orderId }: Readonly<{ orderId: string }>) {
       {order.data ? <p className="text-sm text-muted-foreground">{order.data.poNumber}</p> : null}
       <ReceiveLines key={orderId} orderId={orderId} lines={rows} />
     </div>
+  );
+}
+
+/** The orders a slip may belong to, when it does not say which. */
+function ChooseOrder({ candidates, onChoose }: Readonly<{ candidates: ReadSlip['candidates']; onChoose: (id: string) => void }>) {
+  const copy = useI18n().t.weldstashAssistant.receive;
+  return (
+    <section aria-label={copy.chooseOrder} className="space-y-2">
+      <h2 className="font-medium">{candidates.length > 0 ? copy.chooseOrder : copy.noOrder}</h2>
+      {candidates.map((candidate) => (
+        <Button
+          key={candidate.id}
+          variant="outline"
+          className="h-12 w-full justify-start"
+          onClick={() => onChoose(candidate.id)}
+        >
+          {[candidate.poNumber, candidate.supplierName].filter(Boolean).join(', ')}
+        </Button>
+      ))}
+    </section>
   );
 }
 
@@ -142,21 +162,7 @@ function Receive() {
         </div>
       ) : null}
 
-      {slip && !found ? (
-        <section aria-label={copy.chooseOrder} className="space-y-2">
-          <h2 className="font-medium">{slip.candidates.length > 0 ? copy.chooseOrder : copy.noOrder}</h2>
-          {slip.candidates.map((candidate) => (
-            <Button
-              key={candidate.id}
-              variant="outline"
-              className="h-12 w-full justify-start"
-              onClick={() => last && send({ ...last, purchaseOrderId: candidate.id })}
-            >
-              {[candidate.poNumber, candidate.supplierName].filter(Boolean).join(', ')}
-            </Button>
-          ))}
-        </section>
-      ) : null}
+      {slip && !found ? <ChooseOrder candidates={slip.candidates} onChoose={(id) => last && send({ ...last, purchaseOrderId: id })} /> : null}
 
       {manual ? <ByHand orderId={orderId} /> : null}
 

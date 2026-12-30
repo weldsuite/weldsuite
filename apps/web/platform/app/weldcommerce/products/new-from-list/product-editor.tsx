@@ -72,7 +72,7 @@ export function ProductEditor({ product, onSaved }: Readonly<{ product: NewProdu
     let data: unknown = value;
     if (MONEY.includes(field)) {
       const parsed = Number(value.replace(',', '.'));
-      if (value !== '' && !(parsed >= 0)) return setValues((now) => ({ ...now, [field]: saved[field] }));
+      if (value !== '' && (Number.isNaN(parsed) || parsed < 0)) return setValues((now) => ({ ...now, [field]: saved[field] }));
       // A cost price can be cleared; a price cannot be empty.
       if (value === '' && field === 'price') return setValues((now) => ({ ...now, price: saved.price }));
       data = value === '' ? null : parsed;

@@ -37,6 +37,64 @@ export function shareOverBoxes(lines: Stop['lines'], taken: number): Array<{ lin
   });
 }
 
+/** Taking what the stop asks: a scan, a press, or how many there were when it is not enough. */
+function StopActions({
+  stop,
+  canPick,
+  saving,
+  short,
+  onScan,
+  onTake,
+  onShort,
+}: Readonly<{
+  stop: Stop;
+  canPick: boolean;
+  saving: boolean;
+  /** Asks how many there were. */
+  short: boolean;
+  onScan: (code: string) => void;
+  onTake: (taken: number) => void;
+  onShort: () => void;
+}>) {
+  const copy = useI18n().t.weldstashAssistant.pick;
+  if (stop.done) {
+    return (
+      <p className="flex items-center justify-center gap-2 text-agent-ink">
+        <CheckCircle2 className="size-5" aria-hidden="true" />
+        {copy.scanned}
+      </p>
+    );
+  }
+  if (!canPick) return null;
+  return (
+    <>
+      <ScanField key={stop.id} label={copy.scan} onScan={onScan} disabled={saving} />
+      {short ? (
+        <form
+          className="space-y-2 rounded-xl border p-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const taken = Number(new FormData(event.currentTarget).get('taken'));
+            onTake(Math.max(0, Math.min(stop.quantity, Math.trunc(taken) || 0)));
+          }}
+        >
+          <Label htmlFor="stash-short">{copy.notEnoughTitle}</Label>
+          <Input id="stash-short" name="taken" type="number" inputMode="numeric" min={0} max={stop.quantity} required autoFocus className="h-12 text-lg" />
+          <Button type="submit" className="h-12 w-full" disabled={saving}>
+            {copy.confirmShort}
+          </Button>
+        </form>
+      ) : null}
+      <Button className="h-14 w-full text-base" disabled={saving} onClick={() => onTake(stop.quantity)}>
+        {copy.taken}
+      </Button>
+      <Button variant="outline" className="h-12 w-full" disabled={saving} aria-expanded={short} onClick={onShort}>
+        {copy.notEnough}
+      </Button>
+    </>
+  );
+}
+
 function Walk({ round, refetch }: Readonly<{ round: RoundWalk; refetch: () => unknown }>) {
   const { t } = useI18n();
   const copy = t.weldstashAssistant.pick;
@@ -140,38 +198,15 @@ function Walk({ round, refetch }: Readonly<{ round: RoundWalk; refetch: () => un
               })}
             </ul>
           </section>
-          {stop.done ? (
-            <p className="flex items-center justify-center gap-2 text-agent-ink">
-              <CheckCircle2 className="size-5" aria-hidden="true" />
-              {copy.scanned}
-            </p>
-          ) : canPick ? (
-            <>
-              <ScanField key={stop.id} label={copy.scan} onScan={onScan} disabled={saving} />
-              {shortOf === stop.id ? (
-                <form
-                  className="space-y-2 rounded-xl border p-3"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const taken = Number(new FormData(event.currentTarget).get('taken'));
-                    void take(stop, Math.max(0, Math.min(stop.quantity, Math.trunc(taken) || 0)));
-                  }}
-                >
-                  <Label htmlFor="stash-short">{copy.notEnoughTitle}</Label>
-                  <Input id="stash-short" name="taken" type="number" inputMode="numeric" min={0} max={stop.quantity} required autoFocus className="h-12 text-lg" />
-                  <Button type="submit" className="h-12 w-full" disabled={saving}>
-                    {copy.confirmShort}
-                  </Button>
-                </form>
-              ) : null}
-              <Button className="h-14 w-full text-base" disabled={saving} onClick={() => void take(stop, stop.quantity)}>
-                {copy.taken}
-              </Button>
-              <Button variant="outline" className="h-12 w-full" disabled={saving} aria-expanded={shortOf === stop.id} onClick={() => setShortOf(shortOf === stop.id ? null : stop.id)}>
-                {copy.notEnough}
-              </Button>
-            </>
-          ) : null}
+          <StopActions
+            stop={stop}
+            canPick={canPick}
+            saving={saving}
+            short={shortOf === stop.id}
+            onScan={onScan}
+            onTake={(taken) => void take(stop, taken)}
+            onShort={() => setShortOf(shortOf === stop.id ? null : stop.id)}
+          />
         </>
       ) : (
         <EmptyState

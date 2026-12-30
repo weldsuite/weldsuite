@@ -19,7 +19,7 @@ import type { LeadAction } from '@/components/weldagent/work/lead-island';
 import { getLocale } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { amount } from '../lib/assistant-format';
-import { questionText, raisedLimit } from '../lib/assistant-text';
+import { questionText, raisedLimit, type AssistantCopy } from '../lib/assistant-text';
 import { errorMessage, fill } from '../lib/text';
 import { AddressForm } from './components/address-form';
 import { MessageDraft } from './components/message-draft';
@@ -42,6 +42,24 @@ function isComplete(input: AnswerOrderQuestionInput): boolean {
   if (input.how === 'is_product') return input.productId !== undefined;
   if (input.how === 'correct') return input.address !== undefined;
   return true;
+}
+
+/** What was read from their words, said back: a press does it, nothing happens before. */
+function readBack(
+  reading: OrderReading,
+  copy: AssistantCopy['question'],
+  on: { doIt: (input: AnswerOrderQuestionInput) => void; typeAddress: () => void; dismiss: () => void },
+): { detail: string; actions: LeadAction[] } {
+  const input = inputFromReading(reading);
+  const ready = input && isComplete(input) ? input : null;
+  return {
+    detail: ready ? reading.reply : reading.reply || copy.notUnderstood,
+    actions: [
+      ...(ready ? [{ label: copy.yesDoThat, onSelect: () => on.doIt(ready) }] : []),
+      ...(input?.how === 'correct' ? [{ label: copy.knowAddress, onSelect: on.typeAddress }] : []),
+      { label: copy.no, onSelect: on.dismiss },
+    ],
+  };
 }
 
 export interface OrderAnswering {
@@ -149,15 +167,11 @@ export function useOrderAnswering(question: OrderQuestion, onAnswered: (how: Ord
   let actions: LeadAction[] = [];
   let detail = text.detail;
   if (canAnswer && reading) {
-    const input = inputFromReading(reading);
-    detail = input && isComplete(input) ? reading.reply : reading.reply || copy.notUnderstood;
-    actions = [
-      ...(input && isComplete(input)
-        ? [{ label: copy.yesDoThat, onSelect: () => (input.how === 'cancel_order' ? setConfirming(true) : send(input)) }]
-        : []),
-      ...(input?.how === 'correct' ? [{ label: copy.knowAddress, onSelect: () => setTypingAddress(true) }] : []),
-      { label: copy.no, onSelect: () => setReading(null) },
-    ];
+    ({ detail, actions } = readBack(reading, copy, {
+      doIt: (input) => (input.how === 'cancel_order' ? setConfirming(true) : send(input)),
+      typeAddress: () => setTypingAddress(true),
+      dismiss: () => setReading(null),
+    }));
   } else if (canAnswer) {
     actions = answers();
   }

@@ -52,7 +52,7 @@ function Answer({ answer }: Readonly<{ answer: StashAnswer }>) {
       figures={answer.figures.flatMap((figure) => {
         const label = figureNames[figure.code];
         if (!label || figure.value === null) return [];
-        const shown = typeof figure.value !== 'number' ? figure.value : figure.unit === 'money' ? format.money(figure.value, currency) : format.number(figure.value);
+        const shown = cell(figure.value, figure.unit === 'money' ? 'money' : 'number', currency, format);
         return [{ key: figure.code, label, value: shown }];
       })}
       table={{
@@ -93,6 +93,19 @@ export function AskView() {
   const answer = ask.data;
   const suggested = answer?.next.length ? answer.next : STASH_ANALYSES.filter((analysis) => analysis !== answer?.analysis);
 
+  let body;
+  if (ask.isPending) {
+    body = (
+      <div className="space-y-4">
+        <Skeleton className="h-9 w-3/4" />
+        <Skeleton className="h-60 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    );
+  } else if (answer) body = <Answer answer={answer} />;
+  else if (ask.isError) body = <ErrorState message={copy.failed} />;
+  else body = <EmptyState icon={BarChart3} title={copy.pickTitle} description={copy.pickText} />;
+
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
       <div className="min-w-0 flex-1 p-4 sm:p-6 lg:overflow-y-auto">
@@ -102,19 +115,7 @@ export function AskView() {
               <Link href="/weldstash/analytics?view=figures">{copy.figures}</Link>
             </Button>
           </div>
-          {ask.isPending ? (
-            <div className="space-y-4">
-              <Skeleton className="h-9 w-3/4" />
-              <Skeleton className="h-60 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-          ) : answer ? (
-            <Answer answer={answer} />
-          ) : ask.isError ? (
-            <ErrorState message={copy.failed} />
-          ) : (
-            <EmptyState icon={BarChart3} title={copy.pickTitle} description={copy.pickText} />
-          )}
+          {body}
         </div>
       </div>
       <AskPanel

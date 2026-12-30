@@ -18,7 +18,8 @@ function OrdersPageContent() {
     if (value) params.set(key, value);
     else params.delete(key);
     const query = params.toString();
-    router.replace(`/weldcommerce/orders${query ? `?${query}` : ''}`);
+    const suffix = query ? `?${query}` : '';
+    router.replace(`/weldcommerce/orders${suffix}`);
   };
 
   return (

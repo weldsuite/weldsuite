@@ -7,6 +7,7 @@ import { ProductThumbnail } from '@/components/objects/product/product-thumbnail
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { amount, dayMonth, number } from '../../lib/assistant-format';
+import type { AssistantCopy } from '../../lib/assistant-text';
 import { fill } from '../../lib/text';
 import { netTotal, segments, type Draft, type DraftLine } from './model';
 
@@ -47,6 +48,12 @@ export function SourceText({ draft, activeKey }: Readonly<{ draft: Draft; active
   );
 }
 
+/** Their own words while the line is not certain, then what is in stock. */
+function lineNote(line: DraftLine, copy: AssistantCopy['fromText']): string | null {
+  if (!line.sure) return fill(copy.theyWrote, { words: line.quote });
+  return line.free === null ? null : fill(copy.inStock, { count: number(line.free) });
+}
+
 function LineRow({
   line,
   currency,
@@ -57,7 +64,7 @@ function LineRow({
   const { t } = useI18n();
   const copy = t.weldcommerceAssistant.fromText;
   const name = line.item?.name ?? fill(copy.notFound, { words: line.quote });
-  const note = !line.sure ? fill(copy.theyWrote, { words: line.quote }) : line.free === null ? null : fill(copy.inStock, { count: number(line.free) });
+  const note = lineNote(line, copy);
   return (
     <li className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t px-4 py-3 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_5rem_6rem_6rem_2rem]', active && 'bg-agent-soft')}>
       <div className="flex min-w-0 items-center gap-2.5">

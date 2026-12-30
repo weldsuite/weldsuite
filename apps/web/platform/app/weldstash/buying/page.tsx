@@ -3,7 +3,7 @@
  * island asks first whether another supplier should bring a product, then
  * whether to make the draft orders. Nothing is sent to a supplier.
  */
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { PackagePlus, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -17,12 +17,21 @@ import { LeadIsland } from '@/components/weldagent/work/lead-island';
 import { useCreatePurchaseOrdersFromPlans } from '@/hooks/queries/use-replenishment-queries';
 import { useChooseSupplier, useKeepSupplier, useStashBuying } from '@/hooks/queries/use-stash-assistant-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import type { TranslationsType } from '@/lib/i18n/types';
 import { Link } from '@/lib/router';
-import { useStashFormat } from '../assistant/format';
+import { useStashFormat, type StashFormat } from '../assistant/format';
 import { StashGate } from '../assistant/gate';
 import { StashTabs } from '../components/section-tabs';
 import { StashListSkeleton } from '../skeletons';
 import { BuyingLines, SupplierCard, lineQuantity, linesTotal, runsOutText } from './buying-table';
+
+type Copy = TranslationsType['weldstashAssistant']['buying'];
+
+/** Until when a product can wait. */
+function waitText(entry: StashBuying['canWait']['soonest'][number], copy: Copy, format: StashFormat): string {
+  if (entry.orderAround) return fill(copy.bringUp, { date: format.day(entry.orderAround) });
+  return entry.runsOutOn ? `${copy.runsOut}: ${runsOutText(entry.runsOutOn, copy, format)}` : copy.looksFine;
+}
 
 function CanWait({ data }: Readonly<{ data: StashBuying['canWait'] }>) {
   const copy = useI18n().t.weldstashAssistant.buying;
@@ -47,13 +56,7 @@ function CanWait({ data }: Readonly<{ data: StashBuying['canWait'] }>) {
           {data.soonest.map((entry) => (
             <li key={`${entry.item.productId}:${entry.item.variantId}`} className="flex flex-wrap justify-between gap-x-4 py-2">
               <span>{entry.item.name}</span>
-              <span className="text-muted-foreground">
-                {entry.orderAround
-                  ? fill(copy.bringUp, { date: format.day(entry.orderAround) })
-                  : entry.runsOutOn
-                    ? `${copy.runsOut}: ${runsOutText(entry.runsOutOn, copy, format)}`
-                    : copy.looksFine}
-              </span>
+              <span className="text-muted-foreground">{waitText(entry, copy, format)}</span>
             </li>
           ))}
         </ul>
@@ -81,6 +84,71 @@ function Made({ result }: Readonly<{ result: CreatePurchaseOrdersFromPlansResult
       </div>
     </div>
   );
+}
+
+/** Why there is nothing to order: it is off, nothing was planned yet, or all is well. */
+function NothingToOrder({ data }: Readonly<{ data: StashBuying }>) {
+  const copy = useI18n().t.weldstashAssistant.buying;
+  const { can } = usePermissions();
+  let title = copy.emptyTitle;
+  let description = copy.emptyText;
+  if (!data.enabled) {
+    title = copy.offTitle;
+    description = copy.offText;
+  } else if (data.plannedAt === null) {
+    title = copy.noPlanTitle;
+    description = copy.noPlanText;
+  }
+  return (
+    <EmptyState
+      className="m-6"
+      icon={ShoppingCart}
+      title={title}
+      description={description}
+      action={
+        !data.enabled && can('inventory:manage') ? (
+          <Button asChild>
+            <Link href="/settings/apps/weldstash">{copy.offAction}</Link>
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+}
+
+/** Products that run out and that nobody supplies. */
+function WithoutSupplier({ lines }: Readonly<{ lines: StashBuying['withoutSupplier'] }>) {
+  const copy = useI18n().t.weldstashAssistant.buying;
+  return (
+    <section aria-label={copy.withoutSupplier} className="overflow-hidden rounded-2xl border bg-card text-card-foreground">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+        <div>
+          <h2 className="font-medium">{copy.withoutSupplier}</h2>
+          <p className="text-[13px] text-muted-foreground">{copy.withoutSupplierHint}</p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/weldstash/suppliers">
+            <PackagePlus aria-hidden="true" />
+            {copy.addSupplier}
+          </Link>
+        </Button>
+      </header>
+      <BuyingLines lines={lines} currency={null} quantities={{}} onQuantity={() => {}} onFocusLine={() => {}} editable={false} caption={copy.withoutSupplier} />
+    </section>
+  );
+}
+
+/** Why another supplier is better for a product: cheaper or sooner. */
+function whyOther({ reason, current, other }: NonNullable<StashBuying['choice']>, copy: Copy, format: StashFormat): string {
+  if (reason === 'cheaper' && current.unitCost !== null && other.unitCost !== null) {
+    return fill(other.minOrderQty ? copy.cheaper : copy.cheaperNoMin, {
+      supplier: other.supplierName,
+      amount: format.money(current.unitCost - other.unitCost, other.currency),
+      days: format.number(other.days),
+      min: format.number(other.minOrderQty ?? 0),
+    });
+  }
+  return fill(copy.sooner, { supplier: other.supplierName, days: format.number(other.days) });
 }
 
 function Buying({ data }: Readonly<{ data: StashBuying }>) {
@@ -137,26 +205,50 @@ function Buying({ data }: Readonly<{ data: StashBuying }>) {
 
   const tabs = <StashTabs group="buying" active="toOrder" />;
   if (!data.enabled || data.plannedAt === null || (lines.length === 0 && data.withoutSupplier.length === 0 && data.canWait.count === 0 && !result)) {
-    const off = !data.enabled;
-    const unplanned = !off && data.plannedAt === null;
     return (
       <div className="flex h-full flex-col">
         {tabs}
-        <EmptyState
-          className="m-6"
-          icon={ShoppingCart}
-          title={off ? copy.offTitle : unplanned ? copy.noPlanTitle : copy.emptyTitle}
-          description={off ? copy.offText : unplanned ? copy.noPlanText : copy.emptyText}
-          action={
-            off && can('inventory:manage') ? (
-              <Button asChild>
-                <Link href="/settings/apps/weldstash">{copy.offAction}</Link>
-              </Button>
-            ) : undefined
-          }
-        />
+        <NothingToOrder data={data} />
       </div>
     );
+  }
+
+  // One island for both questions, so it stays where it is when the next one comes up.
+  let island: ComponentProps<typeof LeadIsland> | null = null;
+  if (choice) {
+    island = {
+      headline: fill(copy.choiceTitle, { name: choice.item.name, supplier: choice.other.supplierName }),
+      detail: [whyOther(choice, copy, format), choice.other.soldOutDays > 0 ? format.plural(choice.other.soldOutDays, copy.soldOutFor) : ''].filter(Boolean).join(' '),
+      busy: choose.isPending || keep.isPending,
+      actions: [
+        {
+          label: fill(copy.useOther, { supplier: choice.other.supplierName }),
+          onSelect: () => choose.mutate({ planId: choice.planId, productSupplierId: choice.other.productSupplierId }, { onError: failed }),
+        },
+        {
+          label: fill(copy.keep, { supplier: choice.current.supplierName }),
+          plain: true,
+          onSelect: () => keep.mutate({ planId: choice.planId }, { onError: failed }),
+        },
+      ],
+    };
+  } else if (canOrder && lines.length > 0) {
+    island = {
+      headline:
+        currencies.size === 1
+          ? fill(format.plural(orders, copy.islandReady), { count: orders, total: format.money(total, [...currencies][0]!) })
+          : format.plural(orders, copy.make),
+      detail: copy.islandReadyText,
+      busy: create.isPending,
+      actions: [{ label: fill(format.plural(orders, copy.make), { count: orders }), onSelect: make }],
+      onSay,
+      sayPlaceholder: copy.say,
+      children: (
+        <p role="status" className="text-sm text-muted-foreground">
+          {create.isPending ? copy.making : (said ?? copy.sayHint)}
+        </p>
+      ),
+    };
   }
 
   return (
@@ -175,23 +267,7 @@ function Buying({ data }: Readonly<{ data: StashBuying }>) {
               editable={canOrder}
             />
           ))}
-          {data.withoutSupplier.length > 0 ? (
-            <section aria-label={copy.withoutSupplier} className="overflow-hidden rounded-2xl border bg-card text-card-foreground">
-              <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-                <div>
-                  <h2 className="font-medium">{copy.withoutSupplier}</h2>
-                  <p className="text-[13px] text-muted-foreground">{copy.withoutSupplierHint}</p>
-                </div>
-                <Button asChild variant="outline" size="sm">
-                  <Link href="/weldstash/suppliers">
-                    <PackagePlus aria-hidden="true" />
-                    {copy.addSupplier}
-                  </Link>
-                </Button>
-              </header>
-              <BuyingLines lines={data.withoutSupplier} currency={null} quantities={{}} onQuantity={() => {}} onFocusLine={() => {}} editable={false} caption={copy.withoutSupplier} />
-            </section>
-          ) : null}
+          {data.withoutSupplier.length > 0 ? <WithoutSupplier lines={data.withoutSupplier} /> : null}
           <CanWait data={data.canWait} />
           <p className="text-right">
             <Link href="/weldstash/replenishment" className="text-sm underline underline-offset-4">
@@ -200,57 +276,9 @@ function Buying({ data }: Readonly<{ data: StashBuying }>) {
           </p>
         </div>
       </div>
-      {choice ? (
+      {island ? (
         <AssistantDock>
-          <LeadIsland
-            foldOnPhone
-            headline={fill(copy.choiceTitle, { name: choice.item.name, supplier: choice.other.supplierName })}
-            detail={[
-              choice.reason === 'cheaper' && choice.current.unitCost !== null && choice.other.unitCost !== null
-                ? fill(choice.other.minOrderQty ? copy.cheaper : copy.cheaperNoMin, {
-                    supplier: choice.other.supplierName,
-                    amount: format.money(choice.current.unitCost - choice.other.unitCost, choice.other.currency),
-                    days: format.number(choice.other.days),
-                    min: format.number(choice.other.minOrderQty ?? 0),
-                  })
-                : fill(copy.sooner, { supplier: choice.other.supplierName, days: format.number(choice.other.days) }),
-              choice.other.soldOutDays > 0 ? format.plural(choice.other.soldOutDays, copy.soldOutFor) : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            busy={choose.isPending || keep.isPending}
-            actions={[
-              {
-                label: fill(copy.useOther, { supplier: choice.other.supplierName }),
-                onSelect: () => choose.mutate({ planId: choice.planId, productSupplierId: choice.other.productSupplierId }, { onError: failed }),
-              },
-              {
-                label: fill(copy.keep, { supplier: choice.current.supplierName }),
-                plain: true,
-                onSelect: () => keep.mutate({ planId: choice.planId }, { onError: failed }),
-              },
-            ]}
-          />
-        </AssistantDock>
-      ) : canOrder && lines.length > 0 ? (
-        <AssistantDock>
-          <LeadIsland
-            foldOnPhone
-            headline={
-              currencies.size === 1
-                ? fill(format.plural(orders, copy.islandReady), { count: orders, total: format.money(total, [...currencies][0]!) })
-                : format.plural(orders, copy.make)
-            }
-            detail={copy.islandReadyText}
-            busy={create.isPending}
-            actions={[{ label: fill(format.plural(orders, copy.make), { count: orders }), onSelect: make }]}
-            onSay={onSay}
-            sayPlaceholder={copy.say}
-          >
-            <p role="status" className="text-sm text-muted-foreground">
-              {create.isPending ? copy.making : (said ?? copy.sayHint)}
-            </p>
-          </LeadIsland>
+          <LeadIsland foldOnPhone {...island} />
         </AssistantDock>
       ) : null}
     </div>

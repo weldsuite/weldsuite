@@ -37,26 +37,35 @@ export function WriteTextDialog({ item, onClose }: Readonly<{ item: ShopItem; on
       },
     );
 
+  let body;
+  if (write.isPending) {
+    body = (
+      <p role="status" className="animate-pulse text-sm text-muted-foreground">
+        {copy.writing}
+      </p>
+    );
+  } else if (write.isError) {
+    body = (
+      <p role="alert" className="text-sm text-destructive">
+        {errorMessage(write.error, copy.failed)}
+      </p>
+    );
+  } else {
+    body = (
+      <div className="space-y-1.5">
+        <Label htmlFor={id}>{copy.description}</Label>
+        <Textarea id={id} value={text} onChange={(event) => setText(event.target.value)} className="field-sizing-content max-h-72 min-h-32 w-full" />
+      </div>
+    );
+  }
+
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{fill(copy.title, { name: item.name })}</DialogTitle>
         </DialogHeader>
-        {write.isPending ? (
-          <p role="status" className="animate-pulse text-sm text-muted-foreground">
-            {copy.writing}
-          </p>
-        ) : write.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {errorMessage(write.error, copy.failed)}
-          </p>
-        ) : (
-          <div className="space-y-1.5">
-            <Label htmlFor={id}>{copy.description}</Label>
-            <Textarea id={id} value={text} onChange={(event) => setText(event.target.value)} className="field-sizing-content max-h-72 min-h-32 w-full" />
-          </div>
-        )}
+        {body}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             {t.weldcommerceAssistant.common.cancel}

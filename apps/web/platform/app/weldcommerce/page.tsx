@@ -29,58 +29,70 @@ export function greetingFor(hour: number, copy: AssistantCopy['today']['greeting
   return hour < 18 ? copy.afternoon : copy.evening;
 }
 
-/** The lines of what is ready, orders first. On a phone the first question is a card of its own, not a line. */
-function useLines(today: CommerceToday, withOrders: boolean): ReadyItem[] {
-  const { t } = useI18n();
-  const assistant = t.weldcommerceAssistant;
+function ordersLine(orders: CommerceToday['orders'], assistant: AssistantCopy): ReadyItem | null {
+  if (!orders || orders.waiting <= 0) return null;
   const copy = assistant.today;
   const locale = getLocale();
-  const lines: ReadyItem[] = [];
-  const { orders, newProducts, offer, products } = today;
-  if (withOrders && orders && orders.waiting > 0) {
-    const first = orders.first;
-    const going = orders.goingOut > 0 ? plural(orders.goingOut, copy.goingOut, locale) : null;
-    lines.push({
-      key: 'commerce:orders',
-      app: 'weldcommerce',
-      title: plural(orders.waiting, copy.waitsTitle, locale),
-      detail: [first ? questionText(first, assistant.question).headline : null, going].filter(Boolean).join(' ') || undefined,
-      picture: first?.kind === 'approval' ? <LimitPicture question={first} /> : undefined,
-      href: '/weldcommerce/orders?view=waiting',
-      action: plural(orders.waiting, copy.lookAt, locale),
-    });
-  }
-  if (newProducts && newProducts.count > 0) {
-    lines.push({
-      key: 'commerce:new-products',
-      app: 'weldcommerce',
-      title: plural(newProducts.count, copy.newProducts, locale),
-      detail: newProducts.source ? fill(copy.newProductsFrom, { source: newProducts.source }) : copy.newProductsNoSource,
-      href: newProducts.batchId ? `/weldcommerce/products/new-from-list/${newProducts.batchId}` : '/weldcommerce/products/new-from-list',
-      action: plural(newProducts.count, copy.goThrough, locale),
-    });
-  }
-  if (offer?.first) {
-    lines.push({
-      key: 'commerce:offer',
-      app: 'weldcommerce',
-      title: fill(copy.offerTitle[offer.first.reason], { units: number(offer.first.reason === 'expires' ? offer.first.leftOver : offer.first.units), name: offer.first.item.name }),
-      detail: fill(copy.offerDetail, { count: number(offer.first.leftOver), date: dayMonth(offer.first.until) }),
-      href: '/weldcommerce/discounts?tab=ideas',
-      action: copy.seeOffer,
-    });
-  }
-  if (products && products.couldDoBetter > 0) {
-    lines.push({
-      key: 'commerce:better',
-      app: 'weldcommerce',
-      title: plural(products.couldDoBetter, copy.better, locale),
-      detail: copy.betterDetail,
-      href: '/weldcommerce/products?view=better',
-      action: copy.showProducts,
-    });
-  }
-  return lines;
+  const first = orders.first;
+  const going = orders.goingOut > 0 ? plural(orders.goingOut, copy.goingOut, locale) : null;
+  return {
+    key: 'commerce:orders',
+    app: 'weldcommerce',
+    title: plural(orders.waiting, copy.waitsTitle, locale),
+    detail: [first ? questionText(first, assistant.question).headline : null, going].filter(Boolean).join(' ') || undefined,
+    picture: first?.kind === 'approval' ? <LimitPicture question={first} /> : undefined,
+    href: '/weldcommerce/orders?view=waiting',
+    action: plural(orders.waiting, copy.lookAt, locale),
+  };
+}
+
+function newProductsLine(newProducts: CommerceToday['newProducts'], copy: AssistantCopy['today']): ReadyItem | null {
+  if (!newProducts || newProducts.count <= 0) return null;
+  const locale = getLocale();
+  return {
+    key: 'commerce:new-products',
+    app: 'weldcommerce',
+    title: plural(newProducts.count, copy.newProducts, locale),
+    detail: newProducts.source ? fill(copy.newProductsFrom, { source: newProducts.source }) : copy.newProductsNoSource,
+    href: newProducts.batchId ? `/weldcommerce/products/new-from-list/${newProducts.batchId}` : '/weldcommerce/products/new-from-list',
+    action: plural(newProducts.count, copy.goThrough, locale),
+  };
+}
+
+function offerLine(offer: CommerceToday['offer'], copy: AssistantCopy['today']): ReadyItem | null {
+  if (!offer?.first) return null;
+  const { first } = offer;
+  return {
+    key: 'commerce:offer',
+    app: 'weldcommerce',
+    title: fill(copy.offerTitle[first.reason], { units: number(first.reason === 'expires' ? first.leftOver : first.units), name: first.item.name }),
+    detail: fill(copy.offerDetail, { count: number(first.leftOver), date: dayMonth(first.until) }),
+    href: '/weldcommerce/discounts?tab=ideas',
+    action: copy.seeOffer,
+  };
+}
+
+function productsLine(products: CommerceToday['products'], copy: AssistantCopy['today']): ReadyItem | null {
+  if (!products || products.couldDoBetter <= 0) return null;
+  return {
+    key: 'commerce:better',
+    app: 'weldcommerce',
+    title: plural(products.couldDoBetter, copy.better, getLocale()),
+    detail: copy.betterDetail,
+    href: '/weldcommerce/products?view=better',
+    action: copy.showProducts,
+  };
+}
+
+/** The lines of what is ready, orders first. On a phone the first question is a card of its own, not a line. */
+function useLines(today: CommerceToday, withOrders: boolean): ReadyItem[] {
+  const assistant = useI18n().t.weldcommerceAssistant;
+  return [
+    withOrders ? ordersLine(today.orders, assistant) : null,
+    newProductsLine(today.newProducts, assistant.today),
+    offerLine(today.offer, assistant.today),
+    productsLine(today.products, assistant.today),
+  ].filter((line) => line !== null);
 }
 
 function Start() {
@@ -115,34 +127,42 @@ function Start() {
   );
 }
 
+/** The greeting, and yesterday in one sentence. */
+function Greeting({ today, mobile }: Readonly<{ today: CommerceToday; mobile: boolean }>) {
+  const { t } = useI18n();
+  const copy = t.weldcommerceAssistant.today;
+  const { user } = useUser();
+  const greeting = greetingFor(new Date().getHours(), copy.greeting);
+  const { yesterday, lastWeek } = today;
+  return (
+    <header className="space-y-1">
+      <h1 className="text-[29px] font-medium leading-tight tracking-tight">{user?.firstName ? `${greeting}, ${user.firstName}` : greeting}</h1>
+      {yesterday ? (
+        <p className="text-sm text-muted-foreground">
+          {fill(plural(yesterday.orders, mobile ? copy.yesterdayShort : copy.yesterday, getLocale()), { amount: amount(yesterday.revenue, yesterday.currency) })}{' '}
+          {!mobile && yesterday.usual ? `${copy.usual[yesterday.usual]} ` : null}
+          {!mobile && lastWeek ? `${copy.lastWeek[lastWeek]} ` : null}
+          <Link href="/weldcommerce/analytics?ask=last_week" className="text-foreground underline-offset-4 hover:underline">
+            {copy.seeWhy}
+          </Link>
+        </p>
+      ) : null}
+    </header>
+  );
+}
+
 function Today({ today }: Readonly<{ today: CommerceToday }>) {
   const { t } = useI18n();
   const copy = t.weldcommerceAssistant.today;
-  const locale = getLocale();
-  const { user } = useUser();
   const mobile = useIsMobile();
   const question = mobile ? (today.orders?.first ?? null) : null;
   const lines = useLines(today, !question);
-  const greeting = greetingFor(new Date().getHours(), copy.greeting);
-  const { yesterday, lastWeek } = today;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
-          <header className="space-y-1">
-            <h1 className="text-[29px] font-medium leading-tight tracking-tight">{user?.firstName ? `${greeting}, ${user.firstName}` : greeting}</h1>
-            {yesterday ? (
-              <p className="text-sm text-muted-foreground">
-                {fill(plural(yesterday.orders, mobile ? copy.yesterdayShort : copy.yesterday, locale), { amount: amount(yesterday.revenue, yesterday.currency) })}{' '}
-                {!mobile && yesterday.usual ? `${copy.usual[yesterday.usual]} ` : null}
-                {!mobile && lastWeek ? `${copy.lastWeek[lastWeek]} ` : null}
-                <Link href="/weldcommerce/analytics?ask=last_week" className="text-foreground underline-offset-4 hover:underline">
-                  {copy.seeWhy}
-                </Link>
-              </p>
-            ) : null}
-          </header>
+          <Greeting today={today} mobile={mobile} />
           {today.empty ? (
             <Start />
           ) : (

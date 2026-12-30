@@ -10,12 +10,15 @@ export const assistantModeSchema = z.enum(['auto', 'ask']);
 /** `auto`: a fixed rule does it; `ask`: it waits for a person. */
 export type AssistantMode = z.infer<typeof assistantModeSchema>;
 
+/** What a sentence names, or a cell of a table; `null` when it is not known. */
+export type AssistantValue = string | number | null;
+
 /** A thing a fixed rule did. Texts are the client's: `what` and `why` are codes, `params` what their sentences name. */
 export interface AssistantDone<What extends string = string, Why extends string = string> {
   id: string;
   what: What;
   why: Why;
-  params: Record<string, string | number | null>;
+  params: Record<string, AssistantValue>;
   entityType: string | null;
   entityId: string | null;
   /** ISO 8601. */
@@ -53,7 +56,7 @@ export interface AssistantAnswerRow {
   id: string;
   name: string;
   detail: string | null;
-  values: Array<number | string | null>;
+  values: Array<AssistantValue>;
   marked?: boolean;
 }
 
@@ -66,9 +69,9 @@ export interface AssistantAnswerRow {
 export interface AssistantAnswer<Analysis extends string = string, Finding extends string = string> {
   analysis: Analysis;
   finding: Finding;
-  params: Record<string, string | number | null>;
+  params: Record<string, AssistantValue>;
   chart: AssistantChart | null;
-  figures: Array<{ code: string; value: number | string | null; unit: AssistantChart['unit'] | 'text'; params?: Record<string, string | number | null> }>;
+  figures: Array<{ code: string; value: AssistantValue; unit: AssistantChart['unit'] | 'text'; params?: Record<string, AssistantValue> }>;
   rows: AssistantAnswerRow[];
   explanation: string | null;
   /** Other analyses worth asking for now. */
@@ -93,7 +96,7 @@ export interface AssistantReading<How extends string = string> {
   /** The answer it is, or `null` when it is none of them. */
   how: How | null;
   /** Numbers and words the answer takes along (a quantity, a reason). */
-  params: Record<string, string | number | null>;
+  params: Record<string, AssistantValue>;
   /** One short sentence back, in the person's language. */
   reply: string;
 }

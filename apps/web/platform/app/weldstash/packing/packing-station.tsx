@@ -25,6 +25,7 @@ import {
 } from '@/hooks/queries/use-weldstash-queries';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
+import type { TranslationsType } from '@/lib/i18n/types';
 import { countryName } from '@/lib/constants/countries';
 import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
@@ -43,11 +44,16 @@ export function lineForScan(items: readonly Item[], counts: Readonly<Record<stri
   return items.find((item) => (counts[item.itemId] ?? 0) < item.quantity && codeMatches(code, item.item.barcode, item.item.sku));
 }
 
+/** The box the assistant chose first, then the others. */
+function boxesOf(advice: PackingAdvice): PackingAdvice['otherBoxes'] {
+  return [...(advice.box ? [advice.box] : []), ...advice.otherBoxes];
+}
+
 function Box({ name, advice, onChoose, chosen }: Readonly<{ name: string | null; advice: PackingAdvice; chosen: string | undefined; onChoose: (id: string) => void }>) {
   const { t } = useI18n();
   const copy = t.weldstashAssistant.packing;
   const { number } = useStashFormat();
-  const boxes = [...(advice.box ? [advice.box] : []), ...advice.otherBoxes];
+  const boxes = boxesOf(advice);
   const box = boxes.find((entry) => entry.id === chosen) ?? advice.box;
   const reason = {
     fits: copy.boxFits,
@@ -90,6 +96,86 @@ function Box({ name, advice, onChoose, chosen }: Readonly<{ name: string | null;
   );
 }
 
+type Copy = TranslationsType['weldstashAssistant']['packing'];
+
+/** Which box of which round the order was picked into. */
+function whereText({ roundNumber, boxNumber }: PackingQueueItem, copy: Copy): string | null {
+  if (boxNumber === null) return null;
+  return roundNumber === null ? fill(copy.boxNo, { box: boxNumber }) : fill(copy.boxOfRound, { box: boxNumber, round: roundNumber });
+}
+
+function statusText({ sent, packed, complete }: { sent: boolean; packed: boolean; complete: boolean }, copy: Copy): string {
+  if (sent) return copy.shipped;
+  if (packed) return copy.packed;
+  return complete ? '' : copy.allScannedFirst;
+}
+
+/** What goes in the box, and what is in it already. */
+function Items({ items, counts }: Readonly<{ items: readonly Item[]; counts: Readonly<Record<string, number>> }>) {
+  const copy = useI18n().t.weldstashAssistant.packing;
+  const { number } = useStashFormat();
+  return (
+    <ul className="divide-y rounded-2xl border bg-card text-card-foreground">
+      {items.map((item) => {
+        const count = counts[item.itemId] ?? 0;
+        const full = count >= item.quantity;
+        return (
+          <li key={item.itemId} className="flex items-center gap-4 px-4 py-3">
+            <ItemThumb url={item.item.imageUrl} className="size-13" />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{item.item.name}</p>
+              <p className="text-sm text-muted-foreground">
+                {fill(copy.itemCount, { done: number(count), total: number(item.quantity) })}
+                {item.fragile ? ` · ${copy.fragile}` : ''}
+              </p>
+            </div>
+            {full ? (
+              <span className="flex size-9 items-center justify-center rounded-full bg-agent-soft text-agent-ink">
+                <Check className="size-5" aria-hidden="true" />
+                <span className="sr-only">{copy.scanned}</span>
+              </span>
+            ) : (
+              <SoftBadge tone="neutral">{copy.scanLine}</SoftBadge>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Address({ data }: Readonly<{ data: PackingAdvice }>) {
+  const copy = useI18n().t.weldstashAssistant.packing;
+  const { locale } = useStashFormat();
+  return (
+    <section aria-label={copy.address} className="rounded-2xl border bg-card p-4 text-sm">
+      {data.address ? (
+        <address className="not-italic">
+          {data.customerName ? <p>{data.customerName}</p> : null}
+          {data.address.lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          {data.address.country ? <p>{countryName(data.address.country, locale)}</p> : null}
+        </address>
+      ) : (
+        <p className="text-muted-foreground">{copy.noAddress}</p>
+      )}
+    </section>
+  );
+}
+
+/** The station while the order is looked up, or when that failed. */
+function NoAdvice({ failed, onRetry }: Readonly<{ failed: boolean; onRetry: () => void }>) {
+  const { t } = useI18n();
+  if (failed) return <ErrorState message={t.weldstashAssistant.common.loadFailed} onRetry={onRetry} />;
+  return (
+    <div className="space-y-3 p-6">
+      <Skeleton className="h-9 w-64" />
+      <Skeleton className="h-64 w-full" />
+    </div>
+  );
+}
+
 function Station({
   entry,
   after,
@@ -98,7 +184,7 @@ function Station({
   const { t } = useI18n();
   const copy = t.weldstashAssistant.packing;
   const failed = t.weldstashAssistant.common.failed;
-  const { number, plural, locale } = useStashFormat();
+  const { plural } = useStashFormat();
   const { can } = usePermissions();
   const canPack = can('picklists:update');
   const canCreateLabels = isFeatureAvailable('stash-shipping') && can('weldstash:parcels:create');
@@ -113,15 +199,7 @@ function Station({
   const [labels, setLabels] = useState(false);
   const [confirmShip, setConfirmShip] = useState(false);
 
-  if (!advice.data) {
-    if (advice.isError) return <ErrorState message={t.weldstashAssistant.common.loadFailed} onRetry={() => void advice.refetch()} />;
-    return (
-      <div className="space-y-3 p-6">
-        <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
-  }
+  if (!advice.data) return <NoAdvice failed={advice.isError} onRetry={() => void advice.refetch()} />;
 
   const data = advice.data;
   const items = data.items;
@@ -133,12 +211,8 @@ function Station({
     if (item) addOne(item);
     else toast.error(copy.scanUnknown);
   };
-  const chosenBox = [...(data.box ? [data.box] : []), ...data.otherBoxes].find((box) => box.id === boxId) ?? data.box;
-  const where = entry.roundNumber !== null && entry.boxNumber !== null
-    ? fill(copy.boxOfRound, { box: entry.boxNumber, round: entry.roundNumber })
-    : entry.boxNumber !== null
-      ? fill(copy.boxNo, { box: entry.boxNumber })
-      : null;
+  const chosenBox = boxesOf(data).find((box) => box.id === boxId) ?? data.box;
+  const where = whereText(entry, copy);
 
   const close = () =>
     pack.mutate(entry.pickListId, {
@@ -160,32 +234,7 @@ function Station({
             {after > 0 ? plural(after, copy.ordersAfter) : copy.lastOrder}
           </p>
         </header>
-        <ul className="divide-y rounded-2xl border bg-card text-card-foreground">
-          {items.map((item) => {
-            const count = counts[item.itemId] ?? 0;
-            const full = count >= item.quantity;
-            return (
-              <li key={item.itemId} className="flex items-center gap-4 px-4 py-3">
-                <ItemThumb url={item.item.imageUrl} className="size-13" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{item.item.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {fill(copy.itemCount, { done: number(count), total: number(item.quantity) })}
-                    {item.fragile ? ` · ${copy.fragile}` : ''}
-                  </p>
-                </div>
-                {full ? (
-                  <span className="flex size-9 items-center justify-center rounded-full bg-agent-soft text-agent-ink">
-                    <Check className="size-5" aria-hidden="true" />
-                    <span className="sr-only">{copy.scanned}</span>
-                  </span>
-                ) : (
-                  <SoftBadge tone="neutral">{copy.scanLine}</SoftBadge>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <Items items={items} counts={counts} />
         {next && canPack && !packed ? (
           <div className="space-y-2 rounded-2xl bg-muted/60 p-4">
             <p className="text-sm font-medium">{copy.scanTitle}</p>
@@ -201,21 +250,9 @@ function Station({
       </div>
       <div className="space-y-4 border-t bg-muted/30 p-6 lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-t-0">
         <Box name={chosenBox?.name ?? null} advice={data} chosen={boxId} onChoose={setBoxId} />
-        <section aria-label={copy.address} className="rounded-2xl border bg-card p-4 text-sm">
-          {data.address ? (
-            <address className="not-italic">
-              {data.customerName ? <p>{data.customerName}</p> : null}
-              {data.address.lines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-              {data.address.country ? <p>{countryName(data.address.country, locale)}</p> : null}
-            </address>
-          ) : (
-            <p className="text-muted-foreground">{copy.noAddress}</p>
-          )}
-        </section>
+        <Address data={data} />
         <div role="status" className="text-sm text-muted-foreground">
-          {sent ? copy.shipped : packed ? copy.packed : complete ? '' : copy.allScannedFirst}
+          {statusText({ sent, packed, complete }, copy)}
         </div>
         {!packed && canPack ? (
           <Button className="h-12 w-full text-base" disabled={!complete || pack.isPending} onClick={close}>

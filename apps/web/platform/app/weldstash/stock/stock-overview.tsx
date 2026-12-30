@@ -25,9 +25,10 @@ import { stateText, stockKey } from './stock-text';
 /** Fewer days of stock than this is written in red. */
 const URGENT_DAYS = 7;
 
-function Rows({ rows, selected, onSelect }: Readonly<{ rows: readonly StockRow[]; selected: string | null; onSelect: (row: StockRow) => void }>) {
+function Rows({ rows, selected, onSelect }: Readonly<{ rows: readonly StockRow[]; selected: StockRow | null; onSelect: (row: StockRow) => void }>) {
   const copy = useI18n().t.weldstashAssistant.stock;
   const format = useStashFormat();
+  const selectedKey = selected ? stockKey(selected.item) : null;
   return (
     <table className="w-full text-sm">
       <thead>
@@ -43,13 +44,13 @@ function Rows({ rows, selected, onSelect }: Readonly<{ rows: readonly StockRow[]
           const key = stockKey(row.item);
           const urgent = row.daysLeft !== null && row.daysLeft < URGENT_DAYS;
           return (
-            <tr key={key} className={cn('relative border-b', key === selected && 'bg-muted/60')}>
+            <tr key={key} className={cn('relative border-b', key === selectedKey && 'bg-muted/60')}>
               <th scope="row" className="px-4 py-2.5 text-left font-normal">
                 <span className="flex items-center gap-3">
                   <ItemThumb url={row.item.imageUrl} />
                   <span className="min-w-0">
                     {/* The button stretches over the row. */}
-                    <button type="button" aria-current={key === selected ? 'true' : undefined} onClick={() => onSelect(row)} className="block text-left font-medium after:absolute after:inset-0">
+                    <button type="button" aria-current={key === selectedKey ? 'true' : undefined} onClick={() => onSelect(row)} className="block text-left font-medium after:absolute after:inset-0">
                       {row.item.name}
                     </button>
                     <span className="block text-[13px] text-muted-foreground">{row.locationCodes.join(', ') || copy.noBin}</span>
@@ -70,9 +71,105 @@ function Rows({ rows, selected, onSelect }: Readonly<{ rows: readonly StockRow[]
   );
 }
 
+/** Searching the list, and a new product. */
+function Tools({
+  searching,
+  search,
+  onSearch,
+  onSearching,
+}: Readonly<{ searching: boolean; search: string; onSearch: (search: string) => void; onSearching: (searching: boolean) => void }>) {
+  const copy = useI18n().t.weldstashAssistant.stock;
+  const { can } = usePermissions();
+  return (
+    <>
+      {searching ? (
+        <Input type="search" autoFocus aria-label={copy.search} placeholder={copy.search} value={search} onChange={(event) => onSearch(event.target.value)} className="h-8 w-52" />
+      ) : null}
+      <Button
+        variant="outline"
+        size="icon"
+        className="size-8"
+        aria-label={copy.search}
+        aria-expanded={searching}
+        onClick={() => {
+          onSearching(!searching);
+          onSearch('');
+        }}
+      >
+        {searching ? <X aria-hidden="true" /> : <Search aria-hidden="true" />}
+      </Button>
+      {can('products:create') ? (
+        <Button asChild variant="outline" size="sm">
+          <Link href={withCreateIntent('/weldstash/products')}>
+            <Plus aria-hidden="true" />
+            {copy.newProduct}
+          </Link>
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+/** An empty list: nothing matches the search, nothing needs a person, or there is no stock. */
+function NoStock({ searched, view }: Readonly<{ searched: boolean; view: 'needs' | 'all' }>) {
+  const copy = useI18n().t.weldstashAssistant.stock;
+  if (searched) return <EmptyState className="m-6" icon={Boxes} title={copy.noMatch} />;
+  if (view === 'all') return <EmptyState className="m-6" icon={Boxes} title={copy.emptyTitle} description={copy.emptyText} />;
+  return (
+    <EmptyState
+      className="m-6"
+      icon={CheckCircle2}
+      title={copy.nothingNeedsTitle}
+      description={copy.nothingNeedsText}
+      action={
+        <Button asChild variant="outline">
+          <Link href="/weldstash/stock?view=all">{copy.showAll}</Link>
+        </Button>
+      }
+    />
+  );
+}
+
+function LoadMore({ busy, onMore }: Readonly<{ busy: boolean; onMore: () => void }>) {
+  const { t } = useI18n();
+  return (
+    <div className="p-4">
+      <Button variant="outline" size="sm" disabled={busy} onClick={onMore}>
+        {t.weldstashAssistant.common.more}
+      </Button>
+    </div>
+  );
+}
+
+/** The chosen product beside the list. */
+function SidePanel({ row }: Readonly<{ row: StockRow | null }>) {
+  const copy = useI18n().t.weldstashAssistant.stock;
+  if (!row) return null;
+  return (
+    <aside aria-label={copy.panelLabel} className="w-[32rem] max-w-[45%] shrink-0 overflow-y-auto border-l">
+      <LookAhead key={stockKey(row.item)} item={row.item} locationCodes={row.locationCodes} />
+    </aside>
+  );
+}
+
+/** The chosen product over the list, on a narrow screen. */
+function PanelSheet({ row, onClose }: Readonly<{ row: StockRow | null; onClose: () => void }>) {
+  const copy = useI18n().t.weldstashAssistant.stock;
+  return (
+    <Sheet open={row !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        <SheetHeader className="sr-only">
+          <SheetTitle>{copy.panelLabel}</SheetTitle>
+          <SheetDescription>{row?.item.name}</SheetDescription>
+        </SheetHeader>
+        {row ? <LookAhead item={row.item} locationCodes={row.locationCodes} /> : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 export function StockOverview({ view }: Readonly<{ view: 'needs' | 'all' }>) {
   const { t } = useI18n();
-  const copy = t.weldstashAssistant.stock;
   const { can, isLoading: permissionsLoading } = usePermissions();
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get('search') ?? '');
@@ -84,7 +181,7 @@ export function StockOverview({ view }: Readonly<{ view: 'needs' | 'all' }>) {
   const rows = query.data?.pages.flatMap((page) => page.data) ?? [];
   const total = query.data?.pages[0]?.pagination.totalCount;
   // On a wide screen the first product is already open.
-  const selected = chosen ?? (wide ? (rows[0] ?? null) : null);
+  const selected = chosen ?? (wide ? rows[0] : null) ?? null;
 
   const tabs = (
     <StashTabs
@@ -92,32 +189,7 @@ export function StockOverview({ view }: Readonly<{ view: 'needs' | 'all' }>) {
       active={view === 'all' ? 'all' : 'needsFirst'}
       counts={view === 'all' && total !== undefined ? { all: total } : undefined}
       actions={
-        <>
-          {searching ? (
-            <Input type="search" autoFocus aria-label={copy.search} placeholder={copy.search} value={search} onChange={(event) => setSearch(event.target.value)} className="h-8 w-52" />
-          ) : null}
-          <Button
-            variant="outline"
-            size="icon"
-            className="size-8"
-            aria-label={copy.search}
-            aria-expanded={searching}
-            onClick={() => {
-              setSearching(!searching);
-              setSearch('');
-            }}
-          >
-            {searching ? <X aria-hidden="true" /> : <Search aria-hidden="true" />}
-          </Button>
-          {can('products:create') ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={withCreateIntent('/weldstash/products')}>
-                <Plus aria-hidden="true" />
-                {copy.newProduct}
-              </Link>
-            </Button>
-          ) : null}
-        </>
+        <Tools searching={searching} search={search} onSearch={setSearch} onSearching={setSearching} />
       }
     />
   );
@@ -133,33 +205,12 @@ export function StockOverview({ view }: Readonly<{ view: 'needs' | 'all' }>) {
       </div>
     );
   } else if (rows.length === 0) {
-    const nothingNeeds = view === 'needs' && !debounced;
-    body = (
-      <EmptyState
-        className="m-6"
-        icon={nothingNeeds ? CheckCircle2 : Boxes}
-        title={debounced ? copy.noMatch : nothingNeeds ? copy.nothingNeedsTitle : copy.emptyTitle}
-        description={debounced ? undefined : nothingNeeds ? copy.nothingNeedsText : copy.emptyText}
-        action={
-          nothingNeeds ? (
-            <Button asChild variant="outline">
-              <Link href="/weldstash/stock?view=all">{copy.showAll}</Link>
-            </Button>
-          ) : undefined
-        }
-      />
-    );
+    body = <NoStock searched={!!debounced} view={view} />;
   } else {
     body = (
       <>
-        <Rows rows={rows} selected={selected ? stockKey(selected.item) : null} onSelect={setChosen} />
-        {query.hasNextPage ? (
-          <div className="p-4">
-            <Button variant="outline" size="sm" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-              {t.weldstashAssistant.common.more}
-            </Button>
-          </div>
-        ) : null}
+        <Rows rows={rows} selected={selected} onSelect={setChosen} />
+        {query.hasNextPage ? <LoadMore busy={query.isFetchingNextPage} onMore={() => void query.fetchNextPage()} /> : null}
       </>
     );
   }
@@ -170,22 +221,7 @@ export function StockOverview({ view }: Readonly<{ view: 'needs' | 'all' }>) {
         {tabs}
         <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
       </div>
-      {wide && selected ? (
-        <aside aria-label={copy.panelLabel} className="w-[32rem] max-w-[45%] shrink-0 overflow-y-auto border-l">
-          <LookAhead key={stockKey(selected.item)} item={selected.item} locationCodes={selected.locationCodes} />
-        </aside>
-      ) : null}
-      {!wide ? (
-        <Sheet open={chosen !== null} onOpenChange={(open) => !open && setChosen(null)}>
-          <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-            <SheetHeader className="sr-only">
-              <SheetTitle>{copy.panelLabel}</SheetTitle>
-              <SheetDescription>{chosen?.item.name}</SheetDescription>
-            </SheetHeader>
-            {chosen ? <LookAhead item={chosen.item} locationCodes={chosen.locationCodes} /> : null}
-          </SheetContent>
-        </Sheet>
-      ) : null}
+      {wide ? <SidePanel row={selected} /> : <PanelSheet row={chosen} onClose={() => setChosen(null)} />}
     </div>
   );
 }

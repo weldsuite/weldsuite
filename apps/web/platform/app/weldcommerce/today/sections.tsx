@@ -2,7 +2,7 @@
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import type { CommerceToday, OrderQuestion } from '@weldsuite/app-api-client/schemas/commerce-assistant';
+import type { CommerceDone, CommerceToday, OrderQuestion } from '@weldsuite/app-api-client/schemas/commerce-assistant';
 import { LeadIsland } from '@/components/weldagent/work/lead-island';
 import { useUndoCommerceDone } from '@/hooks/queries/use-commerce-assistant-queries';
 import { getLocale } from '@/lib/i18n';
@@ -33,12 +33,30 @@ export function QuestionCard({ question }: Readonly<{ question: OrderQuestion }>
   );
 }
 
+/** The button that takes a done thing back, or that it was taken back. */
+function UndoCell({ item, what, onUndo, busy }: Readonly<{ item: CommerceDone; what: string; onUndo: ((id: string) => void) | undefined; busy: boolean }>) {
+  const { t } = useI18n();
+  const copy = t.weldcommerceAssistant.done.table;
+  if (item.undone) return <span className="text-muted-foreground">{copy.undone}</span>;
+  if (!item.canUndo || !onUndo) return null;
+  return (
+    <Button variant="ghost" size="sm" disabled={busy} aria-label={copy.undoFor.replace('{what}', what)} onClick={() => onUndo(item.id)}>
+      {copy.undo}
+    </Button>
+  );
+}
+
 export function DoneSection({ done }: Readonly<{ done: CommerceToday['done'] }>) {
   const { t } = useI18n();
   const copy = t.weldcommerceAssistant.today;
   const doneCopy = t.weldcommerceAssistant.done;
   const canUndo = useCan('orders:update');
   const undo = useUndoCommerceDone();
+  const takeBack = (id: string) =>
+    undo.mutate(id, {
+      onSuccess: () => toast.success(doneCopy.undone),
+      onError: (error) => toast.error(errorMessage(error, doneCopy.undoFailed)),
+    });
   return (
     <section aria-labelledby="commerce-done" className="space-y-2">
       <div className="flex items-baseline justify-between gap-3">
@@ -60,24 +78,7 @@ export function DoneSection({ done }: Readonly<{ done: CommerceToday['done'] }>)
                   <span className="block">{text.what}</span>
                   <span className="block text-xs text-muted-foreground">{text.why}</span>
                 </span>
-                {item.undone ? (
-                  <span className="text-muted-foreground">{doneCopy.table.undone}</span>
-                ) : item.canUndo && canUndo ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={undo.isPending}
-                    aria-label={doneCopy.table.undoFor.replace('{what}', text.what)}
-                    onClick={() =>
-                      undo.mutate(item.id, {
-                        onSuccess: () => toast.success(doneCopy.undone),
-                        onError: (error) => toast.error(errorMessage(error, doneCopy.undoFailed)),
-                      })
-                    }
-                  >
-                    {doneCopy.table.undo}
-                  </Button>
-                ) : null}
+                <UndoCell item={item} what={text.what} onUndo={canUndo ? takeBack : undefined} busy={undo.isPending} />
               </li>
             );
           })}

@@ -9,8 +9,9 @@ import type { ReadSlip } from '@weldsuite/app-api-client/schemas/stash-assistant
 import { fill } from '@/components/weldagent/visuals/fill';
 import { useReceivePurchaseOrder } from '@/hooks/queries/use-purchasing-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import type { TranslationsType } from '@/lib/i18n/types';
 import { Link } from '@/lib/router';
-import { useStashFormat } from '../assistant/format';
+import { useStashFormat, type StashFormat } from '../assistant/format';
 import { ItemThumb } from '../assistant/item-thumb';
 import { newIdempotencyKey } from '../purchase-orders/lib/receive';
 
@@ -29,6 +30,21 @@ export interface ReceiveLine {
 export function startQuantity(line: ReceiveLine): number {
   if (line.onSlip === undefined) return line.expected;
   return Math.min(line.onSlip ?? 0, line.expected);
+}
+
+type PluralForms = Parameters<StashFormat['plural']>[1];
+
+/** How many too few or too many, or that it is as it should be. */
+function differenceText(difference: number, texts: { less: PluralForms; more: PluralForms; same: string }, format: StashFormat): string {
+  if (difference < 0) return format.plural(-difference, texts.less);
+  return difference > 0 ? format.plural(difference, texts.more) : texts.same;
+}
+
+/** The slip against the order for one line; nothing when it is counted by hand. */
+function slipNote(line: ReceiveLine, copy: TranslationsType['weldstashAssistant']['receive'], format: StashFormat): string | null {
+  if (line.onSlip === undefined) return null;
+  if (line.onSlip === null) return copy.notOnSlip;
+  return differenceText(line.onSlip - line.expected, { less: copy.fewer, more: copy.more, same: copy.asOrdered }, format);
 }
 
 export function ReceiveLines({
@@ -53,8 +69,7 @@ export function ReceiveLines({
   const fromSlip = lines.some((line) => line.onSlip !== undefined);
   const counted = fromSlip ? slip : total;
   const difference = counted - ordered;
-  const headline =
-    difference < 0 ? format.plural(-difference, copy.missing) : difference > 0 ? format.plural(difference, copy.extra) : copy.allThere;
+  const headline = differenceText(difference, { less: copy.missing, more: copy.extra, same: copy.allThere }, format);
 
   const submit = () =>
     receive.mutate(
@@ -94,12 +109,7 @@ export function ReceiveLines({
       </div>
       <ul className="divide-y rounded-2xl border bg-card text-card-foreground">
         {lines.map((line) => {
-          const gap = line.onSlip === undefined || line.onSlip === null ? 0 : line.onSlip - line.expected;
-          let note: string | null = null;
-          if (line.onSlip === null) note = copy.notOnSlip;
-          else if (line.onSlip !== undefined) {
-            note = gap < 0 ? format.plural(-gap, copy.fewer) : gap > 0 ? format.plural(gap, copy.more) : copy.asOrdered;
-          }
+          const note = slipNote(line, copy, format);
           return (
             <li key={line.lineId} className="flex items-center gap-3 px-4 py-3">
               <ItemThumb url={line.imageUrl} />

@@ -27,7 +27,38 @@ const SHOWN = 3;
 
 type Copy = ReturnType<typeof useI18n>['t']['weldstashAssistant'];
 
-function RoundCard({ round, onStart, starting, canStart, first }: Readonly<{ round: Round; onStart: () => void; starting: boolean; canStart: boolean; first: boolean }>) {
+interface RoundCardProps {
+  round: Round;
+  onStart: () => void;
+  starting: boolean;
+  canStart: boolean;
+  first: boolean;
+}
+
+/** Starting a round, or how far it is and opening it. */
+function RoundAction({ round, onStart, starting, canStart, first }: Readonly<RoundCardProps>) {
+  const { shipping } = useI18n().t.weldstashAssistant;
+  if (round.status === 'proposed') {
+    if (!canStart) return null;
+    return (
+      <Button variant={first ? 'default' : 'outline'} disabled={starting} onClick={onStart} className="pointer-coarse:min-h-12">
+        {first ? <Smartphone aria-hidden="true" /> : null}
+        {first ? shipping.start : shipping.startShort}
+      </Button>
+    );
+  }
+  const picked = round.status === 'picked';
+  return (
+    <div className="flex items-center gap-2">
+      <SoftBadge tone={picked ? 'success' : 'neutral'}>{picked ? shipping.picked : shipping.picking}</SoftBadge>
+      <Button asChild variant="outline">
+        <Link href={picked ? '/weldstash/packing' : `/weldstash/rounds/${round.id}`}>{shipping.open}</Link>
+      </Button>
+    </div>
+  );
+}
+
+function RoundCard({ round, onStart, starting, canStart, first }: Readonly<RoundCardProps>) {
   const copy: Copy = useI18n().t.weldstashAssistant;
   const shipping = copy.shipping;
   const { plural } = useStashFormat();
@@ -47,21 +78,7 @@ function RoundCard({ round, onStart, starting, canStart, first }: Readonly<{ rou
             {round.assignedToName ? ` ${fill(shipping.with, { name: round.assignedToName })}` : ''}
           </p>
         </div>
-        {round.status === 'proposed' ? (
-          canStart ? (
-            <Button variant={first ? 'default' : 'outline'} disabled={starting} onClick={onStart} className="pointer-coarse:min-h-12">
-              {first ? <Smartphone aria-hidden="true" /> : null}
-              {first ? shipping.start : shipping.startShort}
-            </Button>
-          ) : null
-        ) : (
-          <div className="flex items-center gap-2">
-            <SoftBadge tone={round.status === 'picked' ? 'success' : 'neutral'}>{round.status === 'picked' ? shipping.picked : shipping.picking}</SoftBadge>
-            <Button asChild variant="outline">
-              <Link href={round.status === 'picked' ? '/weldstash/packing' : `/weldstash/rounds/${round.id}`}>{shipping.open}</Link>
-            </Button>
-          </div>
-        )}
+        <RoundAction round={round} onStart={onStart} starting={starting} canStart={canStart} first={first} />
       </header>
       {/* A scrolling table is focusable so the keyboard can scroll it. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}

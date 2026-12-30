@@ -66,6 +66,24 @@ function dayTitle(date: Date, now: Date, labels: DoneTableLabels, locale: string
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(date);
 }
 
+/** The button that takes a row back, that it was taken back, or why it cannot be. */
+function UndoCell({ row, labels, onUndo, busyId }: Readonly<Pick<DoneTableProps, 'labels' | 'onUndo' | 'busyId'> & { row: DoneTableRow }>) {
+  if (row.undone) return <span className="text-muted-foreground">{labels.undone}</span>;
+  if (!row.canUndo || !onUndo) return <span className="text-muted-foreground">{row.note ?? ''}</span>;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={!!busyId}
+      aria-label={fill(labels.undoFor, { what: row.what })}
+      onClick={() => onUndo(row.id)}
+    >
+      <Undo2 aria-hidden="true" />
+      {labels.undo}
+    </Button>
+  );
+}
+
 export function DoneTable({ rows, labels, locale, onUndo, busyId, now = new Date() }: Readonly<DoneTableProps>) {
   const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
   return (
@@ -96,22 +114,7 @@ export function DoneTable({ rows, labels, locale, onUndo, busyId, now = new Date
                         <time dateTime={row.at}>{time.format(new Date(row.at))}</time>
                       </td>
                       <td className="ml-auto text-right sm:px-3 sm:py-2">
-                        {row.undone ? (
-                          <span className="text-muted-foreground">{labels.undone}</span>
-                        ) : row.canUndo && onUndo ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={!!busyId}
-                            aria-label={fill(labels.undoFor, { what: row.what })}
-                            onClick={() => onUndo(row.id)}
-                          >
-                            <Undo2 aria-hidden="true" />
-                            {labels.undo}
-                          </Button>
-                        ) : (
-                          <span className="text-muted-foreground">{row.note ?? ''}</span>
-                        )}
+                        <UndoCell row={row} labels={labels} onUndo={onUndo} busyId={busyId} />
                       </td>
                     </tr>
                   ))}

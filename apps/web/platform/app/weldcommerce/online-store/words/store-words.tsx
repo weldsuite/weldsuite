@@ -5,7 +5,7 @@
  * makes the draft again from how it was before. The preview is the editor's
  * own. Changing by hand stays one press away.
  */
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
@@ -37,20 +37,122 @@ function Preview({ site, device, frame }: Readonly<{ site: OnlineStoreSiteDetail
   const { t } = useI18n();
   const copy = t.weldcommerceAssistant.store;
   if (!site.previewHost) return <p className="m-auto max-w-sm p-6 text-center text-sm text-muted-foreground">{copy.noPreview}</p>;
-  return frame.url ? (
-    <iframe
-      ref={frame.frameRef}
-      src={frame.url}
-      title={copy.preview}
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-      className={cn('mx-auto h-full rounded-xl border bg-background', device === 'mobile' ? 'w-[390px] max-w-full' : 'w-full')}
-    />
-  ) : frame.state === 'error' ? (
-    <ErrorState message={t.weldcommerceAssistant.common.loadFailed} onRetry={() => void frame.reload()} />
-  ) : (
+  if (frame.url) {
+    return (
+      <iframe
+        ref={frame.frameRef}
+        src={frame.url}
+        title={copy.preview}
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        className={cn('mx-auto h-full rounded-xl border bg-background', device === 'mobile' ? 'w-[390px] max-w-full' : 'w-full')}
+      />
+    );
+  }
+  if (frame.state === 'error') return <ErrorState message={t.weldcommerceAssistant.common.loadFailed} onRetry={() => void frame.reload()} />;
+  return (
     <p role="status" className="m-auto animate-pulse text-sm text-muted-foreground">
       {copy.preview}
     </p>
+  );
+}
+
+type Change = StoreIdea['changes'][number];
+
+/** The numbered changes, each with keeping it or taking it out. */
+function ChangeList({
+  changes,
+  out,
+  busy,
+  onMark,
+  onToggle,
+}: Readonly<{
+  changes: readonly Change[];
+  /** The numbers of the changes that are taken out. */
+  out: ReadonlySet<number>;
+  busy: boolean;
+  onMark: (sectionId: string | null) => void;
+  onToggle: (change: Change, remove: boolean) => void;
+}>) {
+  const { t } = useI18n();
+  const copy = t.weldcommerceAssistant.store;
+  return (
+    <ol aria-label={copy.changes} className="space-y-2">
+      {changes.map((change) => {
+        const taken = out.has(change.number);
+        return (
+          <li
+            key={change.number}
+            onPointerEnter={() => onMark(change.sectionId)}
+            onFocus={() => onMark(change.sectionId)}
+            className={cn('rounded-2xl border bg-card p-3', taken && 'opacity-60')}
+          >
+            <p className="text-sm font-medium">
+              <span className="mr-2 inline-flex size-5 items-center justify-center rounded-full bg-agent-soft text-xs tabular-nums text-agent-ink">{change.number}</span>
+              {change.title}
+            </p>
+            <p className="mt-1 text-[13px] text-muted-foreground">{change.detail}</p>
+            {change.sectionId === null ? <p className="text-xs text-muted-foreground">{copy.theme}</p> : null}
+            <div className="mt-2 flex gap-2">
+              {[false, true].map((remove) => (
+                <Button
+                  key={String(remove)}
+                  type="button"
+                  size="sm"
+                  variant={taken === remove ? 'secondary' : 'ghost'}
+                  aria-pressed={taken === remove}
+                  disabled={busy}
+                  onClick={() => onToggle(change, remove)}
+                >
+                  {remove ? copy.takeOut : copy.keep}
+                </Button>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** The answer to what they said: the changes, and whether they are in the draft. */
+function Proposed({
+  idea,
+  thinking,
+  saving,
+  problem,
+  out,
+  onMark,
+  onToggle,
+}: Readonly<
+  Pick<ComponentProps<typeof ChangeList>, 'out' | 'onMark' | 'onToggle'> & {
+    idea: StoreIdea | null;
+    thinking: boolean;
+    saving: boolean;
+    problem: string | null;
+  }
+>) {
+  const { t } = useI18n();
+  const copy = t.weldcommerceAssistant.store;
+  return (
+    <>
+      <p className="text-sm text-muted-foreground" role="status">
+        {thinking ? copy.thinking : (idea?.reply ?? copy.sayFirst)}
+      </p>
+      {idea && idea.changes.length === 0 ? <p className="text-sm">{copy.noChanges}</p> : null}
+      {idea && idea.changes.length > 0 ? (
+        <ChangeList changes={idea.changes} out={out} busy={saving} onMark={onMark} onToggle={onToggle} />
+      ) : null}
+      {problem ? (
+        <p role="alert" className="text-sm text-destructive">
+          {problem}
+        </p>
+      ) : null}
+      {idea && idea.changes.length > 0 && !problem ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {saving ? copy.saving : copy.saved}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -114,7 +216,7 @@ function Studio({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
     );
   };
 
-  const toggle = (change: StoreIdea['changes'][number], remove: boolean) => {
+  const toggle = (change: Change, remove: boolean) => {
     if (!proposal || save.isPending || out.has(change.number) === remove) return;
     const next = new Set(out);
     if (remove) next.add(change.number);
@@ -158,57 +260,7 @@ function Studio({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
             <EmptyState title={canUpdate ? copy.noAiTitle : t.weldcommerceAssistant.common.noAccess} />
           ) : (
             <>
-              <p className="text-sm text-muted-foreground" role="status">
-                {say.isPending ? copy.thinking : (idea?.reply ?? copy.sayFirst)}
-              </p>
-              {idea && idea.changes.length === 0 ? <p className="text-sm">{copy.noChanges}</p> : null}
-              {idea && idea.changes.length > 0 ? (
-                <ol aria-label={copy.changes} className="space-y-2">
-                  {idea.changes.map((change) => {
-                    const taken = out.has(change.number);
-                    return (
-                      <li
-                        key={change.number}
-                        onPointerEnter={() => mark(change.sectionId)}
-                        onFocus={() => mark(change.sectionId)}
-                        className={cn('rounded-2xl border bg-card p-3', taken && 'opacity-60')}
-                      >
-                        <p className="text-sm font-medium">
-                          <span className="mr-2 inline-flex size-5 items-center justify-center rounded-full bg-agent-soft text-xs tabular-nums text-agent-ink">{change.number}</span>
-                          {change.title}
-                        </p>
-                        <p className="mt-1 text-[13px] text-muted-foreground">{change.detail}</p>
-                        {change.sectionId === null ? <p className="text-xs text-muted-foreground">{copy.theme}</p> : null}
-                        <div className="mt-2 flex gap-2">
-                          {[false, true].map((remove) => (
-                            <Button
-                              key={String(remove)}
-                              type="button"
-                              size="sm"
-                              variant={taken === remove ? 'secondary' : 'ghost'}
-                              aria-pressed={taken === remove}
-                              disabled={save.isPending}
-                              onClick={() => toggle(change, remove)}
-                            >
-                              {remove ? copy.takeOut : copy.keep}
-                            </Button>
-                          ))}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              ) : null}
-              {problem ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {problem}
-                </p>
-              ) : null}
-              {idea && idea.changes.length > 0 && !problem ? (
-                <p role="status" className="text-xs text-muted-foreground">
-                  {save.isPending ? copy.saving : copy.saved}
-                </p>
-              ) : null}
+              <Proposed idea={idea} thinking={say.isPending} saving={save.isPending} problem={problem} out={out} onMark={mark} onToggle={toggle} />
               <div className="mt-auto">
                 <AssistantComposer placeholder={copy.say} isSending={say.isPending} onSubmit={ask} />
               </div>

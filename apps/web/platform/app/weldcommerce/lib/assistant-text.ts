@@ -11,6 +11,13 @@ import { fill } from './text';
 
 export type AssistantCopy = TranslationsType['weldcommerceAssistant'];
 
+/** "Left with DHL on 3 May", with as much of it as is known. */
+function shippedText(now: Extract<OrderNow, { code: 'shipped' }>, t: AssistantCopy['orders']['now']): string {
+  if (now.carrier && now.at) return fill(t.shippedWithAt, { carrier: now.carrier, date: dayMonth(now.at) });
+  if (now.carrier) return fill(t.shippedWith, { carrier: now.carrier });
+  return now.at ? fill(t.shippedAt, { date: dayMonth(now.at) }) : t.shipped;
+}
+
 export function nowText(now: OrderNow, copy: AssistantCopy['orders']): string {
   const t = copy.now;
   switch (now.code) {
@@ -27,9 +34,7 @@ export function nowText(now: OrderNow, copy: AssistantCopy['orders']): string {
     case 'picking':
       return now.round === null ? t.picking : fill(t.pickingRound, { round: now.round });
     case 'shipped':
-      if (now.carrier && now.at) return fill(t.shippedWithAt, { carrier: now.carrier, date: dayMonth(now.at) });
-      if (now.carrier) return fill(t.shippedWith, { carrier: now.carrier });
-      return now.at ? fill(t.shippedAt, { date: dayMonth(now.at) }) : t.shipped;
+      return shippedText(now, t);
     case 'delivered':
       return now.at ? fill(t.deliveredAt, { date: dayMonth(now.at) }) : t.delivered;
     default:

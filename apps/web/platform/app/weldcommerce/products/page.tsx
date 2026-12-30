@@ -16,7 +16,8 @@ function ProductsPageContent() {
     if (value) params.set('search', value);
     else params.delete('search');
     const query = params.toString();
-    router.replace(`/weldcommerce/products${query ? `?${query}` : ''}`);
+    const suffix = query ? `?${query}` : '';
+    router.replace(`/weldcommerce/products${suffix}`);
   };
 
   return (

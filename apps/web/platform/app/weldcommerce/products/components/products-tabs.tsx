@@ -7,6 +7,11 @@ import { useRouter } from '@/lib/router';
 
 export type ProductsTab = 'all' | 'better' | 'draft' | 'categories';
 
+function tabHref(tab: ProductsTab): string {
+  if (tab === 'categories') return '/weldcommerce/categories';
+  return tab === 'all' ? '/weldcommerce/products' : `/weldcommerce/products?view=${tab}`;
+}
+
 export function ProductsTabs({ value }: Readonly<{ value: ProductsTab }>) {
   const { t } = useI18n();
   const copy = t.weldcommerceAssistant.products;
@@ -18,7 +23,7 @@ export function ProductsTabs({ value }: Readonly<{ value: ProductsTab }>) {
     <SegmentedControl
       ariaLabel={copy.viewsLabel}
       value={value}
-      onChange={(next) => router.push(next === 'categories' ? '/weldcommerce/categories' : next === 'all' ? '/weldcommerce/products' : `/weldcommerce/products?view=${next}`)}
+      onChange={(next) => router.push(tabHref(next))}
       options={tabs.map((tab) => {
         const count = tab === 'categories' ? undefined : summary.data?.[tab];
         return { value: tab, label: count === undefined ? copy.tabs[tab] : `${copy.tabs[tab]} ${count}` };

@@ -20,5 +20,5 @@ export function loaded<T>(data: T) {
 }
 
 export function mutation() {
-  return { mutate: () => undefined, mutateAsync: async () => undefined, isPending: false, isError: false };
+  return { mutate: () => undefined, mutateAsync: () => Promise.resolve(undefined), isPending: false, isError: false };
 }

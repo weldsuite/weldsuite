@@ -128,7 +128,9 @@ export function AskPage() {
     void send(text)
   }
 
-  const suggestions = busy ? [] : (turns.at(-1)?.answer?.suggestions ?? (turns.length === 0 ? Object.values(s.examples) : []))
+  // The examples before the first question, then what the last answer suggests.
+  const offered = turns.length === 0 ? Object.values(s.examples) : (turns.at(-1)?.answer?.suggestions ?? [])
+  const suggestions = busy ? [] : offered
   return (
     <div className="shop-container flex min-h-[70dvh] max-w-2xl flex-col gap-6 pt-8">
       <QueryError />

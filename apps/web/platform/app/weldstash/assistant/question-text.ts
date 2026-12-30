@@ -11,28 +11,31 @@ export interface QuestionText {
   detail: string;
 }
 
+/** What the count found, with what moved since, what it is worth and who counted. */
+function countText(question: Extract<StashQuestion, { kind: 'count_difference' }>, c: Copy['countShort'], { number, day, money }: StashFormat): QuestionText {
+  const missing = question.difference < 0;
+  const parts = [fill(c.detail, { counted: number(question.counted), expected: number(question.expected) })];
+  if (question.movedSince) {
+    const moved = question.movedSince;
+    parts.push(fill(c.moved, { date: day(moved.date), picked: number(moved.picked), received: number(moved.received) }));
+  }
+  if (question.value !== null) parts.push(fill(c.cost, { amount: money(Math.abs(question.value), question.currency) }));
+  if (question.countedByName) parts.push(fill(c.by, { name: question.countedByName }));
+  return {
+    title: fill(missing ? c.missingTitle : c.extraTitle, { count: number(Math.abs(question.difference)), name: question.item.name }),
+    detail: parts.join(' '),
+  };
+}
+
 export function questionText(question: StashQuestion, copy: Copy, format: StashFormat): QuestionText {
-  const { number, day, money } = format;
+  const { day } = format;
   switch (question.kind) {
-    case 'count_difference': {
-      const c = copy.countShort;
-      const missing = question.difference < 0;
-      const parts = [fill(c.detail, { counted: number(question.counted), expected: number(question.expected) })];
-      if (question.movedSince) {
-        const moved = question.movedSince;
-        parts.push(fill(c.moved, { date: day(moved.date), picked: number(moved.picked), received: number(moved.received) }));
-      }
-      if (question.value !== null) parts.push(fill(c.cost, { amount: money(Math.abs(question.value), question.currency) }));
-      if (question.countedByName) parts.push(fill(c.by, { name: question.countedByName }));
-      return {
-        title: fill(missing ? c.missingTitle : c.extraTitle, { count: number(Math.abs(question.difference)), name: question.item.name }),
-        detail: parts.join(' '),
-      };
-    }
+    case 'count_difference':
+      return countText(question, copy.countShort, format);
     case 'expires_first': {
       const c = copy.expiry;
       return {
-        title: fill(c.title, { count: number(question.expiring), name: question.item.name, date: day(question.expiresOn) }),
+        title: fill(c.title, { count: format.number(question.expiring), name: question.item.name, date: day(question.expiresOn) }),
         detail:
           question.otherLocationCode && question.expiringLocationCode
             ? fill(c.detail, { other: question.otherLocationCode, oldest: question.expiringLocationCode })

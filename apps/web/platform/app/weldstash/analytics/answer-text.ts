@@ -29,7 +29,7 @@ export function headline(answer: StashAnswer, currency: string, copy: Copy, form
   const params: Record<string, string> = {};
   for (const [key, value] of Object.entries(answer.params)) {
     if (value === null) continue;
-    params[key] = typeof value !== 'number' ? value : key === 'value' ? format.money(value, currency) : format.number(value);
+    params[key] = cell(value, key === 'value' ? 'money' : 'number', currency, format);
   }
   const count = Number(answer.params.count ?? 0);
   const has = (...keys: string[]) => keys.every((key) => key in params);

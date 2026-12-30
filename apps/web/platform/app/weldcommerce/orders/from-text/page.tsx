@@ -20,6 +20,7 @@ import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter } from '@/lib/router';
 import { dayMonth } from '../../lib/assistant-format';
+import type { AssistantCopy } from '../../lib/assistant-text';
 import { SourceInput, type ReadSource } from '../../lib/file-source';
 import { errorMessage, fill } from '../../lib/text';
 import { DraftOrder, SourceText } from './draft-view';
@@ -33,6 +34,52 @@ function BackLink() {
       {t.weldcommerceAssistant.common.back}
     </Link>
   );
+}
+
+type Copy = AssistantCopy['fromText'];
+
+/** What the island asks, with the answers a person can press. */
+interface Asked {
+  headline: string;
+  detail?: string;
+  actions: LeadAction[];
+}
+
+/** Who the order is for: the customers it may be, another one, or just the name. */
+function askCustomer(idea: Draft['idea'], copy: Copy, on: { choose: (customer: DraftCustomer) => void; find: () => void }): Asked {
+  const { customerCandidates, sender } = idea;
+  const name = sender.name ?? sender.email;
+  return {
+    headline: copy.pickCustomer,
+    detail: customerCandidates.length > 0 ? copy.pickCustomerHint : copy.noCustomer,
+    actions: [
+      ...customerCandidates.slice(0, 3).map((candidate) => ({ label: candidate.name, plain: true, onSelect: () => on.choose(candidate) })),
+      { label: copy.findCustomer, plain: true, onSelect: on.find },
+      ...(name ? [{ label: copy.useName, plain: true, onSelect: () => on.choose({ kind: 'name', id: null, name, email: sender.email }) }] : []),
+    ],
+  };
+}
+
+/** Which product a line means. */
+function askLine(line: DraftLine, copy: Copy, on: { setLine: (line: DraftLine) => void; drop: (key: string) => void }): Asked {
+  const others = line.candidates.filter((item) => item.productId !== line.item?.productId || item.variantId !== line.item?.variantId);
+  const actions: LeadAction[] = [
+    ...(line.item ? [{ label: copy.yes, onSelect: () => on.setLine({ ...line, sure: true }) }] : []),
+    ...others.slice(0, 3).map((item) => ({ label: item.name, plain: true, onSelect: () => on.setLine(withItem(line, item)) })),
+    { label: copy.none, plain: true, onSelect: () => on.drop(line.key) },
+  ];
+  if (line.item) {
+    return {
+      headline: fill(copy.isThis, { words: line.quote, name: line.item.name }),
+      detail: line.because ? copy.because[line.because] : undefined,
+      actions,
+    };
+  }
+  return {
+    headline: fill(copy.whichOne, { words: line.quote }),
+    detail: others.length > 0 ? undefined : copy.whichQuantity,
+    actions,
+  };
 }
 
 function Question({
@@ -61,48 +108,31 @@ function Question({
   const drop = (key: string) => setDraft({ ...draft, lines: draft.lines.filter((line) => line.key !== key) });
   const choose = (customer: DraftCustomer) => setDraft({ ...draft, customer });
 
-  let headline: string;
-  let detail: string | undefined;
-  let actions: LeadAction[] = [];
-  if (pending.kind === 'customer') {
-    const { customerCandidates, sender } = draft.idea;
-    headline = copy.pickCustomer;
-    detail = customerCandidates.length > 0 ? copy.pickCustomerHint : copy.noCustomer;
-    const name = sender.name ?? sender.email;
-    actions = [
-      ...customerCandidates.slice(0, 3).map((candidate) => ({ label: candidate.name, plain: true, onSelect: () => choose(candidate) })),
-      { label: copy.findCustomer, plain: true, onSelect: () => setPicking(true) },
-      ...(name ? [{ label: copy.useName, plain: true, onSelect: () => choose({ kind: 'name', id: null, name, email: sender.email }) }] : []),
-    ];
-  } else if (pending.kind === 'line') {
-    const { line } = pending;
-    const others = line.candidates.filter((item) => item.productId !== line.item?.productId || item.variantId !== line.item?.variantId);
-    if (line.item) {
-      headline = fill(copy.isThis, { words: line.quote, name: line.item.name });
-      detail = line.because ? copy.because[line.because] : undefined;
-    } else {
-      headline = fill(copy.whichOne, { words: line.quote });
-      detail = others.length > 0 ? undefined : copy.whichQuantity;
-    }
-    actions = [
-      ...(line.item ? [{ label: copy.yes, onSelect: () => setLine({ ...line, sure: true }) }] : []),
-      ...others.slice(0, 3).map((item) => ({ label: item.name, plain: true, onSelect: () => setLine(withItem(line, item)) })),
-      { label: copy.none, plain: true, onSelect: () => drop(line.key) },
-    ];
-  } else if (pending.kind === 'ready') {
-    headline = copy.ready;
-    detail = plural(draft.lines.length, copy.readyDetail, getLocale());
-    actions = [{ label: placing ? copy.placing : copy.place, onSelect: onPlace }];
-  } else {
-    headline = copy.noLines;
+  let asked: Asked;
+  switch (pending.kind) {
+    case 'customer':
+      asked = askCustomer(draft.idea, copy, { choose, find: () => setPicking(true) });
+      break;
+    case 'line':
+      asked = askLine(pending.line, copy, { setLine, drop });
+      break;
+    case 'ready':
+      asked = {
+        headline: copy.ready,
+        detail: plural(draft.lines.length, copy.readyDetail, getLocale()),
+        actions: [{ label: placing ? copy.placing : copy.place, onSelect: onPlace }],
+      };
+      break;
+    default:
+      asked = { headline: copy.noLines, actions: [] };
   }
 
   return (
     <AssistantDock>
       <LeadIsland
-        headline={headline}
-        detail={said ?? detail}
-        actions={actions}
+        headline={asked.headline}
+        detail={said ?? asked.detail}
+        actions={asked.actions}
         busy={saying}
         onSay={draft.lines.length > 0 ? onSay : undefined}
         sayPlaceholder={copy.say}

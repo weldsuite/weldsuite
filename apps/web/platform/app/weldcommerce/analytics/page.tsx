@@ -28,13 +28,21 @@ function currencyOf(answer: CommerceAnswer): string {
   return answer.chart?.currency ?? (typeof fromParams === 'string' ? fromParams : 'EUR');
 }
 
+/** A number of the answer in its unit: money, a percentage or a plain count. */
+function valueText(value: number, unit: string | undefined, currency: string): string {
+  if (unit === 'money') return amount(value, currency);
+  return unit === 'percent' ? `${Math.round(value)}%` : number(value);
+}
+
+/** What the headline's sentence says for one of its parameters. */
+function paramText(key: string, value: string | number | null, currency: string): string {
+  if (typeof value !== 'number') return value ?? '';
+  return MONEY_PARAMS.includes(key) ? amount(Math.abs(value), currency) : number(Math.round(value));
+}
+
 export function headlineOf(answer: CommerceAnswer, copy: AssistantCopy['analytics']): string {
-  const values = Object.fromEntries(
-    Object.entries(answer.params).map(([key, value]) => [
-      key,
-      typeof value !== 'number' ? (value ?? '') : MONEY_PARAMS.includes(key) ? amount(Math.abs(value), currencyOf(answer)) : number(Math.round(value)),
-    ]),
-  );
+  const currency = currencyOf(answer);
+  const values = Object.fromEntries(Object.entries(answer.params).map(([key, value]) => [key, paramText(key, value, currency)]));
   return fill(copy.findings[answer.finding], values);
 }
 
@@ -56,8 +64,7 @@ function tableOf(answer: CommerceAnswer, copy: AssistantCopy['analytics']) {
       marked: row.marked,
       cells: row.values.map((value, index) => {
         if (typeof value !== 'number') return value ?? '—';
-        const { unit } = columns.values[index];
-        return unit === 'money' ? amount(value, currency) : unit === 'percent' ? `${Math.round(value)}%` : number(value);
+        return valueText(value, columns.values[index].unit, currency);
       }),
     })),
   };
@@ -99,11 +106,19 @@ export default function CommerceAnalyticsPage() {
         title: copy.analyses[answer.analysis],
         valueLabel: copy.units[answer.chart.unit],
         periodLabel: copy.period,
-        formatValue: (value: number) =>
-          answer.chart?.unit === 'money' ? amount(value, currencyOf(answer)) : answer.chart?.unit === 'percent' ? `${Math.round(value)}%` : number(value),
+        formatValue: (value: number) => valueText(value, answer.chart?.unit, currencyOf(answer)),
         formatLabel: pointName,
       }
     : null;
+
+  let body;
+  if (query.isError) {
+    body = <ErrorState message={errorMessage(query.error, copy.loadFailed)} onRetry={() => void query.refetch()} />;
+  } else if (answer) {
+    body = <AnswerView headline={headlineOf(answer, copy)} chart={chart} table={tableOf(answer, copy)} />;
+  } else {
+    body = <CommerceAnalyticsSkeleton />;
+  }
 
   return (
     <div className="grid h-full min-h-0 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_22rem] lg:overflow-hidden">
@@ -113,13 +128,7 @@ export default function CommerceAnalyticsPage() {
             <Link href="/weldcommerce/figures">{copy.figures}</Link>
           </Button>
         </div>
-        {query.isError ? (
-          <ErrorState message={errorMessage(query.error, copy.loadFailed)} onRetry={() => void query.refetch()} />
-        ) : !answer ? (
-          <CommerceAnalyticsSkeleton />
-        ) : (
-          <AnswerView headline={headlineOf(answer, copy)} chart={chart} table={tableOf(answer, copy)} />
-        )}
+        {body}
       </div>
       <AskPanel
         title={copy.title}

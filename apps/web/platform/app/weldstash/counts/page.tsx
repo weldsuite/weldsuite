@@ -102,7 +102,7 @@ function Counting({ round, refetch }: Readonly<{ round: CountRound; refetch: () 
   const open = round.lines.filter((line) => line.counted === null && !results[line.id]);
   const line = open.find((entry) => entry.id === chosen) ?? open[0];
   const done = round.lines.length - open.length;
-  const feedback = last === 'right' ? copy.right : last === 'booked' ? copy.booked : last === 'question' ? copy.asked : null;
+  const feedback = last ? { right: copy.right, booked: copy.booked, question: copy.asked }[last] : null;
 
   const submit = () => {
     if (!line) return;

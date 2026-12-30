@@ -88,13 +88,9 @@ function Body({ data }: Readonly<{ data: StockAhead }>) {
         )}
       </section>
       <div className="flex flex-wrap gap-2">
-        {order && can('purchase_orders:read') ? (
+        {can('purchase_orders:read') ? (
           <Button asChild>
-            <Link href={`/weldstash/purchase-orders/${order.purchaseOrderId}`}>{copy.goToOrder}</Link>
-          </Button>
-        ) : can('purchase_orders:read') ? (
-          <Button asChild>
-            <Link href="/weldstash/buying">{copy.goToBuying}</Link>
+            <Link href={order ? `/weldstash/purchase-orders/${order.purchaseOrderId}` : '/weldstash/buying'}>{order ? copy.goToOrder : copy.goToBuying}</Link>
           </Button>
         ) : null}
         {can('inventory:update') ? (
@@ -117,6 +113,18 @@ export function LookAhead({ item, locationCodes }: Readonly<{ item: StashItem; l
   const copy = t.weldstashAssistant.stock;
   const query = useStockAhead(item.productId, item.variantId);
   const sub = locationCodes.length > 0 ? fill(copy.stands, { sku: item.sku ?? '', code: locationCodes.join(', ') }) : (item.sku ?? copy.noBin);
+  let body;
+  if (query.data) body = <Body data={query.data} />;
+  else if (query.isError) body = <ErrorState message={t.weldstashAssistant.common.loadFailed} onRetry={() => void query.refetch()} />;
+  else {
+    body = (
+      <div className="space-y-3">
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-20 w-full" />
+      </div>
+    );
+  }
   return (
     <div className="space-y-4 p-5">
       <div className="flex items-center gap-4">
@@ -126,17 +134,7 @@ export function LookAhead({ item, locationCodes }: Readonly<{ item: StashItem; l
           <p className="truncate text-[13px] text-muted-foreground">{sub.replace(/^, /, '')}</p>
         </div>
       </div>
-      {query.data ? (
-        <Body data={query.data} />
-      ) : query.isError ? (
-        <ErrorState message={t.weldstashAssistant.common.loadFailed} onRetry={() => void query.refetch()} />
-      ) : (
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-2/3" />
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      )}
+      {body}
     </div>
   );
 }
