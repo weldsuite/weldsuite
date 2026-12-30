@@ -66,6 +66,7 @@ export const brAdapter: JurisdictionAdapter = {
   defaultCurrency: 'BRL',
   features: {
     vatReturn: false,
+    vatReport: false,
     icp: false,
     xafExport: false,
     smallBusinessScheme: false,

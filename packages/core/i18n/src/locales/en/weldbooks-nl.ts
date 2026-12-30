@@ -130,7 +130,7 @@ export const weldbooksNl = {
     quarterName: 'Quarter {quarter} of {year}',
     loadFailed: 'Could not load the OSS return',
     notRegisteredTitle: 'No OSS registration in this quarter',
-    notRegistered: 'Once you are registered with the Belastingdienst, add the registration to the company with its start date. From that date, invoices to consumers in other EU countries can carry the VAT of their country.',
+    notRegistered: 'Once you are registered with your tax authority, add the registration to the company with its start date. From that date, invoices to consumers in other EU countries can carry the VAT of their country.',
     due: 'File and pay by {date}, also when there is nothing to declare.',
     filed: 'You marked this return as filed.',
     markFiled: 'Mark as filed',
@@ -161,7 +161,7 @@ export const weldbooksNl = {
     thresholdOf: '{turnover} of {limit}',
     thresholdHint: 'Booked invoices to customers without a VAT number in other EU countries, without VAT. All their lines count here. The law only counts goods and digital services, so this can be more than what counts.',
     near: 'You are close to the threshold. Above it, goods and digital services to consumers take the VAT of their country, so register for the OSS in time.',
-    over: 'You are over the threshold. Goods and digital services to consumers in other EU countries now take the VAT of their country. Register for the OSS with the Belastingdienst.',
+    over: 'You are over the threshold. Goods and digital services to consumers in other EU countries now take the VAT of their country. Register for the OSS with your tax authority.',
     overPrevious: 'You were over the threshold last year, so it applies all this year too.',
     invoice: {
       applies: 'The customer is a consumer in {country}. The lines take the VAT of {country}, for your OSS return. For a service that is not digital, choose your own VAT rate.',

@@ -1,10 +1,11 @@
 //! The jurisdiction adapters (`@weldsuite/books-domain/jurisdictions`): one
-//! per supported country (NL, IN, US, BR). Their data (summaries, settings,
+//! per supported country (NL, IN, US, BR, BE). Their data (summaries, settings,
 //! the charts of accounts and standard tax rates an entity is seeded with,
 //! the US tax-line catalogs, …) is generated from the TypeScript package into
 //! `data/jurisdictions.json` (`tools/export.mts`); the logic (identifier
 //! checks, kind resolution, line mapping) is ported here.
 
+pub mod be;
 pub mod br;
 pub mod br_tax;
 pub mod india;
@@ -124,13 +125,23 @@ pub fn features(code: Option<&str>) -> Value {
         .map_or_else(
             || {
                 json!({
-                    "vatReturn": false, "icp": false, "xafExport": false, "smallBusinessScheme": false,
+                    "vatReturn": false, "vatReport": false, "icp": false, "xafExport": false, "smallBusinessScheme": false,
                     "gstReturn": false, "salesTax": false, "form1099": false, "brTaxReturn": false,
                     "fiscalDocuments": false, "spedEcd": false,
                 })
             },
             |s| s["features"].clone(),
         )
+}
+
+/// Whether the customers of a country file a VAT return from WeldBooks: the
+/// Dutch BTW-aangifte (`vatReturn`), or a report they copy into the tax
+/// office's site (`vatReport`).
+pub fn files_vat(code: Option<&str>) -> bool {
+    let features = features(code);
+    ["vatReturn", "vatReport"]
+        .iter()
+        .any(|feature| features[feature] == json!(true))
 }
 
 /// `templates[byKey[key]]` of a deduplicated table.
@@ -141,10 +152,27 @@ fn by_key<'a>(table: &'a Value, key: &str) -> Option<&'a Vec<Value>> {
         .as_array()
 }
 
+/// The kind of entity a template is for.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct TemplateKind<'a> {
+    pub entity_type: Option<&'a str>,
+    pub classification: Option<&'a str>,
+    /// The entity's locale: the language of the names, in a country with
+    /// more than one (Belgium: Dutch, or French).
+    pub locale: Option<&'a str>,
+}
+
 /// The key of a chart or category table: `type|classification`, with the
-/// values the TypeScript template would ignore read as null.
-fn kind_key(code: &str, entity_type: Option<&str>, classification: Option<&str>) -> String {
+/// values the TypeScript template would ignore read as null. In a country
+/// with more than one language it is `language|`, empty for the default one.
+fn kind_key(code: &str, kind: TemplateKind<'_>) -> String {
+    let TemplateKind {
+        entity_type,
+        classification,
+        locale,
+    } = kind;
     match code {
+        "BE" if locale.is_some_and(|l| l.to_lowercase().starts_with("fr")) => "fr|".to_owned(),
         "US" => {
             let entity_type = entity_type.filter(|t| us::is_entity_type(t));
             let classification = classification.filter(|c| us::is_tax_classification(c));
@@ -164,32 +192,24 @@ fn kind_key(code: &str, entity_type: Option<&str>, classification: Option<&str>)
     }
 }
 
-/// `adapter.getChartOfAccountsTemplate({ entityType, taxClassification })`:
+/// `adapter.getChartOfAccountsTemplate({ entityType, taxClassification, locale })`:
 /// the template rows (`code`, `name`, `type`, `subtype`, `normalSide`,
 /// `isSystemAccount`, `systemRole`, `parentCode`, `taxLine`, `form1099Box`).
-pub fn chart_template(
-    code: &str,
-    entity_type: Option<&str>,
-    classification: Option<&str>,
-) -> &'static [Value] {
+pub fn chart_template(code: &str, kind: TemplateKind<'_>) -> &'static [Value] {
     let upper = code.to_uppercase();
     let key = match upper.as_str() {
         "BR" => "|".to_owned(),
-        _ => kind_key(&upper, entity_type, classification),
+        _ => kind_key(&upper, kind),
     };
     by_key(&DATA["charts"][upper.as_str()], &key).map_or(&[], Vec::as_slice)
 }
 
-/// `adapter.getStandardTaxCategories({ entityType, taxClassification })`:
+/// `adapter.getStandardTaxCategories({ entityType, taxClassification, locale })`:
 /// `name`, `rate`, `type`, `taxCategoryCode`, `isDefault`, `isActive`,
 /// `jurisdictionMetadata`.
-pub fn tax_categories(
-    code: &str,
-    entity_type: Option<&str>,
-    classification: Option<&str>,
-) -> &'static [Value] {
+pub fn tax_categories(code: &str, kind: TemplateKind<'_>) -> &'static [Value] {
     let upper = code.to_uppercase();
-    let key = kind_key(&upper, entity_type, classification);
+    let key = kind_key(&upper, kind);
     by_key(&DATA["taxCategories"][upper.as_str()], &key).map_or(&[], Vec::as_slice)
 }
 
@@ -198,6 +218,8 @@ pub fn validate_tax_identifier(code: &str, field: TaxIdField, value: &str) -> Ta
     match (code.to_uppercase().as_str(), field) {
         ("NL", TaxIdField::VatNumber) => nl::validate_btw_number(value),
         ("NL", TaxIdField::RegistrationNumber) => nl::validate_kvk(value),
+        ("BE", TaxIdField::VatNumber) => be::validate_vat_number(value),
+        ("BE", TaxIdField::RegistrationNumber) => be::validate_enterprise_number(value),
         ("IN", TaxIdField::VatNumber) => india::validate_gstin(value, None),
         ("IN", TaxIdField::RegistrationNumber) => india::validate_pan(value),
         ("US", TaxIdField::VatNumber) => us::validate_ein(value),

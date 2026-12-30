@@ -60,6 +60,7 @@ export const usAdapter: JurisdictionAdapter = {
   defaultCurrency: 'USD',
   features: {
     vatReturn: false,
+    vatReport: false,
     icp: false,
     xafExport: false,
     smallBusinessScheme: false,

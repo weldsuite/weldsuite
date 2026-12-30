@@ -71,6 +71,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { copiedReportCountry, vatTotalLabels, type VatReportCountry } from '@/lib/weldbooks/vat-report';
 import {
   canCheckFilingStatus,
   canDeleteVatReturn,
@@ -83,6 +84,7 @@ import {
   VAT_BOXES,
   VAT_TOTAL_KEYS,
 } from './vat-return-model';
+import { CopyByHandNotice, CountryBoxesTab } from './country-boxes';
 import { MarkVatFiledDialog } from './mark-vat-filed-dialog';
 import { VatCheckSection } from './vat-check-section';
 import { getVatReturnTabs, type VatReturnTab } from './vat-return-tabs';
@@ -245,6 +247,7 @@ function VatDigipoortItems({
 
 function VatReturnActions({
   vr,
+  country,
   filing,
   checkingStatus,
   checkingCorrections,
@@ -258,6 +261,8 @@ function VatReturnActions({
   t,
 }: Readonly<{
   vr?: VatReturn;
+  /** Set for a return that is copied by hand: nothing to send, and no file. */
+  country: VatReportCountry | null;
   filing: boolean;
   checkingStatus: boolean;
   checkingCorrections: boolean;
@@ -285,8 +290,9 @@ function VatReturnActions({
   };
 
   const filed = isFiledVatReturn(vr.status);
-  const digipoort = isFeatureAvailable('vat-digipoort');
+  const digipoort = !country && isFeatureAvailable('vat-digipoort');
   const canFile = canFileVatReturn(vr.status) && can('reports:update');
+  const correctionsLabel = country ? t.weldbooksVatReport.checkCorrections : tv.suppletieButton;
 
   return (
     <div className="flex items-center gap-0.5">
@@ -318,16 +324,18 @@ function VatReturnActions({
           {filed && can('reports:create') ? (
             <DropdownMenuItem onClick={onCheckCorrections} disabled={checkingCorrections}>
               <Repeat />
-              {checkingCorrections ? tv.suppletieChecking : tv.suppletieButton}
+              {checkingCorrections ? tv.suppletieChecking : correctionsLabel}
             </DropdownMenuItem>
           ) : null}
           {canRecalculateVatReturn(vr) && can('reports:create') ? (
             <VatRecalculateItem recalculating={recalculating} onRecalculate={onRecalculate} t={t} />
           ) : null}
-          <DropdownMenuItem onClick={() => void handleXmlDownload()}>
-            <Download />
-            {tv.downloadXml}
-          </DropdownMenuItem>
+          {country ? null : (
+            <DropdownMenuItem onClick={() => void handleXmlDownload()}>
+              <Download />
+              {tv.downloadXml}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => void copyLink()}>
             <LinkIcon />
             {st('sweep.entities.copyLink')}
@@ -392,28 +400,55 @@ function VatFilingNotices({
   );
 }
 
+/** When, by whom and under which reference the return was filed. */
+function FiledRows({ vr, country, t }: Readonly<{ vr: VatReturn; country: VatReportCountry | null; t: Translations }>) {
+  const { formatDate, formatDateTime } = useWeldbooksFormat();
+  const st = useTranslations();
+  const tv = t.accounting.vat;
+  if (!vr.filingReference && !vr.filedAt) return null;
+  const digipoort = !country && isFeatureAvailable('vat-digipoort');
+  return (
+    <>
+      {vr.filingReference ? (
+        <PanelRow
+          icon={Hash}
+          label={digipoort ? tv.digipoortKenmerk : st('sweep.weldbooks.records.filingReference')}
+          value={vr.filingReference}
+        />
+      ) : null}
+      <PanelRow
+        icon={CalendarDays}
+        label={tv.filedAt}
+        value={formatFiledAt(vr.filedAt, formatDate, formatDateTime)}
+        tabular
+      />
+      <PanelRow icon={User} label={tv.filedBy} value={vr.filedBy} />
+    </>
+  );
+}
+
 function VatReturnDetailsTab({
   vr,
+  country,
   filedNotice,
   filingError,
   statusResult,
   t,
 }: Readonly<{
   vr: VatReturn;
+  country: VatReportCountry | null;
   filedNotice: FiledNotice;
   filingError: string | null;
   /** The answer of the last status check made from this panel. */
   statusResult: FilingStatus | null;
   t: Translations;
 }>) {
-  const { formatMoney, formatDate, formatDateTime } = useWeldbooksFormat();
-  const st = useTranslations();
+  const { formatMoney, formatDate } = useWeldbooksFormat();
   const statusLabels = useVatStatusLabels(t);
   const tv = t.accounting.vat;
   const rubrieken = vr.rubrieken ?? {};
   const total = rubrieken.r5g ?? 0;
-  const digipoort = isFeatureAvailable('vat-digipoort');
-  const td = t.weldbooksNl.digipoort;
+  const totals = vatTotalLabels(country, t);
 
   return (
     <div className="@container p-4 space-y-4">
@@ -422,12 +457,14 @@ function VatReturnDetailsTab({
 
       <VatFilingNotices vr={vr} filedNotice={filedNotice} filingError={filingError} t={t} />
 
+      {country && canFileVatReturn(vr.status) ? <CopyByHandNotice country={country} /> : null}
+
       <div className="space-y-1">
-        <PanelRow icon={ArrowUpRight} label={tv.colR5a} value={formatMoney(rubrieken.r5a)} />
-        <PanelRow icon={ArrowDownLeft} label={tv.colR5b} value={formatMoney(rubrieken.r5b)} />
+        <PanelRow icon={ArrowUpRight} label={totals.due} value={formatMoney(rubrieken.r5a)} />
+        <PanelRow icon={ArrowDownLeft} label={totals.deductible} value={formatMoney(rubrieken.r5b)} />
         <PanelRow
           icon={Scale}
-          label={tv.colR5g}
+          label={totals.balance}
           value={formatMoney(total)}
           renderValue={(value) => <span className={vatTotalToneClass(total)}>{value}</span>}
         />
@@ -454,26 +491,9 @@ function VatReturnDetailsTab({
           />
         ) : null}
         {vr.status === 'rejected' && vr.rejectedAt ? (
-          <PanelRow icon={CalendarDays} label={td.rejectedAt} value={formatDate(vr.rejectedAt)} tabular />
+          <PanelRow icon={CalendarDays} label={t.weldbooksNl.digipoort.rejectedAt} value={formatDate(vr.rejectedAt)} tabular />
         ) : null}
-        {vr.filingReference || vr.filedAt ? (
-          <>
-            {vr.filingReference ? (
-              <PanelRow
-                icon={Hash}
-                label={digipoort ? tv.digipoortKenmerk : st('sweep.weldbooks.records.filingReference')}
-                value={vr.filingReference}
-              />
-            ) : null}
-            <PanelRow
-              icon={CalendarDays}
-              label={tv.filedAt}
-              value={formatFiledAt(vr.filedAt, formatDate, formatDateTime)}
-              tabular
-            />
-            <PanelRow icon={User} label={tv.filedBy} value={vr.filedBy} />
-          </>
-        ) : null}
+        <FiledRows vr={vr} country={country} t={t} />
       </div>
 
       {canRecalculateVatReturn(vr) ? <p className="text-xs text-muted-foreground">{tv.recalculateHint}</p> : null}
@@ -532,6 +552,7 @@ function VatReturnBoxesTab({ vr, t }: Readonly<{ vr: VatReturn; t: Translations 
 
 function VatReturnTabBody({
   vr,
+  country,
   activeTab,
   filedNotice,
   filingError,
@@ -539,12 +560,14 @@ function VatReturnTabBody({
   t,
 }: Readonly<{
   vr: Parameters<typeof VatReturnBoxesTab>[0]['vr'];
+  country: VatReportCountry | null;
   activeTab: VatReturnTab['id'];
   filedNotice: FiledNotice;
   filingError: string | null;
   statusResult: FilingStatus | null;
   t: Translations;
 }>) {
+  if (activeTab === 'boxes' && country) return <CountryBoxesTab vr={vr} country={country} />;
   if (activeTab === 'boxes') return <VatReturnBoxesTab vr={vr} t={t} />;
   if (activeTab === 'chat') {
     return <RecordQuestionChat recordType="vat_return" recordId={vr.id} name={vr.periodLabel ?? undefined} />;
@@ -553,6 +576,7 @@ function VatReturnTabBody({
   return (
     <VatReturnDetailsTab
       vr={vr}
+      country={country}
       filedNotice={filedNotice}
       filingError={filingError}
       statusResult={statusResult}
@@ -569,7 +593,9 @@ export function VatReturnPanel(props: Readonly<ObjectPanelComponentProps>) {
   const st = useTranslations();
   const tv = t.accounting.vat;
   const { open: openPanel } = useObjectPanel();
-  const { features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
+  const { code, features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
+  const country = copiedReportCountry(features, code);
+  const available = features.vatReturn || country !== null;
 
   const vatQuery = useVatReturn(id);
   const vr = vatQuery.data?.data;
@@ -672,7 +698,7 @@ export function VatReturnPanel(props: Readonly<ObjectPanelComponentProps>) {
   else if (markFiledMutation.isSuccess) filedNotice = 'filed';
 
   let body = null;
-  if (!jurisdictionPending && !features.vatReturn) {
+  if (!jurisdictionPending && !available) {
     body = <VatNotAvailable title={tv.notAvailableTitle} description={tv.notAvailableDescription} />;
   } else if (!vatQuery.isLoading && vatQuery.isError) {
     body = <div className="p-4 text-sm text-destructive">{st('sweep.entities.failedToLoad')}</div>;
@@ -682,6 +708,7 @@ export function VatReturnPanel(props: Readonly<ObjectPanelComponentProps>) {
     body = (
       <VatReturnTabBody
         vr={vr}
+        country={country}
         activeTab={activeTab}
         filedNotice={filedNotice}
         statusResult={statusMutation.data?.data ?? null}
@@ -699,7 +726,8 @@ export function VatReturnPanel(props: Readonly<ObjectPanelComponentProps>) {
         title={<VatReturnTitle vr={vr} t={t} />}
         actions={
           <VatReturnActions
-            vr={features.vatReturn ? vr : undefined}
+            vr={available ? vr : undefined}
+            country={country}
             filing={fileMutation.isPending}
             checkingStatus={statusMutation.isPending}
             checkingCorrections={suppletieMutation.isPending}

@@ -1,5 +1,6 @@
 //! WeldBooks VAT, GST and Brazil: books-api's VAT returns and ICP
-//! declarations (the Netherlands), the GST worksheet (India), and Brazil's
+//! declarations (the Netherlands), the VAT reports of countries that file by
+//! hand (`country_returns`), the GST worksheet (India), and Brazil's
 //! apuração, SPED ECD, withholding suggestions and fiscal documents (Focus
 //! NFe), on the shared rules of `weldsuite-books-domain`. The plan is
 //! `rust/modules/books/PORTING.md` (area 6).
@@ -26,6 +27,7 @@
 
 mod apuracao;
 mod brazil;
+mod country_returns;
 mod digipoort;
 mod ecd;
 mod eu_kor;
@@ -38,6 +40,7 @@ mod nl;
 mod order_vat;
 mod orm_bridge;
 mod oss;
+mod return_boxes;
 mod vat_checks;
 mod vat_returns;
 

@@ -8,7 +8,8 @@
 //! - `invoice`: open sales invoices by due date, the soonest
 //!   [`MAX_INVOICES`]. Late ones are one figure, `overdueInvoices`, so a pile
 //!   of them never hides the dates that are still coming.
-//! - `vat_return`: Dutch VAT returns that are not filed. The books hold no
+//! - `vat_return`: VAT returns that are not filed, of a country whose return
+//!   WeldBooks makes ([`jurisdictions::files_vat`]). The books hold no
 //!   filing frequency, so it is read from the entity's last return: the
 //!   periods after it are listed too, with no `id`, before anyone calculated
 //!   them. An entity that never calculated a return has none.
@@ -30,7 +31,7 @@ use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Value, json};
 use time::{PrimitiveDateTime, Time};
-use weldsuite_books_domain::dates::{add_days, add_months, end_of_month, is_iso_date};
+use weldsuite_books_domain::dates::{add_days, add_months, is_iso_date};
 use weldsuite_books_domain::entity_context::resolve_entity_id;
 use weldsuite_books_domain::eu_kor::EuKorSettings;
 use weldsuite_books_domain::guards::is_kor_active;
@@ -39,6 +40,7 @@ use weldsuite_books_domain::js::{js_date_millis, parse_int};
 use weldsuite_books_domain::jurisdictions;
 use weldsuite_books_domain::oss::{self, Quarter};
 use weldsuite_books_domain::process_queries::{aggregate, in_base, open_invoices};
+use weldsuite_books_domain::vat_deadline::vat_deadline;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{entities, invoices, vat_returns};
@@ -245,14 +247,6 @@ fn period_months(period_type: &str) -> Option<i64> {
     }
 }
 
-/// The last day to file and pay the Dutch VAT return of a period: the last
-/// day of the month after a month or quarter, 31 March after a year. The
-/// Belastingdienst does not move it for a weekend.
-fn nl_vat_deadline(period_type: &str, period_end: &str) -> Option<String> {
-    let after = if period_type == "yearly" { 3 } else { 1 };
-    end_of_month(&add_months(period_end, after)?)
-}
-
 async fn vat_items(
     db: &PgPool,
     entity: &Value,
@@ -261,21 +255,14 @@ async fn vat_items(
 ) -> Result<Vec<Value>, DbErr> {
     use vat_returns::Column as C;
     let code = text(entity, "jurisdictionCode");
-    if !jurisdictions::features(code)["vatReturn"]
-        .as_bool()
-        .unwrap_or(false)
-    {
+    let country = code.unwrap_or_default();
+    if !jurisdictions::files_vat(code) {
         return Ok(Vec::new());
     }
     // No return is due for a period under the small-business scheme (KOR).
     let exempt = |start: &str| {
-        js_date_millis(start).is_some_and(|at| {
-            is_kor_active(
-                code.unwrap_or_default(),
-                entity.get("jurisdictionSettings"),
-                at,
-            )
-        })
+        js_date_millis(start)
+            .is_some_and(|at| is_kor_active(country, entity.get("jurisdictionSettings"), at))
     };
     let mine = vat_returns::Entity::find()
         .filter(C::EntityId.eq(text(entity, "id").unwrap_or_default()))
@@ -306,7 +293,7 @@ async fn vat_items(
         // A correction (suppletie) carries its own deadline.
         let due = day_of(row, "suppletieDeadline")
             .map(str::to_owned)
-            .or_else(|| nl_vat_deadline(period_type, end));
+            .or_else(|| vat_deadline(country, period_type, end));
         let Some(due) = due.filter(|due| due.as_str() <= until && !exempt(start)) else {
             continue;
         };
@@ -328,7 +315,7 @@ async fn vat_items(
         && let Some(end) = day_of(last, "periodEnd")
     {
         let period_type = text(last, "periodType").unwrap_or_default();
-        for (start, end, due) in following_periods(period_type, end, until) {
+        for (start, end, due) in following_periods(country, period_type, end, until) {
             if due >= earliest && !exempt(&start) {
                 out.push(item(
                     "vat_return",
@@ -417,6 +404,7 @@ fn quarter_item(kind: &str, quarter: Quarter, today: &str) -> Value {
 /// The periods after `last_end` whose deadline is by `until`: first day, last
 /// day and deadline of each.
 fn following_periods(
+    country: &str,
     period_type: &str,
     last_end: &str,
     until: &str,
@@ -430,7 +418,7 @@ fn following_periods(
         let end = add_months(&start, months).and_then(|after| add_days(&after, -1));
         let due = end
             .as_deref()
-            .and_then(|end| nl_vat_deadline(period_type, end));
+            .and_then(|end| vat_deadline(country, period_type, end));
         let (Some(end), Some(due)) = (end, due) else {
             break;
         };
@@ -493,19 +481,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn dutch_returns_are_due_at_the_end_of_the_next_month() {
-        let due = |kind: &str, end: &str| nl_vat_deadline(kind, end).unwrap_or_default();
-        assert_eq!(due("quarterly", "2026-12-31"), "2027-01-31");
-        assert_eq!(due("quarterly", "2027-03-31"), "2027-04-30");
-        assert_eq!(due("monthly", "2027-01-31"), "2027-02-28");
-        assert_eq!(due("monthly", "2028-01-31"), "2028-02-29");
-        assert_eq!(due("yearly", "2026-12-31"), "2027-03-31");
-    }
-
-    #[test]
     fn the_next_periods_follow_the_last_return() {
         let ends = |kind: &str, last: &str, until: &str| -> Vec<String> {
-            following_periods(kind, last, until)
+            following_periods("NL", kind, last, until)
                 .into_iter()
                 .map(|(start, end, due)| format!("{start}..{end} {due}"))
                 .collect()

@@ -27,6 +27,8 @@ export interface ChartOfAccountsTemplateOptions {
   entityType?: string | null;
   /** entities.tax_classification */
   taxClassification?: string | null;
+  /** entities.locale: the language of the names, in a country with more than one (BE). */
+  locale?: string | null;
 }
 
 export type SystemAccountRole =
@@ -317,6 +319,8 @@ export interface TaxReturnArtifact {
 export interface JurisdictionFeatures {
   /** Dutch BTW return (rubrieken), filed through Digipoort. */
   vatReturn: boolean;
+  /** The boxes of the country's own VAT return, which the customer copies into the tax office's site (BE). */
+  vatReport: boolean;
   /** EU ICP listing of intra-community supplies. */
   icp: boolean;
   /** Dutch XAF audit file export. */
@@ -356,7 +360,7 @@ export type PurchaseTaxTreatment = 'recoverable' | 'cost';
 export interface JurisdictionTerminology {
   tax: 'vat' | 'gst' | 'sales_tax' | 'tributos';
   taxId: 'vat_number' | 'gstin' | 'ein' | 'cnpj';
-  registrationId: 'kvk' | 'pan' | 'company_number' | 'state_id' | 'ie';
+  registrationId: 'kvk' | 'kbo' | 'pan' | 'company_number' | 'state_id' | 'ie';
   supplier: 'supplier' | 'vendor';
   creditNote: 'credit_note' | 'credit_memo';
 }

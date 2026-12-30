@@ -7,8 +7,9 @@ type InvoiceTexts = ReturnType<typeof useI18n>['t']['accounting']['invoiceDetail
 type JurisdictionFeatures = ReturnType<typeof useJurisdictionLabels>['features'];
 
 /** Why writing an invoice off matters: VAT relief, a sales tax deduction, or neither. */
-function uncollectibleDescription(ti: InvoiceTexts, features: JurisdictionFeatures): string {
+function uncollectibleDescription(ti: InvoiceTexts, features: JurisdictionFeatures, vatReportText: string): string {
   if (features?.vatReturn) return ti.uncollectibleDescriptionVat;
+  if (features?.vatReport) return vatReportText;
   if (features?.salesTax) return ti.uncollectibleDescriptionSalesTax;
   return ti.uncollectibleDescription;
 }
@@ -36,7 +37,7 @@ export function StatusChangeDialog({
         if (!open) onClose();
       }}
       title={writeOff ? ti.uncollectibleTitle : ti.cancelInvoiceTitle}
-      description={writeOff ? uncollectibleDescription(ti, features) : ti.cancelInvoiceDescription}
+      description={writeOff ? uncollectibleDescription(ti, features, t.weldbooksVatReport.uncollectible) : ti.cancelInvoiceDescription}
       confirmLabel={writeOff ? ti.confirmUncollectible : ti.confirmCancel}
       cancelLabel={ti.keepInvoice}
       variant="destructive"
