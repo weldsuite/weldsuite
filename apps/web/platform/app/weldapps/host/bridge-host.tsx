@@ -12,6 +12,7 @@ import { useUserAppSessionToken } from '@/hooks/queries/use-user-apps-queries';
 import { readPlatformDesignTokens } from './design-tokens';
 import {
   HOST_BRIDGE_PROTOCOL,
+  isSafeRelativePath,
   parseConfirmRequest,
   parseOpenModalRequest,
   parseProxyFetchRequest,
@@ -145,7 +146,7 @@ function createBridgeMethods(deps: BridgeMethodDeps): Map<string, BridgeMethodHa
 
   const navigateMethod: BridgeMethodHandler = (payload) => {
     const to = (payload as { to?: unknown } | undefined)?.to;
-    if (typeof to !== 'string' || !to.startsWith('/') || to.startsWith('//')) {
+    if (!isSafeRelativePath(to)) {
       throw new BridgeRequestError('Only platform-internal paths are allowed');
     }
     live.current.router.push(to);
