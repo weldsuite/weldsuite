@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
@@ -23,13 +23,14 @@ vi.mock('sonner', () => ({ toast }));
 const api = vi.hoisted(() => ({
   connections: [] as unknown[],
   connect: vi.fn(),
+  disconnect: vi.fn(),
   sync: vi.fn(),
 }));
 vi.mock('@/hooks/queries/use-integration-queries', () => ({
   useIntegrationConnections: () => ({ data: { data: api.connections }, isLoading: false }),
   useIntegrationSyncLogs: () => ({ data: undefined }),
   useConnectProvider: () => ({ mutateAsync: api.connect, isPending: false }),
-  useDisconnectIntegration: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDisconnectIntegration: () => ({ mutateAsync: api.disconnect, isPending: false }),
   useTriggerSync: () => ({ mutateAsync: api.sync, isPending: false }),
 }));
 
@@ -65,5 +66,30 @@ describe('Settings → Integrations → Outlook Calendar', () => {
     expect(screen.getByText('Token expired')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: en.settings.integrations.googleCalendar.syncNow }));
     await waitFor(() => expect(api.sync).toHaveBeenCalledWith('intc_ms'));
+  });
+
+  it('says so when the connection could not be started', async () => {
+    api.connect.mockRejectedValue(new Error('offline'));
+    render(<OutlookCalendarSettingsPage />);
+    fireEvent.click(screen.getByRole('button', { name: copy.connectButton }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(copy.messages.connectFailed));
+  });
+
+  it('disconnects only after a confirmation', async () => {
+    api.connections = [{ id: 'intc_ms', provider: 'microsoft_calendar', status: 'active', lastSyncAt: null, lastError: null }];
+    render(<OutlookCalendarSettingsPage />);
+    const { disconnect } = en.settings.actions;
+    fireEvent.click(screen.getByRole('button', { name: disconnect }));
+    expect(api.disconnect).not.toHaveBeenCalled();
+    const confirm = within(screen.getByRole('dialog')).getByRole('button', { name: disconnect });
+
+    api.disconnect.mockRejectedValueOnce(new Error('offline'));
+    fireEvent.click(confirm);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(copy.messages.disconnectFailed));
+
+    api.disconnect.mockResolvedValueOnce({});
+    fireEvent.click(confirm);
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(copy.messages.disconnected));
+    expect(api.disconnect).toHaveBeenLastCalledWith('intc_ms');
   });
 });
