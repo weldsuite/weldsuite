@@ -19,7 +19,10 @@ name: EU production watch
 # The CI check here is only a pre-check, so the private repo is not started
 # while CI still runs. The private eu-deploy decides: CI passed on the build's
 # own commit, or on a later commit on main that changed none of the paths
-# "Rust images" builds from (ADR OPS-020).
+# "Rust images" builds from (ADR OPS-020). So when CI passed after test's build
+# and a newer build that CI passed on is on its way to test, this waits for the
+# newer one: the private repo would most likely refuse test's build, and nothing
+# would look again until the next CI or images run finished.
 #
 # Production starts following once it serves a main build itself (/version
 # answers X.Y.Z-main.N); until then, and while it runs a release, nothing is
@@ -91,10 +94,15 @@ jobs:
           # Returns 1 when that may change within minutes (a build on its way
           # to test, soaking, or test unhealthy), 2 when nothing changes until
           # something else happens (the next CI on main starts this again).
+          # fallback is a build that could be handed on while a newer one is
+          # better: it goes when the time is up and the newer one never came.
           release=""
+          fallback=""
           check() {
             local test_build production_build test_release production_release
             local run started minutes health build_sha green_sha order newest n state conclusion
+            local green_shas newer
+            fallback=""
             test_build=$(main_build "$TEST_URL")
             production_build=$(main_build "$PRODUCTION_URL")
             if [ -z "$test_build" ]; then
@@ -146,8 +154,9 @@ jobs:
             fi
             # CI on main runs one at a time and in merge order, so the newest
             # passing run is the one to compare with.
-            green_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" \
-              --jq '.workflow_runs[0].head_sha // ""' || true)
+            green_shas=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=20" \
+              --jq '[.workflow_runs[].head_sha]' || true)
+            green_sha=$(jq -r '.[0] // ""' <<<"${green_shas:-[]}")
             if [ -z "$green_sha" ]; then
               echo "CI has not passed on main yet; not handing $test_release on."
               return 2
@@ -157,6 +166,19 @@ jobs:
               if [ "$order" != ahead ]; then
                 echo "Test has served $test_release for $minutes minutes and is healthy, but CI has not passed on main at or after it yet."
                 return 2
+              fi
+            fi
+            # CI passed only later: a newer published build it did pass on is
+            # the surer one, and is rolling out on test.
+            if [ "$(jq --arg sha "$build_sha" 'index($sha) != null' <<<"$green_shas")" != true ]; then
+              newer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/rust-images.yml/runs?branch=main&status=success&per_page=20" \
+                --jq '[.workflow_runs[] | select(.head_branch == "main") | {run_number, head_sha}]' || true)
+              newer=$(jq -r --argjson run "$run" --argjson green "$green_shas" \
+                '[.[] | select(.run_number > $run and (.head_sha as $sha | $green | index($sha) != null)) | .run_number] | max // ""' <<<"${newer:-[]}")
+              if [ -n "$newer" ]; then
+                echo "CI did not pass on $test_release's own commit, but it did on Rust images run $newer, which is on its way to test."
+                fallback="$test_release"
+                return 1
               fi
             fi
             echo "Test has served $test_release for $minutes minutes and is healthy, and CI passed on main at or after it."
@@ -171,6 +193,10 @@ jobs:
               exit 0
             fi
             if [ "$outcome" = 2 ] || [ $(( $(date -u +%s) + 120 )) -gt "$deadline" ]; then
+              if [ -n "$fallback" ]; then
+                echo "No time left to wait; handing on $fallback."
+                echo "release=$fallback" >> "$GITHUB_OUTPUT"
+              fi
               exit 0
             fi
             echo "Checking again in 2 minutes."
