@@ -13,6 +13,8 @@ mod be;
 mod de;
 mod fr;
 mod lines;
+#[cfg(test)]
+mod testing;
 
 use serde_json::{Map, Value};
 use weldsuite_books_domain::js::{self, number_value};
