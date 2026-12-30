@@ -174,6 +174,25 @@ describe('ProfileDialog', () => {
     expect(payload).not.toHaveProperty('us');
   });
 
+  it.each([
+    ['2026-12-31T12:00:00Z', 30],
+    ['2027-01-01T12:00:00Z', 27],
+  ])('starts the expat ruling at the percentage of the year (%s)', async (now, percent) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) });
+    try {
+      const user = userEvent.setup();
+      renderInProvider(<ProfileDialog employeeId="e1" detail={detailOf('NL')} onClose={vi.fn()} />);
+      await user.click(screen.getByRole('switch', { name: t.employee.profile.nl.expatRuling }));
+      await user.click(screen.getByRole('button', { name: common.save }));
+      await waitFor(() => expect(mocks.upsertProfile).toHaveBeenCalled());
+      expect(mocks.upsertProfile.mock.calls[0]?.[0]).toMatchObject({
+        nl: { expatRuling: { from: now.slice(0, 10), to: null, percent } },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('sends only the US profile for a US employer', async () => {
     const user = userEvent.setup();
     employers = [{ ...employer, country: 'US', currency: 'USD' }];
