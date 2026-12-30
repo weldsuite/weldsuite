@@ -287,12 +287,34 @@ async fn weldid_connections_on_the_real_schema() {
     workspace(&master, "ws_sso_b", true).await;
     workspace(&master, "ws_sso_poor", false).await;
     let directory = Arc::new(MemorySsoDirectory::new());
+    let mut held: Vec<&str> = weldsuite_catalogs::permissions().system_roles["OWNER"]
+        .permissions
+        .iter()
+        .map(String::as_str)
+        .collect();
+    held.extend(["sso:read", "sso:manage"]);
     let admin = harness(
+        &directory,
+        (tenant.clone(), master.clone()),
+        "ws_sso_a",
+        &held,
+    );
+
+    // Someone who only manages the sign-in can't give new members a role.
+    let sso_only = harness(
         &directory,
         (tenant.clone(), master.clone()),
         "ws_sso_a",
         &["sso:read", "sso:manage"],
     );
+    let (status, _, text) = call(
+        &sso_only.app,
+        "PUT",
+        "/connection",
+        Some(json!({ "defaultRole": "VIEWER" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
 
     // Nothing yet: WeldID mode, no connection, members join as MEMBER.
     let (status, view, _) = call(&admin.app, "GET", "/", None).await;

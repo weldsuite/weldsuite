@@ -180,8 +180,16 @@ mod tests {
             return;
         };
         let master = weldsuite_db::master_pool(&url, 2).expect("a pool");
-        let clean = "delete from mail_account_registry where email like '%@maddr.test'";
+        // Their registrations go with the workspaces.
+        let clean = "delete from workspaces where id in ('ws_maddr1', 'ws_maddr2')";
         sqlx::raw_sql(clean).execute(&master).await.expect("clean");
+        sqlx::raw_sql(
+            "insert into workspaces (id, name, slug) values
+             ('ws_maddr1', 'ws_maddr1', 'ws-maddr1'), ('ws_maddr2', 'ws_maddr2', 'ws-maddr2')",
+        )
+        .execute(&master)
+        .await
+        .expect("the workspaces");
         let at = weldsuite_db::utc_now();
         let claim = async |workspace: &str, account: &str| {
             register(&master, "info@maddr.test", workspace, account, at)

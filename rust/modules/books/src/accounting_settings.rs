@@ -1785,17 +1785,19 @@ mod tests {
         // no other workspace has.
         let (status, out) = register(&b, "books@somebody-else.test").await;
         assert_eq!(status, 400, "{out}");
-        sqlx::query(
-            "insert into mail_account_registry (id, email, workspace_id, account_id)
-             values ('reg_p3_other', 'taken@inbox-p3.test', 'ws_p3_other', 'mail_p3_other')
-             on conflict (email) do nothing",
+        sqlx::raw_sql(
+            "delete from workspaces where id = 'ws_p3_other';
+             insert into workspaces (id, name, slug) values ('ws_p3_other', 'Other', 'p3-other');
+             insert into mail_account_registry (id, email, workspace_id, account_id)
+               values ('reg_p3_other', 'taken@inbox-p3.test', 'ws_p3_other', 'mail_p3_other')",
         )
         .execute(&master)
         .await
         .unwrap();
         let (status, out) = register(&b, "taken@inbox-p3.test").await;
         assert_eq!(status, 409, "{out}");
-        sqlx::query("delete from mail_account_registry where workspace_id = 'ws_p3_other'")
+        // Its registration goes with it.
+        sqlx::query("delete from workspaces where id = 'ws_p3_other'")
             .execute(&master)
             .await
             .unwrap();

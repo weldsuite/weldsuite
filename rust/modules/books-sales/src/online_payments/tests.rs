@@ -1291,13 +1291,11 @@ async fn a_settlement_books_its_fees_and_the_payout_as_a_transfer_once() {
         &secret,
         &PayRef::connect(WORKSPACE, &env.entity, "user_p4", "/settings", now),
     );
-    let (_, headers, _) = call(
+    let (_, headers) = come_back(
         &router,
-        "GET",
         &format!("/public/weldbooks/mollie/callback?state={state}&code=good-code"),
         "10.5.0.1",
-        "",
-        None,
+        &state,
     )
     .await;
     assert!(

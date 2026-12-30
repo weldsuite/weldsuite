@@ -7,12 +7,12 @@
 //! an unverified address is refused.
 //!
 //! Runs when `WELDSUITE_TEST_KEYCLOAK_URL` (Keycloak's base URL, with the
-//! realm imported) and `WELDSUITE_TEST_MASTER_URL` (the master schema built
-//! from the migrations) are set; otherwise it returns early.
+//! realm imported), `WELDSUITE_TEST_MASTER_URL` and `WELDSUITE_TEST_TENANT_URL`
+//! (the schemas built from the migrations) are set; otherwise it returns early.
 
 #![allow(
     clippy::disallowed_methods,
-    reason = "the test reads the master rows it checks in SQL"
+    reason = "the test reads the rows it checks, and sets the workspace up, in SQL"
 )]
 
 use weldsuite_adapters_oss::{
@@ -27,8 +27,8 @@ const CLIENT: &str = "weldsuite-platform";
 const AUDIENCE: &str = "weldsuite-api";
 const PASSWORD: &str = "weldsuite-ci";
 
-/// Starts nothing: the workspace stays waiting for its database, which this
-/// test never needs.
+/// Starts nothing: the workspace waits for its database, which the test gives
+/// it.
 struct HeldJobs;
 
 impl Jobs for HeldJobs {
@@ -98,11 +98,12 @@ fn get_as(path: &str, token: &str, workspace: Option<&str>) -> Request<Body> {
 #[tokio::test(flavor = "multi_thread")]
 #[allow(clippy::too_many_lines)] // one workspace's start, in order
 async fn keycloak_signs_people_in_and_weldsuite_keeps_the_members() {
-    let (Ok(keycloak), Ok(master_url)) = (
+    let (Ok(keycloak), Ok(master_url), Ok(tenant_url)) = (
         std::env::var("WELDSUITE_TEST_KEYCLOAK_URL"),
         std::env::var("WELDSUITE_TEST_MASTER_URL"),
+        std::env::var("WELDSUITE_TEST_TENANT_URL"),
     ) else {
-        eprintln!("WELDSUITE_TEST_KEYCLOAK_URL / _MASTER_URL not set; skipping");
+        eprintln!("WELDSUITE_TEST_KEYCLOAK_URL / _MASTER_URL / _TENANT_URL not set; skipping");
         return;
     };
     let keycloak = keycloak.trim_end_matches('/').to_owned();
@@ -189,6 +190,32 @@ async fn keycloak_signs_people_in_and_weldsuite_keeps_the_members() {
         "the owner's users row came from their token"
     );
 
+    // What the held job does: the workspace has its database, with the owner in
+    // it. Inviting reads there what the inviter may do.
+    let tenant = weldsuite_db::master_pool(&tenant_url, 2).expect("tenant");
+    let owner_id: String =
+        sqlx::query_scalar("select user_id from user_workspaces where workspace_id = $1")
+            .bind(&workspace)
+            .fetch_one(&master)
+            .await
+            .expect("the owner's id");
+    sqlx::query(
+        "insert into workspace_members (id, user_id, email, role, status)
+         values ($1, $2, $3, 'OWNER', 'ACTIVE')",
+    )
+    .bind(weldsuite_kit::generate_id("mbr"))
+    .bind(&owner_id)
+    .bind(&owner_email)
+    .execute(&tenant)
+    .await
+    .expect("the owner's member row");
+    sqlx::query("update workspaces set database_url = $2 where id = $1")
+        .bind(&workspace)
+        .bind(&tenant_url)
+        .execute(&master)
+        .await
+        .expect("the workspace's database");
+
     // The owner invites Nia and Lars; WeldSuite keeps the invitations.
     let (status, body) = send(
         &app,
@@ -262,11 +289,10 @@ async fn keycloak_signs_people_in_and_weldsuite_keeps_the_members() {
         assert!(!body.contains(&workspace), "{body}");
     }
 
-    // A member gets past the membership check (on to the workspace's
-    // database, which this test never made); anyone else is stopped there.
+    // A member gets past the membership check, on to the workspace's database;
+    // anyone else is stopped there.
     let (status, body) = send(&app, get_as("/api/me/permissions", &nia, Some(&workspace))).await;
-    assert_ne!(status, StatusCode::FORBIDDEN, "{body}");
-    assert_ne!(status, StatusCode::UNAUTHORIZED, "{body}");
+    assert_eq!(status, StatusCode::OK, "{body}");
     for outsider in [&stranger, &late] {
         let (status, body) = send(
             &app,
@@ -280,4 +306,16 @@ async fn keycloak_signs_people_in_and_weldsuite_keeps_the_members() {
     // A token from another realm's key, or none, never gets in.
     let (status, _) = send(&app, get_as("/api/workspaces", "not-a-token", None)).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    // Other tests share both databases.
+    sqlx::query("delete from workspace_members where user_id = $1")
+        .bind(&owner_id)
+        .execute(&tenant)
+        .await
+        .expect("cleanup");
+    sqlx::query("update workspaces set database_url = null where id = $1")
+        .bind(&workspace)
+        .execute(&master)
+        .await
+        .expect("cleanup");
 }
