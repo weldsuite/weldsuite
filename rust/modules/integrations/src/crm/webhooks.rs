@@ -1910,19 +1910,40 @@ async fn msgraph_webhook(
     }
 }
 
+/// The most a delivery may weigh. Graph sends a few hundred bytes for each
+/// notification, and the address is open to anyone.
+const GRAPH_DELIVERY_LIMIT: usize = 256 * 1024;
+
+/// What WeldSuite reads of a delivery. Its proof of origin is inside it, so
+/// it is read before it is trusted, and nothing else of it is kept.
+#[derive(serde::Deserialize)]
+struct GraphDelivery {
+    value: Vec<GraphNotification>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct GraphNotification {
+    client_state: Option<String>,
+}
+
 /// Whether every notification of a delivery carries the subscription's
 /// `clientState`, which only Graph and the connection know.
 fn is_from_graph(body: &[u8], webhook_secret: Option<&str>) -> bool {
+    if body.len() > GRAPH_DELIVERY_LIMIT {
+        return false;
+    }
     let expected = webhook_secret
         .and_then(|secret| serde_json::from_str::<Value>(secret).ok())
         .and_then(|secret| secret["token"].as_str().map(str::to_owned));
-    let body: Value = serde_json::from_slice(body).unwrap_or_default();
-    body["value"].as_array().is_some_and(|notifications| {
-        !notifications.is_empty()
-            && notifications
-                .iter()
-                .all(|one| secret_matches(one["clientState"].as_str(), expected.as_deref()))
-    })
+    let Ok(delivery) = serde_json::from_slice::<GraphDelivery>(body) else {
+        return false;
+    };
+    !delivery.value.is_empty()
+        && delivery
+            .value
+            .iter()
+            .all(|one| secret_matches(one.client_state.as_deref(), expected.as_deref()))
 }
 
 async fn handle_msgraph(
@@ -1968,6 +1989,10 @@ mod tests {
         assert!(!is_from_graph(body(&[]).as_bytes(), secret));
         assert!(!is_from_graph(body(&["s3"]).as_bytes(), None));
         assert!(!is_from_graph(b"no json", secret));
+        // A notification without the state, and a delivery over the limit.
+        assert!(!is_from_graph(br#"{"value":[{}]}"#, secret));
+        let many = vec!["s3"; GRAPH_DELIVERY_LIMIT / 10];
+        assert!(!is_from_graph(body(&many).as_bytes(), secret));
     }
 
     #[test]
