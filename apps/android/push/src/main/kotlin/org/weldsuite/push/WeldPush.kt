@@ -31,6 +31,7 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.R as CoreR
 import org.weldsuite.core.push.PushPayload
 import org.weldsuite.core.push.PushProvider
+import org.weldsuite.core.push.PushTag
 import kotlin.coroutines.resume
 
 /** The app's Firebase project, from its build settings. Empty values mean no push in this build. */
@@ -48,6 +49,7 @@ data class PushChannel(val id: String, val name: String, val importance: Int = N
  */
 object WeldPush {
     private var env: AppEnvironment? = null
+    private var appContext: Context? = null
     private var launchActivity: Class<out Activity>? = null
     @DrawableRes private var smallIcon: Int = 0
     private val taps = MutableStateFlow<PushPayload?>(null)
@@ -77,6 +79,7 @@ object WeldPush {
         channels: List<PushChannel> = emptyList(),
     ) {
         this.env = env
+        appContext = context.applicationContext
         this.launchActivity = launchActivity
         this.smallIcon = smallIcon
         createChannels(context, channels)
@@ -112,6 +115,19 @@ object WeldPush {
     /** The waiting tap, once. */
     fun takeTap(): PushPayload? = taps.value.also { taps.value = null }
 
+    /** Take the notifications that match off the phone: what they are about was read. */
+    fun clear(matches: (PushTag) -> Boolean) {
+        val manager = notificationManager() ?: return
+        manager.activeNotifications
+            .filter { shown -> PushTag.parse(shown.tag)?.let(matches) == true }
+            .forEach { manager.cancel(it.tag, it.id) }
+    }
+
+    internal fun shownIds(): Set<String> =
+        notificationManager()?.activeNotifications.orEmpty().mapNotNull { PushTag.parse(it.tag)?.notificationId }.toSet()
+
+    private fun notificationManager(): NotificationManager? = appContext?.getSystemService(NotificationManager::class.java)
+
     internal fun newToken(token: String) {
         env?.pushTokenChanged(token)
     }
@@ -119,6 +135,10 @@ object WeldPush {
     internal fun received(context: Context, message: RemoteMessage) {
         val payload = PushPayload(message.data)
         if (env?.acceptsPush(payload) == false) return
+        payload.readNotificationIds?.let { ids ->
+            clear { it.notificationId in ids }
+            return
+        }
         if (dataHandler?.invoke(context, payload) == true) return
         val title = message.notification?.title ?: payload["title"] ?: return
         if (!shouldShow(payload)) return
@@ -137,7 +157,8 @@ object WeldPush {
             putExtra(EXTRA_FROM_PUSH, "1")
             payload.values.forEach { (key, value) -> putExtra(key, value) }
         }
-        val id = (payload.entityId ?: title).hashCode()
+        val tag = PushTag.of(payload)?.toString()
+        val id = (tag ?: payload.entityId ?: title).hashCode()
         val tap = PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val manager = context.getSystemService(NotificationManager::class.java)
         val channelId = channel?.takeIf { Build.VERSION.SDK_INT < Build.VERSION_CODES.O || manager.getNotificationChannel(it) != null } ?: DEFAULT_CHANNEL
@@ -149,7 +170,7 @@ object WeldPush {
             .setAutoCancel(true)
             .setContentIntent(tap)
             .build()
-        NotificationManagerCompat.from(context).notify(id, notification)
+        NotificationManagerCompat.from(context).notify(tag, id, notification)
     }
 
     private fun createChannels(context: Context, channels: List<PushChannel>) {
@@ -163,7 +184,7 @@ object WeldPush {
     const val DEFAULT_CHANNEL = "default"
 }
 
-/** The FCM registration token. */
+/** The FCM registration token, and the notifications on the phone. */
 private object FcmTokenProvider : PushProvider {
     override suspend fun token(): String? = suspendCancellableCoroutine { continuation ->
         runCatching {
@@ -172,6 +193,10 @@ private object FcmTokenProvider : PushProvider {
             }
         }.onFailure { if (continuation.isActive) continuation.resume(null) }
     }
+
+    override fun shownNotificationIds(): Set<String> = WeldPush.shownIds()
+
+    override fun clearNotifications(ids: Set<String>) = WeldPush.clear { it.notificationId in ids }
 }
 
 /** FCM's service: a new token, and messages while the app runs (or data-only ones at any time). */

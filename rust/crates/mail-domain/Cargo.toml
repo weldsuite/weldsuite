@@ -18,6 +18,8 @@ weldsuite-host-domain = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-mail-dmarc = { workspace = true }
 weldsuite-doh = { workspace = true }
+weldsuite-events = { workspace = true }
+weldsuite-notifications = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-schema = { workspace = true }
 async-trait = { workspace = true }
@@ -37,6 +39,7 @@ url = { workspace = true }
 uuid = { workspace = true, features = ["v4"] }
 
 [dev-dependencies]
+weldsuite-testkit = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "time"] }
 
 [lints]

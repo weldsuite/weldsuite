@@ -5,6 +5,10 @@
 //! tokens. Dead tokens are deactivated. Each one's data names the install it
 //! comes from (`server`, [`crate::set_push_server`]).
 //!
+//! What was read goes off the phones again: a silent push
+//! ([`deliver_clear`]) names the notifications by the `notificationId` their
+//! own push carried.
+//!
 //! Expo's push service is gone: every app is native. A token of any other
 //! type (the old `expo` and `expo_call` rows still in the tenants'
 //! `device_tokens`, or a type this server doesn't know) is skipped, with one
@@ -38,6 +42,12 @@ type TokenTuple = (Option<String>, String, String, String);
 
 const CALL_DEVICE_SUFFIX: &str = ":call";
 const CALL_RING_TTL_MS: i64 = 60_000;
+/// How long Apple and Google keep a clear push for a phone that is off.
+const CLEAR_TTL_SECS: i64 = 7 * 24 * 60 * 60;
+/// A push's data key with its notification's id, which a clear push names.
+pub(crate) const NOTIFICATION_ID: &str = "notificationId";
+/// The `notificationType` of a push that takes notifications away.
+pub(crate) const NOTIFICATIONS_READ: &str = "notifications_read";
 const APNS_HOSTS: [&str; 2] = [
     "https://api.push.apple.com",
     "https://api.sandbox.push.apple.com",
@@ -418,8 +428,13 @@ fn warn_unknown_token_type(token_type: &str) {
 }
 
 /// `deliverPush`: the active tokens of the category's apps; never fails.
-pub(crate) async fn deliver_push(db: &PgPool, notifier: &Notifier, params: &NewNotification) {
-    if let Err(error) = try_deliver_push(db, notifier, params).await {
+pub(crate) async fn deliver_push(
+    db: &PgPool,
+    notifier: &Notifier,
+    params: &NewNotification,
+    id: &str,
+) {
+    if let Err(error) = try_deliver_push(db, notifier, params, id).await {
         tracing::error!(%error, "[Notifications] Push send failed");
     }
 }
@@ -428,28 +443,9 @@ async fn try_deliver_push(
     db: &PgPool,
     notifier: &Notifier,
     params: &NewNotification,
+    id: &str,
 ) -> Result<(), DbErr> {
-    use device_tokens::Column;
-    let app_codes: Vec<String> = app_codes_for_category(&params.category)
-        .into_iter()
-        .map(str::to_owned)
-        .collect();
-    // `app_code = any($codes)`: an empty list matches nothing (`1 = 2`).
-    let rows: Vec<TokenTuple> = device_tokens::Entity::find()
-        .select_only()
-        .columns([
-            Column::Token,
-            Column::AppCode,
-            Column::DeviceId,
-            Column::TokenType,
-        ])
-        .filter(Column::UserId.eq(&params.user_id))
-        .filter(Column::IsActive.is_null())
-        .filter(Column::AppCode.is_in(app_codes))
-        .into_tuple()
-        .all(&orm(db))
-        .await?;
-    let tokens = token_rows(rows);
+    let tokens = active_tokens(db, &params.user_id, &params.category).await?;
 
     let mut invalid: Vec<String> = Vec::new();
     let mut rung_devices: HashSet<String> = HashSet::new();
@@ -480,7 +476,8 @@ async fn try_deliver_push(
         );
     }
     let (channel_id, priority) = android_delivery(&params.category, &params.notification_type);
-    let data = push_data(params, push_server());
+    let mut data = push_data(params, push_server());
+    data.insert(NOTIFICATION_ID.to_owned(), Value::from(id));
     if !plan.native.is_empty() {
         let alert = NativeAlert {
             title: &params.title,
@@ -496,12 +493,46 @@ async fn try_deliver_push(
     deactivate_device_tokens(db, &invalid).await
 }
 
+/// A member's active tokens in the apps a category pushes to.
+async fn active_tokens(db: &PgPool, user_id: &str, category: &str) -> Result<Vec<TokenRow>, DbErr> {
+    use device_tokens::Column;
+    let app_codes: Vec<String> = app_codes_for_category(category)
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
+    // `app_code = any($codes)`: an empty list matches nothing (`1 = 2`).
+    let rows: Vec<TokenTuple> = device_tokens::Entity::find()
+        .select_only()
+        .columns([
+            Column::Token,
+            Column::AppCode,
+            Column::DeviceId,
+            Column::TokenType,
+        ])
+        .filter(Column::UserId.eq(user_id))
+        .filter(Column::IsActive.is_null())
+        .filter(Column::AppCode.is_in(app_codes))
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(token_rows(rows))
+}
+
 /// A notification's alert to each native token; the tokens Apple or Google
 /// call dead.
 async fn send_native_alerts(
     notifier: &Notifier,
     rows: &[&TokenRow],
     alert: &NativeAlert<'_>,
+) -> Vec<String> {
+    send_native_messages(notifier, rows, NativeMessage::Alert(alert)).await
+}
+
+/// One message to each native token; the tokens Apple or Google call dead.
+async fn send_native_messages(
+    notifier: &Notifier,
+    rows: &[&TokenRow],
+    message: NativeMessage<'_>,
 ) -> Vec<String> {
     let http = native_http(notifier.http.as_ref());
     let apns = apns_config(notifier);
@@ -510,7 +541,7 @@ async fn send_native_alerts(
         let Some(token) = row.token.as_deref() else {
             continue;
         };
-        match send_native(http, apns, &row.token_type, token, &row.app_code, alert).await {
+        match send_native(http, apns, &row.token_type, token, &row.app_code, message).await {
             NativeOutcome::Sent | NativeOutcome::NotConfigured(_) => {}
             NativeOutcome::InvalidToken => invalid.push(token.to_owned()),
             NativeOutcome::Failed(reason) => tracing::error!(
@@ -522,6 +553,35 @@ async fn send_native_alerts(
         }
     }
     invalid
+}
+
+/// Take notifications off a member's phones: a silent push naming them, to
+/// every native token of the category's apps. `badge` is asked for only when
+/// there is a phone to tell.
+pub(crate) async fn deliver_clear(
+    db: &PgPool,
+    notifier: &Notifier,
+    user_id: &str,
+    category: &str,
+    ids: &[String],
+    badge: impl Future<Output = Option<i64>> + Send,
+) -> Result<(), DbErr> {
+    let tokens = active_tokens(db, user_id, category).await?;
+    let plan = plan_push(&tokens, &HashSet::new());
+    if plan.native.is_empty() || ids.is_empty() {
+        return Ok(());
+    }
+    let badge = badge.await;
+    let mut data = Map::new();
+    data.insert(
+        "notificationType".to_owned(),
+        Value::from(NOTIFICATIONS_READ),
+    );
+    data.insert("notificationIds".to_owned(), Value::from(ids.join(",")));
+    tag_server(&mut data, push_server());
+    let message = NativeMessage::Clear { data: &data, badge };
+    let invalid = send_native_messages(notifier, &plan.native, message).await;
+    deactivate_device_tokens(db, &invalid).await
 }
 
 /// `deactivateDeviceTokens`.
@@ -558,6 +618,18 @@ pub struct NativeAlert<'a> {
     pub data: &'a Map<String, Value>,
     /// The app icon's badge on iOS ; 1 when none is given.
     pub badge: Option<i64>,
+}
+
+/// What goes to a native token.
+#[derive(Clone, Copy)]
+enum NativeMessage<'a> {
+    Alert(&'a NativeAlert<'a>),
+    /// Notifications to take off the phone, and the app icon's badge on iOS
+    /// when it changes.
+    Clear {
+        data: &'a Map<String, Value>,
+        badge: Option<i64>,
+    },
 }
 
 /// How one native push went.
@@ -601,7 +673,16 @@ pub async fn send_native_alert(
     alert: &NativeAlert<'_>,
 ) -> NativeOutcome {
     let apns = native_push().and_then(|native| native.apns.as_ref());
-    send_native(native_http(http), apns, token_type, token, app_code, alert).await
+    let message = NativeMessage::Alert(alert);
+    send_native(
+        native_http(http),
+        apns,
+        token_type,
+        token,
+        app_code,
+        message,
+    )
+    .await
 }
 
 async fn send_native(
@@ -610,7 +691,7 @@ async fn send_native(
     token_type: &str,
     token: &str,
     app_code: &str,
-    alert: &NativeAlert<'_>,
+    message: NativeMessage<'_>,
 ) -> NativeOutcome {
     match push_route(token_type) {
         PushRoute::Apns => {
@@ -624,10 +705,18 @@ async fn send_native(
             let Some(topic) = bundle_id(app_code) else {
                 return NativeOutcome::Failed(format!("no app has the code {app_code:?}"));
             };
-            let payload = apns_alert_payload(alert);
-            send_apns(http, config, token, &apns_alert(&topic, &payload))
-                .await
-                .into()
+            let sent = match message {
+                NativeMessage::Alert(alert) => {
+                    let payload = apns_alert_payload(alert);
+                    send_apns(http, config, token, &apns_alert(&topic, &payload)).await
+                }
+                NativeMessage::Clear { data, badge } => {
+                    let payload = apns_clear_payload(data, badge);
+                    let push = apns_clear(&topic, &payload, badge, now_ms() / 1000);
+                    send_apns(http, config, token, &push).await
+                }
+            };
+            sent.into()
         }
         PushRoute::Fcm => {
             let Some(config) = fcm_config() else {
@@ -637,9 +726,11 @@ async fn send_native(
             let Some(http) = http else {
                 return NativeOutcome::Failed("no outbound HTTP client".to_owned());
             };
-            send_fcm(http, config, &fcm_alert_message(token, alert))
-                .await
-                .into()
+            let message = match message {
+                NativeMessage::Alert(alert) => fcm_alert_message(token, alert),
+                NativeMessage::Clear { data, .. } => fcm_clear_message(token, data),
+            };
+            send_fcm(http, config, &message).await.into()
         }
         PushRoute::Call | PushRoute::Unknown => {
             NativeOutcome::Failed(format!("{token_type:?} is no native push token"))
@@ -682,6 +773,75 @@ fn apns_alert_payload(alert: &NativeAlert<'_>) -> Value {
     })
 }
 
+/// A silent push that wakes the app to take notifications away. With a badge
+/// it is an `alert` push, which iOS applies itself even when it doesn't wake
+/// the app; without one Apple wants a `background` push at priority 5.
+fn apns_clear<'a>(
+    topic: &'a str,
+    payload: &'a Value,
+    badge: Option<i64>,
+    now_secs: i64,
+) -> ApnsPush<'a> {
+    let (push_type, priority) = if badge.is_some() {
+        ("alert", 10)
+    } else {
+        ("background", 5)
+    };
+    ApnsPush {
+        topic,
+        push_type,
+        priority,
+        expiration: Some(now_secs + CLEAR_TTL_SECS),
+        payload,
+    }
+}
+
+fn apns_clear_payload(data: &Map<String, Value>, badge: Option<i64>) -> Value {
+    let mut aps = json!({ "content-available": 1 });
+    if let Some(badge) = badge {
+        aps["badge"] = Value::from(badge);
+    }
+    json!({ "aps": aps, "data": data })
+}
+
+/// The tag an Android notification is shown under, which is all the app can
+/// read back of one FCM showed: the notification's id, what it is about, its
+/// conversation and its type (`PushTag` in `apps/android/push`). `None`
+/// without an id: FCM then makes up a tag.
+fn android_tag(data: &Map<String, Value>) -> Option<String> {
+    let text = |key: &str| {
+        data.get(key)
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty() && !value.contains('|'))
+    };
+    let id = text(NOTIFICATION_ID)?;
+    let about = text("emailId").or_else(|| text("entityId"));
+    Some(
+        [
+            id,
+            about.unwrap_or_default(),
+            text("chatChannelId").unwrap_or_default(),
+            text("notificationType").unwrap_or_default(),
+        ]
+        .join("|"),
+    )
+}
+
+/// Notifications to take away, as a data-only message. Normal priority:
+/// Android demotes apps whose urgent messages show nothing.
+fn fcm_clear_message(token: &str, data: &Map<String, Value>) -> Value {
+    json!({
+        "message": {
+            "token": token,
+            "data": fcm_data(data),
+            "android": {
+                "priority": "NORMAL",
+                "ttl": format!("{CLEAR_TTL_SECS}s"),
+            },
+        },
+    })
+}
+
 /// FCM's `data`: strings only. Strings stay, numbers and booleans are
 /// written out, objects and arrays JSON-encoded; nulls are dropped, as are
 /// the keys FCM reserves (`from`, `message_type`, `notification`,
@@ -715,6 +875,9 @@ fn fcm_alert_message(token: &str, alert: &NativeAlert<'_>) -> Value {
     let mut notification = json!({ "sound": "default" });
     if let Some(channel) = alert.android_channel {
         notification["channel_id"] = Value::from(channel);
+    }
+    if let Some(tag) = android_tag(alert.data) {
+        notification["tag"] = Value::from(tag);
     }
     json!({
         "message": {
@@ -1465,6 +1628,60 @@ mod tests {
     }
 
     #[test]
+    fn an_android_notification_is_tagged_so_the_app_can_find_it_again() {
+        let mut chat = data();
+        chat.insert("notificationId".to_owned(), json!("notif_1"));
+        chat.insert("entityId".to_owned(), json!("chm_1"));
+        chat.insert("chatChannelId".to_owned(), json!("ch_1"));
+        let message = fcm_alert_message("fcm-token", &alert(&chat, true));
+        assert_eq!(
+            message["message"]["android"]["notification"]["tag"],
+            "notif_1|chm_1|ch_1|chat_dm"
+        );
+        let mut mail = Map::new();
+        mail.insert("notificationId".to_owned(), json!("notif_2"));
+        mail.insert("emailId".to_owned(), json!("msg_1"));
+        assert_eq!(android_tag(&mail).as_deref(), Some("notif_2|msg_1||"));
+        assert_eq!(android_tag(&data()), None);
+    }
+
+    #[test]
+    fn a_clear_push_is_silent() {
+        let mut data = Map::new();
+        data.insert("notificationType".to_owned(), json!("notifications_read"));
+        data.insert("notificationIds".to_owned(), json!("notif_1,notif_2"));
+        assert_eq!(
+            fcm_clear_message("fcm-token", &data),
+            json!({
+                "message": {
+                    "token": "fcm-token",
+                    "data": data,
+                    "android": { "priority": "NORMAL", "ttl": "604800s" },
+                },
+            })
+        );
+
+        // Nothing for iOS to show or count: a background push.
+        let payload = apns_clear_payload(&data, None);
+        assert_eq!(
+            payload,
+            json!({ "aps": { "content-available": 1 }, "data": data })
+        );
+        let push = apns_clear("com.weldsuite.weldchat", &payload, None, 1_000);
+        assert_eq!((push.push_type, push.priority), ("background", 5));
+        assert_eq!(push.expiration, Some(605_800));
+
+        // A new badge, which Apple refuses in a background push.
+        let payload = apns_clear_payload(&data, Some(0));
+        assert_eq!(
+            payload["aps"],
+            json!({ "content-available": 1, "badge": 0 })
+        );
+        let push = apns_clear("com.weldsuite.weldmail", &payload, Some(0), 1_000);
+        assert_eq!((push.push_type, push.priority), ("alert", 10));
+    }
+
+    #[test]
     fn the_android_ring_is_a_data_only_high_priority_message() {
         let mut data = Map::new();
         data.insert("notificationType".to_owned(), json!("chat_call_ring"));
@@ -1792,7 +2009,7 @@ mod tests {
                 "apns",
                 &"ab".repeat(32),
                 "weldchat",
-                &alert(&data, true)
+                NativeMessage::Alert(&alert(&data, true))
             )
             .await,
             NativeOutcome::NotConfigured(APNS_SETTINGS)
@@ -1805,7 +2022,7 @@ mod tests {
                 "fcm",
                 "fcm-token",
                 "weldchat",
-                &alert(&data, true)
+                NativeMessage::Alert(&alert(&data, true))
             )
             .await,
             NativeOutcome::NotConfigured(FCM_SETTINGS)
@@ -1817,7 +2034,7 @@ mod tests {
                 "expo",
                 "ExponentPushToken[a]",
                 "weldchat",
-                &alert(&data, true)
+                NativeMessage::Alert(&alert(&data, true))
             )
             .await,
             NativeOutcome::Failed(_)

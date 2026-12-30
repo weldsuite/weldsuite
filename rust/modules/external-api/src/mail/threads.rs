@@ -19,7 +19,7 @@ use weldsuite_mail_domain::threads::{
     mark_thread_read, thread_by_key,
 };
 
-use super::messages::{empty_page, list_accounts, purge_later};
+use super::messages::{empty_page, list_accounts, purge_later, settle_notices};
 use super::schemas::{ACCOUNT_QUERY, LIST_THREADS, THREAD_LABELS, THREAD_READ};
 use super::{MailCaller, public_message, strings};
 use crate::ExternalApiState;
@@ -183,11 +183,13 @@ pub(super) async fn read(
     if !updated.is_empty() {
         publish_thread(&state, &mail, &thread_key, &account);
     }
+    let count = updated.len();
+    settle_notices(&state, &mail, updated);
     ok(json!({
         "threadId": thread_key,
         "accountId": account,
         "isRead": is_read,
-        "updatedCount": updated.len(),
+        "updatedCount": count,
     }))
 }
 
@@ -224,9 +226,11 @@ pub(super) async fn labels(
     }
     let now = OffsetDateTime::now_utc();
     let mut affected = 0;
+    let mut touched: Vec<String> = Vec::new();
     for (label, add) in &changes {
         let ids = apply_label_to_thread(mail.db(), &account, &thread_key, label, *add, now).await?;
         affected = affected.max(ids.len());
+        touched.extend(ids);
     }
     if affected == 0 {
         return Err(not_found("MailThread", &thread_key).into());
@@ -235,6 +239,9 @@ pub(super) async fn labels(
         purge_later(&state, &mail, now).await;
     }
     publish_thread(&state, &mail, &thread_key, &account);
+    touched.sort_unstable();
+    touched.dedup();
+    settle_notices(&state, &mail, touched);
     ok(json!({ "threadId": thread_key, "accountId": account, "affected": affected }))
 }
 

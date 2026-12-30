@@ -11291,6 +11291,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mollie",
+ "weldsuite-notifications",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -12326,11 +12327,14 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-doh",
  "weldsuite-emails",
+ "weldsuite-events",
  "weldsuite-host-domain",
  "weldsuite-kit",
  "weldsuite-mail-dmarc",
+ "weldsuite-notifications",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -13276,7 +13280,9 @@ dependencies = [
 name = "weldsuite-testkit"
 version = "0.0.0"
 dependencies = [
+ "aws-lc-rs",
  "axum",
+ "base64 0.22.1",
  "http",
  "serde_json",
  "sqlx",

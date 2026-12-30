@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.weldsuite.core.push.PushTag
 import com.weldsuite.weldchat.ui.avatarInitial
 import java.time.Instant
 import java.time.LocalDate
@@ -85,6 +86,15 @@ class ChatLogicTest {
         val groups = ChatLogic.groupSections(emptyList(), emptyList(), "Channels")
         assertEquals(listOf(ChatLogic.UNSECTIONED_ID), groups.map { it.id })
         assertTrue(groups[0].channels.isEmpty())
+    }
+
+    @Test
+    fun openingAConversationReadsItsMessagesAndMissedCalls() {
+        fun tag(channel: String, type: String) = PushTag("notif_1", "x", channel, type)
+        assertTrue(ChatLogic.isReadWithChannel(tag("ch_1", "chat_dm"), "ch_1"))
+        assertTrue(ChatLogic.isReadWithChannel(tag("ch_1", "chat_missed_call"), "ch_1"))
+        assertFalse("another conversation", ChatLogic.isReadWithChannel(tag("ch_2", "chat_dm"), "ch_1"))
+        assertFalse("it may be in a thread", ChatLogic.isReadWithChannel(tag("ch_1", "chat_thread_reply"), "ch_1"))
     }
 
     @Test

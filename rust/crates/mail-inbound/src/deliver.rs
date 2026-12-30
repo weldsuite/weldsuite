@@ -346,55 +346,9 @@ async fn notify_member(
         return published;
     }
     let mut push_allowed = true;
+    let mut notification_id = None;
     if let Some(db) = db {
-        let sender = email
-            .from
-            .name
-            .as_deref()
-            .map(crate::mime::js_trim)
-            .filter(|n| !n.is_empty())
-            .unwrap_or(&email.from.email);
-        let body = [
-            crate::mime::js_trim(&email.subject),
-            crate::mime::js_trim(preview),
-        ]
-        .into_iter()
-        .find(|t| !t.is_empty())
-        .unwrap_or("New email received");
-        let notifier = Notifier {
-            realtime: ctx.realtime.clone(),
-            presence: None,
-            mail: None,
-            http: ctx.http.clone(),
-            apns: None,
-        };
-        let params = NewNotification {
-            workspace_id: account.clerk_org_id.clone(),
-            user_id: member.user_id.clone(),
-            title: crate::store::utf16_prefix(&format!("New email from {sender}"), 255),
-            body: crate::store::utf16_prefix(body, 255),
-            category: "mail".to_owned(),
-            notification_type: "email_received".to_owned(),
-            entity_type: "email".to_owned(),
-            entity_id: stored.message_id.clone(),
-            action_url: format!(
-                "/weldmail/{}/inbox/{}",
-                account.account_id, stored.message_id
-            ),
-            severity: "info".to_owned(),
-            actor_type: Some("system".to_owned()),
-            actor_id: None,
-            exclude_email: true,
-            exclude_push: true,
-            data: vec![
-                ("emailId".to_owned(), stored.message_id.clone()),
-                ("emailAccountId".to_owned(), account.account_id.clone()),
-            ],
-            ..NewNotification::default()
-        };
-        if let Err(error) = create_and_deliver(db, &notifier, &params).await {
-            tracing::error!(%error, user = %member.user_id, "[Mail] Failed to create bell notification");
-        }
+        notification_id = bell_row(ctx, member, account, db, email, stored, preview).await;
         match channel_preferences(db, &member.user_id, "mail").await {
             Ok(channels) => push_allowed = channels.push,
             Err(error) => {
@@ -405,8 +359,81 @@ async fn notify_member(
     if !push_allowed {
         return published;
     }
-    send_new_email_push(ctx, account, &member.user_id, email, stored, preview).await;
+    send_new_email_push(
+        ctx,
+        account,
+        &member.user_id,
+        email,
+        stored,
+        preview,
+        notification_id.as_deref(),
+    )
+    .await;
     published
+}
+
+/// The member's bell row for the new email: its id, unless their preferences
+/// leave it out.
+async fn bell_row(
+    ctx: &InboundContext,
+    member: &Member,
+    account: &RecipientAccount,
+    db: &PgPool,
+    email: &ParsedEmail,
+    stored: &Stored,
+    preview: &str,
+) -> Option<String> {
+    let sender = email
+        .from
+        .name
+        .as_deref()
+        .map(crate::mime::js_trim)
+        .filter(|n| !n.is_empty())
+        .unwrap_or(&email.from.email);
+    let body = [
+        crate::mime::js_trim(&email.subject),
+        crate::mime::js_trim(preview),
+    ]
+    .into_iter()
+    .find(|t| !t.is_empty())
+    .unwrap_or("New email received");
+    let notifier = Notifier {
+        realtime: ctx.realtime.clone(),
+        presence: None,
+        mail: None,
+        http: ctx.http.clone(),
+        apns: None,
+    };
+    let params = NewNotification {
+        workspace_id: account.clerk_org_id.clone(),
+        user_id: member.user_id.clone(),
+        title: crate::store::utf16_prefix(&format!("New email from {sender}"), 255),
+        body: crate::store::utf16_prefix(body, 255),
+        category: "mail".to_owned(),
+        notification_type: "email_received".to_owned(),
+        entity_type: "email".to_owned(),
+        entity_id: stored.message_id.clone(),
+        action_url: format!(
+            "/weldmail/{}/inbox/{}",
+            account.account_id, stored.message_id
+        ),
+        severity: "info".to_owned(),
+        actor_type: Some("system".to_owned()),
+        actor_id: None,
+        exclude_email: true,
+        pushed_by_caller: true,
+        data: vec![
+            ("emailId".to_owned(), stored.message_id.clone()),
+            ("emailAccountId".to_owned(), account.account_id.clone()),
+        ],
+        ..NewNotification::default()
+    };
+    create_and_deliver(db, &notifier, &params)
+        .await
+        .unwrap_or_else(|error| {
+            tracing::error!(%error, user = %member.user_id, "[Mail] Failed to create bell notification");
+            None
+        })
 }
 
 /// [`mute_new_message`] on the mailbox's database.

@@ -29,11 +29,13 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
+use tracing::Instrument as _;
 use weldsuite_catalogs::entity_events::NOTIFICATION_UPDATED;
 use weldsuite_catalogs::permission_keys::{GENERAL_READ, GENERAL_UPDATE};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence, query_values};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
+use weldsuite_notifications::{Notifier, ReadNotification, clear_phones};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{notifications, workspace_members};
 
@@ -320,20 +322,25 @@ async fn unread_count(caller: Caller) -> Response {
 
 // ── POST /read-all ──────────────────────────────────────────────────────────
 
-async fn read_all(caller: Caller) -> Response {
-    let updated = notifications::Entity::update_many()
-        .col_expr(notifications::Column::IsRead, Expr::value(true))
-        .col_expr(
-            notifications::Column::ReadAt,
-            Expr::value(utc_now().assume_utc()),
-        )
-        .filter(notifications::Column::UserId.eq(&caller.user_id))
-        .filter(notifications::Column::IsRead.eq(false))
-        .filter(notifications::Column::DeletedAt.is_null())
-        .exec(&orm(&caller.db))
-        .await;
-    match updated {
-        Ok(done) => Data(json!({ "updated": done.rows_affected })).into_response(),
+/// What was read in the bell leaves the caller's phones, after the response.
+fn clear_phones_later(state: &CorePlatformState, caller: &Caller, read: Vec<ReadNotification>) {
+    if read.is_empty() {
+        return;
+    }
+    let db = caller.db.clone();
+    state.events.tracker().spawn(
+        async move { clear_phones(&db, &Notifier::default(), read).await }.in_current_span(),
+    );
+}
+
+async fn read_all(State(state): State<CorePlatformState>, caller: Caller) -> Response {
+    let mine = Condition::all().add(notifications::Column::UserId.eq(&caller.user_id));
+    match weldsuite_notifications::mark_read(&caller.db, mine).await {
+        Ok(read) => {
+            let updated = read.len();
+            clear_phones_later(&state, &caller, read);
+            Data(json!({ "updated": updated })).into_response()
+        }
         Err(error) => {
             PlatformError::internal("Failed to mark notifications as read", error).respond()
         }
@@ -353,9 +360,9 @@ async fn mark_read(
             let existing = own(&caller.db, &id, &caller.user_id)
                 .await
                 .map_err(|error| PlatformError::internal(FAILED, error))?;
-            if existing.is_none() {
+            let Some(existing) = existing else {
                 return Err(ApiError::not_found("Notification", Some(&id)).into());
-            }
+            };
             let row = notifications::Entity::update_many()
                 .col_expr(notifications::Column::IsRead, Expr::value(true))
                 .col_expr(
@@ -369,7 +376,18 @@ async fn mark_read(
                 .map_err(|error| PlatformError::internal(FAILED, error))?
                 .into_iter()
                 .next();
-            let row = row_json(row.ok_or_else(|| PlatformError::internal(FAILED, "row vanished"))?);
+            let row = row.ok_or_else(|| PlatformError::internal(FAILED, "row vanished"))?;
+            // One read before is off the phones already.
+            if existing["isRead"] == json!(false) {
+                let read = ReadNotification {
+                    id: row.id.clone(),
+                    user_id: row.user_id.clone(),
+                    category: row.category.clone(),
+                    created_at: row.created_at,
+                };
+                clear_phones_later(&state, &caller, vec![read]);
+            }
+            let row = row_json(row);
             caller.publish(
                 &state,
                 NOTIFICATION_UPDATED,

@@ -14,6 +14,8 @@
 //!   native apps' `apns` and `fcm` tokens straight to Apple and Google
 //!   (`weldsuite_notifications::send_native_alert`), deactivating the tokens
 //!   they call invalid. Call tokens and tokens of any other type get none.
+//! - `POST /shown`: of the notifications a phone still shows, the ones read
+//!   since. The push that takes them away doesn't reach every phone.
 //! - `DELETE /?deviceId=`: deactivate a device's push and call tokens.
 //!
 //! The senders use the request's [`OutboundHttp`] when it brings one
@@ -35,7 +37,7 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, FromQueryResult, QueryFilter, Que
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm, utc_now};
-use weldsuite_kit::validation::Presence;
+use weldsuite_kit::validation::{Presence, Text};
 use weldsuite_kit::{ApiError, Data, generate_id};
 use weldsuite_notifications::{
     NativeAlert, NativeOutcome, is_native_token_type, send_native_alert,
@@ -53,6 +55,7 @@ where
     Router::new()
         .route("/", get(list).post(register).delete(unregister))
         .route("/test", post(test))
+        .route("/shown", post(shown))
 }
 
 /// `@weldsuite/notifications`' `CALL_DEVICE_SUFFIX`.
@@ -236,6 +239,36 @@ async fn register_token(db: &PgPool, user_id: &str, input: &Registration) -> Res
     .exec_without_returning(&orm(db))
     .await?;
     Ok(())
+}
+
+// ── POST /shown ─────────────────────────────────────────────────────────────
+
+/// The most notifications one call asks about; a phone shows far fewer.
+const MAX_SHOWN: usize = 200;
+
+async fn shown(caller: Caller, headers: HeaderMap, body: Bytes) -> Response {
+    answer(
+        async {
+            let ids = validate(&headers, &body, |issues, fields| {
+                issues
+                    .list(
+                        fields,
+                        "notificationIds",
+                        Presence::Required,
+                        None,
+                        Some(MAX_SHOWN),
+                        |issues, item| issues.item_text(item, Text::default()),
+                    )
+                    .into_option()
+                    .unwrap_or_default()
+            })?;
+            let read = weldsuite_notifications::read_among(&caller.db, &caller.user_id, &ids)
+                .await
+                .map_err(|error| TeamError::internal("Failed to look up notifications", error))?;
+            Ok(Data(json!({ "readIds": read })).into_response())
+        }
+        .await,
+    )
 }
 
 // ── DELETE /?deviceId= ──────────────────────────────────────────────────────

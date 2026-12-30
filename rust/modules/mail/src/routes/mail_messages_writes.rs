@@ -161,6 +161,7 @@ pub(super) async fn update(
         )
         .await;
         caller.publish(&state, EMAIL_UPDATED, &id, &event);
+        caller.settle_notices(&state, vec![id.clone()]);
         let mut answer = Map::new();
         answer.insert("id".into(), Value::String(id.clone()));
         answer.extend(data);
@@ -309,7 +310,9 @@ pub(super) async fn bulk(
             anchor,
             &json!({ "id": anchor, "accountId": anchor_account, "subject": null, "from": null, "to": null }),
         );
-        Ok(Data(json!({ "affected": ids.len() })).into_response())
+        let affected = ids.len();
+        caller.settle_notices(&state, ids);
+        Ok(Data(json!({ "affected": affected })).into_response())
     }
     .await;
     answer(result, "Failed to apply bulk action")
@@ -347,6 +350,7 @@ pub(super) async fn remove(
         )
         .await;
         caller.publish(&state, EMAIL_DELETED, &id, &event);
+        caller.settle_notices(&state, vec![id]);
         Ok(NoContent.into_response())
     }
     .await;
@@ -407,6 +411,7 @@ async fn change_labels(
             id,
             &json!({ "id": id, "accountId": account, "subject": null, "from": null, "to": null }),
         );
+        caller.settle_notices(state, vec![id.to_owned()]);
         Ok(Data(json!({ "id": id, "labels": next })).into_response())
     }
     .await;

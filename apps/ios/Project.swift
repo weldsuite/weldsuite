@@ -255,7 +255,9 @@ let nativeApps: [NativeApp] = [
     ),
     NativeApp(name: "WeldMail", code: "weldmail", version: "2.2.0", api: "WeldMailAPI", usage: [
         "NSCameraUsageDescription": "WeldMail uses the camera to take a photo to attach to an email.",
-    ]),
+    ],
+    // The push that takes the notification of an email read elsewhere away.
+    backgroundModes: ["remote-notification"]),
     NativeApp(name: "WeldCalendar", code: "weldcalendar", version: "2.1.0", api: "WeldCalendarAPI"),
     NativeApp(
         name: "WeldChat",

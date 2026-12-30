@@ -110,6 +110,29 @@ paths:
                 $ref: '#/components/schemas/PushTokenUnregistered'
         default:
           $ref: '#/components/responses/Error'
+  /api/push-tokens/shown:
+    post:
+      operationId: checkShownNotifications
+      summary: Of the notifications this phone still shows, the ones the person has read since.
+      description: |
+        The server tells a phone to take a read notification away with a
+        silent push, which iOS and Android may hold back. An app that opens
+        asks here about the ones still on the phone (their `notificationId`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShownNotifications'
+      responses:
+        '200':
+          description: The ones to take away.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShownNotificationsRead'
+        default:
+          $ref: '#/components/responses/Error'
   /api/account/deletion-status:
     get:
       operationId: getAccountDeletionStatus
@@ -319,6 +342,27 @@ components:
               type: string
             unregistered:
               type: boolean
+    ShownNotifications:
+      type: object
+      required: [notificationIds]
+      properties:
+        notificationIds:
+          type: array
+          maxItems: 200
+          items:
+            type: string
+    ShownNotificationsRead:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [readIds]
+          properties:
+            readIds:
+              type: array
+              items:
+                type: string
     AccountDeletionStatusResponse:
       type: object
       required: [data]
