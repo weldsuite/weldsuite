@@ -353,6 +353,23 @@ final class WorkTests: XCTestCase {
         XCTAssertNil(Work.place(href: "#chapter"))
     }
 
+    func testAnswersLoseTheirMarks() {
+        XCTAssertEqual(Work.pieces("## Tasks\nYou have **5 open tasks**:\n- *Late*: `T-1`\n* 2 * 3 is 5*3"), [
+            TextPiece(text: "Tasks", place: nil, style: .bold),
+            TextPiece(text: "\nYou have ", place: nil),
+            TextPiece(text: "5 open tasks", place: nil, style: .bold),
+            TextPiece(text: ":\n• ", place: nil),
+            TextPiece(text: "Late", place: nil, style: .italic),
+            TextPiece(text: ": ", place: nil),
+            TextPiece(text: "T-1", place: nil, style: .code),
+            TextPiece(text: "\n• 2 * 3 is 5*3", place: nil),
+        ])
+        XCTAssertEqual(Work.pieces("**[A1](#A1)** and **not yet"), [
+            TextPiece(text: "A1", place: CellPlace(tab: nil, range: cells(0, 0, 0, 0)), style: .bold),
+            TextPiece(text: " and **not yet", place: nil),
+        ])
+    }
+
     func testWorkReadsWithWhatFits() throws {
         let work = try XCTUnwrap(Work.parse(json(sheet)))
         XCTAssertEqual(work.finding, "Two are late.")

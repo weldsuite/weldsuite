@@ -356,11 +356,17 @@ private struct Bubble: View {
     var muted = false
     var openCells: ((CellPlace) -> Void)?
 
-    /// The text with its links to cells: they open the spreadsheet there, or are plain words without one.
+    /// The text as the agent wrote it, with its links to cells: they open the spreadsheet there, or are plain words without one.
     private var written: AttributedString {
         if mine { return AttributedString(text) }
         return Work.pieces(text).enumerated().reduce(into: AttributedString()) { written, piece in
             var part = AttributedString(piece.element.text)
+            switch piece.element.style {
+            case .plain: break
+            case .bold: part.inlinePresentationIntent = .stronglyEmphasized
+            case .italic: part.inlinePresentationIntent = .emphasized
+            case .code: part.inlinePresentationIntent = .code
+            }
             if piece.element.place != nil, openCells != nil {
                 part.link = URL(string: "\(Self.cells):\(piece.offset)")
                 part.foregroundColor = Tokens.Palette.agentInk

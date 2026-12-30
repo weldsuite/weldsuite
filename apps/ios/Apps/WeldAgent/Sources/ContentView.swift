@@ -162,12 +162,14 @@ struct ContentView: View {
                 .panelScreen(route: tab)
                 .navigationDestination(for: AgentRoute.self) { route in destination(route) }
         }
+        // A pushed screen has no tabs (as on Android). Set on the stack, not on
+        // the screen: a new chat takes the place of the screen that hid them,
+        // and they stayed away after going back.
+        .toolbar(navigator.path(tab).wrappedValue.isEmpty ? .visible : .hidden, for: .tabBar)
     }
 
-    /// A pushed screen, without the tabs (as on Android).
     private func destination(_ route: AgentRoute) -> some View {
         screen(route)
-            .toolbar(.hidden, for: .tabBar)
             .pageSurface()
             .panelScreen(route: route)
     }

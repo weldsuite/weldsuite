@@ -54,8 +54,11 @@ data class WorkSpec(
 /** Cells the agent changed; `proposal`: added on its own initiative. */
 data class WorkChange(val id: String, val title: String?, val place: CellPlace, val proposal: Boolean)
 
+/** How a piece of an answer is written: agents write Markdown. */
+enum class PieceStyle { PLAIN, BOLD, ITALIC, CODE }
+
 /** A piece of text, a link to [place] when it has one. */
-data class TextPiece(val text: String, val place: CellPlace?)
+data class TextPiece(val text: String, val place: CellPlace?, val style: PieceStyle = PieceStyle.PLAIN)
 
 /** Part of a spreadsheet's tab, as it reads on screen. */
 data class SheetCells(
@@ -74,6 +77,14 @@ data class SheetCell(val text: String, val number: Boolean)
 object Work {
     private val KINDS = setOf("sheet", "presentation", "board")
     private val RANGE = Regex("^([A-Z]{1,3})([1-9][0-9]{0,6})(?::([A-Z]{1,3})([1-9][0-9]{0,6}))?$")
+
+    /** `**bold**`, `*italic*` or `` `code` ``, within a line. A `*` between words or numbers is itself. */
+    private val EMPHASIS = Regex(
+        "\\*\\*(?=\\S)(.+?)(?<=\\S)\\*\\*|(?<![\\w*])\\*(?=[^\\s*])([^*\\n]+?)(?<=\\S)\\*(?![\\w*])|`([^`\\n]+)`",
+    )
+    private val HEADING = Regex("^ {0,3}#{1,6}\\s+(.+?)\\s*#*$")
+    private val BULLET = Regex("^(\\s*)[*-]\\s+(?=\\S)")
+
     private val LINK = Regex("\\[([^\\[\\]\\n]{1,500})]\\((#[^()\\n]{1,300})\\)")
 
     // ---------------------------------------------------------------- cells
@@ -109,8 +120,48 @@ object Work {
         return CellPlace(if (split > 0) target.substring(0, split) else null, range)
     }
 
-    /** Text with its links to cells apart from the rest; other links stay as they are written. */
-    fun pieces(text: String): List<TextPiece> {
+    /**
+     * An answer's text with its bold, italic and code words, headings and links to cells apart from the rest.
+     * Other links stay as they are written.
+     */
+    fun pieces(text: String): List<TextPiece> = styled(text).flatMap { run ->
+        if (run.style == PieceStyle.CODE) listOf(run) else linked(run.text).map { it.copy(style = run.style) }
+    }
+
+    /** The text by how it is written, without the marks. A heading is a bold line, a list item starts with a dot. */
+    private fun styled(text: String): List<TextPiece> {
+        val runs = mutableListOf<TextPiece>()
+        fun add(part: String, style: PieceStyle) {
+            if (part.isEmpty()) return
+            val last = runs.lastOrNull()
+            if (last?.style == style) runs[runs.lastIndex] = last.copy(text = last.text + part) else runs += TextPiece(part, null, style)
+        }
+        text.split("\n").forEachIndexed { index, line ->
+            if (index > 0) add("\n", PieceStyle.PLAIN)
+            val heading = HEADING.find(line)
+            if (heading != null) {
+                add(heading.groupValues[1].replace("**", ""), PieceStyle.BOLD)
+                return@forEachIndexed
+            }
+            val item = BULLET.replace(line) { "${it.groupValues[1]}• " }
+            var from = 0
+            for (match in EMPHASIS.findAll(item)) {
+                add(item.substring(from, match.range.first), PieceStyle.PLAIN)
+                val (bold, italic, code) = match.destructured
+                when {
+                    bold.isNotEmpty() -> add(bold, PieceStyle.BOLD)
+                    italic.isNotEmpty() -> add(italic, PieceStyle.ITALIC)
+                    else -> add(code, PieceStyle.CODE)
+                }
+                from = match.range.last + 1
+            }
+            add(item.substring(from), PieceStyle.PLAIN)
+        }
+        return runs
+    }
+
+    /** Text with its links to cells apart from the rest. */
+    private fun linked(text: String): List<TextPiece> {
         val pieces = mutableListOf<TextPiece>()
         var from = 0
         for (link in LINK.findAll(text)) {
