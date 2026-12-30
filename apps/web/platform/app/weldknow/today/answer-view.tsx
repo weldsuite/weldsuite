@@ -156,8 +156,9 @@ function NotRight({ question }: Readonly<{ question: string }>) {
       className="mt-4 flex gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        const text = words.trim();
-        if (text) router.push(`/weldknow?tell=${encodeURIComponent(`${question} ${text}`)}`);
+        const said = words.trim();
+        const told = encodeURIComponent(`${question} ${said}`);
+        if (said) router.push(`/weldknow?tell=${told}`);
       }}
     >
       <Input autoFocus value={words} aria-label={copy.wrongHint} placeholder={copy.wrongHint} onChange={(event) => setWords(event.target.value)} />
@@ -281,6 +282,24 @@ export function TellView({ text }: Readonly<{ text: string }>) {
   );
 }
 
+function AnswerBody({ question, answer }: Readonly<{ question: string; answer: KnowAnswer }>) {
+  const { t } = useI18n();
+  const telling = answer.telling ? <Telling text={question} /> : null;
+  if (answer.answered) {
+    return (
+      <>
+        {telling}
+        <Answered question={question} answer={answer} />
+      </>
+    );
+  }
+  if (telling) return telling;
+  if (answer.pagesOnly && answer.sources.length > 0) {
+    return <Sources title={t.weldknowAssistant.answer.pagesOnly} sources={answer.sources} numbered={false} />;
+  }
+  return <NoPage question={question} answer={answer} />;
+}
+
 export function AnswerView({ question }: Readonly<{ question: string }>) {
   const { t, language } = useI18n();
   const copy = t.weldknowAssistant.answer;
@@ -293,18 +312,7 @@ export function AnswerView({ question }: Readonly<{ question: string }>) {
       <div aria-live="polite" aria-busy={query.isFetching}>
         {query.isFetching ? <p className="animate-pulse text-[15px] text-muted-foreground">{copy.busy}</p> : null}
         {!query.isFetching && query.error ? <ErrorState message={query.error.message || copy.failed} onRetry={() => void query.refetch()} /> : null}
-        {!query.isFetching && answer ? (
-          <>
-            {answer.telling ? <Telling text={question} /> : null}
-            {answer.answered ? <Answered question={question} answer={answer} /> : null}
-            {!answer.telling && !answer.answered && answer.pagesOnly && answer.sources.length > 0 ? (
-              <Sources title={copy.pagesOnly} sources={answer.sources} numbered={false} />
-            ) : null}
-            {!answer.telling && !answer.answered && !(answer.pagesOnly && answer.sources.length > 0) ? (
-              <NoPage question={question} answer={answer} />
-            ) : null}
-          </>
-        ) : null}
+        {!query.isFetching && answer ? <AnswerBody question={question} answer={answer} /> : null}
       </div>
     </>
   );

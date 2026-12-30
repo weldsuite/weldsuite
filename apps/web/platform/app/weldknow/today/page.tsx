@@ -39,12 +39,33 @@ function icon(Icon: typeof FilePen) {
   );
 }
 
+/** A page of theirs nobody looked at for half a year. */
+function usePageToCheck(page: KnowToday['check']): ReadyItem | null {
+  const copy = useI18n().t.weldknowAssistant.today;
+  const { day } = useKnowFormat();
+  const check = useCheckKnowPage();
+  if (!page) return null;
+  const right = (yes: boolean, onSuccess?: () => void) =>
+    check.mutate({ pageId: page.pageId, right: yes }, { onSuccess, onError: (error) => toast.error(copy.checkFailed, { description: error.message }) });
+  return {
+    key: `know:check:${page.pageId}`,
+    app: 'weldknow',
+    title: page.line ? fill(copy.checkTitle, { line: page.line }) : fill(copy.checkTitlePlain, { title: page.title }),
+    source: fill(copy.checkSource, { title: page.title, date: day(page.at) }),
+    icon: icon(CalendarCheck),
+    onAction: () => right(true, () => toast.success(copy.checked, { action: { label: copy.undo, onClick: () => right(false) } })),
+    busy: check.isPending,
+    action: copy.checkAction,
+    more: { label: copy.checkOpen, href: `/weldknow/page/${page.pageId}` },
+  };
+}
+
 function useReadyItems(data: KnowToday): ReadyItem[] {
   const { t } = useI18n();
   const copy = t.weldknowAssistant.today;
-  const { day, plural } = useKnowFormat();
+  const { plural } = useKnowFormat();
   const colleagues = useColleagues();
-  const check = useCheckKnowPage();
+  const page = usePageToCheck(data.check);
   const seen = useAnswerKnowQuestion();
   const items: ReadyItem[] = [];
   const href = (id: string) => `/weldknow/questions?question=${id}`;
@@ -86,23 +107,7 @@ function useReadyItems(data: KnowToday): ReadyItem[] {
       action: copy.draftAction,
     });
   }
-  const page = data.check;
-  if (page) {
-    const right = (yes: boolean, onSuccess?: () => void) =>
-      check.mutate({ pageId: page.pageId, right: yes }, { onSuccess, onError: (error) => toast.error(copy.checkFailed, { description: error.message }) });
-    items.push({
-      key: `know:check:${page.pageId}`,
-      app: 'weldknow',
-      title: page.line ? fill(copy.checkTitle, { line: page.line }) : fill(copy.checkTitlePlain, { title: page.title }),
-      source: fill(copy.checkSource, { title: page.title, date: day(page.at) }),
-      icon: icon(CalendarCheck),
-      onAction: () => right(true, () => toast.success(copy.checked, { action: { label: copy.undo, onClick: () => right(false) } })),
-      busy: check.isPending,
-      action: copy.checkAction,
-      more: { label: copy.checkOpen, href: `/weldknow/page/${page.pageId}` },
-    });
-  }
-  return items;
+  return page ? [...items, page] : items;
 }
 
 function DoneSection({ done }: Readonly<{ done: readonly KnowDone[] }>) {

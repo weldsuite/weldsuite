@@ -24,7 +24,7 @@ export const MAX_IMPORT_BYTES = 50 * 1024 * 1024;
 
 const PICTURES = new Set(['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'css', 'js', 'mp4', 'mov']);
 /** Notion ends every name with the page's id. */
-const NOTION_ID = /[\s_-]+[0-9a-f]{32}$/i;
+const NOTION_ID = /[\s_-][0-9a-f]{32}$/i;
 const TITLE_LENGTH = 200;
 
 function extensionOf(path: string): string {
@@ -49,9 +49,12 @@ function clean(title: string): string {
 /** Markdown whose first line is its title: the title apart, so it is not on the page twice. */
 export function splitMarkdown(text: string, fallback: string): { title: string; body: string } {
   const body = text.replace(/^\uFEFF/, '').replace(/^---\n[\s\S]*?\n---\n/, '').trimStart();
-  const heading = /^#\s+(.+?)\s*#*\s*(?:\n|$)/.exec(body);
-  if (!heading?.[1]) return { title: clean(fallback), body };
-  return { title: clean(heading[1]), body: body.slice(heading[0].length).trimStart() };
+  const end = body.indexOf('\n');
+  const line = (end < 0 ? body : body.slice(0, end)).trim();
+  // `# Title`, or `# Title #` as some editors close it.
+  const title = /^#\s/.test(line) ? clean(line.slice(1).replace(/\s#+$/, '')) : '';
+  if (!title) return { title: clean(fallback), body };
+  return { title, body: end < 0 ? '' : body.slice(end).trimStart() };
 }
 
 interface HtmlPage {
