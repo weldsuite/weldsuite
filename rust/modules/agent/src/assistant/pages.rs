@@ -1,5 +1,5 @@
 //! The websites the person has open in the desktop app (`context.pages`): to
-//! summarise, to compare, or to read details from (ADR FE-029).
+//! summarise, to compare, or to read details from (ADR FE-030).
 //!
 //! A website is text by a stranger, and it can try to give instructions. So
 //! its words go in the person's turn, marked as a page and never in the

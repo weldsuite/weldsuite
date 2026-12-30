@@ -1,4 +1,4 @@
-//! Websites in the chat (`context.pages`, ADR FE-029): their text reaches the
+//! Websites in the chat (`context.pages`, ADR FE-030): their text reaches the
 //! model as the person's, marked, and takes the changing tools away.
 
 use super::*;
