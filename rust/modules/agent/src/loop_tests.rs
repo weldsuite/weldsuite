@@ -19,6 +19,7 @@ use sqlx::PgPool;
 use weldsuite_ai::config::Endpoint;
 use weldsuite_ai::{Ai, AiConfig, FakeProvider, ProviderId};
 
+use crate::agent_loop::STOPPED_EARLY;
 use crate::agents::{CreateAgent, POLICY_DEFAULT_MODEL, create_agent};
 use crate::assistant::{AgentChat, chat_once, chat_stream};
 use crate::conversations::get_or_create_main;
@@ -298,6 +299,29 @@ async fn a_streamed_turn_shows_an_action_that_waits_for_approval() {
     assert_eq!(states, ["running", "waiting"], "{text}");
     assert!(!text.contains("Stream test"), "{text}");
     assert!(text.ends_with("I asked for approval."), "{text}");
+}
+
+/// An agent that looked something up and then hit a limit says it stopped: a
+/// chat that ends after a tool step looks broken.
+#[tokio::test]
+async fn a_turn_that_ends_early_says_so() {
+    let Some(db) = tenant() else { return };
+    let agent = agent(&db, &["bills:read"]).await;
+    let cut_off = FakeProvider::new()
+        .reply_tool_call("list_bills", &json!({}))
+        .reply_cut_off();
+    let text = streamed(&db, agent.clone(), &cut_off, &["*"]).await;
+    assert!(text.ends_with(STOPPED_EARLY), "{text}");
+    assert_eq!(cut_off.calls().len(), 2);
+    // The limit nobody chose leaves room for a tool call full of cells, on top
+    // of the 8,000 for the model's thinking.
+    assert_eq!(cut_off.calls()[0].body["max_tokens"], 24_000);
+
+    let mut one_step = agent;
+    one_step["maxIterations"] = json!(1);
+    let out_of_steps = FakeProvider::new().reply_tool_call("list_bills", &json!({}));
+    let text = streamed(&db, one_step, &out_of_steps, &["*"]).await;
+    assert!(text.ends_with(STOPPED_EARLY), "{text}");
 }
 
 #[tokio::test]

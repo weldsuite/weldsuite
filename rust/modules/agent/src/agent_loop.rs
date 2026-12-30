@@ -22,8 +22,8 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::mpsc;
 use weldsuite_ai::{
-    Ai, AiCall, AiError, ChatRequest, Feature, Message, Part, Role, StreamEvent, Task, Tier,
-    ToolCall,
+    Ai, AiCall, AiError, ChatRequest, Feature, FinishReason, Message, Part, Role, StreamEvent,
+    Task, Tier, ToolCall,
 };
 use weldsuite_db::orm;
 use weldsuite_schema::tenant::{
@@ -405,6 +405,35 @@ fn turn_budget(agent: &Value) -> i64 {
         .unwrap_or(DEFAULT_TOTAL_TOKENS)
 }
 
+/// What an agent's row holds when nobody chose how long an answer may be (the
+/// column's default).
+const UNSET_ANSWER_TOKENS: i64 = 2_048;
+/// The most one model request writes then. The arguments of a tool count too,
+/// and the cells of a small spreadsheet are more than 2,048 tokens.
+const DEFAULT_ANSWER_TOKENS: u32 = 16_000;
+
+/// The most tokens one model request of this agent writes.
+fn answer_limit(agent: &Value) -> u32 {
+    agent["maxTokens"]
+        .as_i64()
+        .filter(|limit| *limit != UNSET_ANSWER_TOKENS)
+        .and_then(|limit| u32::try_from(limit).ok())
+        .unwrap_or(DEFAULT_ANSWER_TOKENS)
+}
+
+/// What the user reads when a turn ends before its work does, so an agent
+/// never just goes quiet.
+pub(crate) const STOPPED_EARLY: &str =
+    "I stopped before I was done. Ask me to continue and I'll go on.";
+
+/// Leaves out the call an answer was cut off in: its arguments are
+/// incomplete, and it is always the last one.
+fn drop_cut_off_call(finish: FinishReason, calls: &mut Vec<ToolCall>) {
+    if finish == FinishReason::Length {
+        calls.pop();
+    }
+}
+
 /// How a turn ended (`AgentExecutorResult`).
 #[derive(Debug, Clone, Default)]
 pub struct TurnResult {
@@ -764,9 +793,7 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
     use futures_util::StreamExt;
     let max_iterations = input.agent["maxIterations"].as_i64().unwrap_or(10).max(1);
     let max_tokens_total = turn_budget(&input.agent);
-    let max_tokens = input.agent["maxTokens"]
-        .as_i64()
-        .and_then(|n| u32::try_from(n).ok());
+    let max_tokens = answer_limit(&input.agent);
     let temperature = input.agent["temperature"]
         .as_str()
         .and_then(|t| t.parse::<f32>().ok());
@@ -782,6 +809,7 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
     let mut defs = tool_defs(&input.tools);
     let mut separate = false;
     let mut gone = false;
+    let mut showed = false;
     let mut tokens = 0;
     let mut invocations = Vec::new();
     let mut steps_left = max_iterations;
@@ -793,7 +821,7 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
             tools: defs.clone(),
             ..ChatRequest::default()
         };
-        request.max_tokens = max_tokens;
+        request.max_tokens = Some(max_tokens);
         request.temperature = temperature;
         let mut events = match input.ai.chat_stream(&call, request).await {
             Ok(events) => events,
@@ -834,9 +862,17 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
         if had_text {
             separate = true;
         }
-        let Some(answer) = finished else { return };
+        let Some(mut answer) = finished else { break };
         tokens += answer.usage.input_tokens + answer.usage.output_tokens;
-        if gone || answer.tool_calls.is_empty() {
+        drop_cut_off_call(answer.finish_reason, &mut answer.tool_calls);
+        if gone {
+            return;
+        }
+        if answer.tool_calls.is_empty() {
+            let silent = !had_text && !showed;
+            if silent || answer.finish_reason == FinishReason::Length {
+                break;
+            }
             return;
         }
         let mut assistant = vec![Part::Text(answer.text.clone())];
@@ -858,6 +894,7 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
         messages.extend(answers);
         // The visuals the tools showed and the question they asked go out here.
         for marker in shown {
+            showed = true;
             if separate && !gone {
                 gone = out.send("\n\n".to_owned()).await.is_err();
             }
@@ -876,8 +913,13 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
         }
         defs = tool_defs(&input.tools);
         if tokens >= max_tokens_total {
-            return;
+            break;
         }
+    }
+    // Cut off, out of steps or out of budget: say so.
+    if !gone {
+        let gap = if separate { "\n\n" } else { "" };
+        let _ = out.send(format!("{gap}{STOPPED_EARLY}")).await;
     }
 }
 
@@ -892,9 +934,7 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
 pub async fn run_turn(mut input: TurnInput<'_>) -> Result<TurnResult, AiError> {
     let max_iterations = input.agent["maxIterations"].as_i64().unwrap_or(10).max(1);
     let max_tokens_total = turn_budget(&input.agent);
-    let max_tokens = input.agent["maxTokens"]
-        .as_i64()
-        .and_then(|n| u32::try_from(n).ok());
+    let max_tokens = answer_limit(&input.agent);
     let temperature = input.agent["temperature"]
         .as_str()
         .and_then(|t| t.parse::<f32>().ok());
@@ -924,9 +964,9 @@ pub async fn run_turn(mut input: TurnInput<'_>) -> Result<TurnResult, AiError> {
             tools: defs.clone(),
             ..ChatRequest::default()
         };
-        request.max_tokens = max_tokens;
+        request.max_tokens = Some(max_tokens);
         request.temperature = temperature;
-        let reply = input.ai.chat(&call, request).await?;
+        let mut reply = input.ai.chat(&call, request).await?;
         result.steps += 1;
         result.tokens += reply.usage.input_tokens + reply.usage.output_tokens;
         result.input_tokens += reply.usage.input_tokens;
@@ -937,7 +977,12 @@ pub async fn run_turn(mut input: TurnInput<'_>) -> Result<TurnResult, AiError> {
         if !reply.text.is_empty() {
             last_text.clone_from(&reply.text);
         }
+        drop_cut_off_call(reply.finish_reason, &mut reply.tool_calls);
         if reply.tool_calls.is_empty() {
+            let silent = reply.text.trim().is_empty() && shown.is_empty();
+            if silent || reply.finish_reason == FinishReason::Length {
+                break;
+            }
             result.text = with_visuals(&shown, reply.text);
             return Ok(result);
         }
@@ -972,6 +1017,11 @@ pub async fn run_turn(mut input: TurnInput<'_>) -> Result<TurnResult, AiError> {
             break;
         }
     }
+    // Cut off, out of steps or out of budget: say so.
+    if !last_text.trim().is_empty() {
+        last_text.push_str("\n\n");
+    }
+    last_text.push_str(STOPPED_EARLY);
     result.text = with_visuals(&shown, last_text);
     Ok(result)
 }
@@ -1008,6 +1058,13 @@ mod tests {
         assert_eq!(turn_budget(&json!({ "maxTotalTokens": 20_000 })), 100_000);
         assert_eq!(turn_budget(&json!({})), 100_000);
         assert_eq!(turn_budget(&json!({ "maxTotalTokens": 5_000 })), 5_000);
+    }
+
+    #[test]
+    fn an_answer_has_room_for_a_spreadsheet_unless_someone_set_a_limit() {
+        assert_eq!(answer_limit(&json!({ "maxTokens": 2_048 })), 16_000);
+        assert_eq!(answer_limit(&json!({})), 16_000);
+        assert_eq!(answer_limit(&json!({ "maxTokens": 500 })), 500);
     }
 
     #[test]
