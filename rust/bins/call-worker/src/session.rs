@@ -3,6 +3,7 @@
 //! what happened. It ends when the room does.
 
 use std::{
+    collections::VecDeque,
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
@@ -109,12 +110,13 @@ async fn run(
     let connect = deps
         .connector
         .connect(request.url.clone(), request.token.clone());
+    let mut early = VecDeque::new();
     let connected = tokio::select! {
         result = timeout(CONNECT_TIMEOUT, connect) => {
             result.unwrap_or_else(|_| Err("connecting to the room timed out".to_owned()))
         }
         // A leave while connecting wins: nothing joined, nothing to leave.
-        reason = wait_for_leave(&mut commands) => {
+        reason = wait_for_leave(&mut commands, &mut early) => {
             deps.sink.emit(room, EventBody::Left { reason });
             return;
         }
@@ -142,20 +144,44 @@ async fn run(
     info!(room, call_id = %request.call_id, workspace_id = %request.workspace_id, "joined");
     joined.store(true, Ordering::SeqCst);
 
-    let reason = pump(room, deps, handle.as_ref(), &mut media, &mut commands).await;
+    let reason = pump(
+        room,
+        deps,
+        handle.as_ref(),
+        &mut media,
+        &mut early,
+        &mut commands,
+    )
+    .await;
     handle.close().await;
     info!(room, call_id = %request.call_id, ?reason, "left");
     deps.sink.emit(room, EventBody::Left { reason });
 }
 
-async fn wait_for_leave(commands: &mut mpsc::UnboundedReceiver<Command>) -> LeftReason {
+/// Reads the commands that come in while connecting. The server sends the
+/// greeting without waiting for the join, so they are kept for [`pump`].
+async fn wait_for_leave(
+    commands: &mut mpsc::UnboundedReceiver<Command>,
+    early: &mut VecDeque<Command>,
+) -> LeftReason {
     loop {
         match commands.recv().await {
             Some(Command::Leave(reason)) => return reason,
-            Some(_) => {}
+            Some(command) => early.push_back(command),
             // The map dropped the handle: treat as a request to leave.
             None => return LeftReason::Requested,
         }
+    }
+}
+
+/// The next command, those from before the join first. Safe to cancel.
+async fn next_command(
+    early: &mut VecDeque<Command>,
+    commands: &mut mpsc::UnboundedReceiver<Command>,
+) -> Option<Command> {
+    match early.pop_front() {
+        Some(command) => Some(command),
+        None => commands.recv().await,
     }
 }
 
@@ -169,6 +195,7 @@ async fn pump(
     deps: &Deps,
     handle: &dyn RoomHandle,
     media: &mut mpsc::UnboundedReceiver<MediaEvent>,
+    early: &mut VecDeque<Command>,
     commands: &mut mpsc::UnboundedReceiver<Command>,
 ) -> LeftReason {
     let mut engine = Engine::default();
@@ -230,7 +257,7 @@ async fn pump(
                 }
                 Some(MediaEvent::Disconnected) | None => return LeftReason::Disconnected,
             },
-            command = commands.recv() => match command {
+            command = next_command(early, commands) => match command {
                 Some(Command::Play(request)) => play(room, deps, &mut engine, request).await,
                 Some(Command::Gather(request)) => gather(room, deps, &mut engine, request).await,
                 Some(Command::Converse(request)) => converse(room, deps, &mut engine, request).await,
@@ -294,6 +321,7 @@ fn utterance(command_id: String, samples: Option<Vec<i16>>, interrupted: bool) -
 }
 
 async fn play(room: &str, deps: &Deps, engine: &mut Engine, request: PlayRequest) {
+    info!(room, command_id = %request.command_id, "play");
     match resolve(deps, &request.source).await {
         Ok(pcm) => engine.play(
             request.command_id,
@@ -315,6 +343,7 @@ async fn play(room: &str, deps: &Deps, engine: &mut Engine, request: PlayRequest
 }
 
 async fn gather(room: &str, deps: &Deps, engine: &mut Engine, request: GatherRequest) {
+    info!(room, command_id = %request.command_id, "gather");
     let prompt = match &request.prompt {
         None => None,
         Some(source) => match resolve(deps, source).await {
@@ -344,6 +373,7 @@ async fn gather(room: &str, deps: &Deps, engine: &mut Engine, request: GatherReq
 }
 
 async fn converse(room: &str, deps: &Deps, engine: &mut Engine, request: ConverseRequest) {
+    info!(room, command_id = %request.command_id, "converse");
     let prompt = match &request.prompt {
         None => None,
         Some(source) => match resolve(deps, source).await {
@@ -501,6 +531,7 @@ mod tests {
         room: Arc<FakeRoom>,
         media: Mutex<Option<mpsc::UnboundedReceiver<MediaEvent>>>,
         fail: bool,
+        takes: Duration,
     }
 
     impl RoomConnector for FakeConnector {
@@ -519,7 +550,11 @@ mod tests {
                 .take()
                 .expect("connect once");
             let joined: Joined = (Box::new(FakeHandle(Arc::clone(&self.room))), rx);
-            Box::pin(async move { Ok(joined) })
+            let takes = self.takes;
+            Box::pin(async move {
+                tokio::time::sleep(takes).await;
+                Ok(joined)
+            })
         }
     }
 
@@ -571,6 +606,10 @@ mod tests {
     }
 
     fn start_ringing(fail: bool, body: Result<Vec<u8>, String>) -> Fixture {
+        start_slowly(fail, body, Duration::ZERO)
+    }
+
+    fn start_slowly(fail: bool, body: Result<Vec<u8>, String>, takes: Duration) -> Fixture {
         let room = Arc::new(FakeRoom::default());
         let (media_tx, media_rx) = mpsc::unbounded_channel();
         let sink = Arc::new(Recorder::default());
@@ -583,6 +622,7 @@ mod tests {
                 room: Arc::clone(&room),
                 media: Mutex::new(Some(media_rx)),
                 fail,
+                takes,
             }),
             fetcher: Arc::clone(&fetcher) as Arc<dyn AudioFetcher>,
             cache: Arc::new(Mutex::new(AudioCache::new(4))),
@@ -688,6 +728,39 @@ mod tests {
         );
         let loud = f.room.loud_frames.load(Ordering::SeqCst);
         assert!((38..=42).contains(&loud), "{loud} loud frames: all of it");
+    }
+
+    /// The server doesn't wait for the join: what it sends meanwhile is
+    /// carried out afterwards, in order.
+    #[tokio::test(start_paused = true)]
+    async fn commands_sent_while_connecting_are_carried_out() {
+        let f = start_slowly(false, Ok(vec![]), Duration::from_millis(1_600));
+        for id in ["first", "greeting"] {
+            f.handle.send(Command::Play(play_request(
+                id,
+                Source::Tone {
+                    name: ToneName::Beep,
+                },
+                false,
+                false,
+            )));
+        }
+        advance(1_000).await;
+        assert!(!f.handle.is_joined());
+        f.media.send(MediaEvent::PickedUp).expect("send");
+        advance(1_100).await;
+        assert_eq!(
+            f.sink.bodies(),
+            vec![
+                EventBody::Joined,
+                EventBody::PlayEnded {
+                    command_id: "greeting".into()
+                }
+            ],
+            "a later play replaces the earlier one"
+        );
+        let loud = f.room.loud_frames.load(Ordering::SeqCst);
+        assert!((38..=42).contains(&loud), "{loud} loud frames");
     }
 
     #[tokio::test(start_paused = true)]
