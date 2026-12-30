@@ -82,7 +82,7 @@ for device in "iphone:iPhone.*Pro Max" "ipad:iPad Pro 13"; do
     xcrun simctl spawn "$udid" defaults write "Apple Global Domain" AppleLocale "${lang}_$region"
     xcrun simctl shutdown "$udid"
     xcrun simctl bootstatus "$udid" -b
-    xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+    xcrun simctl status_bar "$udid" override --time "$(TZ=$zone date +%H:%M)" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
     xcrun simctl install "$udid" "$bundle"
     # Maestro writes the flow's pictures to takeScreenshot/ in this folder.
     results="$out/maestro-$folder-$lang"

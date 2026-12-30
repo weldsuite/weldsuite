@@ -7,6 +7,7 @@ query's parameters that gives the answer's `data`. An operation left out
 answers empty.
 """
 import json
+from datetime import timedelta
 
 import demo_more
 from demo_base import ME, NAMES, NOW, TEAM, WORKSPACE, at, by_id, day, members, rows  # noqa: F401
@@ -445,11 +446,18 @@ CRM = {
 
 # --- WeldMeet ------------------------------------------------------------------
 
+def quarter(hours, minutes=0):
+    """Around so many hours from now, on a whole quarter of an hour."""
+    base = NOW + timedelta(hours=hours)
+    base -= timedelta(minutes=base.minute % 15 - minutes)
+    return base.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
 def meeting(id, title, hours, length, status, people, organizer="u_emma", description=None, session=None):
     m = {"id": id, "title": title, "description": description, "organizerId": organizer, "organizer": {"userId": organizer, "name": NAMES[organizer], "avatar": None},
          "attendees": [{"userId": u, "email": None, "name": NAMES[u], "avatar": None, "status": "accepted", "role": "organizer" if u == organizer else "attendee"} for u in people],
          "meetingType": "video", "status": status, "accessType": "workspace", "waitingRoom": True, "allowRecording": True, "allowScreenShare": True,
-         "hostMustJoinFirst": False, "lockAfterStart": False, "joinCode": "abc-defg-hij", "scheduledStart": at(0, hours), "scheduledEnd": at(0, hours, length),
+         "hostMustJoinFirst": False, "lockAfterStart": False, "joinCode": "abc-defg-hij", "scheduledStart": quarter(hours), "scheduledEnd": quarter(hours, length),
          "isRecurring": False, "createdAt": at(-5), "updatedAt": at(-1)}
     if session:
         m["lastSession"] = session
@@ -457,9 +465,9 @@ def meeting(id, title, hours, length, status, people, organizer="u_emma", descri
 
 
 def ended(id, hours, minutes, people, recorded=True):
-    return {"id": id, "status": "ended", "startedAt": at(0, hours), "endedAt": at(0, hours, minutes), "duration": minutes * 60,
+    return {"id": id, "status": "ended", "startedAt": quarter(hours), "endedAt": quarter(hours, minutes), "duration": minutes * 60,
             "recordingStatus": "ready" if recorded else None,
-            "participants": [{"userId": u, "userName": NAMES[u], "userAvatar": None, "joinedAt": at(0, hours), "leftAt": at(0, hours, minutes)} for u in people]}
+            "participants": [{"userId": u, "userName": NAMES[u], "userAvatar": None, "joinedAt": quarter(hours), "leftAt": quarter(hours, minutes)} for u in people]}
 
 
 ALL = [m["id"] for m in TEAM]
@@ -475,9 +483,9 @@ HISTORY = [
     meeting("mtg_h1", "Harbor Coffee: first designs", -21, 48, "completed", ["u_emma", "u_noah", "u_tom"],
             description="Mila and the team saw the first two designs.", session=ended("ses_1", -21, 48, ["u_emma", "u_noah", "u_tom"])),
     meeting("mtg_h2", "Weekly start", -144, 27, "completed", ALL, session=ended("ses_2", -144, 27, ALL, False)),
-    meeting("mtg_h3", "Budget Lumen Festival", -52, 35, "completed", ["u_emma", "u_lina"], "u_lina", session=ended("ses_3", -52, 35, ["u_emma", "u_lina"])),
-    meeting("mtg_h4", "Interview: photographer", -76, 40, "completed", ["u_sara", "u_emma"], "u_sara", session=ended("ses_4", -76, 40, ["u_sara", "u_emma"])),
-    meeting("mtg_h5", "Studio app: test results", -100, 31, "completed", ["u_tom", "u_emma", "u_noah"], "u_tom", session=ended("ses_5", -100, 31, ["u_tom", "u_emma", "u_noah"], False)),
+    meeting("mtg_h3", "Budget Lumen Festival", -46, 35, "completed", ["u_emma", "u_lina"], "u_lina", session=ended("ses_3", -46, 35, ["u_emma", "u_lina"])),
+    meeting("mtg_h4", "Interview: photographer", -70, 40, "completed", ["u_sara", "u_emma"], "u_sara", session=ended("ses_4", -70, 40, ["u_sara", "u_emma"])),
+    meeting("mtg_h5", "Studio app: test results", -94, 31, "completed", ["u_tom", "u_emma", "u_noah"], "u_tom", session=ended("ses_5", -94, 31, ["u_tom", "u_emma", "u_noah"], False)),
 ]
 HISTORY.sort(key=lambda m: m["scheduledStart"], reverse=True)
 TRANSCRIPT = [

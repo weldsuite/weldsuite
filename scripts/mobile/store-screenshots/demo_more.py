@@ -515,6 +515,13 @@ def year_of(field):
     return f"{sum(float(m[field]) for m in TREND if m['month'].startswith(str(LOCAL.year))):.2f}"
 
 
+def profit_loss(path, query):
+    start, end = query.get("from") or f"{LOCAL.year}-01-01", query.get("to") or day()
+    month = start[:7] == end[:7]
+    revenue, expenses, profit = (TREND[-1][f] if month else year_of(f) for f in ("revenue", "expenses", "profit"))
+    return {"period": {"from": start[:10], "to": end[:10]}, "totalRevenue": revenue, "totalExpenses": expenses, "netProfit": profit}
+
+
 BANK = [
     {"id": "bnk_main", "name": "Business account", "iban": "NL00 DEMO 0123 4567 89", "bankName": "Harbour Bank", "accountType": "checking", "currency": "EUR", "currentBalance": "38412.65",
      "isActive": True, "lastImportDate": at(0, -2)},
@@ -611,7 +618,7 @@ BOOKS = {
     "listAssistantQuestions": rows({"mine": 3, "others": 0, "questions": [
         question("usual", TRANSACTIONS[4], [TRAVEL, TOOLS_ACCOUNT], FOOD), question("new", TRANSACTIONS[0], [TOOLS_ACCOUNT, TRAVEL, FOOD]),
         question("match", transaction(11, -2, "Noord Architects", "Logo", 6001.6, "unmatched"), suggestion={"type": "invoice", "id": "inv_147", "number": "2026-0147", "contactName": "Noord Architects"})]}),
-    "getProfitLoss": rows({"period": {"from": f"{LOCAL.year}-01-01", "to": day()}, "totalRevenue": year_of("revenue"), "totalExpenses": year_of("expenses"), "netProfit": year_of("profit")}),
+    "getProfitLoss": profit_loss,
     "getBalanceSheet": rows({"assets": ASSETS, "liabilities": LIABILITIES, "equity": EQUITY, "totalAssets": f"{TOTAL_ASSETS:.2f}", "totalLiabilities": f"{TOTAL_LIABILITIES:.2f}",
                              "totalEquity": f"{TOTAL_ASSETS - TOTAL_LIABILITIES:.2f}", "totalLiabilitiesAndEquity": f"{TOTAL_ASSETS:.2f}"}),
     "listVatReturns": rows([vat_return(0, "calculated", 9420.0, 3236.0), vat_return(1, "filed", 8115.0, 2874.0), vat_return(2, "filed", 8630.0, 3120.0), vat_return(3, "filed", 7390.0, 2655.0)]),

@@ -23,15 +23,27 @@ adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run'
 adb shell am set-debug-app --persistent com.android.chrome
 # WeldPass needs a phone with a lock screen.
 if [ "$app" = weldpass ]; then
-  adb shell locksettings set-pin 1111
-  adb shell wm dismiss-keyguard; sleep 3
-  adb shell input text 1111; adb shell input keyevent ENTER
+  # Unlocked before it gets a PIN, it stays unlocked.
+  adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 5
+  adb shell locksettings set-pin 1111; sleep 2
+  for _ in 1 2 3 4 5; do
+    adb shell dumpsys window policy | grep -q "showing=true" || break
+    adb shell wm dismiss-keyguard; sleep 5
+    adb shell input text 1111; adb shell input keyevent ENTER; sleep 5
+  done
+  adb shell dumpsys window policy | grep "showing=" || true
 fi
+# A time zone where it is morning now, for the times in the pictures.
+offset=$(( (9 - 10#$(date -u +%H) + 36) % 24 - 12 ))
+if [ $offset -ge 0 ]; then zone="Etc/GMT-$offset"; else zone="Etc/GMT+$((-offset))"; fi
+adb shell settings put global auto_time_zone 0
+adb shell cmd alarm set-timezone "$zone" || true
+echo "Time zone: $(adb shell getprop persist.sys.timezone), wanted $zone"
 # A quiet status bar.
 adb shell settings put global sysui_demo_allowed 1
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 quiet() {
-  demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false
+  demo enter; demo clock -e hhmm "$(TZ=$zone date +%H%M)"; demo battery -e level 100 -e plugged false
   demo network -e wifi show -e level 4 -e fully true; demo network -e mobile hide
   demo notifications -e visible false
 }
@@ -40,12 +52,6 @@ quiet() {
 bar=$!
 server=
 trap 'kill $bar $server 2>/dev/null || true' EXIT
-# A time zone where it is morning now, for the times in the pictures.
-offset=$(( (9 - 10#$(date -u +%H) + 36) % 24 - 12 ))
-if [ $offset -ge 0 ]; then zone="Etc/GMT-$offset"; else zone="Etc/GMT+$((-offset))"; fi
-adb shell settings put global auto_time_zone 0
-adb shell cmd alarm set-timezone "$zone" || true
-echo "Time zone: $(adb shell getprop persist.sys.timezone), wanted $zone"
 
 status=0
 for lang in en nl; do
@@ -59,7 +65,7 @@ for lang in en nl; do
   adb exec-out screencap -p > "$out/last-$lang.png" || true
   find "$out/maestro-$lang" -path '*/takeScreenshot/*' -name '*.png' | while read -r picture; do
     mkdir -p "$out/$lang/phone"
-    python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=95)' \
+    python3 "$here/android/status_bar.py" \
       "$picture" "$out/$lang/phone/$(basename "$picture" .png).jpg"
   done
   if [ $status = 1 ]; then
