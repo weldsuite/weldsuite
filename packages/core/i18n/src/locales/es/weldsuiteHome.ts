@@ -394,6 +394,42 @@ export const weldsuiteHome = {
     mailOpen: 'Abrir el correo',
     mailNoSubject: 'Sin asunto',
   },
+  /** Questions to start with, on Home while nothing is ready (components/home). */
+  ask: {
+    title: 'Pide a WeldAgent que te lo enseñe',
+    items: {
+      costs: {
+        title: '¿Cuánto gastamos al mes?',
+        description: 'Una hoja de cálculo con tus costes y lo que llama la atención.',
+        prompt: 'Haz una hoja de cálculo con nuestros costes por mes y enséñame lo que llama la atención.',
+      },
+      owed: {
+        title: '¿Quién nos debe dinero todavía?',
+        description: 'Facturas abiertas, primero las que llevan más tiempo vencidas.',
+        prompt: 'Enséñame qué clientes todavía nos tienen que pagar, primero los que llevan más tiempo de retraso.',
+      },
+      tickets: {
+        title: '¿Qué preguntan más los clientes?',
+        description: 'Los temas de tus tickets recientes.',
+        prompt: 'Mira nuestros tickets recientes y enséñame qué preguntan más los clientes.',
+      },
+      late: {
+        title: '¿Qué va con retraso?',
+        description: 'Tareas fuera de plazo, por proyecto.',
+        prompt: 'Enséñame qué tareas están fuera de plazo, por proyecto.',
+      },
+      deals: {
+        title: '¿Qué negocios necesitan atención?',
+        description: 'Negocios abiertos sin actividad desde hace tiempo.',
+        prompt: 'Enséñame qué negocios abiertos llevan tiempo sin actividad.',
+      },
+      today: {
+        title: '¿Qué tengo pendiente hoy?',
+        description: 'Tus reuniones y tus tareas abiertas.',
+        prompt: '¿Qué tengo pendiente hoy? Enséñame mis reuniones y mis tareas abiertas.',
+      },
+    },
+  },
   page: {
     greetingMorning: 'Buenos días',
     greetingAfternoon: 'Buenas tardes',

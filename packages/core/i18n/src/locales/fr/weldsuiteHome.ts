@@ -394,6 +394,42 @@ export const weldsuiteHome = {
     mailOpen: 'Ouvrir l’e-mail',
     mailNoSubject: 'Sans objet',
   },
+  /** Questions to start with, on Home while nothing is ready (components/home). */
+  ask: {
+    title: 'Demandez à WeldAgent de vous montrer',
+    items: {
+      costs: {
+        title: 'Combien dépensons-nous par mois ?',
+        description: 'Une feuille de calcul avec vos coûts et ce qui ressort.',
+        prompt: 'Crée une feuille de calcul avec nos coûts par mois et montre-moi ce qui ressort.',
+      },
+      owed: {
+        title: 'Qui doit encore nous payer ?',
+        description: 'Les factures ouvertes, les plus en retard d’abord.',
+        prompt: 'Montre-moi quels clients doivent encore nous payer, les plus en retard d’abord.',
+      },
+      tickets: {
+        title: 'Que demandent le plus les clients ?',
+        description: 'Les sujets de vos tickets récents.',
+        prompt: 'Regarde nos tickets récents et montre-moi ce que les clients demandent le plus.',
+      },
+      late: {
+        title: 'Qu’est-ce qui est en retard ?',
+        description: 'Les tâches dont l’échéance est passée, par projet.',
+        prompt: 'Montre-moi quelles tâches ont dépassé leur échéance, par projet.',
+      },
+      deals: {
+        title: 'Quelles affaires demandent de l’attention ?',
+        description: 'Les affaires ouvertes sans activité depuis un moment.',
+        prompt: 'Montre-moi quelles affaires ouvertes sont sans activité depuis un moment.',
+      },
+      today: {
+        title: 'Qu’ai-je au programme aujourd’hui ?',
+        description: 'Vos réunions et vos tâches ouvertes.',
+        prompt: 'Qu’ai-je au programme aujourd’hui ? Montre-moi mes réunions et mes tâches ouvertes.',
+      },
+    },
+  },
   page: {
     greetingMorning: 'Bonjour',
     greetingAfternoon: 'Bon après-midi',

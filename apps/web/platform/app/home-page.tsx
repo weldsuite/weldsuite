@@ -12,6 +12,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { AppIcon } from '@/components/app-icon';
+import { AskSuggestions, useAskSuggestions } from '@/components/home/ask-suggestions';
 import { ReadyList } from '@/components/home/ready-list';
 import { isReadyOffered, useReadyItems } from '@/components/home/use-ready-items';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
@@ -43,7 +44,8 @@ function appPathOf(module: WidgetModule): string | undefined {
   return `/${module}`;
 }
 
-function HomeWidgetsArea() {
+/** `compact`: something else fills the page, so having no widgets takes one line. */
+function HomeWidgetsArea({ compact }: Readonly<{ compact: boolean }>) {
   const { t, format } = useI18n();
   const prefsQuery = useUserPreferences();
   const slots = resolveHomeSlots(prefsQuery.data);
@@ -58,6 +60,17 @@ function HomeWidgetsArea() {
       <ScreenSkeleton inline>
         <Skeleton className="h-[360px] w-full rounded-2xl" />
       </ScreenSkeleton>
+    );
+  }
+
+  if (filled.length === 0 && compact) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-dashed py-3 pl-4 pr-3">
+        <p className="text-sm text-muted-foreground">{t.weldsuiteHome.empty.description}</p>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/settings/apps/weldsuite">{t.weldsuiteHome.empty.cta}</Link>
+        </Button>
+      </div>
     );
   }
 
@@ -131,6 +144,15 @@ export default function HomePage() {
   })();
 
   const [input, setInput] = useState('');
+  // Edition flags (4.F3): the agent composer needs the agent module and its AI.
+  const agentOffered = isModuleOffered('agent') && isFeatureAvailable('assistant-ai');
+
+  const { data: prefs } = useUserPreferences();
+  const showsReady = isReadyOffered() && !!prefs && prefs.uiPreferences?.homeReady !== false;
+  const ready = useReadyItems(showsReady);
+  // Only once it is known that nothing is ready, so the questions never flash by.
+  const questions = useAskSuggestions(showsReady && !ready.isLoading && ready.items.length === 0);
+
   // The suggestion buttons always sit just above the input. We size the
   // spacer between the widgets and the suggestions so that:
   //  - when everything fits, the suggestions are pinned in view (default look);
@@ -170,13 +192,7 @@ export default function HomePage() {
     ro.observe(scroll);
     ro.observe(widgets);
     return () => ro.disconnect();
-  }, [input]);
-
-  // Edition flags (4.F3): the agent composer needs the agent module and its AI.
-  const agentOffered = isModuleOffered('agent') && isFeatureAvailable('assistant-ai');
-
-  const { data: prefs } = useUserPreferences();
-  const ready = useReadyItems(isReadyOffered() && !!prefs && prefs.uiPreferences?.homeReady !== false);
+  }, [input, questions.length, ready.isLoading]);
 
   // Load the chat page's chunk up front so the handoff below never waits on it
   // (or flashes the route skeleton) mid-transition.
@@ -212,8 +228,9 @@ export default function HomePage() {
                 </h1>
               </div>
 
-              <ReadyList items={ready} />
-              <HomeWidgetsArea />
+              <ReadyList items={ready.items} />
+              <AskSuggestions suggestions={questions} onAsk={startNewChat} />
+              <HomeWidgetsArea compact={questions.length > 0} />
             </div>
 
             {/*
@@ -224,7 +241,7 @@ export default function HomePage() {
             */}
             <div className="flex-1" style={{ minHeight: spacerHeight }} />
 
-            {agentOffered && !input.trim() && (
+            {agentOffered && !input.trim() && !ready.isLoading && questions.length === 0 && (
               <div ref={suggestionsRef} className="w-full max-w-3xl mx-auto flex-shrink-0">
                 <AgentSuggestions onSelect={startNewChat} />
               </div>
