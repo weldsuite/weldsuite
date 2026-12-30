@@ -83,4 +83,23 @@ async fn a_filed_return_is_corrected_with_a_new_one() {
     assert_eq!(stored["correctionOfId"], json!(id));
     assert_eq!(stored["status"], "calculated");
     assert_eq!(stored["suppletieDeadline"], Value::Null);
+
+    // An EU purchase is due and deducted: nothing more to pay, and still two
+    // boxes the tax office has wrong.
+    books
+        .post(
+            &format!("/vat-returns/{}/mark-filed", id_of(corrected)),
+            json!({}),
+        )
+        .await;
+    books
+        .admin
+        .patch(&locks, json!({ "taxLockDate": null }))
+        .await;
+    books
+        .bill(&[("100.00", "3200", "Innergemeinschaftlicher Erwerb 19 %")])
+        .await;
+    let second = books.admin.expect(201, "POST", &check, Value::Null).await;
+    assert_eq!(second["data"]["netDiff"], json!(0));
+    assert_eq!(second["data"]["recalculated"]["b89"], json!(500));
 }

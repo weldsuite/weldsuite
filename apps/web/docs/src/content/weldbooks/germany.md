@@ -95,7 +95,7 @@ In Germany you file the period once more, with all its amounts.
 
 1. Book what was missing. Filing sets the **Tax lock date**, so an admin has to move that date back first. See [Ledger and closing](/weldbooks/ledger#lock-dates).
 2. Open the return you filed and click **Check for corrections** in the **More actions** menu.
-3. When the VAT changed, WeldBooks makes a corrected return of the same period and opens it.
+3. When an amount on the return changed, WeldBooks makes a corrected return of the same period and opens it.
 4. Copy its boxes into a new Umsatzsteuer-Voranmeldung in ELSTER and mark it there as a corrected return (berichtigte Anmeldung).
 5. Click **Mark as filed** in WeldBooks.
 

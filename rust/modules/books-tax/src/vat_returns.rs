@@ -1089,19 +1089,24 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
     };
     let filed_balance = filed.as_ref().map_or(0.0, ReturnBoxes::balance);
     let recalculated = calculate_boxes(db, country, &entity_id, &start, &end).await?;
-    let recalculated = if form_of(country).is_some() {
+    let form = form_of(country);
+    let recalculated = if form.is_some() {
         // A correction of a still earlier period is no change in this one.
-        recalculated.keeping_manual_of(filed)
+        recalculated.keeping_manual_of(filed.clone())
     } else {
         recalculated
     };
     let net_diff = js::math_round((recalculated.balance() - filed_balance) * 100.0) / 100.0;
 
-    if net_diff == 0.0 {
+    // A return that is filed once more is wrong when any box is, also when what
+    // there is to pay stays the same: an EU purchase is due and deducted.
+    let new_return = form.is_some_and(|form| form.correction == Correction::NewReturn);
+    let boxes_changed = new_return && filed.as_ref() != Some(&recalculated);
+    if net_diff == 0.0 && !boxes_changed {
         return Ok(ok(json!({
             "correctionRequired": false,
             "netDiff": 0,
-            "message": if form_of(country).is_some() {
+            "message": if form.is_some() {
                 "The ledger matches the filed return, so there is nothing to correct."
             } else {
                 "The ledger matches the filed return — no suppletie needed."
@@ -1109,8 +1114,7 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
         })));
     }
     let diff_text = js::to_fixed(net_diff, 2);
-    let form = form_of(country);
-    if form.is_some_and(|form| form.correction == Correction::NextReturn) {
+    if form.is_some() && !new_return {
         return Ok(ok(json!({
             "correctionRequired": false,
             "foldIntoNextReturn": true,
@@ -1232,9 +1236,13 @@ impl CorrectionTexts {
             None => Self {
                 label: named("correction"),
                 notes: format!("Correction of {of}: €{diff} difference with the filed return."),
-                message: format!(
-                    "The VAT of this period changed by €{diff} since it was filed. WeldBooks made a corrected return with all amounts of the period: file it as a correction."
-                ),
+                message: if diff == "0.00" {
+                    "The amounts of this period changed since it was filed, but the VAT to pay did not. WeldBooks made a corrected return with all amounts of the period: file it as a correction.".to_owned()
+                } else {
+                    format!(
+                        "The VAT of this period changed by €{diff} since it was filed. WeldBooks made a corrected return with all amounts of the period: file it as a correction."
+                    )
+                },
             },
         }
     }
