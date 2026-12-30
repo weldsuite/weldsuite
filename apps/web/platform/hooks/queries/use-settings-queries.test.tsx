@@ -7,11 +7,13 @@ const getMock = vi.fn();
 const postMock = vi.fn();
 
 vi.mock('@/lib/api/use-app-api', () => ({
-  useAppApiClient: () => ({ getClient: async () => ({ get: getMock, post: postMock }) }),
+  useAppApi: () => ({}),
+  useAppApiClient: () => ({ getClient: async () => ({ get: getMock, post: postMock, patch: async () => ({ data: { id: 'wm_1' } }) }) }),
 }));
 
 import { parseRuntimeConfig, setRuntimeConfig } from '@/lib/runtime-config';
-import { useInstallApp, useWorkspaceMemberDirectory } from './use-settings-queries';
+import { useInstallApp, useUpdateMemberRole, useWorkspaceMemberDirectory } from './use-settings-queries';
+import { invalidateMemberDirectories } from './use-team-queries';
 
 let queryClient: QueryClient;
 
@@ -42,7 +44,7 @@ describe('useWorkspaceMemberDirectory', () => {
     expect(getMock).toHaveBeenNthCalledWith(2, '/team-members?limit=100&memberType=all&cursor=c1');
   });
 
-  it('gives members without a picture the letter avatar of their account, but not someone invited', async () => {
+  it('gives members without a picture the letter avatar of their account, and someone invited one too', async () => {
     setRuntimeConfig(parseRuntimeConfig({ auth: { provider: 'oidc', issuer: 'https://id.example.eu', clientId: 'web', identityProvider: 'weldid' } }));
     getMock.mockResolvedValue({
       data: [
@@ -57,9 +59,36 @@ describe('useWorkspaceMemberDirectory', () => {
     expect(result.current.data?.data.map((member) => member.letterAvatar)).toEqual([
       undefined,
       expect.stringMatching(/^https:\/\/id\.example\.eu\/avatars\/v1\/\d+-47\.svg$/),
-      undefined,
+      expect.stringMatching(/^https:\/\/id\.example\.eu\/avatars\/v1\/\d+-49\.svg$/),
     ]);
     setRuntimeConfig(null);
+  });
+
+  it('shows the avatar of someone just invited without a page refresh', async () => {
+    setRuntimeConfig(parseRuntimeConfig({ auth: { provider: 'oidc', issuer: 'https://id.example.eu', clientId: 'web', identityProvider: 'weldid' } }));
+    const pagination = { totalCount: 0, hasMore: false, cursor: null };
+    getMock.mockResolvedValueOnce({ data: [], pagination });
+    const { result } = renderHook(() => useWorkspaceMemberDirectory(true, { staleTime: 60_000 }), { wrapper });
+    await waitFor(() => expect(result.current.data?.data).toHaveLength(0));
+
+    getMock.mockResolvedValueOnce({
+      data: [{ userId: 'invited_dom@example.com', name: 'Dom', picture: null, status: 'PENDING' }],
+      pagination,
+    });
+    await invalidateMemberDirectories(queryClient);
+    await waitFor(() => expect(result.current.data?.data[0]?.letterAvatar).toMatch(/-44\.svg$/));
+    setRuntimeConfig(null);
+  });
+
+  it('refetches the directory after a member changes role', async () => {
+    getMock.mockResolvedValue({ data: [], pagination: { totalCount: 0, hasMore: false, cursor: null } });
+    const { result } = renderHook(
+      () => ({ directory: useWorkspaceMemberDirectory(true, { staleTime: 60_000 }), role: useUpdateMemberRole() }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.directory.isSuccess).toBe(true));
+    await result.current.role.mutateAsync({ id: 'wm_1', data: { role: 'ADMIN' } });
+    await waitFor(() => expect(getMock).toHaveBeenCalledTimes(2));
   });
 
   it('serves a fresh directory from cache for the stale time it is given', async () => {
