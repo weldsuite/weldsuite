@@ -17,6 +17,7 @@ import {
   parseTranslationEvent,
   withCaption,
   withTranslationEvent,
+  type CallTranslationLive,
 } from './call-translation/call-translation-state';
 
 /** A `phone.incoming` event as the incoming-call card reads it; no engine means Telnyx. */
@@ -32,6 +33,31 @@ function incomingCall(callId: string, data: Record<string, unknown>): DeskPhoneI
     engine: data.engine === 'livekit' ? 'livekit' : 'telnyx',
     receivedAt: Date.now(),
   };
+}
+
+/**
+ * The call rings here and this tab isn't the one answering it: it stops
+ * ringing and stays where it is. A call on Telnyx rings through its SDK,
+ * which ends the ring itself.
+ */
+function answeredInAnotherTab(incoming: DeskPhoneIncoming | null, callId: string): boolean {
+  return incoming?.callId === callId && incoming.engine === 'livekit' && !incoming.answering;
+}
+
+/** A finished caption line, or the translation changed under the agent; `null` for another event. */
+function translationUpdate(
+  name: string,
+  data: Record<string, unknown>,
+): ((prev: CallTranslationLive | null) => CallTranslationLive) | null {
+  if (name === 'phone.caption') {
+    const caption = parseCaption(data);
+    return caption && ((prev) => withCaption(prev, caption));
+  }
+  if (name === 'phone.translation') {
+    const change = parseTranslationEvent(data);
+    return change && ((prev) => withTranslationEvent(prev, change));
+  }
+  return null;
 }
 
 /**
@@ -60,15 +86,9 @@ export function useDeskPhoneRealtime(): void {
         return;
       }
 
-      // Live call translation: a finished line, or the translation changed under the agent.
-      if (event.event === 'phone.caption') {
-        const caption = parseCaption(data);
-        if (caption) setTranslation((prev) => withCaption(prev, caption));
-        return;
-      }
-      if (event.event === 'phone.translation') {
-        const change = parseTranslationEvent(data);
-        if (change) setTranslation((prev) => withTranslationEvent(prev, change));
+      const translated = translationUpdate(event.event, data);
+      if (translated) {
+        setTranslation(translated);
         return;
       }
 
@@ -80,10 +100,7 @@ export function useDeskPhoneRealtime(): void {
       }
 
       if (event.event === 'phone.answered') {
-        // Answered in another of the member's tabs: this one stops ringing and
-        // stays where it is. A call on Telnyx rings through its SDK, which ends
-        // the ring itself.
-        if (incoming?.callId === callId && incoming.engine === 'livekit' && !incoming.answering) {
+        if (answeredInAnotherTab(incoming, callId)) {
           setIncoming(null);
           return;
         }
