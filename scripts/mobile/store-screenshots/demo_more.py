@@ -391,8 +391,15 @@ def call(id, room, kind, name, user, direction, outcome, minutes, length, video=
             "counterpart": other, "otherMembers": [other], "duration": length, "createdAt": at(0, 0, minutes)}
 
 
+def get_channel(path, query):
+    for room in DMS:
+        if room["id"] == path.get("channelId"):
+            return channel(room["id"], room["name"] or room["otherMembers"][0]["name"], -6, room["lastMessagePreview"], kind="dm", people=2)
+    return by_id(CHANNELS, "channelId")(path, query)
+
+
 CHAT = {
-    "listChannels": rows(CHANNELS), "getChannel": by_id(CHANNELS, "channelId"), "listChannelMembers": rows([chat_member(m["id"]) for m in TEAM[:4]]),
+    "listChannels": rows(CHANNELS), "getChannel": get_channel, "listChannelMembers": rows([chat_member(m["id"]) for m in TEAM[:4]]),
     "listChannelMemberships": lambda path, query: [{"id": "cm_u_emma", "channelId": query.get("channelId", "chn_harbor"), "userId": ME["id"], "isMuted": False, "notificationPreference": "all"}],
     "listMessages": chat_messages, "listDms": rows(DMS), "listTeamMembers": members,
     "listMemberStatuses": rows([{"userId": u, "status": s, "statusText": t, "statusEmoji": e} for u, s, t, e in [

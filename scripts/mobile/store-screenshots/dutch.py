@@ -10,9 +10,9 @@ from pathlib import Path
 
 WORDS = json.loads((Path(__file__).with_name("nl.json")).read_text())
 # Ids, codes, dates, amounts, addresses and links need no translation.
-PLAIN = re.compile(r"[a-z0-9_:#.@/+-]*|[A-Z_]+|#[0-9A-F]{6}|[\d\W]*|https?://\S+|\S+@\S+|\d{4}-\d\d-\d\dT\S+|[A-Z]{2,3}-?\d+|NL\d\d .*|Q\d \d{4}|\d{4} [A-Z]{2}|<.*@.*>")
+PLAIN = re.compile(r"[a-z0-9_:#.@/+-]*|[a-z]+[A-Z][A-Za-z]*|[A-Z_]+|#[0-9A-F]{6}|[\d\W]*|https?://\S+|\S+@\S+|\d{4}-\d\d-\d\dT\S+|[A-Z]{2,3}-?\d+|NL\d\d .*|Q\d \d{4}|\d{4} [A-Z]{2}|<.*@.*>")
 # What a program reads, not a person.
-CODES = {"timezone", "locale", "icon", "mimeType", "contentType", "vatNumber", "defaultLocale", "color", "systemPrompt", "language", "preferredLanguage"}
+CODES = {"timezone", "locale", "icon", "mimeType", "contentType", "vatNumber", "defaultLocale", "color", "language", "preferredLanguage"}
 
 
 def dutch(value):

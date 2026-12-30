@@ -228,6 +228,12 @@ def handler(app, contract, lang):
 
 def check(contract, app):
     failed = False
+    # Everything made up, also what the sample paths below don't reach.
+    made_up = [value for module in (demo_data, demo_data.demo_more) for name, value in vars(module).items()
+               if name.isupper() and isinstance(value, (dict, list))]
+    for text in dict.fromkeys(untranslated(made_up)):
+        print(f"no Dutch for {text!r}")
+        failed = True
     known = {op["operationId"]: op for method, _, _, op in contract.routes}
     for name in demo_data.APPS[app]:
         if name not in known:

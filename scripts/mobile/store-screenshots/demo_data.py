@@ -159,17 +159,17 @@ def my_tasks(path, query):
             and (not query.get("status") or t["status"] in query["status"].split(","))]
 
 
-def time_entry(index, days, hours, number, description):
+def time_entry(index, days, minutes, number, description):
     t = next(t for t in FLOW_TASKS if t["number"] == number)
     return {"id": f"ten_{index}", "projectId": t["projectId"], "taskId": t["id"], "userId": ME["id"], "date": day(days),
-            "startTime": None, "endTime": None, "duration": hours, "description": description, "billable": True, "status": "draft",
+            "startTime": None, "endTime": None, "duration": minutes, "description": description, "billable": True, "status": "draft",
             "task": {"id": t["id"], "title": t["title"]}, "createdAt": at(days)}
 
 
 TIME = [
-    time_entry(1, 0, "2.50", 128, "Order page, second round"), time_entry(2, 0, "1.25", 142, "Logo sketches"),
-    time_entry(3, -1, "3.00", 126, "Payment page review"), time_entry(4, -1, "2.00", 151, "Poster ideas"),
-    time_entry(5, -2, "4.50", 128, "First designs"), time_entry(6, -3, "3.75", 142, "Workshop with the client"),
+    time_entry(1, 0, "150", 128, "Order page, second round"), time_entry(2, 0, "75", 142, "Logo sketches"),
+    time_entry(3, -1, "180", 126, "Payment page review"), time_entry(4, -1, "120", 151, "Poster ideas"),
+    time_entry(5, -2, "270", 128, "First designs"), time_entry(6, -3, "225", 142, "Workshop with the client"),
 ]
 FLOW = {
     "listProjects": rows(PROJECTS), "getProject": by_id(PROJECTS), "listProjectTasks": project_tasks, "listMyTasks": my_tasks,

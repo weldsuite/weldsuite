@@ -22,7 +22,11 @@ adb shell svc power stayon true
 adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent com.android.chrome
 # WeldPass needs a phone with a lock screen.
-[ "$app" != weldpass ] || adb shell locksettings set-pin 1111
+if [ "$app" = weldpass ]; then
+  adb shell locksettings set-pin 1111
+  adb shell wm dismiss-keyguard; sleep 3
+  adb shell input text 1111; adb shell input keyevent ENTER
+fi
 # A quiet status bar.
 adb shell settings put global sysui_demo_allowed 1
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
@@ -39,7 +43,9 @@ trap 'kill $bar $server 2>/dev/null || true' EXIT
 # A time zone where it is morning now, for the times in the pictures.
 offset=$(( (9 - 10#$(date -u +%H) + 36) % 24 - 12 ))
 if [ $offset -ge 0 ]; then zone="Etc/GMT-$offset"; else zone="Etc/GMT+$((-offset))"; fi
+adb shell settings put global auto_time_zone 0
 adb shell cmd alarm set-timezone "$zone" || true
+echo "Time zone: $(adb shell getprop persist.sys.timezone), wanted $zone"
 
 status=0
 for lang in en nl; do

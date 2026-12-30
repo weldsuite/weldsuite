@@ -22,6 +22,7 @@ def text(words):
     return [{"tapOn": words}]
 
 
+BACK = [{"pressKey": "Back"}]
 # Per app: what shows once its first screen has loaded, then the steps before
 # each next picture. A dict is a step for one platform.
 APPS = {
@@ -33,18 +34,24 @@ APPS = {
     "weldcrm": ({"text": "(Call Mila|Mila bellen).*"}, [
         link("companies"), link("company/cus_harbor"), link("deals"), link("deal/opp_harbor"), link("people"), link("sequences/seq_welcome")]),
     "weldmeet": ({"text": "(Design review|Ontwerpoverleg).*"}, [
-        link("history"), link("meeting/mtg_h1"), link("meeting/mtg_live"), link("") + tap("tab-people")]),
-    "weldmail": ({"id": "inbox-list"}, [link("message/msg_harbor"), link("subscriptions"), link("search"), link("compose")]),
+        tap("tab-history"), tap("tab-people"), link("meeting/mtg_live"), link("meeting/mtg_h1")]),
+    "weldmail": ({"id": "inbox-list"}, [
+        tap("open-mailboxes"), tap("folder-inbox") + link("message/msg_harbor"), link("subscriptions")]),
     "welddesk": ({"text": "Mila Dekker.*"}, [link("conversation/cnv_1284"), link("conversation/cnv_1283"), link("inbox") + tap("filter-unassigned")]),
     "weldcalendar": ({"id": "agenda-list"}, [tap("tab-month"), link("event/evt_review"), link("calendars")]),
     "weldpass": ({"text": "Harbor Coffee website"}, [
         text("Harbor Coffee website"),
-        {"android": [{"pressKey": "Back"}], "ios": [{"tapOn": {"id": "tab-items"}}]},
-        tap("tab-vaults"), tap("tab-generator"),
+        {"android": BACK + tap("tab-vaults"), "ios": tap("tab-vaults")},
+        tap("tab-generator"),
         {"android": tap("open-settings") + tap("password-health"), "ios": tap("open-account") + tap("open-settings") + tap("password-health")}]),
     "weldchat": ({"id": "tab-home"}, [tap("tab-activity"), tap("tab-calls"), link("channel/chn_harbor"), link("dm/dm_noah")]),
     "weldbooks": ({"id": "tab-invoices"}, [
-        tap("tab-invoices"), link("invoice/inv_148"), tap("tab-expenses"), link("reports/profit-loss"), link("vat/vat_0")]),
+        # The Android app has no deep links.
+        tap("tab-invoices"),
+        {"android": text("2026-0148"), "ios": link("invoice/inv_148")},
+        {"android": BACK + tap("tab-expenses"), "ios": tap("tab-expenses")},
+        {"android": tap("tab-more") + [{"scrollUntilVisible": {"element": {"id": "more-profit-loss"}}}] + tap("more-profit-loss"),
+         "ios": link("reports/profit-loss")}]),
     "weldhr": ({"id": "tab-home"}, [
         tap("tab-schedule"), tap("tab-absence"), tap("tab-expenses"), tap("tab-announcements"), link("announcement/ann_office")]),
 }
@@ -89,16 +96,10 @@ def flow(app, platform):
     yield wait(home)
     yield SETTLE
     yield {"takeScreenshot": "01"}
-    number = 1
-    for step in steps:
-        # A step for one platform only prepares the next picture.
-        only = isinstance(step, dict)
-        for command in step[platform] if only else step:
-            yield command
+    for number, step in enumerate(steps, 2):
+        yield from step[platform] if isinstance(step, dict) else step
         yield SETTLE
-        if not only or step is steps[-1]:
-            number += 1
-            yield {"takeScreenshot": f"{number:02}"}
+        yield {"takeScreenshot": f"{number:02}"}
 
 
 if __name__ == "__main__":
