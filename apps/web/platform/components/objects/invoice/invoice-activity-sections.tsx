@@ -27,6 +27,7 @@ import {
 } from '@/hooks/queries/use-weldbooks-sales-queries';
 import { usePublicLink } from '@/hooks/queries/use-weldbooks-contact-page-queries';
 import { isOnlinePaymentsAvailable, usePaymentConnection } from '@/hooks/queries/use-weldbooks-payments-queries';
+import { isPeppolAvailable } from '@/hooks/queries/use-weldbooks-peppol-queries';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
 import type { InvoiceWithTax } from '@/lib/api/domains/weldbooks-sales-tax-preview';
 import { useI18n } from '@/lib/i18n/provider';
@@ -47,6 +48,7 @@ import {
 } from '@/lib/weldbooks/online-payments';
 import { rememberSettingsReturn } from '@/lib/weldbooks/settings-links';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { InvoicePeppolCard } from './invoice-peppol-card';
 import { InvoiceConnections, useQuoteNumber } from './invoice-connections';
 import { onlineStatusItem, timelineItem, type PaymentWords, type TimelineContext } from './invoice-timeline-items';
 
@@ -396,17 +398,19 @@ export function InvoiceSalesSections({
   const email = isInvoiceEmailAvailable();
   const reminders = isRemindersAvailable() && !isCreditMemo;
   const online = isOnlinePaymentsAvailable() && !isCreditMemo;
-  if (!email && !reminders && !online && !isQuotesAvailable()) return null;
+  const peppol = isPeppolAvailable();
+  if (!email && !reminders && !online && !peppol && !isQuotesAvailable()) return null;
   // A draft has nothing to tell and nothing to remind about yet.
   // Neither has a cancelled one: the customer has nothing to open or pay.
   const sent = invoice.status !== 'draft' && invoice.status !== 'cancelled';
   return (
     <div className="@container space-y-4 px-4 pt-4" data-testid="invoice-sales-sections">
       <InvoiceConnections invoice={invoice} onOpenPayments={onOpenPayments} />
-      {sent && (email || reminders || online) ? (
+      {sent && (email || reminders || online || peppol) ? (
         <div className="grid gap-3 @md:grid-cols-2">
           {email ? <OnlineLinkCard invoice={invoice} /> : null}
           {online ? <OnlinePaymentCard invoice={invoice} /> : null}
+          {peppol ? <InvoicePeppolCard invoiceId={invoice.id} isCreditMemo={isCreditMemo} /> : null}
           {reminders ? <RemindersCard invoice={invoice} /> : null}
         </div>
       ) : null}

@@ -3138,6 +3138,7 @@ export const accounting = {
         email: 'Email',
         scan: 'Scan',
         api: 'API',
+        peppol: 'Peppol',
       },
       colSupplierDetected: 'Supplier (detected)',
       colAmountDetected: 'Amount (detected)',

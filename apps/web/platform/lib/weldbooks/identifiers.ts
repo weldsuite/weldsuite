@@ -306,3 +306,8 @@ export function isOmzetbelastingnummer(value: string): boolean {
 export function maskedOmzetbelastingnummer(suffix: string | null | undefined): string {
   return `${'•'.repeat(9)}${suffix && /^B\d{2}$/.test(suffix) ? suffix : '•••'}`;
 }
+
+/** Whether it reads as a Peppol ID, `scheme:value`: the check the server makes (`ParticipantId::parse`). */
+export function isPeppolId(value: string): boolean {
+  return /^\d{4}:[\w./-]{1,50}$/.test(value.replace(/\s/g, ''));
+}

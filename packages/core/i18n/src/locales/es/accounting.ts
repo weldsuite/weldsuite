@@ -2730,6 +2730,7 @@ export const accounting = {
       email: 'Correo',
       scan: 'Escaneo',
       api: 'API',
+      peppol: 'Peppol',
     },
     colSupplierDetected: 'Proveedor (detectado)',
     colAmountDetected: 'Importe (detectado)',
