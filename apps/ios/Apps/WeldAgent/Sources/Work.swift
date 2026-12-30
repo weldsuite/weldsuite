@@ -64,10 +64,16 @@ struct WorkChange: Equatable {
     let proposal: Bool
 }
 
+/// How a piece of an answer is written: agents write Markdown.
+enum PieceStyle: Equatable {
+    case plain, bold, italic, code
+}
+
 /// A piece of text, a link to `place` when it has one.
 struct TextPiece: Equatable {
     let text: String
     let place: CellPlace?
+    var style = PieceStyle.plain
 }
 
 struct SheetCell: Equatable {
@@ -97,6 +103,19 @@ enum Work {
     private static let kinds: Set<String> = ["sheet", "presentation", "board"]
     private static let cellPattern = try? NSRegularExpression(pattern: "^([A-Z]{1,3})([1-9][0-9]{0,6})(?::([A-Z]{1,3})([1-9][0-9]{0,6}))?$")
     private static let linkPattern = try? NSRegularExpression(pattern: "\\[([^\\[\\]\\n]{1,500})\\]\\((#[^()\\n]{1,300})\\)")
+
+    /// `**bold**`, `*italic*` (or with `_`) or `` `code` ``, within a line. A `*` or `_` between words or numbers is itself.
+    private static let emphasisPattern = try? NSRegularExpression(
+        pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*|(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=\S)\*(?![\w*])|`([^`\n]+)`"#
+            + #"|(?<!\w)__(?=[^\s_])(.+?)(?<=\S)__(?!\w)|(?<!\w)_(?=[^\s_])([^\n]+?)(?<=[^\s_])_(?!\w)"#
+    )
+    /// Links to cells whose whole label is marked. The marks go around the link, or the link would fall apart.
+    private static let markedLabelPattern = try? NSRegularExpression(
+        pattern: #"\[(\*\*|\*|__|_)([^\[\]\n*`]+)\1\](\(#[^()\n]{1,300}\))"#
+    )
+    private static let codeLabelPattern = try? NSRegularExpression(pattern: #"\[`([^\[\]\n`]+)`\](\(#[^()\n]{1,300}\))"#)
+    private static let headingPattern = try? NSRegularExpression(pattern: #"^ {0,3}#{1,6}\s+(.+?)\s*#*$"#)
+    private static let bulletPattern = try? NSRegularExpression(pattern: #"^(\s*)[*-]\s+(?=\S)"#)
 
     // MARK: - Cells
 
@@ -142,8 +161,56 @@ enum Work {
         return range(String(target[target.index(after: split)...])).map { CellPlace(tab: tab.isEmpty ? nil : tab, range: $0) }
     }
 
-    /// Text with its links to cells apart from the rest; other links stay as they are written.
+    /// An answer's text with its bold, italic and code words, headings and links to cells apart from the rest.
+    /// Other links stay as they are written.
     static func pieces(_ text: String) -> [TextPiece] {
+        var marked = replace(markedLabelPattern, in: text, with: "$1[$2]$3$1")
+        // A link can't be inside code: there it loses the marks.
+        marked = replace(codeLabelPattern, in: marked, with: "[$1]$2")
+        return styled(marked).flatMap { run in
+            run.style == .code ? [run] : linked(run.text).map { TextPiece(text: $0.text, place: $0.place, style: run.style) }
+        }
+    }
+
+    private static func replace(_ pattern: NSRegularExpression?, in text: String, with template: String) -> String {
+        pattern?.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: template) ?? text
+    }
+
+    /// The text by how it is written, without the marks. A heading is a bold line, a list item starts with a dot.
+    private static func styled(_ text: String) -> [TextPiece] {
+        var runs: [TextPiece] = []
+        func add(_ text: String, _ style: PieceStyle) {
+            guard !text.isEmpty else { return }
+            if let last = runs.last, last.style == style {
+                runs[runs.count - 1] = TextPiece(text: last.text + text, place: nil, style: style)
+            } else {
+                runs.append(TextPiece(text: text, place: nil, style: style))
+            }
+        }
+        for (index, line) in text.components(separatedBy: "\n").enumerated() {
+            if index > 0 { add("\n", .plain) }
+            let whole = NSRange(line.startIndex..., in: line)
+            if let heading = headingPattern?.firstMatch(in: line, range: whole) {
+                add(groups(heading, in: line)[1].replacingOccurrences(of: "**", with: ""), .bold)
+                continue
+            }
+            let item = bulletPattern?.stringByReplacingMatches(in: line, range: whole, withTemplate: "$1• ") ?? line
+            var from = item.startIndex
+            for match in emphasisPattern?.matches(in: item, range: NSRange(item.startIndex..., in: item)) ?? [] {
+                guard let marked = Range(match.range, in: item) else { continue }
+                add(String(item[from..<marked.lowerBound]), .plain)
+                let parts = groups(match, in: item)
+                let bold = parts[1] + parts[4], italic = parts[2] + parts[5]
+                if !bold.isEmpty { add(bold, .bold) } else if !italic.isEmpty { add(italic, .italic) } else { add(parts[3], .code) }
+                from = marked.upperBound
+            }
+            add(String(item[from...]), .plain)
+        }
+        return runs
+    }
+
+    /// Text with its links to cells apart from the rest.
+    private static func linked(_ text: String) -> [TextPiece] {
         var pieces: [TextPiece] = []
         var from = text.startIndex
         for match in linkPattern?.matches(in: text, range: NSRange(text.startIndex..., in: text)) ?? [] {

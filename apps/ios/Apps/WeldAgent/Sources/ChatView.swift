@@ -355,12 +355,26 @@ private struct Bubble: View {
     let mine: Bool
     var muted = false
     var openCells: ((CellPlace) -> Void)?
+    @ScaledMetric(relativeTo: .body) private var textSize: CGFloat = 17
 
-    /// The text with its links to cells: they open the spreadsheet there, or are plain words without one.
+    /// Inter ships no italic here, so it is Inter slanted.
+    private var slanted: Font {
+        guard let font = UIFont(name: "Inter-Regular", size: textSize) else { return .inter(.body).italic() }
+        let slant = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
+        return Font(UIFont(descriptor: font.fontDescriptor.withMatrix(slant), size: textSize) as CTFont)
+    }
+
+    /// The text as the agent wrote it, with its links to cells: they open the spreadsheet there, or are plain words without one.
     private var written: AttributedString {
         if mine { return AttributedString(text) }
         return Work.pieces(text).enumerated().reduce(into: AttributedString()) { written, piece in
             var part = AttributedString(piece.element.text)
+            switch piece.element.style {
+            case .plain: break
+            case .bold: part.inlinePresentationIntent = .stronglyEmphasized
+            case .italic: part.font = slanted
+            case .code: part.inlinePresentationIntent = .code
+            }
             if piece.element.place != nil, openCells != nil {
                 part.link = URL(string: "\(Self.cells):\(piece.offset)")
                 part.foregroundColor = Tokens.Palette.agentInk
