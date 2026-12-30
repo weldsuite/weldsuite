@@ -1003,20 +1003,22 @@ export class ShellWindow {
     const inApp = isAppPage(url, server);
     const reason = inApp ? null : browserReason(target, server);
     if (!inApp && !reason) return false;
+    this.sendOn(tab, target, reason);
+    return true;
+  }
+
+  /** Open a page a website went to, in the app (`reason` null) or in the person's own browser. */
+  private sendOn(tab: Tab, target: URL, reason: BrowserReason | null): void {
     const first = tab.web.version === 0;
     // Its own doing: a page can't keep opening things while nobody touches it.
     const allowed = first || tab.web.usedRecently();
     if (allowed) {
-      if (inApp) this.open({ url, openerId: tab.id }, { beside: true });
+      if (!reason) this.open({ url: target.href, openerId: tab.id }, { beside: true });
       // Signing in has to start on the site itself, in the browser that finishes it.
       else void shell.openExternal(reason === 'sign-in' ? tab.url : target.href);
     }
-    if (first) {
-      void this.close(tab.id);
-    } else if (reason) {
-      this.showNote(tab, allowed ? reason : 'stopped', target.host);
-    }
-    return true;
+    if (first) void this.close(tab.id);
+    else if (reason) this.showNote(tab, allowed ? reason : 'stopped', target.host);
   }
 
   /** A website opens a window: a tab, and only when someone clicked. */
