@@ -7,14 +7,17 @@
 
 mod access_requests;
 mod agent_modules;
+mod app_tools;
 pub(crate) mod books;
 mod books_tools;
+mod commerce_tools;
 mod feature_flags;
 pub(crate) mod host;
 pub(crate) mod integrations;
 pub(crate) mod mail_domains;
 mod me;
 mod slides_v1;
+mod stash_tools;
 
 use std::sync::{Arc, OnceLock};
 
@@ -2208,6 +2211,7 @@ fn commerce_payments(state: &AppState) -> weldsuite_commerce::PaymentsConfig {
             books::books_state(state),
         ))),
         master: Some(state.workspaces.master().clone()),
+        mail: state.infra.mail.clone(),
         ..weldsuite_commerce::PaymentsConfig::default()
     }
 }
@@ -3698,6 +3702,12 @@ fn mcp_v1(state: &AppState) -> Router {
     );
     if mounts("books") {
         v1 = v1.merge(books_tools::routes(state));
+    }
+    if mounts("stash") {
+        v1 = v1.merge(stash_tools::routes(state));
+    }
+    if mounts("commerce") {
+        v1 = v1.merge(commerce_tools::routes(state));
     }
     v1.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.flags),

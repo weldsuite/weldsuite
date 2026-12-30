@@ -136,7 +136,12 @@ paths.
   make drafts through `/v1/books/*`, which the binary mounts
   (`bins/weldsuite/src/routes/books_tools.rs`) as named doors onto the
   `/api` handlers of the books modules, so a rule or a permission is written
-  once. No tool pays a bill or files a VAT return.
+  once. No tool pays a bill or files a VAT return. WeldStash's 13 tools
+  (`/v1/stash/*`, `stash_tools.rs`) and WeldCommerce's 11 (`/v1/commerce/*`,
+  `commerce_tools.rs`) are built the same way on the shared `app_tools.rs`:
+  they read, answer a question with what the person said, and make draft
+  purchase orders and draft products. No tool approves or cancels an order,
+  moves money, starts an offer, sends an order to a supplier or publishes.
 - **Presentation.** `present.rs` is `lib/present.ts`. JavaScript prints keys in
   insertion order and Drizzle rows in schema order; Rust's rows come back
   sorted, so the generator also writes every tenant table's column order and a

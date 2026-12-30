@@ -21613,6 +21613,1113 @@
      "taskSupport": "forbidden"
     }
    }
+  },
+  {
+   "name": "get_stock_to_do",
+   "scope": "inventory:read",
+   "method": "GET",
+   "path": "/v1/stash/to-do",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_stock_to_do",
+    "title": "Get stock to do",
+    "description": "What the warehouse needs today: orders to pick and pack, products that run out, questions that wait for a person, deliveries that come in, and how much was done automatically.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get stock to do",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_stock_questions",
+   "scope": "inventory:read",
+   "method": "GET",
+   "path": "/v1/stash/questions",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_stock_questions",
+    "title": "List stock questions",
+    "description": "List the questions WeldStash has for a person: a count that is off, stock that expires, a parcel that is stuck or a late delivery.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List stock questions",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "answer_stock_question",
+   "scope": "inventory:update",
+   "method": "POST",
+   "path": "/v1/stash/questions/:id/answer",
+   "pathParams": [
+    [
+     "id",
+     "questionId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "answer_stock_question",
+    "title": "Answer stock question",
+    "description": "Answer a question from list_stock_questions. Only with an answer the person gave.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "questionId": {
+       "type": "string",
+       "description": "The question, as list_stock_questions gives it."
+      },
+      "how": {
+       "type": "string",
+       "enum": [
+        "write_off",
+        "count_again",
+        "oldest_first",
+        "leave",
+        "wait",
+        "handled",
+        "new_date"
+       ],
+       "description": "A count that is off: write_off, count_again or leave. Stock that expires: oldest_first or leave. A stuck parcel: wait or handled. A late delivery: new_date, wait or handled."
+      },
+      "note": {
+       "type": "string",
+       "maxLength": 500,
+       "description": "Why, in the person's words."
+      },
+      "date": {
+       "type": "string",
+       "maxLength": 10,
+       "description": "With new_date: when it comes now, as YYYY-MM-DD."
+      }
+     },
+     "required": [
+      "questionId",
+      "how"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Answer stock question",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_stock_done_for_you",
+   "scope": "inventory:read",
+   "method": "GET",
+   "path": "/v1/stash/done-for-you",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_stock_done_for_you",
+    "title": "List stock done for you",
+    "description": "List what WeldStash did by itself or on an answer, newest first, with why.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "before": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "Only what was done before this moment, to see older rows."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List stock done for you",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_products_to_buy",
+   "scope": "purchase_orders:read",
+   "method": "GET",
+   "path": "/v1/stash/buying",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_products_to_buy",
+    "title": "List products to buy",
+    "description": "List what to order now, per supplier: how many, when it runs out, when a delivery could be here and what it costs.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List products to buy",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "create_draft_purchase_orders",
+   "scope": "purchase_orders:create",
+   "method": "POST",
+   "path": "/v1/stash/buying/orders",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "create_draft_purchase_orders",
+    "title": "Create draft purchase orders",
+    "description": "Make draft purchase orders for lines of list_products_to_buy, one per supplier. Nothing is sent: a person reads and sends them in WeldStash.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "planIds": {
+       "minItems": 1,
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 30
+       },
+       "description": "The lines to order, from list_products_to_buy."
+      }
+     },
+     "required": [
+      "planIds"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Create draft purchase orders",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_stock",
+   "scope": "inventory:read",
+   "method": "GET",
+   "path": "/v1/stash/stock",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_stock",
+    "title": "Search stock",
+    "description": "List products with their free stock, how many days it lasts and what needs doing.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "view": {
+       "type": "string",
+       "enum": [
+        "needs",
+        "all"
+       ],
+       "description": "needs: only products that need something. all: every product."
+      },
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words to look for in the name, SKU or barcode."
+      },
+      "cursor": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "Where the next page starts, from the answer before."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search stock",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_product_stock",
+   "scope": "inventory:read",
+   "method": "GET",
+   "path": "/v1/stash/stock/:id",
+   "pathParams": [
+    [
+     "id",
+     "productId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_product_stock",
+    "title": "Get product stock",
+    "description": "What happens to the stock of one product in the coming weeks: on the shelf, promised to orders, on its way, sold per day and when it runs out.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "productId": {
+       "type": "string",
+       "description": "The product, from search_stock."
+      },
+      "variantId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "The variant, when the product has variants."
+      }
+     },
+     "required": [
+      "productId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get product stock",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_picking_rounds",
+   "scope": "picklists:read",
+   "method": "GET",
+   "path": "/v1/stash/rounds",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_picking_rounds",
+    "title": "List picking rounds",
+    "description": "List the orders that can be picked now, grouped in rounds through the warehouse, the rounds that are being picked, and the orders that wait and why.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "warehouseId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "Only this warehouse."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List picking rounds",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_purchase_orders",
+   "scope": "purchase_orders:read",
+   "method": "GET",
+   "path": "/v1/stash/purchase-orders",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_purchase_orders",
+    "title": "Search purchase orders",
+    "description": "List purchase orders at suppliers, newest first.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "supplierId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "Only orders at this supplier, from search_stock_suppliers."
+      },
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words to look for in the order number."
+      },
+      "status": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "Only this status, like draft, sent or received."
+      },
+      "cursor": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "Where the next page starts, from the answer before."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search purchase orders",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_purchase_order",
+   "scope": "purchase_orders:read",
+   "method": "GET",
+   "path": "/v1/stash/purchase-orders/:id",
+   "pathParams": [
+    [
+     "id",
+     "purchaseOrderId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_purchase_order",
+    "title": "Get purchase order",
+    "description": "One purchase order with its lines and what came in.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "purchaseOrderId": {
+       "type": "string",
+       "description": "The purchase order, from search_purchase_orders."
+      }
+     },
+     "required": [
+      "purchaseOrderId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get purchase order",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_stock_suppliers",
+   "scope": "suppliers:read",
+   "method": "GET",
+   "path": "/v1/stash/suppliers",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_stock_suppliers",
+    "title": "Search stock suppliers",
+    "description": "List the suppliers products are bought from.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words to look for in the name or code."
+      },
+      "cursor": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "Where the next page starts, from the answer before."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search stock suppliers",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "analyze_stock",
+   "scope": "inventory:read",
+   "method": "POST",
+   "path": "/v1/stash/analysis",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "analyze_stock",
+    "title": "Analyze stock",
+    "description": "Answer a question about the warehouse with figures from the last months.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "analysis": {
+       "type": "string",
+       "enum": [
+        "ran_out",
+        "late_suppliers",
+        "standing_still",
+        "count_differences",
+        "picking_speed",
+        "stock_value"
+       ],
+       "description": "ran_out: why products ran out. late_suppliers: who delivers later than promised. standing_still: stock that does not sell. count_differences: what counts found. picking_speed: how fast orders are picked. stock_value: what the stock is worth."
+      },
+      "productId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "Only about this product."
+      }
+     },
+     "required": [
+      "analysis"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Analyze stock",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_shop_to_do",
+   "scope": "orders:read",
+   "method": "GET",
+   "path": "/v1/commerce/to-do",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "get_shop_to_do",
+    "title": "Get shop to do",
+    "description": "What the shop needs today: yesterday's sales, orders that wait for a person, products and offers that are ready, and how much was done automatically.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get shop to do",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_shop_orders",
+   "scope": "orders:read",
+   "method": "GET",
+   "path": "/v1/commerce/orders",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_shop_orders",
+    "title": "Search shop orders",
+    "description": "List orders with what happens to each now, newest first.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "view": {
+       "type": "string",
+       "enum": [
+        "open",
+        "waiting",
+        "done",
+        "all"
+       ],
+       "description": "open: not finished. waiting: waits for a person. done: finished. all: every order."
+      },
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words to look for in the order number or the customer."
+      },
+      "cursor": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "Where the next page starts, from the answer before."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search shop orders",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_shop_order",
+   "scope": "orders:read",
+   "method": "GET",
+   "path": "/v1/commerce/orders/:id",
+   "pathParams": [
+    [
+     "id",
+     "orderId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_shop_order",
+    "title": "Get shop order",
+    "description": "One order with its lines, customer, address, payments and shipping.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "orderId": {
+       "type": "string",
+       "description": "The order, from search_shop_orders."
+      }
+     },
+     "required": [
+      "orderId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get shop order",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_order_questions",
+   "scope": "orders:read",
+   "method": "GET",
+   "path": "/v1/commerce/questions",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_order_questions",
+    "title": "List order questions",
+    "description": "List the orders that wait for a person: one to approve, an address that is not complete, a payment that failed, a product that is not known or stock that is short.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List order questions",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "answer_order_question",
+   "scope": "orders:update",
+   "method": "POST",
+   "path": "/v1/commerce/questions/:id/answer",
+   "pathParams": [
+    [
+     "id",
+     "questionId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "answer_order_question",
+    "title": "Answer order question",
+    "description": "Answer a question from list_order_questions. Only with an answer the person gave. Approving, refusing or cancelling an order and sending a payment link are done by a person in WeldCommerce.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "questionId": {
+       "type": "string",
+       "description": "The question, as list_order_questions gives it."
+      },
+      "how": {
+       "type": "string",
+       "enum": [
+        "correct",
+        "is_product",
+        "wait",
+        "handled"
+       ],
+       "description": "An address: correct (with address) or handled. A product that is not known: is_product (with productId) or handled. A payment or stock: wait. Stock: handled."
+      },
+      "address": {
+       "type": "object",
+       "properties": {
+        "address1": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 255,
+         "description": "Street and house number."
+        },
+        "address2": {
+         "type": "string",
+         "maxLength": 255,
+         "description": "More of the address, like a floor."
+        },
+        "city": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 100,
+         "description": "The city."
+        },
+        "postalCode": {
+         "type": "string",
+         "maxLength": 20,
+         "description": "The postal code."
+        },
+        "country": {
+         "type": "string",
+         "minLength": 2,
+         "maxLength": 2,
+         "description": "The country as two letters, like NL."
+        }
+       },
+       "required": [
+        "address1",
+        "city",
+        "country"
+       ],
+       "additionalProperties": false,
+       "description": "With correct: the whole new address."
+      },
+      "productId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "With is_product: the product, from search_shop_products."
+      },
+      "variantId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "With is_product: the variant, when the product has variants."
+      }
+     },
+     "required": [
+      "questionId",
+      "how"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Answer order question",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_shop_done_for_you",
+   "scope": "orders:read",
+   "method": "GET",
+   "path": "/v1/commerce/done-for-you",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_shop_done_for_you",
+    "title": "List shop done for you",
+    "description": "List what WeldCommerce did by itself or on an answer, newest first, with why.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "before": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "Only what was done before this moment, to see older rows."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List shop done for you",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_shop_products",
+   "scope": "products:read",
+   "method": "GET",
+   "path": "/v1/commerce/products",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_shop_products",
+    "title": "Search shop products",
+    "description": "List products with their price, what is kept of it, free stock, how many sold in 30 days and what would help them sell.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "view": {
+       "type": "string",
+       "enum": [
+        "all",
+        "better",
+        "draft"
+       ],
+       "description": "all: every product. better: products that could do better. draft: products not in the shop yet."
+      },
+      "search": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Words to look for in the name or SKU."
+      },
+      "cursor": {
+       "type": "string",
+       "maxLength": 120,
+       "description": "Where the next page starts, from the answer before."
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Rows per page, at most 100."
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search shop products",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_shop_product",
+   "scope": "products:read",
+   "method": "GET",
+   "path": "/v1/commerce/products/:id",
+   "pathParams": [
+    [
+     "id",
+     "productId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_shop_product",
+    "title": "Get shop product",
+    "description": "One product with its text, price and stock.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "productId": {
+       "type": "string",
+       "description": "The product, from search_shop_products."
+      }
+     },
+     "required": [
+      "productId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get shop product",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "create_draft_product",
+   "scope": "products:create",
+   "method": "POST",
+   "path": "/v1/commerce/products",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "create_draft_product",
+    "title": "Create draft product",
+    "description": "Create a product as a draft. Shoppers see it only after a person publishes it in WeldCommerce.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255,
+       "description": "The name shoppers see."
+      },
+      "description": {
+       "type": "string",
+       "description": "The text shoppers read."
+      },
+      "sku": {
+       "type": "string",
+       "maxLength": 100,
+       "description": "The article number."
+      },
+      "price": {
+       "type": "string",
+       "maxLength": 20,
+       "description": "The price, a decimal number as text."
+      },
+      "currency": {
+       "type": "string",
+       "minLength": 3,
+       "maxLength": 3,
+       "description": "The currency as three letters. Left out: the shop's own."
+      },
+      "categoryId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "The category."
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Create draft product",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "list_offer_ideas",
+   "scope": "discounts:read",
+   "method": "GET",
+   "path": "/v1/commerce/offer-ideas",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_offer_ideas",
+    "title": "List offer ideas",
+    "description": "List products an offer would help: they expire, stand still or there are too many, with how many would be left over. A person starts an offer in WeldCommerce.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List offer ideas",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "analyze_sales",
+   "scope": "orders:read",
+   "method": "POST",
+   "path": "/v1/commerce/analysis",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "analyze_sales",
+    "title": "Analyze sales",
+    "description": "Answer a question about sales with figures from the orders.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "analysis": {
+       "type": "string",
+       "enum": [
+        "last_week",
+        "per_channel",
+        "repeat_customers",
+        "sells_together",
+        "margins",
+        "lost_to_stock"
+       ],
+       "description": "last_week: why last week was higher or lower. per_channel: which channel sells most. repeat_customers: who comes back. sells_together: what is bought together. margins: what is kept of each sale. lost_to_stock: what was missed because it was sold out."
+      },
+      "productId": {
+       "type": "string",
+       "maxLength": 30,
+       "description": "Only about this product."
+      }
+     },
+     "required": [
+      "analysis"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Analyze sales",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
   }
  ],
  "apiRoutes": [
@@ -25451,6 +26558,102 @@
   [
    "GET",
    "/v1/books/vat-returns"
+  ],
+  [
+   "GET",
+   "/v1/stash/to-do"
+  ],
+  [
+   "GET",
+   "/v1/stash/questions"
+  ],
+  [
+   "POST",
+   "/v1/stash/questions/:id/answer"
+  ],
+  [
+   "GET",
+   "/v1/stash/done-for-you"
+  ],
+  [
+   "GET",
+   "/v1/stash/buying"
+  ],
+  [
+   "POST",
+   "/v1/stash/buying/orders"
+  ],
+  [
+   "GET",
+   "/v1/stash/stock"
+  ],
+  [
+   "GET",
+   "/v1/stash/stock/:id"
+  ],
+  [
+   "GET",
+   "/v1/stash/rounds"
+  ],
+  [
+   "GET",
+   "/v1/stash/purchase-orders"
+  ],
+  [
+   "GET",
+   "/v1/stash/purchase-orders/:id"
+  ],
+  [
+   "GET",
+   "/v1/stash/suppliers"
+  ],
+  [
+   "POST",
+   "/v1/stash/analysis"
+  ],
+  [
+   "GET",
+   "/v1/commerce/to-do"
+  ],
+  [
+   "GET",
+   "/v1/commerce/orders"
+  ],
+  [
+   "GET",
+   "/v1/commerce/orders/:id"
+  ],
+  [
+   "GET",
+   "/v1/commerce/questions"
+  ],
+  [
+   "POST",
+   "/v1/commerce/questions/:id/answer"
+  ],
+  [
+   "GET",
+   "/v1/commerce/done-for-you"
+  ],
+  [
+   "GET",
+   "/v1/commerce/products"
+  ],
+  [
+   "GET",
+   "/v1/commerce/products/:id"
+  ],
+  [
+   "POST",
+   "/v1/commerce/products"
+  ],
+  [
+   "GET",
+   "/v1/commerce/offer-ideas"
+  ],
+  [
+   "POST",
+   "/v1/commerce/analysis"
   ]
  ]
 }

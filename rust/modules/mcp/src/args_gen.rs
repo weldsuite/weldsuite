@@ -5025,6 +5025,250 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
             Keys::Strip,
         )),
         "list_vat_returns" => Some(&Z::Obj(&[("companyId", Z::Opt(&Z::Str(&[])))], Keys::Strip)),
+        "get_stock_to_do" => Some(&Z::Obj(&[], Keys::Strip)),
+        "list_stock_questions" => Some(&Z::Obj(&[], Keys::Strip)),
+        "answer_stock_question" => Some(&Z::Obj(
+            &[
+                ("questionId", Z::Str(&[])),
+                (
+                    "how",
+                    Z::Enum(
+                        &[
+                            "write_off",
+                            "count_again",
+                            "oldest_first",
+                            "leave",
+                            "wait",
+                            "handled",
+                            "new_date",
+                        ],
+                        None,
+                    ),
+                ),
+                ("note", Z::Opt(&Z::Str(&[S::Max(500, None)]))),
+                ("date", Z::Opt(&Z::Str(&[S::Max(10, None)]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_stock_done_for_you" => Some(&Z::Obj(
+            &[
+                ("before", Z::Opt(&Z::Str(&[S::Max(40, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "list_products_to_buy" => Some(&Z::Obj(&[], Keys::Strip)),
+        "create_draft_purchase_orders" => Some(&Z::Obj(
+            &[(
+                "planIds",
+                Z::Arr(
+                    &Z::Str(&[S::Max(30, None)]),
+                    Some((1, None)),
+                    Some((200, None)),
+                ),
+            )],
+            Keys::Strip,
+        )),
+        "search_stock" => Some(&Z::Obj(
+            &[
+                ("view", Z::Opt(&Z::Enum(&["needs", "all"], None))),
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("cursor", Z::Opt(&Z::Str(&[S::Max(120, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "get_product_stock" => Some(&Z::Obj(
+            &[
+                ("productId", Z::Str(&[])),
+                ("variantId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_picking_rounds" => Some(&Z::Obj(
+            &[("warehouseId", Z::Opt(&Z::Str(&[S::Max(30, None)])))],
+            Keys::Strip,
+        )),
+        "search_purchase_orders" => Some(&Z::Obj(
+            &[
+                ("supplierId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("status", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("cursor", Z::Opt(&Z::Str(&[S::Max(120, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "get_purchase_order" => Some(&Z::Obj(&[("purchaseOrderId", Z::Str(&[]))], Keys::Strip)),
+        "search_stock_suppliers" => Some(&Z::Obj(
+            &[
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("cursor", Z::Opt(&Z::Str(&[S::Max(120, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "analyze_stock" => Some(&Z::Obj(
+            &[
+                (
+                    "analysis",
+                    Z::Enum(
+                        &[
+                            "ran_out",
+                            "late_suppliers",
+                            "standing_still",
+                            "count_differences",
+                            "picking_speed",
+                            "stock_value",
+                        ],
+                        None,
+                    ),
+                ),
+                ("productId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+            ],
+            Keys::Strip,
+        )),
+        "get_shop_to_do" => Some(&Z::Obj(&[], Keys::Strip)),
+        "search_shop_orders" => Some(&Z::Obj(
+            &[
+                (
+                    "view",
+                    Z::Opt(&Z::Enum(&["open", "waiting", "done", "all"], None)),
+                ),
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("cursor", Z::Opt(&Z::Str(&[S::Max(120, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "get_shop_order" => Some(&Z::Obj(&[("orderId", Z::Str(&[]))], Keys::Strip)),
+        "list_order_questions" => Some(&Z::Obj(&[], Keys::Strip)),
+        "answer_order_question" => Some(&Z::Obj(
+            &[
+                ("questionId", Z::Str(&[])),
+                (
+                    "how",
+                    Z::Enum(&["correct", "is_product", "wait", "handled"], None),
+                ),
+                (
+                    "address",
+                    Z::Opt(&Z::Obj(
+                        &[
+                            ("address1", Z::Str(&[S::Min(1, None), S::Max(255, None)])),
+                            ("address2", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                            ("city", Z::Str(&[S::Min(1, None), S::Max(100, None)])),
+                            ("postalCode", Z::Opt(&Z::Str(&[S::Max(20, None)]))),
+                            ("country", Z::Str(&[S::Min(2, None), S::Max(2, None)])),
+                        ],
+                        Keys::Strip,
+                    )),
+                ),
+                ("productId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+                ("variantId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_shop_done_for_you" => Some(&Z::Obj(
+            &[
+                ("before", Z::Opt(&Z::Str(&[S::Max(40, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "search_shop_products" => Some(&Z::Obj(
+            &[
+                ("view", Z::Opt(&Z::Enum(&["all", "better", "draft"], None))),
+                ("search", Z::Opt(&Z::Str(&[S::Max(255, None)]))),
+                ("cursor", Z::Opt(&Z::Str(&[S::Max(120, None)]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Int(None),
+                        N::Min(1.0, true, None),
+                        N::Max(100.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "get_shop_product" => Some(&Z::Obj(&[("productId", Z::Str(&[]))], Keys::Strip)),
+        "create_draft_product" => Some(&Z::Obj(
+            &[
+                ("name", Z::Str(&[S::Min(1, None), S::Max(255, None)])),
+                ("description", Z::Opt(&Z::Str(&[]))),
+                ("sku", Z::Opt(&Z::Str(&[S::Max(100, None)]))),
+                ("price", Z::Opt(&Z::Str(&[S::Max(20, None)]))),
+                (
+                    "currency",
+                    Z::Opt(&Z::Str(&[S::Min(3, None), S::Max(3, None)])),
+                ),
+                ("categoryId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+            ],
+            Keys::Strip,
+        )),
+        "list_offer_ideas" => Some(&Z::Obj(&[], Keys::Strip)),
+        "analyze_sales" => Some(&Z::Obj(
+            &[
+                (
+                    "analysis",
+                    Z::Enum(
+                        &[
+                            "last_week",
+                            "per_channel",
+                            "repeat_customers",
+                            "sells_together",
+                            "margins",
+                            "lost_to_stock",
+                        ],
+                        None,
+                    ),
+                ),
+                ("productId", Z::Opt(&Z::Str(&[S::Max(30, None)]))),
+            ],
+            Keys::Strip,
+        )),
         _ => None,
     }
 }
