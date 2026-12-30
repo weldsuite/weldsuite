@@ -140,10 +140,10 @@ describe('useSettingsSidebarItems for private people', () => {
     );
   });
 
-  it('shows WeldCalendar only where Google Calendar can be connected', () => {
+  it('shows WeldCalendar only where a calendar can be connected', () => {
     env.personal = { isPersonal: true, hasMembers: false, hasAi: true };
     env.apps = [{ appCode: 'weldcalendar', status: 'active' }];
-    setRuntimeConfig({ backend: 'rust', modules: ['core', 'calendar'], unavailableFeatures: ['google-calendar-sync'] } as never);
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'calendar'], unavailableFeatures: ['google-calendar-sync', 'microsoft-calendar-sync'] } as never);
     expect(appTitles()).not.toContain('WeldCalendar');
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'calendar'], unavailableFeatures: [] } as never);
     expect(appTitles()).toContain('WeldCalendar');

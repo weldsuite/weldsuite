@@ -304,7 +304,7 @@ async fn build_prepared(
             .ok_or_else(|| {
                 SignError::Internal(format!("Original of {} is missing", text(doc, "id")))
             })?;
-        out.append_document(lopdf::Document::load_mem(&original.bytes).map_err(internal)?)
+        out.append_document(crate::pdf_render::load_pdf(&original.bytes).map_err(internal)?)
             .map_err(internal)?;
     }
     let merged = out.finish(text(envelope, "title")).map_err(internal)?;

@@ -37,6 +37,7 @@ use weldsuite_schema::tenant::connector_connections as connections;
 
 use crate::catalog::get_connector;
 use crate::clients::{ConnectorError, Kind};
+use crate::provider::ProviderClient;
 use crate::sync::{SyncEnv, client_for};
 use crate::webhooks::enabled_syncs;
 
@@ -212,13 +213,18 @@ fn watermark_for<'a>(row: &'a Value, connector: &Value, resource: &str) -> Optio
 ///
 /// The connector's error (credentials it cannot read, the provider's
 /// refusal).
-pub async fn probe_updates(row: &Value, env: &SyncEnv) -> Result<bool, ConnectorError> {
+pub async fn probe_updates(
+    db: &PgPool,
+    row: &Value,
+    env: &SyncEnv,
+) -> Result<bool, ConnectorError> {
     let provider = row["provider"].as_str().unwrap_or_default();
     let Some(connector) = get_connector(provider) else {
         return Ok(false);
     };
+    let enabled = enabled_syncs(connector, row.get("enabled_syncs"));
     let mut resources: Vec<String> = Vec::new();
-    for sync in enabled_syncs(connector, row.get("enabled_syncs")) {
+    for sync in &enabled {
         if let Some(key) = sync["settingKey"].as_str()
             && !resources.iter().any(|r| r == key)
         {
@@ -228,7 +234,23 @@ pub async fn probe_updates(row: &Value, env: &SyncEnv) -> Result<bool, Connector
     if resources.is_empty() {
         return Ok(false);
     }
-    let (_, client) = client_for(row, env)?;
+    let (_, client) = client_for(db, row, env)?;
+    // Exact Online counts every call, and its invoices and their payments are
+    // two syncs of one resource: each is asked with its own watermark, up to
+    // the first that has news.
+    if let ProviderClient::Exact(exact) = &client {
+        for sync in &enabled {
+            let since = sync["model"]
+                .as_str()
+                .and_then(|model| row["sync_watermarks"][model].as_str())
+                .filter(|mark| !mark.is_empty());
+            let name = sync["syncName"].as_str().unwrap_or_default();
+            if exact.has_updates(env.http.as_ref(), name, since).await? {
+                return Ok(true);
+            }
+        }
+        return Ok(false);
+    }
     let mut hit = false;
     for resource in &resources {
         let since = watermark_for(row, connector, resource);

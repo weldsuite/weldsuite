@@ -1,6 +1,7 @@
 import CoreAPI
 import Foundation
 import Observation
+import UIKit
 
 /// Where the app is, from the server down to the workspace. The app shows one screen per state.
 public enum SessionState: Equatable {
@@ -45,6 +46,7 @@ public final class AppEnvironment {
     @ObservationIgnored private let usesWorkspaceClock: Bool
     @ObservationIgnored private let cache = Cache()
     @ObservationIgnored private var realtimeWorkspace: String?
+    @ObservationIgnored private var becameActive: (any NSObjectProtocol)?
 
     /// - Parameters:
     ///   - lockRequired: the app can't be used without Face ID or the passcode (WeldPass).
@@ -136,6 +138,11 @@ public final class AppEnvironment {
                             guard let self, let workspace = self.session?.activeWorkspaceID else { return }
                             Task { await self.push?.registerAPNs(in: workspace) }
                         }
+                        becameActive = NotificationCenter.default.addObserver(
+                            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+                        ) { [weak self] _ in
+                            Task { @MainActor in await self?.clearReadNotifications() }
+                        }
                     }
                     session.start()
                 }
@@ -163,6 +170,28 @@ public final class AppEnvironment {
         } else {
             await push.registerAPNs(in: workspace)
         }
+        await clearReadNotifications()
+    }
+
+    /// The most notifications the server is asked about at once.
+    private static let maxShown = 200
+
+    /// Take away the notifications of what was read elsewhere: iOS holds the
+    /// server's silent pushes back, and never wakes an app the person closed.
+    private func clearReadNotifications() async {
+        guard let api, session?.activeWorkspaceID != nil else { return }
+        let shown = await PushCenter.shared.deliveredPayloads()
+            .filter { payload in payload.server.map { URL(string: $0)?.host == serverURL.host } ?? true }
+            .compactMap(\.notificationID)
+        guard !shown.isEmpty else { return }
+        let client = Client(serverURL: api.serverURL, transport: api.transport, middlewares: api.middlewares)
+        let body = Components.Schemas.ShownNotifications(notificationIds: Array(shown.prefix(Self.maxShown)))
+        guard let output = try? await client.checkShownNotifications(body: .json(body)),
+              case let .ok(ok) = output,
+              let read = try? ok.body.json.data.readIds
+        else { return }
+        let ids = Set(read)
+        await PushCenter.shared.clearDelivered { $0.notificationID.map(ids.contains) ?? false }
     }
 
     /// The workspace's time zone from the server, kept for the next start. A

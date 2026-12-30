@@ -9,7 +9,7 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, QueryTrait};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use weldsuite_books_domain::jurisdictions::{br, us};
+use weldsuite_books_domain::jurisdictions::{TemplateKind, br, us};
 use weldsuite_books_domain::table::TxError;
 use weldsuite_db::{OrmConn, orm};
 use weldsuite_kit::generate_id;
@@ -313,6 +313,8 @@ pub(crate) struct SeedArgs<'a> {
     pub(crate) jurisdiction: &'a str,
     pub(crate) base_currency: &'a str,
     pub(crate) kind: &'a EntityKind,
+    /// The language of the account names, in a country with more than one.
+    pub(crate) locale: Option<&'a str>,
     pub(crate) tax_year: i64,
     pub(crate) now: &'a str,
 }
@@ -322,8 +324,11 @@ pub(crate) struct SeedArgs<'a> {
 pub(crate) fn build_seed_accounts(args: &SeedArgs<'_>) -> Vec<Map<String, Value>> {
     let template = weldsuite_books_domain::jurisdictions::chart_template(
         args.jurisdiction,
-        args.kind.entity_type.as_deref(),
-        args.kind.tax_classification.as_deref(),
+        TemplateKind {
+            entity_type: args.kind.entity_type.as_deref(),
+            classification: args.kind.tax_classification.as_deref(),
+            locale: args.locale,
+        },
     );
     let ids: Vec<(String, String)> = template
         .iter()
@@ -430,8 +435,14 @@ pub(crate) async fn apply_tax_lines(
     let entity_type = entity["entityType"].as_str();
     let classification = entity["taxClassification"].as_str();
     let form = form_of(entity_type, classification);
-    let template =
-        weldsuite_books_domain::jurisdictions::chart_template("US", entity_type, classification);
+    let template = weldsuite_books_domain::jurisdictions::chart_template(
+        "US",
+        TemplateKind {
+            entity_type,
+            classification,
+            locale: None,
+        },
+    );
     let category_by_code = |code: &str| {
         template
             .iter()

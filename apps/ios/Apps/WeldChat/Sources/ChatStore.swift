@@ -727,9 +727,18 @@ final class ChatStore {
         }
     }
 
-    func markRead(_ channelID: String) async throws {
+    /// Reads a conversation up to its newest message, or with `threadID` one
+    /// thread's notifications. The server takes them off every phone; the
+    /// conversation's own messages and missed calls leave this one at once.
+    func markRead(_ channelID: String, threadID: String? = nil) async throws {
+        if threadID == nil {
+            await PushCenter.shared.clearDelivered { ChatLogic.isReadWithChannel($0.values, channelID: channelID) }
+        }
         try await call {
-            switch try await client().markChannelRead(path: .init(channelId: channelID)) {
+            switch try await client().markChannelRead(
+                path: .init(channelId: channelID),
+                body: .json(.init(threadParentMessageId: threadID))
+            ) {
             case .ok:
                 return
             case let .default(status, response):

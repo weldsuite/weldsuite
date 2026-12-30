@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { MarkdownLink, UNTRUSTED_MARKDOWN_COMPONENTS, untrustedUrlTransform } from '@/components/markdown/untrusted-markdown';
 import { CheckCircle2, ChevronRight, Clock, Loader2, XCircle } from 'lucide-react';
 import {
   cellRefFromHref,
@@ -47,6 +48,7 @@ export function UserMessage({ children }: Readonly<{ children: ReactNode }>) {
 const REMARK_PLUGINS = [remarkGfm];
 
 const MARKDOWN_COMPONENTS: Components = {
+  ...UNTRUSTED_MARKDOWN_COMPONENTS,
   // A wide table scrolls inside the reply instead of widening the chat.
   table: ({ node: _node, ...props }) => (
     <div className="my-2 overflow-x-auto rounded-lg border">
@@ -54,20 +56,16 @@ const MARKDOWN_COMPONENTS: Components = {
     </div>
   ),
   // `[€ 3,200](#E3)`: a value the agent took from cells of the spreadsheet it shows.
-  a: ({ node: _node, href, children, ...props }) => {
-    const at = cellRefFromHref(href);
-    if (at) return <CellLink at={at}>{children}</CellLink>;
-    return (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    );
+  a: (props) => {
+    const at = cellRefFromHref(props.href);
+    if (at) return <CellLink at={at}>{props.children}</CellLink>;
+    return <MarkdownLink {...props} />;
   },
 };
 
 function ReplyText({ text }: Readonly<{ text: string }>) {
   return (
-    <Markdown remarkPlugins={REMARK_PLUGINS} components={MARKDOWN_COMPONENTS}>
+    <Markdown remarkPlugins={REMARK_PLUGINS} components={MARKDOWN_COMPONENTS} urlTransform={untrustedUrlTransform}>
       {encodeCellLinks(text)}
     </Markdown>
   );

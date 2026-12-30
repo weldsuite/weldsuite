@@ -13,7 +13,9 @@
 //! about a Drive item carries ids only: a private file's name is its maker's
 //! alone (`weldsuite_core_domain::audit_privacy`). The apps refetch on such
 //! a frame and read nothing else from it. The same goes for a task from
-//! WeldHR, whose title says who is joining or leaving.
+//! WeldHR, whose title says who is joining or leaving, and for a record that
+//! is its owner's or participants' own (mail, calendar, meetings, HR, banking,
+//! documents and chat).
 
 use std::sync::Arc;
 
@@ -27,6 +29,57 @@ use weldsuite_ports::{
 
 use crate::event::HubEvent;
 use crate::tenants::Tenants;
+
+/// Records that are not the whole workspace's to read, besides `hr_*` and
+/// `bank_*`.
+const IDS_ONLY: &[&str] = &[
+    "email",
+    "email_follow_up",
+    "email_rule",
+    "mail_account",
+    "mail_attachment",
+    "mail_draft",
+    "mail_folder",
+    "mail_label",
+    "mail_signature",
+    "mail_subscription",
+    "calendar",
+    "calendar_booking",
+    "calendar_event",
+    "calendar_share",
+    "meeting",
+    "meeting_bot_session",
+    "meeting_message",
+    "meeting_session",
+    "meeting_waitlist",
+    "transcription",
+    "legal_entity_bank_account",
+    "payroll_connection",
+    "payroll_import",
+    "helpdesk_conversation_message",
+    "helpdesk_message",
+    "doc",
+    "doc_version",
+    "sheet",
+    "sheet_data_source",
+    "sheet_version",
+    "board",
+    "board_version",
+    "presentation",
+    "presentation_poll_response",
+    "presentation_show",
+    "presentation_version",
+    "chat_channel",
+    "chat_message",
+    "personal_task",
+];
+
+/// Does a frame about this type of record carry ids only?
+fn ids_only(entity_type: &str) -> bool {
+    entity_type.starts_with("hr_")
+        || entity_type.starts_with("bank_")
+        || IDS_ONLY.contains(&entity_type)
+}
 
 /// The realtime publish for `event` on the hub named `hub_key`, or `None`
 /// for an event without a workspace.
@@ -95,11 +148,12 @@ impl RealtimeSubscriber {
         Self { tenants, realtime }
     }
 
-    /// Is this about a task from WeldHR, or a Drive item of private people?
+    /// Is this about a record that only some may read ([`ids_only`]), a task
+    /// from WeldHR, or a Drive item of private people?
     /// Also when the workspace cannot be looked up: the frame goes out all the
     /// same, with less in it.
     async fn names_may_be_private(&self, event: &HubEvent) -> bool {
-        if event.entity_id.starts_with(HR_TASK_ID_PREFIX) {
+        if ids_only(&event.entity_type) || event.entity_id.starts_with(HR_TASK_ID_PREFIX) {
             return true;
         }
         if !is_drive_entity(&event.entity_type) {
@@ -246,7 +300,7 @@ mod tests {
     async fn private_peoples_file_names_stay_out() {
         let ids = json!({ "id": "x1", "folderId": null, "projectId": "p1" });
         let family = Some(PERSONAL_APPLICATION_NAME);
-        for entity_type in ["file", "folder", "sheet", "doc_version"] {
+        for entity_type in ["file", "folder"] {
             assert_eq!(published(family, entity_type).await, ids, "{entity_type}");
             assert_eq!(published(None, entity_type).await, ids, "{entity_type}");
             let business = published(Some("weldsuite"), entity_type).await;
@@ -254,6 +308,30 @@ mod tests {
             assert_eq!(business["fileSize"], 3, "{entity_type}");
         }
         assert_eq!(published(family, "company").await["name"], "diary.txt");
+    }
+
+    #[tokio::test]
+    async fn a_record_that_is_not_the_whole_workspaces_goes_out_as_ids() {
+        let ids = json!({ "id": "x1", "folderId": null, "projectId": "p1" });
+        let business = Some("weldsuite");
+        for entity_type in [
+            "mail_draft",
+            "email",
+            "calendar_event",
+            "meeting_message",
+            "hr_payslip",
+            "bank_transaction",
+            "helpdesk_message",
+            "sheet",
+            "doc_version",
+            "chat_message",
+        ] {
+            assert_eq!(published(business, entity_type).await, ids, "{entity_type}");
+        }
+        for entity_type in ["company", "desk_message", "email_template", "project"] {
+            let data = published(business, entity_type).await;
+            assert_eq!(data["name"], "diary.txt", "{entity_type}");
+        }
     }
 
     #[tokio::test]

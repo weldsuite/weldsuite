@@ -21,7 +21,8 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, js_timestamp, orm, orm_error};
 use weldsuite_flow_domain::baselines::moves_agreed_budget;
-use weldsuite_schema::tenant::mail_accounts;
+use weldsuite_host_domain::domain_fields::{RENAMED, keep_own_fields};
+use weldsuite_schema::tenant::{domains, mail_accounts};
 
 use super::{ActionCtx, ActionError, ActionResult};
 use crate::engine::template::strict_equals;
@@ -361,6 +362,30 @@ async fn assert_mail_write(
     Ok(())
 }
 
+// ── Domains ─────────────────────────────────────────────────────────────────
+
+/// A `host_domain` step writes the fields WeldHost lets a workspace write: a
+/// domain's name, its registrar and its verification aren't among them.
+async fn keep_domain_fields(
+    ctx: &ActionCtx<'_>,
+    entity: &str,
+    data: &mut Map<String, Value>,
+    id: Option<&str>,
+) -> Result<(), ActionError> {
+    if normalized(entity) != "host_domain" {
+        return Ok(());
+    }
+    let stored = match id {
+        None => None,
+        Some(id) => domains::Entity::find_by_id(id)
+            .one(&orm(ctx.db))
+            .await
+            .map_err(|e| db_error(&e))?
+            .map(|row| serde_json::to_value(row).unwrap_or(Value::Null)),
+    };
+    keep_own_fields(data, stored.as_ref()).map_err(|_| ActionError::plain(RENAMED))
+}
+
 // ── The steps ───────────────────────────────────────────────────────────────
 
 /// `TICKET_ENTITIES`.
@@ -373,7 +398,7 @@ pub(super) async fn create_record(
     ctx: &ActionCtx<'_>,
 ) -> ActionResult {
     let entity = entity_type(inputs);
-    let data = data_of(inputs, ["data", "fields"]);
+    let mut data = data_of(inputs, ["data", "fields"]);
     if entity.is_empty() {
         return Err(ActionError::plain("Entity type is required"));
     }
@@ -383,6 +408,7 @@ pub(super) async fn create_record(
     }
     assert_mail_write(ctx, &entity, &data, true).await?;
     let table = table_of(&entity)?;
+    keep_domain_fields(ctx, &entity, &mut data, None).await?;
     let now = super::now_text();
     // `{ id, ...data, ...mailEntityCreateOverrides, createdAt, updatedAt }`.
     let mut values = Map::new();
@@ -410,7 +436,7 @@ pub(super) async fn update_record(
 ) -> ActionResult {
     let entity = entity_type(inputs);
     let id = first_text(&[inputs.get("id"), inputs.get("recordId")]);
-    let data = data_of(inputs, ["data", "fields"]);
+    let mut data = data_of(inputs, ["data", "fields"]);
     if entity.is_empty() {
         return Err(ActionError::plain("Entity type is required"));
     }
@@ -419,6 +445,7 @@ pub(super) async fn update_record(
     }
     assert_mail_write(ctx, &entity, &data, false).await?;
     let table = table_of(&entity)?;
+    keep_domain_fields(ctx, &entity, &mut data, Some(&id)).await?;
     if entity == "project"
         && moves_agreed_budget(ctx.db, &id, &data)
             .await

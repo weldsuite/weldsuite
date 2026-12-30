@@ -76,6 +76,7 @@ use weldsuite_kit::portal::signin::Namespace;
 use weldsuite_kit::portal::workspace::{PortalSlugEntry, resolve_slug};
 use weldsuite_kit::validation::{Format, json_body};
 use weldsuite_kit::{ApiError, Created, Data, generate_id};
+use weldsuite_ports::DynCache;
 use weldsuite_schema::master::{users, workspaces};
 use weldsuite_schema::tenant::{
     calendar_booking_pages as pages, calendar_bookings as bookings, calendar_events as events,
@@ -97,7 +98,7 @@ const KEY_LABEL: &str = "weldsuite-booking-manage-token:v1";
 const SECRET_NAME: &str = "INTERNAL_API_SECRET";
 /// The cache keys of the workspace lookup by slug.
 const NAMESPACE: Namespace = Namespace("booking");
-/// Every limit counts per minute.
+/// The limits per caller address count per minute.
 const WINDOW_SECONDS: u64 = 60;
 const INFO_LIMIT: u32 = 120;
 const SLOTS_LIMIT: u32 = 120;
@@ -105,7 +106,12 @@ const CREATE_LIMIT: u32 = 10;
 const VIEW_LIMIT: u32 = 30;
 const MANAGE_LIMIT: u32 = 10;
 /// The most guests a booking takes.
-const MAX_GUESTS: usize = 20;
+const MAX_GUESTS: usize = 10;
+/// Bookings one page takes, and mails one address is sent, in an hour,
+/// whoever asks.
+const PAGE_BOOKINGS_PER_HOUR: u32 = 60;
+const MAILS_PER_ADDRESS_PER_HOUR: u32 = 10;
+const HOUR_SECONDS: u64 = 60 * 60;
 /// The longest an answer or a note is kept.
 const MAX_TEXT: usize = 2000;
 
@@ -264,6 +270,43 @@ async fn limit(
         RateLimitOutcome::Limited => Err(rate_limited()),
         RateLimitOutcome::Allowed | RateLimitOutcome::Unavailable => Ok(()),
     }
+}
+
+/// The 429 when `key` has used up `max` hits this hour. A counter that can't
+/// be reached lets the request through.
+async fn hourly_limit(
+    cache: Option<&Arc<dyn DynCache>>,
+    key: &str,
+    max: u32,
+) -> Result<(), Response> {
+    let Some(cache) = cache else {
+        return Ok(());
+    };
+    let counters: Arc<dyn RateLimitCounters> =
+        Arc::new(CacheRateLimitCounters::new(Arc::clone(cache)));
+    match consume_rate_limit(Some(&counters), "booking", key, max, HOUR_SECONDS).await {
+        RateLimitOutcome::Limited => Err(rate_limited()),
+        RateLimitOutcome::Allowed | RateLimitOutcome::Unavailable => Ok(()),
+    }
+}
+
+/// Counts one mail to each address of a booking, each once.
+async fn mail_limit(
+    cache: Option<&Arc<dyn DynCache>>,
+    booker: &str,
+    guests: &[Person],
+) -> Result<(), Response> {
+    let mut addresses: Vec<String> = std::iter::once(booker)
+        .chain(guests.iter().map(|guest| guest.email.as_str()))
+        .map(|email| email.trim().to_lowercase())
+        .filter(|email| !email.is_empty())
+        .collect();
+    addresses.sort_unstable();
+    addresses.dedup();
+    for address in addresses {
+        hourly_limit(cache, &format!("to:{address}"), MAILS_PER_ADDRESS_PER_HOUR).await?;
+    }
+    Ok(())
 }
 
 // ── the manage token ───────────────────────────────────────────────────────
@@ -1484,6 +1527,13 @@ async fn create_booking(
 
     let page_id = text(&page, "id").to_owned();
     let owner_id = text(&page, "ownerId").to_owned();
+    hourly_limit(
+        state.cache.as_ref(),
+        &format!("create:page:{}:{page_id}", workspace.id),
+        PAGE_BOOKINGS_PER_HOUR,
+    )
+    .await?;
+    mail_limit(state.cache.as_ref(), &input.booker.email, &input.guests).await?;
     let host = host_of(&workspace.db, &owner_id).await;
     let look = look_of(&workspace.db).await;
     let (calendar_id, calendar_created) = owner_calendar(&workspace.db, &owner_id)
@@ -1993,6 +2043,12 @@ async fn reschedule(
         let Some(event) = managed.event.clone() else {
             return Err(not_found());
         };
+        mail_limit(
+            state.cache.as_ref(),
+            text(&managed.booking, "bookerEmail"),
+            &people_of(&managed.booking["guests"]),
+        )
+        .await?;
         let plan = Move {
             page: managed.page.clone(),
             booking_id: booking_id.clone(),
@@ -2229,6 +2285,25 @@ mod tests {
         assert_eq!(classify(""), None);
         assert_eq!(classify("a b"), None);
         assert_eq!(classify("../x"), None);
+    }
+
+    #[tokio::test]
+    async fn one_address_is_mailed_a_limited_number_of_times_an_hour() {
+        let cache: Arc<dyn DynCache> = Arc::new(weldsuite_ports::MemoryCache::new());
+        let guests = [Person {
+            email: "Guest@x.test".to_owned(),
+            name: None,
+        }];
+        for booker in 0..MAILS_PER_ADDRESS_PER_HOUR {
+            let booker = format!("booker{booker}@x.test");
+            assert!(mail_limit(Some(&cache), &booker, &guests).await.is_ok());
+        }
+        assert!(
+            mail_limit(Some(&cache), "other@x.test", &guests)
+                .await
+                .is_err()
+        );
+        assert!(mail_limit(Some(&cache), "other@x.test", &[]).await.is_ok());
     }
 
     #[test]

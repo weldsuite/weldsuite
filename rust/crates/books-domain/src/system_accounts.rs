@@ -24,7 +24,7 @@ use weldsuite_schema::tenant::{
 use crate::db_values::to_json_rows;
 use crate::document_posting::load_entity;
 use crate::http::now;
-use crate::jurisdictions;
+use crate::jurisdictions::{self, TemplateKind};
 use crate::posting::PostError;
 use crate::tables::{ACCOUNTS, BANK_ACCOUNTS};
 
@@ -49,6 +49,12 @@ pub const PAYMENT_PROVIDER_ACCOUNT_TYPE: &str = "payment_provider";
 ///
 /// - NL: a BV or NV has the *rekening-courant DGA*; a sole trader (`sole`)
 ///   or VOF has *privé*.
+/// - DE: a `GmbH`, UG or AG has the director's current account; a sole trader
+///   or partnership has private withdrawals.
+/// - FR: every company has the partners' current account; a sole trader has
+///   the owner's account.
+/// - BE: a BV, NV or CV has the director's current account; a sole trader
+///   or partnership has private withdrawals.
 /// - IN: a private limited company has the director's loan account; an LLP
 ///   or sole proprietor has drawings.
 /// - US: an S or C corporation has a shareholder current account; an LLC,
@@ -56,9 +62,12 @@ pub const PAYMENT_PROVIDER_ACCOUNT_TYPE: &str = "payment_provider";
 /// - BR: the chart's "Lucros distribuídos e retiradas" (`owner_draws`).
 pub fn private_role(jurisdiction: &str, entity_type: Option<&str>) -> &'static str {
     match (jurisdiction.to_uppercase().as_str(), entity_type) {
-        ("NL", Some("bv" | "nv")) | ("IN", Some("pvt_ltd")) | ("US", Some("s_corp" | "c_corp")) => {
-            DIRECTOR_CURRENT_ACCOUNT
-        }
+        ("NL", Some("bv" | "nv"))
+        | ("BE", Some("bv" | "nv" | "cv"))
+        | ("DE", Some("gmbh" | "ug" | "ag"))
+        | ("FR", Some("sarl" | "eurl" | "sas" | "sasu" | "sa" | "snc" | "sci"))
+        | ("IN", Some("pvt_ltd"))
+        | ("US", Some("s_corp" | "c_corp")) => DIRECTOR_CURRENT_ACCOUNT,
         _ => PRIVATE,
     }
 }
@@ -88,8 +97,11 @@ fn spec_for(entity: &Value, role: &str) -> Spec {
     let jurisdiction = entity["jurisdictionCode"].as_str().unwrap_or_default();
     let template = jurisdictions::chart_template(
         jurisdiction,
-        entity["entityType"].as_str(),
-        entity["taxClassification"].as_str(),
+        TemplateKind {
+            entity_type: entity["entityType"].as_str(),
+            classification: entity["taxClassification"].as_str(),
+            locale: entity["locale"].as_str(),
+        },
     );
     if let Some(row) = template
         .iter()
@@ -140,6 +152,9 @@ fn spec_for(entity: &Value, role: &str) -> Spec {
             match upper.as_str() {
                 "US" => "1070",
                 "BR" => "1.1.1.06",
+                "BE" => "552000",
+                "DE" => "1361",
+                "FR" => "517000",
                 _ => "1130",
             },
             "Mollie",
@@ -476,6 +491,10 @@ mod tests {
             private_role("IN", Some("pvt_ltd")),
             DIRECTOR_CURRENT_ACCOUNT
         );
+        assert_eq!(private_role("BE", Some("cv")), DIRECTOR_CURRENT_ACCOUNT);
+        assert_eq!(private_role("BE", Some("sole")), PRIVATE);
+        assert_eq!(private_role("DE", Some("ug")), DIRECTOR_CURRENT_ACCOUNT);
+        assert_eq!(private_role("FR", Some("sasu")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("IN", Some("llp")), PRIVATE);
         assert_eq!(private_role("US", Some("c_corp")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("US", Some("llc")), PRIVATE);
@@ -501,6 +520,15 @@ mod tests {
             ("IN", None, DIRECTOR_CURRENT_ACCOUNT, "1950"),
             ("US", Some("llc"), TRANSFERS_IN_TRANSIT, "1060"),
             ("BR", None, TRANSFERS_IN_TRANSIT, "1.1.1.05"),
+            ("BE", Some("bv"), DIRECTOR_CURRENT_ACCOUNT, "489000"),
+            ("BE", Some("sole"), PRIVATE, "149000"),
+            ("BE", None, PAYMENT_PROVIDER, "552000"),
+            ("DE", Some("gmbh"), DIRECTOR_CURRENT_ACCOUNT, "1709"),
+            ("DE", Some("kg"), PRIVATE, "1800"),
+            ("DE", None, PAYMENT_PROVIDER, "1361"),
+            ("FR", Some("sas"), DIRECTOR_CURRENT_ACCOUNT, "455000"),
+            ("FR", Some("sole"), PRIVATE, "108000"),
+            ("FR", None, PAYMENT_PROVIDER, "517000"),
         ] {
             let entity = json!({ "jurisdictionCode": code, "entityType": entity_type });
             let spec = spec_for(&entity, role);

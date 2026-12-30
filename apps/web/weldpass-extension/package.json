@@ -19,6 +19,7 @@
     "@weldsuite/api-client": "workspace:*",
     "@weldsuite/app-api-client": "workspace:*",
     "@weldsuite/ui": "workspace:*",
+    "@weldsuite/weldpass-fill": "workspace:*",
     "@weldsuite/weldmeet-ui": "workspace:*",
     "lucide-react": "^0.544.0",
     "react": "^19.0.0",

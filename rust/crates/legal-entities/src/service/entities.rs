@@ -306,6 +306,17 @@ fn default_locale(country: &str) -> &'static str {
     }
 }
 
+/// The time zone of a country WeldBooks supports that has only one.
+fn default_timezone(country: &str) -> Option<&'static str> {
+    match country {
+        "NL" => Some("Europe/Amsterdam"),
+        "BE" => Some("Europe/Brussels"),
+        "DE" => Some("Europe/Berlin"),
+        "FR" => Some("Europe/Paris"),
+        _ => None,
+    }
+}
+
 /// A nullable column as Drizzle's `.set()` writes it: absent keys keep
 /// their value.
 fn field<T: Clone>(field: &Field<T>) -> ActiveValue<Option<T>>
@@ -400,7 +411,7 @@ pub async fn create_legal_entity(
         timezone: Set(input
             .timezone
             .clone()
-            .or_else(|| (country == "NL").then(|| "Europe/Amsterdam".to_owned()))),
+            .or_else(|| default_timezone(country).map(str::to_owned))),
         is_default: Set(Some(make_default)),
         is_active: Set(Some(true)),
         ..core_columns(&input.as_update(), None)

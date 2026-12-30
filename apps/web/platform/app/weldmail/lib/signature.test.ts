@@ -8,6 +8,7 @@ import {
   quoteWithSignature,
   replaceBodyKeepingSignature,
   replaceImageSources,
+  sanitizeComposerHtml,
   sanitizeSignatureHtml,
   signaturePositionIn,
   signaturesForAccount,
@@ -146,6 +147,30 @@ describe('replaceBodyKeepingSignature', () => {
     replaceBodyKeepingSignature(editor, '<p>draft</p><div data-weld-signature="two">Two</div>');
     expect(editor.querySelectorAll('[data-weld-signature]')).toHaveLength(1);
     expect(currentSignatureId(editor)).toBe('two');
+  });
+});
+
+describe('the body written into the editor', () => {
+  it('holds no scripts, event handlers, page styles or forms', () => {
+    const editor = editorWith('');
+    replaceBodyKeepingSignature(
+      editor,
+      '<style>body{display:none}</style><script>x()</script><img src="x" onerror="x()">' +
+        '<a href="javascript:x()">a</a><form><input name="p"></form>' +
+        '<div style="position: fixed; color: red" class="fixed inset-0" id="root">b</div>',
+    );
+    expect(editor.innerHTML).not.toMatch(/<style|<script|onerror|javascript:|<form|<input|position|class=|id=/i);
+    expect(editor.textContent).toContain('b');
+    expect(editor.innerHTML).toContain('color: red');
+  });
+
+  it('keeps what a composed mail is made of', () => {
+    const html =
+      '<div data-weld-signature="msig_1"><font size="2">Jo</font></div>' +
+      '<p><img src="cid:logo@acme"><img src="data:image/png;base64,AAAA"><img src="https://acme.test/a.png"></p>' +
+      '<div class="gmail_quote"><blockquote class="gmail_quote" style="margin: 0px;">' +
+      '<table bgcolor="#ffffff"><tbody><tr><td>cell</td></tr></tbody></table></blockquote></div>';
+    expect(sanitizeComposerHtml(html)).toBe(html);
   });
 });
 

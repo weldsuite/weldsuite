@@ -241,6 +241,14 @@ fn map_status(status: &str) -> &'static str {
     }
 }
 
+/// The refusal of a transfer that names one domain and points at another.
+const OTHER_DOMAIN: &str = "The transfer's domain name doesn't match the selected domain";
+
+/// Whether the domain row is the one named `name`.
+fn is_domain(domain: &Value, name: &str) -> bool {
+    text(domain, "fullDomain").is_some_and(|full| full.eq_ignore_ascii_case(name))
+}
+
 /// The incoming transfer at Realtime Register, and the rows it updates.
 async fn start_incoming(
     caller: &Caller,
@@ -371,6 +379,12 @@ async fn create(
         let mut nameservers: Option<Value> = None;
         if let Some(domain_id) = input.domain_id.as_deref().filter(|id| !id.is_empty()) {
             let domain = live_domain(&caller.db, domain_id).await?;
+            if !domain
+                .as_ref()
+                .is_some_and(|d| is_domain(d, &input.domain_name))
+            {
+                return Ok(ApiError::bad_request(OTHER_DOMAIN).into_response());
+            }
             registrant_contact = domain
                 .as_ref()
                 .and_then(|d| d.get("registrantContact"))
@@ -556,7 +570,15 @@ pub(crate) async fn sync_from_registrar(
     }
     let domain_name = text(&transfer, "domainName").unwrap_or_default();
     let remote = rtr.get_domain(domain_name).await.ok();
-    if let Some(domain_id) = text(&transfer, "domainId") {
+    // The transfer's own domain, under the name that was transferred.
+    let domain_id = match text(&transfer, "domainId") {
+        Some(id) => live_domain(db, id)
+            .await?
+            .filter(|domain| is_domain(domain, domain_name))
+            .map(|_| id),
+        None => None,
+    };
+    if let Some(domain_id) = domain_id {
         let at = utc_now();
         let expires = remote
             .as_ref()

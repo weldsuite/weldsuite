@@ -12,7 +12,7 @@ import type {
   WeldPassItem,
   WeldPassRevealedItem,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
-import type { PageCommand, PageResult } from '../page/page-agent';
+import type { PageCommand, PageResult } from '@weldsuite/weldpass-fill/page-agent';
 import { evaluateFill, pageContext, type FillBlock, type PageBlock } from './fill-policy';
 
 /** The active tab, as far as the actions need it. Implemented over `chrome.*` in chrome-page.ts. */

@@ -55,8 +55,16 @@ draws the state main sends it. `src/main/index.ts` holds the windows.
   it's unpinned. A new install starts with Mail and Chat pinned, as far as the
   workspace has them; a page offers them once (`tabs.pinDefaults`).
 - A link the page opens in a new window (`target=_blank`, middle click) becomes
-  a tab when it's a page of the server, and otherwise opens in the browser
-  (`src/main/links.ts`). Signing in stays in the system browser.
+  a tab: one of the platform when it's a page of the server, and a website tab
+  otherwise (`src/main/links.ts`, "Websites" below). Signing in to WeldSuite
+  stays in the system browser.
+- A platform tab only shows pages of the server. When it is sent to another site
+  (connecting an account), that opens in a website tab and the way back ends in
+  the tab it started from; identity providers such as Google and mail links open
+  in the system browser. The bridge answers the server's own pages (a few window
+  things also from the can't-reach page), and only they get permissions such as
+  the camera; a frame inside one of them may only go full screen and copy
+  (`src/main/origins.ts`).
 - A tab asks before it closes when its page has unsaved work (`beforeunload`).
 - Dragging a tab reorders it, and dropping it outside the window gives it a
   window of its own.
@@ -67,6 +75,7 @@ draws the state main sends it. `src/main/index.ts` holds the windows.
 | Close tab, reopen it | Ctrl+W, Ctrl+Shift+T | ⌘W, ⇧⌘T |
 | Next, previous tab | Ctrl+Tab, Ctrl+Shift+Tab | ⌃Tab, ⌃⇧Tab |
 | First to eighth tab, last tab | Ctrl+1 to 8, Ctrl+9 | ⌘1 to 8, ⌘9 |
+| Address of a website | Ctrl+L | ⌘L |
 
 The shell takes these before the page sees them, as a browser does. Reload,
 zoom, back and forward go to the page first, so WeldSheets keeps its own
@@ -82,6 +91,43 @@ forward and reload itself. The platform's side is `lib/desktop-chrome.ts` and
 `components/desktop/desktop-tab-bridge.tsx`: it puts
 `data-desktop="windows|mac"` on `<html>`, which carries the system font, the
 lower rows and header, and the `desktop:` variants.
+
+## Websites
+
+A link to another website opens in a website tab, next to the page it's on, or
+in the person's own browser (Settings, "Links to websites"; `linksOpen` in
+`src/main/settings.ts`). `src/main/web-pages.ts` has the rules, without
+Electron, so they're tested on their own:
+
+- Sign-in, payment and meeting pages always go to the person's own browser,
+  which has their passwords and extensions.
+- An address that looks like another one (mixed alphabets, a name before `@`, a
+  bare IP address) shows a warning before it opens and in the address bar.
+- Only `http:` and `https:` open at all.
+
+A website never gets the bridge: `src/main/web-view.ts` makes its view without a
+preload, sandboxed, in a session of its own (`persist:web`,
+`src/main/web-session.ts`), so it doesn't share cookies with WeldSuite, and
+permissions such as the camera and notifications are refused. The row with its
+address is part of the title bar (`src/renderer/titlebar/browser.ts`), out of the
+website's reach.
+
+`src/main/browser.ts` runs what goes on around a website:
+
+- **The panel** at the right is a page of the platform (`/browser-panel`), which
+  names it through `tabs.update({ panelUrl })`. Only that page may ask for the
+  text of a website, a PDF of it, or fill in a login
+  (`weldsuiteDesktop.browser.panel`); other pages and tabs get nothing. The text
+  is read in an isolated world (`src/main/page-text.ts`). A login is only filled
+  in while the tab is still on the origin the panel names, with the code the
+  WeldPass extension uses (`packages/domains/weldpass-fill`).
+- **Tab groups** (`src/main/tab-groups.ts`) keep the tabs of a customer or
+  project together. They're in `tabs.json` with the tabs. A colleague gets one
+  as a link to `/shared-tabs`, with the addresses after the `#`, so no server
+  sees them; nothing opens before they press the button there.
+
+`src/main/areas.ts` works out where the page, the page beside it, the panel and
+the address row go.
 
 ## Dev
 

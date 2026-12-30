@@ -35,7 +35,12 @@ pub const CRM_INDEX_PROVIDERS: &[&str] = &[
     "salesforce",
     "pipedrive",
     "google_calendar",
+    "microsoft_calendar",
 ];
+
+/// The calendars whose change notifications expire: a Google watch, a
+/// Microsoft subscription.
+const WATCHED_PROVIDERS: &[&str] = &["google_calendar", "microsoft_calendar"];
 
 const DEFAULT_INTERVAL_MINUTES: i64 = 6 * 60;
 const MIN_INTERVAL_MINUTES: i64 = 60;
@@ -121,7 +126,7 @@ pub async fn due_connections(db: &PgPool) -> Result<Vec<DueConnection>, DbErr> {
                 // `coalesce(last_sync_at, connected_at, created_at)`, to the
                 // millisecond (`to_char(…, 'MS')`).
                 let last = millis_of_timestamp(last_sync_at.or(connected_at).unwrap_or(created_at));
-                let renew_at = if provider == "google_calendar" {
+                let renew_at = if WATCHED_PROVIDERS.contains(&provider.as_str()) {
                     watch_renewal_at(secret.as_deref())
                 } else {
                     None
@@ -154,7 +159,9 @@ async fn process(
     now: i64,
 ) -> &'static str {
     let mut renewed = false;
-    if connection.provider == "google_calendar" && connection.renew_at.is_some_and(|at| at <= now) {
+    if WATCHED_PROVIDERS.contains(&connection.provider.as_str())
+        && connection.renew_at.is_some_and(|at| at <= now)
+    {
         let call = ConnectCall::post(
             format!(
                 "/api/integrations/connections/{}/renew-watch",

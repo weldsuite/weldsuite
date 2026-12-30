@@ -44,6 +44,7 @@ import { WeldMeetCallProvider } from '@/contexts/weldmeet-call-context';
 import { EntitySheetHost } from '@/components/entity-sheet';
 import { DesktopNotificationBridge } from '@/components/desktop/desktop-notification-bridge';
 import { DesktopTabBridge } from '@/components/desktop/desktop-tab-bridge';
+import { withAdSource } from '@/lib/ad-source';
 import { isModuleOffered } from '@/lib/edition';
 import {
   clearPendingOrganization,
@@ -278,7 +279,7 @@ export function AppShellClient({ children }: Readonly<AppShellClientProps>) {
     if (!orgListLoaded) return null;
     if (activatingPendingOrg) return null;
     if ((userMemberships?.data?.length ?? 0) > 0) return null;
-    window.location.href = '/onboarding';
+    window.location.href = withAdSource('/onboarding', window.location.search);
     return null;
   }
 

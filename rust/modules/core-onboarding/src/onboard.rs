@@ -93,6 +93,29 @@ pub struct InitialMember {
     pub picture: Option<String>,
 }
 
+/// The parts of [`ad_source`], as the platform's `lib/ad-source.ts` sends them.
+const AD_SOURCE_KEYS: [&str; 5] = ["source", "medium", "campaign", "content", "term"];
+
+/// The longest part of an ad source that is kept.
+const AD_SOURCE_MAX_CHARS: usize = 100;
+
+/// `adSource` of `POST /complete`: the ad that brought the person, from the
+/// address they signed up with. Only its known parts, as short text; `None`
+/// without any. It comes from a link anybody can write, so what doesn't fit
+/// is dropped and never fails a sign-up.
+pub(crate) fn ad_source(input: Option<&Value>) -> Option<Value> {
+    let input = input?.as_object()?;
+    let parts: Map<String, Value> = AD_SOURCE_KEYS
+        .into_iter()
+        .filter_map(|key| {
+            let text = input.get(key)?.as_str()?.trim();
+            let text: String = text.chars().take(AD_SOURCE_MAX_CHARS).collect();
+            (!text.is_empty()).then(|| (key.to_owned(), json!(text)))
+        })
+        .collect();
+    (!parts.is_empty()).then_some(Value::Object(parts))
+}
+
 /// `onboardSchema`, read from the loose object app-api builds.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct OnboardInput {
@@ -102,6 +125,7 @@ pub(crate) struct OnboardInput {
     pub(crate) organization_type: Option<String>,
     pub(crate) organization_size: Option<String>,
     pub(crate) referral_source: Option<String>,
+    pub(crate) ad_source: Option<Value>,
     pub(crate) country: Option<String>,
     pub(crate) selected_apps: Option<Vec<String>>,
     pub(crate) initial_member: Option<InitialMember>,
@@ -178,6 +202,7 @@ impl OnboardInput {
             organization_type: text("organizationType").ok()?,
             organization_size: text("organizationSize").ok()?,
             referral_source: text("referralSource").ok()?,
+            ad_source: ad_source(fields.get("adSource")),
             country: text("country").ok()?,
             selected_apps,
             initial_member,
@@ -201,6 +226,9 @@ impl OnboardInput {
             if let Some(value) = value {
                 metadata.insert(key.to_owned(), json!(value));
             }
+        }
+        if let Some(source) = &self.ad_source {
+            metadata.insert("adSource".to_owned(), source.clone());
         }
         if let Some(apps) = &self.selected_apps {
             metadata.insert("selectedApps".to_owned(), json!(apps));
@@ -694,6 +722,32 @@ pub(crate) async fn upsert_user_workspace(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_ad_source_keeps_its_known_parts_and_never_fails_the_sign_up() {
+        let parse = |source: Value| {
+            OnboardInput::parse(&json!({
+                "clerkUserId": "user_1",
+                "workspaceName": "Acme",
+                "adSource": source,
+            }))
+            .expect("valid")
+            .org_metadata()
+        };
+        assert_eq!(
+            parse(
+                json!({ "source": " google ", "campaign": "crm-nl", "term": "", "medium": 3, "x": "y" })
+            ),
+            json!({ "adSource": { "source": "google", "campaign": "crm-nl" } })
+        );
+        assert_eq!(
+            parse(json!({ "campaign": "é".repeat(300) }))["adSource"]["campaign"],
+            json!("é".repeat(AD_SOURCE_MAX_CHARS))
+        );
+        for nothing in [json!("google"), json!({}), json!({ "x": "y" }), Value::Null] {
+            assert_eq!(parse(nothing), json!({}));
+        }
+    }
 
     #[test]
     fn the_input_follows_the_onboard_schema() {

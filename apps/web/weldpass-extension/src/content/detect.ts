@@ -5,7 +5,7 @@
  * field inside an open shadow root is found like any other; its form (or its
  * shadow root, without one) is the scope the other fields are looked up in.
  *
- * The heuristics are the popup page agent's (`src/page/page-agent.ts`): the
+ * The heuristics are the popup page agent's (`@weldsuite/weldpass-fill`): the
  * page's `autocomplete` tokens first, then field types, names and order.
  */
 

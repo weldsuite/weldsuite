@@ -151,6 +151,16 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     href: '/settings/integrations/google-calendar',
   },
   {
+    id: 'microsoft_calendar',
+    name: 'Outlook Calendar',
+    descriptionKey: 'outlookCalendar',
+    category: 'Calendar',
+    // i18n-ignore: brand name
+    icon: <BrandLogo slug="microsoft-icon" alt="Outlook Calendar" className="h-5 w-5" />,
+    configurable: true,
+    href: '/settings/integrations/outlook-calendar',
+  },
+  {
     id: 'github',
     name: 'GitHub',
     descriptionKey: 'github',
@@ -210,6 +220,24 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     ),
     configurable: true,
     href: '/settings/integrations/moneybird',
+  },
+  {
+    id: 'exact',
+    // i18n-ignore: brand name
+    name: 'Exact Online',
+    descriptionKey: 'exact',
+    category: 'Accounting',
+    icon: (
+      <img
+        src="https://icons.duckduckgo.com/ip3/exact.com.ico"
+        // i18n-ignore: brand name
+        alt="Exact Online"
+        className="h-6 w-6 rounded-[4px]"
+        loading="lazy"
+      />
+    ),
+    configurable: true,
+    href: '/settings/integrations/exact',
   },
   {
     id: 'picqer',
@@ -283,9 +311,12 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
   })),
 ]
 
-/** Connectors the backend may leave out of its catalog on this edition (Odoo runs only on the Kubernetes editions). */
-const EDITION_CONNECTORS = new Set(['odoo'])
-const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'bol', 'moneybird', 'picqer', 'odoo', 'square'])
+/**
+ * Connectors the backend may leave out of its catalog: Odoo runs only on the Kubernetes editions,
+ * Exact Online needs the install's own app at Exact.
+ */
+const EDITION_CONNECTORS = new Set(['odoo', 'exact'])
+const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'bol', 'moneybird', 'exact', 'picqer', 'odoo', 'square'])
 
 const CATEGORY_ORDER = ['CRM', 'E-Commerce', 'Payments', 'Warehouse', 'Accounting', 'ERP', 'Communication', 'Productivity', 'Support', 'Calendar', 'AI', 'Developer Tools']
 
@@ -389,7 +420,7 @@ export function IntegrationsSection() {
       else if (def.id === 'github') connected = (isFeatureAvailable('integration-sync') && githubConnected) || workflowConnected('github')
       else if (def.id === 'google_calendar') connected = isProviderConnected(def.id) || workflowConnected('google_calendar')
       else if (CONNECTOR_IDS.has(def.id)) connected = connectorConnected(def.id)
-      else if (['attio', 'salesforce', 'hubspot'].includes(def.id)) connected = isProviderConnected(def.id)
+      else if (['attio', 'salesforce', 'hubspot', 'microsoft_calendar'].includes(def.id)) connected = isProviderConnected(def.id)
       else connected = workflowConnected(def.id)
       const { descriptionKey, ...rest } = def
       const description =

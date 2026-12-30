@@ -282,22 +282,18 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
-/// The avatar image: status and bytes. The bytes client when there is one
-/// (the desk port reads text), else the desk port.
+/// The avatar image: status and bytes. A member typed the address, so only
+/// the public-only bytes client fetches it, never the desk port.
 async fn fetch_image(
     bytes_http: Option<&OutboundHttp>,
-    http: Option<&DynDeskHttp>,
     url: &str,
 ) -> Result<(u16, Vec<u8>), String> {
-    if let Some(client) = bytes_http {
-        let response = client
-            .send(weldsuite_ports::HttpRequest::empty("GET", url))
-            .await
-            .map_err(|error| error.to_string())?;
-        return Ok((response.status, response.body));
-    }
-    let response = send(http, get(url.to_owned(), Vec::new())).await?;
-    Ok((response.status, response.body.into_bytes()))
+    let client = bytes_http.ok_or("fetch failed")?;
+    let response = client
+        .send(weldsuite_ports::HttpRequest::empty("GET", url))
+        .await
+        .map_err(|error| error.to_string())?;
+    Ok((response.status, response.body))
 }
 
 /// `setBotAvatar(botToken, avatarUrl)`: the image as a data URI, or a reset.
@@ -312,7 +308,7 @@ pub(super) async fn set_avatar(
     let avatar = match avatar_url {
         Some(url) => {
             let url = public_avatar_url(url)?;
-            let (status, bytes) = fetch_image(bytes_http, http, &url).await?;
+            let (status, bytes) = fetch_image(bytes_http, &url).await?;
             if !(200..300).contains(&status) {
                 return Err(format!("Failed to fetch avatar image ({status})"));
             }

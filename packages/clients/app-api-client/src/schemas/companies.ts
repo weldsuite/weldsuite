@@ -214,6 +214,8 @@ export const listCompaniesQuery = z.object({
    * multi_select matches if it CONTAINS the value.
    */
   customFilter: z.string().optional(),
+  /** The host of a website: companies whose website or email address is on it, or on a domain above it. */
+  domain: z.string().optional(),
   /**
    * `attributes` adds the computed {@link CompanyAttributes} (team,
    * interactions, connection strength, next due task, deals) to every row.

@@ -5,7 +5,7 @@
 //! install's granted scopes, in RFC 6749's shape, not the house envelope.
 
 use axum::Json;
-use axum::body::Bytes;
+use axum::body::{Body, Bytes};
 use axum::extract::{Request, State};
 use axum::response::{IntoResponse, Response};
 use http::StatusCode;
@@ -16,6 +16,7 @@ use weldsuite_core_domain::api_rate_limit::{
     RateVerdict, admit_token_request, count_failed_token_request,
 };
 use weldsuite_db::orm;
+use weldsuite_kit::body::{BODY_TOO_LARGE, BodyError, read_body};
 use weldsuite_kit::client_ip::forwarded_client_ip;
 use weldsuite_kit::id::{generate_id, random_string};
 use weldsuite_schema::master::{
@@ -26,6 +27,9 @@ use crate::auth::sha256_hex;
 use crate::{ExternalApiState, master_db};
 
 const TOKEN_TTL_SECONDS: i64 = 3600;
+
+/// A token request is four short fields.
+const MAX_TOKEN_BODY: usize = 64 * 1024;
 
 /// `{ error, error_description }` with its status.
 fn oauth_error(status: StatusCode, code: &str, description: &str) -> Response {
@@ -70,9 +74,7 @@ async fn parse_token_request(request: Request) -> Option<TokenRequest> {
         .unwrap_or_default()
         .to_owned();
     if content_type.contains("application/json") {
-        let bytes = axum::body::to_bytes(request.into_body(), usize::MAX)
-            .await
-            .ok()?;
+        let bytes = read_body(request.into_body(), MAX_TOKEN_BODY).await.ok()?;
         let body: Value = serde_json::from_slice(&bytes).ok()?;
         // `if (!body)`: a falsy JSON value is a malformed request.
         let falsy = match &body {
@@ -99,9 +101,7 @@ async fn parse_token_request(request: Request) -> Option<TokenRequest> {
         .to_ascii_lowercase();
     let mut fields: Vec<(String, String)> = Vec::new();
     if media == "application/x-www-form-urlencoded" {
-        let bytes: Bytes = axum::body::to_bytes(request.into_body(), usize::MAX)
-            .await
-            .ok()?;
+        let bytes: Bytes = read_body(request.into_body(), MAX_TOKEN_BODY).await.ok()?;
         fields = form_urlencoded::parse(&bytes).into_owned().collect();
     } else if media == "multipart/form-data" {
         let mut multipart =
@@ -183,6 +183,26 @@ fn too_many_requests(verdict: &RateVerdict) -> Response {
 pub(crate) async fn token(State(state): State<ExternalApiState>, request: Request) -> Response {
     let master = master_db(&state, request.extensions());
     let address = forwarded_client_ip(request.headers(), trusted_proxies(&state));
+    // Read up front, so a multipart form is held to the same bound.
+    let (parts, body) = request.into_parts();
+    let body = match read_body(body, MAX_TOKEN_BODY).await {
+        Ok(body) => body,
+        Err(BodyError::TooLarge) => {
+            return oauth_error(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "invalid_request",
+                BODY_TOO_LARGE,
+            );
+        }
+        Err(BodyError::Unreadable) => {
+            return oauth_error(
+                StatusCode::BAD_REQUEST,
+                "invalid_grant",
+                "Malformed request body",
+            );
+        }
+    };
+    let request = Request::from_parts(parts, Body::from(body));
     let Some(body) = parse_token_request(request).await else {
         return oauth_error(
             StatusCode::BAD_REQUEST,

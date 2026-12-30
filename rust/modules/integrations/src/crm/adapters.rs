@@ -9,7 +9,7 @@ use weldsuite_core_domain::js::{Js, as_text, js_date, js_string};
 use weldsuite_ports::{HttpRequest, HttpResponse, OutboundHttp};
 
 use super::mapper::{FieldMapping, truthy};
-use super::{Record, now_iso, now_millis};
+use super::{Record, now_iso, now_millis, outlook};
 
 const ATTIO_API_BASE: &str = "https://api.attio.com/v2";
 const ATTIO_TOKEN_URL: &str = "https://app.attio.com/oauth/token";
@@ -25,6 +25,8 @@ pub enum Adapter {
     Attio,
     HubSpot,
     GoogleCalendar,
+    /// Outlook, over Microsoft Graph ([`outlook`]).
+    MicrosoftCalendar,
 }
 
 /// `ExternalEntity`: a provider record, `data` already shaped for the
@@ -39,6 +41,19 @@ pub struct ExternalEntity {
     /// The provider deleted it: Google lists a deleted event as `cancelled`,
     /// with little more than its id.
     pub deleted: bool,
+}
+
+impl ExternalEntity {
+    /// An entity the provider no longer has.
+    pub(super) fn gone(id: String) -> Self {
+        Self {
+            id,
+            data: Record::default(),
+            updated_at: now_iso(),
+            raw: Js::Null,
+            deleted: true,
+        }
+    }
 }
 
 /// `FetchPageResult`.
@@ -185,6 +200,7 @@ impl Adapter {
             "attio" => Ok(Self::Attio),
             "hubspot" => Ok(Self::HubSpot),
             "google_calendar" => Ok(Self::GoogleCalendar),
+            "microsoft_calendar" => Ok(Self::MicrosoftCalendar),
             other => Err(format!(
                 "No CRM sync adapter registered for provider: {other}"
             )),
@@ -196,7 +212,7 @@ impl Adapter {
         match self {
             Self::Attio => &["customer", "contact"],
             Self::HubSpot => &["contact", "customer", "opportunity"],
-            Self::GoogleCalendar => &["calendar_event"],
+            Self::GoogleCalendar | Self::MicrosoftCalendar => &["calendar_event"],
         }
     }
 
@@ -321,6 +337,42 @@ impl Adapter {
             Self::Attio => Ok(attio_fetch(http, access_token, entity_type, cursor).await?),
             Self::HubSpot => Ok(hubspot_fetch(http, access_token, entity_type, cursor).await?),
             Self::GoogleCalendar => calendar_fetch(http, access_token, cursor, sync_token).await,
+            Self::MicrosoftCalendar => outlook::fetch(http, access_token, cursor).await,
+        }
+    }
+
+    /// The window (from, to; in milliseconds) of which every sync lists all
+    /// events, for a provider that doesn't say what was deleted: a mapped
+    /// event of that window that isn't listed is looked up
+    /// ([`Self::find_entity`]). `None`: the provider lists its deletions.
+    pub fn listed_window(self) -> Option<(i64, i64)> {
+        matches!(self, Self::MicrosoftCalendar)
+            .then(|| (outlook::window_start(), outlook::window_end()))
+    }
+
+    /// One entity by its id, `None` when the provider no longer has it. Only
+    /// for a provider with a [`Self::listed_window`].
+    pub async fn find_entity(
+        self,
+        http: Option<&OutboundHttp>,
+        access_token: &str,
+        id: &str,
+    ) -> Result<Option<ExternalEntity>, String> {
+        match self {
+            Self::MicrosoftCalendar => outlook::find(http, access_token, id).await,
+            _ => Err("This provider lists its deletions".to_owned()),
+        }
+    }
+
+    /// What the names of the provider's OAuth client settings start with
+    /// (`<PREFIX>_CLIENT_ID`). Microsoft's one app registration serves every
+    /// Microsoft 365 connection.
+    pub fn credentials_prefix(self) -> &'static str {
+        match self {
+            Self::Attio => "ATTIO",
+            Self::HubSpot => "HUBSPOT",
+            Self::GoogleCalendar => "GOOGLE_CALENDAR",
+            Self::MicrosoftCalendar => "MICROSOFT",
         }
     }
 
@@ -351,8 +403,12 @@ impl Adapter {
                     ("refresh_token", refresh_token),
                 ],
             ),
-            Self::GoogleCalendar => form_request(
-                GOOGLE_TOKEN_URL,
+            Self::GoogleCalendar | Self::MicrosoftCalendar => form_request(
+                if self == Self::GoogleCalendar {
+                    GOOGLE_TOKEN_URL
+                } else {
+                    weldsuite_msgraph::TOKEN_URL
+                },
                 &[
                     ("client_id", client_id),
                     ("client_secret", client_secret),
@@ -368,6 +424,9 @@ impl Adapter {
                 Self::Attio => format!("Attio token refresh failed ({status}): {text}"),
                 Self::HubSpot => format!("HubSpot token refresh failed ({status}): {text}"),
                 Self::GoogleCalendar => format!("Google token refresh failed: {status} {text}"),
+                Self::MicrosoftCalendar => {
+                    format!("Microsoft token refresh failed: {status} {text}")
+                }
             });
         }
         let data = json_of(&response)?.to_value();

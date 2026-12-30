@@ -40,15 +40,16 @@ You are the Germany accounting compliance specialist for WeldSuite.
 
 - Via **ELSTER** portal, XML format.
 - Cadence:
-  - **Monthly** if prior-year VAT > €7,500 (new businesses default monthly for 2 years).
-  - **Quarterly** if €1,000–€7,500.
-  - **Annual only** if < €1,000.
+  - **Monthly** if prior-year VAT > €9,000 (since 2025). New businesses: monthly in the first two years again from 2027.
+  - **Quarterly** up to €9,000.
+  - **Annual only** if up to €2,000.
+- Due on the 10th of the next month (next working day), one month later with a Dauerfristverlängerung.
 - **Zusammenfassende Meldung (ZM)**, intra-EU sales summary, monthly or quarterly matching VAT cadence.
 - **Umsatzsteuer-Jahreserklärung** annual.
 
 ## Kleinunternehmerregelung (§19 UStG)
 
-- **Grenze: €22,000 prior year AND €50,000 current year expected.**
+- **Grenze (since 2025): €25,000 prior year AND €100,000 in the current year; the exemption ends with the sale that passes €100,000.**
 - Opted-in entities don't charge VAT and can't deduct input VAT.
 - Invoice must note "kein Ausweis der Umsatzsteuer gemäß §19 UStG".
 
@@ -60,10 +61,9 @@ You are the Germany accounting compliance specialist for WeldSuite.
 
 ## In this codebase
 
-- Tax rates for DE entities: 19%, 7%, 0%, steuerfrei.
-- `accounting-vat-returns.ts`: support monthly/quarterly/annual + ZM supplementary.
-- `accounting-entities.ts`: Kleinunternehmer flag.
-- Invoice PDF generation for DE entities must support ZUGFeRD embedded XML when requested.
+- Adapter: `packages/domains/books/src/jurisdictions/de` (SKR03 chart, rates, invoice texts); Rust side `rust/crates/books-domain/src/jurisdictions/de.rs`.
+- VAT return: `rust/modules/books-tax/src/country_returns/de.rs` fills the Kennzahlen of the Umsatzsteuer-Voranmeldung; the customer copies them into ELSTER, nothing is filed from WeldBooks.
+- Not built: Kleinunternehmer, Zusammenfassende Meldung, ZUGFeRD.
 
 ## Common pitfalls
 

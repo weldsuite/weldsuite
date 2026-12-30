@@ -40,6 +40,7 @@ import { installedAppsKeys } from '@/hooks/use-installed-apps';
 import { teamKeys } from '@/hooks/queries/use-team-queries';
 import { asText } from '@weldsuite/text';
 import { isAppOffered, offeredModules } from '@/lib/edition';
+import { letterAvatarUrl } from '@/lib/letter-avatar';
 import { getAppName } from '@/lib/apps/app-registry';
 import { appStoreListing } from '@weldsuite/permissions/app-store';
 import { fetchInvitationPreview } from '@/lib/api/invitation-preview';
@@ -52,7 +53,9 @@ import type { AcceptedInvitation } from '@weldsuite/app-api-client/schemas/invit
 const settingsKeys = {
   all: ['settings'] as const,
   workspace: () => [...settingsKeys.all, 'workspace'] as const,
-  members: (filters?: Record<string, unknown>) => [...settingsKeys.all, 'members', filters] as const,
+  /** Without filters: the key every member list starts with, to refetch them all (a trailing `undefined` would match none). */
+  members: (filters?: Record<string, unknown>) =>
+    (filters ? [...settingsKeys.all, 'members', filters] : [...settingsKeys.all, 'members']) as readonly unknown[],
   apiKeys: () => [...settingsKeys.all, 'api-keys'] as const,
   workspaceApiKeys: () => [...settingsKeys.all, 'workspace-api-keys'] as const,
   myApps: () => [...settingsKeys.all, 'my-apps'] as const,
@@ -134,9 +137,26 @@ export interface WorkspaceMember {
   name?: string | null;
   email?: string | null;
   picture?: string | null;
+  /** The picture shown while `picture` is empty (`lib/letter-avatar.ts`); the whole directory has it. */
+  letterAvatar?: string;
   role?: string;
   status?: string;
   memberType?: string;
+}
+
+/**
+ * Members with the letter avatar of each who has no picture. Someone invited has
+ * no account yet: theirs takes its colour from the invitation's placeholder id,
+ * until they join and get their account's own.
+ */
+function withLetterAvatars(members: WorkspaceMember[]): Promise<WorkspaceMember[]> {
+  return Promise.all(
+    members.map(async (member) => {
+      if (member.picture || !member.userId) return member;
+      const letterAvatar = await letterAvatarUrl(member.userId, member.name, member.email).catch(() => undefined);
+      return letterAvatar ? { ...member, letterAvatar } : member;
+    }),
+  );
 }
 
 export function useWorkspaceMembers(page?: number, pageSize?: number, enabled = true) {
@@ -191,7 +211,7 @@ export function useWorkspaceMemberDirectory(enabled = true, options?: { staleTim
           };
         }>(`/team-members${query}`);
       });
-      return { data };
+      return { data: await withLetterAvatars(data) };
     },
   });
 }

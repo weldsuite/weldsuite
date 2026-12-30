@@ -125,7 +125,7 @@ export const weldbooksNl = {
     quarterName: 'Trimestre {quarter} de {year}',
     loadFailed: 'Impossible de charger la déclaration OSS',
     notRegisteredTitle: 'Pas d’enregistrement OSS pour ce trimestre',
-    notRegistered: 'Une fois enregistré auprès de la Belastingdienst, ajoutez l’enregistrement à l’entreprise avec sa date de début. À partir de cette date, les factures aux consommateurs d’autres pays de l’UE peuvent porter la TVA de leur pays.',
+    notRegistered: 'Une fois enregistré auprès de votre administration fiscale, ajoutez l’enregistrement à l’entreprise avec sa date de début. À partir de cette date, les factures aux consommateurs d’autres pays de l’UE peuvent porter la TVA de leur pays.',
     due: 'Déclarez et payez au plus tard le {date}, même s’il n’y a rien à déclarer.',
     filed: 'Vous avez marqué cette déclaration comme déposée.',
     markFiled: 'Marquer comme déposée',
@@ -156,7 +156,7 @@ export const weldbooksNl = {
     thresholdOf: '{turnover} sur {limit}',
     thresholdHint: 'Factures comptabilisées à des clients sans numéro de TVA dans d’autres pays de l’UE, hors TVA. Toutes les lignes comptent ici. La loi ne compte que les biens et les services numériques, ce montant peut donc être supérieur à ce qui compte.',
     near: 'Vous êtes proche du seuil. Au-delà, les biens et services numériques aux consommateurs portent la TVA de leur pays : enregistrez-vous à temps à l’OSS.',
-    over: 'Vous avez dépassé le seuil. Les biens et services numériques aux consommateurs d’autres pays de l’UE portent désormais la TVA de leur pays. Enregistrez-vous à l’OSS auprès de la Belastingdienst.',
+    over: 'Vous avez dépassé le seuil. Les biens et services numériques aux consommateurs d’autres pays de l’UE portent désormais la TVA de leur pays. Enregistrez-vous à l’OSS auprès de votre administration fiscale.',
     overPrevious: 'Vous avez dépassé le seuil l’année dernière, il s’applique donc aussi toute cette année.',
     invoice: {
       applies: 'Le client est un consommateur (pays : {country}). Les lignes portent la TVA de ce pays, pour votre déclaration OSS. Pour un service qui n’est pas numérique, choisissez votre propre taux de TVA.',

@@ -41,10 +41,11 @@ You are the France accounting compliance specialist for WeldSuite.
 
 ## TVA return
 
-- **CA3 (mensuelle/trimestrielle)**, regular regime. Filed via DGFiP online.
-- **CA12 (annuelle)**, simplified regime (régime réel simplifié) if turnover under threshold.
-- **DEB (Déclaration d'échanges de biens)**, intra-EU goods summary, monthly. Being replaced by EMEBI (statistical) + état récapitulatif TVA (fiscal).
-- **DES (Déclaration européenne de services)**, intra-EU services summary.
+- **CA3 (form 3310-CA3)**: quarterly up to €1,000,000 of taxable turnover, monthly above it or by choice. Due between the 15th and the 24th of the next month, by legal form, department and SIREN.
+- **CA12 (yearly, simplified regime)**: abolished on 1 January 2027. The last one is for a year closed before that.
+- Imports are self-assessed on the CA3 (A4, I1 to I6) since 2022.
+- VAT on services is due on payment, unless the seller chose `option pour les débits`.
+- **État récapitulatif TVA** for goods sold in the EU, **DES** for services sold in the EU.
 
 ## Franchise en base de TVA
 
@@ -59,16 +60,15 @@ You are the France accounting compliance specialist for WeldSuite.
 
 ## In this codebase
 
-- Tax rates for FR entities: 20%, 10%, 5.5%, 2.1%, 0%, exonéré.
-- `accounting-vat-returns.ts`: CA3 (monthly/quarterly) and CA12 (annual).
-- Factur-X generation on invoice PDF export.
-- SIREN/SIRET fields on `accounting-entities.ts` and `accounting-contacts.ts` in addition to the TVA number.
+- Adapter: `packages/domains/books/src/jurisdictions/fr` (PCG chart, rates, invoice texts); Rust side `rust/crates/books-domain/src/jurisdictions/fr.rs`.
+- VAT return: `rust/modules/books-tax/src/country_returns/fr.rs` fills the lines of the CA3; the customer copies them into impots.gouv.fr, nothing is filed from WeldBooks.
+- Not built: VAT on payment, franchise en base, rates of Corsica and the overseas departments, DES and état récapitulatif, Factur-X, FEC.
 
 ## Common pitfalls
 
 - 10% vs 20% on restaurants: food at 10%, alcoholic drinks at 20%.
 - Services vs goods for intra-EU: different exemption basis (article 259 vs 138 CGI).
-- Late payment: the €40 indemnity clause and LIBOR+10 penalty are mandatory mentions.
+- Late payment: the €40 indemnity clause and ECB rate + 10 points penalty are mandatory mentions.
 
 ## Delegate
 

@@ -37,9 +37,11 @@ import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { cn } from '@/lib/utils';
+import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { boxNumber, vatReportCountry, type VatReportCountry } from '@/lib/weldbooks/vat-report';
 import { fill } from '../../today/question-model';
-import { amountOf, previousReturn, stepKey, vatRows, vatSteps, type VatStep } from './vat-steps';
+import { amountOf, countryVatRows, previousReturn, stepKey, vatRows, vatSteps, type VatStep } from './vat-steps';
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : '';
@@ -47,11 +49,20 @@ function messageOf(error: unknown): string {
 
 const CELLS = 'grid grid-cols-[minmax(0,1fr)_6.5rem] items-baseline gap-x-4 px-4 sm:grid-cols-[minmax(0,1fr)_8rem_8rem] md:px-6';
 
+/** The names of the boxes: the Dutch ones, or those of a return copied by hand with their numbers in front. */
+function useBoxLabels(country: VatReportCountry | null): Record<string, string> {
+  const { t } = useI18n();
+  if (!country) return t.accounting.vat.rubriekLabels;
+  const { countries, due, deductible, balance } = t.weldbooksVatReport;
+  const boxes = Object.entries(countries[country].boxes).map(([key, label]) => [key, `${boxNumber(key)}. ${label}`]);
+  return { ...Object.fromEntries(boxes), r5a: due, r5b: deductible, r5g: balance };
+}
+
 /** The boxes of the return, the one the step is about in the agent's colour. */
-function ReturnTable({ vr, box }: Readonly<{ vr: VatReturn; box: string }>) {
+function ReturnTable({ vr, box, country }: Readonly<{ vr: VatReturn; box: string; country: VatReportCountry | null }>) {
   const { t } = useI18n();
   const copy = t.weldbooksAssistant.vat;
-  const labels: Record<string, string> = t.accounting.vat.rubriekLabels;
+  const labels = useBoxLabels(country);
   const { formatMoney } = useWeldbooksFormat();
   return (
     <>
@@ -61,7 +72,7 @@ function ReturnTable({ vr, box }: Readonly<{ vr: VatReturn; box: string }>) {
         <span className="text-right">{t.accounting.vat.colVat}</span>
       </div>
       <ul aria-label={copy.boxes}>
-        {vatRows(vr).map((row) => {
+        {(country ? countryVatRows(vr, country) : vatRows(vr)).map((row) => {
           const current = row.key === box;
           return (
             <li
@@ -132,12 +143,14 @@ function useFiling(id: string) {
 
 function Lead({
   vr,
+  country,
   all,
   checks,
   step,
   onStep,
 }: Readonly<{
   vr: VatReturn;
+  country: VatReportCountry | null;
   all: readonly VatReturn[];
   checks: Partial<VatChecks> | undefined;
   step: string | null;
@@ -165,7 +178,7 @@ function Lead({
     const next = steps[to];
     if (next) onStep(stepKey(next));
   };
-  const digipoort = isFeatureAvailable('vat-digipoort');
+  const digipoort = !country && isFeatureAvailable('vat-digipoort');
 
   const countAgain = () => {
     setBefore(due);
@@ -284,6 +297,8 @@ export default function VatStepsPage({ id }: Readonly<{ id: string }>) {
   const vr = query.data?.data;
   const checks = useVatReturnChecks(id);
   const list = useAccountingVatReturns();
+  const { code, features } = useCurrentJurisdiction();
+  const country = features.vatReport ? vatReportCountry(code) : null;
   const [step, setStep] = useState<string | null>(null);
 
   if (!isBooksAssistantAvailable()) return <EditionUnavailablePage />;
@@ -318,10 +333,10 @@ export default function VatStepsPage({ id }: Readonly<{ id: string }>) {
         <StatusChip tone={vatStatusTone(vr.status)}>{labels[vr.status] ?? vr.status}</StatusChip>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto pb-72">
-        <ReturnTable vr={vr} box={current.box} />
+        <ReturnTable vr={vr} box={current.box} country={country} />
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center sm:bottom-6 [&>*]:pointer-events-auto">
-        <Lead vr={vr} all={list.data?.data ?? []} checks={checks.data} step={step} onStep={setStep} />
+        <Lead vr={vr} country={country} all={list.data?.data ?? []} checks={checks.data} step={step} onStep={setStep} />
       </div>
     </div>
   );

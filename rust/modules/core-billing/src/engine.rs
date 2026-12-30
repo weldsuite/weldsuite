@@ -490,6 +490,7 @@ pub async fn checkout(
         numbers: Vec::new(),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     };
     let row = ChargeRow::create(
         master,
@@ -656,6 +657,7 @@ pub(crate) async fn change(
         numbers: Vec::new(),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     };
     if prorated <= 0 {
         let mut tx = master.begin().await?;
@@ -1126,6 +1128,7 @@ pub async fn mandate_checkout(
         numbers: Vec::new(),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     };
     let row = ChargeRow::create(
         master,

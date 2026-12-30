@@ -22,8 +22,10 @@ use weldsuite_mail_domain::messages::{
     live_messages_by_ids, locate_messages, mailbox_message, soft_delete_message,
     update_message_flags,
 };
+use weldsuite_mail_domain::notices::settle_later;
 use weldsuite_mail_domain::purge::{mark_mail_purge_due, starts_term};
 use weldsuite_mail_domain::text::js_trim;
+use weldsuite_notifications::Notifier;
 
 use super::schemas::{BULK, GET_MESSAGE, LIST_MESSAGES, MESSAGE_LABELS, MOVE, UPDATE_MESSAGE};
 use super::{MailCaller, bool_flag, public_list_message, public_message, strings};
@@ -214,6 +216,12 @@ pub(super) async fn purge_later(state: &ExternalApiState, mail: &MailCaller, now
     .await;
 }
 
+/// After a change to `ids`: the notifications of what no longer waits in the
+/// inbox unread leave the bell and the phones.
+pub(super) fn settle_notices(state: &ExternalApiState, mail: &MailCaller, ids: Vec<String>) {
+    settle_later(state.events.tracker(), mail.db(), Notifier::default(), ids);
+}
+
 /// Whether a bulk action starts the term a message is kept for.
 fn discards(action: &str) -> bool {
     action == "delete" || starts_term(location_label(action))
@@ -264,7 +272,9 @@ pub(super) async fn bulk(
         let account = account_of(id).unwrap_or_default();
         publish_id_only(&state, &mail, id, &account, action == "delete");
     }
-    ok(json!({ "affected": unique.len(), "action": action }))
+    let affected = unique.len();
+    settle_notices(&state, &mail, unique);
+    ok(json!({ "affected": affected, "action": action }))
 }
 
 /// `bulkOpFor(action, ids)` applied to one mailbox, as the store applies it.
@@ -428,6 +438,7 @@ pub(super) async fn update(
     )
     .await;
     mail.caller.publish(&state.events, EMAIL_UPDATED, &id, data);
+    settle_notices(&state, &mail, vec![id]);
     ok(public_message(after))
 }
 
@@ -495,6 +506,7 @@ pub(super) async fn move_to(
         purge_later(&state, &mail, now).await;
     }
     publish_id_only(&state, &mail, &id, &account, false);
+    settle_notices(&state, &mail, vec![id.clone()]);
     ok(json!({ "id": id, "location": location }))
 }
 
@@ -517,6 +529,7 @@ pub(super) async fn remove(State(state): S, mail: MailCaller, Path(id): Path<Str
     )
     .await;
     mail.caller.publish(&state.events, EMAIL_DELETED, &id, data);
+    settle_notices(&state, &mail, vec![id]);
     no_content()
 }
 

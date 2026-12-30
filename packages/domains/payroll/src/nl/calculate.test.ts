@@ -418,11 +418,38 @@ describe('checks', () => {
     expect(r.ruleSet).toBe('nl-none');
   });
 
-  it('2027 uses the provisional Prinsjesdag rules and says so', () => {
+  it('2027 uses the final rules', () => {
+    // € 4.000 → official 2027 table row 3.996,00; premiums over € 4.000 at the 2027 rates.
     const r = calculateNlPayslip(input({ period: month(3, 2027) }));
-    expect(r.ruleSet).toBe('nl-2027.0-prinsjesdag');
-    expect(codes(r.issues)).toContain('provisional_rules');
-    expect(amount(r.lines, 'nl.aof_premium')).toBe(26_680); // Aof low 6,67% (SZW 2027, provisional)
+    expect(r.ruleSet).toBe('nl-2027.1');
+    expect(codes(r.issues)).not.toContain('provisional_rules');
+    expect(amount(r.lines, 'nl.wage_tax')).toBe(-79_233);
+    expect(amount(r.lines, 'nl.labour_credit')).toBe(48_175);
+    expect(amount(r.lines, 'nl.awf_premium')).toBe(10_960); // 2,74%
+    expect(amount(r.lines, 'nl.aof_premium')).toBe(26_680); // 6,67%
+    expect(amount(r.lines, 'nl.whk_premium')).toBe(5_160); // sector 43: 1,29%
+    expect(amount(r.lines, 'nl.zvw_employer_levy')).toBe(25_080); // 6,27%
+  });
+
+  it('expat ruling in 2027: 27%, and 30% only under the transition rules with their own salary norm', () => {
+    const expat = (percent: number, salary: number) =>
+      calculateNlPayslip(input({ period: month(3, 2027), nl: { expatRulingPercent: percent }, compensation: { payType: 'salary', amount: salary, period: 'month', hoursPerWeek: 40 } }));
+
+    const regular = expat(27, 10_000);
+    expect(amount(regular.lines, 'nl.expat_allowance')).toBe(-270_000);
+    expect(codes(regular.issues)).not.toContain('expat_transition_percent');
+
+    const transition = expat(30, 10_000);
+    expect(amount(transition.lines, 'nl.expat_allowance')).toBe(-300_000);
+    expect(transition.issues).toContainEqual({ severity: 'warning', code: 'expat_transition_percent', params: { percent: 30, maxPercent: 27 } });
+
+    // The rest of the wage stays at the norm: 53.887 / 12 = 4.490,58 and, under the transition rules, 49.262 / 12 = 4.105,17.
+    expect(expat(27, 5_000).taxableWageCents).toBe(449_059);
+    expect(expat(30, 5_000).taxableWageCents).toBe(410_517);
+  });
+
+  it('30% in 2026 is the regular percentage', () => {
+    expect(codes(calculateNlPayslip(input({ nl: { expatRulingPercent: 30 } })).issues)).not.toContain('expat_transition_percent');
   });
 
   it('warns about the AWf revision when a permanent contract ends within two months', () => {

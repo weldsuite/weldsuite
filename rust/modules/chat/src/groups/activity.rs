@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::RawQuery;
+use axum::extract::{RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use base64::Engine;
@@ -22,7 +22,8 @@ use sea_orm::{
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
-use weldsuite_db::{orm, utc_now};
+use tracing::Instrument as _;
+use weldsuite_db::orm;
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::{Number, Presence};
 use weldsuite_kit::{Data, NoContent};
@@ -252,7 +253,12 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
     answer(result, "Failed to fetch activity")
 }
 
-async fn mark_read(caller: Caller, headers: HeaderMap, body: Bytes) -> Response {
+async fn mark_read(
+    State(state): State<ChatState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
     let id = validate(&headers, &body, |issues, body| {
         issues.string(body, "notificationId", false, None, None)
     });
@@ -266,17 +272,18 @@ async fn mark_read(caller: Caller, headers: HeaderMap, body: Bytes) -> Response 
             // "Mark all read" clears the feed, not the notifications it leaves out.
             None => Column::NotificationType.is_in(FEED_TYPES),
         };
-        notifications::Entity::update_many()
-            // `new Date()`, to the millisecond.
-            .col_expr(Column::ReadAt, Expr::value(utc_now().assume_utc()))
-            .col_expr(Column::IsRead, Expr::value(true))
-            .filter(Column::UserId.eq(&caller.user_id))
-            .filter(Column::Category.eq("weldchat"))
-            .filter(Column::ReadAt.is_null())
-            .filter(Column::DeletedAt.is_null())
-            .filter(which)
-            .exec(&orm(&caller.db))
-            .await?;
+        let about = Condition::all()
+            .add(Column::UserId.eq(&caller.user_id))
+            .add(Column::Category.eq("weldchat"))
+            .add(which);
+        let read = weldsuite_notifications::mark_read(&caller.db, about).await?;
+        if !read.is_empty() {
+            let (db, notifier) = (caller.db.clone(), caller.notifier(&state));
+            state.events.tracker().spawn(
+                async move { weldsuite_notifications::clear_phones(&db, &notifier, read).await }
+                    .in_current_span(),
+            );
+        }
         Ok(NoContent.into_response())
     }
     .await;

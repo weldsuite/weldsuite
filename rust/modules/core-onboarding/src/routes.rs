@@ -31,13 +31,13 @@ use weldsuite_schema::master::{plans, user_workspaces, workspaces};
 use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps};
 
 use crate::caller::OnboardingCaller;
-use crate::onboard::PERSONAL_AUDIENCE;
+use crate::onboard::{PERSONAL_AUDIENCE, ad_source};
 use crate::territory::{
     RequestError, RequestNotice, WorkspaceRequest, create_workspace_request, detected_country,
     is_country_code, normalize_country_code, partner_admin_emails, request_country,
     territory_partner, territory_refusal,
 };
-use crate::{OnboardingState, WorkspaceService};
+use crate::{InviteRules, Inviter, OnboardingState, WorkspaceService};
 
 /// `DEFAULT_WORKSPACE_APPS`: the "New workspace" dialog's default set.
 const DEFAULT_WORKSPACE_APPS: [&str; 5] = ["crm", "projects", "weldconnect", "mail", "helpdesk"];
@@ -1019,6 +1019,11 @@ fn invitation_redirect_url(caller: &OnboardingCaller, org_id: &str) -> String {
     format!("{origin}/invite?org_id={encoded}")
 }
 
+/// The role an invitation asks for, as the member gets it.
+fn tenant_role(role: &str) -> &'static str {
+    if role == "admin" { "ADMIN" } else { "MEMBER" }
+}
+
 /// Whether `user_id` is an active admin (`org:admin`, an owner or admin) of
 /// the workspace `org` names, by its id or its organization id. A reference
 /// that matches more than one live workspace needs admin rights in each, so
@@ -1078,13 +1083,12 @@ async fn is_personal(master: &PgPool, org: &str) -> Result<bool, DbErr> {
 /// The master membership role of a workspace's owners and admins.
 const ADMIN_MASTER_ROLE: &str = "org:admin";
 
-async fn invitations(
-    State(state): State<OnboardingState>,
-    caller: OnboardingCaller,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let (organization_id, invites) = match validate(&headers, &body, |issues, fields| {
+/// The workspace to invite to and who to invite, as far as the body has them.
+type InvitationsInput = (Option<String>, Option<Vec<Invite>>);
+
+/// The body of `POST /invitations`.
+fn invitations_input(headers: &HeaderMap, body: &Bytes) -> Result<InvitationsInput, Box<Response>> {
+    validate(headers, body, |issues, fields| {
         let organization_id = issues
             .text(fields, "organizationId", Presence::Optional, None, None)
             .into_option();
@@ -1107,7 +1111,63 @@ async fn invitations(
             )
             .into_option();
         (organization_id, invites)
-    }) {
+    })
+}
+
+/// Sends the invitations that fit in the workspace's seats: how many went out,
+/// and why each of the others didn't.
+async fn send_invitations(
+    rules: &dyn InviteRules,
+    identity: Option<&Arc<dyn Identity>>,
+    sender: &Inviter,
+    redirect: &str,
+    invites: Vec<Invite>,
+) -> (usize, Vec<FailedInvite>) {
+    let mut sent = 0;
+    let mut failed = Vec::new();
+    for invite in invites {
+        if let Some(refusal) = rules.seat_refusal(sender, &invite.email).await {
+            failed.push(FailedInvite {
+                email: invite.email,
+                error: refusal,
+            });
+            continue;
+        }
+        let invitation = NewInvitation {
+            email_address: invite.email.clone(),
+            role: if tenant_role(&invite.role) == "ADMIN" {
+                "org:admin"
+            } else {
+                "org:member"
+            }
+            .to_owned(),
+            redirect_url: Some(redirect.to_owned()),
+            public_metadata: None,
+            inviter_user_id: Some(sender.user_id.clone()),
+            invited_by: None,
+        };
+        match with_identity(identity, |i| i.invite(&sender.org, &invitation)).await {
+            Ok(_) => sent += 1,
+            Err(IdentityError::Rejected { body, .. }) => failed.push(FailedInvite {
+                email: invite.email,
+                error: body.unwrap_or_default(),
+            }),
+            Err(_) => failed.push(FailedInvite {
+                email: invite.email,
+                error: "Failed to send invitation".to_owned(),
+            }),
+        }
+    }
+    (sent, failed)
+}
+
+async fn invitations(
+    State(state): State<OnboardingState>,
+    caller: OnboardingCaller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let (organization_id, invites) = match invitations_input(&headers, &body) {
         Ok(input) => input,
         Err(refusal) => return *refusal,
     };
@@ -1147,36 +1207,42 @@ async fn invitations(
             return internal("Failed to send invitations");
         }
     }
-    let identity = caller.identity(&state);
-    let redirect = invitation_redirect_url(&caller, &org);
-    let mut sent = 0;
-    let mut failed = Vec::new();
-    for invite in invites {
-        let invitation = NewInvitation {
-            email_address: invite.email.clone(),
-            role: if invite.role == "admin" {
-                "org:admin"
-            } else {
-                "org:member"
-            }
-            .to_owned(),
-            redirect_url: Some(redirect.clone()),
-            public_metadata: None,
-            inviter_user_id: Some(user_id.clone()),
-            invited_by: None,
-        };
-        match with_identity(identity.as_ref(), |i| i.invite(&org, &invitation)).await {
-            Ok(_) => sent += 1,
-            Err(IdentityError::Rejected { body, .. }) => failed.push(FailedInvite {
-                email: invite.email,
-                error: body.unwrap_or_default(),
-            }),
-            Err(_) => failed.push(FailedInvite {
-                email: invite.email,
-                error: "Failed to send invitation".to_owned(),
-            }),
+    let Some(rules) = state.invite_rules.clone() else {
+        tracing::error!("onboarding: no invitation checks are configured");
+        return internal("Failed to send invitations");
+    };
+    let tenant = match caller.tenant_db(&state, &org).await {
+        Ok(tenant) => tenant,
+        Err(error) => {
+            tracing::error!(%error, "onboarding: the workspace's database is not available");
+            return internal("Failed to send invitations");
+        }
+    };
+    let sender = Inviter {
+        tenant,
+        org,
+        user_id,
+    };
+    // Every role asked for, before anything is sent.
+    for role in ["ADMIN", "MEMBER"] {
+        if invites
+            .iter()
+            .any(|invite| tenant_role(&invite.role) == role)
+            && let Err(error) = rules.may_invite(&sender, role).await
+        {
+            return error.into_response();
         }
     }
+    let identity = caller.identity(&state);
+    let redirect = invitation_redirect_url(&caller, &sender.org);
+    let (sent, failed) = send_invitations(
+        rules.as_ref(),
+        identity.as_ref(),
+        &sender,
+        &redirect,
+        invites,
+    )
+    .await;
     ok(json!({ "success": true, "sent": sent, "failed": failed }))
 }
 
@@ -1240,6 +1306,9 @@ async fn complete(
                 metadata.insert(key.to_owned(), data[key].clone());
             }
         }
+        if let Some(source) = ad_source(data.get("adSource")) {
+            metadata.insert("adSource".to_owned(), source);
+        }
         if !metadata.is_empty() {
             let metadata = Value::Object(metadata);
             let saved = with_identity(identity.as_ref(), |i| {
@@ -1292,6 +1361,7 @@ async fn complete(
         ("lastName", "lastName"),
         ("country", "country"),
         ("referralSource", "referralSource"),
+        ("adSource", "adSource"),
         ("region", "region"),
         ("organizationType", "organizationType"),
         ("organizationSize", "organizationSize"),

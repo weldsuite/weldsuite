@@ -46,10 +46,10 @@ export function imageSize(src: string): Promise<{ width: number; height: number 
   });
 }
 
-/** Inserts an image at the caret, sized from its pixels (1 px = ¾ pt) and fitted to the column. */
-export async function insertImage(ctl: DocController, src: string, alt?: string): Promise<boolean> {
+/** Inserts an image at the caret, sized from its pixels (1 px = ¾ pt; `size` when it should be shown at another) and fitted to the column. */
+export async function insertImage(ctl: DocController, src: string, { alt, size: shown }: { alt?: string; size?: { width: number; height: number } } = {}): Promise<boolean> {
   if (ctl.readOnly) return false;
-  const size = await imageSize(src);
+  const size = shown ?? (await imageSize(src));
   if (!size) return false;
   const s = ctl.section;
   const column = Math.min(MAX_START_WIDTH, s.pageWidth - s.marginLeft - s.marginRight);

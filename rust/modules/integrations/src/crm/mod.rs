@@ -1,6 +1,6 @@
 //! The CRM sync (integration-webhook-worker's `lib/engine` and
 //! `workflows/crm-sync.ts`): the `CRM_SYNC` Workflow as the
-//! `integrations.crm-sync` job (Attio, `HubSpot`, Google Calendar into the
+//! `integrations.crm-sync` job (Attio, `HubSpot`, Google Calendar, Outlook into the
 //! tenant's companies, people, opportunities and calendar events), the
 //! providers' webhooks that keep it current between runs ([`webhooks`]), and
 //! the due sweep that starts it on a schedule ([`due`]).
@@ -13,6 +13,7 @@ pub mod due;
 pub mod engine;
 pub mod job;
 pub mod mapper;
+mod outlook;
 pub mod tables;
 pub mod webhooks;
 

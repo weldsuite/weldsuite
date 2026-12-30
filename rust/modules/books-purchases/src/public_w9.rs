@@ -444,7 +444,7 @@ async fn submit(
         return too_large();
     }
     let (parts, body) = request.into_parts();
-    let Ok(raw) = axum::body::to_bytes(body, usize::MAX).await else {
+    let Ok(raw) = axum::body::to_bytes(body, MAX_BODY_BYTES).await else {
         return too_large();
     };
     // `c.req.text()` decodes as UTF-8; the encoded length is what counts.

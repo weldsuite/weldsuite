@@ -19,6 +19,7 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime};
+use tracing::Instrument as _;
 use weldsuite_catalogs::entity_events::{
     CHAT_CHANNEL_ARCHIVED, CHAT_CHANNEL_CREATED, CHAT_CHANNEL_DELETED, CHAT_CHANNEL_JOINED,
     CHAT_CHANNEL_LEFT, CHAT_CHANNEL_UPDATED, CHAT_MESSAGE_CREATED,
@@ -1781,10 +1782,31 @@ async fn mark_read(
         Ok(false) => return forbidden_channel().respond(""),
         Err(error) => return unhandled(error.into()),
     }
+    // The phones follow once the answer is out.
+    let clear_later = |thread: Option<&str>, at, read| {
+        let place = crate::reads::ReadPlace {
+            channel_id: id.clone(),
+            thread: thread.map(str::to_owned),
+        };
+        state.events.tracker().spawn(
+            crate::reads::clear_read(
+                caller.db.clone(),
+                caller.notifier(&state),
+                caller.user_id.clone(),
+                place,
+                at,
+                read,
+            )
+            .in_current_span(),
+        );
+    };
+    let at = weldsuite_db::utc_now();
     let result = async {
         if let Some(parent) = thread.as_deref() {
-            crate::reads::mark_thread_activity_read(&caller.db, &id, parent, &caller.user_id)
-                .await?;
+            let read =
+                crate::reads::mark_thread_activity_read(&caller.db, &id, parent, &caller.user_id)
+                    .await?;
+            clear_later(Some(parent), at, read);
             return Ok(Data(json!({
                 "channelId": id,
                 "threadParentMessageId": parent,
@@ -1799,7 +1821,8 @@ async fn mark_read(
                 None => Err(ChatError::not_found("Message", Some(before))),
             };
         }
-        let result = crate::reads::mark_read(&caller.db, &id, &caller.user_id).await?;
+        let (result, read) = crate::reads::mark_read(&caller.db, &id, &caller.user_id).await?;
+        clear_later(None, at, read);
         let realtime = Caller::realtime(&state);
         realtime.unread_update(&org, &caller.user_id, &id, 0).await;
         if let Some(last_read) = result["lastReadMessageId"].as_str() {

@@ -272,6 +272,17 @@ describe('DeskIncomingCallCard', () => {
       expect(store.get(deskPhoneIncomingAtom)).toBeNull();
     });
 
+    it('marks the call as answered in this tab, and unmarks it when that fails', async () => {
+      let answer: (result: { success: boolean; error?: string }) => void = () => {};
+      call.acceptLiveKitIncomingCall.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+      store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));
+      render(<DeskIncomingCallCard />);
+      fireEvent.click(screen.getByTestId('desk-incoming-call-accept'));
+      expect(store.get(deskPhoneIncomingAtom)?.answering).toBe(true);
+      await act(async () => answer({ success: false, error: 'failed' }));
+      expect(store.get(deskPhoneIncomingAtom)?.answering).toBe(false);
+    });
+
     it('says a colleague took it and drops the ring', async () => {
       call.acceptLiveKitIncomingCall.mockResolvedValue({ success: false, error: 'answered_elsewhere' });
       store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));

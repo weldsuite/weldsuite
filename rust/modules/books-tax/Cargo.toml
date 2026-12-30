@@ -39,6 +39,7 @@ weldsuite-schema = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 weldsuite-auth = { workspace = true }
 weldsuite-books = { workspace = true }
+weldsuite-books-purchases = { workspace = true }
 weldsuite-books-sales = { workspace = true }
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
 weldsuite-testkit = { workspace = true }

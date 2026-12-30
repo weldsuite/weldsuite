@@ -69,6 +69,7 @@ import { developer } from './developer';
 import { weldbooksUs } from './weldbooks-us';
 import { weldbooksIn } from './weldbooks-in';
 import { weldbooksNl } from './weldbooks-nl';
+import { weldbooksVatReport } from './weldbooks-vat-report';
 import { weldbooksBr } from './weldbooks-br';
 import { weldbooksConnected } from './weldbooks-connected';
 import { weldbooksContactPage } from './weldbooks-contact-page';
@@ -109,6 +110,7 @@ import { uiLibrary } from './ui-library';
 import { analytics } from './analytics';
 import { weldinsights } from './weldinsights';
 import { platformShell } from './platform-shell';
+import { browserPanel } from './browser-panel';
 import { weldcall } from './weldcall';
 import { weldagent } from './weldagent';
 import { onboarding } from './onboarding';
@@ -184,6 +186,7 @@ export const en = {
   weldbooksUs,
   weldbooksIn,
   weldbooksNl,
+  weldbooksVatReport,
   weldbooksBr,
   weldbooksConnected,
   weldbooksContactPage,
@@ -223,6 +226,7 @@ export const en = {
   analytics,
   weldinsights,
   platformShell,
+  browserPanel,
   weldcall,
   weldagent,
   onboarding,

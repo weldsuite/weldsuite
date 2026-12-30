@@ -182,9 +182,8 @@ describe('recipients step', () => {
       expect(screen.queryByTitle(/^Role in the template/)).toBeNull();
     });
 
-    it('lists each person under the columns: name, email, role, language and identity check', () => {
+    it('lists each person with their email, role, language and identity check', () => {
       renderStep(draft([recipient({}), recipient({ id: 'rcp_cc', name: 'Cy', email: 'cy@example.com', role: 'cc', locale: 'nl', routingOrder: 2 })]));
-      for (const header of [tr.name, tr.email, tr.role, tr.language, tr.verification]) expect(screen.getByText(header)).toBeInTheDocument();
       const ann = within(rowOf('Ann'));
       // The email twice: its column, and under the name where there is no room for the column.
       expect(ann.getAllByText('ann@example.com')).toHaveLength(2);
@@ -195,17 +194,13 @@ describe('recipients step', () => {
       expect(cy.queryByText(tr.authModes.link)).toBeNull();
     });
 
-    it('opens the edit form with a click on the row, under who it is and without the column header', async () => {
+    it('opens the edit form with a click on the row, under who it is', async () => {
       const user = userEvent.setup();
       renderStep(draft([recipient({}), bob()]));
-      expect(screen.getByText(tr.email)).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Ann' }));
       expect(screen.getByDisplayValue('Ann')).toBeInTheDocument();
       expect(screen.getByText('Ann', { selector: 'p' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: en.common.actions.save })).toBeInTheDocument();
-      // The header is gone; "Email" is now only the label of the field.
-      expect(screen.getAllByText(tr.email)).toHaveLength(1);
-      expect(screen.queryByText(tr.role, { selector: 'span.text-xs' })).toBeNull();
       // The others stay in the list.
       expect(screen.getByRole('button', { name: 'Bob' })).toBeInTheDocument();
     });

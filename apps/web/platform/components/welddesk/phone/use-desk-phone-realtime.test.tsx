@@ -96,6 +96,29 @@ describe('useDeskPhoneRealtime', () => {
     expect(nav.push).toHaveBeenCalledWith('/welddesk/inbox/phone/dconv_1');
   });
 
+  it('only stops ringing when the member answered in another tab', () => {
+    renderHook(() => useDeskPhoneRealtime());
+    send('phone.incoming', { callId: 'call_1', fromNumber: '+3161', engine: 'livekit' });
+    send('phone.answered', { callId: 'call_1', conversationId: 'dconv_1', answeredByUserId: 'user_me' });
+    expect(store.get(deskPhoneIncomingAtom)).toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('keeps ringing for another call than the answered one', () => {
+    renderHook(() => useDeskPhoneRealtime());
+    send('phone.incoming', { callId: 'call_1', fromNumber: '+3161', engine: 'livekit' });
+    send('phone.answered', { callId: 'call_0', conversationId: null, answeredByUserId: 'user_me' });
+    expect(store.get(deskPhoneIncomingAtom)).toMatchObject({ callId: 'call_1' });
+  });
+
+  it('opens the conversation in the tab that answered', () => {
+    renderHook(() => useDeskPhoneRealtime());
+    send('phone.incoming', { callId: 'call_1', fromNumber: '+3161', engine: 'livekit' });
+    act(() => store.set(deskPhoneIncomingAtom, (prev) => prev && { ...prev, answering: true }));
+    send('phone.answered', { callId: 'call_1', conversationId: 'dconv_1', answeredByUserId: 'user_me' });
+    expect(nav.push).toHaveBeenCalledWith('/welddesk/inbox/phone/dconv_1');
+  });
+
   it('does not navigate when the conversation is already open', () => {
     nav.pathname = '/welddesk/inbox/phone/dconv_1';
     renderHook(() => useDeskPhoneRealtime());

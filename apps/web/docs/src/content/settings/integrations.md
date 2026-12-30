@@ -21,10 +21,11 @@ Go to **Settings** → **Integrations**. The apps are grouped by category, and a
 | Category | Apps | What the connection does |
 | --- | --- | --- |
 | **E-Commerce** | WooCommerce, Shopify | Imports products, orders and customers. Updates arrive over webhooks. |
-| **Accounting** | Moneybird | Imports into WeldBooks, and can send records back. See [Connectors](#connectors). |
+| **Accounting** | Moneybird, Exact Online | Imports into WeldBooks. Moneybird can also receive records from WeldBooks. See [Connectors](#connectors). |
 | **Warehouse** | Picqer | Syncs products, stock, orders, pick lists and purchases both ways. |
 | **ERP** | Odoo | Feeds WeldStash replenishment and sends reorders back as requests for quotation. |
 | **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [Connect apps to workflows](/weldconnect/connect-apps). |
+| **Calendar** | Outlook Calendar | Syncs your events with WeldCalendar both ways. See [Outlook Calendar](#outlook-calendar). |
 | **AI** | MCP servers | Gives WeldAgent's AI agents access to your own tools. |
 
 Syncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHub are not available on weldsuite.eu yet.
@@ -35,7 +36,7 @@ Syncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHu
 
 How you connect depends on the app:
 
-- **Sign in at the app**: Moneybird, WooCommerce, Slack, Gmail, Google Sheets and Google Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
+- **Sign in at the app**: Moneybird, Exact Online, WooCommerce, Slack, Gmail, Google Sheets, Google Calendar and Outlook Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
 - **Paste a key**: Shopify, Picqer and Odoo. Click **Connect** and paste the values from your account at the app, for example Shopify's custom app credentials or Picqer's subdomain and API key. WeldSuite stores them encrypted and never shows them again.
 
 Once an app is connected, **Test** checks the connection and **Disconnect** removes it. Disconnecting a connector keeps the records it imported.
@@ -44,17 +45,37 @@ Once an app is connected, **Test** checks the connection and **Disconnect** remo
 
 On weldsuite.eu, Slack and Google Calendar connect for **Workflow actions**: workflows can post Slack messages and create calendar events. Turning Slack conversations into WeldDesk tickets and syncing Google calendars are not available yet.
 
+### Outlook Calendar
+
+Outlook Calendar syncs your calendar in Microsoft 365 or Outlook.com with WeldCalendar. Each person connects their own account, and WeldSuite uses the default calendar of that account.
+
+1. Microsoft is outside the EU, so a workspace admin first switches **Microsoft** on under **Settings** → **Services outside the EU**.
+2. Go to **Settings** → **Integrations** → **Outlook Calendar** and click **Connect with Outlook**.
+3. Sign in at Microsoft and allow the access it asks for. Some companies let only their Microsoft 365 administrator approve new apps.
+
+- **From Outlook**: events from the last 30 days up to a year ahead show up in a calendar called **Outlook** in WeldCalendar. A repeating event shows up as its separate occurrences. Changes arrive within minutes.
+- **To Outlook**: events you organize in WeldCalendar are added to your Outlook calendar, and later changes follow.
+- **Guests** of a WeldCalendar event are not sent to Outlook, because Outlook would invite them a second time.
+- **Disconnect** stops the sync. The events you already have stay in WeldSuite.
+
+If Outlook Calendar is not in the list, your WeldSuite does not offer it yet.
+
 ---
 
 ## Connectors
 
-Connectors import live data from Shopify, WooCommerce, Moneybird, Picqer and Odoo. After the first import, the app pushes changes over webhooks, and a periodic catch-up fills any gaps.
+Connectors import live data from Shopify, WooCommerce, Moneybird, Exact Online, Picqer and Odoo. After the first import, most apps push changes over webhooks, and a periodic catch-up fills any gaps. WeldSuite checks Exact Online and Odoo for changes about every 15 minutes.
 
 - **Shopify and WooCommerce**: products, orders and customers.
 - **Moneybird**: contacts, sales invoices, products and purchase invoices into WeldBooks. Moneybird stays the book of record: imported invoices and bills do not post to the WeldSuite ledger.
   - **Live updates**: changes you make in Moneybird show up in WeldSuite within seconds. The connection's **Settings** tab shows whether live updates are **On** or **Off**. If they are off, click **Turn on live updates**; WeldSuite also sets them up again on its own within a few hours.
   - **Sending to Moneybird**: for contacts, products, sales invoices and bills you can set the direction per object to **Two-way** or **One-way (out to store)**. Only records you make in WeldBooks after switching an object on are created in Moneybird; your existing history is not copied. Records that came from Moneybird are updated in place when you change them in WeldBooks. Invoices made in WeldBooks go to Moneybird once they are sent, as external sales invoices that keep the WeldBooks number (Moneybird does not email them), and bills go once they are approved. Moneybird does not allow sent invoices to be edited, so a sent invoice can only be credited in Moneybird. Choose the revenue ledger (invoices and products) and the expense ledger (bills) in the push settings.
   - **Bank accounts and bank transactions** always come from Moneybird: bank data arrives through the bank feed there, so these two objects cannot be sent. When you reconcile a bank line in WeldBooks, Moneybird receives it as the payment's bank link.
+- **Exact Online**: customers and suppliers, sales invoices and purchase invoices into WeldBooks, with what has been paid. It works with the Dutch Exact Online (start.exactonline.nl).
+  - Exact Online stays the book of record: imported invoices and bills do not post to the WeldSuite ledger, and WeldSuite never changes anything in Exact Online.
+  - If you can open more than one administration in Exact Online, you pick one after signing in.
+  - Products, bank transactions and the PDF files of invoices are not imported.
+  - An invoice you delete in Exact Online stays in WeldBooks until you remove it there.
 - **Picqer**: products, stock, warehouses, orders, pick lists and purchases, both ways.
 - **Odoo**: products, suppliers, stock, purchase orders and sales history for WeldStash replenishment.
 

@@ -41,17 +41,27 @@ vi.mock('@/hooks/queries/use-weldsign-queries', () => ({
   useDeleteSignEnvelope: () => ({ mutateAsync: vi.fn() }),
 }));
 
+vi.mock('@/hooks/queries/use-team-queries', () => ({
+  useAllTeamMembers: () => ({ data: [{ userId: 'user_1', name: 'Gert', email: 'gert@example.com' }] }),
+}));
+
 // The real list needs the whole app shell; this stand-in renders what the page hands it.
 vi.mock('@/components/panel-entity-list', () => ({
   PanelEntityList: (props: {
     items: { id: string }[];
     columns: { id: string; render: (item: never) => ReactNode }[];
+    filters?: { field: string; label: string }[];
+    onFiltersChange?: (filters: { id: string; field: string; operator: string; value: string }[]) => void;
     leftActionButtons?: ReactNode;
     actionButtons?: ReactNode;
     createButton?: { label: string; onClick: () => void };
     emptyState: { title: string; description?: string; action?: { label: string; onClick: () => void } };
   }) => (
     <div>
+      {props.filters?.map((filter) => (
+        <span key={filter.field} data-testid="filter-field">{filter.label}</span>
+      ))}
+      <button onClick={() => props.onFiltersChange?.([{ id: 'f1', field: 'status', operator: 'is', value: 'completed' }])}>Only completed</button>
       {props.leftActionButtons}
       {props.actionButtons}
       {props.createButton && <button onClick={props.createButton.onClick}>{props.createButton.label}</button>}
@@ -133,42 +143,59 @@ describe('WeldSign home', () => {
     expect(screen.getByText('2 PDFs')).toBeTruthy();
   });
 
-  it('switches folders', () => {
+  it('lists every request on the home page', () => {
     render(<WeldSignHome />);
-    fireEvent.click(screen.getByRole('tab', { name: th.folders.completed }));
+    expect(state.folders.at(-1)).toBe('all');
+  });
+
+  it('asks the server for the folder of the page', () => {
+    render(<WeldSignHome folder="action_required" />);
+    expect(state.folders.at(-1)).toBe('action_required');
+  });
+
+  it('has no tabs: the folders are pages in the sidebar', () => {
+    render(<WeldSignHome />);
+    expect(screen.queryByRole('tab')).toBeNull();
+  });
+
+  it('filters on status, sender and last update, without a status where a page has only one', () => {
+    const fields = () => screen.getAllByTestId('filter-field').map((field) => field.textContent);
+    const { unmount } = render(<WeldSignHome />);
+    expect(fields()).toEqual([th.table.status, th.filterSender, th.table.updated]);
+    unmount();
+    render(<WeldSignHome folder="drafts" />);
+    expect(fields()).toEqual([th.filterSender, th.table.updated]);
+  });
+
+  it('shows only the requests a filter matches, from the folder that holds them', () => {
+    state.envelopes = [envelope(), envelope({ id: 'sgn_2', title: 'Office lease', status: 'completed' })];
+    render(<WeldSignHome />);
+    fireEvent.click(screen.getByRole('button', { name: 'Only completed' }));
+    expect(screen.getByText('Office lease')).toBeTruthy();
+    expect(screen.queryByText('Service agreement')).toBeNull();
     expect(state.folders.at(-1)).toBe('completed');
   });
 
-  it('puts "Action required" second, after "All"', () => {
+  it('has a "Group by" menu', () => {
     render(<WeldSignHome />);
-    const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs.slice(0, 3)).toEqual([th.folders.all, th.folders.action_required, th.folders.drafts]);
-    expect(th.folders.action_required).toBe('Action required');
+    expect(screen.getByRole('button', { name: th.groupBy.label })).toBeTruthy();
   });
 
-  it('asks the server for the action required folder', () => {
-    render(<WeldSignHome />);
-    fireEvent.click(screen.getByRole('tab', { name: th.folders.action_required }));
-    expect(state.folders.at(-1)).toBe('action_required');
-    expect(screen.getByRole('tab', { name: th.folders.action_required }).getAttribute('aria-selected')).toBe('true');
-  });
+  it.each(['action_required', 'drafts', 'in_progress', 'completed', 'closed'] as const)(
+    'explains an empty %s page, without offering to create a request',
+    (folder) => {
+      render(<WeldSignHome folder={folder} />);
+      expect(screen.getByText(th.folderEmpty[folder].title)).toBeTruthy();
+      expect(screen.getByText(th.folderEmpty[folder].description)).toBeTruthy();
+      expect(screen.queryByText(th.emptyTitle)).toBeNull();
+      // The only "New request" button left is the one in the toolbar, none in the empty state.
+      expect(screen.getAllByRole('button', { name: th.newRequest })).toHaveLength(1);
+    },
+  );
 
-  it('explains an empty action required folder, without offering to create a request', () => {
-    render(<WeldSignHome />);
-    fireEvent.click(screen.getByRole('tab', { name: th.folders.action_required }));
-    expect(screen.getByText(th.actionRequiredEmptyTitle)).toBeTruthy();
-    expect(screen.getByText(th.actionRequiredEmptyDescription)).toBeTruthy();
-    expect(screen.queryByText(th.emptyTitle)).toBeNull();
-    // The only "New request" button left is the one in the toolbar, none in the empty state.
-    expect(screen.getAllByRole('button', { name: th.newRequest })).toHaveLength(1);
-  });
-
-  it('offers a new request in the empty "All" folder only', () => {
+  it('offers a new request in the empty state of the home page', () => {
     render(<WeldSignHome />);
     expect(screen.getAllByRole('button', { name: th.newRequest })).toHaveLength(2);
-    fireEvent.click(screen.getByRole('tab', { name: th.folders.drafts }));
-    expect(screen.getByText(th.noResultsTitle)).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: th.newRequest })).toHaveLength(1);
   });
 
   it('creates a draft and opens it', async () => {

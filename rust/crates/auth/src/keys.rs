@@ -180,7 +180,8 @@ impl SessionVerifier {
         self.step_up
     }
 
-    /// Verify a token at `now` (Unix seconds).
+    /// Verify a token of WeldSuite's own apps at `now` (Unix seconds). A
+    /// client that registered itself at the provider is refused.
     pub async fn verify(&self, token: &str, now: u64) -> Result<AuthContext, TokenError> {
         let remote = match &self.keys {
             Keys::Fixed(keys) => return self.rules.verify(keys, token, now),
@@ -215,8 +216,9 @@ impl SessionVerifier {
 }
 
 impl SessionVerifier {
-    /// [`SessionVerifier::verify`], keeping every claim. An OIDC token's
-    /// `azp` is a client id, so no authorized-party rule applies.
+    /// [`SessionVerifier::verify`] for a token of any client, keeping every
+    /// claim: the MCP server takes clients that registered themselves, and
+    /// other issuers' tokens name none.
     pub async fn verify_with_claims(
         &self,
         token: &str,
@@ -247,9 +249,14 @@ impl SessionVerifier {
                 ApiError::unauthorized().with_message("Missing or invalid Authorization header")
             );
         };
-        self.verify_with_claims(token, now)
+        let session = self
+            .verify_with_claims(token, now)
             .await
-            .map_err(crate::verifier::refusal)
+            .map_err(crate::verifier::refusal)?;
+        self.rules
+            .own_client(&session)
+            .map_err(crate::verifier::refusal)?;
+        Ok(session)
     }
 }
 

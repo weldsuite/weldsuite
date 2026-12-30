@@ -1858,9 +1858,11 @@ pub(crate) fn mail_state(state: &AppState) -> weldsuite_mail::MailState {
         files: file_stores(state),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         system_mail: state.infra.mail.clone(),
-        // Push.
+        // Unsubscribe requests (an address the sender chose) and WeldHost's
+        // DNS host: public addresses only.
         http: {
-            weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
+            weldsuite_adapters_oss::ReqwestOutbound::public_only(std::time::Duration::from_secs(15))
+                .ok()
         }
         .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
         doh: Some(weldsuite_mail::send::reqwest_doh()),
@@ -2031,6 +2033,8 @@ pub(crate) fn calendar_state(state: &AppState) -> weldsuite_calendar::CalendarSt
         "APP_URL",
         "GOOGLE_CALENDAR_CLIENT_ID",
         "GOOGLE_CALENDAR_CLIENT_SECRET",
+        "MICROSOFT_CLIENT_ID",
+        "MICROSOFT_CLIENT_SECRET",
         // The public booking routes: the manage token's key, the links in the
         // mail, and the sender's address (which `mail.rs` has always read).
         "INTERNAL_API_SECRET",
@@ -2092,10 +2096,13 @@ fn desk(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                     .filter(|token| !token.trim().is_empty()),
             },
         });
-    router.merge(weldsuite_desk::router(
-        desk_state(state),
-        &state.permissions,
-    ))
+    let desk = weldsuite_desk::router(desk_state(state), &state.permissions);
+    // The bot avatar is fetched from an address a member typed.
+    let desk = match connect_http() {
+        Some(http) => desk.layer(axum::Extension(http)),
+        None => desk,
+    };
+    router.merge(desk)
 }
 
 /// WeldDesk's routes ahead of the session (desk-api mounts them above
@@ -3249,8 +3256,40 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         geoip: visitor_geoip(state)
             .map(|database| database as Arc<dyn weldsuite_ports::CountryLookup>),
         trusted_proxies: state.trusted_proxies,
+        invite_rules: Some(Arc::new(MemberInviteRules(core_team_state(state)))),
     };
     Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding))
+}
+
+/// Onboarding's invitations are held to team-members' invite checks.
+struct MemberInviteRules(weldsuite_core_team::CoreTeamState);
+
+impl weldsuite_core_onboarding::InviteRules for MemberInviteRules {
+    fn may_invite<'a>(
+        &'a self,
+        inviter: &'a weldsuite_core_onboarding::Inviter,
+        role: &'a str,
+    ) -> weldsuite_ports::BoxFuture<'a, Result<(), weldsuite_kit::ApiError>> {
+        Box::pin(weldsuite_core_team::may_invite(
+            inviter.tenant.clone(),
+            &inviter.user_id,
+            role,
+        ))
+    }
+
+    fn seat_refusal<'a>(
+        &'a self,
+        inviter: &'a weldsuite_core_onboarding::Inviter,
+        email: &'a str,
+    ) -> weldsuite_ports::BoxFuture<'a, Option<String>> {
+        Box::pin(weldsuite_core_team::invite_seat_refusal(
+            &self.0,
+            inviter.tenant.clone(),
+            &inviter.org,
+            &inviter.user_id,
+            email,
+        ))
+    }
 }
 
 /// A workspace's tenant database for onboarding's job and `/finalize`,

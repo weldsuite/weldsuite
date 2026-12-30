@@ -44,6 +44,7 @@ export const CORE_INTEGRATION_PAGES: readonly string[] = [
   'shopify',
   'bol',
   'moneybird',
+  'exact',
   'picqer',
   'odoo',
   // Payments: apps read Square through /v1/square.
@@ -89,6 +90,8 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   // Google Calendar's calendar sync returns here; the sync needs the install's
   // Google OAuth client (`google-calendar-sync`).
   ['/settings/integrations/google-calendar/callback', { feature: 'google-calendar-sync' }],
+  // Outlook has only its calendar sync, which needs the install's Microsoft app.
+  ['/settings/integrations/outlook-calendar', { feature: 'microsoft-calendar-sync' }],
   // Integrations are core platform (ADR INT-014), served on both backends
   // whatever the workspace has installed: the OAuth return page, the store,
   // accounting and ERP connectors (`/api/connectors`), and the providers

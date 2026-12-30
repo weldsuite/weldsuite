@@ -10615,6 +10615,7 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-books",
  "weldsuite-books-domain",
+ "weldsuite-books-purchases",
  "weldsuite-books-sales",
  "weldsuite-catalogs",
  "weldsuite-db",
@@ -10721,6 +10722,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mail-domain",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -10996,6 +10998,7 @@ dependencies = [
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-host-domain",
  "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mail-domain",
@@ -11199,6 +11202,7 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -11290,6 +11294,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mollie",
+ "weldsuite-notifications",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -12102,6 +12107,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -12325,11 +12331,14 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-doh",
  "weldsuite-emails",
+ "weldsuite-events",
  "weldsuite-host-domain",
  "weldsuite-kit",
  "weldsuite-mail-dmarc",
+ "weldsuite-notifications",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -12550,6 +12559,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "weldsuite-msgraph"
+version = "0.0.0"
+dependencies = [
+ "jiff 0.2.38",
+ "serde_json",
+]
+
+[[package]]
 name = "weldsuite-mta"
 version = "0.0.0"
 dependencies = [
@@ -12574,6 +12591,7 @@ dependencies = [
  "tokio-rustls",
  "tokio-util",
  "tracing",
+ "weldsuite-ports",
  "weldsuite-schema",
 ]
 
@@ -13275,7 +13293,9 @@ dependencies = [
 name = "weldsuite-testkit"
 version = "0.0.0"
 dependencies = [
+ "aws-lc-rs",
  "axum",
+ "base64 0.22.1",
  "http",
  "serde_json",
  "sqlx",

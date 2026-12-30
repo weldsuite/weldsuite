@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { VatReturn } from '@/lib/api/domains/weldbooks';
-import { previousReturn, returnToFile, stepKey, vatRows, vatSteps } from './vat-steps';
+import { countryVatRows, previousReturn, returnToFile, stepKey, vatRows, vatSteps } from './vat-steps';
 
 const make = (over: Partial<VatReturn>) =>
   ({ id: 'v4', status: 'calculated', periodType: 'quarterly', periodStart: '2026-10-01', periodEnd: '2026-12-31', rubrieken: {}, ...over }) as VatReturn;
@@ -37,4 +37,17 @@ it('compares with the last return of the same length and leads through the oldes
   expect(previousReturn(q4, [q2, q3, year, q4])?.id).toBe('v3');
   expect(previousReturn(q2, [q2, q3, q4])).toBeNull();
   expect(returnToFile([q4, q3, q2])?.id).toBe('v3');
+});
+
+describe('countryVatRows', () => {
+  it('lists the filled Belgian boxes under turnover or VAT, then the totals', () => {
+    const vr = make({ rubrieken: { b03: 1000, b54: 210, b71: 210, b01: 0, r5a: 210, r5b: 0, r5g: 210 } });
+    expect(countryVatRows(vr, 'BE')).toEqual([
+      { key: 'b03', turnover: 1000, vat: null, total: false },
+      { key: 'b54', turnover: null, vat: 210, total: false },
+      { key: 'r5a', turnover: null, vat: 210, total: false },
+      { key: 'r5b', turnover: null, vat: 0, total: false },
+      { key: 'r5g', turnover: null, vat: 210, total: true },
+    ]);
+  });
 });

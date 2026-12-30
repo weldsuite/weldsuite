@@ -320,7 +320,8 @@ pub(crate) struct Signature {
     pub(crate) image: String,
 }
 
-/// `pngBytes`: the PNG bytes of a data URL, checked to really be a PNG.
+/// `pngBytes`: the PNG bytes of a data URL, checked to really be a PNG of a
+/// signature's size.
 pub(crate) fn png_bytes(signature: &Signature) -> SignResult<Vec<u8>> {
     let image = &signature.image;
     let base64 = image
@@ -332,7 +333,11 @@ pub(crate) fn png_bytes(signature: &Signature) -> SignResult<Vec<u8>> {
     if bytes.len() < 33 || bytes[..8] != PNG_MAGIC {
         return Err(SignError::invalid("The signature must be a PNG image"));
     }
-    Ok(bytes)
+    match crate::pdf_render::png_size_fits(&bytes) {
+        Ok(true) => Ok(bytes),
+        Ok(false) => Err(SignError::invalid("The signature image is too large")),
+        Err(_) => Err(SignError::invalid("The signature image could not be read")),
+    }
 }
 
 /// The time zone `Intl.DateTimeFormat` accepts as `timeZone`: an IANA name
@@ -944,6 +949,13 @@ mod tests {
         let unreadable = png_bytes(&sig("data:image/png;base64,abcde"));
         assert!(
             matches!(unreadable, Err(SignError::Invalid(m)) if m == "The signature image could not be read")
+        );
+        // A header alone, declaring 100000 by 100000 pixels.
+        let huge = png_bytes(&sig(
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgABhqAAAYagCAYAAACoUgvIAAAAAElFTkSuQmCC",
+        ));
+        assert!(
+            matches!(huge, Err(SignError::Invalid(m)) if m == "The signature image is too large")
         );
     }
 

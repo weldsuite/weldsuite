@@ -22,6 +22,7 @@ describe('getNavAreas', () => {
         '/plans',
         '/plans/new',
         '/activity',
+        '/ad-results',
         '/staff',
         '/flags',
       ]),
@@ -47,6 +48,7 @@ describe('getActiveArea', () => {
   it('finds the area of a nested page, and of a path it also matches', () => {
     expect(getActiveArea('/plans/new').key).toBe('billing');
     expect(getActiveArea('/activity').key).toBe('billing');
+    expect(getActiveArea('/ad-results').key).toBe('billing');
     expect(getActiveArea('/domain-pricing').key).toBe('domain-pricing');
     expect(getActiveArea('/users').key).toBe('users');
     expect(getActiveArea('/users/usr_1').key).toBe('users');

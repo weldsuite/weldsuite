@@ -3,7 +3,8 @@
 //! connection's "Google Calendar" calendar and event mappings over to the
 //! new connection, so its first sync doesn't import every event a second
 //! time into a second calendar, and an edit of an older event updates the
-//! Google event instead of creating another one.
+//! Google event instead of creating another one. An Outlook connection goes
+//! the same way.
 //!
 //! Runs on the real tenant schema (built from the journaled migrations by
 //! `scripts/rust-test-db.ts`) when `WELDSUITE_TEST_TENANT_URL` is set, on
@@ -79,6 +80,8 @@ impl PermissionQueries for NoQueries {
 struct Google {
     account: String,
     calls: Mutex<Vec<String>>,
+    /// The bodies of Graph's subscriptions.
+    subscriptions: Mutex<Vec<Value>>,
 }
 
 impl DynOutboundHttp for Google {
@@ -89,7 +92,11 @@ impl DynOutboundHttp for Google {
                 .expect("calls")
                 .push(format!("{} {}", request.method, request.url));
             let answer = match (request.method.as_str(), request.url.as_str()) {
-                ("POST", "https://oauth2.googleapis.com/token") => json!({
+                (
+                    "POST",
+                    "https://oauth2.googleapis.com/token"
+                    | "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+                ) => json!({
                     "access_token": "access",
                     "refresh_token": "refresh",
                     "expires_in": 3600,
@@ -104,8 +111,18 @@ impl DynOutboundHttp for Google {
                 ("GET", "https://www.googleapis.com/oauth2/v2/userinfo") => {
                     json!({ "id": self.account, "email": "ada@example.test" })
                 }
-                ("POST", "https://www.googleapis.com/calendar/v3/channels/stop") => {
+                ("POST", "https://www.googleapis.com/calendar/v3/channels/stop")
+                | ("DELETE", "https://graph.microsoft.com/v1.0/subscriptions/sub_1") => {
                     return Ok(HttpResponse::new(204, Vec::new()));
+                }
+                ("GET", "https://graph.microsoft.com/v1.0/me?$select=id") => {
+                    json!({ "id": self.account })
+                }
+                ("POST", "https://graph.microsoft.com/v1.0/subscriptions") => {
+                    let body: Value = serde_json::from_slice(&request.body.unwrap_or_default())
+                        .expect("subscription");
+                    self.subscriptions.lock().expect("calls").push(body);
+                    json!({ "id": "sub_1" })
                 }
                 _ => return Ok(HttpResponse::new(599, b"{}".to_vec())),
             };
@@ -119,6 +136,9 @@ fn app(tenant: PgPool, cache: Arc<dyn DynCache>, google: Arc<Google>) -> Router 
     let env: HashMap<String, String> = [
         ("GOOGLE_CALENDAR_CLIENT_ID", "client"),
         ("GOOGLE_CALENDAR_CLIENT_SECRET", "secret"),
+        ("MICROSOFT_CLIENT_ID", "client"),
+        ("MICROSOFT_CLIENT_SECRET", "secret"),
+        ("APP_API_PUBLIC_URL", "https://api.weldsuite.test"),
     ]
     .iter()
     .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
@@ -192,7 +212,16 @@ async fn call(app: &Router, method: &str, uri: &str, body: Option<Value>) -> (St
 /// The authorize step's state, then Google's redirect back with a code:
 /// the new connection's id.
 async fn connect(app: &Router, cache: &Arc<dyn DynCache>, state: &str) -> String {
-    let stored = json!({ "orgId": ORG, "provider": "google_calendar", "userId": USER });
+    connect_to(app, cache, state, "google_calendar").await
+}
+
+async fn connect_to(
+    app: &Router,
+    cache: &Arc<dyn DynCache>,
+    state: &str,
+    provider: &str,
+) -> String {
+    let stored = json!({ "orgId": ORG, "provider": provider, "userId": USER });
     cache
         .put_boxed(&format!("oauth_state:{state}"), &stored.to_string(), None)
         .await
@@ -200,7 +229,7 @@ async fn connect(app: &Router, cache: &Arc<dyn DynCache>, state: &str) -> String
     let (status, body) = call(
         app,
         "POST",
-        "/integrations/connections/google_calendar/callback",
+        &format!("/integrations/connections/{provider}/callback"),
         Some(json!({
             "code": format!("code-{state}"),
             "state": state,
@@ -309,6 +338,7 @@ async fn a_reconnect_keeps_the_calendar_and_the_event_mappings() {
     let google = Arc::new(Google {
         account: "google-ada".to_owned(),
         calls: Mutex::default(),
+        subscriptions: Mutex::default(),
     });
     let app = app(db.clone(), Arc::clone(&cache), google);
 
@@ -415,6 +445,7 @@ async fn only_an_earlier_connection_of_the_same_user_and_account_is_carried_over
     let google = Arc::new(Google {
         account: "google-ada".to_owned(),
         calls: Mutex::default(),
+        subscriptions: Mutex::default(),
     });
     let app = app(db.clone(), Arc::clone(&cache), google);
 
@@ -437,4 +468,82 @@ async fn only_an_earlier_connection_of_the_same_user_and_account_is_carried_over
         )]
     );
     assert_eq!(calendars, 3);
+}
+
+#[tokio::test]
+async fn outlook_connects_renews_and_reconnects() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let (admin, db, schema) = scoped_db(&url).await;
+    let cache: Arc<dyn DynCache> = Arc::new(MemoryCache::new());
+    let graph = Arc::new(Google {
+        account: "ms-ada".to_owned(),
+        calls: Mutex::default(),
+        subscriptions: Mutex::default(),
+    });
+    let app = app(db.clone(), Arc::clone(&cache), Arc::clone(&graph));
+    let stored = async |id: &str| -> (Option<String>, Option<String>, String, String) {
+        sqlx::query_as(
+            "select settings->>'microsoftCalendarId', external_account_id, name, webhook_secret \
+             from integration_connections where id = $1",
+        )
+        .bind(id)
+        .fetch_one(&db)
+        .await
+        .expect("connection")
+    };
+
+    let first = connect_to(&app, &cache, "state-1", "microsoft_calendar").await;
+    let connected = stored(&first).await;
+    let (renewal, body) = call(
+        &app,
+        "POST",
+        &format!("/integrations/connections/{first}/renew-watch"),
+        None,
+    )
+    .await;
+    let renewed = stored(&first).await;
+    let (disconnect, _) = call(
+        &app,
+        "DELETE",
+        &format!("/integrations/connections/{first}"),
+        None,
+    )
+    .await;
+    let second = connect_to(&app, &cache, "state-2", "microsoft_calendar").await;
+    let reconnected = stored(&second).await;
+    let calendars = calendar_count(&db).await;
+    drop_schema(&admin, &schema).await;
+
+    assert_eq!(renewal, StatusCode::OK, "renew: {body}");
+    assert_eq!(disconnect, StatusCode::NO_CONTENT);
+    assert_eq!(connected.1.as_deref(), Some("ms-ada"));
+    assert_eq!(connected.2, "Outlook Calendar");
+    assert!(connected.0.is_some());
+    assert_eq!(reconnected.0, connected.0, "the calendar it had");
+    assert_eq!(calendars, 1);
+    let subscriptions = graph.subscriptions.lock().expect("subscriptions").clone();
+    assert_eq!(subscriptions.len(), 3);
+    assert_eq!(
+        subscriptions[0]["notificationUrl"],
+        json!(format!(
+            "https://api.weldsuite.test/webhook/msgraph/{first}"
+        ))
+    );
+    assert_eq!(
+        subscriptions[1]["notificationUrl"],
+        subscriptions[0]["notificationUrl"]
+    );
+    let secret: Value = serde_json::from_str(&renewed.3).expect("secret");
+    assert_eq!(secret["token"], subscriptions[1]["clientState"]);
+    assert!(secret["expiration"].is_i64());
+    let calls = graph.calls.lock().expect("calls").clone();
+    let ended = "DELETE https://graph.microsoft.com/v1.0/subscriptions/sub_1";
+    assert_eq!(
+        calls.iter().filter(|call| *call == ended).count(),
+        2,
+        "{calls:?}"
+    );
 }

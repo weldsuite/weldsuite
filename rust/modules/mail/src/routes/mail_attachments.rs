@@ -31,6 +31,7 @@ use weldsuite_kit::validation::{Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_mail_domain::access::accessible_account_ids;
 use weldsuite_mail_domain::messages::public_attachment;
+use weldsuite_mail_domain::uploads::{is_mail_attachment_key, is_stored_mail_attachment_key};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{mail_attachments, mail_messages};
 
@@ -76,18 +77,12 @@ where
         .with_state(state)
 }
 
-/// `isWorkspaceStorageKey(key, [clerkOrgId, workspaceId])`.
-fn is_workspace_storage_key(caller: &Caller, key: &str) -> bool {
-    if key.contains("..") {
-        return false;
-    }
-    [caller.org_id.as_deref(), Some(caller.workspace_id.as_str())]
-        .into_iter()
-        .flatten()
-        .filter(|id| !id.is_empty())
-        .any(|id| {
-            key.starts_with(&format!("workspaces/{id}/")) || key.starts_with(&format!("mail/{id}/"))
-        })
+/// The references the workspace's own keys are filed under.
+fn workspace_refs(caller: &Caller) -> [&str; 2] {
+    [
+        caller.org_id.as_deref().unwrap_or_default(),
+        caller.workspace_id.as_str(),
+    ]
 }
 
 /// An attachment row as Drizzle returns it.
@@ -336,7 +331,7 @@ async fn download(
         }
         let path = row["storagePath"]
             .as_str()
-            .filter(|p| !p.is_empty() && is_workspace_storage_key(&caller, p));
+            .filter(|p| is_stored_mail_attachment_key(p, &workspace_refs(&caller)));
         let object = match path {
             Some(path) => {
                 let mut found = None;
@@ -498,12 +493,13 @@ fn text<'a>(data: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
     data.get(key).and_then(Value::as_str)
 }
 
-/// `foreignStoragePath`: a storage path must be a file in this workspace.
+/// `foreignStoragePath`: a storage path must be a file of this workspace's
+/// mail ([`is_mail_attachment_key`]).
 fn foreign_storage_path(caller: &Caller, data: &Map<String, Value>) -> MailResult<()> {
     match text(data, "storagePath") {
-        Some(path) if !is_workspace_storage_key(caller, path) => Err(MailError::bad_request(
-            "storagePath must be a file in this workspace",
-        )),
+        Some(path) if !is_mail_attachment_key(path, &workspace_refs(caller)) => Err(
+            MailError::bad_request("storagePath must be a file in this workspace"),
+        ),
         _ => Ok(()),
     }
 }
@@ -687,7 +683,9 @@ async fn remove(
             .await?;
         refresh_count(&caller.db, &message, at).await?;
         let buckets = caller.bindings.buckets(&state);
-        if let Some(path) = storage_path.filter(|p| !p.is_empty())
+        // Only a mail's own object goes with its row.
+        if let Some(path) =
+            storage_path.filter(|p| is_stored_mail_attachment_key(p, &workspace_refs(&caller)))
             && (buckets.private.is_some() || buckets.public.is_some())
         {
             for bucket in [&buckets.private, &buckets.public].into_iter().flatten() {

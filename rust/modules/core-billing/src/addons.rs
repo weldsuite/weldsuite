@@ -210,6 +210,7 @@ async fn paid_inboxes(
 /// what this month doesn't pay for yet, for the rest of the month. `Err`
 /// refuses the inbox (no paid plan, no payment method, a charge outstanding,
 /// the mandate refused).
+#[allow(clippy::too_many_lines)] // one charge, its metadata spelled out
 pub async fn charge_inbox_added(
     state: &BillingState,
     workspace_id: &str,
@@ -303,6 +304,7 @@ pub async fn charge_inbox_added(
         numbers: Vec::new(),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     };
     // One row per inbox: a retry of the same create reuses its payment.
     let row = ChargeRow::create(

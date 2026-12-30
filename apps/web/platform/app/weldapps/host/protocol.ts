@@ -105,12 +105,21 @@ const MAX_BREADCRUMBS = 5;
 const MAX_TEXT_LENGTH = 500;
 
 /**
- * App-relative or API path check shared by proxying and breadcrumbs: must be
- * rooted, with no traversal, protocol-relative or encoded-slash tricks.
+ * A control character. The URL parser drops some of them (tab, newline,
+ * carriage return), so a path holding one is not the path that gets requested.
+ */
+const CONTROL_CHARACTER = /\p{Cc}/u;
+
+/**
+ * App-relative or API path check shared by proxying, navigation and
+ * breadcrumbs: rooted, without control characters, backslashes, dot segments,
+ * encoded slashes or a protocol-relative form.
  */
 export function isSafeRelativePath(path: unknown): path is string {
   if (typeof path !== 'string' || !path.startsWith('/')) return false;
   if (path.length > 2048) return false;
+  // The URL parser also trims trailing spaces.
+  if (CONTROL_CHARACTER.test(path) || path.endsWith(' ')) return false;
   // Query strings may legitimately contain `//` (e.g. a URL filter value).
   const pathname = path.split(/[?#]/)[0] ?? '';
   if (pathname.includes('//') || path.includes('\\')) return false;
@@ -121,6 +130,7 @@ export function isSafeRelativePath(path: unknown): path is string {
   } catch {
     return false;
   }
+  if (CONTROL_CHARACTER.test(decoded)) return false;
   return !decoded.split('/').some((segment) => segment === '..' || segment === '.');
 }
 
@@ -139,6 +149,9 @@ function stripTrailingSlashes(value: string): string {
  *   member (app storage lives there too).
  * - Official apps (platform session) may also call app-api directly, under
  *   `/api/`.
+ *
+ * The result is the resolved URL, checked to be on the API's origin and under
+ * the prefix above: fetch it as it is.
  */
 export function resolveProxyUrl(params: {
   apiBase: string;
@@ -149,9 +162,24 @@ export function resolveProxyUrl(params: {
   const { apiBase, appCode, usesPlatformSession, path } = params;
   if (!isSafeRelativePath(path)) return null;
   const base = stripTrailingSlashes(apiBase);
-  if (usesPlatformSession && path.startsWith('/api/')) return `${base}${path}`;
+  if (usesPlatformSession && path.startsWith('/api/')) return resolveUnder(base, '/api/', path.slice('/api/'.length));
   if (!path.startsWith('/v1/')) return null;
-  return `${base}/api/user-apps/code/${encodeURIComponent(appCode)}/gateway${path}`;
+  const gateway = `/api/user-apps/code/${encodeURIComponent(appCode)}/gateway/v1/`;
+  return resolveUnder(base, gateway, path.slice('/v1/'.length));
+}
+
+/** `base + prefix + rest` as a URL, or null when it resolves outside `base + prefix`. */
+function resolveUnder(base: string, prefix: string, rest: string): string | null {
+  let allowed: URL;
+  let target: URL;
+  try {
+    allowed = new URL(`${base}${prefix}`);
+    target = new URL(`${base}${prefix}${rest}`);
+  } catch {
+    return null;
+  }
+  if (target.origin !== allowed.origin || !target.pathname.startsWith(allowed.pathname)) return null;
+  return target.href;
 }
 
 /** Keep only well-formed, allow-listed request headers (names lowercased). */

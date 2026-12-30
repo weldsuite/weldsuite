@@ -103,6 +103,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.history.replaceState(null, "", "/");
   window.sessionStorage.clear();
 });
 
@@ -119,6 +120,17 @@ describe("OnboardingWizard", () => {
     expect(mocks.setActive).toHaveBeenCalledWith({ organization: "org_new" });
     expect(mocks.track).toHaveBeenCalledWith("Onboarding Completed", expect.objectContaining({ role: "sales" }));
     expect(await screen.findByText("Setting up Acme")).toBeInTheDocument();
+  });
+
+  it("sends the ad that brought the person with the workspace", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/onboarding?utm_source=google&utm_campaign=crm-nl");
+    mocks.complete.mockResolvedValue({ data: { success: true, clerkOrgId: "org_new" } });
+    render(<OnboardingWizard {...props} />);
+
+    await user.click(screen.getByRole("button", { name: "Get started" }));
+
+    expect(mocks.complete).toHaveBeenCalledWith({ ...workspace, adSource: { source: "google", campaign: "crm-nl" } });
   });
 
   it("creates a private person's workspace without anything about a company", async () => {

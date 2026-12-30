@@ -7,7 +7,9 @@
 //! whatever ref the issuer holds (`ws_…` or the old Clerk org id). A state is
 //! single use: its nonce is kept in KV when it is issued
 //! ([`remember_install_nonce`]) and taken when it is redeemed
-//! ([`consume_install_nonce`]).
+//! ([`consume_install_nonce`]). It is also only good in the browser that
+//! started the install, which holds the nonce in a cookie
+//! ([`install_cookie`], [`started_here`]).
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -134,6 +136,29 @@ pub async fn consume_install_nonce(
     }
     cache.delete_boxed(&key).await?;
     Ok(true)
+}
+
+/// The cookie that says which browser started the install.
+const INSTALL_COOKIE: &str = "weld_github_install";
+
+/// The `Set-Cookie` sent with an install URL. GitHub sends the browser to
+/// WeldMerge's setup route or `WeldConnect`'s callback, so it goes to both.
+pub fn install_cookie(nonce: &str, public_url: &str) -> String {
+    weldsuite_kit::state_cookie(
+        INSTALL_COOKIE,
+        nonce,
+        "/",
+        INSTALL_STATE_TTL_SECONDS,
+        public_url,
+    )
+}
+
+/// Whether the browser that comes back started the install these claims are for.
+pub fn started_here(claims: &Map<String, Value>, headers: &http::HeaderMap) -> bool {
+    claims
+        .get("nonce")
+        .and_then(Value::as_str)
+        .is_some_and(|nonce| weldsuite_kit::holds_state(headers, INSTALL_COOKIE, nonce))
 }
 
 #[cfg(test)]

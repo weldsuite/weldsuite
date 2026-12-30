@@ -28,7 +28,9 @@ use weldsuite_schema::tenant::meeting_messages::{self, Column as Message};
 use weldsuite_schema::tenant::{meetings, workspace_members};
 
 use crate::js::{js_limit, query_param, text};
-use crate::sessions::{before, limit_of, page_and_count, page_of};
+use crate::sessions::{
+    before, limit_of, listed_meetings, may_see, page_and_count, page_of, require_meeting,
+};
 use crate::table::{js_instant, now_both, row_json};
 use crate::tables::MEETING_MESSAGES;
 use crate::{Caller, MeetState, internal, now, publish, validate};
@@ -91,6 +93,9 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let Some(meeting) = meeting else {
         return list_all(&caller, query).await;
     };
+    if let Err(response) = require_meeting(&caller, &meeting).await {
+        return *response;
+    }
     let before = query_param(query, "before").filter(|b| !b.is_empty());
     let limit = js_limit(query_param(query, "limit").as_deref(), 50.0, 100.0);
     match meeting_chat(&caller.db, &meeting, before.as_deref(), limit).await {
@@ -167,6 +172,15 @@ async fn list_all(caller: &Caller, query: Option<&str>) -> Response {
         },
         None => None,
     };
+    // Only the chat of meetings the caller lists. Kept out of
+    // `page_and_count`: a cursor never drops it from the count.
+    let visible = match listed_meetings(caller).await {
+        Ok(Some(meetings)) => {
+            sea_orm::Condition::all().add(Message::MeetingId.in_subquery(meetings))
+        }
+        Ok(None) => sea_orm::Condition::all(),
+        Err(error) => return internal(&error, "Failed to list meeting messages"),
+    };
     // Conditions: live, author, cursor; a `?cursor=` makes the count drop the last.
     let (page, count) = page_and_count(
         vec![
@@ -181,6 +195,7 @@ async fn list_all(caller: &Caller, query: Option<&str>) -> Response {
     let db = &orm(db);
     let rows = meeting_messages::Entity::find()
         .filter(page)
+        .filter(visible.clone())
         .order_by_desc(Message::CreatedAt)
         .order_by_desc(Message::Id)
         .limit(limit_of(limit + 1.0))
@@ -189,6 +204,7 @@ async fn list_all(caller: &Caller, query: Option<&str>) -> Response {
         .and_then(js_rows);
     let total = meeting_messages::Entity::find()
         .filter(count)
+        .filter(visible)
         .count(db)
         .await;
     match (rows, total) {
@@ -203,6 +219,9 @@ async fn pinned(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let Some(meeting) = query_param(query.as_deref(), "meetingId").filter(|m| !m.is_empty()) else {
         return ApiError::bad_request("meetingId query parameter is required").into_response();
     };
+    if let Err(response) = require_meeting(&caller, &meeting).await {
+        return *response;
+    }
     let rows = meeting_messages::Entity::find()
         .filter(Message::MeetingId.eq(&meeting))
         .filter(Message::DeletedAt.is_null())
@@ -344,7 +363,7 @@ async fn send_message(
         .into_tuple()
         .one(db)
         .await?;
-    if meeting.is_none() {
+    if meeting.is_none() || !may_see(caller, &body.meeting_id).await? {
         return Ok(ApiError::not_found("Meeting", Some(&body.meeting_id)).into_response());
     }
     let name: Option<Option<String>> = workspace_members::Entity::find()
@@ -480,13 +499,17 @@ async fn pin(caller: Caller, Path(id): Path<String>, RawQuery(query): RawQuery) 
         let db = &orm(&caller.db);
         let found: Option<String> = meeting_messages::Entity::find()
             .select_only()
-            .column(Message::Id)
+            .column(Message::MeetingId)
             .filter(message_in(&id, &meeting))
             .filter(Message::DeletedAt.is_null())
             .into_tuple()
             .one(db)
             .await?;
-        if found.is_none() {
+        let visible = match found {
+            Some(meeting) => may_see(&caller, &meeting).await?,
+            None => false,
+        };
+        if !visible {
             return Ok(ApiError::not_found("Message", Some(&id)).into_response());
         }
         let now = weldsuite_db::utc_now();
@@ -505,6 +528,23 @@ async fn pin(caller: Caller, Path(id): Path<String>, RawQuery(query): RawQuery) 
 
 async fn unpin(caller: Caller, Path(id): Path<String>, RawQuery(query): RawQuery) -> Response {
     let meeting = query_param(query.as_deref(), "meetingId").unwrap_or_default();
+    let found: Result<Option<String>, DbErr> = meeting_messages::Entity::find()
+        .select_only()
+        .column(Message::MeetingId)
+        .filter(message_in(&id, &meeting))
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await;
+    // A message that isn't there stays the no-op it was.
+    match found {
+        Ok(Some(meeting)) => match may_see(&caller, &meeting).await {
+            Ok(true) => {}
+            Ok(false) => return ApiError::not_found("Message", Some(&id)).into_response(),
+            Err(error) => return internal(&error, "Failed to unpin message"),
+        },
+        Ok(None) => {}
+        Err(error) => return internal(&error, "Failed to unpin message"),
+    }
     let result = meeting_messages::Entity::update_many()
         .col_expr(
             Message::PinnedAt,
@@ -543,6 +583,9 @@ async fn remove(
         let Some((author, meeting_id)) = found else {
             return Ok(ApiError::not_found("Message", Some(&id)).into_response());
         };
+        if !may_see(&caller, &meeting_id).await? {
+            return Ok(ApiError::not_found("Message", Some(&id)).into_response());
+        }
         if author != caller.user_id {
             return Ok(ApiError::forbidden()
                 .with_message("You can only delete your own messages")
@@ -580,8 +623,17 @@ async fn live_row(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
         .transpose()
 }
 
+/// [`live_row`] of a meeting the caller may see ([`may_see`]).
+async fn visible_row(caller: &Caller, id: &str) -> Result<Option<Value>, DbErr> {
+    let Some(row) = live_row(&caller.db, id).await? else {
+        return Ok(None);
+    };
+    let meeting = text(&row, "meetingId").unwrap_or_default();
+    Ok(may_see(caller, meeting).await?.then_some(row))
+}
+
 async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
-    match live_row(&caller.db, &id).await {
+    match visible_row(&caller, &id).await {
         Ok(Some(row)) => Data(row).into_response(),
         Ok(None) => ApiError::not_found("Meeting message", Some(&id)).into_response(),
         Err(error) => internal(&error, "Failed to fetch meeting message"),
@@ -606,15 +658,23 @@ async fn update(
         Ok(data) => data,
         Err(response) => return *response,
     };
-    let existing = match live_row(&caller.db, &id).await {
+    let existing = match visible_row(&caller, &id).await {
         Ok(Some(row)) => row,
         Ok(None) => return ApiError::not_found("Meeting message", Some(&id)).into_response(),
         Err(error) => return internal(&error, "Failed to update meeting message"),
     };
+    // A message moves only to a meeting the caller may see too.
+    if let Some(target) = data.get("meetingId").and_then(Value::as_str)
+        && let Err(response) = require_meeting(&caller, target).await
+    {
+        return *response;
+    }
     let table = &MEETING_MESSAGES;
     let mut values = Map::new();
     table.set(&mut values, "updatedAt", json!(now()));
     values.extend(table.values(&data));
+    // The author is who sent the message, not a field of the body.
+    values.retain(|column, _| !column.starts_with("author_"));
     let trusted: &[&str] = if data.contains_key("updatedAt") {
         &[]
     } else {
@@ -634,7 +694,7 @@ async fn update(
         &state,
         MEETING_MESSAGE_UPDATED,
         &id,
-        &json!({ "id": id, "meetingId": pick("meetingId"), "authorId": pick("authorId"), "type": pick("type") }),
+        &json!({ "id": id, "meetingId": pick("meetingId"), "authorId": existing["authorId"], "type": pick("type") }),
     );
     Data(json!({ "id": id })).into_response()
 }
@@ -645,7 +705,7 @@ async fn remove_generic(
     Path(id): Path<String>,
 ) -> Response {
     let result: Result<Response, DbErr> = async {
-        if live_row(&caller.db, &id).await?.is_none() {
+        if visible_row(&caller, &id).await?.is_none() {
             return Ok(ApiError::not_found("Meeting message", Some(&id)).into_response());
         }
         soft_delete(&caller.db, &id).await?;

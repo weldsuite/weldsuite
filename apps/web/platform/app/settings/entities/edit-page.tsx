@@ -167,7 +167,7 @@ function compact<T extends Record<string, string | undefined>>(record: T): Parti
  * An entity's address is in its own country: without one the form would offer a free-text state
  * (US) or no GST state picker (India), so the country defaults from the jurisdiction.
  */
-const ADDRESS_COUNTRY_BY_JURISDICTION: Record<string, string> = { US: 'US', NL: 'NL', IN: 'IN', BR: 'BR' };
+const ADDRESS_COUNTRY_BY_JURISDICTION: Record<string, string> = { US: 'US', NL: 'NL', BE: 'BE', DE: 'DE', FR: 'FR', IN: 'IN', BR: 'BR' };
 
 function usAddressDefaults(address: PostalAddress, jurisdictionCode: string): PostalAddress {
   const country = ADDRESS_COUNTRY_BY_JURISDICTION[jurisdictionCode?.toUpperCase()];

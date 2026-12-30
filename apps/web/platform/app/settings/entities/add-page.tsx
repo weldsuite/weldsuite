@@ -13,6 +13,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { AddressFields } from '@/components/address/address-fields';
+import { BooksLanguageField } from '@/components/accounting/books-language-field';
 import { cleanPostalAddress, type PostalAddress } from '@/components/address/postal-address';
 import { weldbooksApi } from '@/lib/api/weldbooks-client';
 import { useAccountingJurisdictions } from '@/hooks/queries/use-accounting-queries';
@@ -20,6 +21,7 @@ import { invalidateOnboardingChecklist } from '@/hooks/queries/use-onboarding-ch
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { booksLocale, defaultBooksLanguage, type BooksLanguage } from '@/lib/weldbooks/books-language';
 import { entityTypesFor } from '@/lib/weldbooks/entity-types';
 import { isUsJurisdictionCode } from '@/lib/weldbooks/us-entity';
 import { isValidIban } from '@/lib/weldbooks/identifiers';
@@ -30,6 +32,9 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'DKK', 'NOK', 'PLN', 'INR
 
 const JURISDICTION_DEFAULTS: Record<string, { baseCurrency: string; locale: string; timezone: string; country: string }> = {
   NL: { baseCurrency: 'EUR', locale: 'nl-NL', timezone: 'Europe/Amsterdam', country: 'NL' },
+  BE: { baseCurrency: 'EUR', locale: 'nl-BE', timezone: 'Europe/Brussels', country: 'BE' },
+  DE: { baseCurrency: 'EUR', locale: 'de-DE', timezone: 'Europe/Berlin', country: 'DE' },
+  FR: { baseCurrency: 'EUR', locale: 'fr-FR', timezone: 'Europe/Paris', country: 'FR' },
   IN: { baseCurrency: 'INR', locale: 'en-IN', timezone: 'Asia/Kolkata', country: 'IN' },
   BR: { baseCurrency: 'BRL', locale: 'pt-BR', timezone: 'America/Sao_Paulo', country: 'BR' },
 };
@@ -43,7 +48,7 @@ export default function AddEntityPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { setEntityId } = useCurrentAccountingEntity();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const st = useTranslations();
   const te = t.accounting.entities;
 
@@ -52,6 +57,7 @@ export default function AddEntityPage() {
   const [entityType, setEntityType] = useState('bv');
   const [jurisdictionCode, setJurisdictionCode] = useState('NL');
   const [baseCurrency, setBaseCurrency] = useState('EUR');
+  const [booksLanguage, setBooksLanguage] = useState<BooksLanguage>(() => defaultBooksLanguage(language));
   const [vatNumber, setVatNumber] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [iban, setIban] = useState('');
@@ -88,7 +94,7 @@ export default function AddEntityPage() {
         entityType,
         jurisdictionCode,
         baseCurrency,
-        locale: jurisdictionDefaults?.locale,
+        locale: booksLocale(jurisdictionCode, booksLanguage) ?? jurisdictionDefaults?.locale,
         timezone: jurisdictionDefaults?.timezone,
         taxIdentifiers: {
           vatNumber: vatNumber || undefined,
@@ -201,6 +207,10 @@ export default function AddEntityPage() {
                 : te.taxIdPlaceholder
             }
           />
+        </div>
+
+        <div className="col-span-2 empty:hidden">
+          <BooksLanguageField jurisdictionCode={jurisdictionCode} value={booksLanguage} onChange={setBooksLanguage} />
         </div>
 
         <div className="col-span-2 space-y-2">

@@ -9,7 +9,7 @@ import type { BookingQuestion } from '@/lib/contract'
 import type { PortalStrings } from '@/lib/i18n'
 
 /** The most guests a booking takes (the backend's limit). */
-export const MAX_GUESTS = 20
+export const MAX_GUESTS = 10
 
 export interface DetailsValues {
   name: string

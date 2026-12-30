@@ -196,6 +196,12 @@ export const navigation = {
     },
     weldsign: {
       envelopes: 'Demandes de signature',
+      allRequests: 'Toutes les demandes',
+      actionRequired: 'Action requise',
+      drafts: 'Brouillons',
+      inProgress: 'En cours',
+      completed: 'Terminées',
+      closed: 'Refusées et annulées',
       templates: 'Modèles',
 
       analytics: 'Analyse',    },
@@ -560,6 +566,7 @@ export const navigation = {
       'kvk-digipoort': 'dépôt des comptes annuels auprès de la KvK via Digipoort',
       'payroll-digipoort': 'dépôt des déclarations de paie via Digipoort',
       'google-calendar-sync': 'synchronisation avec Google Agenda',
+      'microsoft-calendar-sync': 'synchronisation avec le calendrier Outlook',
     },
     noAccessTitle: 'Aucun accès à l’App Store',
     noAccessDescription: 'Vous n’avez pas l’autorisation de consulter l’App Store. Seuls les propriétaires et administrateurs de l’espace de travail peuvent installer ou retirer des applications. Contactez le propriétaire de votre espace de travail si vous avez besoin d’un accès.',

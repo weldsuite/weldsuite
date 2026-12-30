@@ -326,17 +326,31 @@ fn system_prompt(conversation: &Conversation, caller: Option<&str>, today: &str)
     )
 }
 
+/// The greetings the agent form fills in for a new agent, in the language of
+/// whoever made it (`voiceAgentsPage.defaultGreeting` in
+/// `packages/core/i18n`). Nobody chose these words, so they don't decide the
+/// language a call opens in.
+const FORM_GREETINGS: [&str; 4] = [
+    "Hi, thanks for calling. How can I help you today?",
+    "Hallo, bedankt voor je telefoontje. Waarmee kan ik je helpen?",
+    "Hola, gracias por llamar. ¿En qué puedo ayudarte hoy?",
+    "Bonjour, merci de votre appel. Comment puis-je vous aider aujourd'hui ?",
+];
+
+/// The agent's own greeting, else ours in the caller's language.
+fn greeting_of<'g>(written: Option<&'g str>, language: &str) -> &'g str {
+    written
+        .map(str::trim)
+        .filter(|text| !text.is_empty() && !FORM_GREETINGS.contains(text))
+        .unwrap_or_else(|| say(language, "call.agentGreeting"))
+}
+
 /// What the agent says first: who it is and that the call is transcribed,
-/// then the workspace's greeting.
+/// then the workspace's greeting, or ours in the caller's language when it
+/// wrote none.
 fn opening(conversation: &Conversation) -> String {
     let language = &conversation.options.language;
-    let greeting = conversation
-        .agent
-        .greeting
-        .as_deref()
-        .map(str::trim)
-        .filter(|text| !text.is_empty())
-        .unwrap_or_else(|| say(language, "call.agentGreeting"));
+    let greeting = greeting_of(conversation.agent.greeting.as_deref(), language);
     spoken(
         &format!("{} {greeting}", say(language, "call.agentDisclosure")),
         GREETING_CHARS,
@@ -1295,6 +1309,33 @@ mod tests {
                 Message::user("Thanks"),
             ]
         );
+    }
+
+    #[test]
+    fn a_greeting_nobody_wrote_is_in_the_callers_language() {
+        for written in [None, Some("  "), Some(FORM_GREETINGS[0])] {
+            assert_eq!(greeting_of(written, "nl-NL"), "Waarmee kan ik u helpen?");
+        }
+        assert_eq!(
+            greeting_of(Some(FORM_GREETINGS[1]), "en-US"),
+            "How can I help you?"
+        );
+        assert_eq!(
+            greeting_of(Some(" Welcome to the shop. "), "nl-NL"),
+            "Welcome to the shop."
+        );
+    }
+
+    #[test]
+    fn the_form_greetings_are_the_ones_the_form_fills_in() {
+        for (locale, greeting) in ["en", "nl", "es", "fr"].into_iter().zip(FORM_GREETINGS) {
+            let path = format!(
+                "{}/../../../packages/core/i18n/src/locales/{locale}/helpdesk.ts",
+                env!("CARGO_MANIFEST_DIR")
+            );
+            let texts = std::fs::read_to_string(&path).expect(&path);
+            assert!(texts.contains(greeting), "{locale}: {greeting}");
+        }
     }
 
     #[test]

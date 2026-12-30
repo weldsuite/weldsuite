@@ -190,21 +190,21 @@ async fn set_meeting(
 
 /// A member who sees the meetings they organize or were invited to: the SQL
 /// form of [`takes_part`].
-struct Reader {
+pub(crate) struct Reader {
     user_id: String,
     /// Lowercase, empty when not known.
     email: String,
 }
 
 impl Reader {
-    async fn of(caller: &Caller) -> Result<Self, DbErr> {
+    pub(crate) async fn of(caller: &Caller) -> Result<Self, DbErr> {
         Ok(Self {
             user_id: caller.user_id.clone(),
             email: member_email(&caller.db, &caller.user_id).await?,
         })
     }
 
-    fn condition(&self) -> Condition {
+    pub(crate) fn condition(&self) -> Condition {
         use sea_orm::ExprTrait as _;
         // An attendee whose `key` is `value`, walk-ins left out.
         let invited = |attendees: Expr, key: &str, value: &str| {
