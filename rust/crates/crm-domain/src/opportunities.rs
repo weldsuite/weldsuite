@@ -552,33 +552,52 @@ pub fn unknown_stage_message(stage_id: &str) -> String {
 }
 
 /// `moveOpportunityStage(db, dealId, stageId, ownerScope)` (WeldConnect's
-/// `move_deal_stage`): the deal onto another stage, with status, close date
-/// and probability kept in step as the PATCH route does. `None` when the
-/// deal isn't there (or is outside the owner scope); a stage that doesn't
-/// exist is [`DomainError::BadRequest`] with [`unknown_stage_message`].
+/// `move_deal_stage`): the deal onto another stage, as [`update_opportunity`]
+/// does it.
 pub async fn move_opportunity_stage(
     db: &PgPool,
     deal_id: &str,
     stage_id: &str,
     owner_scope: Option<&str>,
 ) -> DomainResult<Option<MovedStage>> {
+    let mut data = Map::new();
+    data.insert("stageId".into(), json!(stage_id));
+    update_opportunity(db, deal_id, &data, owner_scope).await
+}
+
+/// `data` written to a deal, with status, close date and probability kept in
+/// step with its stage as the PATCH route does. `None` when the deal isn't
+/// there (or is outside the owner scope); a stage that doesn't exist is
+/// [`DomainError::BadRequest`] with [`unknown_stage_message`].
+pub async fn update_opportunity(
+    db: &PgPool,
+    deal_id: &str,
+    data: &Map<String, Value>,
+    owner_scope: Option<&str>,
+) -> DomainResult<Option<MovedStage>> {
     let Some(existing) = live_opportunity(db, deal_id, owner_scope).await? else {
         return Ok(None);
     };
-    let mut update = Map::new();
-    update.insert("updatedAt".into(), json!(now()));
+    let changes = |key: &str| {
+        data.get(key)
+            .and_then(Value::as_str)
+            .filter(|value| existing.get(key).and_then(Value::as_str) != Some(*value))
+    };
+    let mut update = build_update_payload(data)?;
     let mut target = None;
-    if existing.get("stageId").and_then(Value::as_str) != Some(stage_id) {
+    if let Some(stage_id) = changes("stageId") {
         let Some(flags) = load_stage(db, stage_id).await? else {
             return Err(DomainError::BadRequest(unknown_stage_message(stage_id)));
         };
-        update.insert("stageId".into(), json!(stage_id));
         update.insert("stage".into(), json!(flags.id));
         target = Some(flags);
     }
-    let mut data = Map::new();
-    data.insert("stageId".into(), json!(stage_id));
-    sync_status_with_stage(db, &existing, &data, &mut update, target.as_ref()).await?;
+    if let Some(customer_id) = changes("customerId")
+        && let Some(name) = lookup_company_name(db, Some(customer_id)).await?
+    {
+        update.insert("customerName".into(), json!(name));
+    }
+    sync_status_with_stage(db, &existing, data, &mut update, target.as_ref()).await?;
     update_rows::<crm_opportunities::Entity>(
         &orm(db),
         &CRM_OPPORTUNITIES,

@@ -2845,7 +2845,7 @@ export const sweep = {
       "connectProvider": "{provider} verbinden",
       "website": "Website",
       "documentation": "Documentatie",
-      "hubspotOverview": "Synchroniseer je contacten, bedrijven en deals tussen WeldSuite en {provider}. Wijzigingen worden automatisch gesynchroniseerd via webhooks, met een volledige synchronisatie elke 6 uur.",
+      "hubspotOverview": "Importeer je bedrijven, contactpersonen en deals uit {provider} in WeldCRM. Wijzigingen in {provider} komen automatisch over, met om de paar uur een volledige synchronisatie. Er wordt niets teruggeschreven naar {provider}.",
       "connectionsHeading": "VERBINDINGEN",
       "disconnectProvider": "Verbinding met {provider} verbreken",
       "disconnectDescription": "Hierdoor stopt de synchronisatie van gegevens vanuit deze verbinding. Bestaande gegevens blijven behouden in WeldSuite.",

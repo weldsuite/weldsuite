@@ -1697,7 +1697,7 @@ export const settings = {
       descriptions: {
         attio: 'Importez des entreprises et des contacts depuis Attio CRM. Synchronisation en temps réel via webhooks.',
         salesforce: 'Synchronisation bidirectionnelle avec Salesforce CRM. Contacts, prospects, opportunités, et plus encore.',
-        hubspot: 'Synchronisez contacts, entreprises, opportunités et activités avec HubSpot CRM.',
+        hubspot: 'Importez entreprises, contacts et affaires de HubSpot dans WeldCRM.',
         discord: 'Recevez et répondez aux messages Discord. Nom et avatar de bot personnalisés par serveur.',
         slack: 'Répondez aux conversations du support depuis Slack et publiez dans Slack depuis les workflows.',
         mcpServers: 'Connectez des serveurs d’outils externes (MCP) pour donner aux agents IA l’accès à des outils et API personnalisés.',

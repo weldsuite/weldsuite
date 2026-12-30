@@ -248,6 +248,18 @@ describe('route availability', () => {
     setRuntimeConfig(null);
   });
 
+  it('offers HubSpot with hubspot-sync and WeldCRM', () => {
+    for (const path of ['/settings/integrations/hubspot', '/settings/integrations/hubspot/callback']) {
+      setRuntimeConfig({ backend: 'rust', modules: ['core', 'crm'], unavailableFeatures: ['integration-sync'] });
+      expect(isRouteOffered(path), path).toBe(true);
+      setRuntimeConfig({ backend: 'rust', modules: ['core', 'crm'], unavailableFeatures: ['hubspot-sync'] });
+      expect(isRouteOffered(path), path).toBe(false);
+      setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: [] });
+      expect(isRouteOffered(path), path).toBe(false);
+    }
+    setRuntimeConfig(null);
+  });
+
   it('offers the return page of an Outlook mailbox with outlook-mail and WeldMail', () => {
     const callback = '/settings/integrations/outlook-mail/callback';
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'mail'], unavailableFeatures: ['integration-sync'] });
@@ -277,7 +289,6 @@ describe('route availability', () => {
     ];
     const others = [
       '/settings/integrations/discord',
-      '/settings/integrations/hubspot',
       '/settings/integrations/salesforce',
       '/settings/integrations/attio',
       '/settings/integrations/crm-sync',

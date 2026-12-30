@@ -11,6 +11,7 @@
 pub mod adapters;
 pub mod due;
 pub mod engine;
+pub(crate) mod hubspot;
 pub mod job;
 pub mod mapper;
 mod outlook;
@@ -25,7 +26,7 @@ use sha2::{Digest, Sha256};
 use weldsuite_core_domain::js::{Js, js_date, js_string, stringify};
 use weldsuite_db::PgPool;
 use weldsuite_events::EntityEventPublisher;
-use weldsuite_ports::{DynRealtimePublisher, OutboundHttp};
+use weldsuite_ports::{DynCache, DynRealtimePublisher, OutboundHttp};
 
 use crate::books::TenantResolver;
 
@@ -43,6 +44,8 @@ pub struct CrmDeps {
     pub env: Arc<HashMap<String, String>>,
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
     pub events: Option<EntityEventPublisher>,
+    /// The workspace cache, for the lock on a `HubSpot` connection.
+    pub cache: Option<Arc<dyn DynCache>>,
 }
 
 impl CrmDeps {

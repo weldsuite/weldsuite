@@ -109,6 +109,13 @@ describe('IntegrationsSection', () => {
     expect(card()).toHaveTextContent('Connected');
   });
 
+  it('adds HubSpot where WeldCRM is served and the install has its app', () => {
+    setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'crm'], unavailableFeatures: ['integration-sync'] });
+    render(<IntegrationsSection />);
+    expect(shown()).toContain('HubSpot');
+    expect(shown()).not.toContain('Attio');
+  });
+
   it('adds MCP servers where WeldAgent is served', () => {
     setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect', 'agent'], unavailableFeatures: ['integration-sync'] });
     render(<IntegrationsSection />);

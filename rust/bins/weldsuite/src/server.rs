@@ -1010,6 +1010,7 @@ mod tests {
             phone_numbers: false,
             google_calendar_sync: false,
             microsoft_calendar_sync: false,
+            hubspot_sync: false,
             outlook_mail: false,
             call_recording: false,
             call_inbound: false,

@@ -119,6 +119,7 @@ impl std::fmt::Debug for IntegrationsState {
 /// prefix ending in `_`.
 pub const ENV_NAMES: &[&str] = &[
     "ENVIRONMENT",
+    "APP_API_PUBLIC_URL",
     "PONTO_",
     "ENABLE_BANKING_",
     "BANK_FEED_PROVIDERS",
