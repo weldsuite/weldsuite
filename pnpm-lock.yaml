@@ -96,6 +96,9 @@ importers:
       '@weldsuite/typescript-config':
         specifier: workspace:*
         version: link:../../packages/config/typescript-config
+      '@weldsuite/weldpass-fill':
+        specifier: workspace:*
+        version: link:../../packages/domains/weldpass-fill
       cross-env:
         specifier: ^10.0.0
         version: 10.1.0
@@ -108,6 +111,9 @@ importers:
       electron-vite:
         specifier: ^2.3.0
         version: 2.3.0(@swc/core@1.15.8(@swc/helpers@0.5.24))(vite@6.4.6(@types/node@20.19.27)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.51.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+      jsdom:
+        specifier: ^25.0.1
+        version: 25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       png-to-ico:
         specifier: ^3.0.0
         version: 3.0.1
@@ -1919,6 +1925,9 @@ importers:
       '@weldsuite/weldmeet-ui':
         specifier: workspace:*
         version: link:../../../packages/design/weldmeet-ui
+      '@weldsuite/weldpass-fill':
+        specifier: workspace:*
+        version: link:../../../packages/domains/weldpass-fill
       lucide-react:
         specifier: ^0.544.0
         version: 0.544.0(react@19.2.3)
@@ -3299,6 +3308,27 @@ importers:
       '@weldsuite/typescript-config':
         specifier: workspace:*
         version: link:../../config/typescript-config
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.2
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6))(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+
+  packages/domains/weldpass-fill:
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      '@vitest/coverage-v8':
+        specifier: ^4.1.12
+        version: 4.1.12(vitest@4.1.12)
+      '@weldsuite/typescript-config':
+        specifier: workspace:*
+        version: link:../../config/typescript-config
+      jsdom:
+        specifier: ^25.0.1
+        version: 25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       typescript:
         specifier: ^5.9.2
         version: 5.9.2
@@ -19958,7 +19988,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(jsdom@25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6))(vite@6.4.6(@types/node@20.19.27)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.51.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+      vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@20.19.43)(@vitest/coverage-v8@4.1.12)(jsdom@25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6))(vite@8.4.4(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
 
   '@vitest/expect@2.0.5':
     dependencies:

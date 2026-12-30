@@ -121,6 +121,9 @@ pub struct CompanyFilter {
     pub is_lead: Option<bool>,
     pub list_id: Option<String>,
     pub custom_filter: Option<String>,
+    /// The host of a website (`shop.acme.com`): the companies whose website or
+    /// email address is on it, or on a domain above it.
+    pub domain: Option<String>,
 }
 
 /// What `buildCompanyConditions` resolved: the list members and the
@@ -221,6 +224,9 @@ fn company_condition(
             &contains_pattern(&search),
         ));
     }
+    if let Some(domain) = given(&filter.domain) {
+        condition = condition.add(on_domain(&domain));
+    }
     if let Some(status) = given(&filter.status) {
         condition = condition.add(C::Status.eq(status));
     }
@@ -243,6 +249,45 @@ fn company_condition(
         condition = condition.add(C::Id.in_subquery(custom_field_match("company", custom)));
     }
     condition
+}
+
+/// The host in a website as people write it, without scheme or `www.`.
+const WEBSITE_HOST: &str = "^(?:[a-z]+://)?(?:www\\.)?([^/:?#]+)";
+
+/// `shop.acme.com` → itself and `acme.com`: every domain it can belong to.
+fn domains_of(host: &str) -> Vec<String> {
+    let host = host.trim().trim_end_matches('.').to_lowercase();
+    let host = host.strip_prefix("www.").unwrap_or(&host);
+    let labels: Vec<&str> = host.split('.').collect();
+    (0..labels.len().saturating_sub(1))
+        .map(|from| labels[from..].join("."))
+        .collect()
+}
+
+/// The company's website or email address is on `host`, or above it.
+fn on_domain(host: &str) -> Condition {
+    use companies::Column as C;
+    use sea_orm::ExprTrait as _;
+    let domains = domains_of(host);
+    let lower = |column: C| Expr::expr(Func::lower(column.into_expr()));
+    Condition::any()
+        .add(
+            Expr::expr(
+                Func::cust("substring")
+                    .arg(lower(C::Website))
+                    .arg(WEBSITE_HOST),
+            )
+            .is_in(domains.clone()),
+        )
+        .add(
+            Expr::expr(
+                Func::cust("split_part")
+                    .arg(lower(C::Email))
+                    .arg("@")
+                    .arg(2),
+            )
+            .is_in(domains),
+        )
 }
 
 /// `customFieldFilter`: the ids of the `entity_type` rows whose value of the

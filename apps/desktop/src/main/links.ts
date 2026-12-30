@@ -1,12 +1,16 @@
+import { parseWebUrl } from './web-pages';
+
 /**
  * Where a link that asks for a new window goes: the platform's own pages open
- * as tabs, everything else in the system browser. Pure, tested in
- * links.test.ts.
+ * as tabs, other websites as web tabs, everything else in the system browser.
+ * Pure, tested in links.test.ts.
  */
 export type LinkTarget =
   | { kind: 'tab'; url: string; background: boolean }
   /** Shift+click, or a page asking for its own window (WeldSlides' presenter view). */
   | { kind: 'window'; url: string; popup: boolean }
+  /** Another website (web-pages.ts decides whether it can stay in the app). */
+  | { kind: 'web'; url: string; background: boolean }
   | { kind: 'external'; url: string }
   | { kind: 'none' };
 
@@ -27,6 +31,22 @@ export function isAppPage(url: string, serverUrl: string): boolean {
   }
 }
 
+/** Whether a URL is on the server's origin, the backend's paths included. */
+export function isServerPage(url: string, serverUrl: string): boolean {
+  return URL.canParse(url) && new URL(url).origin === new URL(serverUrl).origin;
+}
+
+/**
+ * The email a link was in, when `url` is WeldMail's page that checks it first
+ * (`/weldmail/link#m=…&u=…`). Null for any other page.
+ */
+export function mailLinkPage(url: string, serverUrl: string): { messageId: string | null } | null {
+  if (!isAppPage(url, serverUrl)) return null;
+  const { pathname, hash } = new URL(url);
+  if (!/^(?:\/w\/[^/]+)?\/weldmail\/link\/?$/.test(pathname)) return null;
+  return { messageId: new URLSearchParams(hash.slice(1)).get('m') };
+}
+
 /** A URL the system browser (or mail, or phone) may be handed. */
 export function isExternalUrl(url: string): boolean {
   try {
@@ -38,10 +58,13 @@ export function isExternalUrl(url: string): boolean {
 
 export function classifyWindowOpen(opts: { url: string; disposition: string; features: string }, serverUrl: string): LinkTarget {
   const { url, disposition, features } = opts;
+  const popup = disposition === 'new-window' && /\b(?:popup|width|height)\b/.test(features);
+  const background = disposition === 'background-tab';
   if (isAppPage(url, serverUrl)) {
-    if (disposition === 'new-window') return { kind: 'window', url, popup: /\b(?:popup|width|height)\b/.test(features) };
-    return { kind: 'tab', url, background: disposition === 'background-tab' };
+    return disposition === 'new-window' ? { kind: 'window', url, popup } : { kind: 'tab', url, background };
   }
+  // A page that sizes a window for another site is starting a sign-in.
+  if (!popup && parseWebUrl(url) && !isServerPage(url, serverUrl)) return { kind: 'web', url, background };
   return isExternalUrl(url) ? { kind: 'external', url } : { kind: 'none' };
 }
 

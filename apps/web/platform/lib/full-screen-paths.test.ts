@@ -21,6 +21,12 @@ describe('isFullScreenWorkspacePath', () => {
     expect(isFullScreenWorkspacePath('/w/acme/weldslides/prs_1/presenter/')).toBe(true);
   });
 
+  it('is true for the panel next to a website in the desktop app', () => {
+    expect(isFullScreenWorkspacePath('/browser-panel')).toBe(true);
+    expect(isFullScreenWorkspacePath('/w/acme/browser-panel')).toBe(true);
+    expect(isFullScreenWorkspacePath('/shared-tabs')).toBe(false);
+  });
+
   it('is false for the other WeldSlides pages', () => {
     expect(isFullScreenWorkspacePath('/weldslides')).toBe(false);
     expect(isFullScreenWorkspacePath('/weldslides/prs_1')).toBe(false);

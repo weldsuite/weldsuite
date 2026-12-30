@@ -4,8 +4,10 @@ const { autoUpdater } = electronUpdater;
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadSettings, saveSettings, loadSettingsSync, getSettings, applySettings, DEFAULT_SETTINGS, type DesktopSettings } from './settings';
-import type { TitlebarTheme } from '../shared/shell-state';
+import { PANEL_SECTIONS, type TitlebarTheme } from '../shared/shell-state';
 import type { ShellCommand } from '../shared/shortcuts';
+import { TITLEBAR_HEIGHT } from './areas';
+import { Browser } from './browser';
 import { isAppPage, linkFromPage, linkInPage, tabForLink } from './links';
 import {
   LoopbackSignIn,
@@ -27,7 +29,7 @@ import {
 } from './server';
 import { iconFile, type IconUse } from './icons';
 import { menuBar } from './menus';
-import { ShellWindow, TITLEBAR_HEIGHT, type ClosedTab, type ShellHost, type Tab } from './shell-window';
+import { ShellWindow, type ClosedTab, type ShellHost, type Tab } from './shell-window';
 import { shellText, type ShellString } from './strings';
 import {
   readAppCode,
@@ -190,13 +192,13 @@ type IpcEvent = Electron.IpcMainInvokeEvent | Electron.IpcMainEvent;
 /** The tab a message came from: its main frame, whatever it shows (the app, or the can't-reach page). */
 function tabOf(event: IpcEvent): Tab | null {
   if (event.senderFrame !== event.sender.mainFrame) return null;
-  return allTabs().find((tab) => tab.view?.webContents === event.sender) ?? null;
+  return allTabs().find((tab) => tab.kind === 'app' && tab.view?.webContents === event.sender) ?? null;
 }
 
 /**
  * The tab a message came from, when it shows the app's own page: its main
- * frame, on the server's origin. A link that took the tab to another site
- * keeps the preload, so the bridge alone proves nothing.
+ * frame, on the server's origin. The can't-reach page has the bridge too, so
+ * that alone proves nothing.
  */
 function appTabOf(event: IpcEvent): Tab | null {
   return isServerUrl(event.senderFrame?.url ?? '') ? tabOf(event) : null;
@@ -301,18 +303,36 @@ function focusMainWindow() {
 const closedTabs = new ClosedTabs<ClosedTab>();
 /** The platform's "new tab" page, once a signed-in page has named it. */
 let newTabUrl: string | null = null;
+/** Its page for the panel next to a website, likewise. */
+let panelUrl: string | null = null;
 /** Whether the first-run pins were offered (tab-session.ts). */
 let defaultsPinned = false;
 let saveTimer: NodeJS.Timeout | undefined;
 /** What the last window held, so quitting by closing it, or reopening from the Dock, brings it back. */
 let lastWindows: SavedWindow[] = [];
 
+const browser = new Browser({
+  windows: () => windows,
+  allTabs,
+  appTabOf,
+  isServerUrl,
+  appUrl,
+  currentWindow,
+  changed: () => saveTabsSoon(),
+});
+
 function saveTabsNow() {
   clearTimeout(saveTimer);
   saveTimer = undefined;
   if (windows.size > 0) lastWindows = [...windows].map((window) => window.save()).filter((saved) => saved.tabs.length > 0);
   try {
-    writeSession(sessionFilePath(app.getPath('userData')), { server: appUrl(), defaultsPinned, windows: lastWindows });
+    writeSession(sessionFilePath(app.getPath('userData')), {
+      server: appUrl(),
+      defaultsPinned,
+      windows: lastWindows,
+      // Without a window the open groups' tabs are in lastWindows.
+      groups: [...(windows.size > 0 ? browser.prune() : browser.groups.all)],
+    });
   } catch (err) {
     console.error('[weldsuite-desktop] failed to save the tabs:', err);
   }
@@ -334,6 +354,13 @@ const host: ShellHost = {
   text,
   appUrl,
   newTabUrl: () => newTabUrl,
+  panelUrl: () => panelUrl,
+  linksOpen: () => getSettings().linksOpen,
+  groups: browser.groups,
+  panelGroups: () => browser.panelGroups(),
+  assignGroup: (tab, group) => browser.assign(tab, group),
+  closeGroup: (id) => void browser.close(id),
+  findTab: (id) => allTabs().find((tab) => tab.id === id) ?? null,
   preload: (name) => path.join(__dirname, `../preload/${name}.cjs`),
   shellPageUrl,
   isOfflinePage,
@@ -399,10 +426,12 @@ function openWindow(opts: { near?: ShellWindow; at?: Electron.Point } = {}): She
 function openSavedWindows(show: boolean) {
   const session = readSession(sessionFilePath(app.getPath('userData')), appUrl());
   defaultsPinned = session.defaultsPinned;
+  browser.groups.replaceAll(session.groups);
   const screens = screen.getAllDisplays().map((display) => display.workArea);
   for (const saved of session.windows) {
     const window = createWindow({ bounds: visibleBounds(saved.bounds, screens), maximized: saved.maximized, show });
     for (const tab of saved.tabs) window.restore(tab);
+    window.restoreSplit(saved.split);
     window.activate(window.tabs.all[saved.active]!.id);
   }
   if (windows.size === 0) createWindow({ show }).open({ url: `${appUrl()}/` });
@@ -459,6 +488,9 @@ function runCommand(command: ShellCommand, window: ShellWindow) {
     case 'forward':
       window.goForward();
       return;
+    case 'address':
+      window.focusAddress();
+      return;
     default:
       window.activate(tabs.all[Number(command.slice('tab-'.length)) - 1]?.id ?? -1);
   }
@@ -492,6 +524,8 @@ function applyServer(next: ServerChoice) {
   }
   cancelBrowserSignIn();
   newTabUrl = null;
+  panelUrl = null;
+  browser.groups.replaceAll([]);
   defaultsPinned = false;
   closedTabs.clear();
   for (const other of windows) {
@@ -792,6 +826,7 @@ function registerIpc() {
 
   registerTabIpc();
   registerTitlebarIpc();
+  browser.registerIpc();
 
   // "Change server…" from the app (Settings → Desktop) or the can't-reach
   // page. It only opens the shell's own window, where the person chooses.
@@ -877,13 +912,14 @@ function registerTabIpc() {
   ipcMain.on('weldsuite:tabs:update', (event, info: unknown) => {
     const tab = appTabOf(event);
     if (!tab || typeof info !== 'object' || info === null) return;
-    const { app: appCode, icon, railWidth, unreadApps, newTabUrl: newTab } = info as Record<string, unknown>;
+    const { app: appCode, icon, railWidth, unreadApps, newTabUrl: newTab, panelUrl: panel } = info as Record<string, unknown>;
     const app = readAppCode(appCode);
     // No icon yet (it's still being drawn): the one the tab has stays, unless it's another app's.
     if (icon !== undefined || app !== tab.app) tab.icon = readIcon(icon);
     tab.app = app;
     tab.page = { railWidth: typeof railWidth === 'number' && railWidth >= 0 && railWidth <= 400 ? railWidth : 0 };
     if (typeof newTab === 'string' && isAppPage(newTab, appUrl())) newTabUrl = newTab;
+    if (typeof panel === 'string' && isAppPage(panel, appUrl())) panelUrl = panel;
     // One page knows what's unread everywhere, so it speaks for the tabs that aren't loaded too.
     if (Array.isArray(unreadApps)) {
       const unread = new Set(unreadApps.map(readAppCode));
@@ -899,7 +935,7 @@ function registerTabIpc() {
     const tab = appTabOf(event);
     if (!tab || typeof url !== 'string' || !isAppPage(url, appUrl())) return false;
     const background = (opts as { background?: unknown } | null)?.background === true;
-    tab.window.open({ url }, { beside: true, background });
+    tab.window.open({ url, openerId: tab.id }, { beside: true, background });
     return true;
   });
 
@@ -953,6 +989,17 @@ function registerTitlebarIpc() {
   on('forward', (window) => window.goForward());
   on('reload', (window) => window.reload());
   on('home', (window) => window.goHome());
+  on('open-in-browser', (window) => window.openInBrowser());
+  on('beside', (window) => window.toggleBeside());
+  on('divider', (window, x = 0) => window.setDivider(x));
+  on('panel', (window, section = -1) => {
+    const wanted = PANEL_SECTIONS[section];
+    if (wanted) window.togglePanel(wanted);
+  });
+  ipcMain.handle('weldsuite:titlebar:go-to', (event, address: unknown) => {
+    const window = titlebarOf(event);
+    return window !== null && typeof address === 'string' && window.goTo(address);
+  });
 }
 
 /**

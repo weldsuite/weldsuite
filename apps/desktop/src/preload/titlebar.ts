@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { TitlebarState } from '../shared/shell-state';
+import { PANEL_SECTIONS, type PanelSection, type TitlebarState } from '../shared/shell-state';
 
 const send = (channel: string, ...args: number[]) => ipcRenderer.send(`weldsuite:titlebar:${channel}`, ...args);
 
@@ -21,6 +21,15 @@ const api = {
   forward: () => send('forward'),
   reload: () => send('reload'),
   home: () => send('home'),
+  // The address row over a website.
+  goTo: (address: string): Promise<boolean> => ipcRenderer.invoke('weldsuite:titlebar:go-to', address),
+  onFocusAddress: (listener: () => void) => {
+    ipcRenderer.on('weldsuite:titlebar:focus-address', () => listener());
+  },
+  openInBrowser: () => send('open-in-browser'),
+  beside: () => send('beside'),
+  divider: (x: number) => send('divider', Math.round(x)),
+  panel: (section: PanelSection) => send('panel', PANEL_SECTIONS.indexOf(section)),
 };
 
 export type TitlebarApi = typeof api;

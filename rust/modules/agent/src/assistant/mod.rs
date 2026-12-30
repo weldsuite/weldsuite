@@ -20,6 +20,7 @@
 mod agent;
 mod help;
 mod lookups;
+mod pages;
 mod persona;
 mod tags;
 
@@ -166,6 +167,8 @@ struct ChatInput {
     agent_id: Option<String>,
     /// `context.sheet`: the spreadsheet open next to the chat.
     sheet: Option<persona::OpenSheet>,
+    /// `context.pages`: the websites open next to the chat.
+    pages: Vec<pages::WebPage>,
 }
 
 impl ChatInput {
@@ -260,9 +263,15 @@ fn read_chat(
             .text(fields, "agentId", Presence::Optional, Some(1), Some(30))
             .into_option(),
         sheet: None,
+        pages: Vec::new(),
     };
     let sheet = open_sheet(issues, fields);
-    ChatInput { sheet, ..input }
+    let pages = pages::read(issues, fields);
+    ChatInput {
+        sheet,
+        pages,
+        ..input
+    }
 }
 
 /// `splitChatMessages`: the `system` turns (plus the `system` field) become
@@ -452,6 +461,11 @@ async fn with_agent(
     turns: Vec<(String, String)>,
     streaming: bool,
 ) -> Response {
+    // Its tools are its own to choose, so a stranger's text stays away from them.
+    if !input.pages.is_empty() {
+        return ApiError::bad_request("Web pages are for WeldAgent itself, without an agentId")
+            .into_response();
+    }
     let agent = match load_agent(caller, agent_id).await {
         Ok(agent) => agent,
         Err(response) => return response,
@@ -541,7 +555,8 @@ async fn chat(
         Ok(input) => input,
         Err(response) => return response,
     };
-    let (extra_system, turns) = split_messages(&input);
+    let (extra_system, mut turns) = split_messages(&input);
+    pages::add_to(&mut turns, &input.pages);
     if turns.is_empty() {
         return no_user_message();
     }
@@ -569,6 +584,7 @@ async fn chat(
         None,
         extra_system.as_deref(),
         &input.sheets(),
+        !input.pages.is_empty(),
         Some(event_sink(&state, &caller)),
         state.realtime.clone(),
     )
@@ -614,7 +630,8 @@ async fn chat_stream_route(
         Err(response) => return response,
     };
     let ai = ai.resolve(&state);
-    let (extra_system, turns) = split_messages(&input);
+    let (extra_system, mut turns) = split_messages(&input);
+    pages::add_to(&mut turns, &input.pages);
     if turns.is_empty() {
         return no_user_message();
     }
@@ -641,6 +658,7 @@ async fn chat_stream_route(
         None,
         extra_system.as_deref(),
         &input.sheets(),
+        !input.pages.is_empty(),
         Some(event_sink(&state, &caller)),
         state.realtime.clone(),
     )

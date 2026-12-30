@@ -29,6 +29,8 @@ const ALWAYS_ALLOWED_PREFIXES = [
   '/agents',
   '/new-chat',
   '/new-tab',
+  '/browser-panel',
+  '/shared-tabs',
   '/documents',
   '/apps',
   '/preview',
@@ -42,7 +44,7 @@ const ALWAYS_ALLOWED_PREFIXES = [
  * UX so guests don't see "Forbidden" toasts when bookmarks send them
  * somewhere they shouldn't be.
  */
-const GUEST_ALLOWED_PREFIXES = ['/weldchat'];
+const GUEST_ALLOWED_PREFIXES = ['/weldchat', '/browser-panel', '/shared-tabs'];
 
 /** Where guests land when they hit a disallowed route. */
 const GUEST_FALLBACK_PATH = '/weldchat';

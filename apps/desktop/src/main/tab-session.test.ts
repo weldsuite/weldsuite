@@ -2,11 +2,19 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseSession, readIcon, readSession, sessionFilePath, visibleBounds, writeSession, type TabSession } from './tab-session';
+import { parseSession, readIcon, readSession, sessionFilePath, visibleBounds, writeSession, type SavedTab, type TabSession } from './tab-session';
 
 const SERVER = 'https://app.weldsuite.eu';
 const ICON = 'data:image/png;base64,iVBORw0KGgo=';
-const tab = (url: string, extra: object = {}) => ({ url, title: 'People', icon: ICON, app: 'weldcrm', pinned: false, ...extra });
+const tab = (url: string, extra: object = {}): SavedTab => ({
+  kind: 'app',
+  source: null,
+  group: null,
+  url, title: 'People',
+  icon: ICON, app: 'weldcrm',
+  pinned: false,
+  ...extra,
+});
 const parse = (windows: unknown, extra: object = {}) => parseSession(JSON.stringify({ server: SERVER, windows, ...extra }), SERVER);
 
 let folder: string | null = null;
@@ -19,10 +27,21 @@ describe('parseSession', () => {
   it('reads back what it wrote', () => {
     folder = mkdtempSync(path.join(tmpdir(), 'weldsuite-tabs-'));
     const file = sessionFilePath(path.join(folder, 'profile'));
+    const source = { url: `${SERVER}/weldmail`, title: 'Inbox', app: 'weldmail', messageId: 'msg_1' };
+    const web = tab('https://example.com/', { kind: 'web', app: null, group: 'g1', source });
     const session: TabSession = {
       server: SERVER,
       defaultsPinned: true,
-      windows: [{ bounds: { x: 1, y: 2, width: 1000, height: 700 }, maximized: false, active: 1, tabs: [tab(`${SERVER}/weldmail`, { pinned: true }), tab(`${SERVER}/weldcrm`)] }],
+      windows: [
+        {
+          bounds: { x: 1, y: 2, width: 1000, height: 700 },
+          maximized: false,
+          active: 1,
+          tabs: [tab(`${SERVER}/weldmail`, { pinned: true }), web],
+          split: { app: 0, web: 1, ratio: 0.4 },
+        },
+      ],
+      groups: [{ id: 'g1', name: 'Acme', color: 'green', record: { type: 'company', id: 'c1', name: 'Acme' }, closedTabs: [web] }],
     };
     writeSession(file, session);
     expect(readSession(file, SERVER)).toEqual(session);
@@ -36,6 +55,26 @@ describe('parseSession', () => {
     ]).windows;
     expect(win?.tabs.map((t) => t.url)).toEqual([`${SERVER}/`]);
     expect(win?.active).toBe(0);
+  });
+
+  it('keeps websites as websites, and nothing else that isn’t the server’s', () => {
+    const [win] = parse([
+      {
+        tabs: [
+          tab('http://example.com/a', { kind: 'web', title: '', app: 'weldmail', source: { url: 'https://evil.example/', title: 'x' } }),
+          tab('javascript:alert(1)', { kind: 'web' }),
+          // A page of the server is an app tab, whatever the file says.
+          tab(`${SERVER}/weldcrm`, { kind: 'web' }),
+        ],
+        split: { app: 0, web: 1 },
+      },
+    ]).windows;
+    expect(win?.tabs).toMatchObject([
+      { kind: 'web', url: 'http://example.com/a', title: 'example.com', app: null, source: null },
+      { kind: 'app', url: `${SERVER}/weldcrm` },
+    ]);
+    // The wrong way round.
+    expect(win?.split).toBeNull();
   });
 
   it('drops windows without tabs, and survives a broken file', () => {

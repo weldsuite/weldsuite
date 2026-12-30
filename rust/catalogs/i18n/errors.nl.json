@@ -2657,6 +2657,7 @@
   "Waitlist entry": "Wachtlijstinschrijving",
   "Waitlist entry is already resolved": "Wachtlijstinschrijving is al afgehandeld",
   "We can't send a code right now. Try again later.": "We kunnen nu geen code versturen. Probeer het later opnieuw.",
+  "Web pages are for WeldAgent itself, without an agentId": "Webpagina's zijn voor WeldAgent zelf, zonder agentId",
   "Webhook": "Webhook",
   "WeldAgent is not available on this server": "WeldAgent is niet beschikbaar op deze server",
   "WeldBooks is not available on this server": "WeldBooks is niet beschikbaar op deze server",

@@ -12,6 +12,8 @@ const FULL_SCREEN_WORKSPACE_PATHS: readonly RegExp[] = [
   // A deck's slideshow and presenter view (WeldSlides): each opens in its own
   // window and covers it, so the app rail must not sit on top of the slides.
   /^\/weldslides\/[^/]+\/(?:present|presenter)\/?$/,
+  // The panel next to a website in the desktop app: 380 px beside the page.
+  /^\/browser-panel\/?$/,
 ];
 
 export function isFullScreenWorkspacePath(pathname: string): boolean {

@@ -1,10 +1,11 @@
 import './titlebar.css';
 import type { TitlebarApi } from '../../preload/titlebar';
-import type { TitlebarState, TitlebarTab } from '../../shared/shell-state';
+import type { TitlebarGroup, TitlebarState, TitlebarTab } from '../../shared/shell-state';
+import { drawBrowser } from './browser';
 
 /**
- * The title bar: the tabs, and for a page without its own the back, forward
- * and reload buttons. Main holds the state (main/shell-window.ts) and sends
+ * The title bar: the tabs, for a page without its own the back, forward and
+ * reload buttons, and the address row over a website (browser.ts). Main holds the state (main/shell-window.ts) and sends
  * all of it on every change; this draws it and reports what's clicked.
  */
 declare global {
@@ -37,6 +38,9 @@ const allTabs = element<HTMLButtonElement>('#all-tabs');
 const logo = home.querySelector('svg')!;
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
 
+const GLOBE_ICON =
+  '<svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9" /></svg>';
+
 let state: TitlebarState | null = null;
 let shownActive: number | null = null;
 
@@ -64,11 +68,14 @@ function createTab(id: number): HTMLDivElement {
   close.className = 'close';
   close.ariaHidden = 'true';
   close.innerHTML = CLOSE_ICON;
-  tab.append(icon, label, close);
+  const group = document.createElement('span');
+  group.className = 'group';
+  group.hidden = true;
+  tab.append(group, icon, label, close);
   return tab;
 }
 
-function drawIcon(holder: Element, src: string | null): void {
+function drawIcon(holder: Element, src: string | null, web: boolean): void {
   const current = holder.firstElementChild;
   if (src) {
     if (current instanceof HTMLImageElement) {
@@ -79,31 +86,41 @@ function drawIcon(holder: Element, src: string | null): void {
     image.alt = '';
     image.src = src;
     holder.replaceChildren(image);
-  } else if (!(current instanceof SVGElement)) {
-    holder.replaceChildren(logo.cloneNode(true));
+  } else if (!(current instanceof SVGElement) || current.classList.contains('globe') !== web) {
+    if (web) holder.innerHTML = GLOBE_ICON;
+    else holder.replaceChildren(logo.cloneNode(true));
   }
 }
 
-function drawTab(tab: HTMLElement, info: TitlebarTab, current: TitlebarState): void {
+/** `first`: the first tab of its group next to the ones before it, which says the group's name. */
+function drawTab(tab: HTMLElement, info: TitlebarTab, current: TitlebarState, group: TitlebarGroup | undefined, first: boolean): void {
   const active = info.id === current.activeId;
   tab.ariaSelected = String(active);
   tab.tabIndex = active ? 0 : -1;
   tab.classList.toggle('pinned', info.pinned);
   tab.classList.toggle('unread', info.badge);
-  tab.ariaLabel = info.badge ? `${info.title}, ${current.strings.unread}` : info.title;
+  tab.classList.toggle('beside', info.beside);
+  tab.ariaLabel = [info.title, info.badge && current.strings.unread, group?.name].filter(Boolean).join(', ');
+  if (group) tab.dataset.group = group.color;
+  else delete tab.dataset.group;
+  const groupName = tab.querySelector<HTMLElement>('.group')!;
+  groupName.hidden = !group || !first || info.pinned;
+  groupName.textContent = group?.name ?? '';
   tab.title = info.title;
   tab.querySelector('.label')!.textContent = info.title;
   tab.querySelector<HTMLElement>('.close')!.title = current.strings.closeTab;
-  drawIcon(tab.querySelector('.icon')!, info.icon);
+  drawIcon(tab.querySelector('.icon')!, info.icon, info.web);
 }
 
 /** The elements stay with their tabs, so focus and a drag survive an update. */
 function drawTabs(current: TitlebarState): void {
   const existing = new Map([...strip.children].map((child) => [(child as HTMLElement).dataset.id, child as HTMLElement]));
-  const wanted = current.tabs.map((info) => {
+  const groups = new Map(current.groups.map((group) => [group.id, group]));
+  const wanted = current.tabs.map((info, index) => {
     const tab = existing.get(String(info.id)) ?? createTab(info.id);
     existing.delete(String(info.id));
-    drawTab(tab, info, current);
+    const first = info.group !== current.tabs[index - 1]?.group;
+    drawTab(tab, info, current, groups.get(info.group ?? ''), first);
     return tab;
   });
   for (const gone of existing.values()) gone.remove();
@@ -151,6 +168,7 @@ function draw(next: TitlebarState): void {
   forward.disabled = !next.nav?.canGoForward;
 
   drawTabs(next);
+  drawBrowser(next);
   measure();
   if (shownActive !== next.activeId) {
     shownActive = next.activeId;
