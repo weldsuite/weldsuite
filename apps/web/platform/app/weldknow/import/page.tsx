@@ -136,7 +136,7 @@ function ImportPages({ spaces }: Readonly<{ spaces: readonly KnowledgeSpace[] }>
     );
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 pb-10 pt-6">
+    <div className="mx-auto w-full max-w-[51rem] space-y-6 px-6 pb-10 pt-6">
       <header className="space-y-1">
         <h1 className="text-[29px] font-medium leading-tight tracking-tight">{copy.title}</h1>
         <p className="text-sm text-muted-foreground">{copy.description}</p>

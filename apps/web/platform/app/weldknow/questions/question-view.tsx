@@ -70,11 +70,9 @@ function PageWithEdits({ edits, compact }: Readonly<{ edits: readonly KnowEdit[]
       </>
     );
   }
-  return (
-    <div className={compact ? 'max-h-80 overflow-y-auto pr-1' : undefined}>
-      <PageLines blocks={page.contentJson} edits={edits} />
-    </div>
-  );
+  const lines = <PageLines blocks={page.contentJson} edits={edits} />;
+  // As wide as the card, so the outline of a marked line is not cut off.
+  return compact ? <div data-page-card className="-mx-4 max-h-80 overflow-y-auto px-4 pb-1">{lines}</div> : lines;
 }
 
 /** The edits page by page, in the order they came. */

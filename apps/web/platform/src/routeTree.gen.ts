@@ -568,6 +568,7 @@ import { Route as PreviewWeldhostDomainsIndexRouteImport } from './routes/previe
 import { Route as PreviewWeldhrEmployeesIndexRouteImport } from './routes/preview/weldhr/employees/index'
 import { Route as PreviewWeldhrPayrollIndexRouteImport } from './routes/preview/weldhr/payroll/index'
 import { Route as PreviewWeldknowDoneIndexRouteImport } from './routes/preview/weldknow/done/index'
+import { Route as PreviewWeldknowImportIndexRouteImport } from './routes/preview/weldknow/import/index'
 import { Route as PreviewWeldknowQuestionsIndexRouteImport } from './routes/preview/weldknow/questions/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugRouteRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/route'
 import { Route as PreviewWeldmeetHistoryIndexRouteImport } from './routes/preview/weldmeet/history/index'
@@ -3847,6 +3848,12 @@ const PreviewWeldknowDoneIndexRoute =
     path: '/done/',
     getParentRoute: () => PreviewWeldknowRouteRoute,
   } as any)
+const PreviewWeldknowImportIndexRoute =
+  PreviewWeldknowImportIndexRouteImport.update({
+    id: '/import/',
+    path: '/import/',
+    getParentRoute: () => PreviewWeldknowRouteRoute,
+  } as any)
 const PreviewWeldknowQuestionsIndexRoute =
   PreviewWeldknowQuestionsIndexRouteImport.update({
     id: '/questions/',
@@ -6485,6 +6492,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldhr/employees/': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll/': typeof PreviewWeldhrPayrollIndexRoute
   '/preview/weldknow/done/': typeof PreviewWeldknowDoneIndexRoute
+  '/preview/weldknow/import/': typeof PreviewWeldknowImportIndexRoute
   '/preview/weldknow/questions/': typeof PreviewWeldknowQuestionsIndexRoute
   '/preview/weldmeet/history/': typeof PreviewWeldmeetHistoryIndexRoute
   '/preview/weldmeet/upcoming/': typeof PreviewWeldmeetUpcomingIndexRoute
@@ -7307,6 +7315,7 @@ export interface FileRoutesByTo {
   '/preview/weldhr/employees': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll': typeof PreviewWeldhrPayrollIndexRoute
   '/preview/weldknow/done': typeof PreviewWeldknowDoneIndexRoute
+  '/preview/weldknow/import': typeof PreviewWeldknowImportIndexRoute
   '/preview/weldknow/questions': typeof PreviewWeldknowQuestionsIndexRoute
   '/preview/weldmeet/history': typeof PreviewWeldmeetHistoryIndexRoute
   '/preview/weldmeet/upcoming': typeof PreviewWeldmeetUpcomingIndexRoute
@@ -8215,6 +8224,7 @@ export interface FileRoutesById {
   '/preview/weldhr/employees/': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll/': typeof PreviewWeldhrPayrollIndexRoute
   '/preview/weldknow/done/': typeof PreviewWeldknowDoneIndexRoute
+  '/preview/weldknow/import/': typeof PreviewWeldknowImportIndexRoute
   '/preview/weldknow/questions/': typeof PreviewWeldknowQuestionsIndexRoute
   '/preview/weldmeet/history/': typeof PreviewWeldmeetHistoryIndexRoute
   '/preview/weldmeet/upcoming/': typeof PreviewWeldmeetUpcomingIndexRoute
@@ -9125,6 +9135,7 @@ export interface FileRouteTypes {
     | '/preview/weldhr/employees/'
     | '/preview/weldhr/payroll/'
     | '/preview/weldknow/done/'
+    | '/preview/weldknow/import/'
     | '/preview/weldknow/questions/'
     | '/preview/weldmeet/history/'
     | '/preview/weldmeet/upcoming/'
@@ -9947,6 +9958,7 @@ export interface FileRouteTypes {
     | '/preview/weldhr/employees'
     | '/preview/weldhr/payroll'
     | '/preview/weldknow/done'
+    | '/preview/weldknow/import'
     | '/preview/weldknow/questions'
     | '/preview/weldmeet/history'
     | '/preview/weldmeet/upcoming'
@@ -10854,6 +10866,7 @@ export interface FileRouteTypes {
     | '/preview/weldhr/employees/'
     | '/preview/weldhr/payroll/'
     | '/preview/weldknow/done/'
+    | '/preview/weldknow/import/'
     | '/preview/weldknow/questions/'
     | '/preview/weldmeet/history/'
     | '/preview/weldmeet/upcoming/'
@@ -15195,6 +15208,13 @@ declare module '@tanstack/react-router' {
       path: '/done'
       fullPath: '/preview/weldknow/done/'
       preLoaderRoute: typeof PreviewWeldknowDoneIndexRouteImport
+      parentRoute: typeof PreviewWeldknowRouteRoute
+    }
+    '/preview/weldknow/import/': {
+      id: '/preview/weldknow/import/'
+      path: '/import'
+      fullPath: '/preview/weldknow/import/'
+      preLoaderRoute: typeof PreviewWeldknowImportIndexRouteImport
       parentRoute: typeof PreviewWeldknowRouteRoute
     }
     '/preview/weldknow/questions/': {
@@ -20166,6 +20186,7 @@ interface PreviewWeldknowRouteRouteChildren {
   PreviewWeldknowAnalyticsRoute: typeof PreviewWeldknowAnalyticsRoute
   PreviewWeldknowIndexRoute: typeof PreviewWeldknowIndexRoute
   PreviewWeldknowDoneIndexRoute: typeof PreviewWeldknowDoneIndexRoute
+  PreviewWeldknowImportIndexRoute: typeof PreviewWeldknowImportIndexRoute
   PreviewWeldknowQuestionsIndexRoute: typeof PreviewWeldknowQuestionsIndexRoute
   PreviewWeldknowPagePageIdIndexRoute: typeof PreviewWeldknowPagePageIdIndexRoute
 }
@@ -20174,6 +20195,7 @@ const PreviewWeldknowRouteRouteChildren: PreviewWeldknowRouteRouteChildren = {
   PreviewWeldknowAnalyticsRoute: PreviewWeldknowAnalyticsRoute,
   PreviewWeldknowIndexRoute: PreviewWeldknowIndexRoute,
   PreviewWeldknowDoneIndexRoute: PreviewWeldknowDoneIndexRoute,
+  PreviewWeldknowImportIndexRoute: PreviewWeldknowImportIndexRoute,
   PreviewWeldknowQuestionsIndexRoute: PreviewWeldknowQuestionsIndexRoute,
   PreviewWeldknowPagePageIdIndexRoute: PreviewWeldknowPagePageIdIndexRoute,
 }

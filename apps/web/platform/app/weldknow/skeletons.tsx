@@ -16,7 +16,7 @@ const LINES = ['100%', '94%', '100%', '78%', '0', '100%', '88%', '100%', '62%'];
 /** Today (`/weldknow`): the greeting, then what waits and what was done, in one narrow column. */
 export function WeldKnowTodaySkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto w-full max-w-3xl space-y-4 px-6 pt-6">
+    <ScreenSkeleton className="mx-auto w-full max-w-[51rem] space-y-4 px-6 pt-6">
       <Skeleton className="h-9 w-72 max-w-full" />
       <Skeleton className="h-4 w-96 max-w-full" />
       <SectionCardSkeleton />

@@ -291,6 +291,7 @@ export const groups: Array<NavGroup> = [
         title: 'WeldKnow',
         links: [
           { title: 'Overview', href: '/weldknow' },
+          { title: 'Today and questions', href: '/weldknow/today' },
           { title: 'Write and organize pages', href: '/weldknow/write-pages' },
           { title: 'Teamspaces and members', href: '/weldknow/teamspaces' },
           { title: 'Analytics', href: '/weldknow/analytics' },

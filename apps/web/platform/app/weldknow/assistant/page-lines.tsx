@@ -59,7 +59,12 @@ function Marked({ children, first }: Readonly<{ children: ReactNode; first: bool
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (first) ref.current?.scrollIntoView?.({ block: 'center' });
+    const line = ref.current;
+    if (!first || !line) return;
+    // A page in a card scrolls inside it, so the question above stays in view.
+    const card = line.closest('[data-page-card]');
+    if (card) card.scrollTop += line.getBoundingClientRect().top - card.getBoundingClientRect().top - card.clientHeight / 3;
+    else line.scrollIntoView?.({ block: 'center' });
   }, [first]);
   return (
     <div ref={ref} role="group" aria-label={t.weldknowAssistant.questions.marked} className="-mx-3 my-2 rounded-lg bg-agent-soft px-3 py-2.5 outline-2 outline-agent">
@@ -89,14 +94,14 @@ export function PageLines({ blocks, edits }: Readonly<{ blocks: unknown; edits: 
     // The same line can be on a page twice, so its place is its key.
     return edit ? <Marked key={index} first={marked++ === 0}>{text}</Marked> : <Fragment key={index}>{text}</Fragment>;
   });
-  const added = left.filter((edit) => !edit.before);
   return (
     <div className="space-y-2">
       {body}
-      {added.map((edit) => (
-        <Marked key={edit.after} first={marked++ === 0}>
-          <p className="mb-1 text-[13px] text-muted-foreground">{t.weldknowAssistant.questions.newLine}</p>
-          <LineChange before={null} after={edit.after} />
+      {/* New lines, and a line in a table, which is not drawn here. */}
+      {left.map((edit) => (
+        <Marked key={`${edit.before}:${edit.after}`} first={marked++ === 0}>
+          {edit.before ? null : <p className="mb-1 text-[13px] text-muted-foreground">{t.weldknowAssistant.questions.newLine}</p>}
+          <LineChange before={edit.before} after={edit.after} />
         </Marked>
       ))}
     </div>

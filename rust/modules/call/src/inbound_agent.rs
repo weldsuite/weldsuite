@@ -43,9 +43,9 @@ use weldsuite_ai::{
 };
 use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{orm, utc_now};
+use weldsuite_desk_domain::articles::{Reader, search_for_reader, suggest_search};
 use weldsuite_know_domain::content::lines;
 use weldsuite_know_domain::retrieval;
-use weldsuite_desk_domain::articles::{Reader, search_for_reader, suggest_search};
 use weldsuite_ports::call_worker::{AudioSource, ConverseRequest, UtteranceReason};
 use weldsuite_schema::tenant::{
     desk_conversations, desk_messages, desk_voice_agents as agents, helpdesk_articles, voip_calls,
@@ -853,7 +853,10 @@ impl Live<'_> {
     async fn search_help_center(&self, query: &str, language: &str) -> Result<Value, String> {
         let (mut articles, pages) =
             tokio::join!(self.help_articles(query, language), self.pages(query));
-        articles.as_mut().map(|articles| articles.extend(pages)).ok();
+        articles
+            .as_mut()
+            .map(|articles| articles.extend(pages))
+            .ok();
         Ok(json!({ "articles": articles? }))
     }
 
@@ -873,11 +876,12 @@ impl Live<'_> {
             Ok(found) => found
                 .iter()
                 .map(|found| {
-                    let text: String = lines(found.page.content_json.as_ref().unwrap_or(&Value::Null))
-                        .join(" ")
-                        .chars()
-                        .take(ARTICLE_CHARS)
-                        .collect();
+                    let text: String =
+                        lines(found.page.content_json.as_ref().unwrap_or(&Value::Null))
+                            .join(" ")
+                            .chars()
+                            .take(ARTICLE_CHARS)
+                            .collect();
                     json!({ "title": found.page.title, "text": text })
                 })
                 .collect(),

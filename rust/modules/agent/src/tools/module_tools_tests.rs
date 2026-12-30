@@ -266,6 +266,7 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
             "merge.list_findings",
             "merge.get_finding",
             "merge.update_finding",
+            "knowledge.search",
             "analytics.list_metrics",
             "analytics.get_metric",
             "agent.show_chart",
@@ -291,7 +292,7 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
     assert!(!ids.contains(&"sandbox.exec"));
     assert!(!ids.contains(&"web.search"));
     let permissions = super::list_tool_permissions();
-    assert_eq!(permissions.len(), 28, "{permissions:?}");
+    assert_eq!(permissions.len(), 29, "{permissions:?}");
     assert!(!permissions.iter().any(|p| p == "computer:use"));
     // The model is still offered the sandbox tools.
     assert!(
@@ -399,6 +400,7 @@ async fn the_chat_hears_of_the_work_while_it_is_being_made() {
 
 /// The pages about a question, from an open teamspace but not from one the
 /// person is not in, and nothing at all without the grant.
+#[allow(clippy::disallowed_methods, reason = "a test sets up its own rows")]
 #[tokio::test]
 async fn search_knowledge_answers_from_the_pages_the_person_may_open() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {

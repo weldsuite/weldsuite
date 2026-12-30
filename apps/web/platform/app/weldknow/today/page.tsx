@@ -248,7 +248,10 @@ export default function WeldKnowTodayPage() {
   const asked = params.get('ask')?.trim();
   const told = params.get('tell')?.trim();
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => scroller.current?.scrollTo?.({ top: 0 }), [asked, told]);
+  // In braces: `scrollTo` answers with a promise in newer browsers, and an effect may not.
+  useEffect(() => {
+    scroller.current?.scrollTo?.({ top: 0 });
+  }, [asked, told]);
   let body: ReactNode = <Home />;
   if (told) body = <TellView key={told} text={told} />;
   else if (asked) body = <AnswerView key={asked} question={asked} />;
