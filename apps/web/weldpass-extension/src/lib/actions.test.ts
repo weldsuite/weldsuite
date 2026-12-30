@@ -3,7 +3,7 @@ import type {
   WeldPassItem,
   WeldPassRevealedItem,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
-import type { PageCommand, PageResult } from '../page/page-agent';
+import type { PageCommand, PageResult } from '@weldsuite/weldpass-fill/page-agent';
 import { fillLogin, fillNewPassword, readLoginFromPage, revealPassword, type PagePort } from './actions';
 
 const item: WeldPassItem = {

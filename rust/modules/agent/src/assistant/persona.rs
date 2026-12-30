@@ -34,7 +34,7 @@ use weldsuite_ai::{
 };
 use weldsuite_flow_domain::day_bounds::workspace_timezone;
 
-use super::lookups;
+use super::{lookups, pages};
 use crate::Caller;
 use crate::tool_steps::{StepSink, StepState, ToolStep};
 use crate::tools::{
@@ -538,6 +538,7 @@ pub(super) async fn build(
     timezone: Option<String>,
     extra_system: Option<&str>,
     sheets: &PersonaSheets,
+    web_pages: bool,
     events: Option<EventSink>,
     realtime: Option<std::sync::Arc<dyn weldsuite_ports::DynRealtimePublisher>>,
 ) -> Persona {
@@ -565,6 +566,14 @@ pub(super) async fn build(
                     || (tool.id == "agent.show_work" && shows_work)
             }),
     );
+    if web_pages {
+        tools.retain(|tool| !pages::WITHHELD.contains(&tool.id));
+    }
+    let extra_system = match (web_pages, extra_system) {
+        (true, Some(extra)) => Some(format!("{}\n\n{extra}", pages::INSTRUCTIONS)),
+        (true, None) => Some(pages::INSTRUCTIONS.to_owned()),
+        (false, extra) => extra.map(str::to_owned),
+    };
     // The keys the persona's tools need that this person holds, checked
     // deny-aware like any route (`personaPermissions`).
     let mut held: Vec<String> = Vec::new();
@@ -609,7 +618,7 @@ pub(super) async fn build(
     Persona {
         system: build_system(
             &tools,
-            extra_system,
+            extra_system.as_deref(),
             &today_in(timezone.as_deref()),
             timezone.as_deref(),
             (with_sheets && !sheets.ids().is_empty()).then_some(sheets),

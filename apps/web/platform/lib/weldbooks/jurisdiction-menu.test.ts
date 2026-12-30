@@ -6,6 +6,7 @@ import {
   WELDBOOKS_ANNUAL_REPORTS_HREF,
   WELDBOOKS_PAY_BILLS_HREF,
   WELDBOOKS_QUOTES_HREF,
+  WELDBOOKS_TAX_HREF,
   WELDBOOKS_UNBILLED_TIME_HREF,
 } from './jurisdiction-menu';
 
@@ -13,6 +14,16 @@ const nl: JurisdictionFeatures = { ...NO_JURISDICTION_FEATURES, vatReturn: true,
 const us: JurisdictionFeatures = { ...NO_JURISDICTION_FEATURES, salesTax: true };
 
 afterEach(() => setRuntimeConfig(null));
+
+describe('VAT returns menu entry', () => {
+  it('is shown for a country whose return is copied by hand, without the annual reports of the KvK', () => {
+    const be: JurisdictionFeatures = { ...NO_JURISDICTION_FEATURES, vatReport: true };
+    expect(isWeldbooksHrefVisible(WELDBOOKS_TAX_HREF, { known: true, features: be })).toBe(true);
+    expect(isWeldbooksHrefVisible(WELDBOOKS_TAX_HREF, { known: false, features: be })).toBe(false);
+    expect(isWeldbooksHrefVisible(WELDBOOKS_TAX_HREF, { known: true, features: us })).toBe(false);
+    expect(isWeldbooksHrefVisible(WELDBOOKS_ANNUAL_REPORTS_HREF, { known: true, features: be })).toBe(false);
+  });
+});
 
 describe('annual reports menu entry', () => {
   it('is shown for a Dutch entity on an install that has it', () => {

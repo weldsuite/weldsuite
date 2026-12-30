@@ -14,12 +14,14 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as AgentsRouteRouteImport } from './routes/agents/route'
 import { Route as AppstoreRouteRouteImport } from './routes/appstore/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
+import { Route as BrowserPanelRouteImport } from './routes/browser-panel'
 import { Route as CallRoomRouteImport } from './routes/call-room'
 import { Route as CliAuthRouteImport } from './routes/cli-auth'
 import { Route as NewChatRouteImport } from './routes/new-chat'
 import { Route as NewTabRouteImport } from './routes/new-tab'
 import { Route as ObjectsRouteRouteImport } from './routes/objects/route'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
+import { Route as SharedTabsRouteImport } from './routes/shared-tabs'
 import { Route as SocialRouteRouteImport } from './routes/social/route'
 import { Route as WeldadsRouteRouteImport } from './routes/weldads/route'
 import { Route as WeldboardRouteRouteImport } from './routes/weldboard/route'
@@ -572,6 +574,7 @@ import { Route as SettingsIntegrationsAttioIndexRouteImport } from './routes/set
 import { Route as SettingsIntegrationsAttioCallbackRouteImport } from './routes/settings/integrations/attio/callback'
 import { Route as SettingsIntegrationsCrmSyncIndexRouteImport } from './routes/settings/integrations/crm-sync/index'
 import { Route as SettingsIntegrationsDiscordIndexRouteImport } from './routes/settings/integrations/discord/index'
+import { Route as SettingsIntegrationsExactIndexRouteImport } from './routes/settings/integrations/exact/index'
 import { Route as SettingsIntegrationsGithubIndexRouteImport } from './routes/settings/integrations/github/index'
 import { Route as SettingsIntegrationsGoogleCalendarIndexRouteImport } from './routes/settings/integrations/google-calendar/index'
 import { Route as SettingsIntegrationsGoogleCalendarCallbackRouteImport } from './routes/settings/integrations/google-calendar/callback'
@@ -894,6 +897,11 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrowserPanelRoute = BrowserPanelRouteImport.update({
+  id: '/browser-panel',
+  path: '/browser-panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CallRoomRoute = CallRoomRouteImport.update({
   id: '/call-room',
   path: '/call-room',
@@ -922,6 +930,11 @@ const ObjectsRouteRoute = ObjectsRouteRouteImport.update({
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedTabsRoute = SharedTabsRouteImport.update({
+  id: '/shared-tabs',
+  path: '/shared-tabs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SocialRouteRoute = SocialRouteRouteImport.update({
@@ -3847,6 +3860,12 @@ const SettingsIntegrationsDiscordIndexRoute =
     path: '/integrations/discord/',
     getParentRoute: () => SettingsRouteRoute,
   } as any)
+const SettingsIntegrationsExactIndexRoute =
+  SettingsIntegrationsExactIndexRouteImport.update({
+    id: '/integrations/exact/',
+    path: '/integrations/exact/',
+    getParentRoute: () => SettingsRouteRoute,
+  } as any)
 const SettingsIntegrationsGithubIndexRoute =
   SettingsIntegrationsGithubIndexRouteImport.update({
     id: '/integrations/github/',
@@ -5636,10 +5655,12 @@ export interface FileRoutesByFullPath {
   '/weldstash': typeof WeldstashRouteRouteWithChildren
   '/weldvpn': typeof WeldvpnRouteRouteWithChildren
   '/$': typeof SplatRoute
+  '/browser-panel': typeof BrowserPanelRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/new-tab': typeof NewTabRoute
+  '/shared-tabs': typeof SharedTabsRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
   '/preview/appstore': typeof PreviewAppstoreRouteRouteWithChildren
@@ -6178,6 +6199,7 @@ export interface FileRoutesByFullPath {
   '/settings/integrations/attio/': typeof SettingsIntegrationsAttioIndexRoute
   '/settings/integrations/crm-sync/': typeof SettingsIntegrationsCrmSyncIndexRoute
   '/settings/integrations/discord/': typeof SettingsIntegrationsDiscordIndexRoute
+  '/settings/integrations/exact/': typeof SettingsIntegrationsExactIndexRoute
   '/settings/integrations/github/': typeof SettingsIntegrationsGithubIndexRoute
   '/settings/integrations/google-calendar/': typeof SettingsIntegrationsGoogleCalendarIndexRoute
   '/settings/integrations/hubspot/': typeof SettingsIntegrationsHubspotIndexRoute
@@ -6461,10 +6483,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRouteRouteWithChildren
   '/objects': typeof ObjectsRouteRouteWithChildren
   '/$': typeof SplatRoute
+  '/browser-panel': typeof BrowserPanelRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/new-tab': typeof NewTabRoute
+  '/shared-tabs': typeof SharedTabsRoute
   '/preview/objects': typeof PreviewObjectsRouteRouteWithChildren
   '/preview/weldbooks': typeof PreviewWeldbooksRouteRouteWithChildren
   '/preview/weldchat': typeof PreviewWeldchatRouteRouteWithChildren
@@ -6954,6 +6978,7 @@ export interface FileRoutesByTo {
   '/settings/integrations/attio': typeof SettingsIntegrationsAttioIndexRoute
   '/settings/integrations/crm-sync': typeof SettingsIntegrationsCrmSyncIndexRoute
   '/settings/integrations/discord': typeof SettingsIntegrationsDiscordIndexRoute
+  '/settings/integrations/exact': typeof SettingsIntegrationsExactIndexRoute
   '/settings/integrations/github': typeof SettingsIntegrationsGithubIndexRoute
   '/settings/integrations/google-calendar': typeof SettingsIntegrationsGoogleCalendarIndexRoute
   '/settings/integrations/hubspot': typeof SettingsIntegrationsHubspotIndexRoute
@@ -7273,10 +7298,12 @@ export interface FileRoutesById {
   '/weldstash': typeof WeldstashRouteRouteWithChildren
   '/weldvpn': typeof WeldvpnRouteRouteWithChildren
   '/$': typeof SplatRoute
+  '/browser-panel': typeof BrowserPanelRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/new-tab': typeof NewTabRoute
+  '/shared-tabs': typeof SharedTabsRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
   '/preview/appstore': typeof PreviewAppstoreRouteRouteWithChildren
@@ -7815,6 +7842,7 @@ export interface FileRoutesById {
   '/settings/integrations/attio/': typeof SettingsIntegrationsAttioIndexRoute
   '/settings/integrations/crm-sync/': typeof SettingsIntegrationsCrmSyncIndexRoute
   '/settings/integrations/discord/': typeof SettingsIntegrationsDiscordIndexRoute
+  '/settings/integrations/exact/': typeof SettingsIntegrationsExactIndexRoute
   '/settings/integrations/github/': typeof SettingsIntegrationsGithubIndexRoute
   '/settings/integrations/google-calendar/': typeof SettingsIntegrationsGoogleCalendarIndexRoute
   '/settings/integrations/hubspot/': typeof SettingsIntegrationsHubspotIndexRoute
@@ -8136,10 +8164,12 @@ export interface FileRouteTypes {
     | '/weldstash'
     | '/weldvpn'
     | '/$'
+    | '/browser-panel'
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
     | '/new-tab'
+    | '/shared-tabs'
     | '/apps/$appCode'
     | '/preview/agents'
     | '/preview/appstore'
@@ -8678,6 +8708,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/'
     | '/settings/integrations/crm-sync/'
     | '/settings/integrations/discord/'
+    | '/settings/integrations/exact/'
     | '/settings/integrations/github/'
     | '/settings/integrations/google-calendar/'
     | '/settings/integrations/hubspot/'
@@ -8961,10 +8992,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/objects'
     | '/$'
+    | '/browser-panel'
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
     | '/new-tab'
+    | '/shared-tabs'
     | '/preview/objects'
     | '/preview/weldbooks'
     | '/preview/weldchat'
@@ -9454,6 +9487,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio'
     | '/settings/integrations/crm-sync'
     | '/settings/integrations/discord'
+    | '/settings/integrations/exact'
     | '/settings/integrations/github'
     | '/settings/integrations/google-calendar'
     | '/settings/integrations/hubspot'
@@ -9772,10 +9806,12 @@ export interface FileRouteTypes {
     | '/weldstash'
     | '/weldvpn'
     | '/$'
+    | '/browser-panel'
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
     | '/new-tab'
+    | '/shared-tabs'
     | '/apps/$appCode'
     | '/preview/agents'
     | '/preview/appstore'
@@ -10314,6 +10350,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/'
     | '/settings/integrations/crm-sync/'
     | '/settings/integrations/discord/'
+    | '/settings/integrations/exact/'
     | '/settings/integrations/github/'
     | '/settings/integrations/google-calendar/'
     | '/settings/integrations/hubspot/'
@@ -10634,10 +10671,12 @@ export interface RootRouteChildren {
   WeldstashRouteRoute: typeof WeldstashRouteRouteWithChildren
   WeldvpnRouteRoute: typeof WeldvpnRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
+  BrowserPanelRoute: typeof BrowserPanelRoute
   CallRoomRoute: typeof CallRoomRoute
   CliAuthRoute: typeof CliAuthRoute
   NewChatRoute: typeof NewChatRoute
   NewTabRoute: typeof NewTabRoute
+  SharedTabsRoute: typeof SharedTabsRoute
   AppsAppCodeRouteRoute: typeof AppsAppCodeRouteRouteWithChildren
   PreviewAgentsRouteRoute: typeof PreviewAgentsRouteRouteWithChildren
   PreviewAppstoreRouteRoute: typeof PreviewAppstoreRouteRouteWithChildren
@@ -10731,6 +10770,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/browser-panel': {
+      id: '/browser-panel'
+      path: '/browser-panel'
+      fullPath: '/browser-panel'
+      preLoaderRoute: typeof BrowserPanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/call-room': {
       id: '/call-room'
       path: '/call-room'
@@ -10771,6 +10817,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared-tabs': {
+      id: '/shared-tabs'
+      path: '/shared-tabs'
+      fullPath: '/shared-tabs'
+      preLoaderRoute: typeof SharedTabsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/social': {
@@ -14637,6 +14690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsIntegrationsDiscordIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/settings/integrations/exact/': {
+      id: '/settings/integrations/exact/'
+      path: '/integrations/exact'
+      fullPath: '/settings/integrations/exact/'
+      preLoaderRoute: typeof SettingsIntegrationsExactIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/settings/integrations/github/': {
       id: '/settings/integrations/github/'
       path: '/integrations/github'
@@ -16898,6 +16958,7 @@ interface SettingsRouteRouteChildren {
   SettingsIntegrationsAttioIndexRoute: typeof SettingsIntegrationsAttioIndexRoute
   SettingsIntegrationsCrmSyncIndexRoute: typeof SettingsIntegrationsCrmSyncIndexRoute
   SettingsIntegrationsDiscordIndexRoute: typeof SettingsIntegrationsDiscordIndexRoute
+  SettingsIntegrationsExactIndexRoute: typeof SettingsIntegrationsExactIndexRoute
   SettingsIntegrationsGithubIndexRoute: typeof SettingsIntegrationsGithubIndexRoute
   SettingsIntegrationsGoogleCalendarIndexRoute: typeof SettingsIntegrationsGoogleCalendarIndexRoute
   SettingsIntegrationsHubspotIndexRoute: typeof SettingsIntegrationsHubspotIndexRoute
@@ -16980,6 +17041,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsIntegrationsAttioIndexRoute: SettingsIntegrationsAttioIndexRoute,
   SettingsIntegrationsCrmSyncIndexRoute: SettingsIntegrationsCrmSyncIndexRoute,
   SettingsIntegrationsDiscordIndexRoute: SettingsIntegrationsDiscordIndexRoute,
+  SettingsIntegrationsExactIndexRoute: SettingsIntegrationsExactIndexRoute,
   SettingsIntegrationsGithubIndexRoute: SettingsIntegrationsGithubIndexRoute,
   SettingsIntegrationsGoogleCalendarIndexRoute:
     SettingsIntegrationsGoogleCalendarIndexRoute,
@@ -19468,10 +19530,12 @@ const rootRouteChildren: RootRouteChildren = {
   WeldstashRouteRoute: WeldstashRouteRouteWithChildren,
   WeldvpnRouteRoute: WeldvpnRouteRouteWithChildren,
   SplatRoute: SplatRoute,
+  BrowserPanelRoute: BrowserPanelRoute,
   CallRoomRoute: CallRoomRoute,
   CliAuthRoute: CliAuthRoute,
   NewChatRoute: NewChatRoute,
   NewTabRoute: NewTabRoute,
+  SharedTabsRoute: SharedTabsRoute,
   AppsAppCodeRouteRoute: AppsAppCodeRouteRouteWithChildren,
   PreviewAgentsRouteRoute: PreviewAgentsRouteRouteWithChildren,
   PreviewAppstoreRouteRoute: PreviewAppstoreRouteRouteWithChildren,

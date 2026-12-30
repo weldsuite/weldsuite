@@ -166,7 +166,13 @@ paths:
       - $ref: '#/components/parameters/ChannelId'
     post:
       operationId: markChannelRead
-      summary: Read up to the newest message.
+      summary: Read up to the newest message, or one thread.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadInput'
       responses:
         '200':
           description: The new read marker.
@@ -1480,6 +1486,14 @@ components:
         lastReadMessageId:
           type: string
           nullable: true
+    MarkReadInput:
+      type: object
+      properties:
+        threadParentMessageId:
+          type: string
+          description: |
+            Only the notifications of this message's thread are read; the
+            channel's read marker stays.
     MarkReadResponse:
       type: object
       required: [data]

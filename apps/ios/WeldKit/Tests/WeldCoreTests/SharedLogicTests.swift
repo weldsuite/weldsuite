@@ -63,6 +63,15 @@ final class SharedLogicTests: XCTestCase {
         XCTAssertEqual(payload["badge"], "3")
     }
 
+    func testAReadPushNamesTheNotificationsThatGo() {
+        let push = PushPayload(userInfo: [
+            "aps": ["content-available": 1],
+            "data": ["notificationType": "notifications_read", "notificationIds": "notif_1,notif_2"],
+        ])
+        XCTAssertEqual(push.readNotificationIDs, ["notif_1", "notif_2"])
+        XCTAssertNil(PushPayload(values: ["notificationType": "chat_dm", "notificationId": "notif_1"]).readNotificationIDs)
+    }
+
     func testAPushPayloadWithoutDataReadsTheTopLevel() {
         let payload = PushPayload(userInfo: ["aps": ["badge": 1], "notificationType": "ticket_assigned", "server": "https://app.weldsuite.eu"])
         XCTAssertEqual(payload.notificationType, "ticket_assigned")

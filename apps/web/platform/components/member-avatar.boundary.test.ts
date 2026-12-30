@@ -31,6 +31,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   'app/welddesk/settings/integrations/discord/discord-settings-client.tsx': 'Discord bot picture',
 
   // Workspace, companies, partners and other logos
+  'app/browser-panel/customer-section.tsx': 'logo of the company whose website is open',
   'app/invite/invitation-landing.tsx': 'logo of the workspace an invitation is for',
   'app/settings/general/logo-upload.tsx': 'business logo',
   'app/weldcalendar/scheduling/[id]/page.tsx': "booking page's initial",

@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.weldsuite.api.core.apis.DefaultApi as CoreApi
 import org.weldsuite.api.core.models.AccountDeletionRequest
+import org.weldsuite.api.core.models.ShownNotifications
 import org.weldsuite.core.api.ApiAuth
 import org.weldsuite.core.api.ApiClient
 import org.weldsuite.core.api.ApiException
@@ -148,6 +149,7 @@ class AppEnvironment(
             override fun onStart(owner: LifecycleOwner) {
                 lock.onForeground()
                 panel?.onForeground()
+                scope.launch { clearReadNotifications() }
             }
 
             override fun onStop(owner: LifecycleOwner) {
@@ -304,9 +306,23 @@ class AppEnvironment(
             realtimeWorkspace = workspace
             realtime?.restart()
         }
+        scope.launch { clearReadNotifications() }
         val tokens = pushTokens ?: return
         val token = pushProvider?.token() ?: return
         tokens.registerFcm(token, workspace)
+    }
+
+    /**
+     * Take away the notifications of what was read elsewhere: the server's
+     * push that does so may have been held back while the app was closed.
+     */
+    private suspend fun clearReadNotifications() {
+        val provider = pushProvider ?: return
+        if (!::api.isInitialized || sessionFlow.value?.activeWorkspaceId == null) return
+        val shown = provider.shownNotificationIds().take(MAX_SHOWN)
+        if (shown.isEmpty()) return
+        val read = runCatching { apiCall { api.create<CoreApi>().checkShownNotifications(ShownNotifications(shown)) } }.getOrNull() ?: return
+        provider.clearNotifications(read.data.readIds.toSet())
     }
 
     /**
@@ -320,6 +336,11 @@ class AppEnvironment(
         val zone = settings.data?.timezone
         if (zone.isNullOrBlank()) cache.remove(timeZoneKey(workspace)) else cache.set(timeZoneKey(workspace), zone)
         WorkspaceClock.use(zone)
+    }
+
+    private companion object {
+        /** The most notifications the server is asked about at once. */
+        const val MAX_SHOWN = 200
     }
 
     private fun timeZoneKey(workspace: String) = "weldsuite:workspace-time-zone:$workspace"

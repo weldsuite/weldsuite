@@ -23,14 +23,65 @@ data class PushPayload(val values: Map<String, String>) {
     val entityId: String? get() = this["entityId"]
     val server: String? get() = this["server"]
 
+    /** The notification's id on the server, which a push names to take it away again. */
+    val notificationId: String? get() = this["notificationId"]
+
+    /** The notifications a [NOTIFICATIONS_READ] push takes away; null for every other push. */
+    val readNotificationIds: Set<String>?
+        get() = if (notificationType == NOTIFICATIONS_READ) {
+            this["notificationIds"].orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
+        } else {
+            null
+        }
+
     /** A value, null when absent or empty. */
     operator fun get(key: String): String? = values[key]?.takeIf { it.isNotEmpty() }
+
+    companion object {
+        /** A silent push: what it names was read, here or on another device. */
+        const val NOTIFICATIONS_READ = "notifications_read"
+    }
+}
+
+/**
+ * The tag a notification is shown under, by FCM (the server writes it,
+ * `android_tag` in `rust/crates/notifications/src/push.rs`) or by this app:
+ * Android gives back nothing else of a notification FCM showed.
+ */
+data class PushTag(val notificationId: String, val about: String, val chatChannelId: String, val type: String) {
+    override fun toString(): String = listOf(notificationId, about, chatChannelId, type).joinToString("|")
+
+    companion object {
+        /** Null for a tag that isn't one of these. */
+        fun parse(tag: String?): PushTag? {
+            val parts = tag?.split('|') ?: return null
+            if (parts.size != 4 || parts[0].isEmpty()) return null
+            return PushTag(parts[0], parts[1], parts[2], parts[3])
+        }
+
+        /** Null for a push without an id (from a server that doesn't send one yet). */
+        fun of(payload: PushPayload): PushTag? {
+            val id = payload.notificationId ?: return null
+            return PushTag(
+                notificationId = id,
+                about = payload["emailId"] ?: payload.entityId.orEmpty(),
+                chatChannelId = payload["chatChannelId"].orEmpty(),
+                type = payload.notificationType.orEmpty(),
+            )
+        }
+    }
 }
 
 /** Where this device's push token comes from: FCM, in the `:push` module. */
 interface PushProvider {
     /** The current token, asking for one if needed; null when push isn't set up. */
     suspend fun token(): String?
+
+    /** The ids of the notifications of this app on the phone now. */
+    fun shownNotificationIds(): Set<String> = emptySet()
+
+    /** Take these notifications off the phone. */
+    fun clearNotifications(ids: Set<String>) {}
 }
 
 /**

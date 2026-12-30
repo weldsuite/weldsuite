@@ -1189,6 +1189,20 @@ export const common = {
         description: 'La aplicación abre WeldSuite desde {host}.',
         change: 'Cambiar servidor…',
       },
+      links: {
+        label: 'Enlaces a sitios web',
+        description: 'Dónde se abre un sitio web al hacer clic en un enlace. Las páginas de acceso y de pago siempre se abren en tu propio navegador.',
+        tab: 'En una pestaña de WeldSuite',
+        beside: 'Junto a la página en la que estás',
+        browser: 'En tu propio navegador',
+      },
+      websiteData: {
+        label: 'Datos de sitios web',
+        description: 'Elimina las cookies y los datos guardados de los sitios web que abriste en pestañas. Tu sesión en WeldSuite sigue abierta.',
+        clear: 'Borrar datos de navegación',
+        cleared: 'Datos de navegación borrados',
+        failed: 'No se pudieron borrar los datos de navegación.',
+      },
       rows: {
         autoLaunch: {
           label: 'Iniciar con el sistema',

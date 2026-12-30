@@ -79,6 +79,7 @@ impl MoneybirdSyncSubscriber {
                 http,
                 events,
                 due: None,
+                exact: None,
             },
             master,
         }

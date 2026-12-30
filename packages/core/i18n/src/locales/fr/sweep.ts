@@ -208,6 +208,8 @@ export const sweep = {
       jurisdictionLabel: 'Juridiction',
       currencyLabel: 'Devise',
       netherlandsOption: 'Pays-Bas (NL)',
+      belgiumOption: 'Belgique (BE)',
+      germanyOption: 'Allemagne (DE)',
       indiaOption: 'India (IN)',
       brazilOption: 'Brésil (BR)',
       vatLabel: 'Numéro de TVA',

@@ -35,6 +35,17 @@ public struct PushPayload: Sendable, Equatable {
     public var entityType: String? { nonEmpty("entityType") }
     public var entityID: String? { nonEmpty("entityId") }
     public var server: String? { nonEmpty("server") }
+    /// The notification's id on the server, which a push names to take it away again.
+    public var notificationID: String? { nonEmpty("notificationId") }
+
+    /// A silent push: what it names was read, here or on another device.
+    static let notificationsRead = "notifications_read"
+
+    /// The notifications a `notificationsRead` push takes away; nil for every other push.
+    public var readNotificationIDs: Set<String>? {
+        guard notificationType == Self.notificationsRead else { return nil }
+        return Set((nonEmpty("notificationIds") ?? "").split(separator: ",").map(String.init))
+    }
 
     public subscript(key: String) -> String? { nonEmpty(key) }
 
@@ -95,6 +106,36 @@ public final class PushCenter: NSObject {
     public func clearBadge() {
         UNUserNotificationCenter.current().setBadgeCount(0) { _ in }
     }
+
+    /// Take the notifications that match off the phone: what they are about
+    /// was read. The badge goes with the last one.
+    public func clearDelivered(where matches: (PushPayload) -> Bool) async {
+        let shown = await Self.delivered()
+        let gone = shown.filter { matches($0.payload) }.map(\.identifier)
+        guard !gone.isEmpty else { return }
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: gone)
+        if gone.count == shown.count { clearBadge() }
+    }
+
+    /// The payloads of the notifications on the phone now.
+    func deliveredPayloads() async -> [PushPayload] {
+        await Self.delivered().map(\.payload)
+    }
+
+    private struct Delivered: Sendable {
+        let identifier: String
+        let payload: PushPayload
+    }
+
+    private nonisolated static func delivered() async -> [Delivered] {
+        await withCheckedContinuation { continuation in
+            UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
+                continuation.resume(returning: notifications.map {
+                    Delivered(identifier: $0.request.identifier, payload: PushPayload(userInfo: $0.request.content.userInfo))
+                })
+            }
+        }
+    }
 }
 
 // The completion-handler forms, not the async ones: Swift finishes those on a
@@ -109,6 +150,8 @@ extension PushCenter: UNUserNotificationCenterDelegate {
         let payload = PushPayload(userInfo: notification.request.content.userInfo)
         nonisolated(unsafe) let finish = completionHandler
         Task { @MainActor in
+            // Nothing to show, only the badge it brings.
+            guard payload.readNotificationIDs == nil else { return finish([.badge]) }
             finish(self.shouldPresent(payload) ? [.banner, .list, .sound, .badge] : [])
         }
     }
@@ -146,6 +189,23 @@ open class WeldAppDelegate: NSObject, UIApplicationDelegate {
 
     open func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         PushCenter.shared.didFailToRegister(error)
+    }
+
+    /// The server's silent push after something was read. iOS wakes the app
+    /// for it in the background when the app has the `remote-notification` mode.
+    open func application(
+        _ application: UIApplication,
+        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+    ) {
+        guard let ids = PushPayload(userInfo: userInfo).readNotificationIDs else {
+            completionHandler(.noData)
+            return
+        }
+        Task { @MainActor in
+            await PushCenter.shared.clearDelivered { $0.notificationID.map(ids.contains) ?? false }
+            completionHandler(.newData)
+        }
     }
 }
 

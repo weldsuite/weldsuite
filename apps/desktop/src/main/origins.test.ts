@@ -1,35 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { allowsPermission, decideNavigation, isSignInPage, type TrustedOrigins } from './origins';
+import { allowsPermission, decideNavigation, type TrustedOrigins } from './origins';
 
 const SERVER = 'https://app.weldsuite.eu';
 const OFFLINE = 'file:///app/renderer/offline/index.html';
 const trusted: TrustedOrigins = {
   appUrl: SERVER,
-  signInOrigin: 'https://auth.weldsuite.eu',
   isShellPage: (url) => url.startsWith(OFFLINE),
 };
 
 describe('decideNavigation', () => {
-  it('keeps the server, its sign-in host and the shell’s own pages in the window', () => {
-    for (const url of [`${SERVER}/w/acme/weldcrm`, `${SERVER}/api/x`, 'https://auth.weldsuite.eu/oauth/v2/authorize', `${OFFLINE}?host=x`, `blob:${SERVER}/1`]) {
+  it('keeps the server and the shell’s own pages in the tab', () => {
+    for (const url of [`${SERVER}/w/acme/weldcrm`, `${SERVER}/api/x`, `${OFFLINE}?host=x`, `blob:${SERVER}/1`, 'about:blank']) {
       expect(decideNavigation(url, trusted)).toBe('stay');
     }
   });
 
-  it('keeps other https pages in the tab, for OAuth connections and checkouts', () => {
-    for (const url of ['https://example.com/', 'https://checkout.example.com/pay', 'https://github.com/apps/x/installations/new', 'https://github.com/login?return_to=%2Fapps%2Fx']) {
-      expect(decideNavigation(url, trusted)).toBe('stay');
+  it('takes every other website out of it, the sign-in host included', () => {
+    for (const url of [
+      'https://example.com/',
+      'http://app.weldsuite.eu/',
+      'https://auth.weldsuite.eu/oauth/v2/authorize',
+      'https://github.com/apps/x/installations/new',
+      'https://github.com/login?return_to=%2Fapps%2Fx',
+    ]) {
+      expect(decideNavigation(url, trusted)).toBe('site');
     }
   });
 
-  it('keeps a self-hosted server on plain http in the window, on its own origin only', () => {
-    const own = { ...trusted, appUrl: 'http://localhost:3000', signInOrigin: null };
+  it('keeps a self-hosted server on plain http in the tab, on its own origin only', () => {
+    const own = { ...trusted, appUrl: 'http://localhost:3000' };
     expect(decideNavigation('http://localhost:3000/auth/login', own)).toBe('stay');
-    expect(decideNavigation('http://localhost:4000/', own)).toBe('external');
+    expect(decideNavigation('http://localhost:4000/', own)).toBe('site');
   });
 
-  it('sends identity providers, plain http and mail links to the system browser', () => {
-    for (const url of ['http://app.weldsuite.eu/', 'http://example.com/', 'https://accounts.google.com/o', 'https://login.microsoftonline.com/common/oauth2', 'mailto:a@example.com']) {
+  it('sends identity providers and mail links to the system', () => {
+    for (const url of ['https://accounts.google.com/o', 'https://login.microsoftonline.com/common/oauth2', 'mailto:a@example.com', 'tel:+31201234567']) {
       expect(decideNavigation(url, trusted)).toBe('external');
     }
   });
@@ -69,13 +74,5 @@ describe('allowsPermission', () => {
   it('opens only web, mail and phone links outside', () => {
     expect(ask('openExternal', `${SERVER}/`, undefined, 'tel:+31201234567')).toBe(true);
     expect(ask('openExternal', `${SERVER}/`, undefined, 'ms-settings:x')).toBe(false);
-  });
-});
-
-describe('isSignInPage', () => {
-  it('matches the issuer’s origin only', () => {
-    expect(isSignInPage('https://auth.weldsuite.eu/login', trusted)).toBe(true);
-    expect(isSignInPage(`${SERVER}/`, trusted)).toBe(false);
-    expect(isSignInPage('https://auth.weldsuite.eu/', { ...trusted, signInOrigin: null })).toBe(false);
   });
 });

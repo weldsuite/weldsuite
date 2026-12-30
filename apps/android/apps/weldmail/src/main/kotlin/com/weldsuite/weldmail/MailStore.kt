@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
+import org.weldsuite.push.WeldPush
 import java.io.File
 import java.util.UUID
 
@@ -359,7 +360,11 @@ class MailStore(
         cache.message(ws, id)?.let { cache.putMessage(ws, patch.applyTo(it)) }
     }
 
+    /** The email was dealt with: its notification goes. The server does the same on the person's other phones. */
+    private fun clearNotification(id: String) = WeldPush.clear { it.about == id }
+
     suspend fun setRead(id: String, read: Boolean) {
+        if (read) clearNotification(id)
         changeList { list -> list.map { if (it.id == id) it.copy(isRead = read) else it } }
         val patch = FlagPatch(isRead = read)
         patchCached(id, patch)
@@ -374,21 +379,25 @@ class MailStore(
     }
 
     suspend fun markSpam(id: String) {
+        clearNotification(id)
         changeList { list -> list.filterNot { it.id == id } }
         enqueue(OutboxOp.Update(newOpId(), id, FlagPatch(isSpam = true), createdAt = System.currentTimeMillis()))
     }
 
     suspend fun archive(id: String) {
+        clearNotification(id)
         changeList { list -> list.filterNot { it.id == id } }
         enqueue(OutboxOp.Archive(newOpId(), id, createdAt = System.currentTimeMillis()))
     }
 
     suspend fun delete(id: String) {
+        clearNotification(id)
         changeList { list -> list.filterNot { it.id == id } }
         enqueue(OutboxOp.Delete(newOpId(), id, createdAt = System.currentTimeMillis()))
     }
 
     suspend fun snooze(message: MailMessage, until: String) {
+        clearNotification(message.id)
         changeList { list -> list.filterNot { it.id == message.id } }
         enqueue(OutboxOp.Snooze(newOpId(), message.id, message.accountId, until, createdAt = System.currentTimeMillis()))
     }

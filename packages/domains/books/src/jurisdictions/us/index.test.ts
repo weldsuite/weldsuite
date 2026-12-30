@@ -8,7 +8,7 @@ describe('US adapter registration', () => {
     expect(hasAdapter('us')).toBe(true);
     expect(getAdapter('US')).toBe(usAdapter);
     const codes = listJurisdictions().map((j) => j.code).sort();
-    expect(codes).toEqual(['BR', 'IN', 'NL', 'US']);
+    expect(codes).toEqual(['BE', 'BR', 'DE', 'IN', 'NL', 'US']);
   });
 
   it('is the US in English with US dollars', () => {
@@ -21,6 +21,7 @@ describe('US adapter registration', () => {
   it('turns on sales tax and 1099 and nothing VAT-shaped', () => {
     expect(usAdapter.features).toEqual({
       vatReturn: false,
+      vatReport: false,
       icp: false,
       xafExport: false,
       smallBusinessScheme: false,

@@ -212,6 +212,24 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     href: '/settings/integrations/moneybird',
   },
   {
+    id: 'exact',
+    // i18n-ignore: brand name
+    name: 'Exact Online',
+    descriptionKey: 'exact',
+    category: 'Accounting',
+    icon: (
+      <img
+        src="https://icons.duckduckgo.com/ip3/exact.com.ico"
+        // i18n-ignore: brand name
+        alt="Exact Online"
+        className="h-6 w-6 rounded-[4px]"
+        loading="lazy"
+      />
+    ),
+    configurable: true,
+    href: '/settings/integrations/exact',
+  },
+  {
     id: 'picqer',
     name: 'Picqer',
     descriptionKey: 'picqer',
@@ -283,9 +301,12 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
   })),
 ]
 
-/** Connectors the backend may leave out of its catalog on this edition (Odoo runs only on the Kubernetes editions). */
-const EDITION_CONNECTORS = new Set(['odoo'])
-const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'bol', 'moneybird', 'picqer', 'odoo', 'square'])
+/**
+ * Connectors the backend may leave out of its catalog: Odoo runs only on the Kubernetes editions,
+ * Exact Online needs the install's own app at Exact.
+ */
+const EDITION_CONNECTORS = new Set(['odoo', 'exact'])
+const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'bol', 'moneybird', 'exact', 'picqer', 'odoo', 'square'])
 
 const CATEGORY_ORDER = ['CRM', 'E-Commerce', 'Payments', 'Warehouse', 'Accounting', 'ERP', 'Communication', 'Productivity', 'Support', 'Calendar', 'AI', 'Developer Tools']
 

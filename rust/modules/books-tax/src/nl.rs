@@ -205,15 +205,6 @@ pub(crate) fn normalize(raw: Option<&Value>) -> Option<Rubrieken> {
     Some(out)
 }
 
-/// A row with its `rubrieken` in the current layout (`withNormalizedRubrieken`).
-pub(crate) fn with_normalized(mut row: Value) -> Value {
-    let normalized = normalize(row.get("rubrieken")).map_or(Value::Null, |r| r.to_value());
-    if let Value::Object(map) = &mut row {
-        map.insert("rubrieken".into(), normalized);
-    }
-    row
-}
-
 // ── taxonomy ────────────────────────────────────────────────────────────────
 
 /// `NL_TAXONOMY_VERSIONS`: (year, NT release, folder).

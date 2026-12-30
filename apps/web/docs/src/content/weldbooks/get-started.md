@@ -20,6 +20,8 @@ The first time you open WeldBooks, it shows **Set up your first entity**.
 
 WeldBooks sets up the chart of accounts and the tax rates of the jurisdiction for you. For a Dutch entity, for example, you get the BTW rates (21%, 9%, 0%, reverse charge, EU and export) already linked to the right boxes of the VAT return.
 
+For a Belgian entity you also choose the **Language of your books**, Dutch or French. See [Belgian VAT](/weldbooks/belgium).
+
 US and Brazilian companies need more details than this dialog asks for. Choosing **United States (US)** shows **Start US setup**, and choosing **Brazil (BR)** shows **Set up Brazilian entity**. Both open the full form in Settings. See [Set up a US company](/weldbooks/us/setup) and [India and Brazil](/weldbooks/india-and-brazil).
 
 {% callout title="More than one company" %}

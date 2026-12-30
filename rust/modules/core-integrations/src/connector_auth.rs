@@ -1,7 +1,7 @@
 //! `/api/connectors` routes that make, change and remove a connection
 //! (`routes/connectors/index.ts`, `settings.ts`): connect with credentials,
-//! authorise through WooCommerce / Moneybird, the OAuth callback and
-//! Moneybird's administration picker, PATCH and DELETE of a connection. The
+//! authorise through WooCommerce, Moneybird or Exact Online, the OAuth
+//! callback and the administration picker, PATCH and DELETE of a connection. The
 //! flows are `weldsuite_connect_domain::auth`; webhooks are registered and
 //! removed through `weldsuite_connect_domain::webhooks`.
 
@@ -15,8 +15,8 @@ use weldsuite_catalogs::entity_events::{
     CONNECTOR_CONNECTION_CONNECTED, CONNECTOR_CONNECTION_DISCONNECTED, CONNECTOR_CONNECTION_UPDATED,
 };
 use weldsuite_connect_domain::auth::{
-    AuthEnv, AuthError, TenantRef, complete_moneybird_oauth, select_moneybird_administration,
-    start_moneybird_oauth, start_woo_app_auth,
+    Accounting, AuthEnv, AuthError, TenantRef, complete_accounting_oauth, select_administration,
+    start_accounting_oauth, start_woo_app_auth,
 };
 use weldsuite_connect_domain::bol::{DELIVERY_DAYS, is_cutoff};
 use weldsuite_connect_domain::catalog::{get_connector, normalize_enabled_syncs};
@@ -26,6 +26,7 @@ use weldsuite_connect_domain::connections::{
     mark_connection_disconnected, sanitize_connection, sanitize_with_entity,
     seed_default_field_mappings, update_connection_settings, upsert_connection,
 };
+use weldsuite_connect_domain::exact;
 use weldsuite_connect_domain::moneybird_push::two_way;
 use weldsuite_connect_domain::provider::test_connector_credentials;
 use weldsuite_connect_domain::sync::Trigger;
@@ -688,8 +689,8 @@ pub(crate) async fn authorize(
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        if !matches!(provider.as_str(), "woocommerce" | "moneybird") {
-            issues.invalid_discriminator("provider", &["woocommerce", "moneybird"]);
+        if provider != "woocommerce" && Accounting::of(&provider).is_none() {
+            issues.invalid_discriminator("provider", &["woocommerce", "moneybird", "exact"]);
             return None;
         }
         let store = (provider == "woocommerce")
@@ -754,8 +755,9 @@ pub(crate) async fn authorize(
             Err(error) => return failed(&error),
         }
     }
-    let result = if provider == "moneybird" {
-        start_moneybird_oauth(
+    let result = if let Some(accounting) = Accounting::of(&provider) {
+        start_accounting_oauth(
+            accounting,
             &env,
             &caller.clerk_org_id,
             &caller.user_id,
@@ -849,7 +851,7 @@ pub(crate) async fn oauth_callback(
 ) -> Response {
     let read = validate(&headers, &body, |issues, b| {
         let provider = issues
-            .choice(b, "provider", Presence::Required, &["moneybird"])
+            .choice(b, "provider", Presence::Required, &Accounting::PROVIDERS)
             .into_option();
         let code = issues
             .text(b, "code", Presence::Required, Some(1), None)
@@ -872,7 +874,10 @@ pub(crate) async fn oauth_callback(
     }
     let env = auth_env(&caller.overrides, &state);
     let resolve = |org: String| tenant_for(&state, &caller, org);
-    match complete_moneybird_oauth(&env, &code, &oauth_state, resolve).await {
+    let Some(accounting) = Accounting::of(&provider) else {
+        return ApiError::internal().into_response();
+    };
+    match complete_accounting_oauth(accounting, &env, &code, &oauth_state, resolve).await {
         Ok(value) => Data(value).into_response(),
         Err(error) => auth_failure(error),
     }
@@ -905,7 +910,7 @@ pub(crate) async fn select_account(
         return ApiError::org_required().into_response();
     }
     let env = auth_env(&caller.overrides, &state);
-    match select_moneybird_administration(
+    match select_administration(
         &caller.db,
         &env,
         &id,
@@ -1007,7 +1012,23 @@ pub(crate) async fn patch_connection(
         }
         weldsuite_kit::validation::Field::Absent => {}
     };
-    if let Some(patch) = &body_credentials {
+    if provider == exact::PROVIDER {
+        if body_credentials.is_some() {
+            return ApiError::bad_request(
+                "Connect Exact Online again from the Connect button to change its credentials",
+            )
+            .into_response();
+        }
+        // In place: writing back what was read above could undo a renewal of
+        // the tokens, and end the connection.
+        if !matches!(entity, weldsuite_kit::validation::Field::Absent)
+            && let Err(error) =
+                exact::auth::change_credentials(&db, &keyring, &id, |stored| apply_entity(stored))
+                    .await
+        {
+            return failed(&error.message);
+        }
+    } else if let Some(patch) = &body_credentials {
         // New credentials are checked with the store: not one outside the
         // EU the workspace has switched off (ADR OPS-026).
         if let Err(refusal) = outside_eu(&db, &provider).await {

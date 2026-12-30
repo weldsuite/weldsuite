@@ -3,6 +3,14 @@ export const ENTITY_TYPES = [
   'bv',
   'nv',
   'vof',
+  // Belgium
+  'cv',
+  'commv',
+  // Germany
+  'ug',
+  'gbr',
+  'ohg',
+  'kg',
   'sole',
   'pvt_ltd',
   'llp',
@@ -27,6 +35,8 @@ export type EntityType = (typeof ENTITY_TYPES)[number];
 
 const BY_JURISDICTION: Record<string, readonly EntityType[]> = {
   NL: ['bv', 'nv', 'vof', 'sole'],
+  BE: ['bv', 'nv', 'cv', 'vof', 'commv', 'sole'],
+  DE: ['gmbh', 'ug', 'ag', 'gbr', 'ohg', 'kg', 'sole'],
   IN: ['pvt_ltd', 'llp', 'sole'],
   US: ['llc', 's_corp', 'c_corp', 'partnership', 'sole'],
   BR: ['mei', 'ei', 'slu', 'ltda', 'sa'],

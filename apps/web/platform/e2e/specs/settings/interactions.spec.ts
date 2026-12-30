@@ -41,6 +41,7 @@ const integrations = [
   'attio',
   'crm-sync',
   'discord',
+  'exact',
   'github',
   'gmail',
   'google-calendar',

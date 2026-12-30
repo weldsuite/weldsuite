@@ -88,6 +88,8 @@ async fn read_all(
                 &json!({ "id": id, "accountId": account, "subject": null, "from": null, "to": null }),
             );
         }
+        let read = done.updated.into_iter().map(|(id, _)| id).collect();
+        caller.settle_notices(&state, read);
         Ok(Data(json!({ "updatedCount": done.updated_count })).into_response())
     }
     .await;
@@ -139,6 +141,7 @@ async fn read_thread(
             );
         }
         let count = ids.len();
+        caller.settle_notices(&state, ids);
         Ok(Data(json!({ "updatedCount": count })).into_response())
     }
     .await;

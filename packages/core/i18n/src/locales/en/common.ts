@@ -1166,6 +1166,20 @@ export const common = {
           description: 'The app opens WeldSuite from {host}.',
           change: 'Change server…',
         },
+        links: {
+          label: 'Links to websites',
+          description: 'Where a website opens when you click a link. Sign-in and payment pages always open in your own browser.',
+          tab: 'In a WeldSuite tab',
+          beside: "Next to the page you're on",
+          browser: 'In your own browser',
+        },
+        websiteData: {
+          label: 'Website data',
+          description: 'Removes the cookies and saved data of websites you opened in tabs. You stay signed in to WeldSuite.',
+          clear: 'Clear browsing data',
+          cleared: 'Browsing data cleared',
+          failed: "The browsing data couldn't be cleared.",
+        },
         rows: {
           autoLaunch: {
             label: 'Launch at system startup',

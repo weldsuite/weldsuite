@@ -24,6 +24,7 @@ use weldsuite_permissions::{
 
 use crate::AgentState;
 
+mod pages_tests;
 mod sheets_tests;
 mod tasks_tests;
 mod workspace_tools_tests;
