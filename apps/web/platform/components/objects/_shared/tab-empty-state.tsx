@@ -203,7 +203,7 @@ export function EmailsIllustration() {
 export function ConversationsIllustration() {
   return (
     <TabEmptyIllustration>
-      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         {/* Question */}
         <path d="M22 34C22 30.7 24.7 28 28 28H74C77.3 28 80 30.7 80 34V54C80 57.3 77.3 60 74 60H36L26 68V60C23.8 59.4 22 57 22 54V34Z" className="fill-background stroke-gray-200 dark:stroke-white/15" strokeWidth="1" strokeLinejoin="round" />
         <rect x="31" y="38" width="38" height="3" rx="1.5" className="fill-gray-200 dark:fill-white/15" opacity="0.7" />
