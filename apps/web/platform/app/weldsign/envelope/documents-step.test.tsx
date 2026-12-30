@@ -9,7 +9,7 @@ import { SIGN_LIMITS, type SignDocumentDto, type SignEnvelopeDetail } from '@wel
 
 /** A PDF from elsewhere, and one written here: it says it carries its document. */
 const PDF = '%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>';
-const WRITTEN_PDF = '%PDF-1.7\n1 0 obj\n<< /Type /Catalog /PieceInfo << /WeldDocs << /LastModified (D:20261230) /Private 9 0 R >> >> >>';
+const WRITTEN_PDF = '%PDF-1.7\n1 0 obj\n<< /Type /Catalog /PieceInfo << /WeldDocs << /LastModified (D:20261230120000Z) /Private 9 0 R >> >> >>';
 const pdfResponse = (text: string) => ({ ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode(text).buffer });
 
 const sharedCalls = () => ({
