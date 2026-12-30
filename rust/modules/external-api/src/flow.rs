@@ -601,17 +601,47 @@ static MEMBERS: Simple = Simple {
     touch: true,
 };
 
-/// project-messages: a create is sent by the caller unless it names a sender.
+/// project-messages: the documented `body` and `authorId` are the columns
+/// `message` and `sender_id`. A create is sent by the caller unless it names
+/// an author, in the project's own conversation, as in the app.
 #[allow(clippy::unnecessary_wraps)] // a `simple::Prepare` hook
 fn message_values(
     caller: &Caller,
     values: &mut Map<String, Value>,
     create: bool,
 ) -> Result<Dates, Fail> {
-    if create && matches!(values.get("senderId"), Some(Value::Null) | None) {
-        values.insert("senderId".into(), json!(caller.session.actor()));
+    let unset = |values: &Map<String, Value>, key: &str| values.get(key).is_none_or(Value::is_null);
+    let body = values.remove("body");
+    if unset(values, "message")
+        && let Some(body) = body
+    {
+        values.insert("message".into(), body);
+    }
+    let author = values.remove("authorId");
+    if create {
+        if unset(values, "senderId") {
+            let author = author.filter(|author| !author.is_null());
+            values.insert(
+                "senderId".into(),
+                author.unwrap_or_else(|| json!(caller.session.actor())),
+            );
+        }
+        if unset(values, "conversationId")
+            && let Some(project) = values.get("projectId").cloned()
+        {
+            values.insert("conversationId".into(), project);
+        }
+    } else if values.contains_key("message") {
+        values.insert("editedAt".into(), json!(now()));
+        return Ok(&["editedAt"]);
     }
     Ok(&[])
+}
+
+/// A project message's row with its documented names beside the columns'.
+pub(crate) fn message_names(row: &mut Value) {
+    row["body"] = row["message"].clone();
+    row["authorId"] = row["senderId"].clone();
 }
 
 static MESSAGES: Simple = Simple {
