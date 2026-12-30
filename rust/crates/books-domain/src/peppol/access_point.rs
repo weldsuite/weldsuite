@@ -20,7 +20,7 @@ use super::participant::ParticipantId;
 pub const PROVIDER: &str = "e-invoice.be";
 const API: &str = "https://api.e-invoice.be";
 /// The largest e-invoice taken in.
-const MAX_UBL_BYTES: usize = 40 * 1024 * 1024;
+pub const MAX_UBL_BYTES: usize = 40 * 1024 * 1024;
 
 /// The document types a receiver can take, in the ids the lookup answers.
 const INVOICE_TYPE: &str = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice";
@@ -431,10 +431,11 @@ impl AccessPoint {
             .await
             .map_err(|error| AccessPointError::Unavailable(error.to_string()))?;
         if !(200..300).contains(&response.status) {
-            return Err(AccessPointError::Unavailable(format!(
-                "The e-invoice could not be fetched ({})",
-                response.status
-            )));
+            let message = format!("The e-invoice could not be fetched ({})", response.status);
+            return Err(match response.status {
+                status @ (404 | 410) => AccessPointError::Refused { status, message },
+                _ => AccessPointError::Unavailable(message),
+            });
         }
         if response.body.len() > MAX_UBL_BYTES {
             return Err(AccessPointError::Refused {

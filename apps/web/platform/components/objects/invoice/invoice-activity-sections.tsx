@@ -382,8 +382,29 @@ export function RemindersCard({ invoice }: Readonly<{ invoice: InvoiceWithTax }>
   );
 }
 
+function availableCards(isCreditMemo: boolean) {
+  return {
+    email: isInvoiceEmailAvailable(),
+    reminders: isRemindersAvailable() && !isCreditMemo,
+    online: isOnlinePaymentsAvailable() && !isCreditMemo,
+    peppol: isPeppolAvailable(),
+  };
+}
+
+function InvoiceCards({ invoice, isCreditMemo }: Readonly<{ invoice: InvoiceWithTax; isCreditMemo: boolean }>) {
+  const { email, reminders, online, peppol } = availableCards(isCreditMemo);
+  return (
+    <div className="grid gap-3 @md:grid-cols-2">
+      {email ? <OnlineLinkCard invoice={invoice} /> : null}
+      {online ? <OnlinePaymentCard invoice={invoice} /> : null}
+      {peppol ? <InvoicePeppolCard invoiceId={invoice.id} isCreditMemo={isCreditMemo} /> : null}
+      {reminders ? <RemindersCard invoice={invoice} /> : null}
+    </div>
+  );
+}
+
 /**
- * Connections, the two cards and the timeline, at the top of the Details tab.
+ * Connections, the cards and the timeline, at the top of the Details tab.
  * Each is shown only where its edition feature is: Global's panel is unchanged.
  */
 export function InvoiceSalesSections({
@@ -395,10 +416,7 @@ export function InvoiceSalesSections({
   isCreditMemo: boolean;
   onOpenPayments: () => void;
 }>) {
-  const email = isInvoiceEmailAvailable();
-  const reminders = isRemindersAvailable() && !isCreditMemo;
-  const online = isOnlinePaymentsAvailable() && !isCreditMemo;
-  const peppol = isPeppolAvailable();
+  const { email, reminders, online, peppol } = availableCards(isCreditMemo);
   const timeline = email || reminders || online;
   const cards = timeline || peppol;
   if (!cards && !isQuotesAvailable()) return null;
@@ -408,14 +426,7 @@ export function InvoiceSalesSections({
   return (
     <div className="@container space-y-4 px-4 pt-4" data-testid="invoice-sales-sections">
       <InvoiceConnections invoice={invoice} onOpenPayments={onOpenPayments} />
-      {sent && cards ? (
-        <div className="grid gap-3 @md:grid-cols-2">
-          {email ? <OnlineLinkCard invoice={invoice} /> : null}
-          {online ? <OnlinePaymentCard invoice={invoice} /> : null}
-          {peppol ? <InvoicePeppolCard invoiceId={invoice.id} isCreditMemo={isCreditMemo} /> : null}
-          {reminders ? <RemindersCard invoice={invoice} /> : null}
-        </div>
-      ) : null}
+      {sent && cards ? <InvoiceCards invoice={invoice} isCreditMemo={isCreditMemo} /> : null}
       {timeline ? <InvoiceTimeline invoice={invoice} /> : null}
     </div>
   );

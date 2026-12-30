@@ -105,6 +105,7 @@
   "books.installments.waiting.title": "Termijn {name} kan nog niet worden gefactureerd",
   "books.peppol.failed.body": "Factuur {number} kon niet via Peppol worden bezorgd. {reason}",
   "books.peppol.failed.title": "E-factuur {number} is niet aangekomen",
+  "books.peppol.notFetched": "Er is een e-factuur binnengekomen via Peppol, maar die kon niet worden opgehaald. Vraag de afzender om de factuur opnieuw of per e-mail te sturen. Referentie: {reference}",
   "books.peppol.otherTotal": "Het totaal van de e-factuur is {sent}, maar deze regels komen op {bill}. Controleer de btw voordat je de factuur goedkeurt.",
   "books.peppol.page.amount": "Bedrag",
   "books.peppol.page.creditNote": "Creditnota",

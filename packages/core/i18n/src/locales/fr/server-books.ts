@@ -46,6 +46,7 @@ export const serverStrings = {
       invalid: "L’expéditeur ou le destinataire n’a pas d’identifiant Peppol valide.",
       file_missing: "La facture électronique enregistrée n’existe plus."
     },
+    notFetched: "Une facture électronique est arrivée par Peppol, mais elle n’a pas pu être récupérée. Demandez à l’expéditeur de la renvoyer ou de l’envoyer par e-mail. Référence : {reference}",
     otherTotal: "Le total de la facture électronique est de {sent}, mais ces lignes font {bill}. Vérifiez la TVA avant de l’approuver.",
     page: {
       invoice: "Facture",

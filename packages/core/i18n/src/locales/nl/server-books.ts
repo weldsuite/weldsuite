@@ -46,6 +46,7 @@ export const serverStrings = {
       invalid: "De afzender of ontvanger heeft geen geldig Peppol-ID.",
       file_missing: "De opgeslagen e-factuur is er niet meer."
     },
+    notFetched: "Er is een e-factuur binnengekomen via Peppol, maar die kon niet worden opgehaald. Vraag de afzender om de factuur opnieuw of per e-mail te sturen. Referentie: {reference}",
     otherTotal: "Het totaal van de e-factuur is {sent}, maar deze regels komen op {bill}. Controleer de btw voordat je de factuur goedkeurt.",
     page: {
       invoice: "Factuur",

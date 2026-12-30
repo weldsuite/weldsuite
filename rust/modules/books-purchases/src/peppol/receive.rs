@@ -97,7 +97,14 @@ pub(crate) async fn poll(
         let have = known(&caller.db, &ids).await?;
         let new: Vec<&String> = ids.iter().filter(|id| !have.contains(id)).collect();
         for id in &new {
-            match receive(caller, state, connection, id).await {
+            let received = match receive(caller, state, connection, id).await {
+                Err(ReceiveError::AccessPoint(error)) if gone(&error) => {
+                    tracing::warn!(%error, document = %id, "peppol: an e-invoice can't be fetched");
+                    unfetched(caller, state, connection, id).await
+                }
+                received => received,
+            };
+            match received {
                 Ok(true) => taken += 1,
                 Ok(false) => {}
                 Err(error) => {
@@ -124,6 +131,83 @@ pub(crate) async fn poll(
         .exec(&orm(&caller.db))
         .await?;
     Ok(taken)
+}
+
+/// Whether asking again for this document gives the same answer. A refused
+/// key is not that: it says nothing about the document.
+fn gone(error: &AccessPointError) -> bool {
+    matches!(
+        error,
+        AccessPointError::Refused {
+            status: 404 | 410 | 413 | 422,
+            ..
+        }
+    )
+}
+
+/// Puts a note in the inbox in place of an e-invoice that can't be fetched,
+/// so that a person asks its sender, and the others are not held up by it.
+async fn unfetched(
+    caller: &Caller,
+    state: &BooksState,
+    connection: &Connection,
+    document: &str,
+) -> Result<bool, ReceiveError> {
+    let id = generate_id("ppm");
+    let key = file_key(caller, "in", &format!("{id}.txt"));
+    let locale = super::locale(&caller.db).await;
+    let args = [("reference", document)];
+    let note = weldsuite_i18n::tf(locale, "books.peppol.notFetched", &args);
+    let size = i32::try_from(note.len()).ok();
+    let mime = "text/plain; charset=utf-8";
+    store(caller, state, &key, note.into_bytes(), mime).await?;
+    let doc = inbox_document(
+        caller,
+        &connection.registration.entity_id,
+        File {
+            name: "e-invoice.txt",
+            key: &key,
+            mime,
+            size,
+        },
+        "failed",
+        None,
+        None,
+    );
+    let new = NewMessage {
+        id,
+        document,
+        file_key: key,
+        parsed: None,
+        error: Some("not_fetched".to_owned()),
+    };
+    let Some((message, doc)) = record(caller, connection, new, doc).await? else {
+        return Ok(false);
+    };
+    tell_document(caller, state, &doc);
+    caller.publish(
+        state,
+        PEPPOL_MESSAGE_RECEIVED,
+        &message.id,
+        event_data(&message),
+    );
+    Ok(true)
+}
+
+fn tell_document(caller: &Caller, state: &BooksState, doc: &documents::Model) {
+    caller.publish(
+        state,
+        ACCOUNTING_DOCUMENT_CREATED,
+        &doc.id,
+        json!({
+            "id": doc.id,
+            "type": doc.type_,
+            "fileName": doc.file_name,
+            "source": doc.source,
+            "status": doc.status,
+            "matchedContactId": doc.matched_contact_id,
+        }),
+    );
 }
 
 /// Takes in one document. `false` when it was here already.
@@ -199,7 +283,7 @@ pub(crate) async fn receive(
         NewMessage {
             id,
             document,
-            xml_key,
+            file_key: xml_key,
             parsed: parsed.as_ref().ok(),
             error: parsed.is_err().then(|| "unreadable".to_owned()),
         },
@@ -209,19 +293,7 @@ pub(crate) async fn receive(
     else {
         return Ok(false);
     };
-    caller.publish(
-        state,
-        ACCOUNTING_DOCUMENT_CREATED,
-        &doc.id,
-        json!({
-            "id": doc.id,
-            "type": doc.type_,
-            "fileName": doc.file_name,
-            "source": doc.source,
-            "status": doc.status,
-            "matchedContactId": doc.matched_contact_id,
-        }),
-    );
+    tell_document(caller, state, &doc);
     if let Ok(received) = &parsed
         && PeppolSettings::of(entity.get("jurisdictionSettings")).draft_bills
     {
@@ -316,7 +388,7 @@ fn inbox_document(
 struct NewMessage<'a> {
     id: String,
     document: &'a str,
-    xml_key: String,
+    file_key: String,
     parsed: Option<&'a Received>,
     error: Option<String>,
 }
@@ -364,7 +436,7 @@ async fn record(
         }
         .to_owned()),
         error: Set(new.error),
-        file_key: Set(Some(new.xml_key)),
+        file_key: Set(Some(new.file_key)),
         attempts: Set(1),
         next_attempt_at: Set(None),
         completed_at: Set(Some(now)),

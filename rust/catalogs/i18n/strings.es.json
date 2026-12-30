@@ -105,6 +105,7 @@
   "books.installments.waiting.title": "El plazo {name} aún no se puede facturar",
   "books.peppol.failed.body": "La factura {number} no se pudo entregar por Peppol. {reason}",
   "books.peppol.failed.title": "La factura electrónica {number} no llegó",
+  "books.peppol.notFetched": "Ha llegado una factura electrónica por Peppol, pero no se pudo descargar. Pide al emisor que la envíe de nuevo o por correo electrónico. Referencia: {reference}",
   "books.peppol.otherTotal": "El total de la factura electrónica es {sent}, pero estas líneas suman {bill}. Revisa el IVA antes de aprobarla.",
   "books.peppol.page.amount": "Importe",
   "books.peppol.page.creditNote": "Nota de crédito",

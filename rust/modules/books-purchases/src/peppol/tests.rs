@@ -18,6 +18,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use time::OffsetDateTime;
 use tower::ServiceExt;
+use weldsuite_books_domain::peppol::access_point::MAX_UBL_BYTES;
 use weldsuite_books_domain::peppol::messages::Connection;
 use weldsuite_books_domain::peppol::testing::FakeAccessPoint;
 use weldsuite_db::Tenant;
@@ -440,6 +441,28 @@ async fn leaving_brings_the_last_ones_in_first() {
     assert!(net.token().await.is_none());
     // And may come back.
     assert_eq!(net.join().await["registration"]["status"], "active");
+}
+
+#[tokio::test]
+async fn one_that_cannot_be_fetched_holds_nothing_up() {
+    let Some(net) = Net::new().await else { return };
+    net.join().await;
+    let large = net
+        .fake
+        .receive(&net.participant, &"x".repeat(MAX_UBL_BYTES + 1));
+    net.fake.receive(&net.participant, DOMESTIC);
+    assert_eq!(net.poll().await, 2);
+    assert_eq!(net.poll().await, 0, "it is not asked for again");
+    let messages = net.messages().await;
+    let failed = messages
+        .iter()
+        .find(|m| m["provider_message_id"] == large)
+        .unwrap();
+    assert_eq!(failed["status"], "failed");
+    assert_eq!(failed["error"], "not_fetched");
+    assert!(!failed["document_id"].is_null(), "a person sees it");
+    let (status, body) = net.leave().await;
+    assert_eq!(status, 200, "{body}");
 }
 
 #[tokio::test]

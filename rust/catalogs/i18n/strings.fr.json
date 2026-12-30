@@ -105,6 +105,7 @@
   "books.installments.waiting.title": "L’échéance {name} ne peut pas encore être facturée",
   "books.peppol.failed.body": "La facture {number} n’a pas pu être remise via Peppol. {reason}",
   "books.peppol.failed.title": "La facture électronique {number} n’est pas arrivée",
+  "books.peppol.notFetched": "Une facture électronique est arrivée par Peppol, mais elle n’a pas pu être récupérée. Demandez à l’expéditeur de la renvoyer ou de l’envoyer par e-mail. Référence : {reference}",
   "books.peppol.otherTotal": "Le total de la facture électronique est de {sent}, mais ces lignes font {bill}. Vérifiez la TVA avant de l’approuver.",
   "books.peppol.page.amount": "Montant",
   "books.peppol.page.creditNote": "Avoir",

@@ -46,6 +46,7 @@ export const serverStrings = {
       invalid: "El emisor o el destinatario no tiene un ID de Peppol válido.",
       file_missing: "La factura electrónica guardada ya no existe."
     },
+    notFetched: "Ha llegado una factura electrónica por Peppol, pero no se pudo descargar. Pide al emisor que la envíe de nuevo o por correo electrónico. Referencia: {reference}",
     otherTotal: "El total de la factura electrónica es {sent}, pero estas líneas suman {bill}. Revisa el IVA antes de aprobarla.",
     page: {
       invoice: "Factura",

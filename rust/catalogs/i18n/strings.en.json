@@ -105,6 +105,7 @@
   "books.installments.waiting.title": "Installment {name} can't be invoiced yet",
   "books.peppol.failed.body": "Invoice {number} could not be delivered over Peppol. {reason}",
   "books.peppol.failed.title": "E-invoice {number} did not arrive",
+  "books.peppol.notFetched": "An e-invoice arrived over Peppol, but it could not be fetched. Ask the sender to send it again or by email. Reference: {reference}",
   "books.peppol.otherTotal": "The e-invoice's total is {sent}, but these lines come to {bill}. Check the VAT before you approve it.",
   "books.peppol.page.amount": "Amount",
   "books.peppol.page.creditNote": "Credit note",

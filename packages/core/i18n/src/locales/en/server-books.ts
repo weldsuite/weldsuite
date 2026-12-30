@@ -52,6 +52,7 @@ export const serverStrings = {
       invalid: "The sender or the receiver has no valid Peppol ID.",
       file_missing: "The stored e-invoice is gone."
     },
+    notFetched: "An e-invoice arrived over Peppol, but it could not be fetched. Ask the sender to send it again or by email. Reference: {reference}",
     otherTotal: "The e-invoice's total is {sent}, but these lines come to {bill}. Check the VAT before you approve it.",
     page: {
       invoice: "Invoice",
