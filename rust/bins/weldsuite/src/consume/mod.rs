@@ -579,6 +579,7 @@ fn mail_inbound_handler(
         outlook: crate::routes::outlook_mail(),
         ctx: outlook_ctx,
         bus: Arc::new(services.bus.clone()),
+        cache: services.cache.clone(),
         subject: inbound.subject.clone(),
         mail,
     }))
@@ -1059,6 +1060,8 @@ fn handlers(
 struct Services {
     bus: JetStreamEventBus,
     realtime: Option<Arc<dyn DynRealtimePublisher>>,
+    /// The cache in Valkey, as `serve` has it; `None` without `VALKEY_URL`.
+    cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
     embeddings: Option<Arc<dyn Embeddings>>,
     /// The install's AI (`crate::ai`), with the settings cache in Valkey;
     /// `None` without `AI_DEFAULT_PROVIDER`.
@@ -1211,15 +1214,13 @@ async fn connect(config: &ConsumeConfig) -> Result<Services, Error> {
             config.valkey_realtime_prefix.clone(),
         )) as Arc<dyn DynRealtimePublisher>
     });
-    let ai = crate::ai::build(
-        &config.ai,
-        valkey.map(|connection| {
-            Arc::new(weldsuite_adapters_oss::ValkeyCache::new(
-                connection,
-                config.valkey_cache_prefix.clone(),
-            )) as Arc<dyn weldsuite_ports::DynCache>
-        }),
-    )?;
+    let cache = valkey.map(|connection| {
+        Arc::new(weldsuite_adapters_oss::ValkeyCache::new(
+            connection,
+            config.valkey_cache_prefix.clone(),
+        )) as Arc<dyn weldsuite_ports::DynCache>
+    });
+    let ai = crate::ai::build(&config.ai, cache.clone())?;
     let embeddings: Option<Arc<dyn Embeddings>> = match &config.embeddings {
         Some(settings) => Some(Arc::new(OpenAiEmbeddings::new(OpenAiEmbeddingsOptions {
             base_url: settings.url.clone(),
@@ -1231,6 +1232,7 @@ async fn connect(config: &ConsumeConfig) -> Result<Services, Error> {
     Ok(Services {
         bus,
         realtime,
+        cache,
         embeddings,
         ai,
         sandboxes: crate::sandbox::build(config.sandbox.as_ref())?,

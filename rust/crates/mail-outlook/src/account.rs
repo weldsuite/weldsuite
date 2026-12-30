@@ -38,6 +38,13 @@ pub struct Connection {
     pub connected_at: i64,
 }
 
+impl Connection {
+    /// Whether Graph has a subscription for this mailbox that still runs.
+    fn is_notified(&self, now: OffsetDateTime) -> bool {
+        self.subscription_id.is_some() && self.subscription_ends > now.unix_timestamp()
+    }
+}
+
 /// A connected mailbox.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mailbox {
@@ -69,19 +76,32 @@ pub async fn load(db: &PgPool, id: &str) -> Result<Option<Mailbox>, DbErr> {
     }))
 }
 
-/// The ids of the workspace's connected mailboxes.
+/// The ids of the workspace's connected mailboxes, each with whether Graph
+/// tells of its new mail at `now`.
 ///
 /// # Errors
 ///
 /// When the workspace database can't be read.
-pub async fn connected_ids(db: &PgPool) -> Result<Vec<String>, DbErr> {
-    mail_accounts::Entity::find()
+pub async fn connected_mailboxes(
+    db: &PgPool,
+    now: OffsetDateTime,
+) -> Result<Vec<(String, bool)>, DbErr> {
+    let rows: Vec<(String, Option<serde_json::Value>)> = mail_accounts::Entity::find()
         .select_only()
-        .column(Column::Id)
+        .columns([Column::Id, Column::ProviderConfig])
         .filter(connected())
         .into_tuple()
         .all(&orm(db))
-        .await
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(id, config)| {
+            let connection: Connection = config
+                .and_then(|config| serde_json::from_value(config).ok())
+                .unwrap_or_default();
+            (id, connection.is_notified(now))
+        })
+        .collect())
 }
 
 /// `weldsuite_mail_domain::send::is_connected`, as a condition on live rows.
@@ -228,4 +248,22 @@ pub(crate) async fn record(
         .exec(&orm(db))
         .await
         .map(|_| ())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_mailbox_is_notified_while_its_subscription_runs() {
+        let now = OffsetDateTime::UNIX_EPOCH + Duration::days(1);
+        let mut connection = Connection {
+            subscription_ends: now.unix_timestamp() + 60,
+            ..Connection::default()
+        };
+        assert!(!connection.is_notified(now), "no subscription");
+        connection.subscription_id = Some("sub-1".to_owned());
+        assert!(connection.is_notified(now));
+        assert!(!connection.is_notified(now + Duration::minutes(2)), "ended");
+    }
 }

@@ -210,7 +210,7 @@ async fn a_mailbox_is_connected_at_outlook() {
         eprintln!("skipped: WELDSUITE_TEST_TENANT_URL is not set");
         return;
     };
-    let db = master_pool(&url, 2).expect("the test database");
+    let db = master_pool(&url, 1).expect("the test database");
     sqlx::raw_sql(
         "delete from mail_labels where account_id in
              (select id from mail_accounts where email = 'ann@moutlook.example');

@@ -9,15 +9,12 @@
 //! Message-ID, so a read that stops halfway loses and repeats nothing.
 
 use std::sync::Arc;
-use std::time::Duration;
 
-use sea_orm::sea_query::{Alias, Func, Query};
-use sea_orm::{ConnectionTrait, DbErr};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
-use weldsuite_db::{OrmConn, PgPool, orm_error};
+use weldsuite_db::PgPool;
 use weldsuite_mail_inbound::InboundContext;
 use weldsuite_mail_inbound::deliver::{finish_workspace_delivery, upsert_contacts};
 use weldsuite_mail_inbound::parsed::parse_inbound;
@@ -26,21 +23,21 @@ use weldsuite_mail_inbound::store::{Connected, store_connected_email};
 use weldsuite_mail_inbound::threats::inspect;
 use weldsuite_msgraph as msgraph;
 use weldsuite_ports::{
-    BatchHandler, BoxFuture, BusMessage, Delivery, Disposition, DynEventBus, HttpRequest, PortError,
+    BatchHandler, BoxFuture, BusMessage, Delivery, Disposition, DynCache, DynEventBus, HttpRequest,
+    PortError,
 };
 use weldsuite_schema::tenant::enums::MailSyncStatus;
 
 use crate::account::{self, Connection, Mailbox};
 use crate::graph::{GraphError, Outlook, failed};
 use crate::send::SENT_HERE_HEADER;
+use crate::turn;
 
 /// Messages one request reads from each folder.
 const PAGE: usize = 20;
 /// A subscription is renewed when less than this is left of it (seconds).
 /// The catch-up comes by several times before then.
 const RENEW_BEFORE: i64 = 36 * 3600;
-/// The advisory-lock class of a mailbox's reading.
-const READ_LOCK_CLASS: i32 = 0x0B0D_4011;
 
 /// A mailbox to read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -79,6 +76,9 @@ pub struct OutlookMailRouter {
     pub outlook: Option<Arc<Outlook>>,
     pub ctx: InboundContext,
     pub bus: Arc<dyn DynEventBus>,
+    /// Keeps two workers from reading one mailbox at once ([`turn`]); without
+    /// it they can.
+    pub cache: Option<Arc<dyn DynCache>>,
     /// The subject requests go to.
     pub subject: String,
     pub mail: Arc<dyn BatchHandler>,
@@ -142,7 +142,7 @@ impl OutlookMailRouter {
         {
             return Disposition::Ack;
         }
-        match self.read_locked(outlook, &db, &request).await {
+        match self.read_in_turn(outlook, &db, &request).await {
             Ok(false) => Disposition::Ack,
             Ok(true) => match request_sync(self.bus.as_ref(), &self.subject, request).await {
                 Ok(()) => Disposition::Ack,
@@ -169,34 +169,32 @@ impl OutlookMailRouter {
         }
     }
 
-    /// Reads a page of each folder, one reader per mailbox at a time: two at
-    /// once would both store, and tell about, the same new message.
-    async fn read_locked(
+    /// Reads a page of each folder, unless another reader has the mailbox;
+    /// whether another read is needed.
+    async fn read_in_turn(
         &self,
         outlook: &Outlook,
         db: &PgPool,
         request: &SyncRequest,
     ) -> Result<bool, GraphError> {
-        // Not a wait inside Postgres, which would hold a connection the
-        // reader that has the lock may need.
-        for _ in 0..60 {
-            let mut lock = db.begin().await.map_err(|e| failed(orm_error(e)))?;
-            let mine = try_read_lock(&OrmConn::new(&mut lock), &request.account_id)
-                .await
-                .map_err(failed)?;
-            if mine {
-                let result = self.read_mailbox(outlook, db, request).await;
-                if let Err(error) = lock.rollback().await {
-                    tracing::warn!(%error, "[Outlook] could not end a reader's lock");
-                }
-                return result;
-            }
-            drop(lock);
-            tokio::time::sleep(Duration::from_secs(2)).await;
+        let Some(cache) = self.cache.as_deref() else {
+            return Box::pin(self.read_mailbox(outlook, db, request)).await;
+        };
+        if !turn::take(cache, &request.account_id)
+            .await
+            .map_err(failed)?
+        {
+            return Ok(false);
         }
-        Err(GraphError::Failed(
-            "another reader has the mailbox".to_owned(),
-        ))
+        let result = Box::pin(self.read_mailbox(outlook, db, request)).await;
+        let noted = turn::end(cache, &request.account_id)
+            .await
+            .unwrap_or_else(|error| {
+                // The turn ends by itself.
+                tracing::warn!(%error, "[Outlook] could not end a reader's turn");
+                false
+            });
+        result.map(|more| more || noted)
     }
 
     async fn read_mailbox(
@@ -478,23 +476,6 @@ async fn subscribe(
     account::save(db, &mailbox.id, connection)
         .await
         .map_err(failed)
-}
-
-/// `pg_try_advisory_xact_lock`: whether this transaction got the mailbox's
-/// lock, held until it ends.
-async fn try_read_lock(db: &OrmConn<'_>, account_id: &str) -> Result<bool, DbErr> {
-    let mut select = Query::select();
-    select.expr_as(
-        Func::cust("pg_try_advisory_xact_lock")
-            .arg(READ_LOCK_CLASS)
-            .arg(Func::cust("hashtext").arg(account_id)),
-        Alias::new("mine"),
-    );
-    let row = db
-        .query_one(&select)
-        .await?
-        .ok_or_else(|| DbErr::RecordNotFound("pg_try_advisory_xact_lock".to_owned()))?;
-    row.try_get("", "mine")
 }
 
 #[cfg(test)]

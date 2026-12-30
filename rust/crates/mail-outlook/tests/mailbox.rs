@@ -31,7 +31,7 @@ use weldsuite_mail_outlook::{
 };
 use weldsuite_ports::{
     BatchHandler, BoxFuture, Delivery, Disposition, DynEventBus, DynOutboundHttp, HttpRequest,
-    HttpResponse, OutboundHttp, PortError, RecordingEventBus,
+    HttpResponse, MemoryCache, OutboundHttp, PortError, RecordingEventBus,
 };
 
 const API: &str = "https://graph.microsoft.com/v1.0";
@@ -158,9 +158,10 @@ struct Dbs {
 
 /// The test databases with a workspace and a mailbox of their own.
 async fn dbs(tag: &str) -> Option<Dbs> {
+    // One connection, as a workspace's pool has by default.
     let pool = |var: &str| {
         let url = std::env::var(var).ok()?;
-        Some(master_pool(&url, 4).expect("the test database"))
+        Some(master_pool(&url, 1).expect("the test database"))
     };
     let (Some(master), Some(tenant)) = (
         pool("WELDSUITE_TEST_MASTER_URL"),
@@ -318,6 +319,7 @@ async fn new_mail_comes_in_once_and_what_was_sent_from_here_is_not_doubled() {
             scanner: None,
         },
         bus: Arc::clone(&bus) as Arc<dyn DynEventBus>,
+        cache: Some(Arc::new(MemoryCache::default())),
         subject: SUBJECT.to_owned(),
         mail: Arc::new(Refuses),
     };

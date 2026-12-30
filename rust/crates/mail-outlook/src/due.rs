@@ -9,14 +9,15 @@ use weldsuite_db::due_index::{SweepResult, mark_due, run_sweep};
 use weldsuite_mail_inbound::context::TenantDbs;
 use weldsuite_ports::DynEventBus;
 
-use crate::account::connected_ids;
+use crate::account::connected_mailboxes;
 use crate::sync::{SyncRequest, request_sync};
 
 /// The `workspace_due_index` kind.
 pub const OUTLOOK_MAIL_KIND: &str = "outlook_mail";
 
-/// Between two catch-ups: where Graph can notify this server, and where it
-/// can't (no public address), so that this is how mail comes in.
+/// Between two catch-ups: where Graph tells of every mailbox's new mail, and
+/// where it doesn't for one (this server has no address Graph can reach, or
+/// Graph refused the subscription), so that this is how its mail comes in.
 const WITH_NOTIFICATIONS: Duration = Duration::hours(6);
 const WITHOUT_NOTIFICATIONS: Duration = Duration::minutes(15);
 
@@ -28,9 +29,10 @@ fn interval(notified: bool) -> Duration {
     }
 }
 
-/// The workspace has a connected mailbox from now on.
-pub async fn schedule(master: &PgPool, workspace_id: &str, notified: bool) {
-    let at = OffsetDateTime::now_utc() + interval(notified);
+/// The workspace has a connected mailbox from now on. The first catch-up is
+/// soon: it finds out whether Graph took the subscription.
+pub async fn schedule(master: &PgPool, workspace_id: &str) {
+    let at = OffsetDateTime::now_utc() + WITHOUT_NOTIFICATIONS;
     mark_due(master, OUTLOOK_MAIL_KIND, workspace_id, at).await;
 }
 
@@ -41,7 +43,6 @@ pub async fn run(
     tenants: &dyn TenantDbs,
     bus: &dyn DynEventBus,
     subject: &str,
-    notified: bool,
     now: OffsetDateTime,
 ) -> SweepResult {
     run_sweep(
@@ -55,9 +56,12 @@ pub async fn run(
                 .tenant_db(&workspace_id)
                 .await
                 .map_err(|error| error.to_string())?;
-            let ids = connected_ids(&db).await.map_err(|e| e.to_string())?;
-            let next = (!ids.is_empty()).then(|| now + interval(notified));
-            for account_id in ids {
+            let mailboxes = connected_mailboxes(&db, now)
+                .await
+                .map_err(|e| e.to_string())?;
+            let notified = mailboxes.iter().all(|(_, notified)| *notified);
+            let next = (!mailboxes.is_empty()).then(|| now + interval(notified));
+            for (account_id, _) in mailboxes {
                 let request = SyncRequest {
                     workspace_id: workspace_id.clone(),
                     account_id,

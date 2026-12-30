@@ -199,7 +199,7 @@ async fn callback(
             .attach(&caller.db, &id, &tokens, &profile)
             .await
             .map_err(cache_error)?;
-        started(&state, &caller, outlook, &id).await;
+        started(&state, &caller, &id).await;
         bump_mailbox_directory(&caller, &state).await;
         let event = if created {
             MAIL_ACCOUNT_CREATED
@@ -318,9 +318,9 @@ async fn insert(state: &MailState, caller: &Caller, profile: &Profile) -> MailRe
 }
 
 /// The first read, and the catch-ups from then on.
-async fn started(state: &MailState, caller: &Caller, outlook: &Outlook, id: &str) {
+async fn started(state: &MailState, caller: &Caller, id: &str) {
     if let Some(master) = caller.bindings.master(state) {
-        due::schedule(&master, &caller.workspace_id, outlook.is_notified()).await;
+        due::schedule(&master, &caller.workspace_id).await;
     }
     read(state, &caller.workspace_id, id).await;
 }

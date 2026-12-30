@@ -2088,13 +2088,13 @@ async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
 /// `outlook-mail`: the due workspaces' mailboxes connected at Outlook are
 /// read by the `mail-inbound` subscriber (ADR MAIL-022).
 async fn outlook_mail(config: Config) -> Result<(), Box<dyn std::error::Error>> {
-    let Some(outlook) = crate::routes::outlook_mail() else {
+    if crate::routes::outlook_mail().is_none() {
         println!(
             "{}",
             serde_json::json!({ "job": "outlook-mail", "skipped": "no Microsoft app" })
         );
         return Ok(());
-    };
+    }
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
     let workspaces = Arc::new(Workspaces::new(
@@ -2119,7 +2119,6 @@ async fn outlook_mail(config: Config) -> Result<(), Box<dyn std::error::Error>> 
         &weldsuite_mail_inbound::WorkspaceDbs(workspaces),
         bus.as_ref(),
         &subject,
-        outlook.is_notified(),
         time::OffsetDateTime::now_utc(),
     )
     .await;
