@@ -130,6 +130,22 @@ const variant = product.variants.find((v) =>
 );
 ```
 
+## The shop's assistant
+
+When the merchant turned it on (`channel.assistant`), shoppers can ask the
+shop. An AI answers from the shop's own products; it knows nothing about
+orders or accounts. Show the shopper that an AI answers.
+
+```ts
+const { reply, products, suggestions } = await storefront.assistant.ask({
+  messages: [{ role: 'user', text: 'A present for someone who just moved' }],
+  locale: 'en',
+});
+```
+
+`products` are ordinary products with a `reason`. Send the conversation so far
+with each question: 1 to 12 messages of at most 500 characters.
+
 ## Cart and checkout
 
 A cart is identified by its **cart token** (`wct_…`), returned once when you
@@ -465,6 +481,8 @@ shape. Validation failures are 400 `VALIDATION_ERROR` with
 | `NOT_PENDING` | 409 | The approval was already decided |
 | `BUYER_EXISTS` | 409 | That person is a buyer of the company already |
 | `LAST_ADMIN` | 409 | A company keeps at least one admin |
+| `ASSISTANT_OFF` | 404 | The shop has no assistant |
+| `ASSISTANT_UNAVAILABLE` | 503 | The assistant can't answer right now |
 | `NETWORK_ERROR` | 0 | Raised by the SDK: the API couldn't be reached (`cause` has the reason) |
 | `UNEXPECTED_RESPONSE` | any | Raised by the SDK: the answer wasn't the API's JSON |
 

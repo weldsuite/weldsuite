@@ -59,6 +59,9 @@ export type StorefrontErrorCode =
   | 'NOT_PENDING'
   | 'LAST_ADMIN'
   | 'BUYER_EXISTS'
+  // The shop's assistant
+  | 'ASSISTANT_OFF'
+  | 'ASSISTANT_UNAVAILABLE'
   // Raised by this SDK, not the server
   | 'NETWORK_ERROR'
   | 'UNEXPECTED_RESPONSE';

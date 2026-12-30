@@ -261,6 +261,13 @@ const cases: Case[] = [
     status: 201,
   },
   {
+    name: 'assistant.ask',
+    run: (c) => c.assistant.ask({ messages: [{ role: 'user', text: 'A gift' }], locale: 'nl' }),
+    method: 'POST',
+    path: '/assistant',
+    body: { messages: [{ role: 'user', text: 'A gift' }], locale: 'nl' },
+  },
+  {
     name: 'cart.quickOrder with a cart',
     run: (c) => c.cart.quickOrder({ csv: 'sku,quantity\nA-1,2' }, { cartToken: T, shopperToken: S }),
     method: 'POST',
