@@ -50,7 +50,7 @@ What you write is kept once you save it, so WeldSign asks before you leave witho
 
 A further document you write opens on a page of its own. There you can change its name at the top, and **Add to request** saves it.
 
-To change the document later, click **Edit** above its pages, make your changes and click **Save**. The fields stay where they were on the page, so check that they are still in the right place. You can edit a document until the request is sent, and only a document you wrote in WeldSign.
+To change the document later, click **Edit** above its pages, make your changes and click **Save**. The fields stay where they were on the page, so check that they are still in the right place. Fields that no longer fit, because their page is gone or smaller, are removed, and WeldSign tells you how many. You can edit a document until the request is sent, and only a document you wrote in WeldSign.
 
 ---
 

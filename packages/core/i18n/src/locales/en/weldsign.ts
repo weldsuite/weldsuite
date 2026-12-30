@@ -159,6 +159,11 @@ export const weldsign = {
       backToRequest: 'Back to the request',
       backToTemplate: 'Back to the template',
       cannotEdit: 'This document cannot be changed here. Remove it and add it again.',
+      checkDocuments: 'The new version is saved, but the documents may not be right. Check that the old version is gone and the order is correct.',
+      fieldsRemoved: {
+        one: '{count} field was removed, because its page is gone or smaller now.',
+        other: '{count} fields were removed, because their page is gone or smaller now.',
+      },
       checkFields: 'The document has changed. Check that its fields are still in the right place.',
       leaveTitle: 'Leave without adding this document?',
       leaveDescription: 'What you wrote is not kept.',

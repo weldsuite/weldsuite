@@ -151,6 +151,11 @@ export const weldsign = {
       backToRequest: 'Volver a la solicitud',
       backToTemplate: 'Volver a la plantilla',
       cannotEdit: 'Este documento no se puede modificar aquí. Quítalo y vuelve a añadirlo.',
+      checkDocuments: 'La nueva versión se ha guardado, pero puede que los documentos no estén bien. Comprueba que la versión anterior ya no está y que el orden es correcto.',
+      fieldsRemoved: {
+        one: 'Se ha quitado {count} campo porque su página ya no existe o es más pequeña.',
+        other: 'Se han quitado {count} campos porque su página ya no existe o es más pequeña.',
+      },
       checkFields: 'El documento ha cambiado. Comprueba que sus campos siguen en el lugar correcto.',
       leaveTitle: '¿Salir sin añadir este documento?',
       leaveDescription: 'Lo que has escrito no se guarda.',

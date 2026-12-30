@@ -33,7 +33,7 @@ interface WriterOptions {
 }
 
 export function useWriter(envelope: SignEnvelopeDetail, { existing, name: nameOf, showRuler = true }: WriterOptions) {
-  const { t, format, language } = useI18n();
+  const { t, format, plural, language } = useI18n();
   const te = t.weldsign.editor;
   const { getToken } = useAuth();
   const fileCopy = useFileCopy();
@@ -72,12 +72,14 @@ export function useWriter(envelope: SignEnvelopeDetail, { existing, name: nameOf
         toast.error(format(te.documents.tooLarge, { name, size: SIGN_LIMITS.maxDocumentBytes / (1024 * 1024) }));
         return false;
       }
-      const { movedFields } = await saveDocument.mutateAsync({
+      const { movedFields, lostFields, untidy } = await saveDocument.mutateAsync({
         file: new File([pdf.blob], pdf.filename, { type: 'application/pdf' }),
         replaces: existing?.document.id ?? null,
       });
       if (pdf.missingImages) toast.warning(t.welddocs.download.imagesLeftOut);
-      if (movedFields) toast.info(te.write.checkFields);
+      if (untidy) toast.warning(te.write.checkDocuments);
+      if (lostFields > 0) toast.warning(plural(lostFields, te.write.fieldsRemoved), movedFields ? { description: te.write.checkFields } : undefined);
+      else if (movedFields) toast.info(te.write.checkFields);
       saved.current = true;
       setChanged(false);
       return true;

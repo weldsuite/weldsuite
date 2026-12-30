@@ -151,6 +151,11 @@ export const weldsign = {
       backToRequest: 'Retour à la demande',
       backToTemplate: 'Retour au modèle',
       cannotEdit: 'Ce document ne peut pas être modifié ici. Retirez-le puis ajoutez-le de nouveau.',
+      checkDocuments: 'La nouvelle version est enregistrée, mais les documents ne sont peut-être pas corrects. Vérifiez que l’ancienne version a disparu et que l’ordre est le bon.',
+      fieldsRemoved: {
+        one: '{count} champ a été supprimé, car sa page n’existe plus ou est plus petite.',
+        other: '{count} champs ont été supprimés, car leur page n’existe plus ou est plus petite.',
+      },
       checkFields: 'Le document a changé. Vérifiez que ses champs sont toujours au bon endroit.',
       leaveTitle: 'Quitter sans ajouter ce document ?',
       leaveDescription: 'Ce que vous avez rédigé n’est pas conservé.',

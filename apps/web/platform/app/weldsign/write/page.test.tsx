@@ -181,6 +181,55 @@ describe('changing a document written before', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('says how many fields went with a page that is gone', async () => {
+    const user = userEvent.setup();
+    await change(user);
+    const fields = [field('f1', 'sgd_old'), { ...field('f2', 'sgd_old'), page: 1 }, { ...field('f3', 'sgd_old'), page: 2 }];
+    api.weldsign.get.mockResolvedValue({ data: { ...written(), fields, documents: [...written().documents, pdf('sgd_new')] } });
+    await user.click(screen.getByRole('button', { name: te.save }));
+
+    await waitFor(() => expect(router.navigate).toHaveBeenCalled());
+    expect(toast.warning).toHaveBeenCalledWith('2 fields were removed, because their page is gone or smaller now.', { description: te.write.checkFields });
+    expect(toast.info).not.toHaveBeenCalled();
+  });
+
+  it('says so too when no field could move', async () => {
+    const user = userEvent.setup();
+    await change(user);
+    api.weldsign.get.mockResolvedValue({ data: { ...written(), fields: [{ ...field('f1', 'sgd_old'), page: 1 }], documents: [...written().documents, pdf('sgd_new')] } });
+    await user.click(screen.getByRole('button', { name: te.save }));
+
+    await waitFor(() => expect(router.navigate).toHaveBeenCalled());
+    expect(api.weldsign.replaceFields).not.toHaveBeenCalled();
+    expect(toast.warning).toHaveBeenCalledWith('1 field was removed, because its page is gone or smaller now.', undefined);
+  });
+
+  it('tries once more to remove the old PDF', async () => {
+    const user = userEvent.setup();
+    await change(user);
+    api.weldsign.removeDocument.mockRejectedValueOnce(new Error('offline'));
+    await user.click(screen.getByRole('button', { name: te.save }));
+
+    await waitFor(() => expect(router.navigate).toHaveBeenCalled());
+    expect(api.weldsign.removeDocument.mock.calls).toEqual([['sgn_1', 'sgd_old'], ['sgn_1', 'sgd_old']]);
+    expect(api.weldsign.reorderDocuments).toHaveBeenCalledTimes(1);
+    expect(toast.warning).not.toHaveBeenCalled();
+  });
+
+  it('is saved, once, when the old PDF can not be removed', async () => {
+    const user = userEvent.setup();
+    await change(user);
+    api.weldsign.removeDocument.mockRejectedValue(new Error('offline'));
+    await user.click(screen.getByRole('button', { name: te.save }));
+
+    await waitFor(() => expect(router.navigate).toHaveBeenCalledWith({ to: '/weldsign/sgn_1' }));
+    expect(toast.warning).toHaveBeenCalledWith(te.write.checkDocuments);
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(api.weldsign.uploadDocument).toHaveBeenCalledTimes(1);
+    expect(api.weldsign.reorderDocuments).not.toHaveBeenCalled();
+    expect(router.block.shouldBlockFn()).toBe(false);
+  });
+
   it('says so when the PDF carries no document', async () => {
     router.search = { document: 'sgd_old' };
     readPdfSource.mockResolvedValue(null);

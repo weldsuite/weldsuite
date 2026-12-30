@@ -159,6 +159,11 @@ export const weldsign = {
       backToRequest: 'Terug naar het verzoek',
       backToTemplate: 'Terug naar het sjabloon',
       cannotEdit: 'Dit document kan hier niet worden gewijzigd. Verwijder het en voeg het opnieuw toe.',
+      checkDocuments: 'De nieuwe versie is opgeslagen, maar de documenten kloppen misschien niet. Controleer of de oude versie weg is en de volgorde goed is.',
+      fieldsRemoved: {
+        one: '{count} veld is verwijderd, omdat de pagina weg is of kleiner is geworden.',
+        other: '{count} velden zijn verwijderd, omdat hun pagina weg is of kleiner is geworden.',
+      },
       checkFields: 'Het document is gewijzigd. Controleer of de velden nog op de goede plek staan.',
       leaveTitle: 'Weggaan zonder dit document toe te voegen?',
       leaveDescription: 'Wat je hebt geschreven, wordt niet bewaard.',
