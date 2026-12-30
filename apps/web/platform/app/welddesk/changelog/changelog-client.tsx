@@ -1,6 +1,6 @@
 
 import { Link } from '@/lib/router';
-import { format } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { EntityDataTable, type Column, type PaginationData, type StatusFilter, type FilterOption } from '@/components/entity-overview/entity-data-table';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -96,7 +96,7 @@ export function ChangelogClient({
       sortable: true,
       width: '120px',
       render: (item) => (
-        <span className="text-sm tabular-nums">{format(new Date(item.date), 'MMM dd, yyyy')}</span>
+        <span className="text-sm tabular-nums">{formatLocalized(new Date(item.date), 'MMM d, yyyy')}</span>
       ),
     },
     {

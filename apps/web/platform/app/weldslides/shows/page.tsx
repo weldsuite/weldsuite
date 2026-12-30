@@ -9,6 +9,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { usePresentationSnapshot, useShowResults } from '@/hooks/queries/use-presentation-show-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { fileNameFor, saveFile } from '@/app/weldsheets/files';
 import { pollResultsView } from '../present/poll-views';
 import { rendererLabels } from '../present/present-helpers';
@@ -61,7 +62,7 @@ export default function ShowResultsPage() {
     if (!data) return;
     setDownloadFailed(false);
     try {
-      const locale = language === 'nl' ? NL_LOCALE : EN_LOCALE;
+      const locale = baseLanguage(language) === 'nl' ? NL_LOCALE : EN_LOCALE;
       const engine = buildResultsWorkbook(data, exportTexts, slideNumber);
       const name = fileNameFor(`${s.title} ${date.format(new Date(data.show.startedAt))}`);
       if (kind === 'xlsx') {

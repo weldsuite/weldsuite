@@ -50,6 +50,7 @@ export const navigation = {
   profile: 'Profil',
   logout: 'Se déconnecter',
   breadcrumbs: {
+    mailSubscriptions: 'Abonnements',
     booksLookAhead: 'Regarder devant',
     booksSentence: 'En une phrase',
     booksPayWeek: 'Factures à payer',
@@ -467,6 +468,7 @@ export const navigation = {
   appstore: {
     // The one-line descriptions on the app cards, by app code. English is the store catalog's.
     descriptions: {
+      weldstash: 'Sachez ce qui est en stock dans chaque entrepôt, réapprovisionnez à temps, puis préparez, emballez et expédiez vos commandes.',
       weldcrm: 'Gardez vos clients, contacts et affaires au même endroit, avec chaque e-mail, appel et réunion à côté.',
       welddesk: "Répondez aux e-mails et chats de vos clients depuis une boîte partagée, et offrez-leur un centre d'aide pour trouver des réponses.",
       weldmail: 'Les e-mails de votre équipe dans une seule boîte, à côté des clients, affaires et tickets dont parle chaque message.',

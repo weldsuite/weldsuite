@@ -1,6 +1,7 @@
 
 import { Link, useRouter } from '@/lib/router';
-import { format, isValid } from 'date-fns';
+import { isValid } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { EntityDataTable, type Column, type PaginationData, type StatusFilter, type FilterOption } from '@/components/entity-overview/entity-data-table';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -19,7 +20,7 @@ import { getLocale } from '@weldsuite/i18n';
 function formatDate(date: Date | string | undefined, formatStr: string, fallback: string = '-'): string {
   if (!date) return fallback;
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-  return isValid(dateObj) ? format(dateObj, formatStr) : fallback;
+  return isValid(dateObj) ? formatLocalized(dateObj, formatStr) : fallback;
 }
 
 
@@ -111,7 +112,7 @@ export function NewsClient({
       sortable: true,
       width: '120px',
       render: (item) => (
-        <span className="text-sm tabular-nums">{formatDate(item.publishDate, 'MMM dd, yyyy')}</span>
+        <span className="text-sm tabular-nums">{formatDate(item.publishDate, 'MMM d, yyyy')}</span>
       ),
     },
     {

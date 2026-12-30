@@ -10,7 +10,7 @@ export const customers = {
     state: 'Provincie',
     postalCode: 'Postcode',
     country: 'Land',
-    taxId: 'BTW-nummer',
+    taxId: 'Btw-nummer',
     website: 'Website',
     creditLimit: 'Kredietlimiet',
     paymentTerms: 'Betalingsvoorwaarden',
@@ -36,16 +36,16 @@ export const customers = {
     sections: {
       customerType: 'Klanttype',
       customerTypeDesc: 'Selecteer of dit een zakelijke of particuliere klant is',
-      generalInformation: 'Algemene Informatie',
+      generalInformation: 'Algemene informatie',
       addressInformation: 'Adresinformatie',
-      financialSettings: 'Financiële Instellingen',
+      financialSettings: 'Financiële instellingen',
       contactManagement: 'Contactpersonen',
       contactManagementDesc: 'Beheer contactpersonen voor dit bedrijf',
     },
 
     // Form labels
     companyName: 'Bedrijfsnaam',
-    vatNumber: 'BTW-nummer',
+    vatNumber: 'Btw-nummer',
     chamberOfCommerce: 'Kamer van Koophandel',
     registrationNumber: 'Registratienummer',
     firstName: 'Voornaam',
@@ -60,14 +60,14 @@ export const customers = {
     jobTitle: 'Functietitel',
     department: 'Afdeling',
     mobile: 'Mobiel',
-    primaryContact: 'Primair Contact',
+    primaryContact: 'Primair contact',
     isActive: 'Actief',
 
     // Placeholders
     placeholders: {
       selectCustomerType: 'Selecteer klanttype',
       companyName: 'Bedrijfsnaam',
-      vatNumber: 'BTW-nummer',
+      vatNumber: 'Btw-nummer',
       registrationNumber: 'Registratienummer',
       firstName: 'Voornaam',
       lastName: 'Achternaam',
@@ -76,7 +76,7 @@ export const customers = {
       addressLine1: 'Straatnaam en huisnummer',
       addressLine2: 'Appartement, suite, etc.',
       city: 'Stad',
-      stateProvince: 'Provincie of Staat',
+      stateProvince: 'Provincie of staat',
       postalCode: 'Postcode',
       country: 'Land',
       notes: 'Aanvullende notities',
@@ -97,8 +97,8 @@ export const customers = {
     // Contact management
     contacts: {
       contact: 'Contact',
-      addContact: 'Contactpersoon Toevoegen',
-      removeContact: 'Contactpersoon Verwijderen',
+      addContact: 'Contactpersoon toevoegen',
+      removeContact: 'Contactpersoon verwijderen',
       primary: 'Primair',
       noContacts: 'Nog geen contactpersonen toegevoegd. Klik op "Contactpersoon Toevoegen" om een contactpersoon toe te voegen.',
     },
@@ -108,8 +108,8 @@ export const customers = {
       cancel: 'Annuleren',
       save: 'Opslaan',
       saving: 'Opslaan...',
-      createCustomer: 'Klant Aanmaken',
-      updateCustomer: 'Klant Bijwerken',
+      createCustomer: 'Klant aanmaken',
+      updateCustomer: 'Klant bijwerken',
     },
 
     // Validation
@@ -131,10 +131,10 @@ export const customers = {
 
     messages: {
       customerCreated: 'Klant aangemaakt',
-      customerCreatedDesc: 'De klant is succesvol aangemaakt.',
+      customerCreatedDesc: 'De klant is aangemaakt.',
       customerUpdated: 'Klant bijgewerkt',
-      customerUpdatedDesc: 'De klant is succesvol bijgewerkt.',
-      customerDeleted: 'Klant succesvol verwijderd',
+      customerUpdatedDesc: 'De klant is bijgewerkt.',
+      customerDeleted: 'Klant verwijderd',
       cannotDeleteWithInvoices: 'Kan klant met bestaande facturen niet verwijderen',
       error: 'Fout',
       failedToSave: 'Klant opslaan mislukt. Probeer het opnieuw.',

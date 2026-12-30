@@ -13,6 +13,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import type { MeetingAiPricingResult } from '@weldsuite/app-api-client/schemas/weldmeet-recordings';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useRouter } from '@/lib/router';
 import {
@@ -39,7 +40,7 @@ const AUTO_LANGUAGE = 'auto';
 
 /** The language to preselect: the user's locale when RealtimeKit supports it, else auto-detect. */
 export function defaultTranscriptLanguage(): string | null {
-  const locale = getLocale();
+  const locale = baseLanguage(getLocale());
   return (TRANSCRIPT_LANGUAGES as readonly string[]).includes(locale) ? locale : null;
 }
 

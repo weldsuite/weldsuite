@@ -5,6 +5,7 @@
  */
 
 import { getLocale } from '@/lib/i18n';
+import { baseLanguage } from '@/lib/i18n/locales';
 
 export interface ThemeLabel {
   en: string;
@@ -13,5 +14,5 @@ export interface ThemeLabel {
 
 export function pickLabel(label: ThemeLabel | undefined): string {
   if (!label) return '';
-  return getLocale() === 'nl' ? label.nl : label.en;
+  return baseLanguage(getLocale()) === 'nl' ? label.nl : label.en;
 }

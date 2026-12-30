@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { useCreateWeldPanelDashboardFromTemplate, useWeldPanelDashboardTemplates } from '@/hooks/queries/use-weldpanel-collab-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { useRouter } from '@/lib/router';
 
 interface NewDashboardDialogProps {
@@ -33,7 +34,7 @@ export function NewDashboardDialog({ open, onOpenChange, projectId, onBlank }: R
   const tt = t.weldpanel.collab.dashboards.templates;
   const tc = t.weldpanel.analytics.common;
   const router = useRouter();
-  const locale: PanelTemplateLocale = PANEL_TEMPLATE_LOCALES.find((l) => l === language) ?? 'en';
+  const locale: PanelTemplateLocale = PANEL_TEMPLATE_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en';
   const { data: templates, isLoading, isError, refetch } = useWeldPanelDashboardTemplates(locale, open);
   const create = useCreateWeldPanelDashboardFromTemplate();
   const [chosen, setChosen] = useState<PanelDashboardTemplateDto | null>(null);

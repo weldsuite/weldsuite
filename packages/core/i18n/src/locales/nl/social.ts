@@ -4,7 +4,7 @@ export const social = {
 
     dashboard: {
       title: 'Dashboard',
-      socialDashboard: 'Social Dashboard',
+      socialDashboard: 'Social-dashboard',
       scheduledPosts: '{count} geplande berichten',
       pendingApproval: '{count} wachtend op goedkeuring',
       publishedThisWeek: '{count} gepubliceerd deze week',
@@ -16,21 +16,21 @@ export const social = {
     posts: {
       title: 'Berichten',
       post: 'Bericht',
-      newPost: 'Nieuw Bericht',
-      createPost: 'Bericht Maken',
-      editPost: 'Bericht Bewerken',
-      deletePost: 'Bericht Verwijderen',
-      schedulePost: 'Bericht Plannen',
-      saveDraft: 'Opslaan als Concept',
-      submitForApproval: 'Indienen voor Goedkeuring',
+      newPost: 'Nieuw bericht',
+      createPost: 'Bericht maken',
+      editPost: 'Bericht bewerken',
+      deletePost: 'Bericht verwijderen',
+      schedulePost: 'Bericht plannen',
+      saveDraft: 'Opslaan als concept',
+      submitForApproval: 'Indienen voor goedkeuring',
       content: 'Inhoud',
       caption: 'Bijschrift',
-      mediaAttachments: 'Media Bijlagen',
+      mediaAttachments: 'Mediabijlagen',
       platforms: 'Platformen',
       scheduledFor: 'Gepland voor',
       publishedAt: 'Gepubliceerd op',
       noPosts: 'Geen berichten gevonden',
-      allPosts: 'Alle Berichten',
+      allPosts: 'Alle berichten',
       drafts: 'Concepten',
       scheduled: 'Gepland',
       published: 'Gepubliceerd',
@@ -39,7 +39,7 @@ export const social = {
 
       statuses: {
         draft: 'Concept',
-        pendingApproval: 'Wacht op Goedkeuring',
+        pendingApproval: 'Wacht op goedkeuring',
         approved: 'Goedgekeurd',
         scheduled: 'Gepland',
         publishing: 'Publiceren',
@@ -60,7 +60,7 @@ export const social = {
 
     compose: {
       title: 'Opstellen',
-      newPost: 'Nieuw Bericht',
+      newPost: 'Nieuw bericht',
       whatToShare: 'Wat wil je delen?',
       selectPlatforms: 'Selecteer platformen',
       addMedia: 'Media toevoegen',
@@ -74,7 +74,7 @@ export const social = {
 
     calendar: {
       title: 'Kalender',
-      contentCalendar: 'Content Kalender',
+      contentCalendar: 'Contentkalender',
       monthView: 'Maand',
       weekView: 'Week',
       dayView: 'Dag',
@@ -86,7 +86,7 @@ export const social = {
     media: {
       title: 'Mediabibliotheek',
       upload: 'Uploaden',
-      uploadMedia: 'Media Uploaden',
+      uploadMedia: 'Media uploaden',
       dragAndDrop: 'Sleep bestanden hierheen',
       orBrowse: 'of blader',
       supportedFormats: 'Ondersteunde formaten: JPG, PNG, GIF, MP4',
@@ -114,10 +114,10 @@ export const social = {
       followers: 'Volgers',
       followerGrowth: 'Volgersgroei',
       engagementRate: 'Betrokkenheidspercentage',
-      topPosts: 'Best Presterende Berichten',
+      topPosts: 'Best presterende berichten',
       platformComparison: 'Platformvergelijking',
       dateRange: 'Datumbereik',
-      exportReport: 'Rapport Exporteren',
+      exportReport: 'Rapport exporteren',
     },
 
     accounts: {
@@ -137,7 +137,7 @@ export const social = {
       alreadyAdded: 'Je hebt dit account al toegevoegd.',
       removeTitle: '{name} verwijderen?',
       removeDescription: 'Je kunt voor dit account geen berichten meer plannen. Op het netwerk zelf verandert er niets.',
-      accountSettings: 'Account Instellingen',
+      accountSettings: 'Accountinstellingen',
       selectAccounts: 'Selecteer accounts',
       searchAccounts: 'Zoek accounts…',
       noAccountsFound: 'Geen accounts gevonden',
@@ -200,23 +200,23 @@ export const social = {
 
     queue: {
       title: 'Goedkeuringswachtrij',
-      pendingApprovals: 'Wachtende Goedkeuringen',
+      pendingApprovals: 'Openstaande goedkeuringen',
       approve: 'Goedkeuren',
       reject: 'Afwijzen',
-      requestRevision: 'Revisie Aanvragen',
+      requestRevision: 'Revisie aanvragen',
       approvalHistory: 'Goedkeuringsgeschiedenis',
       noPendingApprovals: 'Geen wachtende goedkeuringen',
       submittedBy: 'Ingediend door {name}',
       submittedAt: 'Ingediend {time}',
       reviewNotes: 'Beoordelingsnotities',
-      rejectionReason: 'Reden voor Afwijzing',
+      rejectionReason: 'Reden voor afwijzing',
     },
 
     team: {
       title: 'Team',
       teamMembers: 'Teamleden',
-      inviteMember: 'Lid Uitnodigen',
-      removeMember: 'Lid Verwijderen',
+      inviteMember: 'Lid uitnodigen',
+      removeMember: 'Lid verwijderen',
       permissionsHint: 'Werkruimterollen bepalen wie berichten mag schrijven en goedkeuren.',
       noTeamMembers: 'Geen teamleden',
     },
@@ -224,10 +224,10 @@ export const social = {
     campaigns: {
       title: 'Campagnes',
       campaign: 'Campagne',
-      newCampaign: 'Nieuwe Campagne',
-      createCampaign: 'Campagne Maken',
-      editCampaign: 'Campagne Bewerken',
-      deleteCampaign: 'Campagne Verwijderen',
+      newCampaign: 'Nieuwe campagne',
+      createCampaign: 'Campagne maken',
+      editCampaign: 'Campagne bewerken',
+      deleteCampaign: 'Campagne verwijderen',
       deleteCampaignTitle: '"{name}" verwijderen?',
       deleteCampaignDescription: 'De campagne wordt verwijderd. Dit kan niet ongedaan worden gemaakt.',
       campaignName: 'Campagnenaam',
@@ -247,10 +247,10 @@ export const social = {
 
     settings: {
       title: 'Instellingen',
-      general: 'Algemene Instellingen',
+      general: 'Algemene instellingen',
       notifications: 'Notificaties',
       approvalWorkflow: 'Goedkeuringsworkflow',
-      defaultTimezone: 'Standaard Tijdzone',
+      defaultTimezone: 'Standaardtijdzone',
       requireApproval: 'Goedkeuring vereisen voor berichten',
     },
 
@@ -267,12 +267,12 @@ export const social = {
     },
 
     messages: {
-      postCreated: 'Bericht succesvol aangemaakt',
-      postUpdated: 'Bericht succesvol bijgewerkt',
+      postCreated: 'Bericht aangemaakt',
+      postUpdated: 'Bericht bijgewerkt',
       campaignDeleted: 'Campagne verwijderd',
       campaignDeleteFailed: 'De campagne kon niet worden verwijderd',
-      postScheduled: 'Bericht succesvol gepland',
-      postDeleted: 'Bericht succesvol verwijderd',
+      postScheduled: 'Bericht gepland',
+      postDeleted: 'Bericht verwijderd',
       accountDisconnected: 'Account verwijderd',
       accountAdded: 'Account toegevoegd',
       accountAddFailed: 'Het account kon niet worden toegevoegd',

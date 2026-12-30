@@ -9,7 +9,7 @@ export const weldbooksUsSettings = {
     dimensions: 'Dimensies',
     taxRates: 'Btw-tarieven',
     salesTax: 'Omzetbelasting',
-    paymentRuns: 'Betaalruns',
+    paymentRuns: 'Betaalbatches',
   },
   entity: {
     label: 'Juridische entiteit',

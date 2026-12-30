@@ -92,7 +92,7 @@ export const weldpanelAnalytics = {
     funnel: 'Funnel',
     retention: 'Retentie',
     flows: 'Stroom',
-    stickiness: 'Plakkerigheid',
+    stickiness: 'Gebruiksfrequentie',
     lifecycle: 'Levenscyclus',
     vitals: 'Web vitals',
     impact: 'Impact',

@@ -29,7 +29,7 @@ function TaxCalendarPageContent() {
   const tc = t.weldbooksUs.assets.taxCalendar;
   const common = t.weldbooksUs.assets.common;
   const { can } = usePermissions();
-  const { code, jurisdiction } = useCurrentJurisdiction();
+  const { code } = useCurrentJurisdiction();
   const isUs = isUsJurisdictionCode(code);
   const { today, dateLocale } = useWeldbooksFormat();
 
@@ -119,7 +119,7 @@ function TaxCalendarPageContent() {
   });
 
   if (data && !data.supported) {
-    return <JurisdictionUnavailable feature={tc.title} country={jurisdiction?.name} />;
+    return <JurisdictionUnavailable feature={tc.title} countryCode={code} />;
   }
 
   const yearNavigation = (

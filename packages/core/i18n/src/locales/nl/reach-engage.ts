@@ -62,7 +62,7 @@ export const reachEngage = {
     },
     consumer: {
       label: 'Consument',
-      hint: 'Een gratis of consumentenadres (gmail.com, outlook.com, …). WeldReach is voor zakelijke adressen en slaat deze over, tenzij WeldSuite consumentenontvangers voor je workspace heeft ingeschakeld.',
+      hint: 'Een gratis of consumentenadres (gmail.com, outlook.com, …). WeldReach is voor zakelijke adressen en slaat deze over, tenzij WeldSuite consumentenontvangers voor je werkruimte heeft ingeschakeld.',
     },
     no_mx: {
       label: 'Geen mailserver',
@@ -181,7 +181,7 @@ export const reachEngage = {
         'Er is geen actieve mailbox meer in deze campagne. Voeg een mailbox toe of wacht tot de opwarming klaar is en hervat daarna.',
       billing:
         'Een betaling voor je mailboxen is mislukt. Werk je betaalmethode bij en hervat daarna.',
-      access_suspended: 'WeldReach is voor deze workspace opgeschort. Neem contact op met support.',
+      access_suspended: 'WeldReach is voor deze werkruimte opgeschort. Neem contact op met support.',
       kill_switch:
         'Verzenden is voor het hele platform uitgeschakeld. De campagne gaat verder zodra verzenden weer aan staat.',
       domain_expired:
@@ -371,7 +371,7 @@ export const reachEngage = {
     windowInvalid: 'Het venster moet eindigen na het begin.',
     limitsTitle: 'Limieten',
     limitsDescription:
-      'Je mailboxen en de limiet van je workspace kunnen deze aantallen verlagen, nooit verhogen.',
+      'Je mailboxen en de limiet van je werkruimte kunnen deze aantallen verlagen, nooit verhogen.',
     dailyLimit: 'E-mails per dag',
     dailyLimitHint: 'Het maximum dat deze campagne per dag verstuurt, over al haar mailboxen samen.',
     dailyLimitInvalid: 'Vul een getal van 1 tot 10.000 in.',
@@ -478,7 +478,7 @@ export const reachEngage = {
       renameTitle: 'Lijst bewerken',
       name: 'Naam',
       nameRequired: 'Vul een naam voor de lijst in.',
-      description: 'Omschrijving',
+      description: 'Beschrijving',
       descriptionPlaceholder: 'Optioneel',
       rename: 'Bewerken',
       menu: 'Opties voor {name}',
@@ -508,7 +508,7 @@ export const reachEngage = {
     description:
       'Haal de mensen binnen die je wilt mailen. Elk adres wordt opnieuw gecontroleerd voordat er een e-mail naartoe gaat.',
     b2bNote:
-      'WeldReach is voor zakelijke adressen. Gratis en consumentenadressen (gmail.com, outlook.com, …) worden overgeslagen, tenzij WeldSuite ze voor je workspace heeft ingeschakeld, en functieadressen (info@, sales@, …) laten we standaard weg.',
+      'WeldReach is voor zakelijke adressen. Gratis en consumentenadressen (gmail.com, outlook.com, …) worden overgeslagen, tenzij WeldSuite ze voor je werkruimte heeft ingeschakeld, en functieadressen (info@, sales@, …) laten we standaard weg.',
     sources: {
       csv: 'CSV-bestand',
       crm: 'WeldCRM-lijst',
@@ -546,7 +546,7 @@ export const reachEngage = {
       checkInvalid: 'Rijen zonder geldig e-mailadres (niet geïmporteerd): {count}',
       checkDuplicate: 'Dubbele adressen in het bestand (eenmaal geïmporteerd): {count}',
       checkConsumer:
-        'Gratis en consumentenadressen in het bestand: {count}. Ze worden overgeslagen, tenzij WeldSuite consumentenontvangers voor je workspace heeft ingeschakeld.',
+        'Gratis en consumentenadressen in het bestand: {count}. Ze worden overgeslagen, tenzij WeldSuite consumentenontvangers voor je werkruimte heeft ingeschakeld.',
       checkRole:
         'Functieadressen (info@, sales@, …) in het bestand: {count}. Ze laten we standaard weg.',
       destinationTitle: 'Opslaan in een lijst',

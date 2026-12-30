@@ -13,7 +13,7 @@ export const flowAgileSprints = {
 
   // ── Pipeline: sprintkiezer en sprintbalk ──────────────────────────────────
   picker: {
-    label: 'Toon op de Pipeline',
+    label: 'Toon op de pipeline',
     allOpen: 'Al het openstaande werk',
     groupActive: 'Actieve sprint',
     groupPlanned: 'Geplande sprints',
@@ -89,7 +89,7 @@ export const flowAgileSprints = {
     loadFailed: 'Deze sprint kon niet worden geladen.',
     notFoundTitle: 'Sprint niet gevonden',
     notFoundDescription: 'Hij is mogelijk verwijderd.',
-    backToSprints: 'Terug naar de Pipeline',
+    backToSprints: 'Terug naar de pipeline',
     unavailable: 'Sprints zijn niet beschikbaar in deze editie.',
     turnedOffTitle: 'Dit project plant niet in sprints',
     turnedOffDescription: 'Kies in de projectinstellingen een werkwijze met sprints om deze pagina te gebruiken.',

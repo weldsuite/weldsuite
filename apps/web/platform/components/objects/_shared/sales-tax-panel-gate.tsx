@@ -48,7 +48,7 @@ function GatedPanel({
 }>) {
   const { t } = useSetupTexts();
   const { t: ti } = useI18n();
-  const { jurisdiction } = useCurrentJurisdiction();
+  const { code } = useCurrentJurisdiction();
   const shell = useObjectPanelShell({ ...panelProps, width, loading: status === 'loading' });
   const messages = {
     loading: null,
@@ -62,7 +62,7 @@ function GatedPanel({
       title={<span className="relative top-px truncate text-[15px] font-medium text-foreground">{title}</span>}
     >
       {status === 'us-only' ? (
-        <JurisdictionUnavailable feature={ti.accounting.header.salesTax} country={jurisdiction?.name} />
+        <JurisdictionUnavailable feature={ti.accounting.header.salesTax} countryCode={code} />
       ) : (
         <p className="p-6 text-sm text-muted-foreground" role={status === 'load-error' ? 'alert' : undefined}>
           {messages[status]}

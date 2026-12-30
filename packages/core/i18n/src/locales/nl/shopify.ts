@@ -1,87 +1,87 @@
 export const shopify = {
-    title: 'Shopify Integratie',
-    description: 'Verbind en synchroniseer je Shopify winkels',
+    title: 'Shopify-integratie',
+    description: 'Verbind en synchroniseer je Shopify-winkels',
 
     dashboard: {
       title: 'Dashboard',
-      shopifyDashboard: 'Shopify Dashboard',
+      shopifyDashboard: 'Shopify-dashboard',
       overview: 'Winkeloverzicht',
       connections: 'Verbindingen',
-      totalConnections: 'Totaal Verbindingen',
-      activeStores: 'Actieve Winkels',
-      syncedProducts: 'Gesynchroniseerde Producten',
-      syncedCollections: 'Gesynchroniseerde Collecties',
-      syncedOrders: 'Gesynchroniseerde Bestellingen',
-      syncedCustomers: 'Gesynchroniseerde Klanten',
-      lastSync: 'Laatste Synchronisatie',
+      totalConnections: 'Totaal verbindingen',
+      activeStores: 'Actieve winkels',
+      syncedProducts: 'Gesynchroniseerde producten',
+      syncedCollections: 'Gesynchroniseerde collecties',
+      syncedOrders: 'Gesynchroniseerde bestellingen',
+      syncedCustomers: 'Gesynchroniseerde klanten',
+      lastSync: 'Laatste synchronisatie',
       connectionHealth: 'Verbindingsstatus',
-      recentActivity: 'Recente Activiteit',
+      recentActivity: 'Recente activiteit',
       storePerformance: 'Winkelprestaties',
       noConnections: 'Geen Shopify verbindingen',
-      addConnection: 'Voeg je eerste Shopify winkel toe om te beginnen',
-      welcomeTitle: 'Verbind Je Shopify Winkel',
-      welcomeDescription: 'Synchroniseer producten, collecties, bestellingen en klanten van je Shopify winkels',
+      addConnection: 'Voeg je eerste Shopify-winkel toe om te beginnen',
+      welcomeTitle: 'Verbind je Shopify-winkel',
+      welcomeDescription: 'Synchroniseer producten, collecties, bestellingen en klanten van je Shopify-winkels',
     },
 
     connections: {
       title: 'Verbindingen',
       connection: 'Verbinding',
-      newConnection: 'Nieuwe Verbinding',
-      editConnection: 'Verbinding Bewerken',
-      deleteConnection: 'Verbinding Verwijderen',
-      testConnection: 'Verbinding Testen',
+      newConnection: 'Nieuwe verbinding',
+      editConnection: 'Verbinding bewerken',
+      deleteConnection: 'Verbinding verwijderen',
+      testConnection: 'Verbinding testen',
       connectionDetails: 'Verbindingsdetails',
       storeDetails: 'Winkeldetails',
       syncSettings: 'Synchronisatie-instellingen',
-      oauthSettings: 'OAuth Instellingen',
+      oauthSettings: 'OAuth-instellingen',
 
       // Form fields
       name: 'Verbindingsnaam',
-      namePlaceholder: 'Mijn Shopify Winkel',
-      shopDomain: 'Winkel Domein',
+      namePlaceholder: 'Mijn Shopify-winkel',
+      shopDomain: 'Winkeldomein',
       shopDomainPlaceholder: 'uwwinkel.myshopify.com',
       accessToken: 'Toegangstoken',
       scope: 'Bereik',
 
       // Sync options
-      syncProducts: 'Synchroniseer Producten',
-      syncCollections: 'Synchroniseer Collecties',
-      syncOrders: 'Synchroniseer Bestellingen',
-      syncCustomers: 'Synchroniseer Klanten',
-      syncFulfillment: 'Synchroniseer Verzending',
+      syncProducts: 'Synchroniseer producten',
+      syncCollections: 'Synchroniseer collecties',
+      syncOrders: 'Synchroniseer bestellingen',
+      syncCustomers: 'Synchroniseer klanten',
+      syncFulfillment: 'Synchroniseer verzending',
 
       // Status
       status: {
         active: 'Actief',
         inactive: 'Inactief',
         error: 'Fout',
-        oauthPending: 'OAuth In Behandeling',
+        oauthPending: 'OAuth in behandeling',
       },
 
       // Actions
       actions: {
-        create: 'Verbinding Aanmaken',
-        update: 'Verbinding Bijwerken',
-        delete: 'Verbinding Verwijderen',
-        test: 'Verbinding Testen',
-        sync: 'Nu Synchroniseren',
-        viewLogs: 'Logboeken Bekijken',
+        create: 'Verbinding aanmaken',
+        update: 'Verbinding bijwerken',
+        delete: 'Verbinding verwijderen',
+        test: 'Verbinding testen',
+        sync: 'Nu synchroniseren',
+        viewLogs: 'Logboeken bekijken',
         initiateOAuth: 'Verbinden met Shopify',
-        completeOAuth: 'Autorisatie Voltooien',
+        completeOAuth: 'Autorisatie voltooien',
       },
 
       // Messages
       messages: {
-        connectionCreated: 'Verbinding succesvol aangemaakt',
-        connectionUpdated: 'Verbinding succesvol bijgewerkt',
-        connectionDeleted: 'Verbinding succesvol verwijderd',
-        testSuccess: 'Verbindingstest succesvol',
+        connectionCreated: 'Verbinding aangemaakt',
+        connectionUpdated: 'Verbinding bijgewerkt',
+        connectionDeleted: 'Verbinding verwijderd',
+        testSuccess: 'Verbindingstest geslaagd',
         testFailed: 'Verbindingstest mislukt',
         syncStarted: 'Synchronisatie gestart',
-        syncCompleted: 'Synchronisatie succesvol voltooid',
+        syncCompleted: 'Synchronisatie voltooid',
         syncFailed: 'Synchronisatie mislukt',
         oauthInitiated: 'Doorverwijzen naar Shopify voor autorisatie',
-        oauthCompleted: 'Autorisatie succesvol voltooid',
+        oauthCompleted: 'Autorisatie voltooid',
         oauthFailed: 'Autorisatie mislukt',
       },
 
@@ -97,8 +97,8 @@ export const shopify = {
       title: 'Producten',
       product: 'Product',
       productsFromConnection: 'Producten van {name}',
-      allConnections: 'Alle Verbindingen',
-      selectConnection: 'Selecteer Verbinding',
+      allConnections: 'Alle verbindingen',
+      selectConnection: 'Selecteer verbinding',
       productName: 'Productnaam',
       productType: 'Producttype',
       vendor: 'Leverancier',
@@ -106,7 +106,7 @@ export const shopify = {
       price: 'Prijs',
       inventory: 'Voorraad',
       status: 'Status',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       statuses: {
         active: 'Actief',
@@ -115,14 +115,14 @@ export const shopify = {
       },
 
       actions: {
-        sync: 'Producten Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Producten Synchroniseren',
+        sync: 'Producten synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle producten synchroniseren',
       },
 
       messages: {
         syncStarted: 'Productsynchronisatie gestart',
-        syncCompleted: '{count} producten succesvol gesynchroniseerd',
+        syncCompleted: '{count} producten gesynchroniseerd',
         syncFailed: 'Producten synchroniseren mislukt',
       },
     },
@@ -134,7 +134,7 @@ export const shopify = {
       collectionName: 'Collectienaam',
       productsCount: 'Producten',
       type: 'Type',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       types: {
         manual: 'Handmatig',
@@ -143,14 +143,14 @@ export const shopify = {
       },
 
       actions: {
-        sync: 'Collecties Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Collecties Synchroniseren',
+        sync: 'Collecties synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle collecties synchroniseren',
       },
 
       messages: {
         syncStarted: 'Collectiesynchronisatie gestart',
-        syncCompleted: '{count} collecties succesvol gesynchroniseerd',
+        syncCompleted: '{count} collecties gesynchroniseerd',
         syncFailed: 'Collecties synchroniseren mislukt',
       },
     },
@@ -167,17 +167,17 @@ export const shopify = {
       option1: 'Optie 1',
       option2: 'Optie 2',
       option3: 'Optie 3',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       actions: {
-        sync: 'Varianten Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Varianten Synchroniseren',
+        sync: 'Varianten synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle varianten synchroniseren',
       },
 
       messages: {
         syncStarted: 'Variantensynchronisatie gestart',
-        syncCompleted: '{count} varianten succesvol gesynchroniseerd',
+        syncCompleted: '{count} varianten gesynchroniseerd',
         syncFailed: 'Varianten synchroniseren mislukt',
       },
     },
@@ -190,11 +190,11 @@ export const shopify = {
       customer: 'Klant',
       total: 'Totaal',
       status: 'Status',
-      financialStatus: 'Financiële Status',
+      financialStatus: 'Financiële status',
       fulfillmentStatus: 'Verzendstatus',
       date: 'Datum',
       items: 'Items',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       statuses: {
         open: 'Open',
@@ -203,11 +203,11 @@ export const shopify = {
       },
 
       financialStatuses: {
-        pending: 'In Behandeling',
+        pending: 'In behandeling',
         authorized: 'Geautoriseerd',
-        partiallyPaid: 'Gedeeltelijk Betaald',
+        partiallyPaid: 'Gedeeltelijk betaald',
         paid: 'Betaald',
-        partiallyRefunded: 'Gedeeltelijk Terugbetaald',
+        partiallyRefunded: 'Gedeeltelijk terugbetaald',
         refunded: 'Terugbetaald',
         voided: 'Ongeldig',
       },
@@ -215,19 +215,19 @@ export const shopify = {
       fulfillmentStatuses: {
         fulfilled: 'Verzonden',
         partial: 'Gedeeltelijk',
-        unfulfilled: 'Niet Verzonden',
-        restocked: 'Opnieuw Op Voorraad',
+        unfulfilled: 'Niet verzonden',
+        restocked: 'Opnieuw op voorraad',
       },
 
       actions: {
-        sync: 'Bestellingen Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Bestellingen Synchroniseren',
+        sync: 'Bestellingen synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle bestellingen synchroniseren',
       },
 
       messages: {
         syncStarted: 'Bestellingensynchronisatie gestart',
-        syncCompleted: '{count} bestellingen succesvol gesynchroniseerd',
+        syncCompleted: '{count} bestellingen gesynchroniseerd',
         syncFailed: 'Bestellingen synchroniseren mislukt',
       },
     },
@@ -240,10 +240,10 @@ export const shopify = {
       email: 'E-mail',
       phone: 'Telefoon',
       ordersCount: 'Bestellingen',
-      totalSpent: 'Totaal Uitgegeven',
-      lastOrder: 'Laatste Bestelling',
+      totalSpent: 'Totaal uitgegeven',
+      lastOrder: 'Laatste bestelling',
       state: 'Status',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       states: {
         disabled: 'Uitgeschakeld',
@@ -253,14 +253,14 @@ export const shopify = {
       },
 
       actions: {
-        sync: 'Klanten Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Klanten Synchroniseren',
+        sync: 'Klanten synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle klanten synchroniseren',
       },
 
       messages: {
         syncStarted: 'Klantensynchronisatie gestart',
-        syncCompleted: '{count} klanten succesvol gesynchroniseerd',
+        syncCompleted: '{count} klanten gesynchroniseerd',
         syncFailed: 'Klanten synchroniseren mislukt',
       },
     },
@@ -274,10 +274,10 @@ export const shopify = {
       trackingCompany: 'Trackingbedrijf',
       status: 'Status',
       shipmentDate: 'Verzenddatum',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       statuses: {
-        pending: 'In Behandeling',
+        pending: 'In behandeling',
         open: 'Open',
         success: 'Succes',
         cancelled: 'Geannuleerd',
@@ -286,14 +286,14 @@ export const shopify = {
       },
 
       actions: {
-        sync: 'Verzendingen Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Verzendingen Synchroniseren',
+        sync: 'Verzendingen synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle verzendingen synchroniseren',
       },
 
       messages: {
         syncStarted: 'Verzendingensynchronisatie gestart',
-        syncCompleted: '{count} verzendingen succesvol gesynchroniseerd',
+        syncCompleted: '{count} verzendingen gesynchroniseerd',
         syncFailed: 'Verzendingen synchroniseren mislukt',
       },
     },
@@ -306,7 +306,7 @@ export const shopify = {
       connection: 'Verbinding',
       status: 'Status',
       details: 'Details',
-      allConnections: 'Alle Verbindingen',
+      allConnections: 'Alle verbindingen',
       filterByConnection: 'Filteren op verbinding',
 
       statuses: {
@@ -317,9 +317,9 @@ export const shopify = {
       },
 
       actions: {
-        refresh: 'Logboeken Vernieuwen',
-        clearLogs: 'Logboeken Wissen',
-        exportLogs: 'Logboeken Exporteren',
+        refresh: 'Logboeken vernieuwen',
+        clearLogs: 'Logboeken wissen',
+        exportLogs: 'Logboeken exporteren',
       },
     },
   };

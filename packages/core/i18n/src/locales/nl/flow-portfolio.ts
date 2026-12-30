@@ -149,7 +149,7 @@ export const flowPortfolio = {
       notRated: 'Niet beoordeeld',
       points: '{points} / {max}',
       fit: 'Vrije capaciteit',
-      fitNote: 'Van {from} tot {to}, uit Capaciteit',
+      fitNote: 'Van {from} tot {to}, uit capaciteit',
       fitFree: '{free} u vrij van {need} u',
       fitFreeNoNeed: '{free} u vrij',
       fitShort: 'Tekort in {weeks} van {total} weken',

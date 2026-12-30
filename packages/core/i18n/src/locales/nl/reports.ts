@@ -2,7 +2,7 @@ export const reports = {
     title: 'Rapporten',
     financialReports: 'Financiële rapporten',
     managementReports: 'Management rapporten',
-    taxReports: 'BTW-rapporten',
+    taxReports: 'Btw-rapporten',
     customReports: 'Aangepaste rapporten',
     balanceSheet: 'Balans',
     incomeStatement: 'Winst- en verliesrekening',
@@ -12,7 +12,7 @@ export const reports = {
     agedReceivables: 'Ouderdom debiteuren',
     agedPayables: 'Ouderdom crediteuren',
     profitAndLoss: 'Winst & verlies',
-    taxSummary: 'BTW-overzicht',
+    taxSummary: 'Btw-overzicht',
     period: 'Periode',
     dateRange: 'Datumbereik',
     compareWith: 'Vergelijken met',
@@ -26,8 +26,8 @@ export const reports = {
       customize: 'Aanpassen'
     },
     messages: {
-      reportGenerated: 'Rapport succesvol gegenereerd',
-      reportExported: 'Rapport succesvol geëxporteerd',
-      reportScheduled: 'Rapport succesvol gepland'
+      reportGenerated: 'Rapport gegenereerd',
+      reportExported: 'Rapport geëxporteerd',
+      reportScheduled: 'Rapport gepland'
     }
   };

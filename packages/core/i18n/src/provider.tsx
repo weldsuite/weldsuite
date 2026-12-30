@@ -4,7 +4,7 @@ import {
   defaultLanguage,
   getLoadedTranslations,
   isLocaleLoaded,
-  languages,
+  interfaceLanguages,
   loadLocale,
   resolveLanguage,
   type Language,
@@ -53,7 +53,7 @@ function detectBrowserLanguage(): Language | undefined {
   // browser's own order (`nb-NO` finds Norwegian, `sr-Latn-RS` Serbian).
   const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
   for (const tag of preferred) {
-    const match = resolveLanguage(tag, { stableOnly: true });
+    const match = resolveLanguage(tag, { stableOnly: true, regional: true });
     if (match) return match;
   }
   return undefined;
@@ -116,7 +116,7 @@ export function I18nProvider({
 
   useEffect(() => {
     return adapter.subscribe?.(next => {
-      if ((languages as readonly string[]).includes(next)) {
+      if ((interfaceLanguages as readonly string[]).includes(next)) {
         setLanguage(next);
       }
     });

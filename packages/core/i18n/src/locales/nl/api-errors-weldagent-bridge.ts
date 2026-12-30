@@ -3,7 +3,7 @@ export const apiErrors = {
   "Connect Claude Code with weld agent connect":
     "Verbind Claude Code met weld agent connect",
   "Connected agents need the server's cache, which is not available":
-    "Verbonden agenten hebben de cache van de server nodig, en die is niet beschikbaar",
+    "Verbonden agents hebben de cache van de server nodig, en die is niet beschikbaar",
   "Connecting an agent needs a personal API key. Run weld login.":
     "Een agent verbinden vereist een persoonlijke API-sleutel. Voer weld login uit.",
   "Missing permission: weldagent:create":

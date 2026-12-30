@@ -90,7 +90,7 @@ export const weldbooksIn = {
       interStateTitle: '3.2 Leveringen tussen deelstaten aan niet-geregistreerde personen',
       interStateEmpty: 'Geen leveringen tussen deelstaten aan niet-geregistreerde personen in deze periode.',
       itcTitle: '4 Aftrekbare voorbelasting (ITC)',
-      itcOther: '(A)(5) Overige ITC',
+      itcOther: '(A)(5) overige ITC',
       itcReverseCharge: '(A)(3) Inkomende leveringen met verlegging',
       itcTotal: 'Totaal beschikbare ITC',
       paymentTitle: '6.1 Betaling van belasting',

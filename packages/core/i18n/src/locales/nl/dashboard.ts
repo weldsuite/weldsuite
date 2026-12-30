@@ -5,7 +5,7 @@ export const dashboard = {
     recentActivity: 'Recente activiteit',
     recentActivityDescription: 'Laatste transacties en updates binnen je bedrijf',
     quickActions: 'Snelle acties',
-    quickStats: 'Snelle Statistieken',
+    quickStats: 'Snelle statistieken',
     quickStatsDescription: 'Belangrijke prestatie-indicatoren in één oogopslag',
 
     statistics: {
@@ -16,7 +16,7 @@ export const dashboard = {
       accountsReceivable: 'Debiteuren',
       accountsPayable: 'Crediteuren',
       sales: 'Verkoop',
-      activeUsers: 'Actieve Gebruikers',
+      activeUsers: 'Actieve gebruikers',
       orders: 'Bestellingen',
       products: 'Producten',
       conversionRate: 'Conversieratio',

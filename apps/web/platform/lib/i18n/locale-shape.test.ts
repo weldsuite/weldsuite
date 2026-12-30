@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
+import { nlBE } from '@weldsuite/i18n/locales/nl-BE';
 import { es } from '@weldsuite/i18n/locales/es';
 import { fr } from '@weldsuite/i18n/locales/fr';
 import { pt } from '@weldsuite/i18n/locales/pt';
@@ -63,5 +64,16 @@ describe('locale shape', () => {
     ['pt', pt],
   ] as const)('keeps %s in the same shape as English where both have a key', (_locale, bundle) => {
     expect(shapeMismatches(bundle)).toEqual([]);
+  });
+
+  it('keeps Belgian Dutch to texts Dutch has, worded differently, with the same placeholders', () => {
+    const placeholders = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(([name]) => name).sort((a, b) => a.localeCompare(b));
+    const at = (tree: unknown, path: string) => path.split('.').reduce((node, key) => (node as Record<string, unknown> | undefined)?.[key], tree);
+    const wrong = [...leaves(nlBE).keys()].filter((path) => {
+      const own = at(nlBE, path);
+      const dutch = at(nl, path);
+      return typeof own !== 'string' || typeof dutch !== 'string' || own === dutch || placeholders(own).join() !== placeholders(dutch).join();
+    });
+    expect(wrong).toEqual([]);
   });
 });

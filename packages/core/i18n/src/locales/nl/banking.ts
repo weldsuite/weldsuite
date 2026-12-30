@@ -1,5 +1,5 @@
 export const banking = {
-    title: 'Bankieren',
+    title: 'Bank',
     accounts: 'Bankrekeningen',
     transactions: 'Transacties',
     reconciliation: 'Reconciliatie',
@@ -57,10 +57,10 @@ export const banking = {
       realMode: 'Productie modus'
     },
     messages: {
-      accountConnected: 'Bankrekening succesvol gekoppeld',
-      syncComplete: 'Synchronisatie succesvol voltooid',
+      accountConnected: 'Bankrekening gekoppeld',
+      syncComplete: 'Synchronisatie voltooid',
       reconciliationComplete: 'Reconciliatie voltooid',
-      transactionsImported: 'Transacties succesvol geïmporteerd',
+      transactionsImported: 'Transacties geïmporteerd',
       connectionFailed: 'Verbinding mislukt. Probeer het opnieuw.'
     }
   };

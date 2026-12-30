@@ -203,6 +203,7 @@ export const weldconnect = {
     deprecatedActions: '{count} deprecated',
     deprecatedOnly: 'Deprecated only',
     actionCategories: {
+      helpdesk: 'Helpdesk',
       communication: 'Communication',
       data: 'Data',
       logic: 'Logic',
@@ -242,6 +243,15 @@ export const weldconnect = {
       manual: 'Manual',
     },
     types: {
+      'slack.message': { name: 'Slack: New Message', description: 'Triggers when a message is posted in a channel the app belongs to.' },
+      'slack.slash_command': { name: 'Slack: Slash Command', description: 'Triggers when your custom slash command is invoked.' },
+      'google_sheets.new_row': { name: 'Google Sheets: New Row', description: 'Triggers when a new row is added to a watched sheet.' },
+      'gmail.new_email': { name: 'Gmail: New Email', description: 'Triggers when a new message arrives in the inbox (optionally matching a Gmail search query).' },
+      'google_calendar.new_event': { name: 'Google Calendar: New Event', description: 'Triggers when a new upcoming event is created on the calendar.' },
+      'twilio.inbound_sms': { name: 'Twilio: Inbound SMS', description: 'Triggers when an SMS is received on your Twilio number.' },
+      'airtable.new_record': { name: 'Airtable: New Record', description: 'Triggers when a new record is added to a watched table.' },
+      'github.issue': { name: 'GitHub: Issue Event', description: 'Triggers on issue activity (opened, closed, …).' },
+      'github.pull_request': { name: 'GitHub: Pull Request Event', description: 'Triggers on pull request activity (opened, merged, …).' },
       manual: {
         name: 'Manual',
         description: 'Trigger manually',
@@ -1268,6 +1278,19 @@ export const weldconnect = {
       helpdesk: 'Chat Widget',
     },
     actions: {
+      webhook: { name: 'Call Webhook', description: 'Call a webhook URL' },
+      send_sms: { name: 'Send SMS', description: 'Send an SMS message' },
+      slack_message: { name: 'Slack Message', description: 'Send a message to Slack' },
+      transform: { name: 'Transform Data', description: 'Transform data using expressions' },
+      ai_auto_reply: { name: 'AI Auto-Reply', description: 'Generate and send an AI-powered reply to a conversation' },
+      'teams.post_message': { name: 'Microsoft Teams: Post Message', description: 'Post a message card to the configured Teams channel.' },
+      'twilio.send_sms': { name: 'Twilio: Send SMS', description: 'Send an SMS (or WhatsApp) message.' },
+      'notion.create_page': { name: 'Notion: Create Page', description: 'Create a page in a database.' },
+      'notion.update_page': { name: 'Notion: Update Page', description: 'Update properties of an existing page.' },
+      'airtable.create_record': { name: 'Airtable: Create Record', description: 'Create a record in a table.' },
+      'airtable.update_record': { name: 'Airtable: Update Record', description: 'Update fields on an existing record.' },
+      'asana.create_task': { name: 'Asana: Create Task', description: 'Create a task in a project or workspace.' },
+      'asana.update_task': { name: 'Asana: Update Task', description: 'Update fields on an existing task.' },
       send_email: { name: 'Send Email', description: 'Send an email message' },
       send_notification: { name: 'Send Notification', description: 'Send an in-app notification' },
       create_record: { name: 'Create Record', description: 'Create a new database record' },
@@ -2943,6 +2966,17 @@ export const weldconnect = {
 
   // Triggers client — dynamic category headings
   triggersClient: {
+    categories: {
+      schedule: 'Schedule',
+      entity_event: 'Entity event',
+      integration_event: 'Integration event',
+      workflow_complete: 'Workflow complete',
+      webhook: 'Webhook',
+      feed: 'Feed',
+      manual: 'Manual',
+      api: 'API',
+      integration: 'Integration',
+    },
     categoryHeading: '{category} Triggers',
     entityEventsHeading: '{entityType} Events',
   },

@@ -29,7 +29,7 @@ export const weldhrAdmin = {
       addTitle: 'Afdeling toevoegen',
       editTitle: 'Afdeling bewerken',
       name: 'Naam',
-      description: 'Omschrijving',
+      description: 'Beschrijving',
       parent: 'Bovenliggende afdeling',
       head: 'Afdelingshoofd',
       headAssigned: 'Toegewezen',

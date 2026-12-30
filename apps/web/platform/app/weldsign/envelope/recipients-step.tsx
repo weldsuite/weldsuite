@@ -47,6 +47,7 @@ import { EntityList, type HeaderColumn } from '@/components/entity-list';
 import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import {
   targetOf,
   useSignCapabilities,
@@ -260,7 +261,7 @@ function SuggestedRecipients({ envelope }: Readonly<{ envelope: SignEnvelopeDeta
               title={[format(ts.add, { name: person.name }), person.title].filter(Boolean).join(' · ')}
               onClick={() =>
                 add.mutate(
-                  { name: person.name, email: person.email, role: 'signer', locale: SIGN_LOCALES.find((l) => l === language) ?? 'en', personId: person.personId },
+                  { name: person.name, email: person.email, role: 'signer', locale: SIGN_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en', personId: person.personId },
                   { onError: (err) => toast.error(apiErrorMessage(err)) },
                 )
               }
@@ -622,7 +623,7 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
   const search = query.trim();
   const people = usePersonSearch(search, open && canReadPeople);
   const members = useWorkspaceMembers(1, 100, open);
-  const locale: SignLocale = SIGN_LOCALES.find((l) => l === language) ?? 'en';
+  const locale: SignLocale = SIGN_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en';
 
   const taken = new Set(envelope.recipientList.map((recipient) => recipient.email?.toLowerCase()));
   const offer = (list: Candidate[]) =>

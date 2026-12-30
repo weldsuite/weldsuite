@@ -46,6 +46,12 @@ does not need them.
   `emails.ts`): `pnpm rust:i18n` and `pnpm rust:emails` fail when `nl`, `es` or `fr`
   lacks a key or a placeholder. `pt` (Brazilian Portuguese) has a few hand-kept
   WeldBooks Brasil modules on top of its translation memory.
+- **Regional variants** (`regionalVariants` in `locales/config.ts`): `nl-BE`, Belgian Dutch.
+  `locales/nl-BE/` has only the texts that differ from `nl` and `loadLocale` takes the rest
+  from there, so a new string needs a line only when Belgium words it differently. The apps
+  offer a variant (`interfacePickerLanguages`); the server, emails, portals and native apps
+  use its base language (`resolveLanguage`). Compare with `baseLanguage(language)`, not with
+  `language === 'nl'`, where code has something for one language.
 - **Translation memories**: sq, be, bs, bg, ca, hr, cs, da, et, fi, de, el, hu, is,
   ga, it, la, lv, lt, lb, mk, mt, cnr (Montenegrin, Latin), no (Bokmål), pl, pt, ro, rm,
   ru, se (Northern Sámi), sr (Cyrillic), sk, sl, sv, tr, uk. Each is one file,

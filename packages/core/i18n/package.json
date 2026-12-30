@@ -24,6 +24,7 @@
     "./locales/config": "./src/locales/config.ts",
     "./locales/en": "./src/locales/en/index.ts",
     "./locales/nl": "./src/locales/nl/index.ts",
+    "./locales/nl-BE": "./src/locales/nl-BE/index.ts",
     "./locales/es": "./src/locales/es/index.ts",
     "./locales/fr": "./src/locales/fr/index.ts",
     "./locales/pt": "./src/locales/pt/index.ts",

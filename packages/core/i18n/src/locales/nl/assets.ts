@@ -1,15 +1,15 @@
 export const assets = {
-    title: 'Vaste Activa',
-    fixedAssets: 'Vaste Activa',
+    title: 'Vaste activa',
+    fixedAssets: 'Vaste activa',
     asset: 'Activum',
     assetNumber: 'Activumnummer',
-    assetName: 'Naam Activum',
-    assetType: 'Type Activum',
+    assetName: 'Naam activum',
+    assetType: 'Type activum',
     acquisitionDate: 'Aankoopdatum',
     acquisitionCost: 'Aankoopkosten',
     currentBookValue: 'Huidige Boekwaarde',
     bookValue: 'Boekwaarde',
-    accumulatedDepreciation: 'Gecumuleerde Afschrijvingen',
+    accumulatedDepreciation: 'Gecumuleerde afschrijvingen',
     depreciation: 'Afschrijving',
     depreciationRate: 'Afschrijvingspercentage',
     depreciationMethod: 'Afschrijvingsmethode',
@@ -18,13 +18,13 @@ export const assets = {
     usefulLife: 'Gebruiksduur',
     location: 'Locatie',
     department: 'Afdeling',
-    responsiblePerson: 'Verantwoordelijke Persoon',
+    responsiblePerson: 'Verantwoordelijke persoon',
     serialNumber: 'Serienummer',
     manufacturer: 'Fabrikant',
     model: 'Model',
     warrantyExpiry: 'Garantieverlopen',
-    totalValue: 'Totale Waarde',
-    totalAssets: 'Totaal Activa',
+    totalValue: 'Totale waarde',
+    totalAssets: 'Totaal activa',
     activeAssets: 'Actieve vaste activa',
     totalAccumulated: 'Totaal gecumuleerd',
     managementDescription: 'Beheer de vaste activa en afschrijvingen van je bedrijf',
@@ -39,29 +39,29 @@ export const assets = {
     },
     status: {
       active: 'Actief',
-      underMaintenance: 'In Onderhoud',
+      underMaintenance: 'In onderhoud',
       disposed: 'Weggedaan',
       writtenOff: 'Afgeschreven'
     },
     depreciationMethods: {
-      straightLine: 'Lineaire Afschrijving',
-      decliningBalance: 'Degressieve Afschrijving',
+      straightLine: 'Lineaire afschrijving',
+      decliningBalance: 'Degressieve afschrijving',
       doubleDeclining: 'Dubbel Degressief',
-      sumOfYears: 'Som van Jaren Cijfers',
-      unitsOfProduction: 'Eenheden van Productie'
+      sumOfYears: 'Som van de jaren',
+      unitsOfProduction: 'Eenheden van productie'
     },
     actions: {
-      addAsset: 'Activum Toevoegen',
-      newAsset: 'Nieuw Vast Activum Toevoegen',
-      editAsset: 'Activum Bewerken',
-      deleteAsset: 'Activum Verwijderen',
-      viewDetails: 'Activum Details',
-      calculateDepreciation: 'Afschrijving Berekenen'
+      addAsset: 'Activum toevoegen',
+      newAsset: 'Nieuw vast activum toevoegen',
+      editAsset: 'Activum bewerken',
+      deleteAsset: 'Activum verwijderen',
+      viewDetails: 'Details activum',
+      calculateDepreciation: 'Afschrijving berekenen'
     },
     messages: {
-      assetCreated: 'Activum succesvol aangemaakt',
-      assetUpdated: 'Activum succesvol bijgewerkt',
-      assetDeleted: 'Activum succesvol verwijderd',
+      assetCreated: 'Activum aangemaakt',
+      assetUpdated: 'Activum bijgewerkt',
+      assetDeleted: 'Activum verwijderd',
       confirmDelete: 'Weet je zeker dat je dit activum wilt verwijderen?',
       failedToLoad: 'Laden van activa mislukt',
       failedToCreate: 'Aanmaken van activum mislukt',
@@ -79,6 +79,6 @@ export const assets = {
       enterDetails: 'Voer de details in voor het nieuwe vaste activum'
     },
     statusLabels: {
-      allStatus: 'Alle Statussen'
+      allStatus: 'Alle statussen'
     }
   };

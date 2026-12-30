@@ -8,6 +8,7 @@ import type { WorkflowTemplateItem } from '@weldsuite/app-api-client/schemas/wel
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import {
   useCreateWorkflowFromTemplate,
@@ -80,7 +81,7 @@ export function TemplatesClient() {
   const { mutate: createWorkflowFromTemplate } = createFromTemplate;
   const handleUse = useCallback((template: WorkflowTemplateItem) => {
     createWorkflowFromTemplate(
-      { templateId: template.id, locale: language },
+      { templateId: template.id, locale: baseLanguage(language) },
       {
         onSuccess: (result) => {
           toast.success(tt.toasts.created.replace('{name}', template.name));

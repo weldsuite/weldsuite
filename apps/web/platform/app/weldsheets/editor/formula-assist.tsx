@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { SquareFunction, Tag } from 'lucide-react';
 import type { SheetFunctionHelp } from '@weldsuite/i18n/locales/en/weldsheets-functions';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { applySuggestion, callAt, formulaSuggestions, signatureTokens, type FormulaSuggestion } from './model/formula-edit';
@@ -30,7 +31,7 @@ function loadHelp(lang: HelpLanguage): Promise<FunctionHelp | null> {
 
 function useFunctionHelp(wanted: boolean): FunctionHelp | null {
   const { language } = useI18n();
-  const lang: HelpLanguage = language === 'nl' ? 'nl' : 'en';
+  const lang: HelpLanguage = baseLanguage(language) === 'nl' ? 'nl' : 'en';
   const [loaded, setLoaded] = useState<{ lang: HelpLanguage; help: FunctionHelp } | null>(null);
   useEffect(() => {
     if (!wanted || loaded?.lang === lang) return;

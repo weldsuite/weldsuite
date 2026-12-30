@@ -356,7 +356,7 @@ export const weldbooksUsBanking = {
     allStatuses: 'Alle statussen',
     count: '{count} stortingen',
     newer: 'Nieuwer',
-    older: 'Ouder',
+    older: 'Eerder',
     make: {
       back: 'Terug naar stortingen',
       title: 'Storting doen',

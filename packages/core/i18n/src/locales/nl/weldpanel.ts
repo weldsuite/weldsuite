@@ -61,7 +61,7 @@ export const weldpanel = {
     emptyTitle: 'Nog geen projecten',
     emptyDescription:
       'Voeg een project toe voor je website of app en plak één scripttag. Verkeer, funnels en sessie-opnames verschijnen binnen een paar minuten.',
-    emptyNoCreate: 'Vraag een eigenaar of beheerder van de workspace er een toe te voegen.',
+    emptyNoCreate: 'Vraag een eigenaar of beheerder van de werkruimte er een toe te voegen.',
     steps: {
       install: {
         title: 'Voeg het script toe',

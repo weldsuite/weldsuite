@@ -52,7 +52,7 @@ describe('the language menu', () => {
   it('lists each language in its own name with its English name, and saves the one picked', async () => {
     render(<AppearanceSettingsPage />);
     const list = await openLanguages();
-    const dutch = within(list).getByRole('option', { name: /Nederlands/ });
+    const dutch = within(list).getByRole('option', { name: /Nederlands(?! \(België\))/ });
     expect(dutch).toHaveTextContent('Dutch');
     await userEvent.click(dutch);
     expect(m.setLanguage).toHaveBeenCalledWith('nl');
@@ -81,7 +81,7 @@ describe('the language menu', () => {
     m.save.mockRejectedValue(new Error('offline'));
     render(<AppearanceSettingsPage />);
     const list = await openLanguages();
-    await userEvent.click(within(list).getByRole('option', { name: /Nederlands/ }));
+    await userEvent.click(within(list).getByRole('option', { name: /Nederlands(?! \(België\))/ }));
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(ta.messages.languageError));
   });
 });

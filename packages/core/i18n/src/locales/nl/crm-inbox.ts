@@ -84,7 +84,7 @@ export const crmInbox = {
     dismissed: 'Genegeerd',
     muted: 'Geen gebruikssignalen meer over deze persoon',
     snoozed: 'Uitgesteld tot {date}',
-    reopened: 'Terug in de Inbox',
+    reopened: 'Terug in de inbox',
     taken: 'Een collega heeft dit al afgehandeld.',
     failed: 'Dit kon niet worden opgeslagen. Probeer het opnieuw.',
   },

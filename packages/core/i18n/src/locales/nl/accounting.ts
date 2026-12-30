@@ -22,7 +22,7 @@ export const accounting = {
         generalLedger: 'Grootboek',
         invoices: 'Facturen',
         customers: 'Klanten',
-        productsServices: 'Producten & Diensten',
+        productsServices: 'Producten & diensten',
         bills: 'Inkoopfacturen',
         vendors: 'Leveranciers',
         expenses: 'Uitgaven',
@@ -35,7 +35,7 @@ export const accounting = {
         integrations: 'Integraties',
         budgets: 'Budgetten',
         sequences: 'Nummerreeksen',
-        btwAangifte: 'BTW-aangifte',
+        btwAangifte: 'Btw-aangifte',
         taxSettings: 'Belastinginstellingen',
         companySettings: 'Bedrijfsinstellingen',
       },
@@ -129,8 +129,8 @@ export const accounting = {
       messages: {
         validationError: 'Validatiefout',
         codeAndNameRequired: 'Rekeningcode en naam zijn verplicht',
-        accountCreated: 'Rekening succesvol aangemaakt!',
-        accountUpdated: 'Rekening succesvol bijgewerkt!',
+        accountCreated: 'Rekening aangemaakt',
+        accountUpdated: 'Rekening bijgewerkt',
         accountCreatedDesc: '{name} is toegevoegd aan het rekeningschema.',
         accountUpdatedDesc: '{name} is bijgewerkt.',
         error: 'Fout',
@@ -219,7 +219,7 @@ export const accounting = {
 
     administrations: {
       detailsDialog: {
-        title: 'Administratie Details',
+        title: 'Administratiegegevens',
         description: 'Bekijk configuratiedetails voor {name}',
 
         labels: {
@@ -229,12 +229,12 @@ export const accounting = {
           language: 'Taal',
           timezone: 'Tijdzone',
           accountingStandard: 'Boekhoudstandaard',
-          fiscalYearStart: 'Start Boekjaar',
+          fiscalYearStart: 'Begin boekjaar',
           taxSettings: 'Belastinginstellingen',
           reportingRequirements: 'Rapportagevereisten',
-          chartOfAccountsTemplate: 'Rekeningschema Sjabloon',
+          chartOfAccountsTemplate: 'Sjabloon rekeningschema',
           created: 'Aangemaakt',
-          lastUpdated: 'Laatst Bijgewerkt',
+          lastUpdated: 'Laatst bijgewerkt',
         },
 
         status: {
@@ -400,7 +400,7 @@ export const accounting = {
       }
     },
     recurringEntries: {
-      title: 'Terugkerende Boekingen',
+      title: 'Terugkerende boekingen',
       status: {
         active: 'Actief',
         paused: 'Gepauzeerd'
@@ -411,11 +411,11 @@ export const accounting = {
         monthly: 'Maandelijks'
       },
       actions: {
-        createEntry: 'Terugkerende Boeking Aanmaken'
+        createEntry: 'Terugkerende boeking aanmaken'
       },
       notFound: 'Terugkerende boeking niet gevonden.',
-      editEntry: 'Terugkerende Boeking Bewerken',
-      newEntry: 'Nieuwe Terugkerende Boeking',
+      editEntry: 'Terugkerende boeking bewerken',
+      newEntry: 'Nieuwe terugkerende boeking',
       saving: 'Opslaan...',
       creating: 'Aanmaken...',
     },
@@ -423,7 +423,7 @@ export const accounting = {
     currencyManagement: {
       title: 'Valutabeheer',
       subtitle: 'Beheer wisselkoersen en valuta-instellingen',
-      addCurrency: 'Valuta Toevoegen',
+      addCurrency: 'Valuta toevoegen',
       currency: 'Valuta',
       selectCurrency: 'Selecteer een valuta...',
       selectCurrencyDescription: 'Selecteer een valuta om toe te voegen aan je administratie',
@@ -433,44 +433,44 @@ export const accounting = {
       adding: 'Toevoegen...',
 
       // Stats
-      activeCurrencies: 'Actieve Valuta\'s',
+      activeCurrencies: 'Actieve valuta\'s',
       currentlyEnabled: 'Momenteel ingeschakeld',
       inactive: 'Inactief',
       disabledCurrencies: 'Uitgeschakelde valuta\'s',
       defaultCurrency: 'Standaardvaluta',
       baseForReports: 'Basis voor rapporten',
-      totalCurrencies: 'Totaal Valuta\'s',
+      totalCurrencies: 'Totaal valuta\'s',
       inSystem: 'In systeem',
 
       // Exchange rates
-      recentExchangeRateActivity: 'Recente Wisselkoers Activiteit',
-      viewHistory: 'Bekijk Geschiedenis',
+      recentExchangeRateActivity: 'Recente wisselkoersen',
+      viewHistory: 'Bekijk geschiedenis',
       euroToUsDollar: 'Euro naar US Dollar',
       britishPoundToUsDollar: 'Britse Pond naar US Dollar',
       japaneseYenToUsDollar: 'Japanse Yen naar US Dollar',
 
       // Primary currency
-      primaryCurrency: 'Primaire Valuta',
+      primaryCurrency: 'Primaire valuta',
       allFinancialReportsCalculated: 'Alle financiële rapporten en analyses worden berekend in deze valuta',
       baseRate: 'Basiskoers',
-      updateRates: 'Koersen Bijwerken',
+      updateRates: 'Koersen bijwerken',
 
       // No administration state
-      noWorkspaceSelected: 'Geen Werkruimte Geselecteerd',
+      noWorkspaceSelected: 'Geen werkruimte geselecteerd',
       selectWorkspaceMessage: 'Selecteer een werkruimte uit het dropdown menu hierboven om valuta\'s en wisselkoersen te beheren',
     },
 
     assets: {
       title: 'Activa',
-      createAsset: 'Activum Aanmaken',
-      editAsset: 'Activum Bewerken',
-      backToAssets: 'Terug naar Activa',
+      createAsset: 'Activum aanmaken',
+      editAsset: 'Activum bewerken',
+      backToAssets: 'Terug naar activa',
 
       // Sections
       assetInformation: 'Activuminformatie',
-      physicalDetails: 'Fysieke Details',
+      physicalDetails: 'Fysieke details',
       assignment: 'Toewijzing',
-      financialDetails: 'Financiële Details',
+      financialDetails: 'Financiële details',
       depreciationSummary: 'Afschrijvingsoverzicht',
 
       // Form labels
@@ -484,16 +484,16 @@ export const accounting = {
       manufacturer: 'Fabrikant',
       model: 'Model',
       acquisitionDate: 'Aanschafdatum',
-      warrantyExpiry: 'Garantie Vervaldatum',
+      warrantyExpiry: 'Einde garantie',
       location: 'Locatie',
       department: 'Afdeling',
-      responsiblePerson: 'Verantwoordelijke Persoon',
+      responsiblePerson: 'Verantwoordelijke persoon',
       acquisitionCost: 'Aanschafkosten',
       residualValue: 'Restwaarde',
       usefulLifeYears: 'Gebruiksduur (Jaren)',
       depreciationMethod: 'Afschrijvingsmethode',
-      depreciationStartDate: 'Afschrijving Startdatum',
-      notes: 'Aanvullende Opmerkingen',
+      depreciationStartDate: 'Startdatum afschrijving',
+      notes: 'Aanvullende opmerkingen',
 
       // Placeholders
       assetNamePlaceholder: 'bijv., Dell XPS 15 Laptop',
@@ -511,9 +511,9 @@ export const accounting = {
 
       // Statuses
       statuses: {
-        pending: 'In Behandeling',
+        pending: 'In behandeling',
         active: 'Actief',
-        underMaintenance: 'In Onderhoud',
+        underMaintenance: 'In onderhoud',
         disposed: 'Afgestoten',
         writtenOff: 'Afgeschreven',
       },
@@ -540,13 +540,13 @@ export const accounting = {
       // Depreciation summary
       depreciableAmount: 'Af te schrijven Bedrag',
       depreciationRate: 'Afschrijvingspercentage',
-      monthlyDepreciation: 'Maandelijkse Afschrijving',
-      annualDepreciation: 'Jaarlijkse Afschrijving',
+      monthlyDepreciation: 'Maandelijkse afschrijving',
+      annualDepreciation: 'Jaarlijkse afschrijving',
       yearsLabel: 'jaar',
       usefulLife: 'Gebruiksduur',
       name: 'Naam',
       acquired: 'Aangeschaft',
-      assetSummary: 'Activum Overzicht',
+      assetSummary: 'Overzicht activum',
 
       // Search/Selection
       noLocationFound: 'Geen locatie gevonden',
@@ -554,8 +554,8 @@ export const accounting = {
       noEmployeeFound: 'Geen medewerker gevonden',
 
       // Actions
-      createAssetButton: 'Activum Aanmaken',
-      updateAssetButton: 'Activum Bijwerken',
+      createAssetButton: 'Activum aanmaken',
+      updateAssetButton: 'Activum bijwerken',
       cancel: 'Annuleren',
       saving: 'Opslaan...',
 
@@ -566,8 +566,8 @@ export const accounting = {
       enterValidAcquisitionCost: 'Voer geldige aanschafkosten in',
       selectLocationRequired: 'Selecteer een locatie',
       selectDepartmentRequired: 'Selecteer een afdeling',
-      assetCreated: 'Activum {assetNumber} succesvol aangemaakt',
-      assetUpdated: 'Activum succesvol bijgewerkt!',
+      assetCreated: 'Activum {assetNumber} aangemaakt',
+      assetUpdated: 'Activum bijgewerkt',
       failedToCreate: 'Aanmaken activum mislukt',
       failedToUpdate: 'Bijwerken activum mislukt',
       unexpectedError: 'Er is een onverwachte fout opgetreden',
@@ -583,7 +583,7 @@ export const accounting = {
       billInformation: 'Factuurinformatie',
       vendorInformation: 'Leveranciersinformatie',
       lineItems: 'Regelitems',
-      billSummary: 'Factuur Overzicht',
+      billSummary: 'Factuuroverzicht',
 
       // Form labels
       billNumber: 'Factuurnummer',
@@ -594,19 +594,19 @@ export const accounting = {
       paymentTerms: 'Betalingsvoorwaarden',
       vendor: 'Leverancier',
       vendorName: 'Leveranciersnaam',
-      selectVendorLabel: 'Selecteer Leverancier *',
+      selectVendorLabel: 'Selecteer leverancier *',
       description: 'Beschrijving',
       quantity: 'Aantal',
       unitPrice: 'Eenheidsprijs',
-      taxRate: 'BTW %',
+      taxRate: 'Btw %',
       amount: 'Bedrag',
       account: 'Onkostenrekening',
       notes: 'Opmerkingen',
-      additionalNotes: 'Aanvullende Opmerkingen',
+      additionalNotes: 'Aanvullende opmerkingen',
 
       // Placeholders
       billNumberPlaceholder: 'FACT-001',
-      referenceNumberPlaceholder: 'PO-12345 of Factuur #...',
+      referenceNumberPlaceholder: 'PO-12345 of factuur #...',
       selectStatus: 'Selecteer status',
       selectDate: 'Selecteer datum',
       selectPaymentTerms: 'Selecteer betalingsvoorwaarden',
@@ -633,22 +633,22 @@ export const accounting = {
         net30: 'Netto 30',
         net45: 'Netto 45',
         net60: 'Netto 60',
-        dueOnReceipt: 'Bij Ontvangst',
+        dueOnReceipt: 'Bij ontvangst',
         cod: 'Rembours',
       },
 
       // Statuses
       statuses: {
         draft: 'Concept',
-        pending: 'In Behandeling',
+        pending: 'In behandeling',
         approved: 'Goedgekeurd',
         paid: 'Betaald',
         cancelled: 'Geannuleerd',
       },
 
       // Line items
-      addItem: 'Item Toevoegen',
-      addLineItem: 'Regelitem Toevoegen',
+      addItem: 'Item toevoegen',
+      addLineItem: 'Regelitem toevoegen',
       removeLineItem: 'Verwijderen',
       lineItemsCount: '{count} regelitem',
       lineItemsCountPlural: '{count} regelitems',
@@ -660,14 +660,14 @@ export const accounting = {
       descriptionColumn: 'Beschrijving',
       qtyColumn: 'Aantal',
       unitPriceColumn: 'Eenheidsprijs',
-      taxColumn: 'BTW',
+      taxColumn: 'Btw',
       amountColumn: 'Bedrag',
 
       // Summary labels
       subtotal: 'Subtotaal',
-      tax: 'BTW',
+      tax: 'Btw',
       total: 'Totaal',
-      totalItems: 'Totaal Items',
+      totalItems: 'Totaal items',
       totalItemsCount: '{count} totaal items',
       billDateLabel: 'Factuurdatum:',
       dueLabel: 'Vervaldatum:',
@@ -682,7 +682,7 @@ export const accounting = {
       vendorContactName: 'Contactpersoon',
       vendorEmail: 'E-mail',
       vendorPhone: 'Telefoon',
-      vendorTaxId: 'BTW-nummer',
+      vendorTaxId: 'Btw-nummer',
       vendorAddress: 'Leveranciersadres',
       streetAddress: 'Straatnaam',
       city: 'Stad',
@@ -695,31 +695,31 @@ export const accounting = {
       accountBalance: 'Saldo',
 
       // Actions
-      createBillButton: 'Factuur Aanmaken',
-      updateBillButton: 'Factuur Bijwerken',
+      createBillButton: 'Factuur aanmaken',
+      updateBillButton: 'Factuur bijwerken',
       cancel: 'Annuleren',
       saving: 'Opslaan...',
-      creatingBill: 'Factuur Aanmaken...',
+      creatingBill: 'Factuur aanmaken...',
 
       // Messages
       validationError: 'Validatiefout',
       selectVendorRequired: 'Selecteer een leverancier',
       addAtLeastOneItem: 'Voeg minimaal één regelitem toe',
-      billCreated: 'Factuur {billNumber} succesvol aangemaakt',
-      billUpdated: 'Factuur succesvol bijgewerkt!',
+      billCreated: 'Factuur {billNumber} aangemaakt',
+      billUpdated: 'Factuur bijgewerkt',
       failedToCreate: 'Aanmaken factuur mislukt',
       failedToUpdate: 'Bijwerken factuur mislukt',
       unexpectedError: 'Er is een onverwachte fout opgetreden',
 
       // Stats
       stats: {
-        totalBills: 'Totaal Inkoopfacturen',
+        totalBills: 'Totaal inkoopfacturen',
         totalBillsDesc: 'Alle inkoopfacturen',
         overdue: 'Achterstallig',
         overdueDesc: 'Na vervaldatum',
         paidLabel: 'Betaald',
         paidDesc: 'Totaal betaald',
-        pending: 'In Behandeling',
+        pending: 'In behandeling',
         pendingDesc: 'Wacht op betaling',
       },
 
@@ -727,7 +727,7 @@ export const accounting = {
       filters: {
         all: 'Alle',
         draft: 'Concept',
-        pending: 'Wacht op Goedkeuring',
+        pending: 'Wacht op goedkeuring',
         approved: 'Goedgekeurd',
         unpaid: 'Onbetaald',
         paid: 'Betaald',
@@ -743,19 +743,19 @@ export const accounting = {
         status: 'Status',
         total: 'Totaal',
         balanceDue: 'Openstaand',
-        unknownVendor: 'Onbekende Leverancier',
+        unknownVendor: 'Onbekende leverancier',
       },
 
       // Actions menu
       actionsMenu: {
         openMenu: 'Menu openen',
         actions: 'Acties',
-        viewBill: 'Factuur Bekijken',
-        submitForApproval: 'Indienen ter Goedkeuring',
-        approveBill: 'Factuur Goedkeuren',
-        recordPayment: 'Betaling Registreren',
+        viewBill: 'Factuur bekijken',
+        submitForApproval: 'Indienen ter goedkeuring',
+        approveBill: 'Factuur goedkeuren',
+        recordPayment: 'Betaling registreren',
         duplicate: 'Dupliceren',
-        downloadPdf: 'PDF Downloaden',
+        downloadPdf: 'PDF downloaden',
         deleteBill: 'Verwijderen',
         confirmDelete: 'Weet je zeker dat je deze factuur wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
         duplicateFeature: 'Dupliceerfunctie komt binnenkort',
@@ -770,32 +770,32 @@ export const accounting = {
 
       // Additional status labels for bills (beyond the statuses object)
       statusLabels: {
-        pendingApproval: 'Wacht op Goedkeuring',
-        partiallyPaid: 'Gedeeltelijk Betaald',
+        pendingApproval: 'Wacht op goedkeuring',
+        partiallyPaid: 'Gedeeltelijk betaald',
         disputed: 'Betwist',
       },
 
       // Messages for list
       messages: {
-        billStatusUpdated: 'Factuur {status} succesvol',
+        billStatusUpdated: 'Factuur {status}',
         updateFailed: 'Bijwerken factuur mislukt',
-        billDeleted: 'Factuur succesvol verwijderd',
+        billDeleted: 'Factuur verwijderd',
         deleteFailed: 'Verwijderen factuur mislukt',
       },
     },
 
     budgets: {
       title: 'Budgetten',
-      createBudget: 'Budget Aanmaken',
-      editBudget: 'Budget Bewerken',
-      backToBudgets: 'Terug naar Budgetten',
+      createBudget: 'Budget aanmaken',
+      editBudget: 'Budget bewerken',
+      backToBudgets: 'Terug naar budgetten',
 
       // Sections
       basicInformation: 'Basisinformatie',
       budgetOwner: 'Budgethouder',
-      budgetAmountAndPeriod: 'Budgetbedrag & Periode',
-      additionalInformation: 'Aanvullende Informatie',
-      budgetSummary: 'Budget Overzicht',
+      budgetAmountAndPeriod: 'Budgetbedrag & periode',
+      additionalInformation: 'Aanvullende informatie',
+      budgetSummary: 'Budgetoverzicht',
 
       // Form labels
       budgetName: 'Budgetnaam',
@@ -805,13 +805,13 @@ export const accounting = {
       description: 'Beschrijving',
       owner: 'Eigenaar *',
       approvalThreshold: 'Goedkeuringsdrempel',
-      totalBudget: 'Totaal Budget',
+      totalBudget: 'Totaal budget',
       startDate: 'Startdatum',
       endDate: 'Einddatum',
       notes: 'Notities',
 
       // Placeholders
-      budgetNamePlaceholder: 'Q1 2024 Operationeel Budget',
+      budgetNamePlaceholder: 'Q1 2024 operationeel budget',
       periodPlaceholder: 'Q1 2024',
       selectDepartment: 'Selecteer afdeling',
       selectOwner: 'Selecteer eigenaar',
@@ -837,15 +837,15 @@ export const accounting = {
         it: 'IT',
         hr: 'Human Resources',
         finance: 'Financiën',
-        rd: 'Onderzoek & Ontwikkeling',
+        rd: 'Onderzoek & ontwikkeling',
       },
 
       // Settings
-      requireApproval: 'Goedkeuring Vereist',
+      requireApproval: 'Goedkeuring vereist',
       requireApprovalDesc: 'Alle uitgaven moeten worden goedgekeurd voordat ze worden verwerkt',
-      allowOverspend: 'Overbesteding Toestaan',
+      allowOverspend: 'Overbesteding toestaan',
       allowOverspendDesc: 'Sta uitgaven toe die het toegewezen budget overschrijden',
-      activateImmediately: 'Direct Activeren',
+      activateImmediately: 'Direct activeren',
       activateImmediatelyDesc: 'Stel dit budget direct actief in bij aanmaak',
       approvalThresholdHelp: 'Uitgaven boven dit bedrag vereisen goedkeuring',
 
@@ -855,25 +855,25 @@ export const accounting = {
       notSet: 'Niet ingesteld',
 
       // Actions
-      createBudgetButton: 'Budget Aanmaken',
-      updateBudgetButton: 'Budget Bijwerken',
+      createBudgetButton: 'Budget aanmaken',
+      updateBudgetButton: 'Budget bijwerken',
       cancel: 'Annuleren',
-      creatingBudget: 'Budget Aanmaken...',
+      creatingBudget: 'Budget aanmaken...',
       saving: 'Opslaan...',
 
       // Messages
       fillRequired: 'Vul alle verplichte velden in',
       selectDates: 'Selecteer start- en einddatum',
-      budgetCreated: 'Budget succesvol aangemaakt',
-      budgetUpdated: 'Budget succesvol bijgewerkt',
+      budgetCreated: 'Budget aangemaakt',
+      budgetUpdated: 'Budget bijgewerkt',
       failedToCreate: 'Aanmaken budget mislukt',
       failedToUpdate: 'Bijwerken budget mislukt',
     },
 
     cashEntries: {
       title: 'Kasboek',
-      newCashEntry: 'Nieuwe Kasboeking',
-      editCashEntry: 'Kasboeking Bewerken',
+      newCashEntry: 'Nieuwe kasboeking',
+      editCashEntry: 'Kasboeking bewerken',
       backToCashEntries: 'Terug naar kasboek',
 
       // Sections
@@ -881,9 +881,9 @@ export const accounting = {
       entryInformationDesc: 'Basisgegevens over de kastransactie',
       transactionDetails: 'Transactiedetails',
       transactionDetailsDesc: 'Aanvullende informatie over de transactie',
-      additionalNotes: 'Aanvullende Opmerkingen',
+      additionalNotes: 'Aanvullende opmerkingen',
       additionalNotesDesc: 'Optionele opmerkingen over deze kasboeking',
-      entrySummary: 'Boeking Overzicht',
+      entrySummary: 'Boekingsoverzicht',
 
       // Form labels
       date: 'Datum',
@@ -904,8 +904,8 @@ export const accounting = {
       notesPlaceholder: 'Voer aanvullende opmerkingen of details in...',
 
       // Types
-      cashReceipt: 'Kas Ontvangst',
-      cashPayment: 'Kas Betaling',
+      cashReceipt: 'Kasontvangst',
+      cashPayment: 'Kasbetaling',
       receipt: 'Ontvangst',
       payment: 'Betaling',
 
@@ -917,31 +917,31 @@ export const accounting = {
         officeSupplies: 'Kantoorbenodigdheden',
         utilities: 'Nutsvoorzieningen',
         rent: 'Huur',
-        salariesWages: 'Salarissen & Lonen',
+        salariesWages: 'Salarissen en lonen',
         equipmentPurchase: 'Apparatuuraankoop',
         other: 'Overig',
       },
 
       // Actions
-      createCashEntry: 'Kasboeking Aanmaken',
-      updateCashEntry: 'Kasboeking Bijwerken',
+      createCashEntry: 'Kasboeking aanmaken',
+      updateCashEntry: 'Kasboeking bijwerken',
       recordCashEntry: 'Registreer een kasontvangst of betaling',
 
       // Messages
       enterValidAmount: 'Voer een geldig bedrag in',
       enterDescription: 'Voer een beschrijving in',
-      cashEntryCreated: 'Kasboeking succesvol aangemaakt',
-      cashEntryUpdated: 'Kasboeking succesvol bijgewerkt',
+      cashEntryCreated: 'Kasboeking aangemaakt',
+      cashEntryUpdated: 'Kasboeking bijgewerkt',
       failedToCreate: 'Aanmaken kasboeking mislukt',
       failedToUpdate: 'Bijwerken kasboeking mislukt',
     },
 
     vendors: {
       title: 'Leveranciers',
-      createNewVendor: 'Nieuwe Leverancier Aanmaken',
-      editVendor: 'Leverancier Bewerken',
+      createNewVendor: 'Nieuwe leverancier aanmaken',
+      editVendor: 'Leverancier bewerken',
       backToVendors: 'Terug naar leveranciers',
-      vendorSummary: 'Leverancier Overzicht',
+      vendorSummary: 'Leveranciersoverzicht',
 
       // Sections
       basicInformation: 'Basisinformatie',
@@ -954,16 +954,16 @@ export const accounting = {
       paymentDetailsDesc: 'Betalingsvoorwaarden en bankinformatie',
       accountConfiguration: 'Accountconfiguratie',
       accountConfigurationDesc: 'Boekhoudinstellingen en categorisatie',
-      additionalInformation: 'Aanvullende Informatie',
+      additionalInformation: 'Aanvullende informatie',
       additionalInformationDesc: 'Opmerkingen en tags',
       bankAccountInformation: 'Bankrekeninginformatie (Optioneel)',
 
       // Form labels
       vendorCode: 'Leverancierscode',
-      taxId: 'BTW-nummer / Tax ID',
+      taxId: 'Btw-nummer / Tax ID',
       companyName: 'Bedrijfsnaam',
       website: 'Website',
-      primaryContact: 'Primair Contact',
+      primaryContact: 'Primair contact',
       emailAddress: 'E-mailadres',
       phoneNumber: 'Telefoonnummer',
       streetAddress: 'Straatnaam',
@@ -978,7 +978,7 @@ export const accounting = {
       bankName: 'Banknaam',
       routingNumber: 'Routingnummer',
       bankAccountNumber: 'Bankrekeningnummer',
-      defaultExpenseAccount: 'Standaard Onkostenrekening',
+      defaultExpenseAccount: 'Standaardkostenrekening',
       vendorCategory: 'Leverancierscategorie',
       tags: 'Tags',
       notes: 'Opmerkingen',
@@ -1013,7 +1013,7 @@ export const accounting = {
         net30: 'Netto 30',
         net45: 'Netto 45',
         net60: 'Netto 60',
-        dueOnReceipt: 'Bij Ontvangst',
+        dueOnReceipt: 'Bij ontvangst',
         cod: 'Rembours',
         prepaid: 'Vooruitbetaald',
       },
@@ -1046,7 +1046,7 @@ export const accounting = {
       // Settings
       active: 'Actief',
       preferred: 'Voorkeur',
-      sendRemittance: 'Betalingsbewijs Verzenden',
+      sendRemittance: 'Betalingsbewijs verzenden',
       is1099Vendor: '1099 Leverancier (voor Amerikaanse belastingaangifte)',
       status: 'Status',
       preferredVendor: 'Voorkeurspartner',
@@ -1059,14 +1059,14 @@ export const accounting = {
       inactive: 'Inactief',
 
       // Actions
-      createVendor: 'Leverancier Aanmaken',
-      updateVendor: 'Leverancier Bijwerken',
+      createVendor: 'Leverancier aanmaken',
+      updateVendor: 'Leverancier bijwerken',
 
       // Messages
       companyNameRequired: 'Bedrijfsnaam is verplicht',
       provideEmailOrPhone: 'Geef een e-mailadres of telefoonnummer op',
-      vendorCreated: 'Leverancier {vendorCode} succesvol aangemaakt',
-      vendorUpdated: 'Leverancier succesvol bijgewerkt',
+      vendorCreated: 'Leverancier {vendorCode} aangemaakt',
+      vendorUpdated: 'Leverancier bijgewerkt',
       failedToCreate: 'Aanmaken leverancier mislukt',
       failedToUpdate: 'Bijwerken leverancier mislukt',
       unexpectedError: 'Er is een onverwachte fout opgetreden',
@@ -1091,7 +1091,7 @@ export const accounting = {
         details: 'Details',
         activity: 'Activiteit',
         bills: 'Inkoopfacturen',
-        totalSpent: 'Totaal Uitgegeven',
+        totalSpent: 'Totaal uitgegeven',
         outstanding: 'Openstaand',
         contactLabel: 'Contact:',
         termsLabel: 'Voorwaarden:',
@@ -1112,27 +1112,27 @@ export const accounting = {
       actionsMenu: {
         openMenu: 'Menu openen',
         actions: 'Acties',
-        viewDetails: 'Details Bekijken',
-        editVendor: 'Leverancier Bewerken',
-        visitWebsite: 'Website Bezoeken',
+        viewDetails: 'Details bekijken',
+        editVendor: 'Leverancier bewerken',
+        visitWebsite: 'Website bezoeken',
         deactivate: 'Deactiveren',
         confirmDeactivate: 'Weet je zeker dat je {name} wilt deactiveren? Ze worden verborgen uit de leverancierslijst, maar de gegevens blijven behouden.',
       },
 
       // Messages for list
       messages: {
-        vendorDeactivated: 'Leverancier succesvol gedeactiveerd',
+        vendorDeactivated: 'Leverancier gedeactiveerd',
         deactivateFailed: 'Deactiveren leverancier mislukt',
       },
 
       // Stats component
       stats: {
-        totalVendors: 'Totaal Leveranciers',
+        totalVendors: 'Totaal leveranciers',
         totalVendorsDesc: 'Actieve leveranciers',
         preferred: 'Voorkeurslevanciers',
         preferredDesc: 'Voorkeurslevanciers',
-        totalSpent: 'Totaal Uitgegeven',
-        totalSpentDesc: 'Alle tijd uitgaven',
+        totalSpent: 'Totaal uitgegeven',
+        totalSpentDesc: 'Uitgaven over de hele periode',
         outstanding: 'Openstaand',
         outstandingDesc: 'Onbetaalde facturen',
       },
@@ -1140,13 +1140,13 @@ export const accounting = {
 
     currency: {
       title: 'Valuta',
-      newCurrency: 'Nieuwe Valuta',
-      currencySummary: 'Valuta Overzicht',
+      newCurrency: 'Nieuwe valuta',
+      currencySummary: 'Valutaoverzicht',
 
       // Sections
-      currencyInformation: 'Valuta Informatie',
+      currencyInformation: 'Valuta-informatie',
       exchangeRate: 'Wisselkoers',
-      additionalSettings: 'Aanvullende Instellingen',
+      additionalSettings: 'Aanvullende instellingen',
 
       // Form labels
       currencyCode: 'Valutacode',
@@ -1154,11 +1154,11 @@ export const accounting = {
       currencyName: 'Valutanaam',
       symbol: 'Symbool',
       decimalPlaces: 'Decimalen',
-      exchangeRateToBase: 'Wisselkoers naar Basisvaluta',
+      exchangeRateToBase: 'Wisselkoers naar basisvaluta',
       exchangeRateHelpText: 'Koers waartegen deze valuta wordt omgezet naar je basisvaluta',
-      setAsBaseCurrency: 'Instellen als Basisvaluta',
+      setAsBaseCurrency: 'Instellen als basisvaluta',
       setAsBaseCurrencyDesc: 'Gebruik deze valuta als basisvaluta van je bedrijf',
-      activeCurrency: 'Actieve Valuta',
+      activeCurrency: 'Actieve valuta',
       activeCurrencyDesc: 'Schakel deze valuta in voor gebruik in transacties',
 
       // Decimal places options
@@ -1186,26 +1186,26 @@ export const accounting = {
       baseCurrency: 'Basisvaluta',
 
       // Actions and messages
-      addCurrency: 'Valuta Toevoegen',
-      addingCurrency: 'Valuta Toevoegen...',
+      addCurrency: 'Valuta toevoegen',
+      addingCurrency: 'Valuta toevoegen...',
       cancel: 'Annuleren',
       fillRequired: 'Vul alle verplichte velden in',
       enterValidRate: 'Voer een geldige wisselkoers in',
-      currencyAdded: 'Valuta succesvol toegevoegd',
+      currencyAdded: 'Valuta toegevoegd',
       failedToAdd: 'Valuta toevoegen mislukt',
     },
 
     directDebits: {
-      title: 'Automatische Incasso',
-      newDirectDebit: 'Nieuwe Automatische Incasso',
-      debitSummary: 'Incasso Overzicht',
+      title: 'Automatische incasso',
+      newDirectDebit: 'Nieuwe automatische incasso',
+      debitSummary: 'Incasso-overzicht',
 
       // Sections
       basicInformation: 'Basisinformatie',
-      vendorSelection: 'Leverancier Selectie',
-      bankAccountAndMandate: 'Bankrekening & Machtiging',
+      vendorSelection: 'Leverancier kiezen',
+      bankAccountAndMandate: 'Bankrekening & machtiging',
       paymentSchedule: 'Betalingsschema',
-      additionalSettings: 'Aanvullende Instellingen',
+      additionalSettings: 'Aanvullende instellingen',
 
       // Form labels
       reference: 'Referentie',
@@ -1216,7 +1216,7 @@ export const accounting = {
       searchVendors: 'Zoek leveranciers...',
       noVendorsFound: 'Geen leveranciers gevonden.',
       addVendorFirst: 'Voeg eerst een leverancier toe',
-      selectedVendor: 'Geselecteerde Leverancier',
+      selectedVendor: 'Geselecteerde leverancier',
       accountNumber: 'Rekening',
       sortCode: 'Sorteercode',
 
@@ -1236,10 +1236,10 @@ export const accounting = {
       mandateExpiry: 'Vervaldatum',
 
       frequency: 'Frequentie *',
-      firstPaymentDate: 'Eerste Betalingsdatum *',
+      firstPaymentDate: 'Eerste betalingsdatum *',
       pickDate: 'Kies een datum',
-      dayOfMonth: 'Dag van de Maand',
-      dayOfWeek: 'Dag van de Week',
+      dayOfMonth: 'Dag van de maand',
+      dayOfWeek: 'Dag van de week',
 
       // Frequency options
       frequencies: {
@@ -1263,7 +1263,7 @@ export const accounting = {
 
       notes: 'Notities',
       notesPlaceholder: 'Voeg eventuele aanvullende opmerkingen over deze automatische incasso toe...',
-      notifyVendor: 'Leverancier Informeren',
+      notifyVendor: 'Leverancier informeren',
       notifyVendorDesc: 'Stuur een e-mailmelding naar de leverancier wanneer de betaling wordt verwerkt',
 
       // Preview
@@ -1272,7 +1272,7 @@ export const accounting = {
       totalPerPayment: 'per betaling',
 
       // Vendor info alert
-      vendorInfoTitle: 'Bankgegevens Leverancier',
+      vendorInfoTitle: 'Bankgegevens leverancier',
       vendorInfoAccount: 'Rekening: {accountNumber}',
       vendorInfoSort: 'Sorteercode: {sortCode}',
 
@@ -1283,20 +1283,20 @@ export const accounting = {
       vendor: 'Leverancier',
       bankAccount: 'Bankrekening',
       mandateRef: 'Machtiging',
-      firstPayment: 'Eerste Betaling',
-      notifying: 'Leverancier Informeren',
+      firstPayment: 'Eerste betaling',
+      notifying: 'Leverancier informeren',
       yes: 'Ja',
       no: 'Nee',
 
       // Status badges
       statusActive: 'Actief',
-      statusPending: 'In Behandeling',
+      statusPending: 'In behandeling',
       statusExpired: 'Verlopen',
       statusCancelled: 'Geannuleerd',
 
       // Actions and messages
-      createDirectDebit: 'Automatische Incasso Aanmaken',
-      creatingDirectDebit: 'Automatische Incasso Aanmaken...',
+      createDirectDebit: 'Automatische incasso aanmaken',
+      creatingDirectDebit: 'Automatische incasso aanmaken...',
       cancel: 'Annuleren',
 
       // Validation messages
@@ -1305,26 +1305,26 @@ export const accounting = {
       selectMandateRequired: 'Selecteer een machtiging',
       enterValidAmount: 'Voer een geldig bedrag in',
       selectFirstPaymentDate: 'Selecteer de eerste betalingsdatum',
-      directDebitCreated: 'Automatische incasso {reference} succesvol aangemaakt',
+      directDebitCreated: 'Automatische incasso {reference} aangemaakt',
       failedToCreate: 'Aanmaken automatische incasso mislukt',
       unexpectedError: 'Er is een onverwachte fout opgetreden',
     },
 
     paymentBatches: {
       title: 'Betalingsbatches',
-      newPaymentBatch: 'Nieuwe Betalingsbatch',
-      batchSummary: 'Batch Overzicht',
+      newPaymentBatch: 'Nieuwe betalingsbatch',
+      batchSummary: 'Batchoverzicht',
 
       // Sections
-      batchInformation: 'Batch Informatie',
-      bankAccountSelection: 'Bankrekening Selectie',
-      addPayments: 'Betalingen Toevoegen aan Batch',
-      batchPayments: 'Batch Betalingen',
-      processingSchedule: 'Verwerking & Planning',
+      batchInformation: 'Batchinformatie',
+      bankAccountSelection: 'Bankrekening kiezen',
+      addPayments: 'Betalingen toevoegen aan batch',
+      batchPayments: 'Betalingen in batch',
+      processingSchedule: 'Verwerking & planning',
 
       // Form labels
-      batchNumber: 'Batch Nummer',
-      batchType: 'Batch Type',
+      batchNumber: 'Batchnummer',
+      batchType: 'Batchtype',
       paymentDate: 'Betaaldatum *',
       selectDate: 'Selecteer datum',
       description: 'Beschrijving',
@@ -1333,19 +1333,19 @@ export const accounting = {
       // Batch types
       batchTypes: {
         vendorPayments: 'Leveranciersbetalingen',
-        employeePayroll: 'Werknemers Salarisadministratie',
+        employeePayroll: 'Salarisadministratie personeel',
         taxPayments: 'Belastingbetalingen',
         other: 'Overig',
       },
 
       // Bank account
-      selectBankAccount: 'Selecteer Bankrekening *',
+      selectBankAccount: 'Selecteer bankrekening *',
       searchBankAccounts: 'Zoek bankrekeningen...',
       noBankAccountsFound: 'Geen bankrekeningen gevonden.',
-      availableBalance: 'Beschikbaar Saldo',
+      availableBalance: 'Beschikbaar saldo',
 
       // Vendor & payment selection
-      selectVendor: 'Selecteer Leverancier',
+      selectVendor: 'Selecteer leverancier',
       searchVendors: 'Zoek leveranciers...',
       noVendorsFound: 'Geen leveranciers gevonden.',
       outstandingBalance: 'Openstaand',
@@ -1358,29 +1358,29 @@ export const accounting = {
       memo: 'Notitie (Optioneel)',
       memoPlaceholder: 'Betalingsreferentie of notities...',
 
-      selectBills: 'Selecteer Facturen om te Betalen',
+      selectBills: 'Selecteer facturen om te betalen',
       noBillsAvailable: 'Geen openstaande facturen voor deze leverancier',
       billNumber: 'Factuur #',
       billDate: 'Datum',
       dueDate: 'Vervaldatum',
       billAmount: 'Bedrag',
 
-      addToQueue: 'Toevoegen aan Wachtrij',
-      addPayment: 'Betaling Toevoegen',
+      addToQueue: 'Toevoegen aan wachtrij',
+      addPayment: 'Betaling toevoegen',
 
       // Payment methods
       paymentMethods: {
-        ach: 'ACH Overboeking',
-        wire: 'SWIFT Overboeking',
+        ach: 'ACH-overboeking',
+        wire: 'SWIFT-overboeking',
         check: 'Cheque',
         card: 'Kaart',
       },
 
       // Batch payments table
-      paymentsInBatch: 'Betalingen in Batch ({count})',
+      paymentsInBatch: 'Betalingen in batch ({count})',
       noPaymentsAdded: 'Nog geen betalingen toegevoegd',
       addPaymentsToStart: 'Voeg leveranciersbetalingen toe om je batch te beginnen',
-      selectAll: 'Alles Selecteren',
+      selectAll: 'Alles selecteren',
       deselectAll: 'Alles Deselecteren',
 
       vendorColumn: 'Leverancier',
@@ -1395,24 +1395,24 @@ export const accounting = {
       edit: 'Bewerken',
 
       // Processing
-      processBatch: 'Batch Verwerken',
+      processBatch: 'Batch verwerken',
       processingDate: 'Verwerkingsdatum',
-      scheduleForLater: 'Later Inplannen',
-      processImmediately: 'Direct Verwerken',
+      scheduleForLater: 'Later inplannen',
+      processImmediately: 'Direct verwerken',
       processImmediatelyDesc: 'Verwerk alle betalingen in deze batch nu direct',
-      scheduleProcessing: 'Verwerking Inplannen',
+      scheduleProcessing: 'Verwerking inplannen',
       scheduleProcessingDesc: 'Plan batchverwerking voor een specifieke datum en tijd',
 
       // Summary
-      totalPayments: 'Totaal Betalingen',
+      totalPayments: 'Totaal betalingen',
       totalAmount: 'Totaalbedrag',
-      selectedPayments: 'Geselecteerde Betalingen',
-      batchDate: 'Batch Datum',
+      selectedPayments: 'Geselecteerde betalingen',
+      batchDate: 'Batchdatum',
       bankAccount: 'Bankrekening',
       batchStatus: 'Status',
       processingFees: 'Verwerkingskosten',
       netAmount: 'Nettobedrag',
-      afterPayment: 'Na Betaling',
+      afterPayment: 'Na betaling',
 
       // Status
       statusDraft: 'Concept',
@@ -1421,9 +1421,9 @@ export const accounting = {
       statusCompleted: 'Voltooid',
 
       // Actions
-      createBatch: 'Batch Aanmaken',
-      creatingBatch: 'Batch Aanmaken...',
-      saveDraft: 'Concept Opslaan',
+      createBatch: 'Batch aanmaken',
+      creatingBatch: 'Batch aanmaken...',
+      saveDraft: 'Concept opslaan',
       cancel: 'Annuleren',
 
       // Validation messages
@@ -1434,12 +1434,12 @@ export const accounting = {
       addAtLeastOnePayment: 'Voeg minimaal één betaling toe aan de batch',
       selectBankAccountRequired: 'Selecteer een bankrekening',
       insufficientFunds: 'Onvoldoende saldo op geselecteerde bankrekening',
-      batchCreated: 'Betalingsbatch {batchNumber} succesvol aangemaakt',
+      batchCreated: 'Betalingsbatch {batchNumber} aangemaakt',
       failedToCreate: 'Aanmaken betalingsbatch mislukt',
       unexpectedError: 'Er is een onverwachte fout opgetreden',
 
       // Warnings
-      insufficientFundsWarning: 'Onvoldoende Saldo',
+      insufficientFundsWarning: 'Onvoldoende saldo',
       insufficientFundsDesc: 'De geselecteerde bankrekening heeft niet voldoende saldo om alle betalingen in deze batch te verwerken.',
       currentBalance: 'Huidig saldo: {balance}',
       requiredAmount: 'Vereist bedrag: {amount}',
@@ -1447,9 +1447,9 @@ export const accounting = {
 
     customers: {
       title: 'Klanten',
-      newCustomer: 'Nieuwe Klant',
-      createCustomer: 'Klant Aanmaken',
-      creatingCustomer: 'Klant Aanmaken...',
+      newCustomer: 'Nieuwe klant',
+      createCustomer: 'Klant aanmaken',
+      creatingCustomer: 'Klant aanmaken...',
 
       // Form sections
       basicInformation: 'Basisinformatie',
@@ -1457,8 +1457,8 @@ export const accounting = {
       billingAddress: 'Factuuradres',
       shippingAddress: 'Verzendadres',
       accountDetails: 'Accountgegevens',
-      additionalInformation: 'Aanvullende Informatie',
-      customerSummary: 'Klant Overzicht',
+      additionalInformation: 'Aanvullende informatie',
+      customerSummary: 'Klantoverzicht',
 
       // Basic Information
       customerCode: 'Klantcode',
@@ -1470,7 +1470,7 @@ export const accounting = {
       firstNamePlaceholder: 'Jan',
       lastName: 'Achternaam',
       lastNamePlaceholder: 'Jansen',
-      taxId: 'BTW-nummer',
+      taxId: 'Btw-nummer',
       taxIdPlaceholder: 'NL000000000B01',
       industry: 'Branche',
       selectIndustry: 'Selecteer branche',
@@ -1489,7 +1489,7 @@ export const accounting = {
       streetAddress: 'Straat en Huisnummer',
       streetAddressPlaceholder: 'Hoofdstraat 123',
       addressLine2: 'Adresregel 2 (Optioneel)',
-      addressLine2Placeholder: 'Appartement, Verdieping',
+      addressLine2Placeholder: 'Appartement, verdieping',
       city: 'Plaats',
       cityPlaceholder: 'Amsterdam',
       stateProvince: 'Provincie',
@@ -1500,7 +1500,7 @@ export const accounting = {
       selectCountry: 'Selecteer land',
 
       // Shipping Address
-      sameAsBilling: 'Hetzelfde als Factuuradres',
+      sameAsBilling: 'Hetzelfde als factuuradres',
       sameAsBillingDesc: 'Gebruik factuuradres voor verzending',
 
       // Account Details
@@ -1512,7 +1512,7 @@ export const accounting = {
       discountPlaceholder: '5',
       currency: 'Valuta',
       selectCurrency: 'Selecteer valuta',
-      preferredPaymentMethod: 'Voorkeur Betaalmethode',
+      preferredPaymentMethod: 'Voorkeursbetaalmethode',
       selectPaymentMethod: 'Selecteer betaalmethode',
 
       // Payment Terms Options
@@ -1521,7 +1521,7 @@ export const accounting = {
         net30: 'Netto 30',
         net45: 'Netto 45',
         net60: 'Netto 60',
-        dueOnReceipt: 'Bij Ontvangst',
+        dueOnReceipt: 'Bij ontvangst',
         cod: 'Onder Rembours',
         prepaid: 'Vooruitbetaald',
       },
@@ -1561,11 +1561,11 @@ export const accounting = {
       // Additional Settings
       notes: 'Notities',
       notesPlaceholder: 'Voer eventuele aanvullende notities over deze klant in...',
-      isActive: 'Actieve Klant',
+      isActive: 'Actieve klant',
       isActiveDesc: 'Klant kan bestellingen plaatsen en aankopen doen',
-      isVip: 'VIP Klant',
+      isVip: 'Vip-klant',
       isVipDesc: 'Markeer als VIP voor speciale behandeling',
-      allowCredit: 'Kredietaankopen Toestaan',
+      allowCredit: 'Kredietaankopen toestaan',
       allowCreditDesc: 'Sta deze klant toe om op krediet te kopen',
 
       // Summary
@@ -1579,16 +1579,16 @@ export const accounting = {
       creditLimitLabel: 'Kredietlimiet',
       discountRateLabel: 'Kortingspercentage',
       status: 'Status',
-      vipStatus: 'VIP Status',
+      vipStatus: 'Vip-status',
       active: 'Actief',
       inactive: 'Inactief',
-      vip: 'VIP Klant',
+      vip: 'Vip-klant',
       standard: 'Standaard',
 
       // Validation messages
       provideNameOrCompany: 'Geef een bedrijfsnaam of voor- en achternaam op',
       provideEmailOrPhone: 'Geef een e-mailadres of telefoonnummer op',
-      customerCreated: 'Klant {code} succesvol aangemaakt',
+      customerCreated: 'Klant {code} aangemaakt',
       failedToCreate: 'Aanmaken klant mislukt',
       unexpectedError: 'Er is een onverwachte fout opgetreden',
 
@@ -1627,25 +1627,25 @@ export const accounting = {
       actionsMenu: {
         openMenu: 'Menu openen',
         actions: 'Acties',
-        viewDetails: 'Details Bekijken',
-        editCustomer: 'Klant Bewerken',
+        viewDetails: 'Details bekijken',
+        editCustomer: 'Klant bewerken',
         deleteCustomer: 'Verwijderen',
         confirmDelete: 'Weet je zeker dat je {name} wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
       },
 
       // Messages
       messages: {
-        customerDeleted: 'Klant succesvol verwijderd',
+        customerDeleted: 'Klant verwijderd',
         deleteFailed: 'Verwijderen klant mislukt',
       },
 
       // Stats component
       stats: {
-        totalCustomers: 'Totaal Klanten',
+        totalCustomers: 'Totaal klanten',
         totalCustomersDesc: 'Alle klanten',
-        newThisMonth: 'Nieuw Deze Maand',
+        newThisMonth: 'Nieuw deze maand',
         newThisMonthDesc: 'Deze maand toegevoegd',
-        totalRevenue: 'Totale Omzet',
+        totalRevenue: 'Totale omzet',
         totalRevenueDesc: 'Levenslange waarde',
         outstanding: 'Openstaand',
         outstandingDesc: 'Onbetaalde facturen',
@@ -1655,18 +1655,18 @@ export const accounting = {
     // Products
     products: {
       title: 'Producten',
-      newProduct: 'Nieuw Product',
-      createProduct: 'Product Aanmaken',
-      creatingProduct: 'Product Aanmaken...',
-      productSummary: 'Product Overzicht',
+      newProduct: 'Nieuw product',
+      createProduct: 'Product aanmaken',
+      creatingProduct: 'Product aanmaken...',
+      productSummary: 'Productoverzicht',
 
       // Sections
       productInformation: 'Productinformatie',
-      categoryOrganization: 'Categorie & Organisatie',
+      categoryOrganization: 'Categorie & organisatie',
       pricingInformation: 'Prijsinformatie',
       inventoryManagement: 'Voorraadbeheer',
-      physicalAttributes: 'Fysieke Eigenschappen',
-      additionalNotes: 'Aanvullende Notities',
+      physicalAttributes: 'Fysieke eigenschappen',
+      additionalNotes: 'Aanvullende notities',
 
       // Form labels
       sku: 'SKU',
@@ -1698,7 +1698,7 @@ export const accounting = {
       unitPricePlaceholder: '0.00',
       costPrice: 'Kostprijs',
       costPricePlaceholder: '0.00',
-      taxRate: 'BTW-tarief',
+      taxRate: 'Btw-tarief',
       taxRatePlaceholder: '0',
       markup: 'Opslag',
       markupPercentage: 'Opslag %',
@@ -1706,9 +1706,9 @@ export const accounting = {
       profitMarginPercentage: 'Marge %',
 
       // Inventory Management
-      trackInventory: 'Voorraad Bijhouden',
+      trackInventory: 'Voorraad bijhouden',
       trackInventoryDesc: 'Schakel voorraadbijhouding in voor dit product',
-      currentStock: 'Huidige Voorraad',
+      currentStock: 'Huidige voorraad',
       currentStockPlaceholder: '0',
       minStock: 'Minimum Voorraadniveau',
       minStockPlaceholder: '0',
@@ -1740,11 +1740,11 @@ export const accounting = {
       notesPlaceholder: 'Voeg eventuele aanvullende notities of opmerkingen toe...',
 
       // Settings
-      isActive: 'Actief Product',
+      isActive: 'Actief product',
       isActiveDesc: 'Product is beschikbaar voor verkoop',
-      isFeatured: 'Uitgelicht Product',
+      isFeatured: 'Uitgelicht product',
       isFeaturedDesc: 'Toon product als uitgelicht',
-      allowBackorder: 'Nabestelling Toestaan',
+      allowBackorder: 'Nabestelling toestaan',
       allowBackorderDesc: 'Bestellingen toestaan wanneer niet op voorraad',
       price: 'Prijs',
       cost: 'Kosten',
@@ -1753,13 +1753,13 @@ export const accounting = {
       active: 'Actief',
       inactive: 'Inactief',
       featured: 'Uitgelicht',
-      inStock: 'Op Voorraad',
-      lowStock: 'Lage Voorraad',
-      outOfStock: 'Niet op Voorraad',
+      inStock: 'Op voorraad',
+      lowStock: 'Lage voorraad',
+      outOfStock: 'Niet op voorraad',
       productNameRequired: 'Voer een productnaam in',
       enterValidPrice: 'Voer een geldige eenheidsprijs in',
       enterValidCost: 'Voer een geldige kostprijs in',
-      productCreated: 'Product {sku} succesvol aangemaakt',
+      productCreated: 'Product {sku} aangemaakt',
       failedToCreate: 'Aanmaken product mislukt',
       unexpectedError: 'Er is een onverwachte fout opgetreden',
 
@@ -1776,10 +1776,10 @@ export const accounting = {
       // Filters
       filters: {
         category: 'Categorie',
-        allCategories: 'Alle Categorieën',
+        allCategories: 'Alle categorieën',
         uncategorized: 'Ongecategoriseerd',
         stock: 'Voorraad',
-        allStock: 'Alle Voorraad',
+        allStock: 'Alle voorraad',
       },
 
       // Table headers
@@ -1799,25 +1799,25 @@ export const accounting = {
       actionsMenu: {
         openMenu: 'Menu openen',
         actions: 'Acties',
-        viewDetails: 'Details Bekijken',
-        editProduct: 'Product Bewerken',
+        viewDetails: 'Details bekijken',
+        editProduct: 'Product bewerken',
         deactivate: 'Deactiveren',
         confirmDeactivate: 'Weet je zeker dat je {name} wilt deactiveren? Het wordt verborgen uit de productlijst, maar de gegevens blijven behouden.',
       },
 
       // Messages
       messages: {
-        productDeactivated: 'Product succesvol gedeactiveerd',
+        productDeactivated: 'Product gedeactiveerd',
         deactivateFailed: 'Deactiveren product mislukt',
       },
 
       // Stats component
       stats: {
-        totalProducts: 'Totaal Producten',
+        totalProducts: 'Totaal producten',
         totalProductsDesc: 'Alle producten',
         active: 'Actief',
         activeDesc: 'Beschikbare producten',
-        lowStock: 'Lage Voorraad',
+        lowStock: 'Lage voorraad',
         lowStockDesc: 'Voorraad onder 10',
         inventoryValue: 'Voorraadwaarde',
         inventoryValueDesc: 'Totale productwaarde',
@@ -1827,9 +1827,9 @@ export const accounting = {
     // Integrations
     integrations: {
       title: 'Integraties',
-      dashboard: 'Integratie Dashboard',
-      quickBooksIntegration: 'QuickBooks Integratie Dashboard',
-      exactOnlineIntegration: 'Exact Online Integratie Dashboard',
+      dashboard: 'Integratiedashboard',
+      quickBooksIntegration: 'Dashboard QuickBooks-integratie',
+      exactOnlineIntegration: 'Dashboard Exact Online-integratie',
 
       status: {
         connected: 'Verbonden',
@@ -1842,7 +1842,7 @@ export const accounting = {
 
       buttons: {
         settings: 'Instellingen',
-        fullSync: 'Volledige Synchronisatie',
+        fullSync: 'Volledige synchronisatie',
         customers: 'Klanten',
         invoices: 'Facturen',
         payments: 'Betalingen',
@@ -1850,17 +1850,17 @@ export const accounting = {
       },
 
       metrics: {
-        totalSyncs: 'Totaal Synchronisaties',
+        totalSyncs: 'Totaal synchronisaties',
         successRate: 'Succespercentage',
-        itemsSynced: 'Items Gesynchroniseerd',
-        failedSyncs: 'Mislukte Synchronisaties',
+        itemsSynced: 'Items gesynchroniseerd',
+        failedSyncs: 'Mislukte synchronisaties',
         lastSync: 'Laatste synchronisatie',
         acrossAllOperations: 'Over alle synchronisatie-operaties',
         reviewErrorLogs: 'Bekijk foutmeldingen hieronder',
       },
 
       quickSyncActions: {
-        title: 'Snelle Synchronisatie Acties',
+        title: 'Snel synchroniseren',
         description: 'Synchroniseer specifieke datatypes afzonderlijk',
       },
 
@@ -1871,7 +1871,7 @@ export const accounting = {
 
         tabs: {
           all: 'Alle',
-          successful: 'Succesvol',
+          successful: 'Geslaagd',
           failed: 'Mislukt',
         },
 
@@ -1886,7 +1886,7 @@ export const accounting = {
       },
 
       messages: {
-        syncCompleted: '{type} synchronisatie succesvol voltooid',
+        syncCompleted: 'Synchronisatie van {type} voltooid',
         syncFailed: 'Synchronisatie mislukt',
       },
     },
@@ -2129,7 +2129,7 @@ export const accounting = {
       running: 'Bezig...',
       autoReconciledCount: '{count} transacties automatisch afgestemd',
       autoReconciledOfTotal: '{count} van {total} transacties automatisch afgestemd',
-      unreconciledTransactions: 'Niet-afgestemde Transacties ({count})',
+      unreconciledTransactions: 'Niet-afgestemde transacties ({count})',
       allReconciled: 'Alle transacties afgestemd!',
       matchSuggestions: 'Overeenkomstsuggesties',
       selectTransaction: 'Selecteer een transactie',
@@ -2213,12 +2213,12 @@ export const accounting = {
       qty: 'Aantal',
       unitPrice: 'Prijs',
       discountPercent: 'Korting %',
-      taxRate: 'BTW-tarief',
+      taxRate: 'Btw-tarief',
       account: 'Rekening',
       lineTotal: 'Regeltotaal',
       none: 'Geen',
       subtotal: 'Subtotaal',
-      tax: 'BTW',
+      tax: 'Btw',
       total: 'Totaal',
       notes: 'Notities',
       notesVisibleToSupplier: 'Notities (zichtbaar voor leverancier)',
@@ -2257,7 +2257,7 @@ export const accounting = {
       qty: 'Aantal',
       unitPrice: 'Prijs',
       discountPercent: 'Korting %',
-      tax: 'BTW',
+      tax: 'Btw',
       lineTotal: 'Regeltotaal',
       noLineItems: 'Geen regelitems',
       noLineItemsDescription: 'Deze inkoopfactuur heeft geen regelitems.',
@@ -2296,7 +2296,7 @@ export const accounting = {
       general: 'Algemeen',
       contactDetails: 'Contactgegevens',
       taxAndRegistration: 'Belasting & registratie',
-      bankingSection: 'Bankieren',
+      bankingSection: 'Bank',
       payment: 'Betaling',
       notes: 'Notities',
       role: 'Rol',
@@ -2306,7 +2306,7 @@ export const accounting = {
       companyName: 'Bedrijfsnaam',
       email: 'E-mail',
       phone: 'Telefoon',
-      btwNumber: 'BTW-nummer',
+      btwNumber: 'Btw-nummer',
       kvkNumber: 'KvK-nummer',
       iban: 'IBAN',
       bic: 'BIC',
@@ -2454,7 +2454,7 @@ export const accounting = {
       qty: 'Aantal',
       unitPrice: 'Prijs',
       discount: 'Korting',
-      tax: 'BTW',
+      tax: 'Btw',
       total: 'Totaal',
       noLineItems: 'Geen regelitems',
       subtotal: 'Subtotaal',
@@ -2478,10 +2478,10 @@ export const accounting = {
       uncollectibleDescription:
         'Het hele openstaande saldo, inclusief eventuele belasting, wordt geboekt als oninbare vordering. Gebruik dit als je geen betaling meer verwacht.',
       uncollectibleDescriptionVat:
-        'Het openstaande saldo wordt gesplitst: het bedrag excl. BTW gaat naar oninbare debiteuren en de BTW daarover trek je af in de BTW-aangifte van de periode waarin je afboekt (art. 29 Wet OB), in plaats van die als kosten te boeken. Alleen het onbetaalde deel telt mee. Betaalt de klant later alsnog, dan is die BTW weer verschuldigd.',
+        'Het openstaande saldo wordt gesplitst: het bedrag excl. Btw gaat naar oninbare debiteuren en de btw daarover trek je af in de btw-aangifte van de periode waarin je afboekt (art. 29 Wet OB), in plaats van die als kosten te boeken. Alleen het onbetaalde deel telt mee. Betaalt de klant later alsnog, dan is die btw weer verschuldigd.',
       uncollectibleDescriptionSalesTax:
         'Het bedrag excl. belasting wordt geboekt als oninbare vordering en de sales tax over het openstaande saldo gaat van het bedrag dat je aan de belastingdienst verschuldigd bent af. Gebruik dit als je geen betaling meer verwacht.',
-      statusUpdatedVatRelief: 'Factuur afgeboekt. {amount} BTW trek je af in je BTW-aangifte.',
+      statusUpdatedVatRelief: 'Factuur afgeboekt. {amount} btw trek je af in je btw-aangifte.',
       recordRecovery: 'Betaling na afboeking registreren',
       confirmUncollectible: 'Afboeken',
       keepInvoice: 'Factuur behouden',
@@ -2547,18 +2547,18 @@ export const accounting = {
       descriptionPlaceholder: 'Omschrijving',
       qtyPlaceholder: 'Aantal',
       unitPricePlaceholder: 'Eenheidsprijs',
-      taxRatePlaceholder: 'BTW-tarief',
+      taxRatePlaceholder: 'Btw-tarief',
       discountPlaceholder: 'Korting %',
-      noTax: 'Geen BTW',
+      noTax: 'Geen btw',
       notes: 'Notities',
       notesPlaceholder: 'Betalingsinstructies, bedankberichtje, etc.',
       subtotal: 'Subtotaal',
-      tax: 'BTW',
+      tax: 'Btw',
       total: 'Totaal',
       cancel: 'Annuleren',
       creating: 'Aanmaken...',
       createInvoice: 'Factuur aanmaken',
-      invoiceCreated: 'Factuur succesvol aangemaakt',
+      invoiceCreated: 'Factuur aangemaakt',
       failedToCreate: 'Factuur aanmaken mislukt',
       description: 'Omschrijving',
       quantity: 'Aantal',
@@ -2643,7 +2643,7 @@ export const accounting = {
       itemDescriptionPlaceholder: 'Regelomschrijving',
       quantity: 'Aantal',
       unitPrice: 'Stukprijs',
-      taxRate: 'BTW-tarief',
+      taxRate: 'Btw-tarief',
       noTax: 'Geen',
       discountPercent: 'Korting %',
       lineTotal: 'Regeltotaal:',
@@ -2656,13 +2656,13 @@ export const accounting = {
       items: '{count} regelitem',
       itemsPlural: '{count} regelitems',
       subtotal: 'Subtotaal',
-      tax: 'BTW',
+      tax: 'Btw',
       total: 'Totaal',
       createInvoice: 'Factuur aanmaken',
       updateInvoice: 'Factuur bijwerken',
       backToInvoices: 'Terug naar facturen',
-      invoiceUpdated: 'Factuur succesvol bijgewerkt',
-      invoiceCreated: 'Factuur succesvol aangemaakt',
+      invoiceUpdated: 'Factuur bijgewerkt',
+      invoiceCreated: 'Factuur aangemaakt',
       failedToSave: 'Factuur opslaan mislukt',
       backToCreditNotes: 'Terug naar creditnota\'s',
       discardDraft: 'Concept weggooien',
@@ -2793,7 +2793,7 @@ export const accounting = {
       trialBalance: 'Proefbalans',
       trialBalanceDesc: 'Alle rekeningsaldi ter verificatie',
       agedReceivables: 'Ouderdomsanalyse debiteuren',
-      agedReceivablesDesc: 'Openstaande klantfacturen per leeftijd',
+      agedReceivablesDesc: 'Openstaande klantfacturen naar ouderdom',
       agedPayables: 'Ouderdomsanalyse crediteuren',
       agedPayablesDesc: 'Openstaande leveranciersfacturen per leeftijd',
       cashFlow: 'Kasstroomoverzicht',
@@ -2891,8 +2891,8 @@ export const accounting = {
       noInboxRegistered: 'Registreer een e-mailadres om facturen en documenten direct in de boekhoudingsinbox te ontvangen.',
       inboxEmailPlaceholder: 'boekhouding@bedrijf.weldsuite.org',
       registering: 'Registreren...',
-      registerInbox: 'Inbox Registreren',
-      inboxRegistered: 'Inbox succesvol geregistreerd.',
+      registerInbox: 'Inbox registreren',
+      inboxRegistered: 'Inbox geregistreerd.',
       seedData: 'Workflowsjablonen',
       seedDataDesc: 'Maak de standaard WeldBooks-workflowsjablonen aan in deze werkruimte.',
       seeding: 'Laden...',
@@ -2901,7 +2901,7 @@ export const accounting = {
       xafDownload: 'Auditfile downloaden',
       xafDownloading: 'Genereren…',
       xafFailed: 'Auditfile genereren mislukt',
-      seedWorkflowTemplates: 'Workflowsjablonen Laden',
+      seedWorkflowTemplates: 'Workflowsjablonen laden',
       workflowsSeeded: 'Workflowsjablonen geladen: {count} sjablonen aangemaakt.',
       ledgerCatchUp: {
         title: 'Grootboek bijwerken',
@@ -2945,15 +2945,15 @@ export const accounting = {
     vat: {
       icpSearchPlaceholder: 'Opgaven zoeken...',
       searchPlaceholder: 'Aangiften zoeken...',
-      emptyTitle: 'Nog geen btw-aangiftes',
+      emptyTitle: 'Nog geen btw-aangiften',
       emptyDescription: 'Bereken je eerste btw-aangifte om te beginnen',
       icpEmptyDescription: 'Bereken je eerste ICP-opgaaf om te beginnen',
-      title: 'BTW-aangifte',
-      newReturn: 'Nieuwe BTW-aangifte',
+      title: 'Btw-aangifte',
+      newReturn: 'Nieuwe btw-aangifte',
       period: 'Periode',
       type: 'Type',
       status: 'Status',
-      calculateReturn: 'BTW-aangifte berekenen',
+      calculateReturn: 'Btw-aangifte berekenen',
       periodType: 'Aangifteperiode',
       periodStart: 'Periode begin',
       periodEnd: 'Periode einde',
@@ -2962,18 +2962,18 @@ export const accounting = {
       calculating: 'Berekenen...',
       calculate: 'Berekenen',
       cancel: 'Annuleren',
-      vatReturnTitle: 'BTW-aangifte {period}',
+      vatReturnTitle: 'Btw-aangifte {period}',
       periodTypeLabel: '{type} periode',
       file: 'Indienen',
       filing: 'Indienen...',
       downloadXml: 'XML downloaden',
       checkStatus: 'Status controleren',
-      returnsTitle: 'BTW-aangiftes',
+      returnsTitle: 'Btw-aangiften',
       icpTitle: 'Opgaaf ICP (intracommunautaire prestaties)',
-      icpDesc: 'Verplicht naast de BTW-aangifte wanneer je in het tijdvak intracommunautaire leveringen of diensten (0%) had.',
+      icpDesc: 'Verplicht naast de btw-aangifte wanneer je in het tijdvak intracommunautaire leveringen of diensten (0%) had.',
       icpNew: 'ICP berekenen',
       icpEmpty: 'Nog geen ICP-opgaven.',
-      icpColTotal: 'Totaal prestaties',
+      icpColTotal: 'Totaal leveringen en diensten',
       icpColLines: 'Afnemers',
       icpFile: 'Indienen',
       icpCalculated: 'Opgaaf ICP berekend: {count} afnemer(s), {total} totaal',
@@ -2982,7 +2982,7 @@ export const accounting = {
       suppletieButton: 'Suppletie controleren',
       suppletieChecking: 'Vergelijken met grootboek…',
       suppletieDeadlineLabel: 'Suppletie-deadline',
-      vatNotFound: 'BTW-aangifte niet gevonden.',
+      vatNotFound: 'Btw-aangifte niet gevonden.',
       r5a: 'Verschuldigd (5a)',
       r5b: 'Voorbelasting (5b)',
       r5g: 'Te betalen / terug te vragen (5g)',
@@ -3024,14 +3024,14 @@ export const accounting = {
       },
       // VAT list page
       listNewReturn: 'Nieuwe aangifte berekenen',
-      listEmpty: 'Geen BTW-aangiften gevonden. Klik op "Nieuwe Aangifte Berekenen" om er een aan te maken.',
+      listEmpty: 'Geen btw-aangiften gevonden. Klik op "Nieuwe aangifte berekenen" om er een aan te maken.',
       colPeriod: 'Periode',
       colType: 'Type',
       colR5a: 'Verschuldigd (5a)',
       colR5b: 'Voorbelasting (5b)',
       colR5g: 'Totaal (5g)',
       colTurnover: 'Omzet',
-      colVat: 'BTW',
+      colVat: 'Btw',
       deleteReturn: 'Verwijderen',
       deleteReturnTitle: 'Deze aangifte verwijderen?',
       deleteReturnDescription:
@@ -3063,11 +3063,11 @@ export const accounting = {
       periodQuarter: 'Kwartaal',
       colStatus: 'Status',
       // VAT detail page
-      filedSuccess: 'BTW-aangifte succesvol ingediend',
+      filedSuccess: 'Btw-aangifte ingediend',
       filingFailed: 'Indienen mislukt: {error}',
       fileToTax: 'Indienen bij Belastingdienst',
       filingDetails: 'Indieningsgegevens',
-      digipoortKenmerk: 'Digipoort Kenmerk',
+      digipoortKenmerk: 'Digipoort-kenmerk',
       filedAt: 'Ingediend op',
       filedBy: 'Ingediend door',
       notesSection: 'Opmerkingen',
@@ -3157,12 +3157,12 @@ export const accounting = {
       ocrConfidence: 'Betrouwbaarheidsscores',
       ocrOverall: 'Totaal:',
       ocrSubtotal: 'Subtotaal',
-      ocrTotalTax: 'Totaal BTW',
+      ocrTotalTax: 'Totaal btw',
       ocrTotal: 'Totaal',
       ocrColDescription: 'Omschrijving',
       ocrColQty: 'Aantal',
       ocrColPrice: 'Prijs',
-      ocrColVat: 'BTW %',
+      ocrColVat: 'Btw %',
       ocrColTotal: 'Totaal',
       ocrFieldNumber: 'Nummer:',
       ocrFieldDate: 'Datum:',
@@ -3172,7 +3172,7 @@ export const accounting = {
       ocrFieldPaymentIban: 'Betaling IBAN:',
       ocrFieldName: 'Naam:',
       ocrFieldAddress: 'Adres:',
-      ocrFieldBtw: 'BTW-nummer:',
+      ocrFieldBtw: 'Btw-nummer:',
       ocrFieldKvk: 'KvK-nummer:',
       ocrFieldIban: 'IBAN:',
       reject: 'Afwijzen',
@@ -3180,7 +3180,7 @@ export const accounting = {
       createBill: 'Inkoopfactuur aanmaken',
       createSupplierFromOcr: 'Leverancier aanmaken vanuit OCR',
       supplierName: 'Naam',
-      supplierBtw: 'BTW-nummer',
+      supplierBtw: 'Btw-nummer',
       supplierKvk: 'KvK-nummer',
       supplierIban: 'IBAN',
       supplierAddress: 'Adres',
@@ -3188,7 +3188,7 @@ export const accounting = {
       processWithOcr: 'Verwerken met OCR',
       viewOcrResult: 'OCR-resultaat bekijken',
       acceptedFormatsLabel: 'JPG, PNG, WEBP',
-      ocrVatLine: 'BTW {rate}% over {amount}',
+      ocrVatLine: 'Btw {rate}% over {amount}',
       retryProcessing: 'Opnieuw scannen',
       openFile: 'Bestand openen',
       enterManually: 'Handmatig invoeren',
@@ -3223,24 +3223,24 @@ export const accounting = {
       addEntityTitle: 'Nieuwe administratie',
       basicDetails: 'Basisgegevens',
       financialSettings: 'Financiële instellingen',
-      namePlaceholder: 'Mijn Bedrijf BV',
+      namePlaceholder: 'Mijn bedrijf BV',
       descriptionPlaceholder: 'Hoofdbedrijfsentiteit...',
       legalName: 'Officiële naam',
       legalNamePlaceholder: 'Mijn Bedrijf B.V.',
-      taxId: 'Belasting-ID / BTW-nummer',
+      taxId: 'Belasting-ID / btw-nummer',
       taxIdPlaceholder: 'NL000000000B01',
       fiscalYearEnd: 'Eindejaarsmaand boekjaar',
       // Entities list page
       colName: 'Naam',
       colJurisdiction: 'Jurisdictie',
       colCurrency: 'Valuta',
-      colTaxIds: 'BTW / inschrijving',
+      colTaxIds: 'Btw / inschrijving',
       badgeDefault: 'Standaard',
       colKor: 'KOR',
-      korEnabled: 'KOR actief — geen BTW op facturen en geen BTW-aangifte verschuldigd',
-      korDisabled: 'KOR uit — normale BTW-regels van toepassing',
-      korToggleOn: 'KOR ingeschakeld voor deze entiteit. Facturen krijgen de vrijstellingstekst en BTW-aangiftes zijn geblokkeerd zolang KOR actief is.',
-      korToggleOff: 'KOR uitgeschakeld. Vanaf nu gelden de normale BTW-regels weer.',
+      korEnabled: 'KOR actief — geen btw op facturen en geen btw-aangifte verschuldigd',
+      korDisabled: 'KOR uit — normale btw-regels van toepassing',
+      korToggleOn: 'KOR ingeschakeld voor deze entiteit. Facturen krijgen de vrijstellingstekst en btw-aangiften zijn geblokkeerd zolang KOR actief is.',
+      korToggleOff: 'KOR uitgeschakeld. Vanaf nu gelden de normale btw-regels weer.',
       korUpdateFailed: 'KOR-instelling bijwerken mislukt',
       editEntity: 'Bewerken',
       badgeInactive: 'Inactief',
@@ -3257,7 +3257,7 @@ export const accounting = {
       entityType: 'Entiteitstype',
       jurisdiction: 'Jurisdictie',
       baseCurrency: 'Basisvaluta',
-      vatNumber: 'BTW-nummer',
+      vatNumber: 'Btw-nummer',
       registrationNumber: 'Inschrijvingsnummer (KVK / CoC / HRB)',
       ibanLabel: 'IBAN',
       accountNumberIfscPlaceholder: 'Rekeningnummer / IFSC',
@@ -3380,7 +3380,7 @@ export const accounting = {
       colName: 'Naam',
       colEmail: 'E-mail',
       colRole: 'Rol',
-      colVat: 'BTW-nummer',
+      colVat: 'Btw-nummer',
       roleBoth: 'Klant + leverancier',
       noCustomers: 'Geen klanten gevonden',
     },
@@ -3399,7 +3399,7 @@ export const accounting = {
       colName: 'Naam',
       colEmail: 'E-mail',
       colRole: 'Rol',
-      colVat: 'BTW-nummer',
+      colVat: 'Btw-nummer',
       roleBoth: 'Klant + leverancier',
       noSuppliers: 'Geen leveranciers gevonden',
     },
@@ -3546,7 +3546,7 @@ export const accounting = {
       taxCalendar: 'Belastingkalender',
       form1099: '1099-centrum',
       filings: 'Indieningen',
-      paymentRuns: 'Betaalruns',
+      paymentRuns: 'Betaalbatches',
       checks: 'Cheques',
       checkRegister: 'Chequeregister',
       positivePay: 'Positive Pay',
@@ -3567,17 +3567,17 @@ export const accounting = {
 
     // Gedeeld scherm "niet beschikbaar voor dit land" (JurisdictionGate)
     jurisdictionGate: {
-      title: '{feature}: niet beschikbaar voor {country}-entiteiten',
+      title: '{feature}: niet beschikbaar voor bedrijven in {country}',
       description: 'Dit onderdeel van WeldBooks wordt alleen aangeboden voor entiteiten in landen waar het van toepassing is. Schakel over naar een andere entiteit om het te gebruiken.',
       back: 'Terug naar het dashboard',
-      unknownCountry: 'deze',
+      unknownCountry: 'dit land',
     },
     // Woorden die per rechtsgebied verschillen. Sleutels zijn de terminologiecodes van de adapter.
     terminology: {
       tax: { vat: 'Btw', gst: 'GST', sales_tax: 'Sales tax', tributos: 'Belastingen' },
       taxRate: { vat: 'Btw-tarief', gst: 'GST-tarief', sales_tax: 'Sales-taxtarief', tributos: 'Belastingprofiel' },
       noTax: { vat: 'Geen btw', gst: 'Geen GST', sales_tax: 'Geen sales tax', tributos: 'Geen belastingen' },
-      taxReturns: { vat: 'Btw-aangiftes', gst: 'GST-aangiftes', sales_tax: 'Sales tax', tributos: 'Belasting-apuração' },
+      taxReturns: { vat: 'Btw-aangiften', gst: 'GST-aangiften', sales_tax: 'Sales tax', tributos: 'Belasting-apuração' },
       taxId: { vat_number: 'Btw-nummer', gstin: 'GSTIN', cnpj: 'CNPJ', ein: 'EIN', tax_id: 'Fiscaal nummer' },
       registrationId: {
         kvk: 'KvK-nummer',

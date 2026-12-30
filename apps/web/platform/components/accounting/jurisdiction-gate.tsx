@@ -5,14 +5,16 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
+import { countryName } from '@/components/address/countries';
+import { getLocale } from '@weldsuite/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCurrentJurisdiction, type CurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 
 interface JurisdictionUnavailableProps {
   /** Name of the feature, shown in the title ("{feature} isn't available for …"). */
   feature: string;
-  /** Name of the entity's country; "these" is used while it is unknown. */
-  country?: string | null;
+  /** ISO code of the entity's country, named in the user's language; "these" is used while it is unknown. */
+  countryCode?: string | null;
   /** Replaces the standard title, for a screen that has its own wording. */
   title?: string;
   /** Replaces the standard description. */
@@ -23,12 +25,13 @@ interface JurisdictionUnavailableProps {
 /** The one "not available for this country" screen, with a button back to the WeldBooks dashboard. */
 export function JurisdictionUnavailable({
   feature,
-  country,
+  countryCode,
   title,
   description,
   icon = Landmark,
 }: Readonly<JurisdictionUnavailableProps>) {
   const { t } = useI18n();
+  const country = countryCode ? countryName(countryCode, getLocale()) : '';
   const tg = t.accounting.jurisdictionGate;
   return (
     <div className="p-4 sm:p-6">
@@ -75,7 +78,7 @@ export function JurisdictionGate({ when, feature, fallback, children }: Readonly
     return <>{fallback ?? <MatchedScreenSkeleton />}</>;
   }
   if (!when(current)) {
-    return <JurisdictionUnavailable feature={feature} country={current.jurisdiction?.name} />;
+    return <JurisdictionUnavailable feature={feature} countryCode={current.code} />;
   }
   return <>{children}</>;
 }
