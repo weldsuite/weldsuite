@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: [WeldPass, WeldMail, WeldBooks, WeldCalendar, WeldChat, WeldDesk, WeldDrive, WeldHR, WeldCRM, WeldAgent, WeldMeet]
+        scheme: [WeldPass iphone, WeldPass ipad, WeldMail ipad, WeldAgent iphone, WeldAgent ipad]
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
@@ -41,11 +41,13 @@ jobs:
         env:
           MAESTRO_CLI_NO_ANALYTICS: '1'
           MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
-        run: bash scripts/mobile/store-screenshots/run.sh ${{ matrix.scheme }} "$RUNNER_TEMP/out"
+        run: |
+          set -- ${{ matrix.scheme }}
+          bash scripts/mobile/store-screenshots/run.sh "$1" "$RUNNER_TEMP/out" "${2:-iphone ipad}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ${{ matrix.scheme }}-screenshots
           path: ${{ runner.temp }}/out
           retention-days: 14
-# Run 2026-12-30T15:44:03Z
+# Run 2026-12-30T16:40:54Z

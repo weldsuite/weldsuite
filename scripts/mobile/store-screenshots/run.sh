@@ -2,7 +2,7 @@
 # App Store screenshots of one native app, on a Mac with Xcode, Tuist, Maestro
 # and Python with PyYAML:
 #
-#   bash scripts/mobile/store-screenshots/run.sh WeldDrive [output folder]
+#   bash scripts/mobile/store-screenshots/run.sh WeldDrive [output folder] ["iphone ipad"]
 #
 # Builds the app for the simulator against the demo server (server.py), signs
 # in there and walks through flows/<app>.yaml on an iPhone and an iPad in the
@@ -14,6 +14,7 @@ app=$(tr '[:upper:]' '[:lower:]' <<<"$scheme")
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 out=${2:-$root/store-screenshots}
+devices=${3:-iphone ipad}
 work=$(mktemp -d)
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
@@ -57,8 +58,11 @@ create() {
 }
 
 # The first start of a simulator takes minutes, so it happens during the build.
-iphone=$(create store-iphone "iPhone.*Pro Max")
-xcrun simctl boot "$iphone"
+device() {
+  if [ "$1" = iphone ]; then create store-iphone "iPhone.*Pro Max"; else create store-ipad "iPad Pro 13"; fi
+}
+first=$(device "${devices%% *}")
+xcrun simctl boot "$first"
 tuist generate --no-open
 # Plain http to the demo server on this Mac; only in this build.
 plist=$(find Derived -name "$scheme-Info.plist" | head -1)
@@ -73,15 +77,15 @@ server=
 trap 'kill $server 2>/dev/null || true' EXIT
 
 status=0
-for folder in iphone ipad; do
-  udid=$iphone
-  [ $folder = iphone ] || udid=$(create store-ipad "iPad Pro 13")
+for folder in $devices; do
+  udid=$first
+  [ "$folder" = "${devices%% *}" ] || udid=$(device "$folder")
   xcrun simctl bootstatus "$udid" -b >/dev/null
   xcrun simctl install "$udid" "$bundle"
   for lang in en nl; do
     TZ=$zone python3 "$here/server.py" "$app" --lang $lang > "$out/server-$folder-$lang.log" 2>&1 &
     server=$!
-    curl -fsS --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8787/config.json
+    curl -fsS --retry 300 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8787/config.json
     # An app takes the language when it starts.
     region=$([ $lang = nl ] && echo NL || echo GB)
     xcrun simctl spawn "$udid" defaults write "Apple Global Domain" AppleLanguages -array "$lang-$region"

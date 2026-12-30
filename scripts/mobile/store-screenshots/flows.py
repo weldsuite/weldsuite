@@ -109,6 +109,10 @@ def sign_in(app, platform):
         words = "Continue|Ga door|Doorgaan|Volgende"
         yield wait(words, 30)
         yield {"tapOn": words}
+        if app == "weldpass":
+            # run.sh made its lock open without a question.
+            yield wait({"id": "unlock"})
+            yield {"tapOn": {"id": "unlock"}}
     else:
         for words in ("Use without an account", "No thanks"):
             yield {"runFlow": {"when": {"visible": words}, "commands": [{"tapOn": words}]}}
@@ -122,6 +126,7 @@ def sign_in(app, platform):
             yield {"pressKey": "Enter"}
     if app == "weldagent":
         yield wait({"id": "ai-consent-agree"})
+        yield SETTLE
         yield {"tapOn": {"id": "ai-consent-agree"}}
 
 
