@@ -62,8 +62,15 @@ export const settings = {
     list: {
       descriptions: {
         moneybird: 'Importeer contacten, verkoopfacturen, producten en aankoopfacturen naar WeldBooks.',
+        exact: 'Importeer contacten, verkoopfacturen en aankoopfacturen naar WeldBooks.',
         picqer: 'Tweerichtingssynchronisatie van producten, voorraad, magazijnen, bestellingen, picklijsten en aankopen met Picqer WMS.',
         odoo: 'Synchroniseer producten, leveranciers, voorraad en aankooporders met Odoo voor het aanvullen in WeldStash.',
+      },
+    },
+    exact: {
+      description: 'Importeer contacten, verkoopfacturen en aankoopfacturen uit Exact Online naar WeldBooks, met wat er is betaald.',
+      objects: {
+        bills: 'Aankoopfacturen met hun regels en wat er is betaald. Ze worden niet in het grootboek van WeldBooks geboekt.',
       },
     },
     moneybird: {
