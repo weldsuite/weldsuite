@@ -25,6 +25,8 @@ export interface DeskPhoneIncoming {
   engine: 'livekit' | 'telnyx';
   /** When the browser got the event (ms since epoch). */
   receivedAt: number;
+  /** This tab is answering it; the member's other tabs only stop ringing. */
+  answering?: boolean;
 }
 
 export const deskPhoneIncomingAtom = atom<DeskPhoneIncoming | null>(null);

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useSetAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
 import { useTopic } from '@weldsuite/realtime/react';
 import type { WorkspaceEvent } from '@weldsuite/realtime';
 import { useUser } from '@/lib/auth';
@@ -36,15 +36,15 @@ function incomingCall(callId: string, data: Record<string, unknown>): DeskPhoneI
 
 /**
  * The member's personal inbox topic: `phone.incoming` (the server is dialing
- * this browser), `phone.answered` (this member won the call: open its
- * conversation) and `phone.ended` (a ring that ended without this member).
+ * this browser), `phone.answered` (this member won the call: the tab
+ * that answered opens its conversation, the others stop ringing) and `phone.ended` (a ring that ended without this member).
  * Mount once, app-wide.
  */
 export function useDeskPhoneRealtime(): void {
   const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
-  const setIncoming = useSetAtom(deskPhoneIncomingAtom);
+  const [incoming, setIncoming] = useAtom(deskPhoneIncomingAtom);
   const setEnded = useSetAtom(deskPhoneEndedAtom);
   const setTranslation = useSetAtom(deskCallTranslationAtom);
 
@@ -80,13 +80,20 @@ export function useDeskPhoneRealtime(): void {
       }
 
       if (event.event === 'phone.answered') {
+        // Answered in another of the member's tabs: this one stops ringing and
+        // stays where it is. A call on Telnyx rings through its SDK, which ends
+        // the ring itself.
+        if (incoming?.callId === callId && incoming.engine === 'livekit' && !incoming.answering) {
+          setIncoming(null);
+          return;
+        }
         const conversationId = textOrNull(data.conversationId);
         if (conversationId && !isConversationOpen(pathname, conversationId)) {
           router.push(deskPhoneConversationPath(conversationId));
         }
       }
     },
-    [pathname, router, setEnded, setIncoming, setTranslation],
+    [incoming, pathname, router, setEnded, setIncoming, setTranslation],
   );
 
   useTopic<Record<string, unknown> | null>(user?.id ? `inbox.${user.id}` : '', handle);
