@@ -5,8 +5,8 @@
  */
 import { daysAgo, list } from '../screenshots/shot.mjs'
 
-export function person(n, first, last, email, title, phone, status, days) {
-  const displayName = `${first} ${last}`
+export function person(n, displayName, email, title, phone, status, days) {
+  const [first, last] = displayName.split(' ')
   return {
     id: `per_${n}`,
     version: 1,
@@ -42,16 +42,16 @@ export function person(n, first, last, email, title, phone, status, days) {
 }
 
 export const people = [
-  person(1, 'Priya', 'Shah', 'priya.shah@northfield.example', 'Procurement Manager', '+31 20 794 1180', 'active', 40),
-  person(2, 'Daniel', 'Okafor', 'daniel.okafor@example.org', 'Marketing Lead', '+32 2 588 1270', 'active', 33),
-  person(3, 'Mia', 'Chen', 'mia.chen@example.net', 'Event Coordinator', '+49 30 2084 1630', 'prospect', 21),
-  person(4, 'Lucas', 'Berg', 'lucas.berg@example.com', 'Office Manager', '+46 8 506 179 00', 'active', 14),
-  person(5, 'Sofia', 'Marino', 'sofia.marino@example.com', 'Finance Director', '+39 02 8295 1840', 'active', 9),
-  person(6, 'Jonas', 'Vermeulen', 'jonas.vermeulen@example.net', 'Head of Operations', '+32 3 808 2215', 'prospect', 8),
-  person(7, 'Elena', 'Petrova', 'elena.petrova@example.org', 'Purchasing Lead', '+359 2 491 7720', 'active', 7),
-  person(8, 'Camille', 'Laurent', 'camille.laurent@example.org', 'CEO', '+33 1 84 88 25 10', 'prospect', 5),
-  person(9, 'Pieter', 'Bakker', 'pieter.bakker@example.com', 'IT Manager', '+31 30 760 4410', 'active', 3),
-  person(10, 'Hannah', 'Whitfield', 'hannah.whitfield@example.com', 'Operations Director', '+353 1 437 2290', 'inactive', 2),
+  person(1, 'Priya Shah', 'priya.shah@northfield.example', 'Procurement Manager', '+31 20 794 1180', 'active', 40),
+  person(2, 'Daniel Okafor', 'daniel.okafor@example.org', 'Marketing Lead', '+32 2 588 1270', 'active', 33),
+  person(3, 'Mia Chen', 'mia.chen@example.net', 'Event Coordinator', '+49 30 2084 1630', 'prospect', 21),
+  person(4, 'Lucas Berg', 'lucas.berg@example.com', 'Office Manager', '+46 8 506 179 00', 'active', 14),
+  person(5, 'Sofia Marino', 'sofia.marino@example.com', 'Finance Director', '+39 02 8295 1840', 'active', 9),
+  person(6, 'Jonas Vermeulen', 'jonas.vermeulen@example.net', 'Head of Operations', '+32 3 808 2215', 'prospect', 8),
+  person(7, 'Elena Petrova', 'elena.petrova@example.org', 'Purchasing Lead', '+359 2 491 7720', 'active', 7),
+  person(8, 'Camille Laurent', 'camille.laurent@example.org', 'CEO', '+33 1 84 88 25 10', 'prospect', 5),
+  person(9, 'Pieter Bakker', 'pieter.bakker@example.com', 'IT Manager', '+31 30 760 4410', 'active', 3),
+  person(10, 'Hannah Whitfield', 'hannah.whitfield@example.com', 'Operations Director', '+353 1 437 2290', 'inactive', 2),
 ]
 
 export const PIPELINE = 'pip_sales'

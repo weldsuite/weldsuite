@@ -25,8 +25,7 @@ function mockRoutes(page, env) {
       ({ json }) => {
         const created = person(
           people.length + 1,
-          json.firstName ?? '',
-          json.lastName ?? '',
+          `${json.firstName ?? ''} ${json.lastName ?? ''}`,
           json.email ?? null,
           json.title ?? null,
           json.directPhone ?? null,

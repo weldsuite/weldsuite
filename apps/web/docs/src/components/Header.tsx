@@ -443,7 +443,7 @@ function MobileMenu() {
                 className="flex items-center justify-center gap-2 rounded-xl border border-[#d1d5db] px-4 py-2 text-[#374151]"
               >
                 <img src="/images/github.svg" alt="" width={18} height={18} className="size-4.5 shrink-0" />
-                GitHub
+                <span>GitHub</span>
               </a>
               <a
                 href={`${APP_URL}/auth/login`}

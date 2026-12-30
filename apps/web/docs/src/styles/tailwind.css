@@ -180,11 +180,11 @@
   max-width: 1364px;
   padding-inline: 1rem;
 
-  @media (width >= 40rem) {
+  @variant sm {
     padding-inline: 1.5rem;
   }
 
-  @media (width >= 64rem) {
+  @variant lg {
     padding-inline: 2rem;
   }
 }

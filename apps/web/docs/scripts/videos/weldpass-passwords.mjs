@@ -27,7 +27,7 @@ function mockRoutes(page, env) {
         const vault = vaults.find((v) => v.id === url.pathname.split('/')[4])
         const now = new Date().toISOString()
         // As the server answers: the title, the username and the site, nothing secret.
-        const created = item('pw_new', vault.id, json.type, json.title, json.fields.username, json.url, 0, {
+        const created = item('pw_new', vault.id, json.type, [json.title, json.fields.username], json.url, 0, {
           passwordChangedAt: now,
           version: 1,
           createdAt: now,

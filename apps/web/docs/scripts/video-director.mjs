@@ -44,7 +44,7 @@ const svgUrl = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('
 /** WeldSuite's wordmark, from the site's own logo component. */
 function wordmark() {
   const source = readFileSync(path.join(docsRoot, 'src/components/Logo.tsx'), 'utf8')
-  const [svg] = source.match(/<svg[\s\S]*?<\/svg>/)
+  const [svg] = /<svg[\s\S]*?<\/svg>/.exec(source)
   return svgUrl(
     svg
       .replace('aria-hidden="true" {...props}', 'xmlns="http://www.w3.org/2000/svg"')
@@ -291,14 +291,15 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
  * viewer can follow along; tweak pacing with `pause()`.
  */
 export class Director {
+  /** When the caption on screen has been there long enough to read. */
+  captionRead = 0
+  /** What captions stay clear of, next to what the cursor goes to. */
+  kept = []
+
   /** `pace` 0 skips every wait that is only there for the viewer. */
   constructor(page, pace = 1) {
     this.page = page
     this.pace = pace
-    /** When the caption on screen has been there long enough to read. */
-    this.captionRead = 0
-    /** What captions stay clear of, next to what the cursor goes to. */
-    this.kept = []
     this.at = { x: VIDEO_VIEWPORT.width * 0.6, y: VIDEO_VIEWPORT.height * 0.75 }
   }
 
