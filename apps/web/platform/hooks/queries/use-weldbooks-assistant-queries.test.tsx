@@ -14,7 +14,18 @@ vi.mock('@/lib/api/domains/weldbooks-assistant', async (original) => ({
 
 describe('useAssistantIdea', () => {
   const before = getLocale();
-  afterEach(() => setLocale(before));
+  afterEach(() => {
+    setLocale(before);
+    think.mockReset();
+  });
+
+  it('asks nothing while no payment is chosen', () => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useAssistantIdea(null), { wrapper });
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(think).not.toHaveBeenCalled();
+  });
 
   it('asks again in another language and leaves nothing in the browser', async () => {
     think.mockImplementation(async () => ({ data: { why: getLocale() } }));
