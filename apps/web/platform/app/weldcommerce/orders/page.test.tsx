@@ -86,7 +86,7 @@ vi.mock('./components/orders-list', () => ({
 import CommerceOrdersPage from './page';
 
 beforeEach(() => {
-  env.search = '';
+  env.search = 'view=table';
   env.pages = [{ data: [{ id: 'o1', orderNumber: 'WC-1' }, { id: 'o2', orderNumber: 'WC-2' }] }];
   env.isLoading = false;
   env.isError = false;
@@ -106,7 +106,7 @@ describe('CommerceOrdersPage', () => {
   });
 
   it('asks the API for the search and every filter in the URL', () => {
-    env.search = 'search=acme&status=pending&paymentStatus=paid&approvalStatus=pending&source=manual&from=2026-11-01&to=2026-11-30&unrelated=1';
+    env.search = 'view=table&search=acme&status=pending&paymentStatus=paid&approvalStatus=pending&source=manual&from=2026-11-01&to=2026-11-30&unrelated=1';
     render(<CommerceOrdersPage />);
     expect(env.params.at(-1)).toEqual({
       limit: 50,
@@ -122,31 +122,31 @@ describe('CommerceOrdersPage', () => {
   });
 
   it('keeps the search and the filters in the URL', async () => {
-    env.search = 'status=confirmed&open=ord_1';
+    env.search = 'view=table&status=confirmed&open=ord_1';
     const user = userEvent.setup();
     render(<CommerceOrdersPage />);
     await user.click(screen.getByRole('button', { name: 'search' }));
-    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?status=confirmed&open=ord_1&search=acme');
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?view=table&status=confirmed&open=ord_1&search=acme');
     await user.click(screen.getByRole('button', { name: 'pending' }));
-    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?status=pending&open=ord_1');
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?view=table&status=pending&open=ord_1');
     await user.click(screen.getByRole('button', { name: 'any status' }));
-    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?open=ord_1');
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?view=table&open=ord_1');
   });
 
   it('clears the filters but leaves the search and the open panel', async () => {
-    env.search = 'search=acme&status=confirmed&from=2026-11-01&open=ord_1';
+    env.search = 'view=table&search=acme&status=confirmed&from=2026-11-01&open=ord_1';
     const user = userEvent.setup();
     render(<CommerceOrdersPage />);
     await user.click(screen.getByRole('button', { name: 'clear filters' }));
-    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?search=acme&open=ord_1');
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?view=table&search=acme&open=ord_1');
   });
 
   it('removes the search from the URL when it is emptied', async () => {
-    env.search = 'search=acme';
+    env.search = 'view=table&search=acme';
     const user = userEvent.setup();
     render(<CommerceOrdersPage />);
     await user.click(screen.getByRole('button', { name: 'clear search' }));
-    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders');
+    expect(env.replace).toHaveBeenLastCalledWith('/weldcommerce/orders?view=table');
   });
 
   it('loads the next page once, and not while one is loading', async () => {

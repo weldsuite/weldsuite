@@ -1013,6 +1013,15 @@
       "open": "Controllar l'ordinaziun",
       "footer": "Vus retschavais quai, perquai che Vus pudais approvar ordinaziuns tar {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Pajament betg terminà",
+      "heading": "Ordinaziun {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Pajar ussa",
+      "footer": "Questa missiva è vegnida trametta per incumbensa da {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "L'ordinaziun {order} è vegnida approvada",
       "subjectRejected": "L'ordinaziun {order} è vegnida refusada",

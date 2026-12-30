@@ -474,6 +474,15 @@
       "tax": "Maks",
       "total": "Kokku",
       "view": "Vaata oma tellimust"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "See sõnum saadeti poe {shop} nimel.",
+      "heading": "Tellimus {order}",
+      "kicker": "Makse jäi lõpetamata",
+      "pay": "Maksa kohe",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

@@ -1,6 +1,8 @@
 import { StorefrontError, parseRetryAfter } from './errors.ts';
 import type {
   Approval,
+  AskAssistantInput,
+  AssistantReply,
   Buyer,
   Cart,
   CartItemInput,
@@ -295,6 +297,14 @@ export interface StorefrontClient {
     /** Add lines by SKU (or a `sku,quantity` CSV); unknown or unsellable lines come back as `problems`. */
     quickOrder(input: QuickOrderInput, options?: CartTokenOptions): Promise<CartWithProblems>;
   };
+  readonly assistant: {
+    /**
+     * Ask the shop's assistant (an AI that knows the shop's products only).
+     * 404 `ASSISTANT_OFF` when the shop did not turn it on (`channel.assistant`),
+     * 429 `RATE_LIMITED`, 503 `ASSISTANT_UNAVAILABLE`.
+     */
+    ask(input: AskAssistantInput, options?: RequestOptions): Promise<AssistantReply>;
+  };
   readonly payments: {
     /** A payment for the shop's return page; read back from Mollie while still open. */
     get(paymentId: string, options?: RequestOptions): Promise<PaymentInfo>;
@@ -553,6 +563,9 @@ export function createStorefrontClient(options: StorefrontClientOptions): Storef
           shopperToken: opts?.shopperToken,
           options: opts,
         }),
+    },
+    assistant: {
+      ask: async (input, opts) => data({ method: 'POST', path: '/assistant', body: input, options: opts }),
     },
     payments: {
       get: async (paymentId, opts) =>

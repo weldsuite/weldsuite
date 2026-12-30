@@ -53,6 +53,7 @@ const envelope = z.object({
       pricesIncludeTax: z.boolean(),
       guestCheckout: z.boolean(),
       paymentMethods: z.array(z.string()),
+      assistant: z.boolean().optional(),
     }),
   }),
 });

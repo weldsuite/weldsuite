@@ -1013,6 +1013,15 @@
       "open": "Zkontrolovat objednávku",
       "footer": "Dostáváte to, protože můžete schvalovat objednávky v {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Platba nebyla dokončena",
+      "heading": "Objednávka {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Zaplatit nyní",
+      "footer": "Tato zpráva byla odeslána jménem {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Objednávka {order} byla schválena",
       "subjectRejected": "Objednávka {order} byla zamítnuta",

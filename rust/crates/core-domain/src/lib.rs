@@ -20,6 +20,7 @@
 
 pub mod altcha;
 pub mod api_rate_limit;
+pub mod app_assistant;
 pub mod audit_privacy;
 pub mod credits;
 pub mod custom_field_query;

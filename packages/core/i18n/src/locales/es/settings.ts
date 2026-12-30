@@ -4711,6 +4711,8 @@ export const settings = {
         connect: 'WeldConnect',
         'books-ocr': 'Lectura de documentos de WeldBooks',
         books: 'Preguntas y facturas de WeldBooks con tus palabras',
+        stash: 'Preguntas y albaranes de WeldStash',
+        commerce: 'Pedidos, productos y textos de WeldCommerce',
         files: 'Archivos',
         data: 'WeldData',
         search: 'Búsqueda',

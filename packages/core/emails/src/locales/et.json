@@ -1013,6 +1013,15 @@
       "open": "Vaata tellimus üle",
       "footer": "Saad selle, sest saad poes {shop} tellimusi kinnitada."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Makse jäi lõpetamata",
+      "heading": "Tellimus {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Maksa kohe",
+      "footer": "See sõnum saadeti poe {shop} nimel."
+    },
     "approvalDecided": {
       "subjectApproved": "Tellimus {order} kinnitati",
       "subjectRejected": "Tellimus {order} lükati tagasi",

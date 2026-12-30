@@ -1890,6 +1890,7 @@
   "Signups are not available right now": "Registracije trenutno niso na voljo",
   "Single sign-on could not be updated right now. Try again later.": "Enotne prijave trenutno ni mogoče posodobiti. Poskusite pozneje.",
   "Single sign-on was changed by another request. Reload and try again.": "Enotno prijavo je spremenila druga zahteva. Znova naložite stran in poskusite znova.",
+  "Site": "Mesto",
   "Skill": "Veščina",
   "Slack API error: {0}": "Napaka API-ja Slack: {0}",
   "Slack client ID not configured": "ID odjemalca Slack ni nastavljen",

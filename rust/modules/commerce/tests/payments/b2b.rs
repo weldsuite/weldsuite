@@ -1085,3 +1085,44 @@ async fn a_company_admin_manages_the_buyers_of_their_company_only() {
     assert_eq!(events_of(&events, "commerce_buyer:created", &invited_id), 1);
     assert_eq!(events_of(&events, "commerce_buyer:invited", &invited_id), 1);
 }
+
+#[tokio::test]
+async fn an_answer_raises_the_companys_limit_and_lets_the_order_through() {
+    let Some(ctx) = setup().await else { return };
+    let app = ctx.storefront();
+    let (key, product, _) = shop(&ctx).await;
+    let (company, _) = ctx.company("Growing BV", Some("30"), None).await;
+    ctx.threshold(&company, "12.00").await;
+    let buyer_email = format!("{}@example.com", fresh("buyer"));
+    ctx.buyer(&company, &buyer_email, "buyer", "active", Some("500.00"))
+        .await;
+    let buyer = app.sign_in(&ctx, &key, &buyer_email).await;
+    let placed = place(&app, &key, &product, Some(&buyer), invoice()).await;
+    let order = &placed.body["data"]["order"];
+    assert_eq!(order["approvalStatus"], "pending", "{}", placed.body);
+    let id = order["id"].as_str().expect("id");
+    let answer = format!("/commerce-assistant/questions/approval:{id}/answer");
+
+    let staff = ctx.staff(ALL, false);
+    let (status, body) = staff
+        .post(
+            &answer,
+            &json!({ "how": "approve", "comment": "x".repeat(2001) }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    let (status, body) = staff
+        .post(&answer, &json!({ "how": "raise_limit", "amount": 750 }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (_, body) = staff.get(&format!("/orders/{id}")).await;
+    assert_eq!(body["data"]["approvalStatus"], "approved", "{body}");
+    let threshold: String = sqlx::query_scalar(
+        "select approval_threshold::text from commerce_company_settings where company_id = $1",
+    )
+    .bind(&company)
+    .fetch_one(&ctx.tenant)
+    .await
+    .expect("threshold");
+    assert_eq!(threshold, "750.00");
+}

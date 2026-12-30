@@ -28,6 +28,8 @@ export interface ShopChannel {
   pricesIncludeTax: boolean;
   guestCheckout: boolean;
   paymentMethods: PaymentMethod[];
+  /** The shop's assistant answers shoppers, on `/ask`. */
+  assistant?: boolean;
 }
 
 export interface ShopInfo {

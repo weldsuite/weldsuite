@@ -1890,6 +1890,7 @@
   "Signups are not available right now": "Reģistrēšanās šobrīd nav pieejama",
   "Single sign-on could not be updated right now. Try again later.": "Vienoto pieteikšanos pašlaik neizdevās atjaunināt. Mēģiniet vēlāk vēlreiz.",
   "Single sign-on was changed by another request. Reload and try again.": "Vienoto pieteikšanos (SSO) mainīja cits pieprasījums. Pārlādējiet un mēģiniet vēlreiz.",
+  "Site": "Vietne",
   "Skill": "Prasme",
   "Slack API error: {0}": "Slack API kļūda: {0}",
   "Slack client ID not configured": "Slack klienta ID nav konfigurēts",

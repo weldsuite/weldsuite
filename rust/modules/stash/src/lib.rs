@@ -16,6 +16,7 @@
 mod activity;
 mod analytics;
 mod args;
+pub mod assistant;
 mod crud;
 mod incoming;
 mod inventory;
@@ -133,6 +134,7 @@ where
         .nest("/wms-activity", activity::routes(gate))
         .nest("/stock-adjustments", stock_adjustments::routes(gate))
         .nest("/stash-analytics", analytics::routes(gate))
+        .nest("/stash-assistant", assistant::routes(gate))
         .with_state(state)
 }
 

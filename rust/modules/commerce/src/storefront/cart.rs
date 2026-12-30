@@ -18,7 +18,7 @@ use super::{
     Principal, body_object, cart_token, created, data, fail, internal, payments, refuse, shopper,
     validation,
 };
-use crate::{decide, mail};
+use crate::{assistant, decide, mail};
 
 type Problems = Vec<(String, String)>;
 
@@ -615,6 +615,23 @@ pub(crate) async fn checkout(
     if view.is_null() {
         return internal(&"order not found after checkout", "Checkout failed");
     }
+    // A company that always paid on time may pass its threshold by itself.
+    let mut passed = None;
+    if !placed.replayed
+        && placed.approval_reason == Some("company_threshold")
+        && let Some(company) = placed.company_id.as_deref()
+    {
+        passed =
+            assistant::rules::pass_good_customer(&principal, &placed.order_id, company, &headers)
+                .await;
+    }
+    let mut view = view;
+    if passed.is_some()
+        && let Ok(mut conn) = principal.db.acquire().await
+        && let Ok(fresh) = checkout::order_view(&mut conn, &placed.order_id).await
+    {
+        view = fresh;
+    }
     if on_invoice && !placed.replayed && placed.approval_reason.is_none() {
         payments::invoice_on_placement(&principal, &placed.order_id).await;
     }
@@ -626,7 +643,7 @@ pub(crate) async fn checkout(
             Err(response) => return response,
         }
     } else {
-        Value::Null
+        passed.clone().unwrap_or(Value::Null)
     };
     if !placed.replayed {
         // The emails go out now: nothing is held, the order is committed.
@@ -649,8 +666,9 @@ pub(crate) async fn checkout(
             )
             .await;
         }
-        if let (Some(reason), Some(company)) =
-            (placed.approval_reason, placed.company_id.as_deref())
+        if passed.is_none()
+            && let (Some(reason), Some(company)) =
+                (placed.approval_reason, placed.company_id.as_deref())
         {
             decide::notify_approvers(
                 &principal.db,

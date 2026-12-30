@@ -4836,6 +4836,8 @@ export const settings = {
           connect: 'WeldConnect',
           'books-ocr': 'WeldBooks document reading',
           books: 'WeldBooks questions and invoices in your own words',
+          stash: 'WeldStash questions and packing slips',
+          commerce: 'WeldCommerce orders, products and texts',
           files: 'Files',
           data: 'WeldData',
           search: 'Search',

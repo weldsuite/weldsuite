@@ -1013,6 +1013,15 @@
       "open": "Gennemgå ordren",
       "footer": "Du modtager denne e-mail, fordi du kan godkende ordrer hos {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Betaling ikke gennemført",
+      "heading": "Ordre {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Betal nu",
+      "footer": "Denne besked er sendt på vegne af {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Ordre {order} er godkendt",
       "subjectRejected": "Ordre {order} er afvist",

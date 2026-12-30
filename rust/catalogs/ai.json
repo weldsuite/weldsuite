@@ -112,6 +112,26 @@
       ]
     },
     {
+      "id": "stash",
+      "needs": [],
+      "overridable": true,
+      "tasks": [
+        "classify",
+        "draft",
+        "ocr"
+      ]
+    },
+    {
+      "id": "commerce",
+      "needs": [],
+      "overridable": true,
+      "tasks": [
+        "draft",
+        "classify",
+        "ocr"
+      ]
+    },
+    {
       "id": "files",
       "needs": [
         "file_input"

@@ -474,6 +474,15 @@
       "tax": "Tributum",
       "total": "Summa",
       "view": "Spectare mandatum tuum"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Hic nuntius nomine {shop} missus est.",
+      "heading": "Mandatum {order}",
+      "kicker": "Solutio non perfecta",
+      "pay": "Solvere nunc",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

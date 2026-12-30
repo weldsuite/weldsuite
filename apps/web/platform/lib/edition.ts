@@ -109,6 +109,10 @@ export const EDITION_FEATURES = [
   'books-ocr',
   /** WeldBooks' assistant reading a payment nobody knows and the person's own words (`POST /api/accounting-assistant/questions/:id/think`). */
   'books-assistant-ai',
+  /** WeldStash in someone's own words: questions about the stock, answers, and packing slips read from a photo (`/api/stash-assistant/*`). */
+  'stash-assistant-ai',
+  /** WeldCommerce in someone's own words: orders from emails, products from price lists, the online store and the shopper's assistant (`/api/commerce-assistant/*`). */
+  'commerce-assistant-ai',
   /**
    * WeldCall recordings of calls on carrier numbers (LiveKit Egress into the
    * private bucket). Unavailable where the server has no recorder: a number on

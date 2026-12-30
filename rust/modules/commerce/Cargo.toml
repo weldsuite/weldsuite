@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+weldsuite-ai = { workspace = true }
 # The app's Analytics overview (ADR EVT-023).
 weldsuite-analytics = { workspace = true }
 weldsuite-auth = { workspace = true }

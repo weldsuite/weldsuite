@@ -474,6 +474,15 @@
       "tax": "Nodoklis",
       "total": "Kopā",
       "view": "Skatīt savu pasūtījumu"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Šis ziņojums tika nosūtīts {shop} vārdā.",
+      "heading": "Pasūtījums {order}",
+      "kicker": "Maksājums nav pabeigts",
+      "pay": "Maksāt tagad",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

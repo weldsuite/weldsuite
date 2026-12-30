@@ -1877,6 +1877,7 @@
   "Signups are not available right now": "Le registrazioni non sono disponibili al momento",
   "Single sign-on could not be updated right now. Try again later.": "Al momento non è possibile aggiornare il single sign-on. Riprova più tardi.",
   "Single sign-on was changed by another request. Reload and try again.": "L'accesso singolo è stato modificato da un'altra richiesta. Ricarica e riprova.",
+  "Site": "Sito",
   "Skill": "Competenza",
   "Slack API error: {0}": "Errore API di Slack: {0}",
   "Slack client ID not configured": "ID client di Slack non configurato",

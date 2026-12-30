@@ -1013,6 +1013,15 @@
       "open": "Recensere mandatum",
       "footer": "Hoc accipis quia mandata apud {shop} approbare potes."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Solutio non perfecta",
+      "heading": "Mandatum {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Solvere nunc",
+      "footer": "Hic nuntius nomine {shop} missus est."
+    },
     "approvalDecided": {
       "subjectApproved": "Mandatum {order} approbatum est",
       "subjectRejected": "Mandatum {order} reiectum est",

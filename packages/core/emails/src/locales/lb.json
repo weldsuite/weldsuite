@@ -1013,6 +1013,15 @@
       "open": "D'Bestellung préifen",
       "footer": "Dir kritt dëst, well Dir Bestellungen bei {shop} genehmege kënnt."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Bezuelung net ofgeschloss",
+      "heading": "Bestellung {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Elo bezuelen",
+      "footer": "Dës Message gouf am Numm vun {shop} geschéckt."
+    },
     "approvalDecided": {
       "subjectApproved": "Bestellung {order} gouf genehmegt",
       "subjectRejected": "Bestellung {order} gouf ofgeleent",

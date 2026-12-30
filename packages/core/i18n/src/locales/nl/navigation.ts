@@ -51,6 +51,18 @@ export const navigation = {
     logout: 'Uitloggen',
     /** Static route breadcrumb labels (route `staticData.breadcrumb.labelKey`). */
     breadcrumbs: {
+      shopCategories: 'Categorieën',
+      stashProducts: 'Producten',
+      stashSuppliers: 'Leveranciers',
+      stashWarehouses: 'Magazijnen',
+      stashPickLists: 'Picklijsten',
+      stashPurchaseOrders: 'Inkooporders',
+      stashReplenishment: 'Aanvulling',
+      stashShipments: 'Zendingen',
+      stashPicking: 'Picken',
+      stashPacking: 'Inpakken',
+      stashReceive: 'Levering ontvangen',
+      stashCounting: 'Tellen',
       booksLookAhead: 'Vooruitkijken',
       booksSentence: 'Met één zin',
       booksPayWeek: 'Te betalen facturen',
