@@ -51,7 +51,7 @@ vi.mock('./components/products-list', () => ({
 import CommerceProductsPage from './page';
 
 beforeEach(() => {
-  env.search = '';
+  env.search = 'view=table';
   env.replace.mockReset();
   env.fetchNextPage.mockReset();
   env.hasNextPage = true;
@@ -80,10 +80,10 @@ describe('WeldCommerce products page', () => {
   });
 
   it('drops the query string when nothing is left in it', async () => {
-    env.search = 'search=shirt';
+    env.search = 'view=table&search=shirt';
     render(<CommerceProductsPage />);
     await userEvent.click(screen.getByRole('button', { name: 'clear' }));
-    expect(env.replace).toHaveBeenCalledWith('/weldcommerce/products');
+    expect(env.replace).toHaveBeenCalledWith('/weldcommerce/products?view=table');
   });
 
   it('loads the next page, but not while one is loading', async () => {

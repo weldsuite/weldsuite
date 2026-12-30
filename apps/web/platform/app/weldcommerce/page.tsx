@@ -1,171 +1,176 @@
-import { Package, ClipboardList, Truck, Wallet } from 'lucide-react';
-import { KpiGrid, KpiCard } from '@weldsuite/ui/components/kpi-card';
-import { SectionCard } from '@weldsuite/ui/components/section-card';
-import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { EmptyText } from '@weldsuite/ui/components/empty-state';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { formatPanelDate, formatPanelMoney } from '@/components/objects/_shared/simple-object-panel';
-import { useCommerceOverview, type CommerceRecentOrder } from '@/hooks/queries/use-commerce-queries';
-import { Link } from '@/lib/router';
-import { getLocale, getTranslations } from '@/lib/i18n';
-import { plural } from '@/lib/i18n/plural';
-import { fill } from './lib/text';
-import { FulfillmentStatusBadge, OrderStatusBadge, PaymentStatusBadge } from './orders/config/order-columns';
-import { CommerceOverviewSkeleton } from './skeletons';
-import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
-
-const NO_STATUS = <span className="text-muted-foreground">—</span>;
-
 /**
- * The WeldCommerce overview (phase 0 of the rebuild): catalogue and order
- * counts, revenue of the last 30 days per currency, and the newest orders.
- * Each section shows only when the member may read it.
+ * WeldCommerce's Today: what needs a person now, in order, and what was done
+ * without one. A phone shows the first question as a card to answer in place.
+ * The figures are on Analytics.
  */
-export default function WeldCommerceOverview() {
-  const t = getTranslations('commerce').overview;
-  const { data, isLoading, error, refetch } = useCommerceOverview();
-  const overview = data?.data;
-  useWorkspaceFormat(); // re-render when the amount and date format changes
+import { useCan } from '@weldsuite/permissions/react';
+import { Button } from '@weldsuite/ui/components/button';
+import { EmptyState } from '@weldsuite/ui/components/empty-state';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import type { CommerceToday } from '@weldsuite/app-api-client/schemas/commerce-assistant';
+import { AskAgentComposer } from '@/components/app-assistant/composer';
+import { ReadyList, type ReadyItem } from '@/components/home/ready-list';
+import { useCommerceToday } from '@/hooks/queries/use-commerce-assistant-queries';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { useUser } from '@/lib/auth';
+import { getLocale } from '@/lib/i18n';
+import { plural } from '@/lib/i18n/plural';
+import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
+import { amount, dayMonth, number } from './lib/assistant-format';
+import { questionText, type AssistantCopy } from './lib/assistant-text';
+import { fill } from './lib/text';
+import { CommerceOverviewSkeleton } from './skeletons';
+import { LimitPicture } from './today/limit-picture';
+import { DoneSection, QuestionCard } from './today/sections';
 
-  if (error) {
+export function greetingFor(hour: number, copy: AssistantCopy['today']['greeting']): string {
+  if (hour < 12) return copy.morning;
+  return hour < 18 ? copy.afternoon : copy.evening;
+}
+
+/** The lines of what is ready, orders first. On a phone the first question is a card of its own, not a line. */
+function useLines(today: CommerceToday, withOrders: boolean): ReadyItem[] {
+  const { t } = useI18n();
+  const assistant = t.weldcommerceAssistant;
+  const copy = assistant.today;
+  const locale = getLocale();
+  const lines: ReadyItem[] = [];
+  const { orders, newProducts, offer, products } = today;
+  if (withOrders && orders && orders.waiting > 0) {
+    const first = orders.first;
+    const going = orders.goingOut > 0 ? plural(orders.goingOut, copy.goingOut, locale) : null;
+    lines.push({
+      key: 'commerce:orders',
+      app: 'weldcommerce',
+      title: plural(orders.waiting, copy.waitsTitle, locale),
+      detail: [first ? questionText(first, assistant.question).headline : null, going].filter(Boolean).join(' ') || undefined,
+      picture: first?.kind === 'approval' ? <LimitPicture question={first} /> : undefined,
+      href: '/weldcommerce/orders?view=waiting',
+      action: plural(orders.waiting, copy.lookAt, locale),
+    });
+  }
+  if (newProducts && newProducts.count > 0) {
+    lines.push({
+      key: 'commerce:new-products',
+      app: 'weldcommerce',
+      title: plural(newProducts.count, copy.newProducts, locale),
+      detail: newProducts.source ? fill(copy.newProductsFrom, { source: newProducts.source }) : copy.newProductsNoSource,
+      href: newProducts.batchId ? `/weldcommerce/products/new-from-list/${newProducts.batchId}` : '/weldcommerce/products/new-from-list',
+      action: plural(newProducts.count, copy.goThrough, locale),
+    });
+  }
+  if (offer?.first) {
+    lines.push({
+      key: 'commerce:offer',
+      app: 'weldcommerce',
+      title: fill(copy.offerTitle[offer.first.reason], { units: number(offer.first.reason === 'expires' ? offer.first.leftOver : offer.first.units), name: offer.first.item.name }),
+      detail: fill(copy.offerDetail, { count: number(offer.first.leftOver), date: dayMonth(offer.first.until) }),
+      href: '/weldcommerce/discounts?tab=ideas',
+      action: copy.seeOffer,
+    });
+  }
+  if (products && products.couldDoBetter > 0) {
+    lines.push({
+      key: 'commerce:better',
+      app: 'weldcommerce',
+      title: plural(products.couldDoBetter, copy.better, locale),
+      detail: copy.betterDetail,
+      href: '/weldcommerce/products?view=better',
+      action: copy.showProducts,
+    });
+  }
+  return lines;
+}
+
+function Start() {
+  const { t } = useI18n();
+  const copy = t.weldcommerceAssistant.today;
+  const canProduct = useCan('products:create');
+  const canChannel = useCan('commerce_channels:create');
+  return (
+    <EmptyState
+      title={copy.emptyTitle}
+      description={copy.emptyDescription}
+      action={
+        <div className="flex flex-wrap justify-center gap-2">
+          {canProduct ? (
+            <Button asChild size="sm">
+              <Link href="/weldcommerce/products?view=table">{copy.emptyProduct}</Link>
+            </Button>
+          ) : null}
+          {canProduct ? (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/weldcommerce/products/new-from-list">{copy.emptyList}</Link>
+            </Button>
+          ) : null}
+          {canChannel ? (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/settings/apps/weldcommerce?tab=channels">{copy.emptyChannel}</Link>
+            </Button>
+          ) : null}
+        </div>
+      }
+    />
+  );
+}
+
+function Today({ today }: Readonly<{ today: CommerceToday }>) {
+  const { t } = useI18n();
+  const copy = t.weldcommerceAssistant.today;
+  const locale = getLocale();
+  const { user } = useUser();
+  const mobile = useIsMobile();
+  const question = mobile ? (today.orders?.first ?? null) : null;
+  const lines = useLines(today, !question);
+  const greeting = greetingFor(new Date().getHours(), copy.greeting);
+  const { yesterday, lastWeek } = today;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
+          <header className="space-y-1">
+            <h1 className="text-[29px] font-medium leading-tight tracking-tight">{user?.firstName ? `${greeting}, ${user.firstName}` : greeting}</h1>
+            {yesterday ? (
+              <p className="text-sm text-muted-foreground">
+                {fill(plural(yesterday.orders, mobile ? copy.yesterdayShort : copy.yesterday, locale), { amount: amount(yesterday.revenue, yesterday.currency) })}{' '}
+                {!mobile && yesterday.usual ? `${copy.usual[yesterday.usual]} ` : null}
+                {!mobile && lastWeek ? `${copy.lastWeek[lastWeek]} ` : null}
+                <Link href="/weldcommerce/analytics?ask=last_week" className="text-foreground underline-offset-4 hover:underline">
+                  {copy.seeWhy}
+                </Link>
+              </p>
+            ) : null}
+          </header>
+          {today.empty ? (
+            <Start />
+          ) : (
+            <>
+              {question ? <QuestionCard key={question.id} question={question} /> : null}
+              {question && lines.length > 0 ? <h2 className="text-sm font-medium">{copy.afterThis}</h2> : null}
+              <ReadyList items={lines} />
+              {!question && lines.length === 0 ? <EmptyState title={copy.allDone} description={copy.allDoneHint} /> : null}
+              <DoneSection done={today.done} />
+            </>
+          )}
+        </div>
+      </div>
+      <AskAgentComposer placeholder={mobile ? copy.askShort : t.weldcommerceAssistant.common.askPlaceholder} />
+    </div>
+  );
+}
+
+export default function CommerceTodayPage() {
+  const { t } = useI18n();
+  const query = useCommerceToday();
+  if (query.isError && !query.data) {
     return (
-      <div className="container mx-auto max-w-[1600px] p-6">
-        <ErrorState message={t.loadFailed} onRetry={() => void refetch()} />
+      <div className="p-6">
+        <ErrorState message={t.weldcommerceAssistant.today.loadFailed} onRetry={() => void query.refetch()} />
       </div>
     );
   }
-  if (isLoading) return <CommerceOverviewSkeleton />;
-
-  const columns: ListTableColumn<CommerceRecentOrder>[] = [
-    {
-      id: 'order',
-      header: t.columns.order,
-      width: 'flex-1 min-w-0',
-      // Opens the order's panel on the orders list. On a phone the status goes under the number.
-      cell: (row) => (
-        <span className="flex min-w-0 flex-col items-start gap-1">
-          <Link
-            href={`/weldcommerce/orders?stack=order:${encodeURIComponent(row.id)}`}
-            className="block max-w-full truncate font-medium text-primary hover:underline dark:text-blue-400"
-          >
-            {row.orderNumber ?? row.id}
-          </Link>
-          {row.status && (
-            <span className="max-w-full @sm/list:hidden">
-              <OrderStatusBadge status={row.status} />
-            </span>
-          )}
-        </span>
-      ),
-    },
-    {
-      id: 'customer',
-      header: t.columns.customer,
-      width: 'hidden @xl/list:block flex-1 min-w-0',
-      cell: (row) => <span className="block truncate">{row.customerName ?? '—'}</span>,
-    },
-    {
-      id: 'status',
-      header: t.columns.status,
-      width: 'hidden @sm/list:block shrink-0 w-[112px] @lg/list:w-[140px]',
-      cell: (row) => (row.status ? <OrderStatusBadge status={row.status} /> : NO_STATUS),
-    },
-    {
-      id: 'payment',
-      header: t.columns.payment,
-      width: 'hidden @3xl/list:block shrink-0 w-[140px]',
-      cell: (row) => (row.paymentStatus ? <PaymentStatusBadge status={row.paymentStatus} /> : NO_STATUS),
-    },
-    {
-      id: 'fulfilment',
-      header: t.columns.fulfilment,
-      width: 'hidden @4xl/list:block shrink-0 w-[140px]',
-      cell: (row) => (row.fulfillmentStatus ? <FulfillmentStatusBadge status={row.fulfillmentStatus} /> : NO_STATUS),
-    },
-    {
-      id: 'total',
-      header: t.columns.total,
-      width: 'shrink-0 w-[92px] @lg/list:w-[110px]',
-      align: 'right',
-      accessor: (row) => formatPanelMoney(row.total, row.currency ?? 'EUR') ?? '—',
-    },
-    {
-      id: 'date',
-      header: t.columns.date,
-      width: 'hidden @2xl/list:block shrink-0 w-[100px]',
-      accessor: (row) => formatPanelDate(row.createdAt) ?? '—',
-    },
-  ];
-
-  return (
-    <div className="h-full overflow-y-auto">
-      <div className="container mx-auto max-w-[1600px] space-y-6 p-6">
-        <KpiGrid>
-          {(isLoading || overview?.products) && (
-            <KpiCard
-              label={t.products}
-              value={overview?.products?.total ?? '—'}
-              hint={
-                overview?.products
-                  ? fill(t.productsHint, { active: overview.products.active, draft: overview.products.draft })
-                  : undefined
-              }
-              icon={Package}
-              loading={isLoading}
-            />
-          )}
-          {(isLoading || overview?.orders) && (
-            <>
-              <KpiCard label={t.openOrders} value={overview?.orders?.open ?? '—'} icon={ClipboardList} loading={isLoading} />
-              <KpiCard
-                label={t.awaitingFulfilment}
-                value={overview?.orders?.awaitingFulfilment ?? '—'}
-                icon={Truck}
-                loading={isLoading}
-              />
-              <KpiCard
-                label={t.unpaid}
-                value={overview?.orders?.unpaid ?? '—'}
-                icon={Wallet}
-                tone={(overview?.orders?.unpaid ?? 0) > 0 ? 'warning' : 'default'}
-                loading={isLoading}
-              />
-            </>
-          )}
-        </KpiGrid>
-
-        {overview?.revenueLast30Days && (
-          <SectionCard title={t.revenueTitle} description={t.revenueDescription}>
-            {overview.revenueLast30Days.length === 0 ? (
-              <EmptyText>{t.revenueEmpty}</EmptyText>
-            ) : (
-              <ul className="divide-y">
-                {overview.revenueLast30Days.map((row) => (
-                  <li key={row.currency} className="flex items-center justify-between py-2">
-                    <span className="font-medium tabular-nums">{formatPanelMoney(row.revenue, row.currency)}</span>
-                    <span className="text-sm text-muted-foreground">{plural(row.orders, t.revenueOrders, getLocale())}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </SectionCard>
-        )}
-
-        {overview?.recentOrders && (
-          <SectionCard title={t.recentTitle}>
-            {/* The columns follow the table's own width (`@…/list`). */}
-            <div className="@container/list">
-              <ListTable
-                columns={columns}
-                data={overview.recentOrders}
-                rowKey={(row) => row.id}
-                emptyMessage={t.recentEmpty}
-                dense
-              />
-            </div>
-          </SectionCard>
-        )}
-      </div>
-    </div>
-  );
+  if (!query.data) return <CommerceOverviewSkeleton />;
+  return <Today today={query.data} />;
 }

@@ -23,7 +23,9 @@ import { useCommerceChannels, type CommerceChannel } from '@/hooks/queries/use-c
 import { useOnlineStoreSites, type OnlineStoreSite, type SiteVisibility } from '@/hooks/queries/use-online-store-queries';
 import { formatPanelDate } from '@/components/objects/_shared/simple-object-panel';
 import { getTranslations } from '@/lib/i18n';
-import { Link, useRouter } from '@/lib/router';
+import { isCommerceAiAvailable } from '@/hooks/queries/use-commerce-assistant-queries';
+import { Link, useRouter, useSearchParams } from '@/lib/router';
+import { StoreWords } from './words/store-words';
 import { fill } from '../lib/text';
 import { CreateStoreDialog } from './components/create-store-dialog';
 import { PublishDialog } from './components/publish-dialog';
@@ -133,6 +135,11 @@ function StoreCard({
           ]}
         />
         <div className="flex flex-wrap gap-2">
+          {builder && isCommerceAiAvailable() && (
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/weldcommerce/online-store?site=${encodeURIComponent(site.id)}`}>{getTranslations('weldcommerceAssistant').store.say}</Link>
+            </Button>
+          )}
           {builder && (
             <>
               <Button asChild size="sm">
@@ -170,6 +177,7 @@ function StoreCard({
 export default function OnlineStorePage() {
   const t = getTranslations('commerce').onlineStore;
   const router = useRouter();
+  const searchParams = useSearchParams();
   const permissions = usePermissionsMaybe();
   const canRead = permissions?.can('websites:read') ?? false;
   const canCreate = permissions?.can('websites:create') ?? false;
@@ -181,6 +189,13 @@ export default function OnlineStorePage() {
   const [publishing, setPublishing] = useState<OnlineStoreSite | null>(null);
 
   const cards = useMemo(() => storeCards(channels.data?.data ?? [], sites.data?.data ?? []), [channels.data, sites.data]);
+
+  // With one shop built here, the screen is that shop: say what you want. `?all=1` keeps the cards.
+  const builders = (sites.data?.data ?? []).filter((site) => site.mode === 'builder');
+  const asked = searchParams.get('site');
+  const only = !searchParams.get('all') && builders.length === 1 && cards.length === 1 && isCommerceAiAvailable() ? builders[0].id : null;
+  const words = canRead ? (builders.find((site) => site.id === asked)?.id ?? only) : null;
+  if (words) return <StoreWords siteId={words} />;
 
   const settingsLink = (
     <Button asChild variant="outline" size="sm">

@@ -53,8 +53,6 @@ export interface CommerceToday {
   lastWeek: 'higher' | 'normal' | 'lower' | null;
   /** Orders a person has to look at, and the ones that go on by themselves. */
   orders: { waiting: number; goingOut: number; first: OrderQuestion | null } | null;
-  /** Orders saved as a draft from someone's words. */
-  draftOrders: number | null;
   /** Products filled in from a list and waiting to be read. */
   newProducts: { count: number; source: string | null; batchId: string | null } | null;
   /** Products an offer would help. */
@@ -69,7 +67,6 @@ export interface CommerceToday {
 
 /** Where an order stands, with what its sentence names. */
 export type OrderNow =
-  | { code: 'draft' }
   | { code: 'waits_approval' }
   | { code: 'waits_address' }
   | { code: 'waits_payment'; since: string | null }
@@ -385,8 +382,8 @@ export interface OfferOption {
   sold: number;
   leftOver: number;
   unitPrice: number;
-  /** What it earns: sales without VAT, minus the cost of every unit in stock. */
-  earned: number;
+  /** What it earns: sales without VAT, minus the cost of every unit in stock (when the cost is known). `null` when the VAT rate is not. */
+  earned: number | null;
   best: boolean;
 }
 export interface OfferIdea extends OfferIdeaRow {
@@ -442,7 +439,7 @@ export interface StorePatch {
 
 // ── Answers about the shop ──────────────────────────────────────────────────
 
-export const COMMERCE_ANALYSES = ['last_week', 'per_channel', 'repeat_customers', 'sells_together', 'margins', 'lost_to_stock'] as const;
+export const COMMERCE_ANALYSES = ['last_week', 'per_channel', 'repeat_customers', 'sells_together', 'margins'] as const;
 export type CommerceAnalysis = (typeof COMMERCE_ANALYSES)[number];
 /**
  * What came out, per analysis:
@@ -451,10 +448,17 @@ export type CommerceAnalysis = (typeof COMMERCE_ANALYSES)[number];
  * - `repeat_customers`: `repeat` (count, share), `no_sales`
  * - `sells_together`: `together` (first, second, times), `nothing_together`
  * - `margins`: `margin` (percent, product, lowest), `no_costs`
- * - `lost_to_stock`: `lost` (count, value), `nothing_lost`
+ *
+ * `rows[].values`, in this order: `last_week` orders, sales; `per_channel`
+ * orders, sales, share %; `repeat_customers` orders, sales; `sells_together`
+ * times; `margins` price, cost, keep %.
+ * `params.difference` is money in `params.currency`, never negative: the
+ * finding says which way. `figures` codes: `sales`, `sales_before`, `orders`,
+ * `orders_before` (`last_week`), `sales` (`per_channel`), `customers`, `sales`
+ * (`repeat_customers`), `margin`, `products` (`margins`).
  */
 export type CommerceFinding =
-  | 'lower' | 'higher' | 'same' | 'channel' | 'repeat' | 'together' | 'nothing_together' | 'margin' | 'no_costs' | 'lost' | 'nothing_lost' | 'no_sales';
+  | 'lower' | 'higher' | 'same' | 'channel' | 'repeat' | 'together' | 'nothing_together' | 'margin' | 'no_costs' | 'no_sales';
 export type CommerceAnswer = AssistantAnswer<CommerceAnalysis, CommerceFinding>;
 
 // ── Done for you ────────────────────────────────────────────────────────────

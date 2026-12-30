@@ -487,6 +487,16 @@ export type StashAnalysis = (typeof STASH_ANALYSES)[number];
  * - `count_differences`: `differences` (count, value), `none`
  * - `picking_speed`: `speed` (perHour, change), `none`
  * - `stock_value`: `value` (value, change), `none`
+ *
+ * `figures` codes and the `values` of each row, in order:
+ * - `ran_out`: times, products; rows per product [times ran out, last date], `detail` is the cause
+ * - `late_suppliers`: deliveries, late; rows [deliveries, late, promised days, actual days]
+ * - `standing_still`: value, units; rows [units, value, last picked date]
+ * - `count_differences`: counted, differences, value; rows [times, units off (signed), value]
+ * - `picking_speed`: per_hour, units, lists; rows per picker [lists, units, per hour]
+ * - `stock_value`: value, units, without_cost (units with no cost price); rows [units, unit cost, value]
+ *
+ * `change` is in percent; `params` and row values are `null` when unknown.
  */
 export type StashFinding =
   | 'late_supplier' | 'sold_faster' | 'not_ordered' | 'never' | 'late' | 'on_time' | 'no_deliveries'

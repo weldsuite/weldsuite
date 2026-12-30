@@ -51,7 +51,7 @@ vi.mock('../shipping/components/create-labels-dialog', () => ({
   ),
 }));
 
-import WeldStashPackingPage from './page';
+import WeldStashPackingPage from './packing-list';
 
 const tl = en.weldstash.shipping.labels;
 
