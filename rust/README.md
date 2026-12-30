@@ -1209,11 +1209,14 @@ Built images for the test clusters: the "Rust images" workflow
 `ghcr.io/weldsuite/weldsuite` and `weldsuite-sign-portal`, `-forms-portal`,
 `-storefront`, `-pay-portal`, `-present-portal`, `-meet-portal`,
 `-booking-portal`, `-bound-portal`, `-docs`, `-api-docs`, `-admin`,
-`-collab-rooms`, `-haraka`, `-sandbox`, `-scanner` and `-call-worker`, each
-one index for linux/amd64
-and linux/arm64, tagged `sha-<12 characters of the commit>`, on every push
+`-collab-rooms`, `-haraka`, `-sandbox`, `-scanner` and `-call-worker`, for
+linux/amd64, tagged `sha-<12 characters of the commit>`, on every push
 to `main` or a `deploy/*` branch that changes what the images are built
-from. A push to `main` also moves the tag `main` and publishes the chart as
+from. After a build of `main`, "Rust images arm64"
+(`.github/workflows/rust-images-arm64.yml`) adds linux/arm64 to the same tags,
+in a run of its own that production does not wait for. A busy `main` skips some
+builds there; a release needs both platforms, so run it by hand with the
+build's tag first if its arm64 images are missing. A push to `main` also moves the tag `main` and publishes the chart as
 `<base>-main.<run>`; the EU test cluster follows the newest one. Every image
 and chart is signed, and every image carries an SBOM and build provenance
 ("Verifying an image"). Production and self-hosted installs run releases: the
@@ -1560,7 +1563,7 @@ names the workflow that signed it. A main build ("Rust images"):
 
 ```bash
 cosign verify ghcr.io/weldsuite/weldsuite:sha-<12> \
-  --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-images.yml@refs/heads/main \
+  --certificate-identity-regexp '^https://github\.com/weldsuite/weldsuite/\.github/workflows/rust-images(-arm64)?\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -1589,7 +1592,7 @@ lists the image's packages, not the files each package owns:
 digest="$(docker buildx imagetools inspect ghcr.io/weldsuite/weldsuite:1.4.0 --raw \
   | jq -r '.manifests[] | select(.platform.architecture == "arm64") | .digest')"
 cosign verify-attestation --type spdxjson ghcr.io/weldsuite/weldsuite@"$digest" \
-  --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-images.yml@refs/heads/main \
+  --certificate-identity-regexp '^https://github\.com/weldsuite/weldsuite/\.github/workflows/rust-images(-arm64)?\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   | jq -r .payload | base64 -d | jq .predicate
 ```

@@ -174,7 +174,7 @@ export function ProfileDialog({ employeeId, detail, onClose }: Readonly<{ employ
                     </div>
                     <Switch
                       checked={expat !== null && expat !== undefined}
-                      onCheckedChange={(checked) => form.setValue('nl.expatRuling', checked ? { from: todayIso(), to: null, percent: 30 } : null, { shouldDirty: true })}
+                      onCheckedChange={(checked) => form.setValue('nl.expatRuling', checked ? { from: todayIso(), to: null, percent: todayIso() >= '2027' ? 27 : 30 } : null, { shouldDirty: true })}
                       aria-label={t('weldhr.payroll.employee.profile.nl.expatRuling')}
                     />
                   </div>

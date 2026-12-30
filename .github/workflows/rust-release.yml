@@ -10,9 +10,9 @@ name: Rust release
 #   - checks it runs from main, the commit is on main, its `Rust` check
 #     passed, and the version is newer than every earlier release;
 #   - checks every image of the build is there for linux/amd64 and
-#     linux/arm64 and carries the "Rust images" workflow's cosign signature
-#     (a build from before signing, or one whose arm64 leg failed, can't be
-#     released);
+#     linux/arm64 and carries the cosign signature of "Rust images" or "Rust
+#     images arm64" (a build from before signing can't be released; one
+#     without arm64 needs a run of "Rust images arm64" with its tag first);
 #   - copies the seventeen images to the version's tag, digest for digest:
 #       ghcr.io/weldsuite/weldsuite:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-sign-portal:X.Y.Z
@@ -91,12 +91,12 @@ permissions:
 
 env:
   REGISTRY: ghcr.io/weldsuite
-  # Every image the chart can install (rust-images.yml builds the same list).
+  # Every image the chart can install (rust-images-build.yml builds the same list).
   IMAGES: >-
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
     weldsuite-pay-portal weldsuite-present-portal weldsuite-meet-portal weldsuite-booking-portal weldsuite-bound-portal weldsuite-docs weldsuite-api-docs weldsuite-admin
     weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox weldsuite-scanner weldsuite-call-worker
-  # The images with no linux/arm64 build (rust-images.yml builds the same):
+  # The images with no linux/arm64 build (rust-images-build.yml has the same):
   # none now.
   AMD64_ONLY_IMAGES: ''
   PLATFORMS: linux/amd64 linux/arm64
@@ -183,7 +183,9 @@ jobs:
           BUILD: ${{ inputs.build }}
         run: |
           set -euo pipefail
-          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/rust-images.yml@refs/heads/main"
+          # rust-images.yml signs a build, rust-images-arm64.yml signs it again
+          # with its arm64 images added.
+          identity="^https://github\\.com/$GITHUB_REPOSITORY/\\.github/workflows/rust-images(-arm64)?\\.yml@refs/heads/main\$"
           for image in $IMAGES; do
             raw="$(docker buildx imagetools inspect "$REGISTRY/$image:$BUILD" --raw)" \
               || { echo "::error::$REGISTRY/$image:$BUILD not found"; exit 1; }
@@ -192,11 +194,11 @@ jobs:
               case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$platform" = linux/amd64 ] || continue ;; esac
               case " $platforms " in
                 *" $platform "*) ;;
-                *) echo "::error::$REGISTRY/$image:$BUILD has no $platform image (it has: ${platforms:-none}); release a build whose arm64 leg passed"; exit 1 ;;
+                *) echo "::error::$REGISTRY/$image:$BUILD has no $platform image (it has: ${platforms:-none}); run 'Rust images arm64' for $BUILD, or release a build that has it"; exit 1 ;;
               esac
             done
             cosign verify "$REGISTRY/$image:$BUILD" \
-              --certificate-identity "$identity" --certificate-oidc-issuer "$OIDC_ISSUER" > /dev/null \
+              --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$OIDC_ISSUER" > /dev/null \
               || { echo "::error::$REGISTRY/$image:$BUILD carries no signature of $identity (a build from before signing?)"; exit 1; }
           done
 
@@ -236,7 +238,9 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/rust-images.yml@refs/heads/main"
+          # rust-images.yml signs a build, rust-images-arm64.yml signs it again
+          # with its arm64 images added.
+          identity="^https://github\\.com/$GITHUB_REPOSITORY/\\.github/workflows/rust-images(-arm64)?\\.yml@refs/heads/main\$"
           dir="$RUNNER_TEMP/sbom/weldsuite-$VERSION-sbom"
           mkdir -p "$dir"
           for image in $IMAGES; do
@@ -244,7 +248,7 @@ jobs:
             jq -r '.manifests[]? | select(.platform.os != "unknown") | "\(.platform.architecture) \(.digest)"' <<<"$raw" \
             | while read -r arch digest; do
               cosign verify-attestation --type spdxjson "$REGISTRY/$image@$digest" \
-                --certificate-identity "$identity" --certificate-oidc-issuer "$OIDC_ISSUER" 2>/dev/null \
+                --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$OIDC_ISSUER" 2>/dev/null \
                 | tail -n 1 | jq -r .payload | base64 -d | jq .predicate > "$dir/$image-linux-$arch.spdx.json" \
                 || { echo "::error::no SBOM attestation on $REGISTRY/$image@$digest ($arch)"; exit 1; }
             done
