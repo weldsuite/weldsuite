@@ -71,7 +71,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
-import { vatReportCountry, type VatReportCountry } from '@/lib/weldbooks/vat-report';
+import { copiedReportCountry, vatTotalLabels, type VatReportCountry } from '@/lib/weldbooks/vat-report';
 import {
   canCheckFilingStatus,
   canDeleteVatReturn,
@@ -400,6 +400,33 @@ function VatFilingNotices({
   );
 }
 
+/** When, by whom and under which reference the return was filed. */
+function FiledRows({ vr, country, t }: Readonly<{ vr: VatReturn; country: VatReportCountry | null; t: Translations }>) {
+  const { formatDate, formatDateTime } = useWeldbooksFormat();
+  const st = useTranslations();
+  const tv = t.accounting.vat;
+  if (!vr.filingReference && !vr.filedAt) return null;
+  const digipoort = !country && isFeatureAvailable('vat-digipoort');
+  return (
+    <>
+      {vr.filingReference ? (
+        <PanelRow
+          icon={Hash}
+          label={digipoort ? tv.digipoortKenmerk : st('sweep.weldbooks.records.filingReference')}
+          value={vr.filingReference}
+        />
+      ) : null}
+      <PanelRow
+        icon={CalendarDays}
+        label={tv.filedAt}
+        value={formatFiledAt(vr.filedAt, formatDate, formatDateTime)}
+        tabular
+      />
+      <PanelRow icon={User} label={tv.filedBy} value={vr.filedBy} />
+    </>
+  );
+}
+
 function VatReturnDetailsTab({
   vr,
   country,
@@ -416,17 +443,12 @@ function VatReturnDetailsTab({
   statusResult: FilingStatus | null;
   t: Translations;
 }>) {
-  const { formatMoney, formatDate, formatDateTime } = useWeldbooksFormat();
-  const st = useTranslations();
+  const { formatMoney, formatDate } = useWeldbooksFormat();
   const statusLabels = useVatStatusLabels(t);
   const tv = t.accounting.vat;
   const rubrieken = vr.rubrieken ?? {};
   const total = rubrieken.r5g ?? 0;
-  const digipoort = !country && isFeatureAvailable('vat-digipoort');
-  const totals = country
-    ? { due: t.weldbooksVatReport.due, deductible: t.weldbooksVatReport.deductible, balance: t.weldbooksVatReport.balance }
-    : { due: tv.colR5a, deductible: tv.colR5b, balance: tv.colR5g };
-  const td = t.weldbooksNl.digipoort;
+  const totals = vatTotalLabels(country, t);
 
   return (
     <div className="@container p-4 space-y-4">
@@ -469,26 +491,9 @@ function VatReturnDetailsTab({
           />
         ) : null}
         {vr.status === 'rejected' && vr.rejectedAt ? (
-          <PanelRow icon={CalendarDays} label={td.rejectedAt} value={formatDate(vr.rejectedAt)} tabular />
+          <PanelRow icon={CalendarDays} label={t.weldbooksNl.digipoort.rejectedAt} value={formatDate(vr.rejectedAt)} tabular />
         ) : null}
-        {vr.filingReference || vr.filedAt ? (
-          <>
-            {vr.filingReference ? (
-              <PanelRow
-                icon={Hash}
-                label={digipoort ? tv.digipoortKenmerk : st('sweep.weldbooks.records.filingReference')}
-                value={vr.filingReference}
-              />
-            ) : null}
-            <PanelRow
-              icon={CalendarDays}
-              label={tv.filedAt}
-              value={formatFiledAt(vr.filedAt, formatDate, formatDateTime)}
-              tabular
-            />
-            <PanelRow icon={User} label={tv.filedBy} value={vr.filedBy} />
-          </>
-        ) : null}
+        <FiledRows vr={vr} country={country} t={t} />
       </div>
 
       {canRecalculateVatReturn(vr) ? <p className="text-xs text-muted-foreground">{tv.recalculateHint}</p> : null}
@@ -589,7 +594,7 @@ export function VatReturnPanel(props: Readonly<ObjectPanelComponentProps>) {
   const tv = t.accounting.vat;
   const { open: openPanel } = useObjectPanel();
   const { code, features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
-  const country = features.vatReport ? vatReportCountry(code) : null;
+  const country = copiedReportCountry(features, code);
   const available = features.vatReturn || country !== null;
 
   const vatQuery = useVatReturn(id);

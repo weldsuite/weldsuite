@@ -5,6 +5,8 @@
  * laid out. The labels are in `t.weldbooksVatReport.countries`.
  */
 
+import type { TranslationsType } from '@weldsuite/i18n/types';
+
 export interface VatReportGroup {
   /** Its title in `groups`. */
   key: string;
@@ -43,6 +45,19 @@ export type VatReportCountry = keyof typeof FORMS;
 export function vatReportCountry(jurisdictionCode: string | null | undefined): VatReportCountry | null {
   const code = jurisdictionCode?.toUpperCase() ?? '';
   return code in FORMS ? (code as VatReportCountry) : null;
+}
+
+/** The country of the books when their return is copied by hand, or null. */
+export function copiedReportCountry(features: { vatReport?: boolean }, code: string | null | undefined): VatReportCountry | null {
+  return features.vatReport ? vatReportCountry(code) : null;
+}
+
+/** What the three totals of a return are called: the Dutch return has box numbers, a copied one does not. */
+export function vatTotalLabels(country: VatReportCountry | null, t: TranslationsType) {
+  const { due, deductible, balance } = t.weldbooksVatReport;
+  if (country) return { due, deductible, balance };
+  const { colR5a, colR5b, colR5g } = t.accounting.vat;
+  return { due: colR5a, deductible: colR5b, balance: colR5g };
 }
 
 export function vatReportForm(country: VatReportCountry): VatReportForm {
