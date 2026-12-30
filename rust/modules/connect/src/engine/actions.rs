@@ -1461,6 +1461,29 @@ fn as_body_text(value: &Value) -> String {
     }
 }
 
+/// Sends `request` and reads its answer until there is more than the step
+/// keeps.
+async fn send_capped(
+    http: &OutboundHttp,
+    request: HttpRequest,
+) -> Result<weldsuite_ports::HttpResponse, weldsuite_ports::PortError> {
+    let mut streamed = http.send_streaming(request).await?;
+    let mut body = Vec::new();
+    // A few bytes past the bound, so a cut character never reads as the end.
+    let wanted = MAX_RESPONSE_BYTES + 4;
+    while body.len() < wanted
+        && let Some(chunk) = streamed.body.next_chunk().await?
+    {
+        let room = wanted - body.len();
+        body.extend_from_slice(&chunk[..chunk.len().min(room)]);
+    }
+    Ok(weldsuite_ports::HttpResponse {
+        status: streamed.status,
+        headers: streamed.headers,
+        body,
+    })
+}
+
 /// `fetchWithTimeout(url, init, timeoutMs, integrationType)`: an
 /// integration's call follows its redirects itself, only to its own API.
 async fn fetch(
@@ -1485,7 +1508,7 @@ async fn fetch(
             request = request.header(name, value.clone());
         }
         request.body = body.clone().map(String::into_bytes);
-        let sent = tokio::time::timeout(timeout, http.send(request)).await;
+        let sent = tokio::time::timeout(timeout, send_capped(http, request)).await;
         let response = match sent {
             Err(_) => {
                 return Err(ActionError::plain(&format!(
@@ -1547,6 +1570,31 @@ async fn fetch(
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn an_answer_is_read_only_as_far_as_the_step_keeps_it() {
+        struct Long;
+        impl weldsuite_ports::DynOutboundHttp for Long {
+            fn send(
+                &self,
+                _request: HttpRequest,
+            ) -> weldsuite_ports::BoxFuture<
+                '_,
+                Result<weldsuite_ports::HttpResponse, weldsuite_ports::PortError>,
+            > {
+                Box::pin(std::future::ready(Ok(weldsuite_ports::HttpResponse {
+                    status: 200,
+                    headers: Vec::new(),
+                    body: vec![b'a'; MAX_RESPONSE_BYTES * 2],
+                })))
+            }
+        }
+        let http = OutboundHttp(Arc::new(Long));
+        let answer = send_capped(&http, HttpRequest::empty("GET", "https://example.com/"))
+            .await
+            .unwrap();
+        assert_eq!(answer.body.len(), MAX_RESPONSE_BYTES + 4);
+    }
 
     #[test]
     fn a_notification_opens_an_app_link_as_its_path() {

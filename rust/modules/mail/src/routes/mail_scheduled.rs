@@ -35,6 +35,7 @@ use weldsuite_mail_domain::send::{
     resolve_send_as,
 };
 use weldsuite_mail_domain::text::{js_trim, utf16_prefix};
+use weldsuite_mail_domain::uploads::is_mail_attachment_key;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{mail_accounts, mail_attachments, mail_messages};
 
@@ -222,12 +223,11 @@ async fn validate_attachments(
             "Storage binding not configured",
         ));
     }
-    let prefix = format!("workspaces/{org}/");
     let mut total =
         data.body.as_ref().map_or(0, String::len) + data.html_body.as_ref().map_or(0, String::len);
     let mut out = Vec::new();
     for att in &data.attachments {
-        if !att.file_key.starts_with(&prefix) {
+        if !is_mail_attachment_key(&att.file_key, &[org]) {
             return Err(scheduled_error(
                 "ATTACHMENT_NOT_IN_WORKSPACE",
                 &format!("Attachment {} is not in this workspace", att.filename),

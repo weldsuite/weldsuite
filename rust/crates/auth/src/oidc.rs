@@ -103,6 +103,10 @@ pub struct OidcSettings {
     /// mode) the request's [`WORKSPACE_HEADER`], in which case `org_claim`
     /// is never read.
     pub workspace_source: WorkspaceSource,
+    /// The client ids of WeldSuite's own apps (`OIDC_WEB_CLIENT_ID` and the
+    /// other `OIDC_*_CLIENT_ID`s): never taken for a client that registered
+    /// itself ([`self_registered`]).
+    pub own_clients: Vec<String>,
 }
 
 impl OidcSettings {
@@ -114,6 +118,7 @@ impl OidcSettings {
             org_claim: ZITADEL_ORG_CLAIM.to_owned(),
             jwks_url: None,
             workspace_source: WorkspaceSource::Claim,
+            own_clients: Vec::new(),
         }
     }
 
@@ -139,12 +144,22 @@ impl OidcRules {
         token: &str,
         now: u64,
     ) -> Result<AuthContext, TokenError> {
-        self.verify_claims(keys, token, now)
-            .map(|session| session.context)
+        let session = self.verify_claims(keys, token, now)?;
+        self.own_client(&session)?;
+        Ok(session.context)
     }
 
-    /// [`OidcRules::verify`], keeping the claims. An OIDC token's `azp` is a
-    /// client id, so no authorized-party rule applies.
+    /// Refuses the token of a client that registered itself at the provider:
+    /// a person connected it to the MCP server, which decides what it may do.
+    pub(crate) fn own_client(&self, session: &VerifiedSession) -> Result<(), TokenError> {
+        if self_registered(&session.claims, &self.settings.own_clients) {
+            return Err(TokenError::OtherClient);
+        }
+        Ok(())
+    }
+
+    /// [`OidcRules::verify`] for any client, keeping the claims (`client_id`
+    /// names it).
     pub(crate) fn verify_claims(
         &self,
         keys: &KeySet,
@@ -202,6 +217,22 @@ impl OidcRules {
             claims,
         })
     }
+}
+
+/// Whether the token was issued to a client the provider learned of at run
+/// time rather than from its configuration: one that registered itself
+/// (WeldID's `dcr_…` ids, RFC 7591) or that names a metadata document (its id
+/// is the document's `https` address). These are the assistants people connect
+/// to the MCP server. `own` are the clients of WeldSuite's own apps, whatever
+/// their ids look like.
+fn self_registered(claims: &Map<String, Value>, own: &[String]) -> bool {
+    ["client_id", "azp"]
+        .iter()
+        .filter_map(|claim| claims.get(*claim).and_then(Value::as_str))
+        .any(|client| {
+            (client.starts_with("dcr_") || client.starts_with("https://"))
+                && !own.iter().any(|id| id == client)
+        })
 }
 
 /// `aud` is one string or an array of strings; one must be configured.
@@ -298,6 +329,29 @@ mod tests {
         assert_eq!(organization(Some(&two)), None);
         assert_eq!(organization(Some(&json!(291))), None);
         assert_eq!(organization(None), None);
+    }
+
+    #[test]
+    fn clients_the_provider_learned_at_run_time() {
+        let registered = |claims: Value, own: &[&str]| {
+            let own: Vec<String> = own.iter().map(|id| (*id).to_owned()).collect();
+            self_registered(claims.as_object().expect("object"), &own)
+        };
+        for client in ["dcr_01h", "https://assistant.example/client.json"] {
+            assert!(registered(json!({ "client_id": client }), &[]), "{client}");
+            assert!(registered(
+                json!({ "azp": client }),
+                &["weldsuite-platform"]
+            ));
+            assert!(!registered(json!({ "client_id": client }), &[client]));
+        }
+        for claims in [
+            json!({ "client_id": "weldsuite-platform" }),
+            json!({ "azp": "300000000000000300" }),
+            json!({}),
+        ] {
+            assert!(!registered(claims.clone(), &[]), "{claims}");
+        }
     }
 
     #[test]

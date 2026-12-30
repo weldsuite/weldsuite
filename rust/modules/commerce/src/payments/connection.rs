@@ -14,6 +14,7 @@ use axum::body::Bytes;
 use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, patch, post};
+use http::header::SET_COOKIE;
 use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::{Expr, Func, Query};
 use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
@@ -30,7 +31,7 @@ use weldsuite_commerce_domain::payments::{Env, Error as PaymentError};
 use weldsuite_core_domain::oauth_state as state;
 use weldsuite_db::{PgPool, decrypt_field, encrypt_field, orm, utc_now};
 use weldsuite_kit::validation::{Presence, Text};
-use weldsuite_kit::{ApiError, Data, generate_id};
+use weldsuite_kit::{ApiError, Data, generate_id, holds_state, state_cookie};
 use weldsuite_mollie::Mollie;
 use weldsuite_mollie::connect::{COMMERCE_SCOPES, Tokens};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -170,14 +171,41 @@ async fn authorize(
     claims.insert("workspaceId".to_owned(), json!(caller.workspace_id));
     claims.insert("userId".to_owned(), json!(caller.user_id));
     claims.insert("redirectTo".to_owned(), json!(redirect_to));
-    claims.insert("nonce".to_owned(), json!(generate_id("nonce")));
+    let nonce = generate_id("nonce");
+    claims.insert("nonce".to_owned(), json!(nonce));
     let Some(signed) = state::sign(secret, &claims) else {
         return crate::internal(&"state cannot be signed", FAILED);
     };
     match app.authorize_url(&callback, &signed, COMMERCE_SCOPES) {
-        Some(url) => Data(json!({ "url": url })).into_response(),
+        Some(url) => (
+            [(SET_COOKIE, connect_cookie(&callback, &nonce))],
+            Data(json!({ "url": url })),
+        )
+            .into_response(),
         None => crate::internal(&"authorize url is not a URL", FAILED),
     }
+}
+
+/// The cookie that says which browser started the connection: it goes to
+/// the callback only.
+const CONNECT_COOKIE: &str = "weldcommerce_mollie_connect";
+
+fn connect_cookie(callback: &str, nonce: &str) -> String {
+    state_cookie(
+        CONNECT_COOKIE,
+        nonce,
+        "/api/commerce-payments/connection/mollie/callback",
+        600,
+        callback,
+    )
+}
+
+/// Whether the callback comes from the browser that started the connection.
+pub(super) fn started_here(headers: &HeaderMap, claims: &Map<String, Value>) -> bool {
+    claims
+        .get("nonce")
+        .and_then(Value::as_str)
+        .is_some_and(|nonce| holds_state(headers, CONNECT_COOKIE, nonce))
 }
 
 // ── API key ─────────────────────────────────────────────────────────────────

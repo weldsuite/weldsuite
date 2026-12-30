@@ -18,8 +18,12 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use std::cell::Cell;
+
 use lopdf::content::{Content, Operation};
-use lopdf::{Dictionary, Document, Object, ObjectId, Stream, StringFormat, dictionary};
+use lopdf::{
+    Dictionary, Document, LoadOptions, Object, ObjectId, Stream, StringFormat, dictionary,
+};
 
 use weldsuite_pades::{ObjectSink, Revision};
 
@@ -62,6 +66,57 @@ impl From<png::DecodingError> for PdfError {
 }
 
 type PdfResult<T> = Result<T, PdfError>;
+
+// ── Opening a PDF ──────────────────────────────────────────────────────────
+
+/// What one object stream may unpack to, and all of a file's together. They
+/// hold dictionaries, never a page's images, so a large scan stays far below.
+const MAX_OBJECT_STREAM_BYTES: usize = 16 * 1024 * 1024;
+const MAX_OBJECT_STREAMS_BYTES: usize = 32 * 1024 * 1024;
+
+thread_local! {
+    /// What the load on this thread may still unpack, and whether it asked
+    /// for more (lopdf's filter is a plain function, run on the same thread).
+    static UNPACK_LEFT: Cell<usize> = const { Cell::new(0) };
+    static UNPACKED_TOO_MUCH: Cell<bool> = const { Cell::new(false) };
+}
+
+fn within_budget(id: ObjectId, object: &mut Object) -> Option<(ObjectId, Object)> {
+    if let Object::Stream(stream) = object
+        && stream.dict.has_type(b"ObjStm")
+    {
+        let left = UNPACK_LEFT.get();
+        match stream.decompressed_content_with_limit(left.min(MAX_OBJECT_STREAM_BYTES)) {
+            Ok(content) => UNPACK_LEFT.set(left - content.len()),
+            Err(lopdf::Error::Decompress(lopdf::DecompressError::MemoryLimitExceeded {
+                ..
+            })) => {
+                UNPACKED_TOO_MUCH.set(true);
+                return None;
+            }
+            // Anything else is for lopdf to deal with.
+            Err(_) => {}
+        }
+    }
+    Some((id, object.clone()))
+}
+
+/// `Document::load_mem` for a PDF WeldSign didn't write: fails when its
+/// object streams unpack to more than a document holds.
+pub(crate) fn load_pdf(bytes: &[u8]) -> PdfResult<Document> {
+    UNPACK_LEFT.set(MAX_OBJECT_STREAMS_BYTES);
+    UNPACKED_TOO_MUCH.set(false);
+    let options = LoadOptions {
+        filter: Some(within_budget),
+        max_decompressed_size: Some(MAX_OBJECT_STREAM_BYTES),
+        ..LoadOptions::default()
+    };
+    let doc = Document::load_mem_with_options(bytes, options)?;
+    if UNPACKED_TOO_MUCH.get() {
+        return Err(PdfError("pdf: it unpacks to too much".to_owned()));
+    }
+    Ok(doc)
+}
 
 /// A filled field to draw (`RenderField`).
 #[derive(Debug, Clone, Default)]
@@ -381,9 +436,28 @@ struct EmbeddedImage {
     height: f64,
 }
 
+/// A signature is drawn on a pad or typed: an image larger than this on a
+/// side, or with more pixels, isn't one (32 MiB decoded, at most).
+const MAX_IMAGE_SIDE: u32 = 4096;
+const MAX_IMAGE_PIXELS: u64 = 4096 * 2048;
+
+/// Whether a PNG's declared size is one a signature has, read from its header
+/// alone; an error when there is no readable header.
+pub(crate) fn png_size_fits(bytes: &[u8]) -> Result<bool, png::DecodingError> {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
+    let info = decoder.read_header_info()?;
+    let (width, height) = (info.width, info.height);
+    Ok(width <= MAX_IMAGE_SIDE
+        && height <= MAX_IMAGE_SIDE
+        && u64::from(width) * u64::from(height) <= MAX_IMAGE_PIXELS)
+}
+
 /// `doc.embedPng(bytes)`: the colour channels as an image XObject, with the
 /// alpha channel as its soft mask when the PNG has transparency.
 fn embed_png(doc: &mut impl ObjectSink, bytes: &[u8]) -> PdfResult<EmbeddedImage> {
+    if !png_size_fits(bytes)? {
+        return Err(PdfError("png: the image is too large".to_owned()));
+    }
     let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
     let mut reader = decoder.read_info()?;
@@ -791,7 +865,7 @@ pub fn field_appearance(revision: &mut Revision, field: &RenderField) -> PdfResu
 
 /// A document with `fields` drawn in, as new PDF bytes (`flattenDocument`).
 pub fn flatten_document(original: &[u8], fields: &[RenderField]) -> PdfResult<Vec<u8>> {
-    let mut doc = Document::load_mem(original)?;
+    let mut doc = load_pdf(original)?;
     draw_fields(&mut doc, fields)?;
     let mut out = Vec::new();
     doc.save_to(&mut out)?;

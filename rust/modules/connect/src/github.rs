@@ -14,6 +14,7 @@
 //! worker. The sync runs themselves (`GithubProjectSyncWorkflow`, GitHub's
 //! webhooks) live in integration-webhook-worker.
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use axum::Router;
@@ -30,7 +31,8 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::permission_keys as perm;
 use weldsuite_connect_domain::github_user::{
-    InstallationAccessEvidence, prove_github_installation_access,
+    GITHUB_USER_INSTALLATIONS_URL, InstallationAccessEvidence, USER_INSTALLATIONS_MAX_PAGES,
+    USER_INSTALLATIONS_PER_PAGE, prove_github_installation_access,
 };
 use weldsuite_connect_domain::install_state;
 use weldsuite_db::record::JsonTable;
@@ -214,7 +216,36 @@ async fn install_url(
         "https://github.com/apps/{slug}/installations/new?state={}",
         url::form_urlencoded::byte_serialize(token.as_bytes()).collect::<String>()
     );
-    Data(json!({ "url": url })).into_response()
+    let app = env(&caller.overrides, &state, "PUBLIC_APP_URL").unwrap_or_default();
+    (
+        [(
+            header::SET_COOKIE,
+            install_state::install_cookie(&nonce, &app),
+        )],
+        Data(json!({ "url": url })),
+    )
+        .into_response()
+}
+
+/// Where a `returnTo` may send the browser: a path on the platform, or a URL
+/// on one of the platform's own origins.
+fn return_target(base: &str, wanted: &str) -> Option<String> {
+    if wanted.chars().any(char::is_control) {
+        return None;
+    }
+    let base = base.trim().trim_end_matches('/');
+    if wanted.starts_with('/') {
+        return (!wanted.starts_with("//") && !wanted.contains('\\'))
+            .then(|| format!("{base}{wanted}"));
+    }
+    let url = url::Url::parse(wanted).ok()?;
+    if !matches!(url.scheme(), "http" | "https") {
+        return None;
+    }
+    let origin = url.origin().ascii_serialization();
+    let own = url::Url::parse(base).is_ok_and(|base| base.origin().ascii_serialization() == origin);
+    (own || weldsuite_catalogs::FIRST_PARTY_ORIGINS.contains(&origin.as_str()))
+        .then(|| url.to_string())
 }
 
 use weldsuite_connect_domain::github_connections::connection_by_workspace;
@@ -354,8 +385,24 @@ async fn discoverable(State(state): State<ConnectState>, caller: Caller) -> Resp
     let Ok(Value::Array(raw)) = serde_json::from_slice::<Value>(&response.body) else {
         return internal(&"installations are not a list", FAILED);
     };
+    // The App reads every workspace's installations: only those this workspace
+    // connected, or the member's own GitHub account reaches, are listed.
+    let ids: Vec<String> = raw.iter().map(|item| id_key(&item["id"])).collect();
+    let mut visible = match claimed_installations(&caller.db).await {
+        Ok(claimed) => claimed,
+        Err(error) => return internal(&error, FAILED),
+    };
+    if ids.iter().any(|id| !visible.contains(id)) {
+        match member_installations(&state, &caller).await {
+            Ok(reached) => visible.extend(reached),
+            Err(error) => return internal(&error, FAILED),
+        }
+    }
     let mut installations = Vec::with_capacity(raw.len());
-    for item in &raw {
+    for item in raw
+        .iter()
+        .filter(|item| visible.contains(&id_key(&item["id"])))
+    {
         let Some(account) = item.get("account").filter(|a| a.is_object()) else {
             return internal(&"installation without an account", FAILED);
         };
@@ -374,6 +421,65 @@ async fn discoverable(State(state): State<ConnectState>, caller: Caller) -> Resp
     }
     let count = installations.len() as u64;
     List::new(installations, Pagination::new(count, false, None)).into_response()
+}
+
+/// An installation id as `external_account_id` keeps it.
+fn id_key(id: &Value) -> String {
+    match id {
+        Value::String(text) => text.clone(),
+        other => other.to_string(),
+    }
+}
+
+/// The installations this workspace has a connection for.
+async fn claimed_installations(db: &PgPool) -> Result<HashSet<String>, DbErr> {
+    let ids: Vec<String> = merge_connections::Entity::find()
+        .select_only()
+        .column(merge_connections::Column::ExternalAccountId)
+        .filter(merge_connections::Column::Provider.eq("github"))
+        .filter(merge_connections::Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(ids.into_iter().collect())
+}
+
+/// The installations the member's linked GitHub account reaches; none
+/// without a linked account.
+async fn member_installations(
+    state: &ConnectState,
+    caller: &Caller,
+) -> Result<HashSet<String>, String> {
+    let keyring = keyring(&caller.overrides, state);
+    let token = stored_member_github_token(&caller.db, &keyring, &caller.user_id)
+        .await
+        .map_err(|error| error.to_string())?;
+    let mut reached = HashSet::new();
+    let Some(token) = token.filter(|t| !t.is_empty()) else {
+        return Ok(reached);
+    };
+    let client = http(&caller.overrides, state);
+    for page in 1..=USER_INSTALLATIONS_MAX_PAGES {
+        let url = format!(
+            "{GITHUB_USER_INSTALLATIONS_URL}?per_page={USER_INSTALLATIONS_PER_PAGE}&page={page}"
+        );
+        let response = client
+            .send(app_headers(HttpRequest::empty("GET", url), &token))
+            .await
+            .map_err(|error| error.to_string())?;
+        if !response.ok() {
+            break;
+        }
+        let body: Value = serde_json::from_slice(&response.body).unwrap_or(Value::Null);
+        let Some(found) = body["installations"].as_array() else {
+            break;
+        };
+        reached.extend(found.iter().map(|item| id_key(&item["id"])));
+        if found.len() < USER_INSTALLATIONS_PER_PAGE {
+            break;
+        }
+    }
+    Ok(reached)
 }
 
 /// `installationUrl(installationId)`: a safe positive integer only.
@@ -695,12 +801,15 @@ pub(crate) async fn install_callback(
         Some(Value::Null) | None => String::new(),
         Some(other) => other.to_string(),
     };
+    if !install_state::started_here(&claims, &parts.headers) {
+        return settings("?error=invalid_state", None);
+    }
     let workspace_ref = Some(workspace.as_str());
-    let success = match claims.get("returnTo").filter(|r| crate::js::truthy(r)) {
-        Some(Value::String(to)) => to.clone(),
-        Some(other) => other.to_string(),
-        None => settings_url(&base, "?installed=1", workspace_ref),
-    };
+    let success = claims
+        .get("returnTo")
+        .and_then(Value::as_str)
+        .and_then(|to| return_target(&base, to))
+        .unwrap_or_else(|| settings_url(&base, "?installed=1", workspace_ref));
 
     let keyring = keyring(&overrides, &state);
     if keyring.v1.is_none() && keyring.v2.is_none() {
@@ -2094,4 +2203,33 @@ async fn generic_delete(spec: &'static Generic, caller: Caller, id: String) -> R
     result
         .await
         .unwrap_or_else(|refusal: Refusal| refusal.respond(&failed))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const APP: &str = "https://app.example.test";
+
+    #[test]
+    fn a_return_address_stays_on_the_platform() {
+        assert_eq!(
+            return_target(APP, "/settings?installed=1").as_deref(),
+            Some("https://app.example.test/settings?installed=1")
+        );
+        for on in ["https://app.example.test/x", "https://app.weldsuite.eu/x"] {
+            assert_eq!(return_target(APP, on).as_deref(), Some(on));
+        }
+        for off in [
+            "//other.test/x",
+            "/\\other.test",
+            "/a\nb",
+            "https://other.test/x",
+            "https://app.example.test@other.test/x",
+            "javascript:alert(1)",
+            "settings",
+        ] {
+            assert_eq!(return_target(APP, off), None, "{off}");
+        }
+    }
 }

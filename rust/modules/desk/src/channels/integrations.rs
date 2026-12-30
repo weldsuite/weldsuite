@@ -13,6 +13,7 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use http::HeaderMap;
+use http::header::SET_COOKIE;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, Select};
 use serde_json::{Map, Value, json};
@@ -27,8 +28,8 @@ use weldsuite_schema::tenant::helpdesk_channel_integrations::{
 };
 
 use super::{
-    Ctx, Urls, discord_guild_id, form_encode, js_number, json_object, kv_delete, kv_put, or_value,
-    org_required, providers, sanitized, truthy,
+    Ctx, Urls, discord_guild_id, form_encode, js_number, json_object, kv_delete, kv_put, oauth,
+    or_value, org_required, providers, sanitized, truthy,
 };
 use crate::js::query_param;
 use crate::{DeskState, validate};
@@ -418,7 +419,14 @@ async fn discord_connect(State(state): State<DeskState>, ctx: Ctx, headers: Head
                 ("permissions", "360844446720"),
                 ("state", &nonce),
             ]);
-            Data(json!({ "authUrl": format!("https://discord.com/oauth2/authorize?{params}") }))
+            let cookie =
+                oauth::connect_cookie("discord", &urls(&ctx).redirect_uri("discord"), &nonce);
+            (
+                [(SET_COOKIE, cookie)],
+                Data(
+                    json!({ "authUrl": format!("https://discord.com/oauth2/authorize?{params}") }),
+                ),
+            )
                 .into_response()
         }
         Err(error) => internal("Discord connect error", error, None),
@@ -448,7 +456,13 @@ async fn slack_connect(State(state): State<DeskState>, ctx: Ctx, headers: Header
                 ),
                 ("state", &nonce),
             ]);
-            Data(json!({ "authUrl": format!("https://slack.com/oauth/v2/authorize?{params}") }))
+            let cookie = oauth::connect_cookie("slack", &urls(&ctx).redirect_uri("slack"), &nonce);
+            (
+                [(SET_COOKIE, cookie)],
+                Data(
+                    json!({ "authUrl": format!("https://slack.com/oauth/v2/authorize?{params}") }),
+                ),
+            )
                 .into_response()
         }
         Err(error) => internal("Slack connect error", error, None),

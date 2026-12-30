@@ -56,6 +56,7 @@ use crate::{
     error_response, internal, json_response, now, validate, validate_query,
 };
 use weldsuite_host_domain::dns_host::ZoneErrorKind;
+use weldsuite_host_domain::domain_fields::{is_managed_registrar, keep_own_fields};
 
 mod purchase;
 
@@ -147,7 +148,7 @@ where
         )
         .route(
             "/{id}/auth-code",
-            post(auth_code).route_layer(need("domains:read")),
+            post(auth_code).route_layer(need("domains:update")),
         )
         .route(
             "/registrations/{id}/status",
@@ -1172,7 +1173,7 @@ async fn external(
             status: Set(HostDomainStatus::Pending),
             registrar: Set(Some(
                 registrar
-                    .filter(|r| !r.is_empty())
+                    .filter(|r| !is_managed_registrar(Some(r)))
                     .unwrap_or_else(|| "External".to_owned()),
             )),
             custom_nameservers: Set(Some(false)),
@@ -1479,6 +1480,9 @@ async fn create(
         Ok(input) => input,
         Err(response) => return *response,
     };
+    // A new row has no name to keep.
+    let mut input = input;
+    let _ = keep_own_fields(&mut input, None);
     let id = generate_id("dom");
     let text_of = |key: &str| input.get(key).and_then(Value::as_str).map(str::to_owned);
     let flag = |key: &str| input.get(key).and_then(Value::as_bool);
@@ -1488,7 +1492,9 @@ async fn create(
             name: Set(text_of("name").unwrap_or_default()),
             tld: Set(text_of("tld").unwrap_or_default()),
             full_domain: Set(text_of("fullDomain").unwrap_or_default()),
-            status: Set(domain_status(&text_of("status").unwrap_or_default())?),
+            status: Set(domain_status(
+                text_of("status").as_deref().unwrap_or("pending"),
+            )?),
             registrar: Set(text_of("registrar")),
             nameservers: Set(input.get("nameservers").cloned()),
             custom_nameservers: Set(flag("customNameservers")),
@@ -1685,13 +1691,18 @@ async fn update(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let data = match validate(&headers, &body, update_fields) {
+    let mut data = match validate(&headers, &body, update_fields) {
         Ok(data) => data,
         Err(response) => return *response,
     };
     let result: Result<Response, Failure> = async {
+        let Some(existing) = live_domain(&caller.db, &id).await? else {
+            return Ok(ApiError::not_found("Domain", Some(&id)).into_response());
+        };
+        if let Err(renamed) = keep_own_fields(&mut data, Some(&existing)) {
+            return Ok(ApiError::from(renamed).into_response());
+        }
         if (data.contains_key("nameservers") || data.contains_key("customNameservers"))
-            && let Some(existing) = live_domain(&caller.db, &id).await?
             && changes_nameservers(&existing, &data)
             && is_domain_used(&caller.db, &id).await?
         {
@@ -1951,7 +1962,8 @@ fn date_or_fail(text: &str) -> Result<PrimitiveDateTime, Failure> {
     Ok(timestamp_of(&iso)?)
 }
 
-/// `syncDomainStatus`.
+/// `syncDomainStatus`: a domain registered through WeldSuite, as its registrar
+/// has it. One the registrar never confirmed as this row's stays as it is.
 async fn sync_status(
     db: &PgPool,
     providers: &Providers,
@@ -1962,7 +1974,7 @@ async fn sync_status(
     };
     let can_mark = !text(&domain, "registrationStatus").is_some_and(|s| IN_FLIGHT.contains(&s));
     let full = text(&domain, "fullDomain").unwrap_or_default().to_owned();
-    let registrar = text(&domain, "registrar");
+    let registrar = registered_at(&domain);
     if registrar == Some("realtimeregister")
         && let Some(rtr) = &providers.rtr
     {
@@ -2449,7 +2461,9 @@ async fn refresh_zone_status(
             update_zone(&caller.db, &zone_id, row).await?;
         }
         let mut status = domain_status;
+        // Active once its ownership was proved (`verify-ownership`).
         if is_external_registrar(text(&domain, "registrar"))
+            && domain["nameserverVerified"] == json!(true)
             && next == "active"
             && status == "pending"
         {
@@ -2497,7 +2511,7 @@ async fn auth_code(
                     "Auth codes are not available via API for domains registered through Cloudflare Registrar.",
                 );
             }
-            Some("realtimeregister") => {}
+            Some("realtimeregister") if registered_at(&domain).is_some() => {}
             _ => {
                 return unavailable(
                     "Auth codes are only available for domains registered through WeldHost (Realtime Register).",

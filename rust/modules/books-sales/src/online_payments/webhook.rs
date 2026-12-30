@@ -10,7 +10,8 @@
 //!   something may work next time (Mollie unreachable, a posting refused by a
 //!   closed period), so that Mollie, which retries, tries again.
 //! - `GET /public/weldbooks/mollie/callback`: where Mollie Connect sends the
-//!   merchant back. The signed `state` says whose connection it is.
+//!   merchant back. The signed `state` says whose connection it is, and is
+//!   only good in the browser that holds its cookie.
 //!
 //! A payment is booked on the entity's Mollie money account through the same
 //! posting as `POST /api/payments`, once per Mollie payment: the payment's id
@@ -44,7 +45,7 @@ use weldsuite_schema::tenant::payments;
 
 use super::connection::{self, NewConnection, Row};
 use super::pay::{balance_cents, currency_of, started_payments};
-use super::routes::{finish_connect, return_target};
+use super::routes::{finish_connect, return_target, started_here};
 use super::{ACCOUNT_NAME, Ctx, PROVIDER, PayError};
 use crate::delivery::public::{client_ip, limited};
 use crate::delivery::{append_history, entry, history_of};
@@ -582,6 +583,9 @@ async fn callback(
     let Some(claims) = claims else {
         return failure(None, "invalid_state");
     };
+    if !param("state").is_some_and(|token| started_here(&parts.headers, token)) {
+        return failure(None, "invalid_state");
+    }
     // The return address was checked when the connection started; it is
     // signed, and checked again.
     let target = settings

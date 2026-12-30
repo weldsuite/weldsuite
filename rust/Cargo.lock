@@ -10996,6 +10996,7 @@ dependencies = [
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-host-domain",
  "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mail-domain",
@@ -12574,6 +12575,7 @@ dependencies = [
  "tokio-rustls",
  "tokio-util",
  "tracing",
+ "weldsuite-ports",
  "weldsuite-schema",
 ]
 

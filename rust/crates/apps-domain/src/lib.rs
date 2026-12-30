@@ -7,6 +7,7 @@
 
 pub mod adopt;
 pub mod icon;
+pub mod review;
 pub mod schemas;
 pub mod scopes;
 

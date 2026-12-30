@@ -34,7 +34,7 @@ use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::permission_keys as perm;
 use weldsuite_db::record::JsonTable;
-use weldsuite_db::{PgPool, orm, orm_error, utc_now};
+use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -597,7 +597,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let count = filtered().count(&db).await;
     match (rows, count) {
         (Ok(rows), Ok(count)) => {
-            let (data, has_more) = page(rows.into_iter().map(js).collect(), limit);
+            let (data, has_more) = page(rows.into_iter().map(sanitized).collect(), limit);
             let cursor = next_cursor(&data, has_more, "id");
             List::new(data, Pagination::new(count, has_more, cursor)).into_response()
         }
@@ -607,70 +607,58 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
 
 async fn get_integration(caller: Caller, Path(id): Path<String>) -> Response {
     match connection_row(&caller.db, &id).await {
-        Ok(Some(row)) => Data(js(row)).into_response(),
+        Ok(Some(row)) => Data(sanitized(row)).into_response(),
         Ok(None) => ApiError::not_found("Integration", Some(&id)).into_response(),
         Err(error) => internal_error(&error, "Failed to fetch integration"),
     }
 }
 
-/// `integration_connections`' columns, `camelCase` → `snake_case`: the keys a
-/// passthrough body can set (Drizzle ignores the rest).
-const COLUMNS: &[(&str, &str)] = &[
-    ("id", "id"),
-    ("createdAt", "created_at"),
-    ("updatedAt", "updated_at"),
-    ("deletedAt", "deleted_at"),
-    ("provider", "provider"),
-    ("name", "name"),
-    ("status", "status"),
-    ("direction", "direction"),
-    ("externalAccountId", "external_account_id"),
-    ("oauthTokens", "oauth_tokens"),
-    ("webhookId", "webhook_id"),
-    ("webhookSecret", "webhook_secret"),
-    ("settings", "settings"),
-    ("syncSettings", "sync_settings"),
-    ("fieldMappings", "field_mappings"),
-    ("entityConfig", "entity_config"),
-    ("syncCursor", "sync_cursor"),
-    ("conflictStrategy", "conflict_strategy"),
-    ("lastSyncAt", "last_sync_at"),
-    ("lastSyncStatus", "last_sync_status"),
-    ("lastError", "last_error"),
-    ("lastErrorAt", "last_error_at"),
-    ("companiesSynced", "companies_synced"),
-    ("peopleSynced", "people_synced"),
-    ("tasksSynced", "tasks_synced"),
-    ("listsSynced", "lists_synced"),
-    ("leadsSynced", "leads_synced"),
-    ("opportunitiesSynced", "opportunities_synced"),
-    ("activitiesSynced", "activities_synced"),
-    ("connectedAt", "connected_at"),
-    ("connectedBy", "connected_by"),
-    ("triggerScheduleId", "trigger_schedule_id"),
+/// `integration_connections`' columns.
+const ALL_COLUMNS: &[&str] = &[
+    "id",
+    "created_at",
+    "updated_at",
+    "deleted_at",
+    "provider",
+    "name",
+    "status",
+    "direction",
+    "external_account_id",
+    "oauth_tokens",
+    "webhook_id",
+    "webhook_secret",
+    "settings",
+    "sync_settings",
+    "field_mappings",
+    "entity_config",
+    "sync_cursor",
+    "conflict_strategy",
+    "last_sync_at",
+    "last_sync_status",
+    "last_error",
+    "last_error_at",
+    "companies_synced",
+    "people_synced",
+    "tasks_synced",
+    "lists_synced",
+    "leads_synced",
+    "opportunities_synced",
+    "activities_synced",
+    "connected_at",
+    "connected_by",
+    "trigger_schedule_id",
 ];
 
-/// Every column, for `jsonb_populate_record`.
-const ALL_COLUMNS: &str = "id, created_at, updated_at, deleted_at, provider, name, status, direction, \
-    external_account_id, oauth_tokens, webhook_id, webhook_secret, settings, sync_settings, \
-    field_mappings, entity_config, sync_cursor, conflict_strategy, last_sync_at, last_sync_status, \
-    last_error, last_error_at, companies_synced, people_synced, tasks_synced, lists_synced, \
-    leads_synced, opportunities_synced, activities_synced, connected_at, connected_by, \
-    trigger_schedule_id";
-
-const ALL_FROM_R: &str = "r.id, r.created_at, r.updated_at, r.deleted_at, r.provider, r.name, \
-    r.status, r.direction, r.external_account_id, r.oauth_tokens, r.webhook_id, r.webhook_secret, \
-    r.settings, r.sync_settings, r.field_mappings, r.entity_config, r.sync_cursor, \
-    r.conflict_strategy, r.last_sync_at, r.last_sync_status, r.last_error, r.last_error_at, \
-    r.companies_synced, r.people_synced, r.tasks_synced, r.lists_synced, r.leads_synced, \
-    r.opportunities_synced, r.activities_synced, r.connected_at, r.connected_by, \
-    r.trigger_schedule_id";
+/// The columns a body of the object routes can set (the ones
+/// `createIntegrationSchema` names). The id, ownership, credentials and sync
+/// state are the server's; any other key is ignored.
+const BODY_COLUMNS: [&str; 3] = ["provider", "name", "status"];
 
 /// The body's column values, by column name.
 fn column_values(body: &Map<String, Value>) -> Map<String, Value> {
-    COLUMNS
+    BODY_COLUMNS
         .iter()
-        .filter_map(|(camel, snake)| body.get(*camel).map(|v| ((*snake).to_owned(), v.clone())))
+        .filter_map(|column| body.get(*column).map(|v| ((*column).to_owned(), v.clone())))
         .collect()
 }
 
@@ -722,7 +710,7 @@ async fn create_integration(caller: Caller, headers: HeaderMap, body: Bytes) -> 
     record.insert("created_at".to_owned(), json!(stamp));
     record.insert("updated_at".to_owned(), json!(stamp));
     // Every column is written: the ones the record leaves out are NULL.
-    for (_, column) in COLUMNS {
+    for column in ALL_COLUMNS {
         record.entry(*column).or_insert(Value::Null);
     }
     let inserted = INTEGRATION_CONNECTIONS
@@ -753,31 +741,13 @@ async fn update_integration(
         }
         let mut patch = column_values(&data);
         patch.insert("updated_at".to_owned(), json!(now()));
-        write_patch(&caller.db, &id, patch).await?;
+        INTEGRATION_CONNECTIONS
+            .update(&orm(&caller.db), &id, patch, true)
+            .await?;
         Ok(Data(json!({ "id": id })).into_response())
     }
     .await;
     result.unwrap_or_else(|error| internal_error(&error, FAILED))
-}
-
-/// `db.update(integrationConnections).set({ ...data, updatedAt })` over the
-/// live row `id`: every column the patch names, `id` included.
-#[allow(
-    clippy::disallowed_methods,
-    reason = "the passthrough body may rewrite any column, `id` included, which `JsonTable::update` never does: every column set from `jsonb_populate_record` over the row itself"
-)]
-async fn write_patch(db: &PgPool, id: &str, patch: Map<String, Value>) -> Result<(), DbErr> {
-    sqlx::query(sqlx::AssertSqlSafe(format!(
-        "update integration_connections t set ({ALL_COLUMNS}) =
-             (select {ALL_FROM_R} from jsonb_populate_record(t, $2::jsonb) r)
-         where t.id = $1 and t.deleted_at is null"
-    )))
-    .bind(id)
-    .bind(Value::Object(patch))
-    .execute(db)
-    .await
-    .map_err(orm_error)?;
-    Ok(())
 }
 
 async fn delete_integration(caller: Caller, Path(id): Path<String>) -> Response {
@@ -1305,6 +1275,26 @@ async fn insert_connection(db: &PgPool, c: NewConnection<'_>) -> Result<(), DbEr
     Ok(())
 }
 
+/// `hubspot_portal:<id>` → `{ workspaceId, connectionId }`: how the webhook
+/// receiver finds the connection a `HubSpot` delivery is for. It is the only
+/// way: a portal without the entry is ignored.
+async fn put_hubspot_portal(
+    cache: &Arc<dyn DynCache>,
+    portal: &str,
+    workspace_id: &str,
+    connection_id: &str,
+) -> Result<(), Refusal> {
+    let value = json!({ "workspaceId": workspace_id, "connectionId": connection_id });
+    cache
+        .put_boxed(
+            &format!("hubspot_portal:{portal}"),
+            &value.to_string(),
+            Some(MAPPING_TTL),
+        )
+        .await
+        .map_err(db_error)
+}
+
 /// `intconn:<id>` → `{ workspaceId, provider }` for integration-webhook-worker.
 async fn put_connection_mapping(
     cache: &Arc<dyn DynCache>,
@@ -1510,6 +1500,9 @@ async fn generic_callback(
             Provider::GoogleCalendar => google_account_id(&http, tokens.bearer()).await,
             Provider::Attio => None,
         };
+        let portal = external_account_id
+            .clone()
+            .filter(|_| adapter == Provider::Hubspot);
         let connected_by = text_of(&stored, "userId").unwrap_or_default();
         let settings = if calendar {
             let calendar_id = google_calendar_for(
@@ -1548,6 +1541,9 @@ async fn generic_callback(
                 .map_err(|error| thrown(db_message(&error)))?;
         }
         put_connection_mapping(&cache, &id, &caller.workspace_id, &provider).await?;
+        if let Some(portal) = &portal {
+            put_hubspot_portal(&cache, portal, &caller.workspace_id, &id).await?;
+        }
         mark_crm_due(state.master.as_ref(), &caller.workspace_id).await;
         if let Err(error) = trigger_crm_sync(
             crm_runs(&extensions).as_ref(),
@@ -2007,10 +2003,16 @@ async fn test_connection(
 
 // ── Sync and watch renewal ──────────────────────────────────────────────────
 
-async fn sync(caller: Caller, Path(id): Path<String>, extensions: http::Extensions) -> Response {
+async fn sync(
+    State(state): State<IntegrationsState>,
+    caller: Caller,
+    Path(id): Path<String>,
+    extensions: http::Extensions,
+) -> Response {
     let Some(org_id) = caller.org_id.clone() else {
         return ApiError::org_required().into_response();
     };
+    refresh_hubspot_portal(&state, &caller, &id).await;
     let result = trigger_connection_sync(
         &caller.db,
         crm_runs(&extensions).as_ref(),
@@ -2020,6 +2022,29 @@ async fn sync(caller: Caller, Path(id): Path<String>, extensions: http::Extensio
     )
     .await;
     action_response(result, &id, true, "Failed to trigger sync")
+}
+
+/// A manual sync writes a `HubSpot` connection's portal entry again, for one
+/// connected before the entry was written at connect. Best effort.
+async fn refresh_hubspot_portal(state: &IntegrationsState, caller: &Caller, id: &str) {
+    let Ok(Some(connection)) = connection_row(&caller.db, id).await else {
+        return;
+    };
+    if connection.provider != "hubspot" {
+        return;
+    }
+    let (Some(portal), Ok(cache)) = (
+        connection.external_account_id,
+        caller.workspace_cache(state),
+    ) else {
+        return;
+    };
+    if put_hubspot_portal(&cache, &portal, &caller.workspace_id, id)
+        .await
+        .is_err()
+    {
+        tracing::warn!("[app-api/integrations] failed to store the HubSpot portal mapping");
+    }
 }
 
 async fn renew_watch(
@@ -2311,6 +2336,24 @@ async fn entity_mappings(caller: Caller, RawQuery(query): RawQuery) -> Response 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_body_sets_only_the_columns_clients_send() {
+        let body = json!({
+            "id": "int_other",
+            "name": "Mine",
+            "status": "active",
+            "oauthTokens": { "accessToken": "a" },
+            "webhookSecret": "s",
+            "connectedBy": "user_other",
+            "deletedAt": null,
+        });
+        let columns = column_values(body.as_object().expect("object"));
+        assert_eq!(
+            Value::Object(columns),
+            json!({ "name": "Mine", "status": "active" })
+        );
+    }
 
     /// A change notification that finds a sync running marks it for another
     /// pass, keeping the connection's other cursors and its `updated_at`; a

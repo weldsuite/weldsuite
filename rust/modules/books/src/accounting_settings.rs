@@ -11,10 +11,10 @@ use axum::extract::{Path, State};
 use axum::response::Response;
 use axum::routing::{get, post};
 use http::HeaderMap;
-use sea_orm::ActiveValue::Set;
-use sea_orm::sea_query::{Expr, OnConflict};
+use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
+use time::PrimitiveDateTime;
 use weldsuite_books_domain::catch_up::run_posting_catch_up;
 use weldsuite_books_domain::currency::{
     get_exchange_rate, get_exchange_rates, rates_json, supported_currencies,
@@ -26,9 +26,10 @@ use weldsuite_books_domain::http::{
 };
 use weldsuite_books_domain::tables::{SETTINGS as T, WORKFLOW_TEMPLATES};
 use weldsuite_catalogs::entity_events::ACCOUNTING_SETTINGS_UPDATED;
-use weldsuite_db::orm;
-use weldsuite_kit::generate_id;
+use weldsuite_core_domain::mail_addresses;
+use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Field, Format, Issues, Number, Presence, Text};
+use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::master::mail_account_registry;
 use weldsuite_schema::tenant::{settings, workflow_templates, workspace_members};
@@ -1139,6 +1140,43 @@ async fn exchange_rate(
 
 // ── POST /inbox ─────────────────────────────────────────────────────────────
 
+/// Registers `email` as an inbox of the workspace. It has to be on a domain
+/// the workspace receives mail on, and nobody else's.
+async fn register_inbox_address(
+    caller: &Caller,
+    state: &BooksState,
+    master: &PgPool,
+    email: &str,
+    account_id: &str,
+    at: PrimitiveDateTime,
+) -> Result<(), Refusal> {
+    let domain = email.rsplit_once('@').map_or("", |(_, domain)| domain);
+    if !mail_addresses::receives_on(
+        master,
+        &caller.db,
+        &caller.workspace_id,
+        caller.env(state, "WELDMAIL_DOMAIN"),
+        domain,
+    )
+    .await?
+    {
+        return Err(ApiError::bad_request(format!(
+            "Your workspace doesn't receive email on {domain}. Add the domain under Settings › WeldMail › Domains first."
+        ))
+        .into());
+    }
+    // A mailbox or group of the workspace keeps its address.
+    let holder = mail_addresses::own_account(master, email, &caller.workspace_id).await?;
+    if holder.is_some_and(|holder| holder != account_id)
+        || !mail_addresses::register(master, email, &caller.workspace_id, account_id, at).await?
+    {
+        return Err(Refusal::conflict(format!(
+            "The address {email} is already in use"
+        )));
+    }
+    Ok(())
+}
+
 async fn inbox(
     caller: Caller,
     State(state): State<BooksState>,
@@ -1168,29 +1206,7 @@ async fn inbox(
         let workspace_id = caller.workspace_id.clone();
         let account_id = format!("acct_inbox_{workspace_id}");
         let at = weldsuite_db::utc_now();
-        // `on conflict (email) do update`: the address moves to this workspace.
-        mail_account_registry::Entity::insert(mail_account_registry::ActiveModel {
-            id: Set(generate_id("mar")),
-            email: Set(email.clone()),
-            workspace_id: Set(Some(workspace_id.clone())),
-            account_id: Set(account_id.clone()),
-            is_active: Set(true),
-            created_at: Set(at),
-            updated_at: Set(at),
-            ..Default::default()
-        })
-        .on_conflict(
-            OnConflict::column(mail_account_registry::Column::Email)
-                .update_columns([
-                    mail_account_registry::Column::WorkspaceId,
-                    mail_account_registry::Column::AccountId,
-                    mail_account_registry::Column::IsActive,
-                    mail_account_registry::Column::UpdatedAt,
-                ])
-                .to_owned(),
-        )
-        .exec_without_returning(&orm(&master))
-        .await?;
+        register_inbox_address(&caller, &state, &master, &email, &account_id, at).await?;
         if let Some(current) = find(&caller).await? {
             let id = current["id"].as_str().unwrap_or_default().to_owned();
             let old = current
@@ -1372,28 +1388,7 @@ pub(crate) async fn register_entity_inbox(
         next.insert("autoScanEnabled".to_owned(), json!(true));
         let account_id = format!("acct_inbox_{workspace_id}");
         let at = weldsuite_db::utc_now();
-        mail_account_registry::Entity::insert(mail_account_registry::ActiveModel {
-            id: Set(generate_id("mar")),
-            email: Set(email.clone()),
-            workspace_id: Set(Some(workspace_id.clone())),
-            account_id: Set(account_id.clone()),
-            is_active: Set(true),
-            created_at: Set(at),
-            updated_at: Set(at),
-            ..Default::default()
-        })
-        .on_conflict(
-            OnConflict::column(mail_account_registry::Column::Email)
-                .update_columns([
-                    mail_account_registry::Column::WorkspaceId,
-                    mail_account_registry::Column::AccountId,
-                    mail_account_registry::Column::IsActive,
-                    mail_account_registry::Column::UpdatedAt,
-                ])
-                .to_owned(),
-        )
-        .exec_without_returning(&orm(&master))
-        .await?;
+        register_inbox_address(&caller, &state, &master, &email, &account_id, at).await?;
         // The address this entity had stops receiving.
         if let Some(previous) = previous.filter(|p| *p != email) {
             mail_account_registry::Entity::update_many()
@@ -1714,6 +1709,14 @@ mod tests {
             .execute(&db)
             .await
             .unwrap();
+        sqlx::raw_sql(
+            "delete from mail_domains where domain_name = 'inbox-p3.test';
+             insert into mail_domains (id, domain_name, dns_status)
+               values ('mdom_p3_inbox', 'inbox-p3.test', 'verified')",
+        )
+        .execute(&db)
+        .await
+        .unwrap();
         let (a, b) = (entity(&db, true).await, entity(&db, false).await);
         let bus = Arc::new(RecordingEventBus::new());
         let mut state = BooksState::new(EntityEventPublisher::new(
@@ -1777,6 +1780,25 @@ mod tests {
         assert!(bus.payloads().iter().any(|p| {
             p["entityType"] == json!("accounting_settings") && p["data"]["entityId"] == json!(a)
         }));
+
+        // Only on a domain the workspace receives mail on, and only an address
+        // no other workspace has.
+        let (status, out) = register(&b, "books@somebody-else.test").await;
+        assert_eq!(status, 400, "{out}");
+        sqlx::query(
+            "insert into mail_account_registry (id, email, workspace_id, account_id)
+             values ('reg_p3_other', 'taken@inbox-p3.test', 'ws_p3_other', 'mail_p3_other')
+             on conflict (email) do nothing",
+        )
+        .execute(&master)
+        .await
+        .unwrap();
+        let (status, out) = register(&b, "taken@inbox-p3.test").await;
+        assert_eq!(status, 409, "{out}");
+        sqlx::query("delete from mail_account_registry where workspace_id = 'ws_p3_other'")
+            .execute(&master)
+            .await
+            .unwrap();
 
         // Another entity gets its own address; the same one is refused.
         let (status, out) = register(&b, "books-b@inbox-p3.test").await;

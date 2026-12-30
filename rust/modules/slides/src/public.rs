@@ -11,7 +11,10 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use http::header::{AUTHORIZATION, CACHE_CONTROL, CONTENT_TYPE};
+use http::header::{
+    AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_SECURITY_POLICY, CONTENT_TYPE,
+    X_CONTENT_TYPE_OPTIONS,
+};
 use http::{HeaderMap, HeaderValue, StatusCode};
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::{Value, json};
@@ -311,14 +314,73 @@ pub(crate) async fn media_bytes(
     };
     let mut response = (StatusCode::OK, object.bytes).into_response();
     let headers = response.headers_mut();
-    if let Ok(value) = HeaderValue::from_str(&row.mime_type) {
-        headers.insert(CONTENT_TYPE, value);
-    }
+    insert_media_headers(headers, &row.mime_type);
     headers.insert(
         CACHE_CONTROL,
         HeaderValue::from_static("private, max-age=300"),
     );
     response
+}
+
+/// What a browser may render from this origin: raster images, video, audio,
+/// PDF and plain text (core-files' `isInlineSafeContentType`).
+fn is_inline_safe(content_type: &str) -> bool {
+    let base = content_type
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    matches!(
+        base.as_str(),
+        "image/png"
+            | "image/jpeg"
+            | "image/jpg"
+            | "image/gif"
+            | "image/webp"
+            | "image/avif"
+            | "image/bmp"
+            | "image/heic"
+            | "image/heif"
+            | "application/pdf"
+            | "text/plain"
+    ) || base.split_once('/').is_some_and(|(kind, subtype)| {
+        matches!(kind, "video" | "audio")
+            && !subtype.is_empty()
+            && subtype
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-'))
+    })
+}
+
+fn is_svg(content_type: &str) -> bool {
+    let base = content_type.split(';').next().unwrap_or_default();
+    base.trim().eq_ignore_ascii_case("image/svg+xml")
+}
+
+/// An uploaded file is served as its own type only when that type is safe to
+/// render, else as a download; never sniffed and never with script. An SVG
+/// is a download too, but keeps its type: a deck draws it as a picture, which
+/// needs the type and runs no script.
+fn insert_media_headers(headers: &mut HeaderMap, mime_type: &str) {
+    let stored = HeaderValue::from_str(mime_type)
+        .ok()
+        .filter(|_| is_inline_safe(mime_type) || is_svg(mime_type));
+    let disposition = if stored.is_some() && !is_svg(mime_type) {
+        "inline"
+    } else {
+        "attachment"
+    };
+    headers.insert(
+        CONTENT_TYPE,
+        stored.unwrap_or_else(|| HeaderValue::from_static("application/octet-stream")),
+    );
+    headers.insert(CONTENT_DISPOSITION, HeaderValue::from_static(disposition));
+    headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    headers.insert(
+        CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static("default-src 'none'; sandbox"),
+    );
 }
 
 // ── POST /shows/:id/votes ───────────────────────────────────────────────────
@@ -745,7 +807,42 @@ async fn publication_media(
 
 #[cfg(test)]
 mod tests {
-    use super::snapshot_lists;
+    use http::HeaderMap;
+
+    use super::{insert_media_headers, snapshot_lists};
+
+    #[test]
+    fn only_inline_safe_media_is_served_as_its_own_type() {
+        let of = |mime: &str| {
+            let mut headers = HeaderMap::new();
+            insert_media_headers(&mut headers, mime);
+            assert_eq!(headers["x-content-type-options"], "nosniff");
+            assert_eq!(
+                headers["content-security-policy"],
+                "default-src 'none'; sandbox"
+            );
+            (
+                headers["content-type"].to_str().expect("type").to_owned(),
+                headers["content-disposition"] == "inline",
+            )
+        };
+        for mime in [
+            "image/png",
+            "IMAGE/JPEG",
+            "video/webm;codecs=vp9",
+            "audio/mpeg",
+        ] {
+            assert_eq!(of(mime), (mime.to_owned(), true), "{mime}");
+        }
+        assert_eq!(of("image/svg+xml"), ("image/svg+xml".to_owned(), false));
+        for mime in ["text/html", "application/xhtml+xml", ""] {
+            assert_eq!(
+                of(mime),
+                ("application/octet-stream".to_owned(), false),
+                "{mime}"
+            );
+        }
+    }
 
     #[test]
     fn a_file_is_served_only_when_the_snapshot_lists_it() {

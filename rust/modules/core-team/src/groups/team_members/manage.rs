@@ -30,15 +30,17 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_catalogs::permissions;
-use weldsuite_db::{OrmConn, PgPool, install_licence, orm, orm_error, utc_now};
+use weldsuite_db::{
+    OrmConn, PgPool, TenantPermissionQueries, install_licence, orm, orm_error, utc_now,
+};
 use weldsuite_kit::validation::{Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{
-    PermissionGate, PermissionQueries, can_grant_permission, check_permission_grants,
-    role_row_permissions,
+    PermissionGate, PermissionQueries, Permissions, ResolvedPermissions, can_grant_permission,
+    check_permission_grants, resolve_effective_permissions, role_row_permissions,
 };
 use weldsuite_ports::{Identity, IdentityError, ListPage, NewInvitation, NewMembership};
-use weldsuite_schema::master::api_key_registry;
+use weldsuite_schema::master::{api_key_registry, user_workspaces};
 use weldsuite_schema::tenant::{api_keys, roles, workspace_members as members};
 
 use super::guardian;
@@ -707,6 +709,62 @@ async fn invite_member(
     }
 }
 
+/// `team:create` and the grant ceiling for the system role `role`, as
+/// `POST /invite` checks them, for the invitations onboarding sends.
+///
+/// # Errors
+///
+/// The 403 of a member who may not invite or may not hand out `role`, or the
+/// 500 when their permissions can't be read.
+pub async fn may_invite(tenant: PgPool, user_id: &str, role: &str) -> Result<(), ApiError> {
+    let resolved = resolve_effective_permissions(&TenantPermissionQueries::new(tenant), user_id)
+        .await
+        .map_err(|error| {
+            tracing::error!(%error, "team members: inviter's permissions not resolved");
+            ApiError::internal()
+        })?;
+    may_invite_as(resolved, user_id, role)
+}
+
+fn may_invite_as(resolved: ResolvedPermissions, user_id: &str, role: &str) -> Result<(), ApiError> {
+    let grantor = Permissions::new(resolved, None, false, user_id.to_owned());
+    let needed = "team:create";
+    if !grantor.has_any(&[needed]) {
+        return Err(
+            ApiError::forbidden().with_message(format!("Missing required permission: {needed}"))
+        );
+    }
+    let keys = permissions()
+        .system_roles
+        .get(role)
+        .map(|role| role.permissions.as_slice())
+        .unwrap_or_default();
+    let none: &[String] = &[];
+    if check_permission_grants(grantor.resolved(), keys, none).ok {
+        Ok(())
+    } else {
+        Err(ApiError::forbidden()
+            .with_message("You cannot grant permissions you do not hold yourself"))
+    }
+}
+
+/// Why `email` doesn't fit in the install's or the plan's seats, as
+/// `POST /invite` checks them; `None` with room.
+pub async fn invite_seat_refusal(
+    state: &CoreTeamState,
+    tenant: PgPool,
+    org: &str,
+    user_id: &str,
+    email: &str,
+) -> Option<String> {
+    let caller = Caller::checked_for(tenant, user_id, org);
+    if let Some(refusal) = check_install_seats(state, &caller, email).await {
+        return Some(refusal.message().to_owned());
+    }
+    let idp = seats::identity(&caller, state);
+    check_seats(state, &caller, &*idp, org).await
+}
+
 /// The parent's or guardian's copy of the permission they gave.
 async fn mail_guardian(state: &CoreTeamState, caller: &Caller, org: &str, body: &InviteBody) {
     let team_url = format!("{}/settings/team", platform_origin(caller));
@@ -1021,15 +1079,17 @@ async fn apply_role_change(
     let grants = role_permissions_for(&caller.db, &tier, role_id.as_deref()).await?;
     refuse_ungrantable(caller, &grants, &[])?;
 
-    if !text(member.clerk_membership_id.as_ref()).is_empty() {
-        let idp = seats::identity(caller, state);
-        if let Err(error) = idp
-            .set_membership_role(org, &member.user_id, provider_role(&tier))
-            .await
-        {
-            tracing::error!(%error, "team members: role update in the identity provider failed");
-            return Err(internal("Failed to update role in Clerk"));
-        }
+    // Members who joined through SSO carry no membership id, yet have a
+    // membership to keep in step.
+    let unrecorded = text(member.clerk_membership_id.as_ref()).is_empty();
+    let idp = seats::identity(caller, state);
+    if let Err(error) = idp
+        .set_membership_role(org, &member.user_id, provider_role(&tier))
+        .await
+        && !(unrecorded && error.is_not_found())
+    {
+        tracing::error!(%error, "team members: role update in the identity provider failed");
+        return Err(internal("Failed to update role in Clerk"));
     }
     Ok((tier, role_id))
 }
@@ -1061,14 +1121,22 @@ async fn remove_member(
     }
     let status = member.status.as_str();
     let idp = seats::identity(caller, state);
-    // By user id: the provider addresses memberships that way.
-    if status == "ACTIVE"
-        && !text(member.clerk_membership_id.as_ref()).is_empty()
-        && let Err(error) = idp.remove_membership(&org, &member.user_id).await
-        && !error.is_not_found()
-    {
-        tracing::error!(%error, "team members: membership delete failed");
-        return Err(internal("Failed to remove member from Clerk organization"));
+    // By user id: the provider addresses memberships that way. A member who
+    // joined through SSO has one without a membership id on their row.
+    if status != "PENDING" {
+        if let Err(error) = idp.remove_membership(&org, &member.user_id).await
+            && !error.is_not_found()
+        {
+            tracing::error!(%error, "team members: membership delete failed");
+            return Err(internal("Failed to remove member from Clerk organization"));
+        }
+        // The membership every request is checked against goes with the
+        // member, whatever the provider keeps of its own.
+        user_workspaces::Entity::delete_many()
+            .filter(user_workspaces::Column::WorkspaceId.eq(&caller.workspace_id))
+            .filter(user_workspaces::Column::UserId.eq(&member.user_id))
+            .exec(&orm(&caller.master(state)))
+            .await?;
     }
     let invitation = text(member.clerk_invitation_id.as_ref());
     if status == "PENDING"
@@ -1171,6 +1239,19 @@ async fn resend(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_invitation_stays_within_what_the_inviter_holds() {
+        let holding = |keys: Vec<String>| ResolvedPermissions {
+            permissions: keys,
+            ..ResolvedPermissions::default()
+        };
+        let admin = permissions().system_roles["ADMIN"].permissions.clone();
+        assert!(may_invite_as(holding(admin), "user_1", "ADMIN").is_ok());
+        let inviter = holding(vec!["team:create".to_owned()]);
+        assert!(may_invite_as(inviter, "user_1", "ADMIN").is_err());
+        assert!(may_invite_as(holding(Vec::new()), "user_1", "MEMBER").is_err());
+    }
 
     #[test]
     fn roles_map_to_the_provider() {

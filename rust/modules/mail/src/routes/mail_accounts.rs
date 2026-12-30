@@ -28,6 +28,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE, MESSAGES_CREATE,
 };
+use weldsuite_core_domain::mail_addresses;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text, json_body};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -811,14 +812,10 @@ async fn register_in_master_registry(
             tracing::warn!("[mail-accounts] no workspace for orgId {org}; skipping registry");
             return Ok::<(), DbErr>(());
         };
-        super::mail_domains::upsert_registry(
-            &master,
-            email.to_owned(),
-            &workspace,
-            account_id,
-            utc_now(),
-        )
-        .await
+        if !mail_addresses::register(&master, email, &workspace, account_id, utc_now()).await? {
+            tracing::error!("[mail-accounts] {email} is registered to another workspace");
+        }
+        Ok(())
     };
     if let Err(error) = run.await {
         tracing::error!(%error, "[mail-accounts] master registry upsert failed for {email}");
@@ -856,7 +853,7 @@ async fn create(
         };
         assert_weldmail_domain_allowed(&state, &caller, &org, &domain).await?;
 
-        assert_address_free(&caller, &email).await?;
+        assert_address_free(&state, &caller, &email).await?;
 
         if super::mail_groups::group_holds(&caller, &email).await? {
             return Err(MailError::conflict(format!(
@@ -1113,8 +1110,16 @@ async fn confirm_wider_access(
     Ok(())
 }
 
-/// Refuses an address another live mailbox has (409).
-async fn assert_address_free(caller: &Caller, email: &str) -> MailResult<()> {
+/// Refuses an address another live mailbox has, or another workspace receives
+/// mail on (409).
+async fn assert_address_free(state: &MailState, caller: &Caller, email: &str) -> MailResult<()> {
+    if let Some(master) = caller.bindings.master(state)
+        && mail_addresses::held_elsewhere(&master, email, &caller.workspace_id).await?
+    {
+        return Err(MailError::conflict(format!(
+            "The address {email} is already in use"
+        )));
+    }
     let existing: Option<String> = mail_accounts::Entity::find()
         .select_only()
         .column(mail_accounts::Column::Id)
@@ -1179,7 +1184,7 @@ async fn confirm_new_address(
             .require(StepUp::SecondFactor)
             .map_err(MailError::api)?;
     }
-    assert_address_free(caller, email).await
+    assert_address_free(state, caller, email).await
 }
 
 /// `PUT|PATCH /:id` (`updateMailAccount`): the given fields; the answer is
@@ -1479,6 +1484,7 @@ async fn remove(
             .exec(&orm(&caller.db))
             .await?;
         clear_catch_all_for_account(&state, &caller, &id).await?;
+        release_address(&state, &caller, &id).await;
         super::mail_groups::forget_member(&state, &caller, &id).await?;
         bump_mailbox_directory(&caller, &state).await;
         caller.publish(
@@ -1491,6 +1497,24 @@ async fn remove(
     }
     .await;
     answer(result, "Failed to delete mail account")
+}
+
+/// Switches off the deleted mailbox's registry row: its address is free
+/// again. Best effort, like registering it.
+async fn release_address(state: &MailState, caller: &Caller, account_id: &str) {
+    let Some(master) = caller.bindings.master(state) else {
+        return;
+    };
+    let released = registry::Entity::update_many()
+        .col_expr(registry::Column::IsActive, Expr::value(false))
+        .col_expr(registry::Column::UpdatedAt, Expr::value(utc_now()))
+        .filter(registry::Column::AccountId.eq(account_id))
+        .filter(registry::Column::WorkspaceId.eq(&caller.workspace_id))
+        .exec(&orm(&master))
+        .await;
+    if let Err(error) = released {
+        tracing::error!(%error, account = account_id, "[mail-accounts] master registry row not released");
+    }
 }
 
 /// `clearCatchAllForAccount(env, db, accountId)`: domains catching all their
@@ -1534,6 +1558,7 @@ pub(crate) async fn clear_catch_all_for_account(
             .col_expr(registry::Column::IsActive, Expr::value(false))
             .col_expr(registry::Column::UpdatedAt, Expr::value(at))
             .filter(registry::Column::Email.eq(format!("*@{}", domain.to_lowercase())))
+            .filter(registry::Column::WorkspaceId.eq(&caller.workspace_id))
             .exec(&orm(&master))
             .await?;
     }

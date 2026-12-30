@@ -346,12 +346,17 @@ pub(crate) async fn remove(
 // Snapshot
 // ---------------------------------------------------------------------------
 
-fn gunzip(bytes: &[u8]) -> Option<String> {
+/// A chunk of events that unpacks to more than this isn't a recording.
+const MAX_CHUNK_BYTES: u64 = 32 * 1024 * 1024;
+
+/// `None` for what isn't gzipped text of at most `limit` bytes.
+fn gunzip(bytes: &[u8], limit: u64) -> Option<String> {
     let mut text = String::new();
     flate2::read::MultiGzDecoder::new(bytes)
+        .take(limit + 1)
         .read_to_string(&mut text)
         .ok()?;
-    Some(text)
+    (text.len() as u64 <= limit).then_some(text)
 }
 
 fn gzip(text: &str) -> std::io::Result<Vec<u8>> {
@@ -365,7 +370,7 @@ fn gzip(text: &str) -> std::io::Result<Vec<u8>> {
 /// when there is none. The event is written as the chunk holds it, which is
 /// `JSON.stringify`'s own text (the SDK wrote it).
 fn full_snapshot_from_chunk(chunk: &[u8]) -> Option<Vec<u8>> {
-    let text = gunzip(chunk)?;
+    let text = gunzip(chunk, MAX_CHUNK_BYTES)?;
     let events: Vec<&RawValue> = serde_json::from_str(&text).ok()?;
     let full = events.into_iter().find(|event| {
         serde_json::from_str::<Value>(event.get()).is_ok_and(|value| {
@@ -712,7 +717,7 @@ mod tests {
             .expect("gzip");
         let snapshot = full_snapshot_from_chunk(&chunk).expect("a snapshot");
         assert_eq!(
-            gunzip(&snapshot).as_deref(),
+            gunzip(&snapshot, MAX_CHUNK_BYTES).as_deref(),
             Some(r#"{"type":2,"data":{"node":{"id":1}},"timestamp":1}"#)
         );
         assert!(full_snapshot_from_chunk(&gzip(r#"[{"type":3}]"#).expect("gzip")).is_none());

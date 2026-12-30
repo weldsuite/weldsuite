@@ -29,6 +29,7 @@ tokio-rustls = { workspace = true }
 tokio-util = { workspace = true }
 tracing = { workspace = true }
 sea-orm = { workspace = true }
+weldsuite-ports = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]

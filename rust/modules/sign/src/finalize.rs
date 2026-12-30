@@ -164,7 +164,7 @@ async fn drawn_documents(
                     text(doc, "id")
                 ))
             })?;
-        let mut pdf = lopdf::Document::load_mem(&original.bytes)
+        let mut pdf = crate::pdf_render::load_pdf(&original.bytes)
             .map_err(|e| SignError::Internal(format!("pdf: {e}")))?;
         let own: Vec<&Value> = fields
             .iter()
