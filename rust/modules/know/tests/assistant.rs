@@ -619,7 +619,6 @@ async fn the_first_day_writes_down_what_it_reads() {
         json!([weldsuite_kit::generate_id("pmb"), project, user]),
     )
     .await;
-    assert_eq!(know.api.get("/assistant/today").await["empty"], true);
     know.say(&json!({ "pages": [
         { "items": [1], "title": "How a kitchen goes", "body": "Measure, draw, make, place.",
           "space": 1, "question": "Is this how a kitchen goes?" },
@@ -640,6 +639,8 @@ async fn the_first_day_writes_down_what_it_reads() {
         .await;
     let page = kept["pageId"].as_str().expect("a page");
     assert_eq!(know.lines(page).await, ["Measure, draw, make, place."]);
+    // Only this way round: other tests leave open pages in the same database.
+    assert_eq!(know.api.get("/assistant/today").await["empty"], false);
     // Taking it back puts it in the trash.
     let row = kept["doneIds"][0].as_str().expect("a row");
     post(&know.api, &format!("/assistant/done/{row}/undo"), json!({})).await;
