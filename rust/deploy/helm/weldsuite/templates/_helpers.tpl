@@ -173,6 +173,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: DIDWW_INBOUND_TRUNK_ID
   value: {{ . | toString | quote }}
 {{- end }}
+{{- with .capacityGroupId }}
+- name: DIDWW_CAPACITY_GROUP_ID
+  value: {{ . | toString | quote }}
+{{- end }}
 {{- with .apiBaseUrl }}
 - name: DIDWW_API_BASE_URL
   value: {{ . | toString | quote }}

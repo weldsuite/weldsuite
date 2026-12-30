@@ -265,6 +265,9 @@ pub struct Did {
     pub expires_at: Option<String>,
     pub trunk_id: Option<String>,
     pub did_group_id: Option<String>,
+    /// The channels of its own, included and dedicated: how many calls it
+    /// takes at once without a capacity group.
+    pub channels: i64,
 }
 
 impl Did {
@@ -278,6 +281,8 @@ impl Did {
             expires_at: resource.string("expires_at"),
             trunk_id: resource.rel_id("voice_in_trunk"),
             did_group_id: resource.rel_id("did_group"),
+            channels: resource.int("channels_included_count").unwrap_or(0)
+                + resource.int("dedicated_channels_count").unwrap_or(0),
         })
     }
 }
@@ -925,6 +930,24 @@ impl Didww {
             "id": did_id,
             "type": "dids",
             "relationships": { "voice_in_trunk": to_one("voice_in_trunks", path_id(trunk_id)?) },
+        } });
+        self.send(Call::json("PATCH", &format!("/dids/{did_id}"), &body))
+            .await
+            .map(|_| ())
+    }
+
+    /// Lets the number use a capacity group's channels, after its own.
+    pub async fn add_did_to_capacity_group(
+        &self,
+        did_id: &str,
+        group_id: &str,
+    ) -> Result<(), DidwwError> {
+        let did_id = path_id(did_id)?;
+        let group = to_one("shared_capacity_groups", path_id(group_id)?);
+        let body = json!({ "data": {
+            "id": did_id,
+            "type": "dids",
+            "relationships": { "shared_capacity_group": group },
         } });
         self.send(Call::json("PATCH", &format!("/dids/{did_id}"), &body))
             .await

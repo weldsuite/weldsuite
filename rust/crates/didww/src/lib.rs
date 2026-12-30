@@ -90,6 +90,9 @@ pub struct Settings {
     pub callback_base_url: String,
     /// `DIDWW_INBOUND_TRUNK_ID`: the inbound trunk numbers are routed to.
     pub inbound_trunk_id: String,
+    /// `DIDWW_CAPACITY_GROUP_ID`: the capacity group whose channels bought
+    /// numbers use. A number without a channel can't be called.
+    pub capacity_group_id: Option<String>,
 }
 
 impl std::fmt::Debug for Settings {
@@ -117,6 +120,7 @@ impl Settings {
                 .trim_end_matches('/')
                 .to_owned(),
             inbound_trunk_id: read("DIDWW_INBOUND_TRUNK_ID")?,
+            capacity_group_id: read("DIDWW_CAPACITY_GROUP_ID"),
             api_url: read("DIDWW_API_BASE_URL")
                 .unwrap_or_else(|| DEFAULT_API_URL.to_owned())
                 .trim_end_matches('/')

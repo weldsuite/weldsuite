@@ -166,6 +166,11 @@ config:
       # The DIDWW inbound trunk numbers are routed to (DIDWW_INBOUND_TRUNK_ID):
       # the one that sends calls to LiveKit SIP.
       inboundTrunkId: ""
+      # The DIDWW capacity group whose channels bought numbers use
+      # (DIDWW_CAPACITY_GROUP_ID), one with pay-per-minute channels for
+      # example. The server buys the cheapest offer, which has no channels of
+      # its own: without a group such a number can't be called.
+      capacityGroupId: ""
       # DIDWW_API_BASE_URL and DIDWW_AUTH_URL: only to point at a sandbox
       # account; empty is the production API.
       apiBaseUrl: ""
