@@ -9,7 +9,7 @@ Two pages tell you how the business is doing and what to do next: **Overview** s
 
 ## The overview
 
-Click **Overview** at the top of the WeldBooks sidebar. The page has three parts:
+Click **Overview** in the WeldBooks sidebar. The page has three parts:
 
 - **Today**: this year's **Revenue**, **Expenses** or **Net profit** so far next to last year's, then your cash balance, what you have to receive and to pay, how much is overdue, and the documents waiting to be booked. Click a figure's title to open the list behind it.
 - **Your overview**: charts of your **Revenue**, **Expenses**, **Net profit**, **Receivables by age**, **Payables by age** and **Cash**.
