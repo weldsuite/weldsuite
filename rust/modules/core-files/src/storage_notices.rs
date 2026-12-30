@@ -9,7 +9,9 @@
 
 use std::sync::Arc;
 
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, QueryTrait};
+use sea_orm::{
+    ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect, QueryTrait,
+};
 use serde::Serialize;
 use time::{Duration, OffsetDateTime};
 use weldsuite_core_domain::storage_notice::{
@@ -17,7 +19,7 @@ use weldsuite_core_domain::storage_notice::{
 };
 use weldsuite_core_domain::storage_quota::{StoredKinds, storage_limit, stored_kinds};
 use weldsuite_db::due_index::{insert_due, run_sweep};
-use weldsuite_db::{PgPool, orm, plan_is_personal};
+use weldsuite_db::{PgPool, orm, plan_is_personal, utc_timestamp};
 use weldsuite_emails::workspace::{StorageKind, WorkspaceStorage, storage};
 use weldsuite_emails::{
     EmailBrand, EmailLocale, SystemEmail, send_system_email, workspace_app_url,
@@ -26,7 +28,9 @@ use weldsuite_i18n::Locale;
 use weldsuite_notifications::{NewNotification, Notifier, create_and_deliver};
 use weldsuite_ports::DynSystemMail;
 use weldsuite_schema::master::{plans, workspace_due_index, workspaces};
-use weldsuite_schema::tenant::{user_preferences, workspace_members, workspace_settings};
+use weldsuite_schema::tenant::{
+    pending_uploads, user_preferences, workspace_members, workspace_settings,
+};
 
 use crate::TenantDatabases;
 
@@ -206,11 +210,17 @@ impl StorageNotices {
             }
         }
         save_state(&self.master, workspace_id, &before, &after, now).await?;
-        Ok(if workspace.personal {
-            Some(look_again(used, limit, now))
-        } else {
-            look_again_at_work(used, limit, now)
-        })
+        if workspace.personal {
+            return Ok(Some(look_again(used, limit, now)));
+        }
+        // An upload brings the look forward before its bytes arrive: not let
+        // go until it did, or this would be the only look at it.
+        let arriving = pending_uploads::Entity::find()
+            .filter(pending_uploads::Column::ExpiresAt.gt(utc_timestamp(now)))
+            .count(&orm(&tenant))
+            .await?;
+        Ok(look_again_at_work(used, limit, now)
+            .or_else(|| (arriving > 0).then(|| now + Duration::hours(1))))
     }
 
     async fn forget(

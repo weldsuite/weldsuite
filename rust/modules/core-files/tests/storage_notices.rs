@@ -362,3 +362,32 @@ async fn the_owner_of_a_workspace_for_work_is_told_and_its_mail_arrives() {
     let look = read_due(&ws.master, "storage_look", &ws.id).await;
     assert_eq!(look.expect("reads"), None);
 }
+
+#[tokio::test]
+async fn work_is_told_of_an_upload_that_takes_longer_than_a_run() {
+    let Some(mut ws) = setup("slow", "business", RecordingSystemMail::new()).await else {
+        return;
+    };
+    ws.store(70, 1).await;
+    let context = StorageContext {
+        master: &ws.master,
+        tenant: &ws.tenant,
+        cache: None,
+        workspace_id: &ws.id,
+    };
+    let upload = NewUpload {
+        key: "b",
+        file_name: "b.pdf",
+        content_type: "application/pdf",
+        user_id: "u_2",
+        bytes: u64::try_from(GB * 3 / 2).expect("a size"),
+        valid_for: std::time::Duration::from_hours(24),
+    };
+    reserve(context, upload).await.expect("fits");
+    ws.run(Duration::hours(1)).await;
+    assert_eq!(ws.subjects(), Vec::<String>::new(), "still arriving");
+
+    ws.store(70, 15).await;
+    ws.run(Duration::hours(2)).await;
+    assert_eq!(ws.subjects().len(), 1);
+}
