@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Assistent",
   "billing.inboxRestOfMonth": "WeldReachi postkast, kuu ülejäänud osa",
   "billing.inboxes": "WeldReachi postkastid",
   "billing.invoiceNote": "Makstud Mollie kaudu ({payment}). Tööruum: {workspace}.",

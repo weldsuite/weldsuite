@@ -19,7 +19,7 @@ const NEVER_GRANTED: [&str; 6] = [
 /// Global, and on the install's own sandbox (`weldsuite-sandbox`) on the
 /// Kubernetes editions; without one (`agent-sandbox`) they are never offered
 /// or granted.
-const SANDBOX_GRANTS: [&str; 2] = ["computer:use", "browser:use"];
+pub(crate) const SANDBOX_GRANTS: [&str; 2] = ["computer:use", "browser:use"];
 
 /// `grantableAgentPermissions()`: catalog keys an agent may hold, in catalog
 /// order. `sandbox` is false on the Kubernetes editions, where the sandbox and

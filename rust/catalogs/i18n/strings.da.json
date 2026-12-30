@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Assistent",
   "billing.inboxRestOfMonth": "WeldReach-indbakke, resten af måneden",
   "billing.inboxes": "WeldReach-indbakker",
   "billing.invoiceNote": "Betalt via Mollie ({payment}). Arbejdsområde: {workspace}.",

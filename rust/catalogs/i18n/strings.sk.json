@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Asistent",
   "billing.inboxRestOfMonth": "Schránka WeldReach, zvyšok mesiaca",
   "billing.inboxes": "Schránky WeldReach",
   "billing.invoiceNote": "Zaplatené cez Mollie ({payment}). Pracovný priestor: {workspace}.",

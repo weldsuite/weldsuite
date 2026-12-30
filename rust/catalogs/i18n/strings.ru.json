@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Ассистент",
   "billing.inboxRestOfMonth": "Почтовый ящик WeldReach, остаток месяца",
   "billing.inboxes": "Почтовые ящики WeldReach",
   "billing.invoiceNote": "Оплачено через Mollie ({payment}). Рабочее пространство: {workspace}.",

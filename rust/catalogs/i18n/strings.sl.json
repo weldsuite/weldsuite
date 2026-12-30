@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Pomočnik",
   "billing.inboxRestOfMonth": "Predal WeldReach, preostanek meseca",
   "billing.inboxes": "Predali WeldReach",
   "billing.invoiceNote": "Plačano prek Mollie ({payment}). Delovni prostor: {workspace}.",
