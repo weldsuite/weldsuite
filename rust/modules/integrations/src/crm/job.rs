@@ -269,7 +269,7 @@ impl CrmSyncJob {
             &weldsuite_core_domain::js::Js::from_jsonb(refresh),
         );
         let adapter = Adapter::for_provider(&p.provider)?;
-        let upper = p.provider.to_uppercase();
+        let upper = adapter.credentials_prefix();
         let client_id = self
             .deps
             .env(&format!("{upper}_CLIENT_ID"))
@@ -364,9 +364,9 @@ impl CrmSyncJob {
             conflict_strategy: Some(connection.conflict_strategy.clone()),
             entity_config: connection.entity_config.clone().filter(|v| !v.is_null()),
         };
-        // What an event imported from Google is created with. An event the
+        // What an event imported from Google or Outlook is created with. An event the
         // connection already has keeps its calendar, organizer and type: one
-        // pushed to Google from another calendar stays there.
+        // pushed there from another calendar stays there.
         let defaults: Vec<(&str, Option<Value>)> = if entity_type == "calendar_event" {
             vec![
                 (
@@ -374,7 +374,10 @@ impl CrmSyncJob {
                     connection
                         .settings
                         .as_ref()
-                        .and_then(|s| s.get("googleCalendarId"))
+                        .and_then(|s| {
+                            s.get("googleCalendarId")
+                                .or_else(|| s.get("microsoftCalendarId"))
+                        })
                         .cloned(),
                 ),
                 (

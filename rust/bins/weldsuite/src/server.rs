@@ -969,6 +969,7 @@ mod tests {
             books_public_link: true,
             phone_numbers: false,
             google_calendar_sync: false,
+            microsoft_calendar_sync: false,
             call_recording: false,
             call_inbound: false,
             call_voice_agent: false,

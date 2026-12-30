@@ -49,6 +49,7 @@ const integrations = [
   'hubspot',
   'mcp-servers',
   'moneybird',
+  'outlook-calendar',
   'picqer',
   'salesforce',
   'shopify',

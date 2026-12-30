@@ -8,7 +8,8 @@
 //!   found by portal id (KV, else a scan of the workspaces);
 //! - `POST /webhook/gcal/:connectionId`: Google Calendar's push
 //!   notifications, which start an incremental sync through WeldConnect's
-//!   internal sync route.
+//!   internal sync route;
+//! - `POST /webhook/msgraph/:connectionId`: Microsoft Graph's, for Outlook.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock, PoisonError};
@@ -17,7 +18,7 @@ use std::time::Duration;
 use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use http::{HeaderMap, StatusCode};
@@ -60,6 +61,7 @@ where
     Router::new()
         .route("/webhook/hubspot", post(hubspot_webhook))
         .route("/webhook/gcal/{connection_id}", post(gcal_webhook))
+        .route("/webhook/msgraph/{connection_id}", post(msgraph_webhook))
         .route("/webhook/{connection_id}", post(connection_webhook))
         .with_state(state)
 }
@@ -1774,6 +1776,36 @@ async fn handle_hubspot(
     ))
 }
 
+/// A calendar's change notification: an incremental sync through
+/// WeldConnect's internal sync route.
+async fn start_incremental_sync(
+    state: &IntegrationsState,
+    ctx: &PublicCtx,
+    workspace_id: &str,
+    connection_id: &str,
+) -> Result<(), String> {
+    let Some(binding) = ctx.connect_internal(state) else {
+        tracing::warn!(
+            "[Webhook/Calendar] CONNECT_INTERNAL / APP_API service binding not available"
+        );
+        return Ok(());
+    };
+    let call = ConnectCall::post(
+        format!("/api/integrations/connections/{connection_id}/sync"),
+        "X-Internal-Workspace-Id",
+        workspace_id,
+        Some(r#"{"syncType":"incremental"}"#.to_owned()),
+    );
+    let response = binding.fetch(call).await?;
+    if !response.ok() {
+        tracing::error!(
+            "[Webhook/Calendar] Sync trigger failed for {connection_id}: {}",
+            response.status
+        );
+    }
+    Ok(())
+}
+
 async fn gcal_webhook(
     State(state): State<IntegrationsState>,
     ctx: PublicCtx,
@@ -1839,26 +1871,7 @@ async fn handle_gcal(
         tracing::info!(
             "[Webhook/GoogleCalendar] Change notification for {connection_id}, triggering incremental sync"
         );
-        match ctx.connect_internal(state) {
-            None => tracing::warn!(
-                "[Webhook/GoogleCalendar] CONNECT_INTERNAL / APP_API service binding not available"
-            ),
-            Some(binding) => {
-                let call = ConnectCall::post(
-                    format!("/api/integrations/connections/{connection_id}/sync"),
-                    "X-Internal-Workspace-Id",
-                    &workspace_id,
-                    Some(r#"{"syncType":"incremental"}"#.to_owned()),
-                );
-                let response = binding.fetch(call).await?;
-                if !response.ok() {
-                    tracing::error!(
-                        "[Webhook/GoogleCalendar] Sync trigger failed: {}",
-                        response.status
-                    );
-                }
-            }
-        }
+        start_incremental_sync(state, ctx, &workspace_id, connection_id).await?;
     }
     Ok(answer(
         StatusCode::OK,
@@ -1866,9 +1879,96 @@ async fn handle_gcal(
     ))
 }
 
+/// Microsoft Graph's change notifications of an Outlook calendar. Graph
+/// first asks the address to repeat a token, before the subscription (and so
+/// the connection) exists.
+async fn msgraph_webhook(
+    State(state): State<IntegrationsState>,
+    ctx: PublicCtx,
+    Path(connection_id): Path<String>,
+    Query(query): Query<HashMap<String, String>>,
+    body: Bytes,
+) -> Response {
+    if let Some(token) = query.get("validationToken") {
+        // Plain text, never sniffed as a page: the token is the caller's.
+        return (
+            StatusCode::OK,
+            [
+                (http::header::CONTENT_TYPE, "text/plain; charset=utf-8"),
+                (http::header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            ],
+            token.clone(),
+        )
+            .into_response();
+    }
+    match handle_msgraph(&state, &ctx, &connection_id, &body).await {
+        Ok(response) => response,
+        Err(Stop::Thrown(message)) => {
+            tracing::error!("[Webhook/Outlook] Handler error: {message}");
+            error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+        }
+    }
+}
+
+/// Whether every notification of a delivery carries the subscription's
+/// `clientState`, which only Graph and the connection know.
+fn is_from_graph(body: &[u8], webhook_secret: Option<&str>) -> bool {
+    let expected = webhook_secret
+        .and_then(|secret| serde_json::from_str::<Value>(secret).ok())
+        .and_then(|secret| secret["token"].as_str().map(str::to_owned));
+    let body: Value = serde_json::from_slice(body).unwrap_or_default();
+    body["value"].as_array().is_some_and(|notifications| {
+        !notifications.is_empty()
+            && notifications
+                .iter()
+                .all(|one| secret_matches(one["clientState"].as_str(), expected.as_deref()))
+    })
+}
+
+async fn handle_msgraph(
+    state: &IntegrationsState,
+    ctx: &PublicCtx,
+    connection_id: &str,
+    body: &[u8],
+) -> Result<Response, Stop> {
+    let Some((workspace_id, _)) = connection_entry(ctx, state, connection_id).await? else {
+        return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
+    };
+    let db = ctx.tenant_db(state, &workspace_id).await?;
+    let Some((provider, secret, _)) = load_connection(&db, connection_id).await? else {
+        return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
+    };
+    if provider != "microsoft_calendar" {
+        return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
+    }
+    if !is_from_graph(body, secret.as_deref()) {
+        tracing::warn!("[Webhook/Outlook] Invalid client state for {connection_id}");
+        return Ok(error(StatusCode::UNAUTHORIZED, "Invalid client state"));
+    }
+    if let Some(skipped) = outside_eu_skip(&db, &provider, connection_id).await {
+        return Ok(skipped);
+    }
+    start_incremental_sync(state, ctx, &workspace_id, connection_id).await?;
+    Ok(answer(StatusCode::ACCEPTED, json!({ "status": "ok" })))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn graph_notifications_need_the_client_state() {
+        let secret = Some(r#"{"token":"s3","expiration":1}"#);
+        let body = |states: &[&str]| {
+            let value: Vec<Value> = states.iter().map(|s| json!({ "clientState": s })).collect();
+            json!({ "value": value }).to_string()
+        };
+        assert!(is_from_graph(body(&["s3", "s3"]).as_bytes(), secret));
+        assert!(!is_from_graph(body(&["s3", "x"]).as_bytes(), secret));
+        assert!(!is_from_graph(body(&[]).as_bytes(), secret));
+        assert!(!is_from_graph(body(&["s3"]).as_bytes(), None));
+        assert!(!is_from_graph(b"no json", secret));
+    }
 
     #[test]
     fn attio_signatures_are_hex_hmacs() {

@@ -561,6 +561,7 @@ export const navigation = {
         'kvk-digipoort': 'jaarrekening deponeren bij de KvK via Digipoort',
         'payroll-digipoort': 'loonaangifte indienen via Digipoort',
         'google-calendar-sync': 'synchronisatie met Google Agenda',
+        'microsoft-calendar-sync': 'synchronisatie met Outlook-agenda',
       },
       noAccessTitle: 'Geen toegang tot de App Store',
       noAccessDescription: 'Je hebt geen toestemming om de App Store te bekijken. Alleen eigenaren en beheerders van de werkruimte kunnen apps installeren of verwijderen. Neem contact op met de eigenaar van je werkruimte als je toegang nodig hebt.',

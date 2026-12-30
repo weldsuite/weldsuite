@@ -45,7 +45,7 @@ use weldsuite_schema::tenant::{
     sync_logs,
 };
 
-use self::oauth::{Provider, Tokens, google_account_id, hubspot_portal_id, webhook_worker_url};
+use self::oauth::{Provider, Tokens, calendar_account_id, hubspot_portal_id, webhook_worker_url};
 use crate::js::{next_cursor, page, page_limit, query_truthy, truthy};
 use crate::runs::{CrmSyncRuns, RequestCrmSyncRuns};
 use crate::{Caller, IntegrationsState, Refusal, internal as internal_error, now, validate};
@@ -253,7 +253,10 @@ fn provider_credentials(
     state: &IntegrationsState,
     provider: &str,
 ) -> (Option<String>, Option<String>) {
-    let upper = provider.to_uppercase();
+    let upper = Provider::of(provider).map_or_else(
+        || provider.to_uppercase(),
+        |adapter| adapter.credentials_prefix().to_owned(),
+    );
     (
         caller
             .overrides
@@ -426,19 +429,20 @@ pub(crate) async fn trigger_connection_sync(
     Ok("Sync started")
 }
 
-/// What Google Calendar's watch renewal needs besides the database.
+/// What a calendar's watch renewal needs besides the database.
 pub(crate) struct WatchRenewal<'a> {
     pub(crate) http: &'a OutboundHttp,
-    pub(crate) client_id: Option<String>,
-    pub(crate) client_secret: Option<String>,
+    /// A setting that is not empty, by name (the providers' OAuth clients).
+    pub(crate) setting: &'a (dyn Fn(&str) -> Option<String> + Send + Sync),
     pub(crate) environment: Option<String>,
     /// `APP_API_PUBLIC_URL`: this server's public origin (Kubernetes).
     pub(crate) public_url: Option<String>,
 }
 
-/// `renewGoogleCalendarWatch`: refresh the token when possible, stop the old
-/// channel, register a new one and keep its id and secret.
-pub(crate) async fn renew_google_calendar_watch(
+/// Renews what tells us of changes in a Google or Outlook calendar (a watch
+/// channel, a Graph subscription): refresh the token when possible, stop the
+/// old one, register a new one and keep its id and secret.
+pub(crate) async fn renew_calendar_watch(
     db: &PgPool,
     renewal: WatchRenewal<'_>,
     connection_id: &str,
@@ -446,14 +450,17 @@ pub(crate) async fn renew_google_calendar_watch(
     let pool = db;
     let db = orm(pool);
     let connection = connections::Entity::find_by_id(connection_id.to_owned())
-        .filter(Column::Provider.eq("google_calendar"))
         .filter(Column::DeletedAt.is_null())
         .one(&db)
         .await?;
-    let Some(connection) = connection else {
+    let watched = connection.and_then(|connection| {
+        let adapter = Provider::of(&connection.provider)?;
+        Some((adapter, adapter.calendar_webhook()?, connection))
+    });
+    let Some((adapter, webhook_path, connection)) = watched else {
         return Err(ActionError::NotFound);
     };
-    weldsuite_outside_eu::require(pool, weldsuite_outside_eu::ServiceId::Google)
+    weldsuite_outside_eu::require_integration(pool, &connection.provider)
         .await
         .map_err(ActionError::OutsideEu)?;
     let tokens = connection.oauth_tokens.as_ref().unwrap_or(&Value::Null);
@@ -464,15 +471,15 @@ pub(crate) async fn renew_google_calendar_watch(
     else {
         return Err(ActionError::Other("No access token".to_owned()));
     };
-    let adapter = Provider::GoogleCalendar;
+    let prefix = adapter.credentials_prefix();
     if let (Some(refresh_token), Some(client_id), Some(client_secret)) = (
         tokens.get("refreshToken").filter(|t| truthy(t)),
-        &renewal.client_id,
-        &renewal.client_secret,
+        (renewal.setting)(&format!("{prefix}_CLIENT_ID")),
+        (renewal.setting)(&format!("{prefix}_CLIENT_SECRET")),
     ) {
         let refresh_token = crate::js::js_string(Some(refresh_token));
         if let Ok(fresh) = adapter
-            .refresh(renewal.http, client_id, client_secret, &refresh_token)
+            .refresh(renewal.http, &client_id, &client_secret, &refresh_token)
             .await
         {
             access_token = fresh.bearer().to_owned();
@@ -500,7 +507,7 @@ pub(crate) async fn renew_google_calendar_watch(
         tracing::warn!(%error, "[Integrations] Failed to stop old watch channel");
     }
     let target = format!(
-        "{}/webhook/gcal/{connection_id}",
+        "{}/webhook/{webhook_path}/{connection_id}",
         webhook_worker_url(
             renewal.public_url.as_deref(),
             renewal.environment.as_deref()
@@ -1425,6 +1432,13 @@ fn connection_profile(provider: &str) -> (String, &'static str, Value) {
             json!({ "syncCalendarEvents": true, "syncIntervalHours": 1 }),
         );
     }
+    if provider == "microsoft_calendar" {
+        return (
+            "Outlook Calendar".to_owned(),
+            "bidirectional",
+            json!({ "syncCalendarEvents": true, "syncIntervalHours": 1 }),
+        );
+    }
     let mut chars = provider.chars();
     let name = chars.next().map_or_else(String::new, |first| {
         format!("{}{} CRM", first.to_uppercase(), chars.as_str())
@@ -1483,12 +1497,11 @@ async fn generic_callback(
             .await
             .map_err(thrown)?;
         let id = generate_id("intc");
-        let calendar = adapter == Provider::GoogleCalendar;
+        let calendar = SyncedCalendar::of(adapter);
         let (name, direction, sync_settings) = connection_profile(&provider);
-        let path = if calendar {
-            format!("gcal/{id}")
-        } else {
-            id.clone()
+        let path = match adapter.calendar_webhook() {
+            Some(path) => format!("{path}/{id}"),
+            None => id.clone(),
         };
         let environment = caller.overrides.env(&state, "ENVIRONMENT");
         let public_url = caller.overrides.env(&state, "APP_API_PUBLIC_URL");
@@ -1507,20 +1520,23 @@ async fn generic_callback(
         };
         let external_account_id = match adapter {
             Provider::Hubspot => hubspot_portal_id(&http, tokens.bearer()).await,
-            Provider::GoogleCalendar => google_account_id(&http, tokens.bearer()).await,
+            Provider::GoogleCalendar | Provider::MicrosoftCalendar => {
+                calendar_account_id(adapter, &http, tokens.bearer()).await
+            }
             Provider::Attio => None,
         };
         let connected_by = text_of(&stored, "userId").unwrap_or_default();
-        let settings = if calendar {
-            let calendar_id = google_calendar_for(
+        let settings = if let Some(calendar) = calendar {
+            let calendar_id = calendar_for(
                 &caller.db,
+                calendar,
                 &id,
                 &connected_by,
                 external_account_id.as_deref(),
             )
             .await
             .map_err(|error| thrown(db_message(&error)))?;
-            Some(json!({ "googleCalendarId": calendar_id }))
+            Some(json!({ calendar.setting: calendar_id }))
         } else {
             None
         };
@@ -1542,7 +1558,7 @@ async fn generic_callback(
         )
         .await
         .map_err(|error| thrown(db_message(&error)))?;
-        if !calendar {
+        if calendar.is_none() {
             insert_default_mappings(&caller.db, adapter, &id)
                 .await
                 .map_err(|error| thrown(db_message(&error)))?;
@@ -1576,18 +1592,49 @@ async fn generic_callback(
 /// bind parameters).
 const MAPPING_COPY_BATCH: usize = 500;
 
-/// The calendar a new Google Calendar connection syncs into.
+/// The calendar in `WeldCalendar` a provider's events come into.
+#[derive(Clone, Copy)]
+struct SyncedCalendar {
+    provider: &'static str,
+    name: &'static str,
+    color: &'static str,
+    /// Where the connection's settings keep the calendar's id.
+    setting: &'static str,
+}
+
+impl SyncedCalendar {
+    fn of(adapter: Provider) -> Option<Self> {
+        match adapter {
+            Provider::GoogleCalendar => Some(Self {
+                provider: "google_calendar",
+                name: "Google Calendar",
+                color: "#4285f4",
+                setting: "googleCalendarId",
+            }),
+            Provider::MicrosoftCalendar => Some(Self {
+                provider: "microsoft_calendar",
+                name: "Outlook",
+                color: "#0f6cbd",
+                setting: "microsoftCalendarId",
+            }),
+            Provider::Attio | Provider::Hubspot => None,
+        }
+    }
+}
+
+/// The calendar a new Google or Outlook connection syncs into.
 ///
-/// A reconnect of a Google account this user connected before (usually a
+/// A reconnect of an account this user connected before (usually a
 /// disconnect, then a connect) carries over that connection's calendar,
 /// when it is still there, and copies its event mappings to the new
 /// connection first. Its first sync then finds the events it already has
 /// instead of importing every one of them again into a second calendar, and
-/// a change to an event made before the reconnect updates the Google event
+/// a change to an event made before the reconnect updates the provider's event
 /// instead of creating another one. Any other connect gets a calendar of its
 /// own.
-async fn google_calendar_for(
+async fn calendar_for(
     db: &PgPool,
+    synced: SyncedCalendar,
     connection_id: &str,
     owner: &str,
     account: Option<&str>,
@@ -1595,23 +1642,24 @@ async fn google_calendar_for(
     let previous = if owner.is_empty() {
         None
     } else {
-        previous_google_connection(db, owner, account).await?
+        previous_connection(db, synced.provider, owner, account).await?
     };
     if let Some(previous) = &previous {
         let copied = copy_event_mappings(db, &previous.id, connection_id).await?;
         tracing::info!(
-            "[app-api/integrations] Google Calendar reconnect: {copied} event mappings carried over from {}",
+            "[app-api/integrations] {} reconnect: {copied} event mappings carried over from {}",
+            synced.name,
             previous.id
         );
-        if let Some(calendar) = live_calendar(db, previous, owner).await? {
+        if let Some(calendar) = live_calendar(db, synced, previous, owner).await? {
             return Ok(calendar);
         }
     }
     let calendar_id = generate_id("cal");
     calendars::Entity::insert(calendars::ActiveModel {
         id: Set(calendar_id.clone()),
-        name: Set("Google Calendar".to_owned()),
-        color: Set(Some("#4285f4".to_owned())),
+        name: Set(synced.name.to_owned()),
+        color: Set(Some(synced.color.to_owned())),
         owner_id: Set(owner.to_owned()),
         is_default: Set(Some(false)),
         ..Default::default()
@@ -1621,13 +1669,14 @@ async fn google_calendar_for(
     Ok(calendar_id)
 }
 
-/// The newest earlier Google Calendar connection of `owner`, disconnected or
-/// not, for the same Google account. A connection made before the account
+/// The newest earlier connection of `owner` to a calendar provider,
+/// disconnected or not, for the same account there. A connection made before the account
 /// was recorded (no `external_account_id`) counts as the same account: the
 /// same person reconnecting is far more likely than a switch of account,
 /// and a switch only leaves the other account's mappings unused.
-async fn previous_google_connection(
+async fn previous_connection(
     db: &PgPool,
+    provider: &str,
     owner: &str,
     account: Option<&str>,
 ) -> Result<Option<Model>, DbErr> {
@@ -1636,7 +1685,7 @@ async fn previous_google_connection(
         same_account = same_account.add(Column::ExternalAccountId.eq(account));
     }
     connections::Entity::find()
-        .filter(Column::Provider.eq("google_calendar"))
+        .filter(Column::Provider.eq(provider))
         .filter(Column::ConnectedBy.eq(owner))
         .filter(same_account)
         .order_by_desc(Column::CreatedAt)
@@ -1648,13 +1697,14 @@ async fn previous_google_connection(
 /// The connection's calendar, when `owner` still has it.
 async fn live_calendar(
     db: &PgPool,
+    synced: SyncedCalendar,
     connection: &Model,
     owner: &str,
 ) -> Result<Option<String>, DbErr> {
     let Some(id) = connection
         .settings
         .as_ref()
-        .and_then(|settings| settings.get("googleCalendarId"))
+        .and_then(|settings| settings.get(synced.setting))
         .and_then(Value::as_str)
         .filter(|id| !id.is_empty())
     else {
@@ -2033,12 +2083,11 @@ async fn renew_watch(
     let http = caller.http(&state);
     let renewal = WatchRenewal {
         http: &http,
-        client_id: caller.env_value(&state, "GOOGLE_CALENDAR_CLIENT_ID"),
-        client_secret: caller.env_value(&state, "GOOGLE_CALENDAR_CLIENT_SECRET"),
+        setting: &|name| caller.env_value(&state, name),
         environment: caller.overrides.env(&state, "ENVIRONMENT"),
         public_url: caller.overrides.env(&state, "APP_API_PUBLIC_URL"),
     };
-    let result = renew_google_calendar_watch(&caller.db, renewal, &id).await;
+    let result = renew_calendar_watch(&caller.db, renewal, &id).await;
     action_response(result, &id, false, "Failed to renew watch channel")
 }
 
