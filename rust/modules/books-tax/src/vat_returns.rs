@@ -1,6 +1,9 @@
 //! `/api/vat-returns` (`routes/vat-returns/index.ts`): the Dutch
 //! BTW-aangifte (calculated → reviewed → filed → accepted / rejected), its
-//! suppletie, its SBR/XBRL message, and India's GST worksheet
+//! suppletie, its SBR/XBRL message, the VAT returns customers of other
+//! countries copy into their tax office's site
+//! ([`crate::country_returns`]: calculated → reviewed → filed, nothing is
+//! sent), and India's GST worksheet
 //! (`GET /gst-worksheet`, computed on demand, nothing stored).
 //!
 //! Filing goes through Digipoort when the install has a connection
@@ -37,6 +40,7 @@ use weldsuite_kit::validation::{Issues, Number, Presence, Text};
 use weldsuite_legal_entities::{EntityRecordGuard, EntityTable};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
+use crate::country_returns::{self, Boxes, form_of};
 use crate::digipoort::{
     Filing, deliver, is_delivery, record_refusal, refresh, status_body, watch_statuses,
 };
@@ -45,8 +49,9 @@ use crate::filing::{
     overlapping_period, parse_period, submit_filing,
 };
 use crate::message::{Message, check_filing_day, downloadable};
-use crate::nl::{self, Rubrieken, VatXmlInput, compute_rubrieken, recompute_totals};
+use crate::nl::{self, Rubrieken, VatXmlInput, compute_rubrieken};
 use crate::orm_bridge::{day_of, now_and_stamp, timestamp_of_iso, to_json, to_json_rows};
+use crate::return_boxes::ReturnBoxes;
 use weldsuite_schema::tenant::{entities, vat_returns};
 
 pub(crate) fn router<S, Q>(state: BooksState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
@@ -134,6 +139,8 @@ const NOTHING_TO_CORRECT: &str = "No filed VAT return of this period was found, 
 /// The phone number is a mandatory part of the aangifte message.
 const PHONE_REQUIRED: &str = "A telephone number is required in the BTW-aangifte message. Add it to the entity contact details first.";
 
+const BY_HAND: &str = "WeldBooks does not send this VAT return and has no file of it. Copy the amounts into the tax office's own site and mark the return as filed.";
+
 /// A live return, as Drizzle returns it.
 async fn find(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
     vat_returns::Entity::find()
@@ -192,16 +199,49 @@ pub(crate) fn has_feature(code: Option<&str>, feature: &str) -> bool {
     features(code)[feature].as_bool().unwrap_or(false)
 }
 
+/// The country of the entity a stored return is of.
+async fn country_of(db: &PgPool, ret: &Value) -> Result<Option<String>, DbErr> {
+    let entity = entity_row(db, text(ret, "entityId").unwrap_or_default(), false).await?;
+    Ok(entity.and_then(|e| text(&e, "jurisdictionCode").map(str::to_owned)))
+}
+
+/// A return customers copy by hand has no message to send or download.
+async fn refuse_by_hand(db: &PgPool, ret: &Value) -> Result<(), Refusal> {
+    if form_of(country_of(db, ret).await?.as_deref()).is_some() {
+        return Err(Refusal::bad_request(BY_HAND));
+    }
+    Ok(())
+}
+
+/// The return of a period, from its ledger lines.
+async fn calculate_boxes(
+    db: &PgPool,
+    country: Option<&str>,
+    entity_id: &str,
+    start: &str,
+    end: &str,
+) -> Result<ReturnBoxes, DbErr> {
+    let (start, end) = (iso_day(start), iso_day(end));
+    if let Some(form) = form_of(country) {
+        let lines = country_returns::load(db, entity_id, &start, &end).await?;
+        return Ok(ReturnBoxes::Country(Boxes::calculate(form, &lines)));
+    }
+    let lines = load_period_lines(db, entity_id, &start, &end).await?;
+    let lines: Vec<_> = lines.into_iter().map(|l| l.line).collect();
+    Ok(ReturnBoxes::Dutch(compute_rubrieken(&lines)))
+}
+
 /// What the Belastingdienst holds for the period: the boxes of the newest
 /// filed return, the regular one or a suppletie of it (each suppletie states
 /// the whole period anew). `except` leaves out the suppletie being filed.
-async fn filed_rubrieken(
+async fn filed_boxes(
     db: &PgPool,
+    country: Option<&str>,
     entity_id: &str,
     start: &str,
     end: &str,
     except: Option<&str>,
-) -> Result<Option<Rubrieken>, DbErr> {
+) -> Result<Option<ReturnBoxes>, DbErr> {
     let mut find = vat_returns::Entity::find()
         .filter(vat_returns::Column::EntityId.eq(entity_id))
         .filter(vat_returns::Column::PeriodStart.eq(timestamp_of_iso(start)?))
@@ -215,21 +255,26 @@ async fn filed_rubrieken(
         .order_by_desc(vat_returns::Column::CreatedAt)
         .one(&orm(db))
         .await?;
-    Ok(row.and_then(|row| nl::normalize(row.rubrieken.as_ref())))
+    Ok(row.and_then(|row| ReturnBoxes::read(country, row.rubrieken.as_ref())))
 }
 
 /// For a suppletie: the total already filed for its period, `None` when no
 /// filed return is left.
 async fn total_filed_before(db: &PgPool, ret: &Value) -> Result<Option<f64>, DbErr> {
-    let filed = filed_rubrieken(
+    // Only a Dutch return has a suppletie.
+    let filed = filed_boxes(
         db,
+        Some("NL"),
         text(ret, "entityId").unwrap_or_default(),
         text(ret, "periodStart").unwrap_or_default(),
         text(ret, "periodEnd").unwrap_or_default(),
         text(ret, "id"),
     )
     .await?;
-    Ok(filed.as_ref().map(nl::declared_total))
+    Ok(filed.and_then(|filed| match filed {
+        ReturnBoxes::Dutch(rubrieken) => Some(nl::declared_total(&rubrieken)),
+        ReturnBoxes::Country(_) => None,
+    }))
 }
 
 /// The start of a message's reference.
@@ -271,6 +316,8 @@ async fn list_returns(caller: &Caller) -> Reply {
     let Some(entity_id) = resolve_entity_id(caller).await? else {
         return Err(Refusal::bad_request("No accounting entity resolved"));
     };
+    let entity = entity_row(&caller.db, &entity_id, false).await?;
+    let country = entity.as_ref().and_then(|e| text(e, "jurisdictionCode"));
     let rows = vat_returns::Entity::find()
         .filter(vat_returns::Column::DeletedAt.is_null())
         .filter(vat_returns::Column::EntityId.eq(&entity_id))
@@ -279,7 +326,9 @@ async fn list_returns(caller: &Caller) -> Reply {
         .await
         .and_then(to_json_rows)?;
     Ok(ok(Value::Array(
-        rows.into_iter().map(nl::with_normalized).collect(),
+        rows.into_iter()
+            .map(|row| ReturnBoxes::normalized(country, row))
+            .collect(),
     )))
 }
 
@@ -291,7 +340,8 @@ async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
             let Some(ret) = find(&caller.db, &id).await? else {
                 return Err(Refusal::not_found("VAT return", &id));
             };
-            Ok(ok(nl::with_normalized(ret)))
+            let country = country_of(&caller.db, &ret).await?;
+            Ok(ok(ReturnBoxes::normalized(country.as_deref(), ret)))
         }
         .await,
         "Failed to fetch VAT return",
@@ -353,10 +403,20 @@ async fn calculate_return(caller: &Caller, state: &BooksState, data: PeriodBody)
         return Err(Refusal::not_found("Entity", &entity_id));
     };
     let code = text(&entity, "jurisdictionCode");
-    if !has_feature(code, "vatReturn") {
+    let form = form_of(code);
+    if form.is_none() && !has_feature(code, "vatReturn") {
         return Err(Refusal::bad_request(
-            "This entity's jurisdiction has no Dutch VAT return. Use the tax return for its own jurisdiction.",
+            "WeldBooks makes no VAT return for this entity's jurisdiction. Use the tax return for its own jurisdiction.",
         ));
+    }
+    if let Some(form) = form
+        && !form.periods.contains(&data.period_type.as_str())
+    {
+        return Err(Refusal::bad_request(format!(
+            "A VAT return in {} is {}.",
+            form.country,
+            form.periods.join(" or ")
+        )));
     }
     // `resolveNewPeriod`: one whole month, quarter or year, and no overlap
     // with another return of the entity; recalculating the same period is fine.
@@ -393,9 +453,11 @@ async fn calculate_return(caller: &Caller, state: &BooksState, data: PeriodBody)
         .map(|(from, to)| (day_of(from), day_of(to)))
         .collect();
     if let Some(clash) = overlapping_period(&periods, &start, &end) {
-        return Err(Refusal::bad_request(format!(
-            "This period overlaps the BTW-aangifte of {clash}."
-        )));
+        return Err(Refusal::bad_request(if form.is_some() {
+            format!("This period overlaps the VAT return of {clash}.")
+        } else {
+            format!("This period overlaps the BTW-aangifte of {clash}.")
+        }));
     }
 
     let existing = vat_returns::Entity::find()
@@ -411,27 +473,21 @@ async fn calculate_return(caller: &Caller, state: &BooksState, data: PeriodBody)
     if let Some(existing) = &existing
         && !is_unfiled(text(existing, "status").unwrap_or_default())
     {
-        return Err(Refusal::bad_request(
-            "The BTW-aangifte of this period has already been filed. Use \"Check for corrections\" on it to file a suppletie.",
-        ));
+        return Err(Refusal::bad_request(if form.is_some() {
+            "The VAT return of this period has already been filed. Use \"Check for corrections\" on it to see what changed since."
+        } else {
+            "The BTW-aangifte of this period has already been filed. Use \"Check for corrections\" on it to file a suppletie."
+        }));
     }
 
-    let lines = load_period_lines(db, &entity_id, &iso_day(&start), &iso_day(&end)).await?;
-    let calculated = compute_rubrieken(&lines.into_iter().map(|l| l.line).collect::<Vec<_>>());
-    // The manual boxes (KOR reduction, estimates) belong to the return: keep them.
-    let kept = existing
+    // What the user filled in (KOR reduction, estimates, corrections) belongs
+    // to the return: keep it.
+    let before = existing
         .as_ref()
-        .and_then(|e| nl::normalize(e.get("rubrieken")));
-    let rubrieken = match kept {
-        Some(kept) => {
-            let mut next = calculated;
-            for key in ["r5d", "r5e", "r5f"] {
-                next.set(key, kept.get(key));
-            }
-            recompute_totals(&next)
-        }
-        None => calculated,
-    };
+        .and_then(|e| ReturnBoxes::read(code, e.get("rubrieken")));
+    let rubrieken = calculate_boxes(db, code, &entity_id, &start, &end)
+        .await?
+        .keeping_manual_of(before);
 
     let stamp = utc_now();
     let label = data.period_label.filter(|l| !l.is_empty());
@@ -577,21 +633,17 @@ async fn update_return(caller: &Caller, state: &BooksState, id: &str, data: Patc
             "Filed VAT returns are immutable — file a correction (suppletie) instead",
         ));
     }
+    let country = country_of(db, &ret).await?;
     let (now, stamp) = now_and_stamp();
     let mut update = Map::new();
     update.insert("status".into(), json!("reviewed"));
     update.insert("updatedAt".into(), json!(now));
     let mut new_rubrieken: Option<Value> = None;
     if let Some(adjust) = &data.rubrieken {
-        let mut adjusted = nl::normalize(ret.get("rubrieken")).unwrap_or_default();
-        for key in nl::RUBRIEKEN {
-            if let Some(value) = adjust.get(key).and_then(Value::as_f64)
-                && value.is_finite()
-            {
-                adjusted.set(key, js::math_round(value * 100.0) / 100.0);
-            }
-        }
-        let value = recompute_totals(&adjusted).to_value();
+        let empty = json!({});
+        let stored = ret.get("rubrieken").filter(|v| !v.is_null());
+        let boxes = ReturnBoxes::read(country.as_deref(), stored.or(Some(&empty)));
+        let value = boxes.map_or(Value::Null, |boxes| boxes.adjusted(adjust).to_value());
         update.insert("rubrieken".into(), value.clone());
         new_rubrieken = Some(value);
     }
@@ -639,7 +691,7 @@ async fn update_return(caller: &Caller, state: &BooksState, id: &str, data: Patc
     merged.extend(update);
     let merged = Value::Object(merged);
     caller.publish(state, VAT_RETURN_UPDATED, id, merged.clone());
-    Ok(ok(nl::with_normalized(merged)))
+    Ok(ok(ReturnBoxes::normalized(country.as_deref(), merged)))
 }
 
 // ── POST /:id/file ──────────────────────────────────────────────────────────
@@ -656,6 +708,7 @@ async fn file_return(caller: &Caller, state: &BooksState, id: &str) -> Reply {
     let Some(ret) = find(db, id).await? else {
         return Err(Refusal::not_found("VAT return", id));
     };
+    refuse_by_hand(db, &ret).await?;
     let Some(rubrieken) = nl::normalize(ret.get("rubrieken")) else {
         return Err(Refusal::bad_request(
             "VAT return has no calculated rubrieken",
@@ -908,7 +961,8 @@ async fn mark_filed_return(
     let Some(ret) = find(db, id).await? else {
         return Err(Refusal::not_found("VAT return", id));
     };
-    let Some(rubrieken) = nl::normalize(ret.get("rubrieken")) else {
+    let country = country_of(db, &ret).await?;
+    let Some(rubrieken) = ReturnBoxes::read(country.as_deref(), ret.get("rubrieken")) else {
         return Err(Refusal::bad_request(
             "VAT return has no calculated rubrieken",
         ));
@@ -1026,23 +1080,44 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
         .unwrap_or_default()
         .to_owned();
     let end = text(&original, "periodEnd").unwrap_or_default().to_owned();
-    let lines = load_period_lines(db, &entity_id, &iso_day(&start), &iso_day(&end)).await?;
-    let recalculated = compute_rubrieken(&lines.into_iter().map(|l| l.line).collect::<Vec<_>>());
+    let country = country_of(db, &original).await?;
+    let country = country.as_deref();
     // An earlier suppletie of the period already corrected the original.
-    let filed = match filed_rubrieken(db, &entity_id, &start, &end, None).await? {
-        Some(filed) => filed,
-        None => nl::normalize(original.get("rubrieken")).unwrap_or_default(),
+    let filed = match filed_boxes(db, country, &entity_id, &start, &end, None).await? {
+        Some(filed) => Some(filed),
+        None => ReturnBoxes::read(country, original.get("rubrieken")),
     };
-    let net_diff = js::math_round((recalculated.get("r5g") - filed.get("r5g")) * 100.0) / 100.0;
+    let filed_balance = filed.as_ref().map_or(0.0, ReturnBoxes::balance);
+    let recalculated = calculate_boxes(db, country, &entity_id, &start, &end).await?;
+    let recalculated = if form_of(country).is_some() {
+        // A correction of a still earlier period is no change in this one.
+        recalculated.keeping_manual_of(filed)
+    } else {
+        recalculated
+    };
+    let net_diff = js::math_round((recalculated.balance() - filed_balance) * 100.0) / 100.0;
 
     if net_diff == 0.0 {
         return Ok(ok(json!({
             "correctionRequired": false,
             "netDiff": 0,
-            "message": "The ledger matches the filed return — no suppletie needed.",
+            "message": if form_of(country).is_some() {
+                "The ledger matches the filed return, so there is nothing to correct."
+            } else {
+                "The ledger matches the filed return — no suppletie needed."
+            },
         })));
     }
     let diff_text = js::to_fixed(net_diff, 2);
+    if form_of(country).is_some() {
+        return Ok(ok(json!({
+            "correctionRequired": false,
+            "foldIntoNextReturn": true,
+            "netDiff": js::number_value(net_diff),
+            "recalculated": recalculated.to_value(),
+            "message": format!("The VAT of this period changed by €{diff_text} since it was filed. Add it as a correction to the next VAT return."),
+        })));
+    }
     if net_diff.abs() <= 1000.0 {
         return Ok(ok(json!({
             "correctionRequired": false,
@@ -1187,6 +1262,7 @@ async fn download(caller: &Caller, state: &BooksState, id: &str) -> Reply {
     let Some(ret) = find(db, id).await? else {
         return Err(Refusal::not_found("VAT return", id));
     };
+    refuse_by_hand(db, &ret).await?;
     let entity = entity_row(db, text(&ret, "entityId").unwrap_or_default(), true).await?;
     let filing = Filing::of_return(&ret);
     let xml = match text(&ret, "xmlContent").filter(|x| !x.is_empty()) {

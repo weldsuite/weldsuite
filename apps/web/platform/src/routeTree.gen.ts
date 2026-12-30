@@ -574,6 +574,7 @@ import { Route as SettingsIntegrationsAttioIndexRouteImport } from './routes/set
 import { Route as SettingsIntegrationsAttioCallbackRouteImport } from './routes/settings/integrations/attio/callback'
 import { Route as SettingsIntegrationsCrmSyncIndexRouteImport } from './routes/settings/integrations/crm-sync/index'
 import { Route as SettingsIntegrationsDiscordIndexRouteImport } from './routes/settings/integrations/discord/index'
+import { Route as SettingsIntegrationsExactIndexRouteImport } from './routes/settings/integrations/exact/index'
 import { Route as SettingsIntegrationsGithubIndexRouteImport } from './routes/settings/integrations/github/index'
 import { Route as SettingsIntegrationsGoogleCalendarIndexRouteImport } from './routes/settings/integrations/google-calendar/index'
 import { Route as SettingsIntegrationsGoogleCalendarCallbackRouteImport } from './routes/settings/integrations/google-calendar/callback'
@@ -3859,6 +3860,12 @@ const SettingsIntegrationsDiscordIndexRoute =
     path: '/integrations/discord/',
     getParentRoute: () => SettingsRouteRoute,
   } as any)
+const SettingsIntegrationsExactIndexRoute =
+  SettingsIntegrationsExactIndexRouteImport.update({
+    id: '/integrations/exact/',
+    path: '/integrations/exact/',
+    getParentRoute: () => SettingsRouteRoute,
+  } as any)
 const SettingsIntegrationsGithubIndexRoute =
   SettingsIntegrationsGithubIndexRouteImport.update({
     id: '/integrations/github/',
@@ -6192,6 +6199,7 @@ export interface FileRoutesByFullPath {
   '/settings/integrations/attio/': typeof SettingsIntegrationsAttioIndexRoute
   '/settings/integrations/crm-sync/': typeof SettingsIntegrationsCrmSyncIndexRoute
   '/settings/integrations/discord/': typeof SettingsIntegrationsDiscordIndexRoute
+  '/settings/integrations/exact/': typeof SettingsIntegrationsExactIndexRoute
   '/settings/integrations/github/': typeof SettingsIntegrationsGithubIndexRoute
   '/settings/integrations/google-calendar/': typeof SettingsIntegrationsGoogleCalendarIndexRoute
   '/settings/integrations/hubspot/': typeof SettingsIntegrationsHubspotIndexRoute
@@ -6970,6 +6978,7 @@ export interface FileRoutesByTo {
   '/settings/integrations/attio': typeof SettingsIntegrationsAttioIndexRoute
   '/settings/integrations/crm-sync': typeof SettingsIntegrationsCrmSyncIndexRoute
   '/settings/integrations/discord': typeof SettingsIntegrationsDiscordIndexRoute
+  '/settings/integrations/exact': typeof SettingsIntegrationsExactIndexRoute
   '/settings/integrations/github': typeof SettingsIntegrationsGithubIndexRoute
   '/settings/integrations/google-calendar': typeof SettingsIntegrationsGoogleCalendarIndexRoute
   '/settings/integrations/hubspot': typeof SettingsIntegrationsHubspotIndexRoute
@@ -7833,6 +7842,7 @@ export interface FileRoutesById {
   '/settings/integrations/attio/': typeof SettingsIntegrationsAttioIndexRoute
   '/settings/integrations/crm-sync/': typeof SettingsIntegrationsCrmSyncIndexRoute
   '/settings/integrations/discord/': typeof SettingsIntegrationsDiscordIndexRoute
+  '/settings/integrations/exact/': typeof SettingsIntegrationsExactIndexRoute
   '/settings/integrations/github/': typeof SettingsIntegrationsGithubIndexRoute
   '/settings/integrations/google-calendar/': typeof SettingsIntegrationsGoogleCalendarIndexRoute
   '/settings/integrations/hubspot/': typeof SettingsIntegrationsHubspotIndexRoute
@@ -8698,6 +8708,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/'
     | '/settings/integrations/crm-sync/'
     | '/settings/integrations/discord/'
+    | '/settings/integrations/exact/'
     | '/settings/integrations/github/'
     | '/settings/integrations/google-calendar/'
     | '/settings/integrations/hubspot/'
@@ -9476,6 +9487,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio'
     | '/settings/integrations/crm-sync'
     | '/settings/integrations/discord'
+    | '/settings/integrations/exact'
     | '/settings/integrations/github'
     | '/settings/integrations/google-calendar'
     | '/settings/integrations/hubspot'
@@ -10338,6 +10350,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/'
     | '/settings/integrations/crm-sync/'
     | '/settings/integrations/discord/'
+    | '/settings/integrations/exact/'
     | '/settings/integrations/github/'
     | '/settings/integrations/google-calendar/'
     | '/settings/integrations/hubspot/'
@@ -14677,6 +14690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsIntegrationsDiscordIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/settings/integrations/exact/': {
+      id: '/settings/integrations/exact/'
+      path: '/integrations/exact'
+      fullPath: '/settings/integrations/exact/'
+      preLoaderRoute: typeof SettingsIntegrationsExactIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/settings/integrations/github/': {
       id: '/settings/integrations/github/'
       path: '/integrations/github'
@@ -16938,6 +16958,7 @@ interface SettingsRouteRouteChildren {
   SettingsIntegrationsAttioIndexRoute: typeof SettingsIntegrationsAttioIndexRoute
   SettingsIntegrationsCrmSyncIndexRoute: typeof SettingsIntegrationsCrmSyncIndexRoute
   SettingsIntegrationsDiscordIndexRoute: typeof SettingsIntegrationsDiscordIndexRoute
+  SettingsIntegrationsExactIndexRoute: typeof SettingsIntegrationsExactIndexRoute
   SettingsIntegrationsGithubIndexRoute: typeof SettingsIntegrationsGithubIndexRoute
   SettingsIntegrationsGoogleCalendarIndexRoute: typeof SettingsIntegrationsGoogleCalendarIndexRoute
   SettingsIntegrationsHubspotIndexRoute: typeof SettingsIntegrationsHubspotIndexRoute
@@ -17020,6 +17041,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsIntegrationsAttioIndexRoute: SettingsIntegrationsAttioIndexRoute,
   SettingsIntegrationsCrmSyncIndexRoute: SettingsIntegrationsCrmSyncIndexRoute,
   SettingsIntegrationsDiscordIndexRoute: SettingsIntegrationsDiscordIndexRoute,
+  SettingsIntegrationsExactIndexRoute: SettingsIntegrationsExactIndexRoute,
   SettingsIntegrationsGithubIndexRoute: SettingsIntegrationsGithubIndexRoute,
   SettingsIntegrationsGoogleCalendarIndexRoute:
     SettingsIntegrationsGoogleCalendarIndexRoute,

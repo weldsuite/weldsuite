@@ -87,6 +87,7 @@ fn env(fake: &Arc<FakeOdoo>) -> SyncEnv {
         http: Some(fake.http()),
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         due: None,
+        exact: None,
     }
 }
 

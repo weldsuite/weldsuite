@@ -12,7 +12,11 @@ import { lastFinishedPeriod, monthNames, type ReturnPeriod, type ReturnPeriodTyp
 
 const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
 
+const ALL_PERIOD_TYPES: readonly ReturnPeriodType[] = ['monthly', 'quarterly', 'yearly'];
+
 interface ReturnPeriodFieldsProps {
+  /** The periods the return is filed for; all of them by default. */
+  periodTypes?: readonly ReturnPeriodType[];
   periodType: ReturnPeriodType;
   period: ReturnPeriod;
   periodStart: string;
@@ -32,6 +36,7 @@ interface ReturnPeriodFieldsProps {
  * quarter or year, which fills in the dates and label. The dates stay editable.
  */
 export function ReturnPeriodFields({
+  periodTypes = ALL_PERIOD_TYPES,
   periodType,
   period,
   periodStart,
@@ -65,9 +70,11 @@ export function ReturnPeriodFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="monthly">{tv.periodTypes.monthly}</SelectItem>
-            <SelectItem value="quarterly">{tv.periodTypes.quarterly}</SelectItem>
-            <SelectItem value="yearly">{tv.periodTypes.annual}</SelectItem>
+            {periodTypes.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type === 'yearly' ? tv.periodTypes.annual : tv.periodTypes[type]}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

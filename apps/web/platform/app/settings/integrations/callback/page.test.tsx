@@ -42,6 +42,13 @@ describe('Settings → Integrations OAuth callback', () => {
     expect(calls.workflow).toEqual([]);
   });
 
+  it('finishes Exact Online for a flow that was its', () => {
+    markOAuthFlow({ kind: 'connector', provider: 'exact' });
+    render(<IntegrationsCallbackPage code="c1" state="s1" error={undefined} />);
+    expect(calls.connector).toEqual([{ provider: 'exact', code: 'c1', state: 's1' }]);
+    expect(screen.getByText(en.settings.integrations.exact.callbackConnecting)).toBeInTheDocument();
+  });
+
   it('treats an unrecorded flow as a Moneybird connect', () => {
     render(<IntegrationsCallbackPage code="c1" state="mb_s1" error={undefined} />);
     expect(calls.connector).toEqual([{ provider: 'moneybird', code: 'c1', state: 'mb_s1' }]);

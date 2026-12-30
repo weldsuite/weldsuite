@@ -366,6 +366,7 @@ export const apiErrors: Record<string, string> = {
   "Transfer failed": "Overdracht mislukt",
   "Translation failed, try again": "Vertalen mislukt, probeer het opnieuw",
   "Turn issue sync on for this repository first": "Zet eerst issuesynchronisatie aan voor deze repository",
+  "Connect Exact Online again from the Connect button to change its credentials": "Koppel Exact Online opnieuw met de knop Verbinden om de inloggegevens te wijzigen",
   "Turn on sending to Moneybird first": "Zet eerst het versturen naar Moneybird aan",
   "Unauthorized": "Niet geautoriseerd",
   "Unexpected character '{0}' in $filter": "Onverwacht teken '{0}' in $filter",

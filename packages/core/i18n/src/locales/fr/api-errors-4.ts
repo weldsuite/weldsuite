@@ -366,6 +366,7 @@ export const apiErrors: Record<string, string> = {
   "Transfer failed": "Échec du transfert",
   "Translation failed, try again": "Échec de la traduction, réessayez",
   "Turn issue sync on for this repository first": "Activez d'abord la synchronisation des tickets pour ce dépôt",
+  "Connect Exact Online again from the Connect button to change its credentials": "Reconnectez Exact Online avec le bouton Connecter pour changer ses identifiants",
   "Turn on sending to Moneybird first": "Activez d'abord l'envoi vers Moneybird",
   "Unauthorized": "Non autorisé",
   "Unexpected character '{0}' in $filter": "Caractère inattendu '{0}' dans $filter",

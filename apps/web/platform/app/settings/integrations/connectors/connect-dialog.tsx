@@ -34,7 +34,7 @@ import {
   type ConnectorCatalogEntry,
   type ConnectorSyncDef,
 } from '@/hooks/queries/use-connector-queries';
-import { markOAuthFlow } from '@/lib/integrations-oauth-flow';
+import { isOAuthConnector, markOAuthFlow } from '@/lib/integrations-oauth-flow';
 
 export { ConnectionDetails } from './connection-details';
 
@@ -63,11 +63,14 @@ function settingEnabled(enabledSyncs: string[], sync: ConnectorSyncDef): boolean
 
 function SyncToggles({
   syncs,
+  descriptions,
   enabled,
   onChange,
   disabled,
 }: Readonly<{
   syncs: ConnectorSyncDef[];
+  /** A connector's own words for an object, by setting key. */
+  descriptions?: Record<string, string>;
   enabled: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
@@ -112,7 +115,7 @@ function SyncToggles({
           <div key={sync.syncName} className="flex items-start justify-between gap-3 rounded-md border px-3 py-2">
             <div>
               <p className="text-sm font-medium">{copy.title}</p>
-              <p className="text-muted-foreground text-xs">{copy.description}</p>
+              <p className="text-muted-foreground text-xs">{descriptions?.[sync.settingKey] ?? copy.description}</p>
             </div>
             <Switch
               checked={on}
@@ -165,14 +168,14 @@ function defaultSyncKeys(connector: ConnectorCatalogEntry | null): string[] {
 type ConnectorsTranslations = ReturnType<typeof useI18n>['t']['settings']['integrations']['connectors'];
 
 /** Accounting connectors import into a WeldBooks entity. */
-const ENTITY_PROVIDERS = new Set(['moneybird']);
+const ENTITY_PROVIDERS = new Set(['moneybird', 'exact']);
 
 /**
- * Send the browser to the provider's grant screen (WooCommerce, Moneybird).
- * Moneybird returns to `/settings/integrations/callback`, which reads the
- * flow recorded here to know it is a connector's.
+ * Send the browser to the provider's grant screen (WooCommerce, Moneybird,
+ * Exact Online). The last two return to `/settings/integrations/callback`, which reads the
+ * flow recorded here to know which connector's it is.
  */
-function authorizeRedirectCallbacks(tc: ConnectorsTranslations) {
+function authorizeRedirectCallbacks(tc: ConnectorsTranslations, provider?: string) {
   return {
     onSuccess: (result: { data: { authorizeUrl?: string } }) => {
       const url = result.data.authorizeUrl;
@@ -180,11 +183,18 @@ function authorizeRedirectCallbacks(tc: ConnectorsTranslations) {
         toast.error(tc.connectFailed);
         return;
       }
-      markOAuthFlow({ kind: 'connector', returnTo: window.location.pathname });
+      markOAuthFlow({ kind: 'connector', provider, returnTo: window.location.pathname });
       window.location.assign(url);
     },
     onError: (err: unknown) => toast.error(err instanceof Error ? err.message : tc.connectFailed),
   };
+}
+
+/** What connecting asks for, by the connector's kind of sign-in. */
+function signInDescription(tc: ConnectorsTranslations, kind?: string): string {
+  if (kind === 'oauth2') return tc.settings.connectDescriptionOAuth;
+  if (kind === 'app_auth') return tc.settings.connectDescriptionAppAuth;
+  return tc.settings.connectDescription;
 }
 
 export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialogProps>) {
@@ -205,11 +215,10 @@ export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialo
   const needsEntity = ENTITY_PROVIDERS.has(connector?.provider ?? '');
   const entityBlocked = needsEntity && (!entityId || entities.length === 0);
   const busy = connect.isPending || authorize.isPending;
-  let connectDescription = tc.settings.connectDescription;
-  if (isOAuth2) connectDescription = tc.settings.connectDescriptionOAuth;
-  else if (isAppAuth) connectDescription = tc.settings.connectDescriptionAppAuth;
   const bol = connector?.provider === 'bol' ? t.settings.integrations.bol : null;
-  if (bol) connectDescription = bol.connectDescription;
+  const exact = connector?.provider === 'exact' ? t.settings.integrations.exact : null;
+  const connectDescription =
+    (bol ?? exact)?.connectDescription ?? signInDescription(tc, connector?.auth.kind);
 
   useEffect(() => {
     if (connector) setEnabledSyncs(defaultSyncKeys(connector));
@@ -269,10 +278,10 @@ export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialo
       authorize.mutate({ provider: 'woocommerce', storeUrl, enabledSyncs, returnUrl }, authorizeRedirectCallbacks(tc));
       return;
     }
-    if (isOAuth2) {
+    if (isOAuthConnector(connector.provider)) {
       authorize.mutate(
-        { provider: 'moneybird', enabledSyncs, entityId, returnUrl },
-        authorizeRedirectCallbacks(tc),
+        { provider: connector.provider, enabledSyncs, entityId, returnUrl },
+        authorizeRedirectCallbacks(tc, connector.provider),
       );
       return;
     }
@@ -338,8 +347,13 @@ export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialo
 
           <div>
             <h3 className="mb-2 text-sm font-medium">{tc.settings.title}</h3>
-            <p className="text-muted-foreground mb-3 text-xs">{bol?.syncDescription ?? tc.settings.description}</p>
-            <SyncToggles syncs={connector?.syncs ?? []} enabled={enabledSyncs} onChange={setEnabledSyncs} />
+            <p className="text-muted-foreground mb-3 text-xs">{bol?.syncDescription ?? exact?.syncDescription ?? tc.settings.description}</p>
+            <SyncToggles
+              syncs={connector?.syncs ?? []}
+              descriptions={exact?.objects}
+              enabled={enabledSyncs}
+              onChange={setEnabledSyncs}
+            />
           </div>
         </div>
 

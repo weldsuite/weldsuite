@@ -202,14 +202,6 @@ fn middle(mut values: Vec<f64>) -> f64 {
     }
 }
 
-/// The last day of the month after the quarter `today` is in: when its VAT is
-/// paid.
-pub fn vat_due_of_quarter(today: &str) -> Option<String> {
-    let month: i64 = today.get(5..7)?.parse().ok()?;
-    let to_end = 2 - (month - 1) % 3;
-    crate::dates::end_of_month(&add_months(&format!("{}-01", today.get(..7)?), to_end + 1)?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,21 +272,5 @@ mod tests {
         assert!((out - 1100.0).abs() < 0.001);
         // Two full months say nothing yet.
         assert_eq!(usual_month(&lines[3..], "2027-01-11"), None);
-    }
-
-    #[test]
-    fn vat_is_due_the_month_after_the_quarter() {
-        assert_eq!(
-            vat_due_of_quarter("2026-12-29").as_deref(),
-            Some("2027-01-31")
-        );
-        assert_eq!(
-            vat_due_of_quarter("2027-01-11").as_deref(),
-            Some("2027-04-30")
-        );
-        assert_eq!(
-            vat_due_of_quarter("2027-02-28").as_deref(),
-            Some("2027-04-30")
-        );
     }
 }

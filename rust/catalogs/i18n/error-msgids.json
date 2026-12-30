@@ -192,6 +192,7 @@
     "Confirm your mobile number to start on the Free plan.",
     "Confirmation does not match the workspace identifier.",
     "Connect Claude Code with weld agent connect",
+    "Connect Exact Online again from the Connect button to change its credentials",
     "Connect your identity provider first.",
     "Connected agents need the server's cache, which is not available",
     "Connecting an agent needs a personal API key. Run weld login.",

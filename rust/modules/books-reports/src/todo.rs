@@ -258,9 +258,7 @@ impl Ctx {
             now_ms,
             today_ms,
             is_default_entity: default.as_deref() == Some(entity_id.as_str()),
-            has_vat_return: jurisdictions::features(text("jurisdictionCode"))["vatReturn"]
-                .as_bool()
-                .unwrap_or(false),
+            has_vat_return: jurisdictions::files_vat(text("jurisdictionCode")),
             reminders: ReminderSettings::of(entity.get("jurisdictionSettings")),
             user_id: caller.user_id.clone(),
             question_types: question_types(caller),

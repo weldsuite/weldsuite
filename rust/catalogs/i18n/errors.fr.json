@@ -290,6 +290,7 @@
   "Confirm your mobile number to start on the Free plan.": "Confirmez votre numéro de mobile pour commencer avec l’offre Free.",
   "Confirmation does not match the workspace identifier.": "La confirmation ne correspond pas à l'identifiant de l'espace de travail.",
   "Connect Claude Code with weld agent connect": "Connectez Claude Code avec weld agent connect",
+  "Connect Exact Online again from the Connect button to change its credentials": "Reconnectez Exact Online avec le bouton Connecter pour changer ses identifiants",
   "Connect your identity provider first.": "Connectez d'abord votre fournisseur d'identité.",
   "Connected agents need the server's cache, which is not available": "Les agents connectés ont besoin du cache du serveur, qui n’est pas disponible",
   "Connecting an agent needs a personal API key. Run weld login.": "Pour connecter un agent, il faut une clé d’API personnelle. Exécutez weld login.",

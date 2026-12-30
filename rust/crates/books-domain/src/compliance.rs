@@ -29,16 +29,48 @@ pub(crate) static INVOICE_DATA: LazyLock<Value> = LazyLock::new(|| {
 pub fn invoice_requirements(code: &str, locale: &str) -> Option<&'static Value> {
     let code = code.to_uppercase();
     let by_language = INVOICE_DATA["requirements"].get(code.as_str())?;
-    // Which language the law fixes: the Dutch and the Brazilian invoice
+    // Which language the law fixes: the Dutch, Belgian and Brazilian invoice
     // requirements are statutory wording, chosen by jurisdiction and
     // language, not a UI language list.
     let variant = match code.as_str() {
         "NL" if locale.starts_with("nl") => "nl",
         "BR" if locale.to_lowercase().starts_with("pt") => "pt",
         "NL" | "BR" => "en",
-        _ => "any",
+        "IN" | "US" => "any",
+        _ => statutory_language(by_language, locale),
     };
     by_language.get(variant)
+}
+
+/// The language of `locale` in `by_language`, English when the law has no
+/// wording in it.
+fn statutory_language<'a>(by_language: &Value, locale: &'a str) -> &'a str {
+    let language = locale.split(['-', '_']).next().unwrap_or_default();
+    if by_language.get(language).is_some() {
+        language
+    } else {
+        "en"
+    }
+}
+
+/// The statements of a country that words them per language, for the tax
+/// categories of an invoice.
+fn country_notices(code: &str, locale: &str, categories: &BTreeSet<String>) -> Vec<&'static str> {
+    let worded = &INVOICE_DATA["countryNotices"][code];
+    [
+        ("eu_b2b_goods", "euGoods"),
+        ("eu_b2b_service", "reverseChargeEu"),
+        ("reverse_charge", "reverseChargeDomestic"),
+        ("export_goods", "export"),
+        ("exempt", "exempt"),
+    ]
+    .into_iter()
+    .filter(|(category, _)| categories.contains(*category))
+    .filter_map(|(_, notice)| {
+        let texts = &worded[notice];
+        texts[statutory_language(texts, locale)].as_str()
+    })
+    .collect()
 }
 
 /// A notice constant (`NL_NOTICE_KOR`, …).
@@ -96,7 +128,11 @@ pub fn build_compliance_notices(
                 notices.push(notice("NL_NOTICE_REVERSE_CHARGE_DOMESTIC"));
             }
         }
-        _ => {}
+        _ => notices.extend(country_notices(
+            code,
+            entity["locale"].as_str().unwrap_or_default(),
+            categories,
+        )),
     }
     notices.into_iter().map(str::to_owned).collect()
 }
