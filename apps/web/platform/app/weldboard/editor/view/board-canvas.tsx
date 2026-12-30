@@ -348,6 +348,9 @@ export function BoardCanvas(props: BoardCanvasProps) {
           ia.down(pointerInfo(e, rect()));
           setCursor(ia.cursorAt(pointerInfo(e, rect()).screen));
         }}
+        // A press would otherwise move focus on to the shell's <main>, the nearest thing around the canvas that
+        // takes it, and what is typed on a new sticky note would be lost.
+        onMouseDown={(e) => e.preventDefault()}
         onPointerMove={(e) => {
           const info = pointerInfo(e, rect());
           if (e.pointerType === 'touch' && ia.touchMove(e.pointerId, info.screen)) return;
