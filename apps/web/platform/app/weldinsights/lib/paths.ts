@@ -9,5 +9,7 @@ export const REPORTS_PATH = '/weldinsights/reports';
 export const reportPath = (reportId: string) => `${REPORTS_PATH}/${reportId}`;
 
 /** The chart builder: for a new chart, or for `chartId`. */
-export const builderPath = (reportId: string, chartId?: string) =>
-  `${reportPath(reportId)}/builder${chartId ? `?chart=${encodeURIComponent(chartId)}` : ''}`;
+export const builderPath = (reportId: string, chartId?: string) => {
+  const path = `${reportPath(reportId)}/builder`;
+  return chartId ? `${path}?chart=${encodeURIComponent(chartId)}` : path;
+};

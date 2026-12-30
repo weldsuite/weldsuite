@@ -32,11 +32,13 @@ const block = (text: string, css = '') => `<p style="${css}">${lines(text).map(e
 const items = (text: string) => lines(text).map((line) => `<li>${esc(line)}</li>`).join('');
 const bullets = (text: string) => `<ul>${items(text)}</ul>`;
 const numbers = (text: string) => `<ol>${items(text)}</ol>`;
-const checks = (text: string) => `<ul data-weld-list="check">${lines(text).map((line) => `<li data-checked="false">${esc(line)}</li>`).join('')}</ul>`;
+const check = (line: string) => `<li data-checked="false">${esc(line)}</li>`;
+const checks = (text: string) => `<ul data-weld-list="check">${lines(text).map(check).join('')}</ul>`;
 const bold = (text: string) => `<p><b>${esc(text)}</b></p>`;
 /** Room to go on typing after a table that ends the document. */
 const afterTable = '<p></p>';
-const right = (text: string, strong = false) => `<p style="text-align:right">${strong ? `<b>${esc(text)}</b>` : esc(text)}</p>`;
+const right = (text: string) => `<p style="text-align:right">${esc(text)}</p>`;
+const rightBold = (text: string) => `<p style="text-align:right"><b>${esc(text)}</b></p>`;
 
 interface Cell {
   html: string;
@@ -47,19 +49,21 @@ type CellInput = string | Cell;
 /** A table; `widths` are shares of the text's width, and a string cell is HTML. */
 function table(widths: number[], rows: CellInput[][]): string {
   const total = widths.reduce((sum, w) => sum + w, 0);
-  const row = (cells: CellInput[]) =>
-    cells
+  const row = (cells: CellInput[]) => {
+    const content = cells
       .map((input, i) => {
         const cell = typeof input === 'string' ? { html: input } : input;
         const background = cell.background ? `background-color:${cell.background};` : '';
         return `<td style="width:${((widths[i]! / total) * TEXT_WIDTH).toFixed(2)}pt;${background}">${cell.html || '<p></p>'}</td>`;
       })
       .join('');
-  return `<table>${rows.map((cells) => `<tr>${row(cells)}</tr>`).join('')}</table>`;
+    return `<tr>${content}</tr>`;
+  };
+  return `<table>${rows.map(row).join('')}</table>`;
 }
 
 const head = (text: string): Cell => ({ html: bold(text), background: SHADE });
-const headRight = (text: string): Cell => ({ html: right(text, true), background: SHADE });
+const headRight = (text: string): Cell => ({ html: rightBold(text), background: SHADE });
 /** A block of colour across the page: a table of one cell, which has no border. */
 const panel = (background: string, html: string) => table([1], [[{ html, background }]]);
 
@@ -131,7 +135,7 @@ export const TEMPLATES: readonly DocTemplate[] = [
       table([3, 1], [
         [head(s.item), headRight(s.amount)],
         ...lines(s.items).map((item) => [p(item), right(s.price)]),
-        [bold(s.total), right(s.price, true)],
+        [bold(s.total), rightBold(s.price)],
       ]) +
       h1(s.terms) + p(s.termsText) +
       h1(s.agreement) + p(s.agreementText, 'margin-bottom:8pt') +

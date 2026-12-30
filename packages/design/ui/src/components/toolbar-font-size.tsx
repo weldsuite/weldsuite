@@ -87,7 +87,8 @@ export function ToolbarFontSize({ value, onChange, labels, sizes = FONT_SIZES, a
 
   const chosen: Choice | undefined = auto?.active ? 'auto' : value;
   const choices: Choice[] = auto ? ['auto', ...sizes] : [...sizes];
-  const shown = auto?.active ? auto.label : value === undefined ? '–' : String(Math.round(value * 10) / 10);
+  const size = value === undefined ? '–' : String(Math.round(value * 10) / 10);
+  const shown = auto?.active ? auto.label : size;
 
   const show = () => {
     setActive(null);

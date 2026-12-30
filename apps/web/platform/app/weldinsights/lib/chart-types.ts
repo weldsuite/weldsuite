@@ -67,6 +67,9 @@ export function groupingsFor(metric: Groupable, type: InsightChartType): string[
 
 export const fitsMetric = (metric: Groupable, type: InsightChartType) => groupingsFor(metric, type).length > 0;
 
+/** A metric without a course over time is best read as bars per dimension. */
+const fallbackType = (metric: Groupable): InsightChartType => (fitsMetric(metric, 'bar-mixed') ? 'bar-mixed' : 'number');
+
 /**
  * The chart type and grouping to go on with after the metric or the type
  * changed: what was chosen when it still fits, else the closest that does.
@@ -75,8 +78,7 @@ export function fitChart(
   metric: Groupable,
   { chartType, groupBy }: { chartType: InsightChartType; groupBy: string },
 ): { chartType: InsightChartType; groupBy: string } {
-  // A metric without a course over time is best read as bars per dimension.
-  const type = fitsMetric(metric, chartType) ? chartType : fitsMetric(metric, 'bar-mixed') ? 'bar-mixed' : 'number';
+  const type = fitsMetric(metric, chartType) ? chartType : fallbackType(metric);
   const options = groupingsFor(metric, type);
   return { chartType: type, groupBy: options.includes(groupBy) ? groupBy : (options[0] ?? INSIGHT_NO_GROUPING) };
 }

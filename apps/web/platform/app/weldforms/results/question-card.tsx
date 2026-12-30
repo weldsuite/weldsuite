@@ -102,8 +102,10 @@ const wholeTick = (value: unknown) => (Number.isInteger(value) ? String(value) :
 const plain = String;
 
 /** Names a chart for assistive tech, with its values. */
-const chartLabel = (title: string, points: readonly AnalyticsChartPoint[]) =>
-  `${title}: ${points.map(({ label, value }) => `${label}: ${value}`).join(', ')}`;
+const chartLabel = (title: string, points: readonly AnalyticsChartPoint[]) => {
+  const values = points.map(({ label, value }) => `${label}: ${value}`);
+  return `${title}: ${values.join(', ')}`;
+};
 
 /** Figures above the columns of every score that was given. */
 function FiguresAndScores({

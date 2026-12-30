@@ -92,11 +92,15 @@ export function ChartBuilder({ report, catalogue, chart }: Readonly<ChartBuilder
   const router = useRouter();
   const errorMessage = useInsightErrorMessage();
   const saveChart = useSaveInsightChart();
+  const tr = t.projects.analyticsReports;
+  const labels = chart
+    ? { page: t.weldinsights.reports.editChart, save: tr.saveChanges, saving: tr.saving, failed: tr.reportUpdateFailed }
+    : { page: tr.addChart, save: tr.addChart, saving: tr.addChartPending, failed: tb.saveChartFailed };
   useBreadcrumbs([
     { label: t.weldinsights.title, href: INSIGHTS_PATH },
     { label: t.weldinsights.reports.title, href: INSIGHTS_PATH },
     { label: report.title, href: reportPath(report.id) },
-    { label: chart ? t.weldinsights.reports.editChart : t.projects.analyticsReports.addChart },
+    { label: labels.page },
   ]);
 
   const [form, setForm] = useState<InsightChartInput>(() => (chart ? inputOf(chart) : NEW_CHART));
@@ -162,13 +166,11 @@ export function ChartBuilder({ report, catalogue, chart }: Readonly<ChartBuilder
       });
       router.push(reportPath(report.id));
     } catch (error) {
-      toast.error(errorMessage(error, chart ? t.projects.analyticsReports.reportUpdateFailed : tb.saveChartFailed));
+      toast.error(errorMessage(error, labels.failed));
     }
   };
 
   const type = CHART_TYPES.find(({ id }) => id === form.chartType) ?? CHART_TYPES[0]!;
-  const saveLabel = chart ? t.projects.analyticsReports.saveChanges : t.projects.analyticsReports.addChart;
-  const savingLabel = chart ? t.projects.analyticsReports.saving : t.projects.analyticsReports.addChartPending;
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden bg-gray-50/50 max-md:flex-col max-md:overflow-y-auto dark:bg-background/50">
@@ -356,7 +358,7 @@ export function ChartBuilder({ report, catalogue, chart }: Readonly<ChartBuilder
             {tb.close}
           </Button>
           <Button size="sm" onClick={() => void save()} disabled={saveChart.isPending}>
-            {saveChart.isPending ? savingLabel : saveLabel}
+            {saveChart.isPending ? labels.saving : labels.save}
           </Button>
         </div>
       </div>
