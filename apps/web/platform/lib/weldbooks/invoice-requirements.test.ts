@@ -29,6 +29,12 @@ describe('requiredInvoiceFields', () => {
 });
 
 describe('missingInvoiceFields', () => {
+  it('takes the German tax number for the VAT ID', () => {
+    const entity = { taxIdentifiers: { registrationNumber: '21/815/08150' } };
+    expect(missingInvoiceFields({ ...entity, jurisdictionCode: 'DE' }, ['vatNumber'])).toEqual([]);
+    expect(missingInvoiceFields({ ...entity, jurisdictionCode: 'NL' }, ['vatNumber'])).toEqual(['vatNumber']);
+  });
+
   const required = requiredInvoiceFields('NL');
 
   it('lists every field of an empty entity', () => {

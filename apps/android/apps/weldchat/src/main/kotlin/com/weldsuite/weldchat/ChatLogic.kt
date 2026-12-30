@@ -1,6 +1,7 @@
 package com.weldsuite.weldchat
 
 import org.weldsuite.core.WeldDate
+import org.weldsuite.core.push.PushTag
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -164,6 +165,14 @@ object ChatLogic {
      * Calls tab).
      */
     fun isActivityItem(category: String, type: String): Boolean = category == "weldchat" && type in ACTIVITY_TYPES
+
+    /**
+     * Whether opening a conversation reads this notification: its messages and
+     * missed calls. A mention or a reply may be in a thread, which only the
+     * server knows.
+     */
+    fun isReadWithChannel(tag: PushTag, channelId: String): Boolean =
+        tag.chatChannelId == channelId && (tag.type == "chat_dm" || tag.type == "chat_missed_call")
 
     /** Activity's groups, in the platform's order. */
     enum class ActivityCategory { MENTIONS, REPLIES, CALLS, OTHER }

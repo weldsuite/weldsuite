@@ -160,6 +160,14 @@ enum ChatLogic {
         category == "weldchat" && activityTypes.contains(type)
     }
 
+    /// Whether opening a conversation reads this notification: its messages
+    /// and missed calls. A mention or a reply may be in a thread, which only
+    /// the server knows.
+    static func isReadWithChannel(_ values: [String: String], channelID: String) -> Bool {
+        guard values["chatChannelId"] == channelID, let type = values["notificationType"] else { return false }
+        return type == "chat_dm" || type == "chat_missed_call"
+    }
+
     /// Activity's groups, in the platform's order.
     enum ActivityCategory: CaseIterable {
         case mentions, replies, calls, other

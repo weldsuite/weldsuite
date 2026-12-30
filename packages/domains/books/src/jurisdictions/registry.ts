@@ -5,6 +5,7 @@ import { inAdapter } from './in';
 import { usAdapter } from './us';
 import { brAdapter } from './br';
 import { beAdapter } from './be';
+import { deAdapter } from './de';
 
 const adapters: Record<string, JurisdictionAdapter> = {
   NL: nlAdapter,
@@ -12,6 +13,7 @@ const adapters: Record<string, JurisdictionAdapter> = {
   US: usAdapter,
   BR: brAdapter,
   BE: beAdapter,
+  DE: deAdapter,
 };
 
 export function getAdapter(code: string): JurisdictionAdapter {

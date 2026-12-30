@@ -32,6 +32,9 @@ const BUILT_IN_INVOICE_FIELDS: Readonly<Record<string, readonly InvoiceField[]>>
   US: ['address'],
 };
 
+/** Where the registration number does as well as the VAT number (Germany: the tax number, § 14 (4) no. 2 UStG). */
+const REGISTRATION_NUMBER_SUFFICES = new Set(['DE']);
+
 /** The business address is on every invoice, whatever else a jurisdiction asks for. */
 const ALWAYS_REQUIRED: readonly InvoiceField[] = ['address'];
 
@@ -47,7 +50,8 @@ export function requiredInvoiceFields(
   return [...new Set<InvoiceField>([...listed, ...ALWAYS_REQUIRED])];
 }
 
-export type InvoiceEntityFields = Pick<AccountingEntity, 'taxIdentifiers' | 'bankDetails' | 'address'>;
+export type InvoiceEntityFields = Pick<AccountingEntity, 'taxIdentifiers' | 'bankDetails' | 'address'> &
+  Partial<Pick<AccountingEntity, 'jurisdictionCode'>>;
 
 /** An address an invoice can print: a street line and a city at least. */
 export function hasInvoiceAddress(entity: Pick<AccountingEntity, 'address'> | null | undefined): boolean {
@@ -60,9 +64,11 @@ export function missingInvoiceFields(
   entity: InvoiceEntityFields | null | undefined,
   required: readonly InvoiceField[],
 ): InvoiceField[] {
+  const registrationNumber = Boolean(entity?.taxIdentifiers?.registrationNumber?.trim());
+  const instead = registrationNumber && REGISTRATION_NUMBER_SUFFICES.has(entity?.jurisdictionCode ?? '');
   const present: Record<InvoiceField, boolean> = {
-    vatNumber: Boolean(entity?.taxIdentifiers?.vatNumber?.trim()),
-    registrationNumber: Boolean(entity?.taxIdentifiers?.registrationNumber?.trim()),
+    vatNumber: instead || Boolean(entity?.taxIdentifiers?.vatNumber?.trim()),
+    registrationNumber,
     iban: Boolean(entity?.bankDetails?.iban?.trim()),
     bic: Boolean(entity?.bankDetails?.bic?.trim()),
     address: hasInvoiceAddress(entity),

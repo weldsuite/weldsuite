@@ -20,8 +20,10 @@ export interface VatReportForm {
   decimal: ',' | '.';
   periods: readonly ('monthly' | 'quarterly' | 'yearly')[];
   groups: readonly VatReportGroup[];
-  /** Amounts the user adds for returns filed before. */
-  corrections: readonly string[];
+  /** Whether the form takes amounts without VAT in whole euros. */
+  wholeBase: boolean;
+  /** Amounts only the user knows (`manual` in the labels), such as a correction of an earlier return. */
+  manual: readonly string[];
 }
 
 const FORMS = {
@@ -35,7 +37,27 @@ const FORMS = {
       { key: 'deductible', amounts: 'tax', boxes: ['b59', 'b62', 'b64'] },
       { key: 'balance', amounts: 'tax', boxes: ['b71', 'b72'] },
     ],
-    corrections: ['m61', 'm62'],
+    wholeBase: false,
+    manual: ['m61', 'm62'],
+  },
+  DE: {
+    decimal: ',',
+    periods: ['monthly', 'quarterly'],
+    groups: [
+      { key: 'sales', amounts: 'base', boxes: ['b81', 'b86', 'b87', 'b35'] },
+      { key: 'salesVat', amounts: 'tax', boxes: ['b36'] },
+      { key: 'exempt', amounts: 'base', boxes: ['b41', 'b43', 'b48'] },
+      { key: 'acquisitions', amounts: 'base', boxes: ['b91', 'b89', 'b93', 'b95'] },
+      { key: 'acquisitionsVat', amounts: 'tax', boxes: ['b98'] },
+      { key: 'reversed', amounts: 'base', boxes: ['b46', 'b84'] },
+      { key: 'reversedVat', amounts: 'tax', boxes: ['b47', 'b85'] },
+      { key: 'other', amounts: 'base', boxes: ['b60', 'b21', 'b45'] },
+      { key: 'deductible', amounts: 'tax', boxes: ['b66', 'b61', 'b62', 'b67', 'b39'] },
+      { key: 'balance', amounts: 'tax', boxes: ['b83'] },
+      { key: 'notes', amounts: 'base', boxes: ['b50'] },
+    ],
+    wholeBase: true,
+    manual: ['m62', 'm39'],
   },
 } as const satisfies Record<string, VatReportForm>;
 
@@ -75,17 +97,22 @@ export function boxNumber(box: string): string {
   return box.slice(1);
 }
 
-/** An amount as the tax office's form takes it: two decimals, no thousands separator, no currency. */
-export function amountToCopy(amount: number, form: Pick<VatReportForm, 'decimal'>): string {
-  return amount.toFixed(2).replace('.', form.decimal);
+/** An amount as the tax office's form takes it: no thousands separator, no currency, and cents where it wants them. */
+export function amountToCopy(
+  amount: number,
+  form: Pick<VatReportForm, 'decimal' | 'wholeBase'>,
+  amounts: VatReportGroup['amounts'] = 'tax',
+): string {
+  const decimals = form.wholeBase && amounts === 'base' ? 0 : 2;
+  return amount.toFixed(decimals).replace('.', form.decimal);
 }
 
 /** The filled boxes as tab-separated text, a box per line. */
 export function boxesToCopy(amounts: Amounts, form: VatReportForm): string {
   return form.groups
-    .flatMap((group) => group.boxes)
-    .filter((box) => boxAmount(amounts, box) !== 0)
-    .map((box) => `${boxNumber(box)}\t${amountToCopy(boxAmount(amounts, box), form)}`)
+    .flatMap((group) => group.boxes.map((box) => ({ box, amount: boxAmount(amounts, box), kind: group.amounts })))
+    .filter(({ amount }) => amount !== 0)
+    .map(({ box, amount, kind }) => `${boxNumber(box)}\t${amountToCopy(amount, form, kind)}`)
     .join('\n');
 }
 

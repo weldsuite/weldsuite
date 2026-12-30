@@ -59,6 +59,7 @@ import com.weldsuite.weldchat.media.ImageViewerState
 import com.weldsuite.weldchat.ui.BackButton
 import com.weldsuite.weldchat.ui.ChatNavigator
 import com.weldsuite.weldchat.ui.LocalNotify
+import com.weldsuite.weldchat.ui.screens.quietly
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
@@ -118,6 +119,8 @@ fun ThreadScreen(
             parent = loadedParent
             replies = page.items
             loadError = null
+            // Viewing it reads its notifications.
+            scope.launch { quietly { store.repository.markRead(channelId, threadId = messageId) } }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

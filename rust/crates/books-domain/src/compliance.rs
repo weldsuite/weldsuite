@@ -63,6 +63,7 @@ fn country_notices(code: &str, locale: &str, categories: &BTreeSet<String>) -> V
         ("reverse_charge", "reverseChargeDomestic"),
         ("export_goods", "export"),
         ("exempt", "exempt"),
+        ("outside_scope", "outsideScope"),
     ]
     .into_iter()
     .filter(|(category, _)| categories.contains(*category))
@@ -167,8 +168,12 @@ const CHECKED_INVOICE_FIELDS: [&str; 5] =
 
 /// `missingEntityInvoiceFieldCodes(entity, requirements)`.
 pub fn missing_entity_invoice_field_codes(entity: &Value, requirements: &Value) -> Vec<String> {
+    let tax_identifier = |field: &str| truthy(entity["taxIdentifiers"].get(field));
     let present = |field: &str| match field {
-        "vatNumber" | "registrationNumber" => truthy(entity["taxIdentifiers"].get(field)),
+        "vatNumber" if truthy(requirements.get("registrationNumberSuffices")) => {
+            tax_identifier(field) || tax_identifier("registrationNumber")
+        }
+        "vatNumber" | "registrationNumber" => tax_identifier(field),
         "iban" | "bic" => truthy(entity["bankDetails"].get(field)),
         "address" => entity_has_invoice_address(entity),
         _ => true,

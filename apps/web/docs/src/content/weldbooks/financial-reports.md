@@ -19,7 +19,7 @@ Every report in WeldBooks is read straight from the ledger, so it is up to date 
 | **General ledger** | **Reports** | Every booking on one account, with a running balance |
 | **Trial balance** | **Accountant** | The balance of every account, to check that debits and credits agree |
 
-The tax return of your country is also under **Reports**, for example **VAT returns** for a Dutch entity. See [Dutch VAT and annual reports](/weldbooks/netherlands) and [Belgian VAT](/weldbooks/belgium).
+The tax return of your country is also under **Reports**, for example **VAT returns** for a Dutch entity. See [Dutch VAT and annual reports](/weldbooks/netherlands), [Belgian VAT](/weldbooks/belgium) and [German VAT](/weldbooks/germany).
 
 ---
 

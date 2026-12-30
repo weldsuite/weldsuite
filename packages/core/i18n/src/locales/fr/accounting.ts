@@ -2845,6 +2845,7 @@ export const accounting = {
     displayNamePlaceholders: {
       NL: 'WeldCorp BV',
       BE: 'WeldCorp BV',
+      DE: 'WeldCorp GmbH',
       IN: 'WeldCorp Pvt Ltd',
       US: 'WeldCorp Inc.',
       BR: 'WeldCorp Ltda',
@@ -2852,6 +2853,7 @@ export const accounting = {
     legalNamePlaceholders: {
       NL: 'WeldCorp Besloten Vennootschap',
       BE: 'WeldCorp BV',
+      DE: 'WeldCorp GmbH',
       IN: 'WeldCorp Private Limited',
       US: 'WeldCorp, Inc.',
       BR: 'WeldCorp Tecnologia Ltda',
@@ -3176,6 +3178,7 @@ export const accounting = {
     registrationId: {
       kvk: 'Numéro de la chambre de commerce (KvK)',
       kbo: "Numéro d'entreprise (KBO/BCE)",
+      steuernummer: 'Numéro fiscal (Steuernummer)',
       pan: 'PAN',
       company_number: "Numéro d'immatriculation de l'entreprise",
       state_id: "Numéro d'immatriculation de l'État",
@@ -3230,6 +3233,10 @@ export const accounting = {
     vof: 'VOF (société en nom collectif)',
     cv: 'SC (société coopérative)',
     commv: 'SComm (société en commandite)',
+    ug: 'UG (haftungsbeschränkt)',
+    gbr: 'GbR (société civile)',
+    ohg: 'OHG (société en nom collectif)',
+    kg: 'KG ou GmbH & Co. KG (société en commandite)',
     sole: 'Entreprise individuelle',
     pvt_ltd: 'Société à responsabilité limitée (Pvt Ltd)',
     llp: 'Société à responsabilité limitée (LLP)',

@@ -246,6 +246,7 @@ async fn apply_snooze(
     {
         weldsuite_db::due_index::mark_due(&master, SNOOZE_KIND, &caller.workspace_id, at).await;
     }
+    caller.settle_notices(state, vec![id.to_owned()]);
     Ok(Data(json!({ "id": id, "snoozedUntil": until_iso })).into_response())
 }
 
