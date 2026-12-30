@@ -438,7 +438,7 @@ export class ShellWindow {
         save: text('save'),
         customer: text('customer'),
         agent: text('agent'),
-        passwords: text('passwords'),
+        passwords: text('logins'),
       },
     };
   }
@@ -999,9 +999,10 @@ export class ShellWindow {
     const server = this.host.appUrl();
     if (this.returned(tab, url)) return true;
     const target = parseWebUrl(url);
+    if (!target) return false;
     const inApp = isAppPage(url, server);
-    const reason = target && !inApp ? browserReason(target, server) : null;
-    if (!target || (!inApp && !reason)) return false;
+    const reason = inApp ? null : browserReason(target, server);
+    if (!inApp && !reason) return false;
     const first = tab.web.version === 0;
     // Its own doing: a page can't keep opening things while nobody touches it.
     const allowed = first || tab.web.usedRecently();
