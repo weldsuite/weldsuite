@@ -5,7 +5,8 @@
 //!   any provider the connection's KV entry names): signature, then each
 //!   record, note, task or list-entry event fetched and upserted;
 //! - `POST /webhook/hubspot`: `HubSpot`'s single app URL, the connection
-//!   found by portal id (KV, else a scan of the workspaces);
+//!   found by portal id (KV, written when the portal is connected), after the
+//!   app's signature;
 //! - `POST /webhook/gcal/:connectionId`: Google Calendar's push
 //!   notifications, which start an incremental sync through WeldConnect's
 //!   internal sync route;
@@ -13,7 +14,6 @@
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock, PoisonError};
-use std::time::Duration;
 
 use axum::Json;
 use axum::Router;
@@ -24,7 +24,7 @@ use axum::routing::post;
 use http::{HeaderMap, StatusCode};
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use weldsuite_catalogs::entity_events as events;
@@ -33,7 +33,6 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{HttpRequest, OutboundHttp};
-use weldsuite_schema::master::workspaces;
 use weldsuite_schema::tenant::{
     companies, crm_activities, integration_connections as connections,
     integration_entity_mappings as mappings, list_members, lists, people, person_companies,
@@ -52,7 +51,6 @@ use crate::{IntegrationsState, PublicCtx};
 const ATTIO_API_BASE: &str = "https://api.attio.com/v2";
 const HUBSPOT_API_BASE: &str = "https://api.hubapi.com";
 const EXPIRY_BUFFER_MS: i64 = 60_000;
-const PORTAL_TTL: Duration = Duration::from_hours(24 * 30);
 
 pub(crate) fn router<S>(state: IntegrationsState) -> Router<S>
 where
@@ -219,8 +217,10 @@ impl Provider {
                 same(signature, &hmac_hex(secret, body))
             }
             Self::HubSpot => {
-                let Some(signature) = header(headers, "x-hubspot-signature-v3")
-                    .or_else(|| header(headers, "x-hubspot-signature"))
+                // The hash below is the v1 header's; a delivery carries the
+                // v3 one beside it.
+                let Some(signature) = header(headers, "x-hubspot-signature")
+                    .or_else(|| header(headers, "x-hubspot-signature-v3"))
                 else {
                     return false;
                 };
@@ -1533,9 +1533,7 @@ async fn handle_connection_webhook(
         tracing::warn!("[Webhook] Connection not found in DB: {connection_id}");
         return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
     };
-    if let Some(secret) = secret.as_deref().filter(|s| !s.is_empty())
-        && !provider.verify(body, headers, secret)
-    {
+    if !signed_by(provider, secret.as_deref(), body, headers) {
         tracing::warn!("[Webhook] Invalid signature for connection: {connection_id}");
         return Ok(error(StatusCode::UNAUTHORIZED, "Invalid signature"));
     }
@@ -1590,60 +1588,40 @@ fn portal_text(portal: &Value) -> String {
     }
 }
 
-/// `findHubspotConnectionByPortal`: KV first, then every workspace's
-/// database (the hit cached for 30 days).
+/// A delivery counts only when there is a secret to check it with and the
+/// signature matches it.
+fn signed_by(provider: Provider, secret: Option<&str>, body: &[u8], headers: &HeaderMap) -> bool {
+    secret
+        .filter(|s| !s.is_empty())
+        .is_some_and(|secret| provider.verify(body, headers, secret))
+}
+
+/// A Google Calendar notification names the token its watch was registered
+/// with (`webhook_secret`'s `token`).
+fn gcal_token_matches(stored: Option<&str>, provided: Option<&str>) -> bool {
+    let expected = stored
+        .and_then(|s| serde_json::from_str::<Value>(s).ok())
+        .and_then(|parsed| parsed.get("token")?.as_str().map(str::to_owned));
+    secret_matches(provided, expected.as_deref())
+}
+
+/// `findHubspotConnectionByPortal`: the KV entry core-integrations writes
+/// when a portal is connected. A portal without one is not looked for in the
+/// workspaces' databases.
 async fn hubspot_target(
     ctx: &PublicCtx,
     state: &IntegrationsState,
-    portal: &str,
     key: &str,
 ) -> Result<Option<(String, String)>, String> {
-    if let Some(cached) = kv_json(ctx, state, key).await?.filter(|c| truthy(Some(c))) {
-        return Ok(Some((
-            text(cached.get("workspaceId")),
-            text(cached.get("connectionId")),
-        )));
-    }
-    let Some(master) = ctx.master(state) else {
-        return Err("Neither DATABASE_URL_MASTER nor HYPERDRIVE_MASTER is configured".to_owned());
-    };
-    let ids: Vec<String> = workspaces::Entity::find()
-        .select_only()
-        .column(workspaces::Column::Id)
-        .into_tuple()
-        .all(&orm(&master))
-        .await
-        .map_err(|e| db_message(&e))?;
-    for workspace in ids {
-        let Ok(db) = ctx.tenant_db(state, &workspace).await else {
-            continue;
-        };
-        let found: Result<Option<String>, DbErr> = connections::Entity::find()
-            .select_only()
-            .column(connections::Column::Id)
-            .filter(connections::Column::Provider.eq("hubspot"))
-            .filter(connections::Column::ExternalAccountId.eq(portal))
-            .filter(connections::Column::DeletedAt.is_null())
-            .into_tuple()
-            .one(&orm(&db))
-            .await;
-        if let Ok(Some(connection)) = found {
-            if let Some(cache) = ctx.cache(state) {
-                let value = format!(
-                    "{{\"workspaceId\":{},\"connectionId\":{}}}",
-                    serde_json::to_string(&workspace).unwrap_or_default(),
-                    serde_json::to_string(&connection).unwrap_or_default()
-                );
-                if let Err(error) = cache.put_boxed(key, &value, Some(PORTAL_TTL)).await {
-                    // The scan's catch swallows it, and the next workspace is tried.
-                    tracing::warn!(%error, "[Webhook/HubSpot] caching the portal failed");
-                    continue;
-                }
-            }
-            return Ok(Some((workspace, connection)));
-        }
-    }
-    Ok(None)
+    Ok(kv_json(ctx, state, key)
+        .await?
+        .filter(|c| truthy(Some(c)))
+        .map(|cached| {
+            (
+                text(cached.get("workspaceId")),
+                text(cached.get("connectionId")),
+            )
+        }))
 }
 
 /// `processHubspotEvent`: whether the event was applied.
@@ -1716,14 +1694,19 @@ async fn handle_hubspot(
     headers: &HeaderMap,
     body: &[u8],
 ) -> Result<Response, Stop> {
+    // One app, one secret: the signature comes before anything is looked up.
+    let app_secret = ctx.env(state, "HUBSPOT_CLIENT_SECRET");
+    if !signed_by(Provider::HubSpot, app_secret.as_deref(), body, headers) {
+        tracing::warn!("[Webhook/HubSpot] Invalid signature");
+        return Ok(error(StatusCode::UNAUTHORIZED, "Invalid signature"));
+    }
     let Some(portal) = portal_id(body) else {
         tracing::warn!("[Webhook/HubSpot] No portalId in payload");
         return Ok(error(StatusCode::BAD_REQUEST, "No portalId in payload"));
     };
     let portal = portal_text(&portal);
     let key = format!("hubspot_portal:{portal}");
-    let Some((workspace_id, connection_id)) = hubspot_target(ctx, state, &portal, &key).await?
-    else {
+    let Some((workspace_id, connection_id)) = hubspot_target(ctx, state, &key).await? else {
         tracing::warn!("[Webhook/HubSpot] No connection for portalId: {portal}");
         return Ok(error(StatusCode::NOT_FOUND, "Portal not connected"));
     };
@@ -1731,18 +1714,12 @@ async fn handle_hubspot(
     if let Some(skipped) = outside_eu_skip(&db, "hubspot", &connection_id).await {
         return Ok(skipped);
     }
-    let Some((_, secret, tokens)) = load_connection(&db, &connection_id).await? else {
+    let Some((_, _, tokens)) = load_connection(&db, &connection_id).await? else {
         if let Some(cache) = ctx.cache(state) {
             cache.delete_boxed(&key).await.map_err(|e| e.to_string())?;
         }
         return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
     };
-    if let Some(secret) = secret.as_deref().filter(|s| !s.is_empty())
-        && !Provider::HubSpot.verify(body, headers, secret)
-    {
-        tracing::warn!("[Webhook/HubSpot] Invalid signature for portal {portal}");
-        return Ok(error(StatusCode::UNAUTHORIZED, "Invalid signature"));
-    }
     let tokens = tokens.unwrap_or(Value::Null);
     let Ok(token) = valid_access_token(ctx, state, &db, &connection_id, "hubspot", &tokens).await
     else {
@@ -1850,22 +1827,9 @@ async fn handle_gcal(
     let Some((_, secret, _)) = load_connection(&db, connection_id).await? else {
         return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
     };
-    // `isValidGcalChannelToken`: an unparsable stored secret is tolerated.
-    if let (Some(secret), Some(token)) = (
-        secret.as_deref().filter(|s| !s.is_empty()),
-        channel_token.filter(|t| !t.is_empty()),
-    ) && let Ok(parsed) = serde_json::from_str::<Value>(secret)
-        // `null.token` throws, and the catch lets the notification through.
-        && !parsed.is_null()
-    {
-        let expected = parsed
-            .get("token")
-            .filter(|t| !t.is_null())
-            .map(|t| text(Some(t)));
-        if !secret_matches(Some(token), expected.as_deref()) {
-            tracing::warn!("[Webhook/GoogleCalendar] Invalid channel token for {connection_id}");
-            return Ok(error(StatusCode::UNAUTHORIZED, "Invalid token"));
-        }
+    if !gcal_token_matches(secret.as_deref(), channel_token) {
+        tracing::warn!("[Webhook/GoogleCalendar] Invalid channel token for {connection_id}");
+        return Ok(error(StatusCode::UNAUTHORIZED, "Invalid token"));
     }
     if resource_state == Some("exists") {
         tracing::info!(
@@ -1975,6 +1939,8 @@ async fn handle_msgraph(
 
 #[cfg(test)]
 mod tests {
+    use weldsuite_kit::portal::tokens::random_token;
+
     use super::*;
 
     #[test]
@@ -2013,6 +1979,31 @@ mod tests {
         let sum = hex::encode(Sha256::digest(b"s[]"));
         headers.insert("x-hubspot-signature", sum.parse().expect("header"));
         assert!(Provider::HubSpot.verify(b"[]", &headers, "s"));
+    }
+
+    #[test]
+    fn a_delivery_needs_a_secret_to_be_checked_with() {
+        let (secret, another, empty) = (random_token(16), random_token(16), String::new());
+        let signature = hex::encode(Sha256::digest(format!("{secret}[]")));
+        let mut headers = HeaderMap::new();
+        headers.insert("x-hubspot-signature", signature.parse().expect("header"));
+        headers.insert("x-hubspot-signature-v3", "other".parse().expect("header"));
+        let signed = |secret: Option<&str>| signed_by(Provider::HubSpot, secret, b"[]", &headers);
+        assert!(signed(Some(&secret)));
+        assert!(!signed(None));
+        assert!(!signed(Some(&empty)));
+        assert!(!signed(Some(&another)));
+    }
+
+    #[test]
+    fn a_calendar_notification_needs_the_watch_token() {
+        let stored = r#"{"token":"abc","resourceId":"r"}"#;
+        assert!(gcal_token_matches(Some(stored), Some("abc")));
+        assert!(!gcal_token_matches(Some(stored), Some("abd")));
+        assert!(!gcal_token_matches(Some(stored), None));
+        assert!(!gcal_token_matches(None, Some("abc")));
+        assert!(!gcal_token_matches(Some("null"), Some("abc")));
+        assert!(!gcal_token_matches(Some("plain"), Some("plain")));
     }
 
     #[test]

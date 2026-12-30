@@ -15,7 +15,8 @@
 //! The state is an HS256 JWT (`weldsuite_connect_domain::install_state`),
 //! signed with `INTERNAL_API_SECRET`, ten
 //! minutes: `{workspaceId, userId, returnTo?, nonce}`, good for one redirect
-//! (its nonce is kept in `WORKSPACE_CACHE`). The setup route runs before any
+//! (its nonce is kept in `WORKSPACE_CACHE`) in the browser that asked for it
+//! (a cookie holds the nonce). The setup route runs before any
 //! session: the state decides the workspace, and `installation_id` counts
 //! only once a GitHub user token proves it
 //! (`weldsuite_connect_domain::github_user`). Its failures redirect back to
@@ -24,15 +25,15 @@
 use axum::extract::{FromRequestParts, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use http::request::Parts;
-use http::{StatusCode, header};
+use http::{HeaderMap, StatusCode, header};
 use serde_json::{Map, Value, json};
 use weldsuite_connect_domain::github_app::{AppCredentials, fetch_installation_meta};
 use weldsuite_connect_domain::github_user::{
     InstallationAccessEvidence, prove_github_installation_access,
 };
 use weldsuite_connect_domain::install_state::{
-    consume_install_nonce, install_state_nonce, remember_install_nonce, sign_install_state,
-    state_secret, verify_install_state,
+    consume_install_nonce, install_cookie, install_state_nonce, remember_install_nonce,
+    sign_install_state, started_here, state_secret, verify_install_state,
 };
 use weldsuite_db::Tenant;
 use weldsuite_events::EventContext;
@@ -140,7 +141,12 @@ pub(crate) async fn install_url(
     remember_install_nonce(cache.as_ref(), &nonce, &caller.workspace_id)
         .await
         .map_err(|error| ApiError::internal().with_message(error.to_string()))?;
-    Ok(Data(json!({ "url": install_page(&slug, Some(&token)) })).into_response())
+    let app_url = overrides.env(&state, "APP_URL").unwrap_or_default();
+    Ok((
+        [(header::SET_COOKIE, install_cookie(&nonce, &app_url))],
+        Data(json!({ "url": install_page(&slug, Some(&token)) })),
+    )
+        .into_response())
 }
 
 /// What the setup route reads off its request: the tenant when a layer
@@ -193,6 +199,7 @@ fn setup_query(query: Option<&str>) -> Option<SetupQuery> {
 pub(crate) async fn setup(
     State(state): State<MergeState>,
     setup: Setup,
+    headers: HeaderMap,
     RawQuery(query): RawQuery,
 ) -> Response {
     let overrides = &setup.overrides;
@@ -217,6 +224,9 @@ pub(crate) async fn setup(
     let Some(claims) = verify_install_state(&token, &secret) else {
         return error_page(None, "invalid_state");
     };
+    if !started_here(&claims, &headers) {
+        return error_page(None, "invalid_state");
+    }
     let claim = |key: &str| claims.get(key).and_then(Value::as_str).map(str::to_owned);
     let workspace_ref = claim("workspaceId").unwrap_or_default();
     let user_id = claim("userId").unwrap_or_default();

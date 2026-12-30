@@ -82,8 +82,8 @@ export const webhookTestResultSchema = z
 
 // ── /api/integrations ───────────────────────────────────────────────────────
 
-/** An `integration_connections` row, as the object CRUD answers it. */
-export const integrationConnectionRowSchema = z
+/** An `integration_connections` row, without its tokens and webhook secret. */
+export const integrationConnectionSchema = z
   .object({
     id: z.string(),
     createdAt: timestamp,
@@ -94,9 +94,7 @@ export const integrationConnectionRowSchema = z
     status: z.string(),
     direction: z.string(),
     externalAccountId: z.string().nullable(),
-    oauthTokens: z.unknown(),
     webhookId: z.string().nullable(),
-    webhookSecret: z.string().nullable(),
     settings: z.unknown(),
     syncSettings: z.unknown(),
     fieldMappings: z.unknown(),
@@ -118,11 +116,6 @@ export const integrationConnectionRowSchema = z
     connectedBy: z.string().nullable(),
     triggerScheduleId: z.string().nullable(),
   })
-  .strict();
-
-/** A connection without its tokens and webhook secret. */
-export const integrationConnectionSchema = integrationConnectionRowSchema
-  .omit({ oauthTokens: true, webhookSecret: true })
   .strict();
 
 /** A `sync_logs` row. */

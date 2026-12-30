@@ -111,6 +111,39 @@ async fn issuer_and_audience_are_checked() {
 }
 
 #[tokio::test]
+async fn a_session_belongs_to_an_own_client() {
+    assert!(verify("ownClient").await.is_ok());
+    for name in ["registeredClient", "documentClient"] {
+        assert_eq!(verify(name).await, Err(TokenError::OtherClient), "{name}");
+        let verifier = verifier_with(settings(), "jwksMixed");
+        let bearer = format!("Bearer {}", token(name));
+        assert!(
+            verifier
+                .authenticate_with_claims(Some(&bearer), now())
+                .await
+                .is_err()
+        );
+        // The MCP server takes any client, and reads which one it is.
+        let session = verifier
+            .verify_with_claims(token(name), now())
+            .await
+            .expect("a valid token");
+        assert!(session.claims["client_id"].is_string());
+    }
+    // An own app keeps working whatever its id looks like.
+    let own = OidcSettings {
+        own_clients: vec!["dcr_fixture".to_owned()],
+        ..settings()
+    };
+    assert!(
+        verifier_with(own, "jwksMixed")
+            .verify(token("registeredClient"), now())
+            .await
+            .is_ok()
+    );
+}
+
+#[tokio::test]
 async fn times_subjects_signatures_and_algorithms() {
     assert_eq!(verify("expired").await, Err(TokenError::Expired));
     assert_eq!(verify("noExp").await, Err(TokenError::MissingExpiry));

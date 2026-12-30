@@ -9,7 +9,7 @@ Installing a WeldApp makes it available to everyone in the workspace. Before it 
 
 ## Install an app
 
-You need the **Install & manage apps** permission, which workspace owners and admins have by default.
+You need the **Install & manage apps** permission, which workspace owners and admins have by default. You can only approve what you may do yourself: an app that asks to change invoices needs someone who may change invoices.
 
 1. Open the **App Store** from the app rail.
 2. Find the app under **WeldSuite apps** or **Custom apps**. Use the search at the top to find it by name.

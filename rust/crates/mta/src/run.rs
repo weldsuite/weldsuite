@@ -259,9 +259,8 @@ pub async fn run(config: Config, shutdown: CancellationToken) -> Result<(), BoxE
         let reporter = Reporter {
             store: store.clone(),
             resolver: Arc::clone(&resolver),
-            http: reqwest::Client::builder()
-                .timeout(Duration::from_secs(30))
-                .build()?,
+            http: crate::tlsrpt::http_client(config.allow_private_destinations)?,
+            allow_private: config.allow_private_destinations,
             from,
             submitter: hostname.clone(),
         };

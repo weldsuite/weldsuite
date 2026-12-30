@@ -92,7 +92,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
       # The app's own upload key when it has one (ANDROID_UPLOAD_<APP>, see the
       # top), else the shared one. Every secret is named here: a computed name
@@ -230,7 +230,7 @@ jobs:
             exit 1
           fi
 
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
         with:
           working_directory: apps/ios
 

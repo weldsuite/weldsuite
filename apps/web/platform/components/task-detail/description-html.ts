@@ -53,6 +53,22 @@ export function escapeHtml(input: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * A comment being typed, as editor HTML: `<@id>` becomes a mention badge,
+ * everything else (names included) is text.
+ */
+export function commentToHtml(text: string, names: ReadonlyMap<string, string>): string {
+  // The capture group puts the mentioned ids at the odd indexes.
+  return text
+    .split(/<@([^>]+)>/)
+    .map((part, index) => {
+      if (index % 2 === 0) return escapeHtml(part);
+      const name = names.get(part) ?? part;
+      return `<span class="comment-mention-badge" contenteditable="false" data-userid="${escapeHtml(part)}">@${escapeHtml(name)}</span>`;
+    })
+    .join('');
+}
+
 // Brackets a lifted-out markdown image or link while the rest is converted. A
 // private-use character, so no real description contains it (any that does is
 // stripped first).

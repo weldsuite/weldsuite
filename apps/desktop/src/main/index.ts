@@ -16,6 +16,7 @@ import {
   readPageText,
   type LoopbackOutcome,
 } from './loopback-sign-in';
+import { allowsPermission, decideNavigation, type TrustedOrigins } from './origins';
 import {
   DEFAULT_SERVER,
   checkServer,
@@ -115,30 +116,6 @@ const STORE_BUILD = process.windowsStore === true;
 // bounded, so a wedged renderer can't leave the capture request hanging.
 const SOURCE_PICKER_TIMEOUT_MS = 120_000;
 
-// OAuth providers + identity hosts that MUST be driven through the system
-// browser (they detect Electron webviews and refuse, or we want them isolated).
-const EXTERNAL_AUTH_HOSTS = [
-  'accounts.google.com',
-  'login.microsoftonline.com',
-  'login.live.com',
-  'appleid.apple.com',
-  'github.com/login',
-  'www.facebook.com/dialog',
-  'oauth.slack.com',
-  'slack.com/openid',
-];
-
-// Inline email/password sign-in works fine inside Electron. Only OAuth
-// providers are pushed to the system browser.
-function shouldOpenExternally(targetUrl: string): boolean {
-  try {
-    const u = new URL(targetUrl);
-    return EXTERNAL_AUTH_HOSTS.some((h) => (u.host + u.pathname).startsWith(h));
-  } catch {
-    return false;
-  }
-}
-
 // The title bar follows the page's colours (theme.ts), whichever tab reported
 // them last: the tabs share one light or dark setting.
 let chromeTheme: TitlebarTheme | null = null;
@@ -178,6 +155,15 @@ async function readIssuerOrigin(): Promise<string | null> {
   }
 }
 
+function trustedOrigins(): TrustedOrigins {
+  return { appUrl: appUrl(), isShellPage };
+}
+
+/** Whether a URL is one of the pages the shell ships. */
+function isShellPage(url: string): boolean {
+  return (['titlebar', 'server', 'offline'] as const).some((page) => isShellPageNamed(url, page));
+}
+
 function currentWindow(): ShellWindow | null {
   if (lastFocused && windows.has(lastFocused)) return lastFocused;
   return [...windows][0] ?? null;
@@ -189,23 +175,37 @@ function allTabs(): Tab[] {
 
 type IpcEvent = Electron.IpcMainInvokeEvent | Electron.IpcMainEvent;
 
-/** The tab a message came from: its main frame, whatever it shows (the app, or the can't-reach page). */
+/** The URL of the frame a message came from, when it is its page's main frame; else empty. */
+function senderUrl(event: IpcEvent): string {
+  const frame = event.senderFrame;
+  return frame && frame === event.sender.mainFrame ? frame.url : '';
+}
+
+/** Whether a message came from the app's own page. */
+function fromApp(event: IpcEvent): boolean {
+  return isAppPage(senderUrl(event), appUrl());
+}
+
 function tabOf(event: IpcEvent): Tab | null {
-  if (event.senderFrame !== event.sender.mainFrame) return null;
   return allTabs().find((tab) => tab.kind === 'app' && tab.view?.webContents === event.sender) ?? null;
 }
 
 /**
- * The tab a message came from, when it shows the app's own page: its main
- * frame, on the server's origin. The can't-reach page has the bridge too, so
- * that alone proves nothing.
+ * The tab a message came from, when it shows the app's own page. The
+ * can't-reach page has the bridge too, so that alone proves nothing.
  */
 function appTabOf(event: IpcEvent): Tab | null {
-  return isServerUrl(event.senderFrame?.url ?? '') ? tabOf(event) : null;
+  return fromApp(event) ? tabOf(event) : null;
+}
+
+/** The tab a message came from, when it shows the app or the can't-reach page: for the keyboard and the title bar. */
+function shownTabOf(event: IpcEvent): Tab | null {
+  return fromApp(event) || isOfflinePage(senderUrl(event)) ? tabOf(event) : null;
 }
 
 /** The window whose title bar a message came from. */
 function titlebarOf(event: IpcEvent): ShellWindow | null {
+  if (!isShellPageNamed(senderUrl(event), 'titlebar')) return null;
   return [...windows].find((window) => window.titlebar === event.sender) ?? null;
 }
 
@@ -221,10 +221,12 @@ function shellPageUrl(page: 'titlebar' | 'server' | 'offline', query: Record<str
   return url.toString();
 }
 
-/** Whether a URL is on the server's origin. */
-function isServerUrl(url: string): boolean {
+/** Whether a URL is the shell's page of that name, whatever its query. */
+function isShellPageNamed(url: string, name: 'titlebar' | 'server' | 'offline'): boolean {
   try {
-    return new URL(url).origin === new URL(appUrl()).origin;
+    const page = new URL(shellPageUrl(name));
+    const candidate = new URL(url);
+    return candidate.protocol === page.protocol && candidate.host === page.host && candidate.pathname === page.pathname;
   } catch {
     return false;
   }
@@ -232,13 +234,7 @@ function isServerUrl(url: string): boolean {
 
 /** Whether a URL is the shell's can't-reach page. */
 function isOfflinePage(url: string): boolean {
-  try {
-    const page = new URL(shellPageUrl('offline'));
-    const candidate = new URL(url);
-    return candidate.origin === page.origin && candidate.pathname === page.pathname;
-  } catch {
-    return false;
-  }
+  return isShellPageNamed(url, 'offline');
 }
 
 // Electron's fetch for the server check: the session's proxy and certificates.
@@ -315,7 +311,7 @@ const browser = new Browser({
   windows: () => windows,
   allTabs,
   appTabOf,
-  isServerUrl,
+  fromApp,
   appUrl,
   currentWindow,
   changed: () => saveTabsSoon(),
@@ -364,7 +360,7 @@ const host: ShellHost = {
   preload: (name) => path.join(__dirname, `../preload/${name}.cjs`),
   shellPageUrl,
   isOfflinePage,
-  shouldOpenExternally,
+  decideNavigation: (url) => decideNavigation(url, trustedOrigins()),
   icon: () => shellIcon('window'),
   theme: currentTheme,
   closedTabs,
@@ -658,7 +654,8 @@ function createTray() {
 }
 
 function registerIpc() {
-  ipcMain.handle('weldsuite:get-desktop-sources', async (_event, opts: { types?: Array<'screen' | 'window'>; thumbnailSize?: { width: number; height: number } } = {}) => {
+  ipcMain.handle('weldsuite:get-desktop-sources', async (event, opts: { types?: Array<'screen' | 'window'>; thumbnailSize?: { width: number; height: number } } = {}) => {
+    if (!fromApp(event)) return [];
     const sources = await desktopCapturer.getSources({
       types: opts.types ?? ['screen', 'window'],
       thumbnailSize: opts.thumbnailSize ?? { width: 320, height: 180 },
@@ -671,12 +668,12 @@ function registerIpc() {
   // `handle` because they flow renderer→main only. Each tab answers for its own
   // picker; any other webContents (the title bar, a stray popup) for none.
   ipcMain.on('weldsuite:source-picker-ready', (event, ready: unknown) => {
-    const tab = tabOf(event);
+    const tab = appTabOf(event);
     if (tab) tab.picker.ready = ready === true;
   });
 
   ipcMain.on('weldsuite:source-picker-result', (event, payload: { requestId?: unknown; sourceId?: unknown }) => {
-    const pending = tabOf(event)?.picker.pending;
+    const pending = appTabOf(event)?.picker.pending;
     const requestId = payload?.requestId;
     if (!pending || typeof requestId !== 'number') return;
     const resolve = pending.get(requestId);
@@ -686,7 +683,8 @@ function registerIpc() {
     resolve(typeof payload.sourceId === 'string' ? payload.sourceId : null);
   });
 
-  ipcMain.handle('weldsuite:set-badge-count', (_event, count: number) => {
+  ipcMain.handle('weldsuite:set-badge-count', (event, count: number) => {
+    if (!fromApp(event)) return false;
     if (typeof count !== 'number' || Number.isNaN(count)) return false;
     if (process.platform === 'darwin') {
       app.dock?.setBadge(count > 0 ? String(count) : '');
@@ -702,7 +700,7 @@ function registerIpc() {
     silent?: boolean;
     actionUrl?: string;
   }) => {
-    if (!Notification.isSupported()) return false;
+    if (!fromApp(event) || !Notification.isSupported()) return false;
     if (!getSettings().notificationsEnabled) return false;
     const from = tabOf(event);
     // Its workspace is the one the page has open now, not at the click.
@@ -720,23 +718,27 @@ function registerIpc() {
   });
 
   ipcMain.handle('weldsuite:flash-frame', (event, flag: boolean) => {
+    if (!fromApp(event)) return;
     (tabOf(event)?.window ?? currentWindow())?.browserWindow.flashFrame(flag);
   });
 
-  ipcMain.handle('weldsuite:open-external', (_event, url: string) => {
-    if (!/^https?:\/\//.test(url)) return false;
+  ipcMain.handle('weldsuite:open-external', (event, url: string) => {
+    if (!fromApp(event) || !/^https?:\/\//.test(url)) return false;
     shell.openExternal(url);
     return true;
   });
 
-  ipcMain.handle('weldsuite:app-info', () => ({
-    platform: process.platform,
-    version: app.getVersion(),
-    appUrl: appUrl(),
-    deepLinkScheme: DEEP_LINK_SCHEME,
-    // The platform hides what a Store install can't do (launch at login).
-    windowsStore: STORE_BUILD,
-  }));
+  ipcMain.handle('weldsuite:app-info', (event) => {
+    if (!fromApp(event)) return null;
+    return {
+      platform: process.platform,
+      version: app.getVersion(),
+      appUrl: appUrl(),
+      deepLinkScheme: DEEP_LINK_SCHEME,
+      // The platform hides what a Store install can't do (launch at login).
+      windowsStore: STORE_BUILD,
+    };
+  });
 
   // Sign-in (docs/auth-handoff.md):
   // the page builds the authorization request and redeems the code; this
@@ -808,17 +810,18 @@ function registerIpc() {
   });
 
   ipcMain.handle('weldsuite:reload-app', (event) => {
-    const contents = tabOf(event)?.view?.webContents;
-    if (!contents) return false;
+    const tab = shownTabOf(event);
+    const contents = tab?.view?.webContents;
+    if (!tab || !contents) return false;
     // From the can't-reach page: back to the page the tab was on.
-    if (isOfflinePage(contents.getURL())) tabOf(event)?.window.reload(tabOf(event));
+    if (isOfflinePage(contents.getURL())) tab.window.reload(tab);
     else contents.loadURL(`${appUrl()}/`).catch(() => undefined);
     return true;
   });
 
   // What a page left of the keyboard: reload, zoom, back and forward (preload).
   ipcMain.on('weldsuite:page-command', (event, command: unknown) => {
-    const tab = tabOf(event);
+    const tab = shownTabOf(event);
     if (tab && tab.window.activeTab === tab && PAGE_COMMANDS.has(command as ShellCommand)) {
       runCommand(command as ShellCommand, tab.window);
     }
@@ -831,7 +834,7 @@ function registerIpc() {
   // "Change server…" from the app (Settings → Desktop) or the can't-reach
   // page. It only opens the shell's own window, where the person chooses.
   ipcMain.handle('weldsuite:open-server-settings', (event) => {
-    if (!tabOf(event)) return false;
+    if (!shownTabOf(event)) return false;
     openServerWindow();
     return true;
   });
@@ -839,7 +842,7 @@ function registerIpc() {
   // The "Change server…" window (renderer/server, preload/server.ts). Main
   // answers that window only, and checks the server itself before keeping it.
   const fromServerWindow = (event: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) =>
-    !!serverWindow && event.sender === serverWindow.webContents;
+    !!serverWindow && event.sender === serverWindow.webContents && isShellPageNamed(senderUrl(event), 'server');
 
   ipcMain.handle('weldsuite:server:get', (event) => {
     if (!fromServerWindow(event)) return null;
@@ -870,21 +873,23 @@ function registerIpc() {
     if (fromServerWindow(event)) closeServerWindow();
   });
 
-  ipcMain.handle('weldsuite:settings:get', async () => {
-    return loadSettings();
+  ipcMain.handle('weldsuite:settings:get', async (event) => {
+    return fromApp(event) ? loadSettings() : null;
   });
 
-  ipcMain.handle('weldsuite:settings:set', async (_event, partial: Partial<DesktopSettings>) => {
+  ipcMain.handle('weldsuite:settings:set', async (event, partial: Partial<DesktopSettings>) => {
+    if (!fromApp(event)) throw new Error('weldsuite:settings:set answers the WeldSuite app only');
     const next = await saveSettings(partial);
     const restartRequired = applySettings(next);
     return { settings: next, restartRequired };
   });
 
-  ipcMain.handle('weldsuite:settings:defaults', () => {
-    return DEFAULT_SETTINGS;
+  ipcMain.handle('weldsuite:settings:defaults', (event) => {
+    return fromApp(event) ? DEFAULT_SETTINGS : null;
   });
 
-  ipcMain.handle('weldsuite:relaunch', () => {
+  ipcMain.handle('weldsuite:relaunch', (event) => {
+    if (!fromApp(event)) return false;
     app.relaunch();
     isQuitting = true;
     app.quit();
@@ -893,7 +898,7 @@ function registerIpc() {
 
   // A page reports its colours whenever its theme changes.
   ipcMain.on('weldsuite:page-theme', (event, payload: unknown) => {
-    const tab = tabOf(event);
+    const tab = shownTabOf(event);
     const theme = readPageTheme(payload);
     // Tabs in the background catch up with the one someone is looking at.
     if (!theme || tab?.window.activeTab !== tab || !tab) return;
@@ -1045,6 +1050,11 @@ function openNotification(actionUrl: string | undefined, from: Tab | null) {
  */
 function registerDisplayMediaHandler() {
   session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
+    if (!request.frame || !isAppPage(request.frame.url, appUrl())) {
+      callback({});
+      return;
+    }
+
     let sources: Electron.DesktopCapturerSource[];
     try {
       sources = await desktopCapturer.getSources({
@@ -1081,6 +1091,25 @@ function registerDisplayMediaHandler() {
 
     callback({ video: chosen });
   }, { useSystemPicker: true });
+}
+
+/** Permissions (camera, microphone, notifications, clipboard, …) go to the app's own pages (origins.ts). */
+function registerPermissionHandlers() {
+  session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
+    const externalUrl = 'externalURL' in details ? details.externalURL : undefined;
+    callback(
+      allowsPermission(
+        { permission, requestingUrl: details.requestingUrl, pageUrl: contents?.getURL() ?? '', externalUrl },
+        trustedOrigins(),
+      ),
+    );
+  });
+  session.defaultSession.setPermissionCheckHandler((contents, permission, requestingOrigin, details) =>
+    allowsPermission(
+      { permission, requestingUrl: details.requestingUrl ?? requestingOrigin, pageUrl: contents?.getURL() ?? '' },
+      trustedOrigins(),
+    ),
+  );
 }
 
 function serializeSource(s: Electron.DesktopCapturerSource): SerializedDesktopSource {
@@ -1178,6 +1207,7 @@ void app.whenReady().then(async () => {
   }
 
   registerIpc();
+  registerPermissionHandlers();
   registerDisplayMediaHandler();
   openSavedWindows(!getSettings().startMinimized);
   createTray();

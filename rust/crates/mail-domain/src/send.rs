@@ -39,6 +39,7 @@ use crate::outbound::{
 };
 use crate::recipients::{MxLookup, validate_recipients};
 use crate::text::{html_media_text, looks_like_html, plain_text_body, utf16_prefix};
+use crate::uploads::is_mail_attachment_key;
 
 /// 5 MiB total: body and attachments.
 pub const MAX_EMAIL_SIZE_BYTES: usize = 5 * 1024 * 1024;
@@ -692,10 +693,9 @@ async fn resolve_attachments(
             "Storage binding not configured",
         ));
     };
-    let prefix = format!("workspaces/{org}/");
     let mut resolved = Vec::new();
     for att in &data.attachments {
-        if !att.file_key.starts_with(&prefix) {
+        if !is_mail_attachment_key(&att.file_key, &[org]) {
             return Err(SendError::mail(
                 "ATTACHMENT_NOT_IN_WORKSPACE",
                 format!("Attachment {} is not in this workspace", att.filename),

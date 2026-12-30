@@ -24,6 +24,7 @@ use crate::envelopes::{
     document_dto, list_documents, load_draft, load_envelope, load_template, publish_updated,
     row_json, touch_envelope, viewer_of,
 };
+use crate::pdf_render::load_pdf;
 use crate::templates::publish_template_updated;
 use crate::{Caller, SignError, SignResult, SignState, answer, sources, text, validate};
 
@@ -135,12 +136,11 @@ pub(crate) fn inspect_pdf(bytes: &[u8]) -> SignResult<(i64, Vec<Value>)> {
     // pdf-lib reads an encrypted file (it ignores the encryption) and then
     // refuses it; lopdf may not read it at all, so look for the trailer key.
     let encrypted = bytes.windows(8).any(|w| w == b"/Encrypt");
-    let doc = match Document::load_mem(bytes) {
-        Ok(doc) => doc,
-        Err(_) if encrypted => return Err(password_protected()),
-        Err(_) => return Err(SignError::invalid("This file is not a readable PDF")),
-    };
-    if encrypted || doc.trailer.get(b"Encrypt").is_ok() {
+    if encrypted {
+        return Err(password_protected());
+    }
+    let doc = load_pdf(bytes).map_err(|_| SignError::invalid("This file is not a readable PDF"))?;
+    if doc.trailer.get(b"Encrypt").is_ok() {
         return Err(password_protected());
     }
     let pages = doc.get_pages();
@@ -711,6 +711,53 @@ mod tests {
         assert_eq!(document_name(""), "document.pdf");
         let long = format!("{}.pdf", "x".repeat(300));
         assert_eq!(document_name(&long).len(), 255);
+    }
+
+    #[test]
+    fn a_pdf_that_unpacks_to_more_than_a_document_is_not_read() {
+        use lopdf::dictionary;
+
+        let pdf = |unpacked: usize| {
+            let mut doc = Document::with_version("1.5");
+            // lopdf saves no object streams, so this one gets its type after.
+            let mut stream = lopdf::Stream::new(
+                dictionary! { "Type" => "ObjXXX", "N" => 0, "First" => 0 },
+                vec![b' '; unpacked],
+            );
+            stream.compress().expect("compress");
+            doc.add_object(stream);
+            let page_tree = doc.new_object_id();
+            let page = doc.add_object(dictionary! {
+                "Type" => "Page",
+                "Parent" => page_tree,
+                "MediaBox" => vec![0.into(), 0.into(), 612.into(), 792.into()],
+            });
+            doc.objects.insert(
+                page_tree,
+                Object::Dictionary(dictionary! {
+                    "Type" => "Pages", "Kids" => vec![page.into()], "Count" => 1,
+                }),
+            );
+            let catalog = doc.add_object(dictionary! {
+                "Type" => "Catalog", "Pages" => page_tree,
+            });
+            doc.trailer.set("Root", catalog);
+            let mut bytes = Vec::new();
+            doc.save_to(&mut bytes).expect("save");
+            let at = bytes
+                .windows(7)
+                .position(|w| w == b"/ObjXXX")
+                .expect("the stream");
+            bytes[at..at + 7].copy_from_slice(b"/ObjStm");
+            bytes
+        };
+        assert_eq!(inspect_pdf(&pdf(1024)).expect("pdf").0, 1);
+        let large = pdf(17 * 1024 * 1024);
+        assert!(large.len() < 64 * 1024);
+        assert!(matches!(
+            inspect_pdf(&large),
+            Err(SignError::Invalid(m)) if m == "This file is not a readable PDF"
+        ));
     }
 
     #[test]

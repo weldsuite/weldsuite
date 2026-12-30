@@ -21,7 +21,14 @@ pub struct ReqwestOutbound {
     /// Refuse a URL whose host is a non-public IP literal (names go through
     /// [`PublicOnlyResolver`]).
     public_only: bool,
+    /// The most of an answer [`DynOutboundHttp::send`] reads.
+    max_answer: usize,
 }
+
+/// What [`DynOutboundHttp::send`] reads of an answer unless the client says
+/// otherwise: the largest it is used for is a mail threat feed. A larger
+/// download is streamed ([`DynOutboundHttp::send_streaming`]).
+const ANSWER_LIMIT: usize = 64 * 1024 * 1024;
 
 /// Refuses names that resolve only to non-public addresses, and drops the
 /// non-public ones from a mixed answer.
@@ -73,6 +80,7 @@ impl ReqwestOutbound {
         Ok(Self {
             client,
             public_only: false,
+            max_answer: ANSWER_LIMIT,
         })
     }
 
@@ -88,6 +96,7 @@ impl ReqwestOutbound {
         Ok(Self {
             client,
             public_only: false,
+            max_answer: ANSWER_LIMIT,
         })
     }
 
@@ -113,6 +122,7 @@ impl ReqwestOutbound {
         Ok(Self {
             client,
             public_only: true,
+            max_answer: ANSWER_LIMIT,
         })
     }
 
@@ -128,6 +138,7 @@ impl ReqwestOutbound {
         Ok(Self {
             client,
             public_only: false,
+            max_answer: ANSWER_LIMIT,
         })
     }
 
@@ -161,7 +172,18 @@ impl ReqwestOutbound {
         Ok(Self {
             client,
             public_only: false,
+            max_answer: ANSWER_LIMIT,
         })
+    }
+}
+
+impl ReqwestOutbound {
+    /// The same client, whose [`DynOutboundHttp::send`] reads at most `bytes`
+    /// of an answer and fails on a longer one.
+    #[must_use]
+    pub fn max_answer(mut self, bytes: usize) -> Self {
+        self.max_answer = bytes;
+        self
     }
 }
 
@@ -250,17 +272,35 @@ impl HttpBodyStream for ReqwestBody {
 /// The most of an answer [`DynOutboundHttp::send_body_stream`] reads.
 const UPLOAD_ANSWER_LIMIT: usize = 16 * 1024 * 1024;
 
-/// An answer to an upload past [`UPLOAD_ANSWER_LIMIT`].
+/// An answer longer than the caller reads.
 #[derive(Debug)]
-struct AnswerTooLarge;
+struct AnswerTooLarge(usize);
 
 impl std::fmt::Display for AnswerTooLarge {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("the answer to the upload is larger than 16 MiB")
+        write!(f, "the answer is larger than {} bytes", self.0)
     }
 }
 
 impl StdError for AnswerTooLarge {}
+
+/// The answer's body, stopping once it passes `limit` bytes.
+async fn read_answer(mut response: reqwest::Response, limit: usize) -> Result<Vec<u8>, PortError> {
+    if response
+        .content_length()
+        .is_some_and(|length| length > limit as u64)
+    {
+        return Err(PortError::backend(AnswerTooLarge(limit)));
+    }
+    let mut body = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(transport)? {
+        if body.len() + chunk.len() > limit {
+            return Err(PortError::backend(AnswerTooLarge(limit)));
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
+}
 
 /// A request body read from an [`HttpBodyStream`] as the connection takes it:
 /// one chunk at a time, so nothing holds the whole body.
@@ -281,7 +321,7 @@ impl DynOutboundHttp for ReqwestOutbound {
             let response = self.start(request).await?;
             let status = response.status().as_u16();
             let headers = response_headers(&response);
-            let body = response.bytes().await.map_err(transport)?.to_vec();
+            let body = read_answer(response, self.max_answer).await?;
             Ok(HttpResponse {
                 status,
                 body,
@@ -307,20 +347,14 @@ impl DynOutboundHttp for ReqwestOutbound {
                     .headers
                     .push(("content-length".to_owned(), length.to_string()));
             }
-            let mut response = self
+            let response = self
                 .start_with_body(request, Some(streamed_body(body)))
                 .await?;
             let status = response.status().as_u16();
             let headers = response_headers(&response);
             // The answer to an upload is small; a peer that answers more is
             // not read to the end.
-            let mut body = Vec::new();
-            while let Some(chunk) = response.chunk().await.map_err(transport)? {
-                if body.len() + chunk.len() > UPLOAD_ANSWER_LIMIT {
-                    return Err(PortError::backend(AnswerTooLarge));
-                }
-                body.extend_from_slice(&chunk);
-            }
+            let body = read_answer(response, UPLOAD_ANSWER_LIMIT).await?;
             Ok(HttpResponse {
                 status,
                 body,
@@ -631,6 +665,49 @@ mod tests {
             protocols.iter().any(|protocol| protocol == b"h2"),
             "ALPN offered {protocols:?}"
         );
+    }
+
+    #[tokio::test]
+    async fn an_answer_past_the_bound_is_not_read() {
+        let app = axum::Router::new()
+            .route("/whole", axum::routing::get(|| async { "abcdefgh" }))
+            .route(
+                "/chunked",
+                axum::routing::get(|| async {
+                    let chunks = ["abcd", "efgh"].map(Ok::<_, std::io::Error>);
+                    axum::body::Body::from_stream(futures_util::stream::iter(chunks))
+                }),
+            );
+        let address = serve(app).await;
+        let http = ReqwestOutbound::new(Duration::from_secs(5))
+            .expect("client")
+            .max_answer(7);
+        for path in ["whole", "chunked"] {
+            let result = http
+                .send(HttpRequest::empty(
+                    "GET",
+                    format!("http://{address}/{path}"),
+                ))
+                .await;
+            assert!(result.is_err(), "{path}");
+        }
+        let head = http
+            .send(HttpRequest::empty(
+                "HEAD",
+                format!("http://{address}/whole"),
+            ))
+            .await
+            .expect("a head has no body");
+        assert_eq!(head.status, 200);
+        let answer = http
+            .max_answer(8)
+            .send(HttpRequest::empty(
+                "GET",
+                format!("http://{address}/chunked"),
+            ))
+            .await
+            .expect("within the bound");
+        assert_eq!(answer.text(), "abcdefgh");
     }
 
     #[tokio::test]

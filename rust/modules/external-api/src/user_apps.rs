@@ -27,6 +27,7 @@ use weldsuite_apps_domain::adopt::sweep_adopt_system_installs;
 use weldsuite_apps_domain::icon::{
     BundleIconProblem, MAX_BUNDLE_ICON_BYTES, bundle_icon_path, bundle_icon_problem, icon_column,
 };
+use weldsuite_apps_domain::review::new_version_waits_for_review;
 use weldsuite_apps_domain::schemas;
 use weldsuite_apps_domain::scopes::{
     is_allowed_dev_session_url, is_reserved, random_hex, sha256_hex,
@@ -813,8 +814,8 @@ fn check_bundle_icon(manifest: &Value, files: &[(String, Vec<u8>)]) -> Result<()
     }
 }
 
-/// `POST /:id/versions`: upload a bundle. Private, unapproved and official
-/// apps go live at once; an approved public app's version waits for review.
+/// `POST /:id/versions`: upload a bundle. Official apps and apps never
+/// reviewed go live at once; a reviewed app's version waits for review.
 pub(crate) async fn upload_version(
     developer: Developer,
     Path(id): Path<String>,
@@ -927,10 +928,10 @@ fn with_commit(version: &str, commit: &str) -> Option<String> {
     (tagged.len() <= MAX_VERSION_LENGTH).then_some(tagged)
 }
 
-/// Store a version: its files in the bucket, its row, and (for a private,
-/// unreviewed or official app) the app rolled forward onto it; an approved
-/// public app's version waits for review. Announced as `user_app.published`,
-/// or `user_app.updated` when it went to review.
+/// Store a version: its files in the bucket, its row, and (for an official
+/// app or one never reviewed) the app rolled forward onto it; a reviewed
+/// app's version waits for review. Announced as `user_app.published`, or
+/// `user_app.updated` when it went to review.
 pub(crate) async fn store_version(
     store: &VersionStore<'_>,
     new: NewVersion<'_>,
@@ -965,9 +966,7 @@ pub(crate) async fn store_version(
                 crate::session::internal()
             })?;
     }
-    let publish_now = text(app, "visibility") == "private"
-        || text(app, "reviewStatus") != "approved"
-        || text(app, "publisherType") == "weldsuite";
+    let publish_now = !new_version_waits_for_review(app);
     let now = now();
     let manifest = &upload.manifest;
     let scopes = manifest.get("scopes").cloned().unwrap_or_else(|| json!([]));

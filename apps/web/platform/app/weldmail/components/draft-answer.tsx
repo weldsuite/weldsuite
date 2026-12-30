@@ -7,13 +7,8 @@ import { AiMetaBadge } from '@/components/ai/ai-meta-badge';
 import { useDraftAnswer } from '@/hooks/queries/use-draft-answer-queries';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
-import { formatAiBody } from '../lib/format-ai-body';
-import { escapeHtml } from '../lib/link-url';
 import { OPTIMISTIC_ID_PREFIX } from '../lib/reply-recipients';
 import { isSampleMessageId } from '../lib/sample-mail';
-
-/** The draft as reply HTML. It is plain text, written from a mail anyone can send: nothing in it is markup. */
-export const draftAnswerHtml = (body: string) => formatAiBody(escapeHtml(body));
 
 /** Whether the draft still has a part to fill in: "[date]". The AI leaves those where it doesn't know something. */
 export const hasGaps = (body: string) => /\[[^[\]\n]+\]/.test(body);

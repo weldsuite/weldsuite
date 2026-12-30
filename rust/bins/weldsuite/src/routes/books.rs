@@ -28,6 +28,8 @@ const BOOKS_ENV: &[&str] = &[
     "NL_SOFTWARE_RELATION_NUMBER",
     "PLATFORM_URL",
     "BOOKS_API_URL",
+    // The domain of the free WeldMail addresses, for a document inbox on one.
+    "WELDMAIL_DOMAIN",
     "BANK_FEED_PROVIDERS",
     "PONTO_",
     "ENABLE_BANKING_",

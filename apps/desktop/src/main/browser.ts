@@ -26,9 +26,10 @@ const MAX_SHARED_TABS = 30;
 export interface BrowserDeps {
   windows(): Iterable<ShellWindow>;
   allTabs(): Tab[];
-  /** The app tab a message came from, on the server's origin. */
+  /** The app tab a message came from, when it shows the app's own page. */
   appTabOf(event: IpcEvent): Tab | null;
-  isServerUrl(url: string): boolean;
+  /** Whether a message came from the app's own page, in a tab or the panel. */
+  fromApp(event: IpcEvent): boolean;
   appUrl(): string;
   currentWindow(): ShellWindow | null;
   changed(): void;
@@ -183,7 +184,7 @@ export class Browser {
 
   /** The window whose panel a message came from. */
   private panelOf(event: IpcEvent): ShellWindow | null {
-    if (event.senderFrame !== event.sender.mainFrame || !this.deps.isServerUrl(event.senderFrame?.url ?? '')) return null;
+    if (!this.deps.fromApp(event)) return null;
     return [...this.deps.windows()].find((window) => window.isPanel(event.sender)) ?? null;
   }
 

@@ -32,7 +32,7 @@ const headers = () => ({
   'Content-Type': 'application/json',
 });
 /** R2 key prefix the send path requires for in-workspace attachments. */
-const wsKey = (name: string) => `workspaces/${workspaceId()}/e2e/${name}`;
+const wsKey = (name: string) => `workspaces/${workspaceId()}/mail-attachments/e2e/${name}`;
 
 /** Raw POST to a fixtures endpoint (used for error-path assertions where we
  * need the status + error.code, not a thrown client error). */

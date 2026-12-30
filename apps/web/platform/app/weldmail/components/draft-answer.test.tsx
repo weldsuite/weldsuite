@@ -30,7 +30,7 @@ vi.mock('@weldsuite/realtime/react', () => {
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { renderWithProviders } from '@/app/weldbooks/banking/feeds/test-support';
-import { DraftAnswer, draftAnswerHtml, hasGaps } from './draft-answer';
+import { DraftAnswer, hasGaps } from './draft-answer';
 
 const answers = (body: string | null) =>
   Promise.resolve({ data: { draft: body === null ? null : { body } }, meta: { ai: { provider: 'mistral', region: 'eu' } } });
@@ -119,12 +119,6 @@ describe('DraftAnswer', () => {
 });
 
 describe('the draft text', () => {
-  it('is never markup in the reply box', () => {
-    const html = draftAnswerHtml('Hi,\n\n<img src=x onerror="alert(1)">\nBye');
-    expect(html).not.toContain('<img');
-    expect(html).toContain('<p>Hi,</p>');
-  });
-
   it.each([
     ['See you on [date].', true],
     ['Array [] is empty.', false],

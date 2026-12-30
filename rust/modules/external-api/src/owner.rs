@@ -15,107 +15,9 @@
 use std::sync::Arc;
 
 use http::Method;
-use weldsuite_permissions::{Grants, has_app_permission};
+use weldsuite_permissions::{Grants, UNMAPPED_SCOPE_PERMISSION, has_app_permission};
 
 use crate::session::{MemberScopeRule, MemberScopes, has_scope};
-
-/// Needed for a scope the table below does not know.
-const UNMAPPED_SCOPE_PERMISSION: &str = "apikeys:create";
-
-/// A `/v1` scope namespace, the catalog object its routes act on, and the
-/// app whose grants count (`None`: any app's).
-const SCOPE_OBJECTS: &[(&str, &str, Option<&str>)] = &[
-    ("accounting_contacts", "invoices", Some("weldbooks")),
-    ("accounting_documents", "invoices", Some("weldbooks")),
-    ("accounting_entities", "entities", Some("weldbooks")),
-    ("accounting_settings", "settings", Some("weldbooks")),
-    ("activities", "activities", None),
-    ("agents", "weldagent", None),
-    // Every app's analytics (`/v1/analytics`, ADR EVT-023); the route checks
-    // `<app>:analytics:read` for the app asked.
-    ("analytics", "analytics", None),
-    ("articles", "articles", Some("welddesk")),
-    ("audit_logs", "general", None),
-    ("bank_accounts", "banking", Some("weldbooks")),
-    ("bank_transactions", "banking", Some("weldbooks")),
-    ("bills", "bills", Some("weldbooks")),
-    ("bound_campaigns", "bound_campaigns", Some("weldbound")),
-    ("bound_contacts", "bound_contacts", Some("weldbound")),
-    ("bound_settings", "bound_settings", Some("weldbound")),
-    ("calendar_events", "events", Some("weldcalendar")),
-    ("calendars", "calendars", Some("weldcalendar")),
-    ("channel_members", "channels", Some("weldchat")),
-    ("channels", "channels", Some("weldchat")),
-    ("chat_bookmarks", "messages", Some("weldchat")),
-    ("chat_drafts", "messages", Some("weldchat")),
-    ("chat_messages", "messages", Some("weldchat")),
-    ("chat_sections", "channels", Some("weldchat")),
-    ("companies", "companies", None),
-    ("conversations", "conversations", Some("welddesk")),
-    ("domains", "domains", Some("weldhost")),
-    ("drive", "files", Some("welddrive")),
-    ("files", "files", Some("welddrive")),
-    ("fiscal_periods", "journal", Some("weldbooks")),
-    ("folders", "folders", Some("welddrive")),
-    ("fx_rates", "reports", Some("weldbooks")),
-    ("gl_accounts", "accounts", Some("weldbooks")),
-    ("goals", "projects", Some("weldflow")),
-    ("icp_declarations", "reports", Some("weldbooks")),
-    ("invoices", "invoices", Some("weldbooks")),
-    ("journal_entries", "journal", Some("weldbooks")),
-    ("knowledge", "knowledge", Some("weldknow")),
-    ("leads", "leads", None),
-    ("legal_entities", "legal_entities", None),
-    ("mail_accounts", "accounts", Some("weldmail")),
-    ("mail_attachments", "messages", Some("weldmail")),
-    ("mail_drafts", "messages", Some("weldmail")),
-    ("mail_folders", "accounts", Some("weldmail")),
-    ("mail_labels", "accounts", Some("weldmail")),
-    ("mail_messages", "messages", Some("weldmail")),
-    ("members", "team", None),
-    ("milestones", "milestones", Some("weldflow")),
-    ("opportunities", "opportunities", None),
-    ("panel", "panel_reports", Some("weldpanel")),
-    ("panel_reports", "panel_reports", Some("weldpanel")),
-    ("payments", "invoices", Some("weldbooks")),
-    ("people", "people", None),
-    ("presentations", "presentations", Some("weldslides")),
-    ("pipeline_stages", "pipelines", None),
-    ("pipelines", "pipelines", None),
-    ("project_documents", "projects", Some("weldflow")),
-    ("project_files", "projects", Some("weldflow")),
-    ("project_labels", "projects", Some("weldflow")),
-    ("project_members", "projects", Some("weldflow")),
-    ("project_messages", "projects", Some("weldflow")),
-    ("project_sheets", "projects", Some("weldflow")),
-    ("projects", "projects", Some("weldflow")),
-    ("quotes", "quotes", None),
-    ("reach_campaigns", "reach_campaigns", Some("weldreach")),
-    ("reach_inbox", "reach_inbox", Some("weldreach")),
-    ("reach_prospects", "reach_prospects", Some("weldreach")),
-    ("reach_settings", "reach_settings", Some("weldreach")),
-    ("reconciliation_rules", "banking", Some("weldbooks")),
-    ("recurring_invoices", "invoices", Some("weldbooks")),
-    ("reports", "reports", None),
-    ("settings", "settings", None),
-    ("social_accounts", "accounts", Some("weldsocial")),
-    ("social_analytics", "analytics", Some("weldsocial")),
-    ("social_campaigns", "campaigns", Some("weldsocial")),
-    ("social_posts", "posts", Some("weldsocial")),
-    ("sprints", "projects", Some("weldflow")),
-    ("square", "integrations", None),
-    ("task_comments", "tasks", None),
-    ("task_tags", "tasks", None),
-    ("tasks", "tasks", None),
-    ("tax_rates", "taxes", Some("weldbooks")),
-    ("tickets", "tickets", Some("welddesk")),
-    ("time_entries", "time", Some("weldflow")),
-    ("user-apps", "weldapps", None),
-    ("vat_returns", "reports", Some("weldbooks")),
-    ("webhooks", "webhooks", None),
-    ("whiteboards", "projects", Some("weldflow")),
-    ("workflows", "workflows", Some("weldconnect")),
-];
 
 /// Routes whose permission is not the one their method implies
 /// (`ROUTE_PERMISSIONS`), by method and Hono pattern.
@@ -249,13 +151,7 @@ const ROUTE_PERMISSIONS: [(&str, &str, &str); 33] = [
     ),
 ];
 
-/// The catalog object and app a scope's namespace acts on.
-pub fn scope_object(namespace: &str) -> Option<(&'static str, Option<&'static str>)> {
-    SCOPE_OBJECTS
-        .iter()
-        .find(|(name, _, _)| *name == namespace)
-        .map(|(_, object, app)| (*object, *app))
-}
+pub use weldsuite_permissions::scope_object;
 
 /// The catalog actions a request under `verb` performs: by the method for a
 /// `write` scope (any write when the route asks without one), the verb
@@ -338,7 +234,7 @@ impl MemberScopeRule for OwnerRule {
 
 #[cfg(test)]
 mod tests {
-    use weldsuite_permissions::all_permission_keys;
+    use weldsuite_permissions::{SCOPE_OBJECTS, all_permission_keys};
 
     use super::*;
 

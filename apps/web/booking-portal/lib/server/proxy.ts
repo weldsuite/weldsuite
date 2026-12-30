@@ -30,7 +30,7 @@ export const ROUTES: readonly Route[] = [
   { method: 'GET', pattern: new RegExp(`^/pages/${WORKSPACE}/${PAGE_SLUG}$`) },
   // The times of one day. `booking` excludes a booking being moved (with its bearer token).
   { method: 'GET', pattern: new RegExp(`^/pages/${WORKSPACE}/${PAGE_SLUG}/slots$`), query: ['date', 'booking'] },
-  // A booking: up to 20 guests, 2,000 characters of notes and the answers.
+  // A booking: up to 10 guests, 2,000 characters of notes and the answers.
   { method: 'POST', pattern: new RegExp(`^/pages/${WORKSPACE}/${PAGE_SLUG}/bookings$`), maxBytes: 16 * 1024 },
   // An existing booking, by its manage token.
   { method: 'GET', pattern: new RegExp(`^/bookings/${WORKSPACE}/${BOOKING}$`) },
