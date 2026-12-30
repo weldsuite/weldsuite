@@ -33,6 +33,7 @@ use weldsuite_connect_domain::connections::{
     get_connection, list_connection_records, list_connections, list_sync_runs, sanitize_connection,
     sanitize_with_entity,
 };
+use weldsuite_connect_domain::exact;
 use weldsuite_connect_domain::moneybird_push;
 use weldsuite_connect_domain::provider::test_connector_credentials;
 use weldsuite_db::{Keyring, orm, utc_now};
@@ -158,8 +159,15 @@ async fn catalog(State(state): State<IntegrationsState>, caller: Caller) -> Resp
         Err(error) => return internal(&error, "Failed to load connector catalog"),
     };
     let keyring = keyring(&caller, &state);
+    // Nobody can sign in to Exact Online on an install without its app there,
+    // so it is not offered; a connection made before stays visible.
+    let exact_ready = crate::connector_sync::sync_env(&caller.overrides, &state)
+        .exact
+        .is_some()
+        || rows.iter().any(|row| row["provider"] == exact::PROVIDER);
     let entries: Vec<Value> = list_connectors()
         .iter()
+        .filter(|connector| exact_ready || connector["provider"] != exact::PROVIDER)
         .map(|connector| {
             let provider = connector["provider"].as_str().unwrap_or_default();
             let accounting = connector["category"].as_str() == Some("accounting");

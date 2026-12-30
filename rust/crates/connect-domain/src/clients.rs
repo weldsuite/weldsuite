@@ -43,6 +43,7 @@ pub fn connector(provider: &str) -> Option<Connector> {
         "woocommerce" => ("WooCommerce", "ecommerce", Some("woocommerce_product")),
         "shopify" => ("Shopify", "ecommerce", Some("shopify_product")),
         "moneybird" => ("Moneybird", "accounting", Some("moneybird_product")),
+        "exact" => ("Exact Online", "accounting", None),
         "picqer" => ("Picqer", "wms", Some("picqer_product")),
         "bol" => ("bol", "ecommerce", Some("bol_product")),
         _ => return None,

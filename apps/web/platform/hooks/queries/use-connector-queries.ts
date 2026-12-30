@@ -1,3 +1,4 @@
+import type { OAuthConnector } from '@/lib/integrations-oauth-flow';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BolConnectionSettings } from '@weldsuite/app-api-client/schemas/product-marketplaces';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -217,7 +218,7 @@ function invalidateConnectorQueries(queryClient: ReturnType<typeof useQueryClien
 }
 
 export interface AuthorizeConnectorInput {
-  provider: 'woocommerce' | 'moneybird';
+  provider: 'woocommerce' | OAuthConnector;
   storeUrl?: string;
   displayName?: string;
   enabledSyncs: string[];
@@ -225,7 +226,7 @@ export interface AuthorizeConnectorInput {
   entityId?: string;
 }
 
-export interface MoneybirdAdministration {
+export interface ConnectorAdministration {
   id: string;
   name: string;
   language?: string | null;
@@ -234,7 +235,7 @@ export interface MoneybirdAdministration {
 
 export interface ConnectorOAuthCallbackResult {
   connection: ConnectorConnection;
-  administrations: MoneybirdAdministration[];
+  administrations: ConnectorAdministration[];
   needsPicker: boolean;
   returnUrl: string;
 }
@@ -255,7 +256,7 @@ export function useConnectorOAuthCallback() {
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { provider: 'moneybird'; code: string; state: string }) => {
+    mutationFn: async (input: { provider: OAuthConnector; code: string; state: string }) => {
       const client = await getClient();
       return client.post<{ data: ConnectorOAuthCallbackResult }>('/connectors/oauth/callback', input);
     },

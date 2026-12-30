@@ -49,6 +49,7 @@ const INTEGRATION_NAMES: Record<string, string> = {
   attio: 'Attio',
   'crm-sync': 'CRM sync',
   discord: 'Discord',
+  exact: 'Exact Online',
   github: 'GitHub',
   gmail: 'Gmail',
   'google-calendar': 'Google Calendar',

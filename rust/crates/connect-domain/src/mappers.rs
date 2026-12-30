@@ -1039,13 +1039,15 @@ const KNOWN_BILL_STATUSES: [&str; 6] = [
 ];
 
 /// Moneybird purchase invoice / receipt `state` → WeldBooks bill status.
-const BILL_STATUS: [(&str, &str); 6] = [
+const BILL_STATUS: [(&str, &str); 7] = [
     ("new", "draft"),
     ("saved", "draft"),
     ("open", "approved"),
     ("pending_payment", "approved"),
     ("late", "overdue"),
     ("paid", "paid"),
+    // Exact Online: refused by the person who approves it.
+    ("rejected", "cancelled"),
 ];
 
 /// `parseDate(value)`: the ISO string, `None` for a missing or invalid date.

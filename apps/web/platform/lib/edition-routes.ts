@@ -44,6 +44,7 @@ export const CORE_INTEGRATION_PAGES: readonly string[] = [
   'shopify',
   'bol',
   'moneybird',
+  'exact',
   'picqer',
   'odoo',
   // Payments: apps read Square through /v1/square.
