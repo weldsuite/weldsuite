@@ -78,13 +78,14 @@ object Work {
     private val KINDS = setOf("sheet", "presentation", "board")
     private val RANGE = Regex("^([A-Z]{1,3})([1-9][0-9]{0,6})(?::([A-Z]{1,3})([1-9][0-9]{0,6}))?$")
 
-    /** `**bold**`, `*italic*` or `` `code` ``, within a line. A `*` between words or numbers is itself. */
+    /** `**bold**`, `*italic*` (or with `_`) or `` `code` ``, within a line. A `*` or `_` between words or numbers is itself. */
     private val EMPHASIS = Regex(
-        "\\*\\*(?=\\S)(.+?)(?<=\\S)\\*\\*|(?<![\\w*])\\*(?=[^\\s*])([^*\\n]+?)(?<=\\S)\\*(?![\\w*])|`([^`\\n]+)`",
+        "\\*\\*(?=\\S)(.+?)(?<=\\S)\\*\\*|(?<![\\w*])\\*(?=[^\\s*])([^*\\n]+?)(?<=\\S)\\*(?![\\w*])|`([^`\\n]+)`" +
+            "|(?<!\\w)__(?=[^\\s_])(.+?)(?<=\\S)__(?!\\w)|(?<!\\w)_(?=[^\\s_])([^\\n]+?)(?<=[^\\s_])_(?!\\w)",
     )
 
     /** A link to cells whose whole label is marked: the marks go around the link, or the link would fall apart. */
-    private val MARKED_LABEL = Regex("\\[(\\*\\*|\\*|`)([^\\[\\]\\n*`]+)\\1](\\(#[^()\\n]{1,300}\\))")
+    private val MARKED_LABEL = Regex("\\[(\\*\\*|\\*|__|_|`)([^\\[\\]\\n*`]+)\\1](\\(#[^()\\n]{1,300}\\))")
     private val HEADING = Regex("^ {0,3}#{1,6}\\s+(.+?)\\s*#*$")
     private val BULLET = Regex("^(\\s*)[*-]\\s+(?=\\S)")
 
@@ -158,7 +159,9 @@ object Work {
             var from = 0
             for (match in EMPHASIS.findAll(item)) {
                 add(item.substring(from, match.range.first), PieceStyle.PLAIN)
-                val (bold, italic, code) = match.destructured
+                val (starBold, starItalic, code, lineBold, lineItalic) = match.destructured
+                val bold = starBold + lineBold
+                val italic = starItalic + lineItalic
                 when {
                     bold.isNotEmpty() -> add(bold, PieceStyle.BOLD)
                     italic.isNotEmpty() -> add(italic, PieceStyle.ITALIC)

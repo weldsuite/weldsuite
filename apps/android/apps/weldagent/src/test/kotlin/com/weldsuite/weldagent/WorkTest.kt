@@ -71,6 +71,17 @@ class WorkTest {
             listOf(TextPiece("A1", a1, PieceStyle.BOLD), TextPiece(", ", null), TextPiece("A1", a1)),
             Work.pieces("[**A1**](#A1), [`A1`](#A1)"),
         )
+        assertEquals(
+            listOf(
+                TextPiece("Due", null, PieceStyle.BOLD),
+                TextPiece(" ", null),
+                TextPiece("to day", null, PieceStyle.ITALIC),
+                TextPiece(": ", null),
+                TextPiece("a_b_c", null, PieceStyle.CODE),
+                TextPiece(", due_at_day, _x", null),
+            ),
+            Work.pieces("__Due__ _to day_: `a_b_c`, due_at_day, _x"),
+        )
     }
 
     @Test

@@ -31,13 +31,19 @@ final class AgentNavigator {
     var activity: [AgentRoute] = []
     var more: [AgentRoute] = []
 
-    /// The tab bar's selection: the new-chat tab opens the new-chat screen and stays where it was.
+    /// The tab bar's selection: the new-chat tab opens the new-chat screen and
+    /// stays where it was. The screen opens just after the tap: opened during
+    /// it, the stack kept the screen after going back, and the tabs stayed away.
     var selection: Binding<AgentTab> {
         Binding(
             get: { self.tab },
             set: { [weak self] next in
                 guard let self else { return }
-                if next == .newChat { self.open(.newChat) } else { self.tab = next }
+                if next == .newChat {
+                    Task { @MainActor in self.open(.newChat) }
+                } else {
+                    self.tab = next
+                }
             }
         )
     }

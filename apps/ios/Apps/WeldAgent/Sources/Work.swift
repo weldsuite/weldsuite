@@ -104,13 +104,14 @@ enum Work {
     private static let cellPattern = try? NSRegularExpression(pattern: "^([A-Z]{1,3})([1-9][0-9]{0,6})(?::([A-Z]{1,3})([1-9][0-9]{0,6}))?$")
     private static let linkPattern = try? NSRegularExpression(pattern: "\\[([^\\[\\]\\n]{1,500})\\]\\((#[^()\\n]{1,300})\\)")
 
-    /// `**bold**`, `*italic*` or `` `code` ``, within a line. A `*` between words or numbers is itself.
+    /// `**bold**`, `*italic*` (or with `_`) or `` `code` ``, within a line. A `*` or `_` between words or numbers is itself.
     private static let emphasisPattern = try? NSRegularExpression(
         pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*|(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=\S)\*(?![\w*])|`([^`\n]+)`"#
+            + #"|(?<!\w)__(?=[^\s_])(.+?)(?<=\S)__(?!\w)|(?<!\w)_(?=[^\s_])([^\n]+?)(?<=[^\s_])_(?!\w)"#
     )
     /// Links to cells whose whole label is marked. The marks go around the link, or the link would fall apart.
     private static let markedLabelPattern = try? NSRegularExpression(
-        pattern: #"\[(\*\*|\*)([^\[\]\n*`]+)\1\](\(#[^()\n]{1,300}\))"#
+        pattern: #"\[(\*\*|\*|__|_)([^\[\]\n*`]+)\1\](\(#[^()\n]{1,300}\))"#
     )
     private static let codeLabelPattern = try? NSRegularExpression(pattern: #"\[`([^\[\]\n`]+)`\](\(#[^()\n]{1,300}\))"#)
     private static let headingPattern = try? NSRegularExpression(pattern: #"^ {0,3}#{1,6}\s+(.+?)\s*#*$"#)
@@ -199,7 +200,8 @@ enum Work {
                 guard let marked = Range(match.range, in: item) else { continue }
                 add(String(item[from..<marked.lowerBound]), .plain)
                 let parts = groups(match, in: item)
-                if !parts[1].isEmpty { add(parts[1], .bold) } else if !parts[2].isEmpty { add(parts[2], .italic) } else { add(parts[3], .code) }
+                let bold = parts[1] + parts[4], italic = parts[2] + parts[5]
+                if !bold.isEmpty { add(bold, .bold) } else if !italic.isEmpty { add(italic, .italic) } else { add(parts[3], .code) }
                 from = marked.upperBound
             }
             add(String(item[from...]), .plain)

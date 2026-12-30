@@ -373,6 +373,26 @@ final class WorkTests: XCTestCase {
             TextPiece(text: ", ", place: nil),
             TextPiece(text: "A1", place: CellPlace(tab: nil, range: cells(0, 0, 0, 0))),
         ])
+        XCTAssertEqual(Work.pieces("__Due__ _to day_: `a_b_c`, due_at_day, _x"), [
+            TextPiece(text: "Due", place: nil, style: .bold),
+            TextPiece(text: " ", place: nil),
+            TextPiece(text: "to day", place: nil, style: .italic),
+            TextPiece(text: ": ", place: nil),
+            TextPiece(text: "a_b_c", place: nil, style: .code),
+            TextPiece(text: ", due_at_day, _x", place: nil),
+        ])
+    }
+
+    /// Opened during the tab's tap, the new-chat screen stayed on the stack after going back.
+    @MainActor
+    func testTheNewChatTabOpensItsScreenAfterTheTap() async {
+        let navigator = AgentNavigator()
+        navigator.tab = .agents
+        navigator.selection.wrappedValue = .newChat
+        XCTAssertEqual(navigator.agents, [])
+        for _ in 0..<100 where navigator.agents.isEmpty { await Task.yield() }
+        XCTAssertEqual(navigator.agents, [.newChat])
+        XCTAssertEqual(navigator.tab, .agents)
     }
 
     func testWorkReadsWithWhatFits() throws {
