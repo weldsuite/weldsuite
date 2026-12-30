@@ -8,11 +8,11 @@ import { Skeleton } from '@weldsuite/ui/components/skeleton';
  * imports only (see `components/route-pending-skeleton.tsx`).
  */
 
-/** Signature requests (`/weldsign`): the folder and search bar, then the request table. */
+/** Signature requests (`/weldsign` and its folder pages): the filter and search bar, then the request table. */
 export function SignHomeSkeleton() {
   return (
     <ScreenSkeleton>
-      <ToolbarSkeleton filters={3} />
+      <ToolbarSkeleton filters={2} />
       <TableSkeleton columns={4} avatar={false} />
     </ScreenSkeleton>
   );

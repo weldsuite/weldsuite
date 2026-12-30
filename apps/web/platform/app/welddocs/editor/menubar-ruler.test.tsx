@@ -27,6 +27,21 @@ beforeAll(() => {
 const makeController = () => new DocController(null, { onOp: vi.fn(), measurer: new MetricsMeasurer() });
 
 describe('Menubar', () => {
+  it('leaves out what a document written for a PDF has no use for', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Menubar controller={makeController()} name="Plan" />);
+    await user.click(screen.getByRole('button', { name: 'View' }));
+    expect(await screen.findByRole('menuitemcheckbox', { name: /Show comments/ })).toBeInTheDocument();
+    unmount();
+
+    const controller = makeController();
+    controller.forPdf = true;
+    render(<Menubar controller={controller} name="Plan" />);
+    await user.click(screen.getByRole('button', { name: 'View' }));
+    expect((await screen.findAllByRole('menuitemcheckbox')).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('menuitemcheckbox', { name: /Show comments|resolved|Pageless/i })).toBeNull();
+  });
+
   it('shows each shortcut at the right of its command, also where the name carries it', async () => {
     const user = userEvent.setup();
     render(<Menubar controller={makeController()} name="Plan" />);

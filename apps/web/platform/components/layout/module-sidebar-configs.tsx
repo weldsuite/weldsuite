@@ -107,6 +107,9 @@ import {
   WalletCards,
   MessageSquareText,
   Signature,
+  PenLine,
+  FilePen,
+  CircleX,
   LayoutTemplate,
   Presentation,
   UserX,
@@ -281,9 +284,19 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     appLogo: getAppLogoConfig('weldsign'),
     getMenuItems: (t) => [
       {
+        group: t.navigation.moduleSidebar.weldsign.envelopes,
+        items: [
+          { title: t.navigation.moduleSidebar.weldsign.allRequests, href: '/weldsign', icon: Signature, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.actionRequired, href: '/weldsign/action-required', icon: PenLine, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.drafts, href: '/weldsign/drafts', icon: FilePen, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.inProgress, href: '/weldsign/in-progress', icon: Hourglass, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.completed, href: '/weldsign/completed', icon: CircleCheck, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.closed, href: '/weldsign/closed', icon: CircleX, permission: 'sign_envelopes:read' },
+        ],
+      },
+      {
         group: t.navigation.moduleSidebar.groups.general,
         items: [
-          { title: t.navigation.moduleSidebar.weldsign.envelopes, href: '/weldsign', icon: Signature, permission: 'sign_envelopes:read' },
           { title: t.navigation.moduleSidebar.weldsign.templates, href: '/weldsign/templates', icon: LayoutTemplate, permission: 'sign_templates:read' },
           { title: t.navigation.moduleSidebar.weldsign.analytics, href: '/weldsign/analytics', icon: BarChart3, permission: 'weldsign:analytics:read' },
         ],

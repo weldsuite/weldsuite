@@ -2,6 +2,7 @@ import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { usePathname } from '@/lib/router';
+import { cn } from '@/lib/utils';
 
 /** Widths of the toolbar's placeholder controls: icons, with the zoom, style and font pickers wider. */
 const TOOL_WIDTHS = ['w-6', 'w-6', 'w-6', 'w-12', 'w-20', 'w-20', 'w-6', 'w-8', 'w-6', 'w-6', 'w-6', 'w-6', 'w-6', 'w-6', 'w-6', 'w-6'];
@@ -27,9 +28,17 @@ export function WeldDocsPendingSkeleton() {
  * blank page, so it opens in place instead of jumping in from the generic
  * (dashboard-shaped) route skeleton. `withAppHeader` adds the app's
  * breadcrumb bar above it, for when the WeldDocs layout (which draws that
- * bar) has not loaded yet either.
+ * bar) has not loaded yet either. `pageOnly` is for a page that has the
+ * header and toolbar in a place of its own.
  */
-export function DocSkeleton({ withAppHeader = false }: Readonly<{ withAppHeader?: boolean }>) {
+export function DocSkeleton({ withAppHeader = false, pageOnly = false }: Readonly<{ withAppHeader?: boolean; pageOnly?: boolean }>) {
+  if (pageOnly) {
+    return (
+      <ScreenSkeleton>
+        <PageSkeleton className="ring-1 ring-black/10" />
+      </ScreenSkeleton>
+    );
+  }
   return (
     <ScreenSkeleton>
       <div className="flex min-h-0 flex-1 flex-col bg-background" data-slot="doc-pending">
@@ -63,17 +72,23 @@ export function DocSkeleton({ withAppHeader = false }: Readonly<{ withAppHeader?
           ))}
         </div>
         <div className="h-6 shrink-0 border-b bg-muted/30" />
-        <div className="min-h-0 flex-1 overflow-hidden bg-muted/60 px-4 pt-4">
-          {/* An A4 page; always white, like the pages it stands in for. */}
-          <div className="mx-auto aspect-[210/297] w-full max-w-[794px] bg-white px-[12%] pt-[12%] shadow-[0_1px_3px_rgba(60,64,67,0.3),0_4px_8px_3px_rgba(60,64,67,0.15)]">
-            <div className="flex flex-col gap-3">
-              {LINE_WIDTHS.map((width, i) => (
-                <div key={i} className="h-3 animate-pulse rounded bg-neutral-200" style={{ width }} />
-              ))}
-            </div>
-          </div>
-        </div>
+        <PageSkeleton className="shadow-[0_1px_3px_rgba(60,64,67,0.3),0_4px_8px_3px_rgba(60,64,67,0.15)]" />
       </div>
     </ScreenSkeleton>
+  );
+}
+
+/** The canvas with an A4 page; always white, like the pages it stands in for. */
+function PageSkeleton({ className }: Readonly<{ className: string }>) {
+  return (
+    <div className="min-h-0 flex-1 overflow-hidden bg-muted/60 px-4 pt-4">
+      <div className={cn('mx-auto aspect-[210/297] w-full max-w-[794px] bg-white px-[12%] pt-[12%]', className)}>
+        <div className="flex flex-col gap-3">
+          {LINE_WIDTHS.map((width, i) => (
+            <div key={i} className="h-3 animate-pulse rounded bg-neutral-200" style={{ width }} />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

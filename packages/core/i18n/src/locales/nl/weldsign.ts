@@ -19,17 +19,14 @@ export const weldsign = {
   },
 
   home: {
-    title: 'Ondertekenverzoeken',
     newRequest: 'Nieuw verzoek',
     untitled: 'Naamloos verzoek',
     searchPlaceholder: 'Zoek verzoeken',
-    folders: {
-      all: 'Alle',
-      action_required: 'Actie vereist',
-      drafts: 'Concepten',
-      in_progress: 'Bezig',
-      completed: 'Voltooid',
-      closed: 'Geweigerd en ingetrokken',
+    filterSender: 'Afzender',
+    unknownSender: 'Onbekende afzender',
+    groupBy: {
+      label: 'Groeperen op',
+      none: 'Geen',
     },
     table: {
       title: 'Verzoek',
@@ -44,10 +41,31 @@ export const weldsign = {
     emptyTitle: 'Nog geen ondertekenverzoeken',
     emptyDescription:
       'Upload een pdf, geef aan waar iedereen tekent en verstuur hem. Ondertekenaars tekenen in hun browser, zonder account, en iedereen krijgt de ondertekende pdf.',
-    actionRequiredEmptyTitle: 'Er wacht niets op jouw handtekening',
-    actionRequiredEmptyDescription: 'Verzoeken waarbij jij aan de beurt bent om te tekenen, verschijnen hier.',
+    /** Each folder page while it is empty. */
+    folderEmpty: {
+      action_required: {
+        title: 'Er wacht niets op jouw handtekening',
+        description: 'Verzoeken waarbij jij aan de beurt bent om te tekenen, verschijnen hier.',
+      },
+      drafts: {
+        title: 'Geen concepten',
+        description: 'Verzoeken die je nog niet hebt verstuurd, verschijnen hier.',
+      },
+      in_progress: {
+        title: 'Geen lopende verzoeken',
+        description: 'Verstuurde verzoeken die nog niet door iedereen zijn ondertekend, verschijnen hier.',
+      },
+      completed: {
+        title: 'Nog geen voltooide verzoeken',
+        description: 'Verzoeken die door iedereen zijn ondertekend, verschijnen hier.',
+      },
+      closed: {
+        title: 'Geen geweigerde of ingetrokken verzoeken',
+        description: 'Verzoeken die zijn geweigerd, ingetrokken of verlopen, verschijnen hier.',
+      },
+    },
     noResultsTitle: 'Geen verzoeken gevonden',
-    noResultsDescription: 'Probeer een andere map of zoekopdracht.',
+    noResultsDescription: 'Probeer een andere zoekopdracht of een ander filter.',
     createFailed: 'Het verzoek kon niet worden aangemaakt',
     delete: {
       title: 'Dit concept verwijderen?',
@@ -103,7 +121,7 @@ export const weldsign = {
 
     documents: {
       title: 'Documenten',
-      description: "Voeg de pdf's toe die getekend moeten worden. Ze worden in deze volgorde getekend.",
+      description: 'Voeg de documenten toe die getekend moeten worden. Ze worden in deze volgorde getekend.',
       dropHint: 'Alleen pdf, maximaal {size} MB per bestand, hooguit {count} bestanden',
       uploading: '{name} uploaden…',
       uploadFailed: '{name} kon niet worden toegevoegd: {reason}',
@@ -115,10 +133,9 @@ export const weldsign = {
       remove: 'Verwijderen',
       removeTitle: 'Dit document verwijderen?',
       removeDescription: 'De velden op "{name}" worden ook verwijderd.',
-      fromDrive: 'Toevoegen uit WeldDrive',
       emptyTitle: 'Nog geen documenten',
-      upload: "Pdf's uploaden",
-      add: "Pdf's toevoegen",
+      add: 'Document toevoegen',
+      write: 'Document schrijven',
       source: {
         computer: 'Van je computer',
         drive: 'Uit WeldDrive',
@@ -133,6 +150,27 @@ export const weldsign = {
         confirm: 'Toevoegen',
         adding: 'Toevoegen…',
       },
+    },
+
+    /** Een document schrijven voor een verzoek of sjabloon (de editor van WeldDocs). */
+    write: {
+      addToRequest: 'Toevoegen aan verzoek',
+      addToTemplate: 'Toevoegen aan sjabloon',
+      backToRequest: 'Terug naar het verzoek',
+      backToTemplate: 'Terug naar het sjabloon',
+      cannotEdit: 'Dit document kan hier niet worden gewijzigd. Verwijder het en voeg het opnieuw toe.',
+      checkDocuments: 'De nieuwe versie is opgeslagen, maar de documenten kloppen misschien niet. Controleer of de oude versie weg is en de volgorde goed is.',
+      fieldsRemoved: {
+        one: '{count} veld is verwijderd, omdat de pagina weg is of kleiner is geworden.',
+        other: '{count} velden zijn verwijderd, omdat hun pagina weg is of kleiner is geworden.',
+      },
+      checkFields: 'Het document is gewijzigd. Controleer of de velden nog op de goede plek staan.',
+      leaveTitle: 'Weggaan zonder dit document toe te voegen?',
+      leaveDescription: 'Wat je hebt geschreven, wordt niet bewaard.',
+      leaveChangesTitle: 'Weggaan zonder op te slaan?',
+      leaveChangesDescription: 'Je wijzigingen in dit document gaan verloren.',
+      leave: 'Weggaan',
+      stay: 'Verder schrijven',
     },
 
     recipients: {
@@ -191,11 +229,13 @@ export const weldsign = {
       title: 'Velden',
       description: 'Kies een ondertekenaar, dan een veld, en klik op de pagina om het te plaatsen.',
       needDocuments: 'Voeg eerst een document toe.',
+      needSave: 'Sla het document op om velden te plaatsen.',
       needSigners: 'Voeg eerst minstens één ondertekenaar toe.',
       needRoles: 'Voeg eerst minstens één rol toe die tekent.',
       signer: 'Ondertekenaar',
       role: 'Rol',
       fieldTypes: 'Velden',
+      fieldCount: { none: 'Geen velden', one: '{count} veld', other: '{count} velden' },
       types: {
         signature: 'Handtekening',
         initials: 'Paraaf',
@@ -224,13 +264,29 @@ export const weldsign = {
     review: {
       message: 'Bericht aan de ontvangers',
       messagePlaceholder: 'Wil je dit document bekijken en ondertekenen?',
-      reminders: 'Herinneringen',
-      remindersOn: 'Herinneringen sturen aan wie nog niet heeft getekend',
-      reminderAfter: 'Eerste herinnering na (dagen)',
-      reminderEvery: 'Daarna elke (dagen)',
-      reminderMax: 'Hooguit (herinneringen)',
+      reminderSettings: {
+        title: 'Herinneringen',
+        standard: 'Standaard',
+        daily: 'Elke dag',
+        weekly: 'Elke week',
+        custom: 'Aangepast',
+        customHint: 'Stel zelf de dagen in',
+        off: 'Uit',
+        offHint: 'Niemand krijgt een herinnering',
+        /** `{days}` is a list, "3, 6 and 9"; the form goes by the last of them. */
+        after: { one: 'Na {days} dag', other: 'Na {days} dagen' },
+        sentAfter: {
+          one: 'Na {days} dag, aan iedereen die nog niet heeft getekend.',
+          other: 'Na {days} dagen, aan iedereen die nog niet heeft getekend.',
+        },
+        none: 'Er worden geen herinneringen gestuurd.',
+        first: 'Eerste herinnering na',
+        count: 'Aantal herinneringen',
+        between: 'Tijd tussen herinneringen',
+        /** After the number, in its field. */
+        days: { one: 'dag', other: 'dagen' },
+      },
       summaryDocuments: 'Documenten',
-      summaryRecipients: 'Ontvangers',
       summaryFields: 'Velden',
       noDocuments: 'Voeg minstens één document toe.',
       noSigners: 'Voeg minstens één ondertekenaar toe.',

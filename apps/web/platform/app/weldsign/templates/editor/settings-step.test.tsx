@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -71,6 +71,14 @@ function renderStep(detail: SignEnvelopeDetail, editable = true) {
   );
 }
 
+beforeAll(() => {
+  const proto = window.HTMLElement.prototype as unknown as Record<string, unknown>;
+  proto.hasPointerCapture ??= () => false;
+  proto.setPointerCapture ??= () => undefined;
+  proto.releasePointerCapture ??= () => undefined;
+  proto.scrollIntoView ??= () => undefined;
+});
+
 beforeEach(() => {
   state.permissions = new Set(['sign_envelopes:create']);
   api.weldsign.templates.update.mockReset();
@@ -111,20 +119,12 @@ describe('template settings step', () => {
     await waitFor(() => expect(api.weldsign.templates.update).toHaveBeenCalledWith('sgt_1', { signingOrderEnabled: true }));
   });
 
-  it('switches reminders on with sensible defaults, and off again', async () => {
-    const user = userEvent.setup();
-    renderStep(complete());
-    await user.click(screen.getByRole('switch', { name: new RegExp(tr.reminders) }));
-    await waitFor(() =>
-      expect(api.weldsign.templates.update).toHaveBeenCalledWith('sgt_1', { reminderAfterDays: 3, reminderEveryDays: 3, reminderMaxCount: 3 }),
-    );
-  });
-
-  it('turns reminders off', async () => {
+  it('saves the chosen reminders', async () => {
     const user = userEvent.setup();
     renderStep(complete({ reminderAfterDays: 2, reminderEveryDays: 4, reminderMaxCount: 5 }));
-    expect(screen.getByLabelText(tr.reminderAfter)).toHaveValue(2);
-    await user.click(screen.getByRole('switch', { name: new RegExp(tr.reminders) }));
+    expect(screen.getByLabelText(tr.reminderSettings.first)).toHaveValue(2);
+    await user.click(screen.getByRole('combobox', { name: tr.reminderSettings.title }));
+    await user.click(await screen.findByRole('option', { name: new RegExp(`^${tr.reminderSettings.off}`) }));
     await waitFor(() =>
       expect(api.weldsign.templates.update).toHaveBeenCalledWith('sgt_1', { reminderAfterDays: null, reminderEveryDays: null, reminderMaxCount: null }),
     );
@@ -199,7 +199,8 @@ describe('template settings step', () => {
       renderStep(complete({ message: 'Please sign.', reminderAfterDays: 3, reminderEveryDays: 3, reminderMaxCount: 3 }), false);
       expect(screen.getByLabelText(tr.message)).toBeDisabled();
       for (const toggle of screen.getAllByRole('switch')) expect(toggle).toBeDisabled();
-      expect(screen.getByLabelText(tr.reminderAfter)).toBeDisabled();
+      expect(screen.getByText(/^After 3, 6, and 9 days/)).toBeInTheDocument();
+      expect(screen.queryByRole('combobox', { name: tr.reminderSettings.title })).toBeNull();
 
       await user.click(screen.getByRole('button', { name: ts.useTemplate }));
       expect(screen.getByRole('dialog', { name: 'use template dialog' })).toBeInTheDocument();

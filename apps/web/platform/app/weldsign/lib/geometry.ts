@@ -47,11 +47,25 @@ export function moveBox(box: Box, dxPx: number, dyPx: number, scale: number, pag
   return round(clampBox({ ...box, x: box.x + dxPx / scale, y: box.y + dyPx / scale }, page));
 }
 
-/** Resize a box from its bottom-right corner by a screen delta (pixels). */
-export function resizeBox(box: Box, dxPx: number, dyPx: number, scale: number, page: SignPageSize): Box {
-  const width = Math.min(Math.max(box.width + dxPx / scale, SIGN_MIN_FIELD_SIZE), page.width - box.x);
-  const height = Math.min(Math.max(box.height + dyPx / scale, SIGN_MIN_FIELD_SIZE), page.height - box.y);
-  return round({ ...box, width, height });
+/** A corner of a box, by compass: `nw` is the top left. */
+export const CORNERS = ['nw', 'ne', 'sw', 'se'] as const;
+export type Corner = (typeof CORNERS)[number];
+
+/** Resize a box from a corner (the bottom right one by default) by a screen delta (pixels). The opposite corner stays where it is. */
+export function resizeBox(box: Box, dxPx: number, dyPx: number, scale: number, page: SignPageSize, corner: Corner = 'se'): Box {
+  const [x, width] = resizeSide(box.x, box.width, dxPx / scale, page.width, corner.endsWith('w'));
+  const [y, height] = resizeSide(box.y, box.height, dyPx / scale, page.height, corner.startsWith('n'));
+  return round({ x, y, width, height });
+}
+
+/** One direction of a resize: the start (left, top) or the end moves by `delta`, on the page and never past the minimum size. */
+function resizeSide(start: number, size: number, delta: number, pageSize: number, fromStart: boolean): [start: number, size: number] {
+  const end = start + size;
+  if (fromStart) {
+    const moved = Math.max(Math.min(start + delta, end - SIGN_MIN_FIELD_SIZE), 0);
+    return [moved, end - moved];
+  }
+  return [start, Math.min(Math.max(size + delta, SIGN_MIN_FIELD_SIZE), pageSize - start)];
 }
 
 /** A point on the page (points) from a pointer position relative to the page's top-left corner (pixels). */

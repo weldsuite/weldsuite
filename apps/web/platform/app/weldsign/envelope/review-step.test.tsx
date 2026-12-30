@@ -39,7 +39,7 @@ vi.mock('@/hooks/queries/use-drive-queries', () => ({
 }));
 
 import { readinessProblems } from '../lib/readiness';
-import { ReviewSettings, ReviewSummary, SendButton } from './review-step';
+import { ReviewCredits, ReviewSettings, SendButton } from './review-step';
 
 const tr = en.weldsign.editor.review;
 
@@ -66,16 +66,15 @@ function ready(overrides: Partial<SignEnvelopeDetail> = {}): SignEnvelopeDetail 
   } as unknown as SignEnvelopeDetail;
 }
 
-/** The settings, the summary and Send, as the request editor shows them. */
+/** The settings, the credits and Send, as the request editor shows them. */
 function renderStep(envelope: SignEnvelopeDetail, editable = true, beforeSend?: () => Promise<void>) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const problems = readinessProblems(envelope);
-  const counts = { documents: envelope.documents.length, recipients: envelope.recipientList.length, fields: envelope.fields.length };
   render(
     <QueryClientProvider client={client}>
       <I18nProvider initialLanguage="en">
         <ReviewSettings envelope={envelope} editable={editable} />
-        <ReviewSummary counts={counts} envelope={envelope} />
+        <ReviewCredits envelope={envelope} />
         <SendButton envelope={envelope} editable={editable} problems={problems} beforeSend={beforeSend} />
       </I18nProvider>
     </QueryClientProvider>,
@@ -104,7 +103,7 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
-describe('review: settings, summary and Send', () => {
+describe('review: settings, credits and Send', () => {
   it('saves the message through the request API', async () => {
     const user = userEvent.setup();
     renderStep(ready());
@@ -113,31 +112,18 @@ describe('review: settings, summary and Send', () => {
     await waitFor(() => expect(api.weldsign.update).toHaveBeenCalledWith('sgn_1', { message: 'Please sign.' }));
   });
 
-  it('turns reminders on with defaults', async () => {
+  it('saves the chosen reminders, and shows them while it does', async () => {
     const user = userEvent.setup();
+    api.weldsign.update.mockReturnValue(new Promise(() => {}));
     renderStep(ready());
-    await user.click(screen.getByRole('switch', { name: new RegExp(tr.reminders) }));
+    const reminders = screen.getByRole('combobox', { name: tr.reminderSettings.title });
+    expect(reminders).toHaveTextContent(tr.reminderSettings.off);
+    await user.click(reminders);
+    await user.click(await screen.findByRole('option', { name: new RegExp(`^${tr.reminderSettings.standard}`) }));
     await waitFor(() =>
       expect(api.weldsign.update).toHaveBeenCalledWith('sgn_1', { reminderAfterDays: 3, reminderEveryDays: 3, reminderMaxCount: 3 }),
     );
-  });
-
-  it('saves a changed reminder setting, within its limits', async () => {
-    const user = userEvent.setup();
-    renderStep(ready({ reminderAfterDays: 3, reminderEveryDays: 3, reminderMaxCount: 3 }));
-    const after = screen.getByLabelText(tr.reminderAfter);
-    await user.clear(after);
-    await user.type(after, '200');
-    await user.tab();
-    await waitFor(() => expect(api.weldsign.update).toHaveBeenCalledWith('sgn_1', { reminderAfterDays: 90 }));
-  });
-
-  it('counts documents, recipients and fields', () => {
-    renderStep(ready());
-    const stat = (label: string) => screen.getByText(label, { selector: 'dt' }).nextElementSibling?.textContent;
-    expect(stat(tr.summaryDocuments)).toBe('1');
-    expect(stat(tr.summaryRecipients)).toBe('1');
-    expect(stat(tr.summaryFields)).toBe('1');
+    expect(reminders).toHaveTextContent(tr.reminderSettings.standard);
   });
 
   it('keeps Send off while something is missing', () => {

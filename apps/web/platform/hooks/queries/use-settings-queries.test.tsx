@@ -10,6 +10,7 @@ vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get: getMock, post: postMock }) }),
 }));
 
+import { parseRuntimeConfig, setRuntimeConfig } from '@/lib/runtime-config';
 import { useInstallApp, useWorkspaceMemberDirectory } from './use-settings-queries';
 
 let queryClient: QueryClient;
@@ -39,6 +40,26 @@ describe('useWorkspaceMemberDirectory', () => {
     await waitFor(() => expect(result.current.data?.data).toHaveLength(2));
     expect(getMock).toHaveBeenNthCalledWith(1, '/team-members?limit=100&memberType=all');
     expect(getMock).toHaveBeenNthCalledWith(2, '/team-members?limit=100&memberType=all&cursor=c1');
+  });
+
+  it('gives members without a picture the letter avatar of their account, but not someone invited', async () => {
+    setRuntimeConfig(parseRuntimeConfig({ auth: { provider: 'oidc', issuer: 'https://id.example.eu', clientId: 'web', identityProvider: 'weldid' } }));
+    getMock.mockResolvedValue({
+      data: [
+        { userId: 'usr_ada', name: 'Ada', picture: 'https://cdn.test/ada.png', status: 'ACTIVE' },
+        { userId: 'usr_grace', name: 'Grace', picture: null, status: 'ACTIVE' },
+        { userId: 'pending_clerk_1', name: 'Invited', picture: null, status: 'PENDING' },
+      ],
+      pagination: { totalCount: 3, hasMore: false, cursor: null },
+    });
+    const { result } = renderHook(() => useWorkspaceMemberDirectory(), { wrapper });
+    await waitFor(() => expect(result.current.data?.data).toHaveLength(3));
+    expect(result.current.data?.data.map((member) => member.letterAvatar)).toEqual([
+      undefined,
+      expect.stringMatching(/^https:\/\/id\.example\.eu\/avatars\/v1\/\d+-47\.svg$/),
+      undefined,
+    ]);
+    setRuntimeConfig(null);
   });
 
   it('serves a fresh directory from cache for the stale time it is given', async () => {

@@ -196,6 +196,12 @@ export const navigation = {
     },
     weldsign: {
       envelopes: 'Solicitudes de firma',
+      allRequests: 'Todas las solicitudes',
+      actionRequired: 'Requieren acción',
+      drafts: 'Borradores',
+      inProgress: 'En curso',
+      completed: 'Completadas',
+      closed: 'Rechazadas y anuladas',
       templates: 'Plantillas',
 
       analytics: 'Analítica',    },

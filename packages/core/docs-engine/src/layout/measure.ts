@@ -104,8 +104,26 @@ const TIMES = [
   500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541,
 ];
 
+/** Widths of the other characters a standard font has (quotes, dashes, signs, ligatures), by width; accented letters go by their base letter. */
+function otherWidths(byWidth: Record<number, string>): Map<string, number> {
+  return new Map(Object.entries(byWidth).flatMap(([width, chars]) => [...chars].map((ch): [string, number] => [ch, Number(width)])));
+}
+const HELVETICA_OTHER = otherWidths({
+  222: '‘’‚', 260: '¦', 278: '·ìíîï', 333: '¡¨\u00ad²³´¸¹ˆ˜“”„‹›', 350: '•', 365: 'º', 370: 'ª', 400: '°', 537: '¶', 549: '±÷', 552: '¯', 576: 'µ',
+  584: '¬×', 611: '¿ßø', 667: 'Þ', 722: 'Ð', 737: '©®', 778: 'Ø', 834: '¼½¾', 889: 'æ', 944: 'œ', 1000: 'ÆŒ—…‰™',
+});
+const HELVETICA_BOLD_OTHER = otherWidths({
+  278: '·‘’‚', 280: '¦', 333: '¡¨\u00ad²³´¸¹ˆ˜‹›', 350: '•', 365: 'º', 370: 'ª', 400: '°', 500: '“”„', 549: '±÷', 552: '¯', 576: 'µ', 584: '¬×',
+  611: '¿ßðøþ', 667: 'Þ', 722: 'Ð', 737: '©®', 778: 'Ø', 834: '¼½¾', 889: 'æ', 944: 'œ', 1000: 'ÆŒ—…‰™',
+});
+const TIMES_OTHER = otherWidths({
+  200: '¦', 276: 'ª', 300: '²³¹', 310: 'º', 333: '¡¨\u00ad´·¸ˆ˜‘’‚‹›', 350: '•', 400: '°', 444: '¿“”„', 453: '¶', 500: '¢£¤¥§«¯»ßðøþƒ–†‡€',
+  549: '±÷', 564: '¬×', 576: 'µ', 667: 'æ', 722: 'ÐØœ', 750: '¼½¾', 760: '©®', 889: 'ÆŒ', 980: '™', 1000: '—…‰',
+});
+
 interface Face {
   widths: number[] | null;
+  other?: Map<string, number>;
   /** Width of every character in a monospaced face. */
   mono?: number;
   ascent: number;
@@ -113,9 +131,9 @@ interface Face {
 }
 
 const FACES: Record<string, Face> = {
-  sans: { widths: HELVETICA, ascent: 0.905, descent: 0.212 },
-  sansBold: { widths: HELVETICA_BOLD, ascent: 0.905, descent: 0.212 },
-  serif: { widths: TIMES, ascent: 0.891, descent: 0.216 },
+  sans: { widths: HELVETICA, other: HELVETICA_OTHER, ascent: 0.905, descent: 0.212 },
+  sansBold: { widths: HELVETICA_BOLD, other: HELVETICA_BOLD_OTHER, ascent: 0.905, descent: 0.212 },
+  serif: { widths: TIMES, other: TIMES_OTHER, ascent: 0.891, descent: 0.216 },
   mono: { widths: null, mono: 600, ascent: 0.833, descent: 0.3 },
 };
 
@@ -156,6 +174,8 @@ function charUnits(ch: string, face: Face, bold: boolean): number {
     return face === FACES.serif && bold ? w * 1.04 : w;
   }
   if (code === 0xa0) return face.widths![0]!;
+  const other = face.other?.get(ch);
+  if (other) return other;
   if (isWide(code)) return 1000;
   const base = ch.normalize('NFD')[0]!;
   if (base !== ch && base.charCodeAt(0) >= 32 && base.charCodeAt(0) <= 126) return face.widths![base.charCodeAt(0) - 32]!;

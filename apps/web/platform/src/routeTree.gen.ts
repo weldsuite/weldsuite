@@ -162,7 +162,12 @@ import { Route as WeldreachIndexRouteImport } from './routes/weldreach/index'
 import { Route as WeldreachAnalyticsRouteImport } from './routes/weldreach/analytics'
 import { Route as WeldsheetsIndexRouteImport } from './routes/weldsheets/index'
 import { Route as WeldsignIndexRouteImport } from './routes/weldsign/index'
+import { Route as WeldsignActionRequiredRouteImport } from './routes/weldsign/action-required'
 import { Route as WeldsignAnalyticsRouteImport } from './routes/weldsign/analytics'
+import { Route as WeldsignClosedRouteImport } from './routes/weldsign/closed'
+import { Route as WeldsignCompletedRouteImport } from './routes/weldsign/completed'
+import { Route as WeldsignDraftsRouteImport } from './routes/weldsign/drafts'
+import { Route as WeldsignInProgressRouteImport } from './routes/weldsign/in-progress'
 import { Route as WeldslidesIndexRouteImport } from './routes/weldslides/index'
 import { Route as WeldsocialIndexRouteImport } from './routes/weldsocial/index'
 import { Route as WeldsocialSplatRouteImport } from './routes/weldsocial/$'
@@ -479,6 +484,7 @@ import { Route as WeldreachProspectsIndexRouteImport } from './routes/weldreach/
 import { Route as WeldreachSetupIndexRouteImport } from './routes/weldreach/setup/index'
 import { Route as WeldsheetsSheetIdIndexRouteImport } from './routes/weldsheets/$sheetId/index'
 import { Route as WeldsignEnvelopeIdIndexRouteImport } from './routes/weldsign/$envelopeId/index'
+import { Route as WeldsignEnvelopeIdWriteRouteImport } from './routes/weldsign/$envelopeId/write'
 import { Route as WeldsignTemplatesIndexRouteImport } from './routes/weldsign/templates/index'
 import { Route as WeldslidesPresentationIdIndexRouteImport } from './routes/weldslides/$presentationId/index'
 import { Route as WeldslidesPresentationIdPresentRouteImport } from './routes/weldslides/$presentationId/present'
@@ -721,6 +727,7 @@ import { Route as WeldpassProjectsProjectIdIndexRouteImport } from './routes/wel
 import { Route as WeldpassVaultsVaultIdIndexRouteImport } from './routes/weldpass/vaults/$vaultId/index'
 import { Route as WeldreachCampaignsCampaignIdIndexRouteImport } from './routes/weldreach/campaigns/$campaignId/index'
 import { Route as WeldsignTemplatesTemplateIdIndexRouteImport } from './routes/weldsign/templates/$templateId/index'
+import { Route as WeldsignTemplatesTemplateIdWriteRouteImport } from './routes/weldsign/templates/$templateId/write'
 import { Route as WeldslidesPresentationIdShowsShowIdRouteImport } from './routes/weldslides/$presentationId/shows/$showId'
 import { Route as WeldstashPickListsPickListIdIndexRouteImport } from './routes/weldstash/pick-lists/$pickListId/index'
 import { Route as WeldstashPurchaseOrdersOrderIdIndexRouteImport } from './routes/weldstash/purchase-orders/$orderId/index'
@@ -1640,9 +1647,34 @@ const WeldsignIndexRoute = WeldsignIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WeldsignRouteRoute,
 } as any)
+const WeldsignActionRequiredRoute = WeldsignActionRequiredRouteImport.update({
+  id: '/action-required',
+  path: '/action-required',
+  getParentRoute: () => WeldsignRouteRoute,
+} as any)
 const WeldsignAnalyticsRoute = WeldsignAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => WeldsignRouteRoute,
+} as any)
+const WeldsignClosedRoute = WeldsignClosedRouteImport.update({
+  id: '/closed',
+  path: '/closed',
+  getParentRoute: () => WeldsignRouteRoute,
+} as any)
+const WeldsignCompletedRoute = WeldsignCompletedRouteImport.update({
+  id: '/completed',
+  path: '/completed',
+  getParentRoute: () => WeldsignRouteRoute,
+} as any)
+const WeldsignDraftsRoute = WeldsignDraftsRouteImport.update({
+  id: '/drafts',
+  path: '/drafts',
+  getParentRoute: () => WeldsignRouteRoute,
+} as any)
+const WeldsignInProgressRoute = WeldsignInProgressRouteImport.update({
+  id: '/in-progress',
+  path: '/in-progress',
   getParentRoute: () => WeldsignRouteRoute,
 } as any)
 const WeldslidesIndexRoute = WeldslidesIndexRouteImport.update({
@@ -3300,6 +3332,11 @@ const WeldsignEnvelopeIdIndexRoute = WeldsignEnvelopeIdIndexRouteImport.update({
   path: '/$envelopeId/',
   getParentRoute: () => WeldsignRouteRoute,
 } as any)
+const WeldsignEnvelopeIdWriteRoute = WeldsignEnvelopeIdWriteRouteImport.update({
+  id: '/$envelopeId/write',
+  path: '/$envelopeId/write',
+  getParentRoute: () => WeldsignRouteRoute,
+} as any)
 const WeldsignTemplatesIndexRoute = WeldsignTemplatesIndexRouteImport.update({
   id: '/templates/',
   path: '/templates/',
@@ -4713,6 +4750,12 @@ const WeldsignTemplatesTemplateIdIndexRoute =
     path: '/templates/$templateId/',
     getParentRoute: () => WeldsignRouteRoute,
   } as any)
+const WeldsignTemplatesTemplateIdWriteRoute =
+  WeldsignTemplatesTemplateIdWriteRouteImport.update({
+    id: '/templates/$templateId/write',
+    path: '/templates/$templateId/write',
+    getParentRoute: () => WeldsignRouteRoute,
+  } as any)
 const WeldslidesPresentationIdShowsShowIdRoute =
   WeldslidesPresentationIdShowsShowIdRouteImport.update({
     id: '/$presentationId/shows/$showId',
@@ -5731,7 +5774,12 @@ export interface FileRoutesByFullPath {
   '/weldphotos/favorites': typeof WeldphotosFavoritesRoute
   '/weldphotos/trash': typeof WeldphotosTrashRoute
   '/weldreach/analytics': typeof WeldreachAnalyticsRoute
+  '/weldsign/action-required': typeof WeldsignActionRequiredRoute
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
+  '/weldsign/closed': typeof WeldsignClosedRoute
+  '/weldsign/completed': typeof WeldsignCompletedRoute
+  '/weldsign/drafts': typeof WeldsignDraftsRoute
+  '/weldsign/in-progress': typeof WeldsignInProgressRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
   '/weldvpn/connect': typeof WeldvpnConnectRoute
@@ -5859,6 +5907,7 @@ export interface FileRoutesByFullPath {
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
   '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
   '/weldphotos/albums/$albumId': typeof WeldphotosAlbumsAlbumIdRoute
+  '/weldsign/$envelopeId/write': typeof WeldsignEnvelopeIdWriteRoute
   '/weldslides/$presentationId/present': typeof WeldslidesPresentationIdPresentRoute
   '/weldslides/$presentationId/presenter': typeof WeldslidesPresentationIdPresenterRoute
   '/weldslides/view/$presentationId': typeof WeldslidesViewPresentationIdRoute
@@ -6130,6 +6179,7 @@ export interface FileRoutesByFullPath {
   '/welddesk/reports/custom/builder': typeof WelddeskReportsCustomBuilderRoute
   '/weldmerge/security/findings/$findingId': typeof WeldmergeSecurityFindingsFindingIdRoute
   '/weldmerge/security/repositories/$repositoryId': typeof WeldmergeSecurityRepositoriesRepositoryIdRoute
+  '/weldsign/templates/$templateId/write': typeof WeldsignTemplatesTemplateIdWriteRoute
   '/weldslides/$presentationId/shows/$showId': typeof WeldslidesPresentationIdShowsShowIdRoute
   '/preview/agents/$id/': typeof PreviewAgentsIdIndexRoute
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
@@ -6524,7 +6574,12 @@ export interface FileRoutesByTo {
   '/weldphotos/favorites': typeof WeldphotosFavoritesRoute
   '/weldphotos/trash': typeof WeldphotosTrashRoute
   '/weldreach/analytics': typeof WeldreachAnalyticsRoute
+  '/weldsign/action-required': typeof WeldsignActionRequiredRoute
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
+  '/weldsign/closed': typeof WeldsignClosedRoute
+  '/weldsign/completed': typeof WeldsignCompletedRoute
+  '/weldsign/drafts': typeof WeldsignDraftsRoute
+  '/weldsign/in-progress': typeof WeldsignInProgressRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
   '/weldvpn/connect': typeof WeldvpnConnectRoute
@@ -6645,6 +6700,7 @@ export interface FileRoutesByTo {
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
   '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
   '/weldphotos/albums/$albumId': typeof WeldphotosAlbumsAlbumIdRoute
+  '/weldsign/$envelopeId/write': typeof WeldsignEnvelopeIdWriteRoute
   '/weldslides/$presentationId/present': typeof WeldslidesPresentationIdPresentRoute
   '/weldslides/$presentationId/presenter': typeof WeldslidesPresentationIdPresenterRoute
   '/weldslides/view/$presentationId': typeof WeldslidesViewPresentationIdRoute
@@ -6909,6 +6965,7 @@ export interface FileRoutesByTo {
   '/welddesk/reports/custom/builder': typeof WelddeskReportsCustomBuilderRoute
   '/weldmerge/security/findings/$findingId': typeof WeldmergeSecurityFindingsFindingIdRoute
   '/weldmerge/security/repositories/$repositoryId': typeof WeldmergeSecurityRepositoriesRepositoryIdRoute
+  '/weldsign/templates/$templateId/write': typeof WeldsignTemplatesTemplateIdWriteRoute
   '/weldslides/$presentationId/shows/$showId': typeof WeldslidesPresentationIdShowsShowIdRoute
   '/preview/agents/$id': typeof PreviewAgentsIdIndexRoute
   '/preview/appstore/$code': typeof PreviewAppstoreCodeIndexRoute
@@ -7374,7 +7431,12 @@ export interface FileRoutesById {
   '/weldphotos/favorites': typeof WeldphotosFavoritesRoute
   '/weldphotos/trash': typeof WeldphotosTrashRoute
   '/weldreach/analytics': typeof WeldreachAnalyticsRoute
+  '/weldsign/action-required': typeof WeldsignActionRequiredRoute
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
+  '/weldsign/closed': typeof WeldsignClosedRoute
+  '/weldsign/completed': typeof WeldsignCompletedRoute
+  '/weldsign/drafts': typeof WeldsignDraftsRoute
+  '/weldsign/in-progress': typeof WeldsignInProgressRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
   '/weldvpn/connect': typeof WeldvpnConnectRoute
@@ -7502,6 +7564,7 @@ export interface FileRoutesById {
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
   '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
   '/weldphotos/albums/$albumId': typeof WeldphotosAlbumsAlbumIdRoute
+  '/weldsign/$envelopeId/write': typeof WeldsignEnvelopeIdWriteRoute
   '/weldslides/$presentationId/present': typeof WeldslidesPresentationIdPresentRoute
   '/weldslides/$presentationId/presenter': typeof WeldslidesPresentationIdPresenterRoute
   '/weldslides/view/$presentationId': typeof WeldslidesViewPresentationIdRoute
@@ -7773,6 +7836,7 @@ export interface FileRoutesById {
   '/welddesk/reports/custom/builder': typeof WelddeskReportsCustomBuilderRoute
   '/weldmerge/security/findings/$findingId': typeof WeldmergeSecurityFindingsFindingIdRoute
   '/weldmerge/security/repositories/$repositoryId': typeof WeldmergeSecurityRepositoriesRepositoryIdRoute
+  '/weldsign/templates/$templateId/write': typeof WeldsignTemplatesTemplateIdWriteRoute
   '/weldslides/$presentationId/shows/$showId': typeof WeldslidesPresentationIdShowsShowIdRoute
   '/preview/agents/$id/': typeof PreviewAgentsIdIndexRoute
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
@@ -8240,7 +8304,12 @@ export interface FileRouteTypes {
     | '/weldphotos/favorites'
     | '/weldphotos/trash'
     | '/weldreach/analytics'
+    | '/weldsign/action-required'
     | '/weldsign/analytics'
+    | '/weldsign/closed'
+    | '/weldsign/completed'
+    | '/weldsign/drafts'
+    | '/weldsign/in-progress'
     | '/weldsocial/$'
     | '/weldstash/analytics'
     | '/weldvpn/connect'
@@ -8368,6 +8437,7 @@ export interface FileRouteTypes {
     | '/weldmerge/releases/$releaseId'
     | '/weldpass/passwords/$'
     | '/weldphotos/albums/$albumId'
+    | '/weldsign/$envelopeId/write'
     | '/weldslides/$presentationId/present'
     | '/weldslides/$presentationId/presenter'
     | '/weldslides/view/$presentationId'
@@ -8639,6 +8709,7 @@ export interface FileRouteTypes {
     | '/welddesk/reports/custom/builder'
     | '/weldmerge/security/findings/$findingId'
     | '/weldmerge/security/repositories/$repositoryId'
+    | '/weldsign/templates/$templateId/write'
     | '/weldslides/$presentationId/shows/$showId'
     | '/preview/agents/$id/'
     | '/preview/appstore/$code/'
@@ -9033,7 +9104,12 @@ export interface FileRouteTypes {
     | '/weldphotos/favorites'
     | '/weldphotos/trash'
     | '/weldreach/analytics'
+    | '/weldsign/action-required'
     | '/weldsign/analytics'
+    | '/weldsign/closed'
+    | '/weldsign/completed'
+    | '/weldsign/drafts'
+    | '/weldsign/in-progress'
     | '/weldsocial/$'
     | '/weldstash/analytics'
     | '/weldvpn/connect'
@@ -9154,6 +9230,7 @@ export interface FileRouteTypes {
     | '/weldmerge/releases/$releaseId'
     | '/weldpass/passwords/$'
     | '/weldphotos/albums/$albumId'
+    | '/weldsign/$envelopeId/write'
     | '/weldslides/$presentationId/present'
     | '/weldslides/$presentationId/presenter'
     | '/weldslides/view/$presentationId'
@@ -9418,6 +9495,7 @@ export interface FileRouteTypes {
     | '/welddesk/reports/custom/builder'
     | '/weldmerge/security/findings/$findingId'
     | '/weldmerge/security/repositories/$repositoryId'
+    | '/weldsign/templates/$templateId/write'
     | '/weldslides/$presentationId/shows/$showId'
     | '/preview/agents/$id'
     | '/preview/appstore/$code'
@@ -9882,7 +9960,12 @@ export interface FileRouteTypes {
     | '/weldphotos/favorites'
     | '/weldphotos/trash'
     | '/weldreach/analytics'
+    | '/weldsign/action-required'
     | '/weldsign/analytics'
+    | '/weldsign/closed'
+    | '/weldsign/completed'
+    | '/weldsign/drafts'
+    | '/weldsign/in-progress'
     | '/weldsocial/$'
     | '/weldstash/analytics'
     | '/weldvpn/connect'
@@ -10010,6 +10093,7 @@ export interface FileRouteTypes {
     | '/weldmerge/releases/$releaseId'
     | '/weldpass/passwords/$'
     | '/weldphotos/albums/$albumId'
+    | '/weldsign/$envelopeId/write'
     | '/weldslides/$presentationId/present'
     | '/weldslides/$presentationId/presenter'
     | '/weldslides/view/$presentationId'
@@ -10281,6 +10365,7 @@ export interface FileRouteTypes {
     | '/welddesk/reports/custom/builder'
     | '/weldmerge/security/findings/$findingId'
     | '/weldmerge/security/repositories/$repositoryId'
+    | '/weldsign/templates/$templateId/write'
     | '/weldslides/$presentationId/shows/$showId'
     | '/preview/agents/$id/'
     | '/preview/appstore/$code/'
@@ -11806,11 +11891,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldsignIndexRouteImport
       parentRoute: typeof WeldsignRouteRoute
     }
+    '/weldsign/action-required': {
+      id: '/weldsign/action-required'
+      path: '/action-required'
+      fullPath: '/weldsign/action-required'
+      preLoaderRoute: typeof WeldsignActionRequiredRouteImport
+      parentRoute: typeof WeldsignRouteRoute
+    }
     '/weldsign/analytics': {
       id: '/weldsign/analytics'
       path: '/analytics'
       fullPath: '/weldsign/analytics'
       preLoaderRoute: typeof WeldsignAnalyticsRouteImport
+      parentRoute: typeof WeldsignRouteRoute
+    }
+    '/weldsign/closed': {
+      id: '/weldsign/closed'
+      path: '/closed'
+      fullPath: '/weldsign/closed'
+      preLoaderRoute: typeof WeldsignClosedRouteImport
+      parentRoute: typeof WeldsignRouteRoute
+    }
+    '/weldsign/completed': {
+      id: '/weldsign/completed'
+      path: '/completed'
+      fullPath: '/weldsign/completed'
+      preLoaderRoute: typeof WeldsignCompletedRouteImport
+      parentRoute: typeof WeldsignRouteRoute
+    }
+    '/weldsign/drafts': {
+      id: '/weldsign/drafts'
+      path: '/drafts'
+      fullPath: '/weldsign/drafts'
+      preLoaderRoute: typeof WeldsignDraftsRouteImport
+      parentRoute: typeof WeldsignRouteRoute
+    }
+    '/weldsign/in-progress': {
+      id: '/weldsign/in-progress'
+      path: '/in-progress'
+      fullPath: '/weldsign/in-progress'
+      preLoaderRoute: typeof WeldsignInProgressRouteImport
       parentRoute: typeof WeldsignRouteRoute
     }
     '/weldslides/': {
@@ -14025,6 +14145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldsignEnvelopeIdIndexRouteImport
       parentRoute: typeof WeldsignRouteRoute
     }
+    '/weldsign/$envelopeId/write': {
+      id: '/weldsign/$envelopeId/write'
+      path: '/$envelopeId/write'
+      fullPath: '/weldsign/$envelopeId/write'
+      preLoaderRoute: typeof WeldsignEnvelopeIdWriteRouteImport
+      parentRoute: typeof WeldsignRouteRoute
+    }
     '/weldsign/templates/': {
       id: '/weldsign/templates/'
       path: '/templates'
@@ -15717,6 +15844,13 @@ declare module '@tanstack/react-router' {
       path: '/templates/$templateId'
       fullPath: '/weldsign/templates/$templateId/'
       preLoaderRoute: typeof WeldsignTemplatesTemplateIdIndexRouteImport
+      parentRoute: typeof WeldsignRouteRoute
+    }
+    '/weldsign/templates/$templateId/write': {
+      id: '/weldsign/templates/$templateId/write'
+      path: '/templates/$templateId/write'
+      fullPath: '/weldsign/templates/$templateId/write'
+      preLoaderRoute: typeof WeldsignTemplatesTemplateIdWriteRouteImport
       parentRoute: typeof WeldsignRouteRoute
     }
     '/weldslides/$presentationId/shows/$showId': {
@@ -18595,18 +18729,32 @@ const WeldsheetsRouteRouteWithChildren = WeldsheetsRouteRoute._addFileChildren(
 )
 
 interface WeldsignRouteRouteChildren {
+  WeldsignActionRequiredRoute: typeof WeldsignActionRequiredRoute
   WeldsignAnalyticsRoute: typeof WeldsignAnalyticsRoute
+  WeldsignClosedRoute: typeof WeldsignClosedRoute
+  WeldsignCompletedRoute: typeof WeldsignCompletedRoute
+  WeldsignDraftsRoute: typeof WeldsignDraftsRoute
+  WeldsignInProgressRoute: typeof WeldsignInProgressRoute
   WeldsignIndexRoute: typeof WeldsignIndexRoute
+  WeldsignEnvelopeIdWriteRoute: typeof WeldsignEnvelopeIdWriteRoute
   WeldsignEnvelopeIdIndexRoute: typeof WeldsignEnvelopeIdIndexRoute
   WeldsignTemplatesIndexRoute: typeof WeldsignTemplatesIndexRoute
+  WeldsignTemplatesTemplateIdWriteRoute: typeof WeldsignTemplatesTemplateIdWriteRoute
   WeldsignTemplatesTemplateIdIndexRoute: typeof WeldsignTemplatesTemplateIdIndexRoute
 }
 
 const WeldsignRouteRouteChildren: WeldsignRouteRouteChildren = {
+  WeldsignActionRequiredRoute: WeldsignActionRequiredRoute,
   WeldsignAnalyticsRoute: WeldsignAnalyticsRoute,
+  WeldsignClosedRoute: WeldsignClosedRoute,
+  WeldsignCompletedRoute: WeldsignCompletedRoute,
+  WeldsignDraftsRoute: WeldsignDraftsRoute,
+  WeldsignInProgressRoute: WeldsignInProgressRoute,
   WeldsignIndexRoute: WeldsignIndexRoute,
+  WeldsignEnvelopeIdWriteRoute: WeldsignEnvelopeIdWriteRoute,
   WeldsignEnvelopeIdIndexRoute: WeldsignEnvelopeIdIndexRoute,
   WeldsignTemplatesIndexRoute: WeldsignTemplatesIndexRoute,
+  WeldsignTemplatesTemplateIdWriteRoute: WeldsignTemplatesTemplateIdWriteRoute,
   WeldsignTemplatesTemplateIdIndexRoute: WeldsignTemplatesTemplateIdIndexRoute,
 }
 

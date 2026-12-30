@@ -197,6 +197,12 @@ export const navigation = {
       },
       weldsign: {
         envelopes: 'Signature requests',
+        allRequests: 'All requests',
+        actionRequired: 'Action required',
+        drafts: 'Drafts',
+        inProgress: 'In progress',
+        completed: 'Completed',
+        closed: 'Declined & voided',
         templates: 'Templates',
         analytics: 'Analytics',
       },

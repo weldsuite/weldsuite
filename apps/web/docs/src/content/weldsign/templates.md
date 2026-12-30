@@ -15,7 +15,7 @@ A template is a signature request you can reuse. You add the documents, place th
 
 ### Documents
 
-Add the PDFs, the same way as for a request: **Add PDFs**, from your computer or from WeldDrive. See [Send a document for signature](/weldsign/send-for-signature).
+Add the documents, the same way as for a request: write a document, upload PDFs or choose them from WeldDrive. See [Send a document for signature](/weldsign/send-for-signature).
 
 ### Roles
 
@@ -37,7 +37,7 @@ Choose a role, pick a field type and click on a page to place it, as for a reque
 
 ### Settings
 
-Set the defaults for every request made from the template: the **Message to recipients**, **Set a signing order**, and **Reminders**.
+Set the defaults for every request made from the template: the **Message to recipients**, **Set a signing order**, and [**Reminders**](/weldsign/send-for-signature#reminders).
 
 The **Summary** shows what the template holds. Under **Still missing**, it lists what is needed before a request made from it can be sent, such as a role without a signature field.
 
@@ -45,7 +45,7 @@ The **Summary** shows what the template holds. Under **Still missing**, it lists
 
 ## Use a template
 
-1. On the **Templates** page, click **Use** next to a template. Or, on the **Signature requests** page, click **From template** and choose one.
+1. On the **Templates** page, click **Use** next to a template. Or, on the **All requests** page, click **From template** and choose one.
 2. For each role, fill in the **Name** and **Email** of the person. Each role needs a different email address. For a role with an access code, set the **Access code**.
 3. Under **Request details**, check the **Title** and the **Message to recipients**.
 4. Click **Create draft**.
