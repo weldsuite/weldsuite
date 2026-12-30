@@ -1,5 +1,5 @@
 //! The jurisdiction adapters (`@weldsuite/books-domain/jurisdictions`): one
-//! per supported country (NL, IN, US, BR, BE). Their data (summaries, settings,
+//! per supported country (NL, IN, US, BR, BE, DE). Their data (summaries, settings,
 //! the charts of accounts and standard tax rates an entity is seeded with,
 //! the US tax-line catalogs, …) is generated from the TypeScript package into
 //! `data/jurisdictions.json` (`tools/export.mts`); the logic (identifier
@@ -8,6 +8,7 @@
 pub mod be;
 pub mod br;
 pub mod br_tax;
+pub mod de;
 pub mod india;
 pub mod nl;
 pub mod us;
@@ -220,6 +221,8 @@ pub fn validate_tax_identifier(code: &str, field: TaxIdField, value: &str) -> Ta
         ("NL", TaxIdField::RegistrationNumber) => nl::validate_kvk(value),
         ("BE", TaxIdField::VatNumber) => be::validate_vat_number(value),
         ("BE", TaxIdField::RegistrationNumber) => be::validate_enterprise_number(value),
+        ("DE", TaxIdField::VatNumber) => de::validate_vat_id(value),
+        ("DE", TaxIdField::RegistrationNumber) => de::validate_tax_number(value),
         ("IN", TaxIdField::VatNumber) => india::validate_gstin(value, None),
         ("IN", TaxIdField::RegistrationNumber) => india::validate_pan(value),
         ("US", TaxIdField::VatNumber) => us::validate_ein(value),

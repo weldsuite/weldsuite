@@ -209,6 +209,7 @@ export const sweep = {
       currencyLabel: 'Moneda',
       netherlandsOption: 'Países Bajos (NL)',
       belgiumOption: 'Bélgica (BE)',
+      germanyOption: 'Alemania (DE)',
       indiaOption: 'India (IN)',
       brazilOption: 'Brasil (BR)',
       vatLabel: 'Número de IVA',

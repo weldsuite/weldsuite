@@ -214,7 +214,7 @@ export default function VatReturnsPage() {
   // Brazil has no stored return either: the monthly apuração (DAS / taxes / withholdings) of a period.
   if (features.brTaxReturn) return <BrApuracaoPage />;
 
-  // Belgium: the user copies the boxes into the tax office's own site.
+  // Belgium and Germany: the user copies the boxes into the tax office's own site.
   const country = copiedReportCountry(features, code);
   if (!features.vatReturn && !country) {
     return <VatNotAvailable title={tv.notAvailableTitle} description={tv.notAvailableDescription} />;

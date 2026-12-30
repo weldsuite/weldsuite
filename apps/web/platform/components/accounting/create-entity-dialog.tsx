@@ -44,6 +44,7 @@ interface Jurisdiction {
 const JURISDICTION_HINTS: Record<string, { vatHint: string; timezone: string }> = {
   NL: { vatHint: 'NL123456789B01', timezone: 'Europe/Amsterdam' },
   BE: { vatHint: 'BE0123456749', timezone: 'Europe/Brussels' },
+  DE: { vatHint: 'DE136695976', timezone: 'Europe/Berlin' },
   IN: { vatHint: '27AABCU9603R1ZN', timezone: 'Asia/Kolkata' },
   BR: { vatHint: '11.222.333/0001-81', timezone: 'America/Sao_Paulo' },
 };
@@ -59,16 +60,31 @@ function browserTimeZone(): string | undefined {
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'DKK', 'NOK', 'PLN', 'INR', 'BRL'];
 
 /** The country of the business address that goes with a jurisdiction. */
-const ADDRESS_COUNTRY: Record<string, string> = { NL: 'NL', BE: 'BE', IN: 'IN', BR: 'BR' };
+const ADDRESS_COUNTRY: Record<string, string> = { NL: 'NL', BE: 'BE', DE: 'DE', IN: 'IN', BR: 'BR' };
 
 /** A business address an invoice can print: street, city and country. */
 function isUsableAddress(address: PostalAddress): boolean {
   return Boolean(address.line1?.trim() && address.city?.trim() && address.country?.trim());
 }
 
+/** The name of a jurisdiction in the list, in `sweep.weldbooks.createEntity`; another one has the name the API gives. */
+const OPTIONS: Partial<Record<string, string>> = {
+  NL: 'netherlandsOption',
+  BE: 'belgiumOption',
+  DE: 'germanyOption',
+  IN: 'indiaOption',
+  BR: 'brazilOption',
+};
+
+function jurisdictionLabel(j: Pick<Jurisdiction, 'code' | 'name'>, t: ReturnType<typeof useTranslations>): string {
+  const option = OPTIONS[j.code];
+  return option ? t(`sweep.weldbooks.createEntity.${option}`) : `${j.name} (${j.code})`;
+}
+
 const FALLBACK_JURISDICTIONS = [
   { code: 'NL', name: 'Netherlands' },
   { code: 'BE', name: 'Belgium' },
+  { code: 'DE', name: 'Germany' },
   { code: 'IN', name: 'India' },
   { code: 'BR', name: 'Brazil' },
 ];
@@ -103,6 +119,11 @@ interface CreateEntityDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Show "Welcome to WeldBooks" copy when this is the first entity. */
   firstEntity?: boolean;
+}
+
+/** The jurisdictions to choose from; the API's list comes after the dialog opens. */
+function optionsOf(jurisdictions: Jurisdiction[]) {
+  return jurisdictions.length > 0 ? jurisdictions : FALLBACK_JURISDICTIONS;
 }
 
 /**
@@ -188,19 +209,12 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
   // A Brazilian entity needs its legal form, tax regime and state registration: the full form asks for them.
   const isBrazil = newMode && jurisdictionCode === 'BR';
   const needsFullSetup = isUs || isBrazil;
+  const shortForm = newMode && !needsFullSetup;
   const startUsSetup = () => {
     onOpenChange(false);
     // The full form lives in settings; its back button returns to WeldBooks.
     sessionStorage.setItem('settings-return-url', stripWorkspacePrefix(globalThis.location.pathname));
     router.push('/settings/entities/add');
-  };
-  const jurisdictionOptions = jurisdictions.length > 0 ? jurisdictions : FALLBACK_JURISDICTIONS;
-  const jurisdictionLabel = (j: { code: string; name: string }): string => {
-    if (j.code === 'NL') return t('sweep.weldbooks.createEntity.netherlandsOption');
-    if (j.code === 'BE') return t('sweep.weldbooks.createEntity.belgiumOption');
-    if (j.code === 'IN') return t('sweep.weldbooks.createEntity.indiaOption');
-    if (j.code === 'BR') return t('sweep.weldbooks.createEntity.brazilOption');
-    return `${j.name} (${j.code})`;
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -219,9 +233,9 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
             </TabsList>
           </Tabs>
 
-          {mode === 'existing' && <ExistingEntityPicker value={existingId} onChange={setExistingId} />}
+          {!newMode && <ExistingEntityPicker value={existingId} onChange={setExistingId} />}
 
-          {mode === 'new' && !needsFullSetup && (
+          {shortForm && (
           <div className="space-y-2">
             <Label htmlFor="entity-name">{t('sweep.weldbooks.createEntity.nameLabel')}</Label>
             <Input
@@ -253,15 +267,15 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {jurisdictionOptions.map((j) => (
+                  {optionsOf(jurisdictions).map((j) => (
                     <SelectItem key={j.code} value={j.code}>
-                      {jurisdictionLabel(j)}
+                      {jurisdictionLabel(j, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            {newMode && !needsFullSetup && (
+            {shortForm && (
             <div className="space-y-2">
               <Label>{t('sweep.weldbooks.createEntity.currencyLabel')}</Label>
               <Select value={baseCurrency} onValueChange={setBaseCurrency}>
@@ -293,7 +307,7 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
             </div>
           )}
 
-          {newMode && !needsFullSetup && (
+          {shortForm && (
           <div className="space-y-2">
             <Label htmlFor="entity-vat">
               {isIndia
@@ -315,7 +329,7 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
           </div>
           )}
 
-          {newMode && !needsFullSetup && (
+          {shortForm && (
             <div className="space-y-3 rounded-md border border-border p-3" data-testid="entity-address">
               <div>
                 <p className="text-sm font-medium">{tin.title}</p>
@@ -337,7 +351,7 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={createMutation.isPending}>
             {t('sweep.weldbooks.cancel')}
           </Button>
-          {newMode && needsFullSetup ? (
+          {needsFullSetup ? (
             <Button onClick={startUsSetup}>{isUs ? tus.usButton : tbr.setupButton}</Button>
           ) : (
             <Button onClick={() => createMutation.mutate()} disabled={

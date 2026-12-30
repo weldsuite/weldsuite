@@ -39,7 +39,7 @@ impl ReturnBoxes {
                 Self::Dutch(recompute_totals(&next))
             }
             (Self::Country(next), Some(Self::Country(kept))) => {
-                Self::Country(next.keeping_corrections_of(&kept))
+                Self::Country(next.keeping_manual_of(&kept))
             }
             (next, _) => next,
         }

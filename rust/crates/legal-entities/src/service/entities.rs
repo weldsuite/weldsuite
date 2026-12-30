@@ -311,6 +311,7 @@ fn default_timezone(country: &str) -> Option<&'static str> {
     match country {
         "NL" => Some("Europe/Amsterdam"),
         "BE" => Some("Europe/Brussels"),
+        "DE" => Some("Europe/Berlin"),
         _ => None,
     }
 }

@@ -49,6 +49,8 @@ pub const PAYMENT_PROVIDER_ACCOUNT_TYPE: &str = "payment_provider";
 ///
 /// - NL: a BV or NV has the *rekening-courant DGA*; a sole trader (`sole`)
 ///   or VOF has *privé*.
+/// - DE: a `GmbH`, UG or AG has the director's current account; a sole trader
+///   or partnership has private withdrawals.
 /// - BE: a BV, NV or CV has the director's current account; a sole trader
 ///   or partnership has private withdrawals.
 /// - IN: a private limited company has the director's loan account; an LLP
@@ -60,6 +62,7 @@ pub fn private_role(jurisdiction: &str, entity_type: Option<&str>) -> &'static s
     match (jurisdiction.to_uppercase().as_str(), entity_type) {
         ("NL", Some("bv" | "nv"))
         | ("BE", Some("bv" | "nv" | "cv"))
+        | ("DE", Some("gmbh" | "ug" | "ag"))
         | ("IN", Some("pvt_ltd"))
         | ("US", Some("s_corp" | "c_corp")) => DIRECTOR_CURRENT_ACCOUNT,
         _ => PRIVATE,
@@ -147,6 +150,7 @@ fn spec_for(entity: &Value, role: &str) -> Spec {
                 "US" => "1070",
                 "BR" => "1.1.1.06",
                 "BE" => "552000",
+                "DE" => "1361",
                 _ => "1130",
             },
             "Mollie",
@@ -485,6 +489,7 @@ mod tests {
         );
         assert_eq!(private_role("BE", Some("cv")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("BE", Some("sole")), PRIVATE);
+        assert_eq!(private_role("DE", Some("ug")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("IN", Some("llp")), PRIVATE);
         assert_eq!(private_role("US", Some("c_corp")), DIRECTOR_CURRENT_ACCOUNT);
         assert_eq!(private_role("US", Some("llc")), PRIVATE);
@@ -513,6 +518,9 @@ mod tests {
             ("BE", Some("bv"), DIRECTOR_CURRENT_ACCOUNT, "489000"),
             ("BE", Some("sole"), PRIVATE, "149000"),
             ("BE", None, PAYMENT_PROVIDER, "552000"),
+            ("DE", Some("gmbh"), DIRECTOR_CURRENT_ACCOUNT, "1709"),
+            ("DE", Some("kg"), PRIVATE, "1800"),
+            ("DE", None, PAYMENT_PROVIDER, "1361"),
         ] {
             let entity = json!({ "jurisdictionCode": code, "entityType": entity_type });
             let spec = spec_for(&entity, role);

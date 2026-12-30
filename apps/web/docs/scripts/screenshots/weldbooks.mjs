@@ -1,6 +1,6 @@
 // WeldBooks: the dashboard (weldbooks/index.md), the invoice list (weldbooks/invoices.md) and the
 // One-Stop Shop return (weldbooks/netherlands.md) for a Dutch entity, Acme Studio B.V., and the VAT
-// return of a Belgian one (weldbooks/belgium.md), in euros.
+// returns of a Belgian and a German one (weldbooks/belgium.md, weldbooks/germany.md), in euros.
 import { daysAgo, fixtures, moduleShot } from './shot.mjs'
 
 const ENTITY_ID = 'le_acme_nl'
@@ -340,7 +340,7 @@ const euKorRoutes = fixtures([
 ])
 
 // ---------------------------------------------------------------------------
-// The Belgian VAT return
+// The Belgian and the German VAT return
 // ---------------------------------------------------------------------------
 
 const belgianEntity = {
@@ -379,14 +379,53 @@ const belgianReturn = {
   createdAt: daysAgo(2),
 }
 
-const belgianRoutes = fixtures([
-  ['GET /api/accounting-entities', () => ({ data: [belgianEntity] })],
-  ['GET /api/accounting-entities/jurisdictions', () => ({ data: [jurisdictionBE] })],
-  [/^GET \/api\/legal-entities$/, () => ({ data: [belgianEntity] })],
+const germanEntity = {
+  ...entity,
+  name: 'Acme Studio Berlin GmbH',
+  legalName: 'Acme Studio Berlin GmbH',
+  entityType: 'gmbh',
+  jurisdictionCode: 'DE',
+  locale: 'de-DE',
+  timezone: 'Europe/Berlin',
+  address: { line1: 'Torstraße', houseNumber: '21', city: 'Berlin', postalCode: '10119', country: 'DE' },
+}
+
+const jurisdictionDE = {
+  ...jurisdictionBE,
+  code: 'DE',
+  name: 'Germany',
+  defaultLocale: 'de-DE',
+  terminology: { ...jurisdictionNL.terminology, registrationId: 'steuernummer' },
+}
+
+const germanReturn = {
+  ...belgianReturn,
+  id: 'vr_de',
+  rubrieken: {
+    b81: 48250, b86: 1200, b41: 3900, b21: 6400, b89: 2150, b46: 1980, b47: 376.2,
+    b66: 4871.33, b61: 408.5, b62: 312.4, b67: 376.2, b83: 4067.77, m62: 312.4,
+    r5a: 10036.2, r5b: 5968.43, r5g: 4067.77,
+  },
+}
+
+/** The routes of an entity whose return is copied by hand. */
+const copiedReturnRoutes = (company, jurisdiction, vatReturn) => fixtures([
+  ['GET /api/accounting-entities', () => ({ data: [company] })],
+  ['GET /api/accounting-entities/jurisdictions', () => ({ data: [jurisdiction] })],
+  [/^GET \/api\/legal-entities$/, () => ({ data: [company] })],
   ...shellRoutes,
-  ['GET /api/vat-returns', () => ({ data: [belgianReturn] })],
-  ['GET /api/vat-returns/vr_be', () => ({ data: belgianReturn })],
+  ['GET /api/vat-returns', () => ({ data: [vatReturn] })],
+  [`GET /api/vat-returns/${vatReturn.id}`, () => ({ data: vatReturn })],
 ])
+
+const copiedReturnShot = (file, mockRoutes) => moduleShot(file, '/weldbooks/vat', 'text=Q3 2026', {
+  mockRoutes,
+  steps: async (page) => {
+    await page.getByRole('button', { name: 'Q3 2026' }).click()
+    await page.getByRole('tab', { name: 'Return boxes' }).click()
+    await page.getByRole('button', { name: 'Copy all boxes' }).waitFor()
+  },
+})
 
 export default [
   moduleShot('weldbooks-dashboard.png', '/weldbooks/dashboard', 'text=Latest payments', { mockRoutes: dashboardRoutes }),
@@ -397,12 +436,6 @@ export default [
   }),
   moduleShot('weldbooks-oss-return.png', '/weldbooks/vat/oss', 'text=Changes to earlier quarters', { mockRoutes: ossRoutes }),
   moduleShot('weldbooks-eu-kor-statement.png', '/weldbooks/vat/eu-kor', 'text=Turnover without VAT', { mockRoutes: euKorRoutes }),
-  moduleShot('weldbooks-belgian-vat-return.png', '/weldbooks/vat', 'text=Q3 2026', {
-    mockRoutes: belgianRoutes,
-    steps: async (page) => {
-      await page.getByRole('button', { name: 'Q3 2026' }).click()
-      await page.getByRole('tab', { name: 'Return boxes' }).click()
-      await page.getByRole('button', { name: 'Copy all boxes' }).waitFor()
-    },
-  }),
+  copiedReturnShot('weldbooks-belgian-vat-return.png', copiedReturnRoutes(belgianEntity, jurisdictionBE, belgianReturn)),
+  copiedReturnShot('weldbooks-german-vat-return.png', copiedReturnRoutes(germanEntity, jurisdictionDE, germanReturn)),
 ]

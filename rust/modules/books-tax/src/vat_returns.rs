@@ -40,7 +40,7 @@ use weldsuite_kit::validation::{Issues, Number, Presence, Text};
 use weldsuite_legal_entities::{EntityRecordGuard, EntityTable};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
-use crate::country_returns::{self, Boxes, form_of};
+use crate::country_returns::{self, Boxes, Correction, form_of};
 use crate::digipoort::{
     Filing, deliver, is_delivery, record_refusal, refresh, status_body, watch_statuses,
 };
@@ -1089,19 +1089,24 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
     };
     let filed_balance = filed.as_ref().map_or(0.0, ReturnBoxes::balance);
     let recalculated = calculate_boxes(db, country, &entity_id, &start, &end).await?;
-    let recalculated = if form_of(country).is_some() {
+    let form = form_of(country);
+    let recalculated = if form.is_some() {
         // A correction of a still earlier period is no change in this one.
-        recalculated.keeping_manual_of(filed)
+        recalculated.keeping_manual_of(filed.clone())
     } else {
         recalculated
     };
     let net_diff = js::math_round((recalculated.balance() - filed_balance) * 100.0) / 100.0;
 
-    if net_diff == 0.0 {
+    // A return that is filed once more is wrong when any box is, also when what
+    // there is to pay stays the same: an EU purchase is due and deducted.
+    let new_return = form.is_some_and(|form| form.correction == Correction::NewReturn);
+    let boxes_changed = new_return && filed.as_ref() != Some(&recalculated);
+    if net_diff == 0.0 && !boxes_changed {
         return Ok(ok(json!({
             "correctionRequired": false,
             "netDiff": 0,
-            "message": if form_of(country).is_some() {
+            "message": if form.is_some() {
                 "The ledger matches the filed return, so there is nothing to correct."
             } else {
                 "The ledger matches the filed return — no suppletie needed."
@@ -1109,7 +1114,7 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
         })));
     }
     let diff_text = js::to_fixed(net_diff, 2);
-    if form_of(country).is_some() {
+    if form.is_some() && !new_return {
         return Ok(ok(json!({
             "correctionRequired": false,
             "foldIntoNextReturn": true,
@@ -1118,7 +1123,7 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
             "message": format!("The VAT of this period changed by €{diff_text} since it was filed. Add it as a correction to the next VAT return."),
         })));
     }
-    if net_diff.abs() <= 1000.0 {
+    if form.is_none() && net_diff.abs() <= 1000.0 {
         return Ok(ok(json!({
             "correctionRequired": false,
             "foldIntoNextReturn": true,
@@ -1130,14 +1135,19 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
 
     let now_millis = now_ms();
     let now = js::iso_from_millis(now_millis).unwrap_or_else(now);
-    let deadline = js::iso_from_millis(now_millis + 8 * 7 * 24 * 3600 * 1000).unwrap_or_default();
-    let deadline_day = iso_day(&deadline);
+    // Only the Dutch suppletie has a last day.
+    let deadline = if form.is_none() {
+        js::iso_from_millis(now_millis + 8 * 7 * 24 * 3600 * 1000)
+    } else {
+        None
+    };
     let suppletie_id = generate_id("vat");
     let label = text(&original, "periodLabel").filter(|l| !l.is_empty());
-    let period_label = label.map_or_else(|| "Suppletie".to_owned(), |l| format!("{l} (suppletie)"));
-    let of = text(&original, "periodLabel").unwrap_or(id);
-    let notes = format!(
-        "Suppletie of {of}: net difference €{diff_text} vs the filed return. Must be filed by {deadline_day} (8 weeks after discovery)."
+    let texts = CorrectionTexts::of(
+        label,
+        label.unwrap_or(id),
+        &diff_text,
+        deadline.as_deref().map(iso_day).as_deref(),
     );
     let stamp = timestamp_of_iso(&now)?;
     vat_returns::Entity::insert(vat_returns::ActiveModel {
@@ -1146,12 +1156,12 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
         period_type: Set(text(&original, "periodType").unwrap_or_default().to_owned()),
         period_start: Set(timestamp_of_iso(&start)?),
         period_end: Set(timestamp_of_iso(&end)?),
-        period_label: Set(Some(period_label)),
+        period_label: Set(Some(texts.label)),
         status: Set("calculated".to_owned()),
         rubrieken: Set(Some(recalculated.to_value())),
         correction_of_id: Set(Some(id.to_owned())),
-        suppletie_deadline: Set(Some(timestamp_of_iso(&deadline)?)),
-        notes: Set(Some(notes)),
+        suppletie_deadline: Set(deadline.as_deref().map(timestamp_of_iso).transpose()?),
+        notes: Set(Some(texts.notes)),
         created_at: Set(stamp),
         updated_at: Set(stamp),
         ..Default::default()
@@ -1183,14 +1193,59 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
         &suppletie_id,
         json!({ "id": suppletie_id, "correctionOfId": id, "netDiff": js::number_value(net_diff) }),
     );
-    Ok(created(json!({
+    let mut answer = json!({
         "correctionRequired": true,
         "id": suppletie_id,
         "netDiff": js::number_value(net_diff),
         "recalculated": recalculated.to_value(),
-        "suppletieDeadline": deadline,
-        "message": format!("Suppletie created — net correction €{diff_text} exceeds the €1,000 threshold. File it via Digipoort before {deadline_day}."),
-    })))
+        "message": texts.message,
+    });
+    if let Some(deadline) = deadline {
+        answer["suppletieDeadline"] = json!(deadline);
+    }
+    Ok(created(answer))
+}
+
+/// What a correction that is a return of its own is called and says.
+struct CorrectionTexts {
+    label: String,
+    notes: String,
+    message: String,
+}
+
+impl CorrectionTexts {
+    /// `of` is the return it corrects; with a last day to file it is the
+    /// Dutch suppletie.
+    fn of(period: Option<&str>, of: &str, diff: &str, last_day: Option<&str>) -> Self {
+        let named = |word: &str| {
+            period.map_or_else(
+                || format!("{}{}", word[..1].to_uppercase(), &word[1..]),
+                |period| format!("{period} ({word})"),
+            )
+        };
+        match last_day {
+            Some(day) => Self {
+                label: named("suppletie"),
+                notes: format!(
+                    "Suppletie of {of}: net difference €{diff} vs the filed return. Must be filed by {day} (8 weeks after discovery)."
+                ),
+                message: format!(
+                    "Suppletie created — net correction €{diff} exceeds the €1,000 threshold. File it via Digipoort before {day}."
+                ),
+            },
+            None => Self {
+                label: named("correction"),
+                notes: format!("Correction of {of}: €{diff} difference with the filed return."),
+                message: if diff == "0.00" {
+                    "The amounts of this period changed since it was filed, but the VAT to pay did not. WeldBooks made a corrected return with all amounts of the period: file it as a correction.".to_owned()
+                } else {
+                    format!(
+                        "The VAT of this period changed by €{diff} since it was filed. WeldBooks made a corrected return with all amounts of the period: file it as a correction."
+                    )
+                },
+            },
+        }
+    }
 }
 
 // ── GET /:id/filing-status ──────────────────────────────────────────────────

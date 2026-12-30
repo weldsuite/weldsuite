@@ -25,7 +25,9 @@ export type TaxCategoryCode =
   | 'eu_b2b_goods'
   | 'eu_b2c_distance'
   | 'export_goods'
-  | 'import_goods';
+  | 'import_goods'
+  /** Not taxable in the seller's country: a service supplied outside the EU. */
+  | 'outside_scope';
 
 export const taxRates = pgTable('tax_rates', {
   id: varchar('id', { length: 30 }).primaryKey(),
