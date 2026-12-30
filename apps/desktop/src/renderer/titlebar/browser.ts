@@ -75,6 +75,7 @@ export function drawBrowser({ browser, areas, strings }: TitlebarState): void {
   progress.hidden = !browser.loading;
 
   field.ariaLabel = strings.address;
+  field.placeholder = strings.address;
   // Someone typing keeps what they typed, until another tab is on screen.
   if (switched || document.activeElement !== field) {
     field.value = browser.url;
@@ -89,11 +90,10 @@ export function drawBrowser({ browser, areas, strings }: TitlebarState): void {
   warning.title = browser.warning?.detail ?? '';
 
   for (const button of actions) {
-    const section = button.dataset.section as Exclude<PanelSection, 'groups'>;
+    const section = button.dataset.section as Exclude<PanelSection, 'groups' | 'save'>;
     button.hidden = !browser.panel;
     button.ariaPressed = String(browser.section === section);
-    setText(button.lastElementChild!, strings[section]);
-    button.title = strings[section];
+    name(button, strings[section]);
   }
   beside.hidden = !browser.beside;
   if (browser.beside) {

@@ -119,7 +119,19 @@ export function typedAddress(value: string): string | null {
   if (!hasScheme && /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(text)) return null;
   const url = parseWebUrl(hasScheme ? text : `https://${text}`);
   if (!url) return null;
+  // `jo@example.com` is someone's e-mail address, `3.14` a number.
+  if (!hasScheme && (url.username || /^\d+(?:[.,]\d+){0,2}$/.test(text))) return null;
   return hasScheme || url.hostname.includes('.') || url.hostname === 'localhost' ? url.href : null;
+}
+
+/** Addresses of another kind than a website's. They're no question for Google, and may say what is on the computer. */
+const OTHER_ADDRESS = /^(?:https?|about|blob|chrome|data|file|javascript|mailto|tel|view-source):\S/i;
+
+/** The Google search for what someone typed in the address field, when that isn't an address. */
+export function searchAddress(value: string): string | null {
+  const text = value.trim();
+  if (!text || OTHER_ADDRESS.test(text)) return null;
+  return `https://www.google.com/search?${new URLSearchParams({ q: text }).toString()}`;
 }
 
 /** A page's title as a file name on every system. */

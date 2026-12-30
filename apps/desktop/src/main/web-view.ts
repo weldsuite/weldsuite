@@ -3,6 +3,7 @@ import { pageCommand } from '../shared/shortcuts';
 import { drawIcon } from './page-text';
 import type { ShellHost, Tab } from './shell-window';
 import { parseWebUrl } from './web-pages';
+import { styleScrollbars } from './web-scrollbar';
 import { siteIcon, webSession } from './web-session';
 
 /**
@@ -97,6 +98,7 @@ export function createWebView(tab: Tab, host: ShellHost): WebContentsView {
     tab.title = parseWebUrl(url)?.host ?? tab.title;
     web.failure = null;
     moved(url);
+    void styleScrollbars(contents, tab.window.titlebar);
   });
   contents.on('did-navigate-in-page', (_event, url, isMainFrame) => {
     if (isMainFrame) moved(url);

@@ -92,10 +92,7 @@ function DetailsForm({ page, reading, onCancel, onAdded }: Readonly<AddCompanyFo
 
   return (
     <form className="space-y-4" onSubmit={submit}>
-      <div className="space-y-1">
-        <h3 className="text-sm font-medium">{texts.title}</h3>
-        <p className="text-xs text-muted-foreground">{texts.hint}</p>
-      </div>
+      <p className="text-xs text-muted-foreground">{texts.hint}</p>
       {text && (
         <FillWithAgent
           page={text}
