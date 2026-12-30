@@ -594,17 +594,35 @@ pub(crate) async fn mark_channel_approval_decided(
 }
 
 /// Whether the agent goes on after this approval: the person who asked for the
-/// action approved it, and nothing else in the chat waits for them.
+/// action approved it, and nothing else in the chat waits for them. Of actions
+/// approved at the same moment only the last one goes on, so that the agent
+/// doesn't do the rest of its work twice.
 async fn goes_on(ctx: &ToolContext, approval: &Value) -> bool {
     if approval["createdBy"].as_str() != Some(ctx.actor_user_id.as_str()) {
         return false;
     }
-    let waiting = approvals::Entity::find()
-        .filter(Column::ConversationId.eq(approval["conversationId"].as_str()))
+    let conn = orm(&ctx.db);
+    let in_chat = || {
+        approvals::Entity::find()
+            .filter(Column::ConversationId.eq(approval["conversationId"].as_str()))
+    };
+    let waiting = in_chat()
         .filter(Column::Status.eq("pending"))
-        .count(&orm(&ctx.db))
+        .count(&conn)
         .await;
-    matches!(waiting, Ok(0))
+    if !matches!(waiting, Ok(0)) {
+        return false;
+    }
+    let last: Result<Option<String>, DbErr> = in_chat()
+        .select_only()
+        .column(Column::Id)
+        .filter(Column::Status.eq("approved"))
+        .order_by_desc(Column::DecidedAt)
+        .order_by_desc(Column::Id)
+        .into_tuple()
+        .one(&conn)
+        .await;
+    matches!(last, Ok(Some(id)) if approval["id"].as_str() == Some(id.as_str()))
 }
 
 /// `executeDecidedApproval`: run (or decline) the tool call behind a decided
