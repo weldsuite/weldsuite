@@ -33,7 +33,7 @@ export function DocEditor({
   versionsPanel,
   host,
   into,
-}: {
+}: Readonly<{
   controller: DocController;
   name: string;
   status: DocStatus;
@@ -55,7 +55,7 @@ export function DocEditor({
    * pages). The editor then has no header, and its toolbar is one row.
    */
   into?: { menus: HTMLElement | null; toolbar: HTMLElement | null };
-}) {
+}>) {
   useSyncExternalStore(controller.subscribe, controller.getVersion);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [roomBelow, setRoomBelow] = useState(0);

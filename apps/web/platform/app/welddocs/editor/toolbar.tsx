@@ -53,7 +53,7 @@ const MODES: EditMode[] = ['editing', 'suggesting', 'viewing'];
 const MODE_ICONS: Record<EditMode, React.ReactNode> = { editing: <Pencil />, suggesting: <FilePen />, viewing: <Eye /> };
 
 /** The row of formatting controls under the name, with the zoom at its right end (the menus are in the header, before the mode menu). */
-export function Toolbar({ controller, oneRow = false }: { controller: DocController; /** Beside something else on the page: one row, with what does not fit behind "More", from a much narrower width. */ oneRow?: boolean }) {
+export function Toolbar({ controller, oneRow = false }: Readonly<{ controller: DocController; /** Beside something else on the page: one row, with what does not fit behind "More", from a much narrower width. */ oneRow?: boolean }>) {
   useSyncExternalStore(controller.subscribe, controller.getVersion);
   const { t } = useI18n();
   const tt = t.welddocs.toolbar;

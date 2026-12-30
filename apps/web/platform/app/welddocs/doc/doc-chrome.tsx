@@ -24,7 +24,7 @@ export function DocHeader({
   host,
   menus,
   children,
-}: {
+}: Readonly<{
   name: string;
   canRename: boolean;
   onRename: (name: string) => void;
@@ -34,7 +34,7 @@ export function DocHeader({
   /** The editor's menus (File … Help), first on the right, before the other buttons; on a narrow window they get a row of their own below the name. */
   menus?: ReactNode;
   children?: ReactNode;
-}) {
+}>) {
   const { t } = useI18n();
   const preview = usePreviewMode();
   const [draft, setDraft] = useState(name);

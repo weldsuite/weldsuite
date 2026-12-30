@@ -30,7 +30,7 @@ export function folderToLoad(folder: SignEnvelopeFolder, filters: readonly Activ
   const status = filters.find((filter) => filter.field === 'status' && filter.operator === 'is' && filter.value !== '')?.value;
   if (!status) return folder;
   const folders = ['drafts', 'in_progress', 'completed', 'closed'] as const;
-  return folders.find((candidate) => SIGN_FOLDER_STATUSES[candidate].some((value) => value === status)) ?? folder;
+  return folders.find((candidate) => (SIGN_FOLDER_STATUSES[candidate] as readonly string[]).includes(status)) ?? folder;
 }
 
 /** Whether a day (`YYYY-MM-DD`) is on, before or after the picked one. */
