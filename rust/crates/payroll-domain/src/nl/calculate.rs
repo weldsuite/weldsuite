@@ -939,12 +939,10 @@ pub fn calculate_nl_payslip(input: &NlPayslipInput) -> Result<PayslipResult, Pay
         // 2023), and those employees also keep the lower salary norm.
         let transition_rules = expat_pct > rules.expat.max_percent;
         if transition_rules {
-            issues.push(
-                PayrollIssue::warning("expat_transition_percent").with(&[
-                    ("percent", n(expat_pct)),
-                    ("maxPercent", n(rules.expat.max_percent)),
-                ]),
-            );
+            issues.push(PayrollIssue::warning("expat_transition_percent").with(&[
+                ("percent", n(expat_pct)),
+                ("maxPercent", n(rules.expat.max_percent)),
+            ]));
         }
         let norm_cents = if transition_rules {
             rules.expat.transition_salary_norm_cents
@@ -955,8 +953,7 @@ pub fn calculate_nl_payslip(input: &NlPayslipInput) -> Result<PayslipResult, Pay
         if cash_period - part_period < norm_period {
             part_period = js_max(0.0, (cash_period - norm_period).floor());
             issues.push(
-                PayrollIssue::warning("expat_salary_norm")
-                    .with(&[("normCents", n(norm_cents))]),
+                PayrollIssue::warning("expat_salary_norm").with(&[("normCents", n(norm_cents))]),
             );
         }
         let cap = round(
