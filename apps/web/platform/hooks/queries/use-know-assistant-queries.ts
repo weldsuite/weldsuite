@@ -33,7 +33,6 @@ export const knowAssistantKeys = {
 /** Outside `knowledgeKeys`: an answer costs a model call, so no change to a page asks it again. */
 export const knowAnswerKeys = {
   ask: (question: string) => ['know-answer', 'ask', question] as const,
-  search: (words: string) => ['know-answer', 'search', words] as const,
 };
 
 /** A page may have changed: everything about pages is read again. */
@@ -131,19 +130,6 @@ export function useKnowAnswer(input: AskKnowInput | null) {
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-  });
-}
-
-/** The pages about something, by words and by meaning. */
-export function useKnowSearch(words: string) {
-  const api = useAppApi();
-  const wanted = words.trim();
-  return useQuery({
-    queryKey: knowAnswerKeys.search(wanted),
-    queryFn: async () => (await api.knowAssistant.search(wanted)).data,
-    enabled: wanted.length > 1,
-    staleTime: 60_000,
-    placeholderData: keepPreviousData,
   });
 }
 

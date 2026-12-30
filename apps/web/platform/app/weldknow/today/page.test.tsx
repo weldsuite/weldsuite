@@ -154,6 +154,19 @@ describe('the first day', () => {
   });
 });
 
+describe('the first day, when nothing comes of it', () => {
+  it('says that nothing was found, and does not go on', async () => {
+    env.api.readIn.mockResolvedValue({ data: { read: 3, questions: [] } });
+    const user = await open({ empty: true });
+    await user.click(screen.getByRole('checkbox', { name: /The mail you sent/ }));
+    await user.click(screen.getAllByRole('checkbox')[0]!);
+    await user.click(screen.getByRole('button', { name: 'Start reading' }));
+    expect(await screen.findByText('I found nothing to learn from yet. Tell me something about your work, or write the first page yourself.')).toBeInTheDocument();
+    expect(env.api.readIn).toHaveBeenCalledWith({ sources: ['meetings', 'mail'], locale: 'en' });
+    expect(env.push).not.toHaveBeenCalled();
+  });
+});
+
 describe('an answer', () => {
   it('names the page behind each sentence', async () => {
     await ask({});
@@ -191,5 +204,32 @@ describe('an answer', () => {
     renderWithProviders(<TodayPage />);
     expect(await screen.findByText(/You can read these pages but not change them/)).toBeInTheDocument();
     expect(env.api.tell).not.toHaveBeenCalled();
+  });
+
+  it('asks somebody else, and says so when that does not work', async () => {
+    env.api.askColleague.mockRejectedValue(new Error('No connection'));
+    const user = await ask({ answered: false, parts: [], sources: [], people: [] });
+    await user.click(await screen.findByRole('button', { name: 'Ask somebody else' }));
+    // Not the person themselves.
+    expect(await screen.findAllByRole('option')).toHaveLength(1);
+    await user.click(screen.getByRole('option', { name: 'Mira' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.any(String), { description: 'No connection' }));
+  });
+
+  it('lets the person write it down themselves', async () => {
+    env.api.askColleague.mockResolvedValue({ data: question({ id: 'q9', kind: 'gap' }) });
+    const user = await ask({ answered: false, parts: [], sources: [], people: [] });
+    await user.click(await screen.findByRole('button', { name: 'I know it myself' }));
+    await waitFor(() => expect(env.push).toHaveBeenCalledWith('/weldknow/questions?question=q9'));
+    expect(env.api.askColleague).toHaveBeenCalledWith({ question: 'What does a visit cost?' });
+  });
+
+  it('tells it again after it did not arrive', async () => {
+    env.params = 'tell=We+close+at+five';
+    env.api.tell.mockRejectedValueOnce(new Error('No connection')).mockResolvedValue({ data: question({ id: 'q7', kind: 'tell' }) });
+    renderWithProviders(<TodayPage />);
+    expect(await screen.findByText('No connection')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /again/i }));
+    await waitFor(() => expect(env.replace).toHaveBeenCalledWith('/weldknow/questions?question=q7'));
   });
 });

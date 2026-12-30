@@ -106,4 +106,38 @@ describe('the questions', () => {
     expect(lead().queryByRole('button', { name: 'Yes, change it' })).not.toBeInTheDocument();
     expect(lead().queryByRole('textbox')).not.toBeInTheDocument();
   });
+
+  it('changes only the first of two pages when that is the answer', async () => {
+    const user = await open(question({ edits: [edit({ pageId: 'pA', title: 'Prices' }), edit({ pageId: 'pB', title: 'Site' })] }));
+    await user.click(lead().getByRole('button', { name: /Only.*Prices/ }));
+    await waitFor(() => expect(env.api.answer).toHaveBeenCalledWith('q1', { how: 'yes', pages: ['pA'] }));
+  });
+
+  it.each([
+    ['no', question({ kind: 'draft', edits: [], page: newPage }), /throw it away/i],
+    ['later', question({ kind: 'gap', edits: [], sources: [] }), /not now/i],
+  ])('says what came of the answer "%s"', async (how, asked, button) => {
+    env.api.answer.mockResolvedValue({ data: { id: 'q1', status: 'answered', doneIds: [], pageId: null } });
+    const user = await open(asked);
+    await user.click(lead().getByRole('button', { name: button }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(env.api.answer).toHaveBeenCalledWith('q1', { how });
+  });
+
+  it('gives a question to a colleague', async () => {
+    env.api.answer.mockResolvedValue({ data: { id: 'q1', status: 'open', doneIds: [], pageId: null } });
+    const user = await open(question());
+    await user.click(lead().getByRole('button', { name: /ask/i }));
+    await user.click(await screen.findByRole('option', { name: 'Mira' }));
+    await waitFor(() => expect(env.api.answer).toHaveBeenCalledWith('q1', { how: 'ask', to: 'u2' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Mira')));
+  });
+
+  it('keeps the question when the answer did not arrive', async () => {
+    env.api.answer.mockRejectedValue(new Error('The page changed since'));
+    const user = await open(question());
+    await user.click(lead().getByRole('button', { name: 'Yes, change it' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.any(String), { description: 'The page changed since' }));
+    expect(lead().getByText('Does a visit cost 50 euros now?')).toBeInTheDocument();
+  });
 });
