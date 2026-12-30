@@ -1013,6 +1013,15 @@
       "open": "Esamina l'ordine",
       "footer": "Ricevi questa email perché puoi approvare gli ordini presso {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Pagamento non completato",
+      "heading": "Ordine {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Paga ora",
+      "footer": "Questo messaggio è stato inviato per conto di {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "L'ordine {order} è stato approvato",
       "subjectRejected": "L'ordine {order} è stato rifiutato",

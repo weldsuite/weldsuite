@@ -1013,6 +1013,15 @@
       "open": "Verificați comanda",
       "footer": "Primiți acest mesaj deoarece puteți aproba comenzi la {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Plată nefinalizată",
+      "heading": "Comanda {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Plătiți acum",
+      "footer": "Acest mesaj a fost trimis în numele {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Comanda {order} a fost aprobată",
       "subjectRejected": "Comanda {order} a fost respinsă",

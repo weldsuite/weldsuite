@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { CartIcon, SearchIcon, UserIcon } from '../components/icons';
+import { AskIcon, CartIcon, SearchIcon, UserIcon } from '../components/icons';
 import { NarrowMenu, useMenu, WideMenu } from '../components/menu';
 import { currentPage, ShopLink } from '../components/shop-link';
 import { useShop } from '../context';
@@ -70,6 +70,12 @@ export function Header({ section, attributes }: Readonly<SectionProps>) {
           <WideMenu items={items} />
         </nav>
         <div className="ms-auto flex shrink-0 items-center gap-1">
+          {shop.channel.assistant ? (
+            <ShopLink href="/ask" className="shop-icon-btn" aria-current={currentPage(shop.path, '/ask')}>
+              <AskIcon />
+              <span className="sr-only">{shop.strings.ask.title}</span>
+            </ShopLink>
+          ) : null}
           {settings.bool('showSearch') ? (
             <>
               <SearchForm />

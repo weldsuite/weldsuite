@@ -69,3 +69,15 @@ export function formatDate(value: string | null | undefined, locale?: string): s
   const { dateLocale, dateFormat } = getWorkspaceFormat();
   return formatWeldbooksDate(value, { locale: dateLocale ?? locale, dateFormat, empty: '' });
 }
+
+/**
+ * The number of pieces in what someone says: "make it 1,200" is 1200, however
+ * their language groups the digits. `null` without a whole number above 0.
+ */
+export function quantityIn(text: string): number | null {
+  const [found] = /\d+(?:[.,\s]\d+)*/.exec(text) ?? [];
+  if (!found) return null;
+  const grouped = /^\d{1,3}(?:[.,\s]\d{3})+$/.test(found);
+  const value = Number(grouped ? found.replaceAll(/\D/g, '') : found.replace(',', '.'));
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}

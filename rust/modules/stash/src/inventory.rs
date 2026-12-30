@@ -96,6 +96,16 @@ pub(crate) fn ledger_error(error: LedgerError, fallback: &str) -> Response {
     }
 }
 
+/// [`ledger_error`] as a [`Refusal`], for the routes that carry one.
+pub(crate) fn ledger_refusal(error: LedgerError) -> Refusal {
+    match error {
+        LedgerError::Database(error) => Refusal::Database(error),
+        error @ LedgerError::Stock { .. } => {
+            Refusal::Response(Box::new(ledger_error(error, "Failed to change stock")))
+        }
+    }
+}
+
 /// A bucket write outside the ledger (create, patch, delete) in a warehouse
 /// another system owns: refused as the ledger refuses it (ADR STASH-010).
 /// `None` for every other warehouse, which goes through unchanged.

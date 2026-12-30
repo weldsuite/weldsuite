@@ -816,6 +816,18 @@ const SPECS: Spec[] = [
       paymentUrl: f.has('pay') ? S('payment_url') : null,
     }),
   },
+  {
+    id: 'commerce.payment-link',
+    flags: [],
+    fields: ['shop_name', 'order_number', 'currency', 'total', 'payment_url'],
+    props: () => ({
+      shopName: S('shop_name'),
+      orderNumber: S('order_number'),
+      currency: S('currency'),
+      total: S('total'),
+      paymentUrl: S('payment_url'),
+    }),
+  },
   // WeldReach's access decisions, sent by `weldsuite admin access` (ADR
   // SEC-014). The three limits go through `toLocaleString`, which leaves a
   // sentinel string as it is; Rust groups the digits the same way (en-US

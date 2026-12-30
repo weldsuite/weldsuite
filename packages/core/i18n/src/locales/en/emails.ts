@@ -1015,6 +1015,15 @@ export const emails = {
       open: 'Review the order',
       footer: 'You get this because you can approve orders at {shop}.',
     },
+    paymentLink: {
+      subject: 'Your payment for order {order}',
+      preview: 'The payment for order {order} did not go through.',
+      kicker: 'Payment not completed',
+      heading: 'Order {order}',
+      body: 'The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.',
+      pay: 'Pay now',
+      footer: 'This message was sent on behalf of {shop}.',
+    },
     approvalDecided: {
       subjectApproved: 'Order {order} was approved',
       subjectRejected: 'Order {order} was rejected',

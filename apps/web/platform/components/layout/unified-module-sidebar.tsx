@@ -13,6 +13,8 @@ import { buildCustomObjectSidebarConfig } from './custom-object-sidebar';
 import type { InstalledApp } from '@/lib/api/apps';
 import { useInstalledUserApps } from '@/hooks/queries/use-user-apps-queries';
 import { useCrmSidebarItems } from '@/app/weldcrm/hooks/use-crm-sidebar-items';
+import { useCommerceSidebarItems } from '@/app/weldcommerce/lib/use-commerce-sidebar-items';
+import { useStashSidebarItems } from '@/app/weldstash/lib/use-stash-sidebar-items';
 import { useWelddataSidebarItems } from '@/app/welddata/hooks/use-welddata-sidebar-items';
 import { useMailSidebarItems } from '@/app/weldmail/hooks/use-mail-sidebar-items';
 import { useProjectsSidebarItems } from '@/app/weldflow/hooks/use-projects-sidebar-items';
@@ -121,6 +123,8 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
 
   // ALL hooks called unconditionally (React rules)
   const crmItems = useCrmSidebarItems(moduleKey === 'weldcrm');
+  const commerceItems = useCommerceSidebarItems(moduleKey === 'weldcommerce');
+  const stashItems = useStashSidebarItems(moduleKey === 'weldstash');
   const welddataItems = useWelddataSidebarItems(moduleKey === 'welddata');
   const mailItems = useMailSidebarItems(moduleKey === 'weldmail');
   const projectsItems = useProjectsSidebarItems(moduleKey === 'weldflow');
@@ -151,6 +155,12 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
   switch (moduleKey) {
     case 'weldcrm':
       menuItems = [...crmItems.adjust(staticItems), ...crmItems.menuGroups];
+      break;
+    case 'weldcommerce':
+      menuItems = commerceItems.adjust(staticItems);
+      break;
+    case 'weldstash':
+      menuItems = stashItems.adjust(staticItems);
       break;
     case 'welddata':
       menuItems = [...staticItems, ...welddataItems.menuGroups];

@@ -241,6 +241,33 @@ pub fn approval_decided(
     render("commerce.approval-decided", locale, brand, &flags, values)
 }
 
+/// `CommercePaymentLinkEmailProps`: a payment did not go through; a new link
+/// to pay the order.
+#[derive(Debug, Clone, Default)]
+pub struct PaymentLink {
+    pub shop_name: String,
+    pub order_number: String,
+    pub currency: String,
+    pub total: String,
+    /// Absolute link to pay the order.
+    pub payment_url: String,
+}
+
+/// Render `commerce.payment-link`.
+pub fn payment_link(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &PaymentLink,
+) -> Result<RenderedEmail, EmailError> {
+    let mut values = BTreeMap::new();
+    put(&mut values, "shop_name", &props.shop_name);
+    put(&mut values, "order_number", &props.order_number);
+    put(&mut values, "currency", &props.currency);
+    put(&mut values, "total", &props.total);
+    put(&mut values, "payment_url", &props.payment_url);
+    render("commerce.payment-link", locale, brand, &[], values)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

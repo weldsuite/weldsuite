@@ -132,8 +132,8 @@ mod tests {
             "remove_reach_prospect_list_members" => {
                 json!({ "destructiveHint": true, "idempotentHint": true })
             }
-            // A POST only because the query is its body.
-            "weldpanel_query" => json!({
+            // A POST only because the question is its body.
+            "weldpanel_query" | "analyze_stock" | "analyze_sales" => json!({
                 "readOnlyHint": true,
                 "idempotentHint": true,
             }),
@@ -226,7 +226,8 @@ mod tests {
         for tool in &catalog().tools {
             let listed = &tool.definition["annotations"];
             let name = tool.name.as_str();
-            let reads_only = tool.method == Method::GET || name == "weldpanel_query";
+            let reads_only = tool.method == Method::GET
+                || matches!(name, "weldpanel_query" | "analyze_stock" | "analyze_sales");
             assert_eq!(listed["readOnlyHint"], reads_only, "{name}");
             // OpenAI's app review asks for all three hints on every tool.
             assert!(listed["destructiveHint"].is_boolean(), "{name}");

@@ -1889,6 +1889,7 @@
   "Signups are not available right now": "Registreerumised pole praegu saadaval",
   "Single sign-on could not be updated right now. Try again later.": "Ühekordset sisselogimist ei õnnestunud praegu uuendada. Proovi hiljem uuesti.",
   "Single sign-on was changed by another request. Reload and try again.": "Ühekordse sisselogimise seadeid muutis teine päring. Laadi uuesti ja proovi uuesti.",
+  "Site": "Sait",
   "Skill": "Oskus",
   "Slack API error: {0}": "Slacki API viga: {0}",
   "Slack client ID not configured": "Slacki kliendi ID pole seadistatud",

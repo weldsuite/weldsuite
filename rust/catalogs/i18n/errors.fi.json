@@ -1890,6 +1890,7 @@
   "Signups are not available right now": "Rekisteröityminen ei ole juuri nyt käytettävissä",
   "Single sign-on could not be updated right now. Try again later.": "Kertakirjautumista ei voitu päivittää juuri nyt. Yritä myöhemmin uudelleen.",
   "Single sign-on was changed by another request. Reload and try again.": "Toinen pyyntö muutti kertakirjautumista. Lataa sivu uudelleen ja yritä uudelleen.",
+  "Site": "Sivusto",
   "Skill": "Taito",
   "Slack API error: {0}": "Slack API -virhe: {0}",
   "Slack client ID not configured": "Slackin asiakastunnusta ei ole määritetty",

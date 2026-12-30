@@ -474,6 +474,15 @@
       "tax": "Moms",
       "total": "I alt",
       "view": "Se din ordre"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Denne besked er sendt på vegne af {shop}.",
+      "heading": "Ordre {order}",
+      "kicker": "Betaling ikke gennemført",
+      "pay": "Betal nu",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

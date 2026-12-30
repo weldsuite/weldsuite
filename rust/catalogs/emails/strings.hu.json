@@ -474,6 +474,15 @@
       "tax": "Adó",
       "total": "Összesen",
       "view": "Rendelés megtekintése"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Ezt az üzenetet a(z) {shop} nevében küldtük.",
+      "heading": "{order} rendelés",
+      "kicker": "A fizetés nem fejeződött be",
+      "pay": "Fizetés most",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

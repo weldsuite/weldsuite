@@ -153,6 +153,13 @@ pub(crate) const AI_FEATURES: &[&str] = &[
     // WeldBooks: an answer or an invoice in the person's own words
     // (`/api/accounting-assistant/questions/:id/think`).
     "books-assistant-ai",
+    // WeldStash: a question about the stock, an answer in someone's own words,
+    // a packing slip read from a photo (`/api/stash-assistant/*`).
+    "stash-assistant-ai",
+    // WeldCommerce: an order from an email, products from a price list, the
+    // online store in words (`/api/commerce-assistant/*`), and the shopper's
+    // assistant.
+    "commerce-assistant-ai",
     // WeldDesk's inbox translation (`POST /api/desk/conversations/:id/translate`
     // and `/translate-reply`).
     "desk-ai",

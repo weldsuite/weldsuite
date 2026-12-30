@@ -9,14 +9,14 @@ A purchase order is what you order from a supplier. When the goods arrive, you r
 
 ## Create a purchase order
 
-1. Open **WeldStash** and choose **Purchase orders** in the sidebar.
+1. Open **WeldStash** and go to **Buying** → **On its way**.
 2. Click **New purchase order**.
 3. Choose the **Supplier**.
 4. Choose where the goods go in **Deliver to warehouse**. You need a warehouse to receive the goods later.
 5. Optionally fill in the **Expected date**, **Currency**, **Payment terms**, **Shipping**, **Discount**, **Notes for the supplier** and **Internal notes**.
 6. Click **Create order**. The order opens as a **Draft**.
 
-Replenishment can also create draft orders for you, grouped by supplier and warehouse. See [Replenishment](/weldstash/replenishment).
+**Buying** can also create draft orders for you, one per supplier. See [Buying and replenishment](/weldstash/replenishment).
 
 ---
 
@@ -59,7 +59,21 @@ The buttons at the top of the order change with its status.
 
 ## Receive goods
 
-When a delivery arrives:
+### With a photo of the packing slip
+
+On the day a delivery is expected, **Today** shows it with the button **Receive it**. This works well on a phone:
+
+1. Click **Take a photo** and photograph the packing slip, or choose a file.
+2. WeldStash reads the slip, finds the order and shows per product what you ordered and what the slip says.
+3. Check the numbers against what is in the box and change them where needed.
+4. Click **Receive**. What is missing stays open on the order.
+
+{% figure src="/images/help/weldstash-receive.png" alt="Receiving a delivery on a phone, with the number received per product" caption="Check the numbers per product, then receive them all at once." /%}
+
+Reading a slip needs AI. Without it, click **Count them myself** and enter the numbers by hand.
+
+### On the purchase order
+
 
 1. Open the purchase order and click **Receive goods**.
 2. For each line, check **Received**. It starts at what is still to receive; change it to what actually arrived.
@@ -90,6 +104,6 @@ If the order's warehouse is synced from Odoo, the order shows **Managed in Odoo*
 
 ## Next steps
 
-- [Replenishment](/weldstash/replenishment)
-- [Stock levels and adjustments](/weldstash/stock)
+- [Buying and replenishment](/weldstash/replenishment)
+- [Stock levels and counting](/weldstash/stock)
 - [Products, suppliers and warehouses](/weldstash/products)

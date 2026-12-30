@@ -87,6 +87,8 @@ export interface ListTableProps<T> {
    * Defaults to the text of the row's first visible column.
    */
   rowLabel?: (row: T) => string;
+  /** Extra classes of one row, like marking the one a panel is about. */
+  rowClassName?: (row: T) => string | undefined;
   actions?: ListTableAction<T>[];
   actionsRenderer?: (row: T) => React.ReactNode;
 
@@ -318,6 +320,7 @@ export function ListTable<T>({
   rowKey,
   onRowClick,
   rowLabel,
+  rowClassName,
   actions,
   actionsRenderer,
   emptyState,
@@ -358,6 +361,7 @@ export function ListTable<T>({
         dense ? 'py-2' : 'py-3',
         columnGap,
         onRowClick && 'hover:bg-muted/40',
+        rowClassName?.(row),
       )}
     >
       {/* Stretched row button: sits behind the cells; cells let clicks fall

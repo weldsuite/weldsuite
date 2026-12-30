@@ -474,6 +474,15 @@
       "tax": "Налог",
       "total": "Итого",
       "view": "Посмотреть заказ"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Это сообщение отправлено от имени {shop}.",
+      "heading": "Заказ {order}",
+      "kicker": "Платёж не завершён",
+      "pay": "Оплатить сейчас",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

@@ -1013,6 +1013,15 @@
       "open": "Irrevedi l-ordni",
       "footer": "Qed tirċievi dan għax tista' tapprova ordnijiet fil-{shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Il-ħlas ma tlestiex",
+      "heading": "Ordni {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Ħallas issa",
+      "footer": "Dan il-messaġġ inbagħat f'isem {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "L-ordni {order} ġiet approvata",
       "subjectRejected": "L-ordni {order} ġiet rifjutata",

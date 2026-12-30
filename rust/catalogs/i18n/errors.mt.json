@@ -1879,6 +1879,7 @@
   "Signups are not available right now": "Ir-reġistrazzjonijiet mhumiex disponibbli bħalissa",
   "Single sign-on could not be updated right now. Try again later.": "Is-single sign-on ma setax jiġi aġġornat bħalissa. Erġa' pprova aktar tard.",
   "Single sign-on was changed by another request. Reload and try again.": "Is-single sign-on inbidel minn talba oħra. Erġa' tella' u pprova mill-ġdid.",
+  "Site": "Sit",
   "Skill": "Ħila",
   "Slack API error: {0}": "Żball tal-API ta' Slack: {0}",
   "Slack client ID not configured": "L-ID tal-klijent ta' Slack mhuwiex ikkonfigurat",

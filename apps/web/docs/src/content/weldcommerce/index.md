@@ -5,15 +5,16 @@ description: Sell your products through your own online store and by hand, with 
 
 WeldCommerce is where you sell. You keep your products and categories here, take orders from your online store, from connected shops and by hand, and get paid online through Mollie. WeldStash picks and ships the orders. {% .lead %}
 
-{% figure src="/images/help/weldcommerce-overview.png" alt="The WeldCommerce Overview with the number of products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days and recent orders" caption="The Overview counts your products and open orders, adds up the last 30 days and lists the latest orders." /%}
+{% figure src="/images/help/weldcommerce-today.png" alt="WeldCommerce Today with the orders that wait, new products to read, an offer to look at and what was done since yesterday" caption="WeldCommerce opens on Today, with what needs you first." /%}
 
 ---
 
 ## What you can do
 
+- **See what needs you** on [Today](/weldcommerce/today), and answer questions about orders one at a time.
 - **Sell your catalogue**: products with variants, prices per currency and a VAT category, grouped in categories you fill by hand or by rules.
-- **Take orders** from your online store, from Shopify and WooCommerce, or create one by hand for a customer.
-- **Give discounts** with codes that take a percentage or an amount off an order, or make shipping free.
+- **Take orders** from your online store, from Shopify and WooCommerce, from a pasted email, or create one by hand for a customer.
+- **Start offers** for stock that stands still, and **give discounts** with codes that take a percentage or an amount off an order, or make shipping free.
 - **Get paid** online through your own Mollie account: payment links, payments in your online store and refunds. A paid order gets its invoice in WeldBooks.
 - **Build an online store** with a theme, sections, pages and menus, and publish it on a free address or your own domain. Or let your developer upload a shop they built. Published stores aren't served to shoppers on weldsuite.eu yet: see [Online store](/weldcommerce/online-store).
 - **Sell to businesses**: B2B channels with buyers per company, spend limits and orders that wait for approval.
@@ -34,13 +35,13 @@ WeldCommerce is new and grows with each update. Shipping happens in [WeldStash](
 
 | Sidebar item | What you find there |
 | --- | --- |
-| **Overview** | Products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days per currency, and the most recent orders |
-| **Orders** | Every order, with filters, and **New order** |
-| **Products** | Your catalogue, the same products WeldStash keeps stock of |
-| **Categories** | Groups of products, by hand or by rules |
-| **Discounts** | Discount codes and how often they were used |
+| **Today** | What needs you now, and what was done for you, see [Today and questions](/weldcommerce/today) |
+| **Orders** | Every order and what happens with it now, **Paste an order or email** and **New order** |
+| **Products** | Your catalogue and what would help each product sell; also drafts and categories |
+| **Offers** | Ideas for offers, running offers and discount codes |
 | **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |
-| **Analytics** | What you sold, what sells best and what was refunded, see [Analytics](/weldcommerce/analytics) |
+| **Analytics** | Answers to questions about your shop, and all figures, see [Analytics](/weldcommerce/analytics) |
+| **Done for you** | What was done without asking |
 
 You only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).
 
@@ -54,7 +55,7 @@ WeldCommerce and WeldStash share one product catalogue. A product you add in eit
 
 ## Settings
 
-WeldCommerce's settings are in **Settings** → **Apps** → **WeldCommerce**, in four tabs:
+WeldCommerce's settings are in **Settings** → **Apps** → **WeldCommerce**. [What I may do](/weldcommerce/today#decide-what-weldcommerce-may-do) decides what happens without asking. The other settings are in four tabs:
 
 | Tab | What it holds |
 | --- | --- |
@@ -85,14 +86,16 @@ Open a storefront channel to add **Shipping rates** per zone, with a price and a
 
 | Guide | What it covers |
 | --- | --- |
-| [Products and categories](/weldcommerce/products-and-categories) | Variants, prices per currency, VAT categories, manual and automated categories |
-| [Orders and payments](/weldcommerce/orders-and-payments) | New orders, order statuses, discount codes, Mollie, payment links, refunds, B2B approval |
+| [Today and questions](/weldcommerce/today) | What needs you, questions, and what WeldCommerce may do on its own |
+| [Products and categories](/weldcommerce/products-and-categories) | Products from a list, variants, prices per currency, VAT categories, manual and automated categories |
+| [Orders and payments](/weldcommerce/orders-and-payments) | Orders from an email, order statuses, offers, discount codes, Mollie, payment links, refunds, B2B approval |
 | [Online store](/weldcommerce/online-store) | Create a store, edit it, publish it, addresses and domains |
 
 ---
 
 ## Next steps
 
+- [Today and questions](/weldcommerce/today)
 - [Products and categories](/weldcommerce/products-and-categories)
 - [Orders and payments](/weldcommerce/orders-and-payments)
 - [Online store](/weldcommerce/online-store)
