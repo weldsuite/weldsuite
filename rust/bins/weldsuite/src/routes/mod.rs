@@ -167,7 +167,12 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
         };
         router.nest(
             "/knowledge",
-            weldsuite_know::router(know, &state.permissions),
+            weldsuite_know::router(know, &state.permissions).layer(axum::Extension(
+                weldsuite_know::assistant::Services {
+                    ai: state.ai.clone(),
+                    master: Some(state.workspaces.master().clone()),
+                },
+            )),
         )
     } else {
         router

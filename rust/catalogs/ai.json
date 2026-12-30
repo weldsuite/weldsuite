@@ -122,6 +122,17 @@
       ]
     },
     {
+      "id": "know",
+      "needs": [
+        "json_schema"
+      ],
+      "overridable": true,
+      "tasks": [
+        "classify",
+        "draft"
+      ]
+    },
+    {
       "id": "commerce",
       "needs": [],
       "overridable": true,
