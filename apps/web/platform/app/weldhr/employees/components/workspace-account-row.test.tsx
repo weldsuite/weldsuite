@@ -7,7 +7,7 @@ import type { HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr'
 const permissions = new Set<string>();
 const updateAsync = vi.fn();
 const inviteMember = vi.fn();
-const refetchPending = vi.fn();
+const invalidateMemberDirectories = vi.fn();
 const toastSuccess = vi.fn();
 let pendingMembers: Array<{ email: string }> = [];
 let available: Array<{ userId: string; name: string; email: string }> = [];
@@ -24,7 +24,8 @@ vi.mock('sonner', () => ({ toast: { success: (message: string) => toastSuccess(m
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => ({ teamMembers: { inviteMember } }) }));
 vi.mock('@/hooks/queries/use-team-queries', () => ({
   useMemberProfile: () => ({ data: profile }),
-  useTeamMembers: () => ({ data: { data: pendingMembers }, refetch: refetchPending }),
+  useTeamMembers: () => ({ data: { data: pendingMembers } }),
+  invalidateMemberDirectories: () => invalidateMemberDirectories(),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
   useWorkspaceRoles: () => ({ data: { data: [{ id: 'role_admin', name: 'Admin' }, { id: 'role_member', name: 'Member' }] } }),
@@ -52,7 +53,7 @@ describe('EmployeeWorkspaceAccountRow', () => {
     permissions.clear();
     updateAsync.mockReset().mockResolvedValue({});
     inviteMember.mockReset().mockResolvedValue({});
-    refetchPending.mockReset();
+    invalidateMemberDirectories.mockReset();
     toastSuccess.mockReset();
     panelOpen.mockReset();
     pendingMembers = [];
@@ -154,7 +155,7 @@ describe('EmployeeWorkspaceAccountRow', () => {
     await user.click(screen.getByRole('button', { name: /Send invitation/ }));
 
     expect(inviteMember).toHaveBeenCalledWith({ email: 'ann@example.com', name: 'Ann Archer', roleId: null, memberType: 'EMPLOYEE' });
-    await waitFor(() => expect(refetchPending).toHaveBeenCalled());
+    await waitFor(() => expect(invalidateMemberDirectories).toHaveBeenCalled());
   });
 
   it('keeps the dialog open with the reason when the invitation fails', async () => {

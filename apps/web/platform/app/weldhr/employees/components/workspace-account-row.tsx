@@ -13,6 +13,7 @@
  */
 
 import { useMemo, useState, type ComponentType } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Link2, Loader2, Send, UserPlus } from 'lucide-react';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -43,7 +44,7 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrAvailableMember, HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr';
 import { useObjectPanel } from '@/components/object-panel';
 import { useAppApi } from '@/lib/api/use-app-api';
-import { useMemberProfile, useTeamMembers } from '@/hooks/queries/use-team-queries';
+import { invalidateMemberDirectories, useMemberProfile, useTeamMembers } from '@/hooks/queries/use-team-queries';
 import { useWorkspaceRoles } from '@/hooks/queries/use-settings-queries';
 import { useHrAvailableMembers, useUpdateHrEmployee } from '@/hooks/queries/use-weldhr-queries';
 import { errorMessage } from '../../components/shared';
@@ -65,14 +66,13 @@ function pickDefaultRoleId(roles: Array<{ id: string; name: string }> | undefine
 
 /** Whether an invitation for this employee's email is still waiting: they are linked on acceptance. */
 function usePendingInvite(employee: HrEmployeeDetail, enabled: boolean) {
-  const { data, refetch } = useTeamMembers(
+  const { data } = useTeamMembers(
     enabled ? { limit: 10, status: 'PENDING', memberType: 'all', search: employee.email } : undefined,
   );
-  const pendingInvite = useMemo(() => {
+  return useMemo(() => {
     const email = employee.email.trim().toLowerCase();
     return (data?.data ?? []).some((m) => (memberEmail(m) ?? '').toLowerCase() === email);
   }, [data, employee.email]);
-  return { pendingInvite, refetchPending: refetch };
 }
 
 // The value box of `PropertyRow`, so this row's hover border sits where the
@@ -110,13 +110,14 @@ export function EmployeeWorkspaceAccountRow({
   const t = useTranslations();
   const { can } = usePermissions();
   const { teamMembers } = useAppApi();
+  const queryClient = useQueryClient();
   const updateEmployee = useUpdateHrEmployee();
   const canReadTeam = can('team:read');
   const canInvite = can('team:create');
   // PATCH /employees/:id (the link) and the available-members list both need employees:update.
   const canLink = can('employees:update');
 
-  const { pendingInvite, refetchPending } = usePendingInvite(employee, canReadTeam && !employee.userId);
+  const pendingInvite = usePendingInvite(employee, canReadTeam && !employee.userId);
   // A member who is free to link (active INTERNAL / EMPLOYEE, not an employee yet) with this employee's email.
   const { data: emailMatches } = useHrAvailableMembers({ search: employee.email.trim(), limit: 200 }, { enabled: canLink && !employee.userId });
   const { data: rolesResponse } = useWorkspaceRoles(canInvite);
@@ -160,7 +161,7 @@ export function EmployeeWorkspaceAccountRow({
       });
       toast.success(t('weldhr.employees.workspace.inviteSent'));
       setDialog(null);
-      if (canReadTeam) void refetchPending();
+      void invalidateMemberDirectories(queryClient);
     } catch (err) {
       setFailure(errorMessage(err, t('weldhr.employees.workspace.inviteFailed')));
     } finally {
