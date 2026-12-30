@@ -551,6 +551,7 @@ fn mail_inbound_handler(
             "mail-inbound: WeldBooks is not served here; accounting inboxes are skipped"
         );
     }
+    let outlook_ctx = ctx.clone();
     let reach = reach_inbound(inbound, workspaces, &ctx, services.ai.clone());
     let dmarc = dmarc_reports(inbound, workspaces, &ctx);
     let mail: Arc<dyn BatchHandler> = Arc::new(weldsuite_mail_inbound::MailInboundSubscriber::new(
@@ -565,14 +566,26 @@ fn mail_inbound_handler(
         }),
         None => mail,
     };
-    Ok(match dmarc {
+    let mail: Arc<dyn BatchHandler> = match dmarc {
         Some(dmarc) => Arc::new(weldsuite_mail_inbound::dmarc::DmarcReportRouter {
             dmarc: Arc::new(dmarc),
             mail,
             spool,
         }),
         None => mail,
-    })
+    };
+    // The reads of mailboxes connected at Outlook (ADR MAIL-022).
+    Ok(Arc::new(weldsuite_mail_outlook::OutlookMailRouter {
+        outlook: crate::routes::outlook_mail(),
+        ctx: outlook_ctx,
+        bus: Arc::new(services.bus.clone()),
+        cache: services
+            .cache
+            .clone()
+            .unwrap_or_else(|| Arc::new(weldsuite_ports::MemoryCache::new())),
+        subject: inbound.subject.clone(),
+        mail,
+    }))
 }
 
 /// DMARC aggregate reports at `MAIL_DMARC_REPORTS_ADDRESS` (ADR MAIL-015),
@@ -1050,6 +1063,8 @@ fn handlers(
 struct Services {
     bus: JetStreamEventBus,
     realtime: Option<Arc<dyn DynRealtimePublisher>>,
+    /// The cache in Valkey, as `serve` has it; `None` without `VALKEY_URL`.
+    cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
     embeddings: Option<Arc<dyn Embeddings>>,
     /// The install's AI (`crate::ai`), with the settings cache in Valkey;
     /// `None` without `AI_DEFAULT_PROVIDER`.
@@ -1202,15 +1217,13 @@ async fn connect(config: &ConsumeConfig) -> Result<Services, Error> {
             config.valkey_realtime_prefix.clone(),
         )) as Arc<dyn DynRealtimePublisher>
     });
-    let ai = crate::ai::build(
-        &config.ai,
-        valkey.map(|connection| {
-            Arc::new(weldsuite_adapters_oss::ValkeyCache::new(
-                connection,
-                config.valkey_cache_prefix.clone(),
-            )) as Arc<dyn weldsuite_ports::DynCache>
-        }),
-    )?;
+    let cache = valkey.map(|connection| {
+        Arc::new(weldsuite_adapters_oss::ValkeyCache::new(
+            connection,
+            config.valkey_cache_prefix.clone(),
+        )) as Arc<dyn weldsuite_ports::DynCache>
+    });
+    let ai = crate::ai::build(&config.ai, cache.clone())?;
     let embeddings: Option<Arc<dyn Embeddings>> = match &config.embeddings {
         Some(settings) => Some(Arc::new(OpenAiEmbeddings::new(OpenAiEmbeddingsOptions {
             base_url: settings.url.clone(),
@@ -1222,6 +1235,7 @@ async fn connect(config: &ConsumeConfig) -> Result<Services, Error> {
     Ok(Services {
         bus,
         realtime,
+        cache,
         embeddings,
         ai,
         sandboxes: crate::sandbox::build(config.sandbox.as_ref())?,

@@ -247,6 +247,12 @@ export const EDITION_FEATURES = [
    */
   'microsoft-calendar-sync',
   /**
+   * Mailboxes connected at Outlook in WeldMail (Microsoft 365 and
+   * Outlook.com). Unavailable while the install has no Microsoft app
+   * registration, or doesn't take in mail (`NATS_MAIL_INBOUND_SUBJECT`).
+   */
+  'outlook-mail',
+  /**
    * WeldStash purchasing and replenishment: purchase-order actions and
    * receipts, product suppliers, the reorder planner, its settings and the
    * sales-history import (`/api/product-suppliers`, `/api/replenishment`,

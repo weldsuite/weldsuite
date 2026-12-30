@@ -210,16 +210,12 @@ struct WorkspaceScope {
     members: Vec<(String, Option<String>, Option<String>)>,
 }
 
-/// The workspace a registry row belongs to, or `None` (logged) when it can't
-/// receive: no workspace id, no such workspace, no realtime org, no members.
+/// A workspace that mail is delivered to, or `None` (logged) when it can't
+/// receive: no such workspace, no realtime org, no members.
 async fn workspace_scope(
     ctx: &InboundContext,
-    reg: &RegistryRow,
+    workspace_id: &str,
 ) -> Result<Option<WorkspaceScope>, Box<dyn std::error::Error + Send + Sync>> {
-    let Some(workspace_id) = &reg.workspace_id else {
-        tracing::warn!(email = %reg.email, "[Recipients] Workspace registry row missing workspaceId");
-        return Ok(None);
-    };
     let workspace: Option<(String, Option<String>)> = workspaces::Entity::find()
         .select_only()
         .columns([workspaces::Column::Id, workspaces::Column::ClerkOrgId])
@@ -255,11 +251,41 @@ async fn workspace_scope(
         return Ok(None);
     }
     Ok(Some(WorkspaceScope {
-        workspace_id: workspace_id.clone(),
+        workspace_id: workspace_id.to_owned(),
         clerk_org_id,
         db,
         members,
     }))
+}
+
+/// The [`workspace_scope`] of a registry row.
+async fn registry_scope(
+    ctx: &InboundContext,
+    reg: &RegistryRow,
+) -> Result<Option<WorkspaceScope>, Box<dyn std::error::Error + Send + Sync>> {
+    let Some(workspace_id) = &reg.workspace_id else {
+        tracing::warn!(email = %reg.email, "[Recipients] Workspace registry row missing workspaceId");
+        return Ok(None);
+    };
+    workspace_scope(ctx, workspace_id).await
+}
+
+/// The mailbox `account_id` of a workspace as a recipient, when the caller
+/// knows which it is (a mailbox connected at another provider, which has no
+/// registry row). `None` when it or its workspace can't receive.
+///
+/// # Errors
+///
+/// When a database can't be read.
+pub async fn known_mailbox(
+    ctx: &InboundContext,
+    workspace_id: &str,
+    account_id: &str,
+) -> Result<Option<RecipientAccount>, Box<dyn std::error::Error + Send + Sync>> {
+    let Some(scope) = workspace_scope(ctx, workspace_id).await? else {
+        return Ok(None);
+    };
+    resolve_mailbox(&scope, account_id, Addressed::ByGroup).await
 }
 
 /// How a mailbox came to be addressed.
@@ -335,7 +361,7 @@ async fn resolve_workspace(
     ctx: &InboundContext,
     reg: &RegistryRow,
 ) -> Result<Option<RecipientAccount>, Box<dyn std::error::Error + Send + Sync>> {
-    let Some(scope) = workspace_scope(ctx, reg).await? else {
+    let Some(scope) = registry_scope(ctx, reg).await? else {
         return Ok(None);
     };
     resolve_mailbox(&scope, &reg.account_id, Addressed::Direct(reg)).await
@@ -350,7 +376,7 @@ async fn resolve_group(
     ctx: &InboundContext,
     reg: &RegistryRow,
 ) -> Result<Vec<RecipientAccount>, Box<dyn std::error::Error + Send + Sync>> {
-    let Some(scope) = workspace_scope(ctx, reg).await? else {
+    let Some(scope) = registry_scope(ctx, reg).await? else {
         return Ok(Vec::new());
     };
     let group: Option<(Value, bool)> = mail_groups::Entity::find_by_id(reg.account_id.clone())

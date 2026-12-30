@@ -103,6 +103,7 @@ fn app(tenant: &PgPool) -> Router {
         domains: None,
         workspace_tenants: None,
         ai: None,
+        outlook: None,
         env: Arc::default(),
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));

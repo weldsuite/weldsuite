@@ -102,6 +102,15 @@ pending files wait, and clamd. */}}
 {{- end }}
 {{- end }}
 
+{{/* The queue the server and the outlook-mail job ask for a read of a
+mailbox connected at Outlook on; the mail-inbound subscriber does the reading. */}}
+{{- define "weldsuite.mailInbound.requestEnv" -}}
+{{- if .Values.mailInbound.enabled }}
+- name: NATS_MAIL_INBOUND_SUBJECT
+  value: {{ .Values.mailInbound.subject | quote }}
+{{- end }}
+{{- end }}
+
 {{- define "weldsuite.mailInbound.consumeEnv" -}}
 {{- include "weldsuite.clamav.clientEnv" . }}
 {{- with .Values.mailInbound }}

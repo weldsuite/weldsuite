@@ -1,12 +1,12 @@
 ---
 title: Add an email address
-description: Create a mailbox in WeldMail on your workspace's free WeldMail domain or on a domain you own.
+description: Create a mailbox in WeldMail on your workspace's free WeldMail domain or on a domain you own, or connect your Outlook mailbox.
 ---
 
-Every mailbox in WeldMail is hosted by WeldSuite. You create one on your workspace's free WeldMail domain or on your own domain, and it is ready to send and receive straight away. {% .lead %}
+You create a mailbox on your workspace's free WeldMail domain or on your own domain, and it is ready to send and receive straight away. WeldSuite hosts it. A mailbox you already have at Outlook can be connected instead. {% .lead %}
 
-{% callout title="Gmail and Microsoft 365 mailboxes" %}
-WeldMail does not connect to mailboxes hosted elsewhere, such as Gmail or Microsoft 365. To receive your domain's mail in WeldMail, move the domain's mail to WeldMail as described in [Use your own domain](/weldmail/custom-domain).
+{% callout title="Gmail and other mailboxes" %}
+Outside WeldSuite, WeldMail connects to Outlook only. It does not connect to Gmail or other providers. To receive your domain's mail in WeldMail, move the domain's mail to WeldMail as described in [Use your own domain](/weldmail/custom-domain).
 {% /callout %}
 
 ---
@@ -53,6 +53,27 @@ If no domain is ready, the dialog offers **Add your domain**, which opens the **
 
 ---
 
+## Connect an Outlook mailbox
+
+You can read and send the mail of a Microsoft 365 or Outlook.com mailbox in WeldMail. The mailbox stays at Microsoft, and its mail also stays available in Outlook.
+
+1. Open **Settings → Apps → WeldMail** and click **Add Email**.
+2. Choose **Outlook** under **Connect an existing mailbox**.
+3. Sign in with your Microsoft account and accept what WeldSuite asks for. Some organisations let only an administrator accept this.
+4. You return to WeldMail. Mail from the last 30 days comes in first, then new mail as it arrives.
+
+Good to know:
+
+- Only you can open the mailbox, until you share it through **Manage Access**.
+- What you send from WeldMail goes out through Microsoft and is also in **Sent Items** in Outlook. What you send from Outlook shows up under **Sent** in WeldMail.
+- Reading, moving or deleting a message in WeldMail does not change it in Outlook, and the other way round.
+- Outlook mailboxes do not feed WeldDesk or the WeldBooks inbox.
+- If WeldMail shows **Signed out** next to the mailbox, open its menu and choose **Connect again**.
+
+Microsoft is a service outside the EU. On the EU edition an administrator first switches it on under **Settings → Services outside the EU**. If **Outlook** is missing from the dialog, your installation has not set it up.
+
+---
+
 ## Your default mailbox
 
 With more than one mailbox, the account switcher at the top of the WeldMail sidebar lists them all.
@@ -72,7 +93,7 @@ On the **Accounts** tab, open a mailbox's menu:
 | **Edit account** | Change the **Display name** shown on outgoing mail, or keep mail in Trash and Spam [longer than 30 days](/weldmail/organize-mail#when-mail-is-deleted-for-good) |
 | **Manage Access** | Choose who can open the mailbox, see [Shared mailboxes and groups](/weldmail/shared-mailboxes) |
 | **AI Settings** | Set the instructions, tone and length WeldMail AI uses for this mailbox, see [WeldMail AI](/weldmail/ai) |
-| **Delete account** | Remove the mailbox and all its mail. This cannot be undone. |
+| **Delete account** | Remove the mailbox and all its mail from WeldSuite. This cannot be undone. The mail of an Outlook mailbox stays at Microsoft. |
 
 ---
 
@@ -80,6 +101,7 @@ On the **Accounts** tab, open a mailbox's menu:
 
 | Message | What to do |
 | --- | --- |
+| Microsoft did not accept the sign-in | Try again. If it keeps happening, ask your Microsoft 365 administrator whether WeldSuite is allowed. |
 | **Address not available** | Someone already has it. Try another one. |
 | You don't have a verified domain yet | Add the domain on the **Domains** tab and publish its DNS records. |
 | The domain already has an inbound mail (MX) record | WeldMail can only receive a domain's mail when it is the domain's only mail provider. Remove the other MX record at your DNS provider and try again. |

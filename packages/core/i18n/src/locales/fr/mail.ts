@@ -1233,6 +1233,17 @@ export const mail = {
     failedToCreateEmailAccount: 'Échec de la création du compte e-mail',
     createEmail: "Créer l'e-mail",
   },
+  // A mailbox connected at Outlook
+  outlook: {
+    heading: 'Connecter une boîte existante',
+    title: 'Outlook',
+    description: 'Lisez et envoyez ici vos e-mails Microsoft 365 ou Outlook.com',
+    connecting: 'Connexion de votre boîte...',
+    connected: '{email} est connectée. Les e-mails des 30 derniers jours arrivent.',
+    cancelled: "La connexion a été annulée ou n'a pas abouti. Réessayez.",
+    connectFailed: "La boîte Outlook n'a pas pu être connectée",
+  },
+
   addAccount: {
     addEmailAccount: 'Ajouter un compte e-mail',
     createNewEmail: 'Créer un nouvel e-mail',

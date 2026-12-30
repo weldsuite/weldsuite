@@ -1886,8 +1886,29 @@ pub(crate) fn mail_state(state: &AppState) -> weldsuite_mail::MailState {
         workspace_tenants: Some(mail_workspace_tenants(state)),
         // `/api/mail-ai` (feature `mail`).
         ai: state.ai.clone(),
+        outlook: outlook_mail(),
         env: Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mail::env_from_process()))),
     }
+}
+
+/// The Microsoft app for mailboxes connected at Outlook (ADR MAIL-022);
+/// `None` without `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET`.
+pub(crate) fn outlook_mail() -> Option<Arc<weldsuite_mail_outlook::Outlook>> {
+    static OUTLOOK: OnceLock<Option<Arc<weldsuite_mail_outlook::Outlook>>> = OnceLock::new();
+    OUTLOOK
+        .get_or_init(|| {
+            // Long enough for a mail with large attachments.
+            let http =
+                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_mins(2))
+                    .ok()?;
+            weldsuite_mail_outlook::Outlook::from_lookup(
+                &|name| std::env::var(name).ok(),
+                weldsuite_ports::OutboundHttp(Arc::new(http)),
+                field_keyring(),
+            )
+            .map(Arc::new)
+        })
+        .clone()
 }
 
 /// The customer-mail bindings the modules that send for a workspace (CRM
@@ -2021,6 +2042,10 @@ fn mail_outbound_with(
             ),
             platform: Some(ledger.platform()),
             backstop: Some(Arc::new(WindowBackstop::default())),
+            connected: outlook_mail().map(|outlook| {
+                Arc::new(weldsuite_mail_outlook::OutlookSender(outlook))
+                    as Arc<dyn weldsuite_mail_domain::outbound::ConnectedMailboxes>
+            }),
         };
         (bindings, ledger)
     })
@@ -2530,6 +2555,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
     };
     if mounts("mail") {
         router
+            .merge(weldsuite_mail::outlook_webhook_router(mail_state(state)))
             .nest(
                 "/internal/outbound",
                 weldsuite_mail::internal_outbound_router(mail_state(state)),

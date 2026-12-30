@@ -50,6 +50,7 @@ fn state() -> MailState {
         domains: None,
         workspace_tenants: None,
         ai: None,
+        outlook: None,
         env: Arc::new(HashMap::new()),
     }
 }

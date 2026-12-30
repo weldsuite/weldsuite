@@ -1271,6 +1271,17 @@ export const mail = {
       createEmail: 'Create Email',
     },
 
+    // A mailbox connected at Outlook
+    outlook: {
+      heading: 'Connect an existing mailbox',
+      title: 'Outlook',
+      description: 'Read and send your Microsoft 365 or Outlook.com mail here',
+      connecting: 'Connecting your mailbox...',
+      connected: '{email} is connected. Mail from the last 30 days is coming in.',
+      cancelled: 'The sign-in was cancelled or did not finish. Try again.',
+      connectFailed: 'Failed to connect the Outlook mailbox',
+    },
+
     // Setup add account dialog
     addAccount: {
       addEmailAccount: 'Add Email Account',

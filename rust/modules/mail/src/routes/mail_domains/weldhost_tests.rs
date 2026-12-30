@@ -283,6 +283,7 @@ impl World {
             ))),
             workspace_tenants: None,
             ai: None,
+            outlook: None,
             env: Arc::new(HashMap::from([(
                 "HETZNER_DNS_API_TOKEN".to_owned(),
                 "test".to_owned(),
