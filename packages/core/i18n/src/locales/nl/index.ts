@@ -69,6 +69,7 @@ import { developer } from './developer';
 import { weldbooksUs } from './weldbooks-us';
 import { weldbooksIn } from './weldbooks-in';
 import { weldbooksNl } from './weldbooks-nl';
+import { weldbooksVatReport } from './weldbooks-vat-report';
 import { weldbooksBr } from './weldbooks-br';
 import { weldbooksConnected } from './weldbooks-connected';
 import { weldbooksContactPage } from './weldbooks-contact-page';
@@ -184,6 +185,7 @@ export const nl = {
   weldbooksUs,
   weldbooksIn,
   weldbooksNl,
+  weldbooksVatReport,
   weldbooksBr,
   weldbooksConnected,
   weldbooksContactPage,

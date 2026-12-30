@@ -1,6 +1,6 @@
 // WeldBooks: the dashboard (weldbooks/index.md), the invoice list (weldbooks/invoices.md) and the
-// One-Stop Shop return (weldbooks/netherlands.md),
-// for a Dutch entity, Acme Studio B.V., in euros.
+// One-Stop Shop return (weldbooks/netherlands.md) for a Dutch entity, Acme Studio B.V., and the VAT
+// return of a Belgian one (weldbooks/belgium.md), in euros.
 import { daysAgo, fixtures, moduleShot } from './shot.mjs'
 
 const ENTITY_ID = 'le_acme_nl'
@@ -339,6 +339,55 @@ const euKorRoutes = fixtures([
   ],
 ])
 
+// ---------------------------------------------------------------------------
+// The Belgian VAT return
+// ---------------------------------------------------------------------------
+
+const belgianEntity = {
+  ...entity,
+  name: 'Acme Studio Gent BV',
+  legalName: 'Acme Studio Gent BV',
+  jurisdictionCode: 'BE',
+  locale: 'nl-BE',
+  timezone: 'Europe/Brussels',
+  address: { line1: 'Veldstraat', houseNumber: '21', city: 'Gent', postalCode: '9000', country: 'BE' },
+}
+
+const jurisdictionBE = {
+  ...jurisdictionNL,
+  code: 'BE',
+  name: 'Belgium',
+  defaultLocale: 'nl-BE',
+  features: { ...jurisdictionNL.features, vatReturn: false, vatReport: true, icp: false, xafExport: false, smallBusinessScheme: false },
+  terminology: { ...jurisdictionNL.terminology, registrationId: 'kbo' },
+}
+
+const belgianReturn = {
+  id: 'vr_be',
+  entityId: ENTITY_ID,
+  periodType: 'quarterly',
+  periodStart: '2026-07-01',
+  periodEnd: '2026-09-30',
+  periodLabel: 'Q3 2026',
+  status: 'calculated',
+  rubrieken: {
+    b01: 1200, b03: 48250, b44: 6400, b46: 3900, b49: 850,
+    b81: 9120.4, b82: 14385.75, b83: 2499, b88: 1980,
+    b54: 10204.5, b55: 415.8, b59: 5461.08, b64: 178.5, b71: 4980.72,
+    r5a: 10620.3, r5b: 5639.58, r5g: 4980.72,
+  },
+  createdAt: daysAgo(2),
+}
+
+const belgianRoutes = fixtures([
+  ['GET /api/accounting-entities', () => ({ data: [belgianEntity] })],
+  ['GET /api/accounting-entities/jurisdictions', () => ({ data: [jurisdictionBE] })],
+  [/^GET \/api\/legal-entities$/, () => ({ data: [belgianEntity] })],
+  ...shellRoutes,
+  ['GET /api/vat-returns', () => ({ data: [belgianReturn] })],
+  ['GET /api/vat-returns/vr_be', () => ({ data: belgianReturn })],
+])
+
 export default [
   moduleShot('weldbooks-dashboard.png', '/weldbooks/dashboard', 'text=Latest payments', { mockRoutes: dashboardRoutes }),
   // The list's full column set (up to Status) needs more width than 1480 px leaves next to the sidebar.
@@ -348,4 +397,12 @@ export default [
   }),
   moduleShot('weldbooks-oss-return.png', '/weldbooks/vat/oss', 'text=Changes to earlier quarters', { mockRoutes: ossRoutes }),
   moduleShot('weldbooks-eu-kor-statement.png', '/weldbooks/vat/eu-kor', 'text=Turnover without VAT', { mockRoutes: euKorRoutes }),
+  moduleShot('weldbooks-belgian-vat-return.png', '/weldbooks/vat', 'text=Q3 2026', {
+    mockRoutes: belgianRoutes,
+    steps: async (page) => {
+      await page.getByText('Q3 2026').first().click()
+      await page.getByRole('tab', { name: 'Return boxes' }).click()
+      await page.getByRole('button', { name: 'Copy all boxes' }).waitFor()
+    },
+  }),
 ]

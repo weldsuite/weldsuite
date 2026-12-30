@@ -41,6 +41,15 @@ export function useMarkVatReturnFiled(id: string) {
   });
 }
 
+/** Change amounts of a return that is not filed yet; the API works out the boxes that follow from them. */
+export function useUpdateVatBoxes(id: string) {
+  const invalidate = useInvalidateVatReturns();
+  return useMutation({
+    mutationFn: (rubrieken: Record<string, number>) => accountingApi.updateVatReturn(id, { rubrieken }),
+    onSuccess: invalidate,
+  });
+}
+
 export function useDeleteVatReturn(id: string) {
   const invalidate = useInvalidateVatReturns();
   return useMutation({

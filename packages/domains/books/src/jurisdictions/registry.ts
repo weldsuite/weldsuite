@@ -1,14 +1,17 @@
 import type { InvoiceField, JurisdictionAdapter, JurisdictionFeatures, JurisdictionTerminology } from './types';
+import { NO_FEATURES } from './features';
 import { nlAdapter } from './nl';
 import { inAdapter } from './in';
 import { usAdapter } from './us';
 import { brAdapter } from './br';
+import { beAdapter } from './be';
 
 const adapters: Record<string, JurisdictionAdapter> = {
   NL: nlAdapter,
   IN: inAdapter,
   US: usAdapter,
   BR: brAdapter,
+  BE: beAdapter,
 };
 
 export function getAdapter(code: string): JurisdictionAdapter {
@@ -60,18 +63,5 @@ export function listJurisdictions(): JurisdictionSummary[] {
 /** Features of a jurisdiction; all off for a code with no adapter. */
 export function getJurisdictionFeatures(code: string | null | undefined): JurisdictionFeatures {
   const adapter = code ? adapters[code.toUpperCase()] : undefined;
-  return (
-    adapter?.features ?? {
-      vatReturn: false,
-      icp: false,
-      xafExport: false,
-      smallBusinessScheme: false,
-      gstReturn: false,
-      salesTax: false,
-      form1099: false,
-      brTaxReturn: false,
-      fiscalDocuments: false,
-      spedEcd: false,
-    }
-  );
+  return adapter?.features ?? NO_FEATURES;
 }

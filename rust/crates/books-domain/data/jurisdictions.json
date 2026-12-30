@@ -8,6 +8,7 @@
    "defaultCurrency": "EUR",
    "features": {
     "vatReturn": true,
+    "vatReport": false,
     "icp": true,
     "xafExport": true,
     "smallBusinessScheme": true,
@@ -39,6 +40,7 @@
    "defaultCurrency": "INR",
    "features": {
     "vatReturn": false,
+    "vatReport": false,
     "icp": false,
     "xafExport": false,
     "smallBusinessScheme": false,
@@ -69,6 +71,7 @@
    "defaultCurrency": "USD",
    "features": {
     "vatReturn": false,
+    "vatReport": false,
     "icp": false,
     "xafExport": false,
     "smallBusinessScheme": false,
@@ -97,6 +100,7 @@
    "defaultCurrency": "BRL",
    "features": {
     "vatReturn": false,
+    "vatReport": false,
     "icp": false,
     "xafExport": false,
     "smallBusinessScheme": false,
@@ -116,6 +120,37 @@
    },
    "invoiceRequiredFields": [
     "vatNumber",
+    "address"
+   ]
+  },
+  {
+   "code": "BE",
+   "name": "Belgium",
+   "defaultLocale": "nl-BE",
+   "defaultCurrency": "EUR",
+   "features": {
+    "vatReturn": false,
+    "vatReport": true,
+    "icp": false,
+    "xafExport": false,
+    "smallBusinessScheme": false,
+    "gstReturn": false,
+    "salesTax": false,
+    "form1099": false,
+    "brTaxReturn": false,
+    "fiscalDocuments": false,
+    "spedEcd": false
+   },
+   "terminology": {
+    "tax": "vat",
+    "taxId": "vat_number",
+    "registrationId": "kbo",
+    "supplier": "supplier",
+    "creditNote": "credit_note"
+   },
+   "invoiceRequiredFields": [
+    "vatNumber",
+    "iban",
     "address"
    ]
   }
@@ -156,6 +191,15 @@
    "purchaseTax": "recoverable",
    "badDebtVatRelief": false,
    "defaultPadding": 6
+  },
+  "BE": {
+   "code": "BE",
+   "name": "Belgium",
+   "defaultLocale": "nl-BE",
+   "defaultCurrency": "EUR",
+   "purchaseTax": "recoverable",
+   "badDebtVatRelief": true,
+   "defaultPadding": 4
   }
  },
  "charts": {
@@ -6178,6 +6222,1040 @@
    "byKey": {
     "|": 0
    }
+  },
+  "BE": {
+   "templates": [
+    [
+     {
+      "code": "100000",
+      "name": "Geplaatst kapitaal",
+      "type": "equity",
+      "subtype": "capital",
+      "normalSide": "credit"
+     },
+     {
+      "code": "110000",
+      "name": "Beschikbare inbreng buiten kapitaal",
+      "type": "equity",
+      "subtype": "capital",
+      "normalSide": "credit"
+     },
+     {
+      "code": "130000",
+      "name": "Wettelijke reserve",
+      "type": "equity",
+      "subtype": "retained_earnings",
+      "normalSide": "credit"
+     },
+     {
+      "code": "133000",
+      "name": "Beschikbare reserves",
+      "type": "equity",
+      "subtype": "retained_earnings",
+      "normalSide": "credit"
+     },
+     {
+      "code": "140000",
+      "name": "Overgedragen winst (verlies)",
+      "type": "equity",
+      "subtype": "retained_earnings",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "retained_earnings"
+     },
+     {
+      "code": "149000",
+      "name": "Privé-opnamen en -stortingen",
+      "type": "equity",
+      "subtype": "capital",
+      "normalSide": "debit",
+      "systemRole": "private"
+     },
+     {
+      "code": "173000",
+      "name": "Kredietinstellingen op meer dan één jaar",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "210000",
+      "name": "Immateriële vaste activa",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "230000",
+      "name": "Installaties, machines en uitrusting",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "240000",
+      "name": "Meubilair en kantoormateriaal",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit",
+      "systemRole": "fixed_assets"
+     },
+     {
+      "code": "240900",
+      "name": "Geboekte afschrijvingen",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "credit",
+      "systemRole": "accumulated_depreciation"
+     },
+     {
+      "code": "241000",
+      "name": "Rollend materieel",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "288000",
+      "name": "Borgtochten betaald in contanten",
+      "type": "asset",
+      "subtype": "other_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "340000",
+      "name": "Handelsgoederen",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "400000",
+      "name": "Handelsdebiteuren",
+      "type": "asset",
+      "subtype": "accounts_receivable",
+      "normalSide": "debit",
+      "isSystemAccount": true,
+      "systemRole": "accounts_receivable"
+     },
+     {
+      "code": "411000",
+      "name": "Terug te vorderen btw",
+      "type": "asset",
+      "subtype": "tax",
+      "normalSide": "debit",
+      "isSystemAccount": true,
+      "systemRole": "tax_input"
+     },
+     {
+      "code": "416000",
+      "name": "Diverse vorderingen",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "440000",
+      "name": "Leveranciers",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "accounts_payable"
+     },
+     {
+      "code": "444000",
+      "name": "Te ontvangen facturen",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "450000",
+      "name": "Geraamde belastingschulden",
+      "type": "liability",
+      "subtype": "tax",
+      "normalSide": "credit"
+     },
+     {
+      "code": "451000",
+      "name": "Te betalen btw",
+      "type": "liability",
+      "subtype": "tax",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "tax_payable"
+     },
+     {
+      "code": "455000",
+      "name": "Bezoldigingen en sociale lasten te betalen",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit",
+      "systemRole": "payroll_liabilities"
+     },
+     {
+      "code": "460000",
+      "name": "Ontvangen vooruitbetalingen",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "489000",
+      "name": "Rekening-courant zaakvoerder",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit",
+      "systemRole": "director_current_account"
+     },
+     {
+      "code": "490000",
+      "name": "Over te dragen kosten",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "492000",
+      "name": "Toe te rekenen kosten",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "493000",
+      "name": "Over te dragen opbrengsten",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "550000",
+      "name": "Bank",
+      "type": "asset",
+      "subtype": "bank",
+      "normalSide": "debit"
+     },
+     {
+      "code": "551000",
+      "name": "Spaarrekening",
+      "type": "asset",
+      "subtype": "bank",
+      "normalSide": "debit"
+     },
+     {
+      "code": "570000",
+      "name": "Kas",
+      "type": "asset",
+      "subtype": "cash",
+      "normalSide": "debit"
+     },
+     {
+      "code": "580000",
+      "name": "Interne overboekingen",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit",
+      "systemRole": "transfers_in_transit"
+     },
+     {
+      "code": "600000",
+      "name": "Aankopen van grondstoffen",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "601000",
+      "name": "Aankopen van hulpstoffen",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "603000",
+      "name": "Algemene onderaannemingen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "604000",
+      "name": "Aankopen van handelsgoederen",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "609000",
+      "name": "Voorraadwijzigingen",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "610000",
+      "name": "Huur en huurlasten",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "611000",
+      "name": "Onderhoud en herstellingen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612000",
+      "name": "Water, gas en elektriciteit",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612100",
+      "name": "Telefoon en internet",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612200",
+      "name": "Kantoorbenodigdheden",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612300",
+      "name": "Software en licenties",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612400",
+      "name": "Verzendkosten",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "613000",
+      "name": "Erelonen boekhouder en adviseurs",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "613500",
+      "name": "Verzekeringen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "614000",
+      "name": "Reclame en marketing",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "614500",
+      "name": "Restaurant- en receptiekosten",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "615000",
+      "name": "Autokosten",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "615500",
+      "name": "Reis- en verblijfkosten",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "616000",
+      "name": "Diverse goederen en diensten",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "general_expense"
+     },
+     {
+      "code": "620000",
+      "name": "Bezoldigingen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "payroll_wages_expense"
+     },
+     {
+      "code": "621000",
+      "name": "Werkgeversbijdragen sociale verzekeringen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "payroll_tax_expense"
+     },
+     {
+      "code": "630200",
+      "name": "Afschrijvingen op vaste activa",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "depreciation_expense"
+     },
+     {
+      "code": "640000",
+      "name": "Bedrijfsbelastingen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "642000",
+      "name": "Minderwaarden op handelsvorderingen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "bad_debt_expense"
+     },
+     {
+      "code": "643000",
+      "name": "Betalingsverschillen",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "rounding"
+     },
+     {
+      "code": "650000",
+      "name": "Rente op schulden",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "654000",
+      "name": "Wisselresultaten",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit",
+      "isSystemAccount": true,
+      "systemRole": "realized_fx_loss"
+     },
+     {
+      "code": "656000",
+      "name": "Bankkosten",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "664000",
+      "name": "Niet-recurrente kosten",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "670000",
+      "name": "Belgische belastingen op het resultaat",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "700000",
+      "name": "Omzet",
+      "type": "revenue",
+      "subtype": "sales",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "sales_revenue"
+     },
+     {
+      "code": "700100",
+      "name": "Verkoop van goederen",
+      "type": "revenue",
+      "subtype": "sales",
+      "normalSide": "credit"
+     },
+     {
+      "code": "700200",
+      "name": "Verkoop van diensten",
+      "type": "revenue",
+      "subtype": "service_revenue",
+      "normalSide": "credit"
+     },
+     {
+      "code": "708000",
+      "name": "Toegekende kortingen",
+      "type": "revenue",
+      "subtype": "sales",
+      "normalSide": "debit"
+     },
+     {
+      "code": "743000",
+      "name": "Diverse bedrijfsopbrengsten",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit"
+     },
+     {
+      "code": "751000",
+      "name": "Opbrengsten uit vlottende activa",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit"
+     },
+     {
+      "code": "754000",
+      "name": "Wisselkoerswinsten",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "realized_fx_gain"
+     },
+     {
+      "code": "764000",
+      "name": "Niet-recurrente opbrengsten",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit"
+     }
+    ],
+    [
+     {
+      "code": "100000",
+      "name": "Capital souscrit",
+      "type": "equity",
+      "subtype": "capital",
+      "normalSide": "credit"
+     },
+     {
+      "code": "110000",
+      "name": "Apport disponible hors capital",
+      "type": "equity",
+      "subtype": "capital",
+      "normalSide": "credit"
+     },
+     {
+      "code": "130000",
+      "name": "Réserve légale",
+      "type": "equity",
+      "subtype": "retained_earnings",
+      "normalSide": "credit"
+     },
+     {
+      "code": "133000",
+      "name": "Réserves disponibles",
+      "type": "equity",
+      "subtype": "retained_earnings",
+      "normalSide": "credit"
+     },
+     {
+      "code": "140000",
+      "name": "Bénéfice (perte) reporté(e)",
+      "type": "equity",
+      "subtype": "retained_earnings",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "retained_earnings"
+     },
+     {
+      "code": "149000",
+      "name": "Prélèvements et apports privés",
+      "type": "equity",
+      "subtype": "capital",
+      "normalSide": "debit",
+      "systemRole": "private"
+     },
+     {
+      "code": "173000",
+      "name": "Établissements de crédit à plus d’un an",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "210000",
+      "name": "Immobilisations incorporelles",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "230000",
+      "name": "Installations, machines et outillage",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "240000",
+      "name": "Mobilier et matériel de bureau",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit",
+      "systemRole": "fixed_assets"
+     },
+     {
+      "code": "240900",
+      "name": "Amortissements actés",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "credit",
+      "systemRole": "accumulated_depreciation"
+     },
+     {
+      "code": "241000",
+      "name": "Matériel roulant",
+      "type": "asset",
+      "subtype": "fixed_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "288000",
+      "name": "Cautionnements versés en numéraire",
+      "type": "asset",
+      "subtype": "other_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "340000",
+      "name": "Marchandises",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "400000",
+      "name": "Clients",
+      "type": "asset",
+      "subtype": "accounts_receivable",
+      "normalSide": "debit",
+      "isSystemAccount": true,
+      "systemRole": "accounts_receivable"
+     },
+     {
+      "code": "411000",
+      "name": "TVA à récupérer",
+      "type": "asset",
+      "subtype": "tax",
+      "normalSide": "debit",
+      "isSystemAccount": true,
+      "systemRole": "tax_input"
+     },
+     {
+      "code": "416000",
+      "name": "Créances diverses",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "440000",
+      "name": "Fournisseurs",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "accounts_payable"
+     },
+     {
+      "code": "444000",
+      "name": "Factures à recevoir",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "450000",
+      "name": "Dettes fiscales estimées",
+      "type": "liability",
+      "subtype": "tax",
+      "normalSide": "credit"
+     },
+     {
+      "code": "451000",
+      "name": "TVA à payer",
+      "type": "liability",
+      "subtype": "tax",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "tax_payable"
+     },
+     {
+      "code": "455000",
+      "name": "Rémunérations et charges sociales à payer",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit",
+      "systemRole": "payroll_liabilities"
+     },
+     {
+      "code": "460000",
+      "name": "Acomptes reçus",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "489000",
+      "name": "Compte courant gérant",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit",
+      "systemRole": "director_current_account"
+     },
+     {
+      "code": "490000",
+      "name": "Charges à reporter",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit"
+     },
+     {
+      "code": "492000",
+      "name": "Charges à imputer",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "493000",
+      "name": "Produits à reporter",
+      "type": "liability",
+      "subtype": "accounts_payable",
+      "normalSide": "credit"
+     },
+     {
+      "code": "550000",
+      "name": "Banque",
+      "type": "asset",
+      "subtype": "bank",
+      "normalSide": "debit"
+     },
+     {
+      "code": "551000",
+      "name": "Compte d’épargne",
+      "type": "asset",
+      "subtype": "bank",
+      "normalSide": "debit"
+     },
+     {
+      "code": "570000",
+      "name": "Caisse",
+      "type": "asset",
+      "subtype": "cash",
+      "normalSide": "debit"
+     },
+     {
+      "code": "580000",
+      "name": "Virements internes",
+      "type": "asset",
+      "subtype": "current_assets",
+      "normalSide": "debit",
+      "systemRole": "transfers_in_transit"
+     },
+     {
+      "code": "600000",
+      "name": "Achats de matières premières",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "601000",
+      "name": "Achats de fournitures",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "603000",
+      "name": "Sous-traitances générales",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "604000",
+      "name": "Achats de marchandises",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "609000",
+      "name": "Variations des stocks",
+      "type": "expense",
+      "subtype": "cost_of_goods_sold",
+      "normalSide": "debit"
+     },
+     {
+      "code": "610000",
+      "name": "Loyers et charges locatives",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "611000",
+      "name": "Entretien et réparations",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612000",
+      "name": "Eau, gaz et électricité",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612100",
+      "name": "Téléphone et internet",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612200",
+      "name": "Fournitures de bureau",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612300",
+      "name": "Logiciels et licences",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "612400",
+      "name": "Frais d’expédition",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "613000",
+      "name": "Honoraires comptable et conseillers",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "613500",
+      "name": "Assurances",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "614000",
+      "name": "Publicité et marketing",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "614500",
+      "name": "Frais de restaurant et de réception",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "615000",
+      "name": "Frais de voiture",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "615500",
+      "name": "Frais de voyage et de séjour",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "616000",
+      "name": "Services et biens divers",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "general_expense"
+     },
+     {
+      "code": "620000",
+      "name": "Rémunérations",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "payroll_wages_expense"
+     },
+     {
+      "code": "621000",
+      "name": "Cotisations patronales d’assurances sociales",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "payroll_tax_expense"
+     },
+     {
+      "code": "630200",
+      "name": "Amortissements sur immobilisations",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "depreciation_expense"
+     },
+     {
+      "code": "640000",
+      "name": "Taxes d’exploitation",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "642000",
+      "name": "Moins-values sur créances commerciales",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "bad_debt_expense"
+     },
+     {
+      "code": "643000",
+      "name": "Différences de paiement",
+      "type": "expense",
+      "subtype": "operating_expense",
+      "normalSide": "debit",
+      "systemRole": "rounding"
+     },
+     {
+      "code": "650000",
+      "name": "Charges des dettes",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "654000",
+      "name": "Différences de change",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit",
+      "isSystemAccount": true,
+      "systemRole": "realized_fx_loss"
+     },
+     {
+      "code": "656000",
+      "name": "Frais bancaires",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "664000",
+      "name": "Charges non récurrentes",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "670000",
+      "name": "Impôts belges sur le résultat",
+      "type": "expense",
+      "subtype": "other_expense",
+      "normalSide": "debit"
+     },
+     {
+      "code": "700000",
+      "name": "Chiffre d’affaires",
+      "type": "revenue",
+      "subtype": "sales",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "sales_revenue"
+     },
+     {
+      "code": "700100",
+      "name": "Ventes de marchandises",
+      "type": "revenue",
+      "subtype": "sales",
+      "normalSide": "credit"
+     },
+     {
+      "code": "700200",
+      "name": "Prestations de services",
+      "type": "revenue",
+      "subtype": "service_revenue",
+      "normalSide": "credit"
+     },
+     {
+      "code": "708000",
+      "name": "Remises accordées",
+      "type": "revenue",
+      "subtype": "sales",
+      "normalSide": "debit"
+     },
+     {
+      "code": "743000",
+      "name": "Produits d’exploitation divers",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit"
+     },
+     {
+      "code": "751000",
+      "name": "Produits des actifs circulants",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit"
+     },
+     {
+      "code": "754000",
+      "name": "Gains de change",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit",
+      "isSystemAccount": true,
+      "systemRole": "realized_fx_gain"
+     },
+     {
+      "code": "764000",
+      "name": "Produits non récurrents",
+      "type": "revenue",
+      "subtype": "other_income",
+      "normalSide": "credit"
+     }
+    ]
+   ],
+   "byKey": {
+    "|": 0,
+    "fr|": 1
+   }
   }
  },
  "taxCategories": {
@@ -8146,6 +9224,212 @@
     "|simples_nacional": 0,
     "|lucro_presumido": 2,
     "|lucro_real": 3
+   }
+  },
+  "BE": {
+   "templates": [
+    [
+     {
+      "name": "BTW 21%",
+      "rate": "21.00",
+      "type": "both",
+      "taxCategoryCode": "standard",
+      "isDefault": true
+     },
+     {
+      "name": "BTW 12%",
+      "rate": "12.00",
+      "type": "both",
+      "taxCategoryCode": "reduced"
+     },
+     {
+      "name": "BTW 6%",
+      "rate": "6.00",
+      "type": "both",
+      "taxCategoryCode": "reduced"
+     },
+     {
+      "name": "BTW 0%",
+      "rate": "0.00",
+      "type": "both",
+      "taxCategoryCode": "zero"
+     },
+     {
+      "name": "Vrijgesteld (artikel 44)",
+      "rate": "0.00",
+      "type": "both",
+      "taxCategoryCode": "exempt"
+     },
+     {
+      "name": "Medecontractant (btw verlegd)",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Diensten aan EU-bedrijven",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "eu_b2b_service"
+     },
+     {
+      "name": "Intracommunautaire levering",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "eu_b2b_goods"
+     },
+     {
+      "name": "Uitvoer buiten de EU",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "export_goods"
+     },
+     {
+      "name": "Aankoop medecontractant 21%",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Aankoop medecontractant 6%",
+      "rate": "6.00",
+      "type": "purchase",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Aankoop goederen uit de EU 21%",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "eu_b2b_goods"
+     },
+     {
+      "name": "Aankoop goederen uit de EU 6%",
+      "rate": "6.00",
+      "type": "purchase",
+      "taxCategoryCode": "eu_b2b_goods"
+     },
+     {
+      "name": "Aankoop diensten uit de EU 21%",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "eu_b2b_service"
+     },
+     {
+      "name": "Aankoop diensten van buiten de EU 21%",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Invoer met verlegging 21%",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "import_goods"
+     }
+    ],
+    [
+     {
+      "name": "TVA 21 %",
+      "rate": "21.00",
+      "type": "both",
+      "taxCategoryCode": "standard",
+      "isDefault": true
+     },
+     {
+      "name": "TVA 12 %",
+      "rate": "12.00",
+      "type": "both",
+      "taxCategoryCode": "reduced"
+     },
+     {
+      "name": "TVA 6 %",
+      "rate": "6.00",
+      "type": "both",
+      "taxCategoryCode": "reduced"
+     },
+     {
+      "name": "TVA 0 %",
+      "rate": "0.00",
+      "type": "both",
+      "taxCategoryCode": "zero"
+     },
+     {
+      "name": "Exempté (article 44)",
+      "rate": "0.00",
+      "type": "both",
+      "taxCategoryCode": "exempt"
+     },
+     {
+      "name": "Cocontractant (autoliquidation)",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Services à des entreprises de l’UE",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "eu_b2b_service"
+     },
+     {
+      "name": "Livraison intracommunautaire",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "eu_b2b_goods"
+     },
+     {
+      "name": "Exportation hors UE",
+      "rate": "0.00",
+      "type": "sales",
+      "taxCategoryCode": "export_goods"
+     },
+     {
+      "name": "Achat cocontractant 21 %",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Achat cocontractant 6 %",
+      "rate": "6.00",
+      "type": "purchase",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Achat de biens de l’UE 21 %",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "eu_b2b_goods"
+     },
+     {
+      "name": "Achat de biens de l’UE 6 %",
+      "rate": "6.00",
+      "type": "purchase",
+      "taxCategoryCode": "eu_b2b_goods"
+     },
+     {
+      "name": "Achat de services de l’UE 21 %",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "eu_b2b_service"
+     },
+     {
+      "name": "Achat de services hors UE 21 %",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "reverse_charge"
+     },
+     {
+      "name": "Importation avec report de TVA 21 %",
+      "rate": "21.00",
+      "type": "purchase",
+      "taxCategoryCode": "import_goods"
+     }
+    ]
+   ],
+   "byKey": {
+    "|": 0,
+    "fr|": 1
    }
   }
  },

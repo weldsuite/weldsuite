@@ -44,6 +44,7 @@ import { usesEuKor } from '@/lib/weldbooks/eu-kor';
 import { korActiveOn, type KorSettings } from '@/lib/weldbooks/nl-invoice';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
+import { vatReportCountry, vatReportForm } from '@/lib/weldbooks/vat-report';
 import { isFeatureAvailable } from '@/lib/edition';
 import type { TranslationsType } from '@weldsuite/i18n/types';
 import {
@@ -82,7 +83,7 @@ function periodErrorText(
 
 export default function VatReturnsPage() {
   const { formatMoney: fmt, formatDate, today, entity } = useWeldbooksFormat();
-  const { features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
+  const { code, features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
   const returnsQuery = useAccountingVatReturns();
   const { data, isLoading } = returnsQuery;
   const calculateMutation = useCalculateVatReturn();
@@ -192,9 +193,16 @@ export default function VatReturnsPage() {
   // Brazil has no stored return either: the monthly apuração (DAS / taxes / withholdings) of a period.
   if (features.brTaxReturn) return <BrApuracaoPage />;
 
-  if (!features.vatReturn) {
+  // Belgium: the user copies the boxes into the tax office's own site.
+  const country = features.vatReport ? vatReportCountry(code) : null;
+  if (!features.vatReturn && !country) {
     return <VatNotAvailable title={tv.notAvailableTitle} description={tv.notAvailableDescription} />;
   }
+
+  const tr = t.weldbooksVatReport;
+  const totals = country
+    ? { due: tr.due, deductible: tr.deductible, balance: tr.balance }
+    : { due: tv.colR5a, deductible: tv.colR5b, balance: tv.colR5g };
 
   const returns = (data?.data ?? []) as VatReturnRow[];
 
@@ -281,19 +289,19 @@ export default function VatReturnsPage() {
     },
     {
       id: 'r5a',
-      header: tv.colR5a,
+      header: totals.due,
       width: 'hidden shrink-0 @3xl/list:flex w-[130px]',
       render: (vr) => <RowAmount>{fmt(vr.rubrieken?.r5a)}</RowAmount>,
     },
     {
       id: 'r5b',
-      header: tv.colR5b,
+      header: totals.deductible,
       width: 'hidden shrink-0 @3xl/list:flex w-[130px]',
       render: (vr) => <RowAmount>{fmt(vr.rubrieken?.r5b)}</RowAmount>,
     },
     {
       id: 'r5g',
-      header: tv.colR5g,
+      header: totals.balance,
       width: 'shrink-0 w-[130px]',
       render: (vr) => {
         const r5g = vr.rubrieken?.r5g ?? 0;
@@ -404,7 +412,7 @@ export default function VatReturnsPage() {
           </InfoBanner>
         </div>
       ) : null}
-      <MissingOrderVat />
+      {features.vatReturn ? <MissingOrderVat /> : null}
       <p className="flex flex-wrap items-baseline gap-x-2 px-4 pt-4 text-sm">
         <span className="text-muted-foreground">{t.weldbooksNl.oss.description}</span>
         <Link href="/weldbooks/vat/oss" className="font-medium underline underline-offset-2">
@@ -487,6 +495,7 @@ export default function VatReturnsPage() {
             <DialogTitle>{dialogMode === 'icp' ? tv.icpNew : tv.calculateReturn}</DialogTitle>
           </DialogHeader>
           <ReturnPeriodFields
+            periodTypes={country ? vatReportForm(country).periods : undefined}
             periodType={periodType}
             period={period}
             periodStart={periodStart}

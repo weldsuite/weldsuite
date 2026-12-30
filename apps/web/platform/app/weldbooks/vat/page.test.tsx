@@ -21,9 +21,9 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useCalculateVatReturn: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/use-current-accounting-entity', () => ({ useCurrentAccountingEntity: () => ({ entityId: 'ent_1' }) }));
-const jurisdiction = vi.hoisted(() => ({ icp: false, euKor: undefined as unknown, kor: undefined as undefined | { enabled: boolean; startDate: string; endDate?: string } }));
+const jurisdiction = vi.hoisted(() => ({ code: 'NL', icp: false, euKor: undefined as unknown, kor: undefined as undefined | { enabled: boolean; startDate: string; endDate?: string } }));
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
-  useCurrentJurisdiction: () => ({ features: { vatReturn: true, icp: jurisdiction.icp, smallBusinessScheme: true }, isResolved: true, isError: false }),
+  useCurrentJurisdiction: () => ({ code: jurisdiction.code, features: { vatReturn: jurisdiction.code === 'NL', vatReport: jurisdiction.code === 'BE', icp: jurisdiction.icp, smallBusinessScheme: true }, isResolved: true, isError: false }),
 }));
 vi.mock('@/lib/edition', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/edition')>();
@@ -50,6 +50,7 @@ vi.mock('./br-apuracao-page', () => ({ default: () => null }));
 import VatReturnsPage from './page';
 import { panelOpen } from '@/components/objects/_shared/object-panel-test-mock';
 import { renderWithProviders } from '../fixed-assets/test-utils';
+import { installPointerPolyfills } from '../sales-tax/setup/test-support';
 import { addIsFilter } from '../payment-runs/test-utils';
 
 describe('VatReturnsPage', () => {
@@ -128,6 +129,29 @@ describe('VatReturnsPage', () => {
       expect(screen.getByRole('button', { name: 'Calculate' })).toBeDisabled();
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('shows a Belgian return with its own words and periods', async () => {
+    installPointerPolyfills();
+    jurisdiction.code = 'BE';
+    returns.data = [
+      { id: 'vr_1', periodType: 'monthly', periodStart: '2026-01-01', periodEnd: '2026-01-31', periodLabel: 'January 2026', status: 'calculated', rubrieken: { r5a: 210, r5b: 42, r5g: 168 } },
+    ];
+    try {
+      const user = userEvent.setup();
+      renderWithProviders(<VatReturnsPage />);
+      expect(screen.getByText('To pay / to get back')).toBeInTheDocument();
+      expect(screen.getByText('€168.00')).toBeInTheDocument();
+      expect(screen.queryByText('Total (5g)')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('missing-order-vat')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Calculate new return' }));
+      await user.click(screen.getByRole('combobox', { name: 'Period type' }));
+      expect(await screen.findByRole('option', { name: 'Monthly' })).toBeInTheDocument();
+      expect(screen.queryByRole('option', { name: 'Annual' })).not.toBeInTheDocument();
+    } finally {
+      jurisdiction.code = 'NL';
+      returns.data = [];
     }
   });
 
