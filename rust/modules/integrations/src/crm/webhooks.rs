@@ -1832,6 +1832,8 @@ async fn handle_gcal(
 
 #[cfg(test)]
 mod tests {
+    use weldsuite_kit::portal::tokens::random_token;
+
     use super::*;
 
     #[test]
@@ -1856,16 +1858,16 @@ mod tests {
 
     #[test]
     fn a_delivery_needs_a_secret_to_be_checked_with() {
+        let (secret, another) = (random_token(16), random_token(16));
+        let signature = hex::encode(Sha256::digest(format!("{secret}[]")));
         let mut headers = HeaderMap::new();
-        headers.insert(
-            "x-hubspot-signature",
-            hex::encode(Sha256::digest(b"s[]")).parse().expect("header"),
-        );
+        headers.insert("x-hubspot-signature", signature.parse().expect("header"));
         headers.insert("x-hubspot-signature-v3", "other".parse().expect("header"));
-        assert!(signed_by(Provider::HubSpot, Some("s"), b"[]", &headers));
-        assert!(!signed_by(Provider::HubSpot, None, b"[]", &headers));
-        assert!(!signed_by(Provider::HubSpot, Some(""), b"[]", &headers));
-        assert!(!signed_by(Provider::HubSpot, Some("t"), b"[]", &headers));
+        let signed = |secret: Option<&str>| signed_by(Provider::HubSpot, secret, b"[]", &headers);
+        assert!(signed(Some(&secret)));
+        assert!(!signed(None));
+        assert!(!signed(Some(&String::new())));
+        assert!(!signed(Some(&another)));
     }
 
     #[test]

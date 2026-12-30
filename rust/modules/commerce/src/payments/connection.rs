@@ -30,6 +30,7 @@ use weldsuite_commerce_domain::payments::connection;
 use weldsuite_commerce_domain::payments::{Env, Error as PaymentError};
 use weldsuite_core_domain::oauth_state as state;
 use weldsuite_db::{PgPool, decrypt_field, encrypt_field, orm, utc_now};
+use weldsuite_kit::portal::tokens::random_token;
 use weldsuite_kit::validation::{Presence, Text};
 use weldsuite_kit::{ApiError, Data, generate_id, holds_state, state_cookie};
 use weldsuite_mollie::Mollie;
@@ -171,7 +172,7 @@ async fn authorize(
     claims.insert("workspaceId".to_owned(), json!(caller.workspace_id));
     claims.insert("userId".to_owned(), json!(caller.user_id));
     claims.insert("redirectTo".to_owned(), json!(redirect_to));
-    let nonce = generate_id("nonce");
+    let nonce = random_token(32);
     claims.insert("nonce".to_owned(), json!(nonce));
     let Some(signed) = state::sign(secret, &claims) else {
         return crate::internal(&"state cannot be signed", FAILED);
