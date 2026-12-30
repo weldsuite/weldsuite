@@ -210,10 +210,7 @@ async fn members_write_and_viewers_read(app: &Router) {
         ),
         ("/project-labels", json!({ "name": "New" })),
         ("/whiteboards", json!({ "name": "New" })),
-        (
-            "/project-messages",
-            json!({ "body": "New", "message": "New", "conversationId": "c" }),
-        ),
+        ("/project-messages", json!({ "body": "New" })),
     ] {
         for (caller, project, want) in [
             (CAS, "prj_pj_a", 404),
@@ -241,13 +238,38 @@ async fn messages(app: &Router) {
     expect(app, "PATCH", hers, BOB, Some(&text), 403).await;
     expect(app, "DELETE", hers, BOB, None, 403).await;
     expect(app, "PATCH", hers, ANN, Some(&text), 200).await;
-    let new = json!({ "projectId": "prj_pj_a", "body": "mine", "message": "mine", "conversationId": "c", "senderId": ANN });
+    let new = json!({ "projectId": "prj_pj_a", "body": "mine", "authorId": ANN });
     let row = expect(app, "POST", "/project-messages", BOB, Some(&new), 201).await;
-    assert_eq!(row["senderId"], BOB);
+    says(&row, "mine", BOB);
+    assert_eq!(row["conversationId"], "prj_pj_a");
     let his = format!("/project-messages/{}", row["id"].as_str().expect("an id"));
-    expect(app, "PATCH", &his, BOB, Some(&text), 200).await;
+    says(&expect(app, "GET", &his, BOB, None, 200).await, "mine", BOB);
+    let (_, list) = call(app, "GET", "/project-messages?search=mine", BOB, None).await;
+    says(&list["data"][0], "mine", BOB);
+    let edit = json!({ "body": "edited" });
+    let row = expect(app, "PATCH", &his, BOB, Some(&edit), 200).await;
+    says(&row, "edited", BOB);
+    assert!(!row["editedAt"].is_null());
+    // The column's own names still work.
+    let row = expect(app, "PATCH", &his, BOB, Some(&text), 200).await;
+    says(&row, "changed", BOB);
+    // A workspace key names who wrote it.
+    let row = expect(app, "POST", "/project-messages", "", Some(&new), 201).await;
+    says(&row, "mine", ANN);
     // Someone who manages the project may remove anyone's.
     expect(app, "DELETE", &his, DAN, None, 204).await;
+}
+
+/// A project message under both its documented names and the column's.
+fn says(row: &Value, text: &str, author: &str) {
+    for (key, want) in [
+        ("body", text),
+        ("message", text),
+        ("authorId", author),
+        ("senderId", author),
+    ] {
+        assert_eq!(row[key], want, "{key}: {row}");
+    }
 }
 
 async fn members(app: &Router) {
