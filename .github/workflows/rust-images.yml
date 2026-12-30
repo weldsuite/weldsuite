@@ -1,7 +1,8 @@
 name: Rust images
 
 # Publishes the Rust backend's images from main (and from a deploy/*
-# branch, should one exist), for linux/amd64 and linux/arm64:
+# branch, should one exist), for linux/amd64, the EU clusters' platform.
+# linux/arm64 follows for main's builds (.github/workflows/rust-images-arm64.yml):
 #   ghcr.io/weldsuite/weldsuite:sha-<12 characters of the commit>
 #   ghcr.io/weldsuite/weldsuite-sign-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-forms-portal:sha-<same>
@@ -31,18 +32,19 @@ name: Rust images
 # of these builds unchanged (.github/workflows/rust-release.yml).
 #
 # The supply chain (Self-hosted 1.0, F1 to F3; ADR OPS-014):
-#   - each platform builds in its own job and pushes its images by digest;
-#     "publish" joins them into one multi-platform index per image and tags
-#     it. amd64 (the Hetzner servers) is required. arm64 is cross-compiled
-#     on the same kind of runner, as ci.yml's "Rust · image arm64" does; when
-#     it fails the build is published amd64 only, with a warning, so the EU
-#     test cluster still gets it, and rust-release.yml refuses to release it;
+#   - "images" builds linux/amd64 (the Hetzner servers) and pushes its images
+#     by digest (rust-images-build.yml); "publish" makes one index per image
+#     and tags it. No arm64 here: production waits for this run to succeed,
+#     and it runs only amd64. rust-images-arm64.yml adds linux/arm64 to the
+#     same tags afterwards, in a run of its own that holds up neither this
+#     build nor the next one. rust-release.yml refuses a build without it;
 #   - every index and the chart are signed with cosign, keyless: the
 #     signature names this workflow on this ref (GitHub's OIDC token,
 #     Fulcio's certificate, Rekor's log). Verify with
 #       cosign verify ghcr.io/weldsuite/weldsuite:sha-<12> \
 #         --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-images.yml@refs/heads/main \
 #         --certificate-oidc-issuer https://token.actions.githubusercontent.com
+#     (rust-images-arm64.yml signs again, as itself, once it added arm64);
 #   - "attest" gives every platform's image an SPDX SBOM from syft, attached
 #     as a signed cosign attestation (`--type spdxjson`), and every index
 #     GitHub's build provenance (`gh attestation verify oci://… -R
@@ -91,6 +93,7 @@ on:
       - 'pnpm-workspace.yaml'
       - '.npmrc'
       - '.github/workflows/rust-images.yml'
+      - '.github/workflows/rust-images-build.yml'
       - '!**/*.md'
       # Except the help site's guides: they are its content.
       - 'apps/web/docs/src/content/**'
@@ -110,16 +113,13 @@ permissions:
 env:
   REGISTRY: ghcr.io/weldsuite
   # Every image the chart can install, the names under REGISTRY. Keep in
-  # step with the build steps below, the attest matrix and rust-release.yml.
+  # step with rust-images-build.yml, the attest matrix, rust-images-arm64.yml and
+  # rust-release.yml.
   IMAGES: >-
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
     weldsuite-pay-portal weldsuite-present-portal weldsuite-meet-portal weldsuite-booking-portal weldsuite-bound-portal
     weldsuite-docs weldsuite-api-docs weldsuite-admin weldsuite-collab-rooms
     weldsuite-haraka weldsuite-sandbox weldsuite-scanner weldsuite-call-worker
-  # The images with no linux/arm64 build: the arm64 leg skips them, "publish"
-  # indexes them for amd64 only, and rust-release.yml checks them for amd64 only.
-  # None now; the call worker was the last (it cross-builds, like the backend).
-  AMD64_ONLY_IMAGES: ''
 
 jobs:
   # The scanner's rule pack (rust/deploy/scanner/rules): every rule's own test
@@ -148,417 +148,23 @@ jobs:
       - name: Run the rules' tests
         run: docker run --rm scanner-rules:ci /rules-src/test.sh /out/rules-test /rules-src/known-failures.txt
 
-  # One platform's seventeen images, pushed by digest (untagged); "publish"
-  # tags them. The build is the one "Rust · image and chart" in ci.yml runs,
-  # and reuses its layer cache.
+  # The seventeen images for linux/amd64, pushed by digest (untagged);
+  # "publish" tags them. linux/arm64 is rust-images-arm64.yml's, afterwards.
   images:
-    name: Rust · images (${{ matrix.arch }})
-    runs-on: ubuntu-latest
-    # As long as ci.yml's image jobs. A cold release build takes 28 to 61
-    # minutes depending on the runner, after the SPA ("Build the SPA
-    # first"), then the cache upload and the other images: 86 minutes on
-    # 2026-12-12. At 60, two builds in a row (2026-11-19) timed out and
-    # nothing deployed. The release build also swaps (see "Add swap and
-    # watch memory"), and arm64's MX and sandbox images run their RUN steps
-    # under QEMU.
-    timeout-minutes: ${{ matrix.arch == 'arm64' && 150 || 120 }}
-    # arm64 never holds up a main build: "publish" goes on without it.
-    continue-on-error: ${{ matrix.arch == 'arm64' }}
+    name: Rust · images (amd64)
     permissions:
       contents: read
       packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The layer caches. amd64 shares ci.yml's: its main pushes write
-          # rust-image. arm64 reads the backend from ci.yml's cross-build
-          # (rust-image-arm64) and the JavaScript stages, which run on the
-          # build machine and are the same for both, from rust-image; it
-          # writes only its MX and sandbox layers, the Actions cache being
-          # close to its 10 GB.
-          - arch: amd64
-            backend-cache-from: type=gha,scope=rust-image
-            backend-cache-to: type=gha,mode=max,scope=rust-image
-            haraka-cache: rust-haraka
-            sandbox-cache: rust-sandbox
-            scanner-cache: rust-scanner
-          - arch: arm64
-            backend-cache-from: |
-              type=gha,scope=rust-image-arm64
-              type=gha,scope=rust-image
-            backend-cache-to: ''
-            haraka-cache: rust-haraka-arm64
-            sandbox-cache: rust-sandbox-arm64
-            scanner-cache: rust-scanner-arm64
-    env:
-      PLATFORM: linux/${{ matrix.arch }}
-      LABELS: |
-        org.opencontainers.image.source=https://github.com/${{ github.repository }}
-        org.opencontainers.image.revision=${{ github.sha }}
-    steps:
-      # Room for the swap file below and seventeen images' layers.
-      - name: Free disk space
-        run: |
-          df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-          sudo docker image prune --all --force > /dev/null
-          df -h /
-      - uses: actions/checkout@v4
-      # The release build's last step, the `weldsuite` binary with thin LTO
-      # in one codegen unit, needs more memory than the runner has, for
-      # either platform: amd64 without swap failed at random (runs 370, 376
-      # and 377). .github/actions/runner-memory has the numbers; "Memory
-      # used" at the end shows the peak.
-      - name: Add swap and watch memory
-        uses: ./.github/actions/runner-memory
-      # The MX's and the sandbox's RUN steps (apt, npm) for arm64. The other
-      # images run nothing on the target platform: the backend
-      # cross-compiles, the JavaScript builds on the build machine.
-      - uses: docker/setup-qemu-action@v3
-        if: matrix.arch == 'arm64'
-        with:
-          platforms: arm64
-      - uses: docker/setup-buildx-action@v3
-        with:
-          cleanup: false
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      # The image's geo database (rust/Dockerfile's geoip stage) is fetched
-      # again once a day, which picks up DB-IP's monthly release.
-      - name: Date the geo database
-        id: geoip
-        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      # The image's stages build side by side, and the platform SPA (an 8 GB
-      # Node heap) next to a cold compile of the backend outgrows the
-      # runner's 16 GB: GitHub shut the runner down mid-build, every build in
-      # a row on 2026-12-12. Built here on its own, the SPA is in this
-      # builder's cache, and the image build below compiles the backend alone.
-      - name: Build the SPA first
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: spa
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=cacheonly
-          cache-from: ${{ matrix.backend-cache-from }}
-      # The commit goes into the last stage only (WELDSUITE_COMMIT, read by
-      # `weldsuite version` and /version), so the backend layer stays cached.
-      - name: Build the image
-        id: weldsuite
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          build-args: |
-            GEOIP_DATE=${{ steps.geoip.outputs.date }}
-            WELDSUITE_COMMIT=${{ github.sha }}
-          labels: ${{ env.LABELS }}
-          cache-from: ${{ matrix.backend-cache-from }}
-          cache-to: ${{ matrix.backend-cache-to }}
-      - name: Build the sign portal's image
-        id: weldsuite-sign-portal
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: sign-portal
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-sign-portal,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # The WeldForms respondent portal (ADR FORMS-002).
-      - name: Build the forms portal's image
-        id: weldsuite-forms-portal
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: forms-portal
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-forms-portal,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # WeldCommerce's storefront renderer (ADR COM-015), behind the server's
-      # storefront edge (storefront in the chart's values).
-      - name: Build the storefront renderer's image
-        id: weldsuite-storefront
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: storefront
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-storefront,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # WeldBooks' public invoice and quote page (ADR BOOKS-014), which the EU
-      # values turn on with PAY_PORTAL_ENABLED (payPortal).
-      - name: Build the pay portal's image
-        id: weldsuite-pay-portal
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: pay-portal
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-pay-portal,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # WeldSlides' audience page (present.<domain>), which the EU values turn on (presentPortal).
-      - name: Build the present portal's image
-        id: weldsuite-present-portal
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: present-portal
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-present-portal,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # WeldMeet's guest page (meet.<domain>), which the EU values turn on
-      # with MEET_PORTAL_ENABLED (meetPortal).
-      - name: Build the meet portal's image
-        id: weldsuite-meet-portal
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: meet-portal
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-meet-portal,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # WeldCalendar's public booking page (book.<domain>), which a cluster's
-      # values turn on (bookingPortal).
-      - name: Build the booking portal's image
-        id: weldsuite-booking-portal
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: booking-portal
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-booking-portal,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # WeldBound's recipient pages on the link domain, which the EU values turn
-      # on with BOUND_PORTAL_ENABLED (boundPortal).
-      - name: Build the bound portal's image
-        id: weldsuite-bound-portal
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: bound-portal
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-bound-portal,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # The help site (help.<domain>), which the EU values turn on (docs).
-      - name: Build the help site's image
-        id: weldsuite-docs
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: docs
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-docs,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # The API docs (docs.<domain>), which the EU values turn on (apiDocs).
-      - name: Build the API docs' image
-        id: weldsuite-api-docs
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: api-docs
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-api-docs,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # The staff admin console (ADR FE-018), which the EU values turn on (admin).
-      - name: Build the admin console's image
-        id: weldsuite-admin
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: admin
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-admin,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # WeldDocs' and WeldSheets' rooms (rust/docs/collab-rooms.md), which the
-      # EU values turn on (collabRooms).
-      - name: Build the collab-rooms image
-        id: weldsuite-collab-rooms
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: collab-rooms
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-collab-rooms,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-image
-      # Haraka, WeldMail's MX (ADR MAIL-010), which the EU values turn on
-      # (mailInbound). Its own context; released under the same tag as the
-      # server so the chart's appVersion names it too.
-      - name: Build the MX image
-        id: weldsuite-haraka
-        uses: docker/build-push-action@v6
-        with:
-          context: rust/deploy/haraka
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-haraka,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=${{ matrix.haraka-cache }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.haraka-cache }}
-      # WeldAgent's sandbox pods (ADR AI-012 phase 5), which the EU values turn
-      # on (sandbox). Its own context, under the server's tag.
-      - name: Build the sandbox image
-        id: weldsuite-sandbox
-        uses: docker/build-push-action@v6
-        with:
-          context: rust/deploy/sandbox
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-sandbox,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=${{ matrix.sandbox-cache }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.sandbox-cache }}
-      # WeldMerge's scanner pods (ADRs MERGE-007 to MERGE-009) and merge-vulndb:
-      # the scanner binary from the workspace and the pinned, verified tools
-      # (rust/deploy/scanner/Dockerfile). Built from the repo root for the
-      # workspace; its Go and Rust stages run on the build machine, so arm64
-      # cross-compiles instead of running under QEMU. The rule pack's tests
-      # run in "scanner rule tests".
-      - name: Build the scanner image
-        id: weldsuite-scanner
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/deploy/scanner/Dockerfile
-          platforms: ${{ env.PLATFORM }}
-          build-args: |
-            SCANNER_REVISION=${{ github.sha }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-scanner,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=${{ matrix.scanner-cache }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.scanner-cache }}
-      # WeldCall's call worker (TASK-400): the `call-worker` target of the
-      # backend's Dockerfile, which compiles bins/call-worker (its own Cargo
-      # workspace, linking a checked download of libwebrtc) on the amd64 build
-      # machine, cross-compiling for arm64 like the backend (ci.yml's
-      # "Rust · call worker image" builds it on a pull request). The EU values
-      # turn it on with config.telephony.callWorker.enabled. Its layers come
-      # from ci.yml's cache, which that job writes on main for both platforms
-      # in one scope; this build writes none, so the Actions cache (close to
-      # its 10 GB) holds one copy of the libwebrtc and clang layers, not three.
-      - name: Build the call worker's image
-        id: weldsuite-call-worker
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: rust/Dockerfile
-          target: call-worker
-          platforms: ${{ env.PLATFORM }}
-          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-call-worker,push-by-digest=true,name-canonical=true,push=true
-          provenance: false
-          sbom: false
-          labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-call-worker-image
-      - name: Record the digests
-        env:
-          ARCH: ${{ matrix.arch }}
-          D_weldsuite: ${{ steps.weldsuite.outputs.digest }}
-          D_weldsuite_sign_portal: ${{ steps.weldsuite-sign-portal.outputs.digest }}
-          D_weldsuite_forms_portal: ${{ steps.weldsuite-forms-portal.outputs.digest }}
-          D_weldsuite_storefront: ${{ steps.weldsuite-storefront.outputs.digest }}
-          D_weldsuite_pay_portal: ${{ steps.weldsuite-pay-portal.outputs.digest }}
-          D_weldsuite_present_portal: ${{ steps.weldsuite-present-portal.outputs.digest }}
-          D_weldsuite_meet_portal: ${{ steps.weldsuite-meet-portal.outputs.digest }}
-          D_weldsuite_booking_portal: ${{ steps.weldsuite-booking-portal.outputs.digest }}
-          D_weldsuite_bound_portal: ${{ steps.weldsuite-bound-portal.outputs.digest }}
-          D_weldsuite_docs: ${{ steps.weldsuite-docs.outputs.digest }}
-          D_weldsuite_api_docs: ${{ steps.weldsuite-api-docs.outputs.digest }}
-          D_weldsuite_admin: ${{ steps.weldsuite-admin.outputs.digest }}
-          D_weldsuite_collab_rooms: ${{ steps.weldsuite-collab-rooms.outputs.digest }}
-          D_weldsuite_haraka: ${{ steps.weldsuite-haraka.outputs.digest }}
-          D_weldsuite_sandbox: ${{ steps.weldsuite-sandbox.outputs.digest }}
-          D_weldsuite_scanner: ${{ steps.weldsuite-scanner.outputs.digest }}
-          D_weldsuite_call_worker: ${{ steps.weldsuite-call-worker.outputs.digest }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/digests"
-          for image in $IMAGES; do
-            case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$ARCH" = amd64 ] || continue ;; esac
-            var="D_${image//-/_}"
-            digest="${!var:-}"
-            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $image ($ARCH)"; exit 1; }
-            echo "$digest" > "$RUNNER_TEMP/digests/$image.$ARCH"
-            echo "$REGISTRY/$image@$digest ($ARCH)"
-          done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: digests-${{ matrix.arch }}
-          path: ${{ runner.temp }}/digests/*
-          if-no-files-found: error
-          retention-days: 7
-      - name: Memory used
-        if: ${{ always() }}
-        uses: ./.github/actions/runner-memory
-        with:
-          report: 'true'
+    uses: ./.github/workflows/rust-images-build.yml
+    with:
+      arch: amd64
+      commit: ${{ github.sha }}
 
-  # Each image's platforms as one index, checked, tagged and signed; then the
+  # Each image as an index, checked, tagged and signed; then the
   # chart (main only), signed too.
   publish:
     name: Rust · publish
     needs: [images]
-    # Also when the arm64 leg failed; amd64 is checked below.
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -574,32 +180,14 @@ jobs:
           pattern: digests-*
           merge-multiple: true
           path: ${{ runner.temp }}/digests
-      - name: Tag and platforms
+      - name: Tag
         id: tag
         run: |
           set -euo pipefail
           echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
-          archs=""
-          for arch in amd64 arm64; do
-            complete=true
-            for image in $IMAGES; do
-              case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$arch" = amd64 ] || continue ;; esac
-              [ -s "$RUNNER_TEMP/digests/$image.$arch" ] || complete=false
-            done
-            if [ "$complete" = true ]; then archs="$archs $arch"; fi
+          for image in $IMAGES; do
+            [ -s "$RUNNER_TEMP/digests/$image.amd64" ] || { echo "::error::no amd64 image of $image: nothing to publish"; exit 1; }
           done
-          case "$archs" in
-            *amd64*) ;;
-            *) echo "::error::the amd64 images are missing: nothing to publish"; exit 1 ;;
-          esac
-          case "$archs" in
-            *arm64*) ;;
-            *) echo "::warning::the arm64 images failed: this build is published for linux/amd64 only, and rust-release.yml will not release it" ;;
-          esac
-          echo "archs=${archs# }" >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-qemu-action@v3
-        with:
-          platforms: arm64
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -607,42 +195,30 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-      # Before anything is tagged: the server starts on each platform (arm64
-      # under QEMU) and names this commit.
+      # Before anything is tagged: the server starts and names this commit.
       - name: The image runs
-        env:
-          ARCHS: ${{ steps.tag.outputs.archs }}
         run: |
           set -euo pipefail
-          for arch in $ARCHS; do
-            digest="$(cat "$RUNNER_TEMP/digests/weldsuite.$arch")"
-            version="$(docker run --rm --platform "linux/$arch" "$REGISTRY/weldsuite@$digest" version)"
-            echo "$arch: $version"
-            case "$version" in
-              *"commit ${GITHUB_SHA::12}"*) ;;
-              *) echo "::error::the $arch image does not name commit ${GITHUB_SHA::12}"; exit 1 ;;
-            esac
-          done
+          version="$(docker run --rm "$REGISTRY/weldsuite@$(cat "$RUNNER_TEMP/digests/weldsuite.amd64")" version)"
+          echo "$version"
+          case "$version" in
+            *"commit ${GITHUB_SHA::12}"*) ;;
+            *) echo "::error::the image does not name commit ${GITHUB_SHA::12}"; exit 1 ;;
+          esac
       - name: Tag the images
         env:
           TAG: ${{ steps.tag.outputs.tag }}
-          ARCHS: ${{ steps.tag.outputs.archs }}
           MOVE_MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/index"
           for image in $IMAGES; do
-            sources=()
-            for arch in $ARCHS; do
-              case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$arch" = amd64 ] || continue ;; esac
-              sources+=("$REGISTRY/$image@$(cat "$RUNNER_TEMP/digests/$image.$arch")")
-            done
             tags=(--tag "$REGISTRY/$image:$TAG")
             if [ "$MOVE_MAIN" = "true" ]; then tags+=(--tag "$REGISTRY/$image:main"); fi
             docker buildx imagetools create "${tags[@]}" \
               --annotation "index:org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
               --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA" \
-              "${sources[@]}"
+              "$REGISTRY/$image@$(cat "$RUNNER_TEMP/digests/$image.amd64")"
             docker buildx imagetools inspect "$REGISTRY/$image:$TAG" --format '{{json .Manifest}}' \
               | jq -r .digest > "$RUNNER_TEMP/index/$image"
           done
@@ -662,13 +238,12 @@ jobs:
       - name: Summary
         env:
           TAG: ${{ steps.tag.outputs.tag }}
-          ARCHS: ${{ steps.tag.outputs.archs }}
           MOVE_MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
           {
             echo "### Images"
             echo
-            echo "WELDSUITE_IMAGE_TAG: $TAG ($ARCHS), signed"
+            echo "WELDSUITE_IMAGE_TAG: $TAG (linux/amd64), signed"
             echo
             for image in $IMAGES; do echo "- $REGISTRY/$image:$TAG \`$(cat "$RUNNER_TEMP/index/$image")\`"; done
             if [ "$MOVE_MAIN" = "true" ]; then
