@@ -96,7 +96,13 @@ export const crmInbox = {
     filtered: 'Rien ne correspond à ces filtres',
   },
   loadFailed: 'Impossible de charger la boîte de réception.',
-  loadMore: 'Charger plus',
+  loadingMore: 'Chargement de plus d’éléments…',
+  selectSignal: 'Sélectionnez un signal',
+  notFound: {
+    title: 'Ce signal n’est pas dans cette liste',
+    hint: 'Il a peut-être été traité ou mis en pause, ou le filtre le masque.',
+  },
+  subject: 'Objet',
   drafts: {
     greeting: 'Bonjour {firstName},',
     greetingWithoutName: 'Bonjour,',

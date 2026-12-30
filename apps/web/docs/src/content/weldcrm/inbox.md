@@ -5,7 +5,7 @@ description: See which customers need attention today, such as an overdue invoic
 
 **Inbox** in the WeldCRM sidebar lists what happened around your customers, each with a next step. You decide what to do: WeldCRM never emails or calls a customer by itself. {% .lead %}
 
-{% figure src="/images/help/weldcrm-inbox.png" alt="The WeldCRM Inbox with an overdue invoice, an interested reply, a deal that stands still, an unhappy support rating, a stalled signature request and a company using the product less, each with a button for the next step" caption="Each row says what happened and suggests a next step." /%}
+{% figure src="/images/help/weldcrm-inbox.png" alt="The WeldCRM Inbox with an overdue invoice, an interested reply, a deal that stands still, an unhappy support rating, a stalled signature request and a company using the product less, with the interested reply opened beside the list and its next steps at the bottom" caption="The list says what happened; the page beside it suggests a next step." /%}
 
 ---
 
@@ -38,7 +38,7 @@ WeldPanel needs to know which customer it measures:
 - **Companies**: your product tells WeldPanel which [group](/weldpanel/users) a user belongs to, and that group matches a company in WeldCRM or you linked it yourself.
 - **People**: off until you turn it on under **Settings → Apps → WeldCRM → Inbox** with **Usage of individual people**. Say in your privacy notice that you do this. Only people who agreed to be measured are included, and you never see that one person uses your product less.
 
-If someone doesn't want this, open the menu on their signal and choose **Stop usage signals about this person**. You find it back under **Done**, where **Put back** turns the signals on again.
+If someone doesn't want this, open their signal and choose **Stop usage signals about this person** from the menu at the top right. You find it back under **Done**, where **Put back** turns the signals on again.
 
 You need access to people in WeldPanel to see these signals. The draft email doesn't mention that you looked at someone's usage.
 
@@ -46,18 +46,20 @@ You need access to people in WeldPanel to see these signals. The draft email doe
 
 ## Follow up
 
-Click the button on a row, or open the menu next to it for the other steps:
+Click a signal to open it beside the list. The buttons at the bottom of its page are the steps you can take, the suggested one first. You can also right-click a signal in the list for the same choices.
 
 - **Send email** opens a draft you can edit. The signal moves to **Done** when you send the email, not before.
 - **Create task** opens a task with a title, the customer and tomorrow as the due date already filled in. The signal moves to **Done** when you save the task.
 - **Call** calls the customer. You don't see it for someone marked **Do not call**, or without a phone number.
-- **Snooze** hides the signal until tomorrow, for three days or for a week. Find it under **Snoozed**.
-- **Mark as done** is for when you handled it another way.
-- **Dismiss** removes it. Click **Undo** in the message to bring it back. The same thing stays quiet for 30 days.
+- **Snooze**, at the top right of the page, hides the signal until tomorrow, for three days or for a week. Find it under **Snoozed**.
+- **Mark as done**, the check mark at the top left, is for when you handled it another way.
+- **Dismiss**, in the menu at the top right, removes it. Click **Undo** in the message to bring it back. The same thing stays quiet for 30 days.
+
+When a signal is handled, the next one opens.
 
 Some signals go away by themselves: when the invoice is paid, the reply is answered, the conversation is resolved or a company's usage is back to normal. A signal nobody handles disappears after 30 days, and one about an unhappy customer or more usage after 14.
 
-**Done** shows who handled what. Click **Put back** to reopen a signal. Handled signals are kept for 90 days; a choice to stop usage signals about someone stays.
+The list starts on **To do**. Switch to **Snoozed** or **Done** at the top right of the list. **Done** shows who handled what. Open a signal there and click **Put back** to reopen it. Handled signals are kept for 90 days; a choice to stop usage signals about someone stays.
 
 ---
 
@@ -65,7 +67,7 @@ Some signals go away by themselves: when the invoice is paid, the reply is answe
 
 You see a signal only when you can open both the customer and what it is about. Someone without access to invoices doesn't see overdue invoices, and someone who sees only their own customers sees only signals about those.
 
-Turn on **Only my customers** to see just the people and companies you own.
+Click **Filter** and turn on **Only my customers** to see just the people and companies you own.
 
 ---
 
@@ -77,7 +79,7 @@ Go to **Settings → Apps → WeldCRM → Inbox** and turn a kind of signal off 
 
 ## Make your own rules
 
-Add a rule for what you want to follow up yourself. Click **Make your own rules** at the top of the Inbox, or go to **Settings → Apps → WeldCRM → Inbox**. You need permission to manage settings.
+Add a rule for what you want to follow up yourself. Click **Filter** above the list and then **Make your own rules**, or go to **Settings → Apps → WeldCRM → Inbox**. You need permission to manage settings.
 
 {% figure src="/images/help/weldcrm-inbox-rules.png" alt="The Inbox settings with three own rules, each with a switch and buttons to edit and delete it, a suggested rule and the Add rule button" caption="Your own rules are below the built-in signals." /%}
 
@@ -100,7 +102,7 @@ Add a rule for what you want to follow up yourself. Click **Make your own rules*
 | **A quote expires soon** | Quotes without an answer that are almost no longer valid |
 | **A date is coming up** | Companies, people or deals with a date in a [custom field](/settings/custom-fields), such as the end of a contract |
 
-WeldCRM checks your rules right after you save them, and then once a day. What a rule finds leaves the Inbox by itself when it no longer applies, for example when someone calls the customer or the deal moves on. The filter at the top of the Inbox lists your rules by name.
+WeldCRM checks your rules right after you save them, and then once a day. What a rule finds leaves the Inbox by itself when it no longer applies, for example when someone calls the customer or the deal moves on. **Filter** above the list has your rules by name.
 
 Good to know:
 

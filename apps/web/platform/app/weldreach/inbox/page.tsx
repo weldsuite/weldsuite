@@ -15,13 +15,12 @@ import { useI18n } from '@/lib/i18n/provider';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { cn } from '@/lib/utils';
-import { ConversationList } from '@/components/shared/conversation-list';
+import { ConversationList, LoadMoreSentinel } from '@/components/shared/conversation-list';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useReachThreads, useReachUnreadCount } from '@/hooks/queries/use-reach-inbox-queries';
 import { useReachFormat } from '@/app/weldreach/components/engage/format';
 import { errorMessage, useReachBreadcrumbs } from '@/app/weldreach/components/engage/kit';
 import { InboxFilter, DEFAULT_INBOX_FILTER, countActiveFilters, type InboxFilterValue } from './components/inbox-filter';
-import { LoadMoreSentinel } from './components/load-more-sentinel';
 import { ThreadView } from './components/thread-view';
 import { threadToConversationItem } from './lib/conversation-items';
 
@@ -114,6 +113,7 @@ export default function ReachInboxPage() {
       footer={
         threads.hasNextPage ? (
           <LoadMoreSentinel
+            label={t('reachEngage.inbox.loadingMore')}
             isLoadingMore={threads.isFetchingNextPage}
             onLoadMore={() => void threads.fetchNextPage()}
           />

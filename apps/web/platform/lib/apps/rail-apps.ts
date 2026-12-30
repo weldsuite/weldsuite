@@ -24,12 +24,13 @@ export function railAppHref(appCode: string, appType?: 'system' | 'user' | 'obje
  * How the rail shows the icon of an app that isn't open: grey, in colour on
  * hover. In dark mode the logos turn into one grey silhouette: their own
  * colours differ too much in brightness, and the dark ones would vanish. A
- * WeldApp's icon may be any image, so that one only loses its colour.
+ * WeldApp's icon may be any image, a dark one too, so that one only loses its
+ * colour and isn't dimmed as far.
  */
 export function railIconInactiveClass(appType?: InstalledApp['appType']): string {
   const grey = 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100';
   if (appType === 'user') return grey;
-  return `${grey} dark:brightness-0 dark:invert dark:group-hover:brightness-100 dark:group-hover:invert-0`;
+  return `${grey} dark:opacity-35 dark:brightness-0 dark:invert dark:group-hover:opacity-100 dark:group-hover:brightness-100 dark:group-hover:invert-0`;
 }
 
 /**

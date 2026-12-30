@@ -45,6 +45,7 @@ export function ConversationList({
   contextMenuItems,
   onLabelDrop,
   error,
+  errorTitle,
   onRetry,
   currentPage = 1,
   totalPages = 1,
@@ -59,6 +60,7 @@ export function ConversationList({
   searchValue,
   startAtSelected = false,
   hideUnreadCount,
+  hideUnreadDot,
   avatarInitials,
   subjectLines,
 }: Readonly<ConversationListProps>) {
@@ -113,7 +115,7 @@ export function ConversationList({
         <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-3">
           <AlertTriangle className="h-5 w-5 text-red-500" />
         </div>
-        <p className="text-sm font-medium text-red-600 mb-1">{t('sweep.shared.failedToLoadMessages')}</p>
+        <p className="text-sm font-medium text-red-600 mb-1">{errorTitle ?? t('sweep.shared.failedToLoadMessages')}</p>
         <p className="text-xs text-gray-500 dark:text-muted-foreground max-w-xs text-center">{error}</p>
         {onRetry && (
           <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
@@ -152,6 +154,7 @@ export function ConversationList({
                 contextMenuContent={contextMenuItems?.(item)}
                 onLabelDrop={onLabelDrop ? (labelData) => onLabelDrop(item, labelData) : undefined}
                 hideUnreadCount={hideUnreadCount}
+                hideUnreadDot={hideUnreadDot}
                 avatarInitials={avatarInitials}
                 subjectLines={subjectLines}
               />

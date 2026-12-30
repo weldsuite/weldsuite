@@ -52,6 +52,8 @@ export interface ConversationListProps {
   contextMenuItems?: (item: ConversationItem) => ReactNode;
   onLabelDrop?: (item: ConversationItem, labelData: { name: string; accountIds?: string[] }) => void;
   error?: string | null;
+  /** Heads the error in place of "Failed to load messages", for a list of something else. */
+  errorTitle?: string;
   /** Shows "Try again" under the error. */
   onRetry?: () => void;
   currentPage?: number;
@@ -76,6 +78,8 @@ export interface ConversationListProps {
   startAtSelected?: boolean;
   /** Leave out the "N unread" chip under a multi-message row (the unread dot stays). */
   hideUnreadCount?: boolean;
+  /** Leave out the blue dot on unread rows (they stay bold): for rows that are work to do rather than unread. */
+  hideUnreadDot?: boolean;
   /** How many letters a row's avatar shows at most (2 by default; WeldMail shows 1). */
   avatarInitials?: 1 | 2;
   /** How many lines a row's subject takes (1 by default; WeldChat's last message has up to 2). */
@@ -96,6 +100,8 @@ export interface ConversationListItemProps {
   compact?: boolean;
   /** Leave out the "N unread" chip (the unread dot stays). */
   hideUnreadCount?: boolean;
+  /** Leave out the unread dot (the row stays bold). */
+  hideUnreadDot?: boolean;
   /** How many letters the avatar shows at most (2 by default). */
   avatarInitials?: 1 | 2;
   /** How many lines the subject takes at most (1 by default). */
