@@ -829,5 +829,19 @@
     "rust": true,
     "rustOnly": true,
     "worker": "vpn-api"
+  },
+  {
+    "apps": [
+      "weldinsights"
+    ],
+    "binding": "INSIGHTS_API",
+    "devPort": 8833,
+    "id": "insights",
+    "prefixes": [
+      "/api/insights"
+    ],
+    "rust": true,
+    "rustOnly": true,
+    "worker": "insights-api"
   }
 ]

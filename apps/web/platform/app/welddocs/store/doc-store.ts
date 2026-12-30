@@ -8,13 +8,29 @@ export interface DocMeta {
   updatedAt: number;
   /** The caller may rename, delete and edit it. */
   canEdit: boolean;
+  /** The caller's role on it; missing for one kept in the browser. */
+  role?: 'owner' | 'editor' | 'viewer';
+  /** Its WeldDrive file and the folder that is in (null: My Drive); missing for one kept in the browser. */
+  fileId?: string;
+  folderId?: string | null;
+}
+
+export interface NewDoc {
+  name: string;
+  /** The content to start from; an empty page without one. */
+  snapshot?: DocSnapshot;
+  /** The WeldDrive folder it goes in; My Drive without one. */
+  folderId?: string;
 }
 
 /** Where the list of documents comes from (the browser for now; docs-api with live co-editing). */
 export interface DocDirectory {
-  list(): Promise<DocMeta[]>;
-  create(name: string, snapshot?: DocSnapshot): Promise<DocMeta>;
+  /** The most recent documents, or with `every` all of them. */
+  list(options?: { every?: boolean }): Promise<DocMeta[]>;
+  create(doc: NewDoc): Promise<DocMeta>;
   rename(id: string, name: string): Promise<void>;
+  /** To a WeldDrive folder, or with null to My Drive. */
+  move(id: string, folderId: string | null): Promise<void>;
   remove(id: string): Promise<void>;
 }
 
@@ -51,7 +67,7 @@ export class LocalDocStore implements DocDirectory {
     return all.map((meta) => ({ ...meta, canEdit: true })).sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
-  async create(name: string, snapshot?: DocSnapshot): Promise<DocMeta> {
+  async create({ name, snapshot }: NewDoc): Promise<DocMeta> {
     const now = Date.now();
     const meta: DocMeta = { id: newId(), name, createdAt: now, updatedAt: now, canEdit: true };
     const db = await this.open();
@@ -83,6 +99,9 @@ export class LocalDocStore implements DocDirectory {
   async rename(id: string, name: string): Promise<void> {
     await this.update(id, (meta) => ({ ...meta, name, updatedAt: Date.now() }));
   }
+
+  /** Folders are WeldDrive's: a document kept in the browser is in none. */
+  async move(): Promise<void> {}
 
   private async update(id: string, change: (meta: DocMeta) => DocMeta, snapshot?: DocSnapshot): Promise<void> {
     const db = await this.open();
@@ -118,11 +137,21 @@ export function documentFromText(name: string, text: string): DocSnapshot {
   if (lower.endsWith('.md') || lower.endsWith('.markdown')) fragment = fromMarkdown(text);
   else if (lower.endsWith('.html') || lower.endsWith('.htm')) fragment = fromHtml(text);
   else fragment = textFragment(text);
-  const doc = DocModel.create();
+  return filledDocument(DocModel.create(), fragment);
+}
+
+/** A new document's content: `doc`, which is still empty, with `fragment` in it. */
+export function filledDocument(doc: DocModel, fragment: Fragment): DocSnapshot {
   applyOp(doc, insertFragment(doc, caretAt(BODY, 0), fragment).op);
-  // The empty paragraph a new document starts with stays at the end; drop it when the file ended in one.
-  const body = doc.body;
-  if (body.length >= 2 && body.text(body.length - 2) === '\n\n') applyOp(doc, { type: 'delete', story: BODY, from: body.length - 2, to: body.length - 1 });
+  // The empty paragraph a new document starts with stays at the end. When the content ended in a paragraph of its
+  // own, that one goes instead (a document's last mark stays), so its look (a list item, a heading) moves over.
+  const { body } = doc;
+  const last = body.length - 1;
+  if (last >= 1 && body.text(last - 1) === '\n\n') {
+    const look = doc.storyContent(BODY, last - 1, last).paras?.[0]?.[1];
+    if (look) applyOp(doc, { type: 'formatParagraphs', story: BODY, at: last, runs: [[1, look]] });
+    applyOp(doc, { type: 'delete', story: BODY, from: last - 1, to: last });
+  }
   return doc.toSnapshot();
 }
 

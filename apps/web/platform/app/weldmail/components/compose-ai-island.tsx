@@ -147,11 +147,11 @@ export function ComposeAiIsland({
                   setTone(value as ComposeAiTone | "auto")
                 }
               >
-                <DropdownMenuRadioItem value="auto">
+                <DropdownMenuRadioItem value="auto" indicator="check">
                   {labels.automatic}
                 </DropdownMenuRadioItem>
                 {TONES.map((value) => (
-                  <DropdownMenuRadioItem key={value} value={value}>
+                  <DropdownMenuRadioItem key={value} value={value} indicator="check">
                     {labels.tones[value]}
                   </DropdownMenuRadioItem>
                 ))}
@@ -164,11 +164,11 @@ export function ComposeAiIsland({
                   setLength(value as ComposeAiLength | "auto")
                 }
               >
-                <DropdownMenuRadioItem value="auto">
+                <DropdownMenuRadioItem value="auto" indicator="check">
                   {labels.automatic}
                 </DropdownMenuRadioItem>
                 {LENGTHS.map((value) => (
-                  <DropdownMenuRadioItem key={value} value={value}>
+                  <DropdownMenuRadioItem key={value} value={value} indicator="check">
                     {labels.lengths[value]}
                   </DropdownMenuRadioItem>
                 ))}

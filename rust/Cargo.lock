@@ -10082,6 +10082,7 @@ dependencies = [
  "weldsuite-host",
  "weldsuite-hr",
  "weldsuite-i18n",
+ "weldsuite-insights",
  "weldsuite-integrations",
  "weldsuite-kit",
  "weldsuite-know",
@@ -12040,6 +12041,29 @@ dependencies = [
  "serde_json",
  "tokio",
  "tower",
+]
+
+[[package]]
+name = "weldsuite-insights"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "http",
+ "sea-orm",
+ "serde_json",
+ "time",
+ "tokio",
+ "tracing",
+ "weldsuite-analytics",
+ "weldsuite-auth",
+ "weldsuite-catalogs",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-insights-domain",
+ "weldsuite-kit",
+ "weldsuite-permissions",
+ "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]

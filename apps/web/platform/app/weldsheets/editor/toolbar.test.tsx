@@ -28,6 +28,12 @@ function open() {
     user,
     button,
     style: (row: number, col: number) => ctl.cellStyle(row, col) ?? {},
+    sizeField: () => bar.getByRole('combobox', { name: 'Font size' }),
+    /** Opens a row of icons in the toolbar and takes one. */
+    pickIcon: async (menu: string, choice: string) => {
+      await user.click(button(menu));
+      await user.click(await screen.findByRole('menuitemradio', { name: choice }));
+    },
     /** Opens a menu of the toolbar and takes a choice in it. */
     pick: async (menu: string, choice: string) => {
       await user.click(button(menu));
@@ -68,21 +74,24 @@ describe('the toolbar', () => {
   });
 
   it('aligns, wraps and sizes text, and says how a cell goes by its value', async () => {
-    const { select, style, pick, user, button } = open();
+    const { select, style, pick, pickIcon, sizeField, user, button } = open();
     select(1, 1);
     await user.click(button('Horizontal align'));
-    expect(await screen.findByRole('menuitemradio', { name: /^Right/ })).toBeChecked();
-    await user.click(screen.getByRole('menuitemradio', { name: /^Center/ }));
-    await pick('Vertical align', 'Middle');
+    expect(await screen.findByRole('menuitemradio', { name: 'Right' })).toBeChecked();
+    await user.click(screen.getByRole('menuitemradio', { name: 'Center' }));
+    await pickIcon('Vertical align', 'Middle');
     await pick('Text wrapping', 'Wrap');
-    await pick('Font size', '14');
+    await user.click(sizeField());
+    await user.click(screen.getByRole('option', { name: '14' }));
+    // The keyboard goes back to the sheet.
+    expect(document.activeElement).toHaveAttribute('data-sheet-editor');
     expect(style(1, 1)).toMatchObject({ hAlign: 'center', vAlign: 'middle', wrap: 'wrap', fontSize: 14 });
-    await pick('Horizontal align', 'Left');
-    await pick('Vertical align', 'Top');
+    await pickIcon('Horizontal align', 'Left');
+    await pickIcon('Vertical align', 'Top');
     await pick('Text wrapping', 'Clip');
     expect(style(1, 1)).toMatchObject({ hAlign: 'left', vAlign: 'top', wrap: 'clip' });
-    await pick('Horizontal align', 'Right');
-    await pick('Vertical align', 'Bottom');
+    await pickIcon('Horizontal align', 'Right');
+    await pickIcon('Vertical align', 'Bottom');
     await pick('Text wrapping', 'Overflow');
     expect(style(1, 1)).toMatchObject({ hAlign: 'right', vAlign: 'bottom' });
     expect(style(1, 1).wrap).toBeUndefined();

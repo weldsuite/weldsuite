@@ -1,66 +1,18 @@
-import { ScreenSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
+import { OfficeTemplatesSkeleton } from '@/components/office-home/skeletons';
 
 /*
  * WeldBoard's screen skeletons. Route-tree code: skeleton imports only (see
  * `components/route-pending-skeleton.tsx`).
  */
 
-/** The 4:3 template cards of a strip or gallery, each with its name under it. */
-function TemplateTiles({ count }: Readonly<{ count: number }>) {
-  return (
-    <>
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex w-44 shrink-0 flex-col gap-1.5">
-          <Skeleton className="aspect-[4/3] w-full rounded-lg" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-      ))}
-    </>
-  );
-}
+/** WeldBoard home (`/weldboard`): the strip to start a board, then the board list. */
+export { OfficeHomeSkeleton as WeldBoardHomeSkeleton } from '@/components/office-home/skeletons';
 
-/** Boards (`/weldboard`): the strip with the import card and templates, then the board list. */
-export function WeldBoardHomeSkeleton() {
-  return (
-    <ScreenSkeleton>
-      <div className="shrink-0 border-b bg-muted/40">
-        <div className="flex w-full flex-col gap-3 px-4 py-6">
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-4 w-24" />
-          </div>
-          <div className="flex gap-4 overflow-hidden pb-1">
-            <TemplateTiles count={7} />
-          </div>
-        </div>
-      </div>
-      <ToolbarSkeleton filters={0} />
-      <TableSkeleton columns={2} avatar={false} rowActions rows={6} />
-    </ScreenSkeleton>
-  );
-}
-
-/** Templates (`/weldboard/templates`): title, the workspace templates list, then the built-in gallery. */
+/** Templates (`/weldboard/templates`), which can be filtered by category. */
 export function WeldBoardTemplatesSkeleton() {
-  return (
-    <ScreenSkeleton className="gap-6 px-4 py-6">
-      <div className="space-y-1">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-4 w-72 max-w-full" />
-      </div>
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-24 w-full rounded-lg" />
-      </div>
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-4 w-24" />
-        <div className="flex flex-wrap gap-4">
-          <TemplateTiles count={8} />
-        </div>
-      </div>
-    </ScreenSkeleton>
-  );
+  return <OfficeTemplatesSkeleton filters={1} />;
 }
 
 /** A board (`/weldboard/$boardId`): the header, the tool row with the zoom controls on its right, and the canvas. */

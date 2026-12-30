@@ -36,7 +36,7 @@ import {
 } from '@/hooks/queries/use-weldforms-results-queries';
 import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 import { errorMessage } from './form-gate';
-import { formatDuration } from './insights-tab';
+import { formatDuration } from './duration';
 import { answerText } from './response-cells';
 
 const ACTION_TONE: Record<FormResponseAction['status'], SoftTone> = {

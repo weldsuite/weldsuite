@@ -45,6 +45,8 @@ export interface AnalyticsRangePickerProps {
   /** Days the calendar won't let a custom range reach (`{ after: today }`). */
   disabledDays?: React.ComponentProps<typeof Calendar>['disabled'];
   disabled?: boolean;
+  /** `sm` next to the small buttons of a toolbar or header row. */
+  size?: 'default' | 'sm';
   className?: string;
 }
 
@@ -94,6 +96,7 @@ export function AnalyticsRangePicker({
   onCompareChange,
   disabledDays,
   disabled,
+  size = 'default',
   className,
 }: Readonly<AnalyticsRangePickerProps>) {
   const { locale, analyticsRangePicker: labels } = useUiLabels();
@@ -135,6 +138,7 @@ export function AnalyticsRangePicker({
           <Button
             type="button"
             variant="outline"
+            size={size}
             disabled={disabled}
             aria-label={`${labels.rangeLabel}: ${current}`}
             className="justify-start font-normal"

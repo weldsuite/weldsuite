@@ -56,11 +56,11 @@ describe('WeldInsightsLink', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('opens the dashboard once it is installed', () => {
+  it('opens the overview once it is installed', () => {
     installed.codes = ['weldinsights'];
     renderLink(['weldinsights:dashboards:read']);
     const link = screen.getByRole('link', { name: 'Open WeldInsights' });
-    expect(link.getAttribute('href')).toBe('/weldinsights');
+    expect(link.getAttribute('href')).toBe('/weldinsights/overview');
   });
 
   it('says nothing to a member who may not open an installed WeldInsights, or while loading', () => {

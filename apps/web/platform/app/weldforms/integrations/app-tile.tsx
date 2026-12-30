@@ -72,7 +72,8 @@ function AppCardBody({ logo, name, subtitle, description, badge }: Readonly<AppC
             <span className="block text-xs text-muted-foreground">{subtitle}</span>
           </span>
         </span>
-        <span className="line-clamp-2 text-sm leading-[1.4] text-muted-foreground">{description}</span>
+        {/* Always two rows, so every card is equally high. */}
+        <span className="line-clamp-2 min-h-[2lh] text-sm leading-[1.4] text-muted-foreground">{description}</span>
       </span>
     </>
   );

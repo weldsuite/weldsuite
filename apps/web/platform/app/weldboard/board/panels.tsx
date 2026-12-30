@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { History, MessageSquare, MoreHorizontal, X } from 'lucide-react';
+import { MoreHorizontal, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BoardVersion } from '@weldsuite/app-api-client/schemas/boards';
@@ -101,22 +101,11 @@ export function SidePanels({ controller, boardId, projectId, people, panels, can
   );
 }
 
-/** Board menu items that open the panels. */
-export function PanelMenuItems({ panels }: { panels: BoardPanels }) {
+/** The menu item that opens a panel: comments in View, the versions in File. */
+export function PanelMenuItem({ panels, panel }: { panels: BoardPanels; panel: PanelKind }) {
   const { t } = useI18n();
   const te = t.weldboard.editor;
-  return (
-    <>
-      <DropdownMenuItem onSelect={() => panels.toggle('comments')}>
-        <MessageSquare className="size-4" />
-        {te.comments.title}
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => panels.toggle('versions')}>
-        <History className="size-4" />
-        {te.versions.open}
-      </DropdownMenuItem>
-    </>
-  );
+  return <DropdownMenuItem onSelect={() => panels.toggle(panel)}>{panel === 'comments' ? te.comments.title : te.versions.open}</DropdownMenuItem>;
 }
 
 /**

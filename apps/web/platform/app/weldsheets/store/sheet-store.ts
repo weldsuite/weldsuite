@@ -12,6 +12,21 @@ export interface SheetMeta {
   updatedAt: number;
   /** The caller may rename, delete and edit it. */
   canEdit: boolean;
+  /** The caller's role on it; missing for one kept in the browser. */
+  role?: 'owner' | 'editor' | 'viewer';
+  /** Its WeldDrive file, and the folder that is in (null: My Drive); missing for one kept in the browser. */
+  fileId?: string | null;
+  folderId?: string | null;
+}
+
+export interface NewSheet {
+  name: string;
+  /** Names the first tab in the creator's language. */
+  firstTabName: string;
+  /** The WeldDrive folder it goes in (default: My Drive). */
+  folderId?: string | null;
+  /** What is in it from the start (a template's sheet), and the language that writes its dates; empty when left out. */
+  content?: { workbook: WorkbookSnapshot; locale: SheetFileLocale };
 }
 
 /**
@@ -21,10 +36,9 @@ export interface SheetMeta {
  * browser (`LocalSheetStore`), content included.
  */
 export interface SheetDirectory {
-  list(): Promise<SheetMeta[]>;
-  /** `firstTabName` names the first tab in the creator's language. */
-  /** `folderId`: the WeldDrive folder it goes in (default: My Drive). */
-  create(name: string, firstTabName: string, folderId?: string | null): Promise<SheetMeta>;
+  /** The recent ones, or with `every` all of them. */
+  list(options?: { every?: boolean }): Promise<SheetMeta[]>;
+  create(sheet: NewSheet): Promise<SheetMeta>;
   rename(id: string, name: string): Promise<void>;
   remove(id: string): Promise<void>;
   /** A new spreadsheet from an .xlsx, .csv or .tsv file, read in `locale`. */
@@ -74,12 +88,13 @@ export class LocalSheetStore implements SheetDirectory {
     return all.map((meta) => ({ ...meta, canEdit: true })).sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
-  async create(name: string): Promise<SheetMeta> {
+  async create({ name, content }: Pick<NewSheet, 'name' | 'content'>): Promise<SheetMeta> {
     const now = Date.now();
     const meta: SheetMeta = { id: newId(), name, createdAt: now, updatedAt: now, canEdit: true };
     await this.run([META], 'readwrite', (tx) => {
       tx.objectStore(META).put(meta);
     });
+    if (content) await this.save(meta.id, content.workbook);
     return meta;
   }
 
@@ -134,8 +149,7 @@ export class LocalSheetStore implements SheetDirectory {
   async importFile(file: File, locale: SheetFileLocale): Promise<ImportedSheet> {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const { workbook, warnings } = await readSpreadsheet(file.name, bytes, { locale: sheetLocale(locale).format, maxCells: LOCAL_MAX_CELLS });
-    const meta = await this.create(file.name.replace(/\.[^.]+$/, '').trim() || file.name);
-    await this.save(meta.id, workbook);
+    const meta = await this.create({ name: file.name.replace(/\.[^.]+$/, '').trim() || file.name, content: { workbook, locale } });
     return { meta, warnings };
   }
 }

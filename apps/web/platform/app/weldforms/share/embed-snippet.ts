@@ -33,10 +33,10 @@ export interface EmbedConfig {
   hidden: HiddenFieldValue[];
   /** Inline: grow with the form instead of a fixed height. */
   autoHeight: boolean;
-  /** Inline with `autoHeight` off, in pixels. */
+  /** Inline with `autoHeight` off, in pixels. NaN while its field is empty. */
   height: number;
   trigger: EmbedTrigger;
-  /** Scroll depth in percent, for the `scroll` trigger. */
+  /** Scroll depth in percent, for the `scroll` trigger. NaN while its field is empty. */
   scrollPercent: number;
   hideAfterSubmit: boolean;
 }
@@ -132,6 +132,11 @@ function clampPercent(n: number): number {
   return Math.min(100, Math.max(1, Math.round(n)));
 }
 
+/** At least 200 pixels; the default while the field is empty. */
+function clampHeight(n: number): number {
+  return Number.isFinite(n) ? Math.max(200, Math.round(n)) : DEFAULT_EMBED_CONFIG.height;
+}
+
 /** The value of `data-wf-open`: `click`, `load`, `exit` or `scroll:50`. */
 export function openAttribute(config: Pick<EmbedConfig, 'trigger' | 'scrollPercent'>): string {
   if (config.trigger === 'scroll') return `scroll:${clampPercent(config.scrollPercent)}`;
@@ -166,7 +171,7 @@ export function buildEmbedSnippet(origin: string, publicId: string, config: Embe
   if (hidden) attrs.push([EMBED_ATTRS.hidden, hidden]);
 
   if (config.mode === 'inline') {
-    attrs.push([EMBED_ATTRS.height, config.autoHeight ? 'auto' : String(Math.max(200, Math.round(config.height)))]);
+    attrs.push([EMBED_ATTRS.height, config.autoHeight ? 'auto' : String(clampHeight(config.height))]);
   }
   if (hasSize(config.mode)) attrs.push([EMBED_ATTRS.size, config.size]);
   if (hasTrigger(config.mode)) attrs.push([EMBED_ATTRS.open, openAttribute(config)]);

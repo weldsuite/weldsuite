@@ -216,7 +216,9 @@ pub static TABLES: &[SnapshotTable] = &[
     // weldflow
     SnapshotTable::of::<tenant::analytics_charts::Entity>("analytics_chart")
         .only(&[Only::Is("app", "projects")]),
-    SnapshotTable::of::<tenant::analytics_reports::Entity>("analytics_report"),
+    // WeldInsights' reports are not WeldFlow's history.
+    SnapshotTable::of::<tenant::analytics_reports::Entity>("analytics_report")
+        .only(&[Only::Is("app", "projects")]),
     SnapshotTable::of::<tenant::flow_approvals::Entity>("flow_approval"),
     SnapshotTable::of::<tenant::flow_member_profiles::Entity>("flow_member_profile"),
     SnapshotTable::of::<tenant::projects::Entity>("project"),

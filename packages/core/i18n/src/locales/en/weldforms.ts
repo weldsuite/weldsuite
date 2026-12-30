@@ -201,7 +201,6 @@ export const weldforms = {
   },
 
   properties: {
-    nothingSelected: 'Select a question to change its settings.',
     title: 'Title',
     description: 'Description',
     required: 'Required',

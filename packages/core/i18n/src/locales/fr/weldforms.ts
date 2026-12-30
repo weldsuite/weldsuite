@@ -185,7 +185,6 @@ export const weldforms = {
     page_break: 'Saut de page',
   },
   properties: {
-    nothingSelected: 'Sélectionnez une question pour modifier ses paramètres.',
     title: 'Titre',
     description: 'Description',
     required: 'Obligatoire',

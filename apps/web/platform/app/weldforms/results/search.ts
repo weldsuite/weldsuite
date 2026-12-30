@@ -1,13 +1,20 @@
-/** The Results tab's search parameter: which sub-tab is open. */
+/** The Results tab's search parameters: the period, the form version, and `tab=responses` to land on the list. */
 
-export const RESULTS_TABS = ['summary', 'responses', 'insights'] as const;
-export type ResultsTab = (typeof RESULTS_TABS)[number];
+import { ALL_TIME, parsePeriod } from './period';
 
 export interface ResultsSearch {
-  tab: ResultsTab;
+  /** A period or `YYYY-MM-DD..YYYY-MM-DD`; left out for all time. */
+  range?: string;
+  /** Left out for every version. */
+  version?: string;
+  tab?: 'responses';
 }
 
 export function parseResultsSearch(search: Record<string, unknown>): ResultsSearch {
-  const tab = RESULTS_TABS.find((value) => value === search.tab);
-  return { tab: tab ?? 'summary' };
+  const range = parsePeriod(search.range);
+  return {
+    ...(range === ALL_TIME ? {} : { range }),
+    ...(typeof search.version === 'string' && search.version !== '' ? { version: search.version } : {}),
+    ...(search.tab === 'responses' ? { tab: 'responses' as const } : {}),
+  };
 }

@@ -657,6 +657,7 @@ rust/
                         modules/commerce (WeldCommerce, Rust only: the catalogue, `/api/products`
                         included; tools/tables.mts writes its table descriptors),
                         modules/ads (WeldAds),
+                        modules/insights (WeldInsights' saved reports, Rust only),
                         modules/social (WeldSocial),
                         modules/data (WeldData, and the welddata-enrich job),
                         modules/reach (WeldReach, with crates/reach-domain: campaigns, prospects,

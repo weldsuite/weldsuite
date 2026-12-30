@@ -14,7 +14,7 @@ The toolbar on the board holds the tools. Pick one, then click or drag on the bo
 - Scroll or drag with the **Hand** tool (H) to move across the board. Hold Space to pan with any tool.
 - Ctrl and scroll (⌘ and scroll on a Mac) to zoom, or use the zoom buttons.
 - **Fit board** (Shift+1) shows everything; **Zoom to selection** (Shift+2) zooms to what you selected.
-- In the **More** menu, turn on **Show grid** or **Show board map** for a small overview of the whole board.
+- In the **View** menu, turn on **Show grid** or **Show board map** for a small overview of the whole board.
 - Press Ctrl+F (⌘F on a Mac) to **Find on the board**.
 
 ---
@@ -96,7 +96,7 @@ Hold Shift while you click to add to the selection, Alt while you drag to drag a
 
 Draw a frame with the **Frame** tool (F) around content that belongs together. Items inside move with the frame. Double-click the frame's name to rename it, or choose **Rename frame**.
 
-Open **Frames** from the **More** menu to see all frames and go to one. Frames are also the slides when you present a board. See [Collaborate and present](/weldboard/collaborate-and-present).
+Open **Frames** from the **View** menu to see all frames and go to one. Frames are also the slides when you present a board. See [Collaborate and present](/weldboard/collaborate-and-present).
 
 ---
 

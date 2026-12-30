@@ -5,7 +5,7 @@ description: Work with numbers, lists and formulas in spreadsheets you edit toge
 
 WeldSheets is the spreadsheet app in WeldSuite. Spreadsheets are WeldDrive files that you and your team edit at the same time. {% .lead %}
 
-{% figure src="/images/help/weldsheets-home.png" alt="The WeldSheets home page with Blank spreadsheet and Import a file above a list of spreadsheets with their last updated and created dates" caption="Start a blank spreadsheet or import a file, or open one from the list." /%}
+{% figure src="/images/help/weldsheets-home.png" alt="The WeldSheets home page with Blank spreadsheet, Import a file and a row of templates above a list of spreadsheets with their last updated and created dates" caption="Start a blank spreadsheet, import a file or use a template, or open one from the list." /%}
 
 ---
 
@@ -24,14 +24,17 @@ WeldSheets is the spreadsheet app in WeldSuite. Spreadsheets are WeldDrive files
 ## Start a spreadsheet
 
 1. Open **WeldSheets** from the app rail.
-2. Under **Start a new spreadsheet**, choose:
+2. At the top of the page, choose:
    - **Blank spreadsheet**: an empty grid with one sheet, **Sheet1**.
    - **Import a file**: an `.xlsx`, `.csv` or `.tsv` file from your computer.
+   - A template: a spreadsheet with its headings, formulas and example rows already in place.
 3. The spreadsheet opens as **Untitled spreadsheet**. Click the name at the top to rename it, and press Enter.
 
 Your changes are saved as you make them.
 
-The home page lists the spreadsheets you own and the ones shared with you. Use **Search spreadsheets** to find one. The menu on a row has **Rename** and **Delete**. A deleted spreadsheet moves to the WeldDrive trash, where it can be restored for 30 days.
+The templates are **Monthly budget**, **Invoice**, **Expenses**, **Timesheet**, **Project tracker**, **Weekly schedule**, **Inventory** and **Sales tracker**. Click **Templates** in the sidebar to see and search them all.
+
+The home page lists the spreadsheets you own and the ones shared with you. Use **Search spreadsheets** to find one, or **Filter** to narrow the list by owner or date. The sidebar has **Shared with me** and your WeldDrive folders under **Folders**. The menu on a row has **Rename**, **Move to folder** and **Delete**. A deleted spreadsheet moves to the WeldDrive trash, where it can be restored for 30 days.
 
 ---
 

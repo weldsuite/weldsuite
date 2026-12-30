@@ -5,7 +5,7 @@ description: Sketch, brainstorm and plan together on whiteboards with sticky not
 
 WeldBoard is the whiteboard app in WeldSuite. Boards are WeldDrive files that your team draws on at the same time, live. {% .lead %}
 
-{% figure src="/images/help/weldboard-home.png" alt="The Boards page with the Start a new board strip of templates above a list of boards with their last updated and created dates" caption="Start a board from a template or a file, or open one from the list." /%}
+{% figure src="/images/help/weldboard-home.png" alt="The WeldBoard home page with Blank board, Import a file and a row of templates above a list of boards with their last updated and created dates" caption="Start a board from a template or a file, or open one from the list." /%}
 
 ---
 
@@ -24,14 +24,14 @@ WeldBoard is the whiteboard app in WeldSuite. Boards are WeldDrive files that yo
 ## Create a board
 
 1. Open **WeldBoard** from the app rail.
-2. Under **Start a new board**, choose a template, or click **New board** for an empty board named **Untitled board**.
+2. At the top of the page, choose a template, or click **Blank board** for an empty board named **Untitled board**.
 3. Click the name at the top of the board to rename it.
 
 Everything you add is saved as you go.
 
 ### Start from a template
 
-The strip under **Start a new board** shows a few templates. Click **All templates**, or **Templates** in the sidebar, to see them all, sorted into **Meetings**, **Ideas**, **Planning**, **Strategy** and **Diagrams**:
+The row at the top of the home page shows a few templates. Click **Templates** in the sidebar to see them all. Filter them on **Meetings**, **Ideas**, **Planning**, **Strategy** and **Diagrams**, or search:
 
 | Template | What it is for |
 | --- | --- |
@@ -55,7 +55,7 @@ Any board can become a template for the whole workspace. In the board list, open
 
 ### Import a file
 
-Click **Import a file** under **Start a new board** to make a board from:
+Click **Import a file** at the top of the home page to make a board from:
 
 - an Excalidraw drawing (`.excalidraw`)
 - a CSV or text file (`.csv`, `.txt`): each line of a text file becomes a sticky note, and each cell of a CSV file, in the same columns
@@ -67,7 +67,9 @@ Files can be up to 20 MB. If some parts of a drawing cannot be brought over, Wel
 
 ## Your boards
 
-The **Boards** page lists the boards you can open, under **Recent boards**. Use **Search boards** to find one. The menu on a board has:
+The home page lists the boards you can open. Use **Filter** to narrow the list by owner or date, or **Search boards** to find one. The sidebar has **Shared with me**, for boards others shared with you, and your WeldDrive folders under **Folders**. A board you make on a folder's page is saved in that folder.
+
+The menu on a board has:
 
 | Command | What it does |
 | --- | --- |

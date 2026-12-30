@@ -271,7 +271,8 @@ export const navigation = {
       presentations: 'Presentaciones',
     },
     weldinsights: {
-      dashboard: 'Panel',
+      reports: 'Informes',
+      overview: 'Resumen',
     },
     weldbound: {
       overview: 'Resumen',
@@ -280,12 +281,17 @@ export const navigation = {
       imports: 'Importaciones',
       templates: 'Plantillas',
     },
+    /** WeldDocs', WeldSheets' and WeldBoard's pages next to their files. */
+    office: {
+      sharedWithMe: 'Compartido conmigo',
+      templates: 'Plantillas',
+      folders: 'Carpetas',
+    },
     welddocs: {
       documents: 'Documentos',
     },
     weldboard: {
       boards: 'Pizarras',
-      templates: 'Plantillas',
     },
     weldhr: {
       me: {

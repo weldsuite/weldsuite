@@ -96,6 +96,7 @@ export const analytics: typeof en = {
     assignee: 'responsable',
     space: 'espace',
     channel_type: 'type de canal',
+    lead_kind: 'type de lead',
     list: 'liste',
     industry: 'secteur',
   },

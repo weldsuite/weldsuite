@@ -25,6 +25,8 @@ export interface CopyButtonProps {
   feedbackMs?: number;
   /** The icon before anything is copied (a link icon for "Copy link"); a copy icon by default. */
   icon?: typeof Copy;
+  /** There is nothing to copy yet (a link that exists once the form is published). */
+  disabled?: boolean;
 }
 
 type CopyState = 'idle' | 'copied' | 'failed';
@@ -67,6 +69,7 @@ export function CopyButton({
   className,
   feedbackMs = 2000,
   icon,
+  disabled = false,
 }: Readonly<CopyButtonProps>) {
   const [state, setState] = React.useState<CopyState>('idle');
   const [message, setMessage] = React.useState('');
@@ -114,6 +117,7 @@ export function CopyButton({
         size={size ?? (showLabel ? 'sm' : 'icon-xs')}
         className="min-h-6 min-w-6"
         aria-label={showLabel ? undefined : label}
+        disabled={disabled}
         onClick={() => void copy()}
       >
         <Icon aria-hidden="true" />

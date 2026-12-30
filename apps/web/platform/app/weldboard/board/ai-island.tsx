@@ -114,7 +114,7 @@ export function BoardAiIsland({ controller: c, boardId }: { controller: BoardCon
               <DropdownMenuLabel>{ta.makeLabel}</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={make} onValueChange={(value) => setMake(value as MakeAction)}>
                 {MAKE.map((action) => (
-                  <DropdownMenuRadioItem key={action} value={action}>
+                  <DropdownMenuRadioItem key={action} value={action} indicator="check">
                     {ta[action]}
                   </DropdownMenuRadioItem>
                 ))}

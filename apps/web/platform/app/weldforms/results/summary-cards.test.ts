@@ -12,7 +12,7 @@ describe('percentOf', () => {
 });
 
 describe('toSummaryCard', () => {
-  it('scales choice bars against the biggest one', () => {
+  it('keeps the choices in the order of the form', () => {
     const field: FormFieldSummary = {
       ...base,
       kind: 'choice',
@@ -25,11 +25,14 @@ describe('toSummaryCard', () => {
     };
     const card = toSummaryCard(field);
     if (card.kind !== 'choice') throw new Error('kind');
-    expect(card.bars.map((b) => b.width)).toEqual([100, 50]);
+    expect(card.bars.map((b) => [b.id, b.count, b.percent])).toEqual([
+      ['a', 6, 60],
+      ['b', 3, 30],
+    ]);
     expect(card.other).toBe(1);
   });
 
-  it('splits NPS into segments and places the gauge', () => {
+  it('splits NPS into segments', () => {
     const card = toSummaryCard({
       ...base,
       kind: 'nps',
@@ -48,14 +51,13 @@ describe('toSummaryCard', () => {
       ['passives', 30],
       ['promoters', 60],
     ]);
-    expect(card.gauge).toBe(75);
-    expect(card.bars.map((b) => b.height)).toEqual([100, 50]);
+    expect(card.bars.map((b) => b.count)).toEqual([4, 2]);
   });
 
-  it('has no gauge without a score', () => {
+  it('has empty segments without a score', () => {
     const card = toSummaryCard({ ...base, kind: 'nps', score: null, promoters: 0, passives: 0, detractors: 0, distribution: [] });
     if (card.kind !== 'nps') throw new Error('kind');
-    expect(card.gauge).toBeNull();
+    expect(card.score).toBeNull();
     expect(card.segments.every((s) => s.percent === 0)).toBe(true);
   });
 

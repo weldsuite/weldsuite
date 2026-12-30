@@ -3,10 +3,10 @@ import React, { useMemo } from 'react';
 import { Users } from 'lucide-react';
 import { usePathname, Link } from '@/lib/router';
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
+import { SidebarRowButton } from '@/components/layout/sidebar-row-highlight';
 import {
   SidebarMenu,
   SidebarMenuBadge,
-  SidebarMenuButton,
   SidebarMenuItem,
 } from '@weldsuite/ui/components/sidebar';
 import { useDepartments, useDepartmentInboxCounts } from '@/hooks/queries/use-helpdesk-queries';
@@ -60,8 +60,8 @@ export function useHelpdeskSidebarItems(isActive: boolean): {
               SidebarMenuItem,
               { key: dept.id },
               React.createElement(
-                SidebarMenuButton,
-                { asChild: true, isActive: isItemActive },
+                SidebarRowButton,
+                { asChild: true, row: href, isActive: isItemActive },
                 React.createElement(
                   Link,
                   { href },
