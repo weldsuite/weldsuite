@@ -45,8 +45,8 @@ describe('method names', () => {
 
 describe('canPayOnline', () => {
   it('needs an active connection with at least one method', () => {
-    expect(canPayOnline({ status: 'active', methods: ['ideal'] })).toBe(true);
-    expect(canPayOnline({ status: 'active', methods: [] })).toBe(false);
+    expect(canPayOnline({ status: 'connected', methods: ['ideal'] })).toBe(true);
+    expect(canPayOnline({ status: 'connected', methods: [] })).toBe(false);
     expect(canPayOnline({ status: 'needs_reauth', methods: ['ideal'] })).toBe(false);
     expect(canPayOnline(null)).toBe(false);
   });

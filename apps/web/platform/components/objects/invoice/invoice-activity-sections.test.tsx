@@ -342,7 +342,7 @@ describe('InvoiceSalesSections', () => {
   describe('Online payment card', () => {
     const CONNECTED = {
       id: 'pc_1',
-      status: 'active',
+      status: 'connected',
       methods: ['ideal', 'bancontact'],
       testmode: false,
       bankAccountId: 'ba_mollie',

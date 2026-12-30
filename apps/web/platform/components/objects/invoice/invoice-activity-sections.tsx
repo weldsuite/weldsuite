@@ -180,7 +180,7 @@ function availabilityText(
 ): string {
   if (canPayOnline(connection)) return copy.canPay.replace('{methods}', methodList(connection?.methods ?? [], methodNames, and));
   if (!connection) return copy.notConnected;
-  return connection.status === 'active' ? copy.noMethods : copy.needsReauth;
+  return connection.status === 'connected' ? copy.noMethods : copy.needsReauth;
 }
 
 function lastPaymentTitle(
@@ -214,7 +214,7 @@ export function OnlinePaymentCard({ invoice }: Readonly<{ invoice: InvoiceWithTa
   if (connectionQuery.isLoading) return null;
 
   const connection = connectionQuery.data ?? null;
-  const active = connection?.status === 'active';
+  const active = connection?.status === 'connected';
   const availability = availabilityText(connection, copy, methodNames, t.weldbooksPayments.and);
   const lastText = last
     ? copy.lastPayment.replace('{status}', `${lastPaymentTitle(last, pay, methodNames)} ${copy.on.replace('{time}', formatDateTime(last.at))}`)

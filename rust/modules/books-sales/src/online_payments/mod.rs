@@ -71,8 +71,9 @@ pub(crate) struct Settings {
     /// The pay portal's origin (`PAY_PORTAL_PUBLIC_URL`): the origin a
     /// customer's return URL must be on.
     pub portal_url: Option<String>,
-    /// The platform's Mollie Connect app (`MOLLIE_CONNECT_CLIENT_ID` and
-    /// `MOLLIE_CONNECT_CLIENT_SECRET`).
+    /// `WeldBooks`' own Mollie Connect app (`MOLLIE_BOOKS_CLIENT_ID` and
+    /// `MOLLIE_BOOKS_CLIENT_SECRET`): Mollie sends a merchant back only to the
+    /// one address an app is registered with, so it can't be `WeldCommerce`'s.
     pub connect: Option<ConnectApp>,
     /// Signs the webhook references and the OAuth state: the same secret as
     /// the document links.
@@ -91,8 +92,8 @@ impl Settings {
         let public_url = trimmed(env("CONNECTOR_WEBHOOK_BASE_URL"))
             .or_else(|| trimmed(env("WEBHOOK_BASE_URL")))
             .or_else(|| trimmed(env("PUBLIC_URL")));
-        let connect = env("MOLLIE_CONNECT_CLIENT_ID")
-            .zip(env("MOLLIE_CONNECT_CLIENT_SECRET"))
+        let connect = env("MOLLIE_BOOKS_CLIENT_ID")
+            .zip(env("MOLLIE_BOOKS_CLIENT_SECRET"))
             .map(|(id, secret)| ConnectApp::new(id, secret));
         Self {
             api_url: env("MOLLIE_API_URL").map_or_else(|| DEFAULT_API_URL.to_owned(), Clone::clone),
