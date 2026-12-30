@@ -220,7 +220,14 @@ mod tests {
 
     #[test]
     fn every_listed_zone_exists() {
-        for zone in ZONES.iter().flat_map(|(_, zones)| *zones) {
+        // Old spellings are only names to look up: newer time zone packages
+        // leave them out.
+        let old = ["Europe/Kiev", "Asia/Calcutta", "America/Buenos_Aires"];
+        for (_, zones) in ZONES {
+            assert!(!old.contains(&zones[0]), "{}", zones[0]);
+        }
+        let zones = ZONES.iter().flat_map(|(_, zones)| *zones);
+        for zone in zones.filter(|zone| !old.contains(zone)) {
             assert!(jiff::tz::TimeZone::get(zone).is_ok(), "{zone}");
         }
     }
