@@ -1,8 +1,8 @@
 // WeldInsights' App Store images: Velvoort Cycles' headline numbers from
 // WeldCRM, WeldMail, WeldStash, WeldForms and WeldSign on one dashboard. Each
 // section is answered by its app's `POST /api/<app>-analytics/metrics`, as the
-// real dashboard asks it (`headlines: true`); the preview route installs the five
-// apps. Data from `./company.mjs`.
+// real dashboard asks it (`headlines: true`); the preview route installs every app
+// with analytics, and the ones without data here come after WeldSign. Data from `./company.mjs`.
 import { appShot, velvoort } from './shot.mjs'
 import { change, count, duration, isoDay, metric, money, ratio } from '../screenshots/analytics-fixture.mjs'
 
@@ -166,7 +166,11 @@ export default [
     {
       mockRoutes: velvoort(handlers),
       steps: async (page) => {
-        await page.getByRole('heading', { name: 'WeldSign' }).scrollIntoViewIfNeeded()
+        // End the picture at WeldSign: the sections after it have no fixtures.
+        await page.getByRole('region', { name: 'WeldSign' }).evaluate((section) => {
+          section.style.scrollMarginBottom = '16px'
+          section.scrollIntoView({ block: 'end' })
+        })
         await restMouse(page)
       },
     },
