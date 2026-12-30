@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub(crate) struct JoinRequest {
     pub(crate) url: String,
-    /// The hidden worker token the server minted. Never logged.
+    /// The worker token the server minted. Never logged.
     pub(crate) token: String,
     pub(crate) call_id: String,
     pub(crate) workspace_id: String,

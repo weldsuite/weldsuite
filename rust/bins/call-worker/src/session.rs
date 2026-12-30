@@ -34,6 +34,10 @@ use crate::{
 const TICK: Duration = Duration::from_millis(10);
 /// How long a room connection may take.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
+/// How long a call may take to be picked up once the worker is in the room.
+/// The SIP side gives up sooner, which ends the room; after this the call is
+/// taken to be picked up without having said so.
+const PICKUP_TIMEOUT: Duration = Duration::from_secs(30);
 /// After a member joins, how long the worker stays so the hand-over has no gap.
 const MEMBER_GRACE: Duration = Duration::from_secs(1);
 
@@ -137,7 +141,6 @@ async fn run(
     };
     info!(room, call_id = %request.call_id, workspace_id = %request.workspace_id, "joined");
     joined.store(true, Ordering::SeqCst);
-    deps.sink.emit(room, EventBody::Joined);
 
     let reason = pump(room, deps, handle.as_ref(), &mut media, &mut commands).await;
     handle.close().await;
@@ -157,6 +160,10 @@ async fn wait_for_leave(commands: &mut mpsc::UnboundedReceiver<Command>) -> Left
 }
 
 /// The 10 ms loop. Returns why the worker is leaving.
+///
+/// The caller hears nothing until their call is picked up, which the published
+/// track brings about. Until then only silence is pushed and the engine stands
+/// still, so a greeting starts at its first word.
 async fn pump(
     room: &str,
     deps: &Deps,
@@ -171,6 +178,8 @@ async fn pump(
     let mut frame = [0_i16; FRAME_SAMPLES];
     let mut leave_at: Option<Instant> = None;
     let mut push_failures = 0_u32;
+    let mut picked_up = false;
+    let pickup_deadline = Instant::now() + PICKUP_TIMEOUT;
     loop {
         let grace = async {
             match leave_at {
@@ -180,8 +189,10 @@ async fn pump(
         };
         tokio::select! {
             _ = ticker.tick() => {
-                let outs = engine.next_frame(&mut frame);
-                report(deps, room, outs);
+                if picked_up {
+                    let outs = engine.next_frame(&mut frame);
+                    report(deps, room, outs);
+                }
                 match handle.push_frame(&frame).await {
                     Ok(()) => push_failures = 0,
                     Err(error) => {
@@ -198,7 +209,18 @@ async fn pump(
                     debug!(room, "dtmf");
                     report(deps, room, engine.digit(&digit));
                 }
-                Some(MediaEvent::Audio(frame)) => report(deps, room, engine.heard(&frame)),
+                Some(MediaEvent::Audio(frame)) => {
+                    if picked_up {
+                        report(deps, room, engine.heard(&frame));
+                    }
+                }
+                Some(MediaEvent::PickedUp) => {
+                    if !picked_up {
+                        picked_up = true;
+                        info!(room, "picked up");
+                        deps.sink.emit(room, EventBody::Joined);
+                    }
+                }
                 Some(MediaEvent::CallerLeft) => return LeftReason::SipLeft,
                 Some(MediaEvent::MemberJoined) => {
                     if leave_at.is_none() {
@@ -216,6 +238,11 @@ async fn pump(
                 Some(Command::Leave(reason)) => return reason,
                 None => return LeftReason::Requested,
             },
+            () = sleep_until(pickup_deadline), if !picked_up => {
+                warn!(room, "the call did not say it was picked up");
+                picked_up = true;
+                deps.sink.emit(room, EventBody::Joined);
+            }
             () = grace => return LeftReason::MemberJoined,
         }
     }
@@ -536,7 +563,14 @@ mod tests {
         cursor.into_inner()
     }
 
+    /// A session whose call is picked up as soon as it is in the room.
     fn start(fail: bool, body: Result<Vec<u8>, String>) -> Fixture {
+        let f = start_ringing(fail, body);
+        let _ = f.media.send(MediaEvent::PickedUp);
+        f
+    }
+
+    fn start_ringing(fail: bool, body: Result<Vec<u8>, String>) -> Fixture {
         let room = Arc::new(FakeRoom::default());
         let (media_tx, media_rx) = mpsc::unbounded_channel();
         let sink = Arc::new(Recorder::default());
@@ -620,6 +654,49 @@ mod tests {
             0,
             "silence until a play"
         );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_greeting_waits_until_the_call_is_picked_up() {
+        let f = start_ringing(false, Ok(vec![]));
+        advance(20).await;
+        f.handle.send(Command::Play(play_request(
+            "c1",
+            Source::Tone {
+                name: ToneName::Beep,
+            },
+            false,
+            false,
+        )));
+        advance(2_000).await;
+        assert!(f.handle.is_joined());
+        assert_eq!(f.sink.bodies(), vec![], "nobody hears it yet");
+        assert!(f.room.frames.load(Ordering::SeqCst) >= 200, "silence");
+        assert_eq!(f.room.loud_frames.load(Ordering::SeqCst), 0);
+        f.media.send(MediaEvent::PickedUp).expect("send");
+        // Said again (another attribute of the call changed): once is enough.
+        f.media.send(MediaEvent::PickedUp).expect("send");
+        advance(450).await;
+        assert_eq!(
+            f.sink.bodies(),
+            vec![
+                EventBody::Joined,
+                EventBody::PlayEnded {
+                    command_id: "c1".into()
+                }
+            ]
+        );
+        let loud = f.room.loud_frames.load(Ordering::SeqCst);
+        assert!((38..=42).contains(&loud), "{loud} loud frames: all of it");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_call_that_never_says_it_is_picked_up_is_spoken_to_after_a_while() {
+        let f = start_ringing(false, Ok(vec![]));
+        advance(29_000).await;
+        assert_eq!(f.sink.bodies(), vec![]);
+        advance(1_500).await;
+        assert_eq!(f.sink.bodies(), vec![EventBody::Joined]);
     }
 
     #[tokio::test(start_paused = true)]

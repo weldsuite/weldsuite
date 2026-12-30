@@ -95,8 +95,8 @@ impl DynCallRooms for Rooms {
         participant: &'a CallParticipant,
     ) -> BoxFuture<'a, Result<JoinToken, VideoError>> {
         self.note(format!(
-            "token:{room}:{}:hidden={}",
-            participant.identity, participant.hidden
+            "token:{room}:{}:data={}",
+            participant.identity, participant.publishes_data
         ));
         Box::pin(std::future::ready(Ok(JoinToken {
             participant_id: participant.identity.clone(),
@@ -564,11 +564,11 @@ async fn the_team_hears_the_ringback_while_it_rings() {
         .await
         .unwrap();
 
-    // The worker joined, hidden, and plays the ringback in a loop.
+    // The worker joined, heard by the SIP side, and plays the ringback in a loop.
     assert_eq!(rig.joins(), 1);
     assert!(
         rig.rooms
-            .logged(&format!("token:{room}:worker-{call}:hidden=true"))
+            .logged(&format!("token:{room}:worker-{call}:data=false"))
     );
     assert_eq!(rig.holds(), 1);
     let row = rig.row(&call).await;
@@ -1510,8 +1510,14 @@ impl AgentCall {
         id
     }
 
-    /// The number's route starts.
+    /// The number's route starts and the call is picked up.
     async fn start(&self) {
+        self.ring().await;
+        self.event(WorkerEventKind::Joined).await;
+    }
+
+    /// The number's route starts.
+    async fn ring(&self) {
         let mut route = route(
             "ai_agent",
             Some(json!({ "language": "nl-NL", "ringSeconds": 20 })),
@@ -1789,6 +1795,56 @@ async fn a_silent_caller_is_asked_once_and_then_the_agent_hangs_up() {
     assert_eq!(row["outcome"], "answered");
     assert_eq!(row["status"], "completed");
     assert_eq!(agent.rig.jobs.named(INBOUND_SUMMARY_JOB).len(), 0);
+}
+
+/// The minutes count from the pick-up, and a call that never got there is a
+/// missed one that costs nothing.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_call_that_is_never_picked_up_is_not_answered() {
+    let Some(agent) = AgentCall::new(FakeProvider::new()).await else {
+        return;
+    };
+    agent.ring().await;
+    agent.listens(0).await;
+    let row = agent.rig.row(&agent.call).await;
+    assert_eq!(row["status"], "active");
+    assert!(row["answered_at"].is_null());
+    agent.hang_up().await;
+    let row = agent.rig.row(&agent.call).await;
+    assert_eq!(row["status"], "canceled");
+    assert_eq!(row["duration"], 0);
+    assert_ne!(row["outcome"], "answered");
+    assert_eq!(row["credits_consumed"].as_i64().unwrap_or(0), 0);
+}
+
+/// The worker reported the pick-up while the menu played: an agent chosen
+/// there does not wait for another one.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_agent_chosen_in_the_menu_has_answered() {
+    let Some(agent) = AgentCall::new(FakeProvider::new()).await else {
+        return;
+    };
+    sqlx::query("update voip_calls set flow_stage = 'menu' where id = $1")
+        .bind(&agent.call)
+        .execute(&agent.rig.db)
+        .await
+        .unwrap();
+    let options = crate::desk_phone_options::for_number(
+        &agent.rig.db,
+        agent.rig.row(&agent.call).await["to_number"]
+            .as_str()
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    let live = agent.rig.live(&agent.call).await;
+    Box::pin(live.start_ai_agent(Some(&agent.agent), &options))
+        .await
+        .unwrap();
+    agent.listens(0).await;
+    let row = agent.rig.row(&agent.call).await;
+    assert_eq!(row["flow_stage"], "ai_agent");
+    assert!(!row["answered_at"].is_null());
 }
 
 /// Noise that is taken for speech each time does not keep the agent asking.

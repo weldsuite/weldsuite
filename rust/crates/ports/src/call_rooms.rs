@@ -27,15 +27,15 @@ pub struct NewCallRoom {
     pub max_participants: u32,
 }
 
-/// The member who joins the room from the browser.
+/// Who joins the room: the member from the browser, or the call worker.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CallParticipant {
     /// The participant's identity in the room, unique per token.
     pub identity: String,
     pub name: String,
-    /// A hidden participant: not listed to the others and not announced to
-    /// them. The call worker joins an inbound call's room this way.
-    pub hidden: bool,
+    /// May send data messages (the keys a member presses). The call worker
+    /// may not.
+    pub publishes_data: bool,
 }
 
 /// A phone number to dial into a room (`CreateSIPParticipant`).

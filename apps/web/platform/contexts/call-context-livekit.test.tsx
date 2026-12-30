@@ -256,6 +256,22 @@ describe('following the phone party', () => {
     expect(hook.result.current.callStreams.remote).toBeNull();
   });
 
+  it('leaves the call worker\'s audio alone, so the caller stays audible when it leaves', async () => {
+    const hook = renderHook(() => useCall(), { wrapper });
+    await place(hook);
+    const worker: FakeParticipant = { kind: 0, identity: 'worker-call_1', attributes: {} };
+    const greeting = { kind: 'audio', mediaStream: null, attach: vi.fn(), detach: vi.fn() };
+    const remote = { id: 'remote' } as unknown as MediaStream;
+    const caller = { kind: 'audio', mediaStream: remote, attach: vi.fn(), detach: vi.fn() };
+
+    act(() => rooms[0].emit('trackSubscribed', caller, {}, sip('active')));
+    act(() => rooms[0].emit('trackSubscribed', greeting, {}, worker));
+    act(() => rooms[0].emit('trackUnsubscribed', greeting, {}, worker));
+    expect(greeting.attach).not.toHaveBeenCalled();
+    expect(greeting.detach).not.toHaveBeenCalled();
+    expect(hook.result.current.callStreams.remote).toBe(remote);
+  });
+
   it('starts the audio when the browser held it back', async () => {
     const hook = renderHook(() => useCall(), { wrapper });
     await place(hook);

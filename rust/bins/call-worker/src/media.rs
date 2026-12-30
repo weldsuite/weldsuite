@@ -15,6 +15,8 @@ pub(crate) enum MediaEvent {
     Dtmf(String),
     /// 10 ms of the caller, mono at [`crate::listen::INPUT_RATE`].
     Audio(Vec<i16>),
+    /// The caller's call is picked up: from here they hear the room.
+    PickedUp,
     /// The caller's SIP participant is gone.
     CallerLeft,
     /// A member (identity `member-*`) joined the room.

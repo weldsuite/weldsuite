@@ -1,11 +1,13 @@
 //! The real `LiveKit` side of [`crate::media`]: `livekit` 0.14.
 
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 use futures_util::StreamExt;
 use livekit::{
     ParticipantKind, Room, RoomEvent, RoomOptions,
+    id::ParticipantIdentity,
     options::TrackPublishOptions,
+    participant::RemoteParticipant,
     track::{LocalAudioTrack, LocalTrack, RemoteAudioTrack, RemoteTrack, TrackSource},
     webrtc::{
         audio_frame::AudioFrame,
@@ -23,8 +25,32 @@ use crate::{
 
 /// Identity prefix of the members' browser participants (server: `member_identity`).
 const MEMBER_PREFIX: &str = "member-";
+/// The SIP participant's attribute that says how far its call is, and its
+/// value once the call is picked up.
+const CALL_STATUS: &str = "sip.callStatus";
+const CALL_ACTIVE: &str = "active";
 /// How much audio the source buffers before it blocks the pusher.
 const SOURCE_QUEUE_MS: u32 = 100;
+
+/// What happened in the room before the worker came in.
+fn already(present: &HashMap<ParticipantIdentity, RemoteParticipant>) -> Vec<MediaEvent> {
+    let mut events = Vec::new();
+    let caller = present.values().find(|p| p.kind() == ParticipantKind::Sip);
+    match caller {
+        None => events.push(MediaEvent::CallerLeft),
+        Some(p) if p.attributes().get(CALL_STATUS).map(String::as_str) == Some(CALL_ACTIVE) => {
+            events.push(MediaEvent::PickedUp);
+        }
+        Some(_) => {}
+    }
+    if present
+        .keys()
+        .any(|id| id.as_str().starts_with(MEMBER_PREFIX))
+    {
+        events.push(MediaEvent::MemberJoined);
+    }
+    events
+}
 
 pub(crate) struct LiveKitConnector;
 
@@ -64,14 +90,8 @@ impl RoomConnector for LiveKitConnector {
             let (tx, rx) = mpsc::unbounded_channel();
             // Members or the caller may be in the room already.
             let present = room.remote_participants();
-            if !present.values().any(|p| p.kind() == ParticipantKind::Sip) {
-                let _ = tx.send(MediaEvent::CallerLeft);
-            }
-            if present
-                .keys()
-                .any(|id| id.as_str().starts_with(MEMBER_PREFIX))
-            {
-                let _ = tx.send(MediaEvent::MemberJoined);
+            for event in already(&present) {
+                let _ = tx.send(event);
             }
 
             tokio::spawn(async move {
@@ -87,6 +107,15 @@ impl RoomConnector for LiveKitConnector {
                             from_caller
                                 .then(|| MediaEvent::Dtmf(digit_of(code, digit)))
                                 .filter(|e| matches!(e, MediaEvent::Dtmf(d) if !d.is_empty()))
+                        }
+                        RoomEvent::ParticipantAttributesChanged {
+                            participant,
+                            changed_attributes,
+                        } if participant.kind() == ParticipantKind::Sip
+                            && changed_attributes.get(CALL_STATUS).map(String::as_str)
+                                == Some(CALL_ACTIVE) =>
+                        {
+                            Some(MediaEvent::PickedUp)
                         }
                         RoomEvent::ParticipantDisconnected(p)
                             if p.kind() == ParticipantKind::Sip =>

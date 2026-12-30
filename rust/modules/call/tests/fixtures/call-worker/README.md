@@ -67,7 +67,7 @@ same `seq` is a retry: treat the event as idempotent on `(room, seq)`).
 
 | File | Event |
 |---|---|
-| `event-joined.json` | connected, track published, subscribed to the caller |
+| `event-joined.json` | in the room and the caller's call is picked up (`sip.callStatus` is `active`): they hear the worker. Audio commands sent earlier wait for this |
 | `event-play-ended.json` | a non-looping `play` finished (carries its `commandId`) |
 | `event-gather-done-valid.json`, `-timeout.json`, `-invalid.json` | a `gather` finished |
 | `event-utterance-speech.json`, `event-utterance-silence.json` | a `converse` finished; `audio` is what the caller said, a 16 kHz mono 16-bit WAV in base64, `null` for `silence` |
