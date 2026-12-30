@@ -10,6 +10,9 @@ use crate::dates::{add_days, add_months, end_of_month, weekday_of};
 /// - Germany: the 10th of the next month, on the next working day when that
 ///   is no working day. A taxpayer with the extension
 ///   (Dauerfristverlängerung) has a month more, which WeldBooks does not know.
+/// - France: between the 15th and the 24th of the next month, by legal form,
+///   department and SIREN (BOI-TVA-DECLA-20-20-10-10). WeldBooks says the
+///   15th, the first of those days, so that nobody is late.
 /// - The Netherlands: the last day of the month after a month or quarter, 31
 ///   March after a year. The Belastingdienst does not move it for a weekend.
 pub fn vat_deadline(country: &str, period_type: &str, period_end: &str) -> Option<String> {
@@ -19,6 +22,7 @@ pub fn vat_deadline(country: &str, period_type: &str, period_end: &str) -> Optio
             working_day(country, &day_after(period_end, 1, day)?)
         }
         "DE" => working_day(country, &day_after(period_end, 1, 10)?),
+        "FR" => working_day(country, &day_after(period_end, 1, 15)?),
         _ => {
             let after = if period_type == "yearly" { 3 } else { 1 };
             end_of_month(&add_months(period_end, after)?)
@@ -63,6 +67,12 @@ fn is_holiday(country: &str, date: &str) -> Option<bool> {
         "DE" => (
             &["01-01", "05-01", "10-03", "12-25", "12-26"],
             &[-2, 1, 39, 50],
+        ),
+        "FR" => (
+            &[
+                "01-01", "05-01", "05-08", "07-14", "08-15", "11-01", "11-11", "12-25",
+            ],
+            &[1, 39, 50],
         ),
         _ => return Some(false),
     };
@@ -122,6 +132,15 @@ mod tests {
         assert_eq!(due("monthly", "2027-01-31"), "2027-02-10");
         // Good Friday 10 April 2020, then the Easter weekend.
         assert_eq!(due("monthly", "2020-03-31"), "2020-04-14");
+    }
+
+    #[test]
+    fn french_returns_are_due_from_the_15th_or_the_next_working_day() {
+        let due = |kind: &str, end: &str| vat_deadline("FR", kind, end).unwrap_or_default();
+        assert_eq!(due("quarterly", "2026-12-31"), "2027-01-15");
+        // 15 August 2027 is a Sunday and a holiday, 15 May 2027 a Saturday before Whit Monday.
+        assert_eq!(due("monthly", "2027-07-31"), "2027-08-16");
+        assert_eq!(due("monthly", "2027-04-30"), "2027-05-18");
     }
 
     #[test]

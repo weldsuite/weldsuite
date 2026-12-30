@@ -321,6 +321,7 @@ async fn write_charge(
         numbers: Vec::new(),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     };
     let row = ChargeRow::create(
         master,

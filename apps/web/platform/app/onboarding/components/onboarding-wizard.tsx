@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useOrganizationList, workspaceRefOf } from "@/lib/auth";
 import { getTranslations } from "@/lib/i18n";
+import { adSourceFrom } from "@/lib/ad-source";
 import { track } from "@/lib/analytics";
 import { useCompleteOnboarding, useSaveOnboardingProfile } from "@/hooks/use-onboarding";
 import type { PartnerTerritoryErrorDetails } from "@weldsuite/app-api-client/schemas/partners";
@@ -63,7 +64,10 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
       if (picture) setPendingProfilePicture(picture);
       else clearPendingProfilePicture();
 
-      const response = await completeOnboarding.mutateAsync({ ...workspace });
+      const response = await completeOnboarding.mutateAsync({
+        ...workspace,
+        adSource: adSourceFrom(window.location.search),
+      });
       const result = response.data;
       if (!result.success) {
         throw new Error(

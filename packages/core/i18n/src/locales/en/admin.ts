@@ -11,6 +11,7 @@ export const admin = {
     newPlan: 'New plan',
     auditGroup: 'Audit',
     activity: 'Activity log',
+    adResults: 'Ad results',
     databases: 'Databases',
     databasesGroup: 'Infrastructure',
     databasesOverview: 'Overview',
@@ -21,6 +22,25 @@ export const admin = {
     flagsGroup: 'Rollout',
     flagsList: 'All flags',
     licenceGroup: 'Self-hosted',
+  },
+
+  adResults: {
+    title: 'Ad results',
+    description:
+      'Workspaces that came from an ad, from their trial to what they paid. Payments are without VAT and less refunds.',
+    groupBy: 'Show per',
+    campaign: 'Campaign',
+    ad: 'Ad',
+    keyword: 'Keyword',
+    source: 'Source',
+    checkouts: 'Chose a trial',
+    trials: 'Trials started',
+    customers: 'Paying customers',
+    revenue: 'Paid (excl. VAT)',
+    noAd: 'No ad',
+    unnamed: 'Not named',
+    empty: 'No workspace has chosen a trial yet.',
+    total: 'Total from ads',
   },
 
   signIn: {

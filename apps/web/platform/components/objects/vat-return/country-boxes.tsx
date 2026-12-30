@@ -66,13 +66,14 @@ function BoxRow({
   const copy = t.weldbooksVatReport;
   const { formatMoney } = useWeldbooksFormat();
   const number = boxNumber(box);
+  const labelId = useId();
   return (
     <TabListRow label={label} menuGutter={false}>
       <span className="w-7 flex-shrink-0 text-sm font-medium tabular-nums">
         <span className="sr-only">{copy.box.replace('{number}', number)}</span>
         <span aria-hidden="true">{number}</span>
       </span>
-      <span className="min-w-0 flex-1 text-sm">{label}</span>
+      <span id={labelId} className="min-w-0 flex-1 text-sm">{label}</span>
       <span className="flex-shrink-0 text-right text-sm tabular-nums">{formatMoney(amount)}</span>
       <Button
         type="button"
@@ -80,6 +81,7 @@ function BoxRow({
         size="icon-sm"
         className="size-7 flex-shrink-0"
         aria-label={copy.copyBox.replace('{number}', number)}
+        aria-describedby={labelId}
         onClick={() =>
           copyText(copied, () => toast.success(copy.copiedBox.replace('{number}', number)))
         }

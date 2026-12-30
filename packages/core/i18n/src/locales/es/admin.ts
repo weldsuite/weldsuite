@@ -6,6 +6,7 @@ export const admin = {
     newPlan: 'Nuevo plan',
     auditGroup: 'Auditoría',
     activity: 'Registro de actividad',
+    adResults: 'Resultados de anuncios',
     databases: 'Bases de datos',
     databasesGroup: 'Infraestructura',
     databasesOverview: 'Resumen',
@@ -17,6 +18,25 @@ export const admin = {
     flagsList: 'Todos los indicadores',
     licenceGroup: 'Self-hosted',
   },
+  adResults: {
+    title: 'Resultados de anuncios',
+    description:
+      'Espacios de trabajo que llegaron por un anuncio, desde su prueba hasta lo que pagaron. Los pagos no incluyen IVA y descuentan los reembolsos.',
+    groupBy: 'Mostrar por',
+    campaign: 'Campaña',
+    ad: 'Anuncio',
+    keyword: 'Palabra clave',
+    source: 'Fuente',
+    checkouts: 'Eligieron una prueba',
+    trials: 'Pruebas iniciadas',
+    customers: 'Clientes de pago',
+    revenue: 'Pagado (sin IVA)',
+    noAd: 'Sin anuncio',
+    unnamed: 'Sin nombre',
+    empty: 'Ningún espacio de trabajo ha elegido una prueba todavía.',
+    total: 'Total de anuncios',
+  },
+
   signIn: {
     title: 'Inicia sesión en WeldSuite Admin',
     description: 'Usa tu cuenta de personal en el proveedor de identidad de esta instalación. Solo entran las personas de su lista de personal.',

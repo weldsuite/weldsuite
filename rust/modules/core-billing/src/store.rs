@@ -6,6 +6,8 @@
 //! idempotency key, so a retry never charges twice. Its metadata carries the
 //! lines, the VAT and the plan change it buys: what settles it once paid.
 
+use std::collections::BTreeMap;
+
 use sea_orm::sea_query::extension::postgres as pg;
 use sea_orm::sea_query::{Expr, Func, OnConflict};
 use sea_orm::{
@@ -141,6 +143,11 @@ pub(crate) struct ChargeMeta {
     /// What goes back of it to a private person who withdrew from an extra.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) extra_refunds: Vec<crate::extras::ExtraRefund>,
+    /// A trial's: the ad that brought the workspace, as its sign-up recorded
+    /// it (`source`, `medium`, `campaign`, `content`, `term`). Staff read the
+    /// workspace's trial and later payments per campaign from it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) ad_source: Option<BTreeMap<String, String>>,
 }
 
 /// A phone number in a charge (`ChargeMeta.numbers`).

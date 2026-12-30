@@ -212,6 +212,7 @@ export const sweep = {
       "netherlandsOption": "Netherlands (NL)",
       "belgiumOption": "Belgium (BE)",
       "germanyOption": "Germany (DE)",
+      "franceOption": "France (FR)",
       "indiaOption": "India (IN)",
       "brazilOption": "Brazil (BR)",
       "vatLabel": "VAT number",

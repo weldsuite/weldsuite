@@ -224,14 +224,16 @@ fn account_json(accounts: &EntityAccounts, id: &str) -> Option<Value> {
 }
 
 /// Accounts a line can be booked to by hand: active, and not one the books
-/// keep themselves (debtors, creditors, VAT, transit).
+/// keep themselves (debtors, creditors, VAT, transit). The fixed assets
+/// account has a role only so the asset register finds it; what is bought to
+/// keep, a laptop or a desk, belongs on it.
 fn bookable(account: &Value) -> bool {
     account.get("isActive") != Some(&Value::Bool(false))
         && account
             .get("metadata")
             .and_then(|m| m.get("systemRole"))
             .and_then(Value::as_str)
-            .is_none_or(str::is_empty)
+            .is_none_or(|role| role.is_empty() || role == "fixed_assets")
 }
 
 /// The accounts booked to most in `direction`, for a line nothing is known
@@ -785,6 +787,9 @@ they photographed. Decide what the \
 line is. Rules:\n\
 - action \"category\": book it to one account from the list. accountCode is that account's code, \
 exactly as listed. Never invent a code.\n\
+- something the company buys to keep and can touch, such as a laptop, a phone or furniture, goes \
+to an account for tangible assets or, when it is cheap, to a cost account. Intangible assets are \
+only for what cannot be touched, such as goodwill, a patent or software that was bought outright.\n\
 - action \"private\": the payment was not for the company.\n\
 - action \"transfer\": money moved between the company's own bank accounts.\n\
 - action \"unclear\": you cannot tell. Use it instead of guessing. accountCode is then empty.\n\
@@ -926,10 +931,11 @@ pub(crate) async fn think_about(
         .take(3)
         .collect();
     // The books' own idea about a line does not change while the line waits.
+    // Raise the number in the key when the rules or the account list change.
     let cache = caller
         .cache(state)
         .filter(|_| words.is_none() && receipt.is_none());
-    let key = format!("books:idea:{}:{id}:{locale}", caller.workspace_id);
+    let key = format!("books:idea:2:{}:{id}:{locale}", caller.workspace_id);
     if let Some(cache) = &cache
         && let Ok(Some(kept)) = cache.get_boxed(&key).await
         && let Ok(object) = serde_json::from_str::<Value>(&kept)
@@ -1190,5 +1196,15 @@ mod tests {
             usual,
             Some(("software".to_owned(), Some("high".to_owned()), None, 2))
         );
+    }
+
+    #[test]
+    fn a_laptop_can_go_to_the_fixed_assets_account() {
+        let account = |role: Option<&str>| json!({ "code": "0200", "isActive": true, "metadata": { "systemRole": role } });
+        assert!(bookable(&account(None)));
+        assert!(bookable(&account(Some("fixed_assets"))));
+        assert!(!bookable(&account(Some("accumulated_depreciation"))));
+        assert!(!bookable(&account(Some("accounts_payable"))));
+        assert!(!bookable(&json!({ "isActive": false })));
     }
 }
