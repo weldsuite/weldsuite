@@ -81,6 +81,7 @@ for folder in iphone ipad; do
   for lang in en nl; do
     TZ=$zone python3 "$here/server.py" "$app" --lang $lang > "$out/server-$folder-$lang.log" 2>&1 &
     server=$!
+    curl -fsS --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8787/config.json
     # An app takes the language when it starts.
     region=$([ $lang = nl ] && echo NL || echo GB)
     xcrun simctl spawn "$udid" defaults write "Apple Global Domain" AppleLanguages -array "$lang-$region"
