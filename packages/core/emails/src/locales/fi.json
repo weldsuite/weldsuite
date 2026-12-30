@@ -1013,6 +1013,15 @@
       "open": "Tarkista tilaus",
       "footer": "Saat tämän, koska voit hyväksyä tilauksia kaupassa {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Maksua ei suoritettu loppuun",
+      "heading": "Tilaus {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Maksa nyt",
+      "footer": "Tämä viesti lähetettiin kaupan {shop} puolesta."
+    },
     "approvalDecided": {
       "subjectApproved": "Tilaus {order} hyväksyttiin",
       "subjectRejected": "Tilaus {order} hylättiin",

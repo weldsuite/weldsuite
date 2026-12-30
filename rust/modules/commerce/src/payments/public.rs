@@ -120,6 +120,7 @@ async fn webhook(
                 config: &state.payments,
                 workspace_id: &tenant.workspace_id,
                 user_id: "system",
+                http: Some(http),
             };
             if !settle_after_apply(&settle, &applied).await {
                 // Mollie calls again: the storefront fee is settled then.

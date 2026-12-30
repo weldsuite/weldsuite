@@ -5260,7 +5260,6 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
                             "repeat_customers",
                             "sells_together",
                             "margins",
-                            "lost_to_stock",
                         ],
                         None,
                     ),

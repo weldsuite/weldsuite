@@ -2174,6 +2174,11 @@ pub(crate) fn commerce_storefront(state: &AppState) -> Router {
             hosting: crate::storefront::online_store(state),
         },
     )
+    // The shop's assistant for shoppers reads with the server's AI.
+    .layer(axum::Extension(weldsuite_commerce::assistant::Services {
+        ai: state.ai.clone(),
+        master: Some(state.workspaces.master().clone()),
+    }))
     // The online store (storefronts plan): the deploy-key upload of shops
     // merchants build (`/storefront-deploy/v1`, a CLI or CI) and the
     // storefront renderer's reads (`/public/storefront`, with its secret).

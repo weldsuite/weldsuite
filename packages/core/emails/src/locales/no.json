@@ -1013,6 +1013,15 @@
       "open": "Se gjennom ordren",
       "footer": "Du får dette fordi du kan godkjenne ordrer hos {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Betalingen ble ikke fullført",
+      "heading": "Ordre {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Betal nå",
+      "footer": "Denne meldingen ble sendt på vegne av {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Ordre {order} ble godkjent",
       "subjectRejected": "Ordre {order} ble avvist",

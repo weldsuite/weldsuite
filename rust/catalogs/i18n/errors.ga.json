@@ -1891,6 +1891,7 @@
   "Signups are not available right now": "Níl clárúcháin ar fáil faoi láthair",
   "Single sign-on could not be updated right now. Try again later.": "Níorbh fhéidir síniú isteach aonair a nuashonrú faoi láthair. Bain triail eile as níos déanaí.",
   "Single sign-on was changed by another request. Reload and try again.": "D'athraigh iarratas eile an síniú aonair isteach. Athlódáil agus bain triail eile as.",
+  "Site": "Suíomh",
   "Skill": "Scil",
   "Slack API error: {0}": "Earráid API Slack: {0}",
   "Slack client ID not configured": "Níl aitheantas cliaint Slack cumraithe",

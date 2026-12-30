@@ -18,6 +18,8 @@ pub(crate) const READ_LIMIT: i64 = 120;
 pub(crate) const WRITE_LIMIT: i64 = 60;
 /// Checkouts per minute.
 pub(crate) const CHECKOUT_LIMIT: i64 = 10;
+/// Questions to the shop's assistant per minute: each one costs the shop.
+pub(crate) const ASSISTANT_LIMIT: i64 = 10;
 
 const COUNTER_TTL: Duration = Duration::from_secs(120);
 
@@ -84,6 +86,8 @@ pub(crate) fn sign_in_client(
 pub(crate) fn class(method: &Method, path: &str) -> (&'static str, i64) {
     if matches!(*method, Method::GET | Method::HEAD) {
         ("r", READ_LIMIT)
+    } else if path.ends_with("/assistant") {
+        ("a", ASSISTANT_LIMIT)
     } else if path.ends_with("/cart/checkout") {
         ("c", CHECKOUT_LIMIT)
     } else {
@@ -125,6 +129,7 @@ mod tests {
         assert_eq!(class(&Method::GET, "/products").1, 120);
         assert_eq!(class(&Method::POST, "/cart/items").1, 60);
         assert_eq!(class(&Method::POST, "/cart/checkout").1, 10);
+        assert_eq!(class(&Method::POST, "/assistant").0, "a");
     }
 
     #[test]

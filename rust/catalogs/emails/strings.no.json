@@ -474,6 +474,15 @@
       "tax": "MVA",
       "total": "Totalt",
       "view": "Vis ordren din"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Denne meldingen ble sendt på vegne av {shop}.",
+      "heading": "Ordre {order}",
+      "kicker": "Betalingen ble ikke fullført",
+      "pay": "Betal nå",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

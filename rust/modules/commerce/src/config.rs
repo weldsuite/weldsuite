@@ -36,6 +36,9 @@ pub struct PaymentsConfig {
     /// (`commerce_platform_fees`) and the wallet that pays it (ADR
     /// COM-015). Without it no payment carries the fee.
     pub master: Option<PgPool>,
+    /// System mail for the new payment link after a failed payment; without
+    /// it that becomes a question.
+    pub mail: Option<Arc<dyn weldsuite_ports::DynSystemMail>>,
 }
 
 impl Default for PaymentsConfig {
@@ -49,6 +52,7 @@ impl Default for PaymentsConfig {
             state_secret: None,
             invoicing: None,
             master: None,
+            mail: None,
         }
     }
 }

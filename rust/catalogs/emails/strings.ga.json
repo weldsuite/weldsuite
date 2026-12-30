@@ -474,6 +474,15 @@
       "tax": "Cáin",
       "total": "Iomlán",
       "view": "Féach ar d'ordú"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Seoladh an teachtaireacht seo ar son {shop}.",
+      "heading": "Ordú {order}",
+      "kicker": "Níor críochnaíodh an íocaíocht",
+      "pay": "Íoc anois",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

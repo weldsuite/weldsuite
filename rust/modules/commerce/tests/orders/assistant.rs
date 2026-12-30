@@ -1,0 +1,118 @@
+//! `/api/commerce-assistant`: who may call it, what it answers from the real
+//! order book, and what it refuses without AI.
+
+use http::StatusCode;
+use serde_json::{Value, json};
+
+use crate::harness::{app, fresh, lazy_pool, priced, read, tenant};
+
+const ALL: &[&str] = &[
+    "products:read",
+    "products:create",
+    "products:update",
+    "orders:read",
+    "orders:create",
+    "orders:update",
+    "discounts:read",
+    "discounts:create",
+    "commerce_settings:read",
+    "commerce_settings:update",
+    "weldcommerce:analytics:read",
+];
+
+#[tokio::test]
+async fn every_route_asks_for_its_permission() {
+    let app = app(lazy_pool(), &[]);
+    for path in [
+        "/commerce-assistant/settings",
+        "/commerce-assistant/today",
+        "/commerce-assistant/orders",
+        "/commerce-assistant/orders/counts",
+        "/commerce-assistant/questions",
+        "/commerce-assistant/done",
+        "/commerce-assistant/new-products",
+        "/commerce-assistant/products",
+        "/commerce-assistant/offers",
+    ] {
+        let (status, body) = app.get(path).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{path}: {body}");
+    }
+    for path in [
+        "/commerce-assistant/order-ideas",
+        "/commerce-assistant/new-products",
+        "/commerce-assistant/ask",
+    ] {
+        let (status, body) = app.post(path, &json!({})).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{path}: {body}");
+    }
+}
+
+#[tokio::test]
+async fn an_order_shows_in_the_list_and_figures_are_counted_without_ai() {
+    let Some(db) = tenant().await else { return };
+    let app = app(db, ALL);
+    let product = priced(&app, "19.99").await;
+    let who = fresh("asked-");
+    let (status, created) = app
+        .post(
+            "/orders",
+            &json!({
+                "currency": "EUR",
+                "customerName": &who,
+                "items": [{ "productId": product, "quantity": 2 }],
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{created}");
+    let id = created["data"]["id"].clone();
+
+    let (status, list) = app
+        .get(&format!("/commerce-assistant/orders?view=all&search={who}"))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{list}");
+    assert_eq!(list["data"].as_array().map(Vec::len), Some(1), "{list}");
+    assert_eq!(list["data"][0]["id"], id);
+
+    // With an analysis named and no locale no model is asked.
+    let (status, answer) = app
+        .post(
+            "/commerce-assistant/ask",
+            &json!({ "analysis": "per_channel" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(answer["data"]["analysis"], "per_channel");
+    assert_eq!(answer["data"]["explanation"], Value::Null);
+
+    for path in [
+        "/commerce-assistant/today",
+        "/commerce-assistant/orders/counts",
+        "/commerce-assistant/questions",
+        "/commerce-assistant/done",
+        "/commerce-assistant/products",
+        "/commerce-assistant/offers",
+    ] {
+        read(&app, path).await;
+    }
+}
+
+#[tokio::test]
+async fn reading_text_needs_ai_and_unknown_things_are_not_found() {
+    let Some(db) = tenant().await else { return };
+    let app = app(db, ALL);
+    let (status, body) = app
+        .post(
+            "/commerce-assistant/order-ideas",
+            &json!({ "text": "Can I have two widgets?" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+    let (status, body) = app
+        .post("/commerce-assistant/done/nothing_here/undo", &json!({}))
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
+    let (status, body) = app
+        .patch("/commerce-assistant/settings", &json!({ "nonsense": true }))
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+}

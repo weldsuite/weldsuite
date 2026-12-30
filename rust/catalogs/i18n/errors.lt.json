@@ -1892,6 +1892,7 @@
   "Signups are not available right now": "Registracijos šiuo metu nepasiekiamos",
   "Single sign-on could not be updated right now. Try again later.": "Šiuo metu vieningo prisijungimo atnaujinti nepavyko. Bandykite vėliau.",
   "Single sign-on was changed by another request. Reload and try again.": "Vienkartinį prisijungimą pakeitė kita užklausa. Įkelkite iš naujo ir bandykite dar kartą.",
+  "Site": "Svetainė",
   "Skill": "Įgūdis",
   "Slack API error: {0}": "Slack API klaida: {0}",
   "Slack client ID not configured": "Slack kliento ID nesukonfigūruotas",

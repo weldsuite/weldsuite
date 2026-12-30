@@ -16,7 +16,7 @@
 mod auth;
 mod b2b;
 mod cart;
-mod catalogue;
+pub(crate) mod catalogue;
 pub(crate) mod limit;
 mod orders;
 mod payments;
@@ -98,6 +98,7 @@ pub(crate) struct Principal {
 pub fn storefront_router(state: StorefrontState) -> Router {
     let api = Router::new()
         .route("/channel", get(catalogue::channel))
+        .route("/assistant", post(crate::assistant::shopper::ask))
         .route("/products", get(catalogue::products))
         .route("/products/{id_or_slug}", get(catalogue::product))
         .route("/categories", get(catalogue::categories))

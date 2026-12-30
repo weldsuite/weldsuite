@@ -22692,10 +22692,9 @@
         "per_channel",
         "repeat_customers",
         "sells_together",
-        "margins",
-        "lost_to_stock"
+        "margins"
        ],
-       "description": "last_week: why last week was higher or lower. per_channel: which channel sells most. repeat_customers: who comes back. sells_together: what is bought together. margins: what is kept of each sale. lost_to_stock: what was missed because it was sold out."
+       "description": "last_week: why last week was higher or lower. per_channel: which channel sells most. repeat_customers: who comes back. sells_together: what is bought together. margins: what is kept of each sale."
       },
       "productId": {
        "type": "string",

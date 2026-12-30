@@ -474,6 +474,15 @@
       "tax": "Taxe",
       "total": "Total",
       "view": "Voir votre commande"
+    },
+    "paymentLink": {
+      "body": "Le paiement de votre commande {order} sur {shop} n’a pas abouti. Vous pouvez payer {currency} {total} avec ce nouveau lien.",
+      "footer": "Ce message a été envoyé de la part de {shop}.",
+      "heading": "Commande {order}",
+      "kicker": "Paiement non abouti",
+      "pay": "Payer maintenant",
+      "preview": "Le paiement de la commande {order} n’a pas abouti.",
+      "subject": "Votre paiement pour la commande {order}"
     }
   },
   "dates": {

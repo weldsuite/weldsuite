@@ -197,7 +197,7 @@ fn update_or_existing(data: &Body, existing: &Value, key: &str) -> Value {
 
 /// `{ id, name: data.name ?? '', sku, status, price, currency }`, the keys
 /// the body left out left out.
-fn created_event(id: &str, data: &Body) -> Value {
+pub(crate) fn created_event(id: &str, data: &Body) -> Value {
     let mut event = Map::new();
     event.insert("id".to_owned(), json!(id));
     event.insert(
@@ -226,7 +226,7 @@ pub(crate) fn updated_event(id: &str, data: &Body, existing: &Value) -> Value {
 }
 
 /// `{ id, name: existing.name ?? '' }`.
-fn deleted_event(id: &str, existing: &Value) -> Value {
+pub(crate) fn deleted_event(id: &str, existing: &Value) -> Value {
     json!({
         "id": id,
         "name": name_or_empty(existing.get("name").cloned().unwrap_or(Value::Null)),
@@ -321,7 +321,7 @@ const SLUG_ALPHABET: &str = "0123456789abcdefghijklmnopqrstuvwxyz";
 
 /// The slug of a product created without one: its name and six random
 /// characters, as the platform's product form makes it.
-fn slug_of(name: &str) -> String {
+pub(crate) fn slug_of(name: &str) -> String {
     let base: String = slugify(name, "product").chars().take(248).collect();
     format!("{base}-{}", random_string(6, SLUG_ALPHABET))
 }

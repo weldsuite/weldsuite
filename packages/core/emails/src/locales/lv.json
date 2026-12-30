@@ -1013,6 +1013,15 @@
       "open": "Pārskatīt pasūtījumu",
       "footer": "Jūs to saņemat, jo varat apstiprināt pasūtījumus veikalā {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Maksājums nav pabeigts",
+      "heading": "Pasūtījums {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Maksāt tagad",
+      "footer": "Šis ziņojums tika nosūtīts {shop} vārdā."
+    },
     "approvalDecided": {
       "subjectApproved": "Pasūtījums {order} tika apstiprināts",
       "subjectRejected": "Pasūtījums {order} tika noraidīts",

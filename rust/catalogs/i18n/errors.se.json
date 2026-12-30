@@ -1888,6 +1888,7 @@
   "Signups are not available right now": "Registreremat eai leat olámuttos dál",
   "Single sign-on could not be updated right now. Try again later.": "Oktasaš sisačáliheami ii sáhttan ođasmahttit dál. Geahččal fas maŋŋelis.",
   "Single sign-on was changed by another request. Reload and try again.": "Oktasaš sisačálihus (SSO) rievdaduvvui eará gáibádusas. Viežža fas ja geahččal fas.",
+  "Site": "Siidu",
   "Skill": "Návccat",
   "Slack API error: {0}": "Slack API-meattáhus: {0}",
   "Slack client ID not configured": "Slack-klienta-id ii leat ceggejuvvon",

@@ -1013,6 +1013,15 @@
       "open": "Athbhreithnigh an t-ordú",
       "footer": "Faigheann tú é seo toisc gur féidir leat orduithe a fhormheas ag {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Níor críochnaíodh an íocaíocht",
+      "heading": "Ordú {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Íoc anois",
+      "footer": "Seoladh an teachtaireacht seo ar son {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Formheasadh ordú {order}",
       "subjectRejected": "Diúltaíodh d'ordú {order}",

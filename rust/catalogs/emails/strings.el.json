@@ -474,6 +474,15 @@
       "tax": "Φόρος",
       "total": "Σύνολο",
       "view": "Προβολή της παραγγελίας σας"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Αυτό το μήνυμα στάλθηκε εκ μέρους του {shop}.",
+      "heading": "Παραγγελία {order}",
+      "kicker": "Η πληρωμή δεν ολοκληρώθηκε",
+      "pay": "Πληρωμή τώρα",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

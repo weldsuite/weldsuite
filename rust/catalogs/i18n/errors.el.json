@@ -1890,6 +1890,7 @@
   "Signups are not available right now": "Οι εγγραφές νέων χρηστών δεν είναι διαθέσιμες αυτή τη στιγμή",
   "Single sign-on could not be updated right now. Try again later.": "Δεν ήταν δυνατή η ενημέρωση της ενιαίας σύνδεσης αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.",
   "Single sign-on was changed by another request. Reload and try again.": "Η ενιαία σύνδεση άλλαξε από άλλο αίτημα. Φορτώστε ξανά τη σελίδα και δοκιμάστε ξανά.",
+  "Site": "Ιστότοπος",
   "Skill": "Δεξιότητα",
   "Slack API error: {0}": "Σφάλμα του API της υπηρεσίας Slack: {0}",
   "Slack client ID not configured": "Το αναγνωριστικό πελάτη Slack δεν έχει ρυθμιστεί",

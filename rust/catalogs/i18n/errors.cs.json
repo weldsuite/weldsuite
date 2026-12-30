@@ -1885,6 +1885,7 @@
   "Signups are not available right now": "Registrace momentálně nejsou k dispozici.",
   "Single sign-on could not be updated right now. Try again later.": "Jednotné přihlášení teď nelze aktualizovat. Zkuste to později.",
   "Single sign-on was changed by another request. Reload and try again.": "Jednotné přihlášení změnil jiný požadavek. Obnovte stránku a zkuste to znovu.",
+  "Site": "Web",
   "Skill": "Dovednost",
   "Slack API error: {0}": "Chyba API Slack: {0}",
   "Slack client ID not configured": "ID klienta Slack není nastaveno.",

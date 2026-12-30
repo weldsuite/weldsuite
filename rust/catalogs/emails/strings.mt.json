@@ -474,6 +474,15 @@
       "tax": "Taxxa",
       "total": "Total",
       "view": "Ara l-ordni tiegħek"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Dan il-messaġġ inbagħat f'isem {shop}.",
+      "heading": "Ordni {order}",
+      "kicker": "Il-ħlas ma tlestiex",
+      "pay": "Ħallas issa",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

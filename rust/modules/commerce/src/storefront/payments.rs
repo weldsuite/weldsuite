@@ -57,6 +57,7 @@ fn settle(principal: &Principal) -> Settle<'_> {
         config: &principal.state.payments,
         workspace_id: &principal.workspace_id,
         user_id: "system",
+        http: principal.state.http.as_ref(),
     }
 }
 

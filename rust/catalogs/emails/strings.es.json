@@ -474,6 +474,15 @@
       "tax": "Impuestos",
       "total": "Total",
       "view": "Ver tu pedido"
+    },
+    "paymentLink": {
+      "body": "El pago de tu pedido {order} en {shop} no se ha completado. Puedes pagar {currency} {total} con este nuevo enlace.",
+      "footer": "Este mensaje se ha enviado en nombre de {shop}.",
+      "heading": "Pedido {order}",
+      "kicker": "Pago no completado",
+      "pay": "Pagar ahora",
+      "preview": "El pago del pedido {order} no se ha completado.",
+      "subject": "Tu pago del pedido {order}"
     }
   },
   "dates": {
