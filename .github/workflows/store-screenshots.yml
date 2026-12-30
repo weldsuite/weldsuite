@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: [WeldMail]
+        scheme: [WeldPass, WeldMail, WeldBooks, WeldCalendar, WeldChat, WeldDesk, WeldDrive, WeldHR, WeldCRM, WeldFlow, WeldAgent, WeldMeet]
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
@@ -48,3 +48,4 @@ jobs:
           name: ${{ matrix.scheme }}-screenshots
           path: ${{ runner.temp }}/out
           retention-days: 14
+# Run 2026-12-30T14:44:44Z

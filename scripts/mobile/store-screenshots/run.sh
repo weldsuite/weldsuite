@@ -36,19 +36,6 @@ if [ -n "${CI:-}" ]; then
   sudo ln -sf "/var/db/timezone/zoneinfo/$zone" /etc/localtime
   date
 fi
-tuist generate --no-open
-# Plain http to the demo server on this Mac; only in this build.
-plist=$(find Derived -name "$scheme-Info.plist" | head -1)
-/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$plist"
-xcodebuild build -workspace WeldSuite.xcworkspace -scheme "$scheme" -configuration Debug \
-  -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" \
-  -skipPackagePluginValidation -skipMacroValidation ONLY_ACTIVE_ARCH=NO ARCHS=arm64 \
-  WELD_EU_SERVER_URL=http://localhost:8787 | xcbeautify
-bundle="$work/build/Build/Products/Debug-iphonesimulator/$scheme.app"
-
-server=
-trap 'kill $server 2>/dev/null || true' EXIT
-
 # Makes a simulator of the newest device whose name matches, on the newest iOS
 # here that takes it: Xcode lists devices its runtimes can't run.
 create() {
@@ -69,21 +56,41 @@ create() {
   return 1
 }
 
+# The first start of a simulator takes minutes, so it happens during the build.
+iphone=$(create store-iphone "iPhone.*Pro Max")
+xcrun simctl boot "$iphone"
+tuist generate --no-open
+# Plain http to the demo server on this Mac; only in this build.
+plist=$(find Derived -name "$scheme-Info.plist" | head -1)
+/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$plist"
+xcodebuild build -workspace WeldSuite.xcworkspace -scheme "$scheme" -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" \
+  -skipPackagePluginValidation -skipMacroValidation ONLY_ACTIVE_ARCH=NO ARCHS=arm64 \
+  WELD_EU_SERVER_URL=http://localhost:8787 | xcbeautify
+bundle="$work/build/Build/Products/Debug-iphonesimulator/$scheme.app"
+
+server=
+trap 'kill $server 2>/dev/null || true' EXIT
+
 status=0
-for device in "iphone:iPhone.*Pro Max" "ipad:iPad Pro 13"; do
-  folder=${device%%:*}
+for folder in iphone ipad; do
+  udid=$iphone
+  [ $folder = iphone ] || udid=$(create store-ipad "iPad Pro 13")
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl install "$udid" "$bundle"
   for lang in en nl; do
     TZ=$zone python3 "$here/server.py" "$app" --lang $lang > "$out/server-$folder-$lang.log" 2>&1 &
     server=$!
-    udid=$(create "store-$folder-$lang" "${device#*:}")
-    xcrun simctl bootstatus "$udid" -b
+    # An app takes the language when it starts.
     region=$([ $lang = nl ] && echo NL || echo GB)
     xcrun simctl spawn "$udid" defaults write "Apple Global Domain" AppleLanguages -array "$lang-$region"
     xcrun simctl spawn "$udid" defaults write "Apple Global Domain" AppleLocale "${lang}_$region"
-    xcrun simctl shutdown "$udid"
-    xcrun simctl bootstatus "$udid" -b
-    xcrun simctl status_bar "$udid" override --time "$(TZ=$zone date +%H:%M)" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
-    xcrun simctl install "$udid" "$bundle"
+    # The pictures show the time they were taken, like the times in them.
+    (while true; do
+      xcrun simctl status_bar "$udid" override --time "$(TZ=$zone date +%H:%M)" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+      sleep 30
+    done) &
+    bar=$!
     # Maestro writes the flow's pictures to takeScreenshot/ in this folder.
     results="$out/maestro-$folder-$lang"
     if ! maestro --device "$udid" test --test-output-dir "$results" "$out/flow.yaml"; then
@@ -96,10 +103,11 @@ for device in "iphone:iPhone.*Pro Max" "ipad:iPad Pro 13"; do
     find "$results" -path '*/takeScreenshot/*' -name '*.png' | while read -r picture; do
       sips -s format jpeg -s formatOptions 95 "$picture" --out "$out/$lang/$folder/$(basename "$picture" .png).jpg" >/dev/null
     done
-    grep -E "NOT FOUND|Traceback|Error" "$out/server-$folder-$lang.log" | sort | uniq -c || true
-    xcrun simctl delete "$udid"
-    kill $server; wait $server 2>/dev/null || true
+    grep -E "NOT FOUND|Traceback" "$out/server-$folder-$lang.log" | sort | uniq -c || true
+    kill $server $bar; wait $server $bar 2>/dev/null || true
   done
+  xcrun simctl delete "$udid"
+  # Per device, so a run that is stopped halfway still has these.
+  python3 "$here/log_pictures.py" "$out" "$folder"
 done
-python3 "$here/log_pictures.py" "$out"
 exit $status

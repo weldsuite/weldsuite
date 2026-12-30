@@ -2,7 +2,7 @@
 """Prints a run's pictures in its log as base64, for a checkout that can't
 download the run's artifact:
 
-    python3 log_pictures.py out             # prints them
+    python3 log_pictures.py out [device]    # prints them
     python3 log_pictures.py --read log dir  # saves them from a downloaded log
 """
 import base64
@@ -24,6 +24,8 @@ else:
     out = Path(sys.argv[1])
     for path in sorted(out.rglob("*.jpg")):
         name = path.relative_to(out).as_posix()
+        if len(sys.argv) > 2 and sys.argv[2] not in name:
+            continue
         text = base64.b64encode(path.read_bytes()).decode()
         for start in range(0, len(text), 8000):
             print(f"PICTURE {name} {text[start:start + 8000]}")
