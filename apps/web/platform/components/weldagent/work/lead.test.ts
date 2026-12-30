@@ -18,7 +18,7 @@ const change: WorkChangeVisual = {
 describe('leadOf', () => {
   it('leads with the finding of the reply that shows the work', () => {
     const reply = `${encodeVisualMarker(work)}Most are fine.${encodeVisualMarker(change)}`;
-    expect(leadOf(work, reply, true)).toEqual({ headline: work.finding, detail: 'By hours.', changes: [change], next });
+    expect(leadOf(work, reply, true)).toEqual({ headline: work.finding, detail: 'By hours.', changes: [change], next, answers: false });
   });
 
   it('leads with the first sentence of a reply that only talks', () => {
@@ -27,6 +27,7 @@ describe('leadOf', () => {
       headline: 'More than half arrives after 17:00.',
       detail: 'Jansen pays € 3.200 a year. See the plan.',
       changes: [],
+      answers: true,
       next: [],
     });
   });

@@ -426,6 +426,14 @@ fn answer_limit(agent: &Value) -> u32 {
 pub(crate) const STOPPED_EARLY: &str =
     "I stopped before I was done. Ask me to continue and I'll go on.";
 
+/// Whether the turn parked an action for approval. Nothing more to say after
+/// that is a finished turn: the approval itself is shown.
+fn waits_for_approval(invocations: &[Value]) -> bool {
+    invocations
+        .iter()
+        .any(|call| call["result"]["pendingApproval"] == true)
+}
+
 /// Leaves out the call an answer was cut off in: its arguments are
 /// incomplete, and it is always the last one.
 fn drop_cut_off_call(finish: FinishReason, calls: &mut Vec<ToolCall>) {
@@ -869,7 +877,7 @@ pub async fn stream_turn(mut input: TurnInput<'_>, out: mpsc::Sender<String>) {
             return;
         }
         if answer.tool_calls.is_empty() {
-            let silent = !had_text && !showed;
+            let silent = !had_text && !showed && !waits_for_approval(&invocations);
             if silent || answer.finish_reason == FinishReason::Length {
                 break;
             }
@@ -979,7 +987,9 @@ pub async fn run_turn(mut input: TurnInput<'_>) -> Result<TurnResult, AiError> {
         }
         drop_cut_off_call(reply.finish_reason, &mut reply.tool_calls);
         if reply.tool_calls.is_empty() {
-            let silent = reply.text.trim().is_empty() && shown.is_empty();
+            let silent = reply.text.trim().is_empty()
+                && shown.is_empty()
+                && !waits_for_approval(&result.invocations);
             if silent || reply.finish_reason == FinishReason::Length {
                 break;
             }

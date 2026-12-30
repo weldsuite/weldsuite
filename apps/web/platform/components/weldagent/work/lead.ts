@@ -54,6 +54,8 @@ export interface Lead {
   /** Cells it changed in this reply. */
   changes: WorkChangeVisual[];
   next: readonly WorkNext[];
+  /** It is an answer that shows nothing new: what it says goes before the places of the work. */
+  answers: boolean;
 }
 
 /** Longest detail; the whole answer is in the chat. */
@@ -85,7 +87,7 @@ function cut(text: string): string {
 }
 
 function ofWork(work: WorkVisual): Lead {
-  return { headline: work.finding ?? '', detail: work.detail ?? '', changes: [], next: work.next ?? [] };
+  return { headline: work.finding ?? '', detail: work.detail ?? '', changes: [], next: work.next ?? [], answers: false };
 }
 
 /**
@@ -103,7 +105,7 @@ export function leadOf(open: WorkVisual, reply: string | null, isNewest: boolean
   if (shown?.finding) return { ...ofWork(shown), detail: shown.detail ?? cut(text), changes };
   const [headline, rest] = firstSentence(text);
   if (!headline) return { ...ofWork(open), changes };
-  return { headline, detail: cut(rest), changes, next: shown?.next ?? [] };
+  return { headline, detail: cut(rest), changes, next: shown?.next ?? [], answers: !shown };
 }
 
 /** The question of a streamed reply, not answered yet. */
