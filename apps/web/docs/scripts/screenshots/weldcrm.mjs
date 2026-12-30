@@ -423,7 +423,8 @@ const inboxRoutes = extend(contactsVideo.mockRoutes, [
 ])
 
 export default [
-  moduleShot('weldcrm-inbox.png', '/weldcrm/inbox', 'text=Petrova Trading', {
+  // With the first signal open beside the list.
+  moduleShot('weldcrm-inbox.png', '/weldcrm/inbox?signal=csig_1', '[data-testid="crm-signal-page"]', {
     selector: '[data-video-frame]',
     mockRoutes: inboxRoutes,
     steps: async (page) => {

@@ -23,7 +23,7 @@ use crate::BoxFuture;
 pub use crate::video_rooms::VideoError;
 
 /// `PUT /v1/rooms/{room}`: join a room (idempotent). The server mints the
-/// token, a hidden worker identity (`worker-{call}`).
+/// token, a worker identity (`worker-{call}`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JoinRequest {
@@ -177,7 +177,7 @@ pub enum LeftReason {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum WorkerEventKind {
-    /// Connected, track published, subscribed to the caller.
+    /// In the room, and the caller's call is picked up: they hear the worker.
     Joined,
     /// A non-looping `play` finished.
     #[serde(rename_all = "camelCase")]

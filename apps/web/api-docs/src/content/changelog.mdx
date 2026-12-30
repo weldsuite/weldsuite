@@ -20,6 +20,17 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-30: Projects follow the key's owner
+
+For a personal key, an app session token and the MCP server. Workspace keys and app install tokens keep what their scopes cover.
+
+- **Breaking**: **[Projects](/projects)** are the ones the person manages or is a member of, or every project when their role covers all projects. Any other project answers `404`. Changing or deleting a project takes its manager, an owner or an admin (`403`), and only its manager or an owner hands it to someone else.
+- **Breaking**: **[Tasks](/tasks)**, **[Sprints](/sprints)**, **[Milestones](/milestones)**, **[Goals](/goals)**, **[Whiteboards](/whiteboards)** and a project's **[Documents](/project-documents)**, **[Files](/project-files)**, **[Labels](/project-labels)**, **[Messages](/project-messages)** and **[Sheets](/project-sheets)** are those of the person's projects. A viewer only reads them (`403` on a write). Tasks and labels without a project stay open to the whole workspace.
+- **Breaking**: **[Project members](/project-members)** are changed by those who manage the project, and the owner role only by its manager or an owner. `hourlyRate` is `null` for other members of projects the person doesn't manage.
+- **Breaking**: **[Project messages](/project-messages)** are posted as the person, and edited only by their sender. `senderId` in a body is ignored.
+- **Breaking**: **[Task tags](/task-tags)** are the person's own.
+- Creating a project makes its creator an owner of it, and its manager unless `projectManagerId` names someone else.
+
 ### 2026-12-29: Calendars, hours and comments follow the key's owner
 
 For a personal key, an app session token and the MCP server. Workspace keys and app install tokens keep what their scopes cover.

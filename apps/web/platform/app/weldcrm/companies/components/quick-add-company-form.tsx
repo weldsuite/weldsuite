@@ -11,7 +11,7 @@ import { useTemplatePicker } from '@/app/settings/object-templates/use-template-
 import { TemplateFieldsRenderer } from '@/app/settings/object-templates/template-fields-renderer';
 import { DialogFooter } from '@weldsuite/ui/components/dialog';
 import { Button } from '@weldsuite/ui/components/button';
-import { CompanyRegisterLookup, type CompanyRegisterFill } from './company-register-lookup';
+import { CompanyNameInput, type CompanyRegisterFill } from './company-register-lookup';
 
 /** The fields a register pick may fill that the form can also show. */
 const FILLABLE_FIELDS = [
@@ -145,7 +145,23 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
     if (firstStatus && !form.getFieldState('status').isDirty) form.setValue('status', firstStatus);
   }, [firstStatus, form]);
 
+  /** Empties what the last pick filled in, except the name and what was changed since. */
+  const undoRegisterFill = () => {
+    if (!registerFill) return;
+    for (const key of FILLABLE_FIELDS) {
+      const value = registerFill[key];
+      if (key !== 'name' && value !== undefined && form.getValues(key) === value) {
+        form.setValue(key, '', { shouldDirty: true });
+      }
+    }
+    setRegisterFill(null);
+  };
+
   const onRegisterFill = (fill: CompanyRegisterFill) => {
+    undoRegisterFill();
+    // The field holds what was searched for. A VAT number without a name to it
+    // is not the company's name.
+    if (fill.name === undefined) form.setValue('name', '', { shouldDirty: true });
     for (const key of FILLABLE_FIELDS) {
       const value = fill[key];
       if (value !== undefined && picker.visibleSlugs.includes(key)) {
@@ -155,9 +171,16 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
     setRegisterFill(fill);
   };
 
+  // Someone who empties the name they picked starts over with another company,
+  // which must not get this one's address and numbers.
+  const onNameTyped = (name: string) => {
+    if (registerFill?.name && name.trim().length < 2) undoRegisterFill();
+  };
+
   const filledAddress = registerFill?.primaryAddress;
   const filledSummary = registerFill
     ? [
+        registerFill.source === 'vies' && registerFill.vatNumber,
         registerFill.legalForm,
         filledAddress && [filledAddress.line1, [filledAddress.postalCode, filledAddress.city].filter(Boolean).join(' ')]
           .filter(Boolean)
@@ -187,18 +210,6 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-      <div className="space-y-1.5">
-        <CompanyRegisterLookup onFill={onRegisterFill} />
-        {registerFill && (
-          <output className="block text-xs text-muted-foreground">
-            {t('crm.quickAddCompany.lookupFilled', {
-              source: registerFill.source === 'kvk' ? 'KvK' : 'VIES',
-            })}
-            {filledSummary ? ` · ${filledSummary}` : ''}
-          </output>
-        )}
-      </div>
-
       <TemplateFieldsRenderer
         entityType="company"
         visibleSlugs={picker.visibleSlugs}
@@ -207,6 +218,28 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
         templateId={picker.templateId}
         setTemplateId={picker.setTemplateId}
         templates={picker.templates}
+        inputBySlug={{
+          name: (input) => (
+            <>
+              <CompanyNameInput
+                {...input}
+                onFill={onRegisterFill}
+                onChange={(event) => {
+                  void input.onChange(event);
+                  onNameTyped(event.target.value);
+                }}
+              />
+              {registerFill && (
+                <output className="block text-xs text-muted-foreground">
+                  {t('crm.quickAddCompany.lookupFilled', {
+                    source: registerFill.source === 'kvk' ? 'KvK' : 'VIES',
+                  })}
+                  {filledSummary ? ` · ${filledSummary}` : ''}
+                </output>
+              )}
+            </>
+          ),
+        }}
       />
 
       {form.formState.errors.name && (

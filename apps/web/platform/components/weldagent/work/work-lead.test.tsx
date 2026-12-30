@@ -64,6 +64,14 @@ describe('WorkLead', () => {
     expect(send).toHaveBeenCalledWith('Find out why they wait.');
   });
 
+  it('reads out an answer in full until the person walks on', async () => {
+    lead({ reply: { id: 'm2', content: 'Travel in March was 2,100. That is twice as much as in May.' } });
+    expect(screen.getByText('That is twice as much as in May.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: t.next }));
+    expect(screen.queryByText('That is twice as much as in May.')).not.toBeInTheDocument();
+    expect(screen.getByText(/waits [\d.]+ hours/)).toBeInTheDocument();
+  });
+
   it('asks about an unasked change before anything else', async () => {
     lead({ reply: { id: 'm1', content: `${encodeVisualMarker(work)}${encodeVisualMarker(change)}` } });
     expect(screen.getByRole('button', { name: t.takeOut })).toBeInTheDocument();

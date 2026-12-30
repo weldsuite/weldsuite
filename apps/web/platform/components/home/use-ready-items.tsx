@@ -35,18 +35,18 @@ const MOST_MAIL = 2;
 export const isReadyOffered = () => isModuleOffered('agent') && isFeatureAvailable('assistant-ai');
 
 /** What is ready for the person now: the newest work first, then mail with a draft answer, and always what waits for their yes. */
-export function useReadyItems(enabled: boolean): ReadyItem[] {
+export function useReadyItems(enabled: boolean): { items: ReadyItem[]; isLoading: boolean } {
   const { t } = useI18n();
   const tr = t.weldsuiteHome.ready;
   const general = t.common.ai.chat.generalAgent;
-  const { data } = useAgentReady(enabled);
+  const { data, isLoading: loadingWork } = useAgentReady(enabled);
   const { mutate: markSeen } = useMarkWorkSeen();
   const permissions = usePermissionsMaybe();
   const canReadMail = permissions?.can('weldmail:messages:read') ?? false;
-  const { data: drafts } = useWaitingDraftAnswers(
+  const { data: drafts, isLoading: loadingDrafts } = useWaitingDraftAnswers(
     enabled && canReadMail && isModuleOffered('mail') && isFeatureAvailable('mail-ai'),
   );
-  return useMemo(() => {
+  const items = useMemo(() => {
     const work = (data?.work ?? []).filter((item) => item.work.kind in WORK_APP).map((item, i): ReadyItem => {
       const bars = i === 0 ? barsOf(item.work) : null;
       return {
@@ -85,4 +85,5 @@ export function useReadyItems(enabled: boolean): ReadyItem[] {
     const answers = mail.slice(0, Math.min(MOST_MAIL, MOST - waiting.length));
     return [...work.slice(0, MOST - waiting.length - answers.length), ...answers, ...waiting];
   }, [data, drafts, general, markSeen, tr]);
+  return { items, isLoading: loadingWork || loadingDrafts };
 }

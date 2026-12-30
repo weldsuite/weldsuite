@@ -1279,9 +1279,11 @@ finds the number, applies its route (ring members, menu, queue, voicemail,
 forward) and starts a call; and the **call worker** (`weldsuite-call-worker`,
 a pod of its own) joins the room, which is what answers the call, and plays
 the greeting, menu and hold audio, collects keypresses and records the
-voicemail, on the server's instructions. The caller hears ringing until the
-worker has joined (a second or two), and LiveKit refuses the call with 486
-when nothing joins within the trunk's `ringing_timeout`. Signalling is TCP on
+voicemail, on the server's instructions. The caller hears ringing until
+LiveKit SIP has subscribed to the worker's audio (a second or two), and it
+refuses the call with 486 when that doesn't happen within the trunk's
+`ringing_timeout`. The worker therefore can't be a hidden participant, and it
+speaks only once the call is picked up. Signalling is TCP on
 5060 and the audio plain RTP, as for outbound calls, until SIP over TLS and
 SRTP ("Not in it yet", above); minutes are billed at 3 credits a minute of
 talk time, and voicemail is always recorded.
@@ -1411,6 +1413,9 @@ What goes wrong:
 - **403** (or 401, 407) at DIDWW: the digest login in DIDWW's trunk differs
   from the LiveKit trunk's, or the INVITE came from an address outside
   `allowed_addresses`.
+- **It rings and then says busy** (`486`, `cannot-subscribe` in the SIP pod's
+  log): nobody published audio the caller could hear. Check that the call
+  worker joined the room and logged `picked up`.
 - **No ringing, DIDWW can't connect, or a timeout**: the firewall
   (`sip_carrier_source_cidrs` lacks the address the INVITE comes from), a
   wrong node address in DIDWW's trunk, or transport UDP at DIDWW (the
@@ -1442,6 +1447,15 @@ so it must match `callbackBaseUrl` exactly). Without these, the feature
 `phone-number-purchase` is unavailable and nothing else changes. The price of
 a number comes from the master `telephony_number_pricing` rows (an active
 EUR row per country and number type; one token is one euro cent).
+
+A number needs a channel for each call it takes at once, and the offer the
+server buys (the cheapest) has none: DIDWW then refuses every call to it with
+"Dedicated channels capacity exceeded", and the caller hears that the number
+can't be reached. Make a capacity group in DIDWW's panel (Phone Numbers), with
+pay-per-minute channels, which cost nothing until a call uses them, and put
+its id in `config.telephony.didww.capacityGroupId`. Numbers bought from then
+on join it; add the ones bought before it by hand. An error in the server's
+log names a number that got no channel.
 
 ## AI (Mistral)
 

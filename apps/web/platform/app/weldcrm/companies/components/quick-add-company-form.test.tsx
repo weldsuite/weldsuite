@@ -52,8 +52,8 @@ vi.mock('@/app/settings/object-templates/use-template-picker', () => ({
   }),
 }));
 
-// The register search itself is a popover over the network; here it is a
-// button that hands the form what a KvK pick returns.
+// The suggestions come over the network; here the name field has a button per
+// register that hands the form what a pick returns.
 const kvkFill = vi.hoisted(() => ({
   source: 'kvk' as const,
   name: 'Test BV Donald',
@@ -67,15 +67,24 @@ const kvkFill = vi.hoisted(() => ({
 
 vi.mock('./company-register-lookup', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./company-register-lookup')>()),
-  CompanyRegisterLookup: ({ onFill }: { onFill: (fill: typeof kvkFill) => void }) => (
-    <button type="button" onClick={() => onFill(kvkFill)}>
-      pick from register
-    </button>
+  CompanyNameInput: ({
+    onFill,
+    ...props
+  }: React.ComponentProps<'input'> & { onFill: (fill: CompanyRegisterFill) => void }) => (
+    <>
+      <input {...props} />
+      <button type="button" onClick={() => onFill(kvkFill)}>
+        pick from register
+      </button>
+      <button type="button" onClick={() => onFill({ source: 'vies', vatNumber: 'DE123456789' })}>
+        pick a VAT number
+      </button>
+    </>
   ),
 }));
 
 import { QuickAddCompanyForm, withRegisterFill } from './quick-add-company-form';
-import { fillFromKvk, fillFromVat } from './company-register-lookup';
+import { fillFromKvk, fillFromVat, type CompanyRegisterFill } from './company-register-lookup';
 
 describe('QuickAddCompanyForm', () => {
   it('rejects a name of only spaces as missing', async () => {
@@ -132,6 +141,42 @@ describe('QuickAddCompanyForm', () => {
     );
     // Companies have no legal form field: it is shown, not sent.
     expect(mutateAsync.mock.calls[0]?.[0]).not.toHaveProperty('legalForm');
+  });
+
+  it("does not give another company the picked one's address and numbers", async () => {
+    mutateAsync.mockClear();
+    mutateAsync.mockResolvedValue({ data: { id: 'cmp_4', displayName: 'Acme' } });
+
+    render(<QuickAddCompanyForm onCancel={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'pick from register' }));
+    const name = screen.getByRole('textbox', { name: /name/i });
+    fireEvent.change(name, { target: { value: '' } });
+    expect(screen.queryByRole('status')).toBeNull();
+    fireEvent.change(name, { target: { value: 'Acme' } });
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddCompany.saveButton' }));
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ name: 'Acme' }));
+    expect(mutateAsync.mock.calls[0]?.[0]).not.toHaveProperty('registrationNumber');
+    expect(mutateAsync.mock.calls[0]?.[0]).not.toHaveProperty('primaryAddress');
+  });
+
+  it('asks for the name when the register only knows the VAT number', async () => {
+    mutateAsync.mockClear();
+    mutateAsync.mockResolvedValue({ data: { id: 'cmp_5', displayName: 'Muster GmbH' } });
+
+    render(<QuickAddCompanyForm initialName="DE123456789" onCancel={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'pick a VAT number' }));
+    const name = screen.getByRole('textbox', { name: /name/i });
+    expect(name).toHaveValue('');
+    expect(screen.getByRole('status')).toHaveTextContent('DE123456789');
+
+    // Typing the name, first letter included, keeps the number.
+    fireEvent.change(name, { target: { value: 'M' } });
+    fireEvent.change(name, { target: { value: 'Muster GmbH' } });
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddCompany.saveButton' }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ name: 'Muster GmbH', vatNumber: 'DE123456789' }));
   });
 });
 

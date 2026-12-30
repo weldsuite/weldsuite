@@ -72,7 +72,9 @@ When an agent shows something in a [WeldChat](/weldchat) conversation, the card 
 
 {% figure src="/images/help/weldagent-ready-for-you.png" alt="Ready for you with a spreadsheet and its finding, a presentation, and two actions that wait for approval" caption="Ready for you shows what you haven't seen yet. It disappears when there is nothing." /%}
 
-To turn the list off, go to **Settings → Apps → WeldSuite** and switch off **Show “Ready for you”**.
+When nothing is ready, Home shows up to four questions to ask WeldAgent instead, such as **What do we spend each month?** Click one to ask it in a new chat. You only see questions about apps your workspace has and records you may see.
+
+To turn the list and the questions off, go to **Settings → Apps → WeldSuite** and switch off **Show “Ready for you”**.
 
 ---
 

@@ -76,6 +76,24 @@ pub(crate) struct ChatAnswer {
     pub(crate) finish_reason: FinishReason,
 }
 
+/// Whether a Claude model thinks before it answers without being asked to: the
+/// 5 family (`claude-opus-5-5`, `claude-haiku-5-5`), Fable and Mythos.
+pub(crate) fn claude_thinks(model: &str) -> bool {
+    model.strip_prefix("anthropic/claude-").is_some_and(|rest| {
+        let family_5 = ["opus", "sonnet", "haiku"].iter().any(|family| {
+            rest.strip_prefix(family)
+                .and_then(|r| r.strip_prefix("-5"))
+                .is_some_and(|r| r.is_empty() || r.starts_with('-'))
+        });
+        rest.starts_with("fable-") || rest.starts_with("mythos-") || family_5
+    })
+}
+
+/// What a model that thinks may write on top of the caller's limit. The
+/// provider counts the thinking towards `max_tokens`, so a limit meant for the
+/// answer alone would be spent before the answer starts.
+pub(crate) const THINKING_ROOM: u32 = 8_000;
+
 /// `sampling.ts`'s `rejectsSamplingParams`, plus `OpenAI`'s GPT-5 family and
 /// Mistral 5: the models that refuse a non-default temperature (`top_p`,
 /// `top_k`), so the adapters leave it out.
@@ -86,18 +104,10 @@ pub fn rejects_sampling_params(model: &str) -> bool {
         return true;
     }
     if let Some(rest) = model.strip_prefix("anthropic/claude-") {
-        let family_5 = ["opus", "sonnet", "haiku"].iter().any(|family| {
-            rest.strip_prefix(family)
-                .and_then(|r| r.strip_prefix("-5"))
-                .is_some_and(|r| r.is_empty() || r.starts_with('-'))
-        });
         let opus_4_late = ["opus-4-7", "opus-4-8"]
             .iter()
             .any(|v| rest == *v || rest.starts_with(&format!("{v}-")));
-        return rest.starts_with("fable-")
-            || rest.starts_with("mythos-")
-            || family_5
-            || opus_4_late;
+        return claude_thinks(model) || opus_4_late;
     }
     model.strip_prefix("openai/").is_some_and(|rest| {
         rest == "gpt-5"

@@ -141,15 +141,17 @@ export async function joinLiveKitCall(
   }
 
   room
-    .on(RoomEvent.TrackSubscribed, (track) => {
-      if (track.kind !== Track.Kind.Audio) return;
+    // The phone party's audio only: the call worker, which greets the caller,
+    // is in the room for a moment longer when a member picks up.
+    .on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
+      if (track.kind !== Track.Kind.Audio || participant.kind !== ParticipantKind.SIP) return;
       if (audio) track.attach(audio);
       remote = track.mediaStream ?? null;
       handlers.onStreams({ local, remote });
       ensurePlayback();
     })
-    .on(RoomEvent.TrackUnsubscribed, (track) => {
-      if (track.kind !== Track.Kind.Audio) return;
+    .on(RoomEvent.TrackUnsubscribed, (track, _publication, participant) => {
+      if (track.kind !== Track.Kind.Audio || participant.kind !== ParticipantKind.SIP) return;
       if (audio) track.detach(audio);
       remote = null;
       handlers.onStreams({ local, remote });

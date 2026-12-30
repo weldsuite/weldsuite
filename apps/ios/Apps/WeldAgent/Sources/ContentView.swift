@@ -31,13 +31,19 @@ final class AgentNavigator {
     var activity: [AgentRoute] = []
     var more: [AgentRoute] = []
 
-    /// The tab bar's selection: the new-chat tab opens the new-chat screen and stays where it was.
+    /// The tab bar's selection: the new-chat tab opens the new-chat screen and
+    /// stays where it was. The screen opens just after the tap: opened during
+    /// it, the stack kept the screen after going back, and the tabs stayed away.
     var selection: Binding<AgentTab> {
         Binding(
             get: { self.tab },
             set: { [weak self] next in
                 guard let self else { return }
-                if next == .newChat { self.open(.newChat) } else { self.tab = next }
+                if next == .newChat {
+                    Task { @MainActor in self.open(.newChat) }
+                } else {
+                    self.tab = next
+                }
             }
         )
     }
@@ -162,12 +168,14 @@ struct ContentView: View {
                 .panelScreen(route: tab)
                 .navigationDestination(for: AgentRoute.self) { route in destination(route) }
         }
+        // A pushed screen has no tabs (as on Android). Set on the stack, not on
+        // the screen: a new chat takes the place of the screen that hid them,
+        // and they stayed away after going back.
+        .toolbar(navigator.path(tab).wrappedValue.isEmpty ? .visible : .hidden, for: .tabBar)
     }
 
-    /// A pushed screen, without the tabs (as on Android).
     private func destination(_ route: AgentRoute) -> some View {
         screen(route)
-            .toolbar(.hidden, for: .tabBar)
             .pageSurface()
             .panelScreen(route: route)
     }

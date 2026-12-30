@@ -133,7 +133,7 @@ pub(crate) async fn answer(
                 .display_name
                 .clone()
                 .unwrap_or_else(|| "WeldSuite member".to_owned()),
-            hidden: false,
+            publishes_data: true,
         };
         let joined = match media.rooms.join_token(&live.room, &participant).await {
             Ok(joined) => joined,

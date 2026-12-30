@@ -37,9 +37,9 @@ To link the person to a company, open their record, go to the **Companies** tab 
 ## Add a company
 
 1. On **Companies**, click **New company**.
-2. To fill in the details from a register, use the search field at the top of the **Add company** dialog:
-   - For a Dutch company, type its name or KvK number and pick it from the results. WeldCRM fills in the name, KvK number, address, industry and number of employees from the KvK register.
-   - For a company elsewhere in the EU, enter its VAT number, such as `BE0123456789`. WeldCRM checks the number with VIES, the EU's VAT register, and fills in the name and address where the country shares them. Germany and Spain, among others, only say whether the number is valid.
+2. Type the name in the **Name** field. WeldCRM suggests companies from a register while you type, and picking one fills in the details. You can also ignore the suggestions and type any name:
+   - For a Dutch company, type its name or KvK number and pick it from the suggestions. WeldCRM fills in the name, KvK number, address, industry and number of employees from the KvK register.
+   - For a company elsewhere in the EU, enter its VAT number in the **Name** field, such as `BE0123456789`. WeldCRM checks the number with VIES, the EU's VAT register, and fills in the name and address where the country shares them. Germany and Spain, among others, only say whether the number is valid.
 3. Enter or correct any other details. At least the company name is required.
 4. Click **Save company**.
 

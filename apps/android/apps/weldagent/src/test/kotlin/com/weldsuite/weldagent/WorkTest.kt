@@ -48,6 +48,43 @@ class WorkTest {
     }
 
     @Test
+    fun answersLoseTheirMarks() {
+        assertEquals(
+            listOf(
+                TextPiece("Tasks", null, PieceStyle.BOLD),
+                TextPiece("\nYou have ", null),
+                TextPiece("5 open tasks", null, PieceStyle.BOLD),
+                TextPiece(":\n• ", null),
+                TextPiece("Late", null, PieceStyle.ITALIC),
+                TextPiece(": ", null),
+                TextPiece("T-1", null, PieceStyle.CODE),
+                TextPiece("\n• 2 * 3 is 5*3", null),
+            ),
+            Work.pieces("## Tasks\nYou have **5 open tasks**:\n- *Late*: `T-1`\n* 2 * 3 is 5*3"),
+        )
+        assertEquals(
+            listOf(TextPiece("A1", CellPlace(null, CellRange(0, 0, 0, 0)), PieceStyle.BOLD), TextPiece(" and **not yet", null)),
+            Work.pieces("**[A1](#A1)** and **not yet"),
+        )
+        val a1 = CellPlace(null, CellRange(0, 0, 0, 0))
+        assertEquals(
+            listOf(TextPiece("A1", a1, PieceStyle.BOLD), TextPiece(", ", null), TextPiece("A1", a1)),
+            Work.pieces("[**A1**](#A1), [`A1`](#A1)"),
+        )
+        assertEquals(
+            listOf(
+                TextPiece("Due", null, PieceStyle.BOLD),
+                TextPiece(" ", null),
+                TextPiece("to day", null, PieceStyle.ITALIC),
+                TextPiece(": ", null),
+                TextPiece("a_b_c", null, PieceStyle.CODE),
+                TextPiece(", due_at_day, _x", null),
+            ),
+            Work.pieces("__Due__ _to day_: `a_b_c`, due_at_day, _x"),
+        )
+    }
+
+    @Test
     fun workReadsWithWhatFits() {
         val work = Work.parse(json(sheet))!!
         assertEquals("Two are late.", work.finding)

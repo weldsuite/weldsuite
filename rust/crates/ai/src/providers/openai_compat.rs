@@ -8,7 +8,10 @@
 use serde_json::{Map, Value, json};
 
 use super::sse::SseEvent;
-use super::{ChatAnswer, data_url, parse_json_answer, rejects_sampling_params, schema_tool_name};
+use super::{
+    ChatAnswer, THINKING_ROOM, data_url, parse_json_answer, rejects_sampling_params,
+    schema_tool_name,
+};
 use crate::catalog::ProviderId;
 use crate::error::AiError;
 use crate::policy::Target;
@@ -217,11 +220,6 @@ fn thinks_by_effort(dialect: Dialect, model: &str) -> bool {
         && (model.starts_with("mistral/mistral-5-")
             || model.starts_with("mistral/mistral-large-4-"))
 }
-
-/// What a model that always thinks may write on top of the caller's limit.
-/// Mistral counts the thinking towards `max_tokens`, so a limit meant for the
-/// answer alone would be spent before the answer starts.
-const THINKING_ROOM: u32 = 8_000;
 
 /// The `/chat/completions` body for `target`.
 pub(crate) fn chat_body(

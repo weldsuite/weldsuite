@@ -518,6 +518,7 @@ pub(crate) async fn complete_turn(
         user_id: caller.user_id.clone(),
         conversation_id,
         content: data.content,
+        continues: false,
         agent_id: data.agent_id,
         actor_permissions: caller.permissions.resolved().permissions.clone(),
         timezone: data.timezone,

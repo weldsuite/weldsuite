@@ -19,10 +19,12 @@ use sqlx::PgPool;
 use weldsuite_ai::config::Endpoint;
 use weldsuite_ai::{Ai, AiConfig, FakeProvider, ProviderId};
 
+use crate::agent_loop::STOPPED_EARLY;
 use crate::agents::{CreateAgent, POLICY_DEFAULT_MODEL, create_agent};
+use crate::approvals::{decide_approval, execute_decided_approval, list_approvals};
 use crate::assistant::{AgentChat, chat_once, chat_stream};
 use crate::conversations::get_or_create_main;
-use crate::run::{RunEnv, TurnParams, agent_turn};
+use crate::run::{GO_ON, RunEnv, TurnParams, agent_turn, continue_turn, tool_context};
 use crate::tools::module_tools_tests::{calls_of, install_fake};
 
 fn config() -> AiConfig {
@@ -124,6 +126,7 @@ async fn a_chat_turn_runs_the_tool_as_the_person_and_stores_the_steps() {
             user_id: user.clone(),
             conversation_id: conversation_id.clone(),
             content: "What is in the sheet?".to_owned(),
+            continues: false,
             agent_id: None,
             actor_permissions: strings(&["weldagent:use", "weldagent:read", "sheets:read"]),
             timezone: None,
@@ -300,6 +303,43 @@ async fn a_streamed_turn_shows_an_action_that_waits_for_approval() {
     assert!(text.ends_with("I asked for approval."), "{text}");
 }
 
+/// An agent that looked something up and then hit a limit says it stopped: a
+/// chat that ends after a tool step looks broken.
+#[tokio::test]
+async fn a_turn_that_ends_early_says_so() {
+    let Some(db) = tenant() else { return };
+    let agent = agent(&db, &["bills:read"]).await;
+    let cut_off = FakeProvider::new()
+        .reply_tool_call("list_bills", &json!({}))
+        .reply_cut_off();
+    let text = streamed(&db, agent.clone(), &cut_off, &["*"]).await;
+    assert!(text.ends_with(STOPPED_EARLY), "{text}");
+    assert_eq!(cut_off.calls().len(), 2);
+    // The limit nobody chose leaves room for a tool call full of cells, on top
+    // of the 8,000 for the model's thinking.
+    assert_eq!(cut_off.calls()[0].body["max_tokens"], 24_000);
+
+    let mut one_step = agent;
+    one_step["maxIterations"] = json!(1);
+    let out_of_steps = FakeProvider::new().reply_tool_call("list_bills", &json!({}));
+    let text = streamed(&db, one_step, &out_of_steps, &["*"]).await;
+    assert!(text.ends_with(STOPPED_EARLY), "{text}");
+}
+
+/// Nothing left to say after an action was parked is a finished turn: asking
+/// the agent to continue could park the action twice.
+#[tokio::test]
+async fn a_turn_that_waits_for_approval_did_not_stop_early() {
+    let Some(db) = tenant() else { return };
+    let agent = agent(&db, &["tickets:create"]).await;
+    let fake = FakeProvider::new()
+        .reply_tool_call("create_ticket", &json!({ "subject": "Stream test" }))
+        .reply_text("");
+    let text = streamed(&db, agent, &fake, &["tickets:create", "weldagent:use"]).await;
+    assert_eq!(fake.calls().len(), 2);
+    assert!(!text.contains(STOPPED_EARLY), "{text}");
+}
+
 #[tokio::test]
 async fn a_streamed_question_reaches_the_chat() {
     let Some(db) = tenant() else { return };
@@ -399,4 +439,88 @@ async fn a_new_agent_does_what_it_was_asked_right_after_its_setup() {
         saved["permissions"],
         json!(["sheets:create", "sheets:read", "bills:read"])
     );
+}
+
+/// An approved change is shown in the chat with the way back, and the agent
+/// goes on by itself once nothing else waits. The chat shows no message for
+/// that which the person never typed.
+#[tokio::test]
+async fn an_approved_change_can_be_undone_and_the_agent_goes_on() {
+    let Some(db) = tenant() else { return };
+    install_fake();
+    let grants = ["sheets:read", "sheets:update", "weldagent:use"];
+    let agent = agent(&db, &grants).await;
+    let agent_id = agent["id"].as_str().unwrap().to_owned();
+    let user = format!("user_undo_{}", &agent_id[agent_id.len() - 6..]);
+    let chat = get_or_create_main(&db, &user, &agent_id, "Loop test")
+        .await
+        .expect("conversation");
+    let chat_id = chat["id"].as_str().unwrap().to_owned();
+    let params = |content: &str, continues: bool| TurnParams {
+        db: db.clone(),
+        workspace_id: "ws_loop".to_owned(),
+        user_id: user.clone(),
+        conversation_id: chat_id.clone(),
+        content: content.to_owned(),
+        continues,
+        agent_id: None,
+        actor_permissions: strings(&grants),
+        timezone: None,
+        extra_system: None,
+        wait: true,
+        events: None,
+        env: RunEnv::default(),
+    };
+    let write =
+        |value: i64| json!({ "spreadsheetId": "sht_t", "range": "E3", "values": [[value]] });
+    let fake = FakeProvider::new()
+        .reply_tool_call("write_spreadsheet_range", &write(1))
+        .reply_tool_call("write_spreadsheet_range", &write(2))
+        .reply_text("Both wait for you.")
+        .reply_text("The total is in E3.");
+    let ai = Ai::fake(config(), fake.clone());
+    agent_turn(Some(&ai), params("Fill it in", false))
+        .await
+        .expect("turn");
+
+    let ctx = tool_context(
+        &agent,
+        &RunEnv::default(),
+        Some(&ai),
+        &db,
+        "ws_loop",
+        &user,
+        Some(strings(&grants)),
+        None,
+    );
+    let waiting = list_approvals(&db, Some(&agent_id), Some("pending"))
+        .await
+        .expect("approvals");
+    assert_eq!(waiting.len(), 2);
+    let mut went_on = Vec::new();
+    for approval in &waiting {
+        let id = approval["id"].as_str().unwrap();
+        let decided = decide_approval(&db, id, "approved", &user, None)
+            .await
+            .expect("decide")
+            .expect("pending");
+        went_on.push(execute_decided_approval(&ctx, &decided).await.continues);
+    }
+    // Only once nothing waits any more.
+    assert_eq!(went_on, [false, true]);
+    continue_turn(Some(&ai), params(GO_ON, true)).await;
+
+    let said = messages_of(&db, &chat_id).await;
+    let roles: Vec<&str> = said.iter().filter_map(|m| m["role"].as_str()).collect();
+    assert_eq!(
+        roles,
+        ["user", "assistant", "assistant", "assistant", "assistant"]
+    );
+    let outcome = said[3]["content"].as_str().unwrap();
+    assert!(outcome.contains("\"type\":\"work-change\""), "{outcome}");
+    assert!(outcome.contains("\"before\":[[null]]"), "{outcome}");
+    assert_eq!(said[3]["metadata"]["continues"], true);
+    assert_eq!(said[4]["content"], "The total is in E3.");
+    let asked = fake.calls()[3].body["messages"].to_string();
+    assert!(asked.contains("Go on with what they asked"), "{asked}");
 }

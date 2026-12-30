@@ -1,4 +1,4 @@
-import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
+import type { FieldValues, Path, UseFormRegisterReturn, UseFormReturn } from 'react-hook-form';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -24,7 +24,7 @@ import {
 } from '@weldsuite/ui/components/command';
 import { ClearPickerItem, PickerCheck, PickerFooter, PickerScrollArea } from '@weldsuite/ui/components/picker-menu';
 import { ChevronDown, Plus } from 'lucide-react';
-import { useState, type ComponentProps } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Link } from '@/lib/router';
 import { MemberSelect } from '@/components/team/member-select';
@@ -36,6 +36,14 @@ import { getFieldSpec } from './registry';
 import type { TemplateFieldOption, TemplateFieldSpec, TemplateInputType } from './types';
 import { useTemplateFieldLabel } from './use-template-field-label';
 import type { TemplatePickerTemplate } from './use-template-picker';
+
+/** What the stock `Input` of a text field is given. */
+export type TemplateTextInputProps = UseFormRegisterReturn & {
+  id: string;
+  autoFocus: boolean;
+  placeholder?: string;
+  maxLength?: number;
+};
 
 interface Props<T extends FieldValues> {
   entityType: string;
@@ -50,6 +58,11 @@ interface Props<T extends FieldValues> {
   templates: TemplatePickerTemplate[];
   /** Label for the default (no-template) tab. Defaults to "Default". */
   defaultTabLabel?: string;
+  /**
+   * Text fields whose control the host form draws itself (a name with
+   * suggestions, say), by slug. The label stays the renderer's.
+   */
+  inputBySlug?: Record<string, (props: TemplateTextInputProps) => ReactNode>;
 }
 
 function htmlInputType(t: TemplateInputType): string {
@@ -309,6 +322,7 @@ export function TemplateFieldsRenderer<T extends FieldValues>({
   setTemplateId,
   templates,
   defaultTabLabel,
+  inputBySlug,
 }: Readonly<Props<T>>) {
   const { t } = useI18n();
   const to = t.settings.objectTemplates;
@@ -386,6 +400,9 @@ export function TemplateFieldsRenderer<T extends FieldValues>({
               maxLength: spec.maxLength,
               ...form.register(slug as Path<T>),
             };
+            const renderInput = inputBySlug?.[slug];
+            let control = <Input type={htmlInputType(spec.inputType)} {...commonProps} />;
+            if (spec.inputType === 'textarea') control = <Textarea rows={3} {...commonProps} />;
 
             return (
               <div key={slug} className={cn(FIELD_CLASS, wide && FULL_ROW_CLASS)}>
@@ -393,11 +410,7 @@ export function TemplateFieldsRenderer<T extends FieldValues>({
                   {label}
                   {spec.required ? ' *' : ''}
                 </Label>
-                {spec.inputType === 'textarea' ? (
-                  <Textarea rows={3} {...commonProps} />
-                ) : (
-                  <Input type={htmlInputType(spec.inputType)} {...commonProps} />
-                )}
+                {renderInput ? renderInput(commonProps) : control}
               </div>
             );
           })}

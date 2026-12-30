@@ -5,6 +5,7 @@ import type { WorkVisual } from '@weldsuite/app-api-client/schemas/chat-visuals'
 import { Button } from '@weldsuite/ui/components/button';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { AppIcon } from '@/components/app-icon';
+import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
@@ -183,7 +184,10 @@ function OpenWork({ backLabel, className, style, context, open }: Readonly<WorkP
           </div>
         ) : (
           <Suspense fallback={<PanelSkeleton chrome={chrome} name={name} />}>
-            <Editor work={open} chrome={chrome} />
+            {/* An editor names its page's trail. Here it is no page, and Home around it has no trail at all. */}
+            <BreadcrumbProvider>
+              <Editor work={open} chrome={chrome} />
+            </BreadcrumbProvider>
           </Suspense>
         )}
       </div>

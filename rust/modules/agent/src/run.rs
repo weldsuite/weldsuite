@@ -179,6 +179,9 @@ pub struct TurnParams {
     pub user_id: String,
     pub conversation_id: String,
     pub content: String,
+    /// The agent goes on by itself ([`continue_turn`]): `content` is a note to
+    /// it, not something the user said, so the chat does not show it.
+    pub continues: bool,
     /// Overrides the conversation's bound agent for this turn.
     pub agent_id: Option<String>,
     pub actor_permissions: Vec<String>,
@@ -665,6 +668,56 @@ async fn finish_turn(ai: &Ai, params: &TurnParams, accepted: &Accepted) -> Value
     out
 }
 
+/// What the agent is told when it goes on after an approval.
+pub(crate) const GO_ON: &str = "[The user approved the action you asked for and it ran: the message above has its result. \
+Go on with what they asked, from where you left off. Do not repeat the action. \
+If nothing is left to do, say in one short sentence that it is done.]";
+
+/// The agent goes on after the user approved its action. A turn that cannot
+/// start leaves its reason in the chat, which waits for the reply.
+pub(crate) async fn continue_turn(ai: Option<&Ai>, params: TurnParams) {
+    let db = params.db.clone();
+    let conversation_id = params.conversation_id.clone();
+    let Err(error) = agent_turn(ai, params).await else {
+        return;
+    };
+    let reason = match &error {
+        RunError::Ai(error) => error.to_string(),
+        RunError::Forbidden(message) => message.clone(),
+        _ => String::new(),
+    };
+    tracing::warn!(?error, "[weldagent/approvals] the agent could not go on");
+    let text = failed_reply(&reason);
+    if let Err(error) = persist_assistant_message(&db, &conversation_id, &text, None, None).await {
+        tracing::error!(%error, "[weldagent/approvals] could not save why");
+    }
+}
+
+/// Stores what the user said and moves the conversation to the top.
+async fn save_user_message(
+    db: &PgPool,
+    conversation_id: &str,
+    content: &str,
+) -> Result<Value, DbErr> {
+    let conn = orm(db);
+    let message_id = weldsuite_kit::generate_id("msg");
+    weldagent_messages::Entity::insert(weldagent_messages::ActiveModel {
+        id: Set(message_id.clone()),
+        conversation_id: Set(conversation_id.to_owned()),
+        role: Set("user".to_owned()),
+        content: Set(content.to_owned()),
+        ..Default::default()
+    })
+    .exec_without_returning(&conn)
+    .await?;
+    touch_conversation(&conn, conversation_id).await?;
+    weldagent_messages::Entity::find_by_id(message_id)
+        .one(&conn)
+        .await?
+        .map(js)
+        .ok_or_else(|| DbErr::RecordNotFound("weldagent_messages".to_owned()))
+}
+
 /// `completeConversationTurn(params)`: one chat turn. The user's message is
 /// saved first; the reply is generated here (`wait`) or in the background
 /// (the answer is then `status: accepted`).
@@ -760,22 +813,11 @@ pub async fn agent_turn(ai: Option<&Ai>, params: TurnParams) -> Result<Value, Ru
     let mut history = trim_history(to_model_history(&rows));
     history.push(ChatMsg::user(params.content.clone()));
 
-    let message_id = weldsuite_kit::generate_id("msg");
-    weldagent_messages::Entity::insert(weldagent_messages::ActiveModel {
-        id: Set(message_id.clone()),
-        conversation_id: Set(params.conversation_id.clone()),
-        role: Set("user".to_owned()),
-        content: Set(params.content.clone()),
-        ..Default::default()
-    })
-    .exec_without_returning(&conn)
-    .await?;
-    touch_conversation(&conn, &params.conversation_id).await?;
-    let user_message: Value = weldagent_messages::Entity::find_by_id(message_id)
-        .one(&conn)
-        .await?
-        .map(js)
-        .ok_or_else(|| DbErr::RecordNotFound("weldagent_messages".to_owned()))?;
+    let user_message = if params.continues {
+        Value::Null
+    } else {
+        save_user_message(db, &params.conversation_id, &params.content).await?
+    };
     let accepted = Accepted {
         conversation_id: params.conversation_id.clone(),
         agent,

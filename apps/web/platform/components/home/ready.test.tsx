@@ -46,7 +46,7 @@ const work = (n: number, agentId: string | null = 'agt_1'): ReadyWork => ({
 });
 
 const show = (data: Partial<AgentReady>) => mocks.ready.mockReturnValue({ data: { work: [], approvals: [], ...data } });
-const items = () => renderHook(() => useReadyItems(true), { wrapper }).result.current;
+const items = () => renderHook(() => useReadyItems(true), { wrapper }).result.current.items;
 
 beforeEach(() => {
   vi.clearAllMocks();

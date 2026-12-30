@@ -26,7 +26,6 @@ import {
   TypingIndicator,
   ToolSteps,
   UserMessage,
-  humanizeToolName,
 } from '@/components/weldagent/chat/chat-message';
 import { QuestionCard } from '@/components/weldagent/chat/question-card';
 import {
@@ -37,6 +36,7 @@ import { useWorkChat } from '@/components/weldagent/work/lead';
 import { OpenSheetLine } from '@/components/weldagent/work/open-sheet-line';
 import { useLiveWork, useSeeWork, useWorkContext, useWorkInChat } from '@/components/weldagent/work/use-work-in-chat';
 import { ApprovalBar } from './approval-bar';
+import { approvalAction } from './approval-text';
 import { approvalStateOf, type ApprovalState } from './approval-state';
 import { ChatSkeleton } from './chat-skeleton';
 import { DelegationSteps } from './delegation-steps';
@@ -97,8 +97,8 @@ interface AgentChatProps {
   openWork?: string | null;
 }
 
-/** One line under a reply for each action the agent parked for approval. */
-function ApprovalNote({ state, toolName }: Readonly<{ state: ApprovalState; toolName: string }>) {
+/** One line for an action the agent parked for approval, under its reply and once it is decided. */
+function ApprovalNote({ state, toolName, args }: Readonly<{ state: ApprovalState; toolName: string; args?: unknown }>) {
   const t = getTranslations('common').agents.detail.approvals;
   const look = {
     waiting: { Icon: Clock, text: t.waiting, tone: '' },
@@ -109,7 +109,7 @@ function ApprovalNote({ state, toolName }: Readonly<{ state: ApprovalState; tool
   return (
     <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
       <look.Icon className={cn('h-3.5 w-3.5 shrink-0', look.tone)} />
-      {look.text.replace('{action}', humanizeToolName(toolName).toLowerCase())}
+      {look.text.replace('{action}', () => approvalAction(toolName, args))}
     </p>
   );
 }
@@ -140,12 +140,16 @@ function AssistantTurn({
         </p>
       )}
       <DelegationSteps delegations={item.delegations} />
-      <AssistantMessage content={item.content} createdAt={item.createdAt} />
+      {item.outcome && (
+        <ApprovalNote state={item.outcome.approved ? 'approved' : 'rejected'} toolName={item.outcome.toolName} args={item.outcome.args} />
+      )}
+      {(item.content || !item.outcome) && <AssistantMessage content={item.content} createdAt={item.createdAt} />}
       {item.approvals.map((approval) => (
         <ApprovalNote
           key={approval.approvalId}
           state={approvalState(approval.approvalId, item.createdAt)}
           toolName={approval.toolName}
+          args={approval.args}
         />
       ))}
       {item.routines.map((routine) => (

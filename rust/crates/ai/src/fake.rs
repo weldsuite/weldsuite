@@ -51,9 +51,14 @@ impl FakeCall {
 /// A queued answer, shaped when it is sent.
 #[derive(Debug, Clone)]
 enum Reply {
+    /// Nothing but a stop at the token limit.
+    CutOff,
     Text(String),
     Json(Value),
-    ToolCall { name: String, arguments: Value },
+    ToolCall {
+        name: String,
+        arguments: Value,
+    },
     Embeddings(Vec<Vec<f32>>),
     Status(u16, String),
     Raw(HttpResponse),
@@ -103,6 +108,13 @@ impl FakeProvider {
             name: name.to_owned(),
             arguments: arguments.clone(),
         })
+    }
+
+    /// Queue an answer that hit the token limit before it said anything (a
+    /// chat completion).
+    #[must_use]
+    pub fn reply_cut_off(self) -> Self {
+        self.push(Reply::CutOff)
     }
 
     /// Queue embeddings.
@@ -266,6 +278,7 @@ fn answer(url: &str, request: &Value, reply: Reply) -> HttpResponse {
 }
 
 fn openai_chat(request: &Value, reply: Reply, stream: bool) -> HttpResponse {
+    let cut_off = matches!(reply, Reply::CutOff);
     let (content, tool_calls) = match reply {
         Reply::Text(text) => (text, None),
         Reply::Json(object) => (object.to_string(), None),
@@ -279,7 +292,9 @@ fn openai_chat(request: &Value, reply: Reply, stream: bool) -> HttpResponse {
         ),
         _ => (String::new(), None),
     };
-    let finish = if tool_calls.is_some() {
+    let finish = if cut_off {
+        "length"
+    } else if tool_calls.is_some() {
         "tool_calls"
     } else {
         "stop"

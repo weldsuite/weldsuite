@@ -1,4 +1,4 @@
-//! The WeldCall call worker (TASK-400): joins `LiveKit` call rooms as a hidden
+//! The WeldCall call worker (TASK-400): joins `LiveKit` call rooms as a
 //! participant and does only media. It plays audio, collects keypresses, hears
 //! what the caller says and reports events to the server over HTTP. No database, no AI, no storage
 //! credentials.

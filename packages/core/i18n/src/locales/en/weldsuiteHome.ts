@@ -301,6 +301,42 @@ export const weldsuiteHome = {
     mailOpen: 'Open the email',
     mailNoSubject: 'No subject',
   },
+  /** Questions to start with, on Home while nothing is ready (components/home). */
+  ask: {
+    title: 'Ask WeldAgent to show you',
+    items: {
+      costs: {
+        title: 'What do we spend each month?',
+        description: 'A spreadsheet with your costs, and what stands out.',
+        prompt: 'Make a spreadsheet with our costs per month and show me what stands out.',
+      },
+      owed: {
+        title: 'Who still has to pay us?',
+        description: 'Open invoices, the longest overdue first.',
+        prompt: 'Show me which customers still have to pay us, the longest overdue first.',
+      },
+      tickets: {
+        title: 'What do customers ask about most?',
+        description: 'The subjects in your recent tickets.',
+        prompt: 'Look at our recent tickets and show me what customers ask about most.',
+      },
+      late: {
+        title: 'What is running late?',
+        description: 'Tasks past their due date, per project.',
+        prompt: 'Show me which tasks are past their due date, per project.',
+      },
+      deals: {
+        title: 'Which deals need attention?',
+        description: 'Open deals nobody has touched for a while.',
+        prompt: 'Show me which open deals have had no activity for a while.',
+      },
+      today: {
+        title: 'What is on my plate today?',
+        description: 'Your meetings and your open tasks.',
+        prompt: 'What is on my plate today? Show me my meetings and my open tasks.',
+      },
+    },
+  },
   page: {
     greetingMorning: 'Good morning',
     greetingAfternoon: 'Good afternoon',

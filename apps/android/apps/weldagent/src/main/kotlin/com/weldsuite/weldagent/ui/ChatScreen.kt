@@ -48,11 +48,14 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -68,6 +71,7 @@ import com.weldsuite.weldagent.Credits
 import com.weldsuite.weldagent.R
 import com.weldsuite.weldagent.ReplyPart
 import com.weldsuite.weldagent.CellPlace
+import com.weldsuite.weldagent.PieceStyle
 import com.weldsuite.weldagent.SheetCells
 import com.weldsuite.weldagent.Visuals
 import com.weldsuite.weldagent.Work
@@ -478,15 +482,23 @@ private fun Bubble(text: String, mine: Boolean, muted: Boolean = false, tag: Str
     }
 }
 
-/** An answer's text with its links to cells: they open the spreadsheet there, or are plain words without one. */
+/** An answer's text as the agent wrote it, with its links to cells: they open the spreadsheet there, or are plain words without one. */
 private fun withCellLinks(text: String, colour: Color, open: ((CellPlace) -> Unit)?): AnnotatedString = buildAnnotatedString {
     Work.pieces(text).forEach { piece ->
         val place = piece.place
-        if (place == null || open == null) {
-            append(piece.text)
-        } else {
-            val style = TextLinkStyles(SpanStyle(color = colour, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline))
-            withLink(LinkAnnotation.Clickable("cells", style) { open(place) }) { append(piece.text) }
+        val written = when (piece.style) {
+            PieceStyle.PLAIN -> SpanStyle()
+            PieceStyle.BOLD -> SpanStyle(fontWeight = FontWeight.SemiBold)
+            PieceStyle.ITALIC -> SpanStyle(fontStyle = FontStyle.Italic)
+            PieceStyle.CODE -> SpanStyle(fontFamily = FontFamily.Monospace)
+        }
+        withStyle(written) {
+            if (place == null || open == null) {
+                append(piece.text)
+            } else {
+                val style = TextLinkStyles(SpanStyle(color = colour, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline))
+                withLink(LinkAnnotation.Clickable("cells", style) { open(place) }) { append(piece.text) }
+            }
         }
     }
 }

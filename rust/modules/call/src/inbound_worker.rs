@@ -121,7 +121,7 @@ pub(crate) async fn handle(state: &CallState, event: &WorkerEvent) -> Result<(),
         live.remember_worker(url).await;
     }
     match &event.kind {
-        WorkerEventKind::Joined => {}
+        WorkerEventKind::Joined => live.on_picked_up().await?,
         WorkerEventKind::PlayEnded { command_id } => live.on_play_ended(command_id).await?,
         WorkerEventKind::GatherDone {
             command_id,

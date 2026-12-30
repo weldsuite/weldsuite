@@ -284,7 +284,7 @@ pub(crate) async fn open_room(
             .display_name
             .clone()
             .unwrap_or_else(|| "WeldSuite member".to_owned()),
-        hidden: false,
+        publishes_data: true,
     };
     match plan.media.rooms.join_token(&room, &participant).await {
         Ok(joined) => Created(json!({

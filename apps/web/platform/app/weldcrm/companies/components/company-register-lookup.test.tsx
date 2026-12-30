@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { act, render } from '@testing-library/react';
-import type { AutocompleteOption, AutocompleteProps } from '@weldsuite/ui/components/autocomplete';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { AutocompleteOption } from '@weldsuite/ui/components/autocomplete';
+import type { SuggestInputProps } from '@weldsuite/ui/components/suggest-input';
 
 vi.mock('@weldsuite/i18n/client', () => ({
   useTranslations: () => (key: string, values?: Record<string, unknown>) =>
@@ -26,31 +27,28 @@ vi.mock('@/hooks/queries/use-company-lookup-queries', () => ({
   }),
 }));
 
-// The popover itself is the library's; here we hold on to what it is given.
-const autocomplete = vi.hoisted(() => ({ props: null as AutocompleteProps | null }));
-vi.mock('@weldsuite/ui/components/autocomplete', () => ({
-  Autocomplete: (props: AutocompleteProps) => {
-    autocomplete.props = props;
-    return <div data-testid="autocomplete">{props.placeholder}</div>;
+// The field and its list are the library's; here we hold on to what it is given.
+const field = vi.hoisted(() => ({ props: null as SuggestInputProps | null }));
+vi.mock('@weldsuite/ui/components/suggest-input', () => ({
+  SuggestInput: (props: SuggestInputProps) => {
+    field.props = props;
+    return <input aria-label="name" placeholder={props.placeholder} onChange={props.onChange} />;
   },
 }));
 
-import { CompanyRegisterLookup } from './company-register-lookup';
+import { CompanyNameInput } from './company-register-lookup';
 
-function props(): AutocompleteProps {
-  if (!autocomplete.props) throw new Error('not rendered');
-  return autocomplete.props;
+function props(): SuggestInputProps {
+  if (!field.props) throw new Error('not rendered');
+  return field.props;
 }
 
-async function search(query: string): Promise<AutocompleteOption[]> {
-  const onSearch = props().onSearch;
-  if (!onSearch) throw new Error('no onSearch');
-  return onSearch(query);
-}
+const search = (query: string): Promise<AutocompleteOption[]> => props().onSearch(query);
 
-async function pick(value: string) {
+async function pick(option: AutocompleteOption | undefined) {
+  if (!option) throw new Error('nothing to pick');
   await act(async () => {
-    props().onValueChange?.(value);
+    props().onPick(option);
     await Promise.resolve();
   });
 }
@@ -71,7 +69,7 @@ const details = {
   address: { line1: 'Hizzaarderlaan 3-A', postalCode: '8823SJ', city: 'Lollum', country: 'NL' },
 };
 
-describe('CompanyRegisterLookup', () => {
+describe('CompanyNameInput', () => {
   beforeEach(() => {
     lookup.available = true;
     lookup.searchKvk.mockReset();
@@ -82,7 +80,7 @@ describe('CompanyRegisterLookup', () => {
 
   it('searches KvK for a name and fills in the details of the pick', async () => {
     const onFill = vi.fn();
-    render(<CompanyRegisterLookup onFill={onFill} />);
+    render(<CompanyNameInput onFill={onFill} />);
     expect(props().placeholder).toBe('crm.quickAddCompany.lookupPlaceholderKvk');
 
     lookup.searchKvk.mockResolvedValue({
@@ -100,17 +98,19 @@ describe('CompanyRegisterLookup', () => {
     expect(options[1]?.description).toContain('Oosterwal, Lochem');
 
     lookup.kvkDetails.mockResolvedValue(details);
-    await pick(options[0]?.value ?? '');
+    await pick(options[0]);
     // A legal entity is read from the Basisprofiel: no branch.
     expect(lookup.kvkDetails).toHaveBeenCalledWith('68750110', null);
-    expect(onFill).toHaveBeenCalledWith(
+    // The name goes in at once, the details follow.
+    expect(onFill).toHaveBeenNthCalledWith(1, expect.objectContaining({ name: 'Test BV Donald', registrationNumber: '68750110' }));
+    expect(onFill).toHaveBeenLastCalledWith(
       expect.objectContaining({ source: 'kvk', name: 'Test BV Donald', legalForm: 'Besloten vennootschap' }),
     );
   });
 
   it('fills in from the hit alone when the paid details are off', async () => {
     const onFill = vi.fn();
-    render(<CompanyRegisterLookup onFill={onFill} />);
+    render(<CompanyNameInput onFill={onFill} />);
     lookup.searchKvk.mockResolvedValue({
       available: true,
       details: false,
@@ -120,14 +120,14 @@ describe('CompanyRegisterLookup', () => {
       ],
     });
     const options = await search('Bolderbast');
-    await pick(options[0]?.value ?? '');
+    await pick(options[0]);
     expect(onFill).toHaveBeenLastCalledWith({
       source: 'kvk',
       name: 'Bolderbast',
       registrationNumber: '69599068',
       primaryAddress: { line1: 'Oosterwal', street: 'Oosterwal', city: 'Lochem', country: 'NL' },
     });
-    await pick(options[1]?.value ?? '');
+    await pick(options[1]);
     expect(onFill).toHaveBeenLastCalledWith({
       source: 'kvk',
       name: 'Test BV Donald',
@@ -138,7 +138,7 @@ describe('CompanyRegisterLookup', () => {
   });
 
   it('asks the branch profile for a branch office', async () => {
-    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+    render(<CompanyNameInput onFill={vi.fn()} />);
     lookup.searchKvk.mockResolvedValue({
       available: true,
       details: true,
@@ -146,13 +146,13 @@ describe('CompanyRegisterLookup', () => {
     });
     const [option] = await search('Bolderbast');
     lookup.kvkDetails.mockResolvedValue(details);
-    await pick(option?.value ?? '');
+    await pick(option);
     expect(lookup.kvkDetails).toHaveBeenCalledWith('69599068', '000038509504');
   });
 
   it('checks a VAT number with VIES and fills in from the answer, with no second call', async () => {
     const onFill = vi.fn();
-    render(<CompanyRegisterLookup onFill={onFill} />);
+    render(<CompanyNameInput onFill={onFill} />);
     lookup.checkVat.mockResolvedValue({
       available: true,
       valid: true,
@@ -166,7 +166,7 @@ describe('CompanyRegisterLookup', () => {
     expect(option).toMatchObject({ label: 'ACME SA', disabled: false });
     expect(option?.description).toContain('crm.quickAddCompany.lookupVatValid');
 
-    await pick(option?.value ?? '');
+    await pick(option);
     expect(lookup.checkVat).toHaveBeenCalledTimes(1);
     expect(onFill).toHaveBeenCalledWith({
       source: 'vies',
@@ -177,7 +177,7 @@ describe('CompanyRegisterLookup', () => {
   });
 
   it('cannot pick an invalid VAT number, and says when VIES was down', async () => {
-    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+    render(<CompanyNameInput onFill={vi.fn()} />);
     lookup.checkVat.mockResolvedValueOnce({ available: true, valid: false, vatNumber: 'NL000000000B00', countryCode: 'NL' });
     const [invalid] = await search('NL000000000B00');
     expect(invalid).toMatchObject({ disabled: true, description: 'crm.quickAddCompany.lookupVatInvalid' });
@@ -189,38 +189,49 @@ describe('CompanyRegisterLookup', () => {
 
   it('without KvK only takes VAT numbers', async () => {
     lookup.available = false;
-    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+    render(<CompanyNameInput onFill={vi.fn()} />);
     expect(props().placeholder).toBe('crm.quickAddCompany.lookupPlaceholderVat');
     expect(await search('Donald')).toEqual([]);
     expect(lookup.searchKvk).not.toHaveBeenCalled();
   });
 
-  it("shows the server's message when a lookup is refused", async () => {
-    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+  it("says once why there are no suggestions, with the server's message", async () => {
+    render(<CompanyNameInput onFill={vi.fn()} />);
     lookup.searchKvk.mockRejectedValue({ isApiError: true, message: 'This workspace has used today’s company lookups.' });
+    expect(await search('Don')).toEqual([]);
     expect(await search('Donald')).toEqual([]);
+    expect(toastError).toHaveBeenCalledTimes(1);
     expect(toastError).toHaveBeenCalledWith('This workspace has used today’s company lookups.');
-
-    lookup.searchKvk.mockResolvedValue({
-      available: true,
-      details: true,
-      results: [{ kvkNumber: '68750110', name: 'Test BV Donald', kind: 'rechtspersoon' }],
-    });
-    const [option] = await search('Donald');
-    lookup.kvkDetails.mockRejectedValue(new Error('network'));
-    const onFill = vi.fn();
-    render(<CompanyRegisterLookup onFill={onFill} />);
-    await search('Donald');
-    await pick(option?.value ?? '');
-    expect(toastError).toHaveBeenLastCalledWith('crm.quickAddCompany.lookupFailed');
-    expect(onFill).not.toHaveBeenCalled();
   });
 
-  it('clears the choice when the picked value is not a listed hit', async () => {
+  const donald = {
+    available: true,
+    details: true,
+    results: [{ kvkNumber: '68750110', name: 'Test BV Donald', kind: 'rechtspersoon' }],
+  };
+
+  it('keeps what the search said when the details fail', async () => {
     const onFill = vi.fn();
-    render(<CompanyRegisterLookup onFill={onFill} />);
-    await pick('');
-    expect(props().value).toBe('');
-    expect(onFill).not.toHaveBeenCalled();
+    render(<CompanyNameInput onFill={onFill} />);
+    lookup.searchKvk.mockResolvedValue(donald);
+    lookup.kvkDetails.mockRejectedValue(new Error('network'));
+    const [option] = await search('Donald');
+    await pick(option);
+    expect(toastError).toHaveBeenLastCalledWith('crm.quickAddCompany.lookupFailed');
+    expect(onFill).toHaveBeenCalledTimes(1);
+    expect(onFill).toHaveBeenCalledWith(expect.objectContaining({ name: 'Test BV Donald', registrationNumber: '68750110' }));
+  });
+
+  it('drops details that arrive after the name was changed', async () => {
+    const onFill = vi.fn();
+    render(<CompanyNameInput onFill={onFill} />);
+    lookup.searchKvk.mockResolvedValue(donald);
+    let arrive: (value: typeof details) => void = () => undefined;
+    lookup.kvkDetails.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+    const [option] = await search('Donald');
+    await pick(option);
+    fireEvent.change(screen.getByLabelText('name'), { target: { value: 'Acme' } });
+    await act(async () => arrive(details));
+    expect(onFill).toHaveBeenCalledTimes(1);
   });
 });
