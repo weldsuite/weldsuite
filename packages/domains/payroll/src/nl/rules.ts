@@ -136,8 +136,12 @@ export interface NlRuleSet {
   };
 
   expat: {
+    /** Highest percentage for a new ruling. A higher one is only allowed under the transition rules. */
+    maxPercent: number;
     /** Salary norm (taxable wage excluding the allowance), per year, cents. */
     salaryNormCents: Cents;
+    /** The lower salary norm that employees under the transition rules keep. */
+    transitionSalaryNormCents: Cents;
     /** WNT norm: maximum base the allowance is computed over, per year, cents. */
     wntCapCents: Cents;
   };

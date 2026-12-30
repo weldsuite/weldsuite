@@ -175,6 +175,17 @@ function blockedResult(input: NlPayslipInput, issues: PayrollIssue[], ruleSet: s
   };
 }
 
+/**
+ * The salary norm for an expat ruling. Above this year's percentage only the transition rules
+ * apply (wage with the ruling in 2023), and those employees also keep the lower norm.
+ */
+function expatSalaryNorm(percent: number, rules: NlRuleSet, issues: PayrollIssue[]): Cents {
+  const { maxPercent, salaryNormCents, transitionSalaryNormCents } = rules.expat;
+  if (percent <= maxPercent) return salaryNormCents;
+  issues.push({ severity: 'warning', code: 'expat_transition_percent', params: { percent, maxPercent } });
+  return transitionSalaryNormCents;
+}
+
 export function calculateNlPayslip(input: NlPayslipInput): PayslipResult {
   const { period, employee, employer, nl } = input;
   const issues: PayrollIssue[] = [];
@@ -535,10 +546,11 @@ export function calculateNlPayslip(input: NlPayslipInput): PayslipResult {
     let partPeriod = round((cashPeriod * expatPct) / 100);
     let partBb = round((cashBb * expatPct) / 100);
     const share = employed ? proration : 0;
-    const normPeriod = (rules.expat.salaryNormCents / 12) * share;
+    const normCents = expatSalaryNorm(expatPct, rules, issues);
+    const normPeriod = (normCents / 12) * share;
     if (cashPeriod - partPeriod < normPeriod) {
       partPeriod = Math.max(0, Math.floor(cashPeriod - normPeriod));
-      issues.push({ severity: 'warning', code: 'expat_salary_norm', params: { normCents: rules.expat.salaryNormCents } });
+      issues.push({ severity: 'warning', code: 'expat_salary_norm', params: { normCents } });
     }
     const cap = round(((rules.expat.wntCapCents * expatPct) / 100 / 12) * (employed ? share : 1));
     partPeriod = Math.min(partPeriod, cap);

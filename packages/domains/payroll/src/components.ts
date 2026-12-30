@@ -233,6 +233,7 @@ export const ISSUE_CODES = [
   'awf_revision_required',
   'dga_usual_salary',
   'expat_salary_norm',
+  'expat_transition_percent',
   'sick_pay_below_statutory',
   // US state modules
   'residence_state_differs',
