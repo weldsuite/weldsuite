@@ -1,6 +1,7 @@
 // WeldStash: the product catalogue (weldstash/index.md, weldstash/products.md).
 import { change, count, dayPoints, duration, metric, money, overview, row, sum } from './analytics-fixture.mjs'
 import { daysAgo, fixtures, legalEntitiesHandler, list, moduleShot } from './shot.mjs'
+import { stashAssistantRoutes } from './weldstash-assistant.mjs'
 
 const product = (n, name, sku, price, qty, low, status = 'active') => ({
   id: `prod_${n}`,
@@ -31,7 +32,7 @@ export const products = [
   product(10, 'Enamel coffee pot', 'POT-ENM-01', 45, 7, 10, 'draft'),
 ]
 
-const mockRoutes = fixtures([[/^GET \/api\/products$/, () => list(products)], legalEntitiesHandler])
+const mockRoutes = fixtures([[/^GET \/api\/products$/, () => list(products)], legalEntitiesHandler, ...stashAssistantRoutes])
 
 
 // The Analytics overview (weldstash/analytics.md), in the shape of
@@ -79,9 +80,43 @@ const stashOverview = overview('weldstash', {
 })
 const stashAnalytics = fixtures([['GET /api/stash-analytics/overview', () => ({ data: stashOverview })]])
 
+/** A phone, as the picking, counting and receiving screens are used. */
+const PHONE = { viewport: { width: 390, height: 844 } }
+
 export default [
-  moduleShot('weldstash-products.png', '/weldstash/products', 'text=Stoneware mug, sand', { mockRoutes }),
-  moduleShot('weldstash-new-product.png', '/weldstash/products', 'text=Stoneware mug, sand', {
+  moduleShot('weldstash-today.png', '/weldstash', 'text=Ready for you', { mockRoutes }),
+  moduleShot('weldstash-questions.png', '/weldstash/questions', 'text=Linen tea towel, olive', { mockRoutes }),
+  moduleShot('weldstash-buying.png', '/weldstash/buying', 'text=Kleiwerk Pottery', { mockRoutes }),
+  moduleShot('weldstash-stock.png', '/weldstash/stock', 'text=Ceramic bowl set (4)', {
+    mockRoutes,
+    steps: async (page) => {
+      await page.getByText('Ceramic bowl set (4)').first().click()
+      await page.waitForTimeout(700)
+    },
+  }),
+  moduleShot('weldstash-shipping.png', '/weldstash/shipping', 'text=Lena Hoffmann', { mockRoutes }),
+  moduleShot('weldstash-packing.png', '/weldstash/packing', 'text=Lena Hoffmann', { mockRoutes }),
+  moduleShot('weldstash-warehouse.png', '/weldstash/warehouse', 'text=Picks yesterday', { mockRoutes }),
+  moduleShot('weldstash-done.png', '/weldstash/done', 'text=Cotton apron, charcoal', { mockRoutes }),
+  moduleShot('weldstash-answer.png', '/weldstash/analytics', 'text=Why do we keep running out?', {
+    mockRoutes,
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Why do we keep running out?' }).first().click()
+      await page.getByText('Glas & Co').first().waitFor()
+    },
+  }),
+  moduleShot('weldstash-round.png', '/weldstash/rounds/rnd_12', 'text=Linen tea towel, olive', { mockRoutes, ...PHONE }),
+  moduleShot('weldstash-count.png', '/weldstash/counts?count=cc_1', 'text=Linen tea towel, olive', { mockRoutes, ...PHONE }),
+  moduleShot('weldstash-receive.png', '/weldstash/receive?order=po_1', 'text=Count them myself', {
+    mockRoutes,
+    ...PHONE,
+    steps: async (page) => {
+      await page.getByText('Count them myself').click()
+      await page.getByText('Ceramic bowl set (4)').waitFor()
+    },
+  }),
+  moduleShot('weldstash-products.png', '/weldstash/products', 'text=Picks yesterday', { mockRoutes }),
+  moduleShot('weldstash-new-product.png', '/weldstash/products', 'text=Picks yesterday', {
     mockRoutes,
     steps: async (page) => {
       await page.getByRole('button', { name: 'New product' }).first().click()
@@ -92,7 +127,7 @@ export default [
       await page.waitForTimeout(500)
     },
   }),
-  moduleShot('weldstash-analytics.png', '/weldstash/analytics', 'text=Out of stock items', {
+  moduleShot('weldstash-analytics.png', '/weldstash/analytics?view=figures', 'text=Out of stock items', {
     selector: '[data-video-frame]',
     mockRoutes: stashAnalytics,
     steps: async (page) => {
