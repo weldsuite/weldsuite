@@ -86,7 +86,6 @@ const BUILTIN_ACTION_CONFIG_FIELDS: &[(&str, &[&str])] = &[
     ("read_email", &["emailId"]),
     ("reply_email", &["emailId", "body", "subject"]),
     ("read_web_pages", &["urls", "maxCharacters"]),
-    ("send_sms", &["to", "body"]),
     ("send_notification", &["title", "userIds"]),
     ("slack_message", &["channel", "text"]),
     ("create_record", &["entityType", "data"]),

@@ -57,11 +57,10 @@ describe('canSubmitVerification', () => {
 });
 
 describe('canRelease', () => {
-  it('releases a number once its order is through, and never one on the own phone system', () => {
-    expect(canRelease({ provider: 'didww', status: 'active' })).toBe(true);
-    expect(canRelease({ provider: 'didww', status: 'pending' })).toBe(true);
-    expect(canRelease({ provider: 'didww', status: 'ordering' })).toBe(false);
-    expect(canRelease({ provider: 'sip_trunk', status: 'active' })).toBe(false);
+  it('releases a number once its order is through', () => {
+    expect(canRelease({ status: 'active' })).toBe(true);
+    expect(canRelease({ status: 'pending' })).toBe(true);
+    expect(canRelease({ status: 'ordering' })).toBe(false);
   });
 });
 
@@ -73,6 +72,8 @@ describe('isCallableNumber', () => {
     expect(isCallableNumber({ phoneNumber: '+31201234567', status: 'active', pausedAt: '2026-12-01T00:00:00Z' })).toBe(
       false,
     );
+    expect(isCallableNumber({ phoneNumber: '+31201234567', status: 'active', provider: 'didww' })).toBe(true);
+    expect(isCallableNumber({ phoneNumber: '+31201234567', status: 'active', provider: 'other' })).toBe(false);
     expect(isCallableNumber({ phoneNumber: 'pending:vpn_1', status: 'ordering' })).toBe(false);
   });
 });
@@ -92,7 +93,7 @@ describe('emergency calling', () => {
     expect(canRegisterEmergency({ ...registered, emergencyStatus: 'pending' })).toBe(false);
     expect(canRegisterEmergency({ ...registered, emergencyStatus: 'approved' })).toBe(false);
     expect(canRegisterEmergency({ ...registered, status: 'pending' })).toBe(false);
-    expect(canRegisterEmergency({ ...registered, provider: 'telnyx' })).toBe(false);
+    expect(canRegisterEmergency({ ...registered, provider: 'other' })).toBe(false);
   });
 
   it('does not offer it for a number bought without a registration: there is no address', () => {

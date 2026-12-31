@@ -20,7 +20,7 @@ import {
   type CallTranslationLive,
 } from './call-translation/call-translation-state';
 
-/** A `phone.incoming` event as the incoming-call card reads it; no engine means Telnyx. */
+/** A `phone.incoming` event as the incoming-call card reads it. */
 function incomingCall(callId: string, data: Record<string, unknown>): DeskPhoneIncoming {
   return {
     callId,
@@ -30,18 +30,16 @@ function incomingCall(callId: string, data: Record<string, unknown>): DeskPhoneI
     customerName: textOrNull(data.customerName),
     departmentId: textOrNull(data.departmentId),
     waitingSince: textOrNull(data.waitingSince) ?? new Date().toISOString(),
-    engine: data.engine === 'livekit' ? 'livekit' : 'telnyx',
     receivedAt: Date.now(),
   };
 }
 
 /**
  * The call rings here and this tab isn't the one answering it: it stops
- * ringing and stays where it is. A call on Telnyx rings through its SDK,
- * which ends the ring itself.
+ * ringing and stays where it is.
  */
 function answeredInAnotherTab(incoming: DeskPhoneIncoming | null, callId: string): boolean {
-  return incoming?.callId === callId && incoming.engine === 'livekit' && !incoming.answering;
+  return incoming?.callId === callId && !incoming.answering;
 }
 
 /** A finished caption line, or the translation changed under the agent; `null` for another event. */
@@ -61,7 +59,7 @@ function translationUpdate(
 }
 
 /**
- * The member's personal inbox topic: `phone.incoming` (the server is dialing
+ * The member's personal inbox topic: `phone.incoming` (a call rings
  * this browser), `phone.answered` (this member won the call: the tab
  * that answered opens its conversation, the others stop ringing) and `phone.ended` (a ring that ended without this member).
  * Mount once, app-wide.

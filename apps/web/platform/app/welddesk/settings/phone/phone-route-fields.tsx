@@ -10,14 +10,12 @@ import {
   DESK_PHONE_AUDIO_MAX_SECONDS,
   DESK_PHONE_MAX_WAIT_SECONDS_RANGE,
   DESK_PHONE_RING_SECONDS_RANGE,
-  DESK_PHONE_TEXT_MAX_LENGTH,
   type DeskPhoneAudioSlot,
 } from '@weldsuite/core-api-client/schemas/desk-phone';
 import { AudioClipInput } from '@weldsuite/ui/components/audio-clip-input';
 import { Label } from '@weldsuite/ui/components/label';
 import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { Textarea } from '@weldsuite/ui/components/textarea';
 import type { getTranslations } from '@/lib/i18n';
 import type { DeskTeam } from '@/hooks/queries/use-desk-routing-queries';
 import {
@@ -26,7 +24,6 @@ import {
   type DeskPhoneVoiceAgent,
 } from '@/hooks/queries/use-desk-phone-settings-queries';
 import {
-  COMMON_LANGUAGES,
   DEFAULT_MAX_WAIT_SECONDS,
   DEFAULT_RING_SECONDS,
   VOICE_AGENT_LANGUAGES,
@@ -43,15 +40,17 @@ export type PhoneSettingsStrings = ReturnType<typeof getTranslations<'helpdesk'>
 /** The value the pickers use for "no team" / "no choice"; Radix items cannot be empty. */
 export const NONE = '__none__';
 
+/** The longest name of a keypad choice, the only text a route holds. */
+const LABEL_MAX_LENGTH = 100;
+
 /** The text of a field error: the server's own words, or the translated rule. */
-export function errorText(error: FieldError | undefined, t: PhoneSettingsStrings, field = ''): string | null {
+export function errorText(error: FieldError | undefined, t: PhoneSettingsStrings): string | null {
   if (!error) return null;
   if ('message' in error) return error.message;
-  const max = field.endsWith('.label') ? 100 : DESK_PHONE_TEXT_MAX_LENGTH;
   const range = error.code === 'maxWaitRange' ? DESK_PHONE_MAX_WAIT_SECONDS_RANGE : DESK_PHONE_RING_SECONDS_RANGE;
   return t.errors[error.code]
     .replace('{min}', String(range.min))
-    .replace('{max}', String(error.code === 'tooLong' ? max : range.max));
+    .replace('{max}', String(error.code === 'tooLong' ? LABEL_MAX_LENGTH : range.max));
 }
 
 export function Field({
@@ -80,22 +79,19 @@ export function LanguageField({
   onChange,
   t,
   error,
-  forVoiceAgent = false,
 }: Readonly<{
   value: string;
   onChange: (value: string) => void;
   t: PhoneSettingsStrings;
   error?: string | null;
-  /** The language an AI voice agent on a carrier number speaks, not the one texts are read out in. */
-  forVoiceAgent?: boolean;
 }>) {
   const labels: Record<string, string> = t.languages;
-  const label = forVoiceAgent ? t.fields.agentLanguage : t.fields.language;
-  const tags: string[] = forVoiceAgent ? [...VOICE_AGENT_LANGUAGES] : [...COMMON_LANGUAGES];
+  const label = t.fields.agentLanguage;
+  const tags: string[] = [...VOICE_AGENT_LANGUAGES];
   // A stored tag outside the short list stays selectable.
   if (value && !tags.includes(value)) tags.push(value);
   return (
-    <Field label={label} hint={forVoiceAgent ? t.fields.agentLanguageHint : t.fields.languageHint} error={error}>
+    <Field label={label} hint={t.fields.agentLanguageHint} error={error}>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger aria-label={label} aria-invalid={Boolean(error)}>
           <SelectValue />
@@ -189,9 +185,9 @@ export function VoiceAgentSelect({
 }
 
 /**
- * A number on a carrier plays recorded clips (it has no text to speech). The
- * number's id says where an upload belongs; `available` is whether the server
- * runs inbound calls on carrier numbers at all (edition feature `call-inbound`).
+ * A route plays recorded clips (there is no text to speech). The number's id
+ * says where an upload belongs; `available` is whether the server runs inbound
+ * calls at all (edition feature `call-inbound`).
  */
 export interface RecordedAudio {
   numberId: string;
@@ -269,37 +265,6 @@ export function RecordedClipField({
   );
 }
 
-export function SpokenTextField({
-  id,
-  label,
-  hint,
-  value,
-  onChange,
-  error,
-  rows = 2,
-}: Readonly<{
-  id: string;
-  label: string;
-  hint?: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string | null;
-  rows?: number;
-}>) {
-  return (
-    <Field label={label} hint={hint} htmlFor={id} error={error}>
-      <Textarea
-        id={id}
-        rows={rows}
-        maxLength={DESK_PHONE_TEXT_MAX_LENGTH}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={Boolean(error)}
-      />
-    </Field>
-  );
-}
-
 /**
  * Ring time, maximum wait, what happens when nobody answers and the voicemail
  * greeting: shown only for what the route can do (a queue, a voicemail).
@@ -309,14 +274,14 @@ export function QueueFields({
   set,
   errors,
   t,
-  recorded = null,
+  recorded,
 }: Readonly<{
   values: PhoneRouteFormValues;
   set: <K extends keyof PhoneRouteFormValues>(key: K, value: PhoneRouteFormValues[K]) => void;
   errors: FormErrors;
   t: PhoneSettingsStrings;
-  /** Set for a number on a carrier: the voicemail prompt is a recording, not a text. */
-  recorded?: RecordedAudio | null;
+  /** Where the voicemail prompt's recording goes. */
+  recorded: RecordedAudio;
 }>) {
   const ringHint = t.fields.ringSecondsHint
     .replace('{min}', String(DESK_PHONE_RING_SECONDS_RANGE.min))
@@ -369,7 +334,7 @@ export function QueueFields({
           </Field>
         </>
       )}
-      {usesVoicemail(values) && recorded && (
+      {usesVoicemail(values) && (
         <RecordedClipField
           id="phone-voicemail-audio"
           slot="voicemail"
@@ -379,16 +344,6 @@ export function QueueFields({
           audioKey={values.voicemailAudioKey}
           onChange={(key) => set('voicemailAudioKey', key)}
           error={errorText(errors.voicemailAudio, t)}
-        />
-      )}
-      {usesVoicemail(values) && !recorded && (
-        <SpokenTextField
-          id="phone-voicemail-greeting"
-          label={t.fields.voicemailGreeting}
-          hint={t.fields.voicemailGreetingHint}
-          value={values.voicemailGreeting}
-          onChange={(v) => set('voicemailGreeting', v)}
-          error={errorText(errors.voicemailGreeting, t)}
         />
       )}
     </div>

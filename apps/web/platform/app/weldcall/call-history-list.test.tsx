@@ -144,11 +144,11 @@ describe('CallHistoryList dialogs', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('plays the URL on the row for a Telnyx recording', async () => {
+  it('plays the URL on the row for an older recording', async () => {
     mocks.recordingLink = { data: undefined, isError: false };
-    const user = await openMenu({ ...call, direction: 'outbound', recordingStorageUrl: 'https://telnyx.example/rec.mp3' });
+    const user = await openMenu({ ...call, direction: 'outbound', recordingStorageUrl: 'https://recordings.example/rec.mp3' });
     await user.click(screen.getByRole('menuitem', { name: actions.playRecording }));
-    expect(document.querySelector('audio')?.getAttribute('src')).toBe('https://telnyx.example/rec.mp3');
+    expect(document.querySelector('audio')?.getAttribute('src')).toBe('https://recordings.example/rec.mp3');
     expect(screen.getByRole('dialog').textContent).toContain(call.toNumber);
   });
 

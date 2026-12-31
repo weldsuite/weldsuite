@@ -1713,7 +1713,6 @@ export const settings = {
         gmail: 'Envoyez des e-mails depuis les workflows et lancez des workflows à l’arrivée de nouveaux e-mails.',
         googleSheets: 'Ajoutez et mettez à jour des lignes depuis les workflows, et lancez des workflows sur les nouvelles lignes.',
         microsoftTeams: 'Publiez des messages dans un canal Teams depuis les workflows.',
-        twilio: 'Envoyez des SMS depuis les workflows.',
         notion: 'Créez et mettez à jour des pages dans les bases Notion depuis les workflows.',
         airtable: 'Créez et mettez à jour des enregistrements Airtable depuis les workflows.',
         asana: 'Créez des tâches Asana depuis les workflows.',
@@ -3611,8 +3610,6 @@ export const settings = {
     title: 'Numéros de téléphone',
     description: 'Gérez vos numéros de téléphone pour passer et recevoir des appels',
     searchPlaceholder: 'Rechercher des numéros...',
-    portButton: 'Porter un numéro',
-    portCarrierPlaceholder: 'KPN, Vodafone, Verizon...',
     numberTypes: {
       local: 'Local',
       national: 'National',
@@ -3637,9 +3634,6 @@ export const settings = {
     noNumbersConfigured: 'Obtenez un nouveau numéro de téléphone pour commencer à passer des appels',
     noNumbersUnconfigured: 'Le service téléphonique doit d’abord être activé',
     noNumbersPurchaseUnavailable: 'Les numéros ne peuvent pas encore être achetés ni portés sur cette édition',
-    pendingPorts: 'Portabilités en attente',
-    pendingPortsDescription: 'Numéros en cours de transfert vers WeldSuite depuis un autre opérateur.',
-    viewButton: 'Voir',
     menu: {
       actions: 'Actions',
       setDefault: 'Définir par défaut',
@@ -4837,7 +4831,6 @@ export const settings = {
       AU: 'Australie',
     },
     data: {
-      telnyx: 'Numéros de téléphone, appels et leurs enregistrements, SMS et informations sur les appelants',
       cloudflare: 'Noms des domaines qui y sont enregistrés, et leurs réglages de renouvellement automatique et de verrouillage de transfert',
       haveibeenpwned: 'Les 5 premiers caractères d’un hachage de chaque mot de passe enregistré, jamais le mot de passe ni son propriétaire',
       google: 'Événements de calendrier, e-mails envoyés et réponses lues via Gmail, et lignes de feuilles de calcul',
@@ -4850,7 +4843,6 @@ export const settings = {
       gitlab: 'Dépôts, tickets, merge requests et leurs commentaires',
       atlassian: 'Dépôts, pull requests et leurs commentaires',
       shopify: 'Produits, niveaux de stock, commandes et clients',
-      twilio: 'Numéros de téléphone et texte des messages envoyés',
       notion: 'Les pages et lignes de base de données qu’un workflow écrit ou lit',
       airtable: 'Les enregistrements qu’un workflow écrit ou lit',
       asana: 'Les tâches et projets qu’un workflow écrit ou lit',
@@ -4859,7 +4851,6 @@ export const settings = {
       linkedin: 'Les publications que vous diffusez avec leurs images, et les noms des Pages que vous connectez',
     },
     uses: {
-      'call-telephony': 'Numéros de téléphone, appels et enregistrements WeldCall',
       'desk-phone': 'Le canal téléphonique WeldDesk',
       'connect-sms': 'L’étape « Envoyer un SMS » dans WeldConnect',
       'pass-leaks': 'La vérification des mots de passe divulgués de WeldPass',
@@ -4881,7 +4872,6 @@ export const settings = {
       'merge-gitlab': 'WeldMerge avec GitLab',
       'merge-bitbucket': 'WeldMerge avec Bitbucket',
       'connect-shopify': 'Le connecteur Shopify',
-      'connect-twilio': 'L’étape Twilio dans WeldConnect',
       'connect-notion': 'Les étapes Notion dans WeldConnect',
       'connect-airtable': 'Les étapes Airtable dans WeldConnect',
       'connect-asana': 'Les étapes Asana dans WeldConnect',
@@ -5397,10 +5387,6 @@ export const settings = {
         'Testez la connexion et commencez à recevoir des e-mails',
       ],
     },
-  },
-  portStatus: {
-    refreshFailed: 'Échec de l’actualisation',
-    cancelFailed: 'Échec de l’annulation',
   },
   integrationConnectionName: 'Connexion {provider}',
   lockedApps: {

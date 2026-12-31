@@ -1696,11 +1696,6 @@
     "updated",
     "deleted"
   ],
-  "sip_trunk": [
-    "created",
-    "updated",
-    "deleted"
-  ],
   "sla": [
     "created",
     "updated",
@@ -1872,13 +1867,6 @@
     "created",
     "updated",
     "deleted"
-  ],
-  "voip_porting_order": [
-    "created",
-    "updated",
-    "deleted",
-    "approved",
-    "rejected"
   ],
   "voip_registration": [
     "created",

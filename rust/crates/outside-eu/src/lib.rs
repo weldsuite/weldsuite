@@ -249,13 +249,13 @@ mod tests {
         let db = lazy_pool();
         assert!(
             Enforcement::Off
-                .require(&db, ServiceId::Telnyx)
+                .require(&db, ServiceId::Google)
                 .await
                 .is_ok()
         );
         assert!(
             Enforcement::Off
-                .allowed(&db, ServiceId::Telnyx, "test")
+                .allowed(&db, ServiceId::Google, "test")
                 .await
         );
     }
@@ -264,7 +264,7 @@ mod tests {
     async fn an_unreadable_switch_is_refused_and_skipped() {
         let db = lazy_pool();
         let error = Enforcement::Enforced
-            .require(&db, ServiceId::Telnyx)
+            .require(&db, ServiceId::Google)
             .await
             .expect_err("no database: refused");
         assert!(matches!(error, OutsideEuError::Database(_)));
@@ -274,7 +274,7 @@ mod tests {
         );
         assert!(
             !Enforcement::Enforced
-                .allowed(&db, ServiceId::Telnyx, "test")
+                .allowed(&db, ServiceId::Google, "test")
                 .await
         );
     }

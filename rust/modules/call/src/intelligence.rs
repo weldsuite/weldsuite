@@ -1,6 +1,5 @@
 //! `/api/call-intelligence` (`routes/call-intelligence`): the workspace's
-//! phone numbers (`voip_phone_numbers`, soft-deleted), the WebRTC token
-//! (Telnyx telephony credentials), call statistics and a call's
+//! phone numbers (`voip_phone_numbers`, soft-deleted), call statistics and a call's
 //! transcription, which follows the call's owner scope.
 
 use axum::body::Bytes;
@@ -9,18 +8,14 @@ use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use sea_orm::sea_query::{Asterisk, Expr, Func};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, FromQueryResult, Order, QueryFilter,
-    QueryOrder, QuerySelect,
+    ColumnTrait, DbErr, EntityTrait, FromQueryResult, Order, QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
-use weldsuite_catalogs::entity_events::{
-    CALL_CREATED, CALL_DELETED, CALL_UPDATED, VOIP_PHONE_NUMBER_DELETED,
-};
+use weldsuite_catalogs::entity_events::{CALL_DELETED, CALL_UPDATED, VOIP_PHONE_NUMBER_DELETED};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Field, Issues, Presence, Text, query_values};
-use weldsuite_kit::{ApiError, Created, Data, NoContent};
-use weldsuite_ports::HttpRequest;
+use weldsuite_kit::{ApiError, Data, NoContent};
 use weldsuite_schema::tenant::{
     crm_transcript_segments as segments, crm_transcriptions as transcriptions, voip_calls,
     voip_phone_numbers as numbers,
@@ -30,8 +25,7 @@ use crate::calls::{iso_of, query_param};
 use crate::didww_buy;
 use crate::didww_support;
 use crate::registry;
-use crate::sip_trunks::{TRUNK_NUMBER_REFUSAL, TRUNK_PROVIDER};
-use crate::{CallState, Caller, internal, js, validate};
+use crate::{CallState, Caller, internal, validate};
 
 /// A row as the API returns it: the entity's JSON.
 fn json_error(error: &serde_json::Error) -> DbErr {
@@ -96,24 +90,6 @@ pub(crate) async fn list_numbers(
     }
 }
 
-/// `createPhoneNumberSchema`.
-struct NewNumber {
-    provider: String,
-    phone_number: String,
-    formatted_number: Option<String>,
-    country_code: String,
-    number_type: Option<String>,
-    status: String,
-    provider_phone_number_id: Option<String>,
-    provider_connection_id: Option<String>,
-    display_name: Option<String>,
-    description: Option<String>,
-    is_default: Option<bool>,
-    allow_inbound: Option<bool>,
-    allow_outbound: Option<bool>,
-    enable_recording: Option<bool>,
-}
-
 fn optional_text(
     issues: &mut Issues,
     fields: &Map<String, Value>,
@@ -123,104 +99,6 @@ fn optional_text(
     issues
         .text_with(fields, key, presence, Text::default())
         .into_option()
-}
-
-fn read_new_number(issues: &mut Issues, fields: &Map<String, Value>) -> NewNumber {
-    NewNumber {
-        provider: issues
-            .choice(fields, "provider", Presence::Optional, &["telnyx"])
-            .into_option()
-            .unwrap_or_else(|| "telnyx".to_owned()),
-        phone_number: issues
-            .text(fields, "phoneNumber", Presence::Required, Some(1), None)
-            .into_option()
-            .unwrap_or_default(),
-        formatted_number: optional_text(issues, fields, "formattedNumber", Presence::Optional),
-        country_code: issues
-            .text(fields, "countryCode", Presence::Required, Some(1), None)
-            .into_option()
-            .unwrap_or_default(),
-        number_type: optional_text(issues, fields, "numberType", Presence::Optional),
-        status: optional_text(issues, fields, "status", Presence::Optional)
-            .unwrap_or_else(|| "active".to_owned()),
-        provider_phone_number_id: optional_text(
-            issues,
-            fields,
-            "providerPhoneNumberId",
-            Presence::Nullish,
-        ),
-        provider_connection_id: optional_text(
-            issues,
-            fields,
-            "providerConnectionId",
-            Presence::Nullish,
-        ),
-        display_name: optional_text(issues, fields, "displayName", Presence::Optional),
-        description: optional_text(issues, fields, "description", Presence::Optional),
-        is_default: issues
-            .boolean(fields, "isDefault", Presence::Optional)
-            .into_option(),
-        allow_inbound: issues
-            .boolean(fields, "allowInbound", Presence::Optional)
-            .into_option(),
-        allow_outbound: issues
-            .boolean(fields, "allowOutbound", Presence::Optional)
-            .into_option(),
-        enable_recording: issues
-            .boolean(fields, "enableRecording", Presence::Optional)
-            .into_option(),
-    }
-}
-
-/// `POST /api/call-intelligence/phone-numbers`.
-pub(crate) async fn create_number(
-    State(state): State<CallState>,
-    caller: Caller,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let data = match validate(&headers, &body, read_new_number) {
-        Ok(data) => data,
-        Err(response) => return *response,
-    };
-    let id = weldsuite_kit::generate_id("vnum");
-    let now = utc_now();
-    let inserted = numbers::Entity::insert(numbers::ActiveModel {
-        id: Set(id.clone()),
-        provider: Set(data.provider.clone()),
-        phone_number: Set(data.phone_number.clone()),
-        formatted_number: Set(data.formatted_number.clone()),
-        country_code: Set(data.country_code.clone()),
-        number_type: Set(Some(
-            data.number_type.as_deref().unwrap_or("local").to_owned(),
-        )),
-        status: Set(data.status.clone()),
-        provider_phone_number_id: Set(data.provider_phone_number_id.clone()),
-        provider_connection_id: Set(data.provider_connection_id.clone()),
-        display_name: Set(data.display_name.clone()),
-        description: Set(data.description.clone()),
-        is_default: Set(Some(data.is_default.unwrap_or(false))),
-        allow_inbound: Set(Some(data.allow_inbound.unwrap_or(true))),
-        allow_outbound: Set(Some(data.allow_outbound.unwrap_or(true))),
-        enable_recording: Set(Some(data.enable_recording.unwrap_or(false))),
-        created_at: Set(now),
-        updated_at: Set(now),
-        ..Default::default()
-    })
-    .exec_without_returning(&orm(&caller.db))
-    .await;
-    match inserted {
-        Ok(_) => {
-            caller.publish(
-                &state,
-                CALL_CREATED,
-                &id,
-                &json!({ "id": id, "phoneNumber": data.phone_number }),
-            );
-            Created(json!({ "id": id })).into_response()
-        }
-        Err(error) => internal(&error, "Failed to create phone number"),
-    }
 }
 
 /// `updatePhoneNumberSchema` (the client package's).
@@ -257,21 +135,16 @@ fn read_number_changes(issues: &mut Issues, fields: &Map<String, Value>) -> Numb
 }
 
 /// A live number's provider, when the number exists.
-/// A live number's provider, and whether Telnyx verified it as caller id.
-async fn live_number(caller: &Caller, id: &str) -> Result<Option<(String, bool)>, DbErr> {
-    let found: Option<(String, Option<PrimitiveDateTime>)> = numbers::Entity::find()
+async fn live_number(caller: &Caller, id: &str) -> Result<Option<String>, DbErr> {
+    numbers::Entity::find()
         .select_only()
-        .columns([
-            numbers::Column::Provider,
-            numbers::Column::CallerIdVerifiedAt,
-        ])
+        .column(numbers::Column::Provider)
         .filter(numbers::Column::Id.eq(id))
         .filter(numbers::Column::DeletedAt.is_null())
         .limit(1)
         .into_tuple()
         .one(&orm(&caller.db))
-        .await?;
-    Ok(found.map(|(provider, verified_at)| (provider, verified_at.is_some())))
+        .await
 }
 
 /// `PATCH`'s update: `updatedAt`, and each field the body sent.
@@ -326,13 +199,6 @@ pub(crate) async fn update_number(
         Err(response) => return *response,
     };
     match live_number(&caller, &id).await {
-        // A number on the customer's own phone system is shown as caller id
-        // only once Telnyx verified it is theirs.
-        Ok(Some((provider, verified)))
-            if provider == TRUNK_PROVIDER && changes.allow_outbound == Some(true) && !verified =>
-        {
-            return crate::sip_trunks::caller_id_unverified();
-        }
         Ok(Some(_)) => {}
         Ok(None) => return ApiError::not_found("Phone number", Some(&id)).into_response(),
         Err(error) => return internal(&error, "Failed to update phone number"),
@@ -353,13 +219,8 @@ pub(crate) async fn delete_number(
     Path(id): Path<String>,
 ) -> Response {
     match live_number(&caller, &id).await {
-        // A number on the customer's own phone system is removed from that
-        // system (desk/phone/sip-trunks).
-        Ok(Some((provider, _))) if provider == TRUNK_PROVIDER => {
-            return ApiError::conflict(TRUNK_NUMBER_REFUSAL).into_response();
-        }
         // A number bought at DIDWW is ended there (and stops being billed).
-        Ok(Some((provider, _))) if provider == didww_support::PROVIDER => {
+        Ok(Some(provider)) if provider == didww_support::PROVIDER => {
             let model = match didww_support::find_number(&caller.db, &id).await {
                 Ok(Some(model)) => model,
                 Ok(None) => return ApiError::not_found("Phone number", Some(&id)).into_response(),
@@ -392,102 +253,6 @@ pub(crate) async fn delete_number(
     }
     caller.publish(&state, CALL_DELETED, &id, &json!({ "id": id }));
     NoContent.into_response()
-}
-
-/// `TELNYX_ID_RE`: Telnyx ids are UUIDs.
-fn is_telnyx_id(id: &str) -> bool {
-    (1..=64).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
-}
-
-/// `POST /api/call-intelligence/token`: a short-lived WebRTC login token
-/// for the deployment's credential connection, creating its credential on
-/// first use.
-pub(crate) async fn token(State(state): State<CallState>, caller: Caller) -> Response {
-    let (Some(key), Some(connection)) = (
-        caller.env("TELNYX_API_KEY"),
-        caller.env("TELNYX_SIP_CONNECTION_ID"),
-    ) else {
-        return Data(json!({
-            "token": null,
-            "message": "Telnyx is not configured. Set TELNYX_API_KEY and TELNYX_SIP_CONNECTION_ID.",
-            "configured": false,
-            "provider": "telnyx",
-        }))
-        .into_response();
-    };
-    match mint_token(&caller, &state, &key, &connection).await {
-        Ok(token) => Data(json!({ "token": token, "configured": true, "provider": "telnyx" }))
-            .into_response(),
-        Err(error) => internal(&error, "Failed to generate Voice token"),
-    }
-}
-
-async fn mint_token(
-    caller: &Caller,
-    state: &CallState,
-    key: &str,
-    connection: &str,
-) -> Result<String, String> {
-    let telnyx = caller.telnyx(state);
-    let bearer = format!("Bearer {key}");
-    let listed = telnyx
-        .send(
-            HttpRequest::empty(
-                "GET",
-                format!(
-                    "https://api.telnyx.com/v2/telephony_credentials?filter[connection_id]={}&page[size]=1",
-                    js::encode_uri_component(connection)
-                ),
-            )
-            .header("Authorization", bearer.clone()),
-        )
-        .await?;
-    let mut credential = Value::Null;
-    if listed.ok() {
-        let data: Value = serde_json::from_slice(&listed.body).map_err(|e| e.to_string())?;
-        if let Some(first) = data["data"].as_array().and_then(|list| list.first()) {
-            credential = first["id"].clone();
-        }
-    }
-    if !js::truthy(&credential) {
-        let created = telnyx
-            .send(
-                HttpRequest::json(
-                    "POST",
-                    "https://api.telnyx.com/v2/telephony_credentials",
-                    &json!({ "connection_id": connection, "name": "weldsuite-webrtc" }),
-                )
-                .header("Authorization", bearer.clone()),
-            )
-            .await?;
-        if !created.ok() {
-            return Err(format!("Failed to create credential: {}", created.status));
-        }
-        let data: Value = serde_json::from_slice(&created.body).map_err(|e| e.to_string())?;
-        if !data["data"].is_object() {
-            return Err("Cannot read properties of undefined (reading 'id')".to_owned());
-        }
-        credential = data["data"]["id"].clone();
-    }
-    let Some(credential) = credential.as_str().filter(|id| is_telnyx_id(id)) else {
-        return Err("Unexpected Telnyx credential id format".to_owned());
-    };
-    let minted = telnyx
-        .send(
-            HttpRequest::empty(
-                "POST",
-                format!(
-                    "https://api.telnyx.com/v2/telephony_credentials/{}/token",
-                    js::encode_uri_component(credential)
-                ),
-            )
-            .header("Authorization", bearer),
-        )
-        .await?;
-    if !minted.ok() {
-        return Err(format!("Failed to generate token: {}", minted.status));
-    }
-    Ok(minted.text())
 }
 
 /// The counters of `GET /api/call-intelligence/stats`, each `::int`.

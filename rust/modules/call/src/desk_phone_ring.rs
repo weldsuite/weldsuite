@@ -1,22 +1,15 @@
-//! Ringing agents' browsers for a waiting WeldDesk phone call
-//! (`services/desk-phone-ring.ts`).
+//! Ringing agents' browsers for a waiting WeldDesk phone call.
 //!
-//! A round dials every ringable member (up to 10) on their own softphone
-//! credential: `sip:<sipUsername>@sip.telnyx.com` on the voice connection,
-//! one `desk_phone_call_legs` row per dialled leg. The legs carry a
-//! `client_state` of `{ workspaceId, agentLegId, parentCallId }` (no
-//! `callId`), so the call's own webhook dispatch never mistakes an agent leg
-//! for the call.
+//! A round rings every ringable member (up to 10) through realtime
+//! (`phone.incoming` on their inbox topic), one `desk_phone_call_legs` row
+//! per member. The browser answers through the server's own route
+//! (`inbound_answer`) and joins the call's room.
 //!
 //! A member has at most one ringing leg per call (the partial unique index
 //! `desk_phone_call_legs_ringing_uidx`): the leg's row is inserted first and
-//! the browser is dialled only when the insert went in, so two webhooks that
-//! start a round for one call at the same moment dial each member once. A
+//! the browser is told only when the insert went in, so two events that
+//! start a round for one call at the same moment ring each member once. A
 //! leg only ever goes from `ringing` to `answered` or `ended`.
-//!
-//! The worker rings a round's members at once (`Promise.all`); here they are
-//! rung one after the other, in the same order, which dials and tells them
-//! in the order the worker does.
 
 use sea_orm::sea_query::{Expr, Func, OnConflict};
 use sea_orm::{
@@ -27,7 +20,6 @@ use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_desk_domain::assignment;
-use weldsuite_kit::RequestEnv;
 use weldsuite_kit::validation::js_trim;
 use weldsuite_ports::PresenceReader;
 use weldsuite_schema::tenant::{
@@ -35,11 +27,9 @@ use weldsuite_schema::tenant::{
     workspace_members,
 };
 
-use crate::desk_phone_options;
 use crate::desk_phone_realtime::{online_user_ids, send_inbox_event, waiting_calls};
-use crate::js::{self, Ordered};
-use crate::telnyx::{Dial, Telnyx, encode_client_state};
-use crate::{CallState, crm, env_value};
+use crate::livekit_calls::PROVIDER;
+use crate::{CallState, crm, js};
 
 /// `PhoneCtx` (`{ env, db, workspaceId }`): what the phone flows work with.
 #[derive(Clone, Copy)]
@@ -50,22 +40,11 @@ pub(crate) struct Phone<'a> {
     /// The Clerk org id: what `client_state`, realtime and the tenant lookup
     /// key on.
     pub(crate) workspace: &'a str,
-    pub(crate) telnyx: &'a Telnyx,
-    /// The request's env (conformance), else the process's.
-    pub(crate) env: Option<&'a RequestEnv>,
     /// The request's presence source (conformance), else the realtime
     /// publisher's.
     pub(crate) presence: Option<&'a PresenceReader>,
 }
 
-impl Phone<'_> {
-    /// `env.<name>`.
-    pub(crate) fn env(&self, name: &str) -> Option<String> {
-        env_value(self.env, name)
-    }
-}
-
-const SIP_DOMAIN: &str = "sip.telnyx.com";
 /// A leg that rang less than this and hung up does not start another round
 /// (a broken credential must not spin a dial loop).
 pub(crate) const MIN_RING_MS_FOR_NEXT_ROUND: i64 = 10_000;
@@ -74,28 +53,15 @@ const MAX_LEGS_PER_ROUND: usize = 10;
 /// How far back an unfinished call or leg still makes a member busy.
 const BUSY_WINDOW: time::Duration = time::Duration::hours(4);
 
-/// `sipAddress(sipUsername)`.
-fn sip_address(sip_username: &str) -> String {
-    format!("sip:{sip_username}@{SIP_DOMAIN}")
-}
-
 /// `VoipCallRow`: what the phone flows read of a `voip_calls` row.
 #[derive(Debug, Clone)]
 pub(crate) struct Call {
     pub(crate) id: String,
-    pub(crate) user_id: String,
-    /// The caller leg's `call_control_id`.
+    /// The media server's id of the caller's SIP call.
     pub(crate) provider_call_id: Option<String>,
     pub(crate) desk_conversation_id: Option<String>,
     pub(crate) from_number: String,
-    pub(crate) to_number: String,
     pub(crate) department_id: Option<String>,
-    pub(crate) is_recorded: bool,
-    pub(crate) answered_by_user_id: Option<String>,
-    /// A call on the media server (provider `didww`, TASK-400): its members
-    /// ring in the browser through realtime and answer through the server's
-    /// own route; nothing is dialled at Telnyx.
-    pub(crate) media: bool,
     /// `(queueEnteredAt ?? initiatedAt).toISOString()`.
     waiting_since: Value,
     /// `isWaitingCall(call)`.
@@ -120,15 +86,10 @@ impl Call {
         let queued = &row["queueEnteredAt"];
         Self {
             id: text("id").unwrap_or_default(),
-            user_id: text("userId").unwrap_or_default(),
             provider_call_id: text("providerCallId"),
             desk_conversation_id: text("deskConversationId"),
             from_number: text("fromNumber").unwrap_or_default(),
-            to_number: text("toNumber").unwrap_or_default(),
             department_id: text("departmentId"),
-            is_recorded: row["isRecorded"] == true,
-            answered_by_user_id: text("answeredByUserId"),
-            media: row["provider"] == "didww",
             waiting_since: if queued.is_null() {
                 row["initiatedAt"].clone()
             } else {
@@ -141,7 +102,7 @@ impl Call {
         }
     }
 
-    /// The caller leg's `call_control_id`, when it has one.
+    /// The caller's SIP call id, when it has one.
     pub(crate) fn control(&self) -> Option<&str> {
         self.provider_call_id.as_deref().filter(|id| !id.is_empty())
     }
@@ -164,18 +125,6 @@ pub(crate) async fn load_call(db: &PgPool, call_id: &str) -> Result<Option<Call>
     Ok(row.map(Call::from_model))
 }
 
-/// `loadWaitingCall(db, callId)`: the call, when it is still waiting for an
-/// agent.
-pub(crate) async fn load_waiting_call(db: &PgPool, call_id: &str) -> Result<Option<Call>, String> {
-    let row = voip_calls::Entity::find()
-        .filter(voip_calls::Column::Id.eq(call_id))
-        .filter(waiting_calls())
-        .one(&orm(db))
-        .await
-        .map_err(|error| error.to_string())?;
-    Ok(row.map(Call::from_model))
-}
-
 /// `floor(extract(epoch from at) * 1000)`: a `timestamp` (UTC) in
 /// milliseconds since the epoch.
 pub(crate) fn epoch_ms(at: PrimitiveDateTime) -> i64 {
@@ -183,73 +132,22 @@ pub(crate) fn epoch_ms(at: PrimitiveDateTime) -> i64 {
     i64::try_from(nanos).unwrap_or(i64::MAX)
 }
 
-/// `StaffedAgent`: a member who could be rung, and their SIP username.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct StaffedAgent {
-    pub(crate) user_id: String,
-    pub(crate) sip_username: String,
-}
-
-/// `staffedAgents(db, departmentId)`: members who could take a call of this
-/// team before presence and busy are looked at: `available`, with a
-/// credential, an active internal member, not marked away, and in the team
-/// when the team has members.
+/// The members who could take a call of this team before presence and busy
+/// are looked at: `available`, an active internal member, not marked away,
+/// and in the team when the team has members.
 pub(crate) async fn staffed_agents(
     db: &PgPool,
     department_id: Option<&str>,
-) -> Result<Vec<StaffedAgent>, String> {
-    staffed(db, department_id, true).await
-}
-
-/// [`staffed_agents`] for a call on the media server: the browser rings
-/// through realtime, so a member needs no softphone credential.
-pub(crate) async fn media_agents(
-    db: &PgPool,
-    department_id: Option<&str>,
-) -> Result<Vec<StaffedAgent>, String> {
-    staffed(db, department_id, false).await
-}
-
-/// The staffed members of a team, with a softphone credential (`with_sip`)
-/// or without asking for one.
-async fn staffed(
-    db: &PgPool,
-    department_id: Option<&str>,
-    require_sip: bool,
-) -> Result<Vec<StaffedAgent>, String> {
-    let mut found = desk_phone_agents::Entity::find()
+) -> Result<Vec<String>, String> {
+    let available: Vec<String> = desk_phone_agents::Entity::find()
         .select_only()
-        .columns([
-            desk_phone_agents::Column::UserId,
-            desk_phone_agents::Column::SipUsername,
-        ])
-        .filter(desk_phone_agents::Column::Available.eq(true));
-    if require_sip {
-        found = found.filter(desk_phone_agents::Column::SipUsername.is_not_null());
-    }
-    let rows: Vec<(String, Option<String>)> = found
+        .column(desk_phone_agents::Column::UserId)
+        .filter(desk_phone_agents::Column::Available.eq(true))
         .into_tuple()
         .all(&orm(db))
         .await
         .map_err(|error| error.to_string())?;
-    let with_sip: Vec<StaffedAgent> = rows
-        .into_iter()
-        .filter_map(|(user_id, sip_username)| {
-            let sip_username = sip_username.filter(|sip| !sip.is_empty());
-            match (sip_username, require_sip) {
-                (Some(sip_username), _) => Some(StaffedAgent {
-                    user_id,
-                    sip_username,
-                }),
-                (None, false) => Some(StaffedAgent {
-                    user_id,
-                    sip_username: String::new(),
-                }),
-                (None, true) => None,
-            }
-        })
-        .collect();
-    if with_sip.is_empty() {
+    if available.is_empty() {
         return Ok(Vec::new());
     }
     let settings = assignment::settings(db)
@@ -258,24 +156,21 @@ async fn staffed(
     let team = assignment::team_member_ids(db, department_id)
         .await
         .map_err(|error| error.to_string())?;
-    let wanted: Vec<StaffedAgent> = with_sip
+    let wanted: Vec<String> = available
         .into_iter()
-        .filter(|agent| {
-            !settings.away_member_ids.contains(&agent.user_id)
-                && team
-                    .as_ref()
-                    .is_none_or(|team| team.contains(&agent.user_id))
+        .filter(|user_id| {
+            !settings.away_member_ids.contains(user_id)
+                && team.as_ref().is_none_or(|team| team.contains(user_id))
         })
         .collect();
     if wanted.is_empty() {
         return Ok(Vec::new());
     }
-    let ids: Vec<String> = wanted.iter().map(|agent| agent.user_id.clone()).collect();
     let upper = |column: workspace_members::Column| Expr::from(Func::upper(Expr::col(column)));
     let active: Vec<String> = workspace_members::Entity::find()
         .select_only()
         .column(workspace_members::Column::UserId)
-        .filter(workspace_members::Column::UserId.is_in(ids))
+        .filter(workspace_members::Column::UserId.is_in(wanted.iter().cloned()))
         .filter(workspace_members::Column::DeletedAt.is_null())
         .filter(sea_orm::ExprTrait::eq(
             upper(workspace_members::Column::Status),
@@ -291,7 +186,7 @@ async fn staffed(
         .map_err(|error| error.to_string())?;
     Ok(wanted
         .into_iter()
-        .filter(|agent| active.contains(&agent.user_id))
+        .filter(|user_id| active.contains(user_id))
         .collect())
 }
 
@@ -346,11 +241,10 @@ async fn busy_user_ids(
 
 /// `byIdleTime(db, agents)`: longest idle first (never answered a call
 /// counts as longest), then by user id.
-async fn by_idle_time(db: &PgPool, agents: Vec<StaffedAgent>) -> Result<Vec<StaffedAgent>, String> {
+async fn by_idle_time(db: &PgPool, agents: Vec<String>) -> Result<Vec<String>, String> {
     if agents.len() <= 1 {
         return Ok(agents);
     }
-    let ids: Vec<String> = agents.iter().map(|agent| agent.user_id.clone()).collect();
     let last: Vec<(Option<String>, Option<PrimitiveDateTime>)> = voip_calls::Entity::find()
         .select_only()
         .column(voip_calls::Column::AnsweredByUserId)
@@ -358,15 +252,15 @@ async fn by_idle_time(db: &PgPool, agents: Vec<StaffedAgent>) -> Result<Vec<Staf
             voip_calls::Column::AgentAnsweredAt.max(),
             "last_answered_at",
         )
-        .filter(voip_calls::Column::AnsweredByUserId.is_in(ids))
+        .filter(voip_calls::Column::AnsweredByUserId.is_in(agents.iter().cloned()))
         .group_by(voip_calls::Column::AnsweredByUserId)
         .into_tuple()
         .all(&orm(db))
         .await
         .map_err(|error| error.to_string())?;
-    let last_answer = |agent: &StaffedAgent| {
+    let last_answer = |agent: &String| {
         last.iter()
-            .find(|(user, _)| user.as_deref() == Some(agent.user_id.as_str()))
+            .find(|(user, _)| user.as_deref() == Some(agent.as_str()))
             .and_then(|(_, at)| *at)
             .map_or(0, epoch_ms)
     };
@@ -374,7 +268,7 @@ async fn by_idle_time(db: &PgPool, agents: Vec<StaffedAgent>) -> Result<Vec<Staf
     sorted.sort_by(|x, y| {
         last_answer(x)
             .cmp(&last_answer(y))
-            .then_with(|| js::locale_compare(&x.user_id, &y.user_id))
+            .then_with(|| js::locale_compare(x, y))
     });
     Ok(sorted)
 }
@@ -421,7 +315,7 @@ async fn describe_caller(
 /// (`PhoneIncomingEvent`).
 async fn incoming_event(phone: &Phone<'_>, call: &Call) -> Result<Value, String> {
     let (caller_name, customer_name) = describe_caller(phone.db, call).await?;
-    let mut event = json!({
+    Ok(json!({
         "callId": call.id,
         "conversationId": call.desk_conversation_id,
         "fromNumber": call.from_number,
@@ -429,12 +323,9 @@ async fn incoming_event(phone: &Phone<'_>, call: &Call) -> Result<Value, String>
         "customerName": customer_name,
         "departmentId": call.department_id,
         "waitingSince": call.waiting_since,
-    });
-    // The browser answers a media call through the server, not on a softphone.
-    if call.media {
-        event["engine"] = json!("livekit");
-    }
-    Ok(event)
+        // The browser answers through the server, in the call's room.
+        "engine": "livekit",
+    }))
 }
 
 /// `endLeg(db, legId)`: mark a leg ended; true when this call did it (a
@@ -451,46 +342,23 @@ pub(crate) async fn end_leg(db: &PgPool, leg_id: &str) -> Result<bool, String> {
     Ok(ended.rows_affected > 0)
 }
 
-/// `hangupBestEffort(env, callControlId)`: hang up a Telnyx leg; a leg that
-/// is already gone is not an error.
-pub(crate) async fn hangup_best_effort(phone: &Phone<'_>, call_control_id: Option<&str>) {
-    let Some(call_control_id) = call_control_id.filter(|id| !id.is_empty()) else {
-        return;
-    };
-    if let Err(error) = phone.telnyx.hangup(call_control_id, None).await {
-        tracing::warn!(%error, call_control_id, "[desk-phone] hangup failed (call probably gone)");
-    }
-}
-
-/// `RingLegResult`: what dialling one member for a call came to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum MemberRing {
-    /// Their browser rings.
-    Ringing,
-    /// A leg of theirs for this call rings already.
-    Already,
-    /// The dial failed.
-    Failed,
-}
-
-/// `ringLeg(ctx, call, agent, ringSeconds, incoming)`: dial one member for
-/// the call.
+/// Ring one member's browser for the call, through realtime; it answers with
+/// `POST /api/desk/phone/calls/:id/answer`. False when a leg of theirs for
+/// this call rings already.
 async fn ring_leg(
     phone: &Phone<'_>,
     call: &Call,
-    agent: &StaffedAgent,
-    ring_seconds: &Value,
+    user_id: &str,
     incoming: &Value,
-) -> Result<MemberRing, String> {
-    let leg_id = weldsuite_kit::generate_id("dleg");
+) -> Result<bool, String> {
     // The insert is the guard: a leg of this member already ringing for the
-    // call refuses it, and then nothing is dialled and nobody is told.
+    // call refuses it, and then nobody is told.
     // `on conflict (call_id, user_id) where status = 'ringing' do nothing`:
     // the leg's id is new, so only that index can refuse it.
     let inserted = legs::Entity::insert(legs::ActiveModel {
-        id: Set(leg_id.clone()),
+        id: Set(weldsuite_kit::generate_id("dleg")),
         call_id: Set(call.id.clone()),
-        user_id: Set(agent.user_id.clone()),
+        user_id: Set(user_id.to_owned()),
         status: Set("ringing".to_owned()),
         ..Default::default()
     })
@@ -499,67 +367,10 @@ async fn ring_leg(
     .await
     .map_err(|error| error.to_string())?;
     if inserted == 0 {
-        return Ok(MemberRing::Already);
+        return Ok(false);
     }
-    if call.media {
-        // Nothing to dial: the member's browser rings through realtime and
-        // answers with `POST /api/desk/phone/calls/:id/answer`.
-        send_inbox_event(phone, &agent.user_id, "phone.incoming", incoming.clone()).await;
-        return Ok(MemberRing::Ringing);
-    }
-    let Some(connection_id) = phone.env("TELNYX_CONNECTION_ID") else {
-        tracing::error!("[desk-phone] TELNYX_CONNECTION_ID is not set, cannot ring agents");
-        end_leg(phone.db, &leg_id).await?;
-        return Ok(MemberRing::Failed);
-    };
-    let client_state = encode_client_state(
-        &Ordered::new()
-            .with("workspaceId", phone.workspace)
-            .with("agentLegId", leg_id.as_str())
-            .with("parentCallId", call.id.as_str()),
-    );
-    let dialled = async {
-        let control = phone
-            .telnyx
-            .dial(Dial {
-                connection_id: &connection_id,
-                to: &sip_address(&agent.sip_username),
-                from: &call.from_number,
-                timeout_secs: ring_seconds,
-                client_state: Some(&client_state),
-            })
-            .await
-            .map_err(|error| error.to_string())?;
-        if js::truthy(&control) {
-            set_leg_control(phone.db, &leg_id, &js::string(&control))
-                .await
-                .map_err(|error| error.to_string())?;
-        }
-        Ok::<_, String>(())
-    }
-    .await;
-    if let Err(error) = dialled {
-        tracing::error!(%error, user = %agent.user_id, "[desk-phone] dial failed");
-        end_leg(phone.db, &leg_id).await?;
-        return Ok(MemberRing::Failed);
-    }
-    send_inbox_event(phone, &agent.user_id, "phone.incoming", incoming.clone()).await;
-    Ok(MemberRing::Ringing)
-}
-
-/// A leg's `call_control_id`, once: a leg that has one keeps it.
-pub(crate) async fn set_leg_control(
-    db: &PgPool,
-    leg_id: &str,
-    control: &str,
-) -> Result<(), sea_orm::DbErr> {
-    legs::Entity::update_many()
-        .col_expr(legs::Column::ProviderCallId, Expr::value(control))
-        .filter(legs::Column::Id.eq(leg_id))
-        .filter(legs::Column::ProviderCallId.is_null())
-        .exec(&orm(db))
-        .await?;
-    Ok(())
+    send_inbox_event(phone, user_id, "phone.incoming", incoming.clone()).await;
+    Ok(true)
 }
 
 /// The legs of a call, `ringing` ones only when asked.
@@ -598,37 +409,23 @@ pub(crate) struct RingResult {
 pub(crate) async fn ring_agents(
     phone: &Phone<'_>,
     call: &Call,
-    ring_seconds: &Value,
     ignore_call_ids: &[&str],
 ) -> Result<RingResult, String> {
-    let staffed = if call.media {
-        media_agents(phone.db, call.department_id.as_deref()).await?
-    } else {
-        staffed_agents(phone.db, call.department_id.as_deref()).await?
-    };
+    let staffed = staffed_agents(phone.db, call.department_id.as_deref()).await?;
     if staffed.is_empty() {
         return Ok(RingResult {
             staffed: 0,
             rung: 0,
         });
     }
-    let staffed_ids: Vec<String> = staffed.iter().map(|agent| agent.user_id.clone()).collect();
-    let online = online_user_ids(phone, &staffed_ids).await;
-    let online_agents: Vec<StaffedAgent> = staffed
-        .iter()
-        .filter(|agent| online.contains(&agent.user_id))
-        .cloned()
-        .collect();
-    let online_ids: Vec<String> = online_agents
-        .iter()
-        .map(|agent| agent.user_id.clone())
-        .collect();
+    let online = online_user_ids(phone, &staffed).await;
     let mut except = vec![call.id.as_str()];
     except.extend_from_slice(ignore_call_ids);
-    let busy = busy_user_ids(phone.db, &online_ids, &except).await?;
-    let free: Vec<StaffedAgent> = online_agents
-        .into_iter()
-        .filter(|agent| !busy.contains(&agent.user_id))
+    let busy = busy_user_ids(phone.db, &online, &except).await?;
+    let free: Vec<String> = staffed
+        .iter()
+        .filter(|user_id| online.contains(user_id) && !busy.contains(user_id))
+        .cloned()
         .collect();
     let leg_count = count_legs(phone.db, &call.id, false).await?;
     let room = usize::try_from((MAX_LEGS_PER_CALL - leg_count).max(0)).unwrap_or(0);
@@ -643,7 +440,7 @@ pub(crate) async fn ring_agents(
     let incoming = incoming_event(phone, call).await?;
     let mut rung = 0;
     for agent in &chosen {
-        if ring_leg(phone, call, agent, ring_seconds, &incoming).await? == MemberRing::Ringing {
+        if ring_leg(phone, call, agent, &incoming).await? {
             rung += 1;
         }
     }
@@ -653,18 +450,17 @@ pub(crate) async fn ring_agents(
     })
 }
 
-/// `ringMember(ctx, call, agent, ringSeconds)`: ring one member for a call
-/// (queue pickup), without the presence or busy filter: the member asked.
-/// `Already` when a leg of theirs rings for the call, however close together
-/// they asked.
+/// `ringMember(ctx, call, userId)`: ring one member for a call (queue
+/// pickup), without the presence or busy filter: the member asked. Does
+/// nothing when a leg of theirs rings for the call already.
 pub(crate) async fn ring_member(
     phone: &Phone<'_>,
     call: &Call,
-    agent: &StaffedAgent,
-    ring_seconds: &Value,
-) -> Result<MemberRing, String> {
+    user_id: &str,
+) -> Result<(), String> {
     let incoming = incoming_event(phone, call).await?;
-    ring_leg(phone, call, agent, ring_seconds, &incoming).await
+    ring_leg(phone, call, user_id, &incoming).await?;
+    Ok(())
 }
 
 /// `endRingingLegs(ctx, callId, exceptLegId)`: end every leg of the call
@@ -680,28 +476,23 @@ pub(crate) async fn end_ringing_legs(
 ) -> Result<Vec<String>, String> {
     let mut ringing = legs::Entity::find()
         .select_only()
-        .columns([
-            legs::Column::Id,
-            legs::Column::UserId,
-            legs::Column::ProviderCallId,
-        ])
+        .columns([legs::Column::Id, legs::Column::UserId])
         .filter(legs::Column::CallId.eq(call_id))
         .filter(legs::Column::Status.eq("ringing"));
     if let Some(except) = except_leg_id {
         ringing = ringing.filter(legs::Column::Id.ne(except));
     }
-    let ringing: Vec<(String, String, Option<String>)> = ringing
+    let ringing: Vec<(String, String)> = ringing
         .into_tuple()
         .all(&orm(phone.db))
         .await
         .map_err(|error| error.to_string())?;
     let mut ended = Vec::new();
-    for (leg_id, user_id, provider_call_id) in ringing {
+    for (leg_id, user_id) in ringing {
         if !end_leg(phone.db, &leg_id).await? {
             continue;
         }
         ended.push(user_id);
-        hangup_best_effort(phone, provider_call_id.as_deref()).await;
     }
     Ok(ended)
 }
@@ -751,6 +542,7 @@ async fn try_ring_waiting_calls(
     let db = phone.db;
     let rows = voip_calls::Entity::find()
         .filter(waiting_calls())
+        .filter(voip_calls::Column::Provider.eq(PROVIDER))
         .order_by(voip_calls::Column::QueueEnteredAt, Order::Asc)
         .order_by(voip_calls::Column::Id, Order::Asc)
         .limit(10)
@@ -758,29 +550,7 @@ async fn try_ring_waiting_calls(
         .await
         .map_err(|error| error.to_string())?;
     let ignore: Vec<&str> = finished_call_id.into_iter().collect();
-    // Asked at most once, and only for a Telnyx call: a workspace with
-    // Telnyx switched off rings nothing through it (calls on the media server
-    // do not involve it).
-    let mut telnyx_on: Option<bool> = None;
     for call in rows.into_iter().map(Call::from_model) {
-        if !call.media && call.control().is_none() {
-            continue;
-        }
-        if !call.media {
-            if telnyx_on.is_none() {
-                telnyx_on = Some(
-                    weldsuite_outside_eu::allowed(
-                        db,
-                        weldsuite_outside_eu::ServiceId::Telnyx,
-                        "ringing the waiting calls",
-                    )
-                    .await,
-                );
-            }
-            if telnyx_on != Some(true) {
-                continue;
-            }
-        }
         if ringing_legs(db, &call.id).await? > 0 {
             continue;
         }
@@ -800,10 +570,7 @@ async fn try_ring_waiting_calls(
         if rang.is_some_and(|rang| rang < MIN_RING_MS_FOR_NEXT_ROUND) {
             continue;
         }
-        let options = desk_phone_options::for_number(db, &call.to_number)
-            .await
-            .map_err(|error| error.to_string())?;
-        let result = ring_agents(phone, &call, &options.ring_seconds, &ignore).await?;
+        let result = ring_agents(phone, &call, &ignore).await?;
         if result.rung > 0 {
             return Ok(());
         }
@@ -833,7 +600,7 @@ mod tests {
             "outcome": null,
             "answered_by_user_id": null,
         }));
-        assert!(waiting.waiting && waiting.is_recorded);
+        assert!(waiting.waiting);
         assert_eq!(waiting.control(), Some("cc-1"));
         assert_eq!(waiting.conversation(), Some("dconv_1"));
         assert_eq!(waiting.waiting_since, json!("2026-10-10T10:00:00.000Z"));
@@ -849,7 +616,7 @@ mod tests {
             "queue_entered_at": null,
             "outcome": "missed",
         }));
-        assert!(!plain.waiting && !plain.is_recorded);
+        assert!(!plain.waiting);
         assert_eq!(plain.control(), None);
         assert_eq!(plain.conversation(), None);
         assert_eq!(plain.waiting_since, json!("2026-10-10T09:59:58.500Z"));
@@ -872,6 +639,5 @@ mod tests {
         );
         assert_eq!(conversation_caller_name(Some("  "), "+31"), None);
         assert_eq!(conversation_caller_name(None, "+31"), None);
-        assert_eq!(sip_address("sip_anna"), "sip:sip_anna@sip.telnyx.com");
     }
 }

@@ -73,17 +73,6 @@ export const WORKFLOW_PROVIDERS: readonly WorkflowProviderMeta[] = [
     docs: 'https://learn.microsoft.com/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook',
   },
   {
-    type: 'twilio',
-    inEditor: false,
-    descriptionKey: 'twilio',
-    slug: 'twilio',
-    name: 'Twilio',
-    category: 'Communication',
-    domain: 'twilio.com',
-    website: 'https://www.twilio.com',
-    docs: 'https://www.twilio.com/docs/usage/api',
-  },
-  {
     type: 'google_sheets',
     inEditor: true,
     descriptionKey: 'googleSheets',

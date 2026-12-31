@@ -155,7 +155,6 @@ const APPS: &[(&str, &str)] = &[
     ("reach_*", "weldreach"),
     ("sheet*", "weldsheets"),
     ("sign_*", "weldsign"),
-    ("sip_trunk", "weldcall"),
     ("social_*", "weldsocial"),
     ("voip_*", "weldcall"),
     ("vpn_*", "weldvpn"),

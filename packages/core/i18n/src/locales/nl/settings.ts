@@ -1740,7 +1740,6 @@ export const settings = {
           gmail: 'Verstuur e-mail vanuit workflows en start workflows wanneer er nieuwe mail binnenkomt.',
           googleSheets: 'Voeg rijen toe en werk ze bij vanuit workflows, en start workflows bij nieuwe rijen.',
           microsoftTeams: 'Plaats berichten in een Teams-kanaal vanuit workflows.',
-          twilio: 'Verstuur sms\'jes vanuit workflows.',
           notion: 'Maak en bewerk pagina\'s in Notion-databases vanuit workflows.',
           airtable: 'Maak en bewerk Airtable-records vanuit workflows.',
           asana: 'Maak Asana-taken aan vanuit workflows.',
@@ -3721,8 +3720,6 @@ export const settings = {
       title: 'Telefoonnummers',
       description: 'Beheer je telefoonnummers voor bellen en gebeld worden',
       searchPlaceholder: 'Nummers zoeken...',
-      portButton: 'Nummer overzetten',
-      portCarrierPlaceholder: 'KPN, Vodafone, Verizon...',
       numberTypes: {
         local: 'Lokaal',
         national: 'Landelijk',
@@ -3747,9 +3744,6 @@ export const settings = {
       noNumbersConfigured: 'Koop een telefoonnummer om te beginnen met bellen',
       noNumbersUnconfigured: 'Telefoonservice moet eerst worden geactiveerd',
       noNumbersPurchaseUnavailable: 'In deze editie kun je nog geen nummers kopen of porteren',
-      pendingPorts: 'Lopende overdrachten',
-      pendingPortsDescription: 'Nummers die worden overgezet naar WeldSuite van een andere provider.',
-      viewButton: 'Bekijken',
       menu: {
         actions: 'Acties',
         setDefault: 'Instellen als standaard',
@@ -4963,7 +4957,6 @@ export const settings = {
         AU: 'Australië',
       },
       data: {
-        telnyx: 'Telefoonnummers, gesprekken en hun opnames, sms-berichten en bellergegevens',
         cloudflare: 'Namen van de domeinen die daar zijn geregistreerd, en hun instellingen voor automatisch verlengen en transfervergrendeling',
         haveibeenpwned: 'De eerste 5 tekens van een hash van elk opgeslagen wachtwoord, nooit het wachtwoord of van wie het is',
         google: 'Agenda-afspraken, e-mail verstuurd en antwoorden gelezen via Gmail, en rijen in spreadsheets',
@@ -4976,7 +4969,6 @@ export const settings = {
         gitlab: 'Repositories, issues, merge requests en hun reacties',
         atlassian: 'Repositories, pull requests en hun reacties',
         shopify: 'Producten, voorraad, bestellingen en klanten',
-        twilio: 'Telefoonnummers en de tekst van de verstuurde berichten',
         notion: "De pagina's en databaserijen die een workflow schrijft of leest",
         airtable: 'De records die een workflow schrijft of leest',
         asana: 'De taken en projecten die een workflow schrijft of leest',
@@ -4985,7 +4977,6 @@ export const settings = {
         linkedin: 'De berichten die je plaatst met hun afbeeldingen, en de namen van de pagina’s die je koppelt',
       },
       uses: {
-        'call-telephony': 'Telefoonnummers, gesprekken en opnames van WeldCall',
         'desk-phone': 'Het telefoonkanaal van WeldDesk',
         'connect-sms': 'De stap "Sms versturen" in WeldConnect',
         'pass-leaks': 'De controle op gelekte wachtwoorden in WeldPass',
@@ -5007,7 +4998,6 @@ export const settings = {
         'merge-gitlab': 'WeldMerge met GitLab',
         'merge-bitbucket': 'WeldMerge met Bitbucket',
         'connect-shopify': 'De Shopify-connector',
-        'connect-twilio': 'De Twilio-stap in WeldConnect',
         'connect-notion': 'De Notion-stappen in WeldConnect',
         'connect-airtable': 'De Airtable-stappen in WeldConnect',
         'connect-asana': 'De Asana-stappen in WeldConnect',
@@ -5504,10 +5494,6 @@ export const settings = {
           'Test de verbinding en ontvang e-mails',
         ],
       },
-    },
-    portStatus: {
-      refreshFailed: 'Vernieuwen is mislukt',
-      cancelFailed: 'Annuleren is mislukt',
     },
     integrationConnectionName: 'Koppeling met {provider}',
 

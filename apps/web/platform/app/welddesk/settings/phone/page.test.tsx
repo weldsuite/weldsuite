@@ -33,7 +33,7 @@ const routes: DeskPhoneRoute[] = [
     action: 'menu',
     options: {
       menu: {
-        prompt: 'p',
+        promptAudioKey: 'menu.wav',
         choices: [
           { digit: '1', label: 'Sales', action: 'agents' },
           { digit: '2', label: 'Support', action: 'agents' },
@@ -50,7 +50,7 @@ vi.mock('@/hooks/queries/use-desk-phone-settings-queries', () => ({
       { id: 'vpn_1', phoneNumber: '+31201234567', displayName: 'Main line', status: 'active' },
       { id: 'vpn_2', phoneNumber: '+31207654321', displayName: null, status: 'active' },
       { id: 'vpn_3', phoneNumber: '+31209999999', displayName: null, status: 'active' },
-      { id: 'vpn_4', phoneNumber: '+31208888888', displayName: null, status: 'active', sipTrunkId: 'strk_1' },
+      { id: 'vpn_4', phoneNumber: '+31208888888', displayName: null, status: 'active' },
     ],
     isLoading: false,
     isError: false,
@@ -58,14 +58,7 @@ vi.mock('@/hooks/queries/use-desk-phone-settings-queries', () => ({
   }),
   useDeskPhoneRoutes: () => ({ data: routes, isLoading: false, isError: false, refetch: vi.fn() }),
   useDeskPhoneVoiceAgents: () => ({ data: [] }),
-  useSyncDeskPhoneNumbers: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSaveDeskPhoneRoute: () => ({ mutateAsync: vi.fn(), isPending: false }),
-}));
-
-// The own-phone-system section has its own tests (sip-trunks/).
-vi.mock('./sip-trunks/sip-trunks-section', () => ({ SipTrunksSection: () => <div data-testid="sip-trunks-section" /> }));
-vi.mock('@/hooks/queries/use-desk-sip-trunk-queries', () => ({
-  useDeskSipTrunks: () => ({ data: [{ id: 'strk_1', name: 'Head office Xelion' }] }),
 }));
 
 vi.mock('@/hooks/queries/use-desk-routing-queries', () => ({
@@ -80,18 +73,10 @@ describe('PhoneSettingsPage', () => {
     const summaries = screen.getAllByTestId('phone-route-summary').map((el) => el.textContent);
     expect(summaries).toEqual([
       'Rings Support, then voicemail after 5 min',
-      'Menu: 1 Sales, 2 Support, 0 Voicemail',
+      'Menu: 1 Sales, 2 Support, 0 Voicemail · recorded prompt',
       'No route set: calls are hung up',
       'No route set: calls are hung up',
     ]);
-  });
-
-  it('labels a number on the customer own phone system with its trunk, and shows the section', () => {
-    render(<PhoneSettingsPage />);
-    const badges = screen.getAllByTestId('phone-number-trunk');
-    expect(badges).toHaveLength(1);
-    expect(badges[0]).toHaveTextContent('Via Head office Xelion');
-    expect(screen.getByTestId('sip-trunks-section')).toBeInTheDocument();
   });
 
   it('links to the phone guide, which explains how calls ring', () => {

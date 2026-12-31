@@ -19,13 +19,12 @@
 // Types
 // ============================================================================
 
-type VoipProvider = 'telnyx' | 'didww' | 'sip_trunk';
-
 export interface VoipCall {
   id: string;
   workspaceId: string;
   userId: string;
-  provider: VoipProvider;
+  /** The carrier (`didww`); an older row can name one WeldSuite no longer uses. */
+  provider: string;
   providerCallId?: string;
   providerSessionId?: string;
   providerLegId?: string;
@@ -70,7 +69,8 @@ export interface VoipCall {
 
 export interface VoipPhoneNumber {
   id: string;
-  provider: VoipProvider;
+  /** The carrier (`didww`); an older row can name one WeldSuite no longer uses. */
+  provider: string;
   phoneNumber: string;
   formattedNumber?: string;
   countryCode: string;
@@ -87,9 +87,6 @@ export interface VoipPhoneNumber {
   enableRecording?: boolean;
   displayName?: string;
   description?: string;
-  /** The customer's own phone system the number lives on (provider `sip_trunk`). */
-  sipTrunkId?: string | null;
-  callerIdVerifiedAt?: string | null;
   /** DIDWW numbers: the order, the regulatory verification, emergency calling and billing. */
   providerOrderId?: string | null;
   providerRequirementId?: string | null;
@@ -120,7 +117,7 @@ export interface CallFilters {
   search?: string;
   from?: string;
   to?: string;
-  provider?: VoipProvider;
+  provider?: string;
 }
 
 interface PaginationMeta {

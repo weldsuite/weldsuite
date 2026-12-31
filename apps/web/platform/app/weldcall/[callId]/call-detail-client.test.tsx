@@ -40,7 +40,7 @@ const call: VoipCall = {
   id: 'call_1',
   workspaceId: 'ws_1',
   userId: 'user_1',
-  provider: 'telnyx',
+  provider: 'didww',
   direction: 'inbound',
   status: 'completed',
   fromNumber: '+31201234567',
@@ -129,11 +129,11 @@ describe('CallDetailClient recording', () => {
     expect(mocks.props.at(-1)?.headerBadge).toBeUndefined();
   });
 
-  it('plays a Telnyx recording from the URL on the row, minting nothing', () => {
+  it('plays an older recording from the URL on its row, minting nothing', () => {
     offerCallTranscripts(true);
-    render(<CallDetailClient call={{ ...call, recordingStorageUrl: 'https://telnyx.example/rec.mp3' }} />);
+    render(<CallDetailClient call={{ ...call, recordingStorageUrl: 'https://recordings.example/rec.mp3' }} />);
     const props = mocks.props.at(-1);
-    expect(props?.recordingUrl).toBe('https://telnyx.example/rec.mp3');
+    expect(props?.recordingUrl).toBe('https://recordings.example/rec.mp3');
     expect(props?.onRefreshRecordingUrl).toBeUndefined();
     expect(mocks.linkFor).toHaveBeenLastCalledWith('call_1', false);
   });

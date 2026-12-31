@@ -65,7 +65,7 @@ function openMenu() {
 beforeEach(() => {
   m.assignment = undefined;
   m.setAway = { mutateAsync: vi.fn(async (_away: boolean) => undefined), isPending: false };
-  m.takeCalls = { configured: false, on: false, status: 'off', disabled: false, change: async () => undefined, retry: () => undefined };
+  m.takeCalls = { configured: false, on: false, status: 'off', disabled: false, change: async () => undefined };
   m.toast.success.mockReset();
   m.toast.error.mockReset();
 });
@@ -206,11 +206,11 @@ describe('DeskStatusMenu', () => {
 
   it('colours the phone by the softphone’s state for an agent outside the rotation who takes calls', () => {
     m.assignment = assignment({ mode: 'off' });
-    m.takeCalls = takeCalls({ on: true, status: 'failed' });
+    m.takeCalls = takeCalls({ on: true, status: 'mic_blocked' });
     render(<DeskStatusMenu />);
 
     expect(trigger()).toHaveTextContent(tc.label);
-    expect(trigger().querySelector('svg')).toHaveClass('tone-failed');
+    expect(trigger().querySelector('svg')).toHaveClass('tone-mic_blocked');
     expect(trigger()).not.toHaveTextContent(ta.available);
   });
 });

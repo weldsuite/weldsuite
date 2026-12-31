@@ -36,7 +36,6 @@ export const deskVoiceAgentSchema = z.object({
   name: z.string(),
   systemPrompt: z.string(),
   greeting: z.string().nullable().optional(),
-  telnyxAssistantId: z.string().nullable().optional(),
   enabled: z.boolean(),
   forwardToE164: z.string().nullable().optional(),
   model: z.string().nullable().optional(),
@@ -87,9 +86,9 @@ const audioKey = z.string().min(1).max(DESK_PHONE_AUDIO_KEY_MAX_LENGTH);
 
 export const deskPhoneMenuSchema = z
   .object({
-    /** Spoken text (Telnyx numbers). A number on LiveKit plays `promptAudioKey` instead. */
+    /** The prompt as text, on routes saved before prompts were recorded. Never played: calls play `promptAudioKey`. */
     prompt: spokenText.optional(),
-    /** A recorded prompt (numbers on LiveKit, which has no text to speech). */
+    /** The recorded prompt (calls have no text to speech). */
     promptAudioKey: audioKey.optional(),
     choices: z.array(deskPhoneMenuChoiceSchema).min(1).max(9),
     fallbackDigit: z.enum(DESK_PHONE_MENU_DIGITS).nullable().optional(),
@@ -128,9 +127,9 @@ export const deskPhoneRouteOptionsSchema = z.object({
     .optional(),
   whenUnanswered: z.enum(DESK_PHONE_UNANSWERED_ACTIONS).optional(),
   voicemailGreeting: spokenText.optional(),
-  /** Recorded greeting played before the call rings (numbers on LiveKit). */
+  /** Recorded greeting played before the call rings. */
   greetingAudioKey: audioKey.optional(),
-  /** Recorded voicemail prompt, played before the beep (numbers on LiveKit). */
+  /** Recorded voicemail prompt, played before the beep. */
   voicemailAudioKey: audioKey.optional(),
   menu: deskPhoneMenuSchema.optional(),
 });
