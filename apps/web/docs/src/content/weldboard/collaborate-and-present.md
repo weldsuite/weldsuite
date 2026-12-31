@@ -36,7 +36,7 @@ Click a person to:
 
 If you can only view the board, the header says **View only**, or **You can comment** when you may add comments. When the connection drops, it says **Reconnecting…**, and your changes are saved when you are back online.
 
-In the **More** menu, **Show who wrote each sticky note** puts the writer's name on every sticky note.
+In the **View** menu, **Show who wrote each sticky note** puts the writer's name on every sticky note.
 
 ---
 
@@ -46,7 +46,7 @@ In the **More** menu, **Show who wrote each sticky note** puts the writer's name
 2. Type your comment. Type **@**, or click **@** under the box, to mention someone.
 3. Press Enter, or click the send arrow. Shift+Enter starts a new line.
 
-Open **Comments** from the **More** menu at the top right to see them all. Filter by **Status** (**Open**, **Resolved**, **All**) and **People** (**Everyone**, **Mentions me**, **Started by me**), or use **Search comments**.
+Open **Comments** from the **View** menu at the top right to see them all. Filter by **Status** (**Open**, **Resolved**, **All**) and **People** (**Everyone**, **Mentions me**, **Started by me**), or use **Search comments**.
 
 - **Reply** answers a comment, and **Show on the board** goes to where it is.
 - **Resolve** closes a discussion. **Reopen** brings it back.
@@ -86,13 +86,13 @@ A presentation shows the board's frames one at a time, like slides.
 
 Others on the board see a banner that you are presenting, and can click **Follow along** to watch your view.
 
-To change the order, open **Frames** from the **More** menu: the frames under **Presentation order** are shown in that order, and you can **Move up** or **Move down** each one. Select a frame and use **Remove from presentation** to leave it out, or **Add to presentation** to bring it back.
+To change the order, open **Frames** from the **View** menu: the frames under **Presentation order** are shown in that order, and you can **Move up** or **Move down** each one. Select a frame and use **Remove from presentation** to leave it out, or **Add to presentation** to bring it back.
 
 ---
 
 ## Version history
 
-Open **Version history** from the **More** menu.
+Open **Version history** from the **File** menu.
 
 - **Name this version** saves the board as it is now under a name.
 - **Restore this version** replaces the board with that version for everyone. The board as it is now is saved first as a version named **Saved before a restore**, so you can go back.

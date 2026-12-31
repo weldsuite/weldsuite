@@ -19,20 +19,20 @@ WeldSign is the electronic signature app in WeldSuite. Upload a PDF, mark where 
 
 ## Signature requests
 
-Open **WeldSign** from the app rail. **Signature requests** lists the requests you sent, and the ones you are asked to sign. Sort them with the folders at the top:
+Open **WeldSign** from the app rail. Under **Signature requests**, the sidebar has the requests you sent, and the ones you are asked to sign, on their own pages:
 
-| Folder | What it holds |
+| Page | What it holds |
 | --- | --- |
-| **All** | Every request you can see |
+| **All requests** | Every request you can see |
 | **Action required** | Requests where it is your turn to sign |
 | **Drafts** | Requests you have not sent yet |
 | **In progress** | Sent requests that are waiting for signatures |
 | **Completed** | Requests everyone has signed |
 | **Declined & voided** | Requests a signer declined, that were cancelled, or that expired |
 
-Use **Search requests** to find one. The table shows each request's **Status**, **Recipients**, **Documents** and when it was **Updated**.
+Use **Search requests** to find one by its title. Click **Filter** to narrow the list by **Status**, **Sender** or the day it was **Updated**, and **Group by** to sort the requests under their status or sender. **Status** is left out on pages that hold only one status. The table shows each request's **Status**, **Recipients**, **Documents** and when it was **Updated**.
 
-{% figure src="/images/help/weldsign-requests.png" alt="WeldSign Signature requests on the All folder, listing requests in every status from Draft to Voided with their recipients, documents and update date" caption="Signature requests lists every request you can see, with its status and recipients." /%}
+{% figure src="/images/help/weldsign-requests.png" alt="WeldSign on the All requests page, listing requests in every status from Draft to Voided with their recipients, documents and update date" caption="All requests lists every request you can see, with its status and recipients." /%}
 
 ### Statuses
 

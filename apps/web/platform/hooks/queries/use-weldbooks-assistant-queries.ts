@@ -14,6 +14,7 @@ import {
 } from '@/lib/api/domains/weldbooks-assistant';
 import { processingApi } from '@/lib/api/domains/weldbooks-processing';
 import { isFeatureAvailable } from '@/lib/edition';
+import { getLocale } from '@/lib/i18n';
 import { accountingKeys } from './use-accounting-queries';
 import { timeBillingKeys } from './use-weldbooks-time-billing-queries';
 import { invalidateAfterProcessing } from './use-weldbooks-processing-queries';
@@ -32,7 +33,8 @@ export function isBooksAssistantAiAvailable(): boolean {
 // that books, undoes or imports a line refreshes them.
 export const assistantKeys = {
   questions: (mine: boolean) => [...accountingKeys.bankTransactions.all, 'assistant-questions', mine] as const,
-  idea: (lineId: string) => [...accountingKeys.all, 'assistant-idea', lineId] as const,
+  // The AI explains itself in the language of the screen.
+  idea: (lineId: string, locale: string) => [...accountingKeys.all, 'assistant-idea', lineId, locale] as const,
   done: (direction: DoneDirection) => [...accountingKeys.bankTransactions.all, 'assistant-done', direction] as const,
   question: (lineId: string) => [...accountingKeys.bankTransactions.all, 'assistant-question', lineId] as const,
   toReview: () => [...accountingKeys.bankTransactions.all, 'assistant-review'] as const,
@@ -75,10 +77,12 @@ export function useAnswersToReview(options: { enabled?: boolean } = {}) {
 /** What the AI thinks a payment nobody knows is. The server keeps the idea, so a line is only thought about once. */
 export function useAssistantIdea(lineId: string | null, options: { enabled?: boolean } = {}) {
   return useQuery({
-    queryKey: assistantKeys.idea(lineId ?? ''),
+    queryKey: assistantKeys.idea(lineId ?? '', getLocale()),
     queryFn: async () => (await assistantApi.think(lineId!)).data,
     enabled: !!lineId && (options.enabled ?? true) && isBooksAssistantAiAvailable(),
     staleTime: Infinity,
+    // Never refetched, so an idea kept in the browser would outlive the one the server replaced it with.
+    meta: { persist: false },
     retry: false,
   });
 }

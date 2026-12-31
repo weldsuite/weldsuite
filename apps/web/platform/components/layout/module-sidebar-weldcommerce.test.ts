@@ -17,15 +17,15 @@ describe('WeldCommerce module menu', () => {
     expect(getModuleKey('/weldcommerce/online-store')).toBe('weldcommerce');
   });
 
-  it('lists the overview, the orders, the catalogue, the discounts, the online store and the analytics, each behind its read permission', () => {
+  it('lists Today, orders, products, offers, the online store, analytics and what was done, each behind its read permission', () => {
     expect(items(en).map((item) => [item.href, item.permission])).toEqual([
       ['/weldcommerce', undefined],
       ['/weldcommerce/orders', 'orders:read'],
       ['/weldcommerce/products', 'products:read'],
-      ['/weldcommerce/categories', 'categories:read'],
       ['/weldcommerce/discounts', 'discounts:read'],
       ['/weldcommerce/online-store', 'websites:read'],
       ['/weldcommerce/analytics', 'weldcommerce:analytics:read'],
+      ['/weldcommerce/done', 'orders:read'],
     ]);
   });
 
@@ -33,7 +33,7 @@ describe('WeldCommerce module menu', () => {
     expect(items(en).some((item) => item.href.includes('/settings'))).toBe(false);
   });
 
-  it('shows Orders and Discounts only to a member who may read them', () => {
+  it('shows Orders and Offers only to a member who may read them', () => {
     const orders = items(en).find((item) => item.href === '/weldcommerce/orders')!;
     const discounts = items(en).find((item) => item.href === '/weldcommerce/discounts')!;
     expect(menuPermissionAllows(orders.permission, (permission) => permission === 'orders:read')).toBe(true);
@@ -48,22 +48,16 @@ describe('WeldCommerce module menu', () => {
     expect(menuPermissionAllows(store.permission, (permission) => permission === 'products:read')).toBe(false);
   });
 
-  it('shows Categories only to a member who may read categories', () => {
-    const categories = items(en).find((item) => item.href === '/weldcommerce/categories')!;
-    expect(menuPermissionAllows(categories.permission, (permission) => permission === 'categories:read')).toBe(true);
-    expect(menuPermissionAllows(categories.permission, (permission) => permission === 'products:read')).toBe(false);
-  });
-
   it('translates the section names', () => {
-    expect(items(en).map((item) => item.title)).toEqual(['Overview', 'Orders', 'Products', 'Categories', 'Discounts', 'Online store', 'Analytics']);
+    expect(items(en).map((item) => item.title)).toEqual(['Today', 'Orders', 'Products', 'Offers', 'Online store', 'Analytics', 'Done for you']);
     expect(items(nl as unknown as typeof en).map((item) => item.title)).toEqual([
-      'Overzicht',
+      'Vandaag',
       'Orders',
       'Producten',
-      'Categorieën',
-      'Kortingen',
+      'Acties',
       'Webwinkel',
       'Analyse',
+      'Voor je gedaan',
     ]);
   });
 });

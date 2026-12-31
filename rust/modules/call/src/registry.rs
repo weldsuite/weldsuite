@@ -24,62 +24,6 @@ pub(crate) fn normalize_e164(raw: &str) -> String {
     }
 }
 
-/// One registry entry to write.
-pub(crate) struct Entry<'a> {
-    pub(crate) phone_number: &'a str,
-    pub(crate) clerk_org_id: &'a str,
-    pub(crate) voip_phone_number_id: &'a str,
-    pub(crate) is_active: bool,
-}
-
-/// `upsertPhoneNumberRegistry(env, args)`: a select, then an update or an
-/// insert, as the worker does.
-pub(crate) async fn upsert(master: Option<&PgPool>, entry: Entry<'_>) -> Result<(), String> {
-    let master = orm(master.ok_or("no master database")?);
-    let phone_number = normalize_e164(entry.phone_number);
-    let now = utc_now();
-    let existing: Option<String> = registry::Entity::find()
-        .select_only()
-        .column(registry::Column::PhoneNumber)
-        .filter(registry::Column::PhoneNumber.eq(&phone_number))
-        .limit(1)
-        .into_tuple()
-        .one(&master)
-        .await
-        .map_err(|error| error.to_string())?;
-    if existing.is_some() {
-        registry::Entity::update_many()
-            .col_expr(
-                registry::Column::ClerkOrgId,
-                Expr::value(entry.clerk_org_id),
-            )
-            .col_expr(
-                registry::Column::VoipPhoneNumberId,
-                Expr::value(entry.voip_phone_number_id),
-            )
-            .col_expr(registry::Column::IsActive, Expr::value(entry.is_active))
-            .col_expr(registry::Column::UpdatedAt, Expr::value(now))
-            .filter(registry::Column::PhoneNumber.eq(&phone_number))
-            .exec(&master)
-            .await
-            .map_err(|error| error.to_string())?;
-        return Ok(());
-    }
-    registry::Entity::insert(registry::ActiveModel {
-        phone_number: Set(phone_number),
-        clerk_org_id: Set(entry.clerk_org_id.to_owned()),
-        voip_phone_number_id: Set(entry.voip_phone_number_id.to_owned()),
-        is_active: Set(entry.is_active),
-        created_at: Set(now),
-        updated_at: Set(now),
-        ..Default::default()
-    })
-    .exec_without_returning(&master)
-    .await
-    .map_err(|error| error.to_string())?;
-    Ok(())
-}
-
 /// A workspace's own registry row: the number, the workspace (Clerk org id)
 /// and the number's row in its tenant (`OwnRegistryRow`).
 pub(crate) struct OwnRow<'a> {

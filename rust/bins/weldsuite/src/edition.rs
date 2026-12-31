@@ -19,8 +19,13 @@
 //!   WeldPanel's store (`S3_BUCKET_PANEL`); [`SSO_CONNECTIONS_FEATURE`],
 //!   unless WeldID is the identity provider (`IDENTITY_PROVIDER=weldid`);
 //!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
+//!   [`BOOKS_PEPPOL_FEATURE`], without a Peppol access point (`PEPPOL_*`);
 //!   [`GOOGLE_CALENDAR_SYNC_FEATURE`], without Google's OAuth client for it
 //!   (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`);
+//!   [`MICROSOFT_CALENDAR_SYNC_FEATURE`], without the Microsoft app
+//!   (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`);
+//!   [`HUBSPOT_SYNC_FEATURE`], without the `HubSpot` app
+//!   (`HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET`);
 //!   [`CALL_RECORDING_FEATURE`], without the call engine's recorder
 //!   (`LIVEKIT_EGRESS_ENABLED`) and the private bucket,
 //!   [`CALL_INBOUND_FEATURE`], without the inbound trunk, the call worker and
@@ -121,14 +126,14 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // choice to offer (onboarding's `region` only lands in the metadata).
     "data-regions",
     // Third-party integrations not offered here yet: the CRM sync (Attio,
-    // HubSpot, Salesforce), Slack, Discord and GitHub. The platform hides
+    // Salesforce), Slack, Discord and GitHub. The platform hides
     // their pages under Settings › Integrations. The core integrations' store
     // and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer)
     // don't depend on this: `/api/connectors`, their webhooks
     // (`weldsuite_integrations::connectors`) and the `connector-catchup` and
     // `moneybird-push` cron jobs run here, so their pages stay. Google
-    // Calendar's sync has a feature of its own,
-    // [`GOOGLE_CALENDAR_SYNC_FEATURE`].
+    // Calendar's sync and HubSpot have features of their own,
+    // [`GOOGLE_CALENDAR_SYNC_FEATURE`] and [`HUBSPOT_SYNC_FEATURE`].
     "integration-sync",
     // WeldCall's live call translation (`/api/desk/phone/calls/:id/translation`)
     // ran on `@weldsuite/ai`; starting, changing and stopping one answer 503.
@@ -151,6 +156,16 @@ pub(crate) const AI_FEATURES: &[&str] = &[
     // WeldBooks: an answer or an invoice in the person's own words
     // (`/api/accounting-assistant/questions/:id/think`).
     "books-assistant-ai",
+    // WeldStash: a question about the stock, an answer in someone's own words,
+    // a packing slip read from a photo (`/api/stash-assistant/*`).
+    "stash-assistant-ai",
+    // WeldKnow: answers from the pages, what somebody tells it and the pages
+    // it writes (`/api/knowledge/assistant/*`).
+    "know-assistant-ai",
+    // WeldCommerce: an order from an email, products from a price list, the
+    // online store in words (`/api/commerce-assistant/*`), and the shopper's
+    // assistant.
+    "commerce-assistant-ai",
     // WeldDesk's inbox translation (`POST /api/desk/conversations/:id/translate`
     // and `/translate-reply`).
     "desk-ai",
@@ -214,6 +229,11 @@ pub(crate) const COLLAB_ROOMS_FEATURE: &str = "collab-rooms";
 /// purchase. Whether production offers it is a deploy setting.
 pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
 
+/// WeldBooks' e-invoices over Peppol (`/api/peppol`, `/api/invoices/:id/peppol`)
+/// go through the install's account at an access point (`PEPPOL_PROVIDER`,
+/// `PEPPOL_API_KEY`). Without one the platform hides them.
+pub(crate) const BOOKS_PEPPOL_FEATURE: &str = "books-peppol";
+
 /// WeldCalendar's two-way Google Calendar sync (ADR CAL-002): the connect
 /// flow (`/api/integrations/connections/google_calendar/authorize` and its
 /// callback), the `integrations.crm-sync` job, Google's watch webhook
@@ -225,12 +245,37 @@ pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
 /// workspace admin switches it on as well (`weldsuite_outside_eu`).
 pub(crate) const GOOGLE_CALENDAR_SYNC_FEATURE: &str = "google-calendar-sync";
 
-/// Whether the environment holds the OAuth client
-/// [`GOOGLE_CALENDAR_SYNC_FEATURE`] signs in with: both halves, not blank.
-fn google_calendar_sync_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
-    ["GOOGLE_CALENDAR_CLIENT_ID", "GOOGLE_CALENDAR_CLIENT_SECRET"]
-        .iter()
-        .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty()))
+fn books_peppol_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    let values = ["PEPPOL_PROVIDER", "PEPPOL_API_KEY"].map(|name| (name, lookup(name)));
+    weldsuite_books_domain::peppol::access_point::configured(|wanted| {
+        values
+            .iter()
+            .find(|(name, _)| *name == wanted)
+            .and_then(|(_, value)| value.as_deref())
+    })
+}
+
+/// The same sync with Outlook (Microsoft 365 and Outlook.com) over Microsoft
+/// Graph, whose notifications come in on `/webhook/msgraph/:id`. It needs the
+/// install's Microsoft app (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`).
+pub(crate) const MICROSOFT_CALENDAR_SYNC_FEATURE: &str = "microsoft-calendar-sync";
+
+/// `HubSpot`'s companies, contacts and deals in `WeldCRM`, whose changes come
+/// in on `/webhook/hubspot`. It needs the install's `HubSpot` app
+/// (`HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET`).
+pub(crate) const HUBSPOT_SYNC_FEATURE: &str = "hubspot-sync";
+
+/// Mailboxes connected at Outlook (ADR MAIL-022): with the Microsoft app and
+/// `NATS_MAIL_INBOUND_SUBJECT`, the queue their mail is read through.
+pub(crate) const OUTLOOK_MAIL_FEATURE: &str = "outlook-mail";
+
+/// Whether the environment holds the OAuth client a sync signs in with
+/// ([`GOOGLE_CALENDAR_SYNC_FEATURE`], [`MICROSOFT_CALENDAR_SYNC_FEATURE`],
+/// [`HUBSPOT_SYNC_FEATURE`]): both halves, not blank.
+fn oauth_client_configured(lookup: &impl Fn(&str) -> Option<String>, prefix: &str) -> bool {
+    ["CLIENT_ID", "CLIENT_SECRET"].iter().all(|name| {
+        lookup(&format!("{prefix}_{name}")).is_some_and(|value| !value.trim().is_empty())
+    })
 }
 
 /// WeldCall: recording calls on carrier numbers (phase 4 of
@@ -449,6 +494,15 @@ pub(crate) struct EditionConfig {
     /// Google Calendar's OAuth client is set (`GOOGLE_CALENDAR_CLIENT_*`):
     /// [`GOOGLE_CALENDAR_SYNC_FEATURE`].
     pub(crate) google_calendar_sync: bool,
+    /// The install has a Peppol access point ([`BOOKS_PEPPOL_FEATURE`]).
+    pub(crate) books_peppol: bool,
+    /// The Microsoft app is set (`MICROSOFT_CLIENT_*`):
+    /// [`MICROSOFT_CALENDAR_SYNC_FEATURE`].
+    pub(crate) microsoft_calendar_sync: bool,
+    /// The `HubSpot` app is set (`HUBSPOT_CLIENT_*`): [`HUBSPOT_SYNC_FEATURE`].
+    pub(crate) hubspot_sync: bool,
+    /// Mailboxes can be connected at Outlook: [`OUTLOOK_MAIL_FEATURE`].
+    pub(crate) outlook_mail: bool,
     /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
     pub(crate) call_recording: bool,
     /// Carrier numbers take inbound calls: [`CALL_INBOUND_FEATURE`].
@@ -537,6 +591,10 @@ impl Default for EditionConfig {
             ai: None,
             phone_numbers: false,
             google_calendar_sync: false,
+            books_peppol: false,
+            microsoft_calendar_sync: false,
+            hubspot_sync: false,
+            outlook_mail: false,
             call_recording: false,
             call_inbound: false,
             call_voice_agent: false,
@@ -624,7 +682,12 @@ impl EditionConfig {
             books_public_link: lookup("PAY_PORTAL_PUBLIC_URL")
                 .is_some_and(|url| is_web_origin(url.trim())),
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
-            google_calendar_sync: google_calendar_sync_configured(lookup),
+            books_peppol: books_peppol_configured(lookup),
+            google_calendar_sync: oauth_client_configured(lookup, "GOOGLE_CALENDAR"),
+            microsoft_calendar_sync: oauth_client_configured(lookup, "MICROSOFT"),
+            hubspot_sync: oauth_client_configured(lookup, "HUBSPOT"),
+            outlook_mail: oauth_client_configured(lookup, "MICROSOFT")
+                && lookup("NATS_MAIL_INBOUND_SUBJECT").is_some_and(|v| !v.trim().is_empty()),
             call_recording: weldsuite_video_rooms::records_calls(lookup)
                 && ["S3_ENDPOINT", "S3_BUCKET_PRIVATE"]
                     .iter()
@@ -756,8 +819,20 @@ impl EditionConfig {
         if !self.books_public_link {
             features.push(BOOKS_PUBLIC_LINK_FEATURE);
         }
+        if !self.books_peppol {
+            features.push(BOOKS_PEPPOL_FEATURE);
+        }
         if !self.google_calendar_sync {
             features.push(GOOGLE_CALENDAR_SYNC_FEATURE);
+        }
+        if !self.microsoft_calendar_sync {
+            features.push(MICROSOFT_CALENDAR_SYNC_FEATURE);
+        }
+        if !self.hubspot_sync {
+            features.push(HUBSPOT_SYNC_FEATURE);
+        }
+        if !self.outlook_mail {
+            features.push(OUTLOOK_MAIL_FEATURE);
         }
         if !self.live_editing {
             features.push(COLLAB_ROOMS_FEATURE);
@@ -916,7 +991,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 23
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 27
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1152,8 +1227,13 @@ mod tests {
             DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
             BOOKS_PUBLIC_LINK_FEATURE,
-            // No Google OAuth client.
+            // No Peppol access point.
+            BOOKS_PEPPOL_FEATURE,
+            // No Google OAuth client, and no Microsoft app.
             GOOGLE_CALENDAR_SYNC_FEATURE,
+            MICROSOFT_CALENDAR_SYNC_FEATURE,
+            HUBSPOT_SYNC_FEATURE,
+            OUTLOOK_MAIL_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
         // A blank list is no service.
@@ -1538,6 +1618,19 @@ mod tests {
     /// client it signs in with, both halves, whatever the edition; the CRM
     /// sync and the other integrations stay behind `integration-sync`.
     #[test]
+    fn peppol_follows_its_access_point() {
+        let (off, _) = read(&[("PEPPOL_PROVIDER", "e-invoice.be"), ("PEPPOL_API_KEY", " ")]);
+        assert!(off.unavailable_features().contains(&BOOKS_PEPPOL_FEATURE));
+        let (other, _) = read(&[("PEPPOL_PROVIDER", "other"), ("PEPPOL_API_KEY", "key")]);
+        assert!(other.unavailable_features().contains(&BOOKS_PEPPOL_FEATURE));
+        let (on, _) = read(&[
+            ("PEPPOL_PROVIDER", "e-invoice.be"),
+            ("PEPPOL_API_KEY", "key"),
+        ]);
+        assert!(!on.unavailable_features().contains(&BOOKS_PEPPOL_FEATURE));
+    }
+
+    #[test]
     fn google_calendar_sync_follows_its_oauth_client() {
         let lacks = |vars: &[(&str, &str)]| {
             let (config, problems) = read(vars);
@@ -1576,6 +1669,54 @@ mod tests {
             assert!(offered.contains(&"integration-sync"), "{edition}");
         }
         assert!(!UNAVAILABLE_FEATURES.contains(&GOOGLE_CALENDAR_SYNC_FEATURE));
+    }
+
+    #[test]
+    fn outlook_mail_needs_the_microsoft_app_and_the_mail_queue() {
+        let app = [
+            ("MICROSOFT_CLIENT_ID", "id"),
+            ("MICROSOFT_CLIENT_SECRET", "secret"),
+        ];
+        let queue = ("NATS_MAIL_INBOUND_SUBJECT", "mail.inbound");
+        for lacking in [&app[..], &[queue], &[]] {
+            let (off, _) = read(lacking);
+            assert!(
+                off.unavailable_features().contains(&OUTLOOK_MAIL_FEATURE),
+                "{lacking:?}"
+            );
+        }
+        let (on, _) = read(&[app[0], app[1], queue]);
+        assert!(!on.unavailable_features().contains(&OUTLOOK_MAIL_FEATURE));
+    }
+
+    #[test]
+    fn hubspot_sync_follows_its_app() {
+        let app = [("HUBSPOT_CLIENT_ID", "id"), ("HUBSPOT_CLIENT_SECRET", "s")];
+        let (off, _) = read(&app[..1]);
+        assert!(off.unavailable_features().contains(&HUBSPOT_SYNC_FEATURE));
+        let (on, _) = read(&app);
+        assert!(!on.unavailable_features().contains(&HUBSPOT_SYNC_FEATURE));
+    }
+
+    #[test]
+    fn outlook_calendar_sync_follows_the_microsoft_app() {
+        let (off, _) = read(&[("MICROSOFT_CLIENT_ID", "id")]);
+        assert!(
+            off.unavailable_features()
+                .contains(&MICROSOFT_CALENDAR_SYNC_FEATURE)
+        );
+        let (on, _) = read(&[
+            ("MICROSOFT_CLIENT_ID", "id"),
+            ("MICROSOFT_CLIENT_SECRET", "secret"),
+        ]);
+        assert!(
+            !on.unavailable_features()
+                .contains(&MICROSOFT_CALENDAR_SYNC_FEATURE)
+        );
+        assert!(
+            on.unavailable_features()
+                .contains(&GOOGLE_CALENDAR_SYNC_FEATURE)
+        );
     }
 
     /// Recording needs the call engine with its recorder and the private
@@ -1756,6 +1897,10 @@ mod tests {
             &COLLAB_ROOMS_FEATURE,
             &PHONE_NUMBER_PURCHASE_FEATURE,
             &GOOGLE_CALENDAR_SYNC_FEATURE,
+            &BOOKS_PEPPOL_FEATURE,
+            &MICROSOFT_CALENDAR_SYNC_FEATURE,
+            &HUBSPOT_SYNC_FEATURE,
+            &OUTLOOK_MAIL_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,
             &CALL_VOICE_AGENT_FEATURE,

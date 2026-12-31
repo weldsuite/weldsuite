@@ -18,6 +18,7 @@ const env = vi.hoisted(() => ({
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast }));
+vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissionsMaybe: () => ({ can: (permission: string) => env.allowed.has(permission) }),
 }));

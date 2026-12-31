@@ -75,7 +75,7 @@ pub(crate) fn decimal(cents: Cents) -> BigDecimal {
 
 /// A `numeric` amount in cents (rounded half away from zero past the cent,
 /// as `money::parse` reads the text Postgres gives).
-pub(crate) fn cents(value: &BigDecimal) -> Cents {
+pub fn cents(value: &BigDecimal) -> Cents {
     let text = value.to_plain_string();
     match text.strip_prefix('-') {
         Some(magnitude) => -money::parse(magnitude).unwrap_or_default(),
@@ -84,7 +84,7 @@ pub(crate) fn cents(value: &BigDecimal) -> Cents {
 }
 
 /// [`cents`] of a nullable column, zero for none.
-pub(crate) fn cents_or_zero(value: Option<&BigDecimal>) -> Cents {
+pub fn cents_or_zero(value: Option<&BigDecimal>) -> Cents {
     value.map_or(0, cents)
 }
 

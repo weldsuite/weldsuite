@@ -28,7 +28,7 @@ use crate::call_rooms::{is_inbound_room, parse_inbound_metadata};
 use crate::inbound_flow::{
     Live, STAGE_AI_AGENT, STAGE_MENU, STAGE_QUEUE, STAGE_RINGING_MEMBER, STAGE_VOICEMAIL_PROMPT,
 };
-use crate::{CallState, PublicCtx, internal, internal::same, livekit_inbound};
+use crate::{CallState, PublicCtx, internal, livekit_inbound};
 
 /// How long a handled event is remembered: longer than the worker retries.
 const SEEN_TTL_SECONDS: u64 = 60 * 60;
@@ -220,6 +220,15 @@ pub(crate) async fn resume_rooms(
         }
     }
     Ok(resumed)
+}
+
+/// `a == b`, in a time that does not depend on where they differ.
+pub(crate) fn same(a: &str, b: &str) -> bool {
+    a.len() == b.len()
+        && a.bytes()
+            .zip(b.bytes())
+            .fold(0_u8, |diff, (x, y)| diff | (x ^ y))
+            == 0
 }
 
 #[cfg(test)]

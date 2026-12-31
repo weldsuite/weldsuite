@@ -28,14 +28,14 @@ import OutsideEuSettingsPage from './page';
 import { countryName, fill, groupByCategory, switchedOnText } from './outside-eu-view';
 import { en } from '@weldsuite/i18n/locales/en';
 
-const TELNYX: OutsideEuService = {
-  id: 'telnyx',
-  name: 'Telnyx',
-  company: 'Telnyx LLC',
+const META: OutsideEuService = {
+  id: 'meta-social',
+  name: 'Meta',
+  company: 'Meta Platforms, Inc.',
   country: 'US',
-  data: 'Phone numbers, calls and their recordings, text messages and caller details',
+  data: 'The posts you publish with their pictures, and the names of the Pages and accounts you connect',
   account: 'weldsuite',
-  uses: [{ module: 'call', key: 'call-telephony', label: 'WeldCall phone numbers, calls and recordings' }],
+  uses: [{ module: 'social', key: 'social-meta', label: 'Publishing from WeldSocial to Facebook and Instagram' }],
   enabled: false,
 };
 const SLACK: OutsideEuService = {
@@ -61,8 +61,8 @@ function makeState(overrides: Partial<OutsideEuServices> = {}): OutsideEuService
     enforced: true,
     canManage: true,
     settingsPath: '/settings/outside-eu',
-    services: [TELNYX, SLACK],
-    integrations: { telnyx: 'telnyx', slack: 'slack', gmail: 'google' },
+    services: [META, SLACK],
+    integrations: { meta_social: 'meta-social', slack: 'slack', gmail: 'google' },
     ...overrides,
   };
 }
@@ -95,14 +95,14 @@ afterEach(() => setRuntimeConfig(null));
 describe('OutsideEuSettingsPage', () => {
   it('lists each service with its "Leaves the EU" label, where it goes and what uses it', async () => {
     renderWithProviders(<OutsideEuSettingsPage />);
-    const telnyx = await screen.findByTestId('outside-eu-telnyx');
-    expect(within(telnyx).getByText('Leaves the EU')).toBeInTheDocument();
-    expect(within(telnyx).getByText('Telnyx LLC, United States')).toBeInTheDocument();
-    expect(within(telnyx).getByText('WeldCall phone numbers, calls and recordings')).toBeInTheDocument();
-    expect(within(telnyx).getByRole('switch', { name: 'Allow Telnyx' })).not.toBeChecked();
+    const meta = await screen.findByTestId('outside-eu-meta-social');
+    expect(within(meta).getByText('Leaves the EU')).toBeInTheDocument();
+    expect(within(meta).getByText('Meta Platforms, Inc., United States')).toBeInTheDocument();
+    expect(within(meta).getByText('Publishing from WeldSocial to Facebook and Instagram')).toBeInTheDocument();
+    expect(within(meta).getByRole('switch', { name: 'Allow Meta' })).not.toBeChecked();
     // Grouped by category, each card saying whose account it runs on.
     expect(screen.getByRole('heading', { name: 'Communication' })).toBeInTheDocument();
-    expect(within(telnyx).getByText("· WeldSuite's account")).toBeInTheDocument();
+    expect(within(meta).getByText("· WeldSuite's account")).toBeInTheDocument();
     const slack = screen.getByTestId('outside-eu-slack');
     expect(within(slack).getByText(/Switched on by Ada Admin/)).toBeInTheDocument();
   });
@@ -110,26 +110,26 @@ describe('OutsideEuSettingsPage', () => {
   it('searches the services, and clears the search when nothing matches', async () => {
     const user = userEvent.setup();
     renderWithProviders(<OutsideEuSettingsPage />);
-    await screen.findByTestId('outside-eu-telnyx');
+    await screen.findByTestId('outside-eu-meta-social');
     await user.click(screen.getByRole('button', { name: 'Search services...' }));
     await user.type(screen.getByRole('textbox', { name: 'Search services...' }), 'slack');
-    expect(screen.queryByTestId('outside-eu-telnyx')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('outside-eu-meta-social')).not.toBeInTheDocument();
     expect(screen.getByTestId('outside-eu-slack')).toBeInTheDocument();
 
     await user.type(screen.getByRole('textbox', { name: 'Search services...' }), 'xyz');
     expect(screen.getByText('No services match')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(screen.getByTestId('outside-eu-telnyx')).toBeInTheDocument();
+    expect(screen.getByTestId('outside-eu-meta-social')).toBeInTheDocument();
     expect(screen.getByTestId('outside-eu-slack')).toBeInTheDocument();
   });
 
   it('switches a service on only after the acknowledgement, and sends it', async () => {
     const user = userEvent.setup();
     renderWithProviders(<OutsideEuSettingsPage />);
-    await user.click(await screen.findByRole('switch', { name: 'Allow Telnyx' }));
+    await user.click(await screen.findByRole('switch', { name: 'Allow Meta' }));
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(/Where it goes: Telnyx LLC, United States, outside the EU/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Where it goes: Meta Platforms, Inc., United States, outside the EU/)).toBeInTheDocument();
     const confirm = within(dialog).getByRole('button', { name: 'Switch on' });
     expect(confirm).toBeDisabled();
     await user.click(within(dialog).getByRole('checkbox'));
@@ -137,17 +137,17 @@ describe('OutsideEuSettingsPage', () => {
     await user.click(confirm);
 
     await waitFor(() => expect(api.outsideEuServices.switch).toHaveBeenCalledTimes(1));
-    expect(api.outsideEuServices.switch).toHaveBeenCalledWith('telnyx', {
+    expect(api.outsideEuServices.switch).toHaveBeenCalledWith('meta-social', {
       enabled: true,
       acknowledgedOutsideEu: true,
     });
-    expect(toast.success).toHaveBeenCalledWith('Telnyx is switched on');
+    expect(toast.success).toHaveBeenCalledWith('Meta is switched on');
   });
 
   it('does not switch anything on when the dialog is cancelled', async () => {
     const user = userEvent.setup();
     renderWithProviders(<OutsideEuSettingsPage />);
-    await user.click(await screen.findByRole('switch', { name: 'Allow Telnyx' }));
+    await user.click(await screen.findByRole('switch', { name: 'Allow Meta' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
     expect(api.outsideEuServices.switch).not.toHaveBeenCalled();
   });
@@ -164,7 +164,7 @@ describe('OutsideEuSettingsPage', () => {
     state = makeState({ canManage: false });
     renderWithProviders(<OutsideEuSettingsPage />);
     expect(await screen.findByText('Only a workspace owner or admin can switch these services on or off.')).toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: 'Allow Telnyx' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'Allow Meta' })).toBeDisabled();
   });
 
   it('asks nothing of the backend where the install does not offer it (self-hosted)', async () => {
@@ -177,9 +177,9 @@ describe('OutsideEuSettingsPage', () => {
 
 describe('OutsideEuNotice', () => {
   it('names a switched-off service and links to the switches', async () => {
-    renderWithProviders(<OutsideEuNotice services={['telnyx', 'gmail', 'moneybird']} />);
+    renderWithProviders(<OutsideEuNotice services={['meta-social', 'gmail', 'moneybird']} />);
     const notice = await screen.findByTestId('outside-eu-notice');
-    expect(within(notice).getByText('Switched off: Telnyx')).toBeInTheDocument();
+    expect(within(notice).getByText('Switched off: Meta')).toBeInTheDocument();
     expect(within(notice).getByRole('link', { name: 'Services outside the EU' })).toHaveAttribute(
       'href',
       '/settings/outside-eu',
@@ -192,7 +192,7 @@ describe('OutsideEuNotice', () => {
 
     state = makeState({ enforced: false });
     installApi();
-    const { container } = renderWithProviders(<OutsideEuNotice services={['telnyx']} />);
+    const { container } = renderWithProviders(<OutsideEuNotice services={['meta-social']} />);
     await waitFor(() => expect(api.outsideEuServices.list).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
   });
@@ -200,8 +200,8 @@ describe('OutsideEuNotice', () => {
 
 describe('OutsideEuSwitchedOff', () => {
   it('says a switched-off integration must be turned on in Services outside the EU, linked', async () => {
-    renderWithProviders(<OutsideEuSwitchedOff code="telnyx" />);
-    const line = await screen.findByTestId('outside-eu-off-telnyx');
+    renderWithProviders(<OutsideEuSwitchedOff code="meta-social" />);
+    const line = await screen.findByTestId('outside-eu-off-meta-social');
     expect(line).toHaveTextContent('Switched off in Services outside the EU. Turn it on there to connect it.');
     expect(within(line).getByRole('link', { name: 'Services outside the EU' })).toHaveAttribute('href', '/settings/outside-eu');
   });
@@ -209,8 +209,8 @@ describe('OutsideEuSwitchedOff', () => {
   it('tells someone who cannot switch it who can', async () => {
     state = makeState({ canManage: false });
     installApi();
-    renderWithProviders(<OutsideEuSwitchedOff code="telnyx" />);
-    expect(await screen.findByTestId('outside-eu-off-telnyx')).toHaveTextContent(
+    renderWithProviders(<OutsideEuSwitchedOff code="meta-social" />);
+    expect(await screen.findByTestId('outside-eu-off-meta-social')).toHaveTextContent(
       'Switched off in Services outside the EU. A workspace owner or admin can turn it on there.',
     );
   });
@@ -218,13 +218,13 @@ describe('OutsideEuSwitchedOff', () => {
   it('says nothing for a service that is on or an EU service', async () => {
     const { container } = renderWithProviders(
       <>
-        <OutsideEuSwitchedOff code="telnyx" />
+        <OutsideEuSwitchedOff code="meta-social" />
         <OutsideEuSwitchedOff code="slack" />
         <OutsideEuSwitchedOff code="moneybird" />
       </>,
     );
-    // Once Telnyx's line shows, the list has loaded: Slack is on, Moneybird is in the EU.
-    await screen.findByTestId('outside-eu-off-telnyx');
+    // Once Meta's line shows, the list has loaded: Slack is on, Moneybird is in the EU.
+    await screen.findByTestId('outside-eu-off-meta-social');
     expect(container.querySelectorAll('[data-testid^="outside-eu-off-"]')).toHaveLength(1);
   });
 });
@@ -243,14 +243,14 @@ describe('outside-eu view', () => {
     expect(switchedOnText(strings, SLACK, date)).toBe('Switched on by Ada Admin on 20/11/2026.');
     expect(switchedOnText(strings, { ...SLACK, via: 'staff' }, date)).toBe('Switched on by WeldSuite on 20/11/2026.');
     expect(switchedOnText(strings, { ...SLACK, via: 'move' }, date)).toMatch(/^Kept from before the workspace moved/);
-    expect(switchedOnText(strings, TELNYX, date)).toBeNull();
+    expect(switchedOnText(strings, META, date)).toBeNull();
   });
 
   it('groups services by category in a fixed order, a service it does not know last', () => {
-    const cloudflare = { ...TELNYX, id: 'cloudflare', name: 'Cloudflare Registrar' };
-    const unknown = { ...TELNYX, id: 'newcorp', name: 'NewCorp' };
-    expect(groupByCategory([unknown, cloudflare, SLACK, TELNYX])).toEqual([
-      { category: 'communication', services: [SLACK, TELNYX] },
+    const cloudflare = { ...META, id: 'cloudflare', name: 'Cloudflare Registrar' };
+    const unknown = { ...META, id: 'newcorp', name: 'NewCorp' };
+    expect(groupByCategory([unknown, cloudflare, SLACK, META])).toEqual([
+      { category: 'communication', services: [SLACK, META] },
       { category: 'domains', services: [cloudflare] },
       { category: 'other', services: [unknown] },
     ]);

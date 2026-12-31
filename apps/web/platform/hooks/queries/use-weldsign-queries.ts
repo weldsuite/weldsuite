@@ -17,9 +17,10 @@
  * kept out of the persisted cache.
  */
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { isFeatureAvailable } from '@/lib/edition';
+import { carryFields } from '@/app/weldsign/lib/carry-fields';
 import type {
   CorrectSignRecipientInput,
   CreateSignEnvelopeInput,
@@ -106,6 +107,9 @@ export function useSignEnvelopes(folder: SignEnvelopeFolder, search = '') {
     queryKey: weldsignKeys.list(folder, search),
     queryFn: ({ pageParam }) => weldsign.list({ folder, search: search || undefined, limit: PAGE_SIZE, cursor: pageParam }),
     initialPageParam: undefined as string | undefined,
+    // A search or filter keeps the shown rows until the next ones arrive: the list's
+    // loading state replaces its toolbar too, which would take the search box away mid-word.
+    placeholderData: keepPreviousData,
     getNextPageParam: (last) => (last.pagination?.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
   });
   return { ...query, envelopes: query.data?.pages.flatMap((page) => page.data) ?? [] };
@@ -242,6 +246,71 @@ export function useSignDocumentMutations(target: SignTarget) {
       onSettled: done,
     }),
   };
+}
+
+/** Runs a request, once more when it fails; whether it worked. */
+async function twice(request: () => Promise<unknown>): Promise<boolean> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await request();
+      return true;
+    } catch {
+      // Tried again, or answered with false.
+    }
+  }
+  return false;
+}
+
+/** What saving a written document did to the rest of the request. */
+export interface SavedWrittenDocument {
+  /** Fields moved to the new PDF: the text under them may have changed. */
+  movedFields: boolean;
+  /** How many fields went with the old PDF, as their page is gone or too small now. */
+  lostFields: number;
+  /** The new PDF is in, but the old one may still be there too, or the order may be off. */
+  untidy: boolean;
+}
+
+/**
+ * Saves a PDF written in WeldSign: as a new document, or in the place of the
+ * one it was opened from (`replaces`), whose fields move to it.
+ */
+export function useSaveWrittenDocument(target: SignTarget) {
+  const api = useScopedSignApi(target);
+  const invalidate = useInvalidateTarget();
+  return useMutation({
+    mutationFn: async ({ file, replaces }: { file: File; replaces: string | null }): Promise<SavedWrittenDocument> => {
+      const alone: SavedWrittenDocument = { movedFields: false, lostFields: 0, untidy: false };
+      const added = (await api.uploadDocument(target.id, file)).data;
+      if (!replaces) return alone;
+
+      let order: string[];
+      let movedFields: boolean;
+      let lostFields: number;
+      try {
+        const { documents, fields } = (await api.get(target.id)).data;
+        // Removed by someone else meanwhile: the new document stands on its own.
+        if (!documents.some((d) => d.id === replaces)) return alone;
+        order = documents.filter((d) => d.id !== added.id).map((d) => (d.id === replaces ? added.id : d.id));
+        const carried = carryFields(fields, replaces, added);
+        movedFields = carried.some((field, i) => field !== fields[i]);
+        lostFields = carried.filter((field) => field.documentId === replaces).length;
+        if (movedFields) await api.replaceFields(target.id, { fields: carried });
+      } catch (err) {
+        // The old document is untouched, so the request goes back to how it was and saving can be tried again.
+        await api.removeDocument(target.id, added.id).catch(() => undefined);
+        throw err;
+      }
+      // From here the new document is the one that counts. Failing now would have
+      // it saved again, as one more copy, so each step gets a second try and what
+      // is left is for the sender to check.
+      const tidied = await twice(() => api.removeDocument(target.id, replaces));
+      if (!tidied) return { movedFields, lostFields: 0, untidy: true };
+      const ordered = await twice(() => api.reorderDocuments(target.id, { documentIds: order }));
+      return { movedFields, lostFields, untidy: !ordered };
+    },
+    onSettled: () => invalidate(target),
+  });
 }
 
 export function useSignRecipientMutations(envelopeId: string) {

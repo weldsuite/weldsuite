@@ -226,6 +226,17 @@ async fn mollie_connect_authorizes_calls_back_and_picks_a_profile() {
         location,
         "https://app.test/settings/apps/weldcommerce?tab=payments&mollie=error&reason=invalid_state"
     );
+    // Another browser's state is no better than a forged one.
+    let (_, location) = public
+        .callback_with(
+            &format!("code=code_1&state={}", encode(&state)),
+            "weldcommerce_mollie_connect=nonce_other",
+        )
+        .await;
+    assert!(
+        location.ends_with("mollie=error&reason=invalid_state"),
+        "{location}"
+    );
     let (_, location) = public
         .callback(&format!("error=access_denied&state={}", encode(&state)))
         .await;

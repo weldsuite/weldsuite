@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { navigation } from '../src/lib/navigation'
+import { products } from '../src/lib/website'
 import { pagePath } from '../src/lib/page-path'
 import { compilePage, listPages, searchSections } from '../src/markdoc/plugin'
 
@@ -110,5 +111,26 @@ describe('searchSections', () => {
       ['Domains', null, ['Intro.']],
       ['Add a record', 'add-a-record', ['Open DNS.', 'Details', 'More.']],
     ])
+  })
+})
+
+describe('the app logos', () => {
+  const file = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+  const logo = (app: string) => file(`../public/images/apps/${app}.svg`)
+
+  it('exist for every app in the side navigation and the header', () => {
+    const apps = [...navigation.flatMap(({ app }) => app ?? []), ...products.map(({ app }) => app)]
+    expect(apps.filter((app) => !existsSync(logo(app)))).toEqual([])
+  })
+
+  // Copies: the image build has only this folder. A new logo goes in both places.
+  it('are the platform\'s', () => {
+    const images = '../../platform/public/assets/images'
+    for (const { app } of navigation) {
+      // WeldApps has no logo in the platform; its own is the website's.
+      if (!app || app === 'weldapps') continue
+      const source = file(`${images}/${app}/${app === 'weldflow' ? 'icon-projects' : 'icon'}.svg`)
+      expect(readFileSync(logo(app), 'utf8'), app).toBe(readFileSync(source, 'utf8'))
+    }
   })
 })

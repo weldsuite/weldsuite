@@ -3,7 +3,7 @@ title: Track requests
 description: Follow who has signed a WeldSign request, send reminders, fix an email address, void a request and download the signed PDF.
 ---
 
-Open a sent request from the **Signature requests** list to see where it stands and what you can still do. {% .lead %}
+Open a sent request from **All requests** or **In progress** to see where it stands and what you can still do. {% .lead %}
 
 ---
 
@@ -41,7 +41,7 @@ The sender, and people whose role lets them manage every request, can do these w
 
 ### Sign it yourself
 
-When you are one of the signers and it is your turn, the request shows **Sign now**. It opens the signing page in a new tab. Requests waiting for your signature are in the **Action required** folder.
+When you are one of the signers and it is your turn, the request shows **Sign now**. It opens the signing page in a new tab. Requests waiting for your signature are on the **Action required** page.
 
 ### Void a request
 

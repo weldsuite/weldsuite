@@ -9,7 +9,6 @@ const iconify = (slug: string) => `https://api.iconify.design/logos/${slug}.svg`
  * logo on the dark theme.
  */
 const LOGOS: Readonly<Record<string, { src: string; invert?: boolean; size?: string }>> = {
-  telnyx: { src: 'https://icons.duckduckgo.com/ip3/telnyx.com.ico', size: 'h-6 w-6 rounded-[4px]' },
   cloudflare: { src: iconify('cloudflare-icon') },
   google: { src: iconify('google-icon'), size: 'h-5 w-5' },
   microsoft: { src: iconify('microsoft-icon'), size: 'h-5 w-5' },
@@ -26,7 +25,6 @@ const LOGOS: Readonly<Record<string, { src: string; invert?: boolean; size?: str
   atlassian: { src: iconify('bitbucket') },
   shopify: { src: iconify('shopify'), size: 'h-[22px] w-[22px]' },
   square: { src: 'https://icons.duckduckgo.com/ip3/squareup.com.ico', size: 'h-6 w-6 rounded-[4px]' },
-  twilio: { src: iconify('twilio-icon') },
   notion: { src: iconify('notion-icon'), invert: true },
   airtable: { src: iconify('airtable') },
   asana: { src: iconify('asana-icon') },

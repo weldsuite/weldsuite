@@ -203,7 +203,30 @@ pub async fn check_invoice_terms(
     if terms.as_deref().is_none_or(|t| t.trim().is_empty()) {
         return Err(Error::NoPaymentTerms);
     }
-    let Some((limit, limit_currency)) = limit.as_ref().and_then(money_of) else {
+    credit_holds(
+        conn,
+        party_id,
+        order_id,
+        total,
+        currency,
+        limit.as_ref(),
+        balance.as_ref(),
+    )
+    .await
+}
+
+/// Whether an order of `total` fits the party's credit limit: nothing to
+/// check without a limit in the order's currency.
+async fn credit_holds(
+    conn: &mut PgConnection,
+    party_id: &str,
+    order_id: &str,
+    total: Cents,
+    currency: &str,
+    limit: Option<&Value>,
+    balance: Option<&BigDecimal>,
+) -> Result<(), Error> {
+    let Some((limit, limit_currency)) = limit.and_then(money_of) else {
         return Ok(());
     };
     if !limit_currency.eq_ignore_ascii_case(currency) {
@@ -223,13 +246,54 @@ pub async fn check_invoice_terms(
         .await?;
     // `coalesce(sum(total), 0)`.
     let open = open.flatten().as_ref().map_or(Some(0), parse_numeric);
-    let taken = balance.as_ref().and_then(parse_numeric).unwrap_or(0) + open.unwrap_or(0);
+    let taken = balance.and_then(parse_numeric).unwrap_or(0) + open.unwrap_or(0);
     if taken + total > limit {
         return Err(Error::CreditLimitExceeded {
             available: (limit - taken).max(0),
         });
     }
     Ok(())
+}
+
+/// [`credit_holds`] for a party by its id: `true` when the order fits its
+/// credit limit (or it has none).
+///
+/// # Errors
+/// A failed statement.
+pub async fn within_credit_limit(
+    conn: &mut PgConnection,
+    party_id: &str,
+    order_id: &str,
+    total: Cents,
+    currency: &str,
+) -> Result<bool, Error> {
+    let party: Option<(Option<Value>, Option<BigDecimal>)> =
+        parties::Entity::find_by_id(party_id.to_owned())
+            .filter(parties::Column::DeletedAt.is_null())
+            .select_only()
+            .column(parties::Column::CreditLimit)
+            .column(parties::Column::OutstandingBalance)
+            .into_tuple()
+            .one(&db::on(conn))
+            .await?;
+    let Some((limit, balance)) = party else {
+        return Ok(true);
+    };
+    match credit_holds(
+        conn,
+        party_id,
+        order_id,
+        total,
+        currency,
+        limit.as_ref(),
+        balance.as_ref(),
+    )
+    .await
+    {
+        Ok(()) => Ok(true),
+        Err(Error::CreditLimitExceeded { .. }) => Ok(false),
+        Err(error) => Err(error),
+    }
 }
 
 /// Who decides.

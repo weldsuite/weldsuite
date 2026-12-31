@@ -15,6 +15,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { SidebarRowButton } from '@/components/layout/sidebar-row-highlight';
 import { useToggleBookingPage } from '@/hooks/queries/use-calendar-queries';
 import { isSlugTakenError } from '../lib/booking-slug';
 import { usePathname } from '@/lib/router';
@@ -118,14 +119,15 @@ export function BookingPagesSidebarSection({ bookingPages, onAdd }: Readonly<Boo
           const isInactive = bp.isActive === false;
           return (
           <SidebarMenuItem key={bp.id} className="group/bp relative">
-            <SidebarMenuButton
+            <SidebarRowButton
+              row={basePath}
               isActive={isActive}
-              onClick={() => navigate({ to: '/weldcalendar/scheduling/$id/view', params: { id: bp.id } })}
+              onOpen={() => navigate({ to: '/weldcalendar/scheduling/$id/view', params: { id: bp.id } })}
               // The action icons live in an absolutely-positioned sibling, so
               // hovering them takes the cursor off this button. Drive the row
               // highlight off the row group instead so it stays put while the
               // icons (and their own darker hover patch) are being used.
-              className="group-hover/bp:bg-sidebar-accent group-hover/bp:text-sidebar-accent-foreground"
+              className="group-hover/bp:bg-sidebar-accent/60 group-hover/bp:text-sidebar-accent-foreground"
             >
               <div className="flex items-center gap-2 flex-1 min-w-0 pr-0 group-hover/bp:pr-14">
                 <CalendarDays className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -136,7 +138,7 @@ export function BookingPagesSidebarSection({ bookingPages, onAdd }: Readonly<Boo
                   </Badge>
                 )}
               </div>
-            </SidebarMenuButton>
+            </SidebarRowButton>
             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover/bp:opacity-100 focus-within:opacity-100 pointer-events-none group-hover/bp:pointer-events-auto focus-within:pointer-events-auto">
               {hasBookingPortal && (
                 <Button

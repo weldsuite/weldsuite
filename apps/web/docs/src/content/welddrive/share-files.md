@@ -17,6 +17,8 @@ New files and folders are open to everyone in your workspace who has WeldDrive a
 
 The item now shows under **Shared with me** for them.
 
+{% video src="/videos/help/welddrive-share-files.mp4" poster="/videos/help/welddrive-share-files.jpg" title="How to share a file in WeldDrive" caption="Right-click a file, pick a teammate, choose what they can do, and share it." /%}
+
 | Role | Can do |
 | --- | --- |
 | **Owner** | The person who uploaded the file or created the folder. Everything, always. |

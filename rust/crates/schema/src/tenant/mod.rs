@@ -350,6 +350,8 @@ pub mod payroll_connections;
 pub mod payroll_imports;
 pub mod pending_uploads;
 pub mod people;
+pub mod peppol_messages;
+pub mod peppol_registrations;
 pub mod person_companies;
 pub mod photo_album_items;
 pub mod photo_album_shares;
@@ -964,6 +966,8 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<payroll_imports::Entity>(&payroll_imports::DDL),
         crate::snapshot::table::<pending_uploads::Entity>(&pending_uploads::DDL),
         crate::snapshot::table::<people::Entity>(&people::DDL),
+        crate::snapshot::table::<peppol_messages::Entity>(&peppol_messages::DDL),
+        crate::snapshot::table::<peppol_registrations::Entity>(&peppol_registrations::DDL),
         crate::snapshot::table::<person_companies::Entity>(&person_companies::DDL),
         crate::snapshot::table::<photo_album_items::Entity>(&photo_album_items::DDL),
         crate::snapshot::table::<photo_album_shares::Entity>(&photo_album_shares::DDL),
@@ -1753,6 +1757,10 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "payroll_imports" => json(Box::pin(payroll_imports::Entity::find().all(db)).await?),
         "pending_uploads" => json(Box::pin(pending_uploads::Entity::find().all(db)).await?),
         "people" => json(Box::pin(people::Entity::find().all(db)).await?),
+        "peppol_messages" => json(Box::pin(peppol_messages::Entity::find().all(db)).await?),
+        "peppol_registrations" => {
+            json(Box::pin(peppol_registrations::Entity::find().all(db)).await?)
+        }
         "person_companies" => json(Box::pin(person_companies::Entity::find().all(db)).await?),
         "photo_album_items" => json(Box::pin(photo_album_items::Entity::find().all(db)).await?),
         "photo_album_shares" => json(Box::pin(photo_album_shares::Entity::find().all(db)).await?),

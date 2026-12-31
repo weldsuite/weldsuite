@@ -132,7 +132,7 @@ test.describe('WeldStash · warehouses form validation', () => {
 
 test.describe('WeldStash · adjust stock form', () => {
   test('"Adjust stock" dialog shows product and warehouse Select placeholders', async ({ page }) => {
-    await page.goto('/weldstash/stock');
+    await page.goto('/weldstash/stock?view=bins');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole('button', { name: /adjust stock/i }).click();
@@ -153,7 +153,7 @@ test.describe('WeldStash · adjust stock form', () => {
   });
 
   test('"Adjust stock" dialog shows delta and reason inputs', async ({ page }) => {
-    await page.goto('/weldstash/stock');
+    await page.goto('/weldstash/stock?view=bins');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole('button', { name: /adjust stock/i }).click();
@@ -165,7 +165,7 @@ test.describe('WeldStash · adjust stock form', () => {
   });
 
   test('submitting "Adjust stock" with empty required fields shows inline errors', async ({ page }) => {
-    await page.goto('/weldstash/stock');
+    await page.goto('/weldstash/stock?view=bins');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole('button', { name: /adjust stock/i }).click();

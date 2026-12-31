@@ -95,49 +95,47 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('Open WeldData and choose People')
+  await d.caption('Click the **People** tab')
   await d.click(page.getByRole('tab', { name: 'People' }))
 
-  await d.caption('Set your filters: job title')
-  await d.type(page.getByLabel('Current job title'), FILTERS.title, { delay: 70 })
+  await d.caption('Filter by job title')
+  await d.type(page.getByLabel('Current job title'), FILTERS.title)
 
-  await d.caption('Narrow it down: pick a seniority level')
+  await d.caption('Choose a seniority level')
   await d.click(page.getByLabel('Seniority', { exact: true }))
   await d.click(page.getByRole('option', { name: FILTERS.seniority }))
 
-  await d.caption('Click Search')
+  await d.caption('Click **Search**')
   await d.click(page.getByRole('button', { name: 'Search', exact: true }))
   await page.getByText(results[0].name).first().waitFor({ state: 'visible' })
-  await d.pause(1600)
 
-  await d.caption('Tick the leads you want to keep')
-  const boxes = page.locator('main').getByRole('checkbox')
-  for (const i of [1, 2, 3]) await d.click(boxes.nth(i), { durationMs: 450 })
-  await d.pause(500)
+  // The bar with "3 Selected" and "Add to list" comes up at the bottom.
+  d.keepVisible(page.getByText(/^selected$/i), page.getByText('Add to list', { exact: true }))
+  await d.caption('Select the leads you want to keep')
+  for (const { name } of results.slice(0, 3)) {
+    await d.click(page.getByRole('row', { name: new RegExp(name) }).getByRole('checkbox'))
+  }
 
-  await d.caption('Click Add to list')
+  await d.caption('Click **Add to list**')
   await d.click(page.getByText('Add to list', { exact: true }))
 
-  await d.caption('Pick a list')
+  await d.caption('Choose a list')
   await d.click(page.getByRole('option', { name: TARGET_LIST.name }).or(page.getByText(TARGET_LIST.name, { exact: true }).last()))
   await page.getByText(/Saved 3 leads/).first().waitFor({ state: 'visible' })
-  await d.pause(1600)
 
-  await d.caption('Done! Open the list in the sidebar to see your saved leads', { numbered: false })
+  await d.caption('Open the list in the sidebar to see your leads')
   await d.click(page.getByRole('link', { name: TARGET_LIST.name }))
   await page.getByText(results[0].name).first().waitFor({ state: 'visible' })
-  await d.pause(2600)
-  await d.hideCaption()
+  await d.pause(1600)
 }
 
 export default {
   name: 'welddata-find-leads',
+  app: 'welddata',
   url: (env) => `${env.platformBase}/preview/welddata`,
   readySelector: 'text=Current job title',
-  intro: { eyebrow: 'WeldData', title: 'How to find and save leads', subtitle: 'Search the lead database and save prospects to a list' },
-  outro: { eyebrow: 'WeldData', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to find and save leads', subtitle: 'Search the lead database and save prospects to a list' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

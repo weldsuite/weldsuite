@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { stashMenuSection, type StashMenuSection } from '@/app/weldstash/assistant/sections';
 import {
   Inbox,
   ListChecks,
@@ -40,6 +41,7 @@ import {
   Heart,
   Trash2,
   CloudUpload,
+  Share,
   Share2,
   Mail,
   Calculator,
@@ -66,13 +68,10 @@ import {
   Link2,
   CircleCheck,
   Package,
-  FolderTree,
   Warehouse,
   Waypoints,
   Boxes,
   ClipboardList,
-  PackageCheck,
-  PackageSearch,
   KeyRound,
   LockKeyhole,
   Vault,
@@ -107,12 +106,14 @@ import {
   WalletCards,
   MessageSquareText,
   Signature,
+  PenLine,
+  FilePen,
+  CircleX,
   LayoutTemplate,
   Presentation,
   UserX,
   ChartSpline,
   GitPullRequest,
-  TrendingUp,
   Flame,
   MousePointerClick,
   CircleDot,
@@ -124,8 +125,12 @@ import {
   ChartNoAxesCombined,
   Sun,
   CheckCheck,
+  ShoppingCart,
+  CheckCircle2,
 } from 'lucide-react';
 import type { MenuGroupProps, AppLogo } from '@/components/app-sidebar-layout';
+import type { OfficeAppKey } from '@/components/office-home/office-app';
+import { homePath, sharedPath, templatesPath } from '@/components/office-home/paths';
 import { HR_DASHBOARD_PERMISSIONS, MY_HR_GROUP_KEY, MY_HR_PATHS } from '@/app/weldhr/access';
 import type { TranslationsType } from '@/lib/i18n/types';
 import { getAppLogoConfig } from '@/lib/apps/app-registry';
@@ -137,6 +142,16 @@ export interface ModuleSidebarConfig {
   appIcon: LucideIcon | ComponentType<{ className?: string }>;
   appLogo?: AppLogo;
   getMenuItems: (t: TranslationsType) => MenuGroupProps[];
+}
+
+/** The menu of an office app: its files, what others shared, and its templates. WeldDrive's folders join it in `useOfficeSidebarItems`. */
+function officeMenu(t: TranslationsType, app: OfficeAppKey, files: { title: string; icon: LucideIcon; permission: string }): MenuGroupProps['items'] {
+  const { sharedWithMe, templates } = t.navigation.moduleSidebar.office;
+  return [
+    { ...files, href: homePath(app) },
+    { title: sharedWithMe, href: sharedPath(app), icon: Users, permission: 'files:read' },
+    { title: templates, href: templatesPath(app), icon: LayoutTemplate, permission: files.permission },
+  ];
 }
 
 export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
@@ -184,55 +199,87 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       },
     ],
   },
-  // The rebuilt WeldCommerce (ADR COM-009): an overview in phase 0; products,
-  // categories and orders join as their phases land.
+  // WeldCommerce opens on what needs a person ("AI first"). Categories are a tab
+  // of Products and keep their URL, so the highlight follows the area.
   weldcommerce: {
     appName: 'WeldCommerce',
     appIcon: ShoppingBag,
     appLogo: getAppLogoConfig('weldcommerce'),
-    getMenuItems: (t) => [
-      {
-        group: t.navigation.moduleSidebar.groups.general,
-        items: [
-          { title: t.navigation.moduleSidebar.weldcommerce.overview, href: '/weldcommerce', icon: LayoutDashboard },
-          { title: t.navigation.moduleSidebar.weldcommerce.orders, href: '/weldcommerce/orders', icon: ClipboardList, permission: 'orders:read' },
-          { title: t.navigation.moduleSidebar.weldcommerce.products, href: '/weldcommerce/products', icon: Package, permission: 'products:read' },
-          { title: t.navigation.moduleSidebar.weldcommerce.categories, href: '/weldcommerce/categories', icon: FolderTree, permission: 'categories:read' },
-          { title: t.navigation.moduleSidebar.weldcommerce.discounts, href: '/weldcommerce/discounts', icon: Percent, permission: 'discounts:read' },
-          { title: t.navigation.moduleSidebar.weldcommerce.onlineStore, href: '/weldcommerce/online-store', icon: Store, permission: 'websites:read' },
-          { title: t.navigation.moduleSidebar.weldcommerce.analytics, href: '/weldcommerce/analytics', icon: BarChart3, permission: 'weldcommerce:analytics:read' },
-        ],
-      },
-    ],
+    getMenuItems: (t) => {
+      const copy = t.navigation.moduleSidebar.weldcommerce;
+      const menu = t.weldcommerceAssistant.menu;
+      // The help screenshots mount the app under `/preview`.
+      const path = window.location.pathname.replace(/^\/preview(?=\/)/, '');
+      const under = (...prefixes: string[]) => prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+      return [
+        {
+          group: t.navigation.moduleSidebar.groups.general,
+          items: [
+            { title: menu.today, href: '/weldcommerce', icon: LayoutDashboard, isActive: path === '/weldcommerce' || path === '/weldcommerce/' },
+            { title: copy.orders, href: '/weldcommerce/orders', icon: ClipboardList, permission: 'orders:read' },
+            {
+              title: copy.products,
+              href: '/weldcommerce/products',
+              icon: Package,
+              permission: 'products:read',
+              isActive: under('/weldcommerce/products', '/weldcommerce/categories'),
+            },
+            { title: menu.offers, href: '/weldcommerce/discounts', icon: Percent, permission: 'discounts:read' },
+            { title: copy.onlineStore, href: '/weldcommerce/online-store', icon: Store, permission: 'websites:read' },
+            {
+              title: copy.analytics,
+              href: '/weldcommerce/analytics',
+              icon: BarChart3,
+              permission: 'weldcommerce:analytics:read',
+              isActive: under('/weldcommerce/analytics', '/weldcommerce/figures'),
+            },
+          ],
+        },
+        {
+          group: 'WeldAgent',
+          items: [{ title: menu.done, href: '/weldcommerce/done', icon: CheckCircle2, permission: 'orders:read' }],
+        },
+      ];
+    },
   },
   weldstash: {
     appName: 'WeldStash',
     appIcon: Warehouse,
     appLogo: getAppLogoConfig('weldstash'),
-    getMenuItems: (t) => [
-      {
-        group: t.navigation.moduleSidebar.groups.general,
-        items: [
-          { title: t.navigation.moduleSidebar.weldstash.overview, href: '/weldstash', icon: LayoutDashboard },
-          { title: t.navigation.moduleSidebar.weldstash.products, href: '/weldstash/products', icon: Package, permission: 'products:read' },
-          { title: t.navigation.moduleSidebar.weldstash.suppliers, href: '/weldstash/suppliers', icon: Truck, permission: 'suppliers:read' },
-          { title: t.navigation.moduleSidebar.weldstash.warehouses, href: '/weldstash/warehouses', icon: Warehouse, permission: 'warehouses:read' },
-          { title: t.navigation.moduleSidebar.weldstash.stock, href: '/weldstash/stock', icon: Boxes, permission: 'inventory:read' },
-          { title: t.navigation.moduleSidebar.weldstash.purchaseOrders, href: '/weldstash/purchase-orders', icon: ClipboardCheck, permission: 'purchase_orders:read' },
-          // Replenishment is served by the Rust backend only (Kubernetes editions).
-          ...(isFeatureAvailable('stash-replenishment')
-            ? [{ title: t.navigation.moduleSidebar.weldstash.replenishment, href: '/weldstash/replenishment', icon: TrendingUp, permission: 'inventory:read' }]
-            : []),
-          { title: t.navigation.moduleSidebar.weldstash.pickLists, href: '/weldstash/pick-lists', icon: ClipboardList, permission: 'picklists:read' },
-          { title: t.navigation.moduleSidebar.weldstash.packing, href: '/weldstash/packing', icon: PackageCheck, permission: 'picklists:read' },
-          // Carrier shipments are served by the Rust backend only (Kubernetes editions).
-          ...(isFeatureAvailable('stash-shipping')
-            ? [{ title: t.navigation.moduleSidebar.weldstash.shipments, href: '/weldstash/shipments', icon: PackageSearch, permission: 'weldstash:parcels:read' }]
-            : []),
-          { title: t.navigation.moduleSidebar.weldstash.analytics, href: '/weldstash/analytics', icon: BarChart3, permission: 'weldstash:analytics:read' },
-        ],
-      },
-    ],
+    // The app opens on what needs a person ("AI first"). The record screens
+    // (products, suppliers, purchase orders, …) are tabs inside these areas
+    // and keep their URLs, so the highlight follows the area they belong to.
+    getMenuItems: (t) => {
+      const menu = t.weldstashAssistant.menu;
+      const section = stashMenuSection(window.location.pathname);
+      const item = (id: StashMenuSection, title: string, href: string, icon: LucideIcon, permission?: string) => ({
+        title,
+        href,
+        icon,
+        permission,
+        isActive: section === id,
+      });
+      return [
+        {
+          group: t.navigation.moduleSidebar.groups.general,
+          items: [
+            item('today', menu.today, '/weldstash', Sun),
+            item('shipping', menu.shipping, '/weldstash/shipping', Truck, 'picklists:read'),
+            item('stock', menu.stock, '/weldstash/stock', Boxes, 'inventory:read'),
+            item('buying', menu.buying, '/weldstash/buying', ShoppingCart, 'purchase_orders:read'),
+            item('warehouse', menu.warehouse, '/weldstash/warehouse', Warehouse, 'warehouses:read'),
+            item('analytics', menu.analytics, '/weldstash/analytics', BarChart3, 'weldstash:analytics:read'),
+          ],
+        },
+        {
+          group: menu.agentGroup,
+          items: [
+            item('questions', menu.questions, '/weldstash/questions', MessageCircleQuestion, 'inventory:read'),
+            item('done', menu.done, '/weldstash/done', CheckCheck, 'inventory:read'),
+          ],
+        },
+      ];
+    },
   },
   welddata: {
     appName: 'WeldData',
@@ -271,7 +318,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [{ title: t.navigation.moduleSidebar.weldsheets.spreadsheets, href: '/weldsheets', icon: FileSpreadsheet, permission: 'sheets:read' }],
+        items: officeMenu(t, 'weldsheets', { title: t.navigation.moduleSidebar.weldsheets.spreadsheets, icon: FileSpreadsheet, permission: 'sheets:read' }),
       },
     ],
   },
@@ -281,9 +328,19 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     appLogo: getAppLogoConfig('weldsign'),
     getMenuItems: (t) => [
       {
+        group: t.navigation.moduleSidebar.weldsign.envelopes,
+        items: [
+          { title: t.navigation.moduleSidebar.weldsign.allRequests, href: '/weldsign', icon: Signature, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.actionRequired, href: '/weldsign/action-required', icon: PenLine, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.drafts, href: '/weldsign/drafts', icon: FilePen, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.inProgress, href: '/weldsign/in-progress', icon: Hourglass, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.completed, href: '/weldsign/completed', icon: CircleCheck, permission: 'sign_envelopes:read' },
+          { title: t.navigation.moduleSidebar.weldsign.closed, href: '/weldsign/closed', icon: CircleX, permission: 'sign_envelopes:read' },
+        ],
+      },
+      {
         group: t.navigation.moduleSidebar.groups.general,
         items: [
-          { title: t.navigation.moduleSidebar.weldsign.envelopes, href: '/weldsign', icon: Signature, permission: 'sign_envelopes:read' },
           { title: t.navigation.moduleSidebar.weldsign.templates, href: '/weldsign/templates', icon: LayoutTemplate, permission: 'sign_templates:read' },
           { title: t.navigation.moduleSidebar.weldsign.analytics, href: '/weldsign/analytics', icon: BarChart3, permission: 'weldsign:analytics:read' },
         ],
@@ -391,7 +448,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       },
     ],
   },
-  // WeldInsights: one dashboard page (the app itself is built under app/weldinsights).
+  // WeldInsights: its saved reports join the menu in `useWeldinsightsSidebarItems`.
   weldinsights: {
     appName: 'WeldInsights',
     appIcon: ChartNoAxesCombined,
@@ -399,7 +456,10 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [{ title: t.navigation.moduleSidebar.weldinsights.dashboard, href: '/weldinsights', icon: LayoutDashboard, permission: 'weldinsights:dashboards:read' }],
+        items: [
+          { title: t.navigation.moduleSidebar.weldinsights.reports, href: '/weldinsights', icon: BarChart3, permission: 'weldinsights:dashboards:read' },
+          { title: t.navigation.moduleSidebar.weldinsights.overview, href: '/weldinsights/overview', icon: LayoutDashboard, permission: 'weldinsights:dashboards:read' },
+        ],
       },
     ],
   },
@@ -410,7 +470,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [{ title: t.navigation.moduleSidebar.welddocs.documents, href: '/welddocs', icon: FileText, permission: 'docs:read' }],
+        items: officeMenu(t, 'welddocs', { title: t.navigation.moduleSidebar.welddocs.documents, icon: FileText, permission: 'docs:read' }),
       },
     ],
   },
@@ -421,10 +481,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [
-          { title: t.navigation.moduleSidebar.weldboard.boards, href: '/weldboard', icon: StickyNote, permission: 'boards:read' },
-          { title: t.navigation.moduleSidebar.weldboard.templates, href: '/weldboard/templates', icon: LayoutTemplate, permission: 'boards:read' },
-        ],
+        items: officeMenu(t, 'weldboard', { title: t.navigation.moduleSidebar.weldboard.boards, icon: StickyNote, permission: 'boards:read' }),
       },
     ],
   },
@@ -715,7 +772,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         group: t.navigation.moduleSidebar.groups.general,
         items: [
           { title: t.navigation.moduleSidebar.welddrive.myDrive, href: '/welddrive', icon: HardDrive },
-          { title: t.navigation.moduleSidebar.welddrive.sharedWithMe, href: '/welddrive/shared', icon: Share2 },
+          { title: t.navigation.moduleSidebar.welddrive.sharedWithMe, href: '/welddrive/shared', icon: Share },
           { title: t.navigation.moduleSidebar.welddrive.allFiles, href: '/welddrive/all-files', icon: FolderOpen },
           { title: t.navigation.moduleSidebar.welddrive.recent, href: '/welddrive/recent', icon: Clock },
           { title: t.navigation.moduleSidebar.welddrive.starred, href: '/welddrive/starred', icon: Star },

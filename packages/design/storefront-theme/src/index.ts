@@ -28,4 +28,4 @@ export { ProductCard, ProductGrid, productPath } from './components/product-card
 export { ProductBuyFields, variantFor } from './components/buy-fields';
 export { Totals, OrderLines, AddressLines, useCountryName, type TotalsSource } from './components/totals';
 export { Breadcrumbs, type Crumb } from './components/breadcrumbs';
-export { AlertIcon, CheckIcon } from './components/icons';
+export { AlertIcon, CheckIcon, PlusIcon, SendIcon } from './components/icons';

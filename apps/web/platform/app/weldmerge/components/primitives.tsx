@@ -13,8 +13,9 @@ import {
   Minus,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { UNTRUSTED_MARKDOWN_COMPONENTS, untrustedUrlTransform } from '@/components/markdown/untrusted-markdown';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { cn } from '@weldsuite/ui/lib/utils';
@@ -191,11 +192,33 @@ export function useMemberName(userId: string | null | undefined): string | null 
   return memberById.get(userId)?.name ?? null;
 }
 
-/** Renders Markdown (GitHub flavour); raw HTML is never rendered, and HTML comments not shown. */
-export function MarkdownBody({ children, className }: Readonly<{ children: string; className?: string }>) {
+/** Links of a provider's text open next to the app, never in place of it. */
+const PROVIDER_COMPONENTS: Components = {
+  a: ({ node: _node, children, ...props }) => (
+    <a {...props} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ),
+};
+
+/**
+ * Renders Markdown (GitHub flavour); raw HTML is never rendered, and HTML comments not shown.
+ * A provider's own text shows its images; `untrusted` is for text a model wrote.
+ */
+export function MarkdownBody({
+  children,
+  className,
+  untrusted = false,
+}: Readonly<{ children: string; className?: string; untrusted?: boolean }>) {
   return (
     <div className={cn('prose prose-sm max-w-none dark:prose-invert prose-headings:font-semibold', className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{providerMarkdown(children)}</ReactMarkdown>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={untrusted ? UNTRUSTED_MARKDOWN_COMPONENTS : PROVIDER_COMPONENTS}
+        urlTransform={untrusted ? untrustedUrlTransform : undefined}
+      >
+        {providerMarkdown(children)}
+      </ReactMarkdown>
     </div>
   );
 }

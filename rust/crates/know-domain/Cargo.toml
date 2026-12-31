@@ -11,6 +11,8 @@ publish.workspace = true
 [dependencies]
 # The metrics behind the app's Analytics overview (ADR EVT-023).
 weldsuite-analytics = { workspace = true }
+# The vector a question is searched with.
+weldsuite-ai = { workspace = true }
 async-trait = { workspace = true }
 jiff = { workspace = true }
 weldsuite-db = { workspace = true }
@@ -21,6 +23,7 @@ axum = { workspace = true }
 sea-orm = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sqlx = { workspace = true }
 time = { workspace = true }
 tracing = { workspace = true }
 

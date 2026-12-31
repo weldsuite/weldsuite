@@ -1013,6 +1013,15 @@
       "open": "Переглянути замовлення",
       "footer": "Ви отримуєте це, бо можете схвалювати замовлення в {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Платіж не завершено",
+      "heading": "Замовлення {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Сплатити зараз",
+      "footer": "Це повідомлення надіслано від імені {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Замовлення {order} схвалено",
       "subjectRejected": "Замовлення {order} відхилено",

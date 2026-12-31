@@ -16,7 +16,7 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: en }) };
 });
 
-import Page from './page';
+import Page from './figures';
 
 describe('weldstash Analytics', () => {
   it('draws the shared overview from the stash analytics routes', () => {

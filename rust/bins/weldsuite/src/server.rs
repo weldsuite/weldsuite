@@ -246,10 +246,33 @@ pub(crate) fn router(state: AppState) -> Router {
         .merge(public_api)
         .merge(collector)
         .merge(mcp)
+        .layer(axum::middleware::from_fn(bound_request_body))
         // One INFO span per request, so the default `info` filter keeps it
         // for the trace exporter.
         .layer(TraceLayer::new_for_http().make_span_with(RequestSpan))
         .layer(axum::middleware::from_fn(request_id))
+}
+
+/// No request body is longer than this: above the largest upload a handler
+/// takes into memory (a `WeldCommerce` deployment, 200 MB and its form).
+const MAX_REQUEST_BODY: usize = 256 * 1024 * 1024;
+
+/// Storage uploads stream to the bucket, up to a `WeldDrive` file's 10 GB, and
+/// bound their own length.
+const STREAMED_UPLOADS: &str = "/api/storage/upload/";
+
+/// Caps every other body, also for the handlers that read it themselves.
+async fn bound_request_body(
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    if request.uri().path().starts_with(STREAMED_UPLOADS) {
+        return next.run(request).await;
+    }
+    match weldsuite_kit::body::cap_body(request, MAX_REQUEST_BODY) {
+        Ok(request) => next.run(request).await,
+        Err(refused) => refused.into_response(),
+    }
 }
 
 /// The span of one request: `method`, `route` (the route's template, when a
@@ -741,6 +764,22 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn only_storage_uploads_take_a_body_above_the_bound() {
+        let declared = |path: &str| {
+            Request::builder()
+                .method("PUT")
+                .uri(path)
+                .header("content-length", (MAX_REQUEST_BODY + 1).to_string())
+                .body(Body::empty())
+                .expect("request")
+        };
+        let (status, _, _) = call(state(), declared("/api/customers")).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        let (status, _, _) = call(state(), declared("/api/storage/upload/token")).await;
+        assert_ne!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    }
+
+    #[tokio::test]
     async fn liveness_needs_nothing() {
         let (status, headers, body) = call(state(), get("/livez")).await;
         assert_eq!((status, body.as_str()), (StatusCode::OK, "ok"));
@@ -967,8 +1006,12 @@ mod tests {
             digipoort: false,
             software_relation_number: false,
             books_public_link: true,
+            books_peppol: true,
             phone_numbers: false,
             google_calendar_sync: false,
+            microsoft_calendar_sync: false,
+            hubspot_sync: false,
+            outlook_mail: false,
             call_recording: false,
             call_inbound: false,
             call_voice_agent: false,

@@ -24,6 +24,16 @@ export function localizedCountries(language: string): Country[] {
   }
 }
 
+/** One country's name in `language`; what is stored when it is not a known code. */
+export function countryName(code: string, language: string): string {
+  try {
+    return new Intl.DisplayNames([language], { type: 'region' }).of(code.toUpperCase()) ?? code;
+  } catch {
+    // A country typed as a word is no region code.
+    return code;
+  }
+}
+
 export const COUNTRIES: Country[] = [
   { code: 'AF', name: 'Afghanistan' },
   { code: 'AL', name: 'Albania' },

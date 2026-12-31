@@ -157,7 +157,7 @@ const feedPreview = {
   }],
 }
 
-const members = [
+export const members = [
   { id: 'mem_alex', userId: 'user_alex', name: 'Alex Morgan', email: 'alex@acme.example', role: 'OWNER', status: 'ACTIVE' },
   { id: 'mem_priya', userId: 'user_priya', name: 'Priya Shah', email: 'priya@acme.example', role: 'ADMIN', status: 'ACTIVE' },
   { id: 'mem_daniel', userId: 'user_daniel', name: 'Daniel Okafor', email: 'daniel@acme.example', role: 'MEMBER', status: 'ACTIVE' },

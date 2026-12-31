@@ -94,12 +94,26 @@ impl AuthConfig {
                 false
             }
         };
+        let web_client_id = lookup("OIDC_WEB_CLIENT_ID");
+        let mobile_client_id = lookup("OIDC_MOBILE_CLIENT_ID");
+        let desktop_client_id = lookup("OIDC_DESKTOP_CLIENT_ID");
+        let extension_client_id = lookup("OIDC_EXTENSION_CLIENT_ID");
+        settings.own_clients = [
+            &web_client_id,
+            &mobile_client_id,
+            &desktop_client_id,
+            &extension_client_id,
+        ]
+        .into_iter()
+        .flatten()
+        .cloned()
+        .collect();
         Self {
             settings,
-            web_client_id: lookup("OIDC_WEB_CLIENT_ID"),
-            mobile_client_id: lookup("OIDC_MOBILE_CLIENT_ID"),
-            desktop_client_id: lookup("OIDC_DESKTOP_CLIENT_ID"),
-            extension_client_id: lookup("OIDC_EXTENSION_CLIENT_ID"),
+            web_client_id,
+            mobile_client_id,
+            desktop_client_id,
+            extension_client_id,
             platform_sign_in,
             scopes,
         }

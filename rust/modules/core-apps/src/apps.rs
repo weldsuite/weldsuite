@@ -18,6 +18,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
+use weldsuite_apps_domain::review::new_version_waits_for_review;
 use weldsuite_catalogs::entity_events::{
     USER_APP_CREATED, USER_APP_DELETED, USER_APP_INSTALLED, USER_APP_PUBLISHED,
     USER_APP_UNINSTALLED, USER_APP_UPDATED,
@@ -27,7 +28,7 @@ use weldsuite_events::iso_timestamp;
 use weldsuite_kit::id::generate_id;
 use weldsuite_kit::validation::{Field, query_values};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination};
-use weldsuite_permissions::{PermissionGate, PermissionQueries};
+use weldsuite_permissions::{PermissionGate, PermissionQueries, missing_scope_permission};
 use weldsuite_ports::PutOptions;
 use weldsuite_schema::master::{
     admin_users, app_developer_accounts, user_app_installs, user_app_oauth_clients,
@@ -1227,12 +1228,9 @@ async fn upload_version(
             .or_internal(FAILED)?;
             let created = row(created);
 
-            // A reviewed public community app goes back to review; anything
-            // else is published at once.
-            let review_gate = text(&app, "visibility") == "public"
-                && text(&app, "reviewStatus") == "approved"
-                && text(&app, "publisherType") != "weldsuite";
-            if review_gate {
+            // A community app that has been reviewed goes back to review;
+            // anything else is published at once.
+            if new_version_waits_for_review(&app) {
                 user_apps::Entity::update_many()
                     .col_expr(user_apps::Column::ReviewStatus, Expr::value("submitted"))
                     .col_expr(user_apps::Column::UpdatedAt, Expr::value(now_tz()))
@@ -1469,6 +1467,7 @@ async fn install(
                 )
                 .into());
             }
+            may_hand_out(&caller, &granted)?;
             let declared = custom_fields::declared(&app);
             if !declared
                 .iter()
@@ -1578,6 +1577,20 @@ async fn install(
         }
         .await,
     )
+}
+
+/// An install's token keeps its scopes whoever calls, so the member granting
+/// them must hold what each one allows.
+fn may_hand_out(caller: &Caller, scopes: &[String]) -> AppsResult<()> {
+    let Some(permissions) = &caller.permissions else {
+        return Err(ApiError::unauthorized().into());
+    };
+    match missing_scope_permission(permissions.resolved(), scopes) {
+        None => Ok(()),
+        Some(missing) => Err(ApiError::forbidden()
+            .with_message(format!("Missing required permission for: {missing}"))
+            .into()),
+    }
 }
 
 /// The master grant: the workspace's install row revived (or created) as
@@ -1823,6 +1836,7 @@ async fn consent(
                 )
                 .into());
             }
+            may_hand_out(&caller, &approved)?;
             let new_fields =
                 approved_new_fields(&caller, &state, &id, &approval.custom_fields).await?;
             let created_fields = custom_fields::create(&state, &caller, &id, &new_fields)

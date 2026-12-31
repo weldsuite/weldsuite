@@ -21,8 +21,8 @@ export const apiErrors: Record<string, string> = {
     'Solo su padre, madre o tutor puede invitar a alguien menor de 16 años.',
   "Invite people from Settings › Team Members.":
     'Invita a personas desde Configuración › Miembros del Equipo.',
-  "Enter a mobile number from the Netherlands, Belgium, Germany, France or Spain.":
-    "Introduce un número de móvil de los Países Bajos, Bélgica, Alemania, Francia o España.",
+  "Enter a mobile number from the Netherlands, Germany or France.":
+    "Introduce un número de móvil de los Países Bajos, Alemania o Francia.",
   "Too many codes were sent. Try again tomorrow.":
     "Se han enviado demasiados códigos. Inténtalo de nuevo mañana.",
   "We can't send a code right now. Try again later.":

@@ -34,6 +34,7 @@ use weldsuite_schema::tenant::{categories, category_products, product_variants, 
 
 use super::{Principal, data, fail, internal, validation};
 use crate::args::utc_now_sql;
+use crate::assistant::Services;
 use crate::rules::{rules_match, rules_param, stored_rules};
 
 fn text(row: &Value, key: &str) -> Option<String> {
@@ -43,8 +44,12 @@ fn text(row: &Value, key: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-pub(crate) async fn channel(Extension(principal): Extension<Principal>) -> Response {
+pub(crate) async fn channel(
+    Extension(principal): Extension<Principal>,
+    services: Services,
+) -> Response {
     let c = &principal.channel;
+    let assistant = crate::assistant::shopper::offered(&principal.db, &services).await;
     data(json!({
         "id": c.id,
         "name": c.name,
@@ -54,6 +59,7 @@ pub(crate) async fn channel(Extension(principal): Extension<Principal>) -> Respo
         "sellingCountries": c.selling_countries,
         "guestCheckout": c.guest_checkout,
         "paymentMethods": c.payment_methods,
+        "assistant": assistant,
     }))
 }
 
@@ -264,7 +270,7 @@ async fn candidates(
 }
 
 /// The products a shop may show: live, `active`, not hidden.
-fn listable() -> Select<products::Entity> {
+pub(crate) fn listable() -> Select<products::Entity> {
     products::Entity::find()
         .filter(products::Column::DeletedAt.is_null())
         .filter(products::Column::Status.eq("active"))
@@ -811,7 +817,7 @@ async fn variant_rows(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<Val
 )]
 /// The storefront products for `ids`, in that order; one that is not
 /// sellable (no price, gone) is left out.
-async fn build(
+pub(crate) async fn build(
     conn: &mut PgConnection,
     currency: &str,
     ids: &[String],

@@ -620,6 +620,19 @@ async fn google_auth_test(http: &OutboundHttp, token: &str) -> Result<(bool, Str
     ))
 }
 
+/// The installation of a `github` integration, when the workspace connected
+/// it (`link` copies it from the workspace's GitHub connection).
+async fn connected_installation(db: &PgPool, settings: &Value) -> Result<i64, String> {
+    let installation = installation_id(settings)?;
+    match weldsuite_connect_domain::github_connections::is_connected_installation(db, installation)
+        .await
+    {
+        Ok(true) => Ok(installation),
+        Ok(false) => Err("GitHub integration has no valid installation configured".to_owned()),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
 /// The installation id stored on a `github` integration's settings.
 fn installation_id(settings: &Value) -> Result<i64, String> {
     let id = crate::js::js_number(settings.get("installationId"));
@@ -649,7 +662,7 @@ async fn test(
                     .with_message("GitHub App is not configured")
                     .into());
             };
-            let outcome = match installation_id(&row["settings"]) {
+            let outcome = match connected_installation(&caller.db, &row["settings"]).await {
                 Ok(installation) => {
                     installation_token(&http, &creds, installation, caller.caches_tokens()).await
                 }
@@ -805,7 +818,7 @@ async fn github_repos(
         };
         let http = caller.http(&state);
         let repos = async {
-            let installation = installation_id(&row["settings"])?;
+            let installation = connected_installation(&caller.db, &row["settings"]).await?;
             let token =
                 installation_token(&http, &creds, installation, caller.caches_tokens()).await?;
             list_available_repos(&http, &token).await

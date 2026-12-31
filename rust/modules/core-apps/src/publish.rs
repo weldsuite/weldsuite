@@ -436,7 +436,7 @@ pub(crate) async fn resolve_bundle_for_code(
 // ── lifecycle webhooks ───────────────────────────────────────────────────────
 
 /// `dispatchAppLifecycleWebhook`: a best-effort POST to the app's webhook
-/// (5 seconds, no redirects). Never fails.
+/// (public addresses only, 5 seconds, no redirects). Never fails.
 pub(crate) async fn dispatch_lifecycle_webhook(
     http: Arc<dyn HttpTransport>,
     webhook_url: Option<String>,
@@ -456,7 +456,7 @@ pub(crate) async fn dispatch_lifecycle_webhook(
         body: Some(payload.to_string().into_bytes()),
         timeout: Some(Duration::from_secs(5)),
     };
-    if let Err(error) = http.send(request).await {
+    if let Err(error) = http.send_public(request).await {
         tracing::debug!(error, "core-apps: lifecycle webhook delivery failed");
     }
 }

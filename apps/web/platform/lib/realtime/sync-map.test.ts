@@ -416,7 +416,6 @@ describe('platformSyncMap — WeldHost', () => {
     'domain_forward',
     'email_forward',
     'voip_phone_number',
-    'voip_porting_order',
   ] as const;
 
   it('covers all 8 host catalog entity types', () => {
@@ -425,7 +424,7 @@ describe('platformSyncMap — WeldHost', () => {
     }
   });
 
-  it('domain/dns/voip keys match hostKeys + phone/porting hooks', () => {
+  it('domain/dns/voip keys match hostKeys + phone hooks', () => {
     expect(platformSyncMap.domain?.invalidate).toEqual([
       ['host', 'domains'],
       ['host', 'dashboard'],
@@ -437,7 +436,6 @@ describe('platformSyncMap — WeldHost', () => {
       ['phone-numbers'],
       ['crm', 'voip-calls', 'phone-numbers'],
     ]);
-    expect(platformSyncMap.voip_porting_order?.invalidate).toEqual([['porting']]);
   });
 
   it('email_forward invalidates provisional forwards + domains', () => {
@@ -522,11 +520,13 @@ describe('platformSyncMap — WeldKnow', () => {
     ]);
   });
 
-  it('knowledge_page invalidates tree/favorites/pages with detail helpers', () => {
+  it('knowledge_page invalidates tree/favorites/pages and what waits, with detail helpers', () => {
     expect(platformSyncMap.knowledge_page?.invalidate).toEqual([
       ['knowledge', 'tree'],
       ['knowledge', 'favorites'],
       ['knowledge', 'pages'],
+      ['knowledge', 'assistant', 'today'],
+      ['knowledge', 'assistant', 'questions'],
     ]);
     expect(platformSyncMap.knowledge_page?.updateDetail).toBeTypeOf('function');
     expect(platformSyncMap.knowledge_page?.remove).toBeTypeOf('function');

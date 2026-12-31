@@ -9,13 +9,15 @@ An invoice in WeldBooks starts as a draft you can change freely. When you finali
 
 ## Create an invoice
 
-1. Go to **Sales** → **Invoices** and click **New invoice**.
+1. Go to **Sales** → **Invoices**, click **New invoice** and choose **New invoice** in the menu.
 2. Under **Basic information**, choose the **Customer**. If you have no customers yet, click **Add customer**. New customers are added in **Contacts**; see [Contacts](/weldbooks/contacts).
 3. Check the **Issue date** and **Due date**. The due date follows the customer's payment terms.
 4. Optionally fill in a **Reference**, such as the customer's PO number, and pick a **Template** for the layout.
-5. Under **Line items**, describe each line with a **Description**, **Quantity**, **Unit price** and **Tax rate**. Add a **Discount %** if you give one. Click **Add line** for more lines, or pick a product to fill a line in.
+5. Under **Line items**, describe each line with a **Description**, **Quantity**, **Unit price** and **VAT rate**. Add a **Discount %** if you give one. Click **Add line** for more lines, or pick a product to fill a line in.
 6. Under **Notes**, write what the customer should read in **Notes (visible on invoice)**. **Internal notes** stay inside WeldBooks.
 7. Click **Create draft**.
+
+{% video src="/videos/help/weldbooks-invoices.mp4" poster="/videos/help/weldbooks-invoices.jpg" title="How to create an invoice" caption="Click New invoice, choose the customer, fill in the line items and notes, and click Create draft." /%}
 
 The preview next to the form shows the invoice as it will print. The invoice number is given when you save.
 
@@ -25,7 +27,7 @@ The preview next to the form shows the invoice as it will print. The invoice num
 
 ### Make an invoice from one sentence
 
-Open the menu next to **New invoice** and click **From one sentence**. Type who you want to invoice and for what, for example "Invoice Bakker for last week". WeldBooks finds the customer, the hours and costs in WeldFlow that are not invoiced yet and the prices you used before, and shows the invoice with where each line comes from.
+Click **New invoice** and choose **From one sentence** in the menu. Type who you want to invoice and for what, for example "Invoice Bakker for last week". WeldBooks finds the customer, the hours and costs in WeldFlow that are not invoiced yet and the prices you used before, and shows the invoice with where each line comes from.
 
 - To change it, type that too: "10% discount" or "30 days to pay".
 - Click **Send it** to finalize and e-mail the invoice, or **Edit it myself** to open the form.
@@ -59,7 +61,7 @@ A draft you no longer need can be removed with **Discard draft**. **Cancel invoi
 
 ## Send the invoice by e-mail
 
-1. Open the invoice and click **Send**.
+1. Open the invoice and click **Send**. On a draft, **Send** is under **More actions** (the three dots).
 2. Check **To**. It is filled in from the customer. Add more addresses, separated by a comma, or put them in **Cc**. You can send to at most 10 addresses.
 3. The **Subject** and **Message** come from your e-mail text, with the customer's name, the amount and the due date filled in. To change them for this e-mail only, click **Write your own text**.
 4. Leave **Attach the PDF** and **Include the online link** on, or turn them off.
@@ -102,7 +104,7 @@ A credit note cancels all or part of a finalized invoice.
 2. A draft credit note opens that copies the invoice. Change the lines and amounts to what you want to credit.
 3. Finalize the credit note, and send it like an invoice.
 
-You can also start from the **Invoices** list: open the menu next to **New invoice**, click **New credit note**, choose the **Invoice to credit** and click **Create credit note**.
+You can also start from the **Invoices** list: click **New invoice**, choose **New credit note** in the menu, pick the **Invoice to credit** and click **Create credit note**.
 
 What happens to the credit:
 
@@ -121,7 +123,7 @@ When you no longer expect a customer to pay:
 1. Open the invoice. In the **More actions** menu, click **Mark as uncollectible**.
 2. Read what will be booked, then click **Write off**.
 
-The open balance is booked as bad debt. For a Dutch, Belgian or German entity, the VAT on the unpaid part is not expensed: it is deducted in the VAT return of the period you write it off in. If the customer pays after all, use **Record payment after write-off**; that VAT is then owed again.
+The open balance is booked as bad debt. For a Dutch, Belgian, German or French entity, the VAT on the unpaid part is not expensed: it is deducted in the VAT return of the period you write it off in. If the customer pays after all, use **Record payment after write-off**; that VAT is then owed again.
 
 ---
 

@@ -34,6 +34,7 @@ import {
 } from '@/components/weldagent/visuals/visual-actions-context';
 import { useWorkChat } from '@/components/weldagent/work/lead';
 import { OpenSheetLine } from '@/components/weldagent/work/open-sheet-line';
+import { useWork } from '@/components/weldagent/work/work-context';
 import { useLiveWork, useSeeWork, useWorkContext, useWorkInChat } from '@/components/weldagent/work/use-work-in-chat';
 import { ApprovalBar } from './approval-bar';
 import { approvalAction } from './approval-text';
@@ -99,6 +100,7 @@ interface AgentChatProps {
 
 /** One line for an action the agent parked for approval, under its reply and once it is decided. */
 function ApprovalNote({ state, toolName, args }: Readonly<{ state: ApprovalState; toolName: string; args?: unknown }>) {
+  const items = useWork()?.items;
   const t = getTranslations('common').agents.detail.approvals;
   const look = {
     waiting: { Icon: Clock, text: t.waiting, tone: '' },
@@ -109,7 +111,7 @@ function ApprovalNote({ state, toolName, args }: Readonly<{ state: ApprovalState
   return (
     <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
       <look.Icon className={cn('h-3.5 w-3.5 shrink-0', look.tone)} />
-      {look.text.replace('{action}', () => approvalAction(toolName, args))}
+      {look.text.replace('{action}', () => approvalAction(toolName, args, items))}
     </p>
   );
 }

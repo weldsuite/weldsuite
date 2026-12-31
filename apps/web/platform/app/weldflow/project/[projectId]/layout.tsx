@@ -50,7 +50,7 @@ import {
   useProjectTabDefs,
   type ProjectTabDef,
 } from '@/app/weldflow/hooks/use-project-tabs';
-import { activeTabFor, nextTabPreference, shownTabIds } from '@/app/weldflow/lib/project-tabs';
+import { activeTabFor, hiddenTabTarget, nextTabPreference, shownTabIds } from '@/app/weldflow/lib/project-tabs';
 import {
   DndContext,
   closestCenter,
@@ -516,11 +516,11 @@ function ProjectLayoutBody({
   // A tab this person may not see is not reachable by its URL either: it goes
   // to their first tab. Other project pages (members, close, ...) are not tabs.
   const activeTabHidden = isProjectTabId(activeTab) && access.hidden.has(activeTab);
-  const fallbackHref = (tabs[0] ?? allowedTabs[0])?.href;
+  const fallbackHref = hiddenTabTarget(pathname, projectId, (tabs[0] ?? allowedTabs[0])?.href);
   React.useEffect(() => {
     if (!access.ready || !activeTabHidden || !fallbackHref) return;
-    router.replace(`/weldflow/project/${projectId}${fallbackHref}`);
-  }, [access.ready, activeTabHidden, fallbackHref, projectId, router]);
+    router.replace(fallbackHref);
+  }, [access.ready, activeTabHidden, fallbackHref, router]);
 
   let page: React.ReactNode = children;
   if (!access.ready || (activeTabHidden && fallbackHref)) {

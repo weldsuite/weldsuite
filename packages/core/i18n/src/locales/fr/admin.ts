@@ -6,6 +6,7 @@ export const admin = {
     newPlan: 'Nouvelle offre',
     auditGroup: 'Audit',
     activity: 'Journal d’activité',
+    adResults: 'Résultats des annonces',
     databases: 'Bases de données',
     databasesGroup: 'Infrastructure',
     databasesOverview: 'Aperçu',
@@ -17,6 +18,25 @@ export const admin = {
     flagsList: 'Tous les flags',
     licenceGroup: 'Auto-hébergé',
   },
+  adResults: {
+    title: 'Résultats des annonces',
+    description:
+      'Espaces de travail venus d’une annonce, de leur essai à ce qu’ils ont payé. Les paiements sont hors TVA et déduction faite des remboursements.',
+    groupBy: 'Afficher par',
+    campaign: 'Campagne',
+    ad: 'Annonce',
+    keyword: 'Mot-clé',
+    source: 'Source',
+    checkouts: 'Ont choisi un essai',
+    trials: 'Essais démarrés',
+    customers: 'Clients payants',
+    revenue: 'Payé (hors TVA)',
+    noAd: 'Sans annonce',
+    unnamed: 'Non précisé',
+    empty: 'Aucun espace de travail n’a encore choisi d’essai.',
+    total: 'Total des annonces',
+  },
+
   signIn: {
     title: 'Se connecter à WeldSuite Admin',
     description: 'Utilisez votre compte d’équipe auprès du fournisseur d’identité de cette installation. Seules les personnes figurant sur sa liste d’équipe peuvent accéder à la console.',

@@ -1,135 +1,128 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import type { CommerceOverview } from '@/hooks/queries/use-commerce-queries';
+import type { CommerceToday } from '@weldsuite/app-api-client/schemas/commerce-assistant';
 
-const env = vi.hoisted(() => ({
-  overview: undefined as CommerceOverview | undefined,
-  isLoading: false,
-  error: null as Error | null,
-  refetch: vi.fn(),
-}));
+const env = vi.hoisted(() => ({ today: null as unknown, mobile: false, allowed: true }));
 
-vi.mock('@/hooks/queries/use-commerce-queries', () => ({
-  useCommerceOverview: () => ({
-    data: env.overview ? { data: env.overview } : undefined,
-    isLoading: env.isLoading,
-    error: env.error,
-    refetch: env.refetch,
-  }),
-}));
+vi.mock('@/lib/i18n/provider', async () => (await import('./test/setup')).i18nMock());
+vi.mock('@/lib/router', async () => ({ Link: (await import('./test/setup')).LinkStub }));
+vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { firstName: 'Sam' } }) }));
+vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => env.mobile }));
+vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => env.allowed }));
+vi.mock('@/components/app-assistant/composer', () => ({ AskAgentComposer: () => null }));
+vi.mock('@/components/app-icon', () => ({ AppIcon: () => null }));
+vi.mock('./today/sections', () => ({ DoneSection: () => <p>done section</p>, QuestionCard: () => <p>question card</p> }));
+vi.mock('@/hooks/queries/use-commerce-assistant-queries', () => ({ useCommerceToday: () => env.today }));
 
-vi.mock('@/lib/router', () => ({
-  Link: ({ href, children, className }: { href: string; children?: React.ReactNode; className?: string }) => (
-    <a href={href} className={className}>
-      {children}
-    </a>
-  ),
-}));
+import CommerceTodayPage, { greetingFor } from './page';
+import { loaded } from './test/setup';
 
-import WeldCommerceOverview from './page';
-
-const full: CommerceOverview = {
-  products: { total: 12, active: 9, draft: 3 },
-  orders: { total: 40, open: 5, awaitingFulfilment: 4, unpaid: 2 },
-  revenueLast30Days: [
-    { currency: 'EUR', orders: 7, revenue: '1234.50' },
-    { currency: 'PLN', orders: 1, revenue: '99.00' },
-  ],
-  recentOrders: [
-    {
-      id: 'ord_1',
+const today: CommerceToday = {
+  yesterday: { revenue: 1200, orders: 3, currency: 'EUR', usual: 'normal' },
+  lastWeek: 'lower',
+  orders: {
+    waiting: 2,
+    goingOut: 4,
+    first: {
+      kind: 'payment_failed',
+      id: 'q1',
+      orderId: 'ord_1',
       orderNumber: '1001',
-      source: 'woocommerce',
-      status: 'processing',
-      paymentStatus: 'paid',
-      fulfillmentStatus: 'unfulfilled',
+      customerName: 'Acme',
+      customerEmail: null,
+      total: 50,
       currency: 'EUR',
-      total: '25.50',
-      customerName: 'Grace Hopper',
-      createdAt: '2026-11-20T10:00:00.000Z',
+      since: '2026-12-01T10:00:00Z',
+      mine: true,
+      failedAt: null,
+      linkSentAt: null,
     },
-    {
-      id: 'ord_2',
-      orderNumber: null,
-      source: 'web',
-      status: 'cancelled',
-      paymentStatus: null,
-      fulfillmentStatus: 'fulfilled',
-      currency: null,
-      total: null,
-      customerName: null,
-      createdAt: '2026-11-19T10:00:00.000Z',
-    },
-  ],
+  },
+  newProducts: { count: 2, source: 'a price list', batchId: 'b1' },
+  offer: null,
+  products: { couldDoBetter: 5 },
+  done: { count: 0, latest: [] },
+  empty: false,
 };
 
 beforeEach(() => {
-  env.overview = undefined;
-  env.isLoading = false;
-  env.error = null;
-  env.refetch.mockReset();
+  env.mobile = false;
+  env.allowed = true;
+  env.today = loaded(today);
 });
 
-describe('WeldCommerce overview', () => {
-  it('shows the counts, the revenue per currency and the newest orders', () => {
-    env.overview = full;
-    render(<WeldCommerceOverview />);
-
-    expect(screen.getByText('Products')).toBeTruthy();
-    expect(screen.getByText('12')).toBeTruthy();
-    expect(screen.getByText('9 active · 3 draft')).toBeTruthy();
-    expect(screen.getByText('Open orders')).toBeTruthy();
-    expect(screen.getByText('Awaiting fulfilment')).toBeTruthy();
-    expect(screen.getByText('Unpaid')).toBeTruthy();
-
-    expect(screen.getByText('Revenue, last 30 days')).toBeTruthy();
-    expect(screen.getByText('7 orders')).toBeTruthy();
-    expect(screen.getByText('1 order')).toBeTruthy();
-
-    expect(screen.getByText('Recent orders')).toBeTruthy();
-    expect(screen.getByText('1001')).toBeTruthy();
-    // Each order opens its panel on the orders list.
-    expect(screen.getByRole('link', { name: '1001' }).getAttribute('href')).toBe('/weldcommerce/orders?stack=order:ord_1');
-    expect(screen.getByRole('link', { name: 'ord_2' }).getAttribute('href')).toBe('/weldcommerce/orders?stack=order:ord_2');
-    expect(screen.getByText('Grace Hopper')).toBeTruthy();
-    // An order without a number shows its id; statuses read as words.
-    expect(screen.getByText('ord_2')).toBeTruthy();
-    // Once in its column, once under the number (on a phone).
-    expect(screen.getAllByText('Processing')).toHaveLength(2);
-    expect(screen.getAllByText('Cancelled')).toHaveLength(2);
+describe('WeldCommerce Today', () => {
+  it('greets, says what came in and lists what is ready', () => {
+    render(<CommerceTodayPage />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sam');
+    expect(screen.getByText('2 orders wait for you')).toBeInTheDocument();
+    expect(screen.getByText('2 new products are ready for the shop')).toBeInTheDocument();
+    expect(screen.getByText('5 products could sell better')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Look at the 2 orders' })).toHaveAttribute('href', '/weldcommerce/orders?view=waiting');
+    expect(screen.getByRole('link', { name: 'See why' })).toHaveAttribute('href', '/weldcommerce/analytics?ask=last_week');
   });
 
-  it('leaves out the sections the member may not read', () => {
-    env.overview = { ...full, orders: null, revenueLast30Days: null, recentOrders: null };
-    render(<WeldCommerceOverview />);
-    expect(screen.getByText('Products')).toBeTruthy();
-    expect(screen.queryByText('Open orders')).toBeNull();
-    expect(screen.queryByText('Revenue, last 30 days')).toBeNull();
-    expect(screen.queryByText('Recent orders')).toBeNull();
+  it('answers the first question in place on a phone', () => {
+    env.mobile = true;
+    render(<CommerceTodayPage />);
+    expect(screen.getByText('question card')).toBeInTheDocument();
+    expect(screen.queryByText('2 orders wait for you')).not.toBeInTheDocument();
   });
 
-  it('says so when there is no revenue and no order yet', () => {
-    env.overview = { ...full, revenueLast30Days: [], recentOrders: [] };
-    render(<WeldCommerceOverview />);
-    expect(screen.getByText('No orders in the last 30 days.')).toBeTruthy();
-    expect(screen.getByText(/No orders yet\. Orders from your online store/)).toBeTruthy();
-    // Invoicing and the online store exist: nothing is announced as coming.
-    expect(screen.queryByText(/next updates/)).toBeNull();
+  it('shows how to start a shop without products', () => {
+    env.today = loaded({ ...today, empty: true, yesterday: null });
+    render(<CommerceTodayPage />);
+    expect(screen.getByText('Start your shop')).toBeInTheDocument();
   });
 
-  it('offers a retry when the overview fails to load', async () => {
-    env.error = new Error('boom');
-    render(<WeldCommerceOverview />);
-    expect(screen.getByText('Could not load the overview.')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button'));
-    expect(env.refetch).toHaveBeenCalled();
+  it('offers to try again when it cannot be loaded', () => {
+    env.today = { data: undefined, isError: true, refetch: () => undefined };
+    render(<CommerceTodayPage />);
+    expect(screen.getByText('Today could not be loaded.')).toBeInTheDocument();
   });
 
-  it('shows the overview skeleton while loading', () => {
-    env.isLoading = true;
-    const { container } = render(<WeldCommerceOverview />);
-    expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
-    expect(screen.queryByText('Open orders')).toBeNull();
+  it('greets by the time of day', () => {
+    const copy = { morning: 'morning', afternoon: 'afternoon', evening: 'evening' };
+    expect([0, 11, 12, 17, 18, 23].map((hour) => greetingFor(hour, copy))).toEqual(['morning', 'morning', 'afternoon', 'afternoon', 'evening', 'evening']);
+  });
+
+  it('says what an offer would save, and where to see it', () => {
+    const first = {
+      id: 'o1',
+      item: { productId: 'prod_1', variantId: null, name: 'Blue bowl', sku: null, imageUrl: null },
+      reason: 'expires' as const,
+      units: 40,
+      leftOver: 30,
+      until: '2027-01-15',
+    };
+    env.today = loaded({ ...today, orders: null, newProducts: null, offer: { count: 1, first } });
+    render(<CommerceTodayPage />);
+    expect(screen.getByText('30 of Blue bowl will expire before they sell')).toBeInTheDocument();
+    expect(screen.getByText('About 30 would be left on January 15.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See the offer' })).toHaveAttribute('href', '/weldcommerce/discounts?tab=ideas');
+  });
+
+  it('says that nothing needs you, and shows what was done', () => {
+    env.today = loaded({ ...today, yesterday: null, orders: null, newProducts: null, products: { couldDoBetter: 0 } });
+    render(<CommerceTodayPage />);
+    expect(screen.getByText('Nothing needs you right now.')).toBeInTheDocument();
+    expect(screen.getByText('done section')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'See why' })).not.toBeInTheDocument();
+  });
+
+  it('opens the lists when it is not known which one the products came from', () => {
+    env.today = loaded({ ...today, orders: null, newProducts: { count: 1, source: null, batchId: null } });
+    render(<CommerceTodayPage />);
+    expect(screen.getByText('Filled in from your list. Read them before they go live.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Look at it' })).toHaveAttribute('href', '/weldcommerce/products/new-from-list');
+  });
+
+  it('offers no way to start to someone who may not add anything', () => {
+    env.allowed = false;
+    env.today = loaded({ ...today, empty: true });
+    render(<CommerceTodayPage />);
+    expect(screen.getByText('Start your shop')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Add your first product' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Set up a sales channel' })).not.toBeInTheDocument();
   });
 });

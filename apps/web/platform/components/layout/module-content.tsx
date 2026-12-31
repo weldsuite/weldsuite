@@ -2,7 +2,6 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { ObjectPanelHost } from '@/components/object-panel';
 import { DrawerHost } from './drawer-host';
-import { usePageEntrance } from './use-page-entrance';
 
 interface ModuleContentProps {
   children: React.ReactNode;
@@ -69,12 +68,10 @@ const SHARED_ROOM = {
 };
 
 export function ModuleContent({ children, className, aside }: Readonly<ModuleContentProps>) {
-  const pageRef = usePageEntrance<HTMLDivElement>();
   return (
     <div className="group/row relative flex min-h-0 flex-1" style={ON_BACKGROUND_STYLE}>
       <div className={cn('group/panels relative flex min-w-0 flex-1', SHARED_ROOM.panel)}>
         <div
-          ref={pageRef}
           data-module-content
           className={cn('flex min-w-0 flex-1 flex-col overflow-hidden bg-background', SHARED_ROOM.content, className)}
         >

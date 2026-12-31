@@ -474,6 +474,15 @@
       "tax": "Btw",
       "total": "Totaal",
       "view": "Bekijk je bestelling"
+    },
+    "paymentLink": {
+      "body": "De betaling voor je bestelling {order} bij {shop} is niet gelukt. Met deze nieuwe link kun je {currency} {total} betalen.",
+      "footer": "Dit bericht is verstuurd namens {shop}.",
+      "heading": "Bestelling {order}",
+      "kicker": "Betaling niet gelukt",
+      "pay": "Nu betalen",
+      "preview": "De betaling voor bestelling {order} is niet gelukt.",
+      "subject": "Je betaling voor bestelling {order}"
     }
   },
   "dates": {

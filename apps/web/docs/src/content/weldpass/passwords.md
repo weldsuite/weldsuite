@@ -28,6 +28,8 @@ Add your logins, notes and cards to a vault, then copy or fill them when you nee
 4. Choose the **Vault**. An item in a shared vault is visible to everyone in that vault.
 5. Fill in the fields and click **Save**.
 
+{% video src="/videos/help/weldpass-passwords.mp4" poster="/videos/help/weldpass-passwords.jpg" title="How to save a login in WeldPass" caption="Add an item, choose the vault, fill in the website, username and password, and save it." /%}
+
 | Type | Fields |
 | --- | --- |
 | **Login** | **Title**, **Website**, **Username**, **Password**, **2FA code**, **Notes** |

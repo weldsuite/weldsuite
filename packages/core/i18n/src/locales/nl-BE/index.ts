@@ -28,7 +28,6 @@ import { welddata } from './welddata';
 import { weldpass } from './weldpass';
 import { weldformsResults } from './weldforms-results';
 import { weldhr } from './weldhr';
-import { deskSipTrunks } from './desk-sip-trunks';
 import { weldapps } from './weldapps';
 import { sweep } from './sweep';
 import { weldbooksConnected } from './weldbooks-connected';
@@ -43,6 +42,9 @@ import { weldstashPurchasing } from './weldstash-purchasing';
 import { weldstashReplenishment } from './weldstash-replenishment';
 import { analytics } from './analytics';
 import { platformShell } from './platform-shell';
+import { weldstashAssistant } from './weldstash-assistant';
+import { weldcommerceAssistant } from './weldcommerce-assistant';
+import { weldbooksPeppol } from './weldbooks-peppol';
 
 export const nlBE = {
   common,
@@ -69,7 +71,6 @@ export const nlBE = {
   weldpass,
   weldformsResults,
   weldhr,
-  deskSipTrunks,
   weldapps,
   sweep,
   weldbooksConnected,
@@ -84,4 +85,7 @@ export const nlBE = {
   weldstashReplenishment,
   analytics,
   platformShell,
+  weldstashAssistant,
+  weldcommerceAssistant,
+  weldbooksPeppol,
 };

@@ -6,7 +6,7 @@ import { DocLink } from '@/components/DocLink'
 import { ArrowRightIcon, FrownIcon, PageIcon, SmileIcon } from '@/components/icons'
 import { Line } from '@/components/Line'
 import { InlineTableOfContents, TableOfContents } from '@/components/TableOfContents'
-import { locate, type NavLink, sectionPages } from '@/lib/navigation'
+import { appLogo, locate, type NavLink, sectionPages } from '@/lib/navigation'
 import { type Page } from '@/lib/pages'
 import { usePathname } from '@/lib/use-pathname'
 import { MarkdocContent } from '@/markdoc/render'
@@ -61,9 +61,17 @@ function Breadcrumbs({ className }: Readonly<{ className?: string }>) {
 }
 
 function PageHeader({ page }: Readonly<{ page: Page }>) {
+  const logo = appLogo(usePathname())
+
   return (
     <header className="mt-10">
-      <h1 className="font-display text-heading-lg text-balance max-lg:text-heading-md">{page.title}</h1>
+      <div className="flex items-center gap-4 max-lg:gap-3">
+        {logo && (
+          // Decorative: the title beside it names the app.
+          <img src={logo} alt="" width={48} height={48} className="size-12 shrink-0 object-contain max-lg:size-9" />
+        )}
+        <h1 className="min-w-0 font-display text-heading-lg text-balance max-lg:text-heading-md">{page.title}</h1>
+      </div>
       {page.description && (
         <p className="mt-6 max-w-[36em] text-lg/6.5 text-balance text-secondary-foreground max-lg:mt-5 max-lg:text-base">
           {page.description}

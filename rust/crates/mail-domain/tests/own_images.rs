@@ -84,6 +84,7 @@ async fn a_reply_carries_the_images_it_quotes() {
         db: &tenant,
         guard: &guard,
         transport: Some(&transport),
+        connected: None,
         files: Some(&files),
         mx: &mx,
         public_url: Some(PUBLIC),

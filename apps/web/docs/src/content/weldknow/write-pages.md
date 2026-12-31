@@ -12,9 +12,21 @@ A page has a title and a body you build from blocks. WeldKnow saves your changes
 1. In the WeldKnow sidebar, point at **Private** or at a teamspace and click **+**. An empty **Private** section also shows a **New page** button.
 2. The new page opens with the cursor in the title. Type a title and press Enter to start on the body.
 
+{% video src="/videos/help/weldknow-write-pages.mp4" poster="/videos/help/weldknow-write-pages.jpg" title="How to write a page in WeldKnow" caption="Create a page in a teamspace, give it a title, and add a heading and a list from the / menu." /%}
+
 To create a sub-page, point at a page in the sidebar and click its **+** (**Add page**). You can also type `/` in a page and pick **Page**: it creates a sub-page inside the page you are on.
 
+To put many pages in at once, from Word, Notion or Confluence, see [Bring in pages](/weldknow/today#bring-in-pages).
+
 A page without a title shows as **Untitled** until you give it one. You can add pages to your own **Private** section and to teamspaces where you are an owner or editor.
+
+### Around the text
+
+- **Add an icon** above the title picks an emoji for the page. Click the icon to change or remove it.
+- Under the title you see the teamspace, when the page last changed and who changed it.
+- The star at the top right adds the page to your favorites.
+- **Pages under this one** at the bottom lists the sub-pages.
+- When WeldKnow has a question about the page, it shows above the text. Click it to answer.
 
 ---
 

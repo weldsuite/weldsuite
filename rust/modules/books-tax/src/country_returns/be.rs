@@ -139,48 +139,27 @@ mod tests {
     use serde_json::json;
 
     use super::super::Kinds;
+    use super::super::testing::{filled, line};
     use super::*;
-
-    fn line(category: &str, purchase: bool, rate: f64, base: f64) -> Line {
-        Line {
-            category: category.to_owned(),
-            purchase,
-            rate,
-            base,
-            tax: crate::nl::round2(base * rate / 100.0),
-            source: Source::Document,
-            kinds: Kinds::SERVICES,
-        }
-    }
-
-    /// The boxes that are not 0, as `key amount`.
-    fn filled(boxes: &Boxes) -> Vec<String> {
-        FORM.boxes
-            .iter()
-            .filter(|key| boxes.get(key) != 0.0)
-            .map(|key| format!("{key} {}", boxes.get(key)))
-            .collect()
-    }
-
-    fn calculated(lines: &[Line]) -> Boxes {
-        Boxes::calculate(&FORM, lines)
-    }
 
     #[test]
     fn sales_go_to_the_grid_of_their_rate_or_treatment() {
-        let boxes = calculated(&[
-            line("standard", false, 21.0, 1000.0),
-            line("reduced", false, 12.0, 100.0),
-            line("reduced", false, 6.0, 200.0),
-            line("zero", false, 0.0, 10.0),
-            line("exempt", false, 0.0, 5.0),
-            line("eu_b2b_service", false, 0.0, 300.0),
-            line("reverse_charge", false, 0.0, 400.0),
-            line("eu_b2b_goods", false, 0.0, 500.0),
-            line("export_goods", false, 0.0, 600.0),
-            // Sold to a French consumer: French VAT, declared in the OSS return.
-            line("oss", false, 20.0, 50.0),
-        ]);
+        let boxes = Boxes::calculate(
+            &FORM,
+            &[
+                line("standard", false, 21.0, 1000.0),
+                line("reduced", false, 12.0, 100.0),
+                line("reduced", false, 6.0, 200.0),
+                line("zero", false, 0.0, 10.0),
+                line("exempt", false, 0.0, 5.0),
+                line("eu_b2b_service", false, 0.0, 300.0),
+                line("reverse_charge", false, 0.0, 400.0),
+                line("eu_b2b_goods", false, 0.0, 500.0),
+                line("export_goods", false, 0.0, 600.0),
+                // Sold to a French consumer: French VAT, declared in the OSS return.
+                line("oss", false, 20.0, 50.0),
+            ],
+        );
         assert_eq!(
             filled(&boxes),
             [
@@ -193,14 +172,17 @@ mod tests {
 
     #[test]
     fn credit_notes_have_their_own_grids() {
-        let boxes = calculated(&[
-            line("standard", false, 21.0, 1000.0),
-            line("standard", false, 21.0, -100.0),
-            line("eu_b2b_goods", false, 0.0, -40.0),
-            line("oss", false, 20.0, -10.0),
-            line("standard", true, 21.0, 200.0),
-            line("standard", true, 21.0, -50.0),
-        ]);
+        let boxes = Boxes::calculate(
+            &FORM,
+            &[
+                line("standard", false, 21.0, 1000.0),
+                line("standard", false, 21.0, -100.0),
+                line("eu_b2b_goods", false, 0.0, -40.0),
+                line("oss", false, 20.0, -10.0),
+                line("standard", true, 21.0, 200.0),
+                line("standard", true, 21.0, -50.0),
+            ],
+        );
         assert_eq!(
             filled(&boxes),
             [
@@ -225,15 +207,18 @@ mod tests {
             services: 0.0,
             investments: 0.25,
         };
-        let boxes = calculated(&[
-            Line {
-                kinds: stock,
-                ..line("eu_b2b_goods", true, 21.0, 1000.0)
-            },
-            line("eu_b2b_service", true, 21.0, 100.0),
-            line("reverse_charge", true, 21.0, 200.0),
-            line("import_goods", true, 21.0, 300.0),
-        ]);
+        let boxes = Boxes::calculate(
+            &FORM,
+            &[
+                Line {
+                    kinds: stock,
+                    ..line("eu_b2b_goods", true, 21.0, 1000.0)
+                },
+                line("eu_b2b_service", true, 21.0, 100.0),
+                line("reverse_charge", true, 21.0, 200.0),
+                line("import_goods", true, 21.0, 300.0),
+            ],
+        );
         assert_eq!(
             filled(&boxes),
             [
@@ -246,7 +231,7 @@ mod tests {
 
     #[test]
     fn a_credit_note_on_such_a_purchase_takes_both_sides_back() {
-        let boxes = calculated(&[line("eu_b2b_service", true, 21.0, -100.0)]);
+        let boxes = Boxes::calculate(&FORM, &[line("eu_b2b_service", true, 21.0, -100.0)]);
         assert_eq!(filled(&boxes), ["b84 100", "b61 21", "b62 21"]);
         assert_eq!(boxes.get("r5g"), 0.0);
     }
@@ -257,19 +242,22 @@ mod tests {
             source: Source::WriteOff,
             ..line("standard", false, 21.0, -100.0)
         };
-        let boxes = calculated(&[lost]);
+        let boxes = Boxes::calculate(&FORM, &[lost]);
         assert_eq!(filled(&boxes), ["b49 100", "b62 21", "b72 21"]);
         assert_eq!(boxes.get("r5g"), -21.0);
         let paid = Line {
             source: Source::WriteOffRecovery,
             ..line("standard", false, 21.0, 100.0)
         };
-        assert_eq!(filled(&calculated(&[paid])), ["b61 21", "b71 21"]);
+        assert_eq!(
+            filled(&Boxes::calculate(&FORM, &[paid])),
+            ["b61 21", "b71 21"]
+        );
     }
 
     #[test]
     fn corrections_count_in_their_grid_and_survive_a_recalculation() {
-        let first = calculated(&[line("standard", false, 21.0, 100.0)]);
+        let first = Boxes::calculate(&FORM, &[line("standard", false, 21.0, 100.0)]);
         let input = json!({ "m61": 10, "b00": 7.005, "b71": 999, "unknown": 1 });
         let edited = first.adjusted(input.as_object().expect("an object"));
         assert_eq!(
@@ -282,7 +270,8 @@ mod tests {
 
         let stored = Boxes::read(&FORM, Some(&edited.to_value()));
         assert_eq!(stored.as_ref(), Some(&edited));
-        let again = calculated(&[line("standard", false, 21.0, 200.0)]).keeping_manual_of(&edited);
+        let again = Boxes::calculate(&FORM, &[line("standard", false, 21.0, 200.0)])
+            .keeping_manual_of(&edited);
         assert_eq!(filled(&again), ["b03 200", "b54 42", "b61 4", "b71 46"]);
     }
 }

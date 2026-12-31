@@ -20,13 +20,13 @@ use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{CALL_CREATED, CALL_DELETED, CALL_UPDATED};
 use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{orm, utc_now, utc_timestamp};
-use weldsuite_kit::validation::{Number, Presence, Text, js_date_iso, query_values};
-use weldsuite_kit::{ApiError, Created, CreditShortfall, Data, List, NoContent, Pagination};
-use weldsuite_schema::tenant::{desk_conversations, voip_calls, voip_phone_numbers};
+use weldsuite_kit::validation::{Presence, Text, js_date_iso, query_values};
+use weldsuite_kit::{ApiError, CreditShortfall, Data, List, NoContent, Pagination};
+use weldsuite_schema::tenant::{desk_conversations, voip_calls};
 
 use crate::credits;
 use crate::desk_phone_messages::post_phone_message;
-use crate::livekit_calls::{self, PROVIDER, Route};
+use crate::livekit_calls::{self, PROVIDER, Plan};
 use crate::{CallState, Caller, internal, js, validate};
 use crate::{call_recordings, call_transcription};
 
@@ -374,7 +374,6 @@ pub(crate) async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
 
 /// `createCallSchema`.
 struct NewCall {
-    direction: String,
     from_number: String,
     to_number: String,
     from_formatted: Option<String>,
@@ -384,7 +383,6 @@ struct NewCall {
     opportunity_id: Option<String>,
     is_recorded: Option<bool>,
     notes: Option<String>,
-    provider: Option<String>,
     /// Click-to-call from a WeldDesk conversation.
     desk_conversation_id: Option<String>,
 }
@@ -399,16 +397,9 @@ fn read_new_call(
             .text_with(fields, key, Presence::Optional, Text::default())
             .into_option()
     };
+    // The dialer places calls; an incoming one is the media server's to record.
+    issues.choice(fields, "direction", Presence::Required, &["outbound"]);
     NewCall {
-        direction: issues
-            .choice(
-                fields,
-                "direction",
-                Presence::Required,
-                &["inbound", "outbound"],
-            )
-            .into_option()
-            .unwrap_or_default(),
         from_number: issues
             .text(fields, "fromNumber", Presence::Required, Some(1), None)
             .into_option()
@@ -426,7 +417,6 @@ fn read_new_call(
             .boolean(fields, "isRecorded", Presence::Optional)
             .into_option(),
         notes: optional(issues, "notes"),
-        provider: optional(issues, "provider"),
         desk_conversation_id: issues
             .text(
                 fields,
@@ -495,24 +485,6 @@ async fn can_pay_a_minute(
     ))
 }
 
-/// Whether `number` is a live number of the customer's own phone system that
-/// Telnyx has not verified as caller id: such a number is a caller id only once
-/// it is.
-async fn unverified_trunk_number(caller: &Caller, number: &str) -> Result<bool, DbErr> {
-    let found: Option<String> = voip_phone_numbers::Entity::find()
-        .select_only()
-        .column(voip_phone_numbers::Column::Id)
-        .filter(voip_phone_numbers::Column::PhoneNumber.eq(crate::registry::normalize_e164(number)))
-        .filter(voip_phone_numbers::Column::Provider.eq("sip_trunk"))
-        .filter(voip_phone_numbers::Column::CallerIdVerifiedAt.is_null())
-        .filter(voip_phone_numbers::Column::DeletedAt.is_null())
-        .limit(1)
-        .into_tuple()
-        .one(&orm(&caller.db))
-        .await?;
-    Ok(found.is_some())
-}
-
 /// Whether a call is recorded, from the caller's choice or the number's
 /// setting: only when it is switched on. Recording needs a reason and, in
 /// many countries, telling the other side, so it is never a silent default.
@@ -526,13 +498,8 @@ async fn insert_call(caller: &Caller, id: &str, data: &NewCall) -> Result<u64, D
     voip_calls::Entity::insert(voip_calls::ActiveModel {
         id: Set(id.to_owned()),
         user_id: Set(caller.user_id.clone()),
-        provider: Set(data
-            .provider
-            .as_deref()
-            .filter(|p| !p.is_empty())
-            .unwrap_or("telnyx")
-            .to_owned()),
-        direction: Set(data.direction.clone()),
+        provider: Set(PROVIDER.to_owned()),
+        direction: Set("outbound".to_owned()),
         status: Set("initiated".to_owned()),
         from_number: Set(data.from_number.clone()),
         to_number: Set(data.to_number.clone()),
@@ -553,26 +520,19 @@ async fn insert_call(caller: &Caller, id: &str, data: &NewCall) -> Result<u64, D
     .await
 }
 
-/// The new call as its route makes it: a call on the media server gets the
-/// carrier and the numbers the route settled on.
-fn on_route(data: &mut NewCall, route: &Route) {
-    if let Route::LiveKit(plan) = route {
-        data.provider = Some(PROVIDER.to_owned());
-        data.from_number.clone_from(&plan.from);
-        data.to_number.clone_from(&plan.to);
-        // Recorded when the dialer asks and the number records on a server
-        // that can (`call_recordings`); otherwise not marked recorded, so no
-        // recording is promised.
-        data.is_recorded = Some(plan.records && recording_on(data.is_recorded));
-    } else if data.provider.as_deref() == Some(PROVIDER) {
-        // Only a carrier number of the workspace makes a call of the media
-        // server's: a client cannot ask for the provider (and its dialling).
-        data.provider = None;
-    }
+/// The new call as it will be placed: from and to as the route settled on
+/// them.
+fn on_route(data: &mut NewCall, plan: &Plan) {
+    data.from_number.clone_from(&plan.from);
+    data.to_number.clone_from(&plan.to);
+    // Recorded when the dialer asks and the number records on a server
+    // that can (`call_recordings`); otherwise not marked recorded, so no
+    // recording is promised.
+    data.is_recorded = Some(plan.records && recording_on(data.is_recorded));
 }
 
-/// `POST /api/calls`: a call record, before the dialer dials. An outbound
-/// call needs a minute's credits in the wallet (402 otherwise).
+/// `POST /api/calls`: an outbound call's record and room, before the dialer
+/// dials. It needs a minute's credits in the wallet (402 otherwise).
 pub(crate) async fn create(
     State(state): State<CallState>,
     caller: Caller,
@@ -583,30 +543,16 @@ pub(crate) async fn create(
         Ok(data) => data,
         Err(response) => return *response,
     };
-    // A number held at the carrier runs on the media server; the rest as before.
-    let route = match livekit_calls::route(
-        &caller,
-        &state,
-        &data.direction,
-        &data.from_number,
-        &data.to_number,
-    )
-    .await
+    let plan = match livekit_calls::route(&caller, &state, &data.from_number, &data.to_number).await
     {
-        Ok(route) => route,
+        Ok(plan) => plan,
         Err(response) => return *response,
     };
-    // A minute at the destination's rate on the media server, the flat rate otherwise.
-    let rate = match &route {
-        Route::LiveKit(plan) => plan.rate,
-        Route::Telnyx => credits::FLAT_RATE,
-    };
-    if data.direction == "outbound"
-        && let Err(response) = can_pay_a_minute(&state, &caller, rate).await
-    {
+    // A minute at the destination's rate.
+    if let Err(response) = can_pay_a_minute(&state, &caller, plan.rate).await {
         return *response;
     }
-    on_route(&mut data, &route);
+    on_route(&mut data, &plan);
     // Click-to-call: the conversation the call is placed from must exist.
     if let Some(conversation) = data.desk_conversation_id.as_deref() {
         let found: Result<Option<String>, DbErr> = desk_conversations::Entity::find()
@@ -625,13 +571,6 @@ pub(crate) async fn create(
             Err(error) => return internal(&error, "Internal server error"),
         }
     }
-    if data.direction == "outbound" && !data.from_number.is_empty() {
-        match unverified_trunk_number(&caller, &data.from_number).await {
-            Ok(false) => {}
-            Ok(true) => return crate::sip_trunks::caller_id_unverified(),
-            Err(error) => return internal(&error, "Internal server error"),
-        }
-    }
     let id = weldsuite_kit::generate_id("vcall");
     match insert_call(&caller, &id, &data).await {
         Ok(_) => {
@@ -639,28 +578,20 @@ pub(crate) async fn create(
                 &state,
                 CALL_CREATED,
                 &id,
-                &json!({ "id": id, "direction": data.direction, "toNumber": data.to_number, "status": "initiated" }),
+                &json!({ "id": id, "direction": "outbound", "toNumber": data.to_number, "status": "initiated" }),
             );
-            if let Some(conversation) = data.desk_conversation_id.as_deref()
-                && data.direction == "outbound"
-            {
-                let telnyx = caller.telnyx(&state);
+            if let Some(conversation) = data.desk_conversation_id.as_deref() {
                 let org = caller.org();
                 post_phone_message(
-                    &caller.phone(&state, &telnyx, &org),
+                    &caller.phone(&state, &org),
                     Some(conversation),
                     format!("Outbound call to {}", data.to_number),
                     json!({ "event": "call_outbound", "callId": id, "userId": caller.user_id }),
                 )
                 .await;
             }
-            match &route {
-                Route::LiveKit(plan) => {
-                    let recorded = data.is_recorded == Some(true);
-                    livekit_calls::open_room(&caller, &state, &id, plan, recorded).await
-                }
-                Route::Telnyx => Created(json!({ "id": id })).into_response(),
-            }
+            let recorded = data.is_recorded == Some(true);
+            livekit_calls::open_room(&caller, &state, &id, &plan, recorded).await
         }
         Err(error) => internal(&error, "Failed to create call"),
     }
@@ -669,31 +600,16 @@ pub(crate) async fn create(
 /// A field of `updateCallSchema`: left out, or the value written.
 type Change<T> = Option<Option<T>>;
 
-/// `updateCallSchema`, with the echo of what was sent.
+/// What a member may change on a call: its notes and CRM links. What
+/// happened on the line (status, times, duration) is the media server's to
+/// say (its webhook), so a body's are ignored.
 struct CallChanges {
-    status: Change<String>,
-    answered_at: Change<String>,
-    ended_at: Change<String>,
-    duration: Option<i64>,
     customer_id: Change<String>,
     contact_id: Change<String>,
     opportunity_id: Change<String>,
     notes: Option<String>,
+    /// The fields that were sent, for the answer.
     echo: Map<String, Value>,
-}
-
-impl CallChanges {
-    /// Forget what the browser said about the line: status, answered and
-    /// ended times, duration.
-    fn drop_line_state(&mut self) {
-        self.status = None;
-        self.answered_at = None;
-        self.ended_at = None;
-        self.duration = None;
-        for key in ["status", "answeredAt", "endedAt", "duration"] {
-            self.echo.remove(key);
-        }
-    }
 }
 
 fn read_changes(
@@ -716,32 +632,11 @@ fn read_changes(
                 }
             }
         };
-    let status = text(issues, "status", Presence::Optional);
-    let answered_at = text(issues, "answeredAt", Presence::Nullish);
-    let ended_at = text(issues, "endedAt", Presence::Nullish);
-    let duration = issues
-        .whole_number(
-            fields,
-            "duration",
-            Presence::Optional,
-            Number {
-                min: Some(0.0),
-                ..Number::default()
-            },
-        )
-        .into_option();
     let customer_id = text(issues, "customerId", Presence::Nullish);
     let contact_id = text(issues, "contactId", Presence::Nullish);
     let opportunity_id = text(issues, "opportunityId", Presence::Nullish);
     let notes = text(issues, "notes", Presence::Optional).flatten();
-    if let Some(duration) = duration {
-        echo.insert("duration".to_owned(), json!(duration));
-    }
     CallChanges {
-        status,
-        answered_at,
-        ended_at,
-        duration,
         customer_id,
         contact_id,
         opportunity_id,
@@ -750,83 +645,21 @@ fn read_changes(
     }
 }
 
-/// A date field as `buildCallUpdateFields` writes it: `v ? new Date(v) :
-/// null`; `Err` for a date `toISOString()` can't write.
-#[allow(clippy::ref_option)] // read as the changes hold it
-fn date_change(change: &Change<String>) -> Result<Change<String>, ()> {
-    match change {
-        None => Ok(None),
-        Some(None) => Ok(Some(None)),
-        Some(Some(text)) if text.is_empty() => Ok(Some(None)),
-        Some(Some(text)) => js_date_iso(text).map(|iso| Some(Some(iso))).ok_or(()),
-    }
-}
-
-/// A call as an update reads it: `(status, duration, endedAt,
-/// creditTransactionId, direction, provider)`.
-type ExistingCall = (
-    String,
-    Option<i32>,
-    Option<PrimitiveDateTime>,
-    Option<String>,
-    String,
-    String,
-);
-
-/// The writes of `PUT /api/calls/:id`: a column for each field sent, the
-/// settlement when there is one.
-struct CallWrite<'a> {
-    changes: &'a CallChanges,
-    answered_at: Change<PrimitiveDateTime>,
-    ended_at: Change<PrimitiveDateTime>,
-    settlement: Option<(i64, String)>,
-}
-
-/// `$n::int` of a whole number: out of range fails as the cast did.
-fn int(value: i64) -> Result<i32, DbErr> {
-    i32::try_from(value).map_err(|_| DbErr::Custom("integer out of range".to_owned()))
-}
-
-/// `buildCallUpdateFields`: `updatedAt` and the fields sent.
-async fn write_call(caller: &Caller, id: &str, write: CallWrite<'_>) -> Result<(), DbErr> {
-    let changes = write.changes;
+/// The writes of `PUT /api/calls/:id`: `updatedAt` and the fields sent.
+async fn write_call(caller: &Caller, id: &str, changes: &CallChanges) -> Result<(), DbErr> {
     let mut update = voip_calls::Entity::update_many()
         .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()));
-    let texts = [
-        (voip_calls::Column::Status, &changes.status),
+    for (column, change) in [
         (voip_calls::Column::CustomerId, &changes.customer_id),
         (voip_calls::Column::ContactId, &changes.contact_id),
         (voip_calls::Column::OpportunityId, &changes.opportunity_id),
-    ];
-    for (column, change) in texts {
+    ] {
         if let Some(value) = change {
             update = update.col_expr(column, Expr::value(value.clone()));
         }
     }
-    for (column, change) in [
-        (voip_calls::Column::AnsweredAt, write.answered_at),
-        (voip_calls::Column::EndedAt, write.ended_at),
-    ] {
-        if let Some(value) = change {
-            update = update.col_expr(column, Expr::value(value));
-        }
-    }
-    if let Some(duration) = changes.duration {
-        update = update.col_expr(voip_calls::Column::Duration, Expr::value(int(duration)?));
-    }
     if let Some(notes) = &changes.notes {
         update = update.col_expr(voip_calls::Column::Notes, Expr::value(notes));
-    }
-    if let Some((consumed, transaction)) = write.settlement {
-        update = update
-            .col_expr(
-                voip_calls::Column::CreditsConsumed,
-                Expr::value(int(consumed)?),
-            )
-            .col_expr(
-                voip_calls::Column::CreditTransactionId,
-                Expr::value(transaction),
-            );
     }
     update
         .filter(voip_calls::Column::Id.eq(id))
@@ -835,20 +668,7 @@ async fn write_call(caller: &Caller, id: &str, write: CallWrite<'_>) -> Result<(
     Ok(())
 }
 
-/// A date change as `$n::timestamp` writes it; `None` for text Postgres
-/// would refuse.
-#[allow(clippy::ref_option)] // read as the changes hold it
-fn timestamp_change(change: &Change<String>) -> Option<Change<PrimitiveDateTime>> {
-    match change {
-        None => Some(None),
-        Some(None) => Some(Some(None)),
-        Some(Some(iso)) => timestamp_of(iso).map(|at| Some(Some(at))),
-    }
-}
-
-/// `PUT /api/calls/:id`: update a call. Once it has ended with a known
-/// duration, its minutes are settled from the wallet (once per call).
-#[allow(clippy::too_many_lines)] // the route, step by step
+/// `PUT /api/calls/:id`: a call's notes and CRM links.
 pub(crate) async fn update(
     State(state): State<CallState>,
     caller: Caller,
@@ -856,95 +676,31 @@ pub(crate) async fn update(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let mut changes = match validate(&headers, &body, read_changes) {
+    let changes = match validate(&headers, &body, read_changes) {
         Ok(changes) => changes,
         Err(response) => return *response,
     };
-    let existing: Result<Option<ExistingCall>, DbErr> = voip_calls::Entity::find()
+    let status: Result<Option<String>, DbErr> = voip_calls::Entity::find()
         .select_only()
-        .columns([
-            voip_calls::Column::Status,
-            voip_calls::Column::Duration,
-            voip_calls::Column::EndedAt,
-            voip_calls::Column::CreditTransactionId,
-            voip_calls::Column::Direction,
-            voip_calls::Column::Provider,
-        ])
+        .column(voip_calls::Column::Status)
         .filter(voip_calls::Column::Id.eq(&id))
         .limit(1)
         .into_tuple()
         .one(&orm(&caller.db))
         .await;
-    let existing = match existing {
-        Ok(row) => row,
+    let status = match status {
+        Ok(Some(status)) => status,
+        Ok(None) => return ApiError::not_found("Call", Some(&id)).into_response(),
         Err(error) => return internal(&error, "Failed to update call"),
     };
-    let Some((status, duration, ended_at_before, transaction, direction, provider)) = existing
-    else {
-        return ApiError::not_found("Call", Some(&id)).into_response();
-    };
-    if provider == PROVIDER {
-        // What happened on the line is the media server's to say (its
-        // webhook): the browser's status, times and duration are ignored,
-        // and its minutes are never settled from here. Notes and CRM links
-        // are the member's.
-        changes.drop_line_state();
-    }
-    let (Ok(answered_at), Ok(ended_at)) = (
-        date_change(&changes.answered_at),
-        date_change(&changes.ended_at),
-    ) else {
-        return internal(&"invalid date", "Failed to update call");
-    };
-    let duration_secs = changes.duration.or(duration.map(i64::from)).unwrap_or(0);
-    let call_ended = matches!(&changes.ended_at, Some(Some(text)) if !text.is_empty())
-        || matches!(&changes.status, Some(Some(s)) if s == "completed")
-        || ended_at_before.is_some();
-    let mut settlement: Option<(i64, String)> = None;
-    if provider != PROVIDER
-        && call_ended
-        && duration_secs > 0
-        && transaction.as_deref().is_none_or(str::is_empty)
-        && let Some((master, workspace)) = metering(&caller, &state).await
-    {
-        let cache = caller.cache(&state);
-        match credits::settle_call(
-            MeterContext::new(&master, cache.as_ref()),
-            &workspace,
-            &id,
-            duration_secs,
-            ("direction", json!(direction)),
-            Some(&caller.user_id),
-        )
-        .await
-        {
-            Ok(settled) => settlement = Some(settled),
-            Err(error) => {
-                tracing::error!(%error, "[call-api/calls] credit settlement FAILED (untracked call!)");
-            }
-        }
-    }
-    let value = |change: &Change<String>| change.clone().flatten();
-    let (Some(answered_at), Some(ended_at)) =
-        (timestamp_change(&answered_at), timestamp_change(&ended_at))
-    else {
-        return internal(&"invalid date", "Failed to update call");
-    };
-    let write = CallWrite {
-        changes: &changes,
-        answered_at,
-        ended_at,
-        settlement,
-    };
-    if let Err(error) = write_call(&caller, &id, write).await {
+    if let Err(error) = write_call(&caller, &id, &changes).await {
         return internal(&error, "Failed to update call");
     }
-    let new_status = value(&changes.status).map_or_else(|| json!(status), |s| json!(s));
     caller.publish(
         &state,
         CALL_UPDATED,
         &id,
-        &json!({ "id": id, "status": new_status }),
+        &json!({ "id": id, "status": status }),
     );
     let mut echo = changes.echo;
     echo.insert("id".to_owned(), json!(id));

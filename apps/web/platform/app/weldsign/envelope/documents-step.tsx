@@ -1,7 +1,7 @@
 /**
  * The PDFs of a request or template, in signing order. A PDF comes from the
- * member's computer (the upload button, or dropped on the page) or from
- * WeldDrive, where it is copied in.
+ * member's computer (the upload button, or dropped on the page), from
+ * WeldDrive, where it is copied in, or is written here (`../write`).
  *
  * `useDocuments` holds what adding, moving and removing needs; the pieces below
  * show it. A template's step (`DocumentsStep`) lists the PDFs as the platform's
@@ -10,7 +10,8 @@
  */
 
 import { useRef, useState, type DragEvent } from 'react';
-import { FileText, Loader2, Monitor, Plus } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { ChevronDown, FileText, Loader2, Monitor, PenLine, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -28,17 +29,27 @@ import { cn } from '@/lib/utils';
 import { targetOf, useSignDocumentMutations } from '@/hooks/queries/use-weldsign-queries';
 import { apiErrorMessage } from '../lib/errors';
 import { isSignablePdf } from '../lib/source';
+import { useIsWritten } from '../lib/written';
 
 const MAX_MB = SIGN_LIMITS.maxDocumentBytes / (1024 * 1024);
 const PDF_ACCEPT = 'application/pdf,.pdf';
 
 export type DocumentsState = ReturnType<typeof useDocuments>;
 
+interface UseDocumentsOptions {
+  /** A document is being written on the page itself, so writing one is not offered. */
+  writing?: boolean;
+  /** Saves what is being written before other documents come in; how many documents that added, or null when it failed. */
+  beforeAdd?: () => Promise<number | null>;
+}
+
 /** Adding, moving and removing the PDFs of a request or template. Render `DocumentDialogs` once with it. */
-export function useDocuments(envelope: SignEnvelopeDetail, editable: boolean) {
+export function useDocuments(envelope: SignEnvelopeDetail, editable: boolean, { writing = false, beforeAdd }: UseDocumentsOptions = {}) {
   const { t, format } = useI18n();
   const td = t.weldsign.editor.documents;
-  const { upload, reorder, remove, addFromDrive } = useSignDocumentMutations(targetOf(envelope));
+  const target = targetOf(envelope);
+  const navigate = useNavigate();
+  const { upload, reorder, remove, addFromDrive } = useSignDocumentMutations(target);
   // Reading WeldDrive takes `files:read`; the server checks it again.
   const canReadDrive = useCan('files:read');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,8 +62,14 @@ export function useDocuments(envelope: SignEnvelopeDetail, editable: boolean) {
   const room = SIGN_LIMITS.maxDocuments - documents.length;
   const canAdd = editable && room > 0;
 
+  /** The files there is room for, once what is being written is saved. */
+  async function fitting<T>(files: T[]): Promise<T[]> {
+    const added = beforeAdd ? await beforeAdd() : 0;
+    return added === null ? [] : files.slice(0, Math.max(room - added, 0));
+  }
+
   async function addFiles(files: File[]) {
-    for (const file of files.slice(0, Math.max(room, 0))) {
+    for (const file of await fitting(files)) {
       const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
       if (!isPdf) {
         toast.error(format(td.notPdf, { name: file.name }));
@@ -74,13 +91,23 @@ export function useDocuments(envelope: SignEnvelopeDetail, editable: boolean) {
 
   /** Copies the chosen WeldDrive PDFs in, one after another. The server checks each one like an upload. */
   async function addDriveFiles(files: UnifiedFile[]) {
-    for (const file of files.slice(0, Math.max(room, 0))) {
+    for (const file of await fitting(files)) {
       try {
         await addFromDrive.mutateAsync(file.id);
       } catch (err) {
         toast.error(format(td.uploadFailed, { name: file.name, reason: apiErrorMessage(err) }));
       }
     }
+  }
+
+  /** Opens the writer: on a new document, or on one written before. */
+  function openWriter(document?: SignDocumentDto) {
+    const search = document ? { document: document.id } : {};
+    const opened =
+      target.kind === 'template'
+        ? navigate({ to: '/weldsign/templates/$templateId/write', params: { templateId: target.id }, search })
+        : navigate({ to: '/weldsign/$envelopeId/write', params: { envelopeId: target.id }, search });
+    opened.catch(() => undefined);
   }
 
   // Files dropped where these go are added; `dragOver` says to show where they land.
@@ -103,10 +130,12 @@ export function useDocuments(envelope: SignEnvelopeDetail, editable: boolean) {
     : {};
 
   return {
+    target,
     documents,
     room,
     canAdd,
     canReadDrive,
+    writing,
     editable,
     busy: uploading !== null,
     dragOver,
@@ -119,6 +148,9 @@ export function useDocuments(envelope: SignEnvelopeDetail, editable: boolean) {
     openUpload: () => inputRef.current?.click(),
     openDrive: () => setPicking(true),
     closeDrive: () => setPicking(false),
+    write: () => openWriter(),
+    /** Changing a document takes the place of a new one for a moment, so a full request has no room for it. */
+    editWritten: editable && room > 0 ? (document: SignDocumentDto) => openWriter(document) : undefined,
     askRemove: setRemoving,
     confirmRemove: () => {
       if (removing) remove.mutate(removing.id);
@@ -181,35 +213,31 @@ export function DocumentDialogs({ docs }: Readonly<{ docs: DocumentsState }>) {
   );
 }
 
-/** Upload, the main action, and "Add from WeldDrive". */
+/** "Write a document", the main action (unless one is being written already), then "Import" for PDFs that already exist. */
 export function AddDocumentButtons({ docs }: Readonly<{ docs: DocumentsState }>) {
   const { t } = useI18n();
   const td = t.weldsign.editor.documents;
   return (
     <>
-      <Button size="sm" className="h-8" disabled={docs.busy} onClick={docs.openUpload}>
-        {docs.busy ? <Loader2 className="animate-spin" /> : <Plus />}
-        {td.upload}
-      </Button>
-      {docs.canReadDrive && (
-        <Button size="sm" variant="outline" className="h-8" disabled={docs.busy} onClick={docs.openDrive}>
-          {td.fromDrive}
+      {!docs.writing && (
+        <Button size="sm" className="h-8" disabled={docs.busy} onClick={docs.write}>
+          {td.write}
         </Button>
       )}
+      <ImportButton docs={docs} />
     </>
   );
 }
 
-/** One "Add PDFs" button whose menu asks where from: the computer or WeldDrive. Without `files:read` it uploads straight away. */
-export function AddDocumentMenu({ docs }: Readonly<{ docs: DocumentsState }>) {
+/** Adds PDFs that already exist: a menu asks where from, unless the computer is the only place. */
+function ImportButton({ docs }: Readonly<{ docs: DocumentsState }>) {
   const { t } = useI18n();
-  const td = t.weldsign.editor.documents;
-  const icon = docs.busy ? <Loader2 className="animate-spin" /> : <Plus />;
+  const icon = docs.busy && <Loader2 className="animate-spin" />;
   if (!docs.canReadDrive) {
     return (
       <Button size="sm" variant="outline" className="h-8" disabled={docs.busy} onClick={docs.openUpload}>
         {icon}
-        {td.upload}
+        {t.common.actions.import}
       </Button>
     );
   }
@@ -218,18 +246,57 @@ export function AddDocumentMenu({ docs }: Readonly<{ docs: DocumentsState }>) {
       <DropdownMenuTrigger asChild>
         <Button size="sm" variant="outline" className="h-8" disabled={docs.busy}>
           {icon}
+          {t.common.actions.import}
+          <ChevronDown className="text-muted-foreground" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <SourceItems docs={docs} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Where a PDF comes from: the computer or WeldDrive (with `files:read`). */
+function SourceItems({ docs }: Readonly<{ docs: DocumentsState }>) {
+  const { t } = useI18n();
+  const { source } = t.weldsign.editor.documents;
+  return (
+    <>
+      <DropdownMenuItem onSelect={docs.openUpload}>
+        <Monitor />
+        {source.computer}
+      </DropdownMenuItem>
+      {docs.canReadDrive && (
+        <DropdownMenuItem onSelect={docs.openDrive}>
+          <WeldDriveIcon />
+          {source.drive}
+        </DropdownMenuItem>
+      )}
+    </>
+  );
+}
+
+/** The panel's quiet "Add document" button, whose menu asks where from: written here, the computer or WeldDrive (with `files:read`). */
+export function AddDocumentMenu({ docs }: Readonly<{ docs: DocumentsState }>) {
+  const { t } = useI18n();
+  const td = t.weldsign.editor.documents;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" variant="ghost" className="-mr-2.5 h-8" disabled={docs.busy}>
+          {docs.busy ? <Loader2 className="animate-spin" /> : <Plus />}
           {td.add}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        <DropdownMenuItem onSelect={docs.openUpload}>
-          <Monitor />
-          {td.source.computer}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={docs.openDrive}>
-          <WeldDriveIcon />
-          {td.source.drive}
-        </DropdownMenuItem>
+      <DropdownMenuContent align="end">
+        {!docs.writing && (
+          <DropdownMenuItem onSelect={docs.write}>
+            <PenLine />
+            {td.write}
+          </DropdownMenuItem>
+        )}
+        <SourceItems docs={docs} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -249,7 +316,7 @@ export function DocumentsEmptyState({ docs }: Readonly<{ docs: DocumentsState }>
   const { t, format } = useI18n();
   const td = t.weldsign.editor.documents;
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center py-16 text-center">
       <EmptyStateIllustration width={260} height={170}>
         <PdfDrawing />
       </EmptyStateIllustration>
@@ -259,7 +326,7 @@ export function DocumentsEmptyState({ docs }: Readonly<{ docs: DocumentsState }>
           <p className="mb-5 max-w-[320px] text-sm leading-relaxed text-muted-foreground">
             {format(td.dropHint, { size: MAX_MB, count: SIGN_LIMITS.maxDocuments })}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <AddDocumentButtons docs={docs} />
           </div>
         </>
@@ -278,12 +345,18 @@ export function DropOverlay() {
   );
 }
 
-/** A document's menu items: move it up or down the signing order, or remove it. */
-function DocumentMenuItems({ docs, index }: Readonly<{ docs: DocumentsState; index: number }>) {
+/** A document's menu items: change it when it was written here, move it up or down the signing order, or remove it. */
+function DocumentMenuItems({ docs, index, written }: Readonly<{ docs: DocumentsState; index: number; written: boolean }>) {
   const { t } = useI18n();
   const td = t.weldsign.editor.documents;
+  const { editWritten } = docs;
   return (
     <>
+      {written && (
+        <DropdownMenuItem disabled={!editWritten} onSelect={() => editWritten?.(docs.documents[index]!)}>
+          {t.common.actions.edit}
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem disabled={index === 0} onSelect={() => docs.move(index, index - 1)}>
         {td.moveUp}
       </DropdownMenuItem>
@@ -298,11 +371,15 @@ function DocumentMenuItems({ docs, index }: Readonly<{ docs: DocumentsState; ind
   );
 }
 
-/** The list's columns: the name, with the signing order, then pages and size. */
+/**
+ * The list's columns: the name, with the signing order, then pages and size.
+ * In a narrow list, such as the side panel's, pages and size stand under the
+ * name instead, which keeps the room for the name.
+ */
 const COLUMN = {
   name: 'min-w-0 flex-1',
-  pages: 'w-[100px] @max-[560px]:w-[80px]',
-  size: 'w-[100px] @max-[560px]:w-[70px]',
+  pages: 'w-[100px] @max-[560px]:hidden',
+  size: 'w-[100px] @max-[560px]:hidden',
 };
 
 function documentColumns(td: ReturnType<typeof useI18n>['t']['weldsign']['editor']['documents']): HeaderColumn[] {
@@ -318,22 +395,28 @@ function DocumentRow({ docs, doc, onOpen, className }: Readonly<{ docs: Document
   const { t, plural } = useI18n();
   const td = t.weldsign.editor.documents;
   const i = docs.documents.indexOf(doc);
+  const written = useIsWritten(docs.target, doc.id);
+  const pages = plural(doc.pageCount, td.pages);
   return (
     <TabListRow
       label={doc.name}
       onOpen={onOpen}
       menuLabel={doc.name}
-      menu={docs.editable ? <DocumentMenuItems docs={docs} index={i} /> : undefined}
+      menu={docs.editable ? <DocumentMenuItems docs={docs} index={i} written={written} /> : undefined}
       className={className}
     >
       <div className={cn(COLUMN.name, 'flex items-center gap-2')}>
-        <span className="w-3 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
+        {/* An order only means something with two documents or more. */}
+        {docs.documents.length > 1 && <span className="w-3 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>}
         <FileText className="size-4 shrink-0 text-red-500" />
-        <span className="truncate text-sm font-medium text-foreground">{doc.name}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-foreground">{doc.name}</span>
+          <span className="hidden truncate text-xs tabular-nums text-muted-foreground @max-[560px]:block">
+            {pages} · {sizeOf(doc)}
+          </span>
+        </span>
       </div>
-      <div className={cn(COLUMN.pages, 'min-w-0 truncate text-sm tabular-nums text-muted-foreground')}>
-        {plural(doc.pageCount, td.pages)}
-      </div>
+      <div className={cn(COLUMN.pages, 'min-w-0 truncate text-sm tabular-nums text-muted-foreground')}>{pages}</div>
       <div className={cn(COLUMN.size, 'min-w-0 truncate text-sm tabular-nums text-muted-foreground')}>{sizeOf(doc)}</div>
     </TabListRow>
   );
@@ -342,37 +425,25 @@ function DocumentRow({ docs, doc, onOpen, className }: Readonly<{ docs: Document
 const sizeOf = (doc: SignDocumentDto) => formatFileSize(doc.sizeBytes);
 
 /**
- * The documents in a side panel: the standard list, in signing order, a click
- * opening the document (`onOpen`), and the add button under it.
+ * The documents in a side panel: the standard list without its column names, in
+ * signing order, a click opening the document (`onOpen`). The add button is
+ * beside the section's title.
  */
 export function DocumentList({ docs, onOpen }: Readonly<{ docs: DocumentsState; onOpen: (doc: SignDocumentDto) => void }>) {
-  const { t } = useI18n();
-  const td = t.weldsign.editor.documents;
+  if (docs.documents.length === 0) return null;
   return (
-    <>
-      {docs.documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{td.emptyTitle}</p>
-      ) : (
-        // The list runs the full width of the panel, past the section's padding, and ends on a divider like its rows.
-        <div className="-mx-5 border-b border-gray-200/70 dark:border-border">
-          <TabListScope>
-            <EntityList<SignDocumentDto>
-              items={docs.documents}
-              isLoading={false}
-              headerColumns={documentColumns(td)}
-              filters={[]}
-              hideTopBar
-              renderRow={(doc) => <DocumentRow key={doc.id} docs={docs} doc={doc} onOpen={() => onOpen(doc)} className={PANEL_ROW} />}
-            />
-          </TabListScope>
-        </div>
-      )}
-      {docs.canAdd && (
-        <div>
-          <AddDocumentMenu docs={docs} />
-        </div>
-      )}
-    </>
+    // The list runs the full width of the panel, past the section's padding.
+    <div className="-mx-5">
+      <TabListScope>
+        <EntityList<SignDocumentDto>
+          items={docs.documents}
+          isLoading={false}
+          filters={[]}
+          hideTopBar
+          renderRow={(doc) => <DocumentRow key={doc.id} docs={docs} doc={doc} onOpen={() => onOpen(doc)} className={PANEL_ROW} />}
+        />
+      </TabListScope>
+    </div>
   );
 }
 
@@ -392,7 +463,7 @@ export function DocumentsStep({ envelope, editable }: Readonly<{ envelope: SignE
             <p className="text-sm text-muted-foreground">{td.description}</p>
           </div>
           {docs.canAdd && documents.length > 0 && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <AddDocumentButtons docs={docs} />
             </div>
           )}

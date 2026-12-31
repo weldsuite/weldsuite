@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { UNTRUSTED_MARKDOWN_COMPONENTS, untrustedUrlTransform } from '@/components/markdown/untrusted-markdown';
 import { Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ProjectRelease } from '@weldsuite/app-api-client/schemas/flow-agile';
@@ -53,7 +54,13 @@ export function ReleaseNotes({ projectId, release, canWrite }: Readonly<{ projec
   else if (release.releaseNotes) {
     body = (
       <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-semibold">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{release.releaseNotes}</ReactMarkdown>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={UNTRUSTED_MARKDOWN_COMPONENTS}
+          urlTransform={untrustedUrlTransform}
+        >
+          {release.releaseNotes}
+        </ReactMarkdown>
       </div>
     );
   }

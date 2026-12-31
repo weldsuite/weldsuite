@@ -9,13 +9,13 @@ Everything for sending a form out is on the **Share** tab. {% .lead %}
 
 ## Link and QR code
 
-A published form has a public link of the form `https://forms.weldsuite.eu/f/<publicId>`. Copy it from the **Share** tab, or download its **QR code** as PNG or SVG for print.
+A published form has a public link of the form `https://forms.weldsuite.eu/f/<publicId>`. Copy it with the button in the link field on the **Share** tab, open the form with **Open form**, or download its **QR code** as PNG or SVG for print.
 
 {% figure src="/images/help/weldforms-share.png" alt="The Share tab with the public link, QR code and embed options" caption="The link, the QR code and the embed options in one place." /%}
 
 ### Prefill and hidden fields
 
-Add values to the link to prefill answers or fill hidden fields, for example to know which campaign a response came from. The **URL builder** on the Share tab writes the link for you.
+Add values to the link to prefill answers or fill hidden fields, for example to know which campaign a response came from. **Prefilled link** on the Share tab writes the link for you.
 
 ### Your own domain
 
@@ -50,7 +50,7 @@ A domain shows only your workspace's forms. You need the **manage** permission f
 
 ## Embed on a website
 
-The **embed configurator** shows a live preview and gives you a snippet to paste into your page:
+**Embed on your website** shows a live preview and gives you the code to paste into your page:
 
 ```html
 <div data-wf="YOUR_PUBLIC_ID" data-wf-mode="inline"></div>
@@ -61,10 +61,10 @@ Choose a mode:
 
 | Mode | What respondents see |
 | --- | --- |
-| **Inline** | The form inside your page, growing to fit its height |
+| **In the page** | The form inside your page, growing to fit its height |
 | **Popup** | A dialog, opened by a button or link you add |
-| **Slider** | A side panel that slides in |
-| **Popover** | A floating button in the corner that opens the form |
+| **Side panel** | The form slides in from the side |
+| **Floating button** | A round button in the corner that opens the form |
 | **Full page** | The form fills the page |
 
 Other options, set as `data-wf-*` attributes or in JavaScript, include hidden field values (`data-wf-hidden="source=pricing,plan=pro"`), a fixed height (`data-wf-height`), opening on page load, on exit intent or at a scroll depth, hiding the form after it was submitted, and callbacks for ready, submitted and closed.

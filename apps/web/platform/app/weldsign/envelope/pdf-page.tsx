@@ -44,7 +44,7 @@ export function PdfPage({
   }, [pdf, pageIndex, scale]);
 
   return (
-    <div className="relative bg-white shadow-sm ring-1 ring-black/10" style={{ width, height }}>
+    <div className="relative bg-white ring-1 ring-black/10" style={{ width, height }}>
       <canvas ref={canvasRef} className="absolute inset-0" style={{ width, height, opacity: rendered ? 1 : 0 }} />
       {children}
     </div>

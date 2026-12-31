@@ -2,6 +2,7 @@ import {
   DashboardPageSkeleton,
   ListSkeleton,
   ScreenSkeleton,
+  SectionCardSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 
@@ -12,10 +13,33 @@ import { Skeleton } from '@weldsuite/ui/components/skeleton';
 
 const LINES = ['100%', '94%', '100%', '78%', '0', '100%', '88%', '100%', '62%'];
 
+/** Today (`/weldknow`): the greeting, then what waits and what was done, in one narrow column. */
+export function WeldKnowTodaySkeleton() {
+  return (
+    <ScreenSkeleton className="mx-auto w-full max-w-[51rem] space-y-4 px-6 pt-6">
+      <Skeleton className="h-9 w-72 max-w-full" />
+      <Skeleton className="h-4 w-96 max-w-full" />
+      <SectionCardSkeleton />
+      <SectionCardSkeleton />
+    </ScreenSkeleton>
+  );
+}
+
+/** Done for you (`/weldknow/done`) and bringing in pages (`/weldknow/import`): the title, then rows. */
+export function WeldKnowListSkeleton() {
+  return (
+    <ScreenSkeleton className="mx-auto w-full max-w-4xl space-y-6 px-6 pt-6">
+      <Skeleton className="h-9 w-56 max-w-full" />
+      <Skeleton className="h-4 w-96 max-w-full" />
+      <ListSkeleton rows={5} avatar={false} />
+    </ScreenSkeleton>
+  );
+}
+
 /**
- * A page (`/weldknow/page/$pageId`), and the module's index (`/weldknow`),
- * which opens the latest page: the status row, then the centred title and
- * the text column.
+ * A page (`/weldknow/page/$pageId`) and the questions (`/weldknow/questions`),
+ * which are about one: the status row, then the centred title and the text
+ * column.
  */
 export function WeldKnowPageSkeleton() {
   return (

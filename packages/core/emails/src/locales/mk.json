@@ -1013,6 +1013,15 @@
       "open": "Прегледај ја нарачката",
       "footer": "Ова го добивате затоа што можете да одобрувате нарачки во {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Плаќањето не е завршено",
+      "heading": "Нарачка {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Плати сега",
+      "footer": "Оваа порака е испратена во име на {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Нарачката {order} е одобрена",
       "subjectRejected": "Нарачката {order} е одбиена",

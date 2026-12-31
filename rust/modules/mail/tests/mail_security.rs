@@ -67,6 +67,7 @@ fn app(master: &PgPool, tenant: &PgPool, user: &'static str) -> Router {
         domains: None,
         workspace_tenants: None,
         ai: None,
+        outlook: None,
         env: Arc::new(HashMap::from([(
             "WELDMAIL_DOMAIN".to_owned(),
             "weldmail.eu".to_owned(),

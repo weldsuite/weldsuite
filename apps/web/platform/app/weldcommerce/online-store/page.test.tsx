@@ -33,7 +33,10 @@ vi.mock('@/lib/router', () => ({
     </a>
   ),
   useRouter: () => ({ push: env.push }),
+  // The cards, not the words screen for a single built shop.
+  useSearchParams: () => new URLSearchParams('all=1'),
 }));
+vi.mock('./words/store-words', () => ({ StoreWords: () => null }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, search, children, onClick, ...rest }: { to: string; search?: Record<string, string>; children: ReactNode; onClick?: () => void }) => (
     <a

@@ -2,13 +2,12 @@
 // The preview mirror keeps documents in the browser (IndexedDB `welddocs:preview`): the list is
 // seeded there, and the editor shot imports a file from the home page, the way a person would.
 import { daysAgo, hoursAgo, minutesAgo, moduleShot } from './shot.mjs'
-import { hidePreviewNote, seedLocalFiles } from './weldboard.mjs'
+import { seedLocalFiles } from './weldboard.mjs'
 
 const FRAME = '[data-video-frame]'
-const home = 'text=Start a new document'
-const NOTE = 'This preview keeps documents in your browser.'
+const home = 'section[aria-label="Start a new document"]'
 
-const docs = [
+export const docs = [
   ['Website relaunch proposal', minutesAgo(25), daysAgo(6)],
   ['Meeting notes: design review', hoursAgo(5), hoursAgo(6)],
   ['Q4 report to the board', daysAgo(1), daysAgo(14)],
@@ -52,7 +51,6 @@ export default [
     selector: FRAME,
     steps: async (page) => {
       await seedLocalFiles(page, 'welddocs:preview', 'doc', docs)
-      await hidePreviewNote(page, NOTE)
       await page.mouse.move(1300, 900)
     },
   }),

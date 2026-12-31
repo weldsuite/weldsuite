@@ -27,6 +27,7 @@ import {
 } from '@/hooks/queries/use-weldbooks-sales-queries';
 import { usePublicLink } from '@/hooks/queries/use-weldbooks-contact-page-queries';
 import { isOnlinePaymentsAvailable, usePaymentConnection } from '@/hooks/queries/use-weldbooks-payments-queries';
+import { isPeppolAvailable } from '@/hooks/queries/use-weldbooks-peppol-queries';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
 import type { InvoiceWithTax } from '@/lib/api/domains/weldbooks-sales-tax-preview';
 import { useI18n } from '@/lib/i18n/provider';
@@ -47,6 +48,7 @@ import {
 } from '@/lib/weldbooks/online-payments';
 import { rememberSettingsReturn } from '@/lib/weldbooks/settings-links';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { InvoicePeppolCard } from './invoice-peppol-card';
 import { InvoiceConnections, useQuoteNumber } from './invoice-connections';
 import { onlineStatusItem, timelineItem, type PaymentWords, type TimelineContext } from './invoice-timeline-items';
 
@@ -178,7 +180,7 @@ function availabilityText(
 ): string {
   if (canPayOnline(connection)) return copy.canPay.replace('{methods}', methodList(connection?.methods ?? [], methodNames, and));
   if (!connection) return copy.notConnected;
-  return connection.status === 'active' ? copy.noMethods : copy.needsReauth;
+  return connection.status === 'connected' ? copy.noMethods : copy.needsReauth;
 }
 
 function lastPaymentTitle(
@@ -212,7 +214,7 @@ export function OnlinePaymentCard({ invoice }: Readonly<{ invoice: InvoiceWithTa
   if (connectionQuery.isLoading) return null;
 
   const connection = connectionQuery.data ?? null;
-  const active = connection?.status === 'active';
+  const active = connection?.status === 'connected';
   const availability = availabilityText(connection, copy, methodNames, t.weldbooksPayments.and);
   const lastText = last
     ? copy.lastPayment.replace('{status}', `${lastPaymentTitle(last, pay, methodNames)} ${copy.on.replace('{time}', formatDateTime(last.at))}`)
@@ -380,8 +382,29 @@ export function RemindersCard({ invoice }: Readonly<{ invoice: InvoiceWithTax }>
   );
 }
 
+function availableCards(isCreditMemo: boolean) {
+  return {
+    email: isInvoiceEmailAvailable(),
+    reminders: isRemindersAvailable() && !isCreditMemo,
+    online: isOnlinePaymentsAvailable() && !isCreditMemo,
+    peppol: isPeppolAvailable(),
+  };
+}
+
+function InvoiceCards({ invoice, isCreditMemo }: Readonly<{ invoice: InvoiceWithTax; isCreditMemo: boolean }>) {
+  const { email, reminders, online, peppol } = availableCards(isCreditMemo);
+  return (
+    <div className="grid gap-3 @md:grid-cols-2">
+      {email ? <OnlineLinkCard invoice={invoice} /> : null}
+      {online ? <OnlinePaymentCard invoice={invoice} /> : null}
+      {peppol ? <InvoicePeppolCard invoiceId={invoice.id} isCreditMemo={isCreditMemo} /> : null}
+      {reminders ? <RemindersCard invoice={invoice} /> : null}
+    </div>
+  );
+}
+
 /**
- * Connections, the two cards and the timeline, at the top of the Details tab.
+ * Connections, the cards and the timeline, at the top of the Details tab.
  * Each is shown only where its edition feature is: Global's panel is unchanged.
  */
 export function InvoiceSalesSections({
@@ -393,24 +416,18 @@ export function InvoiceSalesSections({
   isCreditMemo: boolean;
   onOpenPayments: () => void;
 }>) {
-  const email = isInvoiceEmailAvailable();
-  const reminders = isRemindersAvailable() && !isCreditMemo;
-  const online = isOnlinePaymentsAvailable() && !isCreditMemo;
-  if (!email && !reminders && !online && !isQuotesAvailable()) return null;
+  const { email, reminders, online, peppol } = availableCards(isCreditMemo);
+  const timeline = email || reminders || online;
+  const cards = timeline || peppol;
+  if (!cards && !isQuotesAvailable()) return null;
   // A draft has nothing to tell and nothing to remind about yet.
   // Neither has a cancelled one: the customer has nothing to open or pay.
   const sent = invoice.status !== 'draft' && invoice.status !== 'cancelled';
   return (
     <div className="@container space-y-4 px-4 pt-4" data-testid="invoice-sales-sections">
       <InvoiceConnections invoice={invoice} onOpenPayments={onOpenPayments} />
-      {sent && (email || reminders || online) ? (
-        <div className="grid gap-3 @md:grid-cols-2">
-          {email ? <OnlineLinkCard invoice={invoice} /> : null}
-          {online ? <OnlinePaymentCard invoice={invoice} /> : null}
-          {reminders ? <RemindersCard invoice={invoice} /> : null}
-        </div>
-      ) : null}
-      {email || reminders || online ? <InvoiceTimeline invoice={invoice} /> : null}
+      {sent && cards ? <InvoiceCards invoice={invoice} isCreditMemo={isCreditMemo} /> : null}
+      {timeline ? <InvoiceTimeline invoice={invoice} /> : null}
     </div>
   );
 }

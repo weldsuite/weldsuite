@@ -24,19 +24,25 @@ interface Props {
   numbering?: 'path' | 'all';
   /** Remount key; change it to restart the preview. */
   resetKey?: string;
+  /** Fills its area up to the borders around it, instead of a card with space around it. The phone keeps its frame. */
+  flush?: boolean;
   className?: string;
 }
 
-export function FormPreview({ definition, theme, layout, device = 'desktop', startAtBlockId, numbering, resetKey, className }: Readonly<Props>) {
+export function FormPreview({ definition, theme, layout, device = 'desktop', startAtBlockId, numbering, resetKey, flush = false, className }: Readonly<Props>) {
   const labels = useMemo(() => getRendererLabels(definition.presentation.language), [definition.presentation.language]);
   const effectiveLayout = layout ?? definition.presentation.layout;
   const start = effectiveLayout === 'conversational' ? startAtBlockId : undefined;
 
-  return (
+  const phone = device === 'phone';
+
+  const preview = (
     <div
       className={cn(
-        'mx-auto h-full overflow-hidden border bg-background shadow-sm transition-[width] duration-200',
-        device === 'phone' ? 'w-[375px] max-w-full rounded-[2rem] border-4' : 'w-full rounded-lg',
+        'mx-auto h-full overflow-hidden bg-background transition-[width] duration-200',
+        phone && 'w-[375px] max-w-full rounded-[2rem] border-4 shadow-sm',
+        !phone && 'w-full',
+        !phone && !flush && 'rounded-lg border shadow-sm',
         className,
       )}
     >
@@ -54,4 +60,6 @@ export function FormPreview({ definition, theme, layout, device = 'desktop', sta
       />
     </div>
   );
+
+  return flush ? <div className={cn('h-full', phone && 'p-3')}>{preview}</div> : preview;
 }

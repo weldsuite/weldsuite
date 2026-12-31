@@ -108,7 +108,7 @@ import {
   type TextMeasurer,
   type TextStylePatch,
 } from '@weldsuite/docs-engine';
-import { zoomBesideCards } from './canvas-layout';
+import { zoomBesideCards, zoomToFit } from './canvas-layout';
 import { cellRangeBetween, cellStories, cellsContent, rangeRect, wholeCell, type CellRange } from './cell-range';
 import { copyContent, copyFragment, readClipboard, type ClipboardPayload } from './clipboard';
 import { leaveCell, moveToCell } from './table-actions';
@@ -199,6 +199,12 @@ export class DocController {
   versionsAvailable = false;
   /** Records and live data show in the document (a workspace document, not the preview). */
   liveAvailable = false;
+  /**
+   * The document is written to become a PDF (WeldSign): what is not on its
+   * pages is left out (comments, suggesting, the pageless view), and its
+   * pictures stay inside it, in a format a PDF takes.
+   */
+  forPdf = false;
   /** The discussion picked among the comment cards. */
   activeThread: string | null = null;
   /** Where the caret was when a picked card was let go: its own discussion counts as picked again once the caret moves. */
@@ -1043,12 +1049,14 @@ export class DocController {
 
   /**
    * How large the pages are drawn. Until a zoom is picked that is 100%, or
-   * less where the comment cards would otherwise not fit beside the pages.
+   * less where the comment cards would otherwise not fit beside the pages, or
+   * where a document written for a PDF has less room than its page is wide.
    */
   get zoom(): number {
     if (this.pickedZoom !== null) return this.pickedZoom;
-    if (!this.canvasWidth || !this.cardsShown()) return 1;
-    return zoomBesideCards(this.canvasWidth, Math.max(...this.pages.map((p) => p.width)));
+    if (!this.canvasWidth || !(this.forPdf || this.cardsShown())) return 1;
+    const pageWidth = Math.max(...this.pages.map((p) => p.width));
+    return this.forPdf ? zoomToFit(this.canvasWidth, pageWidth) : zoomBesideCards(this.canvasWidth, pageWidth);
   }
 
   setZoom(zoom: number): void {

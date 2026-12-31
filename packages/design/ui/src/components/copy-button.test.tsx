@@ -79,4 +79,16 @@ describe('CopyButton', () => {
     expect(writeText).toHaveBeenCalledWith('https://x.test/d/1');
     expect(screen.getByRole('status').textContent).toBe('Copied');
   });
+
+  it('copies nothing while there is nothing to copy', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubClipboard(writeText);
+    render(<CopyButton value="" label="Copy link" showLabel copiedLabel="Copied" failedLabel="Copy failed" disabled />);
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Copy link' });
+
+    expect(button.disabled).toBe(true);
+    await click(button);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
 });

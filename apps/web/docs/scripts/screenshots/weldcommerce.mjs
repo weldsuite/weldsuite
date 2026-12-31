@@ -4,13 +4,14 @@
 // or the B2B portal, which the rebuilt module does not have.
 import { change, count, dayPoints, metric, money, overview as analyticsOverview, ratio, row, sum } from './analytics-fixture.mjs'
 import { daysAgo, fixtures, hoursAgo, list, minutesAgo, moduleShot } from './shot.mjs'
+import { EMAIL, assistantRoutes, batch } from './weldcommerce-assistant.mjs'
 import { products as stashProducts } from './weldstash.mjs'
 
 const APRON = 'prod_7'
 const SIZES = ['S', 'M', 'L', 'XL']
 
 const brands = { prod_6: 'Glashuis', prod_9: 'Bijenwas & Co' }
-const products = stashProducts.map((p) => ({
+export const products = stashProducts.map((p) => ({
   ...p,
   brand: brands[p.id] ?? 'Acme Studio',
   vendor: null,
@@ -82,6 +83,7 @@ const stock = [
 ]
 
 const mockRoutes = fixtures([
+  ...assistantRoutes,
   ['GET /api/commerce-analytics/overview', () => ({ data: analytics })],
   ['GET /api/commerce/overview', () => ({ data: overview })],
   ['GET /api/products', () => list(products)],
@@ -129,8 +131,28 @@ const analytics = analyticsOverview('weldcommerce', {
 })
 
 export default [
-  moduleShot('weldcommerce-overview.png', '/weldcommerce', 'text=WC-1048', { mockRoutes }),
-  moduleShot('weldcommerce-product-variants.png', '/weldcommerce/products', `text=${apron.name}`, {
+  moduleShot('weldcommerce-today.png', '/weldcommerce', 'text=Studio Verde', { mockRoutes }),
+  moduleShot('weldcommerce-orders.png', '/weldcommerce/orders', 'text=Studio Verde', { mockRoutes }),
+  moduleShot('weldcommerce-order-from-email.png', '/weldcommerce/orders/from-text', 'textarea', {
+    mockRoutes,
+    steps: async (page) => {
+      await page.locator('textarea').first().fill(EMAIL)
+      await page.getByRole('button', { name: 'Read it' }).click()
+      await page.getByText('Ceramic bowl set (4)').first().waitFor()
+    },
+  }),
+  moduleShot('weldcommerce-new-products.png', `/weldcommerce/products/new-from-list/${batch.id}`, 'text=Terracotta vase, 24 cm', { mockRoutes }),
+  moduleShot('weldcommerce-products.png', '/weldcommerce/products', 'text=Glass carafe, 1 litre', { mockRoutes }),
+  moduleShot('weldcommerce-offers.png', '/weldcommerce/discounts', 'text=Beeswax food wraps (3)', { mockRoutes }),
+  moduleShot('weldcommerce-done.png', '/weldcommerce/done', 'text=WC-1036', { mockRoutes }),
+  moduleShot('weldcommerce-answer.png', '/weldcommerce/analytics?ask=last_week', 'text=last week', {
+    mockRoutes,
+    steps: async (page) => {
+      await page.getByText('One day did most of it').waitFor()
+      await page.waitForTimeout(1200)
+    },
+  }),
+  moduleShot('weldcommerce-product-variants.png', '/weldcommerce/products?view=table', `text=${apron.name}`, {
     mockRoutes,
     steps: async (page) => {
       // The row's overlay button takes the click; aim at the product's name on it.
@@ -139,7 +161,7 @@ export default [
       await page.getByText('APR-CHR-XL').waitFor()
     },
   }),
-  moduleShot('weldcommerce-analytics.png', '/weldcommerce/analytics', 'text=Awaiting fulfilment', {
+  moduleShot('weldcommerce-analytics.png', '/weldcommerce/figures', 'text=Awaiting fulfilment', {
     selector: '[data-video-frame]',
     mockRoutes,
     steps: async (page) => {

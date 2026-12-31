@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Download, Frame, Keyboard, Maximize, MoreHorizontal, Presentation, Scan, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, MoreHorizontal, Presentation, Users } from 'lucide-react';
 import { canVoteOn, castVoteOp, keyAllowed, keyBetween, newId, type BoardElement, type BuiltInTemplate, type LiveKind, type Point, type RecordRef, type RecordView } from '@weldsuite/board-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -16,6 +16,7 @@ import { PromptDialog } from '@weldsuite/ui/components/prompt-dialog';
 import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { formatShortcut } from '@weldsuite/ui/lib/shortcut';
 import { AgentIslandDock } from '@/components/weldagent/agent-island';
+import { EditorMenu } from '@/components/editor-menu';
 import { focusNextPicker } from '@/components/live-blocks/picker-focus';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/lib/i18n/provider';
@@ -34,7 +35,8 @@ import { FindBar } from './find-bar';
 import { FramesPanel, Minimap, ShortcutsDialog, ZoomControls } from './navigation';
 import { PresentControls, usePresentation } from './present';
 import { SavedColorsContext, type SavedColors } from './swatches';
-import { buildTemplate, TemplatesDialog } from './templates-dialog';
+import { buildTemplate } from '../templates';
+import { TemplatesDialog } from './templates-dialog';
 import { Toolbar, UndoRedo } from './toolbar';
 import { Divider } from './ui';
 import { ScrollFade } from '@/components/shared/scroll-fade';
@@ -79,8 +81,10 @@ export interface BoardEditorProps {
   panel?: ReactNode;
   /** The person's saved colours (their preferences); absent, they are kept while the board is open (the preview). */
   savedColors?: SavedColors;
-  /** Extra items for the board's menu (versions, save as template). */
-  menuExtra?: ReactNode;
+  /** What the page adds to the File menu (version history). */
+  fileMenu?: ReactNode;
+  /** What the page adds to the View menu (comments). */
+  viewMenu?: ReactNode;
   /** Bottom-centre facilitation controls (timer, voting, reactions). */
   facilitation?: ReactNode;
   record?: (ref: RecordRef) => RecordView | null;
@@ -265,6 +269,8 @@ export function BoardEditor(props: BoardEditorProps) {
   const canvasWidth = useWidth(canvasBox, 1024);
   /** Room for Facilitate, Present and Export beside Share: below this they move into the ⋯ menu. */
   const roomy = headerWidth >= 600;
+  /** Room for File, View and Help before those too: below this what they hold is in the ⋯ menu, which is gone otherwise. */
+  const menusFit = headerWidth >= 860;
   /** The editor's own panel on the right; one at a time. */
   const [sidePanel, setSidePanel] = useState<'frames' | 'facilitate' | null>(null);
   const togglePanel = (next: 'frames' | 'facilitate') => setSidePanel((open) => (open === next ? null : next));
@@ -523,6 +529,46 @@ export function BoardEditor(props: BoardEditorProps) {
     </>
   );
 
+  // What the File, View and Help menus hold; on a narrow header the ⋯ menu has it all.
+  const fileItems = (
+    <>
+      {props.canRename && <DropdownMenuItem onSelect={() => setNameDraft(props.name)}>{te.menu.rename}</DropdownMenuItem>}
+      {props.fileMenu}
+    </>
+  );
+  const viewItems = (
+    <>
+      <DropdownMenuItem onSelect={() => c.zoomToFit()}>
+        {te.zoom.fit}
+        <DropdownMenuShortcut>{formatShortcut(['shift', '1'])}</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem disabled={c.selection.size === 0} onSelect={() => c.zoomToSelection()}>
+        {te.zoom.selection}
+        <DropdownMenuShortcut>{formatShortcut(['shift', '2'])}</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuCheckboxItem checked={c.showGrid} onCheckedChange={(v) => setView({ grid: !!v })}>
+        {te.zoom.grid}
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem checked={minimap} onCheckedChange={(v) => setView({ minimap: !!v })}>
+        {te.zoom.minimap}
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem checked={c.showAuthors} onCheckedChange={(v) => setView({ authors: !!v })}>
+        {te.showAuthors}
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={() => togglePanel('frames')}>{te.frames.title}</DropdownMenuItem>
+      {props.viewMenu}
+    </>
+  );
+  const helpItems = (
+    <DropdownMenuItem onSelect={() => setShortcuts(true)}>
+      {te.shortcuts.open}
+      <DropdownMenuShortcut>?</DropdownMenuShortcut>
+    </DropdownMenuItem>
+  );
+  const hasFileMenu = props.canRename || !!props.fileMenu;
+
   const context: ContextActions = {
     onLink: openLink,
     onOpenLink: (url) => {
@@ -580,6 +626,13 @@ export function BoardEditor(props: BoardEditorProps) {
               {statusText[props.status] && <span className="ml-2 hidden truncate text-xs text-muted-foreground sm:inline">{statusText[props.status]}</span>}
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              {menusFit && (
+                <div className="flex items-center gap-0.5">
+                  {hasFileMenu && <EditorMenu label={te.menu.file}>{fileItems}</EditorMenu>}
+                  <EditorMenu label={te.menu.view}>{viewItems}</EditorMenu>
+                  <EditorMenu label={te.menu.help}>{helpItems}</EditorMenu>
+                </div>
+              )}
               {props.facilitation}
               {props.headerExtra}
               {canFacilitate && (
@@ -602,13 +655,19 @@ export function BoardEditor(props: BoardEditorProps) {
                   {te.share}
                 </Button>
               )}
-              <DropdownMenu onOpenChange={(open) => !open && setMoreView('main')}>
+              {/* Not modal, as the menus before it: a modal one takes the focus back from the name being renamed. */}
+              <DropdownMenu modal={false} onOpenChange={(open) => !open && setMoreView('main')}>
                 <DropdownMenuTrigger asChild>
-                  <Button size="icon" variant="outline" className="size-8" aria-label={te.actions.more}>
+                  <Button size="icon" variant="outline" className={cn('size-8', shownIf(!menusFit))} aria-label={te.actions.more}>
                     <MoreHorizontal className="size-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent ref={moreMenu} align="end">
+                <DropdownMenuContent
+                  ref={moreMenu}
+                  align="end"
+                  // Rename moved the focus to the name: taking it back to this button would end the rename.
+                  onCloseAutoFocus={(e) => nameInput.current && e.preventDefault()}
+                >
                   {moreView === 'export' ? (
                     <>
                       <DropdownMenuItem
@@ -649,37 +708,11 @@ export function BoardEditor(props: BoardEditorProps) {
                         <ChevronRight className="ml-auto size-4" />
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className={shownIf(!roomy)} />
-                      <DropdownMenuItem onSelect={() => togglePanel('frames')}>
-                        <Frame className="size-4" />
-                        {te.frames.title}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => c.zoomToFit()}>
-                        <Maximize className="size-4" />
-                        {te.zoom.fit}
-                        <DropdownMenuShortcut>{formatShortcut(['shift', '1'])}</DropdownMenuShortcut>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem disabled={c.selection.size === 0} onSelect={() => c.zoomToSelection()}>
-                        <Scan className="size-4" />
-                        {te.zoom.selection}
-                        <DropdownMenuShortcut>{formatShortcut(['shift', '2'])}</DropdownMenuShortcut>
-                      </DropdownMenuItem>
+                      {fileItems}
+                      {hasFileMenu && <DropdownMenuSeparator />}
+                      {viewItems}
                       <DropdownMenuSeparator />
-                      <DropdownMenuCheckboxItem checked={c.showGrid} onCheckedChange={(v) => setView({ grid: !!v })}>
-                        {te.zoom.grid}
-                      </DropdownMenuCheckboxItem>
-                      <DropdownMenuCheckboxItem checked={minimap} onCheckedChange={(v) => setView({ minimap: !!v })}>
-                        {te.zoom.minimap}
-                      </DropdownMenuCheckboxItem>
-                      <DropdownMenuCheckboxItem checked={c.showAuthors} onCheckedChange={(v) => setView({ authors: !!v })}>
-                        {te.showAuthors}
-                      </DropdownMenuCheckboxItem>
-                      {props.menuExtra}
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onSelect={() => setShortcuts(true)}>
-                        <Keyboard className="size-4" />
-                        {te.shortcuts.open}
-                        <DropdownMenuShortcut>?</DropdownMenuShortcut>
-                      </DropdownMenuItem>
+                      {helpItems}
                     </>
                   )}
                 </DropdownMenuContent>

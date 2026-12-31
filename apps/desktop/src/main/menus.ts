@@ -1,22 +1,19 @@
 import type { ContextMenuParams, MenuItemConstructorOptions } from 'electron';
 import type { ShellCommand } from '../shared/shortcuts';
+import type { ShellMenu } from './shell-menu';
 import type { ShellString } from './strings';
+import type { GroupColor } from './tab-groups';
 
 /**
- * The shell's native menus as templates: a tab's context menu, the list of
- * all tabs, the page's own context menu, and the macOS menu bar. What they do
- * comes in as callbacks, so the templates are tested without a window
- * (menus.test.ts).
+ * The shell's menus as templates. A tab's context menu and the list of all tabs
+ * have WeldSuite's own look (menu-layer.ts); the page's context menu and the
+ * macOS menu bar are the system's. What they do comes in as callbacks, so the
+ * templates are tested without a window (menus.test.ts).
  */
 type Text = (key: ShellString, values?: Record<string, string>) => string;
 type Template = MenuItemConstructorOptions[];
 
 const SEPARATOR: MenuItemConstructorOptions = { type: 'separator' };
-
-/** `Ctrl+T` here, `⌘T` on macOS: shown in the menu; the keys themselves are handled in shortcuts.ts. */
-function hint(accelerator: string): Pick<MenuItemConstructorOptions, 'accelerator' | 'registerAccelerator'> {
-  return { accelerator, registerAccelerator: false };
-}
 
 export interface TabMenuActions {
   newTab(): void;
@@ -28,37 +25,75 @@ export interface TabMenuActions {
   close(): void;
   closeOthers(): void;
   reopen(): void;
+  openInBrowser(): void;
+  setGroup(id: string | null): void;
+  closeGroup(id: string): void;
+  /** The panel's page for groups: make one, share it, open a closed one. */
+  manageGroups(): void;
 }
 
 export function tabMenu(
-  tab: { pinned: boolean; only: boolean; hasOthersToClose: boolean; canReopen: boolean },
+  tab: {
+    pinned: boolean;
+    only: boolean;
+    hasOthersToClose: boolean;
+    canReopen: boolean;
+    web: boolean;
+    group: string | null;
+    /** The open groups. */
+    groups: ReadonlyArray<{ id: string; name: string; color: GroupColor }>;
+    canMakeGroup: boolean;
+  },
   actions: TabMenuActions,
   text: Text,
-): Template {
+): ShellMenu {
+  const { group } = tab;
+  const others = tab.groups.filter(({ id }) => id !== group);
+  const grouping: ShellMenu = [
+    ...(others.length > 0
+      ? [
+          {
+            label: text('addToGroup'),
+            icon: 'add-to-group' as const,
+            submenu: others.map(({ id, name, color }) => ({ label: name, color, click: () => actions.setGroup(id) })),
+          },
+        ]
+      : []),
+    ...(group
+      ? [
+          { label: text('leaveGroup'), icon: 'leave-group' as const, click: () => actions.setGroup(null) },
+          { label: text('closeGroup'), icon: 'close-group' as const, click: () => actions.closeGroup(group) },
+        ]
+      : []),
+    ...(tab.canMakeGroup ? [{ label: text('groups'), icon: 'groups' as const, click: actions.manageGroups }] : []),
+  ];
   return [
-    { label: text('newTab'), click: actions.newTab, ...hint('CmdOrCtrl+T') },
-    { label: text('duplicateTab'), click: actions.duplicate },
-    { label: text(tab.pinned ? 'unpinTab' : 'pinTab'), click: actions.togglePinned },
-    { label: text('moveTab'), click: actions.moveToNewWindow, enabled: !tab.only },
-    SEPARATOR,
-    { label: text('reload'), click: actions.reload, ...hint('CmdOrCtrl+R') },
-    { label: text('copyLink'), click: actions.copyLink },
-    SEPARATOR,
-    { label: text('closeTab'), click: actions.close, ...hint('CmdOrCtrl+W') },
-    { label: text('closeOtherTabs'), click: actions.closeOthers, enabled: tab.hasOthersToClose },
-    { label: text('reopenTab'), click: actions.reopen, enabled: tab.canReopen, ...hint('CmdOrCtrl+Shift+T') },
+    { label: text('newTab'), icon: 'new-tab', click: actions.newTab, keys: 'CmdOrCtrl+T' },
+    { label: text('duplicateTab'), icon: 'duplicate', click: actions.duplicate },
+    { label: text(tab.pinned ? 'unpinTab' : 'pinTab'), icon: tab.pinned ? 'unpin' : 'pin', click: actions.togglePinned },
+    { label: text('moveTab'), icon: 'window', click: actions.moveToNewWindow, enabled: !tab.only },
+    null,
+    { label: text('reload'), icon: 'reload', click: actions.reload, keys: 'CmdOrCtrl+R' },
+    { label: text('copyLink'), icon: 'link', click: actions.copyLink },
+    ...(tab.web ? [{ label: text('openInBrowser'), icon: 'browser' as const, click: actions.openInBrowser }] : []),
+    ...(grouping.length > 0 ? [null, ...grouping] : []),
+    null,
+    { label: text('closeTab'), icon: 'close', click: actions.close, keys: 'CmdOrCtrl+W' },
+    { label: text('closeOtherTabs'), icon: 'close-others', click: actions.closeOthers, enabled: tab.hasOthersToClose },
+    { label: text('reopenTab'), icon: 'reopen', click: actions.reopen, enabled: tab.canReopen, keys: 'CmdOrCtrl+Shift+T' },
   ];
 }
 
 export function tabListMenu(
-  tabs: ReadonlyArray<{ id: number; title: string; active: boolean; icon?: MenuItemConstructorOptions['icon'] }>,
+  tabs: ReadonlyArray<{ id: number; title: string; active: boolean; icon: string | null; web: boolean }>,
   activate: (id: number) => void,
-): Template {
-  return tabs.map((tab) => ({
-    label: escapeLabel(tab.title),
-    // Windows shows either the icon or the check mark, so the open tab keeps the mark.
-    ...(tab.active ? { type: 'checkbox' as const, checked: true } : { icon: tab.icon }),
-    click: () => activate(tab.id),
+): ShellMenu {
+  return tabs.map(({ id, title, active, icon, web }) => ({
+    label: title,
+    // Without one of its own it gets the one its tab shows.
+    ...(icon ? { image: icon } : { icon: web ? ('website' as const) : ('weldsuite' as const) }),
+    checked: active,
+    click: () => activate(id),
   }));
 }
 
@@ -69,6 +104,8 @@ function escapeLabel(label: string): string {
 
 export interface PageMenuActions {
   openLinkInTab(url: string): void;
+  openLinkBeside(url: string): void;
+  openLinkInBrowser(url: string): void;
   copyText(text: string): void;
   replaceMisspelling(word: string): void;
   addToDictionary(word: string): void;
@@ -81,7 +118,7 @@ export interface PageMenuActions {
  */
 export function pageMenu(
   params: Pick<ContextMenuParams, 'linkURL' | 'isEditable' | 'selectionText' | 'misspelledWord' | 'dictionarySuggestions' | 'editFlags'>,
-  opts: { opensInApp: boolean },
+  opts: { opensInApp: boolean; website: boolean; besides: boolean },
   actions: PageMenuActions,
   text: Text,
 ): Template {
@@ -94,7 +131,9 @@ export function pageMenu(
   }
   if (params.linkURL) {
     groups.push([
-      ...(opts.opensInApp ? [{ label: text('openLinkInTab'), click: () => actions.openLinkInTab(params.linkURL) }] : []),
+      ...(opts.opensInApp || opts.website ? [{ label: text('openLinkInTab'), click: () => actions.openLinkInTab(params.linkURL) }] : []),
+      ...(opts.besides ? [{ label: text('openLinkBeside'), click: () => actions.openLinkBeside(params.linkURL) }] : []),
+      ...(opts.website ? [{ label: text('openLinkInBrowser'), click: () => actions.openLinkInBrowser(params.linkURL) }] : []),
       { label: text('copyLink'), click: () => actions.copyText(params.linkURL) },
     ]);
   }

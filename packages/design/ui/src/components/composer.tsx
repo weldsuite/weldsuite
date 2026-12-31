@@ -12,7 +12,11 @@ import { cn } from "../lib/utils"
  * keeps its own field and actions; only the look lives here.
  */
 
-/** The box. Clicking its empty parts should focus the field (`onClick`). */
+/**
+ * The box. Clicking its empty parts should focus the field (`onClick`). A
+ * tighter box sets `--composer-pad` (`[--composer-pad:8px]`), not a padding
+ * class: the field reaches over the padding and has to know it.
+ */
 function ComposerFrame({
   className,
   disabled,
@@ -23,7 +27,7 @@ function ComposerFrame({
       role="presentation"
       data-slot="composer"
       className={cn(
-        "relative flex w-full cursor-text flex-col rounded-[20px] border border-gray-200 bg-white p-[10px] shadow-[0_1px_4px_-1px_rgba(0,0,0,0.03)] dark:border-border dark:bg-background",
+        "relative flex w-full cursor-text flex-col rounded-[20px] border border-gray-200 bg-white p-(--composer-pad) [--composer-pad:10px] shadow-[0_1px_4px_-1px_rgba(0,0,0,0.03)] dark:border-border dark:bg-background",
         disabled && "opacity-60",
         className
       )}
@@ -100,11 +104,14 @@ function ComposerActions({ className, ...props }: React.ComponentProps<"div">) {
  * (`field-sizing: content` isn't widely available yet); `flex-auto` keeps
  * that height, where a zero flex basis held it at one row.
  *
- * The field reaches over the box's 10px side padding, and as the box's
- * first child its top padding too (`first:`): scrolled text runs up to the
- * border instead of stopping under a white band, and the scrollbar sits at
- * the box's right edge. Its own padding keeps the text where it was, and its
- * top corners follow the box's (20px less the 1px border).
+ * The field reaches over the box's side padding (`--composer-pad`), and as
+ * the box's first child its top padding too (`first:`): scrolled text runs up
+ * to the border instead of stopping under a white band, and the scrollbar sits
+ * at the box's right edge. Its own padding is that much larger, so the text
+ * starts in line with the icon of the first button under it: a caller with
+ * another icon there sets `pl-[calc(var(--composer-pad)+…)]`, never less than
+ * the box's padding. Its top corners follow the box's (20px less the 1px
+ * border).
  *
  * The scrollbar's track starts 12px down, so the bar never runs through the
  * box's rounded top corner. Only the WebKit scrollbar styles can shorten a
@@ -116,7 +123,7 @@ function ComposerActions({ className, ...props }: React.ComponentProps<"div">) {
  * which has no WebKit scrollbar styles, keeps the standard thin scrollbar.
  */
 const composerFieldClass = [
-  "-mx-[10px] max-h-[min(360px,50vh)] min-h-[40px] w-[calc(100%+20px)] flex-auto resize-none overflow-y-auto whitespace-pre-wrap break-words bg-transparent pb-3 pl-[20px] pr-[2px] pt-[7px] first:-mt-[10px] first:rounded-t-[19px] first:pt-[17px] text-[15px] text-gray-900 outline-none placeholder:text-gray-500 dark:text-foreground dark:placeholder:text-muted-foreground empty:before:pointer-events-none empty:before:text-gray-500 empty:before:content-[attr(data-placeholder)] dark:empty:before:text-muted-foreground",
+  "-mx-(--composer-pad) max-h-[min(360px,50vh)] min-h-[40px] w-[calc(100%+2*var(--composer-pad))] flex-auto resize-none overflow-y-auto whitespace-pre-wrap break-words bg-transparent pb-3 pl-[calc(var(--composer-pad)+10px)] pr-[2px] pt-[7px] first:-mt-(--composer-pad) first:rounded-t-[19px] first:pt-[calc(var(--composer-pad)+7px)] text-[15px] text-gray-900 outline-none placeholder:text-gray-500 dark:text-foreground dark:placeholder:text-muted-foreground empty:before:pointer-events-none empty:before:text-gray-500 empty:before:content-[attr(data-placeholder)] dark:empty:before:text-muted-foreground",
   "[scrollbar-gutter:stable] [@supports_selector(::-webkit-scrollbar)]:[scrollbar-width:auto] [@supports_selector(::-webkit-scrollbar)]:[scrollbar-color:auto] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:mt-3 [&::-webkit-scrollbar-track]:mb-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-thumb]:bg-clip-padding dark:[&::-webkit-scrollbar-thumb]:bg-white/20",
   "[@supports_not_selector(::-webkit-scrollbar)]:pr-[10px] [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin] [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-color:rgb(0_0_0/0.2)_transparent] dark:[@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-color:rgb(255_255_255/0.2)_transparent]",
 ].join(" ")

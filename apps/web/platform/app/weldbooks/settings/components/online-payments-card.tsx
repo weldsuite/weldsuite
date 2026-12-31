@@ -255,7 +255,7 @@ function MethodPicker({ connection, canEdit }: Readonly<{ connection: PaymentCon
   const copy = t.weldbooksPayments.settings.methods;
   const names = t.weldbooksPayments.methodNames as Readonly<Record<string, string>>;
   const ids = useId();
-  const methods = useMollieMethods(connection.id, { enabled: connection.status === 'active' });
+  const methods = useMollieMethods(connection.id, { enabled: connection.status === 'connected' });
   const save = useUpdatePaymentMethods();
   const saved = connection.methods;
   const [draft, setDraft] = useState<string[]>(saved);
@@ -398,7 +398,7 @@ function PayoutsSection({ connection, canEdit }: Readonly<{ connection: PaymentC
 }
 
 function connectionTone(status: string): 'success' | 'warning' | 'danger' {
-  if (status === 'active') return 'success';
+  if (status === 'connected') return 'success';
   if (status === 'needs_reauth') return 'warning';
   return 'danger';
 }
@@ -473,9 +473,9 @@ function ConnectedView({ connection, canEdit }: Readonly<{ connection: PaymentCo
         </InfoBanner>
       ) : null}
 
-      {connection.status === 'active' ? <MethodPicker connection={connection} canEdit={canEdit} /> : null}
+      {connection.status === 'connected' ? <MethodPicker connection={connection} canEdit={canEdit} /> : null}
 
-      <PayoutsSection connection={connection} canEdit={canEdit && connection.status === 'active'} />
+      <PayoutsSection connection={connection} canEdit={canEdit && connection.status === 'connected'} />
 
       <section className="space-y-1" aria-label={copy.account.title} data-testid="mollie-account">
         <h3 className="text-sm font-semibold">{copy.account.title}</h3>

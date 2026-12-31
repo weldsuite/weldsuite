@@ -9,11 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@weld
 import { AlertTriangle, Monitor } from 'lucide-react';
 import type { DesktopSettings } from '@/types/weldsuite-desktop';
 import { useI18n } from '@/lib/i18n/provider';
+import { toast } from 'sonner';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+
+type SwitchKey = Exclude<keyof DesktopSettings, 'linksOpen'>;
 
 interface Row {
-  key: keyof DesktopSettings;
+  key: SwitchKey;
   /** Key of the label/description pair in `common.desktop.settings.rows`. */
-  copy: 'autoLaunch' | 'startMinimized' | 'closeToTray' | 'notificationsEnabled' | 'hardwareAcceleration';
+  copy: SwitchKey;
   restartRequired?: boolean;
 }
 
@@ -85,6 +89,62 @@ export function DesktopServerRow() {
   );
 }
 
+const LINK_PLACES = ['tab', 'beside', 'browser'] as const;
+
+/** Where links to other websites open, and the data websites left (shells 0.7.0 and later). */
+function BrowserRows({
+  linksOpen,
+  onChange,
+}: Readonly<{ linksOpen: NonNullable<DesktopSettings['linksOpen']>; onChange: (value: DesktopSettings['linksOpen']) => void }>) {
+  const { t } = useI18n();
+  const ts = t.common.desktop.settings;
+  const [clearing, setClearing] = useState(false);
+
+  const clear = async () => {
+    setClearing(true);
+    const cleared = await getDesktop()?.browser?.clearData().catch(() => false);
+    setClearing(false);
+    if (cleared) toast.success(ts.websiteData.cleared);
+    else toast.error(ts.websiteData.failed);
+  };
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-4">
+        <div className="min-w-0 flex-1 basis-60 space-y-1">
+          <Label htmlFor="desktop-setting-linksOpen" className="font-medium">
+            {ts.links.label}
+          </Label>
+          <p id="desktop-setting-linksOpen-hint" className="text-sm text-muted-foreground">
+            {ts.links.description}
+          </p>
+        </div>
+        <Select value={linksOpen} onValueChange={(value) => onChange(LINK_PLACES.find((place) => place === value))}>
+          <SelectTrigger id="desktop-setting-linksOpen" aria-describedby="desktop-setting-linksOpen-hint" className="w-60">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {LINK_PLACES.map((place) => (
+              <SelectItem key={place} value={place}>
+                {ts.links[place]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex items-start justify-between gap-6 py-4">
+        <div className="space-y-1">
+          <p className="text-sm leading-none font-medium">{ts.websiteData.label}</p>
+          <p className="text-sm text-muted-foreground">{ts.websiteData.description}</p>
+        </div>
+        <Button variant="outline" size="sm" disabled={clearing} onClick={() => void clear()}>
+          {ts.websiteData.clear}
+        </Button>
+      </div>
+    </>
+  );
+}
+
 /**
  * Drop-in desktop settings card. Renders nothing when not running inside the
  * Electron shell — safe to include unconditionally on any settings page.
@@ -129,6 +189,9 @@ export function DesktopSettingsPanel() {
         {settings && (
           <div className="divide-y">
             <DesktopServerRow />
+            {settings.linksOpen && (
+              <BrowserRows linksOpen={settings.linksOpen} onChange={(linksOpen) => update({ linksOpen })} />
+            )}
             {rows.map((row) => (
               <div key={row.key} className="flex items-start justify-between gap-6 py-4">
                 <div className="space-y-1">

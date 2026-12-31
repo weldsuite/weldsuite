@@ -58,6 +58,18 @@ describe('the sign-up redirect', () => {
     expect(analytics.initMixpanel).toHaveBeenCalledTimes(1);
   });
 
+  it('takes the ad that brought the visitor along to onboarding, but not to another page', async () => {
+    window.history.replaceState(null, '', '/auth/register?utm_source=google&utm_campaign=crm%20nl&other=1');
+    await startApp();
+    expect(auth.redirectToSignIn).toHaveBeenCalledWith({
+      intent: 'sign-up',
+      returnTo: '/?utm_source=google&utm_campaign=crm+nl',
+    });
+    window.history.replaceState(null, '', '/auth/register?utm_source=google&callbackUrl=%2Finvite');
+    await startApp();
+    expect(auth.redirectToSignIn).toHaveBeenLastCalledWith({ intent: 'sign-up', returnTo: '/invite' });
+  });
+
   it('never returns to another site', async () => {
     window.history.replaceState(null, '', '/auth/register?callbackUrl=%2F%2Fevil.example');
     await startApp();

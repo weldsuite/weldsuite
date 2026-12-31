@@ -38,6 +38,7 @@ pub(crate) fn timestamp_of(iso: &str) -> Result<PrimitiveDateTime, DbErr> {
         })
 }
 
+use weldsuite_host_domain::domain_fields::is_managed_registrar;
 pub(crate) use weldsuite_host_domain::rows::{
     any_record, any_zone, live_domain, live_zone, live_zone_of_domain, zone_records,
 };
@@ -69,15 +70,6 @@ pub(crate) async fn domain_with_zone(
         .await?;
     row.map(|(domain, zone)| Ok((js!(domain)?, js_option!(zone)?)))
         .transpose()
-}
-
-/// Registrars WeldSuite operates; customers see `WeldSuite` instead.
-const MANAGED_DOMAIN_REGISTRARS: [&str; 4] =
-    ["realtimeregister", "cloudflare", "WeldHost", "WeldSuite"];
-
-/// `isManagedDomainRegistrar`.
-fn is_managed_registrar(registrar: Option<&str>) -> bool {
-    registrar.is_none_or(|r| r.is_empty() || MANAGED_DOMAIN_REGISTRARS.contains(&r))
 }
 
 /// `isExternalDomainRegistrar`.

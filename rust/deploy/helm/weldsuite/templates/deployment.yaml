@@ -105,6 +105,7 @@ spec:
             {{- include "weldsuite.env" . | nindent 12 }}
             {{- include "weldsuite.metricsEnv" . | nindent 12 }}
             {{- with include "weldsuite.mta.clientEnv" . }}{{ . | nindent 12 }}{{- end }}
+            {{- with include "weldsuite.mailInbound.requestEnv" . }}{{ . | trim | nindent 12 }}{{- end }}
             {{- with .Values.config.realtime }}
             {{- if .publicUrl }}
             - name: REALTIME_PUBLIC_URL

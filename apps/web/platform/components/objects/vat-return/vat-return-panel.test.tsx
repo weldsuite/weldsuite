@@ -606,3 +606,22 @@ describe('a German return, copied by hand', () => {
     );
   });
 });
+
+describe('a French return, copied by hand', () => {
+  it('copies whole euros and tells the two amounts of a line apart', async () => {
+    jurisdiction.vatReturn = false;
+    jurisdiction.vatReport = true;
+    jurisdiction.code = 'FR';
+    serve(vatReturn({ rubrieken: { bA1: 1000, b08: 1000, t08: 200, b16: 200, b28: 200, m22: 0, r5a: 200, r5b: 0, r5g: 200 } }));
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    renderPanel();
+    await user.click(await screen.findByRole('tab', { name: 'Return boxes' }));
+    expect(await screen.findByText(/option pour les débits/)).toBeInTheDocument();
+    const [base, vat] = screen.getAllByRole('button', { name: 'Copy the amount of box 08' });
+    expect(base).toHaveAccessibleDescription('At 20%, without VAT');
+    expect(vat).toHaveAccessibleDescription('VAT at 20%');
+    await user.click(vat);
+    expect(write).toHaveBeenLastCalledWith('200');
+  });
+});

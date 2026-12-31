@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ClipboardList } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -45,6 +46,7 @@ export function OrdersList({
 }: Readonly<OrdersListProps>) {
   const t = getTranslations('commerce');
   const to = t.orders;
+  const assistant = getTranslations('weldcommerceAssistant').orders;
   const router = useRouter();
   const permissions = usePermissionsMaybe();
   const canCreate = permissions?.can('orders:create') ?? false;
@@ -93,7 +95,14 @@ export function OrdersList({
       onSearchChange={onSearchChange}
       searchPlaceholder={to.searchPlaceholder}
       hideFilter
-      leftActionButtons={<OrderFilters values={filters} onChange={onFilterChange} onClear={onClearFilters} channels={channelList} />}
+      leftActionButtons={
+        <>
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => router.push('/weldcommerce/orders')}>
+            {assistant.backToList}
+          </Button>
+          <OrderFilters values={filters} onChange={onFilterChange} onClear={onClearFilters} channels={channelList} />
+        </>
+      }
       createButton={create}
       hasMore={hasMore}
       isLoadingMore={isFetchingMore}

@@ -78,27 +78,23 @@ describe('toResponsesQuery', () => {
     expect(toResponsesQuery(EMPTY_FILTERS)).toEqual({});
   });
 
-  it('maps status, dates, search, version, sort and answer filters', () => {
+  it('maps status, search, sort and answer filters', () => {
     const query = toResponsesQuery({
       ...EMPTY_FILTERS,
       status: 'completed',
-      from: '2026-03-01',
-      to: '2026-03-31',
       q: ' anna ',
-      versionId: 'ver1',
       sort: 'score_desc',
       answers: [draft({ value: 'yes' })],
     });
     expect(query.status).toBe('completed');
-    expect(new Date(query.from ?? '').getTime()).toBeLessThan(new Date(query.to ?? '').getTime());
     expect(query.q).toBe('anna');
-    expect(query.versionId).toBe('ver1');
     expect(query.sort).toBe('score_desc');
     expect(JSON.parse(query.filters ?? '[]')).toHaveLength(1);
   });
 
-  it('ignores a malformed date', () => {
-    expect(toResponsesQuery({ ...EMPTY_FILTERS, from: '31/03/2026' })).toEqual({});
+  it('stays within the period and the version the page shows', () => {
+    const scope = { from: '2026-03-01T00:00:00.000Z', versionId: 'ver1' };
+    expect(toResponsesQuery({ ...EMPTY_FILTERS, status: 'completed' }, scope)).toEqual({ ...scope, status: 'completed' });
   });
 });
 
@@ -109,10 +105,9 @@ describe('activeFilterCount and operatorsFor', () => {
       activeFilterCount({
         ...EMPTY_FILTERS,
         status: 'completed',
-        from: '2026-01-01',
         answers: [draft({ value: 'x' }), draft({ value: '' })],
       }),
-    ).toBe(3);
+    ).toBe(2);
   });
 
   it('offers operators by field type', () => {

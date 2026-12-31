@@ -120,6 +120,28 @@ pub async fn installation_of_owner(db: &PgPool, owner: &str) -> Result<Option<i6
     Ok(installation.and_then(|id| id.parse().ok()))
 }
 
+/// Whether the workspace connected this installation itself: a live, active
+/// `merge_connections` row, which only the install flow writes. An
+/// installation id kept anywhere else (a workflow integration's settings) is
+/// used after this says so.
+///
+/// # Errors
+///
+/// The tenant database fails.
+pub async fn is_connected_installation(db: &PgPool, installation_id: i64) -> Result<bool, DbErr> {
+    let found: Option<String> = merge_connections::Entity::find()
+        .select_only()
+        .column(Column::Id)
+        .filter(Column::Provider.eq("github"))
+        .filter(Column::Status.eq("active"))
+        .filter(Column::DeletedAt.is_null())
+        .filter(Column::ExternalAccountId.eq(installation_id.to_string()))
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(found.is_some())
+}
+
 /// A row as Drizzle returned it.
 fn js(model: Model) -> Value {
     serde_json::to_value(model).unwrap_or(Value::Null)

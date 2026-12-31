@@ -1,41 +1,29 @@
-import { useCallback } from 'react';
 import { toast } from 'sonner';
-import { useNavigate } from '@tanstack/react-router';
 import { useCan } from '@weldsuite/permissions/react';
-import { useCreateIntent } from '@/hooks/use-create-intent';
 import { SHEET_IMPORT_MAX_BYTES } from '@weldsuite/app-api-client/schemas/sheets';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { EmptyStateIllustration } from '@/components/entity-list';
 import { NewFileStrip } from '@/components/office-home/new-file-strip';
-import { OfficeFileList } from '@/components/office-home/office-file-list';
-import { usePreviewMode } from '@/contexts/preview-mode-context';
+import { OfficeList } from '@/components/office-home/office-list';
+import { TemplateStripCards } from '@/components/office-home/templates';
+import { useCreateIntent } from '@/hooks/use-create-intent';
 import { useI18n } from '@/lib/i18n/provider';
 import { IMPORT_ACCEPT } from './files';
-import { SheetDrawing } from './sheet-drawing';
+import { sheetsOffice, useOpenSheet } from './office-app';
+import { WeldSheetsHomeSkeleton } from './skeletons';
 import { useSheetList, useSheetMutations, type SheetMeta } from './store/use-sheet-store';
 import { announceImport, announceImportFailure, fileLocale } from './use-sheet-files';
-import { WeldSheetsHomeSkeleton } from './skeletons';
+import { useSheetTemplates } from './use-sheet-templates';
 
 const NO_SHEETS: SheetMeta[] = [];
 
-/** WeldSheets home, laid out like WeldBoard's: a strip to start a spreadsheet, then the standard list. */
+/** WeldSheets home, laid out like WeldDocs' and WeldBoard's: a strip to start a spreadsheet, then the standard list. */
 export default function WeldSheetsHome() {
   const { t } = useI18n();
   const th = t.weldsheets.home;
   const tf = t.weldsheets.files;
-  const preview = usePreviewMode();
   const sheets = useSheetList();
-  const { create } = useSheetMutations();
   const canCreate = useCan('sheets:create');
-  const actions = useSheetActions();
-  const open = useOpenSheet();
-  const importFile = useSheetImport(open);
-
-  const createBlank = () => {
-    if (create.isPending) return;
-    // A failed create leaves nothing to open.
-    void create.mutateAsync({ name: th.untitled, firstTabName: th.firstTab }).then(open, () => undefined);
-  };
+  const importFile = useSheetImport(useOpenSheet());
+  const createBlank = sheetsOffice.useCreateBlank();
   useCreateIntent(createBlank, { ready: canCreate });
 
   if (sheets.isLoading) return <WeldSheetsHomeSkeleton />;
@@ -45,6 +33,7 @@ export default function WeldSheetsHome() {
       {canCreate && (
         <NewFileStrip
           title={th.startNew}
+          titleHidden
           blankLabel={th.blank}
           blankHint={th.blankHint}
           importLabel={tf.importFile}
@@ -52,50 +41,24 @@ export default function WeldSheetsHome() {
           accept={IMPORT_ACCEPT}
           onBlank={createBlank}
           onImport={(file) => void importFile(file)}
-        />
+        >
+          <SheetTemplateCards />
+        </NewFileStrip>
       )}
-      {sheets.isError && !sheets.data ? (
-        <ErrorState message={th.loadFailed} onRetry={() => void sheets.refetch()} retryLabel={th.retry} className="py-16" />
-      ) : (
-        <OfficeFileList
-          files={sheets.data ?? NO_SHEETS}
-          labels={th}
-          createLabel={th.newSheet}
-          illustration={<SheetsIllustration />}
-          onOpen={open}
-          {...actions}
-          onCreate={canCreate ? createBlank : undefined}
-          notice={preview ? <span className="text-xs text-muted-foreground">{th.localNotice}</span> : undefined}
-          emptyStateClassName="min-h-[360px] py-12"
-          deletePermanently={!!preview}
-        />
-      )}
+      <OfficeList
+        app={sheetsOffice}
+        files={sheets.data ?? NO_SHEETS}
+        failed={sheets.isError && !sheets.data}
+        onRetry={() => void sheets.refetch()}
+        onCreate={canCreate ? createBlank : undefined}
+      />
     </div>
   );
 }
 
-/** The list's menu actions this member may use; a missing one hides its menu item. */
-function useSheetActions() {
-  const { rename, remove } = useSheetMutations();
-  const canUpdate = useCan('sheets:update');
-  const canDelete = useCan('sheets:delete');
-  return {
-    onRename: canUpdate ? (sheet: SheetMeta, name: string) => rename.mutate({ id: sheet.id, name }) : undefined,
-    onDelete: canDelete ? (sheet: SheetMeta) => remove.mutate(sheet.id) : undefined,
-  };
-}
-
-/** Opens a spreadsheet in WeldSheets, or in the preview. */
-function useOpenSheet() {
-  const navigate = useNavigate();
-  const preview = usePreviewMode();
-  return useCallback(
-    (sheet: SheetMeta) => {
-      if (preview) void navigate({ to: '/preview/weldsheets/$sheetId', params: { sheetId: sheet.id } });
-      else void navigate({ to: '/weldsheets/$sheetId', params: { sheetId: sheet.id } });
-    },
-    [navigate, preview],
-  );
+/** Its own component, so the sheets are drawn only for someone who can start one. */
+function SheetTemplateCards() {
+  return <TemplateStripCards templates={useSheetTemplates()} />;
 }
 
 /** Imports a picked file as a new spreadsheet and opens it. */
@@ -121,13 +84,4 @@ function useSheetImport(open: (sheet: SheetMeta) => void) {
       announceImportFailure(err, file.name, tf, format);
     }
   };
-}
-
-/** The empty list's illustration. */
-function SheetsIllustration() {
-  return (
-    <EmptyStateIllustration>
-      <SheetDrawing />
-    </EmptyStateIllustration>
-  );
 }

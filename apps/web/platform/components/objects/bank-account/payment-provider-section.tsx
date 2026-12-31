@@ -31,7 +31,7 @@ export function PaymentProviderSection({ accountId }: Readonly<{ accountId: stri
 
   // The sync belongs to the connection whose money account this is.
   const current = connection.data?.bankAccountId === accountId ? connection.data : null;
-  const canRun = canSync && current?.settlementsAvailable === true && current.status === 'active';
+  const canRun = canSync && current?.settlementsAvailable === true && current.status === 'connected';
 
   const run = () => {
     if (!current) return;

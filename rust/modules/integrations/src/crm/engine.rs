@@ -5,12 +5,14 @@
 //! ingress uses too.
 
 use std::borrow::Cow;
+use std::collections::HashSet;
 use std::time::Duration;
 
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ColumnTrait, DatabaseConnection, DbErr, EntityTrait, FromQueryResult, QueryFilter, QuerySelect,
+    ColumnTrait, DatabaseConnection, DbErr, EntityTrait, FromQueryResult, QueryFilter, QueryOrder,
+    QuerySelect,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -33,6 +35,8 @@ use super::mapper::{FieldMapper, FieldMapping, resolve_conflict, truthy};
 use super::{Record, checksum, db_message, tables};
 
 const THROTTLE: Duration = Duration::from_millis(200);
+/// How many events one query looks up by id.
+const LOOKUP_BATCH: usize = 500;
 
 /// `SyncEntityStats`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -468,12 +472,29 @@ pub(crate) async fn upsert_by_mapping(
     .await
 }
 
-/// A link Google made itself (`hangoutLink`).
-fn is_google_meet(url: &str) -> bool {
-    let url = url.trim().to_ascii_lowercase();
+/// A link the calendar's provider made itself: Google's `hangoutLink`, or a
+/// Teams meeting.
+fn is_providers_link(url: &str) -> bool {
+    let address = url.trim().to_ascii_lowercase();
     ["https://meet.google.com/", "https://hangouts.google.com/"]
         .iter()
-        .any(|prefix| url.starts_with(prefix))
+        .any(|prefix| address.starts_with(prefix))
+        || weldsuite_msgraph::is_teams_link(url)
+}
+
+/// The event's own time zone where the provider's is another name for it:
+/// Exchange knows `Europe/Amsterdam` only as `Europe/Berlin`.
+fn keep_own_zone(row: Option<&Value>, record: &mut Record) {
+    let own = row
+        .and_then(|row| row.get("timezone"))
+        .and_then(Value::as_str);
+    let theirs = record.values.get("timezone").and_then(Value::as_str);
+    if own
+        .zip(theirs)
+        .is_some_and(|(own, theirs)| weldsuite_msgraph::same_zone(own, theirs))
+    {
+        record.values.remove("timezone");
+    }
 }
 
 /// A Google event about to be written over the event it is mapped to,
@@ -483,11 +504,12 @@ fn is_google_meet(url: &str) -> bool {
 /// push shows such a link as the Google event's location (`WeldCalendar`'s
 /// `google.rs`); coming back, it is not a place either.
 fn keep_own_link(row: Option<&Value>, mut record: Record) -> Record {
+    keep_own_zone(row, &mut record);
     let Some(link) = row
         .and_then(|row| row.get("meetingUrl"))
         .and_then(Value::as_str)
         .map(str::trim)
-        .filter(|link| !link.is_empty() && !is_google_meet(link))
+        .filter(|link| !link.is_empty() && !is_providers_link(link))
     else {
         return record;
     };
@@ -732,6 +754,24 @@ async fn sync_one(
     if entity.deleted {
         return remove_deleted(ctx, entity, stats).await;
     }
+    // An event with a recurrence of WeldCalendar's own is one row here, and a
+    // series there: its occurrences aren't events of their own.
+    if ctx.table.store == Store::CalendarEvents
+        && let Some(series) = entity
+            .data
+            .values
+            .get("recurrenceId")
+            .and_then(Value::as_str)
+        && find_mapping(ctx.db, &ctx.connection.id, ctx.entity_type, series)
+            .await?
+            .is_some()
+        && find_mapping(ctx.db, &ctx.connection.id, ctx.entity_type, &entity.id)
+            .await?
+            .is_none()
+    {
+        stats.skipped += 1;
+        return Ok(());
+    }
     let sum = checksum(&entity.raw);
     let mapped = match &ctx.mapper {
         Some(mapper) => Record::plain(mapper.map_to_internal(&entity.data.values)),
@@ -834,6 +874,62 @@ async fn remove_deleted(
     Ok(())
 }
 
+/// The provider's ids of the events in `window` that the connection has and
+/// this sync didn't see. One mapped after the sync started was pushed while
+/// it ran, and one cancelled here was removed there on purpose: neither
+/// counts.
+async fn unlisted_events(
+    ctx: &Context<'_>,
+    (from, to): (i64, i64),
+    started: PrimitiveDateTime,
+    seen: &HashSet<String>,
+) -> Result<Vec<String>, String> {
+    let at = |millis: i64| {
+        let at = time::OffsetDateTime::UNIX_EPOCH + time::Duration::milliseconds(millis);
+        PrimitiveDateTime::new(at.date(), at.time())
+    };
+    let mapped: Vec<(String, String)> = mappings::Entity::find()
+        .select_only()
+        .columns([
+            mappings::Column::ExternalEntityId,
+            mappings::Column::InternalEntityId,
+        ])
+        .filter(mappings::Column::ConnectionId.eq(&ctx.connection.id))
+        .filter(mappings::Column::ExternalEntityType.eq(ctx.entity_type))
+        .filter(mappings::Column::CreatedAt.lt(started))
+        .order_by_asc(mappings::Column::Id)
+        .into_tuple()
+        .all(&orm(ctx.db))
+        .await
+        .map_err(|e| db_message(&e))?;
+    let unlisted: Vec<_> = mapped
+        .into_iter()
+        .filter(|(external, _)| !seen.contains(external))
+        .collect();
+    let mut out = Vec::new();
+    for batch in unlisted.chunks(LOOKUP_BATCH) {
+        let here: Vec<String> = calendar_events::Entity::find()
+            .select_only()
+            .column(calendar_events::Column::Id)
+            .filter(calendar_events::Column::Id.is_in(batch.iter().map(|(_, id)| id.as_str())))
+            .filter(calendar_events::Column::DeletedAt.is_null())
+            .filter(calendar_events::Column::Status.ne("cancelled"))
+            .filter(calendar_events::Column::StartTime.gte(at(from)))
+            .filter(calendar_events::Column::StartTime.lt(at(to)))
+            .into_tuple()
+            .all(&orm(ctx.db))
+            .await
+            .map_err(|e| db_message(&e))?;
+        out.extend(
+            batch
+                .iter()
+                .filter(|(_, id)| here.contains(id))
+                .map(|(external, _)| external.clone()),
+        );
+    }
+    Ok(out)
+}
+
 /// The connection's cursor for an entity type (`cursors[entityType] || undefined`).
 fn cursor_of(cursors: Option<&Value>, entity_type: &str) -> Option<String> {
     let value = cursors?.get(entity_type)?;
@@ -888,6 +984,8 @@ pub async fn sync_entity_type(
     } else {
         (stored, None)
     };
+    let started = now_at();
+    let mut seen = HashSet::new();
     // Google hands out the next sync token on the last page only.
     let next_sync_token = loop {
         let page = match adapter
@@ -913,6 +1011,7 @@ pub async fn sync_entity_type(
         };
         for entity in &page.entities {
             stats.processed += 1;
+            seen.insert(entity.id.clone());
             if let Err(error) = sync_one(&ctx, entity, &mut stats).await {
                 stats.failed += 1;
                 tracing::error!(
@@ -927,6 +1026,30 @@ pub async fn sync_entity_type(
         }
         tokio_sleep(THROTTLE).await;
     };
+
+    if let Some(window) = adapter.listed_window() {
+        for id in unlisted_events(&ctx, window, started, &seen).await? {
+            let entity = match adapter.find_entity(http, access_token, &id).await {
+                Ok(Some(entity)) => entity,
+                Ok(None) => ExternalEntity::gone(id),
+                Err(error) => {
+                    stats.failed += 1;
+                    tracing::error!(
+                        "[SyncOrchestrator] Failed to look up {entity_type} {id}: {error}"
+                    );
+                    continue;
+                }
+            };
+            stats.processed += 1;
+            if let Err(error) = sync_one(&ctx, &entity, &mut stats).await {
+                stats.failed += 1;
+                tracing::error!(
+                    "[SyncOrchestrator] Failed to sync {entity_type} {}: {error}",
+                    entity.id
+                );
+            }
+        }
+    }
 
     let next = if keeps_token { next_sync_token } else { cursor };
     write_cursor(db, &connection.id, entity_type, next.unwrap_or_default()).await?;

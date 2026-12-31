@@ -52,6 +52,18 @@ export const navigation = {
     /** Static route breadcrumb labels (route `staticData.breadcrumb.labelKey`). */
     breadcrumbs: {
       mailSubscriptions: 'Abonnementen',
+      shopCategories: 'Categorieën',
+      stashProducts: 'Producten',
+      stashSuppliers: 'Leveranciers',
+      stashWarehouses: 'Magazijnen',
+      stashPickLists: 'Picklijsten',
+      stashPurchaseOrders: 'Inkooporders',
+      stashReplenishment: 'Aanvulling',
+      stashShipments: 'Zendingen',
+      stashPicking: 'Picken',
+      stashPacking: 'Inpakken',
+      stashReceive: 'Levering ontvangen',
+      stashCounting: 'Tellen',
       booksLookAhead: 'Vooruitkijken',
       booksSentence: 'Met één zin',
       booksPayWeek: 'Te betalen facturen',
@@ -198,6 +210,12 @@ export const navigation = {
       },
       weldsign: {
         envelopes: 'Ondertekenverzoeken',
+        allRequests: 'Alle verzoeken',
+        actionRequired: 'Actie vereist',
+        drafts: 'Concepten',
+        inProgress: 'Bezig',
+        completed: 'Voltooid',
+        closed: 'Geweigerd en ingetrokken',
         templates: 'Sjablonen',
         analytics: 'Analyse',
       },
@@ -267,7 +285,8 @@ export const navigation = {
         presentations: 'Presentaties',
       },
       weldinsights: {
-        dashboard: 'Dashboard',
+        reports: 'Rapporten',
+        overview: 'Overzicht',
       },
       weldbound: {
         overview: 'Overzicht',
@@ -276,12 +295,17 @@ export const navigation = {
         imports: 'Imports',
         templates: 'Sjablonen',
       },
+      /** WeldDocs', WeldSheets' and WeldBoard's pages next to their files. */
+      office: {
+        sharedWithMe: 'Gedeeld met mij',
+        templates: 'Sjablonen',
+        folders: 'Mappen',
+      },
       welddocs: {
         documents: 'Documenten',
       },
       weldboard: {
         boards: 'Borden',
-        templates: 'Sjablonen',
       },
       weldhr: {
         me: {
@@ -563,6 +587,8 @@ export const navigation = {
         'kvk-digipoort': 'jaarrekening deponeren bij de KvK via Digipoort',
         'payroll-digipoort': 'loonaangifte indienen via Digipoort',
         'google-calendar-sync': 'synchronisatie met Google Agenda',
+        'microsoft-calendar-sync': 'synchronisatie met Outlook-agenda',
+        'outlook-mail': 'mailboxen gekoppeld met Outlook',
       },
       noAccessTitle: 'Geen toegang tot de App Store',
       noAccessDescription: 'Je hebt geen toestemming om de App Store te bekijken. Alleen eigenaren en beheerders van de werkruimte kunnen apps installeren of verwijderen. Neem contact op met de eigenaar van je werkruimte als je toegang nodig hebt.',

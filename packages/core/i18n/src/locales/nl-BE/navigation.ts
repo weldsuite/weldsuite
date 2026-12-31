@@ -5,6 +5,7 @@ export const navigation = {
   directDebits: 'Domiciliëring',
   purchaseOrders: 'Aankooporders',
   breadcrumbs: {
+    stashPurchaseOrders: 'Aankooporders',
     payroll: 'Loonadministratie',
     schedule: 'Uurrooster',
   },

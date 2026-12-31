@@ -1,19 +1,16 @@
 import { useContext, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { Button } from '@weldsuite/ui/components/button';
 import {
-  DropdownMenu,
   DropdownMenuCheckboxItem,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { EditorMenu } from '@/components/editor-menu';
 import { focusNextPicker } from '@/components/live-blocks/picker-focus';
 import { useLiveBlockTypes } from '@/components/live-blocks/use-live-block-types';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
@@ -24,7 +21,7 @@ import { insertTableAtCaret, tableContext } from './model/table-actions';
 import { TableMenuItems } from './table-menu';
 import { CloseMenuContext, TablePicker } from './table-picker';
 import { PARAGRAPH_STYLES, ZOOMS } from './toolbar';
-import { MENU_EDGE_GAP, ReturnFocusContext, useCloseAutoFocus } from './ui';
+import { ReturnFocusContext } from './ui';
 import { useDocDownload } from '../use-doc-files';
 
 /** File, Edit, View, Insert, Format, Tools and Help, as in Google Docs. */
@@ -70,9 +67,9 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
   return (
     <div className="flex flex-wrap items-center gap-0.5 @5xl/editor:flex-nowrap" role="menubar">
       <TopMenu label={tm.file}>
-        <Item onSelect={() => navigate({ to: home }).catch(() => undefined)}>{tm.openHome}</Item>
+        {!controller.forPdf && <Item onSelect={() => navigate({ to: home }).catch(() => undefined)}>{tm.openHome}</Item>}
         {onRename && !ro && <Item onSelect={onRename}>{tm.rename}</Item>}
-        <DropdownMenuSeparator />
+        {!controller.forPdf && <DropdownMenuSeparator />}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>{tm.download}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
@@ -127,15 +124,19 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
         <Item checked={controller.showOutline} onSelect={() => controller.setView({ showOutline: !controller.showOutline })}>
           {tm.showOutline}
         </Item>
-        <Item checked={controller.showComments} onSelect={() => controller.setShowComments(!controller.showComments)}>
-          {tr.showComments}
-        </Item>
-        <Item checked={controller.showResolved} disabled={!controller.showComments} onSelect={() => controller.setShowResolved(!controller.showResolved)}>
-          {tr.showResolved}
-        </Item>
-        <Item checked={!!controller.doc.props.pageless} disabled={ro} onSelect={() => controller.setPageless(!controller.doc.props.pageless)}>
-          {tm.pageless}
-        </Item>
+        {!controller.forPdf && (
+          <>
+            <Item checked={controller.showComments} onSelect={() => controller.setShowComments(!controller.showComments)}>
+              {tr.showComments}
+            </Item>
+            <Item checked={controller.showResolved} disabled={!controller.showComments} onSelect={() => controller.setShowResolved(!controller.showResolved)}>
+              {tr.showResolved}
+            </Item>
+            <Item checked={!!controller.doc.props.pageless} disabled={ro} onSelect={() => controller.setPageless(!controller.doc.props.pageless)}>
+              {tm.pageless}
+            </Item>
+          </>
+        )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>{tm.zoom}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
@@ -322,20 +323,10 @@ function styleShortcut(id: string): string | undefined {
 
 function TopMenu({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const onCloseAutoFocus = useCloseAutoFocus();
   return (
-    <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="px-2 font-normal @5xl/editor:px-2.5 data-[state=open]:bg-accent dark:data-[state=open]:bg-accent/50" onMouseDown={(e) => e.preventDefault()}>
-          {label}
-        </Button>
-      </DropdownMenuTrigger>
-      {/* The menus sit on the right of the header: each opens under its own
-          button, running leftwards, and keeps clear of the window's edge. */}
-      <DropdownMenuContent align="start" collisionPadding={MENU_EDGE_GAP} className="min-w-60" onCloseAutoFocus={onCloseAutoFocus}>
-        <CloseMenuContext.Provider value={() => setOpen(false)}>{children}</CloseMenuContext.Provider>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <EditorMenu label={label} open={open} onOpenChange={setOpen} className="px-2 @5xl/editor:px-2.5">
+      <CloseMenuContext.Provider value={() => setOpen(false)}>{children}</CloseMenuContext.Provider>
+    </EditorMenu>
   );
 }
 

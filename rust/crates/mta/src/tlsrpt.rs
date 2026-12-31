@@ -6,6 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -14,6 +15,7 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 use serde_json::{Value, json};
 use tokio_util::sync::CancellationToken;
+use weldsuite_ports::is_public_ip;
 
 use crate::crypto::new_id;
 use crate::dns::Resolver;
@@ -139,10 +141,57 @@ Content-Disposition: attachment; filename=\"{filename}\"\r\n\r\n{wrapped}\r\n--{
     .into_bytes()
 }
 
+/// The client reports are posted with. A domain publishes its report address,
+/// so unless `allow_private` (`MTA_ALLOW_PRIVATE_DESTINATIONS`) only public
+/// addresses are connected to, and no redirect is followed.
+pub fn http_client(allow_private: bool) -> Result<reqwest::Client, reqwest::Error> {
+    let mut builder = reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::none());
+    if !allow_private {
+        builder = builder.dns_resolver(Arc::new(PublicOnly));
+    }
+    builder.build()
+}
+
+/// Drops the non-public addresses a name resolves to.
+struct PublicOnly;
+
+impl reqwest::dns::Resolve for PublicOnly {
+    fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
+        let host = name.as_str().to_owned();
+        Box::pin(async move {
+            let addresses: Vec<SocketAddr> = tokio::net::lookup_host((host.as_str(), 0))
+                .await?
+                .filter(|address| is_public_ip(address.ip()))
+                .collect();
+            if addresses.is_empty() {
+                return Err("the host has no public address".into());
+            }
+            Ok(Box::new(addresses.into_iter()) as reqwest::dns::Addrs)
+        })
+    }
+}
+
+/// Whether the host of `target` is a name or a public IP literal (a literal
+/// never reaches the resolver).
+fn may_post_to(target: &str, allow_private: bool) -> bool {
+    let Ok(url) = reqwest::Url::parse(target) else {
+        return false;
+    };
+    let Some(host) = url.host_str() else {
+        return false;
+    };
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    allow_private || host.parse::<IpAddr>().map_or(true, is_public_ip)
+}
+
 pub struct Reporter {
     pub store: Store,
     pub resolver: Arc<Resolver>,
+    /// From [`http_client`].
     pub http: reqwest::Client,
+    pub allow_private: bool,
     pub from: String,
     pub submitter: String,
 }
@@ -205,6 +254,10 @@ impl Reporter {
                         .enqueue("system", &self.from, &self.from, &mail, &[address])
                         .await?;
                 } else {
+                    if !may_post_to(&target, self.allow_private) {
+                        tracing::warn!(%domain, "TLS-RPT report address is not public");
+                        continue;
+                    }
                     let response = self
                         .http
                         .post(&target)
@@ -228,6 +281,15 @@ impl Reporter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reports_are_posted_to_public_addresses() {
+        assert!(may_post_to("https://reports.example.com/v1", false));
+        for target in ["https://10.0.0.5/v1", "https://[::1]/v1", "https://127.1/"] {
+            assert!(!may_post_to(target, false), "{target}");
+            assert!(may_post_to(target, true), "{target}");
+        }
+    }
 
     #[test]
     fn reads_rua_and_builds_a_report() {

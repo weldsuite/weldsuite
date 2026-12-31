@@ -266,6 +266,19 @@ export const common = {
     resolveFailed: 'Impossible de traiter la demande. Veuillez réessayer.',
     loadMore: 'Charger plus',
   },
+  /** The Filter button of the documents, spreadsheets and presentations lists. */
+  officeFiles: {
+    owner: 'Propriétaire',
+    ownerMe: 'Moi',
+    ownerOthers: 'Autres',
+    sharedEmptyTitle: 'Rien n’est encore partagé avec vous',
+    sharedEmptyDescription: 'Ce que d’autres partagent avec vous s’affiche ici.',
+    folderEmptyTitle: 'Rien dans ce dossier pour le moment',
+    folderEmptyDescription: 'Créez-en un ici, ou déplacez-en un depuis son menu dans la liste.',
+    folderNotFound: 'Ce dossier est introuvable.',
+    searchTemplates: 'Rechercher des modèles',
+    noTemplates: 'Aucun modèle trouvé',
+  },
   inviteMember: {
     guardian: {
       ageLabel: 'Âge de {name}',
@@ -1189,6 +1202,20 @@ export const common = {
         description: 'L’application ouvre WeldSuite depuis {host}.',
         change: 'Changer de serveur…',
       },
+      links: {
+        label: 'Liens vers des sites web',
+        description: 'Où un site web s’ouvre quand vous cliquez sur un lien. Les pages de connexion et de paiement s’ouvrent toujours dans votre propre navigateur.',
+        tab: 'Dans un onglet WeldSuite',
+        beside: 'À côté de la page où vous êtes',
+        browser: 'Dans votre propre navigateur',
+      },
+      websiteData: {
+        label: 'Données des sites web',
+        description: 'Supprime les cookies et les données enregistrées des sites ouverts dans des onglets. Vous restez connecté à WeldSuite.',
+        clear: 'Effacer les données de navigation',
+        cleared: 'Données de navigation effacées',
+        failed: 'Les données de navigation n’ont pas pu être effacées.',
+      },
       rows: {
         autoLaunch: {
           label: 'Lancer au démarrage du système',
@@ -1686,6 +1713,12 @@ export const common = {
         actions: {
           create_spreadsheet: 'créer une feuille de calcul',
           write_spreadsheet_range: 'modifier des cellules d’une feuille de calcul',
+          create_board: 'créer un tableau blanc',
+          add_to_board: 'ajouter des éléments à un tableau blanc',
+          update_board: 'modifier un tableau blanc',
+          create_presentation: 'créer une présentation',
+          add_slides: 'ajouter des diapositives à une présentation',
+          update_presentation: 'renommer une présentation',
           create_task: 'créer une tâche',
           create_person: 'ajouter une personne',
           create_ticket: 'créer un ticket',
@@ -1704,6 +1737,7 @@ export const common = {
           description: 'Description',
           range: 'Cellules',
           tab: 'Onglet',
+          content: 'Contenu',
           values: 'Valeurs',
         },
       },

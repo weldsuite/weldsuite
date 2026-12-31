@@ -36,12 +36,6 @@ impl FieldMapping {
         self.is_required = true;
         self
     }
-
-    #[must_use]
-    pub(crate) fn lookup(mut self, table: &Value) -> Self {
-        self.transform_config = Some(serde_json::json!({ "lookupTable": table.clone() }));
-        self
-    }
 }
 
 /// `getNestedValue(obj, path)`; `None` is `undefined`.
@@ -235,8 +229,10 @@ mod tests {
             FieldMapping::new("properties.name", "companyName", "bidirectional", "direct")
                 .required(),
             FieldMapping::new("properties.email", "email", "inbound", "direct").required(),
-            FieldMapping::new("properties.stage", "stage", "inbound", "lookup")
-                .lookup(&json!({ "closedwon": "closed_won" })),
+            FieldMapping {
+                transform_config: Some(json!({ "lookupTable": { "closedwon": "closed_won" } })),
+                ..FieldMapping::new("properties.stage", "stage", "inbound", "lookup")
+            },
             FieldMapping::new("properties.close", "closeDate", "inbound", "format_date"),
             FieldMapping::new("properties.gone", "gone", "inbound", "direct"),
             FieldMapping::new("x", "out", "outbound", "direct"),

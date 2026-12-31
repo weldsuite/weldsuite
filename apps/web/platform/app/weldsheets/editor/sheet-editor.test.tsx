@@ -562,6 +562,25 @@ describe('what is drawn', () => {
       vi.useRealTimers();
     }
   });
+
+  it('names the agent on the cells it points at for a moment, and under the pointer', () => {
+    vi.useFakeTimers();
+    try {
+      const g = expenses();
+      const outlines = () => strokes().length;
+      g.change(() => g.ctl.pointAt({ sheetId: g.ctl.activeSheetId, ranges: [{ r1: 4, c1: 1, r2: 5, c2: 2 }], name: 'Costs' }));
+      expect(drawnTexts()).toContain('Costs');
+      g.change(() => void vi.advanceTimersByTime(4000));
+      drawn.length = 0;
+      g.select(8, 0);
+      expect(drawnTexts()).not.toContain('Costs');
+      expect(outlines()).toBeGreaterThan(0);
+      g.move(g.middle(5, 2));
+      expect(drawnTexts()).toContain('Costs');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('the dark theme', () => {

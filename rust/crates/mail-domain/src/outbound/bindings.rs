@@ -8,10 +8,43 @@
 use std::sync::Arc;
 
 use weldsuite_db::PgPool;
-use weldsuite_ports::{DynCache, MailTransport};
+use weldsuite_ports::{BoxFuture, DynCache, MailTransport};
 
 use super::guard::{Backstop, OutboundGuard};
 use super::ledger::{OutboundLedger, PlatformBudget};
+use super::transmit::SendEmailParams;
+
+/// What a connected mailbox's provider made of a message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConnectedSend {
+    /// The RFC 5322 Message-ID recipients get.
+    pub message_id: String,
+    /// The provider's own id of the message.
+    pub provider_message_id: String,
+}
+
+/// Why a connected mailbox's provider didn't send.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConnectedSendError {
+    /// The sign-in ended: its owner has to connect the mailbox again.
+    SignedOut,
+    /// The workspace has the provider switched off (ADR OPS-026).
+    SwitchedOff,
+    RateLimited,
+    /// The provider refused it, or could not be reached.
+    Failed(String),
+}
+
+/// Sends for mailboxes connected at another provider (Outlook): it goes out
+/// from there, with that provider's own signature on the domain.
+pub trait ConnectedMailboxes: Send + Sync {
+    fn send<'a>(
+        &'a self,
+        db: &'a PgPool,
+        account_id: &'a str,
+        params: &'a SendEmailParams,
+    ) -> BoxFuture<'a, Result<ConnectedSend, ConnectedSendError>>;
+}
 
 /// `SEND_EMAIL`, `OUTBOUND_LEDGER`, `OUTBOUND_PLATFORM` and
 /// `OUTBOUND_BACKSTOP`, each optional as in a worker's env.
@@ -24,6 +57,9 @@ pub struct OutboundBindings {
     /// refuse that address (the MTA does: its domain is only registered for
     /// the system pool). Read it through [`Self::system_transport`].
     pub system: Option<Arc<dyn MailTransport>>,
+    /// Mailboxes connected at another provider, which sends their mail
+    /// (ADR MAIL-022); `None` where the install has no provider set up.
+    pub connected: Option<Arc<dyn ConnectedMailboxes>>,
     pub ledger: Option<Arc<dyn OutboundLedger>>,
     pub platform: Option<Arc<dyn PlatformBudget>>,
     pub backstop: Option<Arc<dyn Backstop>>,
@@ -34,6 +70,7 @@ impl std::fmt::Debug for OutboundBindings {
         f.debug_struct("OutboundBindings")
             .field("transport", &self.transport.is_some())
             .field("system", &self.system.is_some())
+            .field("connected", &self.connected.is_some())
             .field("ledger", &self.ledger.is_some())
             .field("platform", &self.platform.is_some())
             .field("backstop", &self.backstop.is_some())

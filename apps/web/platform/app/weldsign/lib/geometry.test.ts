@@ -26,11 +26,26 @@ describe('WeldSign field geometry', () => {
     expect(moveBox(box, 10_000, -10_000, 1, A4)).toEqual({ x: 435, y: 0, width: 160, height: 48 });
   });
 
-  it('resizes from the corner, never below the minimum or past the page', () => {
+  it('resizes from the bottom right corner, never below the minimum or past the page', () => {
     const box = { x: 500, y: 100, width: 60, height: 20 };
     expect(resizeBox(box, 20, 10, 1, A4)).toEqual({ x: 500, y: 100, width: 80, height: 30 });
     expect(resizeBox(box, 500, 0, 1, A4).width).toBe(95);
     expect(resizeBox(box, -500, -500, 1, A4)).toMatchObject({ width: 8, height: 8 });
+  });
+
+  it('resizes from any corner, the opposite one staying where it is', () => {
+    const box = { x: 100, y: 100, width: 60, height: 40 };
+    expect(resizeBox(box, -20, -10, 1, A4, 'nw')).toEqual({ x: 80, y: 90, width: 80, height: 50 });
+    expect(resizeBox(box, 20, -10, 1, A4, 'ne')).toEqual({ x: 100, y: 90, width: 80, height: 50 });
+    expect(resizeBox(box, -20, 10, 1, A4, 'sw')).toEqual({ x: 80, y: 100, width: 80, height: 50 });
+    // In pixels of a page drawn twice as large.
+    expect(resizeBox(box, 20, 10, 2, A4, 'nw')).toEqual({ x: 110, y: 105, width: 50, height: 35 });
+  });
+
+  it('stops the top left corner at the edge of the page and at the minimum size', () => {
+    const box = { x: 100, y: 100, width: 60, height: 40 };
+    expect(resizeBox(box, -500, -500, 1, A4, 'nw')).toEqual({ x: 0, y: 0, width: 160, height: 140 });
+    expect(resizeBox(box, 500, 500, 1, A4, 'nw')).toEqual({ x: 152, y: 132, width: 8, height: 8 });
   });
 
   it('clamps an oversize box to the page', () => {

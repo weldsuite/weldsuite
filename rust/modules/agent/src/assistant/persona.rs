@@ -23,7 +23,9 @@
 //! `sheets:*` permissions (reading needs `sheets:read`, writing
 //! `sheets:update` as well) and their edit access to each sheet. With
 //! `sheets:create` it also makes a spreadsheet of its own in their My Drive,
-//! works in it, and shows it next to the chat (`show_work`).
+//! works in it, and shows it next to the chat (`show_work`). With `boards:*`
+//! it makes whiteboards and draws on them, as far as their access to each
+//! board goes; changing or removing what is on one stays with the person.
 
 use std::sync::{Mutex, PoisonError};
 
@@ -34,7 +36,7 @@ use weldsuite_ai::{
 };
 use weldsuite_flow_domain::day_bounds::workspace_timezone;
 
-use super::lookups;
+use super::{lookups, pages};
 use crate::Caller;
 use crate::tool_steps::{StepSink, StepState, ToolStep};
 use crate::tools::{
@@ -67,11 +69,23 @@ const CREATING_SHEETS: &str = "CREATING SPREADSHEETS\n\
 (filled with values from your lookups, formulas for what is calculated), then show it with show_work. It goes in their My Drive, private to them. \
 You can keep working in a spreadsheet you created.";
 
+/// How the persona makes a whiteboard, by the tools it has.
+const DRAWING_BOARDS: &str = "WHITEBOARDS\n\
+- When the user asks for a whiteboard, flowchart, diagram or mind map, make it with create_board and describe everything that goes on it in content: \
+the items with a key, and the lines between them. The board lays it out. Never make one with change_workspace: that board stays empty.\n\
+- It goes in their My Drive, private to them. Give a projectId only when they name the project it belongs to.\n\
+- After create_board, look at the content it answers with. When that has an error, the board is empty: fix the content and put it on the same board with add_to_board.\n\
+- To add to a board they have, find it with find_boards, read it with read_board, then use add_to_board. You can't change or remove what is on it already.\n\
+- Then show the board with show_work.";
+
 /// What the person may open lets the persona show it.
 const SHOWN_KINDS: [&str; 3] = ["sheets:read", "presentations:read", "boards:read"];
 
 /// The tool that makes a spreadsheet, in the person's My Drive.
 const CREATE_SHEET: &str = "sheets.create";
+
+/// The tool that makes a whiteboard, with what goes on it.
+const CREATE_BOARD: &str = "boards.create";
 
 /// Stands in for the agent id the tools attribute work to.
 pub(super) const PERSONA_AGENT_ID: &str = "agt_weldagent_default";
@@ -180,8 +194,9 @@ pub(crate) fn open_sheet_instructions(
     )
 }
 
-/// The default WeldAgent's own platform tools: reads, and creating a task.
-const TOOL_IDS: [&str; 8] = [
+/// The default WeldAgent's own platform tools: reads, and what it makes.
+const TOOL_IDS: [&str; 13] = [
+    "knowledge.search",
     "people.list",
     "people.get",
     "tickets.list",
@@ -190,6 +205,10 @@ const TOOL_IDS: [&str; 8] = [
     "projects.list",
     "projects.get",
     CREATE_SHEET,
+    "boards.find",
+    CREATE_BOARD,
+    "boards.read",
+    "boards.add",
 ];
 
 /// The one record the persona creates: a task, in a project the person may
@@ -347,7 +366,12 @@ fn sheets_section(sheets: &PersonaSheets, can_write: bool, changes_records: bool
 }
 
 /// The persona's lookup guide, by the tool that makes it relevant.
-const GUIDE_BY_TOOL: [(&str, &str); 4] = [
+const GUIDE_BY_TOOL: [(&str, &str); 5] = [
+    (
+        "knowledge.search",
+        "how this company works, its prices, rules and agreements: search_knowledge. Look there first for any question about the \
+         company itself, and link the page a fact comes from",
+    ),
     (
         "people.list",
         "contacts and people in the CRM: list_people (search by name or email), get_person",
@@ -409,6 +433,8 @@ fn select_tools(holds: &impl Fn(&str) -> bool) -> Vec<&'static ToolSpec> {
         .filter(|tool| tool.id != CREATE_TASK || finds_projects)
         // It works in the spreadsheet it made, so it must be able to read it.
         .filter(|tool| tool.id != CREATE_SHEET || holds("sheets:read"))
+        // The same for a board.
+        .filter(|tool| !tool.id.starts_with("boards.") || holds("boards:read"))
         .collect()
 }
 
@@ -509,6 +535,10 @@ When there are none, say they have no open tasks assigned to them; do not talk a
         sections.push(CREATING_SHEETS.to_owned());
     }
 
+    if has(CREATE_BOARD) {
+        sections.push(DRAWING_BOARDS.to_owned());
+    }
+
     if has("agent.show_work") {
         sections.push(SHOWING_WORK.to_owned());
     }
@@ -538,6 +568,7 @@ pub(super) async fn build(
     timezone: Option<String>,
     extra_system: Option<&str>,
     sheets: &PersonaSheets,
+    web_pages: bool,
     events: Option<EventSink>,
     realtime: Option<std::sync::Arc<dyn weldsuite_ports::DynRealtimePublisher>>,
 ) -> Persona {
@@ -565,6 +596,14 @@ pub(super) async fn build(
                     || (tool.id == "agent.show_work" && shows_work)
             }),
     );
+    if web_pages {
+        tools.retain(|tool| !pages::WITHHELD.contains(&tool.id));
+    }
+    let extra_system = match (web_pages, extra_system) {
+        (true, Some(extra)) => Some(format!("{}\n\n{extra}", pages::INSTRUCTIONS)),
+        (true, None) => Some(pages::INSTRUCTIONS.to_owned()),
+        (false, extra) => extra.map(str::to_owned),
+    };
     // The keys the persona's tools need that this person holds, checked
     // deny-aware like any route (`personaPermissions`).
     let mut held: Vec<String> = Vec::new();
@@ -609,7 +648,7 @@ pub(super) async fn build(
     Persona {
         system: build_system(
             &tools,
-            extra_system,
+            extra_system.as_deref(),
             &today_in(timezone.as_deref()),
             timezone.as_deref(),
             (with_sheets && !sheets.ids().is_empty()).then_some(sheets),

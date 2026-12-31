@@ -122,6 +122,7 @@ async fn invoice_workspace(
         numbers: Vec::new(),
         extra: None,
         extra_refunds: Vec::new(),
+        ad_source: None,
     };
     let row = ChargeRow::create_in(&OrmConn::new(&mut tx), workspace_id, &key, &meta).await?;
     if row.status != "processing" || row.provider_payment_id.is_some() {

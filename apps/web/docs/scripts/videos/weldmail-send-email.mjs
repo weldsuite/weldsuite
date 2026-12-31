@@ -144,49 +144,38 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('Open WeldMail and click Compose')
+  await d.caption('Click **Compose**')
   await d.click(page.getByRole('button', { name: 'Compose', exact: true }))
   await page.getByTestId('compose-body').waitFor({ state: 'visible' })
-  await d.pause(700)
 
-  await d.caption('Add a recipient: start typing a name and pick the contact')
-  await d.type(page.getByPlaceholder('Add recipients...'), 'Jam', { delay: 110 })
-  const suggestion = page.getByRole('button', { name: /Jamie Rivera/ })
-  await suggestion.waitFor({ state: 'visible' })
-  await d.pause(500)
-  await d.click(suggestion)
+  await d.caption('Start typing a name and choose the contact')
+  await d.type(page.getByTestId('compose-to-input'), 'Jam')
+  await d.click(page.getByText('Jamie Rivera').first())
 
   await d.caption('Enter a subject')
-  await d.type(page.getByPlaceholder('Subject', { exact: true }), EMAIL.subject)
+  await d.type(page.getByLabel('Subject', { exact: true }), EMAIL.subject)
 
   await d.caption('Write your message')
   await d.click(page.getByTestId('compose-body'))
-  for (const [i, line] of EMAIL.body.entries()) {
-    if (i > 0) await page.keyboard.press('Enter')
-    if (line) await page.keyboard.type(line, { delay: 28 })
-  }
-  await d.pause(900)
+  await d.write(EMAIL.body.join('\n'))
 
-  await d.caption('Click Send')
+  await d.caption('Click **Send email**')
   await d.click(page.getByTestId('compose-send-btn'))
   await page.getByText('Email sent successfully').waitFor({ state: 'visible' })
-  await d.pause(1400)
 
-  await d.caption('Done! Sent messages appear in your Sent folder', { numbered: false })
+  await d.caption('Find the email under **Sent**')
   await d.click(page.getByRole('link', { name: /^Sent/ }).first())
   await page.getByText(EMAIL.subject).first().waitFor({ state: 'visible' })
-  await d.pause(2600)
-  await d.hideCaption()
+  await d.pause(1200)
 }
 
 export default {
   name: 'weldmail-send-email',
+  app: 'weldmail',
   url: (env) => `${env.platformBase}/preview/weldmail/${ACCOUNT_ID}/inbox`,
   readySelector: `text=${inbox[0].subject}`,
-  intro: { eyebrow: 'WeldMail', title: 'How to send an email', subtitle: 'Compose, address and send a new message' },
-  outro: { eyebrow: 'WeldMail', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to send an email', subtitle: 'Compose, address and send a new message' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

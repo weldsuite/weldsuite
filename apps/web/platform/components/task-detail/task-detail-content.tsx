@@ -102,7 +102,7 @@ import { Link } from '@/lib/router';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { useProjectStages, stageOfTask } from '@/hooks/queries/use-project-stages-queries';
 import { localizeStageName } from '@/app/weldflow/lib/stage-labels';
-import { descriptionToHtml, escapeHtml } from './description-html';
+import { commentToHtml, descriptionToHtml, escapeHtml } from './description-html';
 import { activateOnKey } from '@/lib/activate-on-key';
 import { useObjectPanelNavigationSource } from '@/components/object-panel/use-object-panel-navigation';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
@@ -2647,12 +2647,7 @@ export function CommentsList({
   }, [comments]);
 
   // Convert raw content (with <@userId> tokens) to HTML with badge spans
-  const contentToHtml = useCallback((text: string): string => {
-    return text.replaceAll(/<@([^>]+)>/g, (_, uid) => {
-      const name = membersMapRef.current.get(uid) ?? uid;
-      return `<span class="comment-mention-badge" contenteditable="false" data-userid="${uid}">@${name}</span>`;
-    });
-  }, []);
+  const contentToHtml = useCallback((text: string): string => commentToHtml(text, membersMapRef.current), []);
 
   // Extract raw content from the contentEditable div innerHTML
   const htmlToContent = useCallback((html: string): string => {

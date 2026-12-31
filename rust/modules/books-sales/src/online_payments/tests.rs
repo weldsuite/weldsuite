@@ -276,9 +276,9 @@ async fn env() -> Option<Env> {
         ),
         ("PUBLIC_URL".to_owned(), BOOKS.to_owned()),
         ("PUBLIC_APP_URL".to_owned(), APP.to_owned()),
-        ("MOLLIE_CONNECT_CLIENT_ID".to_owned(), "app_test".to_owned()),
+        ("MOLLIE_BOOKS_CLIENT_ID".to_owned(), "app_test".to_owned()),
         (
-            "MOLLIE_CONNECT_CLIENT_SECRET".to_owned(),
+            "MOLLIE_BOOKS_CLIENT_SECRET".to_owned(),
             "secret_test".to_owned(),
         ),
     ]));
@@ -691,6 +691,23 @@ async fn an_api_key_connects_one_entity_and_shows_no_secret() {
     assert!(remaining.is_none());
 }
 
+/// The callback as the browser that started the connection makes it.
+async fn come_back(
+    app: &Router,
+    uri: &str,
+    ip: &str,
+    state: &str,
+) -> (StatusCode, http::HeaderMap) {
+    let request = Request::builder()
+        .uri(uri)
+        .header("x-forwarded-for", ip)
+        .header("cookie", format!("weldbooks_mollie_connect={state}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = app.clone().oneshot(request).await.unwrap();
+    (response.status(), response.headers().clone())
+}
+
 #[tokio::test]
 async fn mollie_connect_signs_its_state_and_the_callback_stores_the_connection() {
     let Some(env) = env().await else { return };
@@ -780,14 +797,29 @@ async fn mollie_connect_signs_its_state_and_the_callback_stores_the_connection()
         0
     );
 
-    // Mollie says the merchant refused.
+    // Without the cookie of the browser that started it, nothing happens.
     let (_, headers, _) = call(
         &router,
         "GET",
-        &callback(&query["state"], "&error=access_denied"),
-        "10.1.0.2",
+        &callback(&query["state"], "&code=good-code"),
+        "10.1.0.5",
         "",
         None,
+    )
+    .await;
+    assert!(
+        headers["location"]
+            .to_str()
+            .unwrap()
+            .contains("reason=invalid_state")
+    );
+
+    // Mollie says the merchant refused.
+    let (_, headers) = come_back(
+        &router,
+        &callback(&query["state"], "&error=access_denied"),
+        "10.1.0.2",
+        &query["state"],
     )
     .await;
     let location = headers["location"].to_str().unwrap();
@@ -795,13 +827,11 @@ async fn mollie_connect_signs_its_state_and_the_callback_stores_the_connection()
     assert!(location.contains("mollie=error") && location.contains("reason=access_denied"));
 
     // A code Mollie refuses.
-    let (_, headers, _) = call(
+    let (_, headers) = come_back(
         &router,
-        "GET",
         &callback(&query["state"], "&code=bad-code"),
         "10.1.0.3",
-        "",
-        None,
+        &query["state"],
     )
     .await;
     assert!(
@@ -812,13 +842,11 @@ async fn mollie_connect_signs_its_state_and_the_callback_stores_the_connection()
     );
 
     // The merchant approved.
-    let (status, headers, _) = call(
+    let (status, headers) = come_back(
         &router,
-        "GET",
         &callback(&query["state"], "&code=good-code"),
         "10.1.0.4",
-        "",
-        None,
+        &query["state"],
     )
     .await;
     assert_eq!(status, StatusCode::FOUND);
@@ -1263,13 +1291,11 @@ async fn a_settlement_books_its_fees_and_the_payout_as_a_transfer_once() {
         &secret,
         &PayRef::connect(WORKSPACE, &env.entity, "user_p4", "/settings", now),
     );
-    let (_, headers, _) = call(
+    let (_, headers) = come_back(
         &router,
-        "GET",
         &format!("/public/weldbooks/mollie/callback?state={state}&code=good-code"),
         "10.5.0.1",
-        "",
-        None,
+        &state,
     )
     .await;
     assert!(

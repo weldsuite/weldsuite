@@ -7,14 +7,17 @@
 
 mod access_requests;
 mod agent_modules;
+mod app_tools;
 pub(crate) mod books;
 mod books_tools;
+mod commerce_tools;
 mod feature_flags;
 pub(crate) mod host;
 pub(crate) mod integrations;
 pub(crate) mod mail_domains;
 mod me;
 mod slides_v1;
+mod stash_tools;
 
 use std::sync::{Arc, OnceLock};
 
@@ -164,7 +167,12 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
         };
         router.nest(
             "/knowledge",
-            weldsuite_know::router(know, &state.permissions),
+            weldsuite_know::router(know, &state.permissions).layer(axum::Extension(
+                weldsuite_know::assistant::Services {
+                    ai: state.ai.clone(),
+                    master: Some(state.workspaces.master().clone()),
+                },
+            )),
         )
     } else {
         router
@@ -193,6 +201,7 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     let router = crm(router, state);
     let router = connect(router, state);
     let router = ads(router, state);
+    let router = insights(router, state);
     let router = social(router, state);
     let router = call(router, state);
     let router = meet(router, state);
@@ -285,7 +294,11 @@ fn stash(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     router.merge(
         weldsuite_stash::router(stash, &state.permissions)
             .route_layer(axum::Extension(replenishment))
-            .route_layer(axum::Extension(shipping)),
+            .route_layer(axum::Extension(shipping))
+            .route_layer(axum::Extension(weldsuite_stash::assistant::Services {
+                ai: state.ai.clone(),
+                master: Some(state.workspaces.master().clone()),
+            })),
     )
 }
 
@@ -310,6 +323,10 @@ fn commerce(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         api.layer(axum::Extension(weldsuite_commerce::StorefrontRegistry(
             state.workspaces.master().clone(),
         )))
+        .layer(axum::Extension(weldsuite_commerce::assistant::Services {
+            ai: state.ai.clone(),
+            master: Some(state.workspaces.master().clone()),
+        }))
     };
     router.merge(api)
 }
@@ -392,6 +409,21 @@ fn ads(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         return router;
     }
     router.merge(weldsuite_ads::router(ads_state(state), &state.permissions))
+}
+
+/// WeldInsights (`weldsuite-insights`): `/api/insights`, the saved reports.
+fn insights(router: Router<AppState>, state: &AppState) -> Router<AppState> {
+    if !mounts("insights") {
+        return router;
+    }
+    let insights = weldsuite_insights::InsightsState {
+        events: state.infra.events.clone(),
+        plans: weldsuite_insights::Plans::Master(state.workspaces.master().clone()),
+    };
+    router.nest(
+        "/insights",
+        weldsuite_insights::router(insights, &state.permissions),
+    )
 }
 
 /// WeldConnect (`weldsuite-connect`): connect-api's routes at their own
@@ -1255,9 +1287,8 @@ fn call(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     router.merge(weldsuite_call::router(call, &state.permissions))
 }
 
-/// call-api's routes ahead of the session: billing-worker's phone-number
-/// fulfilment (`/api/internal/telephony`) and the Telnyx webhook
-/// (`/public/webhooks/telnyx`).
+/// `WeldCall`'s routes ahead of the session: the webhooks of the media server
+/// and DIDWW, signed audio links and the call worker's own routes.
 fn call_public(state: &AppState) -> Router<AppState> {
     if !mounts("call") {
         return Router::new();
@@ -1265,8 +1296,7 @@ fn call_public(state: &AppState) -> Router<AppState> {
     weldsuite_call::public_router(call_state(state))
 }
 
-/// WeldCall's handle on the app: events, the master database, Telnyx over the
-/// shared HTTP client, the `STORAGE` bucket, realtime, the workspaces'
+/// WeldCall's handle on the app: events, the master database, realtime, the workspaces'
 /// tenant databases, the media server phone calls run on (`LIVEKIT_*`,
 /// `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, and `LIVEKIT_EGRESS_ENABLED` for its
 /// recorder), the private bucket call recordings land in, the install's AI
@@ -1286,8 +1316,6 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
     weldsuite_call::CallState {
         events: state.infra.events.clone(),
         master: Some(state.workspaces.master().clone()),
-        http: shared_outbound(),
-        storage: state.infra.public_files.clone(),
         realtime: state.infra.realtime.clone(),
         tenants: Some(tenants),
         cache: state.infra.cache.clone(),
@@ -1858,9 +1886,11 @@ pub(crate) fn mail_state(state: &AppState) -> weldsuite_mail::MailState {
         files: file_stores(state),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         system_mail: state.infra.mail.clone(),
-        // Push.
+        // Unsubscribe requests (an address the sender chose) and WeldHost's
+        // DNS host: public addresses only.
         http: {
-            weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
+            weldsuite_adapters_oss::ReqwestOutbound::public_only(std::time::Duration::from_secs(15))
+                .ok()
         }
         .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
         doh: Some(weldsuite_mail::send::reqwest_doh()),
@@ -1868,8 +1898,29 @@ pub(crate) fn mail_state(state: &AppState) -> weldsuite_mail::MailState {
         workspace_tenants: Some(mail_workspace_tenants(state)),
         // `/api/mail-ai` (feature `mail`).
         ai: state.ai.clone(),
+        outlook: outlook_mail(),
         env: Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mail::env_from_process()))),
     }
+}
+
+/// The Microsoft app for mailboxes connected at Outlook (ADR MAIL-022);
+/// `None` without `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET`.
+pub(crate) fn outlook_mail() -> Option<Arc<weldsuite_mail_outlook::Outlook>> {
+    static OUTLOOK: OnceLock<Option<Arc<weldsuite_mail_outlook::Outlook>>> = OnceLock::new();
+    OUTLOOK
+        .get_or_init(|| {
+            // Long enough for a mail with large attachments.
+            let http =
+                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_mins(2))
+                    .ok()?;
+            weldsuite_mail_outlook::Outlook::from_lookup(
+                &|name| std::env::var(name).ok(),
+                weldsuite_ports::OutboundHttp(Arc::new(http)),
+                field_keyring(),
+            )
+            .map(Arc::new)
+        })
+        .clone()
 }
 
 /// The customer-mail bindings the modules that send for a workspace (CRM
@@ -2003,6 +2054,10 @@ fn mail_outbound_with(
             ),
             platform: Some(ledger.platform()),
             backstop: Some(Arc::new(WindowBackstop::default())),
+            connected: outlook_mail().map(|outlook| {
+                Arc::new(weldsuite_mail_outlook::OutlookSender(outlook))
+                    as Arc<dyn weldsuite_mail_domain::outbound::ConnectedMailboxes>
+            }),
         };
         (bindings, ledger)
     })
@@ -2031,6 +2086,8 @@ pub(crate) fn calendar_state(state: &AppState) -> weldsuite_calendar::CalendarSt
         "APP_URL",
         "GOOGLE_CALENDAR_CLIENT_ID",
         "GOOGLE_CALENDAR_CLIENT_SECRET",
+        "MICROSOFT_CLIENT_ID",
+        "MICROSOFT_CLIENT_SECRET",
         // The public booking routes: the manage token's key, the links in the
         // mail, and the sender's address (which `mail.rs` has always read).
         "INTERNAL_API_SECRET",
@@ -2092,10 +2149,13 @@ fn desk(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                     .filter(|token| !token.trim().is_empty()),
             },
         });
-    router.merge(weldsuite_desk::router(
-        desk_state(state),
-        &state.permissions,
-    ))
+    let desk = weldsuite_desk::router(desk_state(state), &state.permissions);
+    // The bot avatar is fetched from an address a member typed.
+    let desk = match connect_http() {
+        Some(http) => desk.layer(axum::Extension(http)),
+        None => desk,
+    };
+    router.merge(desk)
 }
 
 /// WeldDesk's routes ahead of the session (desk-api mounts them above
@@ -2163,6 +2223,11 @@ pub(crate) fn commerce_storefront(state: &AppState) -> Router {
             hosting: crate::storefront::online_store(state),
         },
     )
+    // The shop's assistant for shoppers reads with the server's AI.
+    .layer(axum::Extension(weldsuite_commerce::assistant::Services {
+        ai: state.ai.clone(),
+        master: Some(state.workspaces.master().clone()),
+    }))
     // The online store (storefronts plan): the deploy-key upload of shops
     // merchants build (`/storefront-deploy/v1`, a CLI or CI) and the
     // storefront renderer's reads (`/public/storefront`, with its secret).
@@ -2200,6 +2265,7 @@ fn commerce_payments(state: &AppState) -> weldsuite_commerce::PaymentsConfig {
             books::books_state(state),
         ))),
         master: Some(state.workspaces.master().clone()),
+        mail: state.infra.mail.clone(),
         ..weldsuite_commerce::PaymentsConfig::default()
     }
 }
@@ -2501,6 +2567,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
     };
     if mounts("mail") {
         router
+            .merge(weldsuite_mail::outlook_webhook_router(mail_state(state)))
             .nest(
                 "/internal/outbound",
                 weldsuite_mail::internal_outbound_router(mail_state(state)),
@@ -3249,8 +3316,40 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         geoip: visitor_geoip(state)
             .map(|database| database as Arc<dyn weldsuite_ports::CountryLookup>),
         trusted_proxies: state.trusted_proxies,
+        invite_rules: Some(Arc::new(MemberInviteRules(core_team_state(state)))),
     };
     Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding))
+}
+
+/// Onboarding's invitations are held to team-members' invite checks.
+struct MemberInviteRules(weldsuite_core_team::CoreTeamState);
+
+impl weldsuite_core_onboarding::InviteRules for MemberInviteRules {
+    fn may_invite<'a>(
+        &'a self,
+        inviter: &'a weldsuite_core_onboarding::Inviter,
+        role: &'a str,
+    ) -> weldsuite_ports::BoxFuture<'a, Result<(), weldsuite_kit::ApiError>> {
+        Box::pin(weldsuite_core_team::may_invite(
+            inviter.tenant.clone(),
+            &inviter.user_id,
+            role,
+        ))
+    }
+
+    fn seat_refusal<'a>(
+        &'a self,
+        inviter: &'a weldsuite_core_onboarding::Inviter,
+        email: &'a str,
+    ) -> weldsuite_ports::BoxFuture<'a, Option<String>> {
+        Box::pin(weldsuite_core_team::invite_seat_refusal(
+            &self.0,
+            inviter.tenant.clone(),
+            &inviter.org,
+            &inviter.user_id,
+            email,
+        ))
+    }
 }
 
 /// A workspace's tenant database for onboarding's job and `/finalize`,
@@ -3690,6 +3789,12 @@ fn mcp_v1(state: &AppState) -> Router {
     );
     if mounts("books") {
         v1 = v1.merge(books_tools::routes(state));
+    }
+    if mounts("stash") {
+        v1 = v1.merge(stash_tools::routes(state));
+    }
+    if mounts("commerce") {
+        v1 = v1.merge(commerce_tools::routes(state));
     }
     v1.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.flags),

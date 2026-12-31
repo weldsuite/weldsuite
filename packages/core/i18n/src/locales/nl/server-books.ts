@@ -31,6 +31,41 @@ export const serverStrings = {
       body: "{amount} aan {supplier} kan nu naar de bank."
     }
   },
+  /** E-invoices over Peppol: a delivery that failed, and the page made of one that came without a PDF. */
+  peppol: {
+    failed: {
+      title: "E-factuur {number} is niet aangekomen",
+      body: "Factuur {number} kon niet via Peppol worden bezorgd. {reason}"
+    },
+    /** Why it was not delivered, when WeldSuite knows; otherwise the access point's own text. */
+    reason: {
+      unconfirmed: "Het Peppol-netwerk bevestigde niet dat de factuur is bezorgd.",
+      refused: "De aanbieder van de klant accepteerde de factuur niet.",
+      left: "Je bedrijf is uitgeschreven bij Peppol voordat de factuur was verstuurd.",
+      unregistered: "Je bedrijf is niet aangemeld bij Peppol.",
+      invalid: "De afzender of ontvanger heeft geen geldig Peppol-ID.",
+      file_missing: "De opgeslagen e-factuur is er niet meer."
+    },
+    notFetched: "Er is een e-factuur binnengekomen via Peppol, maar die kon niet worden opgehaald. Vraag de afzender om de factuur opnieuw of per e-mail te sturen. Referentie: {reference}",
+    otherTotal: "Het totaal van de e-factuur is {sent}, maar deze regels komen op {bill}. Controleer de btw voordat je de factuur goedkeurt.",
+    page: {
+      invoice: "Factuur",
+      creditNote: "Creditnota",
+      date: "Datum",
+      due: "Vervaldatum",
+      description: "Omschrijving",
+      quantity: "Aantal",
+      unitPrice: "Prijs",
+      tax: "Btw",
+      amount: "Bedrag",
+      subtotal: "Subtotaal",
+      total: "Totaal",
+      notes: "Opmerkingen",
+      payment: "Betaling",
+      from: "Van",
+      to: "Aan"
+    }
+  },
   installments: {
     ready: {
       title: "Conceptfactuur klaar: {name}",

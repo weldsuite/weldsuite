@@ -468,6 +468,8 @@ export interface Customer {
   registrationNumber?: string | null;
   iban?: string | null;
   bic?: string | null;
+  /** Where e-invoices for this contact go, `scheme:value` (Rust only, `books-peppol`). */
+  peppolId?: string | null;
   currency?: string | null;
   billingAddress?: StoredAccountingAddress | null;
   shippingAddress?: StoredAccountingAddress | null;

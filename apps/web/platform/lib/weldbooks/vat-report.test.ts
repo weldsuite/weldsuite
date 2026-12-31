@@ -11,7 +11,7 @@ describe('VAT returns copied by hand', () => {
     expect(vatReportCountry(null)).toBeNull();
   });
 
-  it.each(['BE', 'DE'] as const)('has a name for every box, group and manual amount of the form of %s', (country) => {
+  it.each(['BE', 'DE', 'FR'] as const)('has a name for every box, group and manual amount of the form of %s', (country) => {
     const labels = en.weldbooksVatReport.countries[country];
     const { groups, manual } = vatReportForm(country);
     expect(Object.keys(labels.groups)).toEqual(groups.map((group) => group.key));
@@ -21,6 +21,10 @@ describe('VAT returns copied by hand', () => {
 
   it('copies German amounts without VAT in whole euros, and VAT with cents', () => {
     expect(boxesToCopy({ b81: 1000, b66: 38.7, b83: -12.5 }, vatReportForm('DE'))).toBe('81\t1000\n66\t38,70\n83\t-12,50');
+  });
+
+  it('copies every French amount in whole euros, a line with its two amounts', () => {
+    expect(boxesToCopy({ bA1: 1000, b08: 1000, t08: 200, b28: 200 }, vatReportForm('FR'))).toBe('A1\t1000\n08\t1000\n08\t200\n28\t200');
   });
 
   it('copies amounts the way the form takes them', () => {

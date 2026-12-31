@@ -34,6 +34,8 @@ New employees join the legal entity selected at the top of the WeldHR sidebar. S
 
 4. Click **Create employee**.
 
+{% video src="/videos/help/weldhr-employees.mp4" poster="/videos/help/weldhr-employees.jpg" title="How to add an employee in WeldHR" caption="Click New employee, choose a workspace member, fill in the job, department and manager, and click Create employee." /%}
+
 ---
 
 ## The employee list

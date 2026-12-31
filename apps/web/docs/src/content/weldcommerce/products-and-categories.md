@@ -7,13 +7,38 @@ Your products live in one catalogue that WeldCommerce shares with WeldStash. In 
 
 ---
 
+## See what would help a product sell
+
+Open **WeldCommerce** and go to **Products**. The list shows the price, what you keep on each sale, the free stock, what you sold in 30 days and **What would help**: a longer text, a photo, a cost price, an offer or new stock.
+
+{% figure src="/images/help/weldcommerce-products.png" alt="The Products page with price, margin, free stock and sales per product, and what would help each product sell" caption="The products that could do better, with what would help." /%}
+
+**Could do better** shows only those products. Click what would help to do it at once. For a text, WeldCommerce writes a proposal that you read and change before you save it.
+
+---
+
+## Add products from a photo or a price list
+
+1. On the **Products** page, click **Add from photo or list**.
+2. Paste the list, or drop a PDF, a photo or a CSV file. Enter the supplier if you like, and click **Fill them in**.
+3. Go through the products one at a time. Every field says where it comes from: the list, a fixed rule, your other products, or a guess to check.
+4. Click **Yes, next one** to put a product in the shop, or **Keep as draft**.
+
+{% figure src="/images/help/weldcommerce-new-products.png" alt="New products filled in from a price list, with the source of every field and a question to put the product in the shop" caption="A product from a price list. Every field says where it comes from." /%}
+
+The products are saved as drafts, so you can go on later. Products you already have are left alone. Photos are added on the product itself. This needs AI in your workspace.
+
+---
+
 ## Add a product
 
 1. Open **WeldCommerce** and go to **Products**.
 2. Click **New product**.
 3. Fill in the **Name**, and where you have them the **SKU**, **Barcode**, **Description**, **Price**, **Cost price**, **Brand** and **Low stock at**.
 4. Choose the **VAT category** (see below) and the **Status**.
-5. Save the product.
+5. Click **Create**.
+
+{% video src="/videos/help/weldcommerce-products-and-categories.mp4" poster="/videos/help/weldcommerce-products-and-categories.jpg" title="How to add a product to sell in WeldCommerce" caption="Click New product, enter the name and price, choose the VAT category, and click Create." /%}
 
 The list shows each product's name, SKU, price, number of variants, stock, brand and status. Use the search box at the top to find a product. Click a product to open its panel with the tabs **Details**, **Variants**, **Prices**, **Categories**, **Stock** and **Movements**.
 
@@ -69,7 +94,7 @@ The tab lists the product and each of its variants, so a variant can have its ow
 
 Categories group your products, for example for the menu of your online store or for a discount code.
 
-1. Go to **Categories** and click **New category**.
+1. Go to **Products** → **Categories** and click **New category**.
 2. Enter a **Name**. The **Slug** is made from the name if you leave it empty.
 3. Choose a **Parent category** to make it a subcategory, or **No parent (top level)**.
 4. Choose the **Type**:

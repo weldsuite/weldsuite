@@ -228,6 +228,19 @@ export const common = {
       resolveFailed: 'Could not resolve the request. Please try again.',
       loadMore: 'Load more',
     },
+    /** The Filter button of the documents, spreadsheets and presentations lists. */
+    officeFiles: {
+      owner: 'Owner',
+      ownerMe: 'Me',
+      ownerOthers: 'Others',
+      sharedEmptyTitle: 'Nothing shared with you yet',
+      sharedEmptyDescription: 'What others share with you shows up here.',
+      folderEmptyTitle: 'Nothing in this folder yet',
+      folderEmptyDescription: 'Create one here, or move one in from its menu in the list.',
+      folderNotFound: 'This folder could not be found.',
+      searchTemplates: 'Search templates',
+      noTemplates: 'No templates found',
+    },
     inviteMember: {
       guardian: {
         ageLabel: 'Age of {name}',
@@ -1166,6 +1179,20 @@ export const common = {
           description: 'The app opens WeldSuite from {host}.',
           change: 'Change server…',
         },
+        links: {
+          label: 'Links to websites',
+          description: 'Where a website opens when you click a link. Sign-in and payment pages always open in your own browser.',
+          tab: 'In a WeldSuite tab',
+          beside: "Next to the page you're on",
+          browser: 'In your own browser',
+        },
+        websiteData: {
+          label: 'Website data',
+          description: 'Removes the cookies and saved data of websites you opened in tabs. You stay signed in to WeldSuite.',
+          clear: 'Clear browsing data',
+          cleared: 'Browsing data cleared',
+          failed: "The browsing data couldn't be cleared.",
+        },
         rows: {
           autoLaunch: {
             label: 'Launch at system startup',
@@ -1658,6 +1685,12 @@ export const common = {
           actions: {
             create_spreadsheet: 'make a spreadsheet',
             write_spreadsheet_range: 'change cells in a spreadsheet',
+            create_board: 'make a whiteboard',
+            add_to_board: 'add to a whiteboard',
+            update_board: 'change a whiteboard',
+            create_presentation: 'make a presentation',
+            add_slides: 'add slides to a presentation',
+            update_presentation: 'rename a presentation',
             create_task: 'create a task',
             create_person: 'add a person',
             create_ticket: 'create a ticket',
@@ -1676,6 +1709,7 @@ export const common = {
             description: 'Description',
             range: 'Cells',
             tab: 'Tab',
+            content: 'Content',
             values: 'Values',
           },
         },

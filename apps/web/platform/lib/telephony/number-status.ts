@@ -31,19 +31,22 @@ export function numberLifecycle(
 }
 
 /**
- * A number calls can be made from: active, not paused for an unpaid month,
+ * A number calls can be made from: at the carrier (a number without a
+ * provider was not told apart), active, not paused for an unpaid month,
  * and a real number (not the placeholder of one still being ordered). A
  * number without a status is an older row and counts as active.
  */
 export function isCallableNumber(phone: {
   phoneNumber: string;
+  provider?: string;
   status?: string | null;
   pausedAt?: string | null;
 }): boolean {
+  if (phone.provider && phone.provider !== 'didww') return false;
   return (!phone.status || phone.status === 'active') && !phone.pausedAt && !isPlaceholderNumber(phone.phoneNumber);
 }
 
-/** Numbers on the carrier that takes calls through LiveKit register for emergency calls. */
+/** Numbers at the carrier register for emergency calls. */
 export function supportsEmergencyRegistration(phone: Pick<VoipPhoneNumber, 'provider'>): boolean {
   return phone.provider === 'didww';
 }
@@ -95,9 +98,8 @@ export function canSubmitVerification(phone: Parameters<typeof numberLifecycle>[
 }
 
 /** A number can be released once its order is through; one still being ordered cannot. */
-export function canRelease(phone: Pick<VoipPhoneNumber, 'provider' | 'status'>): boolean {
-  // A number on the customer's own phone system is removed from that system, not released here.
-  return phone.provider !== 'sip_trunk' && phone.status !== 'ordering';
+export function canRelease(phone: Pick<VoipPhoneNumber, 'status'>): boolean {
+  return phone.status !== 'ordering';
 }
 
 /** The carrier's number type as the list's filter value (`toll_free` and the legacy `toll-free` are the same). */

@@ -1,0 +1,37 @@
+[package]
+name = "weldsuite-mail-outlook"
+description = "WeldMail mailboxes connected at Outlook (MAIL-022): sign-in, reading new mail and sending, over Microsoft Graph"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-db = { workspace = true }
+weldsuite-events = { workspace = true }
+weldsuite-kit = { workspace = true }
+weldsuite-mail-domain = { workspace = true }
+weldsuite-mail-inbound = { workspace = true }
+weldsuite-msgraph = { workspace = true }
+weldsuite-outside-eu = { workspace = true }
+weldsuite-ports = { workspace = true }
+weldsuite-schema = { workspace = true }
+base64 = { workspace = true }
+sea-orm = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true, features = ["formatting", "parsing"] }
+tokio = { workspace = true, features = ["time"] }
+tracing = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+weldsuite-testkit = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "time"] }
+tokio-util = { workspace = true, features = ["rt"] }
+
+[lints]
+workspace = true

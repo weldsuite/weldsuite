@@ -617,6 +617,62 @@ async fn ensure_free<C: ConnectionTrait>(db: &C, code: &str, except: &str) -> Re
     }
 }
 
+/// A percentage off one product until a date, by code (the discount engine
+/// has no discounts without one). The same checks as a discount made by hand.
+pub(crate) async fn insert_offer(
+    conn: &mut sqlx::PgConnection,
+    user_id: &str,
+    name: &str,
+    code: &str,
+    percent: u32,
+    product_id: &str,
+    ends_at: &str,
+) -> Result<Value, Refusal> {
+    let t = &DISCOUNTS;
+    let id = generate_id("disc");
+    let stamp = now();
+    let mut values = Map::new();
+    for (prop, value) in [
+        ("id", json!(id)),
+        ("name", json!(name)),
+        ("code", json!(code)),
+        ("type", json!("percentage")),
+        ("value", json!(percent.to_string())),
+        ("appliesTo", json!("products")),
+        ("productIds", json!([product_id])),
+        ("status", json!("active")),
+        ("startsAt", json!(stamp)),
+        ("endsAt", json!(ends_at)),
+        ("usageCount", json!(0)),
+        ("createdBy", json!(user_id)),
+        ("createdAt", json!(stamp)),
+        ("updatedAt", json!(stamp)),
+    ] {
+        t.set(&mut values, prop, value);
+    }
+    let db = OrmConn::new(conn);
+    ensure_free(&db, code, &id).await?;
+    match DISCOUNTS
+        .insert_on(
+            &db,
+            values,
+            &["createdAt", "updatedAt", "startsAt", "endsAt"],
+        )
+        .await
+    {
+        Ok(row) => Ok(row),
+        Err(crate::table::WriteError::Database(error)) => {
+            Err(refusal_of(&error).unwrap_or(Refusal::from(error)))
+        }
+        Err(other) => Err(other.into()),
+    }
+}
+
+/// The event of a discount row.
+pub(crate) fn offer_event(row: &Value) -> Value {
+    event(row)
+}
+
 async fn create(
     State(state): State<CommerceState>,
     caller: Caller,

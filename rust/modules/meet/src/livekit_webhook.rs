@@ -37,6 +37,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use http::StatusCode;
 use serde_json::{Value, json};
+use weldsuite_kit::body::{BodyError, read_body};
 use weldsuite_video_rooms::verify_livekit_webhook;
 
 use crate::chat_calls::SessionTimes;
@@ -45,6 +46,9 @@ use crate::webhook::{self, Joined, LeftIds, Mapping};
 use crate::{MeetState, RequestParts};
 
 const DEDUPE_TTL_SECONDS: u64 = 7 * 24 * 60 * 60;
+
+/// An event is a small JSON notification.
+const MAX_EVENT_BYTES: usize = 1024 * 1024;
 
 pub(crate) fn routes() -> Router<MeetState> {
     Router::new().route("/", post(receive))
@@ -100,11 +104,20 @@ async fn receive(State(state): State<MeetState>, request: axum::extract::Request
             json!({ "error": "LiveKit webhooks are not configured" }),
         );
     };
-    let Ok(body) = axum::body::to_bytes(body, usize::MAX).await else {
-        return answer(
-            StatusCode::BAD_REQUEST,
-            json!({ "error": "unreadable body" }),
-        );
+    let body = match read_body(body, MAX_EVENT_BYTES).await {
+        Ok(body) => body,
+        Err(BodyError::TooLarge) => {
+            return answer(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                json!({ "error": "payload too large" }),
+            );
+        }
+        Err(BodyError::Unreadable) => {
+            return answer(
+                StatusCode::BAD_REQUEST,
+                json!({ "error": "unreadable body" }),
+            );
+        }
     };
     let authorization = parts
         .headers

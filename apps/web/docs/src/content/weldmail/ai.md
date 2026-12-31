@@ -54,6 +54,8 @@ WeldMail can write the answer before you open the email. When someone asks somet
 - **Change** opens it in the reply box, where you can edit it and add files.
 - **Remove draft** takes it away for everyone in the mailbox.
 
+Draft answers can use your WeldKnow pages, from the teamspaces that are turned on [for customers](/weldknow/today#where-your-pages-may-be-used). Under such a draft you see which pages it used.
+
 Where WeldMail doesn't know something, such as a date or a price, the draft has a part between square brackets. Fill that in with **Change** first.
 
 Newsletters, automatic messages, spam and emails that ask nothing get no draft. If **Ready for you** is on, emails with a draft answer also show on your Home page.

@@ -25,7 +25,7 @@ use weldsuite_kit::ApiError;
 use weldsuite_kit::Data;
 use weldsuite_schema::master::workspaces;
 
-use super::{WatchRenewal, action_response, renew_google_calendar_watch, trigger_connection_sync};
+use super::{WatchRenewal, action_response, renew_calendar_watch, trigger_connection_sync};
 use crate::runs::RequestCrmSyncRuns;
 use crate::{IntegrationsState, Overrides, internal as internal_error};
 
@@ -481,12 +481,11 @@ async fn renew_watch(
     };
     let renewal = WatchRenewal {
         http: &http,
-        client_id: env("GOOGLE_CALENDAR_CLIENT_ID"),
-        client_secret: env("GOOGLE_CALENDAR_CLIENT_SECRET"),
+        setting: &env,
         environment: internal.overrides.env(&state, "ENVIRONMENT"),
         public_url: internal.overrides.env(&state, "APP_API_PUBLIC_URL"),
     };
-    let result = renew_google_calendar_watch(&internal.db, renewal, &id).await;
+    let result = renew_calendar_watch(&internal.db, renewal, &id).await;
     action_response(result, &id, false, "Failed to renew watch channel")
 }
 

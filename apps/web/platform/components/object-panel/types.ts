@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 /**
  * Object types known to the panel registry. Permissive `string` so callers
@@ -82,6 +82,18 @@ export interface ObjectPanelListSnapshot {
   /** The registration it was taken from, to follow it while it's mounted. */
   sourceKey: string;
   objects: readonly ObjectPanelRef[];
+}
+
+/**
+ * A tab that a page showing a record adds to the record's own tabs, such as
+ * WeldDesk's Ticket tab or the desktop app's Conversations tab. Always shown:
+ * it isn't in the "Configure tabs" list.
+ */
+export interface ObjectPanelExtraTab {
+  id: string;
+  label: string;
+  icon: ObjectPanelTabDescriptor['icon'];
+  content: ReactNode;
 }
 
 export interface ObjectPanelTabDescriptor {

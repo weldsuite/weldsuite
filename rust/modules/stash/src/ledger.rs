@@ -965,20 +965,8 @@ pub(crate) async fn transfer_stock(
     // debit and its compensation behind.
     refuse_managed(&orm(db), &transfer.from.warehouse_id).await?;
     refuse_managed(&orm(db), &transfer.to.warehouse_id).await?;
-    let now = weldsuite_db::utc_now();
-    let now_ms = OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000;
     let movement_id = generate_id("mov");
-    let suffix: String = {
-        let chars: Vec<char> = movement_id.chars().collect();
-        chars[chars.len().saturating_sub(6)..]
-            .iter()
-            .collect::<String>()
-            .to_uppercase()
-    };
-    let movement_number = format!(
-        "TRF-{}-{suffix}",
-        base36_upper(u128::try_from(now_ms).unwrap_or(0))
-    );
+    let movement_number = movement_number(&movement_id);
     let leg = |warehouse: &Endpoint, lot: Option<String>, delta: i64, kind: &str| StockChange {
         product_id: transfer.product_id.clone(),
         variant_id: transfer.variant_id.clone(),
@@ -1037,19 +1025,35 @@ pub(crate) async fn transfer_stock(
             return Err(error);
         }
     };
-    let db = orm(db);
+    write_movement(&orm(db), transfer, &movement_id, &movement_number).await?;
+    Ok(TransferResult {
+        movement_id,
+        movement_number,
+        out,
+        into,
+    })
+}
+
+/// The `inventory_movements` row of a transfer.
+async fn write_movement<C: ConnectionTrait>(
+    db: &C,
+    transfer: &Transfer,
+    movement_id: &str,
+    movement_number: &str,
+) -> Result<(), LedgerError> {
+    let now = weldsuite_db::utc_now();
     let product: Option<(String, Option<String>)> = products::Entity::find()
         .select_only()
         .columns([products::Column::Name, products::Column::Sku])
         .filter(products::Column::Id.eq(transfer.product_id.as_str()))
         .into_tuple()
-        .one(&db)
+        .one(db)
         .await?;
     let (name, sku) = product.map_or((None, None), |(name, sku)| (Some(name), sku));
     let text = |value: Option<&String>| ActiveValue::Set(value.cloned());
     let movement = inventory_movements::ActiveModel {
-        id: ActiveValue::Set(movement_id.clone()),
-        movement_number: ActiveValue::Set(movement_number.clone()),
+        id: ActiveValue::Set(movement_id.to_owned()),
+        movement_number: ActiveValue::Set(movement_number.to_owned()),
         movement_type: ActiveValue::Set("transfer".to_owned()),
         status: ActiveValue::Set("completed".to_owned()),
         source_warehouse_id: ActiveValue::Set(Some(transfer.from.warehouse_id.clone())),
@@ -1076,14 +1080,88 @@ pub(crate) async fn transfer_stock(
         ..Default::default()
     };
     inventory_movements::Entity::insert(movement)
-        .exec_without_returning(&db)
+        .exec_without_returning(db)
         .await?;
-    Ok(TransferResult {
-        movement_id,
-        movement_number,
-        out,
-        into,
-    })
+    Ok(())
+}
+
+/// The number of a transfer: `TRF-<time>-<end of its id>`.
+fn movement_number(movement_id: &str) -> String {
+    let now_ms = OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000;
+    let chars: Vec<char> = movement_id.chars().collect();
+    let suffix = chars[chars.len().saturating_sub(6)..]
+        .iter()
+        .collect::<String>()
+        .to_uppercase();
+    format!(
+        "TRF-{}-{suffix}",
+        base36_upper(u128::try_from(now_ms).unwrap_or(0))
+    )
+}
+
+/// [`transfer_stock`] inside the caller's transaction, so a failed credit is
+/// rolled back with the debit. Moves unallocated units only: the caller
+/// checks that. Returns the movement's id.
+pub(crate) async fn transfer_stock_in(
+    conn: &mut PgConnection,
+    transfer: &Transfer,
+) -> Result<String, LedgerError> {
+    if transfer.quantity <= 0 {
+        return Err(stock("INVALID_DELTA", "Transfer quantity must be positive"));
+    }
+    let movement_id = generate_id("mov");
+    let number = movement_number(&movement_id);
+    // What the units are (their expiry, batch and cost) moves with them.
+    let source = inventory::Entity::find()
+        .filter(inventory::Column::ProductId.eq(transfer.product_id.as_str()))
+        .filter(inventory::Column::WarehouseId.eq(transfer.from.warehouse_id.as_str()))
+        .filter(inventory::Column::DeletedAt.is_null())
+        .all(&OrmConn::new(conn))
+        .await?
+        .into_iter()
+        .find(|bucket| {
+            bucket.variant_id == transfer.variant_id
+                && bucket.location_id == transfer.from.location_id
+                && bucket.lot_number == transfer.from.lot_number
+        });
+    for (end, delta, kind) in [
+        (&transfer.from, -transfer.quantity, "transfer_out"),
+        (&transfer.to, transfer.quantity, "transfer_in"),
+    ] {
+        let change = StockChange {
+            product_id: transfer.product_id.clone(),
+            variant_id: transfer.variant_id.clone(),
+            warehouse_id: end.warehouse_id.clone(),
+            location_id: end.location_id.clone(),
+            lot_number: end
+                .lot_number
+                .clone()
+                .or_else(|| transfer.from.lot_number.clone()),
+            delta,
+            kind: kind.to_owned(),
+            reason: transfer.reason.clone(),
+            notes: transfer.notes.clone(),
+            source_type: Some("transfer".to_owned()),
+            source_id: Some(movement_id.clone()),
+            source_number: Some(number.clone()),
+            performed_by: transfer.performed_by.clone(),
+            expiry_date: source
+                .as_ref()
+                .and_then(|bucket| bucket.expiry_date)
+                .map(crate::args::iso),
+            batch_number: source
+                .as_ref()
+                .and_then(|bucket| bucket.batch_number.clone()),
+            unit_cost: source
+                .as_ref()
+                .and_then(|bucket| bucket.unit_cost.as_ref())
+                .and_then(|cost| cost.to_string().parse().ok()),
+            ..StockChange::default()
+        };
+        apply_stock_change_in(conn, &change).await?;
+    }
+    write_movement(&OrmConn::new(conn), transfer, &movement_id, &number).await?;
+    Ok(movement_id)
 }
 
 /// `allocateStock`: reserve units on a bucket.

@@ -179,45 +179,52 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
+  const timeline = page.getByTestId('desk-inbox-timeline')
+  const composer = page.getByTestId('desk-inbox-composer-textarea')
 
-  await d.caption('Open WeldDesk and pick a conversation from the inbox')
+  await d.caption('Click a conversation in the inbox')
   await d.click(page.getByText('Damaged mug #4821').first())
-  await page.getByTestId('desk-inbox-composer-textarea').waitFor({ state: 'visible' })
-  await page.getByTestId('desk-inbox-timeline').getByText('arrived cracked. I took a photo').waitFor({ state: 'visible' })
-  await d.pause(1800)
+  await timeline.getByText('arrived cracked. I took a photo').waitFor({ state: 'visible' })
 
-  await d.caption('Assign it to yourself so your team knows who owns it')
-  await d.click(page.getByRole('button', { name: 'Assign', exact: true }).last())
-  await d.click(page.getByRole('option', { name: /Alex Morgan/ }))
-  await d.pause(1400)
+  await d.caption('Click **Actions**, then **Assign**')
+  await d.click(page.getByTestId('desk-inbox-conversation-actions'))
+  await d.click(page.getByTestId('desk-inbox-assign'))
 
-  await d.caption('Type your reply to the customer and send it')
-  await d.type(page.getByTestId('desk-inbox-composer-textarea'), REPLY.join(' '), { delay: 32 })
-  await d.pause(700)
+  await d.caption('Choose who handles it')
+  await d.click(page.getByRole('menuitem', { name: /Alex Morgan/ }))
+
+  await d.caption('Click **Reply**')
+  await d.click(page.getByTestId('desk-email-reply'))
+  await composer.waitFor({ state: 'visible' })
+
+  await d.caption('Write your answer')
+  await d.type(composer, REPLY.join(' '))
+
+  await d.caption('Send it to the customer')
   await d.click(page.getByTestId('desk-inbox-composer-send'))
-  await page.getByTestId('desk-inbox-timeline').getByText('No need to return the broken one.').waitFor({ state: 'visible' })
-  await d.pause(1500)
+  await timeline.getByText('No need to return the broken one.').waitFor({ state: 'visible' })
 
-  await d.caption('Switch to Note to leave an internal comment for your team')
-  await d.click(page.getByRole('button', { name: 'Note', exact: true }))
-  await d.type(page.getByTestId('desk-inbox-composer-textarea'), NOTE, { delay: 36 })
+  await d.caption('Click **Internal note** to leave a note for your team')
+  await d.click(page.getByTestId('desk-email-note'))
+  await composer.waitFor({ state: 'visible' })
+
+  await d.caption('Write the note and add it')
+  await d.type(composer, NOTE)
   await d.click(page.getByTestId('desk-inbox-composer-send'))
-  await page.getByTestId('desk-inbox-timeline').getByText(NOTE).waitFor({ state: 'visible' })
+  await timeline.getByText(NOTE).waitFor({ state: 'visible' })
+
+  await d.caption('Click **Close** when the question is solved')
+  await d.click(page.getByTestId('desk-inbox-close'))
   await d.pause(1600)
-
-  await d.caption('When the issue is solved, close the conversation')
-  await d.click(page.getByTitle('Close', { exact: true }))
-  await d.pause(2600)
-  await d.hideCaption()
 }
 
 export default {
   name: 'welddesk-handle-tickets',
+  app: 'welddesk',
   url: (env) => `${env.platformBase}/preview/welddesk/inbox`,
   readySelector: 'text=Damaged mug #4821',
-  intro: { eyebrow: 'WeldDesk', title: 'How to handle a support conversation', subtitle: 'Pick it up, reply to the customer and close it' },
-  outro: { eyebrow: 'WeldDesk', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to handle a support conversation', subtitle: 'Pick it up, reply to the customer and close it' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

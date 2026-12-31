@@ -240,6 +240,10 @@ pub const TABLES: &[Table] = &[
     stays("partners", PARTNERS),
     moves("payroll_usage_events", WORKSPACE),
     stays(
+        "peppol_participant_index",
+        "a Peppol registration is made with the install's own access point account",
+    ),
+    stays(
         "personal_accounts",
         "the consumer product is retired (OPS-025, decision 5)",
     ),

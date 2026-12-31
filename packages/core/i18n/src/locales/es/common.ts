@@ -266,6 +266,19 @@ export const common = {
     resolveFailed: 'No se pudo resolver la solicitud. Inténtalo de nuevo.',
     loadMore: 'Cargar más',
   },
+  /** The Filter button of the documents, spreadsheets and presentations lists. */
+  officeFiles: {
+    owner: 'Propietario',
+    ownerMe: 'Yo',
+    ownerOthers: 'Otros',
+    sharedEmptyTitle: 'Aún no hay nada compartido contigo',
+    sharedEmptyDescription: 'Lo que otros compartan contigo aparecerá aquí.',
+    folderEmptyTitle: 'Aún no hay nada en esta carpeta',
+    folderEmptyDescription: 'Crea uno aquí o mueve uno desde su menú en la lista.',
+    folderNotFound: 'No se ha encontrado esta carpeta.',
+    searchTemplates: 'Buscar plantillas',
+    noTemplates: 'No se han encontrado plantillas',
+  },
   inviteMember: {
     guardian: {
       ageLabel: 'Edad de {name}',
@@ -1189,6 +1202,20 @@ export const common = {
         description: 'La aplicación abre WeldSuite desde {host}.',
         change: 'Cambiar servidor…',
       },
+      links: {
+        label: 'Enlaces a sitios web',
+        description: 'Dónde se abre un sitio web al hacer clic en un enlace. Las páginas de acceso y de pago siempre se abren en tu propio navegador.',
+        tab: 'En una pestaña de WeldSuite',
+        beside: 'Junto a la página en la que estás',
+        browser: 'En tu propio navegador',
+      },
+      websiteData: {
+        label: 'Datos de sitios web',
+        description: 'Elimina las cookies y los datos guardados de los sitios web que abriste en pestañas. Tu sesión en WeldSuite sigue abierta.',
+        clear: 'Borrar datos de navegación',
+        cleared: 'Datos de navegación borrados',
+        failed: 'No se pudieron borrar los datos de navegación.',
+      },
       rows: {
         autoLaunch: {
           label: 'Iniciar con el sistema',
@@ -1686,6 +1713,12 @@ export const common = {
         actions: {
           create_spreadsheet: 'crear una hoja de cálculo',
           write_spreadsheet_range: 'cambiar celdas de una hoja de cálculo',
+          create_board: 'crear una pizarra',
+          add_to_board: 'añadir algo a una pizarra',
+          update_board: 'cambiar una pizarra',
+          create_presentation: 'crear una presentación',
+          add_slides: 'añadir diapositivas a una presentación',
+          update_presentation: 'cambiar el nombre de una presentación',
           create_task: 'crear una tarea',
           create_person: 'añadir una persona',
           create_ticket: 'crear un ticket',
@@ -1704,6 +1737,7 @@ export const common = {
           description: 'Descripción',
           range: 'Celdas',
           tab: 'Pestaña',
+          content: 'Contenido',
           values: 'Valores',
         },
       },

@@ -404,7 +404,7 @@ pub(crate) async fn worker_fetch(
         .get(AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.strip_prefix("Bearer "));
-    if !presented.is_some_and(|token| internal::same(token, secret)) {
+    if !presented.is_some_and(|token| crate::inbound_worker::same(token, secret)) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
     if key_owner(&key).is_none() {

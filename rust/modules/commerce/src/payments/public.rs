@@ -10,7 +10,8 @@
 //! next webhook or read tries again).
 //!
 //! The callback's signed `state` carries the workspace and the member who
-//! started the connection (ten minutes).
+//! started the connection (ten minutes), and is only good in the browser that
+//! holds its cookie.
 
 use std::sync::Arc;
 
@@ -20,7 +21,7 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use http::header::LOCATION;
-use http::{HeaderValue, StatusCode};
+use http::{HeaderMap, HeaderValue, StatusCode};
 use serde_json::Value;
 use weldsuite_catalogs::entity_events::COMMERCE_PAYMENT_CONNECTION_CONNECTED;
 use weldsuite_commerce_domain::payments::service;
@@ -29,7 +30,7 @@ use weldsuite_db::{PgPool, Workspaces};
 use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event};
 use weldsuite_ports::OutboundHttp;
 
-use super::connection::{Save, save};
+use super::connection::{Save, save, started_here};
 use super::registry::{Registry, workspace_of};
 use super::settle::{Settle, settle_after_apply};
 use crate::config::PaymentsConfig;
@@ -120,6 +121,7 @@ async fn webhook(
                 config: &state.payments,
                 workspace_id: &tenant.workspace_id,
                 user_id: "system",
+                http: Some(http),
             };
             if !settle_after_apply(&settle, &applied).await {
                 // Mollie calls again: the storefront fee is settled then.
@@ -177,7 +179,11 @@ fn short_code(raw: &str) -> String {
     clippy::too_many_lines,
     reason = "the steps of the connection in order"
 )]
-async fn callback(State(state): State<PaymentsPublicState>, RawQuery(query): RawQuery) -> Response {
+async fn callback(
+    State(state): State<PaymentsPublicState>,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
     let params: Vec<(String, String)> =
         url::form_urlencoded::parse(query.as_deref().unwrap_or_default().as_bytes())
             .into_owned()
@@ -197,6 +203,9 @@ async fn callback(State(state): State<PaymentsPublicState>, RawQuery(query): Raw
     let Some(claims) = claims else {
         return failure(&state, None, "invalid_state");
     };
+    if !started_here(&headers, &claims) {
+        return failure(&state, None, "invalid_state");
+    }
     let text = |key: &str| claims.get(key).and_then(Value::as_str);
     let (Some(workspace), Some(user)) = (text("workspaceId"), text("userId")) else {
         return failure(&state, None, "invalid_state");

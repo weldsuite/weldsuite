@@ -43,7 +43,7 @@ import { personSeedFromQuery } from '@/app/weldcrm/people/lib/person-seed';
 import { useCreatePerson, usePersonSearch, type Person, type PersonSummary } from '@/components/objects/person/use-person-data';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
-import { EntityList, type HeaderColumn } from '@/components/entity-list';
+import { EntityList } from '@/components/entity-list';
 import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
@@ -62,6 +62,8 @@ import { levelOf, offersTrustLevels } from '../lib/signature-levels';
 import { recipientColor, type RecipientColor } from '../lib/recipient-colors';
 import { apiErrorMessage } from '../lib/errors';
 import { PANEL_ROW } from './editor-frame';
+import { PanelSection } from './panel-section';
+import { RecipientAvatar } from './recipient-avatar';
 import { SigningOrderToggle } from './settings-fields';
 
 const emailSchema = z.string().trim().email();
@@ -83,6 +85,8 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
   const [editingId, setEditingId] = useState<string | null>(null);
   /** Who is about to be removed: asked first, because their fields go with them. */
   const [removing, setRemoving] = useState<SignRecipientDto | null>(null);
+  /** Who is being added, once picked: their form stands under the list, and the add button is away. */
+  const [draft, setDraft] = useState<Draft | null>(null);
 
   const swap = (a: SignRecipientDto, b: SignRecipientDto) => {
     mutations.update.mutate({ recipientId: a.id, input: { routingOrder: b.routingOrder } });
@@ -103,7 +107,11 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <PanelSection
+      title={tr.title}
+      description={tr.description}
+      action={editable && !draft && <AddRecipientButton envelope={envelope} onChoose={setDraft} />}
+    >
       {canOrder && (
         <SigningOrderToggle
           checked={ordered}
@@ -115,23 +123,20 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
 
       {editable && <SuggestedRecipients envelope={envelope} />}
 
-      {/* The list runs the full width of the panel, past the section's padding, and ends on a divider
-          like its rows. While someone is edited the column header is gone, so a divider opens it too. */}
+      {/* The list runs the full width of the panel, past the section's padding. */}
       {recipients.length > 0 && (
-        <div className={cn('-mx-5 border-b border-gray-200/70 dark:border-border', editingId && 'border-t')}>
+        <div className="-mx-5">
           <TabListScope>
             <EntityList<SignRecipientDto>
               items={recipients}
               isLoading={false}
-              // While someone is edited their form stands in the list, without the column header.
-              headerColumns={editingId ? undefined : recipientColumns(tr)}
               filters={[]}
               hideTopBar
               renderRow={(recipient) => {
                 const i = recipients.indexOf(recipient);
                 if (editingId === recipient.id) {
                   return (
-                    <div key={recipient.id} className="border-b border-gray-200/70 px-4 py-3 dark:border-border">
+                    <div key={recipient.id} className="px-5 py-3">
                       <RecipientForm
                         initial={valuesOf(recipient)}
                         color={recipientColor(i)}
@@ -165,7 +170,8 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
         </div>
       )}
 
-      {editable ? <AddRecipient envelope={envelope} capabilities={capabilities} /> : recipients.length === 0 && <p className="text-sm text-muted-foreground">{tr.empty}</p>}
+      {draft && <NewRecipientForm envelope={envelope} capabilities={capabilities} draft={draft} onClose={() => setDraft(null)} />}
+      {!editable && recipients.length === 0 && <p className="text-sm text-muted-foreground">{tr.empty}</p>}
 
       <ConfirmDialog
         open={removing !== null}
@@ -179,7 +185,7 @@ export function RecipientsStep({ envelope, editable }: Readonly<{ envelope: Sign
           setRemoving(null);
         }}
       />
-    </div>
+    </PanelSection>
   );
 }
 
@@ -277,45 +283,19 @@ function SuggestedRecipients({ envelope }: Readonly<{ envelope: SignEnvelopeDeta
   );
 }
 
-/** A recipient's initial on their colour, the colour their fields have on the pages. */
-function RecipientAvatar({ label, email, color, small = false }: Readonly<{ label: string; email?: string | null; color: RecipientColor; small?: boolean }>) {
-  return (
-    <MemberAvatar
-      aria-hidden
-      name={label}
-      email={email}
-      className={cn('shrink-0', small ? 'size-[18px]' : 'size-6')}
-      fallbackClassName={cn('font-medium', small ? 'text-[9px]' : 'text-xs')}
-      fallbackStyle={{ background: color.fill, color: color.border }}
-    />
-  );
-}
-
 const labelOf = (recipient: SignRecipientDto) => recipient.name || recipient.email || '';
 
 /**
  * The list's columns. Language and identity check show when the list is wide
- * enough for them; on a phone the email stands under the name instead.
+ * enough for them; in the side panel the email stands under the name instead.
  */
 const COLUMN = {
   name: 'min-w-0 flex-1',
-  email: 'w-[200px] @max-[560px]:w-[150px] @max-[440px]:hidden',
+  email: 'w-[200px] @max-[640px]:hidden',
   role: 'w-[110px]',
   language: 'w-[90px] @max-[760px]:hidden',
   check: 'w-[150px] @max-[760px]:hidden',
 };
-
-type RecipientStrings = ReturnType<typeof useI18n>['t']['weldsign']['editor']['recipients'];
-
-function recipientColumns(tr: RecipientStrings): HeaderColumn[] {
-  return [
-    { id: 'name', header: tr.name, width: COLUMN.name },
-    { id: 'email', header: tr.email, width: COLUMN.email },
-    { id: 'role', header: tr.role, width: COLUMN.role },
-    { id: 'language', header: tr.language, width: COLUMN.language },
-    { id: 'check', header: tr.verification, width: COLUMN.check },
-  ];
-}
 
 function Cell({ className, children }: Readonly<{ className: string; children?: ReactNode }>) {
   return (
@@ -379,11 +359,11 @@ function RecipientRow({ recipient, color, position, editable, onEdit, onRemove, 
             {position}
           </span>
         )}
-        <RecipientAvatar label={label} email={recipient.email} color={color} small />
+        <RecipientAvatar label={label} email={recipient.email} color={color} size="row" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-foreground">{label}</span>
           {recipient.name && recipient.email && (
-            <span className="hidden truncate text-xs text-muted-foreground @max-[440px]:block">{recipient.email}</span>
+            <span className="hidden truncate text-xs text-muted-foreground @max-[640px]:block">{recipient.email}</span>
           )}
         </span>
         <SignatureLevelBadge level={recipient.signatureLevel} />
@@ -445,7 +425,7 @@ function RecipientForm({ initial, color, picked = false, heading = false, hasAcc
     <form onSubmit={submit} className="flex flex-col gap-3">
       {picked ? (
         <div className="flex items-center gap-3">
-          <RecipientAvatar label={values.name || values.email} email={values.email} color={color} />
+          <RecipientAvatar label={values.name || values.email} email={values.email} color={color} size="lines" />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{values.name}</p>
             <p className="truncate text-xs text-muted-foreground">{values.email}</p>
@@ -455,7 +435,7 @@ function RecipientForm({ initial, color, picked = false, heading = false, hasAcc
         <>
           {heading && (
             <div className="flex min-w-0 items-center gap-2">
-              <RecipientAvatar label={initial.name || initial.email} email={initial.email} color={color} />
+              <RecipientAvatar label={initial.name || initial.email} email={initial.email} color={color} size="row" />
               <p className="min-w-0 flex-1 truncate text-sm font-medium">{initial.name || initial.email}</p>
               <Button
                 type="button"
@@ -558,6 +538,8 @@ interface Candidate {
   name: string;
   email: string;
   personId: string | null;
+  /** A contact's own picture; a teammate's is looked up. */
+  picture?: string | null;
 }
 
 /** Who the add form is for: picked from the search, or someone new (`picked` false). */
@@ -604,26 +586,20 @@ function useContactFor() {
 }
 
 /**
- * "Add recipient". First who: a search over the CRM's contacts (with
+ * "Add recipient", which asks who: a search over the CRM's contacts (with
  * `people:read`) and the workspace's teammates, leaving out whoever is on the
- * request already, or "New recipient" for anyone else. Then how, in the
- * recipient form. Someone new is put in the CRM (or linked to the contact
- * with their email) before they are added.
+ * request already, or "New recipient" for anyone else. `NewRecipientForm` then
+ * asks how.
  */
-function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvelopeDetail; capabilities: SignCapabilities | null }>) {
-  const { t, format, language } = useI18n();
+function AddRecipientButton({ envelope, onChoose }: Readonly<{ envelope: SignEnvelopeDetail; onChoose: (draft: Draft) => void }>) {
+  const { t, format } = useI18n();
   const tr = t.weldsign.editor.recipients;
-  const { add } = useSignRecipientMutations(envelope.id);
-  const contactFor = useContactFor();
   const canReadPeople = useCan('people:read');
   const [open, setOpen] = useState(false);
-  const [linking, setLinking] = useState(false);
   const [query, setQuery] = useState('');
-  const [draft, setDraft] = useState<Draft | null>(null);
   const search = query.trim();
   const people = usePersonSearch(search, open && canReadPeople);
   const members = useWorkspaceMembers(1, 100, open);
-  const locale: SignLocale = SIGN_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en';
 
   const taken = new Set(envelope.recipientList.map((recipient) => recipient.email?.toLowerCase()));
   const offer = (list: Candidate[]) =>
@@ -639,6 +615,7 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
       name: personName(person),
       email: person.email?.trim().toLowerCase() ?? '',
       personId: person.id,
+      picture: person.avatarUrl,
     })),
   ).slice(0, MAX_OPTIONS);
   const needle = search.toLowerCase();
@@ -658,57 +635,21 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
     setQuery('');
   };
   const choose = (next: Draft) => {
-    setDraft(next);
     close();
+    onChoose(next);
   };
-
-  const submit = async (values: RecipientValues) => {
-    let personId = draft?.personId ?? null;
-    if (draft && !draft.picked) {
-      setLinking(true);
-      try {
-        personId = await contactFor(values.name, values.email);
-      } catch {
-        return; // The CRM said why.
-      } finally {
-        setLinking(false);
-      }
-    }
-    const authMode = authModeOf(values);
-    const input: CreateSignRecipientInput = { name: values.name, email: values.email, role: values.role, locale: values.locale, authMode, personId };
-    if (authMode === 'access_code') input.accessCode = values.accessCode;
-    if (values.signatureLevel !== 'ses') input.signatureLevel = values.signatureLevel;
-    add.mutate(input, { onSuccess: () => setDraft(null), onError: (err) => toast.error(apiErrorMessage(err)) });
-  };
-
-  if (draft) {
-    return (
-      <div className="rounded-lg border p-3">
-        <RecipientForm
-          initial={{ name: draft.name, email: draft.email, role: 'signer', locale, authMode: 'link', accessCode: '', signatureLevel: 'ses' }}
-          color={recipientColor(envelope.recipientList.length)}
-          picked={draft.picked}
-          capabilities={capabilities}
-          submitLabel={t.common.actions.add}
-          busy={add.isPending || linking}
-          onSubmit={(values) => void submit(values)}
-          onCancel={() => setDraft(null)}
-        />
-      </div>
-    );
-  }
 
   const pick = (candidate: Candidate) => choose({ name: candidate.name, email: candidate.email, personId: candidate.personId, picked: true });
 
   return (
     <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 self-start">
+        <Button variant="ghost" size="sm" className="-mr-2.5 h-8">
           <Plus />
           {tr.add}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[340px] p-0">
+      <PopoverContent align="end" className="w-[340px] p-0">
         <Command shouldFilter={false}>
           <CommandInput value={query} onValueChange={setQuery} placeholder={canReadPeople ? tr.search : tr.searchTeammates} />
           {/* The last row stays in view under the people, who scroll behind it. */}
@@ -740,6 +681,57 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
   );
 }
 
+interface NewRecipientFormProps {
+  envelope: SignEnvelopeDetail;
+  capabilities: SignCapabilities | null;
+  draft: Draft;
+  onClose: () => void;
+}
+
+/**
+ * How the person picked in "Add recipient" takes part. Someone new is put in
+ * the CRM (or linked to the contact with their email) before they are added.
+ */
+function NewRecipientForm({ envelope, capabilities, draft, onClose }: Readonly<NewRecipientFormProps>) {
+  const { t, language } = useI18n();
+  const { add } = useSignRecipientMutations(envelope.id);
+  const contactFor = useContactFor();
+  const [linking, setLinking] = useState(false);
+  const locale: SignLocale = SIGN_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en';
+
+  const submit = async (values: RecipientValues) => {
+    let personId = draft.personId;
+    if (!draft.picked) {
+      setLinking(true);
+      try {
+        personId = await contactFor(values.name, values.email);
+      } catch {
+        return; // The CRM said why.
+      } finally {
+        setLinking(false);
+      }
+    }
+    const authMode = authModeOf(values);
+    const input: CreateSignRecipientInput = { name: values.name, email: values.email, role: values.role, locale: values.locale, authMode, personId };
+    if (authMode === 'access_code') input.accessCode = values.accessCode;
+    if (values.signatureLevel !== 'ses') input.signatureLevel = values.signatureLevel;
+    add.mutate(input, { onSuccess: onClose, onError: (err) => toast.error(apiErrorMessage(err)) });
+  };
+
+  return (
+    <RecipientForm
+      initial={{ name: draft.name, email: draft.email, role: 'signer', locale, authMode: 'link', accessCode: '', signatureLevel: 'ses' }}
+      color={recipientColor(envelope.recipientList.length)}
+      picked={draft.picked}
+      capabilities={capabilities}
+      submitLabel={t.common.actions.add}
+      busy={add.isPending || linking}
+      onSubmit={(values) => void submit(values)}
+      onCancel={onClose}
+    />
+  );
+}
+
 function CandidateItem({ candidate, onSelect }: Readonly<{ candidate: Candidate; onSelect: () => void }>) {
   return (
     <CommandItem value={candidate.key} onSelect={onSelect}>
@@ -747,6 +739,7 @@ function CandidateItem({ candidate, onSelect }: Readonly<{ candidate: Candidate;
         aria-hidden
         name={candidate.name}
         email={candidate.email}
+        picture={candidate.picture}
         className="size-6 shrink-0"
         fallbackClassName="bg-gray-200 text-xs font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground"
       />

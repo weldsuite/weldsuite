@@ -16,7 +16,7 @@ const tabs = vi.hoisted(() => ({
   onNavigate: vi.fn((_listener: (path: string) => void) => () => undefined),
 }));
 
-const shell = vi.hoisted(() => ({ api: null as { tabs?: unknown } | null }));
+const shell = vi.hoisted(() => ({ api: null as { tabs?: unknown; browser?: unknown } | null }));
 
 vi.mock('@/lib/desktop', () => ({ getDesktop: () => shell.api }));
 vi.mock('@/lib/router', () => ({ usePathname: () => page.pathname, useRouter: () => page }));
@@ -59,6 +59,17 @@ describe('DesktopTabBridge', () => {
       { app: 'weldcrm', icon: undefined, railWidth: 0, unreadApps: ['weldmail'], newTabUrl: 'https://app.test/w/acme/new-tab' },
     ]);
     await waitFor(() => expect(tabs.update).toHaveBeenLastCalledWith(expect.objectContaining({ icon: 'png:/weldcrm.svg' })));
+  });
+
+  it('names the panel for a website once the shell has one and the workspace is known', () => {
+    shell.api = { tabs, browser: {} };
+    render(<DesktopTabBridge />);
+    expect(tabs.update).toHaveBeenLastCalledWith(expect.objectContaining({ panelUrl: 'https://app.test/w/acme/browser-panel' }));
+
+    tabs.update.mockClear();
+    page.activeRef = null;
+    render(<DesktopTabBridge />);
+    expect(tabs.update.mock.lastCall?.[0]).not.toHaveProperty('panelUrl');
   });
 
   it('gives a page of no app no icon', () => {

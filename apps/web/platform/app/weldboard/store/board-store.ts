@@ -1,3 +1,4 @@
+import type { BoardRole } from '@weldsuite/app-api-client/schemas/boards';
 import type { BoardSnapshot } from '@weldsuite/board-engine';
 
 export interface BoardMeta {
@@ -11,7 +12,11 @@ export interface BoardMeta {
   templateCategory?: string | null;
   /** An old WeldFlow whiteboard that becomes a board when opened. */
   legacy?: boolean;
+  /** The caller's role on it; missing for one kept in the browser. */
+  role?: BoardRole;
+  /** Its WeldDrive file and the folder that is in (null: My Drive); missing for one kept in the browser. */
   fileId?: string | null;
+  folderId?: string | null;
 }
 
 export interface BoardCreateOptions {
@@ -22,11 +27,21 @@ export interface BoardCreateOptions {
   folderId?: string | null;
 }
 
+export interface BoardListOptions {
+  projectId?: string;
+  templates?: boolean;
+  projects?: boolean;
+  /** Every board, not only the recent ones. */
+  every?: boolean;
+}
+
 /** Where the list of boards comes from: board-api in a workspace, the browser in the preview. */
 export interface BoardDirectory {
-  list(options?: { projectId?: string; templates?: boolean; projects?: boolean }): Promise<BoardMeta[]>;
+  list(options?: BoardListOptions): Promise<BoardMeta[]>;
   create(name: string, options?: BoardCreateOptions): Promise<BoardMeta>;
   rename(id: string, name: string): Promise<void>;
+  /** To a WeldDrive folder, or with null to My Drive. */
+  move(id: string, folderId: string | null): Promise<void>;
   remove(id: string): Promise<void>;
 }
 
@@ -105,6 +120,10 @@ export class LocalBoardStore implements BoardDirectory {
 
   async rename(id: string, name: string): Promise<void> {
     await this.update(id, (meta) => ({ ...meta, name, updatedAt: Date.now() }));
+  }
+
+  async move(): Promise<void> {
+    // Folders are WeldDrive's: a board kept in the browser is in none.
   }
 
   private async update(id: string, change: (meta: BoardMeta) => BoardMeta, snapshot?: BoardSnapshot): Promise<void> {

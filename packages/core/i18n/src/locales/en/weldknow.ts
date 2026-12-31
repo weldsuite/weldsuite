@@ -85,6 +85,13 @@ export const weldknow = {
     open: 'Open',
   },
   page: {
+    addIcon: 'Add an icon',
+    changeIcon: 'Change the icon',
+    removeIcon: 'Remove the icon',
+    changedBy: 'Changed on {date} by {name}',
+    changedOn: 'Changed on {date}',
+    questionHint: 'I need your answer to keep this page right',
+    subPages: 'Pages under this one',
     untitled: 'Untitled',
     titlePlaceholder: 'Untitled',
     locked: 'Locked',

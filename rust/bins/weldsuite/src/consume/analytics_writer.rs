@@ -109,14 +109,15 @@ pub(crate) fn row_of(
         .changes_raw
         .as_ref()
         .and_then(|raw| serde_json::from_str(raw.get()).ok());
-    let kept = history::reportable(&event.entity_type, &event.data_value(), changes.as_ref());
+    let data = event.data_value();
+    let kept = history::reportable(&event.entity_type, &data, changes.as_ref());
     let text = |map: &serde_json::Map<String, Value>| {
         serde_json::to_string(map).unwrap_or_else(|_| "{}".to_owned())
     };
     Ok(json!({
         "event_id": event.id,
         "workspace_id": workspace,
-        "app": history::app_of(&event.entity_type),
+        "app": history::app_of_record(&event.entity_type, &data),
         "entity_type": event.entity_type,
         "entity_id": event.entity_id,
         "action": event.action,

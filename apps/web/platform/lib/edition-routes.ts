@@ -76,10 +76,8 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   // Billing, or on the Kubernetes editions just the credit balance and its
   // top-up (Mollie).
   ['/settings/billing', { anyFeature: ['billing', 'credit-top-up'] }],
-  // Buying a number needs DIDWW; the port pages share the gate (and the
-  // wizard is hidden besides, `lib/telephony/porting.ts`).
+  // Buying a number needs DIDWW.
   ['/settings/apps/phone-numbers/new-number', { modules: ['call'], feature: 'phone-number-purchase' }],
-  ['/settings/apps/phone-numbers/port', { modules: ['call'], feature: 'phone-number-purchase' }],
   ['/settings/apps/phone-numbers', { modules: ['call'] }],
   // WeldMail pages whose API is a feature the Kubernetes editions lack.
   // The click-time link check (`POST /api/mail-messages/:id/link-check`), Rust only.
@@ -90,6 +88,12 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   // Google Calendar's calendar sync returns here; the sync needs the install's
   // Google OAuth client (`google-calendar-sync`).
   ['/settings/integrations/google-calendar/callback', { feature: 'google-calendar-sync' }],
+  // Outlook has only its calendar sync, which needs the install's Microsoft app.
+  ['/settings/integrations/outlook-calendar', { feature: 'microsoft-calendar-sync' }],
+  // HubSpot imports into WeldCRM, with the install's HubSpot app.
+  ['/settings/integrations/hubspot', { modules: ['crm'], feature: 'hubspot-sync' }],
+  // An Outlook mailbox is WeldMail's; only the sign-in returns under the integrations.
+  ['/settings/integrations/outlook-mail', { modules: ['mail'], feature: 'outlook-mail' }],
   // Integrations are core platform (ADR INT-014), served on both backends
   // whatever the workspace has installed: the OAuth return page, the store,
   // accounting and ERP connectors (`/api/connectors`), and the providers

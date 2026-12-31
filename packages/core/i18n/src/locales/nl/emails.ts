@@ -1001,6 +1001,15 @@ export const emails: Strings<typeof en> = {
       open: 'Bekijk de bestelling',
       footer: 'Je krijgt dit omdat je bestellingen bij {shop} kunt goedkeuren.',
     },
+    paymentLink: {
+      subject: 'Je betaling voor bestelling {order}',
+      preview: 'De betaling voor bestelling {order} is niet gelukt.',
+      kicker: 'Betaling niet gelukt',
+      heading: 'Bestelling {order}',
+      body: 'De betaling voor je bestelling {order} bij {shop} is niet gelukt. Met deze nieuwe link kun je {currency} {total} betalen.',
+      pay: 'Nu betalen',
+      footer: 'Dit bericht is verstuurd namens {shop}.',
+    },
     approvalDecided: {
       subjectApproved: 'Bestelling {order} is goedgekeurd',
       subjectRejected: 'Bestelling {order} is afgewezen',

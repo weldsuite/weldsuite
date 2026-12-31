@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import { promises as fs, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { readLinksOpen, type LinksOpen } from './web-pages';
 
 export interface DesktopSettings {
   /** Launch on system startup. */
@@ -13,6 +14,8 @@ export interface DesktopSettings {
   notificationsEnabled: boolean;
   /** Hardware acceleration (requires restart). */
   hardwareAcceleration: boolean;
+  /** Where links to other websites open: a tab, next to the page, or the person's own browser. */
+  linksOpen: LinksOpen;
 }
 
 export const DEFAULT_SETTINGS: DesktopSettings = {
@@ -21,6 +24,7 @@ export const DEFAULT_SETTINGS: DesktopSettings = {
   closeToTray: true,
   notificationsEnabled: true,
   hardwareAcceleration: true,
+  linksOpen: 'tab',
 };
 
 let cache: DesktopSettings | null = null;
@@ -65,6 +69,7 @@ export function loadSettingsSync(): DesktopSettings {
 export async function saveSettings(partial: Partial<DesktopSettings>): Promise<DesktopSettings> {
   const current = await loadSettings();
   const next: DesktopSettings = { ...current, ...partial };
+  next.linksOpen = readLinksOpen(next.linksOpen);
   cache = next;
   await fs.mkdir(path.dirname(settingsPath()), { recursive: true });
   await fs.writeFile(settingsPath(), JSON.stringify(next, null, 2), 'utf-8');

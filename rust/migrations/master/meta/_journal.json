@@ -666,6 +666,13 @@
       "when": 1798493081007,
       "tag": "0094_weldforms_paths_favicon",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798639359131,
+      "tag": "0095_peppol_participants",
+      "breakpoints": true
     }
   ]
 }

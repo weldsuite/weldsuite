@@ -19,8 +19,6 @@ const mocks = vi.hoisted(() => ({
   can: vi.fn(),
   purchaseAvailable: { value: true },
   recordingAvailable: { value: true },
-  portingOrders: vi.fn(),
-  portingOffered: { value: false },
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -32,12 +30,6 @@ vi.mock('@/hooks/use-phone-numbers', () => ({
   useDeletePhoneNumber: () => ({ mutate: mocks.remove, isPending: false }),
   useSetDefaultPhoneNumber: () => ({ mutate: mocks.setDefault, isPending: false }),
 }));
-vi.mock('@/lib/telephony/porting', () => ({
-  get NUMBER_PORTING_OFFERED() {
-    return mocks.portingOffered.value;
-  },
-}));
-vi.mock('@/hooks/use-porting', () => ({ usePortingOrders: () => mocks.portingOrders() }));
 vi.mock('@/hooks/queries/use-phone-number-registration-queries', () => ({
   useRegisterEmergency: () => ({ mutate: mocks.emergency, isPending: false }),
 }));
@@ -154,13 +146,11 @@ describe('PhoneNumberSettingsClient', () => {
   });
 
   beforeEach(() => {
-    for (const mock of [mocks.push, mocks.update, mocks.remove, mocks.setDefault, mocks.emergency, mocks.can, mocks.portingOrders, mocks.toastSuccess, mocks.toastError]) {
+    for (const mock of [mocks.push, mocks.update, mocks.remove, mocks.setDefault, mocks.emergency, mocks.can, mocks.toastSuccess, mocks.toastError]) {
       mock.mockReset();
     }
     mocks.purchaseAvailable.value = true;
-    mocks.portingOffered.value = false;
     mocks.can.mockReturnValue(true);
-    mocks.portingOrders.mockReturnValue({ data: [] });
   });
 
   describe('the empty list', () => {
@@ -182,21 +172,12 @@ describe('PhoneNumberSettingsClient', () => {
     });
   });
 
-  describe('buying and porting', () => {
-    it('opens the purchase page, and offers no port while one cannot be submitted', async () => {
+  describe('buying', () => {
+    it('opens the purchase page', async () => {
       const user = userEvent.setup();
       renderClient([]);
       await user.click(screen.getByRole('button', { name: tp.buyButton }));
       expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers/new-number');
-      expect(screen.queryByRole('button', { name: tp.portButton })).not.toBeInTheDocument();
-    });
-
-    it('opens the port page once porting is offered', async () => {
-      mocks.portingOffered.value = true;
-      const user = userEvent.setup();
-      renderClient([]);
-      await user.click(screen.getByRole('button', { name: tp.portButton }));
-      expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers/port');
     });
 
     it('disables buying while phone service is not configured', () => {
@@ -209,7 +190,6 @@ describe('PhoneNumberSettingsClient', () => {
       renderClient([]);
       expect(mocks.can).toHaveBeenCalledWith('telephony:manage');
       expect(screen.queryByRole('button', { name: tp.buyButton })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: tp.portButton })).not.toBeInTheDocument();
     });
 
     it('hides both on an edition without purchase', () => {
@@ -319,7 +299,7 @@ describe('PhoneNumberSettingsClient', () => {
     it('shows no emergency state for a number that is not active or not on the carrier', () => {
       renderClient([
         phone({ id: 'a', formattedNumber: 'A', status: 'pending', verificationStatus: 'pending' }),
-        phone({ id: 'b', formattedNumber: 'B', provider: 'telnyx' }),
+        phone({ id: 'b', formattedNumber: 'B', provider: 'other' }),
       ]);
       for (const label of Object.values([tp.emergency.notRegistered])) {
         expect(within(rowFor('A')).queryByText(label)).not.toBeInTheDocument();
@@ -332,22 +312,6 @@ describe('PhoneNumberSettingsClient', () => {
       const section = screen.getByRole('region', { name: tp.status.statusColumn });
       expect(within(section).getByText('+31 20 123 4567')).toBeInTheDocument();
       expect(within(section).queryByText('B')).not.toBeInTheDocument();
-    });
-
-    it('shows the pending port-in orders', async () => {
-      const user = userEvent.setup();
-      mocks.portingOrders.mockReturnValue({
-        data: [
-          { id: 'port_1', phoneNumber: '+31301111111', formattedNumber: null, status: 'in_process', substatus: 'waiting' },
-          { id: 'port_2', phoneNumber: '+31302222222', status: 'completed' },
-        ],
-      });
-      renderClient([]);
-      expect(screen.getByText(tp.pendingPorts)).toBeInTheDocument();
-      expect(screen.getByText('+31301111111')).toBeInTheDocument();
-      expect(screen.queryByText('+31302222222')).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: tp.viewButton }));
-      expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers/port/port_1');
     });
   });
 
@@ -497,14 +461,14 @@ describe('PhoneNumberSettingsClient', () => {
       });
 
       it('shows no routing hint for a number of another provider', async () => {
-        await openSettings(phone({ provider: 'telnyx' }));
+        await openSettings(phone({ provider: 'other' }));
         expect(await screen.findByLabelText(tp.editDialog.displayNameLabel)).toBeInTheDocument();
         expect(screen.queryByTestId('phone-number-routing-hint')).not.toBeInTheDocument();
       });
 
       it.each([
         ['where the install records no calls', phone(), false],
-        ['for a number of another provider', phone({ provider: 'telnyx' }), true],
+        ['for a number of another provider', phone({ provider: 'other' }), true],
       ])('offers no switch %s', async (_case, number, recordingAvailable) => {
         mocks.recordingAvailable.value = recordingAvailable;
         const user = await openSettings(number);
@@ -555,7 +519,7 @@ describe('PhoneNumberSettingsClient', () => {
       });
 
       it('offers no member for a number of another provider', async () => {
-        await openSettings(phone({ provider: 'telnyx' }));
+        await openSettings(phone({ provider: 'other' }));
         expect(await screen.findByLabelText(tp.editDialog.displayNameLabel)).toBeInTheDocument();
         expect(screen.queryByLabelText(tp.editDialog.assignedMemberLabel)).not.toBeInTheDocument();
       });
@@ -647,7 +611,7 @@ describe('PhoneNumberSettingsClient', () => {
       ['already registered', phone({ emergencyStatus: 'approved' })],
       ['registration pending', phone({ emergencyStatus: 'pending' })],
       ['without an address', phone({ registrationAddressId: null })],
-      ['not on the carrier', phone({ provider: 'telnyx' })],
+      ['not on the carrier', phone({ provider: 'other' })],
       ['not active', phone({ status: 'pending', verificationStatus: 'pending' })],
     ])('offers no emergency registration for a number %s', async (_name, number) => {
       const user = userEvent.setup();
@@ -674,7 +638,7 @@ describe('PhoneNumberSettingsClient', () => {
     it('uses the plain removal text for a number of another provider and reports a failed removal', async () => {
       mocks.remove.mockImplementation((_id: string, options: MutateOptions) => options.onError?.(new Error('boom')));
       const user = userEvent.setup();
-      renderClient([phone({ provider: 'telnyx', displayName: undefined })]);
+      renderClient([phone({ provider: 'other', displayName: undefined })]);
       await openMenu(user, '+31 20 123 4567');
       await user.click(await screen.findByRole('menuitem', { name: tp.menu.delete }));
       expect(await screen.findByText(tp.deleteDialog.description)).toBeInTheDocument();
@@ -682,18 +646,12 @@ describe('PhoneNumberSettingsClient', () => {
       expect(mocks.toastError).toHaveBeenCalledWith(tp.messages.removeFailed);
     });
 
-    it('does not offer release for a number that is still being ordered or on the own phone system', async () => {
+    it('does not offer release for a number that is still being ordered', async () => {
       const user = userEvent.setup();
       renderClient([
         phone({ id: 'a', formattedNumber: 'A', status: 'ordering' }),
-        phone({ id: 'b', formattedNumber: 'B', provider: 'sip_trunk' }),
       ]);
       await openMenu(user, 'A');
-      await screen.findByRole('menuitem', { name: tp.menu.settings });
-      expect(screen.queryByRole('menuitem', { name: tp.menu.delete })).not.toBeInTheDocument();
-      await user.keyboard('{Escape}');
-
-      await openMenu(user, 'B');
       await screen.findByRole('menuitem', { name: tp.menu.settings });
       expect(screen.queryByRole('menuitem', { name: tp.menu.delete })).not.toBeInTheDocument();
     });

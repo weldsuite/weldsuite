@@ -37,6 +37,41 @@ export const serverStrings = {
       body: "{amount} to {supplier} can go to the bank now."
     }
   },
+  /** E-invoices over Peppol: a delivery that failed, and the page made of one that came without a PDF. */
+  peppol: {
+    failed: {
+      title: "E-invoice {number} did not arrive",
+      body: "Invoice {number} could not be delivered over Peppol. {reason}"
+    },
+    /** Why it was not delivered, when WeldSuite knows; otherwise the access point's own text. */
+    reason: {
+      unconfirmed: "The access point did not confirm that it was delivered.",
+      refused: "The customer's provider did not accept it.",
+      left: "Your company left Peppol before it was sent.",
+      unregistered: "Your company is not registered on Peppol.",
+      invalid: "The sender or the receiver has no valid Peppol ID.",
+      file_missing: "The stored e-invoice is gone."
+    },
+    notFetched: "An e-invoice arrived over Peppol, but it could not be fetched. Ask the sender to send it again or by email. Reference: {reference}",
+    otherTotal: "The e-invoice's total is {sent}, but these lines come to {bill}. Check the VAT before you approve it.",
+    page: {
+      invoice: "Invoice",
+      creditNote: "Credit note",
+      date: "Date",
+      due: "Due date",
+      description: "Description",
+      quantity: "Quantity",
+      unitPrice: "Price",
+      tax: "VAT",
+      amount: "Amount",
+      subtotal: "Subtotal",
+      total: "Total",
+      notes: "Notes",
+      payment: "Payment",
+      from: "From",
+      to: "To"
+    }
+  },
   installments: {
     ready: {
       title: "Draft invoice ready: {name}",

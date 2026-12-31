@@ -1,0 +1,175 @@
+/* The shell's menus, over the whole window. They look like the platform's
+   (@weldsuite/ui, components/context-menu.tsx): same sizes, colours and motion. */
+:root {
+  color-scheme: light;
+  --popover: #ffffff;
+  --text: #0a0a0a;
+  --muted: #737373;
+  --accent: #f5f5f5;
+  --line: #e5e5e5;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --popover: #232529;
+  --text: #ffffff;
+  --muted: #b5bdc9;
+  --accent: #2e3238;
+  --line: #2e3238;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.menu {
+  position: fixed;
+  box-sizing: border-box;
+  min-width: 8rem;
+  max-width: min(22rem, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--popover);
+  color: var(--text);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  font: 14px / 20px 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.menu:focus {
+  outline: none;
+}
+
+.item {
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+/* The pointer and the arrow keys move the same highlight: the focus. */
+.item:focus,
+.item[aria-expanded='true'] {
+  outline: none;
+  background: var(--accent);
+}
+
+.item[aria-disabled='true'] {
+  opacity: 0.5;
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item svg,
+.item img,
+.blank {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.item svg {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.keys {
+  flex: none;
+  padding-left: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 4px;
+  border-radius: 50%;
+  background: var(--group);
+}
+
+.line {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--line);
+}
+
+/* The colours of tab groups, as in titlebar/titlebar.css. */
+[data-group='blue'] {
+  --group: #3f72ff;
+}
+[data-group='green'] {
+  --group: #15803d;
+}
+[data-group='orange'] {
+  --group: #c2410c;
+}
+[data-group='purple'] {
+  --group: #7c3aed;
+}
+[data-group='pink'] {
+  --group: #be185d;
+}
+[data-group='teal'] {
+  --group: #0f766e;
+}
+[data-group='red'] {
+  --group: #b91c1c;
+}
+[data-group='gray'] {
+  --group: #57606a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    animation: appear 0.12s ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* High contrast drops backgrounds, so the highlight gets a line. */
+@media (forced-colors: active) {
+  .item:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

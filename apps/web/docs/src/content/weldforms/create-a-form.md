@@ -5,17 +5,20 @@ description: Start a WeldForms form from a template or with AI, add blocks, and 
 
 Build a form, check it in the preview, and publish it to get a link. {% .lead %}
 
+{% video src="/videos/help/weldforms-create-a-form.mp4" poster="/videos/help/weldforms-create-a-form.jpg" title="How to create a form" caption="Click New form, add your questions, click Publish and copy the link from the Share tab." /%}
+
 ---
 
 ## Start a form
 
 1. Open **WeldForms** from the app rail.
-2. Click **New form**.
+2. Click **New form** and enter a **Name**.
 3. Choose how to begin:
-   - **Blank**: an empty form.
-   - **Template**: a ready-made form, including your workspace's own templates.
-   - **AI**: describe the form you want and review the draft it writes. Charged to your workspace's AI credits.
-4. Give the form a title. It opens in the builder.
+   - **Blank**: an empty form. Choose a **Layout** and click **Create**.
+   - **Template**: a ready-made form that you can change.
+   - **Generate with AI**: describe the form you want and review the draft it writes. Charged to your workspace's AI credits.
+
+The new form opens in the builder.
 
 The home page shows all your forms with their status, response count and completion rate. Use folders to group them and search to find one.
 
@@ -23,7 +26,7 @@ The home page shows all your forms with their status, response count and complet
 
 ## Add blocks
 
-On the **Create** tab, the outline on the left lists the blocks in order. Drag a block to reorder it and use the add-block menu to insert one. The preview in the middle updates as you type; switch it between desktop and phone, and between the two layouts. The properties on the right hold the settings, validation and logic of the selected block.
+On the **Create** tab, the outline on the left lists the blocks in order. Click **Add question** to insert one and drag a block to reorder it. The preview in the middle updates as you type; switch it between desktop and phone, and between the two layouts. The properties on the right hold the settings, validation and logic of the selected block. With nothing selected, they show the design of the form: its layout, its theme and the other choices of the **Design** tab.
 
 | Group | Blocks |
 | --- | --- |
@@ -40,7 +43,7 @@ Your changes are saved as a draft automatically.
 
 ---
 
-{% figure src="/images/help/weldforms-builder.png" alt="The WeldForms builder with the question outline and a live preview" caption="The outline on the left, the live preview in the middle and the settings of the selected question on the right." /%}
+{% figure src="/images/help/weldforms-builder.png" alt="The WeldForms builder with the question outline and a live preview" caption="The outline on the left, the live preview in the middle, and on the right the design of the form or the settings of the question you select." /%}
 
 ## Hidden fields and variables
 

@@ -62,48 +62,39 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  // Park the cursor in the content area so it does not sweep over the app rail tooltips.
-  await page.mouse.move(760, 420)
-  await d.pause(700)
-
-  await d.caption('Open WeldFlow and find Projects in the sidebar')
+  await d.caption('Click **+** next to **Projects** in the sidebar')
   await d.moveTo(page.locator('[data-sidebar="group-label"]', { hasText: /^Projects$/ }))
-  await d.pause(500)
-
-  await d.caption('Click + next to Projects')
-  await d.click(page.getByRole('button', { name: 'Add Projects' }))
-  const nameInput = page.getByPlaceholder('e.g., Website Redesign')
-  await nameInput.waitFor({ state: 'visible' })
-  await d.pause(700)
+  await d.click(page.getByRole('button', { name: 'Add project', exact: true }))
+  const name = page.getByPlaceholder('e.g., Website Redesign')
+  await name.waitFor({ state: 'visible' })
 
   await d.caption('Enter a name for the project')
-  await d.type(nameInput, NEW_PROJECT.name)
+  await d.type(name, NEW_PROJECT.name)
 
-  await d.caption('Pick a color to recognise it in the sidebar')
+  await d.caption('Pick a color, so you recognize it in the sidebar')
   await d.click(page.getByTitle('Change color'))
   await d.click(page.getByTitle('Green'))
 
-  await d.caption('Click Create Project')
+  await d.caption('Click **Create Project**')
   await d.click(page.getByRole('button', { name: 'Create Project' }))
   await page.getByText('Project created').first().waitFor({ state: 'visible' })
-  await d.pause(1400)
 
-  await d.caption('Click the new project in the sidebar to open it')
+  await d.caption('Click the project in the sidebar to open it')
   await d.click(page.getByRole('link', { name: NEW_PROJECT.name }).first())
   await page.getByRole('heading', { name: NEW_PROJECT.name }).waitFor({ state: 'visible' })
-  await d.pause(2200)
+  await d.pause(600)
 
-  await d.caption('Your project is ready: add tasks, members and files from its tabs', { numbered: false })
-  await d.pause(2600)
-  await d.hideCaption()
+  await d.caption('Add tasks, members and files from the tabs')
+  await d.pause(1200)
 }
 
 export default {
   name: 'weldflow-create-project',
+  app: 'weldflow',
   url: (env) => `${env.platformBase}/preview/weldflow`,
   readySelector: 'text=Website Relaunch',
-  intro: { eyebrow: 'WeldFlow', title: 'How to create a project', subtitle: 'Set up a shared space for tasks, files and your team' },
-  outro: { eyebrow: 'WeldFlow', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to create a project', subtitle: 'Set up a shared space for tasks, files and your team' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

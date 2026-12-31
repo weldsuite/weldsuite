@@ -312,3 +312,20 @@ fn text_is_reduced_to_win_ansi_and_measured_like_pdf_lib() {
         vec!["aa bb ".to_owned(), "cc".to_owned()]
     );
 }
+
+#[test]
+fn an_image_larger_than_a_signature_is_not_decoded() {
+    // A header alone, declaring 100000 by 100000 pixels.
+    let image = STANDARD
+        .decode("iVBORw0KGgoAAAANSUhEUgABhqAAAYagCAYAAACoUgvIAAAAAElFTkSuQmCC")
+        .expect("base64");
+    let field = RenderField {
+        kind: "signature".to_owned(),
+        width: 100.0,
+        height: 50.0,
+        image: Some(image),
+        ..RenderField::default()
+    };
+    let refused = flatten_document(ORIGINAL, &[field]).expect_err("refused");
+    assert_eq!(refused.0, "png: the image is too large");
+}

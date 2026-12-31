@@ -1,50 +1,102 @@
 /**
- * WeldSign home: signature requests by folder. "New request" creates a draft
- * straight away and opens it in the editor, so nothing typed is ever lost.
+ * WeldSign's signature requests: every request on `/weldsign`, and one page per
+ * folder (`/weldsign/drafts`, …), each listed in the sidebar. "New request"
+ * creates a draft straight away and opens it in the editor, so nothing typed is
+ * ever lost.
  */
 
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
-import {
-  SIGN_ENVELOPE_FOLDERS,
-  type SignEnvelopeFolder,
-  type SignEnvelopeSummary,
-} from '@weldsuite/app-api-client/schemas/weldsign';
+import type { SignEnvelopeFolder, SignEnvelopeSummary } from '@weldsuite/app-api-client/schemas/weldsign';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
+import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig, type GroupConfig } from '@/components/panel-entity-list';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
-import { cn } from '@/lib/utils';
 import { useCreateSignEnvelope, useDeleteSignEnvelope, useSignEnvelopes } from '@/hooks/queries/use-weldsign-queries';
+import { useAllTeamMembers } from '@/hooks/queries/use-team-queries';
 import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
+import { useFillFilteredList } from '@/lib/weldbooks/list-views';
 import { SignatureIllustration } from './components/empty-illustrations';
+import { GroupByMenu, type RequestGrouping } from './components/group-by-menu';
 import { EnvelopeStatusBadge } from './components/status-badge';
+import { applyRequestFilters, folderToLoad, hasFinishedFilter, statusesOf } from './lib/request-filters';
 import { FromTemplateButton } from './templates/from-template';
 
 type HomeStrings = ReturnType<typeof useI18n>['t']['weldsign']['home'];
 
-/** What an empty list says: it depends on the folder, and on whether a search is running. */
-function emptyCopy(folder: SignEnvelopeFolder, searching: boolean, th: HomeStrings) {
-  if (searching) return { title: th.noResultsTitle, description: th.noResultsDescription, canCreate: false };
-  if (folder === 'action_required') {
-    return { title: th.actionRequiredEmptyTitle, description: th.actionRequiredEmptyDescription, canCreate: false };
-  }
+/** What a page without requests says; a search or filter that matches nothing has its own text (`noResultsState`). */
+function emptyCopy(folder: SignEnvelopeFolder, th: HomeStrings) {
   if (folder === 'all') return { title: th.emptyTitle, description: th.emptyDescription, canCreate: true };
-  return { title: th.noResultsTitle, description: th.noResultsDescription, canCreate: false };
+  return { ...th.folderEmpty[folder], canCreate: false };
 }
 
-export default function WeldSignHome() {
+/** The Filter button's fields: a status where the page has more than one, the sender, and the day of the last update. */
+function useRequestFilters(folder: SignEnvelopeFolder): FilterConfig[] {
+  const { t } = useI18n();
+  const th = t.weldsign.home;
+  // Who can be picked as the sender; without the right to read the team that field is left out.
+  const canReadTeam = useCan('team:read');
+  const { data: members } = useAllTeamMembers({}, { enabled: canReadTeam });
+
+  return useMemo(() => {
+    const statuses = statusesOf(folder);
+    const senders = (members ?? [])
+      .filter((member) => member.userId)
+      .map((member) => ({ value: member.userId, label: member.name || ('email' in member ? member.email : null) || member.userId }));
+    return [
+      ...(statuses.length > 1
+        ? [{ field: 'status', label: th.table.status, options: statuses.map((value) => ({ value, label: t.weldsign.status[value] })) }]
+        : []),
+      ...(senders.length > 0 ? [{ field: 'sender', label: th.filterSender, searchable: true, options: senders }] : []),
+      { field: 'updated', label: th.table.updated, filterType: 'date' as const, options: [] },
+    ];
+  }, [folder, members, t, th]);
+}
+
+/** The groups of the shown requests: by status in the order a request goes through them, or by sender from A to Z. */
+function useRequestGroups(grouping: RequestGrouping, folder: SignEnvelopeFolder, requests: SignEnvelopeSummary[]): GroupConfig<SignEnvelopeSummary>[] | undefined {
+  const { t } = useI18n();
+  return useMemo(() => {
+    if (grouping === 'none') return undefined;
+    if (grouping === 'status') {
+      return statusesOf(folder).map((status, index) => ({
+        id: status,
+        label: t.weldsign.status[status],
+        sortOrder: index,
+        filter: (request) => request.status === status,
+      }));
+    }
+    const senders = new Map(requests.map((request) => [request.senderUserId, request.senderName ?? t.weldsign.home.unknownSender]));
+    return [...senders]
+      .sort(([, a], [, b]) => a.localeCompare(b))
+      .map(([userId, name], index) => ({ id: userId, label: name, sortOrder: index, filter: (request) => request.senderUserId === userId }));
+  }, [grouping, folder, requests, t]);
+}
+
+export default function WeldSignHome({ folder = 'all' }: Readonly<{ folder?: SignEnvelopeFolder }>) {
   const { t, format, plural } = useI18n();
   const th = t.weldsign.home;
   const router = useRouter();
-  const [folder, setFolder] = useState<SignEnvelopeFolder>('all');
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search.trim());
+  const [filters, setFilters] = useState<ActiveFilter[]>([]);
+  const [grouping, setGrouping] = useState<RequestGrouping>('none');
   const [deleting, setDeleting] = useState<SignEnvelopeSummary | null>(null);
 
-  const query = useSignEnvelopes(folder, deferredSearch);
+  const query = useSignEnvelopes(folderToLoad(folder, filters), deferredSearch);
+  const requests = useMemo(() => applyRequestFilters(query.envelopes, filters), [query.envelopes, filters]);
+  useFillFilteredList({
+    active: hasFinishedFilter(filters),
+    shown: requests.length,
+    // Not while the rows of the previous search or filter are still standing in.
+    hasMore: query.hasNextPage && !query.isPlaceholderData,
+    isLoadingMore: query.isFetchingNextPage,
+    loadMore: () => void query.fetchNextPage(),
+  });
+  const filterConfigs = useRequestFilters(folder);
+  const groups = useRequestGroups(grouping, folder, requests);
   const create = useCreateSignEnvelope();
   const remove = useDeleteSignEnvelope();
   const canCreate = useCan('sign_envelopes:create');
@@ -126,12 +178,12 @@ export default function WeldSignHome() {
     },
   ];
 
-  const empty = emptyCopy(folder, deferredSearch !== '', th);
+  const empty = emptyCopy(folder, th);
 
   return (
     <>
       <PanelEntityList<SignEnvelopeSummary>
-        items={query.envelopes}
+        items={requests}
         isLoading={query.isLoading}
         error={query.error}
         columns={columns}
@@ -142,25 +194,12 @@ export default function WeldSignHome() {
         onSearchChange={setSearch}
         searchFields={['title']}
         searchPlaceholder={th.searchPlaceholder}
+        filters={filterConfigs}
+        activeFilters={filters}
+        onFiltersChange={setFilters}
+        groups={groups}
         leftActionButtons={
-          // The first tab's text lines up with the columns below it: the tab's own padding sticks out.
-          <div role="tablist" aria-label={th.title} className="-ml-2.5 flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-            {SIGN_ENVELOPE_FOLDERS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={folder === value}
-                onClick={() => setFolder(value)}
-                className={cn(
-                  'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-sm transition-colors',
-                  folder === value ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {th.folders[value]}
-              </button>
-            ))}
-          </div>
+          <GroupByMenu value={grouping} options={statusesOf(folder).length > 1 ? ['none', 'status', 'sender'] : ['none', 'sender']} onChange={setGrouping} />
         }
         actionButtons={<FromTemplateButton />}
         createButton={canCreate ? { label: th.newRequest, onClick: () => void newRequest() } : undefined}

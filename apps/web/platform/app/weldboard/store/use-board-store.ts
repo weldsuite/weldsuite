@@ -3,10 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useWorkspaceId } from '@/contexts/workspace-context';
+import { driveKeys } from '@/hooks/queries/use-drive-queries';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
 import { ApiBoardDirectory } from './api-board-directory';
-import { LocalBoardStore, type BoardCreateOptions, type BoardDirectory, type BoardMeta } from './board-store';
+import { LocalBoardStore, type BoardCreateOptions, type BoardDirectory, type BoardListOptions, type BoardMeta } from './board-store';
 
 const localStores = new Map<string, LocalBoardStore>();
 
@@ -34,16 +35,10 @@ export function useBoardDirectory(): BoardDirectory | null {
 /** Query key prefix the `board` entity event invalidates (lib/realtime/sync-map.ts). */
 export const boardsQueryKey = ['weldboard'] as const;
 
-export interface BoardListOptions {
-  projectId?: string;
-  templates?: boolean;
-  projects?: boolean;
-}
-
 function useListKey(options: BoardListOptions) {
   const workspaceId = useWorkspaceId();
   const preview = usePreviewMode();
-  return [...boardsQueryKey, 'list', preview ? 'preview' : workspaceId, options.projectId ?? null, !!options.templates, !!options.projects] as const;
+  return [...boardsQueryKey, 'list', preview ? 'preview' : workspaceId, options.projectId ?? null, !!options.templates, !!options.projects, !!options.every] as const;
 }
 
 export function useBoardList(options: BoardListOptions = {}, enabled = true) {
@@ -56,6 +51,11 @@ export function useBoardList(options: BoardListOptions = {}, enabled = true) {
     enabled: !!directory && enabled,
     meta: preview ? { persist: false } : undefined,
   });
+}
+
+/** Every board that is in no project, not only the recent ones: a folder's page and Shared with me pick theirs from it. */
+export function useEveryBoard() {
+  return useBoardList({ every: true });
 }
 
 export function useBoardMutations() {
@@ -75,12 +75,17 @@ export function useBoardMutations() {
     onSuccess: invalidate,
     onError: () => toast.error(th.renameFailed),
   });
+  const move = useMutation({
+    mutationFn: ({ id, folderId }: { id: string; folderId: string | null }) => directory!.move(id, folderId),
+    onSuccess: () => Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: driveKeys.all })]),
+    onError: () => toast.error(t.welddrive.toasts.failedToMoveFileMutation),
+  });
   const remove = useMutation({
     mutationFn: (id: string) => directory!.remove(id),
     onSuccess: invalidate,
     onError: () => toast.error(th.deleteFailed),
   });
-  return { create, rename, remove };
+  return { create, rename, move, remove };
 }
 
 export type { BoardMeta };

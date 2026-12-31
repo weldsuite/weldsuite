@@ -179,43 +179,36 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
+  const reply = page.getByRole('button', { name: 'Reply', exact: true }).last()
 
-  await d.caption('Open the message you want to answer')
+  await d.caption('Click the email you want to answer')
   await d.click(page.getByText(INCOMING.subject).first())
-  await page.getByRole('button', { name: 'Reply', exact: true }).waitFor({ state: 'visible' })
-  await d.pause(1200)
+  await reply.waitFor({ state: 'visible' })
 
-  await d.caption('Click Reply')
-  await d.click(page.getByRole('button', { name: 'Reply', exact: true }))
+  await d.caption('Click **Reply**')
+  await d.click(reply)
   const editor = page.locator('[contenteditable="true"]').first()
   await editor.waitFor({ state: 'visible' })
-  await d.pause(900)
 
-  await d.caption('Write your response')
+  await d.caption('Write your answer')
   await d.click(editor)
-  for (const [i, line] of REPLY.entries()) {
-    if (i > 0) await page.keyboard.press('Enter')
-    if (line) await page.keyboard.type(line, { delay: 28 })
-  }
-  await d.pause(1000)
+  await d.write(REPLY.join('\n'))
 
-  await d.caption('Click Send')
-  await d.click(page.getByRole('button', { name: 'Send', exact: true }))
+  await d.caption('Click **Send email**')
+  await d.click(page.getByRole('button', { name: 'Send email', exact: true }))
   await page.getByText('Reply sent').first().waitFor({ state: 'visible' })
-  await d.pause(1600)
 
-  await d.caption('Done! Your reply is sent and shown in the thread', { numbered: false })
-  await d.pause(2400)
-  await d.hideCaption()
+  await d.caption('Your reply is now in the conversation')
+  await d.pause(1200)
 }
 
 export default {
   name: 'weldmail-reply-to-email',
+  app: 'weldmail',
   url: (env) => `${env.platformBase}/preview/weldmail/${ACCOUNT_ID}/inbox`,
   readySelector: `text=${INCOMING.subject}`,
-  intro: { eyebrow: 'WeldMail', title: 'How to reply to an email', subtitle: 'Answer a message right from your inbox' },
-  outro: { eyebrow: 'WeldMail', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to reply to an email', subtitle: 'Answer a message right from your inbox' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

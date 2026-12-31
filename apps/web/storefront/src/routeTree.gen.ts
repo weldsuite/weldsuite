@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AskRouteImport } from './routes/ask'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as QuickOrderRouteImport } from './routes/quick-order'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -30,6 +31,11 @@ import { Route as AccountOrdersIdRouteImport } from './routes/account.orders.$id
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AskRoute = AskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -115,6 +121,7 @@ const AccountOrdersIdRoute = AccountOrdersIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
   '/cart': typeof CartRoute
   '/quick-order': typeof QuickOrderRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
   '/cart': typeof CartRoute
   '/quick-order': typeof QuickOrderRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -154,6 +162,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
   '/cart': typeof CartRoute
   '/quick-order': typeof QuickOrderRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ask'
     | '/cart'
     | '/quick-order'
     | '/robots.txt'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ask'
     | '/cart'
     | '/quick-order'
     | '/robots.txt'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/ask'
     | '/cart'
     | '/quick-order'
     | '/robots.txt'
@@ -233,6 +245,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AskRoute: typeof AskRoute
   CartRoute: typeof CartRoute
   QuickOrderRoute: typeof QuickOrderRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ask': {
+      id: '/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -377,6 +397,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AskRoute: AskRoute,
   CartRoute: CartRoute,
   QuickOrderRoute: QuickOrderRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { useRouter } from '@/lib/router';
 import {
   Loader2,
   RefreshCw,
@@ -9,7 +8,6 @@ import {
   XCircle,
   Clock,
   Zap,
-  Settings2,
   Plus,
   Globe,
   FileText,
@@ -77,13 +75,11 @@ function ConnectionCard({
   connection,
   onSync,
   onDisconnect,
-  onFieldMappings,
   isSyncing,
 }: Readonly<{
   connection: IntegrationConnection;
   onSync: () => void;
   onDisconnect: () => void;
-  onFieldMappings: () => void;
   isSyncing: boolean;
 }>) {
   const t = useTranslations();
@@ -102,7 +98,6 @@ function ConnectionCard({
     syncOpportunities?: boolean;
   } | null;
   const currentInterval = String(syncSettings?.syncIntervalHours || 6);
-  const currentDirection = (connection.direction as 'inbound' | 'outbound' | 'bidirectional') || 'inbound';
 
   return (
     <div className="bg-card border border-border rounded-xl p-4">
@@ -156,27 +151,7 @@ function ConnectionCard({
 
       {/* Sync settings */}
       <div className="mb-4 space-y-3 rounded-lg border border-border p-3">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium">{t('sweep.settings.crmSync.syncSettings')}</p>
-          <Select
-            value={currentDirection}
-            onValueChange={(v) => {
-              updateSettings.mutate({
-                connectionId: connection.id,
-                direction: v as 'inbound' | 'outbound' | 'bidirectional',
-              });
-            }}
-          >
-            <SelectTrigger className="h-7 w-[170px] text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="inbound">{t('sweep.settings.fieldMapping.inboundOnly')}</SelectItem>
-              <SelectItem value="outbound">{t('sweep.settings.fieldMapping.outboundOnly')}</SelectItem>
-              <SelectItem value="bidirectional">{t('sweep.settings.fieldMapping.bothDirections')}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <p className="text-xs font-medium">{t('sweep.settings.crmSync.syncSettings')}</p>
         <div className="space-y-2">
           {[
             { key: 'syncCompanies' as const, label: t('sweep.settings.crmSync.companies') },
@@ -186,6 +161,7 @@ function ConnectionCard({
             <div key={item.key} className="flex items-center justify-between gap-3">
               <span className="text-xs">{item.label}</span>
               <Switch
+                aria-label={item.label}
                 checked={syncSettings?.[item.key] !== false}
                 onCheckedChange={(checked) => {
                   updateSettings.mutate({
@@ -209,10 +185,6 @@ function ConnectionCard({
         >
           <RefreshCw className={cn('h-4 w-4 mr-2', connection.status === 'syncing' && 'animate-spin')} />
           {isSyncing || connection.status === 'syncing' ? t('sweep.settings.crmSync.syncing') : t('sweep.settings.crmSync.syncNow')}
-        </Button>
-        <Button variant="outline" size="sm" onClick={onFieldMappings}>
-          <Settings2 className="h-4 w-4 mr-2" />
-          {t('sweep.settings.crmSync.fieldMappings')}
         </Button>
         <div className="flex items-center gap-1.5 ml-auto">
           <span className="text-xs text-muted-foreground">{t('sweep.settings.integrationConnectionCard.autoSyncEvery')}</span>
@@ -289,7 +261,6 @@ const hubspotIcon = (
 
 export default function HubSpotSettingsPage() {
   const t = useTranslations();
-  const router = useRouter();
   const [disconnectId, setDisconnectId] = React.useState<string | null>(null);
 
   const { data: connectionsResult, isLoading } = useIntegrationConnections();
@@ -363,6 +334,7 @@ export default function HubSpotSettingsPage() {
         onDisconnect={connections.length === 1 ? handleLayoutDisconnect : undefined}
         canManage={!connected || connections.length === 1}
         provider={PROVIDER_LABEL}
+        outsideEuCode={PROVIDER}
         resources={[
           { label: t('sweep.settings.integrationConnectionCard.website'), href: 'https://hubspot.com', icon: Globe },
           { label: t('sweep.settings.integrationConnectionCard.documentation'), href: 'https://developers.hubspot.com', icon: FileText },
@@ -391,7 +363,6 @@ export default function HubSpotSettingsPage() {
                 connection={conn}
                 onSync={() => handleSync(conn.id)}
                 onDisconnect={() => setDisconnectId(conn.id)}
-                onFieldMappings={() => router.push(`/settings/integrations/crm-sync?id=${conn.id}`)}
                 isSyncing={syncMutation.isPending}
               />
             ))}

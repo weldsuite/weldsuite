@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { ReactElement, Ref } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
 import { ApiError } from '@weldsuite/api-client';
 import type { KnowPeer } from '@weldsuite/know-domain/protocol';
@@ -116,6 +116,14 @@ vi.mock('@/components/live-blocks/use-live-block-types', () => ({ useLiveBlockTy
 vi.mock('@/components/live-blocks/use-live-source', () => ({ useLiveSourceApi: () => ({}) }));
 const exportAsMarkdown = vi.fn();
 const exportAsPdf = vi.fn();
+vi.mock('@/lib/router', () => ({ Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a> }));
+vi.mock('./page-extras', () => ({
+  PageIcon: () => null,
+  PageByline: () => null,
+  PageQuestion: () => null,
+  PageStar: () => null,
+  SubPages: () => null,
+}));
 vi.mock('./export-page', () => ({
   exportPageAsMarkdown: (...args: unknown[]) => exportAsMarkdown(...args),
   exportPageAsPdf: (...args: unknown[]) => exportAsPdf(...args),

@@ -161,6 +161,7 @@ fn state(master: Option<PgPool>, cache: Arc<MemoryCache>) -> MailState {
         domains: None,
         workspace_tenants: None,
         ai: None,
+        outlook: None,
         env: Arc::new(HashMap::from([(
             "WELDMAIL_DOMAIN".to_owned(),
             FREE_APEX.to_owned(),

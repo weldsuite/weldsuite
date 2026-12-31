@@ -61,6 +61,7 @@ weldsuite-host = { workspace = true }
 weldsuite-lakehouse = { workspace = true }
 weldsuite-hr = { workspace = true }
 weldsuite-external-api = { workspace = true }
+weldsuite-insights = { workspace = true }
 weldsuite-integrations = { workspace = true }
 weldsuite-mcp = { workspace = true }
 weldsuite-know = { workspace = true }
@@ -74,6 +75,7 @@ weldsuite-mail = { workspace = true }
 weldsuite-mail-dmarc = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
 weldsuite-mail-inbound = { workspace = true }
+weldsuite-mail-outlook = { workspace = true }
 weldsuite-mta = { workspace = true }
 weldsuite-meet = { workspace = true }
 weldsuite-merge = { workspace = true }

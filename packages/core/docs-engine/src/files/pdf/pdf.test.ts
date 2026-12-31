@@ -182,6 +182,21 @@ describe('exportPdf: text', () => {
     expect(ofType(e, 'Subtype', 'Type0')).toHaveLength(0);
   });
 
+  it('lays characters of an embedded font out with its widths, and quotes and dashes with their own', async () => {
+    const line = async (text: string, options: PdfExportOptions = {}) => {
+      const b = new ContentBuilder();
+      b.addText(text, { size: 10 }).endParagraph({ align: 'right' });
+      const { contents } = await exported(docOf(b.build()), options);
+      // Right-aligned: how far left a line starts says how wide it was laid out.
+      return Number(/1 0 0 1 ([\d.]+) /.exec(contents[0]!)![1]);
+    };
+    const fonts = async (family: string) => (family === 'fallback' ? buildTestFont() : null);
+    // Ω is 700 in the test font, and 556 by the built-in guess.
+    expect((await line('Ω')) - (await line('Ω', { fonts }))).toBeCloseTo((700 - 556) / 100, 1);
+    // “ is 333 wide in Helvetica, — a whole em.
+    expect((await line('“')) - (await line('—'))).toBeCloseTo((1000 - 333) / 100, 1);
+  });
+
   it('embeds a subset of a provided TrueType font for the other characters', async () => {
     const font = buildTestFont();
     const asked: string[] = [];

@@ -4,18 +4,16 @@
 //! refresh. Outbound pushes, OAuth and webhook registration live in
 //! WeldConnect (`modules/connect`), which never calls them here.
 
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use weldsuite_core_domain::js::{Js, as_text, js_date, js_string};
 use weldsuite_ports::{HttpRequest, HttpResponse, OutboundHttp};
 
 use super::mapper::{FieldMapping, truthy};
-use super::{Record, now_iso, now_millis};
+use super::{Record, now_iso, now_millis, outlook};
 
 const ATTIO_API_BASE: &str = "https://api.attio.com/v2";
 const ATTIO_TOKEN_URL: &str = "https://app.attio.com/oauth/token";
 const ATTIO_PAGE_SIZE: usize = 500;
-const HUBSPOT_API_BASE: &str = "https://api.hubapi.com";
-const HUBSPOT_TOKEN_URL: &str = "https://api.hubapi.com/oauth/v1/token";
 const GOOGLE_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const CALENDAR_API_BASE: &str = "https://www.googleapis.com/calendar/v3";
 
@@ -25,6 +23,8 @@ pub enum Adapter {
     Attio,
     HubSpot,
     GoogleCalendar,
+    /// Outlook, over Microsoft Graph ([`outlook`]).
+    MicrosoftCalendar,
 }
 
 /// `ExternalEntity`: a provider record, `data` already shaped for the
@@ -39,6 +39,19 @@ pub struct ExternalEntity {
     /// The provider deleted it: Google lists a deleted event as `cancelled`,
     /// with little more than its id.
     pub deleted: bool,
+}
+
+impl ExternalEntity {
+    /// An entity the provider no longer has.
+    pub(super) fn gone(id: String) -> Self {
+        Self {
+            id,
+            data: Record::default(),
+            updated_at: now_iso(),
+            raw: Js::Null,
+            deleted: true,
+        }
+    }
 }
 
 /// `FetchPageResult`.
@@ -185,6 +198,7 @@ impl Adapter {
             "attio" => Ok(Self::Attio),
             "hubspot" => Ok(Self::HubSpot),
             "google_calendar" => Ok(Self::GoogleCalendar),
+            "microsoft_calendar" => Ok(Self::MicrosoftCalendar),
             other => Err(format!(
                 "No CRM sync adapter registered for provider: {other}"
             )),
@@ -195,8 +209,8 @@ impl Adapter {
     pub fn supported_entities(self) -> &'static [&'static str] {
         match self {
             Self::Attio => &["customer", "contact"],
-            Self::HubSpot => &["contact", "customer", "opportunity"],
-            Self::GoogleCalendar => &["calendar_event"],
+            Self::HubSpot => super::hubspot::ENTITY_TYPES,
+            Self::GoogleCalendar | Self::MicrosoftCalendar => &["calendar_event"],
         }
     }
 
@@ -224,76 +238,6 @@ impl Adapter {
                 m("title", "title", "inbound", "direct"),
                 m("status", "status", "inbound", "direct"),
             ],
-            (Self::HubSpot, "contact") => vec![
-                m(
-                    "properties.firstname",
-                    "firstName",
-                    "bidirectional",
-                    "direct",
-                ),
-                m("properties.lastname", "lastName", "bidirectional", "direct"),
-                m("properties.email", "email", "bidirectional", "direct").required(),
-                m("properties.phone", "directPhone", "bidirectional", "direct"),
-                m(
-                    "properties.mobilephone",
-                    "mobile",
-                    "bidirectional",
-                    "direct",
-                ),
-                m("properties.jobtitle", "title", "bidirectional", "direct"),
-                m("properties.lifecyclestage", "status", "inbound", "lookup").lookup(&json!({
-                    "subscriber": "active",
-                    "lead": "active",
-                    "marketingqualifiedlead": "active",
-                    "salesqualifiedlead": "active",
-                    "opportunity": "active",
-                    "customer": "active",
-                    "evangelist": "active",
-                    "other": "active",
-                })),
-            ],
-            (Self::HubSpot, "customer") => vec![
-                m("properties.name", "companyName", "bidirectional", "direct").required(),
-                m("properties.domain", "website", "bidirectional", "direct"),
-                m("properties.phone", "phone", "bidirectional", "direct"),
-                m("properties.industry", "industry", "bidirectional", "direct"),
-                m("properties.description", "notes", "bidirectional", "direct"),
-                m("properties.address", "billingAddress", "inbound", "direct"),
-                m("properties.city", "billingCity", "inbound", "direct"),
-                m("properties.country", "billingCountry", "inbound", "direct"),
-            ],
-            (Self::HubSpot, "opportunity") => vec![
-                m("properties.dealname", "name", "bidirectional", "direct").required(),
-                m("properties.amount", "amount", "bidirectional", "direct"),
-                m(
-                    "properties.deal_currency_code",
-                    "currency",
-                    "bidirectional",
-                    "direct",
-                ),
-                m(
-                    "properties.closedate",
-                    "closeDate",
-                    "bidirectional",
-                    "format_date",
-                ),
-                m("properties.dealstage", "stage", "bidirectional", "lookup").lookup(&json!({
-                    "appointmentscheduled": "prospecting",
-                    "qualifiedtobuy": "qualification",
-                    "presentationscheduled": "needs_analysis",
-                    "decisionmakerboughtin": "proposal",
-                    "contractsent": "negotiation",
-                    "closedwon": "closed_won",
-                    "closedlost": "closed_lost",
-                })),
-                m(
-                    "properties.description",
-                    "description",
-                    "bidirectional",
-                    "direct",
-                ),
-                m("properties.pipeline", "pipeline", "inbound", "direct"),
-            ],
             _ => Vec::new(),
         }
     }
@@ -319,8 +263,45 @@ impl Adapter {
     ) -> Result<Page, FetchError> {
         match self {
             Self::Attio => Ok(attio_fetch(http, access_token, entity_type, cursor).await?),
-            Self::HubSpot => Ok(hubspot_fetch(http, access_token, entity_type, cursor).await?),
+            // Imported by `super::hubspot`, not by the engine.
+            Self::HubSpot => Ok(Page::default()),
             Self::GoogleCalendar => calendar_fetch(http, access_token, cursor, sync_token).await,
+            Self::MicrosoftCalendar => outlook::fetch(http, access_token, cursor).await,
+        }
+    }
+
+    /// The window (from, to; in milliseconds) of which every sync lists all
+    /// events, for a provider that doesn't say what was deleted: a mapped
+    /// event of that window that isn't listed is looked up
+    /// ([`Self::find_entity`]). `None`: the provider lists its deletions.
+    pub fn listed_window(self) -> Option<(i64, i64)> {
+        matches!(self, Self::MicrosoftCalendar)
+            .then(|| (outlook::window_start(), outlook::window_end()))
+    }
+
+    /// One entity by its id, `None` when the provider no longer has it. Only
+    /// for a provider with a [`Self::listed_window`].
+    pub async fn find_entity(
+        self,
+        http: Option<&OutboundHttp>,
+        access_token: &str,
+        id: &str,
+    ) -> Result<Option<ExternalEntity>, String> {
+        match self {
+            Self::MicrosoftCalendar => outlook::find(http, access_token, id).await,
+            _ => Err("This provider lists its deletions".to_owned()),
+        }
+    }
+
+    /// What the names of the provider's OAuth client settings start with
+    /// (`<PREFIX>_CLIENT_ID`). Microsoft's one app registration serves every
+    /// Microsoft 365 connection.
+    pub fn credentials_prefix(self) -> &'static str {
+        match self {
+            Self::Attio => "ATTIO",
+            Self::HubSpot => "HUBSPOT",
+            Self::GoogleCalendar => "GOOGLE_CALENDAR",
+            Self::MicrosoftCalendar => "MICROSOFT",
         }
     }
 
@@ -343,7 +324,7 @@ impl Adapter {
                 ],
             ),
             Self::HubSpot => form_request(
-                HUBSPOT_TOKEN_URL,
+                super::hubspot::TOKEN_URL,
                 &[
                     ("grant_type", "refresh_token"),
                     ("client_id", client_id),
@@ -351,8 +332,12 @@ impl Adapter {
                     ("refresh_token", refresh_token),
                 ],
             ),
-            Self::GoogleCalendar => form_request(
-                GOOGLE_TOKEN_URL,
+            Self::GoogleCalendar | Self::MicrosoftCalendar => form_request(
+                if self == Self::GoogleCalendar {
+                    GOOGLE_TOKEN_URL
+                } else {
+                    weldsuite_msgraph::TOKEN_URL
+                },
                 &[
                     ("client_id", client_id),
                     ("client_secret", client_secret),
@@ -368,6 +353,9 @@ impl Adapter {
                 Self::Attio => format!("Attio token refresh failed ({status}): {text}"),
                 Self::HubSpot => format!("HubSpot token refresh failed ({status}): {text}"),
                 Self::GoogleCalendar => format!("Google token refresh failed: {status} {text}"),
+                Self::MicrosoftCalendar => {
+                    format!("Microsoft token refresh failed: {status} {text}")
+                }
             });
         }
         let data = json_of(&response)?.to_value();
@@ -661,132 +649,6 @@ async fn attio_fetch(
     })
 }
 
-/// `HUBSPOT_PROPERTIES` of the sync adapter.
-fn hubspot_properties(object: &str) -> &'static [&'static str] {
-    match object {
-        "contacts" => &[
-            "firstname",
-            "lastname",
-            "email",
-            "phone",
-            "mobilephone",
-            "jobtitle",
-            "company",
-            "website",
-            "lifecyclestage",
-            "hs_lead_status",
-            "address",
-            "city",
-            "state",
-            "zip",
-            "country",
-        ],
-        "companies" => &[
-            "name",
-            "domain",
-            "phone",
-            "industry",
-            "description",
-            "numberofemployees",
-            "annualrevenue",
-            "website",
-            "city",
-            "state",
-            "zip",
-            "country",
-            "address",
-        ],
-        "deals" => &[
-            "dealname",
-            "amount",
-            "dealstage",
-            "pipeline",
-            "closedate",
-            "hs_lastmodifieddate",
-            "description",
-            "deal_currency_code",
-        ],
-        "notes" => &["hs_timestamp", "hs_note_body"],
-        _ => &[],
-    }
-}
-
-/// `{ id, data: { properties }, updatedAt, raw }` of a `HubSpot` record.
-pub(crate) fn hubspot_entity(record: Js) -> ExternalEntity {
-    let value = record.to_value();
-    let mut data = Map::new();
-    put(&mut data, "properties", value.get("properties").cloned());
-    let updated = value.get("updatedAt");
-    let updated_at = if truthy(updated) {
-        updated
-    } else {
-        value.get("createdAt")
-    };
-    ExternalEntity {
-        id: value.get("id").map_or_else(
-            || "undefined".to_owned(),
-            |id| js_string(&Js::from_jsonb(id)),
-        ),
-        data: Record::plain(data),
-        updated_at: updated_at_or_now(updated_at),
-        raw: record,
-        deleted: false,
-    }
-}
-
-async fn hubspot_fetch(
-    http: Option<&OutboundHttp>,
-    token: &str,
-    entity_type: &str,
-    cursor: Option<&str>,
-) -> Result<Page, String> {
-    let object = match entity_type {
-        "contact" => "contacts",
-        "customer" => "companies",
-        "opportunity" => "deals",
-        "activity" => "notes",
-        _ => return Ok(Page::default()),
-    };
-    let properties = hubspot_properties(object).join(",");
-    let mut params = vec![("limit", "100"), ("properties", properties.as_str())];
-    if let Some(after) = cursor {
-        params.push(("after", after));
-    }
-    let query = String::from_utf8(form(&params)).unwrap_or_default();
-    let request = bearer_get(
-        format!("{HUBSPOT_API_BASE}/crm/v3/objects/{object}?{query}"),
-        token,
-        true,
-    );
-    let response = send(http, request).await?;
-    if !response.ok() {
-        return Err(format!(
-            "HubSpot API error {}: {}",
-            response.status,
-            response.text()
-        ));
-    }
-    let page = json_of(&response)?;
-    let entities = items_of(&page, "results")?
-        .into_iter()
-        .map(hubspot_entity)
-        .collect();
-    let after = page
-        .get("paging")
-        .and_then(|p| p.get("next"))
-        .and_then(|n| n.get("after"))
-        .map(Js::to_value);
-    let has_more = truthy(after.as_ref());
-    Ok(Page {
-        entities,
-        next_cursor: after
-            .filter(|a| !a.is_null())
-            .map(|a| js_string(&Js::from_jsonb(&a))),
-        has_more,
-        sync_token: None,
-    })
-}
-
 /// `mapFromGoogle(event)`: the `calendarEvents` properties, the times as
 /// `Date`s.
 pub(crate) fn map_from_google(event: &Value) -> Record {
@@ -969,6 +831,8 @@ pub(crate) fn millis_of(text: &str) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     #[test]

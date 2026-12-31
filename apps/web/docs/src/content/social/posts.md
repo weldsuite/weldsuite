@@ -31,6 +31,8 @@ Click **Save as Draft**. The post goes to **Drafts**, where you can open it agai
 3. Check the time zone under **Default Timezone**. The time you enter means that time in this zone.
 4. Click **Schedule**.
 
+{% video src="/videos/help/weldsocial-posts.mp4" poster="/videos/help/weldsocial-posts.jpg" title="How to schedule a social media post" caption="Click New Post, tick the accounts, write the post, tick Schedule Post, enter the date and time and click Schedule." /%}
+
 {% figure src="/images/help/weldsocial-composer.png" alt="The New Post composer over the Queue, with two of three accounts ticked, the post text, Schedule Post ticked, a date and time and the Europe/Amsterdam time zone" caption="A post planned for two accounts, with its date, time and time zone set." /%}
 
 The post moves to the **Queue** and the **Calendar**.
@@ -47,7 +49,7 @@ WeldSocial does not post to the networks. When the planned time comes, publish t
 
 ## The queue
 
-**Queue** lists your scheduled posts by day, with the time and the accounts of each post. Each post has three buttons:
+**Queue** lists your scheduled posts by day, with the text and the time of each post. Each post has three buttons:
 
 - The pencil opens the post in the composer.
 - The circular arrows let you pick a new date and time. Click **Save** to reschedule.

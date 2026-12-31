@@ -1,16 +1,15 @@
 /**
- * The responses table's filter popover: status, date range, version, and any
- * number of answer filters (a question, a condition, a value). The state is
+ * The responses table's filter popover: status and any number of answer
+ * filters (a question, a condition, a value). The state is
  * the parent's; this only edits it.
  */
 
 import { useMemo } from 'react';
-import { Plus, SlidersHorizontal, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { choicesOf, fieldsOf, type FieldBlock } from '@weldsuite/forms-engine';
 import type {
   FormDetail,
   FormResponseColumn,
-  FormVersionSummary,
 } from '@weldsuite/app-api-client/schemas/weldforms';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
@@ -34,7 +33,6 @@ import {
 } from './filters';
 
 const STATUSES = ['all', 'completed', 'in_progress'] as const;
-const ALL_VERSIONS = '__all__';
 
 let counter = 0;
 function newKey(): string {
@@ -45,13 +43,11 @@ function newKey(): string {
 export function FiltersPanel({
   form,
   columns,
-  versions,
   state,
   onChange,
 }: Readonly<{
   form: FormDetail;
   columns: FormResponseColumn[];
-  versions: FormVersionSummary[];
   state: ResponsesFilterState;
   onChange: (state: ResponsesFilterState) => void;
 }>) {
@@ -86,72 +82,26 @@ export function FiltersPanel({
     <Popover>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" size="sm" className="h-8">
-          <SlidersHorizontal className="mr-1.5 h-4 w-4" />
           {count > 0 ? format(tr.responses.filtersActive, { count }) : tr.responses.filters}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(92vw,34rem)] space-y-4">
         <p className="text-sm font-semibold">{tf.title}</p>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="resp-status">{tf.status}</Label>
-            <Select value={state.status} onValueChange={(value) => patch({ status: value as ResponsesFilterState['status'] })}>
-              <SelectTrigger id="resp-status" size="sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUSES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {tf.statuses[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {versions.length > 1 && (
-            <div className="space-y-1.5">
-              <Label htmlFor="resp-version">{tr.versionFilter}</Label>
-              <Select
-                value={state.versionId || ALL_VERSIONS}
-                onValueChange={(value) => patch({ versionId: value === ALL_VERSIONS ? '' : value })}
-              >
-                <SelectTrigger id="resp-version" size="sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL_VERSIONS}>{tr.allVersions}</SelectItem>
-                  {versions.map((v) => (
-                    <SelectItem key={v.id} value={v.id}>
-                      {format(tr.versionLabel, { number: v.number })}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label>{tf.date}</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                type="date"
-                value={state.from}
-                max={state.to || undefined}
-                aria-label={tr.dateFrom}
-                onChange={(e) => patch({ from: e.target.value })}
-                className="h-8"
-              />
-              <span className="text-muted-foreground">–</span>
-              <Input
-                type="date"
-                value={state.to}
-                min={state.from || undefined}
-                aria-label={tr.dateTo}
-                onChange={(e) => patch({ to: e.target.value })}
-                className="h-8"
-              />
-            </div>
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="resp-status">{tf.status}</Label>
+          <Select value={state.status} onValueChange={(value) => patch({ status: value as ResponsesFilterState['status'] })}>
+            <SelectTrigger id="resp-status" size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUSES.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {tf.statuses[value]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-2">

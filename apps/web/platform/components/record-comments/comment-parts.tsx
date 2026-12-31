@@ -142,7 +142,7 @@ export function CommentComposer({
   return (
     <div className="relative" onClick={(e) => e.stopPropagation()}>
       {/* Tighter than the WeldAgent box: 8px frame, so the send button's corner follows the frame's, and the text in line with the @. */}
-      <ComposerFrame disabled={busy} onClick={focusField} className="p-2">
+      <ComposerFrame disabled={busy} onClick={focusField} className="[--composer-pad:8px]">
         <textarea
           ref={ref}
           value={body}
@@ -154,7 +154,7 @@ export function CommentComposer({
           disabled={busy}
           onChange={(e) => update(e.target.value)}
           onKeyDown={onKeyDown}
-          className={cn(composerFieldClass, 'pl-[7px] pt-1')}
+          className={cn(composerFieldClass, 'pl-[calc(var(--composer-pad)+8px)]')}
         />
         <ComposerActions>
           <div className="flex min-w-0 items-center gap-0.5">

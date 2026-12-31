@@ -13,6 +13,7 @@ import {
 } from '@weldsuite/ui/components/sheet';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { getTranslations } from '@/lib/i18n';
+import { useColleagues } from '../assistant/format';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import {
@@ -42,6 +43,7 @@ export function VersionHistorySheet({
 }: Readonly<VersionHistorySheetProps>) {
   const t = getTranslations('weldknow');
   const { dateFnsLocale } = useDateLocale();
+  const colleagues = useColleagues();
   const { data, isLoading, isError, refetch } = useKnowledgePageVersions(pageId, open);
   const createVersion = useCreateKnowledgePageVersion();
   const restoreVersion = useRestoreKnowledgePageVersion();
@@ -103,14 +105,19 @@ export function VersionHistorySheet({
     return versions.map((version) => (
       <div
         key={version.id}
-        className="flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+        className="flex items-center justify-between gap-2 rounded-xl border bg-card px-3.5 py-2.5"
       >
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">
             {version.label || t.versions.autoSnapshot}
           </p>
-          <p className="text-xs tabular-nums">
-            {formatDistanceToNow(new Date(version.createdAt), { addSuffix: true, locale: dateFnsLocale })}
+          <p className="text-xs tabular-nums text-muted-foreground">
+            {[
+              formatDistanceToNow(new Date(version.createdAt), { addSuffix: true, locale: dateFnsLocale }),
+              colleagues.knows(version.createdById) ? colleagues.name(version.createdById) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
         {canEdit && (

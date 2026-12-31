@@ -3,7 +3,7 @@
 //! keyed by [`ServiceId`]:
 //!
 //! ```json
-//! { "outsideEu": { "telnyx": { "enabled": true, "enabledBy": "user_…",
+//! { "outsideEu": { "google": { "enabled": true, "enabledBy": "user_…",
 //!   "enabledAt": "2026-11-20T10:00:00.000Z", "acknowledgedAt": "…", "via": "admin" } } }
 //! ```
 //!
@@ -327,7 +327,7 @@ mod tests {
 
     fn change(enabled: bool) -> Change<'static> {
         Change {
-            service: ServiceId::Telnyx,
+            service: ServiceId::Google,
             enabled,
             actor: "user_admin",
             via: Via::Admin,
@@ -385,7 +385,7 @@ mod tests {
             "outsideEu": { "slack": { "enabled": true }, "retired-service": { "enabled": true } },
         });
         let entry = apply(None, &change(true));
-        let merged = merge(Some(&features), ServiceId::Telnyx, &entry);
+        let merged = merge(Some(&features), ServiceId::Google, &entry);
         assert_eq!(merged["multiCurrency"], json!(true));
         assert_eq!(merged["outsideEu"]["slack"]["enabled"], json!(true));
         assert_eq!(
@@ -393,7 +393,7 @@ mod tests {
             json!(true)
         );
         assert_eq!(
-            merged["outsideEu"]["telnyx"]["enabledBy"],
+            merged["outsideEu"]["google"]["enabledBy"],
             json!("user_admin")
         );
         // A null or non-object `features` starts empty.
@@ -402,8 +402,8 @@ mod tests {
 
         let parsed = parse(&merged);
         assert_eq!(parsed.len(), 2, "the unknown service is skipped");
-        assert!(parsed[&ServiceId::Telnyx].enabled);
+        assert!(parsed[&ServiceId::Google].enabled);
         assert!(parse(&json!({ "outsideEu": "nope" })).is_empty());
-        assert!(parse(&json!({ "outsideEu": { "telnyx": "on" } })).is_empty());
+        assert!(parse(&json!({ "outsideEu": { "google": "on" } })).is_empty());
     }
 }

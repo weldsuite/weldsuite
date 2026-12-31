@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useImperativeHandle, type Ref } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
@@ -16,7 +17,8 @@ vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefine
 
 // The parts have their own tests; here they only show where they are put.
 vi.mock('./documents-step', () => ({
-  useDocuments: () => ({ dropHandlers: {}, dragOver: false }),
+  useDocuments: () => ({ dropHandlers: {}, dragOver: false, canAdd: true }),
+  AddDocumentMenu: () => <button type="button">{en.weldsign.editor.documents.add}</button>,
   DocumentDialogs: () => null,
   DocumentList: () => <div data-testid="document-list" />,
   DocumentsEmptyState: () => <div data-testid="documents-empty" />,
@@ -26,15 +28,28 @@ vi.mock('./fields-step', () => ({
   useFieldEditor: () => fieldEditor,
   documentAnchor: (id: string) => id,
   FieldPages: () => <div data-testid="field-pages" />,
+  FieldsHint: () => <p>{en.weldsign.editor.fields.needDocuments}</p>,
   FieldTools: () => <div data-testid="field-tools" />,
 }));
-vi.mock('./recipients-step', () => ({ RecipientsStep: () => <div data-testid="recipients" /> }));
+vi.mock('./recipients-step', () => ({ RecipientsStep: () => <section aria-label={en.weldsign.editor.recipients.title} /> }));
 vi.mock('./review-step', () => ({
   ReviewSettings: () => <div data-testid="settings" />,
-  ReviewSummary: () => <div data-testid="summary" />,
+  ReviewCredits: () => null,
   SendButton: () => <button type="button">{en.weldsign.editor.review.send}</button>,
 }));
 vi.mock('./overview', () => ({ EnvelopeOverview: () => <div data-testid="overview" /> }));
+vi.mock('@/app/welddocs/doc/doc-skeleton', () => ({ DocSkeleton: () => null }));
+const saveWritten = vi.hoisted(() => vi.fn());
+vi.mock('../write/request-writer', () => ({
+  default: function RequestWriter({ ref, onStateChange }: { ref: Ref<{ save: () => Promise<boolean> }>; onStateChange: (state: { dirty: boolean; saving: boolean }) => void }) {
+    useImperativeHandle(ref, () => ({ save: saveWritten }));
+    return (
+      <button type="button" data-testid="writer" onClick={() => onStateChange({ dirty: true, saving: false })}>
+        Type
+      </button>
+    );
+  },
+}));
 
 import EnvelopePage from './page';
 
@@ -79,14 +94,35 @@ describe('request editor', () => {
   it('shows a draft on one page: the documents on the left, the request on the right', async () => {
     renderPage();
     const preview = await screen.findByRole('region', { name: te.preview });
-    expect(preview).toContainElement(screen.getByTestId('documents-empty'));
+    // Without a document yet, the left is a page to write one on.
+    expect(preview).toContainElement(await screen.findByTestId('writer'));
     for (const title of [te.documents.title, te.recipients.title, te.fields.title, te.steps.settings]) {
       expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
     }
-    expect(screen.getByTestId('summary')).toBeInTheDocument();
+    // The add button, and what the fields wait for, are beside the section's title.
+    expect(screen.getByRole('region', { name: te.documents.title })).toContainElement(screen.getByRole('button', { name: te.documents.add }));
+    expect(screen.getByRole('region', { name: te.fields.title })).toContainElement(screen.getByText(te.fields.needDocuments));
     // No steps any more.
     expect(screen.queryByRole('navigation', { name: te.stepsLabel })).toBeNull();
     expect(screen.queryByRole('button', { name: te.next })).toBeNull();
+  });
+
+  it('saves what is written with Save', async () => {
+    saveWritten.mockReset().mockResolvedValue(true);
+    const user = userEvent.setup();
+    renderPage();
+    const save = await screen.findByRole('button', { name: te.save });
+    expect(save).toBeDisabled();
+    await user.click(await screen.findByTestId('writer'));
+    await user.click(save);
+    expect(saveWritten).toHaveBeenCalledTimes(1);
+  });
+
+  it('has nothing to write on when it can not be changed', async () => {
+    api.weldsign.get.mockResolvedValue({ data: envelope({ canEdit: false }) });
+    renderPage();
+    expect(await screen.findByTestId('documents-empty')).toBeInTheDocument();
+    expect(screen.queryByTestId('writer')).toBeNull();
   });
 
   it('shows the pages, with their fields, once there is a document', async () => {

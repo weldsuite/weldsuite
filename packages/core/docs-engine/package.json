@@ -5,7 +5,8 @@
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./pdf-source": "./src/files/pdf/source.ts"
   },
   "scripts": {
     "type-check": "tsc --noEmit",

@@ -32,7 +32,6 @@ import { mail } from './mail';
 import { woocommerce } from './woocommerce';
 import { shopify } from './shopify';
 import { social } from './social';
-import { porting } from './porting';
 import { weldchat } from './weldchat';
 import { weldcalendar } from './weldcalendar';
 import { weldmeet } from './weldmeet';
@@ -58,7 +57,6 @@ import { assetSources } from './asset-sources';
 import { deskInbox2 } from './desk-inbox2';
 import { deskCatalog } from './desk-catalog';
 import { deskProblems } from './desk-problems';
-import { deskSipTrunks } from './desk-sip-trunks';
 import { deskCallTranslation } from './desk-call-translation';
 import { deskBi } from './desk-bi';
 import { blockEditor } from './block-editor';
@@ -74,10 +72,14 @@ import { weldbooksBr } from './weldbooks-br';
 import { weldbooksConnected } from './weldbooks-connected';
 import { weldbooksContactPage } from './weldbooks-contact-page';
 import { weldbooksAssistant } from './weldbooks-assistant';
+import { weldstashAssistant } from './weldstash-assistant';
+import { weldknowAssistant } from './weldknow-assistant';
+import { weldcommerceAssistant } from './weldcommerce-assistant';
 import { weldbooksQuestions } from './weldbooks-questions';
 import { weldbooksReceipts } from './weldbooks-receipts';
 import { weldbooksSales } from './weldbooks-sales';
 import { weldbooksPayments } from './weldbooks-payments';
+import { weldbooksPeppol } from './weldbooks-peppol';
 import { admin } from './admin';
 import { partner } from './partner';
 import { reach } from './reach';
@@ -110,6 +112,7 @@ import { uiLibrary } from './ui-library';
 import { analytics } from './analytics';
 import { weldinsights } from './weldinsights';
 import { platformShell } from './platform-shell';
+import { browserPanel } from './browser-panel';
 import { weldcall } from './weldcall';
 import { weldagent } from './weldagent';
 import { onboarding } from './onboarding';
@@ -148,7 +151,6 @@ export const nl = {
   woocommerce,
   shopify,
   social,
-  porting,
   weldchat,
   weldcalendar,
   weldmeet,
@@ -174,7 +176,6 @@ export const nl = {
   deskInbox2,
   deskCatalog,
   deskProblems,
-  deskSipTrunks,
   deskCallTranslation,
   deskBi,
   blockEditor,
@@ -190,10 +191,14 @@ export const nl = {
   weldbooksConnected,
   weldbooksContactPage,
   weldbooksAssistant,
+  weldstashAssistant,
+  weldknowAssistant,
+  weldcommerceAssistant,
   weldbooksQuestions,
   weldbooksReceipts,
   weldbooksSales,
   weldbooksPayments,
+  weldbooksPeppol,
   admin,
   partner,
   reach,
@@ -225,6 +230,7 @@ export const nl = {
   analytics,
   weldinsights,
   platformShell,
+  browserPanel,
   weldcall,
   weldagent,
   onboarding,

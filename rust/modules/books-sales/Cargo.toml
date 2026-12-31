@@ -39,6 +39,7 @@ sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
+weldsuite-books-domain = { workspace = true, features = ["testing"] }
 tower = { workspace = true, features = ["util"] }
 tokio = { workspace = true, features = ["macros", "rt"] }
 weldsuite-auth = { workspace = true }

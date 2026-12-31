@@ -24,7 +24,8 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, patch, post};
-use http::{HeaderMap, StatusCode};
+use http::header::SET_COOKIE;
+use http::{HeaderMap, HeaderValue, StatusCode};
 use serde_json::{Map, Value, json};
 use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_books_domain::entity_context::resolve_entity_id;
@@ -39,8 +40,8 @@ use weldsuite_catalogs::entity_events::{
     PAYMENT_CONNECTION_UPDATED,
 };
 use weldsuite_db::orm;
-use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Issues, Presence};
+use weldsuite_kit::{ApiError, holds_state, state_cookie};
 use weldsuite_legal_entities::{EntityRecordGuard, EntityTable};
 use weldsuite_mollie::Mollie;
 use weldsuite_mollie::connect::BOOKS_SCOPES;
@@ -214,7 +215,31 @@ pub(super) async fn authorize_url(caller: &Caller, state: &BooksState, wanted: &
     let Some(url) = app.authorize_url(&callback, &state_text, BOOKS_SCOPES) else {
         return Err(Refusal::Internal("the authorize URL is not a URL".into()));
     };
-    Ok(ok(json!({ "authorizeUrl": url })))
+    let mut response = ok(json!({ "authorizeUrl": url }));
+    // The state is only good in this browser.
+    if let Ok(cookie) = HeaderValue::from_str(&connect_cookie(&callback, &state_text)) {
+        response.headers_mut().insert(SET_COOKIE, cookie);
+    }
+    Ok(response)
+}
+
+/// The cookie that says which browser started the connection: it goes to
+/// the callback only.
+const CONNECT_COOKIE: &str = "weldbooks_mollie_connect";
+
+fn connect_cookie(callback: &str, state: &str) -> String {
+    state_cookie(
+        CONNECT_COOKIE,
+        state,
+        "/public/weldbooks/mollie/callback",
+        600,
+        callback,
+    )
+}
+
+/// Whether the callback comes from the browser that started the connection.
+pub(super) fn started_here(headers: &HeaderMap, state: &str) -> bool {
+    holds_state(headers, CONNECT_COOKIE, state)
 }
 
 // ── POST /mollie/api-key ────────────────────────────────────────────────────

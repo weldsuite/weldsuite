@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Placeholder for custom WeldSuite apps: Lucide "layout-grid" with three tiles filled and a plus in the fourth. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.75 1.75 20.5 20.5">
+  <g fill="#475569">
+    <rect x="3" y="3" width="7.5" height="7.5" rx="2"/>
+    <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+    <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/>
+  </g>
+  <path d="M17.25 14v6.5M14 17.25h6.5" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

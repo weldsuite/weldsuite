@@ -5,6 +5,8 @@ mod directory;
 mod guardian;
 mod manage;
 
+pub use manage::{invite_seat_refusal, may_invite};
+
 use std::sync::Arc;
 
 use axum::Router;

@@ -13,6 +13,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useCan } from '@weldsuite/permissions/react';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { interpolate } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 import { useUser } from '@/lib/auth';
 import { CollabPresence } from '@/components/collab-peer-avatar';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
@@ -40,6 +41,7 @@ import {
 import { isGoneError } from '@/lib/api/is-gone-error';
 import { DEFAULT_PAGE_TITLE } from './default-title';
 import { useLivePage, type LivePageState } from './use-live-page';
+import { PageByline, PageIcon, PageQuestion, PageStar, SubPages } from './page-extras';
 import { VersionHistorySheet } from '../components/version-history-sheet';
 import { WeldKnowPageSkeleton } from '../skeletons';
 
@@ -126,6 +128,7 @@ interface PageViewProps {
 
 export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const t = getTranslations('weldknow');
+  const tAssistant = getTranslations('weldknowAssistant');
   const canUpdate = useCan('knowledge:update');
 
   const { data: pageData, isLoading, error: pageError, refetch: refetchPage } = useKnowledgePage(pageId);
@@ -318,6 +321,20 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
     },
     [flushTitleSave],
   );
+
+  const handleIconChange = (next: string | null) => {
+    const before = icon;
+    setIcon(next ?? '');
+    updateMeta.mutate(
+      { id: pageId, data: { icon: next } },
+      {
+        onError: () => {
+          setIcon(before);
+          toast.error(t.page.updateError);
+        },
+      },
+    );
+  };
 
   // Enter leaves the title for the body, like Notion: the caret lands in the
   // first block when it is an empty paragraph, else in a new one above it.
@@ -517,6 +534,9 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
           <p className="text-sm font-medium">{t.page.notFound}</p>
           <p className="text-sm text-muted-foreground">{t.page.notFoundDescription}</p>
         </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/weldknow">{tAssistant.common.back}</Link>
+        </Button>
       </div>
     );
   }
@@ -554,6 +574,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
             {t.page.locked}
           </Badge>
         )}
+        <PageStar pageId={page.id} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t.sidebar.pageActions}>
@@ -597,8 +618,8 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
 
         {/* Phones get a 20px gutter instead of 48px, and less room above the title. */}
         <div className="mx-auto max-w-[820px] px-5 pt-4 pb-24 sm:px-12 sm:pt-10">
-          <div className="mb-2 flex items-start gap-3">
-            {icon && <span className="text-4xl leading-tight">{icon}</span>}
+          <div className="group/head mb-2">
+            <PageIcon icon={icon} canEdit={!readOnly} onChange={handleIconChange} />
             {/* Read-only, not disabled: a page you can only read shows its
                 title as text, without the "not allowed" cursor. */}
             <textarea
@@ -610,9 +631,12 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
               onBlur={() => flushTitleSave(title)}
               placeholder={t.page.titlePlaceholder}
               readOnly={readOnly}
-              className="w-full flex-1 resize-none overflow-hidden break-words bg-transparent text-3xl font-bold leading-tight outline-none placeholder:text-muted-foreground/50 sm:text-4xl"
+              className="block w-full resize-none overflow-hidden break-words bg-transparent text-3xl font-bold leading-tight outline-none placeholder:text-muted-foreground/50 sm:text-4xl"
             />
           </div>
+
+          <PageByline page={page} space={space} />
+          <PageQuestion pageId={page.id} />
 
           {page.isLocked && (
             <p className="mb-4 text-sm text-muted-foreground">{t.page.lockedBanner}</p>
@@ -657,6 +681,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
               setEditor(ready);
             }}
           />
+          <SubPages pageId={page.id} nodes={allNodes} />
         </div>
       </div>
       </div>

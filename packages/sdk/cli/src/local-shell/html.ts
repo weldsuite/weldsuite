@@ -376,6 +376,18 @@ export function renderLocalShellHtml(options: LocalShellPageOptions): string {
     closeModal({ dismissed: true });
   });
 
+  // Mirrors isSafeRelativePath in the platform host (weldapps/host/protocol.ts).
+  function isSafeRelativePath(path) {
+    if (typeof path !== 'string' || !path.startsWith('/') || path.length > 2048) return false;
+    if (/\p{Cc}/u.test(path) || path.endsWith(' ') || path.includes('\\')) return false;
+    const pathname = path.split(/[?#]/)[0];
+    if (pathname.includes('//') || /%2f|%5c/i.test(pathname)) return false;
+    let decoded;
+    try { decoded = decodeURIComponent(pathname); } catch (_) { return false; }
+    if (/\p{Cc}/u.test(decoded)) return false;
+    return !decoded.split('/').some(function (segment) { return segment === '..' || segment === '.'; });
+  }
+
   function handleRequest(ctx, method, payload) {
     if (method === 'getToken') {
       // Legacy SDKs (protocol 1) still ask for a token.
@@ -383,7 +395,7 @@ export function renderLocalShellHtml(options: LocalShellPageOptions): string {
     }
     if (method === 'navigate') {
       const to = payload.to;
-      if (typeof to !== 'string' || !to.startsWith('/') || to.startsWith('//')) {
+      if (!isSafeRelativePath(to)) {
         throw new Error('Only platform-internal paths are allowed');
       }
       navHint.hidden = false;
@@ -420,7 +432,7 @@ export function renderLocalShellHtml(options: LocalShellPageOptions): string {
       if (ctx.surface !== 'page') throw new Error('A modal cannot open another modal');
       if (modalCtx) throw new Error('A modal is already open');
       const path = payload.path;
-      if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) {
+      if (!isSafeRelativePath(path)) {
         throw new Error('openModal() needs an app-relative path');
       }
       modalCtx = { el: modalFrame, surface: 'modal', path: path, modal: { title: payload.title, params: payload.params } };

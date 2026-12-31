@@ -374,6 +374,7 @@ pub(crate) async fn publish_release(
             db,
             guard: &guard,
             transport: outbound.transport.as_deref(),
+            connected: outbound.connected.as_deref(),
             files: None,
             mx: &mx,
             public_url: None,

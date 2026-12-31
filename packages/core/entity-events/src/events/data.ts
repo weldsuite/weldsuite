@@ -497,14 +497,6 @@ export interface VoipRegistrationEventData {
   identityId?: string | null;
 }
 
-/** A customer's own phone system (SIP trunk / PBX) connected to WeldDesk. */
-export interface SipTrunkEventData {
-  id: string;
-  name: string;
-  provider?: string | null;
-  status?: string | null;
-}
-
 // ===========================================================================
 // WeldDrive (files + folders)
 // ===========================================================================
@@ -1101,7 +1093,6 @@ export interface EntityEventData {
   domain_transfer: DomainTransferEventData;
   voip_phone_number: VoipPhoneNumberEventData;
   voip_registration: VoipRegistrationEventData;
-  sip_trunk: SipTrunkEventData;
 
   // WeldDrive
   file: FileEventData;

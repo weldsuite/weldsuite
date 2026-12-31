@@ -55,6 +55,8 @@ import {
   AlertDialogTitle,
 } from '@weldsuite/ui/components/alert-dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import { FONT_SIZES as DOCUMENT_SIZES, ToolbarFontSize } from '@weldsuite/ui/components/toolbar-font-size';
+import { ToolbarIconMenu } from '@weldsuite/ui/components/toolbar-icon-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { clickActed, useFittingGroups } from '@/components/shared/fitting-groups';
 import { useI18n } from '@/lib/i18n/provider';
@@ -67,7 +69,8 @@ import { insertChart } from './model/charts';
 import { sortByColumn, toggleFilter } from './model/rules';
 import { toast } from 'sonner';
 
-const FONT_SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 18, 24, 36];
+/** Cells are small, so the list starts lower than a document's. */
+const FONT_SIZES = [6, 7, ...DOCUMENT_SIZES];
 
 const PALETTE = [
   '#000000', '#434343', '#666666', '#999999', '#b7b7b7', '#cccccc', '#d9d9d9', '#efefef', '#f3f3f3', '#ffffff',
@@ -186,11 +189,12 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
     {
       key: 'fontSize',
       node: (
-        <Menu
-          label={tt.fontSize}
-          trigger={<span className="w-6 text-center text-xs">{style.fontSize ?? 10}</span>}
-          value={String(style.fontSize ?? 10)}
-          items={FONT_SIZES.map((size) => ({ key: String(size), label: String(size), onSelect: () => controller.format({ fontSize: size }) }))}
+        <ToolbarFontSize
+          value={style.fontSize ?? 10}
+          labels={{ size: tt.fontSize, decrease: tt.decreaseSize, increase: tt.increaseSize }}
+          sizes={FONT_SIZES}
+          onChange={(size) => controller.format({ fontSize: size })}
+          onDone={focusSheet}
         />
       ),
     },
@@ -234,25 +238,30 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
       key: 'align',
       node: (
         <>
-          <Menu
+          <ToolbarIconMenu
             label={tt.horizontalAlign}
-            trigger={alignIcon(align)}
-            value={align}
-            items={[
-              { key: 'left', label: t.weldsheets.align.left, hint: formatShortcut('Mod+Shift+L'), onSelect: () => controller.format({ hAlign: 'left' }) },
-              { key: 'center', label: t.weldsheets.align.center, hint: formatShortcut('Mod+Shift+E'), onSelect: () => controller.format({ hAlign: 'center' }) },
-              { key: 'right', label: t.weldsheets.align.right, hint: formatShortcut('Mod+Shift+R'), onSelect: () => controller.format({ hAlign: 'right' }) },
-            ]}
+            trigger={H_ALIGN[align]}
+            items={H_ALIGNS.map(({ key, shortcut }) => ({
+              key,
+              label: t.weldsheets.align[key],
+              shortcut: formatShortcut(shortcut),
+              icon: H_ALIGN[key],
+              checked: key === align,
+              onSelect: () => controller.format({ hAlign: key }),
+            }))}
+            onCloseAutoFocus={returnToSheet}
           />
-          <Menu
+          <ToolbarIconMenu
             label={tt.verticalAlign}
-            trigger={valignIcon(style.vAlign)}
-            value={style.vAlign ?? 'bottom'}
-            items={[
-              { key: 'top', label: t.weldsheets.align.top, onSelect: () => controller.format({ vAlign: 'top' }) },
-              { key: 'middle', label: t.weldsheets.align.middle, onSelect: () => controller.format({ vAlign: 'middle' }) },
-              { key: 'bottom', label: t.weldsheets.align.bottom, onSelect: () => controller.format({ vAlign: 'bottom' }) },
-            ]}
+            trigger={V_ALIGN[style.vAlign ?? 'bottom']}
+            items={V_ALIGNS.map((key) => ({
+              key,
+              label: t.weldsheets.align[key],
+              icon: V_ALIGN[key],
+              checked: key === (style.vAlign ?? 'bottom'),
+              onSelect: () => controller.format({ vAlign: key }),
+            }))}
+            onCloseAutoFocus={returnToSheet}
           />
           <Menu
             label={tt.wrapping}
@@ -432,17 +441,25 @@ function FocusablePopoverContent({ children, ...props }: ComponentProps<typeof P
   );
 }
 
-function alignIcon(align: CellStyle['hAlign']) {
-  if (align === 'center') return <TextAlignCenter />;
-  if (align === 'right') return <TextAlignEnd />;
-  return <TextAlignStart />;
-}
+const H_ALIGN: Record<NonNullable<CellStyle['hAlign']>, ReactNode> = {
+  left: <TextAlignStart />,
+  center: <TextAlignCenter />,
+  right: <TextAlignEnd />,
+  // A file from Excel may have it; it shows as the left it starts on.
+  justify: <TextAlignStart />,
+};
+const H_ALIGNS = [
+  { key: 'left', shortcut: 'Mod+Shift+L' },
+  { key: 'center', shortcut: 'Mod+Shift+E' },
+  { key: 'right', shortcut: 'Mod+Shift+R' },
+] as const;
 
-function valignIcon(align: CellStyle['vAlign']) {
-  if (align === 'top') return <AlignVerticalJustifyStart />;
-  if (align === 'middle') return <AlignVerticalJustifyCenter />;
-  return <AlignVerticalJustifyEnd />;
-}
+const V_ALIGN: Record<NonNullable<CellStyle['vAlign']>, ReactNode> = {
+  top: <AlignVerticalJustifyStart />,
+  middle: <AlignVerticalJustifyCenter />,
+  bottom: <AlignVerticalJustifyEnd />,
+};
+const V_ALIGNS = ['top', 'middle', 'bottom'] as const;
 
 function FormatMenu({ controller, formatKey }: { controller: SheetController; formatKey: NumberFormatKey | '' }) {
   const { t, language } = useI18n();

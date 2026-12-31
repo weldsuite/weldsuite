@@ -474,6 +474,15 @@
       "tax": "TVA",
       "total": "Total",
       "view": "Vizualizați comanda"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Acest mesaj a fost trimis în numele {shop}.",
+      "heading": "Comanda {order}",
+      "kicker": "Plată nefinalizată",
+      "pay": "Plătiți acum",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

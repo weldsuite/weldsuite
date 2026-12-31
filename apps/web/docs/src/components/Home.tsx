@@ -2,11 +2,11 @@ import { pages } from 'virtual:docs-pages'
 
 import { DocLink } from '@/components/DocLink'
 import { PageCard } from '@/components/DocsLayout'
-import { API_REFERENCE_URL } from '@/components/Header'
 import { ChevronRightIcon, GroupIcon } from '@/components/icons'
 import { Line } from '@/components/Line'
 import { PopularSearch, SearchButton } from '@/components/Search'
 import { groups, sectionPages } from '@/lib/navigation'
+import { API_REFERENCE_URL } from '@/lib/website'
 
 const POPULAR_SEARCHES = ['invoices', 'domains', 'email']
 

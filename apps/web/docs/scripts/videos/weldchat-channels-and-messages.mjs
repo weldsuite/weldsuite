@@ -142,32 +142,21 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('Open WeldChat: your channels and direct messages are in the list')
-  await d.moveTo(page.getByRole('link', { name: /design-team/ }).first())
-  await d.pause(900)
-
-  await d.caption('Click a channel name to open its message history')
+  await d.caption('Click a channel to open it')
   await d.click(page.getByRole('link', { name: /\bgeneral\b/ }).first())
   // In the channel, not the list row that previews the same message.
   await page.getByTestId('chat-message').getByText('Workshop photos are in the shared drive').waitFor({ state: 'visible' })
-  await d.pause(1200)
 
-  await d.caption('Select the message box at the bottom and type your message')
-  const composer = page.getByTestId('chat-composer')
-  await d.click(composer)
-  await page.keyboard.type(MESSAGE, { delay: 32 })
-  await d.pause(900)
+  await d.caption('Click the message box at the bottom and type your message')
+  await d.click(page.getByTestId('chat-composer'))
+  await d.write(MESSAGE)
 
-  await d.caption('Press Enter to send')
+  await d.caption('Press **Enter** to send it')
   await page.keyboard.press('Enter')
   await page.getByText(MESSAGE).last().waitFor({ state: 'visible' })
-  await d.pause(1200)
 
-  await d.caption('Done! Your message is now in the channel', { numbered: false })
-  await d.pause(2600)
-  await d.hideCaption()
+  await d.caption('Everyone in the channel can now read your message')
+  await d.pause(1200)
 }
 
 /** The channels, for screenshots of the same workspace (`../screenshots/weldchat.mjs`). */
@@ -175,12 +164,11 @@ export { CHANNELS }
 
 export default {
   name: 'weldchat-channels-and-messages',
+  app: 'weldchat',
   url: (env) => `${env.platformBase}/preview/weldchat/ch_announcements`,
   readySelector: 'text=Welcome to the new WeldChat workspace',
-  // Captions at the top so they never hide the message box.
-  captionPosition: 'top',
-  intro: { eyebrow: 'WeldChat', title: 'How to send a message in a channel', subtitle: 'Open a channel and post to your team' },
-  outro: { eyebrow: 'WeldChat', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to send a message in a channel', subtitle: 'Open a channel and post to your team' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

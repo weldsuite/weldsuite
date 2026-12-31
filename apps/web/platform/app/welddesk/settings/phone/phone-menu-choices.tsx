@@ -25,7 +25,6 @@ import {
   Field,
   NONE,
   RecordedClipField,
-  SpokenTextField,
   TeamSelect,
   VoiceAgentSelect,
   errorText,
@@ -40,7 +39,7 @@ export function MenuEditor({
   teams,
   agents,
   t,
-  recorded = null,
+  recorded,
   voiceAgentAvailable = true,
 }: Readonly<{
   values: PhoneRouteFormValues;
@@ -49,8 +48,8 @@ export function MenuEditor({
   teams: DeskTeam[];
   agents: DeskPhoneVoiceAgent[];
   t: PhoneSettingsStrings;
-  /** Set for a number on a carrier: the prompt is a recording. */
-  recorded?: RecordedAudio | null;
+  /** Where the prompt's recording goes. */
+  recorded: RecordedAudio;
   /** Whether an AI voice agent can be chosen on this number. */
   voiceAgentAvailable?: boolean;
 }>) {
@@ -80,28 +79,16 @@ export function MenuEditor({
 
   return (
     <div className="space-y-6" data-testid="phone-menu-editor">
-      {recorded ? (
-        <RecordedClipField
-          id="phone-menu-prompt-audio"
-          slot="menu"
-          label={t.menu.prompt}
-          hint={t.audio.menuPromptHint}
-          audio={recorded}
-          audioKey={values.menuPromptAudioKey}
-          onChange={(key) => set('menuPromptAudioKey', key)}
-          error={errorText(errors.menuPromptAudio, t)}
-        />
-      ) : (
-        <SpokenTextField
-          id="phone-menu-prompt"
-          label={t.menu.prompt}
-          hint={t.menu.promptHint}
-          value={values.menuPrompt}
-          onChange={(v) => set('menuPrompt', v)}
-          error={errorText(errors.menuPrompt, t)}
-          rows={3}
-        />
-      )}
+      <RecordedClipField
+        id="phone-menu-prompt-audio"
+        slot="menu"
+        label={t.menu.prompt}
+        hint={t.audio.menuPromptHint}
+        audio={recorded}
+        audioKey={values.menuPromptAudioKey}
+        onChange={(key) => set('menuPromptAudioKey', key)}
+        error={errorText(errors.menuPromptAudio, t)}
+      />
 
       <section className="space-y-3">
         <div className="flex items-start justify-between gap-4">
@@ -147,7 +134,7 @@ export function MenuEditor({
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field label={t.menu.label} htmlFor={`menu-label-${index}`} error={errorText(errors[`${key}.label`], t, `${key}.label`)}>
+                <Field label={t.menu.label} htmlFor={`menu-label-${index}`} error={errorText(errors[`${key}.label`], t)}>
                   <Input
                     id={`menu-label-${index}`}
                     value={choice.label}

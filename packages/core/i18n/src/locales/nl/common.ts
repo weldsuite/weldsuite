@@ -228,6 +228,19 @@ export const common = {
       resolveFailed: 'De aanvraag kon niet worden afgehandeld. Probeer het opnieuw.',
       loadMore: 'Meer laden',
     },
+    /** The Filter button of the documents, spreadsheets and presentations lists. */
+    officeFiles: {
+      owner: 'Eigenaar',
+      ownerMe: 'Ik',
+      ownerOthers: 'Anderen',
+      sharedEmptyTitle: 'Nog niets met je gedeeld',
+      sharedEmptyDescription: 'Wat anderen met je delen, verschijnt hier.',
+      folderEmptyTitle: 'Nog niets in deze map',
+      folderEmptyDescription: 'Maak er hier een, of verplaats er een hierheen via het menu in de lijst.',
+      folderNotFound: 'Deze map kon niet worden gevonden.',
+      searchTemplates: 'Sjablonen zoeken',
+      noTemplates: 'Geen sjablonen gevonden',
+    },
     inviteMember: {
       guardian: {
         ageLabel: 'Leeftijd van {name}',
@@ -1160,6 +1173,20 @@ export const common = {
           description: 'De app opent WeldSuite vanaf {host}.',
           change: 'Server wijzigen…',
         },
+        links: {
+          label: 'Links naar websites',
+          description: 'Waar een website opent als je op een link klikt. Inlog- en betaalpagina’s openen altijd in je eigen browser.',
+          tab: 'In een tabblad van WeldSuite',
+          beside: 'Naast de pagina waar je bent',
+          browser: 'In je eigen browser',
+        },
+        websiteData: {
+          label: 'Websitegegevens',
+          description: 'Verwijdert de cookies en opgeslagen gegevens van websites die je in tabbladen hebt geopend. Je blijft ingelogd bij WeldSuite.',
+          clear: 'Browsegegevens wissen',
+          cleared: 'Browsegegevens gewist',
+          failed: 'De browsegegevens konden niet worden gewist.',
+        },
         rows: {
           autoLaunch: {
             label: 'Starten bij het opstarten van het systeem',
@@ -1651,6 +1678,12 @@ export const common = {
           actions: {
             create_spreadsheet: 'een spreadsheet maken',
             write_spreadsheet_range: 'cellen in een spreadsheet wijzigen',
+            create_board: 'een whiteboard maken',
+            add_to_board: 'iets op een whiteboard zetten',
+            update_board: 'een whiteboard wijzigen',
+            create_presentation: 'een presentatie maken',
+            add_slides: 'slides aan een presentatie toevoegen',
+            update_presentation: 'een presentatie hernoemen',
             create_task: 'een taak aanmaken',
             create_person: 'een persoon toevoegen',
             create_ticket: 'een ticket aanmaken',
@@ -1669,6 +1702,7 @@ export const common = {
             description: 'Beschrijving',
             range: 'Cellen',
             tab: 'Tabblad',
+            content: 'Inhoud',
             values: 'Waarden',
           },
         },

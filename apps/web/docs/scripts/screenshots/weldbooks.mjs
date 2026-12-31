@@ -6,16 +6,16 @@ import { daysAgo, fixtures, moduleShot } from './shot.mjs'
 const ENTITY_ID = 'le_acme_nl'
 
 /** An ISO date (`2026-12-15`) `d` days from today; negative is in the past. */
-const day = (d) => {
+export const day = (d) => {
   const date = new Date()
   date.setUTCDate(date.getUTCDate() + d)
   return date.toISOString().slice(0, 10)
 }
 
 /** `{ data, pagination }` of a page-numbered list. */
-const page = (rows) => ({ data: rows, pagination: { page: 1, pageSize: 50, totalCount: rows.length, totalPages: 1, hasMore: false } })
+export const page = (rows) => ({ data: rows, pagination: { page: 1, pageSize: 50, totalCount: rows.length, totalPages: 1, hasMore: false } })
 
-const entity = {
+export const entity = {
   id: ENTITY_ID,
   name: 'Acme Studio B.V.',
   legalName: 'Acme Studio B.V.',
@@ -81,7 +81,7 @@ const myAccess = {
 }
 
 /** Every WeldBooks screen: the entity, its country and the to-process counts behind the sidebar badges. */
-const shellRoutes = [
+export const shellRoutes = [
   ['GET /api/accounting-entities', () => ({ data: [entity] })],
   ['GET /api/accounting-entities/jurisdictions', () => ({ data: [jurisdictionNL] })],
   [/^GET \/api\/legal-entities$/, () => ({ data: [entity] })],
@@ -203,7 +203,7 @@ const invoice = (n, contactName, issued, due, total, status, { balanceDue, ...ex
   ...extra,
 })
 
-const invoices = [
+export const invoices = [
   invoice(136, 'Van Dijk Architecten', -44, -14, 2541, 'overdue', {
     reminderLevel: 2,
     emailHistory: [{ type: 'sent', at: daysAgo(44) }, ...views(43, 30), { type: 'reminder', at: daysAgo(7), level: 2 }],
@@ -408,6 +408,36 @@ const germanReturn = {
   },
 }
 
+const frenchEntity = {
+  ...entity,
+  name: 'Acme Studio Paris SAS',
+  legalName: 'Acme Studio Paris SAS',
+  entityType: 'sas',
+  jurisdictionCode: 'FR',
+  locale: 'fr-FR',
+  timezone: 'Europe/Paris',
+  address: { line1: 'Rue de Bretagne', houseNumber: '21', city: 'Paris', postalCode: '75003', country: 'FR' },
+}
+
+const jurisdictionFR = {
+  ...jurisdictionBE,
+  code: 'FR',
+  name: 'France',
+  defaultLocale: 'fr-FR',
+  terminology: { ...jurisdictionNL.terminology, registrationId: 'siren' },
+}
+
+const frenchReturn = {
+  ...belgianReturn,
+  id: 'vr_fr',
+  rubrieken: {
+    bA1: 49450, bA3: 1980, bB2: 2150, bB5: 850, bE2: 6400, bF2: 3900,
+    b08: 52380, t08: 10476, b09: 1200, t09: 66, b16: 10542, b17: 430,
+    b19: 500, b20: 5461, b21: 170, b23: 6131, b28: 4411,
+    r5a: 10542, r5b: 6131, r5g: 4411,
+  },
+}
+
 /** The routes of an entity whose return is copied by hand. */
 const copiedReturnRoutes = (company, jurisdiction, vatReturn) => fixtures([
   ['GET /api/accounting-entities', () => ({ data: [company] })],
@@ -438,4 +468,5 @@ export default [
   moduleShot('weldbooks-eu-kor-statement.png', '/weldbooks/vat/eu-kor', 'text=Turnover without VAT', { mockRoutes: euKorRoutes }),
   copiedReturnShot('weldbooks-belgian-vat-return.png', copiedReturnRoutes(belgianEntity, jurisdictionBE, belgianReturn)),
   copiedReturnShot('weldbooks-german-vat-return.png', copiedReturnRoutes(germanEntity, jurisdictionDE, germanReturn)),
+  copiedReturnShot('weldbooks-french-vat-return.png', copiedReturnRoutes(frenchEntity, jurisdictionFR, frenchReturn)),
 ]

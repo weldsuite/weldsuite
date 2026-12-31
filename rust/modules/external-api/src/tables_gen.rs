@@ -2007,7 +2007,7 @@ pub(crate) const PARTIES: Table = Table {
         Column { prop: "bankDetailsVerifiedAt", name: "bank_details_verified_at", kind: Kind::Date, default_fn: false, on_update: false },
         Column { prop: "bankDetailsVerifiedBy", name: "bank_details_verified_by", kind: Kind::Text, default_fn: false, on_update: false },
     ],
-    omitted: &["sensitive_encrypted", "default_tax_rate_id"],
+    omitted: &["sensitive_encrypted", "default_tax_rate_id", "peppol_id"],
     soft_delete: true,
 };
 

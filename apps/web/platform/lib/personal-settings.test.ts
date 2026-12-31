@@ -18,6 +18,8 @@ describe('isBusinessSettingsPath', () => {
     '/settings/apps/weldmail',
     '/settings/integrations/google-calendar',
     '/settings/integrations/google-calendar/callback',
+    '/settings/integrations/outlook-calendar/callback',
+    '/settings/integrations/outlook-mail/callback',
     '/settings/integrations/callback',
   ])('keeps %s', (path) => expect(isBusinessSettingsPath(path)).toBe(false));
 });

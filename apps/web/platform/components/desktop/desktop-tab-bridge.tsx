@@ -66,16 +66,25 @@ function TabBridge({ rail }: Readonly<{ rail: boolean }>) {
   const unread = BADGE_APPS.filter((code) => (badgeCountFor(code) ?? 0) > 0).join(' ');
   const newTabUrl = useMemo(() => (activeRef ? publicLink('/new-tab') : `${window.location.origin}/new-tab`), [activeRef]);
 
+  const panelUrl = useMemo(() => (activeRef && getDesktop()?.browser ? publicLink('/browser-panel') : undefined), [activeRef]);
+
   useEffect(() => {
     const report = () => {
       const railWidth = rail ? (document.querySelector('[data-testid="app-sidebar"]')?.getBoundingClientRect().width ?? 0) : 0;
-      getDesktop()?.tabs?.update({ app, icon, railWidth, unreadApps: unread ? unread.split(' ') : [], newTabUrl });
+      getDesktop()?.tabs?.update({
+        app,
+        icon,
+        railWidth,
+        unreadApps: unread ? unread.split(' ') : [],
+        newTabUrl,
+        ...(panelUrl && { panelUrl }),
+      });
     };
     report();
     // The rail hides on a narrow or zoomed-in window.
     window.addEventListener('resize', report);
     return () => window.removeEventListener('resize', report);
-  }, [app, icon, unread, newTabUrl, rail]);
+  }, [app, icon, unread, newTabUrl, panelUrl, rail]);
 
   useEffect(() => getDesktop()?.tabs?.onNavigate((path) => router.push(path)), [router]);
 
