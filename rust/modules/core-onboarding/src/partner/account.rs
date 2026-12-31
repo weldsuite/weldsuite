@@ -14,6 +14,7 @@ use weldsuite_db::orm;
 use weldsuite_kit::ApiError;
 use weldsuite_schema::master::{partner_members, partners, users, workspaces};
 
+use super::credits::PACK_PRICE;
 use super::terms::{contract, keep_percent, offers};
 use super::view::person_name;
 use super::{Answer, Member, Need, PartnerState, body, data, email, failed, member, refused};
@@ -22,9 +23,6 @@ use crate::territory::{partner_admin_emails, system_mail};
 
 const COLLECTS_WELDSUITE: &str = "weldsuite";
 pub(super) const COLLECTS_PARTNER: &str = "partner";
-
-/// What 1,000 extra AI credits cost, in cents.
-const CREDIT_PACK_PRICE: i64 = 1000;
 
 /// The VAT on what WeldSuite and the partner invoice each other: the Dutch
 /// rate within the Netherlands, elsewhere none (the receiver accounts for it).
@@ -94,7 +92,7 @@ async fn account(state: &PartnerState, member: &Member) -> Result<Value, DbErr> 
         "keepPercent": keep_percent(contract.as_ref()),
         "vatPercent": vat_percent(partner.country.as_deref()),
         "payoutAccount": partner.payout_account.as_deref().map(masked),
-        "creditPackPrice": CREDIT_PACK_PRICE,
+        "creditPackPrice": PACK_PRICE,
         "supportEmail": partner.support_email,
         "supportPhone": partner.support_phone,
         "plans": plans,

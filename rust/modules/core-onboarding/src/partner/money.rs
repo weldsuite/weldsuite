@@ -12,9 +12,12 @@
 //!   A customer counts from the day somebody joined its workspace, and a day at
 //!   the most its terms cost on it, so pausing overnight saves nothing.
 //!
+//! Extra AI credits the partner gave a customer ([`super::credits`]) come off
+//! the payout, or go on the invoice.
+//!
 //! [`close_months`] writes the statements. Nothing here moves money.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use axum::extract::State;
 use http::HeaderMap;
@@ -29,8 +32,9 @@ use weldsuite_db::{OrmConn, PgPool, orm, orm_error};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::{
-    billing_invoices, billing_payments, partner_statement_lines, partner_statements, partners,
-    plans, user_workspaces, workspace_licence_changes, workspace_licences, workspaces,
+    billing_invoices, billing_payments, partner_credit_grants, partner_statement_lines,
+    partner_statements, partners, plans, user_workspaces, workspace_licence_changes,
+    workspace_licences, workspaces,
 };
 
 use super::account::{COLLECTS_PARTNER, vat_percent};
@@ -257,9 +261,18 @@ async fn payments(
         .collect())
 }
 
-/// What the partner's statements counted of each payment so far.
-async fn counted(master: &PgPool, partner_id: &str) -> Result<HashMap<String, i64>, DbErr> {
+/// What the partner's statements counted so far.
+#[derive(Default)]
+struct Counted {
+    /// Of each payment.
+    payments: HashMap<String, i64>,
+    grants: HashSet<String>,
+}
+
+async fn counted(master: &PgPool, partner_id: &str) -> Result<Counted, DbErr> {
     let breakdowns: Vec<Value> = partner_statement_lines::Entity::find()
+        .select_only()
+        .column(partner_statement_lines::Column::Breakdown)
         .join(
             JoinType::InnerJoin,
             partner_statement_lines::Entity::belongs_to(partner_statements::Entity)
@@ -267,21 +280,52 @@ async fn counted(master: &PgPool, partner_id: &str) -> Result<HashMap<String, i6
                 .to(partner_statements::Column::Id)
                 .into(),
         )
-        .select_only()
-        .column(partner_statement_lines::Column::Breakdown)
         .filter(partner_statements::Column::PartnerId.eq(partner_id))
         .into_tuple()
         .all(&orm(master))
         .await?;
-    let mut sums = HashMap::new();
-    for (id, amount) in breakdowns
-        .iter()
-        .filter_map(|breakdown| breakdown["payments"].as_object())
-        .flatten()
-    {
-        *sums.entry(id.clone()).or_default() += amount.as_i64().unwrap_or(0);
+    let mut counted = Counted::default();
+    for breakdown in &breakdowns {
+        for (id, amount) in breakdown["payments"].as_object().into_iter().flatten() {
+            *counted.payments.entry(id.clone()).or_default() += amount.as_i64().unwrap_or(0);
+        }
+        let grants = breakdown["grants"].as_array().into_iter().flatten();
+        let ids = grants.filter_map(Value::as_str).map(str::to_owned);
+        counted.grants.extend(ids);
     }
-    Ok(sums)
+    Ok(counted)
+}
+
+/// Extra credits a customer got: the grants' ids and what they cost, in cents.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+struct Extra {
+    grants: Vec<String>,
+    amount: i64,
+}
+
+/// The extra credits given before `end` that no statement counted.
+async fn extras(
+    master: &PgPool,
+    partner_id: &str,
+    counted: &Counted,
+    end: OffsetDateTime,
+) -> Result<HashMap<String, Extra>, DbErr> {
+    use partner_credit_grants::Column;
+    let mut extras: HashMap<String, Extra> = HashMap::new();
+    for grant in partner_credit_grants::Entity::find()
+        .filter(Column::PartnerId.eq(partner_id))
+        .filter(Column::CreatedAt.lt(end))
+        .order_by_asc(Column::CreatedAt)
+        .all(&orm(master))
+        .await?
+    {
+        if !counted.grants.contains(&grant.id) {
+            let extra = extras.entry(grant.workspace_id).or_default();
+            extra.amount += cents(&grant.amount);
+            extra.grants.push(grant.id);
+        }
+    }
+    Ok(extras)
 }
 
 // ── the customers ───────────────────────────────────────────────────────────
@@ -434,8 +478,11 @@ struct Line {
     plan: String,
     users: i32,
     amount: i64,
-    /// The partner's part of a payout, `WeldSuite`'s of an invoice.
+    /// The partner's part of a payout, `WeldSuite`'s of an invoice: with the
+    /// extra credits, which take from the one and add to the other.
     part: i64,
+    /// What the extra credits cost.
+    credits: i64,
     /// `false`: not counted, as the customer still has to pay.
     paid: bool,
     #[serde(skip)]
@@ -443,6 +490,16 @@ struct Line {
     /// What it counts of each payment, by the invoice's id.
     #[serde(skip)]
     payments: BTreeMap<String, i64>,
+    /// The extra credits it counts.
+    #[serde(skip)]
+    grants: Vec<String>,
+}
+
+impl Line {
+    /// The amount that counts.
+    fn counted(&self) -> i64 {
+        if self.paid { self.amount } else { 0 }
+    }
 }
 
 /// A month between a partner and `WeldSuite`.
@@ -456,8 +513,7 @@ struct Settlement {
 
 impl Settlement {
     fn amount(&self) -> i64 {
-        let counted = self.lines.iter().filter(|line| line.paid);
-        counted.map(|line| line.amount).sum()
+        self.lines.iter().map(Line::counted).sum()
     }
 
     fn part(&self) -> i64 {
@@ -490,6 +546,7 @@ fn invoiced(partner: &partners::Model, sold: &[Sold]) -> bool {
 async fn invoice_lines(
     master: &PgPool,
     sold: &[Sold],
+    mut extras: HashMap<String, Extra>,
     share_bps: i32,
     month: Month,
 ) -> Result<Vec<Line>, DbErr> {
@@ -506,29 +563,39 @@ async fn invoice_lines(
     Ok(sold
         .into_iter()
         .filter_map(|sold| {
+            let extra = extras.remove(&sold.id).unwrap_or_default();
             // Deleting a workspace takes its members, and only one of them can.
-            let from = match joined.get(&sold.id) {
-                Some(at) => *at,
-                None if sold.deleted_at.is_some() => sold.licence.created_at,
-                None => return None,
-            };
+            let from = joined
+                .get(&sold.id)
+                .copied()
+                .or_else(|| sold.deleted_at.map(|_| sold.licence.created_at));
             let history = histories
                 .remove(&sold.id)
                 .filter(|history| history.iter().any(|(_, terms)| terms.price > 0))
                 .unwrap_or_else(|| {
                     vec![(sold.licence.created_at, terms_now(&sold.licence, &slugs))]
                 });
-            let used = used(&history, from, sold.deleted_at, month)?;
+            let used = match from.and_then(|from| used(&history, from, sold.deleted_at, month)) {
+                Some(used) => used,
+                None if extra.amount == 0 => return None,
+                None => Used {
+                    terms: terms_now(&sold.licence, &slugs),
+                    days: 0,
+                    amount: 0,
+                },
+            };
             Some(Line {
                 workspace_id: sold.id.clone(),
                 name: sold.name.clone(),
                 plan: used.terms.plan,
                 users: used.terms.users,
                 amount: used.amount,
-                part: used.amount - kept(used.amount, share_bps),
+                part: used.amount - kept(used.amount, share_bps) + extra.amount,
+                credits: extra.amount,
                 paid: true,
                 days: used.days,
                 payments: BTreeMap::new(),
+                grants: extra.grants,
             })
         })
         .collect())
@@ -536,16 +603,16 @@ async fn invoice_lines(
 
 async fn payout_lines(
     master: &PgPool,
-    partner_id: &str,
+    counted: &Counted,
     sold: &[Sold],
+    mut extras: HashMap<String, Extra>,
     share_bps: i32,
     month: Month,
 ) -> Result<Vec<Line>, DbErr> {
-    let counted = counted(master, partner_id).await?;
     let slugs = slugs(master).await?;
     let mut new: HashMap<String, BTreeMap<String, i64>> = HashMap::new();
     for payment in payments(master, sold, month.end()).await? {
-        let change = payment.amount - counted.get(&payment.id).copied().unwrap_or(0);
+        let change = payment.amount - counted.payments.get(&payment.id).copied().unwrap_or(0);
         if change != 0 {
             let of_workspace = new.entry(payment.workspace_id).or_default();
             of_workspace.insert(payment.id, change);
@@ -556,9 +623,10 @@ async fn payout_lines(
         .filter(|sold| !sold.partner_collects)
         .filter_map(|sold| {
             let payments = new.remove(&sold.id).unwrap_or_default();
+            let extra = extras.remove(&sold.id).unwrap_or_default();
             let paid = !payments.is_empty();
             let pays = matches!(sold.subscription.as_deref(), Some("active" | "past_due"));
-            if !paid && (!pays || sold.deleted_at.is_some()) {
+            if !paid && extra.amount == 0 && (!pays || sold.deleted_at.is_some()) {
                 return None;
             }
             let terms = terms_now(&sold.licence, &slugs);
@@ -578,10 +646,12 @@ async fn payout_lines(
                 plan: terms.plan,
                 users,
                 amount,
-                part: if paid { kept(amount, share_bps) } else { 0 },
+                part: if paid { kept(amount, share_bps) } else { 0 } - extra.amount,
+                credits: extra.amount,
                 paid,
                 days: month.days(),
                 payments,
+                grants: extra.grants,
             })
         })
         .collect())
@@ -599,10 +669,12 @@ async fn settlement(
     let invoice = invoiced(partner, &sold);
     let at = now.min(month.end() - Duration::SECOND);
     let share_bps = share_bps(contract_at(master, &partner.id, at).await?.as_ref());
+    let counted = counted(master, &partner.id).await?;
+    let extras = extras(master, &partner.id, &counted, month.end()).await?;
     let lines = if invoice {
-        invoice_lines(master, &sold, share_bps, month).await?
+        invoice_lines(master, &sold, extras, share_bps, month).await?
     } else {
-        payout_lines(master, &partner.id, &sold, share_bps, month).await?
+        payout_lines(master, &counted, &sold, extras, share_bps, month).await?
     };
     Ok(Settlement {
         invoice,
@@ -610,6 +682,13 @@ async fn settlement(
         vat_percent: vat_percent(partner.country.as_deref()),
         lines,
     })
+}
+
+/// What the partner is paid for this month as it stands now, in cents.
+pub(super) async fn next_payout(master: &PgPool, partner: &partners::Model) -> Result<i64, DbErr> {
+    let now = OffsetDateTime::now_utc();
+    let month = settlement(master, partner, Month::of(now), now).await?;
+    Ok(month.part())
 }
 
 // ── GET /money ──────────────────────────────────────────────────────────────
@@ -760,7 +839,8 @@ async fn write(
     now: OffsetDateTime,
 ) -> Result<bool, DbErr> {
     use partner_statements::Column;
-    let counted: Vec<&Line> = settlement.lines.iter().filter(|line| line.paid).collect();
+    let counted = settlement.lines.iter();
+    let counted = counted.filter(|line| line.paid || line.credits > 0);
     let (amount, part) = (settlement.amount(), settlement.part());
     let (collects, due, margin, due_at) = if settlement.invoice {
         let due_at = now + Duration::days(INVOICE_DAYS);
@@ -802,11 +882,12 @@ async fn write(
     if !matches!(inserted, TryInsertResult::Inserted(rows) if rows > 0) {
         return Ok(false);
     }
-    let lines = counted.into_iter().map(|line| {
+    let lines = counted.map(|line| {
+        let amount = line.counted();
         let (due, margin) = if settlement.invoice {
-            (line.part, line.amount - line.part)
+            (line.part, amount - line.part)
         } else {
-            (line.amount - line.part, line.part)
+            (amount - line.part, line.part)
         };
         partner_statement_lines::ActiveModel {
             id: Set(generate_id("psl")),
@@ -816,15 +897,17 @@ async fn write(
             days_active: Set(i32::from(line.days)),
             days_in_period: Set(i32::from(month.days())),
             seats_billed: Set(line.users),
-            resale: Set(money(line.amount)),
-            share_amount: Set(money(due)),
+            resale: Set(money(amount)),
+            share_amount: Set(money(due - line.credits)),
             // No price here is below the plan's minimum (`super::terms`).
             floor_amount: Set(money(0)),
             credit_floor_amount: Set(money(0)),
-            extra_credits_amount: Set(money(0)),
+            extra_credits_amount: Set(money(line.credits)),
             due: Set(money(due)),
             margin: Set(money(margin)),
-            breakdown: Set(json!({ "plan": line.plan, "payments": line.payments })),
+            breakdown: Set(
+                json!({ "plan": line.plan, "payments": line.payments, "grants": line.grants }),
+            ),
         }
     });
     partner_statement_lines::Entity::insert_many(lines)

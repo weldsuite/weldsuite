@@ -21,6 +21,7 @@
 //! and WeldSuite, not workspace data.
 
 mod account;
+mod credits;
 mod customers;
 mod me;
 mod money;
@@ -94,6 +95,7 @@ pub(crate) fn router() -> Router<PartnerState> {
         .route("/workspaces/{id}", patch(customers::change))
         .route("/workspaces/{id}/status", post(customers::set_paused))
         .route("/workspaces/{id}/invitation", post(customers::invite_again))
+        .route("/workspaces/{id}/credits", post(credits::add))
         .route("/workspaces/{id}/activity", get(customers::activity))
 }
 

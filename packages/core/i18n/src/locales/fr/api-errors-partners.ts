@@ -69,4 +69,12 @@ export const apiErrors: Record<string, string> = {
     '{0} coûte au minimum {1} par utilisateur.',
   '{0} has at most {1} users.':
     '{0} comprend au maximum {1} utilisateurs.',
+  'Add credits by the thousand, at most 10,000 at a time.':
+    'Ajoutez les crédits par milliers, 10 000 au maximum à la fois.',
+  'You added the most extra credits a partner can in 30 days. Contact WeldSuite for more.':
+    'Vous avez ajouté le maximum de crédits supplémentaires qu’un partenaire peut ajouter en 30 jours. Contactez WeldSuite pour en ajouter plus.',
+  "Your next payout doesn't cover these credits yet. Add them once your customers have paid.":
+    'Votre prochain versement ne couvre pas encore ces crédits. Ajoutez-les une fois que vos clients auront payé.',
+  'Idempotency-Key is required':
+    'Idempotency-Key est obligatoire',
 };
