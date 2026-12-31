@@ -383,7 +383,7 @@
   "Enroll at least one person before launching this sequence": "Inscrivez au moins une personne avant de lancer cette séquence",
   "Enrollment": "Inscription",
   "Enter a domain like acme.com.": "Saisissez un domaine comme acme.com.",
-  "Enter a mobile number from the Netherlands, Belgium, Germany, France or Spain.": "Saisissez un numéro de mobile des Pays-Bas, de Belgique, d’Allemagne, de France ou d’Espagne.",
+  "Enter a mobile number from the Netherlands, Germany or France.": "Saisissez un numéro de mobile des Pays-Bas, d’Allemagne ou de France.",
   "Enter a record name such as www, or @ for the domain itself.": "Saisissez un nom d’enregistrement comme www, ou @ pour le domaine lui-même.",
   "Enter a two-letter country code": "Saisissez un code pays à deux lettres",
   "Enter a valid email address": "Saisissez une adresse email valide",

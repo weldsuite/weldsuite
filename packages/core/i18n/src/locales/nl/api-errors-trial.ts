@@ -21,8 +21,8 @@ export const apiErrors: Record<string, string> = {
     'Alleen de ouder of voogd kan iemand jonger dan 16 uitnodigen.',
   "Invite people from Settings › Team Members.":
     'Nodig mensen uit via Instellingen › Teamleden.',
-  "Enter a mobile number from the Netherlands, Belgium, Germany, France or Spain.":
-    "Vul een mobiel nummer uit Nederland, België, Duitsland, Frankrijk of Spanje in.",
+  "Enter a mobile number from the Netherlands, Germany or France.":
+    "Vul een mobiel nummer uit Nederland, Duitsland of Frankrijk in.",
   "Too many codes were sent. Try again tomorrow.":
     "Er zijn te veel codes verstuurd. Probeer het morgen opnieuw.",
   "We can't send a code right now. Try again later.":

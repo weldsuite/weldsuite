@@ -11,12 +11,11 @@ use sea_orm::sea_query::OnConflict;
 use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use weldsuite_schema::master::free_phone_numbers::{self, Column};
 
-/// A country codes are texted to.
+/// A country codes are texted to: one DIDWW approved our sender name for. A
+/// message to any other may never arrive, and nothing here would say so.
 struct Country {
     iso: &'static str,
     calling_code: &'static str,
-    /// Whether a number is written with a leading 0 at home.
-    trunk_zero: bool,
     /// How mobile numbers start, after the calling code.
     mobile: &'static [&'static str],
     /// How many digits they have, after the calling code.
@@ -27,36 +26,19 @@ const COUNTRIES: &[Country] = &[
     Country {
         iso: "NL",
         calling_code: "31",
-        trunk_zero: true,
         mobile: &["61", "62", "63", "64", "65", "68"],
-        digits: 9..=9,
-    },
-    Country {
-        iso: "BE",
-        calling_code: "32",
-        trunk_zero: true,
-        mobile: &["45", "46", "47", "48", "49"],
         digits: 9..=9,
     },
     Country {
         iso: "DE",
         calling_code: "49",
-        trunk_zero: true,
         mobile: &["15", "16", "17"],
         digits: 10..=11,
     },
     Country {
         iso: "FR",
         calling_code: "33",
-        trunk_zero: true,
         mobile: &["6", "73", "74", "75", "76", "77", "78", "79"],
-        digits: 9..=9,
-    },
-    Country {
-        iso: "ES",
-        calling_code: "34",
-        trunk_zero: false,
-        mobile: &["6", "71", "72", "73", "74"],
         digits: 9..=9,
     },
 ];
@@ -95,11 +77,8 @@ pub fn mobile(country: &str, typed: &str) -> Option<String> {
             digits.as_str(),
         ),
     };
-    let national = if country.trunk_zero {
-        national.strip_prefix('0').unwrap_or(national)
-    } else {
-        national
-    };
+    // Written with a leading 0 at home, in all of these countries.
+    let national = national.strip_prefix('0').unwrap_or(national);
     (country.digits.contains(&national.len())
         && country
             .mobile
@@ -174,13 +153,11 @@ mod tests {
             ("NL", "+31 (0)6 1234 5678", "31612345678"),
             ("NL", "0031612345678", "31612345678"),
             ("NL", "612345678", "31612345678"),
-            ("BE", "0470 12 34 56", "32470123456"),
             // The calling code wins over the country chosen.
-            ("NL", "+32 470/12.34.56", "32470123456"),
+            ("NL", "+49 151/23.45.67.89", "4915123456789"),
             ("DE", "0151 23456789", "4915123456789"),
             ("DE", "0176-1234567", "491761234567"),
             ("FR", "07 81 23 45 67", "33781234567"),
-            ("ES", "612 345 678", "34612345678"),
         ] {
             assert_eq!(mobile(country, typed).as_deref(), Some(number), "{typed}");
         }
@@ -199,7 +176,10 @@ mod tests {
             ("NL", "06 123456789"),
             ("NL", "call me"),
             ("FR", "0700 123456"),
-            ("ES", "+34 701 234 567"),
+            // Our sender name isn't approved there.
+            ("BE", "0470 12 34 56"),
+            ("NL", "+32 470 12 34 56"),
+            ("ES", "+34 612 345 678"),
             ("NL", "+44 7700 900123"),
             ("GB", "07700 900123"),
             ("NL", "+1 900 555 0100"),
