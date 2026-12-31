@@ -87,6 +87,7 @@ You keep your other workspaces when you join a new one.
 | Learn the screen layout | [Find your way around](/getting-started/workspace-layout) |
 | Add apps to your workspace | [Install apps](/getting-started/install-apps) |
 | Set your language, theme and time zone | [Your profile and preferences](/getting-started/your-profile) |
+| Use WeldSuite in its own window on your computer | [The desktop app](/getting-started/desktop-app) |
 | Invite teammates | [Team and permissions](/settings/team-and-permissions) |
 | Track customers and deals | [WeldCRM](/weldcrm) |
 | Add team email | [WeldMail](/weldmail) |
