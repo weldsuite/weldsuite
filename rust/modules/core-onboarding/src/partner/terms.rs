@@ -8,6 +8,7 @@ use sea_orm::{
 };
 use serde::Serialize;
 use serde_json::{Value, json};
+use time::OffsetDateTime;
 use weldsuite_catalogs::app_store;
 use weldsuite_core_domain::plan_catalogue::PlanLimits;
 use weldsuite_core_domain::plan_terms::{Audience, PlanTerms};
@@ -35,29 +36,43 @@ pub(super) async fn contract(
     master: &PgPool,
     partner_id: &str,
 ) -> Result<Option<partner_contracts::Model>, DbErr> {
+    contract_at(master, partner_id, OffsetDateTime::now_utc()).await
+}
+
+/// The contract in force at `at`.
+pub(super) async fn contract_at(
+    master: &PgPool,
+    partner_id: &str,
+    at: OffsetDateTime,
+) -> Result<Option<partner_contracts::Model>, DbErr> {
     use partner_contracts::Column;
-    use sea_orm::ExprTrait as _;
     partner_contracts::Entity::find()
         .filter(Column::PartnerId.eq(partner_id))
-        .filter(Expr::col(Column::EffectiveFrom).lte(Expr::current_timestamp()))
+        .filter(Column::EffectiveFrom.lte(at))
         .filter(
             Condition::any()
                 .add(Column::EffectiveTo.is_null())
-                .add(Expr::col(Column::EffectiveTo).gt(Expr::current_timestamp())),
+                .add(Column::EffectiveTo.gt(at)),
         )
         .order_by_desc(Column::EffectiveFrom)
         .one(&orm(master))
         .await
 }
 
+/// `WeldSuite`'s part of the price, in hundredths of a percent.
+pub(super) fn share_bps(contract: Option<&partner_contracts::Model>) -> i32 {
+    contract
+        .map_or(DEFAULT_SHARE_BPS, |contract| contract.revenue_share_bps)
+        .clamp(0, 10_000)
+}
+
 /// The part of the price the partner keeps, in percent.
 pub(super) fn keep_percent(contract: Option<&partner_contracts::Model>) -> f64 {
-    let share = contract.map_or(DEFAULT_SHARE_BPS, |contract| contract.revenue_share_bps);
-    f64::from((10_000 - share).clamp(0, 10_000)) / 100.0
+    f64::from(10_000 - share_bps(contract)) / 100.0
 }
 
 /// A price column in cents.
-fn cents(amount: &BigDecimal) -> i64 {
+pub(super) fn cents(amount: &BigDecimal) -> i64 {
     amount
         .with_scale(2)
         .to_plain_string()

@@ -95,6 +95,10 @@ without writing.
         lets the partner collect from its customers itself
   partners suspend|unsuspend <partner> --reason <text>
         a suspended partner changes nothing; its customers keep working
+  partners statements
+        the closed months still to be paid: payouts and invoices, before VAT
+  partners mark-paid <statement> --reason <text>
+        records that the money was sent or came in; it moves none
   outside-eu list <workspace>
         the services outside the EU and which the workspace switched on
         (ADR OPS-026)

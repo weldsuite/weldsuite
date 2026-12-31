@@ -12,7 +12,7 @@ use sqlx::PgPool;
 use time::OffsetDateTime;
 use weldsuite_db::{OrmConn, orm, orm_error};
 use weldsuite_kit::generate_id;
-use weldsuite_schema::master::{partner_members, partners, users, workspaces};
+use weldsuite_schema::master::{partner_members, partner_statements, partners, users, workspaces};
 
 use crate::audit::{AuditEntry, record_success};
 use crate::staff::Actor;
@@ -45,6 +45,8 @@ pub enum PartnerChange {
     /// A suspended partner sees its customers and changes nothing; their
     /// workspaces keep working.
     Suspend { partner: String, suspend: bool },
+    /// The money of a month's statement, by its id, was sent or came in.
+    MarkPaid { statement: String },
 }
 
 impl PartnerChange {
@@ -57,6 +59,7 @@ impl PartnerChange {
             Self::ApproveCollecting { .. } => "partner.collecting.approve",
             Self::Suspend { suspend: true, .. } => "partner.suspend",
             Self::Suspend { suspend: false, .. } => "partner.unsuspend",
+            Self::MarkPaid { .. } => "partner.statement.paid",
         }
     }
 }
@@ -206,6 +209,41 @@ async fn suspend(db: &OrmConn<'_>, partner: &partners::Model, suspend: bool) -> 
     Ok(())
 }
 
+/// Records that a statement was paid, once.
+async fn mark_paid(db: &OrmConn<'_>, statement_id: &str) -> StaffResult<(String, String)> {
+    use partner_statements::Column;
+    let statement = partner_statements::Entity::find_by_id(statement_id.to_owned())
+        .lock_exclusive()
+        .one(db)
+        .await?
+        .ok_or_else(|| refused(format!("No statement {statement_id}.")))?;
+    if statement.paid_at.is_some() {
+        return Err(refused(format!("{statement_id} is already paid.")));
+    }
+    if matches!(statement.status.as_str(), "draft" | "void") {
+        return Err(refused(format!(
+            "{statement_id} is {}, so nobody pays it.",
+            statement.status
+        )));
+    }
+    partner_statements::Entity::update_many()
+        .col_expr(Column::Status, Expr::value("paid"))
+        .col_expr(Column::PaidAt, Expr::current_timestamp())
+        .col_expr(Column::UpdatedAt, Expr::current_timestamp())
+        .filter(Column::Id.eq(statement_id))
+        .exec(db)
+        .await?;
+    let partner = find(db, &statement.partner_id).await?;
+    let month = statement.period_start.date();
+    let done = format!(
+        "The statement of {} for {}-{:02} is paid.",
+        partner.name,
+        month.year(),
+        u8::from(month.month())
+    );
+    Ok((partner.id, done))
+}
+
 /// Makes the change; the partner's id and what was done.
 async fn apply(
     db: &OrmConn<'_>,
@@ -213,6 +251,7 @@ async fn apply(
     actor: &str,
 ) -> StaffResult<(String, String)> {
     match change {
+        PartnerChange::MarkPaid { statement } => mark_paid(db, statement).await,
         PartnerChange::Add {
             name,
             owner,
@@ -388,6 +427,74 @@ pub async fn list(master: &PgPool) -> Result<Vec<Listed>, DbErr> {
                 .filter(|id| id.as_ref() == Some(&partner.id))
                 .count(),
             partner,
+        })
+        .collect())
+}
+
+/// A partner's month that is over, as staff see it.
+#[derive(Debug, Clone)]
+pub struct Statement {
+    pub partner: String,
+    /// The IBAN a payout goes to.
+    pub payout_account: Option<String>,
+    pub row: partner_statements::Model,
+}
+
+impl Statement {
+    /// `WeldSuite` pays the partner, rather than the partner `WeldSuite`.
+    #[must_use]
+    pub fn is_payout(&self) -> bool {
+        self.row.contract_snapshot["collects"] != "partner"
+    }
+
+    /// What is paid, before VAT.
+    #[must_use]
+    pub fn amount(&self) -> String {
+        let amount = if self.is_payout() {
+            &self.row.total_margin
+        } else {
+            &self.row.total_due
+        };
+        amount.with_scale(2).to_plain_string()
+    }
+
+    /// The VAT on it, in percent.
+    #[must_use]
+    pub fn vat_percent(&self) -> i64 {
+        self.row.contract_snapshot["vatPercent"]
+            .as_i64()
+            .unwrap_or(0)
+    }
+}
+
+/// The statements still to be paid, the oldest first.
+///
+/// # Errors
+///
+/// The database's.
+pub async fn unpaid(master: &PgPool) -> Result<Vec<Statement>, DbErr> {
+    use partner_statements::Column;
+    let db = orm(master);
+    let rows = partner_statements::Entity::find()
+        .filter(Column::PaidAt.is_null())
+        .filter(Column::Status.is_not_in(["draft", "void"]))
+        .order_by_asc(Column::PeriodStart)
+        .order_by_asc(Column::PartnerId)
+        .all(&db)
+        .await?;
+    let partners = partners::Entity::find()
+        .filter(partners::Column::Id.is_in(rows.iter().map(|row| &row.partner_id)))
+        .all(&db)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|row| {
+            let partner = partners.iter().find(|p| p.id == row.partner_id)?;
+            Some(Statement {
+                partner: partner.name.clone(),
+                payout_account: partner.payout_account.clone(),
+                row,
+            })
         })
         .collect())
 }

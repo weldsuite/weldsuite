@@ -12,6 +12,9 @@
 //!   collects from, does from now on.
 //! - `suspend|unsuspend <partner>`: a suspended partner sees its customers and
 //!   changes nothing; the customers' workspaces keep working.
+//! - `statements`: the closed months still to be paid, payouts to partners and
+//!   invoices to them, before VAT.
+//! - `mark-paid <statement>`: that money was sent or came in. Moves nothing.
 //!
 //! The rules and writes are `weldsuite_staff_domain::partners`. Every change is
 //! audited in `admin_audit_events` like the rest of
@@ -28,6 +31,7 @@ use crate::admin::{or_dash, pretty, table};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum PartnersCommand {
     List,
+    Statements,
     Change(PartnerChange),
 }
 
@@ -48,7 +52,7 @@ fn address(flag: &str, text: Option<String>) -> Result<String, String> {
 
 impl PartnersCommand {
     pub(crate) fn writes(&self) -> bool {
-        !matches!(self, Self::List)
+        matches!(self, Self::Change(_))
     }
 
     /// From `partners <action> <target>` and the flags the parser left.
@@ -65,10 +69,14 @@ impl PartnersCommand {
                 .ok_or_else(|| format!("name the {what}"))
         };
         Ok(match action {
-            Some("list") => match target {
+            Some(listed @ ("list" | "statements")) => match target {
                 Some(extra) => return Err(format!("unexpected argument {extra}")),
-                None => Self::List,
+                None if listed == "list" => Self::List,
+                None => Self::Statements,
             },
+            Some("mark-paid") => Self::Change(PartnerChange::MarkPaid {
+                statement: named("statement")?,
+            }),
             Some("add") => {
                 let name = named("partner")?;
                 if name.chars().count() > 255 {
@@ -126,6 +134,7 @@ pub(crate) async fn execute(
 ) -> StaffResult<String> {
     let change = match command {
         PartnersCommand::List => return list(master, json).await,
+        PartnersCommand::Statements => return statements(master, json).await,
         PartnersCommand::Change(change) => change,
     };
     let actor = staff::writer(master, actor.unwrap_or_default()).await?;
@@ -204,6 +213,63 @@ async fn list(master: &PgPool, json: bool) -> StaffResult<String> {
     ))
 }
 
+async fn statements(master: &PgPool, json: bool) -> StaffResult<String> {
+    let unpaid = partners::unpaid(master).await?;
+    let month = |s: &partners::Statement| {
+        let first = s.row.period_start.date();
+        format!("{}-{:02}", first.year(), u8::from(first.month()))
+    };
+    let due = |s: &partners::Statement| s.row.due_at.map(|at| at.date().to_string());
+    let kind = |s: &partners::Statement| if s.is_payout() { "payout" } else { "invoice" };
+    if json {
+        let rows: Vec<Value> = unpaid
+            .iter()
+            .map(|s| {
+                json!({
+                    "id": s.row.id,
+                    "partner": s.partner,
+                    "month": month(s),
+                    "kind": kind(s),
+                    "amount": s.amount(),
+                    "vatPercent": s.vat_percent(),
+                    "due": due(s),
+                    "payoutAccount": s.payout_account.as_ref().filter(|_| s.is_payout()),
+                })
+            })
+            .collect();
+        return Ok(pretty(&json!({ "statements": rows })));
+    }
+    let rows: Vec<Vec<String>> = unpaid
+        .iter()
+        .map(|s| {
+            let account = s.payout_account.as_deref().filter(|_| s.is_payout());
+            vec![
+                s.row.id.clone(),
+                s.partner.clone(),
+                month(s),
+                kind(s).to_owned(),
+                format!("€{}", s.amount()),
+                format!("{}%", s.vat_percent()),
+                or_dash(due(s).as_deref()),
+                or_dash(account),
+            ]
+        })
+        .collect();
+    Ok(table(
+        &[
+            "ID",
+            "PARTNER",
+            "MONTH",
+            "KIND",
+            "BEFORE VAT",
+            "VAT",
+            "DUE",
+            "PAY TO",
+        ],
+        &rows,
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -246,5 +312,12 @@ mod tests {
         assert!(parse("add-member", Some("X"), &role).is_err());
         assert!(parse("list", Some("X"), &[]).is_err());
         assert!(!parse("list", None, &[]).expect("list").writes());
+        assert!(!parse("statements", None, &[]).expect("list").writes());
+        assert!(parse("mark-paid", None, &[]).is_err());
+        assert!(
+            parse("mark-paid", Some("pst_x"), &[])
+                .expect("paid")
+                .writes()
+        );
     }
 }

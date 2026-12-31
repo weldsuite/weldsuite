@@ -28,7 +28,7 @@ const CREDIT_PACK_PRICE: i64 = 1000;
 
 /// The VAT on what WeldSuite and the partner invoice each other: the Dutch
 /// rate within the Netherlands, elsewhere none (the receiver accounts for it).
-fn vat_percent(country: Option<&str>) -> u8 {
+pub(super) fn vat_percent(country: Option<&str>) -> u8 {
     if country.is_none_or(|country| country.eq_ignore_ascii_case("NL")) {
         21
     } else {
@@ -214,6 +214,11 @@ pub(super) async fn change(
             update = update.col_expr(Column::CollectRequestedAt, Expr::current_timestamp());
             COLLECTS_WELDSUITE
         } else {
+            // Choosing WeldSuite takes back an earlier request.
+            if asked == COLLECTS_WELDSUITE {
+                let none = Option::<time::OffsetDateTime>::None;
+                update = update.col_expr(Column::CollectRequestedAt, Expr::value(none));
+            }
             asked
         };
         refuse_switch(&state, &member.partner, applied).await?;

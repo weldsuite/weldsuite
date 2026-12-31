@@ -784,7 +784,8 @@ async fn panel_maintenance(config: Config) -> Result<(), Box<dyn std::error::Err
 }
 
 /// `billing-renewals`: one run of plan billing's scheduler (ADR BILL-014),
-/// on the same ports as `serve`: Mollie over the shared client, WeldBooks in
+/// on the same ports as `serve`, and the statements of the partners' months
+/// that are over (ADR BILL-023): Mollie over the shared client, WeldBooks in
 /// the issuer workspace, the identity provider for seat caps, the files
 /// bucket for invoice documents and system mail for the billing owners.
 async fn billing_renewals(config: Config) -> Result<(), Box<dyn std::error::Error>> {
@@ -822,6 +823,16 @@ async fn billing_renewals(config: Config) -> Result<(), Box<dyn std::error::Erro
         "{}",
         serde_json::json!({ "job": "billing-renewals", "result": report.to_json() })
     );
+    // After the renewals: the charges they settled count in the month.
+    match weldsuite_core_onboarding::close_months(&state.master, time::OffsetDateTime::now_utc())
+        .await
+    {
+        Ok(report) => println!(
+            "{}",
+            serde_json::json!({ "job": "billing-renewals", "partnerMonths": report })
+        ),
+        Err(error) => tracing::error!(%error, "partner: months not closed"),
+    }
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
         .await

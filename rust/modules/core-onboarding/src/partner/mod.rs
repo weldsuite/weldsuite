@@ -23,6 +23,7 @@
 mod account;
 mod customers;
 mod me;
+mod money;
 mod terms;
 mod view;
 
@@ -43,6 +44,7 @@ use weldsuite_schema::master::{partner_members, partners};
 use crate::WorkspaceService;
 use crate::caller::OnboardingCaller;
 pub(crate) use customers::PartnerWorkspace;
+pub use money::{ClosedMonths, close_months};
 pub(crate) use terms::{answer_request, record_change};
 
 /// Moves the running subscription of a workspace WeldSuite collects for to
@@ -86,6 +88,7 @@ pub(crate) fn router() -> Router<PartnerState> {
     Router::new()
         .route("/me", get(me::me))
         .route("/account", get(account::read).patch(account::change))
+        .route("/money", get(money::read))
         .route("/requests", get(customers::requests))
         .route("/workspaces", get(customers::list).post(customers::create))
         .route("/workspaces/{id}", patch(customers::change))
