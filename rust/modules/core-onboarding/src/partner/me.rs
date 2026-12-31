@@ -4,12 +4,10 @@
 //! partner portal (`apps/web/platform/components/partner/partner-portal-link.tsx`),
 //! so everyone who is not a partner member gets `{ "data": [] }`. It is about the
 //! user, not a workspace: the session is enough, no workspace permission.
-//! Read-only, so no entity event. The rest of the portal's API is not served yet.
+//! Read-only, so no entity event.
 
-use axum::Router;
 use axum::extract::State;
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
 use sea_orm::{
     ColumnTrait, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder,
     QuerySelect,
@@ -19,6 +17,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_schema::master::{partner_members, partners};
 
+use super::PartnerState;
 use crate::caller::OnboardingCaller;
 
 /// `PartnerMembership` (`@weldsuite/app-api-client/schemas/partners`).
@@ -29,11 +28,6 @@ pub(crate) struct PartnerMembership {
     pub(crate) partner_name: String,
     pub(crate) role: String,
     pub(crate) status: String,
-}
-
-/// `/api/partner`, relative to it: only `GET /me` is served so far.
-pub(crate) fn router() -> Router<PgPool> {
-    Router::new().route("/me", get(me))
 }
 
 /// The partners `user_id` is an accepted member of, by partner name.
@@ -62,13 +56,13 @@ pub(crate) async fn memberships(
         .await
 }
 
-async fn me(State(master): State<PgPool>, caller: OnboardingCaller) -> Response {
+pub(super) async fn me(State(state): State<PartnerState>, caller: OnboardingCaller) -> Response {
     let Some(user_id) = caller.user_id else {
         return ApiError::unauthorized()
             .with_message("Not authenticated")
             .into_response();
     };
-    match memberships(&master, &user_id).await {
+    match memberships(&state.master, &user_id).await {
         Ok(rows) => Data(rows).into_response(),
         Err(error) => {
             tracing::error!(%error, "partner: reading the user's memberships failed");

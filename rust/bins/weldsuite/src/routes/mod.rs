@@ -3220,7 +3220,7 @@ fn audit_stream_gateway() -> Arc<dyn weldsuite_core_platform::AuditStreamGateway
 ///
 /// Mounted with core, like [`core_team`].
 pub(crate) fn account(state: &AppState) -> Router<AppState> {
-    let router = onboarding(state);
+    let (router, workspace_service) = onboarding(state);
     // WeldMail's mailbox directory reads every workspace the user belongs to.
     let router = if mounts("mail") {
         router.merge(weldsuite_mail::mailboxes_router(mail_state(state)))
@@ -3234,7 +3234,7 @@ pub(crate) fn account(state: &AppState) -> Router<AppState> {
     let router = router
         .nest(
             "/partner",
-            weldsuite_core_onboarding::partner_router(state.workspaces.master().clone()),
+            weldsuite_core_onboarding::partner_router(partner_state(state, workspace_service)),
         )
         .nest("/account", weldsuite_core_team::account(team.clone()))
         .nest(
@@ -3263,12 +3263,66 @@ pub(crate) fn account(state: &AppState) -> Router<AppState> {
     }
 }
 
+/// The partner portal's API (`weldsuite-core-onboarding`): `workspace_service`
+/// makes its workspaces, and billing charges the ones WeldSuite collects for.
+fn partner_state(
+    state: &AppState,
+    workspace_service: Option<Arc<weldsuite_core_onboarding::WorkspaceService>>,
+) -> weldsuite_core_onboarding::PartnerState {
+    weldsuite_core_onboarding::PartnerState {
+        master: state.workspaces.master().clone(),
+        identity: state.infra.identity.clone(),
+        workspace_service,
+        mail: state.infra.mail.clone(),
+        cache: state.infra.cache.clone(),
+        resale: crate::billing::billing_state(state).map(|billing| {
+            Arc::new(Resale(billing)) as Arc<dyn weldsuite_core_onboarding::ResalePlans>
+        }),
+    }
+}
+
+/// A partner's new terms for a customer WeldSuite collects from.
+struct Resale(weldsuite_core_billing::BillingState);
+
+impl weldsuite_core_onboarding::ResalePlans for Resale {
+    fn change<'a>(
+        &'a self,
+        workspace_id: &'a str,
+        plan_id: &'a str,
+        unit_amount: i64,
+    ) -> weldsuite_ports::BoxFuture<'a, Result<bool, weldsuite_kit::ApiError>> {
+        Box::pin(async move {
+            weldsuite_core_billing::resale::change_terms(
+                &self.0,
+                &self.0.master,
+                workspace_id,
+                plan_id,
+                unit_amount,
+                time::OffsetDateTime::now_utc(),
+            )
+            .await
+            .map_err(|error| match error {
+                weldsuite_core_billing::BillingError::Api(refusal) => refusal,
+                other => {
+                    tracing::error!(error = ?other, workspace_id, "partner: the plan was not changed");
+                    weldsuite_kit::ApiError::internal()
+                }
+            })
+        })
+    }
+}
+
 /// `/api/onboarding` (`weldsuite-core-onboarding`, P4 4a): signup and the first
 /// workspace. the provisioning job is registered there.
-fn onboarding(state: &AppState) -> Router<AppState> {
+fn onboarding(
+    state: &AppState,
+) -> (
+    Router<AppState>,
+    Option<Arc<weldsuite_core_onboarding::WorkspaceService>>,
+) {
     let provisioner = state.infra.provisioner.clone();
     if provisioner.is_none() {
-        return Router::new();
+        return (Router::new(), None);
     }
     let tenants = onboarding_tenants(state);
     let workspace_service = if let (Some(identity), Some(provisioner)) =
@@ -3308,7 +3362,7 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         tenants,
         identity: state.infra.identity.clone(),
         mail: state.infra.mail.clone(),
-        workspace_service,
+        workspace_service: workspace_service.clone(),
         // As the worker with its BOARD_API binding: ported, and its rooms
         // configured.
         board_offered: mounts("board") && crate::collab::rooms(state).is_some(),
@@ -3318,7 +3372,8 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         trusted_proxies: state.trusted_proxies,
         invite_rules: Some(Arc::new(MemberInviteRules(core_team_state(state)))),
     };
-    Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding))
+    let router = Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding));
+    (router, workspace_service)
 }
 
 /// Onboarding's invitations are held to team-members' invite checks.

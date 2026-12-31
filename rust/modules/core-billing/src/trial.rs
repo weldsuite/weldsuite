@@ -188,7 +188,7 @@ pub async fn checkout(
         return Err(ApiError::not_found("Plan", None).into());
     };
     engine::refuse_other_audience(master, &workspace, &plan).await?;
-    let unit = engine::unit_for(&plan, input.cycle)?;
+    let unit = crate::resale::unit_for(master, &workspace, &plan, input.cycle).await?;
     let seats = plan.terms().billed_seats(input.seats);
     engine::refuse_too_few_seats(state, master, &workspace, &plan, seats).await?;
     crate::numbers::refuse_stranded_numbers(master, &workspace, &plan).await?;
@@ -486,7 +486,7 @@ pub(crate) async fn change_during_trial(
         workspace.plan_id.as_deref() == Some(plan.id.as_str()) && cycle == workspace.cycle();
     let unit = match account.unit_amount.filter(|_| same_terms) {
         Some(unit) => i64::from(unit),
-        None => engine::unit_for(plan, cycle)?,
+        None => crate::resale::unit_for(master, workspace, plan, cycle).await?,
     };
     let mut tx = master.begin().await?;
     engine::apply_change(

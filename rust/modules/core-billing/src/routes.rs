@@ -66,6 +66,7 @@ use crate::numbers;
 use crate::payment_method::payment_method_needed;
 use crate::period::{Cycle, iso};
 use crate::plans::Plan;
+use crate::resale::Resale;
 use crate::store::ChargeRow;
 use crate::trial::TrialMethod;
 use crate::vat::VatCheck;
@@ -255,6 +256,19 @@ async fn subscription(State(state): State<BillingState>, caller: Caller) -> Resp
     answer(subscription_value(&state, &caller).await.map(data))
 }
 
+/// The plans the caller's workspace can buy: every active one, or its
+/// partner's one plan at its price.
+async fn plans_for(caller: &Caller, master: &PgPool) -> BillingResult<Vec<Plan>> {
+    let all = Plan::active(master).await?;
+    let Some(workspace) = Workspace::load(master, &caller.workspace_id).await? else {
+        return Ok(all);
+    };
+    Ok(match Resale::load(master, &workspace).await? {
+        Some(resale) => all.iter().filter_map(|plan| resale.offer(plan)).collect(),
+        None => all,
+    })
+}
+
 /// Whose plans the caller's workspace is offered.
 async fn audience_of(
     state: &BillingState,
@@ -273,7 +287,7 @@ async fn plans(State(state): State<BillingState>, caller: Caller) -> Response {
     answer(
         async {
             let master = caller.master(&state);
-            let all = Plan::active(&master).await?;
+            let all = plans_for(&caller, &master).await?;
             let audience = audience_of(&state, &caller, &master).await?;
             Ok(data(Value::Array(
                 all.iter()
@@ -290,7 +304,7 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
     answer(
         async {
             let master = caller.master(&state);
-            let all = Plan::active(&master).await?;
+            let all = plans_for(&caller, &master).await?;
             let subscription = subscription_value(&state, &caller).await.ok();
             let current = subscription
                 .as_ref()

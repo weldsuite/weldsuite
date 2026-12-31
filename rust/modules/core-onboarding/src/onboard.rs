@@ -31,7 +31,7 @@ use sea_orm::{ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, Qu
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
-use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_db::{OrmConn, PgPool, orm, orm_error, utc_now};
 use weldsuite_mail_domain::personal_mailbox;
 use weldsuite_ports::{
     Cache, DynCache, DynJobs, Identity, JobRequest, Jobs, NewOrganization, OrganizationChanges,
@@ -39,7 +39,9 @@ use weldsuite_ports::{
 use weldsuite_schema::master::enums::MembershipStatus;
 use weldsuite_schema::master::{plans, user_workspaces, users, workspaces};
 
-use crate::provision::{PROVISION_JOB, ProvisionPayload};
+use crate::partner::{PartnerWorkspace, answer_request, record_change};
+use crate::provision::{OwnerInvite, PROVISION_JOB, ProvisionPayload};
+use crate::routes::invitation_redirect_url;
 use crate::slug::{
     pick_new_org_slug, resolve_unique_slug, slugify_workspace_name, with_random_suffix,
 };
@@ -393,37 +395,163 @@ impl WorkspaceService {
                 .await;
         }
 
-        let slug = pick_new_org_slug(&self.master, &data.workspace_name).await?;
-        let metadata = data.org_metadata();
-        let mut created = None;
+        let Some((org, org_slug)) = self
+            .create_organization(
+                &data.workspace_name,
+                Some(&data.clerk_user_id),
+                &data.org_metadata(),
+            )
+            .await?
+        else {
+            return Ok(OnboardOutcome::failed(ORG_FAILED));
+        };
+        self.upsert_and_provision(data, &org, &org_slug, "org:admin")
+            .await
+    }
+
+    /// A new organization with a slug of `name` (a slug refusal is retried
+    /// with a random suffix, then without one): its id and slug. `None` when
+    /// the provider refused, which is logged.
+    async fn create_organization(
+        &self,
+        name: &str,
+        created_by: Option<&str>,
+        metadata: &Value,
+    ) -> Result<Option<(String, String)>, Failure> {
+        let slug = pick_new_org_slug(&self.master, name).await?;
         for attempt in [Some(slug.clone()), Some(with_random_suffix(&slug)), None] {
             let request = NewOrganization {
-                name: data.workspace_name.clone(),
+                name: name.to_owned(),
                 slug: attempt.clone(),
-                created_by: Some(data.clerk_user_id.clone()),
+                created_by: created_by.map(str::to_owned),
                 public_metadata: Some(metadata.clone()),
                 private_metadata: None,
             };
             match self.identity.create_organization(&request).await {
                 Ok(org) => {
-                    created = Some((org, attempt));
-                    break;
+                    let slug = org.slug.or(attempt).unwrap_or_default();
+                    return Ok(Some((org.id, slug)));
                 }
                 Err(error) if attempt.is_some() && error.is_slug_error() => {
                     tracing::warn!(%error, "onboard: the provider refused the slug, retrying");
                 }
                 Err(error) => {
                     tracing::error!(%error, "onboard: failed to create the organization");
-                    return Ok(OnboardOutcome::failed(ORG_FAILED));
+                    return Ok(None);
                 }
             }
         }
-        let Some((org, attempt)) = created else {
-            return Ok(OnboardOutcome::failed(ORG_FAILED));
+        Ok(None)
+    }
+
+    /// A workspace a partner makes for its customer: nobody is a member until
+    /// the owner accepts the invitation the provisioning job sends. Where
+    /// WeldSuite collects, the owner starts the plan themselves, as in any
+    /// new workspace, at the partner's price
+    /// (`weldsuite_core_billing::resale`). `None` when the provider made no
+    /// organization.
+    pub(crate) async fn create_for_partner(
+        &self,
+        new: &PartnerWorkspace<'_>,
+    ) -> Result<Option<String>, Failure> {
+        let metadata = json!({ "country": new.country });
+        let Some((org, org_slug)) = self.create_organization(new.name, None, &metadata).await?
+        else {
+            return Ok(None);
         };
-        let org_slug = org.slug.clone().or(attempt).unwrap_or_default();
-        self.upsert_and_provision(data, &org.id, &org_slug, "org:admin")
-            .await
+        let workspace_id = match self.write_for_partner(new, &org, &org_slug).await {
+            Ok(id) => id,
+            Err(error) => {
+                if let Err(error) = self.identity.delete_organization(&org).await {
+                    tracing::warn!(%error, org, "partner: an organization without a workspace stays");
+                }
+                return Err(error.into());
+            }
+        };
+        self.provision_for_partner(new, &workspace_id, &org, false)
+            .await?;
+        Ok(Some(workspace_id))
+    }
+
+    /// The workspace, its licence and the first line of its history, together.
+    async fn write_for_partner(
+        &self,
+        new: &PartnerWorkspace<'_>,
+        org: &str,
+        org_slug: &str,
+    ) -> Result<String, DbErr> {
+        let workspace_id = weldsuite_kit::generate_id("ws");
+        let base = if org_slug.is_empty() {
+            slugify_workspace_name(new.name)
+        } else {
+            org_slug.to_owned()
+        };
+        let slug = resolve_unique_slug(&self.master, &base, &workspace_id).await?;
+        let partner_pays = new.terms.collects_itself;
+        let deletion = (!partner_pays && self.trial_required)
+            .then(|| utc_now() + time::Duration::days(UNSTARTED_TRIAL_DAYS));
+        let mut tx = self.master.begin().await.map_err(orm_error)?;
+        {
+            let db = OrmConn::new(&mut tx);
+            workspaces::Entity::insert(workspaces::ActiveModel {
+                id: Set(workspace_id.clone()),
+                clerk_org_id: Set(Some(org.to_owned())),
+                name: Set(new.name.to_owned()),
+                slug: Set(slug),
+                plan_id: Set(partner_pays.then(|| new.terms.plan_id().to_owned())),
+                is_active: Set(true),
+                paid_plan_required: Set(!partner_pays && self.trial_required),
+                scheduled_deletion_at: Set(deletion),
+                partner_id: Set(Some(new.partner_id.to_owned())),
+                billing_mode: Set(if partner_pays { "partner" } else { "direct" }.to_owned()),
+                ..Default::default()
+            })
+            .exec_without_returning(&db)
+            .await?;
+            new.terms
+                .insert(&db, new.partner_id, &workspace_id, new.user_id)
+                .await?;
+            record_change(
+                &db,
+                new.partner_id,
+                &workspace_id,
+                new.user_id,
+                "created the workspace",
+                json!({ "ownerEmail": new.owner_email, "terms": new.terms.snapshot() }),
+            )
+            .await?;
+            if let Some(request) = new.request_id {
+                answer_request(&db, new.partner_id, request, &workspace_id).await?;
+            }
+        }
+        tx.commit().await.map_err(orm_error)?;
+        Ok(workspace_id)
+    }
+
+    /// Starts the provisioning job of a workspace a partner made; `retry`
+    /// after a run that failed.
+    pub(crate) async fn provision_for_partner(
+        &self,
+        new: &PartnerWorkspace<'_>,
+        workspace_id: &str,
+        org: &str,
+        retry: bool,
+    ) -> Result<(), Failure> {
+        let payload = ProvisionPayload {
+            workspace_id: workspace_id.to_owned(),
+            workspace_name: Some(new.name.to_owned()),
+            initial_member_user_id: String::new(),
+            owner_invite: Some(OwnerInvite {
+                email: new.owner_email.to_owned(),
+                redirect_url: invitation_redirect_url(|name| std::env::var(name).ok(), org),
+                invited_by_name: new.partner_name.to_owned(),
+            }),
+            initial_member: None,
+            selected_apps: Some(new.terms.first_apps()),
+            slug: None,
+            seed_sample_data: None,
+        };
+        self.start_job(&payload, retry).await
     }
 
     /// `updateExistingClerkOrg`: the name, then the metadata (merged).
@@ -633,11 +761,17 @@ impl WorkspaceService {
             workspace_id: workspace_id.to_owned(),
             workspace_name: Some(data.workspace_name.clone()),
             initial_member_user_id: data.clerk_user_id.clone(),
+            owner_invite: None,
             initial_member: data.initial_member.clone(),
             selected_apps: data.selected_apps.clone(),
             slug: Some(slug.to_owned()).filter(|s| !s.is_empty()),
             seed_sample_data: data.seed_sample_data,
         };
+        self.start_job(&payload, retry).await
+    }
+
+    async fn start_job(&self, payload: &ProvisionPayload, retry: bool) -> Result<(), Failure> {
+        let workspace_id = payload.workspace_id.as_str();
         // One run per key: the first start is keyed by the workspace; a retry
         // after a failed run needs a key of its own.
         let key = if retry {
@@ -648,7 +782,7 @@ impl WorkspaceService {
         } else {
             format!("provision-{workspace_id}")
         };
-        let started = match JobRequest::new(PROVISION_JOB, key, &payload) {
+        let started = match JobRequest::new(PROVISION_JOB, key, payload) {
             Ok(request) => self.jobs.start(request).await,
             Err(error) => Err(error),
         };

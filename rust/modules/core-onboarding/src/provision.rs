@@ -60,8 +60,12 @@ pub struct ProvisionPayload {
     pub workspace_id: String,
     #[serde(default)]
     pub workspace_name: Option<String>,
-    /// The OWNER's user id.
+    /// The OWNER's user id; empty for a workspace a partner made, whose owner
+    /// is invited ([`Self::owner_invite`]).
     pub initial_member_user_id: String,
+    /// Who to invite as the owner, once the database is ready.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_invite: Option<OwnerInvite>,
     #[serde(default)]
     pub initial_member: Option<InitialMember>,
     #[serde(default)]
@@ -71,6 +75,34 @@ pub struct ProvisionPayload {
     /// Kept for parity; there are no seeders yet.
     #[serde(default)]
     pub seed_sample_data: Option<bool>,
+}
+
+/// The invitation of the owner of a workspace a partner made. The first
+/// member to join a workspace without members becomes its OWNER
+/// (`sync::sync_tenant_member`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnerInvite {
+    pub email: String,
+    /// Where the invitation link lands.
+    pub redirect_url: String,
+    /// The partner's name, as the email names who invites.
+    pub invited_by_name: String,
+}
+
+impl OwnerInvite {
+    pub(crate) fn invitation(&self) -> NewInvitation {
+        NewInvitation {
+            email_address: self.email.clone(),
+            role: "org:admin".to_owned(),
+            redirect_url: Some(self.redirect_url.clone()),
+            public_metadata: Some(
+                json!({ "weldRole": "OWNER", "invitedByName": self.invited_by_name }),
+            ),
+            inviter_user_id: None,
+            invited_by: None,
+        }
+    }
 }
 
 /// `PartnerProvisionContext`.
@@ -170,6 +202,70 @@ impl ProvisionJob {
         .await?;
         tracing::info!(workspace_id = ws, applied, "provision: database ready");
 
+        // A workspace a partner made has no member until its owner joins.
+        if !job.initial_member_user_id.is_empty() {
+            self.first_member(ctx, job).await?;
+        }
+
+        if !apps.is_empty() {
+            let _: usize = step(ctx, "install-apps", retries(), || async {
+                let tenant = self.tenant(ws).await?;
+                install_apps(&tenant, &apps, &job.initial_member_user_id)
+                    .await
+                    .map_err(db)
+            })
+            .await?;
+        }
+
+        let _: bool = step(ctx, "mark-provisioned", retries(), || async {
+            mark_workspace(&self.master, ws, true).await.map_err(db)?;
+            Ok(true)
+        })
+        .await?;
+
+        if partner.is_some() || job.owner_invite.is_some() {
+            let invited: Result<bool, JobError> = step(
+                ctx,
+                "invite-owner",
+                StepRetry::exponential(3, Duration::from_secs(5)),
+                || async {
+                    match &job.owner_invite {
+                        Some(invite) => self.invite_owner(ws, invite).await,
+                        None => self.invite_partner_owner(ws).await,
+                    }
+                },
+            )
+            .await;
+            if let Err(error) = invited {
+                tracing::error!(%error, workspace_id = ws, "provision: owner invitation failed");
+            }
+        }
+
+        let _: String = step(ctx, "setup-digest", retries(), || async {
+            let tenant = self.tenant(ws).await?;
+            setup_digest(&self.master, &tenant, ws).await.map_err(db)
+        })
+        .await?;
+
+        let _: i32 = step(ctx, "initialize-credits", retries(), || async {
+            match &partner {
+                Some(context) => initialise_licensed_credits(&self.master, ws, context)
+                    .await
+                    .map_err(db),
+                None => initialize_plan_credits(&self.master, ws).await.map_err(db),
+            }
+        })
+        .await?;
+        Ok(())
+    }
+
+    /// The person who made the workspace, as its OWNER with their mailbox.
+    async fn first_member(
+        &self,
+        ctx: &dyn JobContext,
+        job: &ProvisionPayload,
+    ) -> Result<(), JobError> {
+        let ws = job.workspace_id.as_str();
         let _: bool = step(ctx, "insert-initial-member", retries(), || async {
             let tenant = self.tenant(ws).await?;
             insert_initial_member(
@@ -201,52 +297,51 @@ impl ProvisionJob {
         if mailbox.is_some() {
             tracing::info!(workspace_id = ws, "provision: made the owner's own mailbox");
         }
-
-        if !apps.is_empty() {
-            let _: usize = step(ctx, "install-apps", retries(), || async {
-                let tenant = self.tenant(ws).await?;
-                install_apps(&tenant, &apps, &job.initial_member_user_id)
-                    .await
-                    .map_err(db)
-            })
-            .await?;
-        }
-
-        let _: bool = step(ctx, "mark-provisioned", retries(), || async {
-            mark_workspace(&self.master, ws, true).await.map_err(db)?;
-            Ok(true)
-        })
-        .await?;
-
-        if partner.is_some() {
-            let invited: Result<bool, JobError> = step(
-                ctx,
-                "invite-owner",
-                StepRetry::exponential(3, Duration::from_secs(5)),
-                || async { self.invite_partner_owner(ws).await },
-            )
-            .await;
-            if let Err(error) = invited {
-                tracing::error!(%error, workspace_id = ws, "provision: owner invitation failed");
-            }
-        }
-
-        let _: String = step(ctx, "setup-digest", retries(), || async {
-            let tenant = self.tenant(ws).await?;
-            setup_digest(&self.master, &tenant, ws).await.map_err(db)
-        })
-        .await?;
-
-        let _: i32 = step(ctx, "initialize-credits", retries(), || async {
-            match &partner {
-                Some(context) => initialise_licensed_credits(&self.master, ws, context)
-                    .await
-                    .map_err(db),
-                None => initialize_plan_credits(&self.master, ws).await.map_err(db),
-            }
-        })
-        .await?;
         Ok(())
+    }
+
+    /// The organization `workspace_id` is to the identity provider.
+    async fn organization(&self, workspace_id: &str) -> Result<Option<String>, JobError> {
+        let org: Option<Option<String>> = workspaces::Entity::find()
+            .select_only()
+            .column(workspaces::Column::ClerkOrgId)
+            .filter(workspaces::Column::Id.eq(workspace_id))
+            .into_tuple()
+            .one(&orm(&self.master))
+            .await
+            .map_err(db)?;
+        Ok(org.flatten())
+    }
+
+    /// Invites the owner a partner named, unless their invitation is there
+    /// already (a step that ran twice).
+    async fn invite_owner(
+        &self,
+        workspace_id: &str,
+        invite: &OwnerInvite,
+    ) -> Result<bool, JobError> {
+        let Some(identity) = &self.identity else {
+            return Ok(false);
+        };
+        let Some(org) = self.organization(workspace_id).await? else {
+            return Ok(false);
+        };
+        let sent = identity
+            .invitations(&org, None, ListPage::limit(500))
+            .await
+            .map_err(JobError::failed)?;
+        if sent
+            .data
+            .iter()
+            .any(|i| i.email_address.eq_ignore_ascii_case(&invite.email))
+        {
+            return Ok(false);
+        }
+        identity
+            .invite(&org, &invite.invitation())
+            .await
+            .map_err(JobError::failed)?;
+        Ok(true)
     }
 
     /// `ensurePartnerOwnerInvited`: invite the owner the partner named
@@ -256,15 +351,7 @@ impl ProvisionJob {
         let Some(identity) = &self.identity else {
             return Ok(false);
         };
-        let org: Option<Option<String>> = workspaces::Entity::find()
-            .select_only()
-            .column(workspaces::Column::ClerkOrgId)
-            .filter(workspaces::Column::Id.eq(workspace_id))
-            .into_tuple()
-            .one(&orm(&self.master))
-            .await
-            .map_err(db)?;
-        let Some(org) = org.flatten() else {
+        let Some(org) = self.organization(workspace_id).await? else {
             return Ok(false);
         };
         let organization = identity
@@ -457,7 +544,7 @@ async fn install_apps(tenant: &PgPool, apps: &[String], user_id: &str) -> Result
                 is_active: Set(true),
                 display_order: Set(Some(0)),
                 installed_at: Set(Some(OffsetDateTime::now_utc())),
-                installed_by: Set(Some(user_id.to_owned())),
+                installed_by: Set(Some(user_id.to_owned()).filter(|id| !id.is_empty())),
                 ..Default::default()
             })
             .on_conflict(OnConflict::new().do_nothing().to_owned())

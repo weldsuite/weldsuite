@@ -23,12 +23,13 @@ use tokio_util::task::TaskTracker;
 use tower::ServiceExt as _;
 use weldsuite_auth::AuthContext;
 use weldsuite_core_onboarding::{
-    FEED_WATERMARK_KEY, IdentitySync, OnboardingState, PROVISION_JOB, ProvisionJob,
-    ProvisionPayload, SyncReport, TenantDatabases, WATERMARK_KEY, WorkspaceService,
+    FEED_WATERMARK_KEY, IdentitySync, OnboardingState, PROVISION_JOB, PartnerState, ProvisionJob,
+    ProvisionPayload, ResalePlans, SyncReport, TenantDatabases, WATERMARK_KEY, WorkspaceService,
     sweep_scheduled_deletions, sweep_unfinished_teardowns,
 };
 use weldsuite_db::{PgPool, master_pool};
 use weldsuite_events::EntityEventPublisher;
+use weldsuite_kit::ApiError;
 use weldsuite_ports::{
     BoxFuture, DatabaseProvisioner, DatabaseUrl, DynJobs, Identity, IdentityCall, IdentityChange,
     Job, JobContext, JobError, JobRequest, Jobs, MemberUser, Membership, MemoryIdentity,
@@ -496,6 +497,7 @@ async fn provisioning_the_sync_and_the_sweeps() {
         workspace_id: ws.clone(),
         workspace_name: Some("Job Co".to_owned()),
         initial_member_user_id: user.clone(),
+        owner_invite: None,
         initial_member: Some(weldsuite_core_onboarding::InitialMember {
             email: Some("owner@job.test".to_owned()),
             name: Some("Olga Silva".to_owned()),
@@ -1221,4 +1223,464 @@ async fn a_login_on_our_own_domain_gets_its_mailbox_with_the_first_workspace() {
             .await
             .expect("clean");
     }
+}
+
+/// Billing as the partner routes see it: what was asked of it, and whether a
+/// subscription runs.
+#[derive(Default)]
+struct RecordedResale {
+    asked: Mutex<Vec<(String, String, i64)>>,
+    running: Mutex<bool>,
+}
+
+impl ResalePlans for RecordedResale {
+    fn change<'a>(
+        &'a self,
+        workspace_id: &'a str,
+        plan_id: &'a str,
+        unit_amount: i64,
+    ) -> BoxFuture<'a, Result<bool, ApiError>> {
+        self.asked.lock().expect("lock").push((
+            workspace_id.to_owned(),
+            plan_id.to_owned(),
+            unit_amount,
+        ));
+        let running = *self.running.lock().expect("lock");
+        Box::pin(async move { Ok(running) })
+    }
+}
+
+/// A call of the partner API: the status and the body.
+async fn call(
+    app: &Router,
+    user: &str,
+    partner: &str,
+    method: &str,
+    path: &str,
+    body: Value,
+) -> (StatusCode, Value) {
+    let request = Request::builder()
+        .method(method)
+        .uri(path)
+        .header("x-partner-id", partner)
+        .header("content-type", "application/json")
+        .extension(AuthContext {
+            user_id: user.to_owned(),
+            org_id: None,
+            session_id: String::new(),
+            factor_verification_age: None,
+        })
+        .body(Body::from(body.to_string()))
+        .expect("request");
+    let response = app.clone().oneshot(request).await.expect("response");
+    let status = response.status();
+    let bytes = to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("body");
+    (status, serde_json::from_slice(&bytes).expect("json"))
+}
+
+/// Two partners, their people and a plan each may sell.
+async fn seed_partners(master: &PgPool) {
+    for statement in [
+        "delete from workspaces where partner_id in ('ptr_one', 'ptr_two')",
+        "delete from workspace_licence_changes where partner_id in ('ptr_one', 'ptr_two')",
+        "delete from workspace_licences where partner_id in ('ptr_one', 'ptr_two')",
+        "delete from partner_workspace_requests where partner_id in ('ptr_one', 'ptr_two')",
+        "delete from partner_members where partner_id in ('ptr_one', 'ptr_two')",
+        "delete from partners where id in ('ptr_one', 'ptr_two')",
+        "delete from plans where id in ('plan_ptr_business', 'plan_ptr_family')",
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, max_users, monthly_credits, features, sort_order)
+         values ('plan_ptr_business', 'Partner Business', 'ptr-business', 40, 384, 'EUR', 50, 100, '{\"limits\": {\"apps\": [\"weldcrm\", \"weldmail\"]}}', 1),
+                ('plan_ptr_family', 'Partner Family', 'ptr-family', 10, 100, 'EUR', 5, 0, '{\"flatPrice\": true, \"audience\": \"personal\"}', 2)",
+        "insert into users (id, email, first_name, last_name) values
+           ('user_ptr_sanne', 'sanne@one.test', 'Sanne', 'Visser'),
+           ('user_ptr_lien', 'lien@one.test', 'Lien', null),
+           ('user_ptr_other', 'other@two.test', 'Otto', null),
+           ('user_ptr_els', 'els@linde.test', 'Els', 'Verhoeven') on conflict do nothing",
+        "insert into partners (id, name, country, billing_email, may_collect) values
+           ('ptr_one', 'Brightdesk IT', 'NL', 'billing@one.test', false),
+           ('ptr_two', 'Other IT', 'BE', 'billing@two.test', false)",
+        "insert into partner_members (id, partner_id, user_id, email, role, accepted_at) values
+           ('ptm_sanne', 'ptr_one', 'user_ptr_sanne', 'sanne@one.test', 'owner', now()),
+           ('ptm_lien', 'ptr_one', 'user_ptr_lien', 'lien@one.test', 'billing', now()),
+           ('ptm_other', 'ptr_two', 'user_ptr_other', 'other@two.test', 'owner', now())",
+        "insert into partner_workspace_requests (id, partner_id, requester_email, company_name, country_code)
+         values ('pwr_linde', 'ptr_one', 'els@linde.test', 'Bakkerij De Linde', 'NL')",
+    ] {
+        sqlx::query(statement)
+            .execute(master)
+            .await
+            .unwrap_or_else(|error| panic!("{statement}: {error}"));
+    }
+}
+
+const SANNE: &str = "user_ptr_sanne";
+const LIEN: &str = "user_ptr_lien";
+const OTHER: &str = "user_ptr_other";
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one partner, from choosing who collects to a paused customer
+async fn a_partner_makes_and_runs_workspaces_for_its_customers() {
+    let Some((master, tenant, url)) = databases() else {
+        eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
+        return;
+    };
+    seed_partners(&master).await;
+    // Organization ids no test running beside this one has.
+    let identity = Arc::new(MemoryIdentity::new().numbering_from(2_000_000));
+    let jobs = Arc::new(RecordedJobs::default());
+    let resale = Arc::new(RecordedResale::default());
+    let service = WorkspaceService::new(
+        master.clone(),
+        Arc::clone(&identity) as Arc<dyn Identity>,
+        Arc::clone(&jobs) as Arc<dyn DynJobs>,
+        None,
+    )
+    .requiring_a_trial(true);
+    let app: Router = weldsuite_core_onboarding::partner_router(PartnerState {
+        master: master.clone(),
+        identity: Some(Arc::clone(&identity) as Arc<dyn Identity>),
+        workspace_service: Some(Arc::new(service)),
+        mail: None,
+        cache: None,
+        resale: Some(Arc::clone(&resale) as Arc<dyn ResalePlans>),
+    });
+    let new = |name: &str, price: i64| {
+        json!({ "name": name, "ownerEmail": " Els@Linde.test ", "plan": "ptr-business",
+                "users": 6, "price": price })
+    };
+
+    // 1. Who may do what: members of this partner only, owners set it up.
+    let (status, me) = call(&app, SANNE, "", "GET", "/me", Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(me["data"][0]["partnerId"], "ptr_one");
+    for partner in ["ptr_one", "ptr_nobody"] {
+        let (status, body) = call(&app, OTHER, partner, "GET", "/workspaces", Value::Null).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(body["error"]["code"], "NOT_A_PARTNER");
+    }
+    let (_, account) = call(&app, SANNE, "ptr_one", "GET", "/account", Value::Null).await;
+    let account = &account["data"];
+    assert_eq!(account["collects"], Value::Null);
+    assert_eq!(account["keepPercent"].as_f64(), Some(25.0));
+    assert_eq!(account["me"]["name"], "Sanne Visser");
+    let plan = account["plans"]
+        .as_array()
+        .expect("plans")
+        .iter()
+        .find(|plan| plan["slug"] == "ptr-business")
+        .expect("the business plan");
+    assert_eq!(plan["price"], 4000);
+    assert_eq!(plan["minimum"], 3200, "a month of the yearly price");
+    assert!(
+        !account["plans"].to_string().contains("ptr-family"),
+        "no plan for private people"
+    );
+    let (status, body) = call(
+        &app,
+        SANNE,
+        "ptr_one",
+        "POST",
+        "/workspaces",
+        new("Early", 4000),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body["error"]["code"], "CHOOSE_WHO_COLLECTS");
+    let choose = |who: &str| json!({ "collects": who });
+    let (status, _) = call(
+        &app,
+        LIEN,
+        "ptr_one",
+        "PATCH",
+        "/account",
+        choose("weldsuite"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "only an owner");
+
+    // 2. Collecting itself takes WeldSuite's approval; until then WeldSuite
+    // collects. The account for payouts comes back masked.
+    let (status, body) = call(
+        &app,
+        SANNE,
+        "ptr_one",
+        "PATCH",
+        "/account",
+        choose("partner"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["collects"], "weldsuite");
+    assert_eq!(body["data"]["collectRequested"], true);
+    let bank = json!({ "payoutAccount": "NL91 ABNA 0417 1643 01" });
+    let (status, _) = call(&app, SANNE, "ptr_one", "PATCH", "/account", bank).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let bank = json!({ "payoutAccount": "nl91 abna 0417 1643 00", "supportPhone": "020 000 0000" });
+    let (_, body) = call(&app, SANNE, "ptr_one", "PATCH", "/account", bank).await;
+    assert_eq!(body["data"]["payoutAccount"], "NL•• •••• •••• 00");
+    assert_eq!(body["data"]["supportPhone"], "020 000 0000");
+
+    // 3. WeldSuite collects: a workspace nobody belongs to yet, without a
+    // plan until its owner starts one, on the partner's terms.
+    let (status, body) = call(
+        &app,
+        LIEN,
+        "ptr_one",
+        "POST",
+        "/workspaces",
+        new("Linde", 4000),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
+    let (status, body) = call(
+        &app,
+        SANNE,
+        "ptr_one",
+        "POST",
+        "/workspaces",
+        new("Linde", 3199),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["error"]["code"], "BELOW_MINIMUM");
+    let mut input = new("Bakkerij De Linde", 4500);
+    input["requestId"] = json!("pwr_linde");
+    let (status, body) = call(&app, SANNE, "ptr_one", "POST", "/workspaces", input.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let made = &body["data"];
+    let linde = made["id"].as_str().expect("id").to_owned();
+    assert_eq!(made["status"], "invited");
+    assert_eq!(made["ownerEmail"], "els@linde.test");
+    assert_eq!(made["plan"], "ptr-business");
+    assert_eq!((&made["users"], &made["price"]), (&json!(6), &json!(4500)));
+    let row = workspace_row(&master, &linde).await;
+    assert_eq!(row["partner_id"], "ptr_one");
+    assert_eq!(row["billing_mode"], "direct");
+    assert_eq!(row["plan_id"], Value::Null);
+    assert_eq!(row["paid_plan_required"], true);
+    assert!(row["scheduled_deletion_at"].is_string());
+    let (_, body) = call(&app, SANNE, "ptr_one", "GET", "/requests", Value::Null).await;
+    assert_eq!(body["data"], json!([]), "answered");
+    input["name"] = json!("Another");
+    let (status, _) = call(&app, SANNE, "ptr_one", "POST", "/workspaces", input).await;
+    assert_eq!(status, StatusCode::CONFLICT, "a request has one workspace");
+    let again = new("Bakkerij De Linde", 4500);
+    let (status, body) = call(&app, SANNE, "ptr_one", "POST", "/workspaces", again).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body["error"]["code"], "MADE_ALREADY");
+
+    // 4. Provisioning puts nobody in it and invites the owner once.
+    let provisioner = Arc::new(TestProvisioner {
+        master: master.clone(),
+        url,
+        fail: Mutex::new(None),
+    });
+    let members = || async {
+        sqlx::query_scalar::<_, i64>("select count(*) from workspace_members where user_id = ''")
+            .fetch_one(&tenant)
+            .await
+            .expect("members")
+    };
+    let job = ProvisionJob::new(
+        master.clone(),
+        provisioner as Arc<dyn DatabaseProvisioner>,
+        tenants(&tenant),
+        Some(Arc::clone(&identity) as Arc<dyn Identity>),
+    );
+    let started: Vec<JobRequest> = std::mem::take(&mut *jobs.0.lock().expect("lock"));
+    assert_eq!(started.len(), 1);
+    for _ in 0..2 {
+        job.run(&Once, started[0].payload.clone())
+            .await
+            .expect("provisioned");
+    }
+    assert_eq!(members().await, 0);
+    let org = row["clerk_org_id"].as_str().expect("org").to_owned();
+    let pending = || async {
+        identity
+            .invitations(&org, Some("pending"), weldsuite_ports::ListPage::limit(10))
+            .await
+            .expect("invitations")
+            .data
+    };
+    let invited = pending().await;
+    assert_eq!(invited.len(), 1, "{invited:?}");
+    assert_eq!(invited[0].email_address, "els@linde.test");
+    assert_eq!(invited[0].role, "org:admin");
+
+    // 5. A new invitation takes the last one's place, not every second.
+    let path = format!("/workspaces/{linde}/invitation");
+    let (status, body) = call(&app, SANNE, "ptr_one", "POST", &path, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let after = pending().await;
+    assert_eq!(after.len(), 1);
+    assert_ne!(after[0].id, invited[0].id);
+    let (status, _) = call(&app, SANNE, "ptr_one", "POST", &path, Value::Null).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+
+    // 6. A price of the partner's goes through billing; another partner
+    // can't see the workspace, the customer buys its own users, and nobody
+    // pauses what WeldSuite charges for.
+    let path = format!("/workspaces/{linde}");
+    let price = json!({ "price": 3600 });
+    let (status, _) = call(&app, OTHER, "ptr_two", "PATCH", &path, price.clone()).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, body) = call(&app, SANNE, "ptr_one", "PATCH", &path, price).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["price"], 3600);
+    assert_eq!(
+        *resale.asked.lock().expect("lock"),
+        [(linde.clone(), "plan_ptr_business".to_owned(), 3600)]
+    );
+    let (status, _) = call(
+        &app,
+        SANNE,
+        "ptr_one",
+        "PATCH",
+        &path,
+        json!({ "users": 9 }),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let pause = json!({ "paused": true });
+    let status_path = format!("{path}/status");
+    let (status, _) = call(&app, SANNE, "ptr_one", "POST", &status_path, pause.clone()).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (_, body) = call(
+        &app,
+        LIEN,
+        "ptr_one",
+        "GET",
+        &format!("{path}/activity"),
+        Value::Null,
+    )
+    .await;
+    let told: Vec<&str> = body["data"]
+        .as_array()
+        .expect("activity")
+        .iter()
+        .filter_map(|entry| entry["text"].as_str())
+        .collect();
+    assert_eq!(
+        told,
+        [
+            "Sanne Visser changed the price to €36.00 per user",
+            "Sanne Visser sent the invitation again",
+            "Sanne Visser created the workspace",
+        ]
+    );
+    let (status, body) = call(
+        &app,
+        OTHER,
+        "ptr_two",
+        "GET",
+        &format!("{path}/activity"),
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
+
+    // 7. The owner joined.
+    sqlx::query(
+        "insert into user_workspaces (id, user_id, workspace_id, role, status, joined_at)
+         values ($1, 'user_ptr_els', $2, 'org:admin', 'ACTIVE', now())",
+    )
+    .bind(format!("uw_{linde}"))
+    .bind(&linde)
+    .execute(&master)
+    .await
+    .expect("joined");
+    let (_, body) = call(&app, SANNE, "ptr_one", "GET", "/workspaces", Value::Null).await;
+    assert_eq!(body["data"][0]["ownerName"], "Els Verhoeven");
+    assert_eq!(body["data"][0]["status"], "active");
+    let (status, body) = call(
+        &app,
+        SANNE,
+        "ptr_one",
+        "PATCH",
+        "/account",
+        choose("partner"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "asked, not switched: {body}");
+    sqlx::query("update partners set may_collect = true where id in ('ptr_one', 'ptr_two')")
+        .execute(&master)
+        .await
+        .expect("approved");
+    let (status, body) = call(
+        &app,
+        SANNE,
+        "ptr_one",
+        "PATCH",
+        "/account",
+        choose("partner"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "it has customers: {body}");
+
+    // 8. The other partner collects itself: the licence decides from the
+    // start, and it changes users and pauses.
+    let (_, body) = call(
+        &app,
+        OTHER,
+        "ptr_two",
+        "PATCH",
+        "/account",
+        choose("partner"),
+    )
+    .await;
+    assert_eq!(body["data"]["collects"], "partner");
+    let (status, body) = call(
+        &app,
+        OTHER,
+        "ptr_two",
+        "POST",
+        "/workspaces",
+        new("Kade", 3200),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let kade = body["data"]["id"].as_str().expect("id").to_owned();
+    let row = workspace_row(&master, &kade).await;
+    assert_eq!(row["billing_mode"], "partner");
+    assert_eq!(row["plan_id"], "plan_ptr_business");
+    assert_eq!(row["paid_plan_required"], false);
+    assert_eq!(row["scheduled_deletion_at"], Value::Null);
+    let path = format!("/workspaces/{kade}");
+    let more = json!({ "users": 9 });
+    let (status, body) = call(&app, OTHER, "ptr_two", "PATCH", &path, more).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["users"], 9);
+    assert_eq!(
+        resale.asked.lock().expect("lock").len(),
+        1,
+        "not billed by WeldSuite"
+    );
+    let status_path = format!("{path}/status");
+    let (_, body) = call(&app, OTHER, "ptr_two", "POST", &status_path, pause).await;
+    assert_eq!(body["data"]["status"], "paused");
+    let licence: (String, Value, i32) = sqlx::query_as(
+        "select status, allowed_apps, max_seats from workspace_licences where workspace_id = $1",
+    )
+    .bind(&kade)
+    .fetch_one(&master)
+    .await
+    .expect("licence");
+    assert_eq!(
+        licence,
+        ("suspended".to_owned(), json!(["weldcrm", "weldmail"]), 9)
+    );
+
+    // 9. A suspended partner looks, and changes nothing.
+    sqlx::query("update partners set status = 'suspended' where id = 'ptr_two'")
+        .execute(&master)
+        .await
+        .expect("suspended");
+    let start = json!({ "paused": false });
+    let (status, _) = call(&app, OTHER, "ptr_two", "POST", &status_path, start).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, _) = call(&app, OTHER, "ptr_two", "GET", "/workspaces", Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
 }

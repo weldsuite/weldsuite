@@ -673,6 +673,13 @@
       "when": 1798639359131,
       "tag": "0095_peppol_participants",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798733063087,
+      "tag": "0096_add_partner_collection",
+      "breakpoints": true
     }
   ]
 }
