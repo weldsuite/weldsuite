@@ -42,7 +42,7 @@ import { useDeleteWorkflow, useUpdateWorkflow, useUpdateWorkflowStatus, useDupli
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter } from '@/components/entity-list';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { planLimitMessage } from '@/lib/api/plan-limit';
-import { isUnsupportedWorkflowError } from '../../mvp';
+import { getWorkflowIssueCodes, isUnsupportedWorkflowError } from '../../mvp';
 import { getTriggerLabel } from '../../trigger-labels';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
@@ -565,14 +565,16 @@ export function WorkflowsClient({
         toast.success(t.weldconnect.workflows.toasts.activated);
       },
       onError: (err) => {
+        const reasons = t.weldconnect.workflowEditorClient.publishIssues as Record<string, string>;
+        const reason = getWorkflowIssueCodes(err).map((code) => reasons[code]).find(Boolean);
         toast.error(
-          isUnsupportedWorkflowError(err)
+          reason ?? (isUnsupportedWorkflowError(err)
             ? t.weldconnect.workflows.toasts.activateUnsupported
-            : (planLimitMessage(err) ?? t.weldconnect.workflows.toasts.activateFailed),
+            : (planLimitMessage(err) ?? t.weldconnect.workflows.toasts.activateFailed)),
         );
       },
     });
-  }, [updateStatusMutation, t.weldconnect.workflows.toasts]);
+  }, [updateStatusMutation, t]);
 
   const handlePause = useCallback((workflowId: string) => {
     updateStatusMutation.mutate({ id: workflowId, status: 'paused' }, {

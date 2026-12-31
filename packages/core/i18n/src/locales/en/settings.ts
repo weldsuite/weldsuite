@@ -2609,6 +2609,16 @@ export const settings = {
         connectedSince: 'Connected {date}',
         actionsHeading: 'Actions',
         triggersHeading: 'Triggers',
+        triggerNames: {
+          'slack.message': 'New message',
+          'slack.slash_command': 'Slash command',
+          'google_sheets.new_row': 'New row',
+          'gmail.new_email': 'New email',
+          'google_calendar.new_event': 'New event',
+          'airtable.new_record': 'New record',
+          'github.issue': 'Issue event',
+          'github.pull_request': 'Pull request event',
+        },
         useInWorkflows: 'Use in workflows',
         apiKeyDialog: {
           title: 'Connect {provider}',

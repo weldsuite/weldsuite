@@ -1605,6 +1605,7 @@ export const weldconnect = {
       schedule_run_at_past: 'De datum en tijd van het eenmalige schema ligt in het verleden. Kies een tijdstip in de toekomst.',
       no_steps: 'Voeg minstens één stap toe voordat je publiceert.',
       unsupported_action: 'Deze workflow bevat een actie die nog niet beschikbaar is. Verwijder of vervang die.',
+      integration_not_connected: 'Een stap gebruikt een app die niet gekoppeld is. Koppel de app bij Instellingen → Integraties en publiceer opnieuw.',
       missing_field: 'Bij een stap ontbreekt een verplicht veld.',
       orphan_step: 'Een stap staat onder een vertakking die niet meer bestaat. Verplaats of verwijder de stap.',
       empty_loop: 'Een lus heeft geen stappen om te herhalen. Voeg stappen toe onder "Voor elk item".',

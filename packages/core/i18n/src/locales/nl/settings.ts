@@ -2603,6 +2603,16 @@ export const settings = {
         connectedSince: 'Gekoppeld op {date}',
         actionsHeading: 'Acties',
         triggersHeading: 'Triggers',
+        triggerNames: {
+          'slack.message': 'Nieuw bericht',
+          'slack.slash_command': 'Slash-opdracht',
+          'google_sheets.new_row': 'Nieuwe rij',
+          'gmail.new_email': 'Nieuwe e-mail',
+          'google_calendar.new_event': 'Nieuwe afspraak',
+          'airtable.new_record': 'Nieuw record',
+          'github.issue': 'Issuegebeurtenis',
+          'github.pull_request': 'Pullrequestgebeurtenis',
+        },
         useInWorkflows: 'Gebruiken in workflows',
         apiKeyDialog: {
           title: '{provider} koppelen',

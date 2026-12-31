@@ -2548,6 +2548,16 @@ export const settings = {
       connectedSince: 'Conectado el {date}',
       actionsHeading: 'Acciones',
       triggersHeading: 'Disparadores',
+      triggerNames: {
+        'slack.message': 'Nuevo mensaje',
+        'slack.slash_command': 'Comando de barra',
+        'google_sheets.new_row': 'Nueva fila',
+        'gmail.new_email': 'Nuevo correo',
+        'google_calendar.new_event': 'Nuevo evento',
+        'airtable.new_record': 'Nuevo registro',
+        'github.issue': 'Evento de issue',
+        'github.pull_request': 'Evento de pull request',
+      },
       useInWorkflows: 'Usar en flujos de trabajo',
       apiKeyDialog: {
         title: 'Conectar {provider}',
