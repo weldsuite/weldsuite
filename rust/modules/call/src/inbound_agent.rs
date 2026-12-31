@@ -1342,8 +1342,8 @@ mod tests {
     fn the_voice_is_the_agents_or_one_of_the_language() {
         assert_eq!(voice_of(Some("voice_1"), "nl-NL"), "voice_1");
         assert_eq!(voice_of(Some("voice_3160"), "nl-NL"), "voice_3145");
-        // A Telnyx voice means nothing here.
-        assert_eq!(voice_of(Some("Telnyx.KokoroTTS.af"), "nl-NL"), "voice_3145");
+        // A voice of another provider means nothing here.
+        assert_eq!(voice_of(Some("Other.KokoroTTS.af"), "nl-NL"), "voice_3145");
         assert_eq!(voice_of(None, "nl-BE"), "voice_3145");
         assert_eq!(voice_of(None, "en-GB"), "voice_1787");
         assert_eq!(voice_of(None, "pl-PL"), "voice_478");

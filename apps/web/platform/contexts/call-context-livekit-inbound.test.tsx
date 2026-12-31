@@ -64,17 +64,17 @@ vi.mock('livekit-client', () => ({
 const api = vi.hoisted(() => ({ post: vi.fn() }));
 vi.mock('@/lib/api/app-api-browser-client', () => ({ appApi: api }));
 
-import { CallProvider, useCall, type LiveKitIncomingCall } from './call-context';
+import { CallProvider, useCall, type IncomingCall } from './call-context';
 
 const MEDIA = { engine: 'livekit' as const, url: 'wss://lk.example', room: 'in_call_1', token: 'jwt-in' };
-const INCOMING: LiveKitIncomingCall = {
+const INCOMING: IncomingCall = {
   callId: 'call_1',
   fromNumber: '+31612345678',
   callerName: 'Ann Caller',
   customerName: 'Acme BV',
   conversationId: 'dconv_1',
   departmentId: null,
-} as LiveKitIncomingCall;
+} as IncomingCall;
 const getUserMedia = vi.fn();
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -84,7 +84,7 @@ function wrapper({ children }: { children: ReactNode }) {
 async function answer(hook: ReturnType<typeof renderHook<ReturnType<typeof useCall>, unknown>>) {
   let outcome: { success: boolean; error?: string } | undefined;
   await act(async () => {
-    outcome = await hook.result.current.acceptLiveKitIncomingCall(INCOMING);
+    outcome = await hook.result.current.acceptIncomingCall(INCOMING);
   });
   return outcome;
 }
@@ -192,7 +192,7 @@ describe('answering a LiveKit call', () => {
 describe('declining a LiveKit call', () => {
   it('tells the server, and does not touch a call in progress', async () => {
     const hook = renderHook(() => useCall(), { wrapper });
-    act(() => hook.result.current.declineLiveKitIncomingCall('call_1'));
+    act(() => hook.result.current.declineIncomingCall('call_1'));
     expect(api.post).toHaveBeenCalledWith('/desk/phone/calls/call_1/decline', {});
     expect(hook.result.current.callState).toBeNull();
   });
@@ -201,7 +201,7 @@ describe('declining a LiveKit call', () => {
     api.post.mockRejectedValueOnce(new Error('offline'));
     const hook = renderHook(() => useCall(), { wrapper });
     await act(async () => {
-      hook.result.current.declineLiveKitIncomingCall('call_1');
+      hook.result.current.declineIncomingCall('call_1');
     });
     expect(hook.result.current.callState).toBeNull();
   });

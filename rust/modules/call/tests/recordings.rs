@@ -188,8 +188,6 @@ impl Setup {
         CallState {
             events: EntityEventPublisher::new(None, TaskTracker::new()),
             master: None,
-            http: None,
-            storage: None,
             realtime: None,
             tenants: Some(Arc::new(move |_workspace: String| {
                 let tenant = tenant.clone();

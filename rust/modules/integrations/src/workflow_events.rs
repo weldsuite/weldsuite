@@ -1,15 +1,14 @@
 //! WeldConnect's integration triggers on the webhook side
 //! (integration-webhook-worker's `lib/workflow-events` and the
 //! `/integration-webhook/*` routes): an inbound Slack event or slash
-//! command, a Twilio SMS or a GitHub issue / pull request event becomes an
+//! command or a GitHub issue / pull request event becomes an
 //! `integration_event`, and every active workflow with a matching trigger
 //! gets a run on `EXECUTE_WORKFLOW` (`matchAndDispatchIntegrationTriggers`).
 //!
 //! - `POST /integration-webhook/slack`: one app-level URL, the workspace
 //!   from the team's `slack_team:` KV entry, signed with
 //!   `SLACK_SIGNING_SECRET` (five minutes of clock skew);
-//! - `POST /integration-webhook/twilio/:connectionId` and
-//!   `/integration-webhook/github/:connectionId`: one URL per connection
+//! - `POST /integration-webhook/github/:connectionId`: one URL per connection
 //!   (`intconn:` KV entry), signed with the connection's own secret.
 
 use std::sync::Arc;
@@ -20,7 +19,7 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use http::{HeaderMap, StatusCode, Uri};
+use http::{HeaderMap, StatusCode};
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect, RelationDef};
 use serde_json::{Map, Value, json};
 use sha2::Sha256;
@@ -344,43 +343,6 @@ pub fn verify_slack(
     )
 }
 
-/// `verifyTwilioSignature(authToken, url, params, signature)`: HMAC-SHA1 of
-/// the URL and the sorted parameters, base64.
-///
-/// # Panics
-///
-/// Never: HMAC takes a key of any length.
-pub fn verify_twilio(
-    auth_token: Option<&str>,
-    url: &str,
-    params: &[(String, String)],
-    signature: Option<&str>,
-) -> bool {
-    use base64::Engine as _;
-    use hmac::{KeyInit, Mac};
-    let (Some(token), Some(signature)) = (
-        auth_token.filter(|t| !t.is_empty()),
-        signature.filter(|s| !s.is_empty()),
-    ) else {
-        return false;
-    };
-    let mut keys: Vec<&(String, String)> = params.iter().collect();
-    keys.sort_by(|a, b| {
-        a.0.encode_utf16()
-            .collect::<Vec<_>>()
-            .cmp(&b.0.encode_utf16().collect::<Vec<_>>())
-    });
-    let mut data = url.to_owned();
-    for (key, value) in keys {
-        data.push_str(key);
-        data.push_str(value);
-    }
-    let mut mac = hmac::Hmac::<sha1::Sha1>::new_from_slice(token.as_bytes()).expect("any key");
-    mac.update(data.as_bytes());
-    let expected = base64::engine::general_purpose::STANDARD.encode(mac.finalize().into_bytes());
-    same(&expected, signature)
-}
-
 /// `verifyGithubSignature(secret, rawBody, signature)`.
 pub fn verify_github(secret: Option<&str>, body: &[u8], signature: Option<&str>) -> bool {
     let (Some(secret), Some(signature)) = (
@@ -477,26 +439,6 @@ pub fn parse_slack_command(params: &[(String, String)]) -> Option<(String, Integ
     ))
 }
 
-/// `parseTwilioSms(params)`.
-pub fn parse_twilio_sms(params: &[(String, String)]) -> Option<IntegrationEvent> {
-    let from = param(params, "From").filter(|f| !f.is_empty())?;
-    let body = param(params, "Body")?;
-    let mut data = Map::new();
-    data.insert("from".to_owned(), json!(from));
-    if let Some(to) = param(params, "To") {
-        data.insert("to".to_owned(), json!(to));
-    }
-    data.insert("body".to_owned(), json!(body));
-    if let Some(sid) = param(params, "MessageSid") {
-        data.insert("messageSid".to_owned(), json!(sid));
-    }
-    Some(IntegrationEvent {
-        provider: "twilio",
-        event: "twilio.inbound_sms",
-        data,
-    })
-}
-
 /// `parseGithubEvent(eventHeader, payload)`.
 pub fn parse_github_event(event_header: &str, payload: &Value) -> Option<IntegrationEvent> {
     let (event, object, fields): (&'static str, &str, &[&str]) = match event_header {
@@ -534,7 +476,6 @@ where
 {
     Router::new()
         .route("/integration-webhook/slack", post(slack))
-        .route("/integration-webhook/twilio/{connection_id}", post(twilio))
         .route("/integration-webhook/github/{connection_id}", post(github))
         .with_state(state)
 }
@@ -723,79 +664,6 @@ pub(crate) fn keyring_of(ctx: &PublicCtx, state: &IntegrationsState) -> Keyring 
     }
 }
 
-/// `c.req.url` as the provider called it: the ingress's forwarded scheme and
-/// host, else the `Host` header over HTTP.
-fn request_url(headers: &HeaderMap, uri: &Uri) -> String {
-    let first = |name: &str| {
-        header(headers, name)
-            .and_then(|v| v.split(',').next())
-            .map(str::trim)
-            .filter(|v| !v.is_empty())
-    };
-    let host = first("x-forwarded-host")
-        .or_else(|| header(headers, "host"))
-        .unwrap_or("localhost");
-    let scheme = first("x-forwarded-proto").unwrap_or("http");
-    let host = match (scheme, host.rsplit_once(':')) {
-        ("http", Some((name, "80"))) | ("https", Some((name, "443"))) => name,
-        _ => host,
-    };
-    let path = uri
-        .path_and_query()
-        .map_or("/", http::uri::PathAndQuery::as_str);
-    format!("{scheme}://{}{path}", host.to_ascii_lowercase())
-}
-
-async fn twilio(
-    State(state): State<IntegrationsState>,
-    ctx: PublicCtx,
-    Path(connection_id): Path<String>,
-    uri: Uri,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let (workspace, db, row) = match load_connection(&ctx, &state, &connection_id).await {
-        Ok(Some(found)) => found,
-        Ok(None) => {
-            return answer(
-                StatusCode::NOT_FOUND,
-                json!({ "error": "unknown connection" }),
-            );
-        }
-        Err(error) => return on_error(&ctx, &state, &error),
-    };
-    let token = connection_credential(&row, "authToken", &keyring_of(&ctx, &state));
-    let params = form_params(&body);
-    if !verify_twilio(
-        token.as_deref(),
-        &request_url(&headers, &uri),
-        &params,
-        header(&headers, "x-twilio-signature"),
-    ) {
-        return answer(
-            StatusCode::UNAUTHORIZED,
-            json!({ "error": "invalid signature" }),
-        );
-    }
-    if let Some(event) = parse_twilio_sms(&params) {
-        let integration = row.get("id").and_then(Value::as_str).map(str::to_owned);
-        dispatch_later(
-            &state,
-            execute_runs(&ctx, &state),
-            db,
-            workspace,
-            integration,
-            event,
-        );
-    }
-    (
-        StatusCode::OK,
-        [(http::header::CONTENT_TYPE, "text/xml")],
-        r#"<?xml version="1.0" encoding="UTF-8"?><Response></Response>"#,
-    )
-        .into_response()
-}
-
 async fn github(
     State(state): State<IntegrationsState>,
     ctx: PublicCtx,
@@ -891,27 +759,6 @@ mod tests {
             1400.0
         ));
         assert!(!verify_slack(None, Some("1000"), body, Some(&sig), 1100.0));
-    }
-
-    #[test]
-    fn twilio_signs_the_url_and_sorted_parameters() {
-        use base64::Engine as _;
-        use hmac::{KeyInit, Mac};
-        let params = form_params(b"To=%2B2&From=%2B1&Body=hi");
-        let mut mac = hmac::Hmac::<sha1::Sha1>::new_from_slice(b"tok").expect("key");
-        mac.update(b"https://x.io/hookBodyhiFrom+1To+2");
-        let sig = base64::engine::general_purpose::STANDARD.encode(mac.finalize().into_bytes());
-        assert!(verify_twilio(
-            Some("tok"),
-            "https://x.io/hook",
-            &params,
-            Some(&sig)
-        ));
-        let event = parse_twilio_sms(&params).expect("sms");
-        assert_eq!(
-            Value::Object(event.data),
-            json!({ "from": "+1", "to": "+2", "body": "hi" })
-        );
     }
 
     #[test]

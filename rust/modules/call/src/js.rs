@@ -1,12 +1,6 @@
-//! JavaScript semantics the worker's code leans on: truthiness, `String(x)`,
-//! `parseInt`, `encodeURIComponent`, `URLSearchParams`, `atob`, `btoa` and
-//! objects whose keys keep their insertion order.
+//! JavaScript semantics the stored data leans on: truthiness, `String(x)`,
+//! `parseInt`, `toFixed` and `localeCompare`.
 
-use std::fmt::Write as _;
-
-use base64::Engine;
-use base64::alphabet::STANDARD;
-use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
 use serde_json::Value;
 
 /// `Boolean(value)`.
@@ -18,16 +12,6 @@ pub(crate) fn truthy(value: &Value) -> bool {
         Value::String(text) => !text.is_empty(),
         Value::Array(_) | Value::Object(_) => true,
     }
-}
-
-/// `a || b || …`: the first truthy value, else the last one.
-pub(crate) fn or<'a>(values: &[&'a Value]) -> &'a Value {
-    for value in values {
-        if truthy(value) {
-            return value;
-        }
-    }
-    values.last().copied().unwrap_or(&Value::Null)
 }
 
 /// `String(value)` for what JSON can hold (`undefined` reads as `null`
@@ -163,77 +147,6 @@ pub(crate) fn to_fixed2(n: f64) -> String {
     format!("{sign}{}.{:02}", cents / 100, cents % 100)
 }
 
-/// `encodeURIComponent(text)`.
-pub(crate) fn encode_uri_component(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&byte) {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
-}
-
-/// `new URLSearchParams(pairs).toString()`.
-pub(crate) fn search_params(pairs: &[(&str, &str)]) -> String {
-    let mut serializer = form_urlencoded::Serializer::new(String::new());
-    for (key, value) in pairs {
-        serializer.append_pair(key, value);
-    }
-    serializer.finish()
-}
-
-/// `btoa(text)` for the ASCII JSON the worker encodes.
-pub(crate) fn btoa(text: &str) -> String {
-    base64::engine::general_purpose::STANDARD.encode(text.as_bytes())
-}
-
-/// `atob(text)` (forgiving base64): ASCII whitespace ignored, padding
-/// optional, trailing bits allowed; `None` where it throws.
-pub(crate) fn atob(text: &str) -> Option<Vec<u8>> {
-    let mut cleaned: String = text
-        .chars()
-        .filter(|c| !matches!(c, '\t' | '\n' | '\u{c}' | '\r' | ' '))
-        .collect();
-    if cleaned.len().is_multiple_of(4) {
-        if cleaned.ends_with("==") {
-            cleaned.truncate(cleaned.len() - 2);
-        } else if cleaned.ends_with('=') {
-            cleaned.truncate(cleaned.len() - 1);
-        }
-    }
-    if cleaned.len() % 4 == 1
-        || !cleaned
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'/')
-    {
-        return None;
-    }
-    let engine = GeneralPurpose::new(
-        &STANDARD,
-        GeneralPurposeConfig::new()
-            .with_decode_allow_trailing_bits(true)
-            .with_decode_padding_mode(DecodePaddingMode::RequireNone),
-    );
-    engine.decode(cleaned).ok()
-}
-
-/// `text.slice(0, n)` in UTF-16 units.
-pub(crate) fn slice_utf16(text: &str, n: usize) -> String {
-    let mut units = 0;
-    let mut out = String::new();
-    for c in text.chars() {
-        units += c.len_utf16();
-        if units > n {
-            break;
-        }
-        out.push(c);
-    }
-    out
-}
-
 /// `a.localeCompare(b)` for the user ids the phone queue orders: ICU's root
 /// collation as it treats ASCII, i.e. punctuation, then digits, then letters
 /// with case ignored, and lowercase before uppercase only when nothing else
@@ -270,39 +183,6 @@ pub(crate) fn locale_compare(a: &str, b: &str) -> std::cmp::Ordering {
     })
 }
 
-/// A JSON object whose keys keep the order they were added in, as
-/// `JSON.stringify` writes an object literal (`serde_json` sorts them).
-#[derive(Debug, Default)]
-pub(crate) struct Ordered(Vec<(String, Value)>);
-
-impl Ordered {
-    pub(crate) fn new() -> Self {
-        Self::default()
-    }
-
-    #[must_use]
-    pub(crate) fn with(mut self, key: &str, value: impl Into<Value>) -> Self {
-        self.0.push((key.to_owned(), value.into()));
-        self
-    }
-
-    /// `JSON.stringify(object)`.
-    pub(crate) fn stringify(&self) -> String {
-        let fields: Vec<String> = self
-            .0
-            .iter()
-            .map(|(key, value)| {
-                format!(
-                    "{}:{}",
-                    Value::String(key.clone()),
-                    serde_json::to_string(value).unwrap_or_default()
-                )
-            })
-            .collect();
-        format!("{{{}}}", fields.join(","))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -325,30 +205,12 @@ mod tests {
         assert_eq!(to_fixed2(1.125), "1.13");
         assert_eq!(to_fixed2(0.5), "0.50");
         assert_eq!(to_fixed2(1.005), "1.00");
-        assert_eq!(encode_uri_component("a b/c+d"), "a%20b%2Fc%2Bd");
-        assert_eq!(
-            search_params(&[("filter[country_code]", "NL"), ("q", "a b")]),
-            "filter%5Bcountry_code%5D=NL&q=a+b"
-        );
-        assert_eq!(atob("eyJhIjoxfQ==").as_deref(), Some(&b"{\"a\":1}"[..]));
-        assert_eq!(atob("eyJhIjoxfQ").as_deref(), Some(&b"{\"a\":1}"[..]));
-        assert_eq!(atob("!!"), None);
         assert_eq!(string(&json!(3)), "3");
         assert_eq!(string(&json!(1.5)), "1.5");
         assert_eq!(string(&json!({})), "[object Object]");
-        assert_eq!(slice_utf16("héllo", 2), "hé");
-        assert_eq!(
-            Ordered::new()
-                .with("callId", "c")
-                .with("workspaceId", "w")
-                .stringify(),
-            r#"{"callId":"c","workspaceId":"w"}"#
-        );
         assert!(!truthy(&json!("")));
         assert_eq!(locale_compare("user_2", "user_a"), std::cmp::Ordering::Less);
         assert_eq!(locale_compare("user_a", "user_B"), std::cmp::Ordering::Less);
         assert_eq!(locale_compare("user_a", "user_A"), std::cmp::Ordering::Less);
-        assert_eq!(or(&[&json!(""), &json!("x")]), &json!("x"));
-        assert_eq!(or(&[&json!(""), &json!(null)]), &json!(null));
     }
 }

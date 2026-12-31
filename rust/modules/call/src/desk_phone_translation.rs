@@ -1,13 +1,10 @@
 //! `/api/desk/phone/calls/:callId/translation`
 //! (`routes/desk-phone/translation.ts`): live spoken translation of a call.
 //!
-//! On Global it runs on `@weldsuite/ai` (`services/desk-phone-translation.ts`:
-//! Telnyx transcribes both legs, each line is translated by a model and
-//! charged in AI credits). The Kubernetes editions have no AI provider (ADR
-//! AI-011), so a translation cannot be started, changed or stopped here: the
-//! three writing routes answer 503 `ai_unavailable` behind the worker's
+//! Not available: a translation cannot be started, changed or stopped, so the
+//! three writing routes answer 503 `ai_unavailable` behind
 //! `conversations:update`, and `/config.json` lists `desk-ai` as unavailable
-//! so the platform hides the control. The service is not ported.
+//! so the platform hides the control.
 //!
 //! ```text
 //! GET    /:callId/translation   conversations:read    the stored state, or null
@@ -16,12 +13,7 @@
 //! DELETE /:callId/translation   conversations:update  503 ai_unavailable
 //! ```
 //!
-//! `GET` reads `voip_calls.translation` as the worker does: null on this
-//! backend, or what a call carried when its workspace came from Global. The
-//! routes are left out of the conformance suite (`excludedRoutes` of "call:
-//! desk phone and the Telnyx webhook"); the webhook accepts and drops
-//! `call.transcription` lines, and a hangup has no translation to stop
-//! (`webhook`).
+//! `GET` reads `voip_calls.translation`: null, or what an older call carried.
 
 use axum::extract::Path;
 use axum::response::{IntoResponse, Response};
@@ -34,7 +26,7 @@ use weldsuite_schema::tenant::voip_calls;
 
 use crate::{Caller, internal, js};
 
-/// `CALL_TRANSLATION_LANGUAGES` with a Telnyx `speak` locale: the languages
+/// `CALL_TRANSLATION_LANGUAGES` with a speaking voice: the languages
 /// the agent's words can be spoken in (Ukrainian, `uk`, is captions-only).
 const SPOKEN_LANGUAGES: [&str; 19] = [
     "en", "nl", "de", "fr", "es", "it", "pt", "pl", "tr", "ar", "ru", "ro", "sv", "da", "nb", "hi",

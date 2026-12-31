@@ -266,8 +266,6 @@
   "email_forward",
   "voip_phone_number",
   "voip_registration",
-  "sip_trunk",
-  "voip_porting_order",
   "file",
   "folder",
   "file_link",

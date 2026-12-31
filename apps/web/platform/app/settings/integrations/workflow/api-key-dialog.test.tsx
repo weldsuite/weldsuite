@@ -9,8 +9,8 @@ vi.mock('@/lib/i18n/provider', async () => {
 
 import { ApiKeyDialog } from './api-key-dialog';
 
-// Twilio's catalog entry: what the WeldConnect page never asked for, so it could not connect.
-const TWILIO_FIELDS = [
+// A provider that asks for more than one credential.
+const FIELDS = [
   { key: 'accountSid', label: 'Account SID', placeholder: 'ACxxxxxxxx' },
   { key: 'authToken', label: 'Auth Token', secret: true },
   { key: 'fromNumber', label: 'Default From number', placeholder: '+15551234567' },
@@ -18,7 +18,7 @@ const TWILIO_FIELDS = [
 
 function renderDialog(onSubmit = vi.fn()) {
   render(
-    <ApiKeyDialog open onOpenChange={vi.fn()} providerName="Twilio" fields={TWILIO_FIELDS} pending={false} onSubmit={onSubmit} />,
+    <ApiKeyDialog open onOpenChange={vi.fn()} providerName="Example" fields={FIELDS} pending={false} onSubmit={onSubmit} />,
   );
   return onSubmit;
 }
@@ -26,7 +26,7 @@ function renderDialog(onSubmit = vi.fn()) {
 describe('ApiKeyDialog', () => {
   it('asks for every credential the provider lists, the secret ones masked', () => {
     renderDialog();
-    expect(screen.getByRole('heading', { name: 'Connect Twilio' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Connect Example' })).toBeInTheDocument();
     expect(screen.getByLabelText('Account SID')).toHaveAttribute('type', 'text');
     expect(screen.getByLabelText('Auth Token')).toHaveAttribute('type', 'password');
     expect(screen.getByLabelText('Default From number')).toBeRequired();

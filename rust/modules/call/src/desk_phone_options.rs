@@ -1,16 +1,13 @@
 //! What a number's inbound route says about ringing, waiting and speaking,
-//! with defaults filled in, and the texts the phone flows speak
-//! (`lib/desk-phone-options.ts`).
+//! with defaults filled in.
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm};
-use weldsuite_kit::validation::js_trim;
 use weldsuite_schema::tenant::{desk_phone_routes, voip_phone_numbers};
 
 /// `DEFAULT_PHONE_LANGUAGE`.
 const DEFAULT_LANGUAGE: &str = "en-US";
-pub(crate) const PHONE_VOICE: &str = "female";
 /// `DESK_PHONE_DEFAULT_RING_SECONDS`.
 const DEFAULT_RING_SECONDS: i64 = 25;
 /// `DESK_PHONE_DEFAULT_MAX_WAIT_SECONDS`.
@@ -75,30 +72,19 @@ impl Menu {
 /// `ResolvedRouteOptions`.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct RouteOptions {
-    pub(crate) greeting: Option<String>,
     pub(crate) language: String,
     pub(crate) department_id: Option<String>,
-    /// The stored number as it is: Telnyx's `timeout_secs` of a ringing leg.
+    /// The stored number as it is: how long a ring round lasts.
     pub(crate) ring_seconds: Value,
-    /// The stored number as it is: the queue's `max_wait_time_secs`.
+    /// The stored number as it is: how long a caller waits in the queue.
     pub(crate) max_wait_seconds: Value,
     /// `voicemail` or `hangup`.
     pub(crate) when_unanswered: String,
-    pub(crate) voicemail_greeting: Option<String>,
     /// The recorded greeting played before the call rings (media server).
     pub(crate) greeting_audio: Option<String>,
     /// The recorded voicemail prompt, played before the beep (media server).
     pub(crate) voicemail_audio: Option<String>,
     pub(crate) menu: Option<Menu>,
-}
-
-/// `text?.trim() || null`.
-fn spoken(value: &Value) -> Option<String> {
-    value
-        .as_str()
-        .map(js_trim)
-        .filter(|text| !text.is_empty())
-        .map(str::to_owned)
 }
 
 /// A stored clip's key, `None` when there is none.
@@ -123,7 +109,6 @@ fn number_or(value: &Value, fallback: i64) -> Value {
 pub(crate) fn resolve(options: Option<&Value>) -> RouteOptions {
     let o = options.unwrap_or(&Value::Null);
     RouteOptions {
-        greeting: spoken(&o["greeting"]),
         language: o["language"]
             .as_str()
             .filter(|language| !language.is_empty())
@@ -136,7 +121,6 @@ pub(crate) fn resolve(options: Option<&Value>) -> RouteOptions {
             .as_str()
             .unwrap_or("voicemail")
             .to_owned(),
-        voicemail_greeting: spoken(&o["voicemailGreeting"]),
         greeting_audio: audio_key(&o["greetingAudioKey"]),
         voicemail_audio: audio_key(&o["voicemailAudioKey"]),
         menu: (!o["menu"].is_null()).then(|| Menu::stored(&o["menu"])),
@@ -170,28 +154,6 @@ pub(crate) async fn for_number(db: &PgPool, to_number: &str) -> Result<RouteOpti
     Ok(resolve(options.flatten().as_ref()))
 }
 
-/// The caller's language: the options' language tag (`nl-NL`), English when
-/// it has no catalog.
-fn locale_of(language: &str) -> weldsuite_i18n::Locale {
-    weldsuite_i18n::Locale::parse(language).unwrap_or_default()
-}
-
-/// `defaultVoicemailGreeting(language)`.
-pub(crate) fn default_voicemail_greeting(language: &str) -> &'static str {
-    weldsuite_i18n::t(locale_of(language), "call.voicemailGreeting")
-}
-
-/// `invalidChoicePrompt(language)`.
-pub(crate) fn invalid_choice_prompt(language: &str) -> &'static str {
-    weldsuite_i18n::t(locale_of(language), "call.invalidChoice")
-}
-
-/// `phoneQueueName(workspaceId, departmentId)`: the Telnyx queue a call
-/// waits in, one per workspace and team (`all` is the general queue).
-pub(crate) fn queue_name(workspace: &str, department_id: Option<&str>) -> String {
-    format!("desk-{workspace}-{}", department_id.unwrap_or("all"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -199,7 +161,6 @@ mod tests {
     #[test]
     fn options_resolve_with_their_defaults() {
         let bare = resolve(None);
-        assert_eq!(bare.greeting, None);
         assert_eq!(bare.language, "en-US");
         assert_eq!(bare.ring_seconds, json!(25));
         assert_eq!(bare.max_wait_seconds, json!(300));
@@ -207,12 +168,10 @@ mod tests {
         assert!(bare.menu.is_none());
 
         let stored = json!({
-            "greeting": "  Welcome. ",
             "language": "nl-NL",
             "departmentId": "dept_1",
             "ringSeconds": 20,
             "whenUnanswered": "hangup",
-            "voicemailGreeting": "   ",
             "menu": {
                 "prompt": "Pick.",
                 "choices": [{ "digit": "1", "label": "Sales", "action": "agents" }],
@@ -220,11 +179,9 @@ mod tests {
             },
         });
         let resolved = resolve(Some(&stored));
-        assert_eq!(resolved.greeting.as_deref(), Some("Welcome."));
         assert_eq!(resolved.department_id.as_deref(), Some("dept_1"));
         assert_eq!(resolved.ring_seconds, json!(20));
         assert_eq!(resolved.when_unanswered, "hangup");
-        assert_eq!(resolved.voicemail_greeting, None);
         let menu = resolved.menu.expect("menu");
         assert_eq!(menu.choice("1").map(|c| c.action.as_str()), Some("agents"));
         assert!(menu.choice("2").is_none());
@@ -250,20 +207,5 @@ mod tests {
         let menu = resolved.menu.expect("menu");
         assert_eq!(menu.prompt_audio.as_deref(), Some("m.wav"));
         assert_eq!(menu.prompt, "");
-    }
-
-    #[test]
-    fn texts_follow_the_language() {
-        assert_eq!(
-            default_voicemail_greeting("nl-NL"),
-            "Laat na de piep een bericht achter."
-        );
-        assert_eq!(
-            default_voicemail_greeting("en-GB"),
-            "Please leave a message after the tone."
-        );
-        assert_eq!(invalid_choice_prompt("NL"), "Dat is geen geldige keuze.");
-        assert_eq!(queue_name("org_1", None), "desk-org_1-all");
-        assert_eq!(queue_name("org_1", Some("dept_1")), "desk-org_1-dept_1");
     }
 }

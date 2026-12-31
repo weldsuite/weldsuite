@@ -76,10 +76,8 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   // Billing, or on the Kubernetes editions just the credit balance and its
   // top-up (Mollie).
   ['/settings/billing', { anyFeature: ['billing', 'credit-top-up'] }],
-  // Buying a number needs DIDWW; the port pages share the gate (and the
-  // wizard is hidden besides, `lib/telephony/porting.ts`).
+  // Buying a number needs DIDWW.
   ['/settings/apps/phone-numbers/new-number', { modules: ['call'], feature: 'phone-number-purchase' }],
-  ['/settings/apps/phone-numbers/port', { modules: ['call'], feature: 'phone-number-purchase' }],
   ['/settings/apps/phone-numbers', { modules: ['call'] }],
   // WeldMail pages whose API is a feature the Kubernetes editions lack.
   // The click-time link check (`POST /api/mail-messages/:id/link-check`), Rust only.

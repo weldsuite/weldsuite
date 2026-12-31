@@ -1050,8 +1050,8 @@ Cloudflare RealtimeKit (rust/README.md, "WeldMeet on LiveKit").
 
 ## Telephony: LiveKit SIP and DIDWW
 
-WeldCall's phone calls are moving off Telnyx: DIDWW (Ireland) is the
-carrier, and LiveKit SIP the call engine, which turns each call into a
+WeldCall's phone calls run on DIDWW (Ireland) as the carrier and LiveKit SIP
+as the call engine, which turns each call into a
 participant in a LiveKit room. This part is the infrastructure, outbound calls
 and inbound calls on DIDWW numbers (the call worker, "Inbound calls" below).
 All of it is opt-in: a cluster gets nothing but LiveKit's second webhook URL until its
@@ -2540,7 +2540,7 @@ Be clear about this before anyone signs a contract:
   (team and settings, files and drive, search, custom objects, WeldApps,
   notifications, audit logs, API keys, credits, onboarding), WeldKnow,
   WeldSign, WeldPass, the calendar, CRM, Flow, Mail, Chat, Desk, Stash, Ads,
-  Social, Data, HR, Call (on Telnyx), Host, Meet, Reach, Books,
+  Social, Data, HR, Call, Host, Meet, Reach, Books,
   Docs, Panel, Sheets and Connect. Also external-api's `/v1` (not yet its
   mail, custom-object and WeldReach groups), the MCP server at
   `https://mcp.<domain>/mcp`, and the

@@ -32,7 +32,6 @@ import { mail } from './mail';
 import { woocommerce } from './woocommerce';
 import { shopify } from './shopify';
 import { social } from './social';
-import { porting } from './porting';
 import { weldchat } from './weldchat';
 import { weldcalendar } from './weldcalendar';
 import { weldmeet } from './weldmeet';
@@ -58,7 +57,6 @@ import { assetSources } from './asset-sources';
 import { deskInbox2 } from './desk-inbox2';
 import { deskCatalog } from './desk-catalog';
 import { deskProblems } from './desk-problems';
-import { deskSipTrunks } from './desk-sip-trunks';
 import { deskCallTranslation } from './desk-call-translation';
 import { deskBi } from './desk-bi';
 import { blockEditor } from './block-editor';
@@ -152,7 +150,6 @@ export const en = {
   woocommerce,
   shopify,
   social,
-  porting,
   weldchat,
   weldcalendar,
   weldmeet,
@@ -178,7 +175,6 @@ export const en = {
   deskInbox2,
   deskCatalog,
   deskProblems,
-  deskSipTrunks,
   deskCallTranslation,
   deskBi,
   blockEditor,

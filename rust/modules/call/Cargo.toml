@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-call"
-description = "WeldCall (telephony): call-api's /api/calls, /api/call-intelligence, /api/desk/phone, /api/porting, /api/telephony, /api/internal/telephony and the Telnyx webhook at /public/webhooks/telnyx"
+description = "WeldCall (telephony): /api/calls, /api/call-intelligence, /api/desk/phone and /api/telephony, with the webhooks of the media server and DIDWW"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -22,29 +22,24 @@ weldsuite-didww = { workspace = true }
 weldsuite-desk-domain = { workspace = true }
 weldsuite-events = { workspace = true }
 weldsuite-kit = { workspace = true }
-weldsuite-outside-eu = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-video-rooms = { workspace = true }
-aws-lc-rs = { workspace = true }
 axum = { workspace = true, features = ["json", "multipart", "query"] }
 base64 = { workspace = true }
 form_urlencoded = { workspace = true }
-hmac = { workspace = true }
 http = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 tokio = { workspace = true, features = ["time"] }
 sqlx = { workspace = true }
 time = { workspace = true, features = ["parsing"] }
 tracing = { workspace = true }
-url = { workspace = true }
-uuid = { workspace = true, features = ["v4"] }
 sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
+sha2 = { workspace = true }
 # Signs LiveKit webhook deliveries (tests/recordings.rs).
 jsonwebtoken = { workspace = true }
 time = { workspace = true, features = ["macros"] }
