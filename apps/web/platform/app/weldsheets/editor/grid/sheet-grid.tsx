@@ -139,10 +139,13 @@ function remoteCursors(controller: SheetController, hoverCell: CellPos | null): 
     const pointedAt = hovered?.r1 === active.row && hovered.c1 === active.col;
     return [{ name: p.name, color: p.color, ranges, active, showName: until > now || pointedAt }];
   });
-  // What the agent in the chat beside the sheet points at, its name always on it.
+  // What the agent in the chat beside the sheet points at, named like the people are: the outline stays.
   const [pointed] = pointer?.sheetId === controller.activeSheetId ? pointer.ranges : [];
   if (pointer && pointed) {
-    remote.push({ name: pointer.name, color: AGENT_COLOR, ranges: pointer.ranges, active: { row: pointed.r1, col: pointed.c1 }, outline: true, showName: true });
+    const until = controller.pointerMovedAt + NAME_LABEL_MS;
+    if (until > now) nextHide = Math.min(nextHide, until);
+    const pointedAt = !!hovered && pointer.ranges.some((at) => hovered.r1 >= at.r1 && hovered.r1 <= at.r2 && hovered.c1 >= at.c1 && hovered.c1 <= at.c2);
+    remote.push({ name: pointer.name, color: AGENT_COLOR, ranges: pointer.ranges, active: { row: pointed.r1, col: pointed.c1 }, outline: true, showName: until > now || pointedAt });
   }
   return { remote, nextHide };
 }

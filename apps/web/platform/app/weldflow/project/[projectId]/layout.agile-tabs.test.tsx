@@ -6,6 +6,8 @@ import { I18nProvider } from '@weldsuite/i18n/provider';
 const state = vi.hoisted(() => ({
   pathname: '/weldflow/project/p1/tasks',
   tasksOpensOn: 'list' as 'list' | 'backlog',
+  hidden: [] as string[],
+  replace: vi.fn(),
 }));
 
 vi.mock('@/lib/router', () => ({
@@ -16,9 +18,10 @@ vi.mock('@/lib/router', () => ({
   ),
   useParams: () => ({ projectId: 'p1' }),
   usePathname: () => state.pathname,
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: state.replace }),
 }));
 vi.mock('@/components/project-chat/project-chat-panel', () => ({ ProjectChatPanel: () => null }));
+vi.mock('@/components/route-pending-skeleton', () => ({ MatchedScreenSkeleton: () => null }));
 vi.mock('@/components/object-panel', () => ({ useObjectPanelStack: () => [] }));
 vi.mock('@/app/weldflow/contexts/project-permission-context', () => ({
   ProjectPermissionProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -38,8 +41,8 @@ vi.mock('@/app/weldflow/hooks/use-project-tabs', async (importOriginal) => {
     ...actual,
     useProjectTabAccess: (_projectId: string, offered: readonly string[]) => ({
       ready: true,
-      allowed: offered,
-      hidden: new Set<string>(),
+      allowed: offered.filter((id) => !state.hidden.includes(id)),
+      hidden: new Set(state.hidden),
     }),
   };
 });
@@ -59,6 +62,22 @@ function renderLayout() {
 beforeEach(() => {
   state.pathname = '/weldflow/project/p1/tasks';
   state.tasksOpensOn = 'list';
+  state.hidden = [];
+  state.replace.mockClear();
+});
+
+describe('ProjectLayout with the whiteboard tab hidden', () => {
+  it('opens a board outside the project, and sends the list to the first tab', () => {
+    state.hidden = ['whiteboard'];
+    state.pathname = '/weldflow/project/p1/whiteboard/brd_1';
+    const { unmount } = renderLayout();
+    expect(state.replace).toHaveBeenCalledWith('/weldboard/brd_1');
+    unmount();
+    state.replace.mockClear();
+    state.pathname = '/weldflow/project/p1/whiteboard';
+    renderLayout();
+    expect(state.replace).toHaveBeenCalledWith('/weldflow/project/p1/tasks');
+  });
 });
 
 describe('ProjectLayout tabs for an agile project', () => {

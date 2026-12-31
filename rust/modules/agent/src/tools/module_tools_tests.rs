@@ -48,6 +48,7 @@ impl ModuleTools for Fake {
                 ("boards", "create") => Ok(
                     json!({ "id": "brd_t", "name": call.input["name"], "url": "/weldboard/brd_t" }),
                 ),
+                ("boards", "read") => Ok(json!({ "id": "brd_t", "name": "Cost flow" })),
                 ("boards", "add") => Ok(json!({ "revision": 3, "elementIds": ["e1"] })),
                 ("boards", "update") => Ok(json!({ "name": "Renamed", "url": "/weldboard/brd_t" })),
                 ("boards", "edit") => {

@@ -178,6 +178,58 @@ async fn the_persona_makes_a_spreadsheet_and_shows_it() {
     assert_eq!(shown, [("sht_t".to_owned(), Some("Renewals".to_owned()))]);
 }
 
+#[tokio::test]
+async fn the_persona_draws_on_the_whiteboard_it_makes_and_shows_it() {
+    let Some(tenant) = tenant() else { return };
+    crate::tools::module_tools_tests::install_fake();
+    let content = json!({
+        "items": [
+            { "key": "a", "type": "shape", "text": "Bill" },
+            { "key": "b", "type": "shape", "text": "Payment" },
+        ],
+        "lines": [{ "from": "a", "to": "b" }],
+    });
+    let fake = FakeProvider::new()
+        .reply_tool_call(
+            "create_board",
+            &json!({ "name": "Cost flow", "content": content }),
+        )
+        .reply_tool_call("show_work", &json!({ "kind": "board", "id": "brd_t" }))
+        .reply_text("The flow is on the board.");
+    let router = app_as(
+        tenant,
+        Some(Ai::fake(config(), fake.clone())),
+        &[
+            "agents:read",
+            "weldagent:use",
+            "boards:read",
+            "boards:create",
+        ],
+        "user_board_maker",
+    );
+    let (status, text, _) = post(&router, "/ai/chat", &hello()).await;
+    assert_eq!(status, StatusCode::OK, "{text}");
+    let reply = json_of(&text)["data"]["text"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    let (_, visuals) = crate::tools::extract_visuals(&reply);
+    assert_eq!(visuals[0]["kind"], "board", "{reply}");
+    assert_eq!(visuals[0]["title"], "Cost flow");
+    // The boxes and the arrow went on the board, not only its name.
+    let reached = crate::tools::module_tools_tests::calls_of("user_board_maker");
+    assert_eq!(reached[0].1, "create");
+    assert_eq!(reached[1].1, "add");
+    assert_eq!(reached[1].2.as_deref(), Some("brd_t"));
+    assert_eq!(reached[1].3["spec"], content);
+    let call = &fake.calls()[0];
+    assert!(system_of(call).contains("WHITEBOARDS"));
+    // Without the permission to change boards it only makes and reads them.
+    let offered = lookup_tool_names(call);
+    assert!(offered.contains(&"create_board".to_owned()), "{offered:?}");
+    assert!(!offered.contains(&"add_to_board".to_owned()), "{offered:?}");
+}
+
 #[test]
 fn a_tag_names_the_sheet_once_and_the_open_sheet_leads() {
     use crate::assistant::persona::{OpenSheet, PersonaSheets, open_sheet_instructions};
