@@ -27,19 +27,14 @@ function offerCallRecording(offered: boolean) {
 describe('canRecordFrom', () => {
   afterEach(() => setRuntimeConfig(null));
 
-  it('always offers recording on a Telnyx number', () => {
-    offerCallRecording(false);
-    expect(canRecordFrom({ provider: 'telnyx' })).toBe(true);
-    expect(canRecordFrom(undefined)).toBe(true);
-  });
-
-  it('offers it on a LiveKit number that records, where the server records calls', () => {
+  it('offers it on a number that records, where the server records calls', () => {
     offerCallRecording(true);
-    expect(canRecordFrom({ provider: 'didww', enableRecording: true })).toBe(true);
-    expect(canRecordFrom({ provider: 'didww', enableRecording: false })).toBe(false);
-    expect(canRecordFrom({ provider: 'didww', enableRecording: null })).toBe(false);
+    expect(canRecordFrom({ enableRecording: true })).toBe(true);
+    expect(canRecordFrom({ enableRecording: false })).toBe(false);
+    expect(canRecordFrom({ enableRecording: null })).toBe(false);
+    expect(canRecordFrom(undefined)).toBe(false);
     offerCallRecording(false);
-    expect(canRecordFrom({ provider: 'didww', enableRecording: true })).toBe(false);
+    expect(canRecordFrom({ enableRecording: true })).toBe(false);
   });
 });
 

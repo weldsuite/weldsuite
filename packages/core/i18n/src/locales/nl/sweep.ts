@@ -2752,34 +2752,6 @@ export const sweep = {
       "description": "Stel je beschikbaarheid in voor automatische taakplanning. Taken worden ingepland in vrije tijdvakken binnen deze uren.",
       "locked": "Je werktijden zijn vergrendeld. Neem contact op met je werkruimtebeheerder om wijzigingen aan te brengen.",
     },
-    "portingWizard": {
-      "countries": {
-        "us": "Verenigde Staten",
-        "ca": "Canada",
-        "gb": "Verenigd Koninkrijk",
-        "nl": "Nederland",
-        "be": "België",
-        "de": "Duitsland",
-        "fr": "Frankrijk"
-      },
-      "notPortableReason": "Telnyx geeft aan dat dit nummer niet overgezet kan worden.",
-      "createDraftFailed": "Concept aanmaken mislukt",
-      "preflightFailed": "Vooraf controle mislukt",
-      "fillRequiredFields": "Vul alle verplichte velden in",
-      "saveDetailsFailed": "Gegevens opslaan mislukt",
-      "completePreviousSteps": "Voltooi eerst de vorige stappen",
-      "fetchTemplateFailed": "Sjabloon ophalen mislukt",
-      "loaUploaded": "LOA geüpload",
-      "billUploaded": "Rekening geüpload",
-      "uploadFailed": "Uploaden mislukt",
-      "submissionFailed": "Indienen mislukt",
-      "stepNumber": "Nummer",
-      "stepDetails": "Details",
-      "stepDocuments": "Documenten",
-      "stepReview": "Controleren",
-      "replace": "Vervangen",
-      "uploadPdf": "PDF uploaden"
-    },
     "newNumber": {
       "searchFailed": "Telefoonnummers zoeken mislukt",
       "addFailed": "{name} toevoegen mislukt",
@@ -3746,8 +3718,6 @@ export const sweep = {
       "attachFileTooltip": "Bestand bijvoegen (invoegen in omschrijving)"
     },
     "globalCallPanel": {
-      "failedToGetVoiceToken": "Ophalen van spraaktoken mislukt",
-      "initializationFailed": "Initialisatie mislukt",
       "enterPhoneNumber": "Voer een telefoonnummer in om te bellen",
       "notEnoughCredits": "Onvoldoende tegoed om een gesprek te starten. Vul je saldo aan bij Instellingen → Facturering.",
       "failedToCreateCallRecord": "Aanmaken van gespreksrecord mislukt",
@@ -3779,14 +3749,9 @@ export const sweep = {
       "configureNumber": "Nummer configureren",
       "selectANumber": "Selecteer een nummer",
       "default": "Standaard",
-      "retryConnection": "Verbinding opnieuw proberen",
-      "connectingToPhoneService": "Verbinden met telefoondienst...",
       "connecting": "Bezig met verbinden...",
       "call": "Bellen",
       "recordCall": "Gesprek opnemen",
-      "initializingVoice": "Spraak initialiseren...",
-      "voipNotConfigured": "VoIP niet geconfigureerd. Gesprekken worden gesimuleerd.",
-      "voiceServiceOffline": "Spraakdienst offline. Klik om opnieuw te verbinden."
     },
     "globalFloatingCall": {
       "noTranscriptAvailable": "Geen transcript beschikbaar"

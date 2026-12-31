@@ -29,10 +29,6 @@ export interface DeskPhoneNumber {
   phoneNumber: string;
   displayName: string | null;
   status: string;
-  /** `telnyx`, `didww` or `sip_trunk`; absent on servers that do not say. */
-  provider?: string;
-  /** The customer's own phone system the number lives on, when it is not one of ours. */
-  sipTrunkId?: string | null;
 }
 
 export const deskPhoneSettingsKeys = {
@@ -51,19 +47,6 @@ export function useDeskPhoneNumbers() {
       const res = await client.get<{ data: DeskPhoneNumber[] }>('/call-intelligence/phone-numbers');
       return res.data ?? [];
     },
-  });
-}
-
-/** Pull the numbers from the carrier. */
-export function useSyncDeskPhoneNumbers() {
-  const { getClient } = useAppApiClient();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      const client = await getClient();
-      return client.post<{ data: { count: number } }>('/telephony/phone-numbers/sync', {});
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: deskPhoneSettingsKeys.numbers() }),
   });
 }
 

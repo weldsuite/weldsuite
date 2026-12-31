@@ -1,9 +1,7 @@
 //! The pieces of an inbound call's start that do not depend on the carrier
 //! (ADR CALL-011): the number's row, its route, linking the caller's CRM
-//! contact to the desk conversation and starting the SLA clock. The Telnyx
-//! handler (`webhook::inbound`) and the media server's (`livekit_inbound`)
-//! both run them, so a call lands in WeldDesk the same way whichever carrier
-//! brought it. Lifted from `webhook::inbound` unchanged.
+//! contact to the desk conversation and starting the SLA clock.
+//! `livekit_inbound` runs them.
 
 use sea_orm::{ActiveValue::Set, ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::Value;
@@ -17,15 +15,8 @@ use crate::crm;
 use crate::desk_phone_inbound::Route;
 
 /// A number the call came in on: `(id, assignedUserId, allowInbound,
-/// enableRecording, sipTrunkId, providerConnectionId)`.
-pub(crate) type PhoneRow = (
-    String,
-    Option<String>,
-    Option<bool>,
-    Option<bool>,
-    Option<String>,
-    Option<String>,
-);
+/// enableRecording)`.
+pub(crate) type PhoneRow = (String, Option<String>, Option<bool>, Option<bool>);
 
 /// A number's route: `(action, voiceAgentId, forwardToE164, options)`.
 type RouteRow = (String, Option<String>, Option<String>, Option<Value>);
@@ -40,8 +31,6 @@ pub(crate) async fn load_phone(db: &PgPool, number_id: &str) -> Result<Option<Ph
             voip_numbers::Column::AssignedUserId,
             voip_numbers::Column::AllowInbound,
             voip_numbers::Column::EnableRecording,
-            voip_numbers::Column::SipTrunkId,
-            voip_numbers::Column::ProviderConnectionId,
         ])
         .filter(voip_numbers::Column::Id.eq(number_id))
         .filter(voip_numbers::Column::DeletedAt.is_null())

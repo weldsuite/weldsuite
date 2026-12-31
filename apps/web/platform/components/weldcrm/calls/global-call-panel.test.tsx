@@ -23,11 +23,6 @@ const call = {
     enableRecording?: boolean;
   }>,
   voipConfigured: true,
-  initializeVoip: vi.fn(),
-  resetVoip: vi.fn(),
-  isVoipReady: true,
-  voipConnection: 'connected',
-  voipCredential: null,
   initialDialerNumber: '',
   setInitialDialerNumber: vi.fn(),
 };
@@ -35,7 +30,6 @@ const call = {
 vi.mock('@/contexts/call-context', () => ({ useCall: () => call }));
 vi.mock('@/contexts/compose-context', () => ({ useComposeSafe: () => null }));
 vi.mock('@/contexts/mobile-nav-context', () => ({ useMobileNavOptional: () => null }));
-vi.mock('@/hooks/queries', () => ({ useFetchVoiceToken: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/router', () => ({ usePathname: () => '/w/acme/weldcrm', useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/components/welddesk/phone/desk-call-details', () => ({ DeskCallDetails: () => null }));
@@ -45,7 +39,6 @@ vi.mock('@/components/welddesk/phone/call-translation/desk-call-translation', ()
 vi.mock('./call-dialing', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./call-dialing')>()),
   usePlaceCall: () => ({ isDialing: false, dial }),
-  useVoipInitialization: () => ({ isInitializing: false, initError: null, resetInitialization: vi.fn() }),
 }));
 
 import { GlobalCallPanel } from './global-call-panel';
@@ -54,8 +47,8 @@ const RECORD = 'sweep.weldcrm.globalCallPanel.recordCall';
 const recordSwitch = () => screen.getByRole('switch', { name: RECORD });
 const callButton = () => screen.getByRole('button', { name: 'sweep.weldcrm.globalCallPanel.call' });
 
-function dialFrom(provider: string, enableRecording?: boolean) {
-  call.phoneNumbers = [{ id: 'vpn_1', phoneNumber: '+31201234567', provider, isDefault: true, enableRecording }];
+function dialFrom(enableRecording?: boolean) {
+  call.phoneNumbers = [{ id: 'vpn_1', phoneNumber: '+31201234567', provider: 'didww', isDefault: true, enableRecording }];
   render(<GlobalCallPanel />);
   fireEvent.change(screen.getByPlaceholderText('+31 6 1234 5678'), { target: { value: '+31612345678' } });
 }
@@ -68,34 +61,26 @@ describe('GlobalCallPanel recording switch', () => {
 
   // Recording needs a reason and, in many countries, telling the other side:
   // the switch starts off, and a call is recorded only once it is turned on.
-  it('offers recording for a Telnyx number, off until the caller turns it on', () => {
-    dialFrom('telnyx');
+  it('offers recording for a number that records, off until the caller turns it on', () => {
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'call'], unavailableFeatures: [] } as never);
+    dialFrom(true);
     expect(recordSwitch()).not.toBeChecked();
 
     fireEvent.click(callButton());
     expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31201234567', enableRecording: false }));
   });
 
-  it('asks for a recording once the caller turns the switch on', () => {
-    dialFrom('telnyx');
-    fireEvent.click(recordSwitch());
-    expect(recordSwitch()).toBeChecked();
-
-    fireEvent.click(callButton());
-    expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31201234567', enableRecording: true }));
-  });
-
-  it('has no recording switch for a number on LiveKit, and asks for none', () => {
-    dialFrom('didww');
+  it('has no recording switch for a number that does not record, and asks for none', () => {
+    dialFrom();
     expect(screen.queryByText(RECORD)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'sweep.weldcrm.globalCallPanel.call' }));
     expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31201234567', enableRecording: false }));
   });
 
-  it('offers recording for a LiveKit number that records, where the server records calls', () => {
+  it('asks for a recording once the caller turns the switch on', () => {
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'call'], unavailableFeatures: [] } as never);
-    dialFrom('didww', true);
+    dialFrom(true);
     expect(recordSwitch()).not.toBeChecked();
 
     fireEvent.click(recordSwitch());
@@ -103,9 +88,9 @@ describe('GlobalCallPanel recording switch', () => {
     expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31201234567', enableRecording: true }));
   });
 
-  it('has no recording switch for a LiveKit number that records where the server records nothing', () => {
+  it('has no recording switch for a number that records where the server records nothing', () => {
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'call'], unavailableFeatures: ['call-recording'] } as never);
-    dialFrom('didww', true);
+    dialFrom(true);
     expect(screen.queryByText(RECORD)).not.toBeInTheDocument();
   });
 });

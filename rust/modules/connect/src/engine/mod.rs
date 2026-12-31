@@ -1268,9 +1268,9 @@ async fn finalize(
 }
 
 /// The env values only the engine's steps read, beside the module's
-/// [`crate::ENV_NAMES`]: `TELNYX_API_KEY` (`send_sms`) and
-/// `PERMISSIONS_APP_ENFORCE` (the record steps' owner check).
-pub const ENGINE_ENV_NAMES: &[&str] = &["TELNYX_API_KEY", "PERMISSIONS_APP_ENFORCE"];
+/// [`crate::ENV_NAMES`]: `PERMISSIONS_APP_ENFORCE` (the record steps' owner
+/// check).
+pub const ENGINE_ENV_NAMES: &[&str] = &["PERMISSIONS_APP_ENFORCE"];
 
 /// [`crate::ENV_NAMES`] and [`ENGINE_ENV_NAMES`] from the process
 /// environment, for [`EngineDeps::env`].

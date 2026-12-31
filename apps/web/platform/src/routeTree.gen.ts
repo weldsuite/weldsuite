@@ -783,7 +783,6 @@ import { Route as PreviewWeldreachCampaignsCampaignIdIndexRouteImport } from './
 import { Route as PreviewWeldstashPickListsPickListIdIndexRouteImport } from './routes/preview/weldstash/pick-lists/$pickListId/index'
 import { Route as PreviewWeldstashRoundsRoundIdIndexRouteImport } from './routes/preview/weldstash/rounds/$roundId/index'
 import { Route as SettingsAppsPhoneNumbersNewNumberIndexRouteImport } from './routes/settings/apps/phone-numbers/new-number/index'
-import { Route as SettingsAppsPhoneNumbersPortIndexRouteImport } from './routes/settings/apps/phone-numbers/port/index'
 import { Route as SettingsAppsWelddeskAssetRegisterIndexRouteImport } from './routes/settings/apps/welddesk/asset-register/index'
 import { Route as SettingsAppsWelddeskAssignmentIndexRouteImport } from './routes/settings/apps/welddesk/assignment/index'
 import { Route as SettingsAppsWelddeskBiConnectorIndexRouteImport } from './routes/settings/apps/welddesk/bi-connector/index'
@@ -877,7 +876,6 @@ import { Route as PreviewWeldflowProjectProjectIdPipelineIndexRouteImport } from
 import { Route as PreviewWeldflowProjectProjectIdTasksIndexRouteImport } from './routes/preview/weldflow/project/$projectId/tasks/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugMessageIdIndexRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/$messageId/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugComposeIndexRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/compose/index'
-import { Route as SettingsAppsPhoneNumbersPortIdIndexRouteImport } from './routes/settings/apps/phone-numbers/port/$id/index'
 import { Route as SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRouteImport } from './routes/settings/apps/weldbooks/payment-runs/$bankAccountId/index'
 import { Route as SettingsAppsWelddeskChatWidgetWidgetIdIndexRouteImport } from './routes/settings/apps/welddesk/chat-widget/$widgetId/index'
 import { Route as SettingsEntitiesIdInvoiceTemplatesTemplateIdIndexRouteImport } from './routes/settings/entities/$id/invoice-templates/$templateId/index'
@@ -5107,12 +5105,6 @@ const SettingsAppsPhoneNumbersNewNumberIndexRoute =
     path: '/apps/phone-numbers/new-number/',
     getParentRoute: () => SettingsRouteRoute,
   } as any)
-const SettingsAppsPhoneNumbersPortIndexRoute =
-  SettingsAppsPhoneNumbersPortIndexRouteImport.update({
-    id: '/apps/phone-numbers/port/',
-    path: '/apps/phone-numbers/port/',
-    getParentRoute: () => SettingsRouteRoute,
-  } as any)
 const SettingsAppsWelddeskAssetRegisterIndexRoute =
   SettingsAppsWelddeskAssetRegisterIndexRouteImport.update({
     id: '/asset-register/',
@@ -5670,12 +5662,6 @@ const PreviewWeldmailAccountIdLabelSlugComposeIndexRoute =
     id: '/compose/',
     path: '/compose/',
     getParentRoute: () => PreviewWeldmailAccountIdLabelSlugRouteRoute,
-  } as any)
-const SettingsAppsPhoneNumbersPortIdIndexRoute =
-  SettingsAppsPhoneNumbersPortIdIndexRouteImport.update({
-    id: '/apps/phone-numbers/port/$id/',
-    path: '/apps/phone-numbers/port/$id/',
-    getParentRoute: () => SettingsRouteRoute,
   } as any)
 const SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute =
   SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRouteImport.update({
@@ -6646,7 +6632,6 @@ export interface FileRoutesByFullPath {
   '/preview/weldstash/pick-lists/$pickListId/': typeof PreviewWeldstashPickListsPickListIdIndexRoute
   '/preview/weldstash/rounds/$roundId/': typeof PreviewWeldstashRoundsRoundIdIndexRoute
   '/settings/apps/phone-numbers/new-number/': typeof SettingsAppsPhoneNumbersNewNumberIndexRoute
-  '/settings/apps/phone-numbers/port/': typeof SettingsAppsPhoneNumbersPortIndexRoute
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment/': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector/': typeof SettingsAppsWelddeskBiConnectorIndexRoute
@@ -6739,7 +6724,6 @@ export interface FileRoutesByFullPath {
   '/preview/weldflow/project/$projectId/tasks/': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId/': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/compose/': typeof PreviewWeldmailAccountIdLabelSlugComposeIndexRoute
-  '/settings/apps/phone-numbers/port/$id/': typeof SettingsAppsPhoneNumbersPortIdIndexRoute
   '/settings/apps/weldbooks/payment-runs/$bankAccountId/': typeof SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute
   '/settings/apps/welddesk/chat-widget/$widgetId/': typeof SettingsAppsWelddeskChatWidgetWidgetIdIndexRoute
   '/settings/entities/$id/invoice-templates/$templateId/': typeof SettingsEntitiesIdInvoiceTemplatesTemplateIdIndexRoute
@@ -7462,7 +7446,6 @@ export interface FileRoutesByTo {
   '/preview/weldstash/pick-lists/$pickListId': typeof PreviewWeldstashPickListsPickListIdIndexRoute
   '/preview/weldstash/rounds/$roundId': typeof PreviewWeldstashRoundsRoundIdIndexRoute
   '/settings/apps/phone-numbers/new-number': typeof SettingsAppsPhoneNumbersNewNumberIndexRoute
-  '/settings/apps/phone-numbers/port': typeof SettingsAppsPhoneNumbersPortIndexRoute
   '/settings/apps/welddesk/asset-register': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector': typeof SettingsAppsWelddeskBiConnectorIndexRoute
@@ -7555,7 +7538,6 @@ export interface FileRoutesByTo {
   '/preview/weldflow/project/$projectId/tasks': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/compose': typeof PreviewWeldmailAccountIdLabelSlugComposeIndexRoute
-  '/settings/apps/phone-numbers/port/$id': typeof SettingsAppsPhoneNumbersPortIdIndexRoute
   '/settings/apps/weldbooks/payment-runs/$bankAccountId': typeof SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute
   '/settings/apps/welddesk/chat-widget/$widgetId': typeof SettingsAppsWelddeskChatWidgetWidgetIdIndexRoute
   '/settings/entities/$id/invoice-templates/$templateId': typeof SettingsEntitiesIdInvoiceTemplatesTemplateIdIndexRoute
@@ -8366,7 +8348,6 @@ export interface FileRoutesById {
   '/preview/weldstash/pick-lists/$pickListId/': typeof PreviewWeldstashPickListsPickListIdIndexRoute
   '/preview/weldstash/rounds/$roundId/': typeof PreviewWeldstashRoundsRoundIdIndexRoute
   '/settings/apps/phone-numbers/new-number/': typeof SettingsAppsPhoneNumbersNewNumberIndexRoute
-  '/settings/apps/phone-numbers/port/': typeof SettingsAppsPhoneNumbersPortIndexRoute
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment/': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector/': typeof SettingsAppsWelddeskBiConnectorIndexRoute
@@ -8459,7 +8440,6 @@ export interface FileRoutesById {
   '/preview/weldflow/project/$projectId/tasks/': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId/': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/compose/': typeof PreviewWeldmailAccountIdLabelSlugComposeIndexRoute
-  '/settings/apps/phone-numbers/port/$id/': typeof SettingsAppsPhoneNumbersPortIdIndexRoute
   '/settings/apps/weldbooks/payment-runs/$bankAccountId/': typeof SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute
   '/settings/apps/welddesk/chat-widget/$widgetId/': typeof SettingsAppsWelddeskChatWidgetWidgetIdIndexRoute
   '/settings/entities/$id/invoice-templates/$templateId/': typeof SettingsEntitiesIdInvoiceTemplatesTemplateIdIndexRoute
@@ -9271,7 +9251,6 @@ export interface FileRouteTypes {
     | '/preview/weldstash/pick-lists/$pickListId/'
     | '/preview/weldstash/rounds/$roundId/'
     | '/settings/apps/phone-numbers/new-number/'
-    | '/settings/apps/phone-numbers/port/'
     | '/settings/apps/welddesk/asset-register/'
     | '/settings/apps/welddesk/assignment/'
     | '/settings/apps/welddesk/bi-connector/'
@@ -9364,7 +9343,6 @@ export interface FileRouteTypes {
     | '/preview/weldflow/project/$projectId/tasks/'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId/'
     | '/preview/weldmail/$accountId/$labelSlug/compose/'
-    | '/settings/apps/phone-numbers/port/$id/'
     | '/settings/apps/weldbooks/payment-runs/$bankAccountId/'
     | '/settings/apps/welddesk/chat-widget/$widgetId/'
     | '/settings/entities/$id/invoice-templates/$templateId/'
@@ -10087,7 +10065,6 @@ export interface FileRouteTypes {
     | '/preview/weldstash/pick-lists/$pickListId'
     | '/preview/weldstash/rounds/$roundId'
     | '/settings/apps/phone-numbers/new-number'
-    | '/settings/apps/phone-numbers/port'
     | '/settings/apps/welddesk/asset-register'
     | '/settings/apps/welddesk/assignment'
     | '/settings/apps/welddesk/bi-connector'
@@ -10180,7 +10157,6 @@ export interface FileRouteTypes {
     | '/preview/weldflow/project/$projectId/tasks'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId'
     | '/preview/weldmail/$accountId/$labelSlug/compose'
-    | '/settings/apps/phone-numbers/port/$id'
     | '/settings/apps/weldbooks/payment-runs/$bankAccountId'
     | '/settings/apps/welddesk/chat-widget/$widgetId'
     | '/settings/entities/$id/invoice-templates/$templateId'
@@ -10990,7 +10966,6 @@ export interface FileRouteTypes {
     | '/preview/weldstash/pick-lists/$pickListId/'
     | '/preview/weldstash/rounds/$roundId/'
     | '/settings/apps/phone-numbers/new-number/'
-    | '/settings/apps/phone-numbers/port/'
     | '/settings/apps/welddesk/asset-register/'
     | '/settings/apps/welddesk/assignment/'
     | '/settings/apps/welddesk/bi-connector/'
@@ -11083,7 +11058,6 @@ export interface FileRouteTypes {
     | '/preview/weldflow/project/$projectId/tasks/'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId/'
     | '/preview/weldmail/$accountId/$labelSlug/compose/'
-    | '/settings/apps/phone-numbers/port/$id/'
     | '/settings/apps/weldbooks/payment-runs/$bankAccountId/'
     | '/settings/apps/welddesk/chat-widget/$widgetId/'
     | '/settings/entities/$id/invoice-templates/$templateId/'
@@ -16641,13 +16615,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsAppsPhoneNumbersNewNumberIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
-    '/settings/apps/phone-numbers/port/': {
-      id: '/settings/apps/phone-numbers/port/'
-      path: '/apps/phone-numbers/port'
-      fullPath: '/settings/apps/phone-numbers/port/'
-      preLoaderRoute: typeof SettingsAppsPhoneNumbersPortIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
     '/settings/apps/welddesk/asset-register/': {
       id: '/settings/apps/welddesk/asset-register/'
       path: '/asset-register'
@@ -17299,13 +17266,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWeldmailAccountIdLabelSlugComposeIndexRouteImport
       parentRoute: typeof PreviewWeldmailAccountIdLabelSlugRouteRoute
     }
-    '/settings/apps/phone-numbers/port/$id/': {
-      id: '/settings/apps/phone-numbers/port/$id/'
-      path: '/apps/phone-numbers/port/$id'
-      fullPath: '/settings/apps/phone-numbers/port/$id/'
-      preLoaderRoute: typeof SettingsAppsPhoneNumbersPortIdIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
     '/settings/apps/weldbooks/payment-runs/$bankAccountId/': {
       id: '/settings/apps/weldbooks/payment-runs/$bankAccountId/'
       path: '/apps/weldbooks/payment-runs/$bankAccountId'
@@ -17735,10 +17695,8 @@ interface SettingsRouteRouteChildren {
   SettingsRolesRoleIdIndexRoute: typeof SettingsRolesRoleIdIndexRoute
   SettingsTeamMemberIdIndexRoute: typeof SettingsTeamMemberIdIndexRoute
   SettingsAppsPhoneNumbersNewNumberIndexRoute: typeof SettingsAppsPhoneNumbersNewNumberIndexRoute
-  SettingsAppsPhoneNumbersPortIndexRoute: typeof SettingsAppsPhoneNumbersPortIndexRoute
   SettingsEntitiesIdEditIndexRoute: typeof SettingsEntitiesIdEditIndexRoute
   SettingsEntitiesIdInvoiceTemplatesIndexRoute: typeof SettingsEntitiesIdInvoiceTemplatesIndexRoute
-  SettingsAppsPhoneNumbersPortIdIndexRoute: typeof SettingsAppsPhoneNumbersPortIdIndexRoute
   SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute: typeof SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute
   SettingsEntitiesIdInvoiceTemplatesTemplateIdIndexRoute: typeof SettingsEntitiesIdInvoiceTemplatesTemplateIdIndexRoute
 }
@@ -17829,13 +17787,9 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsTeamMemberIdIndexRoute: SettingsTeamMemberIdIndexRoute,
   SettingsAppsPhoneNumbersNewNumberIndexRoute:
     SettingsAppsPhoneNumbersNewNumberIndexRoute,
-  SettingsAppsPhoneNumbersPortIndexRoute:
-    SettingsAppsPhoneNumbersPortIndexRoute,
   SettingsEntitiesIdEditIndexRoute: SettingsEntitiesIdEditIndexRoute,
   SettingsEntitiesIdInvoiceTemplatesIndexRoute:
     SettingsEntitiesIdInvoiceTemplatesIndexRoute,
-  SettingsAppsPhoneNumbersPortIdIndexRoute:
-    SettingsAppsPhoneNumbersPortIdIndexRoute,
   SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute:
     SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute,
   SettingsEntitiesIdInvoiceTemplatesTemplateIdIndexRoute:

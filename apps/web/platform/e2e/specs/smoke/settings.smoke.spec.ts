@@ -13,7 +13,6 @@ const routes: SmokeRoute[] = [
   { path: '/settings/appearance' },
   { path: '/settings/apps/phone-numbers' },
   { path: '/settings/apps/phone-numbers/new-number' },
-  { path: '/settings/apps/phone-numbers/port' },
   { path: '/settings/apps/weldcrm' },
   { path: '/settings/apps/welddesk' },
   { path: '/settings/apps/weldmail' },

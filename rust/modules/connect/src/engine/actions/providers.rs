@@ -1,5 +1,5 @@
 //! The third-party integration steps (`engine/actions/providers/*`):
-//! Slack, Google Sheets, Gmail, Google Calendar, Teams, Twilio, Notion,
+//! Slack, Google Sheets, Gmail, Google Calendar, Teams, Notion,
 //! Airtable, GitHub and Asana, each through [`OutboundHttp`] with the
 //! workspace's connected integration (`workflow_integrations`), and the
 //! legacy `slack_message` step.
@@ -1090,7 +1090,7 @@ pub(super) async fn calendar_create_event(
     Ok(out)
 }
 
-// ── teams / twilio ──────────────────────────────────────────────────────────
+// ── teams ───────────────────────────────────────────────────────────────────
 
 pub(super) async fn teams_post_message(
     inputs: &Map<String, Value>,
@@ -1132,63 +1132,6 @@ pub(super) async fn teams_post_message(
         )));
     }
     Ok(json!({ "sent": true }))
-}
-
-pub(super) async fn twilio_send_sms(
-    inputs: &Map<String, Value>,
-    ctx: &ActionCtx<'_>,
-) -> ActionResult {
-    let to = text_or_empty(inputs.get("to"));
-    let body = text_or_empty(inputs.get("body"));
-    if to.is_empty() {
-        return Err(ActionError::plain("Twilio recipient (to) is required"));
-    }
-    if body.is_empty() {
-        return Err(ActionError::plain("Twilio message body is required"));
-    }
-    let credentials = credentials(ctx, "twilio", integration_id(inputs).as_deref()).await?;
-    let sid = credential(&credentials, "accountSid");
-    let auth_token = credential(&credentials, "authToken");
-    let from = text_if(inputs.get("from"))
-        .or_else(|| credential(&credentials, "fromNumber").map(str::to_owned));
-    let (Some(sid), Some(auth_token)) = (sid, auth_token) else {
-        return Err(ActionError::plain(
-            "Twilio Account SID / Auth Token missing",
-        ));
-    };
-    let Some(from) = from.filter(|f| !f.is_empty()) else {
-        return Err(ActionError::plain(
-            "Twilio \"from\" number missing (set a default or pass one)",
-        ));
-    };
-    let basic = base64::engine::general_purpose::STANDARD.encode(format!("{sid}:{auth_token}"));
-    let auth = format!("Basic {basic}");
-    let response = send(
-        ctx,
-        request(
-            "POST",
-            &format!("https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"),
-            &[
-                ("Authorization", &auth),
-                ("Content-Type", "application/x-www-form-urlencoded"),
-            ],
-            Some(form(&[("To", &to), ("From", &from), ("Body", &body)])),
-        ),
-    )
-    .await?;
-    let answer = json_of(&response)?;
-    if !response.ok() {
-        let detail = answer
-            .get("error_message")
-            .filter(|m| truthy(m))
-            .map_or_else(|| response.status.to_string(), |m| as_text(Some(m)));
-        return Err(ActionError::plain(&format!("Twilio send failed: {detail}")));
-    }
-    let mut out = json!({ "sent": true });
-    if let Some(sid) = answer.get("sid") {
-        out["messageSid"] = sid.clone();
-    }
-    Ok(out)
 }
 
 // ── notion / airtable ───────────────────────────────────────────────────────

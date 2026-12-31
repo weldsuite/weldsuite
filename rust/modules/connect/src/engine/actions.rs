@@ -205,7 +205,6 @@ pub(crate) async fn execute_action(
         "change_priority" => helpdesk::change_priority(inputs, ctx).await,
         "send_reply" => helpdesk::send_reply(inputs, ctx).await,
         "add_internal_note" => helpdesk::add_internal_note(inputs, ctx).await,
-        "send_sms" => comms::send_sms(inputs, ctx).await,
         "slack_message" => providers::slack_message(inputs, ctx).await,
         "slack.post_message" => providers::slack_post_message(inputs, ctx).await,
         "google_sheets.append_row" => providers::sheets_append_row(inputs, ctx).await,
@@ -213,7 +212,6 @@ pub(crate) async fn execute_action(
         "gmail.send_email" => providers::gmail_send_email(inputs, ctx).await,
         "google_calendar.create_event" => providers::calendar_create_event(inputs, ctx).await,
         "teams.post_message" => providers::teams_post_message(inputs, ctx).await,
-        "twilio.send_sms" => providers::twilio_send_sms(inputs, ctx).await,
         "notion.create_page" => providers::notion_create_page(inputs, ctx).await,
         "notion.update_page" => providers::notion_update_page(inputs, ctx).await,
         "airtable.create_record" => providers::airtable_record(inputs, ctx, false).await,
@@ -1012,7 +1010,6 @@ fn integration_hosts(kind: &str) -> &'static [&'static str] {
             "outlook.office.com",
             "*.webhook.office.com",
         ],
-        "twilio" => &["api.twilio.com", "*.twilio.com"],
         _ => &[],
     }
 }

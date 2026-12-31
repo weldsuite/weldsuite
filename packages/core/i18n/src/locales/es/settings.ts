@@ -1713,7 +1713,6 @@ export const settings = {
         gmail: 'Envía correos desde los flujos de trabajo e inicia flujos cuando llega correo nuevo.',
         googleSheets: 'Añade y actualiza filas desde los flujos de trabajo e inicia flujos con las filas nuevas.',
         microsoftTeams: 'Publica mensajes en un canal de Teams desde los flujos de trabajo.',
-        twilio: 'Envía mensajes de texto desde los flujos de trabajo.',
         notion: 'Crea y actualiza páginas en bases de datos de Notion desde los flujos de trabajo.',
         airtable: 'Crea y actualiza registros de Airtable desde los flujos de trabajo.',
         asana: 'Crea tareas de Asana desde los flujos de trabajo.',
@@ -3611,8 +3610,6 @@ export const settings = {
     title: 'Números de Teléfono',
     description: 'Gestiona tus números de teléfono para hacer y recibir llamadas',
     searchPlaceholder: 'Buscar números...',
-    portButton: 'Portar un Número',
-    portCarrierPlaceholder: 'KPN, Vodafone, Verizon...',
     numberTypes: {
       local: 'Local',
       national: 'Nacional',
@@ -3637,9 +3634,6 @@ export const settings = {
     noNumbersConfigured: 'Obtén un nuevo número de teléfono para empezar a hacer llamadas',
     noNumbersUnconfigured: 'El servicio de teléfono debe activarse primero',
     noNumbersPurchaseUnavailable: 'Todavía no se pueden comprar ni portar números en esta edición',
-    pendingPorts: 'Portaciones pendientes',
-    pendingPortsDescription: 'Números que se están transfiriendo a WeldSuite desde otro operador.',
-    viewButton: 'Ver',
     menu: {
       actions: 'Acciones',
       setDefault: 'Establecer como Predeterminado',
@@ -4837,7 +4831,6 @@ export const settings = {
       AU: 'Australia',
     },
     data: {
-      telnyx: 'Números de teléfono, llamadas y sus grabaciones, mensajes de texto y datos de quien llama',
       cloudflare: 'Nombres de los dominios registrados allí y su configuración de renovación automática y bloqueo de transferencia',
       haveibeenpwned: 'Los primeros 5 caracteres de un hash de cada contraseña guardada, nunca la contraseña ni de quién es',
       google: 'Eventos del calendario, correo enviado y respuestas leídas a través de Gmail, y filas de hojas de cálculo',
@@ -4850,7 +4843,6 @@ export const settings = {
       gitlab: 'Repositorios, issues, merge requests y sus comentarios',
       atlassian: 'Repositorios, pull requests y sus comentarios',
       shopify: 'Productos, niveles de existencias, pedidos y clientes',
-      twilio: 'Números de teléfono y el texto de los mensajes enviados',
       notion: 'Las páginas y filas de bases de datos que escribe o lee un flujo de trabajo',
       airtable: 'Los registros que escribe o lee un flujo de trabajo',
       asana: 'Las tareas y proyectos que escribe o lee un flujo de trabajo',
@@ -4859,7 +4851,6 @@ export const settings = {
       linkedin: 'Las publicaciones que haces con sus imágenes, y los nombres de las páginas que conectas',
     },
     uses: {
-      'call-telephony': 'Números de teléfono, llamadas y grabaciones de WeldCall',
       'desk-phone': 'El canal telefónico de WeldDesk',
       'connect-sms': 'El paso "Enviar SMS" de WeldConnect',
       'pass-leaks': 'La comprobación de contraseñas filtradas de WeldPass',
@@ -4881,7 +4872,6 @@ export const settings = {
       'merge-gitlab': 'WeldMerge con GitLab',
       'merge-bitbucket': 'WeldMerge con Bitbucket',
       'connect-shopify': 'El conector de Shopify',
-      'connect-twilio': 'El paso de Twilio de WeldConnect',
       'connect-notion': 'Los pasos de Notion de WeldConnect',
       'connect-airtable': 'Los pasos de Airtable de WeldConnect',
       'connect-asana': 'Los pasos de Asana de WeldConnect',
@@ -5397,10 +5387,6 @@ export const settings = {
         'Prueba la conexión y empieza a recibir correos',
       ],
     },
-  },
-  portStatus: {
-    refreshFailed: 'Falló la actualización',
-    cancelFailed: 'Falló la cancelación',
   },
   integrationConnectionName: 'Conexión de {provider}',
   lockedApps: {

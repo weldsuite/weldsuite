@@ -53,8 +53,6 @@ fn app(tenant: &PgPool) -> Router {
     let state = CallState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         master: None,
-        http: None,
-        storage: None,
         realtime: None,
         tenants: None,
         cache: None,

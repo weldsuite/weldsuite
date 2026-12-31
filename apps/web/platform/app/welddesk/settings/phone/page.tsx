@@ -6,13 +6,11 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Loader2, Pencil } from 'lucide-react';
-import { toast } from 'sonner';
+import { Pencil } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -21,13 +19,10 @@ import {
   useDeskPhoneNumbers,
   useDeskPhoneRoutes,
   useDeskPhoneVoiceAgents,
-  useSyncDeskPhoneNumbers,
   type DeskPhoneNumber,
 } from '@/hooks/queries/use-desk-phone-settings-queries';
 import { useDeskTeams } from '@/hooks/queries/use-desk-routing-queries';
-import { useDeskSipTrunks } from '@/hooks/queries/use-desk-sip-trunk-queries';
 import { PhoneRouteEditor } from './phone-route-editor';
-import { SipTrunksSection } from './sip-trunks/sip-trunks-section';
 import { summarizeRoute } from './phone-route-summary';
 import { SettingsTabListSkeleton } from '@/app/settings/apps/skeletons';
 
@@ -38,7 +33,6 @@ export function PhoneSettingsClient() {
   const i18n = getTranslations('helpdesk');
   const tp = i18n.phoneSettingsPage;
   const t = i18n.phoneSettings;
-  const trunkLabels = getTranslations('deskSipTrunks').listBadges;
   const canEdit = useCan('settings:manage');
   const numbers = useDeskPhoneNumbers();
   // A number still being ordered has no digits yet: it is routed once it has.
@@ -49,9 +43,6 @@ export function PhoneSettingsClient() {
   const routes = useDeskPhoneRoutes();
   const agents = useDeskPhoneVoiceAgents();
   const teams = useDeskTeams();
-  const sync = useSyncDeskPhoneNumbers();
-  const trunks = useDeskSipTrunks();
-  const trunkNames = useMemo(() => new Map((trunks.data ?? []).map((trunk) => [trunk.id, trunk.name])), [trunks.data]);
   const [editing, setEditing] = useState<DeskPhoneNumber | null>(null);
 
   const routeByNumber = useMemo(
@@ -64,15 +55,6 @@ export function PhoneSettingsClient() {
     return { teamName: (id: string) => teamNames.get(id), agentName: (id: string) => agentNames.get(id) };
   }, [teams.data, agents.data]);
 
-  const runSync = async () => {
-    try {
-      const res = await sync.mutateAsync();
-      toast.success(tp.synced.replace('{count}', String(res.data?.count ?? 0)));
-    } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : tp.syncFailed);
-    }
-  };
-
   const nameOf = (number: DeskPhoneNumber) => number.displayName || number.phoneNumber;
 
   const columns: ListTableColumn<DeskPhoneNumber>[] = [
@@ -83,16 +65,7 @@ export function PhoneSettingsClient() {
       cell: (number) => (
         <div className="min-w-0 space-y-0.5">
           <p className="truncate text-sm font-medium">{nameOf(number)}</p>
-          {(number.displayName || number.sipTrunkId) && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {number.displayName && <span className="text-xs tabular-nums text-muted-foreground">{number.phoneNumber}</span>}
-              {number.sipTrunkId && (
-                <SoftBadge tone="neutral" data-testid="phone-number-trunk">
-                  {trunkLabels.viaTrunk.replace('{name}', trunkNames.get(number.sipTrunkId) ?? trunkLabels.ownSystem)}
-                </SoftBadge>
-              )}
-            </div>
-          )}
+          {number.displayName && <p className="text-xs tabular-nums text-muted-foreground">{number.phoneNumber}</p>}
         </div>
       ),
     },
@@ -117,14 +90,14 @@ export function PhoneSettingsClient() {
     <span className="text-sm">
       {tp.emptyTitle}.{' '}
       {
-        // Where numbers can't be bought or ported, don't send people to buy one.
+        // Where numbers can't be bought, don't send people to buy one.
         isFeatureAvailable('phone-number-purchase') ? (
           <>
             {tp.provisionPrefix}{' '}
             <Link href="/settings/apps/phone-numbers" className="underline underline-offset-2">
               {tp.phoneNumbersLink}
             </Link>
-            {tp.provisionSuffix}
+            .
           </>
         ) : (
           tp.provisionUnavailable
@@ -178,10 +151,6 @@ export function PhoneSettingsClient() {
               <Button variant="outline" size="sm" asChild>
                 <Link href="/settings/apps/welddesk/voice-agents">{tp.voiceAgents}</Link>
               </Button>
-              <Button variant="outline" size="sm" onClick={() => void runSync()} disabled={sync.isPending}>
-                {sync.isPending && <Loader2 className="animate-spin" />}
-                {tp.syncNumbers}
-              </Button>
             </div>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -198,8 +167,6 @@ export function PhoneSettingsClient() {
         </div>
 
         {body}
-
-        <SipTrunksSection />
       </div>
 
       <PhoneRouteEditor

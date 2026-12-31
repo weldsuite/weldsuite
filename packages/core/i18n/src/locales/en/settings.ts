@@ -1746,7 +1746,6 @@ export const settings = {
           gmail: 'Send email from workflows, and start workflows when new mail arrives.',
           googleSheets: 'Add and update rows from workflows, and start workflows on new rows.',
           microsoftTeams: 'Post messages to a Teams channel from workflows.',
-          twilio: 'Send text messages from workflows.',
           notion: 'Create and update pages in Notion databases from workflows.',
           airtable: 'Create and update Airtable records from workflows.',
           asana: 'Create Asana tasks from workflows.',
@@ -3725,8 +3724,6 @@ export const settings = {
       title: 'Phone numbers',
       description: 'Manage your phone numbers for making and receiving calls',
       searchPlaceholder: 'Search numbers...',
-      portButton: 'Port a Number',
-      portCarrierPlaceholder: 'KPN, Vodafone, Verizon...',
       numberTypes: {
         local: 'Local',
         national: 'National',
@@ -3751,9 +3748,6 @@ export const settings = {
       noNumbersConfigured: 'Get a new phone number to start making calls',
       noNumbersUnconfigured: 'Phone service needs to be activated first',
       noNumbersPurchaseUnavailable: "Numbers can't be bought or ported on this edition yet",
-        pendingPorts: 'Pending ports',
-        pendingPortsDescription: 'Numbers being moved into WeldSuite from another carrier.',
-        viewButton: 'View',
       menu: {
         actions: 'Actions',
         setDefault: 'Set Default',
@@ -4967,7 +4961,6 @@ export const settings = {
         AU: 'Australia',
       },
       data: {
-        telnyx: 'Phone numbers, calls and their recordings, text messages and caller details',
         cloudflare: 'Names of the domains registered there, and their auto-renew and transfer-lock settings',
         haveibeenpwned: 'The first 5 characters of a hash of each saved password, never the password or whose it is',
         google: 'Calendar events, email sent and replies read through Gmail, and spreadsheet rows',
@@ -4980,7 +4973,6 @@ export const settings = {
         gitlab: 'Repositories, issues, merge requests and their comments',
         atlassian: 'Repositories, pull requests and their comments',
         shopify: 'Products, stock levels, orders and customers',
-        twilio: 'Phone numbers and the text of the messages sent',
         notion: 'The pages and database rows a workflow writes or reads',
         airtable: 'The records a workflow writes or reads',
         asana: 'The tasks and projects a workflow writes or reads',
@@ -4989,7 +4981,6 @@ export const settings = {
         linkedin: 'The posts you publish with their pictures, and the names of the Pages you connect',
       },
       uses: {
-        'call-telephony': 'WeldCall phone numbers, calls and recordings',
         'desk-phone': 'The WeldDesk phone channel',
         'connect-sms': 'The "Send SMS" step in WeldConnect',
         'pass-leaks': "WeldPass's check for leaked passwords",
@@ -5011,7 +5002,6 @@ export const settings = {
         'merge-gitlab': 'WeldMerge with GitLab',
         'merge-bitbucket': 'WeldMerge with Bitbucket',
         'connect-shopify': 'The Shopify connector',
-        'connect-twilio': 'The Twilio step in WeldConnect',
         'connect-notion': 'The Notion steps in WeldConnect',
         'connect-airtable': 'The Airtable steps in WeldConnect',
         'connect-asana': 'The Asana steps in WeldConnect',
@@ -5508,10 +5498,6 @@ export const settings = {
           'Test connection and start receiving emails',
         ],
       },
-    },
-    portStatus: {
-      refreshFailed: 'Refresh failed',
-      cancelFailed: 'Cancel failed',
     },
     integrationConnectionName: '{provider} Connection',
 

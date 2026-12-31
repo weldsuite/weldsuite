@@ -45,10 +45,8 @@ describe('route availability', () => {
 
   it('hides buying and porting phone numbers without the feature, and only those', () => {
     expect(routeRequirement('/settings/apps/phone-numbers/new-number')).toEqual({ modules: ['call'], feature: 'phone-number-purchase' });
-    expect(routeRequirement('/settings/apps/phone-numbers/port/vpo_1')).toEqual({ modules: ['call'], feature: 'phone-number-purchase' });
     setRuntimeConfig({ backend: 'rust', modules: ['call'], unavailableFeatures: ['phone-number-purchase'] });
     expect(isRouteOffered('/settings/apps/phone-numbers/new-number')).toBe(false);
-    expect(isRouteOffered('/settings/apps/phone-numbers/port')).toBe(false);
     expect(isRouteOffered('/settings/apps/phone-numbers')).toBe(true);
   });
 

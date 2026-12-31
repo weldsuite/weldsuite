@@ -26,14 +26,12 @@ import {
   Play,
   Loader2,
   Hash,
-  RefreshCcw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCall } from '@/contexts/call-context';
 import { useComposeSafe } from '@/contexts/compose-context';
 import { useMobileNavOptional } from '@/contexts/mobile-nav-context';
 import { toast } from 'sonner';
-import { useFetchVoiceToken } from '@/hooks/queries';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePathname, useRouter } from '@/lib/router';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -45,12 +43,10 @@ import {
   canRecordFrom,
   formatPhoneDisplay,
   getStatusText,
-  isLiveKitNumber,
   isWeldCallDialerPath,
   pickDefaultNumber,
   sanitizePhoneInput,
   usePlaceCall,
-  useVoipInitialization,
   type CallContextValue,
   type CallStateValue,
   type PhoneNumberOption,
@@ -512,15 +508,11 @@ interface DialerViewProps {
   enableRecording: boolean;
   /** Whether a call from `fromNumber` can be recorded at all. */
   canRecord: boolean;
-  initError: string | null;
-  isInitializing: boolean;
   isDialing: boolean;
   voipConfigured: boolean;
-  isVoipReady: boolean;
   onFromNumberChange: (value: string) => void;
   onToNumberChange: (value: string) => void;
   onEnableRecordingChange: (value: boolean) => void;
-  onResetInitialization: () => void;
   onBackspace: () => void;
   onDigit: (digit: string) => void;
   onLongPressZero: () => void;
@@ -533,15 +525,11 @@ function DialerView({
   toNumber,
   enableRecording,
   canRecord,
-  initError,
-  isInitializing,
   isDialing,
   voipConfigured,
-  isVoipReady,
   onFromNumberChange,
   onToNumberChange,
   onEnableRecordingChange,
-  onResetInitialization,
   onBackspace,
   onDigit,
   onLongPressZero,
@@ -569,30 +557,6 @@ function DialerView({
         </Select>
       </div>
 
-      {/* Initialization Error */}
-      {initError && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
-          <p className="text-sm text-red-800 dark:text-red-200 mb-2">{initError}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onResetInitialization}
-            className="text-red-700 border-red-300 hover:bg-red-100"
-          >
-            <RefreshCcw className="h-3 w-3 mr-1" />
-            {t('sweep.weldcrm.globalCallPanel.retryConnection')}
-          </Button>
-        </div>
-      )}
-
-      {/* Initializing indicator */}
-      {isInitializing && (
-        <div className="flex items-center justify-center gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-          <span className="text-sm text-blue-800 dark:text-blue-200">{t('sweep.weldcrm.globalCallPanel.connectingToPhoneService')}</span>
-        </div>
-      )}
-
       {/* Phone Number Display */}
       <div className="relative">
         <Input
@@ -603,7 +567,7 @@ function DialerView({
             if (cleaned !== null) onToNumberChange(cleaned);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && toNumber && fromNumber && !isDialing && !isInitializing) {
+            if (e.key === 'Enter' && toNumber && fromNumber && !isDialing) {
               e.preventDefault();
               onCall();
             }
@@ -631,12 +595,12 @@ function DialerView({
       <Button
         className="w-full h-12 bg-black hover:bg-gray-800 text-white dark:bg-white dark:hover:bg-white/90 dark:text-black gap-2"
         onClick={onCall}
-        disabled={!toNumber || !fromNumber || isDialing || isInitializing}
+        disabled={!toNumber || !fromNumber || isDialing}
       >
-        {isDialing || isInitializing ? (
+        {isDialing ? (
           <>
             <Loader2 className="h-5 w-5 animate-spin" />
-            {isInitializing ? t('sweep.weldcrm.globalCallPanel.connecting') : t('sweep.weldcrm.globalCallPanel.statusDialing')}
+            {t('sweep.weldcrm.globalCallPanel.statusDialing')}
           </>
         ) : (
           <>
@@ -663,22 +627,9 @@ function DialerView({
       )}
 
       {/* Status indicator */}
-      {isInitializing && (
-        <p className="text-xs text-center text-blue-600 flex items-center justify-center gap-1">
-          <Loader2 className="h-3 w-3 animate-spin" />
-          {t('sweep.weldcrm.globalCallPanel.initializingVoice')}
-        </p>
-      )}
-
       {!voipConfigured && (
         <p className="text-xs text-center text-yellow-600">
-          {t('sweep.weldcrm.globalCallPanel.voipNotConfigured')}
-        </p>
-      )}
-
-      {voipConfigured && !isVoipReady && !isInitializing && (
-        <p className="text-xs text-center text-yellow-600">
-          {t('sweep.weldcrm.globalCallPanel.voiceServiceOffline')}
+          {t('sweep.weldcrm.globalCallPanel.telephonyNotConfigured')}
         </p>
       )}
 
@@ -701,16 +652,10 @@ export function GlobalCallPanel() {
     setIsMinimized,
     phoneNumbers,
     voipConfigured,
-    initializeVoip,
-    resetVoip,
-    isVoipReady,
-    voipConnection,
-    voipCredential,
     initialDialerNumber,
     setInitialDialerNumber,
   } = useCall();
 
-  const { mutateAsync: fetchVoiceToken } = useFetchVoiceToken();
   const { isDialing, dial } = usePlaceCall();
   const composeContext = useComposeSafe();
   const mobileNav = useMobileNavOptional();
@@ -729,18 +674,6 @@ export function GlobalCallPanel() {
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
 
-  // A number that runs on LiveKit needs no Telnyx softphone: skip its sign-in and its warnings.
-  const needsSoftphone = !isLiveKitNumber(phoneNumbers.find((p) => p.phoneNumber === fromNumber)?.provider);
-  const { isInitializing, initError, resetInitialization } = useVoipInitialization({
-    enabled: isDialerOpen && needsSoftphone,
-    voipConfigured,
-    isVoipReady,
-    connection: voipConnection,
-    credential: voipCredential,
-    initializeVoip,
-    fetchVoiceToken,
-    t,
-  });
   const duration = useCallDuration(callState?.status, !!callState);
 
   // Only one floating panel at a time: close compose when dialer opens
@@ -757,13 +690,6 @@ export function GlobalCallPanel() {
       setInitialDialerNumber('');
     }
   }, [isDialerOpen, initialDialerNumber, setInitialDialerNumber]);
-
-  // Function to reset and reinitialize
-  const handleResetTwilio = () => {
-    resetVoip();
-    resetInitialization();
-    // Will reinitialize on next render due to useEffect
-  };
 
   // Set default from number when phone numbers change
   useEffect(() => {
@@ -817,7 +743,7 @@ export function GlobalCallPanel() {
     setToNumber(prev => (prev.startsWith('+') ? prev + '+' : '+' + prev));
   };
 
-  // A number on LiveKit offers the switch only when it records.
+  // A number offers the switch only when it records.
   const canRecord = canRecordFrom(phoneNumbers.find((p) => p.phoneNumber === fromNumber));
   const handleCall = () => dial({ toNumber, fromNumber, enableRecording: canRecord && enableRecording });
 
@@ -881,15 +807,11 @@ export function GlobalCallPanel() {
         toNumber={toNumber}
         enableRecording={enableRecording}
         canRecord={canRecord}
-        initError={initError}
-        isInitializing={isInitializing}
         isDialing={isDialing}
         voipConfigured={voipConfigured}
-        isVoipReady={isVoipReady || !needsSoftphone}
         onFromNumberChange={setFromNumber}
         onToNumberChange={setToNumber}
         onEnableRecordingChange={setEnableRecording}
-        onResetInitialization={handleResetTwilio}
         onBackspace={handleBackspace}
         onDigit={handleNumberClick}
         onLongPressZero={handleLongPressZero}

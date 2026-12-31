@@ -547,8 +547,6 @@ export const platformSyncMap: EntitySyncMap = {
   // A catalogue item's own changes. A request's approval and tasks arrive as
   // desk_conversation, above.
   desk_catalog_item: inv(['desk', 'catalog']),
-  // Settings → Apps → WeldDesk → Phone → "Your own phone system".
-  sip_trunk: inv(['desk', 'phone', 'sip-trunks']),
 
   // =========================================================================
   // WeldMail
@@ -616,7 +614,7 @@ export const platformSyncMap: EntitySyncMap = {
   // WeldHost — Domains, DNS, VoIP
   // =========================================================================
   // hostKeys: domains / dashboard / nested dns under domains/:id/dns.
-  // VoIP uses phoneNumberKeys + portingKeys (not under hostKeys).
+  // VoIP uses phoneNumberKeys (not under hostKeys).
   domain: inv(['host', 'domains'], ['host', 'dashboard']),
   domain_forward: inv(['host', 'domains']),
   domain_transfer: inv(['host']),
@@ -625,7 +623,6 @@ export const platformSyncMap: EntitySyncMap = {
   // No list hooks yet; domain detail shows emailForwardingEnabled flag.
   email_forward: inv(['host', 'email-forwards'], ['host', 'domains']),
   voip_phone_number: inv(['phone-numbers'], ['crm', 'voip-calls', 'phone-numbers']),
-  voip_porting_order: inv(['porting']),
   // A number's registration identities, addresses and documents (DIDWW).
   voip_registration: inv(['phone-numbers', 'registration']),
 

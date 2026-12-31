@@ -252,8 +252,6 @@ impl Rig {
         let state = CallState {
             events: EntityEventPublisher::new(None, TaskTracker::new()),
             master: None,
-            http: None,
-            storage: None,
             realtime: None,
             tenants: Some(Arc::new(move |_workspace: String| {
                 *counter.lock().unwrap() += 1;
@@ -1402,8 +1400,6 @@ async fn the_workers_routes_want_the_shared_secret() {
     let state = CallState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         master: None,
-        http: None,
-        storage: None,
         realtime: None,
         tenants: None,
         cache: None,

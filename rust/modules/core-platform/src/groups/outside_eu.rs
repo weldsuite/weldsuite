@@ -303,11 +303,11 @@ mod tests {
             acknowledged_at: Some("2026-11-20T10:00:00.000Z".to_owned()),
             ..OptIn::default()
         };
-        let event = changed_event("ws_1", ServiceId::Telnyx, &on);
+        let event = changed_event("ws_1", ServiceId::Google, &on);
         assert_eq!(event["field"], "outsideEu");
         assert_eq!(event["change"], "enabled");
-        assert_eq!(event["service"], "telnyx");
-        let off = changed_event("ws_1", ServiceId::Telnyx, &OptIn::default());
+        assert_eq!(event["service"], "google");
+        let off = changed_event("ws_1", ServiceId::Google, &OptIn::default());
         assert_eq!(off["change"], "disabled");
     }
 }

@@ -33,8 +33,8 @@ function RecordingPlayer({ url, failed }: Readonly<{ url?: string; failed: boole
 
 export function CallRecordingDialog({ call, onClose }: Readonly<{ call: VoipCall; onClose: () => void }>) {
   const t = getTranslations('weldmeet').weldcall.callHistory.recordingDialog;
-  // A Telnyx recording is a URL on the row; one in WeldSuite's own storage
-  // plays through a short-lived link, as on the call page.
+  // A recording in WeldSuite's own storage plays through a short-lived link,
+  // as on the call page; an older one can be a URL on the row.
   const link = useVoipCallRecordingLink(call.id, !call.recordingStorageUrl);
   const url = call.recordingStorageUrl || link.data?.url;
 
