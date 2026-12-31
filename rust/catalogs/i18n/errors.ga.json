@@ -1884,6 +1884,7 @@
   "Someone already decided on this approval": "Rinne duine cinneadh cheana faoin bhformheas seo",
   "Something went wrong": "Chuaigh rud éigin ar strae",
   "Sources must carry their text; documents and files are not read yet": "Caithfidh a dtéacs a bheith ag foinsí; ní léitear doiciméid ná comhaid go fóill",
+  "Space": "Spás",
   "Spreadsheet": "Scarbhileog",
   "Sprint {0} not found in this project": "Ní bhfuarthas sprint {0} sa tionscadal seo",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Teastaíonn an buicéad poiblí le haghaidh óstála statach (S3_BUCKET_PUBLIC)",

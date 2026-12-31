@@ -1864,6 +1864,7 @@
   "Someone already decided on this approval": "Nogen har allerede truffet beslutning om denne godkendelse",
   "Something went wrong": "Noget gik galt",
   "Sources must carry their text; documents and files are not read yet": "Kilder skal indeholde deres tekst; dokumenter og filer læses endnu ikke",
+  "Space": "Område",
   "Spreadsheet": "Regneark",
   "Sprint {0} not found in this project": "Sprint {0} blev ikke fundet i dette projekt",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Statisk hosting kræver den offentlige bucket (S3_BUCKET_PUBLIC)",

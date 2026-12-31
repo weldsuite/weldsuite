@@ -1881,6 +1881,7 @@
   "Someone already decided on this approval": "Neko je već odlučio o ovom odobrenju",
   "Something went wrong": "Nešto je pošlo po zlu",
   "Sources must carry their text; documents and files are not read yet": "Izvori moraju sadržavati svoj tekst; dokumenti i datoteke se još ne čitaju",
+  "Space": "Prostor",
   "Spreadsheet": "Tabela",
   "Sprint {0} not found in this project": "Sprint {0} nije pronađen u ovom projektu",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Statičko hostiranje zahtijeva javni bucket (S3_BUCKET_PUBLIC)",

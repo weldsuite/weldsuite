@@ -44,9 +44,9 @@ export default function WeldKnowTrashPage() {
     content = <EmptyState icon={Trash2} title={t.trash.empty} description={t.trash.emptyDescription} />;
   } else {
     content = (
-      <ul className="space-y-1">
+      <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
         {items.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2.5">
+          <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="shrink-0 text-lg leading-none" aria-hidden="true">
                 {item.icon || <FileText className="h-4 w-4 text-muted-foreground" />}

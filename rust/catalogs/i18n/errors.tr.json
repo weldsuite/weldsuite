@@ -1882,6 +1882,7 @@
   "Someone already decided on this approval": "Bu onay için birisi zaten karar verdi",
   "Something went wrong": "Bir şeyler ters gitti",
   "Sources must carry their text; documents and files are not read yet": "Kaynaklar metinlerini taşımalı; belgeler ve dosyalar henüz okunmuyor",
+  "Space": "Alan",
   "Spreadsheet": "E-tablo",
   "Sprint {0} not found in this project": "Sprint {0} bu projede bulunamadı",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Statik barındırma herkese açık depo gerektirir (S3_BUCKET_PUBLIC)",

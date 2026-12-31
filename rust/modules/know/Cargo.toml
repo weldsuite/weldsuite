@@ -11,6 +11,11 @@ publish.workspace = true
 [dependencies]
 # The app's Analytics overview (ADR EVT-023).
 weldsuite-analytics = { workspace = true }
+# The assistant: questions, answers from the pages, proposals (ADR KNOW-007).
+weldsuite-ai = { workspace = true }
+weldsuite-core-domain = { workspace = true }
+# Whose finished projects the assistant may read for someone.
+weldsuite-flow-domain = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-db = { workspace = true }
@@ -25,6 +30,7 @@ http = { workspace = true }
 sea-orm = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sqlx = { workspace = true }
 time = { workspace = true }
 tracing = { workspace = true }
 

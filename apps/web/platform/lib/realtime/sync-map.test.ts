@@ -520,11 +520,13 @@ describe('platformSyncMap — WeldKnow', () => {
     ]);
   });
 
-  it('knowledge_page invalidates tree/favorites/pages with detail helpers', () => {
+  it('knowledge_page invalidates tree/favorites/pages and what waits, with detail helpers', () => {
     expect(platformSyncMap.knowledge_page?.invalidate).toEqual([
       ['knowledge', 'tree'],
       ['knowledge', 'favorites'],
       ['knowledge', 'pages'],
+      ['knowledge', 'assistant', 'today'],
+      ['knowledge', 'assistant', 'questions'],
     ]);
     expect(platformSyncMap.knowledge_page?.updateDetail).toBeTypeOf('function');
     expect(platformSyncMap.knowledge_page?.remove).toBeTypeOf('function');

@@ -1876,6 +1876,7 @@
   "Someone already decided on this approval": "Ktoś już podjął decyzję w tym zatwierdzeniu",
   "Something went wrong": "Coś poszło nie tak",
   "Sources must carry their text; documents and files are not read yet": "Źródła muszą zawierać swój tekst; dokumenty i pliki nie są jeszcze odczytywane",
+  "Space": "Przestrzeń",
   "Spreadsheet": "Arkusz kalkulacyjny",
   "Sprint {0} not found in this project": "Sprint {0} nie został znaleziony w tym projekcie",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Hosting statyczny wymaga publicznego zasobnika (S3_BUCKET_PUBLIC)",

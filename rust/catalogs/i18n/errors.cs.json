@@ -1878,6 +1878,7 @@
   "Someone already decided on this approval": "O tomto schválení už někdo rozhodl",
   "Something went wrong": "Něco se pokazilo",
   "Sources must carry their text; documents and files are not read yet": "Zdroje musí obsahovat svůj text; dokumenty a soubory zatím nejsou čteny.",
+  "Space": "Prostor",
   "Spreadsheet": "Tabulka",
   "Sprint {0} not found in this project": "Sprint {0} nebyl v tomto projektu nalezen.",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Statický hosting vyžaduje veřejný bucket (S3_BUCKET_PUBLIC).",

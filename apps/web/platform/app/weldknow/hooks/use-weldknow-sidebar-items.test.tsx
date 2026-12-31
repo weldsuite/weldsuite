@@ -6,6 +6,7 @@ import { en } from '@weldsuite/i18n/locales/en';
 let granted: string[] = [];
 let pathname = '/weldknow';
 let tree: { id: string; spaceId: string; parentId: string | null; title: string }[] = [];
+let waiting: { id: string }[] = [];
 const push = vi.fn();
 const deletePage = vi.fn().mockResolvedValue({});
 
@@ -28,6 +29,7 @@ vi.mock('@/hooks/queries/use-knowledge-queries', () => {
     useRemoveKnowledgeFavorite: mutation,
   };
 });
+vi.mock('@/hooks/queries/use-know-assistant-queries', () => ({ useKnowQuestions: () => ({ data: waiting }) }));
 vi.mock('../components/create-space-dialog', () => ({ CreateSpaceDialog: () => null }));
 vi.mock('../components/move-page-dialog', () => ({ MovePageDialog: () => null }));
 vi.mock('../components/rename-page-dialog', () => ({ RenamePageDialog: () => null }));
@@ -59,6 +61,34 @@ describe('WeldKnow sidebar: the trash', () => {
   it('has no trash link for someone who can only read', () => {
     granted = ['knowledge:read'];
     expect(trashLink()).toBeUndefined();
+  });
+});
+
+describe('WeldKnow sidebar: the assistant', () => {
+  const items = () => renderHook(() => useWeldknowSidebarItems(true)).result.current.menuGroups[0]!.items;
+
+  it('opens with Today, the questions and what was done', () => {
+    pathname = '/weldknow';
+    expect(items().map((item) => item.href)).toEqual(['/weldknow', '/weldknow/questions', '/weldknow/done']);
+    expect(items()[0]).toMatchObject({ title: 'Today', isActive: true });
+    expect(items()[1]).not.toHaveProperty('badge');
+  });
+
+  it('counts the questions that wait', () => {
+    waiting = [{ id: 'q1' }, { id: 'q2' }];
+    expect(items()[1]).toMatchObject({ badge: '2', badgeLabel: '2 questions wait for you' });
+    waiting = [];
+  });
+
+  it('offers to bring in pages to someone who may write them', () => {
+    const importLink = () =>
+      renderHook(() => useWeldknowSidebarItems(true))
+        .result.current.menuGroups.flatMap((group) => group.items)
+        .find((item) => item.href === '/weldknow/import');
+    granted = ['knowledge:read'];
+    expect(importLink()).toBeUndefined();
+    granted = ['knowledge:read', 'knowledge:create'];
+    expect(importLink()).toBeDefined();
   });
 });
 

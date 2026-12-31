@@ -286,6 +286,7 @@ export const mail = {
     draftAnswerRemove: 'Supprimer le brouillon',
     draftAnswerGaps: 'Complétez les parties entre crochets avant de l’envoyer.',
     draftAnswerTo: 'À {to}',
+    draftAnswerPages: 'D’après vos pages :',
     draftAnswerSignature: 'Votre signature est ajoutée en dessous.',
     draftAnswerRemoveFailed: 'Impossible de supprimer le brouillon. Réessayez.',
     insufficientCreditsTitle: 'Crédits IA épuisés',

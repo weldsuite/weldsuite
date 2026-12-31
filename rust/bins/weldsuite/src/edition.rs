@@ -157,6 +157,9 @@ pub(crate) const AI_FEATURES: &[&str] = &[
     // WeldStash: a question about the stock, an answer in someone's own words,
     // a packing slip read from a photo (`/api/stash-assistant/*`).
     "stash-assistant-ai",
+    // WeldKnow: answers from the pages, what somebody tells it and the pages
+    // it writes (`/api/knowledge/assistant/*`).
+    "know-assistant-ai",
     // WeldCommerce: an order from an email, products from a price list, the
     // online store in words (`/api/commerce-assistant/*`), and the shopper's
     // assistant.

@@ -1884,6 +1884,7 @@
   "Someone already decided on this approval": "Dikush ka vendosur tashmë për këtë miratim",
   "Something went wrong": "Diçka shkoi keq",
   "Sources must carry their text; documents and files are not read yet": "Burimet duhet të mbajnë tekstin e tyre; dokumentet dhe skedarët nuk lexohen ende",
+  "Space": "Hapësira",
   "Spreadsheet": "Fletë llogaritjeje",
   "Sprint {0} not found in this project": "Sprinti {0} nuk u gjet në këtë projekt",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Hostimi statik kërkon kovën publike (S3_BUCKET_PUBLIC)",

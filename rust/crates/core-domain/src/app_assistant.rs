@@ -1,6 +1,6 @@
 //! What an app's assistant may do by itself, what it did, and what people
-//! answered it. Shared by WeldStash and WeldCommerce, whose Today, Questions
-//! and Done for you are built on it.
+//! answered it. Shared by WeldStash, WeldCommerce and WeldKnow, whose Today,
+//! Questions and Done for you are built on it.
 //!
 //! - **Settings** live in `workspace_settings.custom_settings.assistant.<app>`
 //!   (next to `crm`, `sso` and `social`), so they need no migration:
@@ -525,6 +525,25 @@ pub async fn take_back<C: ConnectionTrait>(
         entity_id: row.entity_id,
         data,
     }))
+}
+
+/// Takes the mark of [`take_back`] off again, for a reversal that is refused
+/// after its transaction (it changes more than this database).
+///
+/// # Errors
+/// A failed statement.
+pub async fn reopen<C: ConnectionTrait>(db: &C, app: &str, id: &str) -> Result<(), DbErr> {
+    use activity_logs::Column as C_;
+    activity_logs::Entity::update_many()
+        .col_expr(
+            C_::Metadata,
+            Expr::cust("metadata - 'undoneAt' - 'undoneBy'"),
+        )
+        .filter(C_::ActivityType.eq(did_type(app)))
+        .filter(C_::Id.eq(id))
+        .exec(db)
+        .await?;
+    Ok(())
 }
 
 // ── What people answered ────────────────────────────────────────────────────

@@ -1882,6 +1882,7 @@
   "Someone already decided on this approval": "Keegi on selle kinnituse kohta juba otsustanud",
   "Something went wrong": "Midagi läks valesti",
   "Sources must carry their text; documents and files are not read yet": "Allikad peavad sisaldama oma teksti; dokumente ja faile ei loeta veel",
+  "Space": "Ruum",
   "Spreadsheet": "Arvutustabel",
   "Sprint {0} not found in this project": "Sprinti {0} ei leitud selles projektis",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Staatiline hostimine vajab avalikku ämbrit (S3_BUCKET_PUBLIC)",

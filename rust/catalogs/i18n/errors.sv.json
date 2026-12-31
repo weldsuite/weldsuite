@@ -1870,6 +1870,7 @@
   "Someone already decided on this approval": "Någon har redan fattat ett beslut om det här godkännandet",
   "Something went wrong": "Något gick fel",
   "Sources must carry their text; documents and files are not read yet": "Källor måste innehålla sin text; dokument och filer läses inte ännu",
+  "Space": "Yta",
   "Spreadsheet": "Kalkylblad",
   "Sprint {0} not found in this project": "Sprint {0} hittades inte i det här projektet",
   "Static hosting needs the public bucket (S3_BUCKET_PUBLIC)": "Statisk hosting kräver den publika bucketen (S3_BUCKET_PUBLIC)",

@@ -286,6 +286,7 @@ export const mail = {
     draftAnswerRemove: 'Quitar borrador',
     draftAnswerGaps: 'Rellena las partes entre corchetes antes de enviarlo.',
     draftAnswerTo: 'Para {to}',
+    draftAnswerPages: 'De vuestras páginas:',
     draftAnswerSignature: 'Tu firma se añade debajo.',
     draftAnswerRemoveFailed: 'No se pudo quitar el borrador. Inténtalo de nuevo.',
     insufficientCreditsTitle: 'Sin créditos de IA',

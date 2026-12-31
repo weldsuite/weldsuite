@@ -300,6 +300,7 @@ export const mail = {
       draftAnswerRemove: 'Remove draft',
       draftAnswerGaps: 'Fill in the parts between square brackets before you send it.',
       draftAnswerTo: 'To {to}',
+      draftAnswerPages: 'From your pages:',
       draftAnswerSignature: 'Your signature is added below it.',
       draftAnswerRemoveFailed: 'Could not remove the draft. Try again.',
       insufficientCreditsTitle: 'Out of AI credits',
