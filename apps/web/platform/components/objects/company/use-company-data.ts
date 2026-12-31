@@ -298,7 +298,7 @@ export function useAddCompanyToCrm() {
       qc.setQueryData<DataEnvelope<Company>>(companyKeys.detail(id), (prev) =>
         prev ? { ...prev, data: { ...prev.data, ...(result?.data ?? { inCrm: true }) } } : prev,
       );
-      qc.invalidateQueries({ queryKey: companyKeys.lists() });
+      void qc.invalidateQueries({ queryKey: companyKeys.lists() });
     },
     onError: (err) => {
       console.error('[Companies] add-to-crm failed:', err);
