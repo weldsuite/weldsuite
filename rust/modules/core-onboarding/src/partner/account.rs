@@ -129,10 +129,21 @@ fn emptied(text: &str) -> Option<String> {
 
 /// Who collects can't change while the partner has customers: each workspace
 /// is billed one way, and so is the money between the partner and WeldSuite.
-async fn refuse_switch(state: &PartnerState, partner: &partners::Model) -> Result<(), ApiError> {
+/// Read from the customers, as a partner that never chose can have some.
+async fn refuse_switch(
+    state: &PartnerState,
+    partner: &partners::Model,
+    collects: &str,
+) -> Result<(), ApiError> {
+    let billed = if collects == COLLECTS_PARTNER {
+        "partner"
+    } else {
+        "direct"
+    };
     let customers = workspaces::Entity::find()
         .filter(workspaces::Column::PartnerId.eq(&partner.id))
         .filter(workspaces::Column::DeletedAt.is_null())
+        .filter(workspaces::Column::BillingMode.ne(billed))
         .count(&orm(&state.master))
         .await
         .map_err(failed)?;
@@ -205,10 +216,7 @@ pub(super) async fn change(
         } else {
             asked
         };
-        let current = member.partner.collects.as_deref();
-        if current.is_some_and(|current| current != applied) {
-            refuse_switch(&state, &member.partner).await?;
-        }
+        refuse_switch(&state, &member.partner, applied).await?;
         update = update.col_expr(Column::Collects, Expr::value(applied));
     }
     update

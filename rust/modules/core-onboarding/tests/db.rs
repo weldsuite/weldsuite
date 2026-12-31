@@ -1673,6 +1673,33 @@ async fn a_partner_makes_and_runs_workspaces_for_its_customers() {
         ("suspended".to_owned(), json!(["weldcrm", "weldmail"]), 9)
     );
 
+    // A partner that never chose, with customers it bills itself: nor can it
+    // switch, and staying as it is needs no more than the approval.
+    sqlx::query("update partners set collects = null where id = 'ptr_two'")
+        .execute(&master)
+        .await
+        .expect("not chosen");
+    let (status, body) = call(
+        &app,
+        OTHER,
+        "ptr_two",
+        "PATCH",
+        "/account",
+        choose("weldsuite"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    let (_, body) = call(
+        &app,
+        OTHER,
+        "ptr_two",
+        "PATCH",
+        "/account",
+        choose("partner"),
+    )
+    .await;
+    assert_eq!(body["data"]["collects"], "partner");
+
     // 9. A suspended partner looks, and changes nothing.
     sqlx::query("update partners set status = 'suspended' where id = 'ptr_two'")
         .execute(&master)
