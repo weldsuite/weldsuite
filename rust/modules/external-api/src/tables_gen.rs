@@ -129,6 +129,7 @@ pub(crate) const COMPANIES: Table = Table {
         Column { prop: "isSupplier", name: "is_supplier", kind: Kind::Bool, default_fn: false, on_update: false },
         Column { prop: "isLead", name: "is_lead", kind: Kind::Bool, default_fn: false, on_update: false },
         Column { prop: "isFavorite", name: "is_favorite", kind: Kind::Bool, default_fn: false, on_update: false },
+        Column { prop: "inCrm", name: "in_crm", kind: Kind::Bool, default_fn: false, on_update: false },
         Column { prop: "leadScore", name: "lead_score", kind: Kind::Number, default_fn: false, on_update: false },
         Column { prop: "npsScore", name: "nps_score", kind: Kind::Number, default_fn: false, on_update: false },
         Column { prop: "satisfactionScore", name: "satisfaction_score", kind: Kind::Number, default_fn: false, on_update: false },
