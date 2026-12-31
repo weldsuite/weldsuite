@@ -23,6 +23,7 @@ use super::adapters::{Adapter, millis_of};
 use super::engine::{
     RemovalEvents, SyncConnection, SyncEntityStats, SyncOptions, now_at, sync_entity_type,
 };
+use super::hubspot;
 use super::mapper::truthy;
 use super::{CRM_SYNC_JOB, CrmDeps, db_message, now_millis};
 
@@ -106,6 +107,12 @@ pub fn enabled_entity_types(sync_settings: &Value, supported: &[&str]) -> Vec<St
 /// same name): the running job makes another pass before it finishes, so
 /// the change isn't left for the next scheduled sync.
 const PENDING_PASS: &str = "resyncRequested";
+
+/// How long before it expires a token is replaced.
+const EXPIRY_MARGIN_MS: i64 = 60_000;
+
+/// How long a page waits for `HubSpot`'s deliveries to be written.
+const HUBSPOT_LOCK_WAIT: Duration = Duration::from_secs(60);
 
 /// Passes one job makes at most: the first, and one for each change
 /// notification that came in while the one before ran.
@@ -252,7 +259,7 @@ impl CrmSyncJob {
         let expired = expiry
             .and_then(Value::as_str)
             .and_then(millis_of)
-            .is_some_and(|at| at < now_millis());
+            .is_some_and(|at| at < now_millis() + EXPIRY_MARGIN_MS);
         if !expired {
             return Ok(ConnectionData {
                 sync_settings,
@@ -358,6 +365,9 @@ impl CrmSyncJob {
         let connection = connection_row(&db, &p.connection_id, false)
             .await?
             .ok_or_else(|| format!("Connection {} not found during sync", p.connection_id))?;
+        if adapter == Adapter::HubSpot {
+            return self.sync_hubspot(p, &db, &connection, entity_type).await;
+        }
         let sync = SyncConnection {
             id: p.connection_id.clone(),
             sync_cursor: connection.sync_cursor.clone().filter(|v| !v.is_null()),
@@ -415,6 +425,52 @@ impl CrmSyncJob {
             },
         )
         .await
+    }
+
+    /// `HubSpot`'s part of step 3, a page at a time: with the token as it is
+    /// by then (one lasts half an hour), and the connection locked so that a
+    /// delivery isn't overwritten with what the page said before it.
+    async fn sync_hubspot(
+        &self,
+        p: &CrmSyncParams,
+        db: &PgPool,
+        connection: &connections::Model,
+        entity_type: &str,
+    ) -> Result<SyncEntityStats, String> {
+        let mut stats = SyncEntityStats::default();
+        let Some(kind) = hubspot::Kind::of(entity_type) else {
+            return Ok(stats);
+        };
+        let context = EventContext::new(&p.workspace_id, "system", EventSource::System);
+        let cache = self.deps.cache.as_deref();
+        let mut after: Option<String> = None;
+        loop {
+            let token = self.load_connection(p).await?.access_token;
+            let import = hubspot::Import {
+                db,
+                http: self.deps.http.as_ref(),
+                token: &token,
+                connection_id: &p.connection_id,
+                connected_by: connection.connected_by.as_deref().unwrap_or("system"),
+                context: &context,
+                events: self.deps.events.as_ref(),
+            };
+            if !hubspot::lock(cache, &p.connection_id, HUBSPOT_LOCK_WAIT).await? {
+                return Err("HubSpot's changes are still being written".to_owned());
+            }
+            let page = async {
+                let (records, next) = import.page(kind, after.as_deref()).await?;
+                Ok::<_, String>((import.write(kind, &records).await?, next))
+            }
+            .await;
+            hubspot::unlock(cache, &p.connection_id).await;
+            let (written, next) = page?;
+            stats.add(&written);
+            if next.is_none() {
+                return Ok(stats);
+            }
+            after = next;
+        }
     }
 
     /// Step 4, `finalize` (`finalize-pass-<n>` after another pass): the sync

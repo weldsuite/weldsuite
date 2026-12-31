@@ -27,8 +27,9 @@ Go to **Settings** → **Integrations**. The apps are grouped by category, and a
 | **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [Connect apps to workflows](/weldconnect/connect-apps). |
 | **Calendar** | Outlook Calendar | Syncs your events with WeldCalendar both ways. See [Outlook Calendar](#outlook-calendar). |
 | **AI** | MCP servers | Gives WeldAgent's AI agents access to your own tools. |
+| **CRM** | HubSpot | Imports companies, contacts and deals into WeldCRM. See [HubSpot](#hubspot). |
 
-Syncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHub are not available on weldsuite.eu yet.
+Syncing contacts with other CRMs (Attio, Salesforce), Discord and GitHub are not available on weldsuite.eu yet.
 
 ---
 
@@ -36,7 +37,7 @@ Syncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHu
 
 How you connect depends on the app:
 
-- **Sign in at the app**: Moneybird, Exact Online, WooCommerce, Slack, Gmail, Google Sheets, Google Calendar and Outlook Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
+- **Sign in at the app**: Moneybird, Exact Online, WooCommerce, Slack, Gmail, Google Sheets, Google Calendar, Outlook Calendar and HubSpot. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
 - **Paste a key**: Shopify, Picqer and Odoo. Click **Connect** and paste the values from your account at the app, for example Shopify's custom app credentials or Picqer's subdomain and API key. WeldSuite stores them encrypted and never shows them again.
 
 Once an app is connected, **Test** checks the connection and **Disconnect** removes it. Disconnecting a connector keeps the records it imported.
@@ -59,6 +60,24 @@ Outlook Calendar syncs your calendar in Microsoft 365 or Outlook.com with WeldCa
 - **Disconnect** stops the sync. The events you already have stay in WeldSuite.
 
 If Outlook Calendar is not in the list, your WeldSuite does not offer it yet.
+
+### HubSpot
+
+HubSpot brings your companies, contacts and deals into WeldCRM, so you can move over from HubSpot or work next to it. You need a HubSpot account that is allowed to install apps.
+
+1. HubSpot is outside the EU, so a workspace admin first switches **HubSpot** on under **Settings** → **Services outside the EU**.
+2. Go to **Settings** → **Integrations** → **HubSpot** and click **Connect HubSpot**.
+3. Choose your HubSpot account and allow the access it asks for. The first import starts right away.
+
+- **What comes in**: companies, contacts with the companies they belong to, and deals with their company, contact, amount and stage. Each deal pipeline of HubSpot becomes a pipeline in WeldCRM with **(HubSpot)** after its name.
+- **What you already have**: a company with the same website or a contact with the same email address is not added twice. WeldSuite only fills in its empty fields.
+- **Changes in HubSpot** arrive within minutes and replace those fields in WeldCRM. A field that is empty in HubSpot never clears one in WeldCRM.
+- **Deleted records**: a record you delete in HubSpot stays in WeldCRM, and one you delete in WeldCRM does not come back.
+- **To HubSpot**: nothing. Changes in WeldCRM stay in WeldCRM.
+- The person who connects HubSpot becomes the owner of the imported deals.
+- Under **Sync Settings** you choose what comes in and how often WeldSuite reads everything again. **Disconnect** stops the import and keeps the records.
+
+If HubSpot is not in the list, your WeldSuite does not offer it yet.
 
 ---
 

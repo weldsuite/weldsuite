@@ -45,7 +45,7 @@ use weldsuite_schema::tenant::{
     sync_logs,
 };
 
-use self::oauth::{Provider, Tokens, calendar_account_id, hubspot_portal_id, webhook_worker_url};
+use self::oauth::{Provider, Tokens, calendar_account_id, webhook_worker_url};
 use crate::js::{next_cursor, page, page_limit, query_truthy, truthy};
 use crate::runs::{CrmSyncRuns, RequestCrmSyncRuns};
 use crate::{Caller, IntegrationsState, Refusal, internal as internal_error, now, validate};
@@ -1282,26 +1282,6 @@ async fn insert_connection(db: &PgPool, c: NewConnection<'_>) -> Result<(), DbEr
     Ok(())
 }
 
-/// `hubspot_portal:<id>` → `{ workspaceId, connectionId }`: how the webhook
-/// receiver finds the connection a `HubSpot` delivery is for. It is the only
-/// way: a portal without the entry is ignored.
-async fn put_hubspot_portal(
-    cache: &Arc<dyn DynCache>,
-    portal: &str,
-    workspace_id: &str,
-    connection_id: &str,
-) -> Result<(), Refusal> {
-    let value = json!({ "workspaceId": workspace_id, "connectionId": connection_id });
-    cache
-        .put_boxed(
-            &format!("hubspot_portal:{portal}"),
-            &value.to_string(),
-            Some(MAPPING_TTL),
-        )
-        .await
-        .map_err(db_error)
-}
-
 /// `intconn:<id>` → `{ workspaceId, provider }` for integration-webhook-worker.
 async fn put_connection_mapping(
     cache: &Arc<dyn DynCache>,
@@ -1429,6 +1409,16 @@ fn connection_profile(provider: &str) -> (String, &'static str, Value) {
             json!({ "syncCalendarEvents": true, "syncIntervalHours": 1 }),
         );
     }
+    if provider == "hubspot" {
+        return (
+            "HubSpot".to_owned(),
+            "inbound",
+            json!({
+                "syncCompanies": true, "syncPeople": true, "syncOpportunities": true,
+                "syncIntervalHours": 6,
+            }),
+        );
+    }
     let mut chars = provider.chars();
     let name = chars.next().map_or_else(String::new, |first| {
         format!("{}{} CRM", first.to_uppercase(), chars.as_str())
@@ -1503,21 +1493,13 @@ async fn generic_callback(
             .register_webhooks(&http, tokens.bearer(), &target)
             .await
             .map_err(thrown)?;
-        let webhook_secret = if adapter == Provider::Hubspot {
-            client_secret.clone()
-        } else {
-            registration.secret.clone()
-        };
         let external_account_id = match adapter {
-            Provider::Hubspot => hubspot_portal_id(&http, tokens.bearer()).await,
+            Provider::Hubspot => tokens.hub_id.clone(),
             Provider::GoogleCalendar | Provider::MicrosoftCalendar => {
                 calendar_account_id(adapter, &http, tokens.bearer()).await
             }
             Provider::Attio => None,
         };
-        let portal = external_account_id
-            .clone()
-            .filter(|_| adapter == Provider::Hubspot);
         let connected_by = text_of(&stored, "userId").unwrap_or_default();
         let settings = if let Some(calendar) = calendar {
             let calendar_id = calendar_for(
@@ -1533,6 +1515,14 @@ async fn generic_callback(
         } else {
             None
         };
+        let portal = external_account_id
+            .clone()
+            .filter(|_| adapter == Provider::Hubspot);
+        if let Some(portal) = &portal {
+            carry_over_hubspot(&caller.db, &id, portal)
+                .await
+                .map_err(|error| thrown(db_message(&error)))?;
+        }
         insert_connection(
             &caller.db,
             NewConnection {
@@ -1543,7 +1533,7 @@ async fn generic_callback(
                 external_account_id,
                 tokens: &tokens,
                 webhook_id: &registration.webhook_id,
-                webhook_secret: &webhook_secret,
+                webhook_secret: &registration.secret,
                 settings,
                 sync_settings,
                 connected_by: &connected_by,
@@ -1551,15 +1541,15 @@ async fn generic_callback(
         )
         .await
         .map_err(|error| thrown(db_message(&error)))?;
-        if calendar.is_none() {
+        if let Some(portal) = &portal {
+            put_portal(&cache, portal, &caller.workspace_id, &id).await?;
+        }
+        if calendar.is_none() && adapter != Provider::Hubspot {
             insert_default_mappings(&caller.db, adapter, &id)
                 .await
                 .map_err(|error| thrown(db_message(&error)))?;
         }
         put_connection_mapping(&cache, &id, &caller.workspace_id, &provider).await?;
-        if let Some(portal) = &portal {
-            put_hubspot_portal(&cache, portal, &caller.workspace_id, &id).await?;
-        }
         mark_crm_due(state.master.as_ref(), &caller.workspace_id).await;
         if let Err(error) = trigger_crm_sync(
             crm_runs(&extensions).as_ref(),
@@ -1584,7 +1574,46 @@ async fn generic_callback(
     result.unwrap_or_else(|refusal| refusal.respond("OAuth callback failed"))
 }
 
-/// How many event mappings one insert copies (well under Postgres's 65535
+/// Tells the webhook whose connection a `HubSpot` account is: its deliveries
+/// name only the account. One account may be connected to several workspaces.
+async fn put_portal(
+    cache: &Arc<dyn DynCache>,
+    portal: &str,
+    workspace_id: &str,
+    connection_id: &str,
+) -> Result<(), Refusal> {
+    let key = format!("hubspot_portal:{portal}");
+    let mut entries = match kv_json(cache, &key).await? {
+        Some(Value::Array(entries)) => entries,
+        // Written before one account could have several.
+        Some(entry @ Value::Object(_)) => vec![entry],
+        _ => Vec::new(),
+    };
+    entries.retain(|entry| entry["workspaceId"] != workspace_id);
+    entries.push(json!({ "workspaceId": workspace_id, "connectionId": connection_id }));
+    cache
+        .put_boxed(&key, &Value::Array(entries).to_string(), Some(MAPPING_TTL))
+        .await
+        .map_err(db_error)
+}
+
+/// A reconnect of a `HubSpot` account goes on with the records its last
+/// connection imported, instead of adding its deals a second time.
+async fn carry_over_hubspot(db: &PgPool, connection_id: &str, portal: &str) -> Result<(), DbErr> {
+    let previous = connections::Entity::find()
+        .filter(Column::Provider.eq("hubspot"))
+        .filter(Column::ExternalAccountId.eq(portal))
+        .order_by_desc(Column::CreatedAt)
+        .order_by_desc(Column::Id)
+        .one(&orm(db))
+        .await?;
+    if let Some(previous) = previous {
+        copy_mappings(db, &previous.id, connection_id, None).await?;
+    }
+    Ok(())
+}
+
+/// How many mappings one insert copies (well under Postgres's 65535
 /// bind parameters).
 const MAPPING_COPY_BATCH: usize = 500;
 
@@ -1641,7 +1670,7 @@ async fn calendar_for(
         previous_connection(db, synced.provider, owner, account).await?
     };
     if let Some(previous) = &previous {
-        let copied = copy_event_mappings(db, &previous.id, connection_id).await?;
+        let copied = copy_mappings(db, &previous.id, connection_id, Some("calendar_event")).await?;
         tracing::info!(
             "[app-api/integrations] {} reconnect: {copied} event mappings carried over from {}",
             synced.name,
@@ -1716,15 +1745,21 @@ async fn live_calendar(
         .await
 }
 
-/// Copies `from`'s event mappings (Google id ↔ WeldSuite event, with the
-/// checksum last synced) to `to`; the number copied.
-async fn copy_event_mappings(db: &PgPool, from: &str, to: &str) -> Result<usize, DbErr> {
+/// Copies `from`'s mappings (the provider's id ↔ WeldSuite's record, with the
+/// checksum last synced) to `to`, all or those of one kind of record; the
+/// number copied.
+async fn copy_mappings(
+    db: &PgPool,
+    from: &str,
+    to: &str,
+    internal_type: Option<&str>,
+) -> Result<usize, DbErr> {
     use integration_entity_mappings as mappings;
-    let rows = mappings::Entity::find()
-        .filter(mappings::Column::ConnectionId.eq(from))
-        .filter(mappings::Column::InternalEntityType.eq("calendar_event"))
-        .all(&orm(db))
-        .await?;
+    let mut find = mappings::Entity::find().filter(mappings::Column::ConnectionId.eq(from));
+    if let Some(internal_type) = internal_type {
+        find = find.filter(mappings::Column::InternalEntityType.eq(internal_type));
+    }
+    let rows = find.all(&orm(db)).await?;
     for batch in rows.chunks(MAPPING_COPY_BATCH) {
         mappings::Entity::insert_many(batch.iter().map(|row| mappings::ActiveModel {
             id: Set(generate_id("iem")),
@@ -2089,7 +2124,7 @@ async fn refresh_hubspot_portal(state: &IntegrationsState, caller: &Caller, id: 
     ) else {
         return;
     };
-    if put_hubspot_portal(&cache, &portal, &caller.workspace_id, id)
+    if put_portal(&cache, &portal, &caller.workspace_id, id)
         .await
         .is_err()
     {

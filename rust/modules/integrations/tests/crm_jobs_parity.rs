@@ -315,6 +315,7 @@ async fn the_crm_sync_job_does_what_the_workflow_did() {
                 Some(Arc::clone(&bus) as Arc<dyn DynEventBus>),
                 TaskTracker::new(),
             )),
+            cache: None,
         };
         let ctx = OnceSteps {
             steps: Mutex::default(),

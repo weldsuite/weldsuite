@@ -280,6 +280,7 @@ fn crm_deps(state: &AppState) -> CrmDeps {
         env: Arc::new(weldsuite_integrations::env_from_process()),
         realtime: state.infra.realtime.clone(),
         events: Some(state.infra.events.clone()),
+        cache: state.infra.cache.clone(),
     }
 }
 

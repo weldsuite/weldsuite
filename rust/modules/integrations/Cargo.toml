@@ -12,6 +12,7 @@ publish.workspace = true
 weldsuite-books-domain = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-connect-domain = { workspace = true }
+weldsuite-crm-domain = { workspace = true }
 weldsuite-core-domain = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
@@ -41,6 +42,7 @@ weldsuite-schema = { workspace = true }
 [dev-dependencies]
 time = { workspace = true, features = ["macros"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tower = { workspace = true, features = ["util"] }
 
 [lints]
 workspace = true

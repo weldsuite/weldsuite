@@ -878,6 +878,10 @@ config:
 #                                sends real e-invoices; anything else is the sandbox, where
 #                                nothing reaches the network. The access point calls
 #                                https://app.<domain>/public/peppol-webhooks/<token>
+#   HUBSPOT_CLIENT_ID            The HubSpot app that imports into WeldCRM, with
+#   HUBSPOT_CLIENT_SECRET        its secret (both or neither; optional). Its redirect URI is
+#                                https://app.<domain>/settings/integrations/hubspot/callback,
+#                                its webhook address https://app.<domain>/webhook/hubspot.
 #   SOCIAL_META_APP_ID           WeldSocial's app at Meta (Facebook Pages and Instagram; ADR
 #   SOCIAL_META_APP_SECRET       SOC-009), both or neither. Its redirect URI is
 #                                https://app.<domain>/api/social-accounts/callback/meta

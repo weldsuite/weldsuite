@@ -218,14 +218,15 @@ export const EDITION_FEATURES = [
   'panel-analytics',
   /**
    * The third-party integrations the Kubernetes editions don't offer yet: the
-   * CRM sync (Attio, HubSpot, Salesforce), Discord, Slack's helpdesk channel
-   * and GitHub's repository sync. Attio, HubSpot, Salesforce and Discord are
+   * CRM sync (Attio, Salesforce), Discord, Slack's helpdesk channel
+   * and GitHub's repository sync. Attio, Salesforce and Discord are
    * hidden under Settings › Integrations; the Slack and GitHub pages stay with
    * only the connection workflows use. Not WeldConnect's store
    * and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer): the
    * Rust backend runs their syncs, webhooks, catch-up and Moneybird push, so
    * their pages stay (`lib/edition-routes.ts`). Not the calendar
-   * syncs either: those are `google-calendar-sync` and `microsoft-calendar-sync`.
+   * syncs and HubSpot either: those are `google-calendar-sync`,
+   * `microsoft-calendar-sync` and `hubspot-sync`.
    */
   'integration-sync',
   /**
@@ -245,6 +246,12 @@ export const EDITION_FEATURES = [
    * `MICROSOFT_CLIENT_SECRET`).
    */
   'microsoft-calendar-sync',
+  /**
+   * HubSpot's companies, contacts and deals in WeldCRM: its page under
+   * Settings › Integrations. Unavailable while the install has no HubSpot app
+   * (`HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET`).
+   */
+  'hubspot-sync',
   /**
    * Mailboxes connected at Outlook in WeldMail (Microsoft 365 and
    * Outlook.com). Unavailable while the install has no Microsoft app
