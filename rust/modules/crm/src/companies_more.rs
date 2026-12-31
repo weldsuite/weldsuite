@@ -303,6 +303,7 @@ async fn import_one(
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
+        service::ensure_in_crm(db, &id, Some(&caller.user_id)).await?;
         return Ok(
             match service::update_company(db, &id, &input, None, Some(statuses)).await? {
                 None => Some("Matched company no longer exists".to_owned()),

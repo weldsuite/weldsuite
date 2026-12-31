@@ -328,6 +328,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to add list members": "Lijstleden toevoegen mislukt",
   "Failed to add members": "Leden toevoegen mislukt",
   "Failed to add message": "Bericht toevoegen mislukt",
+  'Failed to add company to CRM': 'Bedrijf toevoegen aan CRM mislukt',
   "Failed to add person to CRM": "Persoon toevoegen aan CRM mislukt",
   "Failed to add project member": "Projectlid toevoegen mislukt",
   "Failed to add reaction": "Reactie toevoegen mislukt",
