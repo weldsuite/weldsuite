@@ -2122,6 +2122,13 @@
       "when": 1798637472537,
       "tag": "0302_peppol",
       "breakpoints": true
+    },
+    {
+      "idx": 303,
+      "version": "7",
+      "when": 1798731359932,
+      "tag": "0303_company_in_crm",
+      "breakpoints": true
     }
   ]
 }

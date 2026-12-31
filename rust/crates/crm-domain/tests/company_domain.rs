@@ -4,7 +4,9 @@
 //! Runs when `WELDSUITE_TEST_TENANT_URL` is set; otherwise it returns early.
 
 use serde_json::{Map, Value, json};
-use weldsuite_crm_domain::companies::{CompanyFilter, ListOptions, create_company, list_companies};
+use weldsuite_crm_domain::companies::{
+    CompanyFilter, ListOptions, add_company_to_crm, create_company, list_companies,
+};
 use weldsuite_db::PgPool;
 
 async fn found(db: &PgPool, domain: &str) -> Vec<String> {
@@ -65,4 +67,52 @@ async fn a_website_finds_its_company_and_no_look_alike() {
     assert_eq!(found(&db, &format!("www.{site}")).await, all);
     assert_eq!(found(&db, &format!("shop.{site}")).await, all);
     assert_eq!(found(&db, "example").await, [""; 0]);
+}
+
+/// The names a list of companies named like `name` shows.
+async fn listed(db: &PgPool, name: &str, outside_crm: bool) -> usize {
+    let filter = CompanyFilter {
+        search: Some(name.to_owned()),
+        outside_crm,
+        ..CompanyFilter::default()
+    };
+    let options = ListOptions {
+        limit: 10,
+        ..ListOptions::default()
+    };
+    list_companies(db, &filter, &options, None)
+        .await
+        .expect("the list")
+        .data
+        .len()
+}
+
+#[tokio::test]
+async fn a_company_outside_weldcrm_shows_once_someone_adds_it() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        return;
+    };
+    let db = PgPool::connect(&url).await.expect("tenant database");
+    let name = weldsuite_kit::generate_id("hidden");
+    let input: Map<String, Value> = [
+        ("name".to_owned(), json!(name)),
+        ("inCrm".to_owned(), json!(false)),
+    ]
+    .into_iter()
+    .collect();
+    let company = create_company(&db, &input, None).await.expect("created");
+    let id = company["id"].as_str().expect("an id");
+    assert_eq!(listed(&db, &name, false).await, 0);
+    assert_eq!(listed(&db, &name, true).await, 1);
+
+    let added = add_company_to_crm(&db, id, Some("user_1"), Some("user_1"))
+        .await
+        .expect("added")
+        .expect("the company");
+    assert_eq!(added["inCrm"], json!(true));
+    assert_eq!(added["ownerId"], json!("user_1"));
+    assert_eq!(listed(&db, &name, false).await, 1);
+    // Someone else's company is not theirs to add.
+    let other = add_company_to_crm(&db, id, Some("user_2"), Some("user_2")).await;
+    assert!(other.expect("an answer").is_none());
 }

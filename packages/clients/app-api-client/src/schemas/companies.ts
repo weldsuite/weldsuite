@@ -214,6 +214,8 @@ export const listCompaniesQuery = z.object({
    * multi_select matches if it CONTAINS the value.
    */
   customFilter: z.string().optional(),
+  /** Also the companies outside WeldCRM, such as WeldBooks contacts nobody added. Only WeldCRM's own without it. */
+  outsideCrm: z.coerce.boolean<boolean>().optional(),
   /** The host of a website: companies whose website or email address is on it, or on a domain above it. */
   domain: z.string().optional(),
   /**
@@ -428,6 +430,8 @@ export interface Company {
   isSupplier: boolean;
   isLead: boolean;
   isFavorite: boolean;
+  /** Off for a company only another module knows (a WeldBooks contact). */
+  inCrm?: boolean;
 
   leadScore?: number | null;
   npsScore?: number | null;
@@ -541,6 +545,7 @@ export const companyRowSchema = z.object({
   isSupplier: z.boolean(),
   isLead: z.boolean(),
   isFavorite: z.boolean(),
+  inCrm: z.boolean().optional(),
   leadScore: z.number().nullish(),
   tags: z.array(z.string()).nullish(),
   customFields: z.record(z.string(), z.unknown()).nullish(),

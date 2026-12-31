@@ -288,7 +288,8 @@ impl Rule {
         use companies::Column as Co;
         let mut which = Condition::all()
             .add(Co::DeletedAt.is_null())
-            .add(Co::ArchivedAt.is_null());
+            .add(Co::ArchivedAt.is_null())
+            .add(Co::InCrm.eq(true));
         if let Some(status) = &self.company_status {
             which = which.add(Co::Status.eq(status.as_str()));
         }

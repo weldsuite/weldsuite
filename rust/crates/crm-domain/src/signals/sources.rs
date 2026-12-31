@@ -142,6 +142,7 @@ pub(super) async fn company_in_crm(db: &PgPool, id: &str) -> DomainResult<Option
         .select_only()
         .column(Co::Id)
         .filter(Co::Id.eq(id))
+        .filter(Co::InCrm.eq(true))
         .filter(Co::DeletedAt.is_null())
         .filter(Co::ArchivedAt.is_null())
         .into_tuple()

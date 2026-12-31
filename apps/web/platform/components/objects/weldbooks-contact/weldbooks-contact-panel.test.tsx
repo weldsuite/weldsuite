@@ -76,6 +76,8 @@ vi.mock('@/components/object-panel', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/components/object-panel')>()),
   useObjectPanel: () => ({ open: panel.open }),
 }));
+const crmApi = vi.hoisted(() => ({ post: vi.fn(async () => ({ data: { inCrm: true } })) }));
+vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: async () => crmApi }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
@@ -272,6 +274,19 @@ describe('WeldBooks contact panel: details', () => {
     await openMenu(user);
     await user.click(await screen.findByRole('menuitem', { name: tc.openInCrm }));
     expect(panel.open).toHaveBeenCalledWith({ type: 'company', id: 'cmp_9', stack: true });
+  });
+
+  it('offers to add a contact made in WeldBooks to WeldCRM, instead of opening it there', async () => {
+    const user = userEvent.setup();
+    permissions.allowed.add('companies:update');
+    serve({ ...customer, kind: 'company', companyId: 'cmp_9', inCrm: false });
+    renderPanel();
+
+    await openMenu(user);
+    expect(screen.queryByRole('menuitem', { name: tc.openInCrm })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('menuitem', { name: tc.addToCrm }));
+    await vi.waitFor(() => expect(crmApi.post).toHaveBeenCalledWith('/companies/cmp_9/add-to-crm', {}));
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith(tc.addedToCrm));
   });
 
   it('opens the contact person in WeldCRM on top of the contact', async () => {

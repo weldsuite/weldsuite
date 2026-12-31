@@ -282,6 +282,30 @@ export function useCreateCompany() {
   });
 }
 
+/**
+ * Show a company that only another module knew (a WeldBooks contact) in
+ * WeldCRM. Backs "Add to CRM", as `useAddPersonToCrm` does for a person.
+ */
+export function useAddCompanyToCrm() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const client = await getClient();
+      return client.post<DataEnvelope<Company>>(`/companies/${id}/add-to-crm`, {});
+    },
+    onSuccess: (result, id) => {
+      qc.setQueryData<DataEnvelope<Company>>(companyKeys.detail(id), (prev) =>
+        prev ? { ...prev, data: { ...prev.data, ...(result?.data ?? { inCrm: true }) } } : prev,
+      );
+      qc.invalidateQueries({ queryKey: companyKeys.lists() });
+    },
+    onError: (err) => {
+      console.error('[Companies] add-to-crm failed:', err);
+    },
+  });
+}
+
 export function useUpdateCompany() {
   const t = useTranslations();
   const { getClient } = useAppApiClient();

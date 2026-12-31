@@ -129,6 +129,8 @@ export const companies = pgTable('companies', {
   isSupplier: boolean('is_supplier').notNull().default(false),
   isLead: boolean('is_lead').notNull().default(false),
   isFavorite: boolean('is_favorite').notNull().default(false),
+  /** Off for a company only another module knows (a WeldBooks contact): not shown in WeldCRM. */
+  inCrm: boolean('in_crm').notNull().default(true),
 
   // Scoring
   leadScore: integer('lead_score').default(0),
@@ -172,6 +174,7 @@ export const companies = pgTable('companies', {
   index('companies_deleted_at_idx').on(table.deletedAt),
   index('companies_is_supplier_idx').on(table.isSupplier),
   index('companies_is_lead_idx').on(table.isLead),
+  index('companies_in_crm_idx').on(table.inCrm),
   // The Companies list: its default order and keyset cursor
   // (`created_at DESC, id DESC`), and the first page's count(*).
   index('companies_live_created_idx')

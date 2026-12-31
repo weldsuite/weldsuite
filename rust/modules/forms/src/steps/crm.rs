@@ -356,6 +356,9 @@ async fn ensure_company(
         return Ok(None);
     }
     if let Some(found) = find_company(&ctx.db, name.as_deref(), usable_domain).await? {
+        weldsuite_crm_domain::companies::ensure_in_crm(&ctx.db, &found, Some(user_id))
+            .await
+            .map_err(domain_fail)?;
         return Ok(Some(found));
     }
     let mut input = Map::new();

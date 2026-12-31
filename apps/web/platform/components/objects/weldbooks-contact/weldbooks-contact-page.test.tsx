@@ -86,6 +86,7 @@ vi.mock('@/components/object-panel', async (importOriginal) => ({
 }));
 const download = vi.hoisted(() => ({ save: vi.fn() }));
 vi.mock('@/lib/weldbooks/download', () => ({ downloadBlob: download.save }));
+vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: async () => ({}) }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 

@@ -1396,6 +1396,9 @@ async fn upsert_party(
             ("updatedAt", json!(now_iso())),
         ],
     );
+    // A new contact stays out of WeldCRM; one that is there keeps its place.
+    let mut identity_update = identity_values.clone();
+    identity_update.remove("inCrm");
     let mapping = find_mapping(args.db, args.connection_id, &external_type, external_id).await?;
     if let Some(mapping) = mapping {
         let current: Option<Option<String>> = mappings::Entity::find()
@@ -1421,7 +1424,7 @@ async fn upsert_party(
                 &mut *tx,
                 identity_table,
                 identity_id,
-                &with(&identity_values, &[("deletedAt", Value::Null)]),
+                &with(&identity_update, &[("deletedAt", Value::Null)]),
             )
             .await?;
         }
@@ -1494,7 +1497,7 @@ async fn upsert_party(
                 args.db,
                 identity_table,
                 &id,
-                &with(&identity_values, &[("deletedAt", Value::Null)]),
+                &with(&identity_update, &[("deletedAt", Value::Null)]),
             )
             .await?;
             id

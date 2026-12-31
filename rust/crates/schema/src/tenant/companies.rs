@@ -132,6 +132,10 @@ pub struct Model {
     pub is_lead: bool,
     #[serde(rename = "isFavorite")]
     pub is_favorite: bool,
+    /// Off for a company only another module knows, such as a WeldBooks
+    /// contact: it stays out of WeldCRM until someone adds it.
+    #[serde(rename = "inCrm")]
+    pub in_crm: bool,
     #[serde(rename = "leadScore")]
     pub lead_score: Option<i32>,
     #[serde(rename = "npsScore")]
@@ -241,6 +245,14 @@ pub const DDL: Table = Table {
             name: "is_favorite",
             sql_type: None,
             default: Some(DdlDefault::Bool(false)),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "in_crm",
+            sql_type: None,
+            default: Some(DdlDefault::Bool(true)),
             generated: None,
             default_fn: false,
             on_update: false,
@@ -369,6 +381,17 @@ pub const DDL: Table = Table {
             name: "companies_is_lead_idx",
             columns: &[IndexColumn {
                 expression: "is_lead",
+                is_expression: false,
+                asc: true,
+            }],
+            unique: false,
+            method: "btree",
+            filter: None,
+        },
+        Index {
+            name: "companies_in_crm_idx",
+            columns: &[IndexColumn {
+                expression: "in_crm",
                 is_expression: false,
                 asc: true,
             }],

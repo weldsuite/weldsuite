@@ -22,6 +22,7 @@ const nullishString = z.string().nullish();
 
 const contactPersonSchema = z.object({
   personId: z.string(),
+  inCrm: z.boolean().nullish(),
   name: nullishString,
   firstName: nullableString,
   lastName: nullableString,
@@ -41,6 +42,8 @@ export const accountingContactSchema = z
     kind: nullishString,
     companyId: nullishString,
     personId: nullishString,
+    /** Whether WeldCRM shows the company or person. */
+    inCrm: z.boolean().nullish(),
     role: nullishString,
     name: z.string(),
     companyName: nullableString,
