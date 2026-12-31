@@ -264,13 +264,16 @@ async fn write(
 
 #[cfg(test)]
 mod tests {
+    use weldsuite_kit::portal::tokens::random_token;
+
     use super::*;
 
     #[test]
     fn signatures_cover_the_address_the_body_and_the_time() {
         use hmac::{KeyInit, Mac};
+        let (secret, other) = (random_token(16), random_token(16));
         let url = "https://app.weldsuite.test/webhook/hubspot".to_owned();
-        let mut mac = hmac::Hmac::<Sha256>::new_from_slice(b"s").expect("key");
+        let mut mac = hmac::Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("key");
         mac.update(format!("POST{url}[]1000").as_bytes());
         let signature = STANDARD.encode(mac.finalize().into_bytes());
         let mut headers = HeaderMap::new();
@@ -280,17 +283,23 @@ mod tests {
             "1000".parse().expect("header"),
         );
         let urls = ["https://other.test/webhook/hubspot".to_owned(), url];
-        assert!(is_signed(&headers, &urls, b"[]", "s", 2000));
-        assert!(!is_signed(&headers, &urls, b"[1]", "s", 2000));
-        assert!(!is_signed(&headers, &urls, b"[]", "other", 2000));
-        assert!(!is_signed(&headers, &urls[..1], b"[]", "s", 2000));
-        assert!(!is_signed(&headers, &urls, b"[]", "s", 1001 + MAX_AGE_MS));
+        assert!(is_signed(&headers, &urls, b"[]", &secret, 2000));
+        assert!(!is_signed(&headers, &urls, b"[1]", &secret, 2000));
+        assert!(!is_signed(&headers, &urls, b"[]", &other, 2000));
+        assert!(!is_signed(&headers, &urls[..1], b"[]", &secret, 2000));
+        assert!(!is_signed(
+            &headers,
+            &urls,
+            b"[]",
+            &secret,
+            1001 + MAX_AGE_MS
+        ));
 
         let mut headers = HeaderMap::new();
-        assert!(!is_signed(&headers, &urls, b"[]", "s", 2000));
-        let sum = hex::encode(Sha256::digest(b"s[]"));
+        assert!(!is_signed(&headers, &urls, b"[]", &secret, 2000));
+        let sum = hex::encode(Sha256::digest(format!("{secret}[]")));
         headers.insert("x-hubspot-signature", sum.parse().expect("header"));
-        assert!(is_signed(&headers, &urls, b"[]", "s", 2000));
+        assert!(is_signed(&headers, &urls, b"[]", &secret, 2000));
     }
 
     #[test]

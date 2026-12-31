@@ -25,6 +25,7 @@ use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_integrations::crm::CrmDeps;
 use weldsuite_integrations::crm::job::CrmSyncJob;
 use weldsuite_integrations::{IntegrationsState, TenantResolver, public_router};
+use weldsuite_kit::portal::tokens::random_token;
 use weldsuite_ports::{
     BoxFuture, DynCache, DynOutboundHttp, HttpRequest, HttpResponse, Job, JobContext, JobError,
     MemoryCache, OutboundHttp, PortError, StepFn, StepRetry,
@@ -189,6 +190,8 @@ struct Install {
     schema: String,
     hub: Arc<Fake>,
     cache: Arc<dyn DynCache>,
+    /// The app's, which `HubSpot` signs with.
+    secret: String,
 }
 
 impl Install {
@@ -228,6 +231,7 @@ impl Install {
             schema,
             hub: Arc::new(Fake(Mutex::default())),
             cache: Arc::new(MemoryCache::default()),
+            secret: random_token(16),
         }
     }
 
@@ -274,7 +278,7 @@ impl Install {
     async fn deliver(&self, events: &Value, secret: &str) -> StatusCode {
         use hmac::{KeyInit, Mac};
         let env = [
-            ("HUBSPOT_CLIENT_SECRET", "secret"),
+            ("HUBSPOT_CLIENT_SECRET", self.secret.as_str()),
             ("APP_API_PUBLIC_URL", "https://api.weldsuite.test"),
         ];
         let state = IntegrationsState {
@@ -533,7 +537,7 @@ async fn records_come_in_once_and_changes_follow() {
           "subscriptionType": "object.creation" },
     ]);
     assert_eq!(
-        install.deliver(&events, "another secret").await,
+        install.deliver(&events, &random_token(16)).await,
         StatusCode::UNAUTHORIZED
     );
     assert_eq!(json!(install.rows(DEALS).await)[0]["status"], "open");
@@ -545,7 +549,7 @@ async fn records_come_in_once_and_changes_follow() {
         .await
         .expect("lock");
     assert_eq!(
-        install.deliver(&events, "secret").await,
+        install.deliver(&events, &install.secret).await,
         StatusCode::SERVICE_UNAVAILABLE
     );
     install
@@ -554,7 +558,10 @@ async fn records_come_in_once_and_changes_follow() {
         .await
         .expect("unlock");
 
-    assert_eq!(install.deliver(&events, "secret").await, StatusCode::OK);
+    assert_eq!(
+        install.deliver(&events, &install.secret).await,
+        StatusCode::OK
+    );
     assert_eq!(
         json!(install.rows(COMPANIES).await),
         json!([{ "name": "Acme NV", "website": "https://acme.test", "phone": "+31 20 1",
@@ -588,7 +595,10 @@ async fn records_come_in_once_and_changes_follow() {
                 "dealstage": "talks" }),
     );
     let events = json!([event(701, "0-3", "object.propertyChange")]);
-    assert_eq!(install.deliver(&events, "secret").await, StatusCode::OK);
+    assert_eq!(
+        install.deliver(&events, &install.secret).await,
+        StatusCode::OK
+    );
     assert_eq!(install.rows(DEALS).await[0]["stage"], "Talks");
     let stages = install
         .rows(
