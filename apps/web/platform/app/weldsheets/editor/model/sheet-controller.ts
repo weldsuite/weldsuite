@@ -216,6 +216,8 @@ export class SheetController {
   peers: Peer[] = [];
   /** What an agent in the chat beside the sheet points at. */
   pointer: AgentPointer | null = null;
+  /** When the agent last pointed at something: its name shows for a moment. */
+  pointerMovedAt = 0;
   /** When each of them last moved (epoch ms): their name shows for a moment after. */
   private readonly peerMoves = new Map<string, number>();
 
@@ -609,10 +611,11 @@ export class SheetController {
   }
 
   /** Shows what an agent points at, on another sheet if need be; the grid scrolls to it. The person's own selection stays. */
-  pointAt(pointer: AgentPointer | null): void {
+  pointAt(pointer: AgentPointer | null, now = Date.now()): void {
     if (!pointer && !this.pointer) return;
     if (pointer && !this.engine.workbook.getSheet(pointer.sheetId)) return;
     this.pointer = pointer;
+    this.pointerMovedAt = now;
     if (pointer && !this.editing) this.setActiveSheet(pointer.sheetId);
     this.emit();
   }

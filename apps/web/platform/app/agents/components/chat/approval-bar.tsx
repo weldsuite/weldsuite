@@ -11,6 +11,7 @@ import {
   useDecideAgentApproval,
   type AgentApproval,
 } from '@/hooks/queries/use-agent-parity-queries';
+import { useWork } from '@/components/weldagent/work/work-context';
 import { approvalAction, approvalDetails } from './approval-text';
 
 function ApprovalRow({
@@ -24,6 +25,7 @@ function ApprovalRow({
 }>) {
   const t = getTranslations('common').agents.detail.approvals;
   const [open, setOpen] = useState(false);
+  const items = useWork()?.items;
   const entries = approvalDetails(approval.args);
 
   return (
@@ -37,7 +39,7 @@ function ApprovalRow({
           aria-expanded={open}
         >
           <span className="truncate">
-            {t.wantsTo.replace('{action}', () => approvalAction(approval.toolName, approval.args))}
+            {t.wantsTo.replace('{action}', () => approvalAction(approval.toolName, approval.args, items))}
           </span>
           {entries.length > 0 && (
             <ChevronDown

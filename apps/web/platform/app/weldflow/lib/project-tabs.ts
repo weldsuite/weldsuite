@@ -49,6 +49,18 @@ export function nextTabPreference(
   return result;
 }
 
+/**
+ * Where a page of a hidden tab goes instead: the person's first tab. A board
+ * is a WeldBoard board too, so a link to one still opens it, outside the
+ * project; who may open it is the board's own access. Undefined with no tab to go to.
+ */
+export function hiddenTabTarget(pathname: string, projectId: string, firstTabHref: string | undefined): string | undefined {
+  const basePath = `/weldflow/project/${projectId}`;
+  const [, tab, boardId] = pathname.replace(basePath, '').split('/');
+  if (tab === 'whiteboard' && boardId) return `/weldboard/${boardId}`;
+  return firstTabHref && `${basePath}${firstTabHref}`;
+}
+
 /** The tab a pathname belongs to (the project root is the tasks tab). */
 export function activeTabFor(pathname: string, projectId: string): string {
   const basePath = `/weldflow/project/${projectId}`;

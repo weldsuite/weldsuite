@@ -7,6 +7,11 @@ const MAX_ROWS = 8;
 /** `2B` is no cell; `E3`, `$E$3` and `E3:F9` start at one. */
 const START_CELL = /^\$?([A-Z]{1,3})\$?(\d{1,7})/;
 
+/** What an empty value or cell reads as. */
+const EMPTY = '—';
+/** Arguments that say how the agent works, not what it does. */
+const INTERNAL = new Set(['proposal']);
+
 type Args = Record<string, unknown>;
 
 const own = (texts: object, key: string): string | undefined =>
@@ -36,19 +41,32 @@ function writtenCells(args: Args): string | null {
   return first === last ? first : `${first}:${last}`;
 }
 
+/** Which of the chat's items an action changes, by the argument that names it. */
+const ITEM_KEYS = ['spreadsheetId', 'presentationId', 'boardId'] as const;
+
+/** An item the chat knows by name. */
+export type NamedItem = { id: string; title?: string };
+
+function itemName(args: Args, items: readonly NamedItem[]): string | null {
+  const id = ITEM_KEYS.map((key) => args[key]).find((value) => typeof value === 'string');
+  return items.find((item) => item.id === id)?.title?.trim() || null;
+}
+
 /** What tells two of the same action apart: the name of the record, or the cells. */
-function subjectOf(args: Args): string | null {
+function subjectOf(args: Args, items: readonly NamedItem[]): string | null {
+  const item = itemName(args, items);
   const cells = isRows(args.values) && 'spreadsheetId' in args ? writtenCells(args) : null;
-  if (cells) return cells;
+  if (cells) return item ? `“${item}”, ${cells}` : cells;
+  if (item) return `“${item}”`;
   const name = [args.name, args.title, args.subject].find((value) => typeof value === 'string' && value.trim());
   return typeof name === 'string' ? `“${name.trim()}”` : null;
 }
 
 /** An action that asks for approval, in the person's language: `make a spreadsheet: “Costs”`. */
-export function approvalAction(toolName: string, args: unknown): string {
+export function approvalAction(toolName: string, args: unknown, items: readonly NamedItem[] = []): string {
   const { actions } = getTranslations('common').agents.detail.approvals;
   const action = own(actions, toolName) ?? humanizeToolName(toolName).toLowerCase();
-  const subject = args && typeof args === 'object' ? subjectOf(args as Args) : null;
+  const subject = args && typeof args === 'object' ? subjectOf(args as Args, items) : null;
   return subject ? `${action}: ${subject}` : action;
 }
 
@@ -57,9 +75,25 @@ function cellText(value: unknown): string {
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
+/** One row of cells; an empty one reads as empty, not as a row of dots. */
+function rowText(cells: unknown[]): string {
+  const texts = cells.map((cell) => cellText(cell) || EMPTY);
+  return texts.every((text) => text === EMPTY) ? EMPTY : texts.join(' · ');
+}
+
+/** The words a board or a deck gets: every title and text in what the agent describes. */
+function wordsIn(value: unknown): string[] {
+  if (!value || typeof value !== 'object') return [];
+  return Object.entries(value).flatMap(([key, inner]) => {
+    if (typeof inner !== 'string') return wordsIn(inner);
+    const words = key === 'title' || key === 'text' ? inner.trim() : '';
+    return words ? [words] : [];
+  });
+}
+
 function valueText(value: unknown): string {
-  if (!isRows(value)) return cellText(value) || '—';
-  const rows = value.slice(0, MAX_ROWS).map((cells) => cells.map(cellText).join(' · '));
+  if (!isRows(value)) return cellText(value) || EMPTY;
+  const rows = value.slice(0, MAX_ROWS).map(rowText);
   return (value.length > MAX_ROWS ? [...rows, '…'] : rows).join('\n');
 }
 
@@ -68,10 +102,10 @@ export function approvalDetails(args: unknown): { key: string; label: string; va
   if (!args || typeof args !== 'object') return [];
   const { fields } = getTranslations('common').agents.detail.approvals;
   return Object.entries(args)
-    .filter(([key]) => !/(?:^id|Ids?|_ids?)$/.test(key))
+    .filter(([key]) => !INTERNAL.has(key) && !/(?:^id|Ids?|_ids?)$/.test(key))
     .map(([key, value]) => ({
       key,
       label: own(fields, key) ?? humanizeKey(key),
-      value: (key === 'range' && writtenCells(args as Args)) || valueText(value),
+      value: (key === 'range' && writtenCells(args as Args)) || (key === 'content' && wordsIn(value).join('\n')) || valueText(value),
     }));
 }
