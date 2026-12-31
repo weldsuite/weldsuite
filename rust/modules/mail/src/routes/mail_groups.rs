@@ -30,6 +30,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE,
 };
+use weldsuite_core_domain::mail_addresses;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -312,14 +313,11 @@ async fn write_registry(
     email: &str,
     active: bool,
 ) -> Result<(), DbErr> {
-    super::mail_domains::upsert_registry(
-        master,
-        email.to_owned(),
-        &caller.workspace_id,
-        group_id,
-        utc_now(),
-    )
-    .await?;
+    if !mail_addresses::register(master, email, &caller.workspace_id, group_id, utc_now()).await? {
+        return Err(DbErr::Custom(format!(
+            "{email} is registered to another workspace"
+        )));
+    }
     if !active {
         deactivate_registry(master, group_id, email).await?;
     }

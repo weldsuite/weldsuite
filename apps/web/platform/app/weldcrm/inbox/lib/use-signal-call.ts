@@ -33,7 +33,6 @@ export function useSignalCall() {
     return dial({
       toNumber: phone,
       fromNumber,
-      fromProvider: from?.provider,
       // Only when the number records its calls, never by default.
       enableRecording: from?.enableRecording === true,
     });

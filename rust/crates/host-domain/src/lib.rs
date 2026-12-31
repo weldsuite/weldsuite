@@ -15,11 +15,14 @@
 //!   no surface may change;
 //! - WeldMail's records in a zone ([`mail_records`]): which are there, which
 //!   stand in the way, and writing the missing ones (ADR MAIL-019);
+//! - which fields of a domain row a workspace writes itself
+//!   ([`domain_fields`]);
 //! - DNS over HTTPS ([`doh`]): the ownership TXT record, the record scan and
 //!   the delegation check.
 
 pub mod dns_host;
 pub mod doh;
+pub mod domain_fields;
 pub mod errors;
 pub mod hetzner;
 pub mod js;

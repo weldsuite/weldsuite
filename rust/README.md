@@ -95,33 +95,16 @@ scheduled jobs. It serves every module:
   corrections, annual statements and the WeldBooks journal; the Dutch and US
   engines are `crates/payroll-domain`, checked against vectors the
   TypeScript engines write, `pnpm rust:payroll-fixtures`)
-- **call** (WeldCall, telephony on Telnyx: calls and their prepaid minutes,
-  call intelligence (phone numbers, the WebRTC token, statistics, call
-  transcriptions), the WeldDesk phone channel's voice agents (Telnyx AI
-  assistants) and inbound routes (an AI agent, a forward, the team's agents
-  rung in their browsers on a softphone credential each, with the waiting
-  queue, voicemail and a keypad menu: `desk_phone_inbound`, `_queue`,
-  `_ring`, `_legs` and `_softphone` in `modules/call/src`, as the worker's
-  services are split; the queue's events go out on the realtime port and
-  who is online is read from live presence), number porting with its documents in the
-  `STORAGE` bucket, telephony (searching and syncing the account's numbers,
-  addresses, ordering requirements, the price list), and the Telnyx webhook
-  at `/public/webhooks/telnyx`, its Ed25519 signatures checked as on Global:
-  porting events, inbound calls routed by the dialled number into a WeldDesk
-  phone conversation, call events, the live AI transcript, and the voice
-  agent's `lookup_crm` tool. Telnyx is called through the outbound HTTP port.
-  Buying a number and submitting a port are Stripe checkouts through Global's
-  billing-worker: they answer as when billing-worker cannot be reached, and
-  billing-worker's fulfilment callback (`/api/internal/telephony`) as without
-  Stripe. An inbound call marks the desk SLA due, as the worker does. A
-  customer's own phone system (`/api/desk/phone/sip-trunks`: a Telnyx IP or
-  credential connection per trunk, its numbers ordinary numbers, a call to
-  one let in only on its trunk's connection; `sip_trunks`, `sip_trunk_routes`,
-  `sip_trunk_inbound`, `telnyx_connections`; the optional
-  `TELNYX_OUTBOUND_VOICE_PROFILE_ID` and `TELNYX_SIP_HOST`). Live call
-  translation needs `@weldsuite/ai`: its routes answer 503 `ai_unavailable`
-  and the `call.transcription` webhook is ignored, under the `desk-ai`
-  feature the platform already hides)
+- **call** (WeldCall: calls on numbers bought at DIDWW, each a LiveKit room,
+  and their prepaid minutes, call intelligence (phone numbers, statistics,
+  call transcriptions), the WeldDesk phone channel's voice agents and inbound
+  routes (an AI agent, a forward, the team's members rung in their browsers,
+  with the waiting queue, voicemail and a keypad menu), and telephony
+  (searching and buying numbers, their registration, the price list). The
+  webhooks are the media server's (`/public/webhooks/livekit-call`) and
+  DIDWW's (`/public/webhooks/didww`). An inbound call marks the desk SLA due.
+  Live call translation answers 503 `ai_unavailable`, under the `desk-ai`
+  feature the platform hides)
 - **host** (WeldHost: domains, their dashboard, search and availability
   through Realtime Register's ADAC checker (its REST check on OTE), priced
   from the master `domain_pricing`, the registrar toggles, sync, auth codes,
@@ -378,7 +361,7 @@ ingress host, at the server), with conformance suites named `integrations: …`:
   integration-webhook hosts
 - **WeldConnect's integration triggers**: `POST /integration-webhook/slack` (Slack's app
   URL, `SLACK_SIGNING_SECRET`, the team's `slack_team:` KV entry),
-  `/integration-webhook/twilio/:id` and `/github/:id` (the connection's own secret), each
+  `/integration-webhook/github/:id` (the connection's own secret), each
   matching active workflow's trigger dispatched to `EXECUTE_WORKFLOW` (WeldConnect's
   `connect.execute-workflow` job); and `weldsuite cron workflow-polls`, the Google Sheets,
   Gmail, Google Calendar and Airtable poll triggers and the RSS and Atom feed triggers
@@ -626,6 +609,8 @@ rust/
   crates/merge-domain/  WeldMerge code merge and connect share (@weldsuite/merge-domain/installations): a GitHub App
                         installation recorded as a merge_connections row and in the master merge_provider_index,
                         its status and its removal
+  crates/msgraph/       Microsoft Graph for the calendar sync: endpoints, scopes, time zone names, recurrence
+                        patterns; makes no requests
   crates/outside-eu/    services outside the EU (ADR OPS-026): the one list of them (by company: where, what
                         data, what uses it), a workspace's opt-ins (workspace_settings.features.outsideEu), and
                         the check every call path makes on the EU edition (`require` in routes, `allowed` in jobs;
@@ -664,7 +649,7 @@ rust/
                         the inbox, the send window, the warmup pool and network, MIME),
                         modules/hr (WeldHR and payroll, with crates/payroll-domain: the
                         Dutch and US engines, SEPA, NACHA, the loonaangifte, US forms, PDFs),
-                        modules/call (WeldCall: Telnyx, the webhook),
+                        modules/call (WeldCall),
                         modules/integrations (the integration workers: the bank feed and
                         GitHub App and CRM receivers, the GitHub and CRM sync jobs, the bank
                         feed and CRM due sweeps;
@@ -1275,7 +1260,8 @@ plan for work, looked at only while an upload left it at 80% or more),
 which stays with Global), `workflow-schedules` every minute (WeldConnect's
 scheduled runs, started on Restate; skipped without `RESTATE_INGRESS_URL`) and
 `bank-feed-due` every 15 minutes (WeldBooks' bank feeds due a sync; nothing while
-books is not served), `connector-catchup` every 15 minutes and `moneybird-push`
+books is not served), `books-peppol` every 5 (WeldBooks' e-invoices over Peppol to send
+again, ask after or fetch; nothing without an access point), `connector-catchup` every 15 minutes and `moneybird-push`
 every 5 (WeldConnect's connectors; nothing while connect is not served), and
 `merge-digest-sweep` hourly (WeldMerge's daily WeldChat digests over the `merge_digest`
 due index; nothing while merge is not served), `merge-security-sweep` hourly at :20
@@ -1294,7 +1280,9 @@ and `flow-benefit-measure` daily at 03:30 UTC, as on Global,
 (WeldDrive's trash, and WeldMail's Trash, Spam and deleted mail, after 30 days,
 over the `drive_trash_purge` and `mail_purge` due index; the mail one is skipped
 without `S3_BUCKET_MAIL`), `mail-follow-ups` every minute (WeldMail's "remind me if
-nobody replies" reminders, over the `mail_follow_up` due index),
+nobody replies" reminders, over the `mail_follow_up` due index), `outlook-mail` every 5
+minutes (mailboxes connected at Outlook are read again, over the `outlook_mail` due
+index; nothing without the Microsoft app),
 `crm-signals-sweep` daily at 03:55 UTC (WeldCRM's Inbox: signals nobody handled
 expire, handled ones go after 90 days, over the `crm_signals` due index),
 `flow-digest-sweep` hourly (WeldFlow's daily task digest at each workspace's
@@ -1335,16 +1323,18 @@ log none.
 | `DATABASE_ENCRYPTION_KEY`, `DATABASE_ENCRYPTION_KEY_V2` | open encrypted `workspaces.database_url`; seal and open WeldConnect's store connection credentials; seal and open WeldBooks' stored credentials, tax ids and bank account numbers |
 | `MOLLIE_API_KEY`, `MOLLIE_WEBHOOK_URL`, `MOLLIE_REDIRECT_URL`, `MOLLIE_API_URL` | Buying credits (the `credit-top-up` feature; unset key: unavailable, and `POST /api/credits/checkout` answers as without billing-worker): Mollie's API key, where Mollie posts payment changes (default `<PUBLIC_API_URL>/api/webhooks/mollie`, else `APP_API_PUBLIC_URL`, `PUBLIC_URL`), where a checkout returns when the client names no address (default `<PUBLIC_APP_URL>/settings/billing?credits=success`, else `PUBLIC_URL`), and the API's base URL (tests). A key without a webhook or return address stops the start. A top-up buys 1,000 to 1,000,000 credits at €0.01 each before VAT (ADR BILL-016; `credit_packages` is no longer read); pending checkouts are kept a week in Valkey (or this process) for the return page |
 | `MOLLIE_CONNECT_CLIENT_ID`, `MOLLIE_CONNECT_CLIENT_SECRET`, `INTERNAL_API_SECRET` | WeldCommerce taking payments into each workspace's own Mollie account (ADR COM-013): the Mollie Connect app (both or neither; without it a workspace connects with its own API key and `oauthAvailable` is false), and the key that signs the OAuth `state` (`INTERNAL_API_SECRET`). The OAuth callback is `<CONNECTOR_WEBHOOK_BASE_URL, else WEBHOOK_BASE_URL, else PUBLIC_URL>/api/commerce-payments/connection/mollie/callback`, Mollie's webhook `<same>/webhooks/commerce/mollie/<connection id>`, and the merchant returns to `PUBLIC_APP_URL` (else the same). Stored tokens and keys are sealed with `DATABASE_ENCRYPTION_KEY` |
-| `TELNYX_API_KEY`, `TELNYX_CONNECTION_ID`, `TELNYX_SIP_CONNECTION_ID`, `TELNYX_PUBLIC_KEY` | WeldCall: Telnyx's API key (unset: the phone service is not activated), the Call Control connection numbers are synced from and the WebRTC credential connection, and the account's Ed25519 public key `/public/webhooks/telnyx` checks every webhook with (unset: every webhook is refused, 401). The voice agent's tool tokens are signed with the API key |
+| `MOLLIE_BOOKS_CLIENT_ID`, `MOLLIE_BOOKS_CLIENT_SECRET` | WeldBooks taking invoice payments into each entity's own Mollie account (`books-online-payments`): a Mollie Connect app of its own, since Mollie sends a merchant back only to the address an app is registered with (both or neither; without it an entity connects with its own API key). Its redirect URI is `<CONNECTOR_WEBHOOK_BASE_URL, else WEBHOOK_BASE_URL, else PUBLIC_URL>/public/weldbooks/mollie/callback` |
 | `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` (with `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`) | WeldCall phone calls on the media server (ADR CALL-005): the LiveKit outbound SIP trunk to the carrier (DIDWW), created by ops with `lk sip outbound create`. Set with the LiveKit key pair, a call from a workspace's `didww` number is a LiveKit room: `POST /api/calls` answers `{ data: { id, media: { engine: "livekit", url, room, token } } }` (the browser joins the room), `POST /api/calls/:id/dial` dials the number into it (45 s ringing, 4 h at most), `POST /api/calls/:id/hangup` closes it. Minutes come only from the server's own LiveKit webhook, `POST /public/webhooks/livekit-call` (signed with the key pair; livekit-server posts every room's events there as well as to WeldMeet's), and are charged per destination from the `telephony_service_rates` rate card (`call_out:+<prefix>` rows, longest prefix wins, fallback `call_out`, else 3 credits a started minute; an inactive matching row blocks the destination). Unset trunk: a call from a `didww` number answers 503. Attach a number by hand with `weldsuite admin phone-numbers add --workspace <ws> --number <E.164> [--did-id <DIDWW DID id>] [--name <text>] [--default] --reason <text>` (also `list`, `remove`) |
-| `APP_API_PUBLIC_URL` | WeldDesk, WeldCall and WeldConnect: this server's public base URL, for the URLs a third party calls back on (OAuth redirects, the voice agent's `lookup_crm` tool, the CRM providers' webhooks and Google Calendar watch channels); by `ENVIRONMENT` otherwise |
+| `APP_API_PUBLIC_URL` | WeldDesk, WeldCall and WeldConnect: this server's public base URL, for the URLs a third party calls back on (OAuth redirects, the CRM providers' webhooks and Google Calendar watch channels); by `ENVIRONMENT` otherwise |
 | `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET` | WeldCalendar's two-way Google Calendar sync (ADR CAL-002): the Google OAuth client the connect flow, the `integrations.crm-sync` job, the watch renewal and the push of WeldCalendar's changes sign in with. Both or neither: without them `/config.json` lists `google-calendar-sync` as unavailable and the connect answers 400 `Provider google_calendar is not configured`. The client needs the Google Calendar API and the redirect URI `<PUBLIC_APP_URL>/settings/integrations/google-calendar/callback`; Google's change notifications arrive at `<APP_API_PUBLIC_URL>/webhook/gcal/<connection id>`. It may be the same client as `GOOGLE_CLIENT_ID` (WeldConnect's Google steps, redirect `<PUBLIC_APP_URL>/settings/integrations/callback`) with both redirect URIs registered. On the EU edition each workspace also switches Google on under Services outside the EU |
+| `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | The install's Microsoft Entra app (work, school and personal accounts), used for WeldCalendar's two-way Outlook sync (ADR CAL-002) in the same places as Google's client. Redirect URI `<app>/settings/integrations/outlook-calendar/callback`, delegated permissions `User.Read`, `Calendars.ReadWrite` and `offline_access`. Graph calls `/webhook/msgraph/:id` on `APP_API_PUBLIC_URL`. Also used for mailboxes connected at Outlook in WeldMail (ADR MAIL-022): redirect URI `<app>/settings/integrations/outlook-mail/callback`, delegated permissions `Mail.ReadWrite` and `Mail.Send`, notifications on `/webhook/outlook-mail/:workspaceId/:accountId`; that part also needs `NATS_MAIL_INBOUND_SUBJECT` on the server (the chart sets it with `mailInbound.enabled`), or `/config.json` lists `outlook-mail` as unavailable. Both or neither: without them `/config.json` lists `microsoft-calendar-sync` as unavailable and the page is hidden |
 | `PLATFORM_URL`, `BOOKS_API_URL`, `BANK_FEED_PROVIDERS`, `PONTO_CLIENT_ID`/`_CLIENT_SECRET`/`_ENV`/`_APPLICATION_ID`, `PONTO_MTLS_CERT`/`_KEY`, `PONTO_SIGNATURE_CERT_ID`, `PONTO_SIGNATURE_KEY`, `ENABLE_BANKING_APP_ID`/`_PRIVATE_KEY`, `FIELD_ENCRYPTION_AAD_WRITES` | WeldBooks: the platform origin for W-9 links, this API's public URL for Focus NFe's webhook, the bank feed providers on offer, each provider's credentials (Ponto's mTLS client certificate and key as PEM, `PONTO_ENV=sandbox` for a sandbox application, whose people authorize on the sandbox's own page, `PONTO_APPLICATION_ID` (the application's id in Isabel's developer portal) to turn on Ponto's webhooks, which then poll each connection once a day instead of every six hours, and optionally the signature certificate's id from Isabel's developer portal and its unencrypted private key as PEM, which then sign every Ponto request; Ponto requires signatures for payments only; Ponto's "sync now" sends the member's address, the `X-Forwarded-For` entry `TRUSTED_PROXIES` from the right, as Ponto API v2 requires, and waits up to 15 seconds for Ponto's synchronizations, while `bank-feed-due` only reads what Ponto's own four daily syncs fetched), and the field-encryption AAD switch the workers share. Starting a bank link asks for a second factor verified in the last 10 minutes only with Clerk sign-in; with `AUTH_PROVIDER=oidc` that step-up is off for now, as Zitadel's access tokens carry no `auth_time` or `amr` and the platform has no OIDC step-up yet. Avalara, Gusto and Focus NFe use the credentials a workspace stores (sealed with `DATABASE_ENCRYPTION_KEY`). The daily `books-sweep` keeps the tax reminders' markers in Valkey: without `VALKEY_URL` it sends none |
+| `PEPPOL_PROVIDER`, `PEPPOL_API_KEY`, `PEPPOL_ENV`, `PEPPOL_API_URL` | WeldBooks' e-invoices over Peppol (the `books-peppol` feature; without a provider and a key: unavailable): the access point (`e-invoice.be`), the key of the install's reseller account there, `production` for real e-invoices (anything else is the sandbox, where nothing reaches the network) and the API's address when it is another one. The access point calls `<PUBLIC_URL>/public/peppol-webhooks/<token>` |
 | `KVK_API_KEY`, `KVK_DAILY_LIMIT`, `KVK_API_URL` | WeldCRM's company lookup in the KvK register (`crates/company-lookup`). Unset key: no KvK search. With the key only the free search is used, and a pick is filled in from its hit (name, KvK number, street, city). `KVK_DAILY_LIMIT` turns on the paid company details and "Refresh from KvK": the paid calls (€0.02) each workspace may make a day; unset or 0: none. `KVK_API_URL` defaults to production |
 | `DIGIPOORT_MODE`, `DIGIPOORT_AANLEVER_URL`, `DIGIPOORT_STATUS_URL`, `DIGIPOORT_CERT`, `DIGIPOORT_KEY`, `DIGIPOORT_CA` | WeldBooks' filing through Logius Digipoort (`crates/digipoort`): the BTW-aangifte, its suppletie and the Opgaaf ICP (Belastingdienst) and the jaarrekening (KvK), signed (WS-Security, RSA-SHA256) and sent over mutual TLS with the install's one PKIoverheid services server certificate, as the intermediary for every workspace. `DIGIPOORT_MODE` is `preprod` or `production`; unset or `simulated` keeps the worker's simulated submission and lists `vat-digipoort` and `kvk-digipoort` in `/config.json`. With a mode set, the two endpoints (the environment's aanleverservice and statusinformatieservice 1.2, from Logius' Aansluit Suite), the certificate chain and its unencrypted key (PEM) are required, and a start without them, or with a key that doesn't load, is refused. `DIGIPOORT_CA` adds the PKIoverheid roots Digipoort's server certificate chains to (Staat der Nederlanden Private Root CA – G1). `weldsuite cron digipoort-status` reads the open deliveries' statuses. The messages to the Belastingdienst also need `NL_SOFTWARE_RELATION_NUMBER`: without it `vat-digipoort` stays listed as unavailable, while `kvk-digipoort` works. Not yet tried against Logius: run the Aansluit Suite dialogues and a pre-production delivery per message type before production |
 | `NL_SOFTWARE_RELATION_NUMBER` | The software relation number the Belastingdienst gives WeldSuite as a software developer, `SWO` and five digits (`SWO12345`). WeldHR: every loonaangifte carries it (`RelNr`); unset or malformed, no loonaangifte is generated (`missing_software_relation_number`). WeldBooks: every BTW-aangifte, suppletie and Opgaaf ICP carries it (`SoftwareVendorAccountNumber`); unset or malformed, `/config.json` lists `vat-digipoort` as unavailable and nothing is sent to the Belastingdienst. A plain value, not a secret: set it in `config.extraEnv`. Independent of `DIGIPOORT_*`: a loonaangifte filed by hand needs it too |
 | `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY`, `CONNECT_API_URL` | WeldConnect: the GitHub App (WeldFlow's repositories and Projects, the workflow GitHub integration; unset: those routes answer 500 `GitHub App is not configured`) and the public origin of the workflow webhook URLs (default by `ENVIRONMENT`). The install state is signed with `INTERNAL_API_SECRET`; the install callback lands on `PUBLIC_APP_URL`. `SLACK_CLIENT_ID`/`SLACK_CLIENT_SECRET` and `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`: the workflow integrations' OAuth apps |
-| `TELNYX_API_KEY` | WeldConnect: the `send_sms` step's Telnyx key (unset: the step fails `TELNYX_API_KEY not configured`). `send_email` steps go out through the customer-mail relay (`MAIL_SMTP_URL`) and the outbound guard, from one of the workspace's mailboxes; `INTERNAL_API_SECRET` is the bearer of `/api/internal/workflow-actions/*` (the engine runs those actions in the process) |
+| `MAIL_SMTP_URL`, `INTERNAL_API_SECRET` | WeldConnect: `send_email` steps go out through the customer-mail relay (`MAIL_SMTP_URL`) and the outbound guard, from one of the workspace's mailboxes; `INTERNAL_API_SECRET` is the bearer of `/api/internal/workflow-actions/*` (the engine runs those actions in the process) |
 | `LEMLIST_API_KEY` | WeldData: the shared Lemlist key for the lead database (unset: searches and the filter catalog answer 500 `Lead database is not configured`). Search pages and the catalog are cached in Valkey when it is set |
 | `WELDREACH_WARMUP_KEY`, `REACH_INBOUND_DOMAIN` | WeldReach: the key the warmup pool seals mailbox logins with (the workers' value; unset: the warmup jobs cannot open any login, so they park the mailboxes they touch with `credentials_unavailable`), and the domain mailboxes forward replies to (`reply+<token>@…`; unset: no replies are taken in: `serve`'s RCPT check and `consume` read it) |
 | `REACH_LINK_DOMAIN` | WeldReach: the bare host of the unsubscribe links in cold emails (`links.example.org`, a domain apart from the platform's), read by `serve`, `consume` and the send sweep. The server answers `https://<host>/public/reach/unsubscribe/<token>`: a page with one button, and RFC 8058 one-click for mail clients. Links are signed with the field encryption key. Unset: emails carry no link, only a `mailto:` `List-Unsubscribe`, and people unsubscribe by replying. The chart sets it from `reach.linkDomain` |

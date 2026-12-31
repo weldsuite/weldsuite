@@ -1013,6 +1013,15 @@
       "open": "Revisar o pedido",
       "footer": "Você recebe isto porque pode aprovar pedidos em {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Pagamento não concluído",
+      "heading": "Pedido {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Pagar agora",
+      "footer": "Esta mensagem foi enviada em nome de {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "O pedido {order} foi aprovado",
       "subjectRejected": "O pedido {order} foi rejeitado",

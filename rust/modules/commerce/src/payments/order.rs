@@ -69,6 +69,7 @@ fn settle<'a>(state: &'a CommerceState, caller: &'a Caller) -> Settle<'a> {
         config: &state.payments,
         workspace_id: &caller.workspace_id,
         user_id: &caller.user_id,
+        http: state.http.as_ref(),
     }
 }
 

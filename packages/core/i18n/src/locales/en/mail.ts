@@ -300,6 +300,7 @@ export const mail = {
       draftAnswerRemove: 'Remove draft',
       draftAnswerGaps: 'Fill in the parts between square brackets before you send it.',
       draftAnswerTo: 'To {to}',
+      draftAnswerPages: 'From your pages:',
       draftAnswerSignature: 'Your signature is added below it.',
       draftAnswerRemoveFailed: 'Could not remove the draft. Try again.',
       insufficientCreditsTitle: 'Out of AI credits',
@@ -1268,6 +1269,17 @@ export const mail = {
       emailAccountCreatedSuccessfully: 'Email account created successfully',
       failedToCreateEmailAccount: 'Failed to create email account',
       createEmail: 'Create Email',
+    },
+
+    // A mailbox connected at Outlook
+    outlook: {
+      heading: 'Connect an existing mailbox',
+      title: 'Outlook',
+      description: 'Read and send your Microsoft 365 or Outlook.com mail here',
+      connecting: 'Connecting your mailbox...',
+      connected: '{email} is connected. Mail from the last 30 days is coming in.',
+      cancelled: 'The sign-in was cancelled or did not finish. Try again.',
+      connectFailed: 'Failed to connect the Outlook mailbox',
     },
 
     // Setup add account dialog

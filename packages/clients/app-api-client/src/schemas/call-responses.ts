@@ -15,11 +15,7 @@ const nullableText = z.string().nullable();
 /** `{ id }`: what the create and update routes answer. */
 export const callIdRefSchema = z.object({ id: z.string() });
 
-/**
- * Where a call's audio runs, when the browser takes part in it: a LiveKit room
- * the browser joins with `token` (WeldCall on DIDWW numbers). Absent for a call
- * the browser's Telnyx client carries.
- */
+/** Where a call's audio runs: a LiveKit room the browser joins with `token`. */
 export const callMediaSchema = z.object({
   engine: z.literal('livekit'),
   /** The LiveKit server's client URL. */
@@ -30,14 +26,14 @@ export const callMediaSchema = z.object({
 });
 
 /**
- * `POST /api/calls`: the new call's id, its `media` when the call runs on
- * LiveKit, and whether it will be recorded (`isRecorded`: on LiveKit only when
- * the number records and the server has a recorder).
+ * `POST /api/calls`: the new call's id, the room it runs in
+ * (`media`), and whether it will be recorded (`isRecorded`: only when the
+ * number records and the server has a recorder).
  */
 export const callCreatedSchema = z.object({
   id: z.string(),
   isRecorded: z.boolean().optional(),
-  media: callMediaSchema.optional(),
+  media: callMediaSchema,
 });
 
 /** `{ success: true }`. */
@@ -121,19 +117,10 @@ export const voipPhoneNumberSchema = z.object({
   enableRecording: z.boolean().nullable(),
   displayName: nullableText,
   description: nullableText,
-  sipTrunkId: nullableText,
   callerIdVerifiedAt: timestamp.nullable(),
   deletedAt: timestamp.nullable(),
   // DIDWW numbers: verification, emergency calling, billing (absent for other carriers).
   ...phoneNumberRegistrationFieldsSchema.shape,
-});
-
-/** `POST /api/call-intelligence/token`. */
-export const callTokenSchema = z.object({
-  token: z.string().nullable(),
-  message: z.string().optional(),
-  configured: z.boolean(),
-  provider: z.literal('telnyx'),
 });
 
 /** `GET /api/call-intelligence/stats`. */
@@ -238,21 +225,14 @@ export const deskPhoneRouteSchema = z.object({
   options: deskPhoneRouteOptionsResponseSchema.nullable(),
 });
 
-/** `GET|PUT /api/desk/phone/softphone`: the member's softphone. */
+/** `GET|PUT /api/desk/phone/softphone`: whether this member's browser rings for calls. */
 export const deskSoftphoneSchema = z.object({
-  /** Telnyx key and SIP connection are set. */
+  /** This server takes inbound calls. */
   configured: z.boolean(),
   /** The member's "take calls" switch. */
   available: z.boolean(),
-  /** The member has their own telephony credential. */
-  registered: z.boolean(),
-  sipUsername: nullableText,
-  /**
-   * Which engine takes this member's calls: `livekit` (carrier numbers; the
-   * browser joins a room and needs no SIP login) or `telnyx`. Absent on
-   * servers that predate LiveKit inbound: treat as `telnyx`.
-   */
-  engine: z.enum(['livekit', 'telnyx']).optional(),
+  /** Which engine takes the calls. */
+  engine: z.literal('livekit'),
 });
 
 /** `POST /api/desk/phone/calls/:callId/answer`: where the answered call's audio runs. */
@@ -271,13 +251,6 @@ export const deskPhoneAudioSchema = z.object({ key: z.string(), durationMs: z.nu
 
 /** `POST /api/desk/phone/audio/access`: an hour-long link to play a clip. */
 export const deskPhoneAudioAccessSchema = z.object({ url: z.string() });
-
-/** `POST /api/desk/phone/softphone/token`. */
-export const deskSoftphoneTokenSchema = z.object({
-  token: z.string().nullable(),
-  configured: z.boolean(),
-  sipUsername: nullableText,
-});
 
 /** One caller of `GET /api/desk/phone/queue`. */
 export const deskPhoneQueueItemSchema = z.object({
@@ -301,56 +274,6 @@ export const telephonyConfiguredSchema = z.object({ configured: z.boolean() });
 
 const costSchema = z.object({ currency: z.unknown(), monthly_cost: z.string(), upfront_cost: z.string() });
 
-/** One available Telnyx number, in the purchase UI's shape. */
-export const availableNumberSchema = z
-  .object({
-    phone_number: z.string(),
-    friendly_name: z.string(),
-    iso_country: z.string(),
-    locality: z.string().optional(),
-    region: z.string().optional(),
-    region_information: z.array(z.unknown()),
-    cost_information: costSchema.optional(),
-    features: z.array(z.object({ name: z.string() })),
-    capabilities: z.object({ voice: z.boolean(), sms: z.boolean(), mms: z.boolean() }),
-  })
-  .passthrough();
-
-export const telephonySearchSchema = z.object({ numbers: z.array(availableNumberSchema) });
-
-/** `POST /api/telephony/phone-numbers/provision`: the Stripe Checkout to go through. */
-export const telephonyCheckoutSchema = z.object({ requiresCheckout: z.literal(true), checkoutUrl: z.string() });
-
-export const telephonySyncSchema = z.object({ count: z.number().int() });
-
-export const telephonyAddressesSchema = z.object({ addresses: z.array(z.unknown()) });
-export const telephonyAddressSchema = z.object({ address: z.unknown().optional() });
-export const telephonyBundlesSchema = z.object({ bundles: z.array(z.unknown()) });
-
-/** A regulatory requirement of ordering a number. */
-export const orderingRequirementSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  description: z.string(),
-  fieldType: z.enum(['textual', 'address', 'document', 'action', 'datetime']),
-  example: z.string().optional(),
-  fieldValue: z.unknown().optional(),
-  status: z.unknown().optional(),
-});
-
-export const telephonyRequirementsSchema = z.object({ requirements: z.array(orderingRequirementSchema) });
-
-/** What a number's Telnyx order still owes. */
-export const orderRequirementsSchema = z.object({
-  orderId: z.unknown().optional(),
-  phoneNumberOrderId: z.unknown().optional(),
-  requirementsMet: z.boolean(),
-  requirements: z.array(orderingRequirementSchema),
-});
-
-export const requirementsSubmittedSchema = z.object({ requirementsMet: z.boolean() });
-export const telnyxDocumentSchema = z.object({ id: z.unknown(), filename: z.unknown() });
-
 export const telephonyPricingSchema = z.object({
   pricing: z.array(
     z.object({
@@ -368,65 +291,3 @@ export const telephonyServiceRatesSchema = z.object({
   rates: z.object({ voipCallMinute: z.number(), callTranscriptionMinute: z.number() }),
 });
 
-export const addressRequiredSchema = z.object({ required: z.boolean(), countryCode: z.string() });
-
-/** A `voip_porting_orders` row. */
-export const portingOrderSchema = z.object({
-  id: z.string(),
-  createdAt: timestamp,
-  updatedAt: timestamp,
-  createdByUserId: z.string(),
-  phoneNumber: z.string(),
-  formattedNumber: nullableText,
-  countryCode: z.string(),
-  numberType: z.string(),
-  telnyxPortingOrderId: nullableText,
-  status: z.string(),
-  substatus: nullableText,
-  requestedFocAt: timestamp.nullable(),
-  actualFocAt: timestamp.nullable(),
-  authorizedName: nullableText,
-  businessName: nullableText,
-  serviceAddress: z.record(z.string(), z.unknown()).nullable(),
-  currentCarrier: nullableText,
-  currentAccountNumber: nullableText,
-  currentPin: nullableText,
-  loaStorageKey: nullableText,
-  billCopyStorageKey: nullableText,
-  stripePriceId: nullableText,
-  billingActivated: z.boolean(),
-  billingError: nullableText,
-  lastErrorCode: nullableText,
-  lastErrorMessage: nullableText,
-  voipPhoneNumberId: nullableText,
-  deletedAt: timestamp.nullable(),
-});
-
-export const portingOrderRefSchema = z.object({ order: portingOrderSchema });
-export const portingOrdersSchema = z.object({ orders: z.array(portingOrderSchema) });
-
-export const portingPreflightSchema = z.object({
-  portable: z.boolean(),
-  reasons: z.array(z.string()),
-  raw: z.unknown().optional(),
-});
-
-export const portingDocumentSchema = z.object({ storageKey: z.string() });
-
-/** `POST /public/webhooks/telnyx/tools/lookup_crm`: what the voice agent reads. */
-export const crmLookupResultSchema = z.object({
-  matched: z.number().int(),
-  results: z.array(
-    z.object({
-      type: z.enum(['contact', 'customer', 'lead']),
-      id: z.string(),
-      name: z.string(),
-      email: z.string().nullable(),
-      phone: z.string().nullable(),
-      company: z.string().nullable(),
-    }),
-  ),
-  message: z.string().optional(),
-});
-
-export const telnyxWebhookHealthSchema = z.object({ status: z.literal('ok'), service: z.literal('telnyx-webhook') });

@@ -52,8 +52,6 @@ export const SERVICE_CATEGORIES = [
 export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
 
 const CATEGORY_OF: Readonly<Record<string, ServiceCategory>> = {
-  telnyx: 'communication',
-  twilio: 'communication',
   slack: 'communication',
   discord: 'communication',
   'meta-social': 'communication',

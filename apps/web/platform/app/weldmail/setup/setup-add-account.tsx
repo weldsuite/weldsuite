@@ -56,6 +56,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
 import { planLimitMessage } from '@/lib/api/plan-limit';
 import { isFeatureAvailable } from '@/lib/edition';
+import { ConnectOutlookButton } from './connect-outlook';
 
 type AccountType = 'select' | 'resend' | 'weldmail';
 
@@ -324,8 +325,10 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
   const weldmailAvailable = isFeatureAvailable('mail-free-addresses');
   const customDomainAvailable = isFeatureAvailable('mail-domains') && ownDomainsAllowed;
 
+  const outlookAvailable = isFeatureAvailable('outlook-mail');
+
   // Hide the entire "Add Email" entry point for members without create rights.
-  if (!canCreateAccount || (!weldmailAvailable && !customDomainAvailable)) {
+  if (!canCreateAccount || (!weldmailAvailable && !customDomainAvailable && !outlookAvailable)) {
     return null;
   }
 
@@ -359,6 +362,7 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
         {accountType === 'select' && (
           <div className="space-y-4">
             {/* Create new */}
+            {(weldmailAvailable || customDomainAvailable) && (
             <div className="space-y-3">
               <p className="text-sm font-medium text-muted-foreground">
                 {t.mail.addAccount.createNewEmailAddress}
@@ -397,6 +401,13 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
                 </Button>
               )}
             </div>
+            )}
+            {outlookAvailable && (
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-muted-foreground">{t.mail.outlook.heading}</p>
+                <ConnectOutlookButton />
+              </div>
+            )}
           </div>
         )}
 

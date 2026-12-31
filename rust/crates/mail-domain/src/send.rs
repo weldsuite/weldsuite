@@ -23,6 +23,7 @@ use weldsuite_kit::generate_id;
 use weldsuite_ports::{
     FileStores, KeyAccess, MailTransport, get_stored, key_access, map_file_links,
 };
+use weldsuite_schema::tenant::enums::MailProvider;
 use weldsuite_schema::tenant::{mail_accounts, mail_attachments, mail_messages};
 
 use crate::access::{MailPrincipal, principal_has_access, principal_is_admin};
@@ -33,12 +34,13 @@ use crate::outbound::clock::{iso, now_ms, timestamp};
 use crate::outbound::content_screen::ScreenAttachment;
 use crate::outbound::limits::is_shared_weldmail_domain;
 use crate::outbound::{
-    CheckOutboundInput, MimeAttachment, OutboundGuard, OutboundKind, OutboundReservation, Refusal,
-    SendEmailParams, SubjectInput, TransmitError, check_outbound, commit_outbound,
-    release_outbound, send_email, trip_platform_breaker,
+    CheckOutboundInput, ConnectedMailboxes, ConnectedSendError, MimeAttachment, OutboundGuard,
+    OutboundKind, OutboundReservation, Refusal, SendEmailParams, SubjectInput, TransmitError,
+    check_outbound, commit_outbound, release_outbound, send_email, trip_platform_breaker,
 };
 use crate::recipients::{MxLookup, validate_recipients};
 use crate::text::{html_media_text, looks_like_html, plain_text_body, utf16_prefix};
+use crate::uploads::is_mail_attachment_key;
 
 /// 5 MiB total: body and attachments.
 pub const MAX_EMAIL_SIZE_BYTES: usize = 5 * 1024 * 1024;
@@ -125,6 +127,9 @@ pub struct SendDeps<'a> {
     pub guard: &'a OutboundGuard,
     /// `SEND_EMAIL`.
     pub transport: Option<&'a dyn MailTransport>,
+    /// Sends for a mailbox connected at another provider, in place of
+    /// `transport`.
+    pub connected: Option<&'a dyn ConnectedMailboxes>,
     /// `PRIVATE_STORAGE` / `STORAGE`.
     pub files: Option<&'a FileStores>,
     pub mx: &'a MxLookup,
@@ -234,6 +239,14 @@ struct Account {
     email: String,
     display_name: Option<String>,
     daily_send_limit: Option<i64>,
+    /// Its mail goes out from the provider it was connected at.
+    connected: bool,
+}
+
+/// Whether a mailbox's row is one connected at another provider
+/// (`weldsuite-mail-outlook`): signed in, not just named after it.
+pub fn is_connected(provider: MailProvider, has_refresh_token: bool) -> bool {
+    provider == MailProvider::Outlook && has_refresh_token
 }
 
 /// `loadSendableAccount(db, caller, accountId)`: missing and not allowed
@@ -253,6 +266,8 @@ async fn load_sendable_account(
         Option<i32>,
         Option<bool>,
         Option<Value>,
+        MailProvider,
+        Option<String>,
     );
     let row: Option<Row> = mail_accounts::Entity::find()
         .select_only()
@@ -263,6 +278,8 @@ async fn load_sendable_account(
             Column::DailySendLimit,
             Column::IsShared,
             Column::AssignedUserIds,
+            Column::Provider,
+            Column::RefreshToken,
         ])
         .filter(Column::Id.eq(account_id))
         .filter(Column::DeletedAt.is_null())
@@ -270,7 +287,8 @@ async fn load_sendable_account(
         .one(&orm(db))
         .await?;
     let not_found = || SendError::mail("ACCOUNT_NOT_FOUND", "Mail account not found");
-    let Some((id, email, display_name, limit, shared, assigned)) = row else {
+    let Some((id, email, display_name, limit, shared, assigned, provider, refresh_token)) = row
+    else {
         return Err(not_found());
     };
     let access = crate::access::AccountAccess {
@@ -296,6 +314,7 @@ async fn load_sendable_account(
         email,
         display_name,
         daily_send_limit: limit.map(i64::from),
+        connected: is_connected(provider, refresh_token.is_some()),
     })
 }
 
@@ -356,6 +375,8 @@ async fn apply_send_as(
             Some(group) => Account {
                 email: group.email,
                 display_name: Some(group.name),
+                // The group's address is WeldSuite's to send from.
+                connected: false,
                 ..account
             },
             None => account,
@@ -445,7 +466,8 @@ async fn assert_send_policy(
     account: &Account,
     opts: &SendOptions,
 ) -> Result<(), SendError> {
-    if opts.require_verified_domain {
+    // A connected mailbox's provider signs for the domain itself.
+    if opts.require_verified_domain && !account.connected {
         ensure_sender_domain_ready(db, &account.email, opts.allow_shared_domain).await?;
     }
     if opts.enforce_daily_limit {
@@ -584,6 +606,7 @@ async fn reserve_outbound(
         })
         .collect();
     input.sender_daily_cap = account.daily_send_limit;
+    input.proven_sender = account.connected;
     check_outbound(deps.guard, Some(deps.db), &input)
         .await
         .map_err(|denied| SendError::Mail {
@@ -692,10 +715,9 @@ async fn resolve_attachments(
             "Storage binding not configured",
         ));
     };
-    let prefix = format!("workspaces/{org}/");
     let mut resolved = Vec::new();
     for att in &data.attachments {
-        if !att.file_key.starts_with(&prefix) {
+        if !is_mail_attachment_key(&att.file_key, &[org]) {
             return Err(SendError::mail(
                 "ATTACHMENT_NOT_IN_WORKSPACE",
                 format!("Attachment {} is not in this workspace", att.filename),
@@ -865,6 +887,39 @@ async fn transmit_failure(guard: &OutboundGuard, error: TransmitError) -> SendEr
     }
 }
 
+/// What a send leaves through.
+#[derive(Clone, Copy)]
+enum Route<'a> {
+    Transport(&'a dyn MailTransport),
+    Connected(&'a dyn ConnectedMailboxes),
+}
+
+/// A connected mailbox's provider that didn't send, as a send error.
+fn connected_failure(error: ConnectedSendError) -> SendError {
+    match error {
+        ConnectedSendError::SignedOut => SendError::mail(
+            "MAILBOX_SIGNED_OUT",
+            "The sign-in to this mailbox ended. Connect it again in Settings › Apps › WeldMail › Accounts, then try again.",
+        ),
+        ConnectedSendError::SwitchedOff => SendError::mail(
+            "MAILBOX_PROVIDER_OFF",
+            "This mailbox's provider is switched off for the workspace. An administrator can switch it on in Settings › Services outside the EU.",
+        ),
+        ConnectedSendError::RateLimited => SendError::with(
+            "PROVIDER_RATE_LIMITED",
+            "Outbound mail is being rate-limited. Try again in a minute.",
+            json!({ "retryAfter": iso(now_ms() + 60_000) }),
+        ),
+        ConnectedSendError::Failed(message) => {
+            tracing::error!(error = %message, "[mail-send] the mailbox's provider did not send");
+            SendError::mail(
+                "MAILBOX_PROVIDER_FAILED",
+                "The mailbox's provider did not send this message. Try again in a minute.",
+            )
+        }
+    }
+}
+
 /// A send that reached some recipients before it failed.
 struct Partial {
     sent: Vec<String>,
@@ -1022,15 +1077,24 @@ pub async fn send_and_persist(
     data: &SendInput,
     opts: &SendOptions,
 ) -> Result<SendResult, SendError> {
-    let Some(transport) = deps.transport else {
-        return Err(SendError::mail(
+    let no_transport = || {
+        SendError::mail(
             "SEND_BINDING_MISSING",
             "Outbound mail is not configured for this environment (SEND_EMAIL binding missing).",
-        ));
+        )
     };
+    if deps.transport.is_none() && deps.connected.is_none() {
+        return Err(no_transport());
+    }
     let data = &without_signed_links(data, deps.public_url);
     let account = load_sendable_account(deps.db, user_id, account_id, opts.as_workspace).await?;
     let account = apply_send_as(deps.db, account, data.from_address.as_deref()).await?;
+    let route = if account.connected {
+        deps.connected.map(Route::Connected)
+    } else {
+        deps.transport.map(Route::Transport)
+    }
+    .ok_or_else(no_transport)?;
     if let Some(key) = data.idempotency_key.as_deref()
         && let Some(existing) = find_existing_sent(deps.db, account_id, key).await?
     {
@@ -1128,7 +1192,27 @@ pub async fn send_and_persist(
             .chain(inline_images)
             .collect(),
     };
-    let (sent, partial) = match send_email(transport, &params).await {
+    let mut provider_message_id = None;
+    let transmitted = match route {
+        Route::Transport(transport) => send_email(transport, &params).await,
+        Route::Connected(provider) => match provider.send(deps.db, account_id, &params).await {
+            Ok(sent) => {
+                provider_message_id = Some(sent.provider_message_id);
+                Ok(crate::outbound::SendEmailResponse {
+                    message_id: sent.message_id,
+                    delivered_message_ids: Vec::new(),
+                    pending_verification: false,
+                    pending_recipients: Vec::new(),
+                    suppressed_recipients: Vec::new(),
+                })
+            }
+            Err(error) => {
+                release_outbound(deps.guard, &reservation).await;
+                return Err(connected_failure(error));
+            }
+        },
+    };
+    let (sent, partial) = match transmitted {
         Ok(sent) => (sent, None),
         Err(error) => {
             let reached = match &error {
@@ -1230,6 +1314,7 @@ pub async fn send_and_persist(
         message_id: Set(smtp.clone()),
         thread_id: Set(Some(thread_id)),
         external_message_id: Set(Some(external.clone())),
+        provider_message_id: Set(provider_message_id),
         from: Set(from_json),
         to: Set(addresses(&data.to)),
         cc: Set(data.cc.as_ref().map(|c| addresses(c))),

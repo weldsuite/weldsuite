@@ -591,6 +591,38 @@ export function BankingCard() {
   );
 }
 
+/** Where e-invoices for this contact go, when its numbers don't say (edition feature `books-peppol`). */
+export function PeppolCard() {
+  const { t } = useI18n();
+  const copy = t.weldbooksPeppol.contact;
+  const form = useFormContext<ContactFormValues>();
+  const { error } = form.getFieldState('peppolId', form.formState);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.weldbooksPeppol.settings.title}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <Label htmlFor="peppolId">{copy.label}</Label>
+        <Input
+          id="peppolId"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          className="sm:max-w-sm"
+          aria-invalid={Boolean(error)}
+          aria-describedby="peppolId-hint"
+          {...form.register('peppolId')}
+        />
+        <p id="peppolId-hint" className="text-xs text-muted-foreground">
+          {copy.hint}
+        </p>
+        <FieldError message={error?.message} />
+      </CardContent>
+    </Card>
+  );
+}
+
 export function PaymentCard() {
   const { t } = useI18n();
   const tc = t.accounting.contacts;

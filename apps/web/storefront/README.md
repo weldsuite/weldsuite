@@ -22,6 +22,7 @@ gets a 404 (`/healthz` excepted).
 | `/products`, `/categories/<slug>` | the `category` template (`main-category`): all products, or a category's; `?sort=`, `?cursor=` |
 | `/products/<slug>` | the `product` template: variant picker, add to cart, JSON-LD Product and BreadcrumbList. An id in the URL redirects to the slug |
 | `/search?q=` | the `search` template |
+| `/ask` | the shop's assistant, when the merchant turned it on (`channel.assistant`): questions, answers and products to add to the cart. Without page script the question goes to `/search`. Never indexed |
 | `/cart` | the `cart` template |
 | `/checkout` | email, addresses (with autofill tokens), shipping rate, VAT lines, terms checkbox (linking `/pages/terms` when the site has it), the EU withdrawal notice, pay with Mollie or on invoice (B2B) |
 | `/checkout/return` | where Mollie sends the shopper back; the payment is read back through the API |

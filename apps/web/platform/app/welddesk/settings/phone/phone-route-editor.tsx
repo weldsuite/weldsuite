@@ -37,7 +37,6 @@ import {
   LanguageField,
   QueueFields,
   RecordedClipField,
-  SpokenTextField,
   TeamSelect,
   VoiceAgentSelect,
   errorText,
@@ -106,21 +105,18 @@ export function PhoneRouteForm({
   const set = <K extends keyof PhoneRouteFormValues>(key: K, value: PhoneRouteFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  // A number on a carrier (DIDWW) plays recordings; there is no text to speech there. Telnyx numbers keep their text fields.
-  const onCarrier = number.provider === 'didww';
-  const inboundAvailable = !onCarrier || isFeatureAvailable('call-inbound');
-  const recorded: RecordedAudio | null = onCarrier ? { numberId: number.id, available: inboundAvailable } : null;
-  const speech = { recorded: onCarrier };
-  // On a carrier number the server itself runs the AI voice agent, where it is switched on. A route that already has one can still be changed.
-  const voiceAgentAvailable = !onCarrier || isFeatureAvailable('call-voice-agent');
+  const inboundAvailable = isFeatureAvailable('call-inbound');
+  const recorded: RecordedAudio = { numberId: number.id, available: inboundAvailable };
+  // The server itself runs the AI voice agent, where it is switched on. A route that already has one can still be changed.
+  const voiceAgentAvailable = isFeatureAvailable('call-voice-agent');
   const actions = ROUTE_ACTIONS.filter((a) => voiceAgentAvailable || a !== 'ai_agent' || route?.action === 'ai_agent');
 
   const submit = async () => {
-    const found = validateValues(number.id, values, speech);
+    const found = validateValues(number.id, values);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     try {
-      await save.mutateAsync(valuesToInput(number.id, values, speech));
+      await save.mutateAsync(valuesToInput(number.id, values));
       toast.success(t.editor.saved);
       onClose();
     } catch (err) {
@@ -149,7 +145,7 @@ export function PhoneRouteForm({
     >
       <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
         {!canEdit && <InfoBanner variant="neutral">{t.editor.readOnly}</InfoBanner>}
-        {onCarrier && !inboundAvailable && (
+        {!inboundAvailable && (
           <InfoBanner variant="warning" data-testid="phone-inbound-unavailable">
             {t.audio.inboundUnavailable}
           </InfoBanner>
@@ -181,48 +177,28 @@ export function PhoneRouteForm({
                 hint={t.fields.teamHint}
                 error={errorText(errors.departmentId, t)}
               />
-              {recorded ? (
-                <RecordedClipField
-                  id="phone-greeting-audio"
-                  slot="greeting"
-                  label={t.fields.greeting}
-                  hint={t.audio.greetingHint}
-                  audio={recorded}
-                  audioKey={values.greetingAudioKey}
-                  onChange={(key) => set('greetingAudioKey', key)}
-                  error={errorText(errors.greetingAudio, t)}
-                />
-              ) : (
-                <>
-                  <SpokenTextField
-                    id="phone-greeting"
-                    label={t.fields.greeting}
-                    hint={t.fields.greetingHint}
-                    value={values.greeting}
-                    onChange={(v) => set('greeting', v)}
-                    error={errorText(errors.greeting, t)}
-                  />
-                  <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
-                </>
-              )}
+              <RecordedClipField
+                id="phone-greeting-audio"
+                slot="greeting"
+                label={t.fields.greeting}
+                hint={t.audio.greetingHint}
+                audio={recorded}
+                audioKey={values.greetingAudioKey}
+                onChange={(key) => set('greetingAudioKey', key)}
+                error={errorText(errors.greetingAudio, t)}
+              />
               <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
             </div>
           )}
 
           {action === 'voicemail' && (
             <div className="space-y-6" data-testid="phone-fields-voicemail">
-              {!recorded && (
-                <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
-              )}
               <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
             </div>
           )}
 
           {action === 'menu' && (
             <div className="space-y-6" data-testid="phone-fields-menu">
-              {!recorded && (
-                <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
-              )}
               <MenuEditor
                 values={values}
                 set={set}
@@ -233,13 +209,12 @@ export function PhoneRouteForm({
                 recorded={recorded}
                 voiceAgentAvailable={voiceAgentAvailable}
               />
-              {recorded && values.menuChoices.some((choice) => choice.action === 'ai_agent') && (
+              {values.menuChoices.some((choice) => choice.action === 'ai_agent') && (
                 <LanguageField
                   value={values.language}
                   onChange={(v) => set('language', v)}
                   t={t}
                   error={errorText(errors.language, t)}
-                  forVoiceAgent
                 />
               )}
               {(usesQueue(values) || usesVoicemail(values)) && (
@@ -264,27 +239,22 @@ export function PhoneRouteForm({
                 label={t.fields.voiceAgent}
                 error={errorText(errors.voiceAgentId, t)}
               />
-              {recorded && (
-                <>
-                  <LanguageField
-                    value={values.language}
-                    onChange={(v) => set('language', v)}
-                    t={t}
-                    error={errorText(errors.language, t)}
-                    forVoiceAgent
-                  />
-                  <TeamSelect
-                    value={values.departmentId}
-                    onChange={(v) => set('departmentId', v)}
-                    teams={teams}
-                    t={t}
-                    label={t.fields.agentTeam}
-                    hint={t.fields.agentTeamHint}
-                    error={errorText(errors.departmentId, t)}
-                  />
-                  <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
-                </>
-              )}
+              <LanguageField
+                value={values.language}
+                onChange={(v) => set('language', v)}
+                t={t}
+                error={errorText(errors.language, t)}
+              />
+              <TeamSelect
+                value={values.departmentId}
+                onChange={(v) => set('departmentId', v)}
+                teams={teams}
+                t={t}
+                label={t.fields.agentTeam}
+                hint={t.fields.agentTeamHint}
+                error={errorText(errors.departmentId, t)}
+              />
+              <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
             </div>
           )}
 

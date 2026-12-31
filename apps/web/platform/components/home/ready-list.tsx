@@ -26,9 +26,16 @@ export interface ReadyItem {
   detail?: string;
   /** A small picture of it; only the first item shows it. */
   picture?: ReactNode;
-  href: string;
+  /** Where the button goes; left out when it does something here (`onAction`). */
+  href?: string;
+  /** Pressing the button does it at once: "Still right". */
+  onAction?: () => void;
+  /** The button waits while `onAction` is being done. */
+  busy?: boolean;
   /** The button: "Show me". */
   action: string;
+  /** A second, quieter way in: "Open the page". */
+  more?: { label: string; href: string };
   /** Takes it off the list. */
   onDismiss?: () => void;
 }
@@ -51,6 +58,29 @@ function Dismiss({ item }: Readonly<{ item: ReadyItem }>) {
   );
 }
 
+/** The item's button, and its quieter link when it has one. */
+function Actions({ item, first = false }: Readonly<{ item: ReadyItem; first?: boolean }>) {
+  const look = first ? ({ variant: 'default', size: 'default' } as const) : ({ variant: 'outline', size: 'sm' } as const);
+  return (
+    <>
+      {item.href ? (
+        <Button asChild {...look}>
+          <Link href={item.href}>{item.action}</Link>
+        </Button>
+      ) : (
+        <Button {...look} disabled={item.busy} onClick={item.onAction}>
+          {item.action}
+        </Button>
+      )}
+      {item.more ? (
+        <Button asChild variant="ghost" size={look.size}>
+          <Link href={item.more.href}>{item.more.label}</Link>
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
 function FirstItem({ item }: Readonly<{ item: ReadyItem }>) {
   return (
     <li className="flex items-start gap-6 py-5 pl-5 pr-3">
@@ -65,9 +95,9 @@ function FirstItem({ item }: Readonly<{ item: ReadyItem }>) {
             <span className="truncate">{item.source}</span>
           </p>
         )}
-        <Button asChild className="mt-1.5">
-          <Link href={item.href}>{item.action}</Link>
-        </Button>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          <Actions item={item} first />
+        </div>
       </div>
       {item.picture && (
         <div className="hidden w-[236px] shrink-0 self-center sm:block" aria-hidden="true">
@@ -89,9 +119,7 @@ function Row({ item }: Readonly<{ item: ReadyItem }>) {
         <h3 className="text-[15px] font-medium leading-snug">{item.title}</h3>
         {item.source && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{item.source}</p>}
       </div>
-      <Button asChild variant="outline" size="sm">
-        <Link href={item.href}>{item.action}</Link>
-      </Button>
+      <Actions item={item} />
       <Dismiss item={item} />
     </li>
   );

@@ -1,12 +1,14 @@
 import * as React from 'react';
-import { BarChart3, FileText, Folder, Trash2 } from 'lucide-react';
+import { BarChart3, CheckCheck, CircleHelp, FileText, FileUp, Folder, Home, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isApiError } from '@weldsuite/api-client';
 import { useCan } from '@weldsuite/permissions/react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { getTranslations } from '@/lib/i18n';
+import { useKnowQuestions } from '@/hooks/queries/use-know-assistant-queries';
+import { getLocale, getTranslations } from '@/lib/i18n';
+import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { usePathname, useRouter } from '@/lib/router';
 import {
@@ -53,7 +55,8 @@ function flattenTree(nodes: KnowledgeTreeNode[]): KnowledgeTreeNode[] {
 }
 
 /**
- * WeldKnow entries for the shared module sidebar: Favorites, Private (the
+ * WeldKnow entries for the shared module sidebar: what the assistant has for
+ * the person (Today, their questions, what was done), then Favorites, Private (the
  * caller's personal space) and Teamspaces (the ones they joined). Page trees
  * are rendered as custom content so they can nest arbitrarily deep.
  */
@@ -74,6 +77,7 @@ export function useWeldknowSidebarItems(isActive: boolean): {
   const { data: spacesData, isLoading: spacesLoading, isError: spacesFailed, refetch: refetchSpaces } = useKnowledgeSpaces(enabled);
   const { data: treeData, isLoading: treeLoading, isError: treeFailed, refetch: refetchTree } = useKnowledgePageTree(undefined, enabled);
   const { data: favoritesData } = useKnowledgeFavorites(enabled);
+  const waiting = useKnowQuestions({ enabled }).data?.length ?? 0;
 
   // Spaces are expanded by default; we track the ones the user collapsed.
   const [collapsedSpaces, setCollapsedSpaces] = React.useState<Set<string>>(new Set());
@@ -256,7 +260,23 @@ export function useWeldknowSidebarItems(isActive: boolean): {
   const menuGroups = React.useMemo<MenuGroupProps[]>(() => {
     if (!isActive) return [];
 
-    const groups: MenuGroupProps[] = [];
+    const menu = tAll.weldknowAssistant.menu;
+    const groups: MenuGroupProps[] = [
+      {
+        group: '',
+        items: [
+          { title: menu.today, href: '/weldknow', icon: Home, isActive: pathname === '/weldknow' },
+          {
+            title: menu.questions,
+            href: '/weldknow/questions',
+            icon: CircleHelp,
+            isActive: pathname === '/weldknow/questions',
+            ...(waiting > 0 ? { badge: waiting > 99 ? '99+' : String(waiting), badgeLabel: plural(waiting, menu.waiting, getLocale()) } : {}),
+          },
+          { title: menu.done, href: '/weldknow/done', icon: CheckCheck, isActive: pathname === '/weldknow/done' },
+        ],
+      },
+    ];
 
     if (favorites.length > 0) {
       groups.push({
@@ -342,6 +362,9 @@ export function useWeldknowSidebarItems(isActive: boolean): {
         permission: 'weldknow:analytics:read',
       },
     ];
+    if (canCreate) {
+      general.unshift({ title: menu.importPages, href: '/weldknow/import', icon: FileUp, isActive: pathname === '/weldknow/import' });
+    }
     // Only someone who may restore a page has a use for the trash.
     if (canUpdate) {
       general.push({ title: t.sidebar.trash, href: '/weldknow/trash', icon: Trash2, isActive: pathname === '/weldknow/trash' });
@@ -350,7 +373,7 @@ export function useWeldknowSidebarItems(isActive: boolean): {
 
     return groups;
   }, [
-    isActive, t, tAll, pathname, favorites, canCreate, canDelete, canUpdate, spaces, personalSpaces, treesBySpace, spacesLoading,
+    isActive, t, tAll, pathname, waiting, favorites, canCreate, canDelete, canUpdate, spaces, personalSpaces, treesBySpace, spacesLoading,
     treeLoading, loadFailed, retryLoad, activePageId, favoritePageIds, expandedSpaces, expandedPages, toggleSpace, togglePage,
     openCreateSpace, handleCreatePage, handleToggleFavorite,
   ]);

@@ -1,11 +1,12 @@
 //! `services/integrations/oauth-providers.ts`: the OAuth and
 //! webhook-registration side of the CRM sync providers (Attio, `HubSpot`,
-//! Google Calendar). The record sync itself is the `CRM_SYNC` Workflow
+//! Google Calendar, Outlook). The record sync itself is the `CRM_SYNC` Workflow
 //! (integration-webhook-worker's `CrmSyncWorkflow`), which these routes only
 //! start. Every call goes out through the outbound HTTP port.
 
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use weldsuite_msgraph as graph;
 use weldsuite_ports::{HttpRequest, HttpResponse, OutboundHttp};
 
 const ATTIO_AUTHORIZE_URL: &str = "https://app.attio.com/authorize";
@@ -29,6 +30,8 @@ pub(crate) enum Provider {
     Attio,
     Hubspot,
     GoogleCalendar,
+    /// Outlook, over Microsoft Graph.
+    MicrosoftCalendar,
 }
 
 /// `OAuthTokens`: absent fields stay out of the stored JSON.
@@ -78,7 +81,30 @@ impl Provider {
             "attio" => Some(Self::Attio),
             "hubspot" => Some(Self::Hubspot),
             "google_calendar" => Some(Self::GoogleCalendar),
+            "microsoft_calendar" => Some(Self::MicrosoftCalendar),
             _ => None,
+        }
+    }
+
+    /// What the names of the provider's OAuth client settings start with
+    /// (`<PREFIX>_CLIENT_ID`), as the sync job reads them too
+    /// (`Adapter::credentials_prefix` in `weldsuite_integrations`).
+    pub(crate) fn credentials_prefix(self) -> &'static str {
+        match self {
+            Self::Attio => "ATTIO",
+            Self::Hubspot => "HUBSPOT",
+            Self::GoogleCalendar => "GOOGLE_CALENDAR",
+            Self::MicrosoftCalendar => "MICROSOFT",
+        }
+    }
+
+    /// The path its change notifications come in on, for a calendar
+    /// (`/webhook/<path>/:connectionId`).
+    pub(crate) fn calendar_webhook(self) -> Option<&'static str> {
+        match self {
+            Self::GoogleCalendar => Some("gcal"),
+            Self::MicrosoftCalendar => Some("msgraph"),
+            Self::Attio | Self::Hubspot => None,
         }
     }
 
@@ -87,7 +113,7 @@ impl Provider {
         match self {
             Self::Attio => &["customer", "contact"],
             Self::Hubspot => &["contact", "customer", "opportunity"],
-            Self::GoogleCalendar => &["calendar_event"],
+            Self::GoogleCalendar | Self::MicrosoftCalendar => &["calendar_event"],
         }
     }
 
@@ -224,6 +250,17 @@ impl Provider {
                     .append_pair("prompt", "consent");
                 GOOGLE_AUTHORIZE_URL
             }
+            Self::MicrosoftCalendar => {
+                params
+                    .append_pair("client_id", client_id)
+                    .append_pair("response_type", "code")
+                    .append_pair("redirect_uri", redirect_uri)
+                    .append_pair("response_mode", "query")
+                    .append_pair("scope", graph::CALENDAR_SCOPES)
+                    .append_pair("state", state)
+                    .append_pair("prompt", "select_account");
+                graph::AUTHORIZE_URL
+            }
         };
         format!("{base}?{}", params.finish())
     }
@@ -233,6 +270,7 @@ impl Provider {
             Self::Attio => ATTIO_TOKEN_URL,
             Self::Hubspot => HUBSPOT_TOKEN_URL,
             Self::GoogleCalendar => GOOGLE_TOKEN_URL,
+            Self::MicrosoftCalendar => graph::TOKEN_URL,
         }
     }
 
@@ -242,6 +280,7 @@ impl Provider {
             Self::Attio => "Attio",
             Self::Hubspot => "HubSpot",
             Self::GoogleCalendar => "Google",
+            Self::MicrosoftCalendar => "Microsoft",
         }
     }
 
@@ -263,7 +302,7 @@ impl Provider {
                     .append_pair("client_secret", client_secret)
                     .append_pair("redirect_uri", redirect_uri)
                     .append_pair("code", code),
-                Self::Attio | Self::GoogleCalendar => form
+                Self::Attio | Self::GoogleCalendar | Self::MicrosoftCalendar => form
                     .append_pair("client_id", client_id)
                     .append_pair("client_secret", client_secret)
                     .append_pair("code", code)
@@ -306,7 +345,7 @@ impl Provider {
                     .append_pair("client_id", client_id)
                     .append_pair("client_secret", client_secret)
                     .append_pair("refresh_token", refresh_token),
-                Self::Attio | Self::GoogleCalendar => form
+                Self::Attio | Self::GoogleCalendar | Self::MicrosoftCalendar => form
                     .append_pair("client_id", client_id)
                     .append_pair("client_secret", client_secret)
                     .append_pair("refresh_token", refresh_token)
@@ -341,7 +380,7 @@ impl Provider {
     /// `Attio token exchange failed (400): …` / `Google token exchange failed: 400 …`.
     fn token_failure(self, what: &str, response: &HttpResponse) -> CallError {
         match self {
-            Self::GoogleCalendar => format!(
+            Self::GoogleCalendar | Self::MicrosoftCalendar => format!(
                 "{} {what} failed: {} {}",
                 self.label(),
                 response.status,
@@ -449,6 +488,7 @@ impl Provider {
                     secret,
                 })
             }
+            Self::MicrosoftCalendar => subscribe(http, access_token, target_url).await,
         }
     }
 
@@ -504,8 +544,71 @@ impl Provider {
                 }
                 Ok(())
             }
+            Self::MicrosoftCalendar => {
+                let request = HttpRequest::empty(
+                    "DELETE",
+                    format!(
+                        "{}/subscriptions/{}",
+                        graph::API_BASE,
+                        graph::path_segment(webhook_id)
+                    ),
+                )
+                .header("Authorization", format!("Bearer {access_token}"));
+                let response = send(http, request).await?;
+                if !response.ok() && response.status != 404 {
+                    tracing::error!(
+                        status = response.status,
+                        "[Integrations/Outlook] Failed to end the subscription"
+                    );
+                }
+                Ok(())
+            }
         }
     }
+}
+
+/// How long an Outlook subscription lives.
+const SUBSCRIPTION_LIFETIME: time::Duration = time::Duration::minutes(graph::SUBSCRIPTION_MINUTES);
+
+/// A Graph subscription to the person's events. Graph asks `target_url` to
+/// repeat a token before it answers. The secret has the shape of Google's, so
+/// that the `crm-due` sweep renews both a day before they expire.
+async fn subscribe(
+    http: &OutboundHttp,
+    access_token: &str,
+    target_url: &str,
+) -> Result<Registration, CallError> {
+    let token = super::uuid();
+    let until = OffsetDateTime::now_utc() + SUBSCRIPTION_LIFETIME;
+    let request = HttpRequest::json(
+        "POST",
+        format!("{}/subscriptions", graph::API_BASE),
+        &json!({
+            "changeType": "created,updated,deleted",
+            "notificationUrl": target_url,
+            "resource": "/me/events",
+            "expirationDateTime": weldsuite_events::iso_timestamp(until),
+            "clientState": token,
+        }),
+    )
+    .header("Authorization", format!("Bearer {access_token}"));
+    let response = send(http, request).await?;
+    if !response.ok() {
+        return Err(format!(
+            "Microsoft subscription failed: {} {}",
+            response.status,
+            response.text()
+        ));
+    }
+    let data = parse_json(&response)?;
+    let Some(id) = data["id"].as_str().filter(|id| !id.is_empty()) else {
+        return Err("Microsoft subscription failed: no id".to_owned());
+    };
+    let expiration = until.unix_timestamp() * 1000;
+    Ok(Registration {
+        webhook_id: id.to_owned(),
+        secret: json!({ "token": token, "expiration": expiration }).to_string(),
+    })
 }
 
 /// Where providers deliver their webhooks (`getWebhookWorkerUrl`):
@@ -556,23 +659,34 @@ pub(crate) async fn hubspot_portal_id(http: &OutboundHttp, access_token: &str) -
 
 const GOOGLE_USERINFO_URL: &str = "https://www.googleapis.com/oauth2/v2/userinfo";
 
-/// The Google account the tokens belong to (`userinfo`'s stable `id`, read
-/// with the `userinfo.email` scope), so that a reconnect of the same account
-/// finds its earlier connection: `None` when it can't be read.
-pub(crate) async fn google_account_id(http: &OutboundHttp, access_token: &str) -> Option<String> {
-    let request = HttpRequest::empty("GET", GOOGLE_USERINFO_URL)
-        .header("Authorization", format!("Bearer {access_token}"));
+/// The account a calendar's tokens belong to (its stable `id`: Google's
+/// `userinfo`, read with the `userinfo.email` scope, or Graph's `/me`), so
+/// that a reconnect of the same account finds its earlier connection: `None`
+/// when it can't be read.
+pub(crate) async fn calendar_account_id(
+    adapter: Provider,
+    http: &OutboundHttp,
+    access_token: &str,
+) -> Option<String> {
+    let url = if adapter == Provider::MicrosoftCalendar {
+        format!("{}/me?$select=id", graph::API_BASE)
+    } else {
+        GOOGLE_USERINFO_URL.to_owned()
+    };
+    let label = adapter.label();
+    let request =
+        HttpRequest::empty("GET", url).header("Authorization", format!("Bearer {access_token}"));
     let response = match http.send(request).await {
         Ok(response) if response.ok() => response,
         Ok(response) => {
             tracing::warn!(
                 status = response.status,
-                "[app-api/integrations] failed to read the Google account"
+                "[app-api/integrations] failed to read the {label} account"
             );
             return None;
         }
         Err(error) => {
-            tracing::warn!(%error, "[app-api/integrations] failed to read the Google account");
+            tracing::warn!(%error, "[app-api/integrations] failed to read the {label} account");
             return None;
         }
     };
@@ -675,6 +789,17 @@ mod tests {
     fn hubspot_scopes_are_space_separated() {
         let url = Provider::Hubspot.authorize_url("cid", "https://x/cb", "st");
         assert!(url.contains("scope=crm.objects.contacts.read+crm.objects.contacts.write"));
+    }
+
+    #[test]
+    fn outlook_asks_for_the_calendar_and_a_refresh_token() {
+        let url = Provider::MicrosoftCalendar.authorize_url("cid", "https://x/cb", "st");
+        assert_eq!(
+            url,
+            "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=cid\
+             &response_type=code&redirect_uri=https%3A%2F%2Fx%2Fcb&response_mode=query\
+             &scope=offline_access+User.Read+Calendars.ReadWrite&state=st&prompt=select_account"
+        );
     }
 
     #[test]

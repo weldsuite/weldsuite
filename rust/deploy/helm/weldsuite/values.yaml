@@ -867,9 +867,17 @@ config:
 #                                connect its own Mollie account by OAuth. Its redirect URI is
 #                                https://app.<domain>/api/commerce-payments/connection/mollie/callback.
 #                                Unset: a workspace connects with its own API key instead.
-#                                WeldBooks' entities connect the same way with this app: register
-#                                https://app.<domain>/public/weldbooks/mollie/callback as well
-#                                (both redirect URIs on the Connect app)
+#   MOLLIE_BOOKS_CLIENT_ID       WeldBooks' Mollie Connect app, with
+#   MOLLIE_BOOKS_CLIENT_SECRET   its secret (both or neither; optional): invoices paid into
+#                                an entity's own Mollie account. Its redirect URI is
+#                                https://app.<domain>/public/weldbooks/mollie/callback.
+#                                Unset: an entity connects with its own API key instead.
+#   PEPPOL_PROVIDER              WeldBooks' e-invoices over Peppol (feature books-peppol): the
+#   PEPPOL_API_KEY               access point (e-invoice.be) and the key of the install's reseller
+#                                account there (both or neither; optional). PEPPOL_ENV=production
+#                                sends real e-invoices; anything else is the sandbox, where
+#                                nothing reaches the network. The access point calls
+#                                https://app.<domain>/public/peppol-webhooks/<token>
 #   SOCIAL_META_APP_ID           WeldSocial's app at Meta (Facebook Pages and Instagram; ADR
 #   SOCIAL_META_APP_SECRET       SOC-009), both or neither. Its redirect URI is
 #                                https://app.<domain>/api/social-accounts/callback/meta
@@ -2623,6 +2631,13 @@ cron:
       enabled: true
       schedule: "45 3 * * *"
       activeDeadlineSeconds: 900
+    # WeldBooks' e-invoices over Peppol to send again, ask after or fetch
+    # (the master workspace_due_index, kind books-peppol). Nothing without
+    # PEPPOL_PROVIDER and PEPPOL_API_KEY.
+    books-peppol:
+      enabled: true
+      schedule: "*/5 * * * *"
+      activeDeadlineSeconds: 280
     # WeldBooks' bank feeds whose next sync is due (the master
     # bank_feed_connection_index): the polled providers' syncs and the daily
     # safety net for the ones with webhooks (integration-sync-worker's cron).
@@ -2739,6 +2754,13 @@ cron:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 55
+    # WeldMail: the mailboxes connected at Outlook are read again, for the
+    # workspaces the outlook_mail due index lists. Nothing without
+    # MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.
+    outlook-mail:
+      enabled: true
+      schedule: "*/5 * * * *"
+      activeDeadlineSeconds: 240
     # WeldPass: the weekly check for leaked passwords at Have I Been Pwned,
     # for the workspaces the pass_leak_check due index lists: on the EU
     # edition those that switched the service on, else none without

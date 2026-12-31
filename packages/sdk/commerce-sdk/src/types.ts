@@ -33,6 +33,8 @@ export interface StorefrontChannel {
   /** Whether shoppers can check out without signing in. */
   guestCheckout: boolean;
   paymentMethods: PaymentMethod[];
+  /** Whether the shop's assistant answers shoppers (`assistant.ask`). Absent on older servers. */
+  assistant?: boolean;
 }
 
 // ── Catalogue ───────────────────────────────────────────────────────────────
@@ -83,6 +85,29 @@ export interface StorefrontProduct {
   variants: StorefrontVariant[];
   available: boolean;
   categories: CategoryRef[];
+}
+
+/** One turn of a conversation with the shop's assistant; at most 500 characters. */
+export interface AssistantMessage {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface AskAssistantInput {
+  /** The conversation so far, oldest first: 1 to 12 messages, the last one the shopper's. */
+  messages: AssistantMessage[];
+  /** The language to answer in (`en`, `nl`, …). */
+  locale?: string;
+}
+
+/** What the shop's assistant (an AI) answers. Say to the shopper that an AI answers. */
+export interface AssistantReply {
+  /** May be empty when only products are shown. */
+  reply: string;
+  /** Products of the shop, with the shop's own names, prices and availability. */
+  products: Array<StorefrontProduct & { reason: string }>;
+  /** Up to three questions the shopper could ask next. */
+  suggestions: string[];
 }
 
 export interface StorefrontCategory {

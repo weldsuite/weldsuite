@@ -474,6 +474,15 @@
       "tax": "Daň",
       "total": "Spolu",
       "view": "Zobraziť objednávku"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Táto správa bola odoslaná v mene {shop}.",
+      "heading": "Objednávka {order}",
+      "kicker": "Platba nebola dokončená",
+      "pay": "Zaplatiť teraz",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

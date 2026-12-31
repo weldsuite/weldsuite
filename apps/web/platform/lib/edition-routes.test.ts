@@ -45,10 +45,8 @@ describe('route availability', () => {
 
   it('hides buying and porting phone numbers without the feature, and only those', () => {
     expect(routeRequirement('/settings/apps/phone-numbers/new-number')).toEqual({ modules: ['call'], feature: 'phone-number-purchase' });
-    expect(routeRequirement('/settings/apps/phone-numbers/port/vpo_1')).toEqual({ modules: ['call'], feature: 'phone-number-purchase' });
     setRuntimeConfig({ backend: 'rust', modules: ['call'], unavailableFeatures: ['phone-number-purchase'] });
     expect(isRouteOffered('/settings/apps/phone-numbers/new-number')).toBe(false);
-    expect(isRouteOffered('/settings/apps/phone-numbers/port')).toBe(false);
     expect(isRouteOffered('/settings/apps/phone-numbers')).toBe(true);
   });
 
@@ -236,6 +234,27 @@ describe('route availability', () => {
     expect(isRouteOffered('/settings/integrations/google-calendar')).toBe(true);
     setRuntimeConfig(null);
     expect(isRouteOffered(callback)).toBe(true);
+  });
+
+  it('offers the Outlook pages with microsoft-calendar-sync', () => {
+    for (const path of ['/settings/integrations/outlook-calendar', '/settings/integrations/outlook-calendar/callback']) {
+      setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: ['integration-sync'] });
+      expect(isRouteOffered(path), path).toBe(true);
+      setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: ['microsoft-calendar-sync'] });
+      expect(isRouteOffered(path), path).toBe(false);
+    }
+    setRuntimeConfig(null);
+  });
+
+  it('offers the return page of an Outlook mailbox with outlook-mail and WeldMail', () => {
+    const callback = '/settings/integrations/outlook-mail/callback';
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'mail'], unavailableFeatures: ['integration-sync'] });
+    expect(isRouteOffered(callback)).toBe(true);
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'mail'], unavailableFeatures: ['outlook-mail'] });
+    expect(isRouteOffered(callback)).toBe(false);
+    setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: [] });
+    expect(isRouteOffered(callback)).toBe(false);
+    setRuntimeConfig(null);
   });
 
   it('offers the connectors and workflow providers without integration-sync, and only those', () => {

@@ -5,7 +5,9 @@
 //! Teamspaces and each person's private space (CRUD, members, join, leave),
 //! nested pages (tree, detail, create, metadata, content autosave, move,
 //! soft-delete with the subtree, trash, restore), throttled version history,
-//! per-user favorites, and the live-editing session ([`live`], ADR KNOW-005).
+//! per-user favorites, the live-editing session ([`live`], ADR KNOW-005) and
+//! the assistant that answers from the pages and keeps them right
+//! ([`assistant`], ADR KNOW-007).
 //!
 //! Two layers of access, both required: the workspace permissions
 //! (`knowledge:read|create|update|delete`, `knowledge:manage` to see and fix
@@ -18,6 +20,7 @@
 
 mod access;
 mod analytics;
+pub mod assistant;
 mod favorites;
 mod live;
 mod pages;
@@ -104,6 +107,7 @@ where
             post(spaces::leave).route_layer(read()),
         )
         .nest("/analytics", analytics::routes(gate))
+        .nest("/assistant", assistant::routes(gate))
         // Pages
         .route("/pages/tree", get(pages::tree).route_layer(read()))
         .route("/trash", get(pages::trash).route_layer(read()))

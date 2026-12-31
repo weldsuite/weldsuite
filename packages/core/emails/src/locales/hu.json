@@ -1013,6 +1013,15 @@
       "open": "Rendelés áttekintése",
       "footer": "Azért kapja ezt, mert jóváhagyhat rendeléseket itt: {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "A fizetés nem fejeződött be",
+      "heading": "{order} rendelés",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Fizetés most",
+      "footer": "Ezt az üzenetet a(z) {shop} nevében küldtük."
+    },
     "approvalDecided": {
       "subjectApproved": "A(z) {order} rendelést jóváhagyták",
       "subjectRejected": "A(z) {order} rendelést elutasították",

@@ -128,8 +128,13 @@ fn recipients(mail: &BookingMail) -> Vec<Recipient> {
             continue;
         }
         seen.push(key);
+        // A guest is greeted by their address: the name sent along is the
+        // booker's text.
         out.push(Recipient {
-            person: guest.clone(),
+            person: Person {
+                email: guest.email.clone(),
+                name: None,
+            },
             guest: true,
         });
     }
@@ -229,7 +234,9 @@ fn ics_for(mail: &BookingMail, kind: Kind, to: &Recipient, sequence: i64) -> Ics
         method: if cancelled { "CANCEL" } else { "REQUEST" }.to_owned(),
         sequence,
         title: format!("{} with {}", mail.page_name, mail.booker.label()),
-        description: mail.description.clone(),
+        // The description holds the booker's answers and notes: theirs, not
+        // for the guests they add.
+        description: mail.description.clone().filter(|_| !to.guest),
         location: (!video)
             .then(|| mail.location_value.clone())
             .flatten()
@@ -552,6 +559,29 @@ mod tests {
         assert_eq!(guest.kind, BookingKind::Guest);
         assert_eq!(guest.booker_name, "Lisa");
         assert!(guest.reschedule_url.is_none() && guest.confirmation_message.is_none());
+    }
+
+    #[test]
+    fn a_guest_gets_none_of_the_bookers_free_text() {
+        let mail = BookingMail {
+            description: Some("Notes: hello".to_owned()),
+            guests: vec![Person {
+                email: "bob@x.test".to_owned(),
+                name: Some("Bob".to_owned()),
+            }],
+            ..mail()
+        };
+        let all = recipients(&mail);
+        assert_eq!(all[1].person.name, None);
+        assert_eq!(
+            ics_for(&mail, Kind::Confirmed, &all[1], 0).description,
+            None
+        );
+        assert!(
+            ics_for(&mail, Kind::Confirmed, &all[0], 0)
+                .description
+                .is_some()
+        );
     }
 
     #[test]

@@ -14,6 +14,9 @@ const env = vi.hoisted(() => ({
   fetchNextPage: vi.fn(),
 }));
 
+vi.mock('@/lib/i18n/provider', async () => (await import('../test/setup')).i18nMock());
+// The ideas tab has its own test.
+vi.mock('./components/offer-ideas', () => ({ OfferIdeas: () => null }));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ replace: env.replace }),
   useSearchParams: () => new URLSearchParams(env.search),
@@ -69,7 +72,7 @@ vi.mock('./components/discounts-list', () => ({
 import CommerceDiscountsPage from './page';
 
 beforeEach(() => {
-  env.search = '';
+  env.search = 'tab=codes';
   env.pages = [{ data: [{ id: 'd1', code: 'SPRING' }, { id: 'd2', code: 'WINTER' }] }];
   env.isError = false;
   env.hasNextPage = false;

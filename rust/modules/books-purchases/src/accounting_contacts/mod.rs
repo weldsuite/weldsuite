@@ -36,6 +36,7 @@ use weldsuite_books_domain::http::{
 };
 use weldsuite_books_domain::identifiers::{check_vat_number_format, invalid_iban_message};
 use weldsuite_books_domain::jurisdictions::{br, india, js_trim, nl};
+use weldsuite_books_domain::peppol::ParticipantId;
 use weldsuite_books_domain::tables::PARTIES;
 use weldsuite_books_domain::vendor_tax::{
     NO_KEY_MESSAGE, SecretField, VendorTaxError, build_vendor_tax_change, format_tin, is_tin_type,
@@ -767,6 +768,18 @@ fn check_identifier_formats(
     {
         return Err(bad_request(message, Some(json!({ "field": "iban" }))));
     }
+    if let Field::Set(raw) = &data.peppol_id {
+        let Some(id) = ParticipantId::parse(raw) else {
+            return Err(bad_request(
+                format!(
+                    "\"{}\" is not a valid Peppol ID (for example 0106:12345678)",
+                    js_trim(raw)
+                ),
+                Some(json!({ "field": "peppolId" })),
+            ));
+        };
+        data.peppol_id = Field::Set(id.to_string());
+    }
     check_kvk_format(data, stored_billing)
 }
 
@@ -993,6 +1006,9 @@ fn party_columns(data: &ContactPayload) -> Map<String, Value> {
         Field::Set(bic) => {
             out.insert("bic".into(), json!(js_trim(bic).to_uppercase()));
         }
+    }
+    if let Some(value) = field(&data.peppol_id) {
+        out.insert("peppolId".into(), value);
     }
     if let Some(value) = field(&data.default_revenue_account_id) {
         out.insert("defaultRevenueAccountId".into(), value);
@@ -1829,5 +1845,31 @@ mod tests {
         let stored = json!({ "line1": "Keizersgracht 1", "city": "Amsterdam", "country": "NL" });
         assert!(check_kvk_format(&mut update, Some(&stored)).is_err());
         assert!(check_kvk_format(&mut update, None).is_ok());
+    }
+
+    #[tokio::test]
+    #[allow(clippy::unwrap_used, reason = "a test")]
+    async fn a_peppol_id_is_checked_and_kept_in_one_form() {
+        use crate::test_support::{World, answer_of};
+        let Some(world) = World::new() else { return };
+        let send = |body: Value| {
+            let mut headers = HeaderMap::new();
+            headers.insert("content-type", "application/json".parse().unwrap());
+            create(
+                world.caller("ent_none"),
+                State(world.state.clone()),
+                headers,
+                Bytes::from(body.to_string()),
+            )
+        };
+        let body = |id: &str| json!({ "role": "customer", "kind": "company", "fullName": "Klant BV", "companyName": "Klant BV", "peppolId": id });
+        let (status, refused) = answer_of(send(body("12345678")).await).await;
+        assert_eq!(status, 400, "{refused}");
+        let (status, made) = answer_of(send(body("0106: 1234 5678")).await).await;
+        assert_eq!(status, 201, "{made}");
+        let id = made["data"]["id"].as_str().unwrap().to_owned();
+        let read = detail(world.caller("ent_none"), Path(id)).await;
+        let (_, read) = answer_of(read).await;
+        assert_eq!(read["data"]["peppolId"], "0106:12345678", "{read}");
     }
 }

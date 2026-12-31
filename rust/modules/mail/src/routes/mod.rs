@@ -16,6 +16,7 @@ pub(crate) mod mail_labels;
 pub(crate) mod mail_limits;
 pub(crate) mod mail_link_check;
 pub(crate) mod mail_messages;
+pub(crate) mod mail_outlook;
 pub(crate) mod mail_rules;
 pub(crate) mod mail_scheduled;
 pub(crate) mod mail_security;

@@ -68,6 +68,21 @@ pub struct Caller {
 }
 
 impl Caller {
+    /// A member a check is made for outside this crate's own routes: no
+    /// request overrides and no resolved permissions.
+    pub(crate) fn checked_for(db: PgPool, user_id: &str, org: &str) -> Self {
+        Self {
+            db,
+            user_id: user_id.to_owned(),
+            org_id: Some(org.to_owned()),
+            clerk_org_id: Some(org.to_owned()),
+            workspace_id: org.to_owned(),
+            permissions: None,
+            events: EventContext::from_ids(org, Some(org), user_id),
+            overrides: Overrides::default(),
+        }
+    }
+
     /// `hasContextPermission(c, key)`; false when nothing resolved them.
     pub fn can(&self, key: &str) -> bool {
         self.permissions

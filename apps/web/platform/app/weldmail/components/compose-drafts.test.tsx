@@ -234,6 +234,16 @@ describe('the compose page', () => {
     await waitFor(() => expect(mocks.push).toHaveBeenCalled());
   });
 
+  it('opens a stored draft without the scripting in it', async () => {
+    mocks.search = new URLSearchParams('draftId=draft_8');
+    mocks.drafts.get.mockResolvedValue({
+      data: { id: 'draft_8', htmlBody: '<p>Saved</p><img src="x" onerror="x()"><style>p{}</style>', attachmentIds: [] },
+    });
+    show(<ComposePage accountId="acc_1" labelSlug="drafts" />);
+    await waitFor(() => expect(screen.getByTestId('editor').textContent).toBe('Saved'));
+    expect(screen.getByTestId('editor').innerHTML).not.toMatch(/onerror|<style/);
+  });
+
   it('opens a draft of a forward with its files and its original', async () => {
     mocks.search = new URLSearchParams('draftId=draft_9');
     mocks.drafts.get.mockResolvedValue({

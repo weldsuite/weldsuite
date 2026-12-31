@@ -28,6 +28,8 @@ const BOOKS_ENV: &[&str] = &[
     "NL_SOFTWARE_RELATION_NUMBER",
     "PLATFORM_URL",
     "BOOKS_API_URL",
+    // The domain of the free WeldMail addresses, for a document inbox on one.
+    "WELDMAIL_DOMAIN",
     "BANK_FEED_PROVIDERS",
     "PONTO_",
     "ENABLE_BANKING_",
@@ -40,12 +42,14 @@ const BOOKS_ENV: &[&str] = &[
     // signs the link (else derived from the field encryption key).
     "PAY_PORTAL_PUBLIC_URL",
     "BOOKS_DOCUMENT_TOKEN_SECRET",
-    // WeldBooks online payments (edition feature `books-online-payments`): the
-    // Mollie Connect app, the install's public address (Mollie's webhook and
-    // the OAuth callback are on it) and where the platform is served.
-    "MOLLIE_CONNECT_CLIENT_ID",
-    "MOLLIE_CONNECT_CLIENT_SECRET",
+    // WeldBooks online payments (edition feature `books-online-payments`): its
+    // own Mollie Connect app, the install's public address (Mollie's webhook
+    // and the OAuth callback are on it) and where the platform is served.
+    "MOLLIE_BOOKS_CLIENT_ID",
+    "MOLLIE_BOOKS_CLIENT_SECRET",
     "MOLLIE_API_URL",
+    // The install's Peppol access point (edition feature `books-peppol`).
+    "PEPPOL_",
     "CONNECTOR_WEBHOOK_BASE_URL",
     "WEBHOOK_BASE_URL",
     "PUBLIC_URL",
@@ -573,6 +577,11 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         weldsuite_books_purchases::public_router(&books, Some(Arc::clone(&state.workspaces)));
     // Focus NFe's webhook (VAT, GST and Brazil).
     let router = router.merge(weldsuite_books_tax::public_router(
+        &books,
+        Some(Arc::clone(&state.workspaces)),
+    ));
+    // The Peppol access point's calls (edition feature `books-peppol`).
+    let router = router.merge(weldsuite_books_purchases::peppol_public_router(
         &books,
         Some(Arc::clone(&state.workspaces)),
     ));

@@ -1013,6 +1013,15 @@
       "open": "Peržiūrėti užsakymą",
       "footer": "Tai gaunate, nes galite tvirtinti užsakymus {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Mokėjimas neužbaigtas",
+      "heading": "Užsakymas {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Mokėti dabar",
+      "footer": "Šis pranešimas išsiųstas {shop} vardu."
+    },
     "approvalDecided": {
       "subjectApproved": "Užsakymas {order} patvirtintas",
       "subjectRejected": "Užsakymas {order} atmestas",

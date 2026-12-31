@@ -1006,6 +1006,15 @@ export const emails: Strings<typeof en> = {
       open: 'Revisar el pedido',
       footer: 'Recibes este correo porque puedes aprobar pedidos en {shop}.',
     },
+    paymentLink: {
+      subject: 'Tu pago del pedido {order}',
+      preview: 'El pago del pedido {order} no se ha completado.',
+      kicker: 'Pago no completado',
+      heading: 'Pedido {order}',
+      body: 'El pago de tu pedido {order} en {shop} no se ha completado. Puedes pagar {currency} {total} con este nuevo enlace.',
+      pay: 'Pagar ahora',
+      footer: 'Este mensaje se ha enviado en nombre de {shop}.',
+    },
     approvalDecided: {
       subjectApproved: 'El pedido {order} ha sido aprobado',
       subjectRejected: 'El pedido {order} ha sido rechazado',

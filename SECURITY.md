@@ -15,7 +15,7 @@ Please include, as far as you can:
 
 - A description of the vulnerability and its impact
 - Steps to reproduce (proof-of-concept, affected endpoints, request/response samples)
-- The affected component (e.g. `app-api`, a specific worker, the platform SPA)
+- The affected component (e.g. a backend module in `rust/modules`, the public API, the platform SPA, a mobile app)
 - Any suggested remediation
 
 ## What to expect
@@ -27,9 +27,9 @@ Please include, as far as you can:
 
 ## Scope
 
-In scope: the code in this repository, the platform SPA, the Cloudflare Workers (especially `app-api`, `external-api`, `realtime-worker`, `mcp-server`, the widget API), the shared packages, and the mobile apps.
+In scope: the code in this repository: the Rust backend (the platform API, the public API, the MCP server, realtime, mail), the platform SPA and the public portals, the helpdesk widget, the browser extension, the desktop and mobile apps, the published SDKs, and the Helm chart for self-hosted installs.
 
-Out of scope: the hosted infrastructure and any third-party services (Cloudflare, Neon, Clerk, Stripe, etc.). Report those to the respective vendors. Denial-of-service testing, social engineering, and physical attacks are not authorized.
+Out of scope: third-party services (the hosting provider, Mollie and other payment providers, connected apps, etc.). Report those to the respective vendors. Test against an install of your own where you can, not against `weldsuite.eu`. Denial-of-service testing, social engineering, and physical attacks are not authorized.
 
 ## Safe harbor
 

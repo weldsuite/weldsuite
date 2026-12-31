@@ -30,6 +30,8 @@
 //! - [`nacha`], [`checks`], [`positive_pay`], [`backup_withholding`]: vendor
 //!   payment runs: NACHA files, check printing and MICR, Positive Pay files,
 //!   24% backup withholding.
+//! - [`peppol`]: e-invoices over Peppol: participant ids, the UBL written and read,
+//!   the access point.
 //! - [`currency`], [`fx`]: exchange rates.
 //! - [`reports_basis`]: the ledger the reports read (accrual or cash) and their periods.
 //! - [`depreciation`]: fixed asset depreciation (book methods, MACRS, section 179,
@@ -89,6 +91,7 @@ pub mod oss;
 pub mod payment_refs;
 pub mod payments;
 pub mod payroll;
+pub mod peppol;
 pub mod positive_pay;
 pub mod posting;
 pub mod process_queries;

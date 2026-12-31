@@ -115,6 +115,11 @@ async fn try_resolve(
         let member =
             member_where(db, lower_email_is(workspace_members::Column::Email, email)).await?;
         if let Some(member) = member {
+            // A guest's address is not verified: it never gives them a
+            // member's picture, name or ids.
+            if user_id.is_some_and(|u| u.starts_with("guest:")) {
+                return Ok(Link::default());
+            }
             return Ok(member_link(avatars, member).await);
         }
     }

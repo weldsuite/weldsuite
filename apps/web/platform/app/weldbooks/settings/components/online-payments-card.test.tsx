@@ -52,7 +52,7 @@ function connection(overrides: Partial<PaymentConnection> = {}): PaymentConnecti
   return {
     id: 'pc_1',
     provider: 'mollie',
-    status: 'active',
+    status: 'connected',
     authMethod: 'oauth',
     profileId: 'pfl_1',
     profileName: 'Acme webshop',

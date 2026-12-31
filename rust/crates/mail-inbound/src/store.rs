@@ -38,6 +38,20 @@ pub struct Stored {
     pub is_promotion: bool,
 }
 
+/// How a message from a connected mailbox ([`store_connected_email`]) differs
+/// from one that has just been delivered here.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Connected {
+    /// The mailbox's owner sent it, in another mail program: a SENT copy,
+    /// read, and never spam.
+    pub sent: bool,
+    pub is_read: bool,
+    /// When the provider received it, in milliseconds.
+    pub received_ms: i64,
+    /// The provider's own id of the message.
+    pub provider_message_id: String,
+}
+
 /// `ResolveInboundResult`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedThread {
@@ -527,7 +541,9 @@ async fn ingest(
     threats: Option<&Value>,
     subscription: Option<&SubscriptionValues>,
     received_ms: i64,
+    connected: Option<&Connected>,
 ) -> Result<String, DbErr> {
+    let sent_copy = connected.is_some_and(|c| c.sent);
     let now = timestamp(weldsuite_mail_domain::outbound::clock::now_ms());
     let received = timestamp(received_ms);
     let sent = timestamp(email.received_at);
@@ -562,7 +578,7 @@ async fn ingest(
         html_body: Set(html.map(str::to_owned)),
         sent_date: Set(sent),
         received_date: Set(Some(received)),
-        is_read: Set(false),
+        is_read: Set(sent_copy || connected.is_some_and(|c| c.is_read)),
         labels: Set(Some(json!(labels))),
         is_spam: Set(Some(is_spam)),
         is_starred: Set(Some(labels.iter().any(|l| l == "STARRED"))),
@@ -574,7 +590,8 @@ async fn ingest(
         spf_status: Set(security(email.spf_status.as_ref())),
         dkim_status: Set(security(email.dkim_status.as_ref())),
         dmarc_status: Set(security(email.dmarc_status.as_ref())),
-        source: Set(Some("inbound".to_owned())),
+        source: Set(Some(if sent_copy { "sent" } else { "inbound" }.to_owned())),
+        provider_message_id: Set(connected.map(|c| c.provider_message_id.clone())),
         has_attachments: Set(!attachments.is_empty()),
         attachment_count: Set(Some(i32::try_from(attachments.len()).unwrap_or(i32::MAX))),
         created_at: Set(received),
@@ -674,6 +691,7 @@ pub async fn store_email(
         attachment_names,
         attachments,
         threats,
+        None,
     )
     .await
     {
@@ -683,6 +701,40 @@ pub async fn store_email(
             None
         }
     }
+}
+
+/// [`store_email`] for a message read from a mailbox at another provider
+/// (`weldsuite-mail-outlook`). A failure is the caller's, who reads the
+/// message again.
+///
+/// # Errors
+///
+/// When the workspace database can't be read or written.
+pub async fn store_connected_email(
+    ctx: &InboundContext,
+    db: &PgPool,
+    account: &RecipientAccount,
+    email: &ParsedEmail,
+    attachments: &[ParsedAttachment],
+    threats: &MessageThreats,
+    connected: &Connected,
+) -> Result<Option<Stored>, DbErr> {
+    let names: Vec<String> = attachments
+        .iter()
+        .map(|a| a.file_name.clone())
+        .filter(|n| !n.is_empty())
+        .collect();
+    store(
+        ctx,
+        db,
+        account,
+        email,
+        &names,
+        attachments,
+        threats,
+        Some(connected),
+    )
+    .await
 }
 
 /// Whether the mailbox has a rule never to send `email` to Spam
@@ -726,7 +778,7 @@ async fn phishing_signs(
     })
 }
 
-#[allow(clippy::too_many_lines)] // `storeEmail`, step by step
+#[allow(clippy::too_many_lines, clippy::too_many_arguments)] // `storeEmail`, step by step
 async fn store(
     ctx: &InboundContext,
     db: &PgPool,
@@ -735,7 +787,9 @@ async fn store(
     attachment_names: &[String],
     attachments: &[ParsedAttachment],
     threats: &MessageThreats,
+    connected: Option<&Connected>,
 ) -> Result<Option<Stored>, DbErr> {
+    let sent_copy = connected.is_some_and(|c| c.sent);
     let resolved = resolve_inbound(db, &account.account_id, email).await?;
     if resolved.duplicate {
         tracing::info!(
@@ -791,20 +845,24 @@ async fn store(
     if dangerous && !spam.is_spam {
         tracing::info!(message_id, reasons = %threats.reasons().join(", "), "[Threats] moved to Spam");
     }
-    let phishing = phishing_signs(
-        db,
-        &account.account_id,
-        email,
-        attachment_names,
-        resolved.is_existing_ham_thread,
-    )
-    .await;
+    let phishing = if sent_copy {
+        Findings::default()
+    } else {
+        phishing_signs(
+            db,
+            &account.account_id,
+            email,
+            attachment_names,
+            resolved.is_existing_ham_thread,
+        )
+        .await
+    };
     if !phishing.signals.is_empty() {
         let signs: Vec<&str> = phishing.signals.iter().map(Signal::code).collect();
         tracing::info!(message_id, is_phishing = phishing.is_phishing, signs = %signs.join(", "), "[Phishing] checked");
     }
-    let is_spam = spam.is_spam || dangerous || phishing.is_phishing;
-    let is_promotion = if is_spam {
+    let is_spam = !sent_copy && (spam.is_spam || dangerous || phishing.is_phishing);
+    let is_promotion = if is_spam || sent_copy {
         false
     } else {
         let promotion = classify_promotion(
@@ -847,13 +905,19 @@ async fn store(
         entries.extend(found);
     }
     let threats_json = (!entries.is_empty()).then_some(Value::Array(entries));
-    let labels = inbound_labels(is_spam, is_promotion);
-    let subscription = if is_spam {
+    let labels = if sent_copy {
+        vec!["SENT".to_owned()]
+    } else {
+        inbound_labels(is_spam, is_promotion)
+    };
+    let subscription = if is_spam || sent_copy {
         None
     } else {
         subscription_values(email)
     };
-    let received_ms = weldsuite_mail_domain::outbound::clock::now_ms();
+    let received_ms = connected.map_or_else(weldsuite_mail_domain::outbound::clock::now_ms, |c| {
+        c.received_ms
+    });
     let thread_id = ingest(
         db,
         &account.account_id,
@@ -867,6 +931,7 @@ async fn store(
         threats_json.as_ref(),
         subscription.as_ref(),
         received_ms,
+        connected,
     )
     .await?;
     tracing::info!(message_id, thread_id, account = %account.account_id, "[Store] Saved email");

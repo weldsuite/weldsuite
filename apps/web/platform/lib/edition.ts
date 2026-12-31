@@ -109,6 +109,12 @@ export const EDITION_FEATURES = [
   'books-ocr',
   /** WeldBooks' assistant reading a payment nobody knows and the person's own words (`POST /api/accounting-assistant/questions/:id/think`). */
   'books-assistant-ai',
+  /** WeldStash in someone's own words: questions about the stock, answers, and packing slips read from a photo (`/api/stash-assistant/*`). */
+  'stash-assistant-ai',
+  /** WeldKnow's assistant: answers from the pages, what somebody tells it, and pages it writes (`/api/knowledge/assistant/*`). Without it the pages are still searched and questions still go to a colleague. */
+  'know-assistant-ai',
+  /** WeldCommerce in someone's own words: orders from emails, products from price lists, the online store and the shopper's assistant (`/api/commerce-assistant/*`). */
+  'commerce-assistant-ai',
   /**
    * WeldCall recordings of calls on carrier numbers (LiveKit Egress into the
    * private bucket). Unavailable where the server has no recorder: a number on
@@ -148,7 +154,6 @@ export const EDITION_FEATURES = [
   'chat-clip-transcription',
   /**
    * WeldCall: buying a phone number (offered where DIDWW is configured).
-   * Porting one in is hidden apart from this (`lib/telephony/porting.ts`).
    */
   'phone-number-purchase',
   /**
@@ -219,8 +224,8 @@ export const EDITION_FEATURES = [
    * only the connection workflows use. Not WeldConnect's store
    * and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer): the
    * Rust backend runs their syncs, webhooks, catch-up and Moneybird push, so
-   * their pages stay (`lib/edition-routes.ts`). Not Google Calendar's sync
-   * either: that is `google-calendar-sync`.
+   * their pages stay (`lib/edition-routes.ts`). Not the calendar
+   * syncs either: those are `google-calendar-sync` and `microsoft-calendar-sync`.
    */
   'integration-sync',
   /**
@@ -233,6 +238,19 @@ export const EDITION_FEATURES = [
    * Services outside the EU.
    */
   'google-calendar-sync',
+  /**
+   * The same sync with Outlook (Microsoft 365 and Outlook.com): its page
+   * under Settings › Integrations. Unavailable while the install has no
+   * Microsoft app registration (`MICROSOFT_CLIENT_ID`,
+   * `MICROSOFT_CLIENT_SECRET`).
+   */
+  'microsoft-calendar-sync',
+  /**
+   * Mailboxes connected at Outlook in WeldMail (Microsoft 365 and
+   * Outlook.com). Unavailable while the install has no Microsoft app
+   * registration, or doesn't take in mail (`NATS_MAIL_INBOUND_SUBJECT`).
+   */
+  'outlook-mail',
   /**
    * WeldStash purchasing and replenishment: purchase-order actions and
    * receipts, product suppliers, the reorder planner, its settings and the
@@ -400,6 +418,13 @@ export const EDITION_FEATURES = [
    * account and the settlements book the fees and the payout as a transfer.
    */
   'books-online-payments',
+  /**
+   * WeldBooks e-invoices over Peppol (`/api/peppol`, `/api/invoices/:id/peppol`):
+   * a company registers on the network, sends invoices and credit notes as
+   * e-invoices and receives its suppliers' as draft bills. Unavailable while the
+   * install has no account at an access point (`PEPPOL_*`).
+   */
+  'books-peppol',
   /**
    * WeldBooks contact page: one page per customer or supplier with a timeline
    * of everything about them, a summary (to receive, to pay, overdue, credit,

@@ -51,6 +51,8 @@ export function installErrorMessage(
 ): string {
   const byCode: Record<string, string> = {
     state_expired: messages.stateExpired,
+    // Opened in another browser than the one it was started in, or not our link.
+    invalid_state: messages.stateExpired,
     installation_unverified: messages.installationUnverified,
     installation_taken: messages.installationTaken,
   };

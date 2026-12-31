@@ -9,7 +9,7 @@ use serde_json::{Map, Value, json};
 use weldsuite_events::EventContext;
 use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Field, Format, Issues, Presence, Text};
-use weldsuite_mail_domain::outbound::{DenialCode, OutboundGuard};
+use weldsuite_mail_domain::outbound::{ConnectedMailboxes, DenialCode, OutboundGuard};
 use weldsuite_mail_domain::recipients::{DnsOverHttps, MxLookup};
 use weldsuite_mail_domain::send::{AfterSend, SendAttachmentInput, SendDeps, SendError};
 use weldsuite_ports::{FileStores, MailTransport};
@@ -23,6 +23,7 @@ pub use weldsuite_mail_domain::recipients::RequestDoh;
 pub(crate) struct SendContext {
     pub(crate) guard: OutboundGuard,
     pub(crate) transport: Option<Arc<dyn MailTransport>>,
+    pub(crate) connected: Option<Arc<dyn ConnectedMailboxes>>,
     pub(crate) files: Option<FileStores>,
     pub(crate) mx: MxLookup,
     pub(crate) public_url: Option<String>,
@@ -40,6 +41,7 @@ impl SendContext {
         Self {
             guard: bindings.guard(state),
             transport: bindings.outbound(state).transport,
+            connected: bindings.outbound(state).connected,
             files: bindings.files(state),
             mx: MxLookup {
                 cache: bindings.cache(state),
@@ -79,6 +81,7 @@ impl SendContext {
         Self {
             guard: bindings.guard(state),
             transport: bindings.outbound(state).transport,
+            connected: bindings.outbound(state).connected,
             files: bindings.files(state),
             mx: MxLookup {
                 cache: bindings.cache(state),
@@ -97,6 +100,7 @@ impl SendContext {
             db,
             guard: &self.guard,
             transport: self.transport.as_deref(),
+            connected: self.connected.as_deref(),
             files: self.files.as_ref(),
             mx: &self.mx,
             public_url: self.public_url.as_deref(),

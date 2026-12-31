@@ -64,6 +64,7 @@ impl Order {
             assigned_to_name: None,
             priority: None,
             created_by: "user_test".to_owned(),
+            round: None,
         };
         let made = generate(&self.db, &params).await?;
         Ok(made["id"].as_str().expect("id").to_owned())

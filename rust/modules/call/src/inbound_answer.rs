@@ -114,7 +114,7 @@ pub(crate) async fn answer(
                 not_ringing_for_you()
             });
         };
-        let Some(claimed) = claim_call(&caller.db, &call_id, &caller.user_id, true).await? else {
+        let Some(claimed) = claim_call(&caller.db, &call_id, &caller.user_id).await? else {
             return Ok(already_answered());
         };
         legs::Entity::update_many()
@@ -213,9 +213,8 @@ pub(crate) async fn decline(
             }
         }
         if ended {
-            let telnyx = caller.telnyx(&state);
             let org = caller.org();
-            let phone = caller.phone(&state, &telnyx, &org);
+            let phone = caller.phone(&state, &org);
             send_inbox_event(
                 &phone,
                 &caller.user_id,

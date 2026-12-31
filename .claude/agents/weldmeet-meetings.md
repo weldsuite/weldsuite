@@ -1,6 +1,6 @@
 ---
 name: weldmeet-meetings
-description: Use for WeldMeet (video meetings) and calendar/booking flows, meeting-portal, booking-portal, weldmeet module, Meeting Bot integration, Twilio-based services.
+description: Use for WeldMeet (video meetings) and calendar/booking flows, meeting-portal, booking-portal, weldmeet module, Meeting Bot integration.
 model: sonnet
 ---
 

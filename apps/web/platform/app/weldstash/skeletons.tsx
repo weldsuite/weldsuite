@@ -3,7 +3,6 @@ import {
   DetailHeaderSkeleton,
   DetailPageSkeleton,
   FieldGridSkeleton,
-  KpiGridSkeleton,
   ScreenSkeleton,
   SectionCardSkeleton,
   TableSkeleton,
@@ -19,11 +18,14 @@ import { Skeleton } from '@weldsuite/ui/components/skeleton';
  * imports only (see `components/route-pending-skeleton.tsx`).
  */
 
-/** The dashboard (`/weldstash`): four stat tiles in the centred column. */
+/** Today (`/weldstash`): the greeting, then the things that are ready, in one narrow column. */
 export function StashDashboardSkeleton() {
   return (
-    <ScreenSkeleton className="container mx-auto max-w-[1600px] space-y-6 p-6">
-      <KpiGridSkeleton count={4} />
+    <ScreenSkeleton className="mx-auto w-full max-w-3xl space-y-4 px-6 pt-6">
+      <Skeleton className="h-9 w-72 max-w-full" />
+      <Skeleton className="h-4 w-96 max-w-full" />
+      <SectionCardSkeleton />
+      <SectionCardSkeleton />
     </ScreenSkeleton>
   );
 }

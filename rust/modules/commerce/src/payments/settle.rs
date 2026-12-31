@@ -19,6 +19,7 @@ use weldsuite_commerce_domain::payments::books::{self, Actor};
 use weldsuite_commerce_domain::payments::service::{Applied, Refunded};
 use weldsuite_db::PgPool;
 use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event};
+use weldsuite_ports::OutboundHttp;
 
 use crate::config::PaymentsConfig;
 
@@ -32,6 +33,8 @@ pub(crate) struct Settle<'a> {
     pub(crate) workspace_id: &'a str,
     /// The staff member, or `system` for a webhook.
     pub(crate) user_id: &'a str,
+    /// For the new payment link after a failed payment.
+    pub(crate) http: Option<&'a OutboundHttp>,
 }
 
 impl Settle<'_> {
@@ -108,6 +111,10 @@ pub(crate) async fn settle_after_apply(settle: &Settle<'_>, applied: &Applied) -
         // Once invoicing ran the order has moved on: read it again.
         let data = settle.order_data(order_id).await;
         settle.publish(ORDER_UPDATED, order_id, &data);
+    }
+    // Event driven: a failure is only seen once, by the read that applied it.
+    if applied.status_changed && matches!(applied.status.as_str(), "failed" | "expired") {
+        crate::assistant::rules::after_failed_payment(settle, order_id, &applied.payment_id).await;
     }
     fee_settled
 }

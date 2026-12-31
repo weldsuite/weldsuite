@@ -25,6 +25,7 @@ Go to **Settings** → **Integrations**. The apps are grouped by category, and a
 | **Warehouse** | Picqer | Syncs products, stock, orders, pick lists and purchases both ways. |
 | **ERP** | Odoo | Feeds WeldStash replenishment and sends reorders back as requests for quotation. |
 | **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [Connect apps to workflows](/weldconnect/connect-apps). |
+| **Calendar** | Outlook Calendar | Syncs your events with WeldCalendar both ways. See [Outlook Calendar](#outlook-calendar). |
 | **AI** | MCP servers | Gives WeldAgent's AI agents access to your own tools. |
 
 Syncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHub are not available on weldsuite.eu yet.
@@ -35,7 +36,7 @@ Syncing contacts with other CRMs (Attio, HubSpot, Salesforce), Discord and GitHu
 
 How you connect depends on the app:
 
-- **Sign in at the app**: Moneybird, Exact Online, WooCommerce, Slack, Gmail, Google Sheets and Google Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
+- **Sign in at the app**: Moneybird, Exact Online, WooCommerce, Slack, Gmail, Google Sheets, Google Calendar and Outlook Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
 - **Paste a key**: Shopify, Picqer and Odoo. Click **Connect** and paste the values from your account at the app, for example Shopify's custom app credentials or Picqer's subdomain and API key. WeldSuite stores them encrypted and never shows them again.
 
 Once an app is connected, **Test** checks the connection and **Disconnect** removes it. Disconnecting a connector keeps the records it imported.
@@ -43,6 +44,21 @@ Once an app is connected, **Test** checks the connection and **Disconnect** remo
 ### Slack and Google Calendar
 
 On weldsuite.eu, Slack and Google Calendar connect for **Workflow actions**: workflows can post Slack messages and create calendar events. Turning Slack conversations into WeldDesk tickets and syncing Google calendars are not available yet.
+
+### Outlook Calendar
+
+Outlook Calendar syncs your calendar in Microsoft 365 or Outlook.com with WeldCalendar. Each person connects their own account, and WeldSuite uses the default calendar of that account.
+
+1. Microsoft is outside the EU, so a workspace admin first switches **Microsoft** on under **Settings** → **Services outside the EU**.
+2. Go to **Settings** → **Integrations** → **Outlook Calendar** and click **Connect with Outlook**.
+3. Sign in at Microsoft and allow the access it asks for. Some companies let only their Microsoft 365 administrator approve new apps.
+
+- **From Outlook**: events from the last 30 days up to a year ahead show up in a calendar called **Outlook** in WeldCalendar. A repeating event shows up as its separate occurrences. Changes arrive within minutes.
+- **To Outlook**: events you organize in WeldCalendar are added to your Outlook calendar, and later changes follow.
+- **Guests** of a WeldCalendar event are not sent to Outlook, because Outlook would invite them a second time.
+- **Disconnect** stops the sync. The events you already have stay in WeldSuite.
+
+If Outlook Calendar is not in the list, your WeldSuite does not offer it yet.
 
 ---
 

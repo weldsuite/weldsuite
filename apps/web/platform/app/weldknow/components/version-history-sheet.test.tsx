@@ -17,6 +17,7 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/i18n/date-locale', () => ({ useDateLocale: () => ({ dateFnsLocale: undefined }) }));
+vi.mock('../assistant/format', () => ({ useColleagues: () => ({ knows: () => false, name: () => '' }) }));
 vi.mock('@/hooks/queries/use-knowledge-queries', () => ({
   useKnowledgePageVersions: () => ({ ...state, refetch }),
   useCreateKnowledgePageVersion: () => ({ mutateAsync: create, isPending: false }),

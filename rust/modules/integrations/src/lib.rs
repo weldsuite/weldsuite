@@ -21,7 +21,7 @@
 //! - WeldConnect's store and accounting connectors ([`connectors`]): their
 //!   webhooks, the connector catch-up sweep and the Moneybird push backlog,
 //!   over [`connect_internal`].
-//! - WeldConnect's integration triggers: the Slack, Twilio and GitHub
+//! - WeldConnect's integration triggers: the Slack and GitHub
 //!   receivers ([`workflow_events`]) and the Google and Airtable polls
 //!   ([`workflow_polls`]), dispatching to `EXECUTE_WORKFLOW`, and the RSS and
 //!   Atom feed triggers of the same tick ([`workflow_feeds`]).
@@ -130,6 +130,7 @@ pub const ENV_NAMES: &[&str] = &[
     "ATTIO_CLIENT_",
     "HUBSPOT_CLIENT_",
     "GOOGLE_CALENDAR_CLIENT_",
+    "MICROSOFT_CLIENT_",
     "SLACK_SIGNING_SECRET",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",

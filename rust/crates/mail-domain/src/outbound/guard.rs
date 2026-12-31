@@ -154,6 +154,9 @@ pub struct CheckOutboundInput {
     /// WeldSuite's own address (calendar and WeldMeet invitations): counted
     /// against the workspace, never ownership-checked.
     pub system_sender: bool,
+    /// The mailbox's owner signed in at its provider, which sends the mail:
+    /// the address is theirs, whatever the registry knows of it.
+    pub proven_sender: bool,
     pub to: Vec<String>,
     pub cc: Vec<String>,
     pub bcc: Vec<String>,
@@ -182,6 +185,7 @@ impl CheckOutboundInput {
             kind,
             from: from.to_owned(),
             system_sender: false,
+            proven_sender: false,
             to,
             cc: Vec::new(),
             bcc: Vec::new(),
@@ -611,7 +615,9 @@ async fn check_and_reserve(
     let subject = resolve_subject(guard, &input.subject).await;
 
     let ownership = match &subject {
-        Some(subject) if !input.system_sender => sender_ownership(guard, subject, &sender).await,
+        Some(subject) if !input.system_sender && !input.proven_sender => {
+            sender_ownership(guard, subject, &sender).await
+        }
         _ => SenderOwnership::Owned,
     };
     if ownership == SenderOwnership::Other {

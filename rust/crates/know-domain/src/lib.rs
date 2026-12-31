@@ -3,13 +3,18 @@
 //!
 //! [`access`] is who may see, read, write and manage which space; a
 //! workspace API key (no user) reaches open teamspaces only. [`live`] is the
-//! pages' live rooms (ADR KNOW-005). Queries go through the SeaORM entities
+//! pages' live rooms (ADR KNOW-005). [`retrieval`] finds the pages about a
+//! question, [`space_use`] says which teamspaces an answer may use, and
+//! [`content`] reads and changes a page a line at a time (ADR KNOW-007). Queries go through the SeaORM entities
 //! of `weldsuite-schema` (ADR DATA-019).
 
 pub mod access;
 pub mod analytics;
+pub mod content;
 pub mod live;
 pub mod pages;
+pub mod retrieval;
+pub mod space_use;
 
 use axum::response::{IntoResponse, Response};
 use weldsuite_kit::ApiError;

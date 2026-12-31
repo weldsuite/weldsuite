@@ -334,3 +334,20 @@ async fn a_cursor_is_a_keyset_that_survives_a_deleted_product() {
         .await;
     assert_eq!(other_sort.body["error"]["code"], "INVALID_CURSOR");
 }
+
+#[tokio::test]
+async fn the_shoppers_assistant_is_off_until_the_shop_switches_it_on() {
+    let Some(env) = env().await else { return };
+    let app = env.app();
+    let channel = env.channel(&json!({})).await;
+    let key = env.key(&channel, "private", &[]).await;
+    let shop = app.get("/channel", &key).ok(StatusCode::OK).await;
+    assert_eq!(shop["assistant"], false);
+    app.post(
+        "/assistant",
+        &key,
+        json!({ "messages": [{ "role": "user", "text": "Do you sell bowls?" }] }),
+    )
+    .ok(StatusCode::NOT_FOUND)
+    .await;
+}

@@ -26,10 +26,15 @@ const BUSINESS_SETTINGS_PATHS: readonly string[] = [
 ];
 
 /**
- * Pages below those that stay open: connecting a Google calendar (reached from
- * the WeldCalendar settings) and the page a connected account returns to.
+ * Pages below those that stay open: connecting a Google or Outlook calendar
+ * (reached from the WeldCalendar settings) or an Outlook mailbox (from WeldMail) and the page a connected account returns to.
  */
-const KEPT_PATHS: readonly string[] = ['/settings/integrations/google-calendar', '/settings/integrations/callback'];
+const KEPT_PATHS: readonly string[] = [
+  '/settings/integrations/google-calendar',
+  '/settings/integrations/outlook-calendar',
+  '/settings/integrations/outlook-mail',
+  '/settings/integrations/callback',
+];
 
 const isAtOrBelow = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
@@ -44,7 +49,9 @@ export function isSettingsPathOffered(pathname: string, personal: PersonalWorksp
   if (!personal?.isPersonal) return true;
   if (pathname === '/settings/team') return personal.hasMembers;
   if (pathname === '/settings/ai') return personal.hasAi;
-  // Private people have no scheduled tasks: their WeldCalendar page holds only the Google Calendar sync.
-  if (pathname === '/settings/apps/weldcalendar') return isFeatureAvailable('google-calendar-sync');
+  // Private people have no scheduled tasks: their WeldCalendar page holds only the calendar syncs.
+  if (pathname === '/settings/apps/weldcalendar') {
+    return isFeatureAvailable('google-calendar-sync') || isFeatureAvailable('microsoft-calendar-sync');
+  }
   return !isBusinessSettingsPath(pathname);
 }

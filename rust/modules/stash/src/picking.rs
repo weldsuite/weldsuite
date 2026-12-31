@@ -5,7 +5,7 @@
 //! is called when the labels are created, before shipping, in `shipping/`)
 //! and cancel.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
 use sea_orm::sea_query::{Expr, Func, NullOrdering, Order};
@@ -14,7 +14,8 @@ use sea_orm::{
     QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
-use time::PrimitiveDateTime;
+use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::app_assistant;
 use weldsuite_db::{OrmConn, PgPool};
 use weldsuite_kit::generate_id;
 use weldsuite_kit::validation::js_trim;
@@ -24,6 +25,7 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::args::{millis, now_stamped, table_rows_on};
+use crate::assistant::{APP, SHAPE};
 use crate::js::{int, text, time_number, truthy};
 use crate::ledger::{
     Issue, LedgerError, allocate_stock, issue_allocated_stock, release_allocation,
@@ -236,6 +238,60 @@ pub(crate) struct Generate {
     pub(crate) assigned_to_name: Option<String>,
     pub(crate) priority: Option<String>,
     pub(crate) created_by: String,
+    /// The picking round the list is one box of.
+    pub(crate) round: Option<RoundBox>,
+}
+
+/// A pick list's place in a round: kept in its `metadata`.
+#[derive(Debug, Clone)]
+pub(crate) struct RoundBox {
+    pub(crate) round_id: String,
+    pub(crate) round_number: i64,
+    pub(crate) box_number: i64,
+}
+
+/// Whether the stock that expires first is picked: for everything (the
+/// `oldestFirst` task) or for products someone said so about.
+#[derive(Debug, Default)]
+pub(crate) struct ExpiryRule {
+    all: bool,
+    products: HashSet<String>,
+}
+
+/// The answer that makes the rule for one product.
+pub(crate) const OLDEST_FIRST_ANSWER: &str = "oldest_first:";
+
+impl ExpiryRule {
+    pub(crate) async fn load<C: ConnectionTrait>(db: &C) -> Result<Self, DbErr> {
+        let settings = app_assistant::load(db, &SHAPE).await?;
+        let answers = app_assistant::answered(db, APP, OffsetDateTime::now_utc()).await?;
+        Ok(Self {
+            all: settings.does("oldestFirst"),
+            products: answers
+                .keys()
+                .filter_map(|id| id.strip_prefix(OLDEST_FIRST_ANSWER))
+                .map(str::to_owned)
+                .collect(),
+        })
+    }
+
+    pub(crate) fn applies(&self, product: &str) -> bool {
+        self.all || self.products.contains(product)
+    }
+}
+
+/// Which of the buckets (in the usual picking order) is picked: the first, or
+/// with `expiry_first` the one that expires soonest. Buckets without a date
+/// come last; equal dates keep the usual order.
+pub(crate) fn choose(expiry: &[Option<PrimitiveDateTime>], expiry_first: bool) -> Option<usize> {
+    if !expiry_first {
+        return (!expiry.is_empty()).then_some(0);
+    }
+    expiry
+        .iter()
+        .enumerate()
+        .min_by_key(|(at, date)| (date.is_none(), **date, *at))
+        .map(|(at, _)| at)
 }
 
 /// Requested warehouse, else the default one, else any live warehouse.
@@ -343,8 +399,10 @@ async fn open_pick_list<C: ConnectionTrait>(
 }
 
 /// The best bucket that can cover `remaining` units of the line: on a
-/// primary pick location first, then by picking sequence (none last). `taken`
-/// is what the lines before this one take from each bucket.
+/// primary pick location first, then by picking sequence (none last), or with
+/// `expiry_first` the one that expires soonest ([`choose`]). `taken` is what
+/// the lines before this one take from each bucket. The `bool` says the
+/// expiry rule picked another bucket than the usual one.
 async fn best_bucket<C: ConnectionTrait>(
     db: &C,
     product: &str,
@@ -352,7 +410,8 @@ async fn best_bucket<C: ConnectionTrait>(
     variant: Option<&str>,
     remaining: i64,
     taken: &HashMap<String, i64>,
-) -> Result<Option<Bucket>, DbErr> {
+    expiry_first: bool,
+) -> Result<Option<(Bucket, bool)>, DbErr> {
     use inventory::Column;
     use sea_orm::ExprTrait as _;
     let available = || {
@@ -369,7 +428,7 @@ async fn best_bucket<C: ConnectionTrait>(
                 .add(available().gte(remaining + units)),
         );
     }
-    inventory::Entity::find()
+    let mut rows: Vec<Bucket> = inventory::Entity::find()
         .select_only()
         .columns([Column::Id, Column::LocationId])
         .column(warehouse_locations::Column::Code)
@@ -398,9 +457,12 @@ async fn best_bucket<C: ConnectionTrait>(
             Order::Asc,
             NullOrdering::Last,
         )
+        .limit(200)
         .into_tuple()
-        .one(db)
-        .await
+        .all(db)
+        .await?;
+    let expiry: Vec<_> = rows.iter().map(|row| row.5).collect();
+    Ok(choose(&expiry, expiry_first).map(|at| (rows.swap_remove(at), at != 0)))
 }
 
 /// [`generate_on`] in one transaction: a line that cannot be allocated leaves
@@ -408,15 +470,51 @@ async fn best_bucket<C: ConnectionTrait>(
 pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, PickError> {
     let params = params.clone();
     weldsuite_db::atomically_with(db, move |conn| {
-        Box::pin(async move { generate_on(&OrmConn::new(conn), &params).await })
+        Box::pin(async move {
+            let db = OrmConn::new(conn);
+            let rule = ExpiryRule::load(&db).await?;
+            let (result, by_expiry) = generate_on(&db, &params, &rule).await?;
+            if by_expiry {
+                let id = text(&result, "id").unwrap_or_default().to_owned();
+                record_oldest_first(&db, &id, 1).await?;
+            }
+            Ok(result)
+        })
     })
     .await
+}
+
+/// Says in Done that the expiry rule changed which stock `count` pick lists
+/// take.
+pub(crate) async fn record_oldest_first<C: ConnectionTrait>(
+    db: &C,
+    pick_list_id: &str,
+    count: i64,
+) -> Result<(), DbErr> {
+    app_assistant::record(
+        db,
+        app_assistant::Did {
+            app: APP,
+            what: "oldest_first",
+            why: "expiry_rule",
+            params: json!({ "count": count }),
+            entity_type: "pick_list",
+            entity_id: pick_list_id,
+            undo: None,
+        },
+    )
+    .await
+    .map(|_| ())
 }
 
 /// `generatePickList`: one line per shippable order item, each from the
 /// best bucket that can cover it; the stock is allocated.
 #[allow(clippy::too_many_lines)] // one statement per step, as the TypeScript
-async fn generate_on<C: ConnectionTrait>(db: &C, params: &Generate) -> Result<Value, PickError> {
+pub(crate) async fn generate_on<C: ConnectionTrait>(
+    db: &C,
+    params: &Generate,
+    rule: &ExpiryRule,
+) -> Result<(Value, bool), PickError> {
     let Some((fulfillment, approval)) = order_statuses(db, &params.order_id).await? else {
         return Err(pick(
             "ORDER_NOT_FOUND",
@@ -499,14 +597,25 @@ async fn generate_on<C: ConnectionTrait>(db: &C, params: &Generate) -> Result<Va
     let mut sequence = 0_i64;
     let mut total_quantity = 0_i64;
     let mut taken: HashMap<String, i64> = HashMap::new();
+    let mut by_expiry = false;
     for (line_id, product, variant, sku, name, quantity, fulfilled, _) in &shippable {
         let remaining = i64::from(*quantity) - i64::from(fulfilled.unwrap_or(0));
         let product = product.clone().unwrap_or_default();
         let variant_key = variant.as_deref().filter(|variant| !variant.is_empty());
-        let bucket =
-            best_bucket(db, &product, &warehouse_id, variant_key, remaining, &taken).await?;
-        let Some((inventory_id, location_id, location_code, lot, batch, expiry, picking_sequence)) =
-            bucket
+        let bucket = best_bucket(
+            db,
+            &product,
+            &warehouse_id,
+            variant_key,
+            remaining,
+            &taken,
+            rule.applies(&product),
+        )
+        .await?;
+        let Some((
+            (inventory_id, location_id, location_code, lot, batch, expiry, picking_sequence),
+            changed,
+        )) = bucket
         else {
             let label = sku.as_deref().filter(|sku| !sku.is_empty()).unwrap_or(name);
             return Err(pick(
@@ -514,6 +623,7 @@ async fn generate_on<C: ConnectionTrait>(db: &C, params: &Generate) -> Result<Va
                 format!("Insufficient available stock for {label}"),
             ));
         };
+        by_expiry |= changed;
         sequence += 1;
         total_quantity += remaining;
         *taken.entry(inventory_id.clone()).or_default() += remaining;
@@ -570,7 +680,12 @@ async fn generate_on<C: ConnectionTrait>(db: &C, params: &Generate) -> Result<Va
         "pickedQuantity": 0,
         "orderIds": [params.order_id],
         "orderCount": 1,
-        "pickType": "order",
+        "pickType": if params.round.is_some() { "round" } else { "order" },
+        "metadata": params.round.as_ref().map(|round| json!({
+            "roundId": round.round_id,
+            "roundNumber": round.round_number,
+            "box": round.box_number,
+        })),
         "createdBy": params.created_by,
         "createdAt": now,
         "updatedAt": now,
@@ -598,12 +713,15 @@ async fn generate_on<C: ConnectionTrait>(db: &C, params: &Generate) -> Result<Va
             .exec(db)
             .await?;
     }
-    Ok(json!({
-        "id": pick_list_id,
-        "pickListNumber": pick_list_number,
-        "status": status,
-        "itemCount": item_count,
-    }))
+    Ok((
+        json!({
+            "id": pick_list_id,
+            "pickListNumber": pick_list_number,
+            "status": status,
+            "itemCount": item_count,
+        }),
+        by_expiry,
+    ))
 }
 
 /// A value the column cannot take: Postgres's refusal, the route's 500.
@@ -926,7 +1044,7 @@ pub(crate) async fn complete(
 }
 
 /// `completePickList`.
-async fn complete_on<C: ConnectionTrait>(
+pub(crate) async fn complete_on<C: ConnectionTrait>(
     db: &C,
     id: &str,
     user_id: &str,
@@ -1435,7 +1553,7 @@ pub(crate) async fn cancel(db: &PgPool, id: &str) -> Result<(), PickError> {
 }
 
 /// `cancelPickList`: give back the stock its lines still hold.
-async fn cancel_on<C: ConnectionTrait>(db: &C, id: &str) -> Result<(), PickError> {
+pub(crate) async fn cancel_on<C: ConnectionTrait>(db: &C, id: &str) -> Result<(), PickError> {
     let Some(list) = lock_pick_list(db, id).await? else {
         return Ok(());
     };

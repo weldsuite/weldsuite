@@ -37,7 +37,7 @@
 
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder};
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{CALL_CREATED, CALL_UPDATED, EventName};
 use weldsuite_core_domain::meters::MeterContext;
@@ -45,7 +45,7 @@ use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_desk_domain::phone::{IngestPhone, ingest_desk_phone};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_ports::call_rooms::CallMedia;
-use weldsuite_schema::tenant::voip_calls;
+use weldsuite_schema::tenant::{desk_phone_call_legs as legs, voip_calls};
 
 use crate::call_recordings;
 use crate::call_rooms::{inbound_metadata, is_sip_identity, parse_inbound_metadata};
@@ -55,7 +55,6 @@ use crate::desk_phone_inbound::{Route, match_caller_safe};
 use crate::desk_phone_ingest::{
     load_phone, load_route, mark_sla_due, phone_status, sync_conversation_caller,
 };
-use crate::desk_phone_queue::CallEventInput;
 use crate::desk_phone_ring::ring_waiting_calls;
 use crate::inbound_flow::{self, FlowCtx, Live};
 use crate::livekit_calls::PROVIDER;
@@ -285,19 +284,13 @@ async fn start(
         refuse(media, room, "the number is not an active carrier number").await;
         return Ok(true);
     }
-    let Some((phone_id, assigned, allow_inbound, recording, sip_trunk, _)) =
-        load_phone(&db, &number_id).await?
+    let Some((phone_id, assigned, allow_inbound, recording)) = load_phone(&db, &number_id).await?
     else {
         refuse(media, room, "the number is deleted").await;
         return Ok(true);
     };
     if allow_inbound == Some(false) {
         refuse(media, room, "the number takes no inbound calls").await;
-        return Ok(true);
-    }
-    // A number on a customer's own phone system is phase 6.
-    if sip_trunk.as_deref().is_some_and(|trunk| !trunk.is_empty()) {
-        refuse(media, room, "a customer's own trunk's number (phase 6)").await;
         return Ok(true);
     }
     let assigned = assigned.filter(|user| !user.is_empty());
@@ -939,6 +932,8 @@ impl InboundEvent<'_> {
         }
         if self.call.agent_answered_at.is_none() && !with_agent {
             self.unanswered().await;
+        } else {
+            self.member_is_free().await;
         }
         // A recording that was never started is not coming.
         if self.call.is_recorded == Some(true) && self.call.recording_sid.is_none() {
@@ -1005,8 +1000,7 @@ impl InboundEvent<'_> {
                 i64::try_from(inbound_flow::VOICEMAIL_MAX_SECONDS).unwrap_or(180),
             )
         });
-        let telnyx = self.ctx.telnyx(self.state);
-        let phone = self.ctx.phone(self.state, &telnyx, &self.db, &org);
+        let phone = self.ctx.phone(self.state, &self.db, &org);
         crate::desk_phone_messages::post_phone_message(
             &phone,
             self.call.desk_conversation_id.as_deref(),
@@ -1137,9 +1131,41 @@ impl InboundEvent<'_> {
         // ringing for the caller who left are offered the oldest waiting
         // caller.
         if let Some(org) = freed {
-            let telnyx = self.ctx.telnyx(self.state);
-            let phone = self.ctx.phone(self.state, &telnyx, &self.db, &org);
+            let phone = self.ctx.phone(self.state, &self.db, &org);
             ring_waiting_calls(&phone, Some(&self.call.id)).await;
+        }
+    }
+
+    /// The member who had the call is free again, and is offered the oldest
+    /// waiting caller. Best effort: the call is over either way.
+    async fn member_is_free(&self) {
+        let freed = legs::Entity::update_many()
+            .col_expr(legs::Column::Status, Expr::value("ended"))
+            .col_expr(legs::Column::EndedAt, Expr::value(utc_now()))
+            .filter(legs::Column::CallId.eq(&self.call.id))
+            .filter(legs::Column::Status.eq("answered"))
+            .exec(&orm(&self.db))
+            .await;
+        match freed {
+            Ok(freed) if freed.rows_affected > 0 => {}
+            Ok(_) => return,
+            Err(error) => {
+                tracing::error!(%error, call = self.call.id, "[LiveKit inbound] freeing the member failed");
+                return;
+            }
+        }
+        let Some(master) = self.ctx.master(self.state) else {
+            return;
+        };
+        match registry::reference_of(&master, self.workspace_id).await {
+            Ok(Some(org)) => {
+                let phone = self.ctx.phone(self.state, &self.db, &org);
+                ring_waiting_calls(&phone, Some(&self.call.id)).await;
+            }
+            Ok(None) => {}
+            Err(error) => {
+                tracing::error!(%error, "[LiveKit inbound] the workspace's reference failed");
+            }
         }
     }
 
@@ -1155,16 +1181,8 @@ impl InboundEvent<'_> {
                 return None;
             }
         };
-        let telnyx = self.ctx.telnyx(self.state);
-        let client_state = Map::new();
-        let input = CallEventInput {
-            phone: self.ctx.phone(self.state, &telnyx, &self.db, &org),
-            call_id: &self.call.id,
-            conversation_id: self.call.desk_conversation_id.as_deref(),
-            client_state: &client_state,
-            payload: &Value::Null,
-        };
-        match crate::desk_phone_legs::handle_caller_left_queue(&input).await {
+        let phone = self.ctx.phone(self.state, &self.db, &org);
+        match crate::desk_phone_legs::handle_caller_left_queue(&phone, &self.call.id).await {
             Ok(true) => Some(org),
             Ok(false) => None,
             Err(error) => {

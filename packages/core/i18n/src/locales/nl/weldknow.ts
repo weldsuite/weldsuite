@@ -85,6 +85,13 @@ export const weldknow = {
     open: 'Openen',
   },
   page: {
+    addIcon: 'Icoon toevoegen',
+    changeIcon: 'Icoon wijzigen',
+    removeIcon: 'Icoon verwijderen',
+    changedBy: 'Gewijzigd op {date} door {name}',
+    changedOn: 'Gewijzigd op {date}',
+    questionHint: 'Ik heb je antwoord nodig om deze pagina kloppend te houden',
+    subPages: 'Pagina’s hieronder',
     untitled: 'Naamloos',
     titlePlaceholder: 'Naamloos',
     locked: 'Vergrendeld',

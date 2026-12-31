@@ -62,8 +62,8 @@ use crate::desk_phone_messages::post_phone_message;
 use crate::desk_phone_options::{self, MenuChoice, RouteOptions};
 use crate::desk_phone_realtime::{publish_queue_change, send_inbox_event};
 use crate::desk_phone_ring::{
-    Call, StaffedAgent, end_leg, end_ringing_legs, media_agents, notify_phone_ended, ring_agents,
-    ring_member, ring_waiting_calls,
+    Call, end_leg, end_ringing_legs, notify_phone_ended, ring_agents, ring_member,
+    ring_waiting_calls, staffed_agents,
 };
 use crate::inbound_jobs;
 use crate::livekit_calls::{self, MAX_DURATION_SECS, RINGING_TIMEOUT_SECS};
@@ -90,14 +90,14 @@ const CMD_MENU: &str = "menu";
 const CMD_VM_PROMPT: &str = "vm-prompt";
 const CMD_VM_BEEP: &str = "vm-beep";
 
-/// The longest a voicemail runs (as Telnyx's `max_length`).
+/// The longest a voicemail runs.
 pub(crate) const VOICEMAIL_MAX_SECONDS: u64 = 180;
 
 /// How long a member who answered has to get into the room.
 pub(crate) const JOIN_DEADLINE_SECONDS: u64 = 20;
 
 /// The menu's gather: silence allowed after the prompt, and how often the
-/// prompt is played (as Telnyx's).
+/// prompt is played.
 const MENU_TIMEOUT_MS: u32 = 8000;
 const MENU_TRIES: u32 = 2;
 
@@ -156,13 +156,12 @@ pub(crate) struct Live<'a> {
     pub(crate) room: String,
 }
 
-/// The phone flows' handle on `live`: binds `telnyx` and `$phone`.
+/// The phone flows' handle on `live`: binds `$phone`.
 macro_rules! phone {
     ($live:expr, $phone:ident) => {
-        let telnyx = $live.ctx.telnyx($live.state);
         let $phone = $live
             .ctx
-            .phone($live.state, &telnyx, &$live.db, &$live.workspace_ref);
+            .phone($live.state, &$live.db, &$live.workspace_ref);
     };
 }
 
@@ -634,7 +633,7 @@ impl<'a> Live<'a> {
             return Ok(());
         };
         // Nobody staffed: waiting would be pointless.
-        if media_agents(&self.db, department_id).await?.is_empty() {
+        if staffed_agents(&self.db, department_id).await?.is_empty() {
             return self.unanswered("nobody_staffed").await;
         }
         match options
@@ -648,13 +647,7 @@ impl<'a> Live<'a> {
         phone!(self, phone);
         publish_queue_change(&phone).await;
         let round = call.flow_round.unwrap_or(0);
-        ring_agents(
-            &phone,
-            &Call::from_model(call.clone()),
-            &options.ring_seconds,
-            &[],
-        )
-        .await?;
+        ring_agents(&phone, &Call::from_model(call.clone()), &[]).await?;
         let after = Self::next_round_in(&call, options);
         self.arm_round(round, after).await;
         Ok(())
@@ -674,17 +667,7 @@ impl<'a> Live<'a> {
         self.hold().await?;
         phone!(self, phone);
         publish_queue_change(&phone).await;
-        let agent = StaffedAgent {
-            user_id: user_id.to_owned(),
-            sip_username: String::new(),
-        };
-        ring_member(
-            &phone,
-            &Call::from_model(call.clone()),
-            &agent,
-            &options.ring_seconds,
-        )
-        .await?;
+        ring_member(&phone, &Call::from_model(call.clone()), user_id).await?;
         let round = call.flow_round.unwrap_or(0);
         self.arm_round(
             round,
@@ -789,13 +772,7 @@ impl<'a> Live<'a> {
         }
         let mut call = call.clone();
         call.flow_round = Some(next);
-        ring_agents(
-            &phone,
-            &Call::from_model(call.clone()),
-            &options.ring_seconds,
-            &[],
-        )
-        .await?;
+        ring_agents(&phone, &Call::from_model(call.clone()), &[]).await?;
         live.arm_round(next, Self::next_round_in(&call, &options))
             .await;
         Ok(())
@@ -1352,8 +1329,7 @@ impl<'a> Live<'a> {
             &self.call.id,
             &user_id,
             owner.as_deref().unwrap_or("system"),
-            true,
-            Some((stage, round)),
+            (stage, round),
         )
         .await?
         {
@@ -1390,26 +1366,10 @@ impl<'a> Live<'a> {
             .map_err(|error| error.to_string())?;
         match owner.filter(|_| member_route) {
             Some(member) => {
-                let agent = StaffedAgent {
-                    user_id: member,
-                    sip_username: String::new(),
-                };
-                ring_member(
-                    &phone,
-                    &Call::from_model(call.clone()),
-                    &agent,
-                    &options.ring_seconds,
-                )
-                .await?;
+                ring_member(&phone, &Call::from_model(call.clone()), &member).await?;
             }
             None => {
-                ring_agents(
-                    &phone,
-                    &Call::from_model(call.clone()),
-                    &options.ring_seconds,
-                    &[],
-                )
-                .await?;
+                ring_agents(&phone, &Call::from_model(call.clone()), &[]).await?;
             }
         }
         self.arm_round(round, Self::next_round_in(&call, &options))

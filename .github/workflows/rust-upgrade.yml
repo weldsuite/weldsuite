@@ -75,12 +75,12 @@ jobs:
       - name: Date the geo database
         id: geoip
         run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
         with:
           cleanup: false
       # Main's cache, saved by ci.yml's pushes; this workflow saves none.
       - name: Build the image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: rust/Dockerfile
@@ -91,11 +91,11 @@ jobs:
             GEOIP_DATE=${{ steps.geoip.outputs.date }}
             WELDSUITE_COMMIT=${{ github.sha }}
           cache-from: type=gha,scope=rust-image
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: helm/kind-action@v1
+      - uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1.14.0
         with:
           cluster_name: weldsuite-upgrade
       - name: Upgrade the newest release to this commit

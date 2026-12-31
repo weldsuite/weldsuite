@@ -1,12 +1,13 @@
 //! `POST /webhooks/github` (`github/webhook.ts`): the GitHub App's
 //! deliveries. Public: the App-level secret's HMAC (`X-Hub-Signature-256`)
-//! is the credential, the connection's own secret the fallback. A GitHub
+//! is the credential and is checked before anything is looked up, the
+//! connection's own secret the fallback on an install without one. A GitHub
 //! App installation is a WeldMerge connection (`merge_connections`, provider
 //! `github`, `external_account_id` = the installation id as text). The
 //! workspace comes from the installation: cached a day, else the master
-//! installation index (`merge_provider_index`), else a scan of the
-//! workspaces' tenant databases that writes the index row (a lazy backfill,
-//! DATA-008). Then, in the background:
+//! installation index (`merge_provider_index`, written when an installation
+//! is recorded). An installation in neither is ignored; no workspace's
+//! database is opened to look for it. Then, in the background:
 //!
 //! - `installation` → the connection's status; a deleted installation also
 //!   leaves the index and the cache;
@@ -28,8 +29,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use hmac::{KeyInit, Mac};
 use http::{HeaderMap, StatusCode};
-use sea_orm::ActiveValue::Set;
-use sea_orm::sea_query::{Expr, OnConflict};
+use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, Order, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Value, json};
 use sha2::Sha256;
@@ -140,6 +140,14 @@ async fn webhook(
     let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
     let event_type = header("x-github-event").unwrap_or_default().to_owned();
     let delivery = header("x-github-delivery").unwrap_or_default().to_owned();
+    let app_secret = ctx
+        .env(&state, "GITHUB_WEBHOOK_SECRET")
+        .filter(|s| !s.is_empty());
+    if let Some(secret) = &app_secret
+        && !verify_signature(&body, header("x-hub-signature-256"), secret)
+    {
+        return unauthorized();
+    }
     let Ok(payload) = serde_json::from_str::<Value>(&String::from_utf8_lossy(&body)) else {
         return answer(
             StatusCode::BAD_REQUEST,
@@ -162,7 +170,7 @@ async fn webhook(
         return unauthorized();
     }
 
-    // The workspace of the installation: the cache, else a scan.
+    // The workspace of the installation: the cache, else the master index.
     let cache = ctx.cache(&state);
     let cache_key = format!("gh-install:{installation}");
     let cached = match &cache {
@@ -211,31 +219,29 @@ async fn webhook(
         return accepted();
     };
 
-    // The App-level secret signs every delivery; the connection's is the fallback.
-    let connection_secret = match stored_secret.filter(|s| !s.is_empty()) {
-        Some(sealed) => match weldsuite_db::decrypt_field(&sealed, &keyring) {
-            Ok(secret) => Some(secret),
-            Err(error) => {
-                tracing::error!(?error, "[GitHub Webhook] connection secret does not open");
-                return answer(
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    json!({ "error": "Internal Server Error" }),
-                );
-            }
-        },
-        None => None,
-    };
-    let secret = ctx
-        .env(&state, "GITHUB_WEBHOOK_SECRET")
-        .filter(|s| !s.is_empty())
-        .or(connection_secret)
-        .filter(|s| !s.is_empty());
-    let Some(secret) = secret else {
-        tracing::error!("[GitHub Webhook] No webhook secret available for verification");
-        return unauthorized();
-    };
-    if !verify_signature(&body, header("x-hub-signature-256"), &secret) {
-        return unauthorized();
+    // The App-level secret, checked above, signs every delivery; without one
+    // the connection's own secret is the check.
+    if app_secret.is_none() {
+        let secret = match stored_secret.filter(|s| !s.is_empty()) {
+            Some(sealed) => match weldsuite_db::decrypt_field(&sealed, &keyring) {
+                Ok(secret) => Some(secret),
+                Err(error) => {
+                    tracing::error!(?error, "[GitHub Webhook] connection secret does not open");
+                    return answer(
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        json!({ "error": "Internal Server Error" }),
+                    );
+                }
+            },
+            None => None,
+        };
+        let Some(secret) = secret.filter(|s| !s.is_empty()) else {
+            tracing::error!("[GitHub Webhook] No webhook secret available for verification");
+            return unauthorized();
+        };
+        if !verify_signature(&body, header("x-hub-signature-256"), &secret) {
+            return unauthorized();
+        }
     }
 
     // WeldMerge mirrors pull requests and syncs issues; the forward never
@@ -305,7 +311,7 @@ async fn resolve_workspace(
         );
         return None;
     };
-    match workspace_of_installation(ctx, state, &master, installation).await {
+    match workspace_of_installation(&master, installation).await {
         Ok(found) => found,
         Err(error) => {
             let error = db_text(&error);
@@ -315,11 +321,8 @@ async fn resolve_workspace(
     }
 }
 
-/// The master index row (`merge_provider_index`, kind `installation`), else
-/// a scan of the tenant databases.
+/// The master index row (`merge_provider_index`, kind `installation`).
 async fn workspace_of_installation(
-    ctx: &PublicCtx,
-    state: &IntegrationsState,
     master: &PgPool,
     installation: i64,
 ) -> Result<Option<String>, DbErr> {
@@ -332,95 +335,17 @@ async fn workspace_of_installation(
         .into_tuple()
         .one(&orm(master))
         .await?;
-    if let Some(workspace_id) = indexed {
-        let workspace: Option<(String, Option<String>)> = workspaces::Entity::find()
-            .select_only()
-            .columns([workspaces::Column::Id, workspaces::Column::ClerkOrgId])
-            .filter(workspaces::Column::Id.eq(&workspace_id))
-            .into_tuple()
-            .one(&orm(master))
-            .await?;
-        if let Some((id, clerk_org_id)) = workspace {
-            return Ok(Some(clerk_org_id.unwrap_or(id)));
-        }
-    }
-    scan_for_installation(ctx, state, master, installation).await
-}
-
-/// `scanForInstallation`: the first of (up to 500) workspaces whose database
-/// has a live connection for the installation; it writes the index row, so
-/// the next delivery finds it there. A workspace whose database fails to
-/// open (or whose row fails to write) is skipped.
-async fn scan_for_installation(
-    ctx: &PublicCtx,
-    state: &IntegrationsState,
-    master: &PgPool,
-    installation: i64,
-) -> Result<Option<String>, DbErr> {
-    let rows: Vec<(String, Option<String>)> = workspaces::Entity::find()
+    let Some(workspace_id) = indexed else {
+        return Ok(None);
+    };
+    let workspace: Option<(String, Option<String>)> = workspaces::Entity::find()
         .select_only()
         .columns([workspaces::Column::Id, workspaces::Column::ClerkOrgId])
-        .limit(500)
+        .filter(workspaces::Column::Id.eq(&workspace_id))
         .into_tuple()
-        .all(&orm(master))
+        .one(&orm(master))
         .await?;
-    for (id, clerk_org_id) in rows {
-        let reference = clerk_org_id.unwrap_or_else(|| id.clone());
-        let Ok(db) = ctx.tenant_db(state, &reference).await else {
-            continue;
-        };
-        let found: Result<Option<String>, DbErr> = merge_connections::Entity::find()
-            .select_only()
-            .column(merge_connections::Column::Id)
-            .filter(merge_connections::Column::Provider.eq("github"))
-            .filter(merge_connections::Column::ExternalAccountId.eq(installation.to_string()))
-            .filter(merge_connections::Column::DeletedAt.is_null())
-            .into_tuple()
-            .one(&orm(&db))
-            .await;
-        if let Ok(Some(_)) = found
-            && upsert_installation_index(master, installation, &id)
-                .await
-                .is_ok()
-        {
-            return Ok(Some(reference));
-        }
-    }
-    Ok(None)
-}
-
-/// `upsertGithubInstallationIndex`: writes (or refreshes) the master
-/// `installation id → workspace` row.
-async fn upsert_installation_index(
-    master: &PgPool,
-    installation: i64,
-    workspace_id: &str,
-) -> Result<(), DbErr> {
-    let now = now_at();
-    provider_index::Entity::insert(provider_index::ActiveModel {
-        id: Set(weldsuite_kit::generate_id("mpi")),
-        provider: Set("github".to_owned()),
-        kind: Set("installation".to_owned()),
-        external_key: Set(installation.to_string()),
-        workspace_id: Set(workspace_id.to_owned()),
-        created_at: Set(now),
-        updated_at: Set(now),
-    })
-    .on_conflict(
-        OnConflict::columns([
-            provider_index::Column::Provider,
-            provider_index::Column::Kind,
-            provider_index::Column::ExternalKey,
-        ])
-        .update_columns([
-            provider_index::Column::WorkspaceId,
-            provider_index::Column::UpdatedAt,
-        ])
-        .to_owned(),
-    )
-    .exec_without_returning(&orm(master))
-    .await?;
-    Ok(())
+    Ok(workspace.map(|(id, clerk_org_id)| clerk_org_id.unwrap_or(id)))
 }
 
 /// `setGithubInstallationStatus`: every live connection of the installation

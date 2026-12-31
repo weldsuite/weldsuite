@@ -2,6 +2,7 @@
 import { formatPhoneNumber } from '@/lib/phone-format';
 import { useState } from 'react';
 import Markdown from 'react-markdown';
+import { UNTRUSTED_MARKDOWN_COMPONENTS, untrustedUrlTransform } from '@/components/markdown/untrusted-markdown';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { MeetingIntelligence } from '@/components/weldcrm/calls/meeting-intelligence';
@@ -101,7 +102,7 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
   const [summaryText, setSummaryText] = useState<string | null>(transcription?.summary || call.aiSummary || null);
 
   // A recording in WeldSuite's own storage (calls on LiveKit) plays through a
-  // link that holds for an hour; a Telnyx recording is a URL on the row.
+  // link that holds for an hour; an older recording can be a URL on the row.
   const storedRecording = !!call.recordingStorageKey && !call.recordingStorageUrl;
   const recordingLink = useVoipCallRecordingLink(call.id, storedRecording);
   const mintRecordingLink = useMintVoipCallRecordingLink();
@@ -186,7 +187,9 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       renderSummary={() =>
         summaryText ? (
           <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-semibold">
-            <Markdown>{summaryText}</Markdown>
+            <Markdown components={UNTRUSTED_MARKDOWN_COMPONENTS} urlTransform={untrustedUrlTransform}>
+              {summaryText}
+            </Markdown>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">{td.summaryEmpty}</p>

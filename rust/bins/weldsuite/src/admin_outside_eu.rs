@@ -11,7 +11,7 @@
 //! - `off <workspace> --service <ids> --reason <text>`: switches them off;
 //!   the backend stops calling them at once.
 //!
-//! `<ids>` is one service id or several, comma separated (`telnyx,google`).
+//! `<ids>` is one service id or several, comma separated (`google,slack`).
 //! The switch lives in the workspace's own database, so the change and its
 //! audit row are two writes: the switch first, then the row (a failed row is
 //! reported, the switch stays). A workspace admin's own acknowledgement is
@@ -352,11 +352,11 @@ mod tests {
             parse(
                 "on",
                 Some("acme"),
-                &[("--service", "telnyx, google,telnyx"), ("--via", "move")]
+                &[("--service", "google, slack,google"), ("--via", "move")]
             ),
             Ok(OutsideEuCommand::Switch {
                 workspace: "acme".to_owned(),
-                services: vec![ServiceId::Telnyx, ServiceId::Google],
+                services: vec![ServiceId::Google, ServiceId::Slack],
                 enabled: true,
                 via: Via::Move,
             })
@@ -377,12 +377,12 @@ mod tests {
         assert!(parse("on", Some("acme"), &[]).is_err());
         assert!(parse("on", Some("acme"), &[("--service", "mistral")]).is_err());
         assert!(parse("on", Some("acme"), &[("--service", ",")]).is_err());
-        assert!(parse("on", None, &[("--service", "telnyx")]).is_err());
+        assert!(parse("on", None, &[("--service", "google")]).is_err());
         assert!(
             parse(
                 "on",
                 Some("acme"),
-                &[("--service", "telnyx"), ("--via", "admin")]
+                &[("--service", "google"), ("--via", "admin")]
             )
             .is_err()
         );
@@ -390,7 +390,7 @@ mod tests {
             parse(
                 "off",
                 Some("acme"),
-                &[("--service", "telnyx"), ("--via", "move")]
+                &[("--service", "google"), ("--via", "move")]
             )
             .is_err()
         );
@@ -407,12 +407,12 @@ mod tests {
             ..OptIn::default()
         };
         let text = table(&[
-            opt_in_json(ServiceId::Telnyx, Some(&on)),
+            opt_in_json(ServiceId::Google, Some(&on)),
             opt_in_json(ServiceId::Slack, None),
         ]);
         assert!(
             text.contains(
-                "telnyx       yes  move   2026-11-20T10:00:00.000Z   staff@weldsuite.org"
+                "google       yes  move   2026-11-20T10:00:00.000Z   staff@weldsuite.org"
             )
         );
         assert!(text.contains("slack        no   -"));

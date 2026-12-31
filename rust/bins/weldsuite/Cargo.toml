@@ -75,6 +75,7 @@ weldsuite-mail = { workspace = true }
 weldsuite-mail-dmarc = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
 weldsuite-mail-inbound = { workspace = true }
+weldsuite-mail-outlook = { workspace = true }
 weldsuite-mta = { workspace = true }
 weldsuite-meet = { workspace = true }
 weldsuite-merge = { workspace = true }

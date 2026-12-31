@@ -252,8 +252,6 @@ impl Rig {
         let state = CallState {
             events: EntityEventPublisher::new(None, TaskTracker::new()),
             master: None,
-            http: None,
-            storage: None,
             realtime: None,
             tenants: Some(Arc::new(move |_workspace: String| {
                 *counter.lock().unwrap() += 1;
@@ -952,6 +950,28 @@ async fn of_two_members_answering_one_gets_the_room_and_the_other_a_409() {
     assert_eq!(rig.jobs.named(INBOUND_JOIN_JOB).len(), 1);
     // Not recorded: the number's switch is off.
     assert!(!rig.rooms.logged("record:"));
+
+    // The call ends: the winner isn't busy any more, so the next call rings
+    // for them too.
+    rig.know_room(&room, &call).await;
+    Box::pin(livekit_inbound::handle(
+        &rig.state,
+        &rig.ctx,
+        &json!({ "event": "room_finished", "id": generate_id("ev") }),
+        &room,
+        &Value::Null,
+    ))
+    .await
+    .unwrap();
+    assert!(!rig.row(&call).await["ended_at"].is_null());
+    assert_eq!(rig.leg_statuses(&call, &winner).await, ["ended"]);
+    let (next, _) = rig.call(&number, false).await;
+    rig.live(&next)
+        .await
+        .run(Some(&route("agents", None)), None)
+        .await
+        .unwrap();
+    assert_eq!(rig.leg_statuses(&next, &winner).await, ["ringing"]);
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1380,8 +1400,6 @@ async fn the_workers_routes_want_the_shared_secret() {
     let state = CallState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         master: None,
-        http: None,
-        storage: None,
         realtime: None,
         tenants: None,
         cache: None,

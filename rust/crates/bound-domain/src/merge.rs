@@ -154,8 +154,18 @@ static LINK_INDEX: LazyLock<Regex> =
 static FILTER_CALL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?s)^([A-Za-z_][A-Za-z0-9_]*)[ \t\r\n]*(?:\((.*)\))?$").expect("static regex")
 });
-static STRING_LITERAL: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#""(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'"#).expect("static regex"));
+/// What a filter takes: nothing, or plain values separated by commas.
+static FILTER_ARGUMENTS: LazyLock<Regex> = LazyLock::new(|| {
+    let value = r#"(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|-?[0-9]+(?:\.[0-9]+)?|true|false|none)"#;
+    let space = r"[ \t\r\n]*";
+    Regex::new(&format!(
+        "(?s)^{space}(?:{value}{space}(?:,{space}{value}{space})*)?$"
+    ))
+    .expect("static regex")
+});
+
+/// A tag is a name and a few filters; a longer one isn't.
+const MAX_TAG_BYTES: usize = 500;
 
 /// Splits an expression at its top-level `|` characters (not inside a string
 /// or brackets).
@@ -197,15 +207,14 @@ fn check_expression(raw: &str, env: &Environment<'_>, errors: &mut Vec<Msg>) {
         errors.push(Msg::new("checks.mergeEmpty"));
         return;
     }
-    let shown = format!("{{{{ {expression} }}}}");
-    if let Err(err) = env.compile_expression(expression) {
-        errors.push(
-            Msg::new("checks.mergeInvalidTag")
-                .arg("tag", &shown)
-                .arg("kind", &err.kind()),
-        );
+    if expression.len() > MAX_TAG_BYTES {
+        let start: String = expression.chars().take(40).collect();
+        let shown = format!("{{{{ {start}... }}}}");
+        errors.push(Msg::new("checks.mergeUnsupportedTag").arg("tag", &shown));
         return;
     }
+    let shown = format!("{{{{ {expression} }}}}");
+    let before = errors.len();
     let parts = split_pipes(expression);
     let variable = parts[0].trim();
     if !VARIABLE_PATH.is_match(variable) && !LINK_INDEX.is_match(variable) {
@@ -234,16 +243,21 @@ fn check_expression(raw: &str, env: &Environment<'_>, errors: &mut Vec<Msg>) {
             );
             continue;
         }
-        if let Some(arguments) = captures.get(2) {
-            let without_strings = STRING_LITERAL.replace_all(arguments.as_str(), "\"\"");
-            let words_ok = without_strings
-                .split(|c: char| !c.is_ascii_alphabetic() && c != '_')
-                .filter(|word| !word.is_empty())
-                .all(|word| matches!(word, "true" | "false" | "none"));
-            if !words_ok {
-                errors.push(Msg::new("checks.mergeFilterArgs").arg("tag", &shown));
-            }
+        if let Some(arguments) = captures.get(2)
+            && !FILTER_ARGUMENTS.is_match(arguments.as_str())
+        {
+            errors.push(Msg::new("checks.mergeFilterArgs").arg("tag", &shown));
         }
+    }
+    // Compiling evaluates what it can, so only a tag that passed is compiled.
+    if errors.len() == before
+        && let Err(err) = env.compile_expression(expression)
+    {
+        errors.push(
+            Msg::new("checks.mergeInvalidTag")
+                .arg("tag", &shown)
+                .arg("kind", &err.kind()),
+        );
     }
 }
 
@@ -353,6 +367,28 @@ mod tests {
         assert!(validate_template("{{ contact.first_name ~ contact.last_name }}").is_err());
         assert!(validate_template("{{ 1 + 2 }}").is_err());
         assert!(validate_template("{{ contact.first_name | default(contact.email) }}").is_err());
+    }
+
+    #[test]
+    fn a_filter_argument_is_a_plain_value() {
+        assert!(validate_template("{{ contact.first_name | default('a b', true) }}").is_ok());
+        for tag in [
+            r#"{{ contact.first_name | default("x" * 1000000000) }}"#,
+            r#"{{ contact.first_name | default("a" ~ "b") }}"#,
+            "{{ contact.first_name | default([1, 2]) }}",
+        ] {
+            let errors = validate_template(tag).unwrap_err();
+            assert_eq!(errors.len(), 1, "{errors:?}");
+        }
+    }
+
+    #[test]
+    fn rejects_a_tag_longer_than_a_tag_is() {
+        let long = format!(
+            r#"{{{{ contact.first_name | default("{}") }}}}"#,
+            "a".repeat(MAX_TAG_BYTES)
+        );
+        assert!(validate_template(&long).is_err());
     }
 
     #[test]

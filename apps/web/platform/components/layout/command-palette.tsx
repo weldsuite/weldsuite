@@ -16,7 +16,7 @@ import { toPublicPath } from '@/lib/workspace-url-rewrite';
 import { useOrganization, useAuth } from '@/lib/auth';
 import { checkAppPermission } from '@weldsuite/permissions';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { ArrowRight, Loader2, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, Loader2, Search } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
@@ -30,6 +30,7 @@ import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useGlobalSearch } from '@/hooks/queries/use-global-search-queries';
 import { useTheme } from '@/hooks/use-theme';
+import { isKnowAssistantAiAvailable } from '@/hooks/queries/use-know-assistant-queries';
 import { WELDAGENT_RAIL_CODE } from '@/lib/apps/rail-apps';
 import { SidebarAppIcon } from '@/components/app-sidebar-client';
 import { isDesktop } from '@/lib/desktop';
@@ -299,7 +300,9 @@ export function CommandPalette() {
 
   const showSearching = trimmed.length >= 2 && isFetching && !hasRecords;
   const searchFailed = trimmed.length >= 2 && !isFetching && (usual.isError || books.isError);
-  const showEmpty = commands.length === 0 && !hasRecords && !showSearching && !searchFailed && trimmed.length > 0;
+  // What no command or record answers, the pages may: the assistant answers with where it is written.
+  const asksPages = trimmed.length >= 4 && installedCodes.has('weldknow') && isKnowAssistantAiAvailable() && canSee('knowledge:read', 'weldknow');
+  const showEmpty = !asksPages && commands.length === 0 && !hasRecords && !showSearching && !searchFailed && trimmed.length > 0;
   const showRecents = trimmed.length === 0 && recents.length > 0;
 
   const close = useCallback(() => {
@@ -501,6 +504,23 @@ export function CommandPalette() {
                 </CommandGroup>
               );
             })}
+
+            {asksPages && (
+              <CommandGroup heading={appNames.get('weldknow') ?? 'WeldKnow'}>
+                <CommandItem
+                  value="ask-pages"
+                  onMouseDown={captureClickIntent}
+                  onAuxClick={captureClickIntent}
+                  onKeyDown={captureClickIntent}
+                  onSelect={() => goTo(`/weldknow?ask=${encodeURIComponent(trimmed)}`)}
+                >
+                  <BookOpen className="text-muted-foreground" />
+                  <span className="min-w-0 flex-1 truncate">
+                    {t.weldknowAssistant.menu.askPages.replace('{question}', () => trimmed)}
+                  </span>
+                </CommandItem>
+              </CommandGroup>
+            )}
 
             {searchFailed && (
               <div role="alert" className="flex flex-col items-center gap-3 px-6 py-6 text-center text-sm">

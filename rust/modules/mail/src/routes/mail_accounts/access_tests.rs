@@ -62,6 +62,7 @@ fn app(db: &PgPool, ages: [f64; 2]) -> Router {
         domains: None,
         workspace_tenants: None,
         ai: None,
+        outlook: None,
         env: Arc::new(HashMap::new()),
     };
     // The permissions are in the request, so the gate never asks.

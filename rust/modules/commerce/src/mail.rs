@@ -175,6 +175,36 @@ pub(crate) async fn approval_decision(
     deliver(mail, "approval decision", rendered, &props.shop_name, to).await;
 }
 
+/// A new link to pay an order whose payment failed; `false` when it did not
+/// leave.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "who, about which order, what to pay, in which language"
+)]
+pub(crate) async fn payment_link(
+    mail: &Mail,
+    shop: &str,
+    to: &str,
+    order_number: &str,
+    currency: &str,
+    total: &str,
+    payment_url: &str,
+    locale: EmailLocale,
+) -> bool {
+    let rendered = weldsuite_emails::commerce::payment_link(
+        locale,
+        &brand(shop),
+        &weldsuite_emails::commerce::PaymentLink {
+            shop_name: shop.to_owned(),
+            order_number: order_number.to_owned(),
+            currency: currency.to_owned(),
+            total: total.to_owned(),
+            payment_url: payment_url.to_owned(),
+        },
+    );
+    deliver(mail, "payment link", rendered, shop, to).await
+}
+
 /// `https://…{orderId}…{token}…` filled in; `{token}` is empty for a
 /// signed-in shopper. `None` without a template.
 pub(crate) fn fill_order_url(

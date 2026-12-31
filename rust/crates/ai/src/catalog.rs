@@ -261,6 +261,15 @@ pub enum Feature {
     BooksOcr,
     /// WeldBooks' assistant: what a payment is, in the person's own words.
     Books,
+    /// WeldStash: questions about the stock, an answer in someone's own words
+    /// and packing slips read from a photo.
+    Stash,
+    /// WeldKnow: answers from the pages, and proposals to change them or to
+    /// write a new one.
+    Know,
+    /// WeldCommerce: orders from emails, products from price lists, texts,
+    /// the online store and the shop's assistant.
+    Commerce,
     Files,
     Data,
     Search,
@@ -285,7 +294,7 @@ pub enum Feature {
 }
 
 impl Feature {
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 24] = [
         Self::Mail,
         Self::DeskTranslate,
         Self::Forms,
@@ -294,6 +303,9 @@ impl Feature {
         Self::Connect,
         Self::BooksOcr,
         Self::Books,
+        Self::Stash,
+        Self::Know,
+        Self::Commerce,
         Self::Files,
         Self::Data,
         Self::Search,
@@ -319,6 +331,9 @@ impl Feature {
             Self::Connect => "connect",
             Self::BooksOcr => "books-ocr",
             Self::Books => "books",
+            Self::Stash => "stash",
+            Self::Know => "know",
+            Self::Commerce => "commerce",
             Self::Files => "files",
             Self::Data => "data",
             Self::Search => "search",

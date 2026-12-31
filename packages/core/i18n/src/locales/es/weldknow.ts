@@ -85,6 +85,13 @@ export const weldknow = {
     open: 'Abrir',
   },
   page: {
+    addIcon: 'Añadir un icono',
+    changeIcon: 'Cambiar el icono',
+    removeIcon: 'Quitar el icono',
+    changedBy: 'Cambiada el {date} por {name}',
+    changedOn: 'Cambiada el {date}',
+    questionHint: 'Necesito tu respuesta para mantener esta página correcta',
+    subPages: 'Páginas debajo de esta',
     untitled: 'Sin título',
     titlePlaceholder: 'Sin título',
     locked: 'Bloqueada',

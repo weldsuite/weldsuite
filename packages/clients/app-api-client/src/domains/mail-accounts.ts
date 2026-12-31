@@ -105,6 +105,16 @@ export function createMailAccountsApi(api: ClientApi) {
       return api.post<DataResponse<{ id: string; name: string; email: string }>>('/mail-accounts', data);
     },
 
+    /** Where the person signs in at Microsoft to connect their Outlook mailbox. */
+    authorizeOutlook(redirectUri: string): Promise<DataResponse<{ authorizeUrl: string }>> {
+      return api.post<DataResponse<{ authorizeUrl: string }>>('/mail-accounts/outlook/authorize', { redirectUri });
+    },
+
+    /** Finishes that sign-in: the mailbox opens in WeldMail, or connects again. */
+    connectOutlook(data: { code: string; state: string }): Promise<DataResponse<{ id: string; email: string }>> {
+      return api.post<DataResponse<{ id: string; email: string }>>('/mail-accounts/outlook/callback', data);
+    },
+
     update(id: string, data: UpdateMailAccountInput): Promise<DataResponse<{ id: string }>> {
       return api.patch<DataResponse<{ id: string }>>(`/mail-accounts/${id}`, data);
     },

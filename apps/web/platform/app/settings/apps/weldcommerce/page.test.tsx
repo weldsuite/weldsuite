@@ -22,6 +22,8 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('sonner', () => ({ toast }));
+// Has its own test.
+vi.mock('./assistant-settings', () => ({ AssistantSettings: () => null }));
 vi.mock('@tanstack/react-router', () => ({
   useSearch: () => env.search,
   useNavigate: () => env.navigate,

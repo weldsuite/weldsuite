@@ -211,7 +211,7 @@ export function useVoipPhoneNumbers() {
 /**
  * "Does this workspace have a usable number?" — NOT the same question as
  * `useVoipConfigured` in `hooks/use-phone-numbers.ts`, which asks whether
- * Telnyx is wired up at the environment level.
+ * telephony is set up for the install.
  *
  * The legacy `/crm/voip-configured` route answered this by counting active
  * `voipPhoneNumbers` rows server-side. app-api has no such endpoint, so we run

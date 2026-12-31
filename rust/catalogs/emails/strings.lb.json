@@ -474,6 +474,15 @@
       "tax": "TVA",
       "total": "Total",
       "view": "Är Bestellung kucken"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Dës Message gouf am Numm vun {shop} geschéckt.",
+      "heading": "Bestellung {order}",
+      "kicker": "Bezuelung net ofgeschloss",
+      "pay": "Elo bezuelen",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

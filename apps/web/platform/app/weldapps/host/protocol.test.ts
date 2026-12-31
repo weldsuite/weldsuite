@@ -35,6 +35,31 @@ describe('resolveProxyUrl', () => {
   });
 });
 
+describe('the URL a proxied request goes to', () => {
+  const resolve = (path: string, usesPlatformSession = false) =>
+    resolveProxyUrl({ apiBase: API, appCode: 'demo', usesPlatformSession, path });
+
+  it.each(['\t', '\n', '\r', '\u0000', '\u007f', '%09', '%0a'])('refuses a path holding %j', (character) => {
+    expect(resolve(`/v1/.${character}./.${character}./people`)).toBeNull();
+    expect(resolve(`/api/.${character}./customers`, true)).toBeNull();
+    expect(isSafeRelativePath(`/${character}/people`)).toBe(false);
+  });
+
+  it('refuses a path that ends in a space', () => {
+    expect(resolve('/v1/x/.. ')).toBeNull();
+  });
+
+  it('is the resolved one, under the gateway', () => {
+    expect(resolve('/v1/people?name=a b')).toBe(`${API}/api/user-apps/code/demo/gateway/v1/people?name=a%20b`);
+  });
+
+  it('keeps a base path of the API', () => {
+    expect(
+      resolveProxyUrl({ apiBase: `${API}/backend`, appCode: 'demo', usesPlatformSession: true, path: '/api/products' }),
+    ).toBe(`${API}/backend/api/products`);
+  });
+});
+
 describe('isSafeRelativePath', () => {
   it('allows `//` inside a query string only', () => {
     expect(isSafeRelativePath('/v1/x?url=https://a.test')).toBe(true);

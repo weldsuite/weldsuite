@@ -61,7 +61,6 @@ import {
   useDeletePhoneNumber,
   useSetDefaultPhoneNumber,
 } from '@/hooks/use-phone-numbers';
-import { usePortingOrders, type PortingOrderStatus } from '@/hooks/use-porting';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { NumberAttentionSection, NumberStatusBadge } from './number-attention-section';
 import { ResubmitVerificationDialog } from './resubmit-verification-dialog';
@@ -84,7 +83,6 @@ import {
 import { isApiError } from '@weldsuite/api-client';
 import { isFeatureAvailable } from '@/lib/edition';
 import { formatPhoneNumber } from '@/lib/phone-format';
-import { NUMBER_PORTING_OFFERED } from '@/lib/telephony/porting';
 
 interface PhoneNumberSettingsClientProps {
   phoneNumbers: VoipPhoneNumber[];
@@ -181,7 +179,6 @@ function buildPhoneNumberColumns(
   tp: PhoneNumberTranslations,
   { onSetDefault, onEdit, onDelete, onFix, onRegisterEmergency, canManage }: PhoneNumberColumnHandlers,
 ): ColumnDef<VoipPhoneNumber>[] {
-  const trunkLabels = getTranslations('deskSipTrunks').listBadges;
   return [
   {
     accessorKey: 'phoneNumber',
@@ -205,11 +202,6 @@ function buildPhoneNumberColumns(
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-          )}
-          {phone.provider === 'sip_trunk' && (
-            <Badge variant="secondary" className="text-xs" title={trunkLabels.releaseHint}>
-              {trunkLabels.ownSystem}
-            </Badge>
           )}
         </div>
       );
@@ -342,8 +334,7 @@ function buildPhoneNumberColumns(
 
 /**
  * Whether a number offers "Record calls": a DIDWW number (its calls run on
- * LiveKit) where the server records calls. Telnyx numbers record per call
- * from the dialer.
+ * LiveKit) where the server records calls.
  */
 function canRecordCalls(phone: Pick<VoipPhoneNumber, 'provider'>): boolean {
   return phone.provider === 'didww' && isFeatureAvailable('call-recording');
@@ -351,7 +342,7 @@ function canRecordCalls(phone: Pick<VoipPhoneNumber, 'provider'>): boolean {
 
 /**
  * Whether a number is assigned to a member: a DIDWW number, whose calls ring
- * that member when it has no WeldDesk route. Other providers' numbers don't.
+ * that member when it has no WeldDesk route.
  */
 function canAssignMember(phone: Pick<VoipPhoneNumber, 'provider'>): boolean {
   return phone.provider === 'didww';
@@ -534,7 +525,6 @@ export function PhoneNumberSettingsClient({
         <p className="text-muted-foreground">{tp.description}</p>
       </div>
 
-      <PendingPortsSection />
 
       <NumberAttentionSection
         phoneNumbers={phoneNumbers}
@@ -558,28 +548,15 @@ export function PhoneNumberSettingsClient({
           <div className="flex items-center gap-2">
             <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={tp.searchPlaceholder} />
             {isFeatureAvailable('phone-number-purchase') && canManage && (
-              <>
-                {NUMBER_PORTING_OFFERED && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8"
-                    disabled={!isConfigured}
-                    onClick={() => router.push('/settings/apps/phone-numbers/port')}
-                  >
-                    {tp.portButton}
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  className="h-8"
-                  disabled={!isConfigured}
-                  onClick={() => router.push('/settings/apps/phone-numbers/new-number')}
-                >
-                  <Plus className="h-4 w-4 mr-0.5" />
-                  {tp.buyButton}
-                </Button>
-              </>
+              <Button
+                size="sm"
+                className="h-8"
+                disabled={!isConfigured}
+                onClick={() => router.push('/settings/apps/phone-numbers/new-number')}
+              >
+                <Plus className="h-4 w-4 mr-0.5" />
+                {tp.buyButton}
+              </Button>
             )}
           </div>
         </div>
@@ -747,65 +724,6 @@ export function PhoneNumberSettingsClient({
           if (!open) setFixing(null);
         }}
       />
-    </div>
-  );
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Pending ports section — shown above the main numbers list whenever the
-// workspace has port-in orders that haven't reached 'completed' or 'cancelled'.
-// ──────────────────────────────────────────────────────────────────────────────
-
-const PENDING_STATUSES: Set<PortingOrderStatus> = new Set([
-  'draft',
-  'awaiting_documents',
-  'submitted',
-  'in_process',
-  'exception',
-]);
-
-function PendingPortsSection() {
-  const router = useRouter();
-  const { data: orders } = usePortingOrders();
-  const tp = getTranslations('settings').phoneNumbers;
-  const pending = (orders ?? []).filter((o) => PENDING_STATUSES.has(o.status));
-  if (pending.length === 0) return null;
-
-  return (
-    <div className="mb-6 rounded-md border bg-muted/20 p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <div>
-          <h3 className="text-sm font-semibold">{tp.pendingPorts}</h3>
-          <p className="text-xs text-muted-foreground">
-            {tp.pendingPortsDescription}
-          </p>
-        </div>
-      </div>
-      <div className="space-y-2">
-        {pending.map((order) => (
-          <div
-            key={order.id}
-            className="flex items-center justify-between rounded border bg-background p-3"
-          >
-            <div className="flex items-center gap-3">
-              <span className="font-medium">{order.formattedNumber ?? order.phoneNumber}</span>
-              <Badge variant={order.status === 'exception' ? 'destructive' : 'outline'}>
-                {order.status.replace('_', ' ')}
-              </Badge>
-              {order.substatus && (
-                <span className="text-xs text-muted-foreground">{order.substatus}</span>
-              )}
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => router.push(`/settings/apps/phone-numbers/port/${order.id}`)}
-            >
-              {tp.viewButton}
-            </Button>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

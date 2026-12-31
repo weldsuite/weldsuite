@@ -9,7 +9,9 @@
 //! - a `WeldDrive` file by Drive's sharing rules;
 //! - a file a module keeps for a record, and an object with no file (an image
 //!   in a document, an upload not yet saved), is left to the caller's own
-//!   check that the reader is in the workspace.
+//!   check that the reader is in the workspace;
+//! - but an object with no file in a module's own area ([`module_area`]) is
+//!   nobody's to open here: the module serves it from its own checked routes.
 
 use sea_orm::{
     ColumnTrait, Condition, DbErr, EntityTrait, JoinType, PaginatorTrait, QueryFilter, QuerySelect,
@@ -45,6 +47,35 @@ fn photo_object(key: &str) -> Option<PhotoObject<'_>> {
         (Some("pictures"), Some(id)) => PhotoObject::Picture(id),
         _ => PhotoObject::Original,
     })
+}
+
+/// Whether `key` lies in an area a module keeps to itself: what it writes
+/// there (a document's checkpoints and versions, a signed contract, a call
+/// recording, a form upload, a payslip) is read by the module's own routes,
+/// which check the record it belongs to.
+#[must_use]
+pub fn module_area(key: &str) -> bool {
+    let mut parts = key.split('/');
+    let root = parts.next().unwrap_or_default();
+    if matches!(root, "reach" | "imports" | "port-orders") {
+        return true;
+    }
+    if root != "workspaces" || parts.next().is_none() {
+        return false;
+    }
+    match (parts.next(), parts.next()) {
+        (
+            Some(
+                "docs" | "sheets" | "boards" | "presentations" | "weldsign" | "call-recordings"
+                | "call-audio" | "stash" | "hr" | "connectors" | "meeting-recordings",
+            ),
+            Some(_),
+        )
+        | (Some("mail"), Some("uploads")) => true,
+        // Form media is what a form shows its respondents.
+        (Some("weldforms"), Some(part)) => part != "media",
+        _ => false,
+    }
 }
 
 /// Opens stored objects for one reader. Drive's rules are read once, when the
@@ -139,10 +170,12 @@ impl<'a> StoredObjects<'a> {
                 },
             )
             .collect();
-        if found.is_empty()
-            || found
-                .iter()
-                .any(|file| is_module_file(file.entity_type.as_deref()))
+        if found.is_empty() {
+            return Ok(!module_area(key));
+        }
+        if found
+            .iter()
+            .any(|file| is_module_file(file.entity_type.as_deref()))
         {
             return Ok(true);
         }
@@ -159,6 +192,38 @@ impl<'a> StoredObjects<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_modules_own_area_opens_only_through_the_module() {
+        for key in [
+            "workspaces/ws_1/docs/doc_1/versions/docv_1.json.gz",
+            "workspaces/ws_1/sheets/sht_1/workbook.json.gz",
+            "workspaces/ws_1/boards/brd_1/thumbnail.svg",
+            "workspaces/ws_1/presentations/pres_1/presentation.json.gz",
+            "workspaces/ws_1/weldsign/env_1/final.pdf",
+            "workspaces/ws_1/call-recordings/vcall_1.mp3",
+            "workspaces/ws_1/call-audio/pn_1/greeting.wav",
+            "workspaces/ws_1/weldforms/frm_1/res_1/fil_1-cv.pdf",
+            "workspaces/ws_1/stash/parcels/par_1/label.pdf",
+            "workspaces/ws_1/hr/payslips/2026/slip.pdf",
+            "workspaces/ws_1/meeting-recordings/msn_1/rec_1.mp4",
+            "workspaces/ws_1/mail/uploads/mupl_1/a.pdf",
+            "reach/org_1/m.eml",
+        ] {
+            assert!(module_area(key), "{key}");
+        }
+        for key in [
+            "workspaces/ws_1/weldforms/media/abc.png",
+            "workspaces/ws_1/documents/content/general/1_a/i.png",
+            "workspaces/ws_1/welddocs/general/1_a/i.png",
+            "workspaces/ws_1/mail/attachments/msg_1/1_a.pdf",
+            "workspaces/ws_1/tasks/task_1/x/a.pdf",
+            "workspaces/ws_1/drive/general/1_a/a.pdf",
+            "workspaces/ws_1/docs",
+        ] {
+            assert!(!module_area(key), "{key}");
+        }
+    }
 
     #[test]
     fn photo_keys() {

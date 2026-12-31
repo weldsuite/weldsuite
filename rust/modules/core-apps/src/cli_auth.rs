@@ -22,6 +22,7 @@ use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect,
 };
 use serde_json::{Map, Value, json};
+use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::id::generate_id;
 use weldsuite_kit::{ApiError, Data};
@@ -354,16 +355,18 @@ async fn unregister_api_key(master: &PgPool, tenant_key_id: &str) {
 async fn approve(
     State(state): State<CoreAppsState>,
     caller: Caller,
+    step_up: StepUpGuard,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    answer(approve_with(&state, &caller, &headers, &body).await)
+    answer(approve_with(&state, &caller, step_up, &headers, &body).await)
 }
 
 #[allow(clippy::too_many_lines)] // the route's steps, in the TypeScript order
 async fn approve_with(
     state: &CoreAppsState,
     caller: &Caller,
+    step_up: StepUpGuard,
     headers: &HeaderMap,
     body: &Bytes,
 ) -> AppsResult<Response> {
@@ -393,6 +396,8 @@ async fn approve_with(
     if session["status"] == "complete" {
         return Ok(Data(json!({ "status": "complete", "alreadyApproved": true })).into_response());
     }
+    // A new key for the account: a fresh confirmation (ADR SEC-022).
+    step_up.require(StepUp::Recent)?;
 
     let master = caller.master(state);
     let tenant = orm(&caller.db);

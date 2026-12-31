@@ -118,7 +118,7 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
         <div
           className={
             embedded
-              ? 'fixed left-0 top-0 z-50 h-full'
+              ? 'hidden md:block fixed left-0 top-0 z-50 h-full'
               : 'hidden md:block fixed left-0 top-0 h-screen z-50'
           }
         >

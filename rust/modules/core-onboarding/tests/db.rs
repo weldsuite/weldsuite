@@ -345,6 +345,7 @@ async fn additional_workspaces(
     first: &str,
 ) {
     let app: Router = weldsuite_core_onboarding::router(OnboardingState {
+        invite_rules: None,
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         master: master.clone(),
         tenants: Arc::new(|_| Box::pin(async { Err("not used".to_owned()) })),
