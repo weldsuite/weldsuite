@@ -928,6 +928,19 @@ async fn status_route(
             active,
         )
         .await?;
+        // A workflow going live needs an address for each webhook trigger; one
+        // duplicated before copies got theirs has none yet.
+        if active {
+            sync_webhooks(
+                &caller.db,
+                &ctx,
+                &id,
+                existing.get("triggers"),
+                existing.get("triggers"),
+            )
+            .await
+            .map_err(sync_refusal)?;
+        }
         let after = get_workflow(&caller.db, &id).await?;
         if active
             && activating
@@ -998,9 +1011,14 @@ async fn duplicate(
             template_id: None,
         };
         let row = new_row(&new_id, &copy, &caller.user_id, utc_now());
-        insert_with_index(&caller.db, row, &new_id, copy.triggers, false)
+        insert_with_index(&caller.db, row, &new_id, copy.triggers.clone(), false)
             .await
             .map_err(|Rollback(error)| error)?;
+        // The copy's webhook triggers get an address of their own.
+        let ctx = SyncContext::for_caller(&caller, &state);
+        sync_webhooks(&caller.db, &ctx, &new_id, None, Some(&copy.triggers))
+            .await
+            .map_err(sync_refusal)?;
         let after = get_workflow(&caller.db, &new_id).await?;
         let name = after.as_ref().map_or(json!(""), |a| a["name"].clone());
         let status = after.as_ref().map_or(Value::Null, |a| a["status"].clone());
