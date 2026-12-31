@@ -16,6 +16,8 @@ describe('DocSkeleton', () => {
     expect(isDocPath('/w/acme/welddocs/doc_1')).toBe(true);
     expect(isDocPath('/preview/welddocs/doc_1/')).toBe(true);
     expect(isDocPath('/w/acme/welddocs')).toBe(false);
+    expect(['shared', 'templates/', 'folders/fld_1'].some((page) => isDocPath(`/w/acme/welddocs/${page}`))).toBe(false);
+    expect(isDocPath('/w/acme/welddocs/shared_1')).toBe(true);
   });
 
   it('draws a document while one loads, and the generic skeleton on the list', () => {

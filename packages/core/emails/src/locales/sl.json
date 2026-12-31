@@ -1013,6 +1013,15 @@
       "open": "Preglej naročilo",
       "footer": "To prejemate, ker lahko pri {shop} odobravate naročila."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Plačilo ni dokončano",
+      "heading": "Naročilo {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Plačaj zdaj",
+      "footer": "To sporočilo je bilo poslano v imenu trgovine {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Naročilo {order} je odobreno",
       "subjectRejected": "Naročilo {order} je zavrnjeno",

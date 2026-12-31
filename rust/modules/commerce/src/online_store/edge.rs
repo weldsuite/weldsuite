@@ -12,14 +12,15 @@
 //!    the primary, same path. Plain HTTP → 308 to HTTPS.
 //! 3. The workspace suspended or without WeldCommerce → 404.
 //! 4. Coming soon → 503 page; password → the password page until a visitor
-//!    pass cookie is set (`POST /__password`). A preview (the `wsf_preview`
-//!    cookie, or `/__preview`) passes; the renderer and the backend check
-//!    its token.
+//!    pass cookie is set (`POST /__password`, limited per shop and client).
+//!    A preview passes: a valid preview token for this site, in the
+//!    `wsf_preview` cookie or on `/__preview?token=…`.
 //! 5. A static deployment → its file ([`serve_static`]); a builder site →
 //!    proxied to the storefront renderer with the edge's headers.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use axum::Router;
 use axum::body::{Body, Bytes, to_bytes};
@@ -43,6 +44,8 @@ const MAX_BODY: usize = 1024 * 1024;
 const MAX_MANIFESTS: usize = 512;
 const PREVIEW_COOKIE: &str = "wsf_preview";
 const PASS_COOKIE: &str = "wsf_pass";
+/// Password attempts per shop and client address in a minute.
+const PASSWORD_ATTEMPTS: i64 = 10;
 
 /// What the edge needs from the server.
 #[derive(Clone)]
@@ -128,6 +131,46 @@ fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
         .map(|(_, value)| value.to_owned())
 }
 
+/// Whether the request carries a valid preview token for this site: the
+/// `token` of `/__preview`, elsewhere the preview cookie.
+fn is_preview(secret: Option<&str>, entry: &HostEntry, request: &Incoming) -> bool {
+    let token = if request.path == "/__preview" {
+        request
+            .path_and_query
+            .split_once('?')
+            .and_then(|(_, query)| {
+                url::form_urlencoded::parse(query.as_bytes())
+                    .find(|(key, _)| key == "token")
+                    .map(|(_, value)| value.into_owned())
+            })
+    } else {
+        cookie(&request.headers, PREVIEW_COOKIE)
+    };
+    secret
+        .zip(token)
+        .and_then(|(secret, token)| tokens::verify_preview(secret, &token))
+        .is_some_and(|(site, workspace)| site == entry.site_id && workspace == entry.workspace_id)
+}
+
+/// Counts a password attempt; whether it is over the limit. Without a cache,
+/// or when it fails, nothing is limited.
+async fn password_limited(state: &EdgeState, entry: &HostEntry, client: &str, now: i64) -> bool {
+    let Some(cache) = state.config.cache.as_ref() else {
+        return false;
+    };
+    let counter = format!("sfpw:{}:{client}:{}", entry.site_id, now.div_euclid(60));
+    match cache
+        .increment_boxed(&counter, 1, Some(Duration::from_secs(120)))
+        .await
+    {
+        Ok(count) => count > PASSWORD_ATTEMPTS,
+        Err(error) => {
+            tracing::warn!(%error, "[storefront-edge] rate limit counter failed");
+            false
+        }
+    }
+}
+
 /// The few languages of the edge's own pages.
 fn language(headers: &HeaderMap) -> &'static str {
     let accept = headers
@@ -172,6 +215,10 @@ fn text(lang: &str, key: &str) -> &'static str {
         ("de", "wrong") => "Das Passwort ist falsch.",
         ("fr", "wrong") => "Ce mot de passe est incorrect.",
         (_, "wrong") => "That password is not right.",
+        ("nl", "slow") => "Te veel pogingen. Probeer het over een minuut opnieuw.",
+        ("de", "slow") => "Zu viele Versuche. Bitte in einer Minute erneut versuchen.",
+        ("fr", "slow") => "Trop de tentatives. Réessayez dans une minute.",
+        (_, "slow") => "Too many attempts. Please try again in a minute.",
         ("nl", "unavailable") => "De winkel is even niet bereikbaar. Probeer het later opnieuw.",
         ("de", "unavailable") => {
             "Der Shop ist gerade nicht erreichbar. Bitte später erneut versuchen."
@@ -354,7 +401,7 @@ async fn serve(State(state): State<EdgeState>, request: Request) -> Response {
         );
     }
     let path = incoming.path.clone();
-    let previewing = path == "/__preview" || cookie(&incoming.headers, PREVIEW_COOKIE).is_some();
+    let previewing = is_preview(state.config.secret.as_deref(), &entry, &incoming);
     if !entry.is_primary && !previewing {
         return redirect(
             StatusCode::MOVED_PERMANENTLY,
@@ -479,6 +526,21 @@ async fn password_submit(
     };
     if request.method() != Method::POST {
         return password_page(lang, false);
+    }
+    let client = limit::proxy_client(request.headers(), state.trusted_proxies);
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    if password_limited(state, entry, &client, now).await {
+        let message = text(lang, "slow");
+        let mut response = page(
+            StatusCode::TOO_MANY_REQUESTS,
+            lang,
+            message,
+            &format!("<p role=\"alert\">{message}</p>"),
+        );
+        response
+            .headers_mut()
+            .insert(header::RETRY_AFTER, HeaderValue::from_static("60"));
+        return response;
     }
     let Ok(body) = to_bytes(request.into_body(), 16 * 1024).await else {
         return password_page(lang, true);
@@ -982,6 +1044,39 @@ mod tests {
                 "assets/app-1a2b3c4d.js": { "size": 10, "etag": "ee" }
             }
         }))
+    }
+
+    #[test]
+    fn a_preview_needs_a_valid_preview_token_for_the_site() {
+        let secret = weldsuite_kit::portal::tokens::random_token(32);
+        let entry: HostEntry = serde_json::from_value(json!({
+            "id": "h_1", "hostname": "a.example", "siteHosts": ["a.example"],
+            "siteId": "sfs_1", "workspaceId": "ws_1", "channelId": "ch_1",
+            "isPrimary": true, "primaryHost": "a.example", "mode": "builder",
+            "visibility": "password"
+        }))
+        .expect("entry");
+        let request = |uri: &str, cookie: Option<&str>| {
+            let mut builder = Request::builder().uri(uri);
+            if let Some(cookie) = cookie {
+                builder = builder.header(header::COOKIE, format!("wsf_preview={cookie}"));
+            }
+            Incoming::of(&builder.body(Body::empty()).expect("request"))
+        };
+        let token = |site: &str| {
+            tokens::preview_token(&secret, site, "ws_1")
+                .expect("token")
+                .0
+        };
+        let (ours, other) = (token("sfs_1"), token("sfs_2"));
+        let preview = |request: Incoming| is_preview(Some(&secret), &entry, &request);
+        assert!(preview(request("/", Some(&ours))));
+        assert!(preview(request(&format!("/__preview?token={ours}"), None)));
+        assert!(!preview(request("/", Some("anything"))));
+        assert!(!preview(request("/", Some(&other))));
+        assert!(!preview(request("/__preview", Some(&ours))));
+        assert!(!preview(request("/__preview?token=anything", None)));
+        assert!(!is_preview(None, &entry, &request("/", Some(&ours))));
     }
 
     #[test]

@@ -312,6 +312,7 @@ export const groups: Array<NavGroup> = [
         app: 'weldknow',
         links: [
           { title: 'Overview', href: '/weldknow' },
+          { title: 'Today and questions', href: '/weldknow/today' },
           { title: 'Write and organize pages', href: '/weldknow/write-pages' },
           { title: 'Teamspaces and members', href: '/weldknow/teamspaces' },
           { title: 'Analytics', href: '/weldknow/analytics' },
@@ -395,6 +396,7 @@ export const groups: Array<NavGroup> = [
         app: 'weldcommerce',
         links: [
           { title: 'Overview', href: '/weldcommerce' },
+          { title: 'Today and questions', href: '/weldcommerce/today' },
           { title: 'Products and categories', href: '/weldcommerce/products-and-categories' },
           { title: 'Orders and payments', href: '/weldcommerce/orders-and-payments' },
           { title: 'Online store', href: '/weldcommerce/online-store' },
@@ -406,11 +408,12 @@ export const groups: Array<NavGroup> = [
         app: 'weldstash',
         links: [
           { title: 'Overview', href: '/weldstash' },
+          { title: 'Today and questions', href: '/weldstash/today' },
           { title: 'Products, suppliers and warehouses', href: '/weldstash/products' },
-          { title: 'Stock levels and adjustments', href: '/weldstash/stock' },
+          { title: 'Stock levels and counting', href: '/weldstash/stock' },
           { title: 'Purchase orders and receiving', href: '/weldstash/purchase-orders' },
-          { title: 'Replenishment', href: '/weldstash/replenishment' },
-          { title: 'Pick lists, packing and shipping', href: '/weldstash/pick-lists-and-shipping' },
+          { title: 'Buying and replenishment', href: '/weldstash/replenishment' },
+          { title: 'Picking, packing and shipping', href: '/weldstash/pick-lists-and-shipping' },
           { title: 'Analytics', href: '/weldstash/analytics' },
         ],
       },

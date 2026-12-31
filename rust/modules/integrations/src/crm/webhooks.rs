@@ -4,41 +4,39 @@
 //! - `POST /webhook/:connectionId`: one connection's deliveries (Attio, and
 //!   any provider the connection's KV entry names): signature, then each
 //!   record, note, task or list-entry event fetched and upserted;
-//! - `POST /webhook/hubspot`: `HubSpot`'s single app URL, the connection
-//!   found by portal id (KV, else a scan of the workspaces);
+//! - `POST /webhook/hubspot`: `HubSpot`'s ([`super::hubspot`]);
 //! - `POST /webhook/gcal/:connectionId`: Google Calendar's push
 //!   notifications, which start an incremental sync through WeldConnect's
-//!   internal sync route.
+//!   internal sync route;
+//! - `POST /webhook/msgraph/:connectionId`: Microsoft Graph's, for Outlook.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock, PoisonError};
-use std::time::Duration;
 
 use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use http::{HeaderMap, StatusCode};
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
-use sha2::{Digest, Sha256};
+use sha2::Sha256;
 use weldsuite_catalogs::entity_events as events;
-use weldsuite_core_domain::js::{Js, js_string, number_text};
+use weldsuite_core_domain::js::{Js, js_string};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{HttpRequest, OutboundHttp};
-use weldsuite_schema::master::workspaces;
 use weldsuite_schema::tenant::{
     companies, crm_activities, integration_connections as connections,
     integration_entity_mappings as mappings, list_members, lists, people, person_companies,
 };
 
-use super::adapters::{form, hubspot_entity, json_of, millis_of, send};
+use super::adapters::{form, json_of, millis_of, send};
 use super::engine::{
     EntityTable, UpsertAction, find_mapping, insert_mapping, insert_row, now_at, touch_mapping,
     update_row, upsert_by_mapping,
@@ -49,26 +47,25 @@ use crate::connect_internal::ConnectCall;
 use crate::{IntegrationsState, PublicCtx};
 
 const ATTIO_API_BASE: &str = "https://api.attio.com/v2";
-const HUBSPOT_API_BASE: &str = "https://api.hubapi.com";
 const EXPIRY_BUFFER_MS: i64 = 60_000;
-const PORTAL_TTL: Duration = Duration::from_hours(24 * 30);
 
 pub(crate) fn router<S>(state: IntegrationsState) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
-        .route("/webhook/hubspot", post(hubspot_webhook))
+        .route("/webhook/hubspot", post(super::hubspot::webhook::receive))
         .route("/webhook/gcal/{connection_id}", post(gcal_webhook))
+        .route("/webhook/msgraph/{connection_id}", post(msgraph_webhook))
         .route("/webhook/{connection_id}", post(connection_webhook))
         .with_state(state)
 }
 
-fn answer(status: StatusCode, body: Value) -> Response {
+pub(super) fn answer(status: StatusCode, body: Value) -> Response {
     (status, Json(body)).into_response()
 }
 
-fn error(status: StatusCode, message: &str) -> Response {
+pub(super) fn error(status: StatusCode, message: &str) -> Response {
     answer(status, json!({ "error": message }))
 }
 
@@ -76,7 +73,11 @@ fn error(status: StatusCode, message: &str) -> Response {
 /// for a workspace that has switched the provider off is acknowledged (so
 /// the provider doesn't retry it) and not followed up: no record is fetched
 /// and no sync started. `None` when it may go on.
-async fn outside_eu_skip(db: &PgPool, provider: &str, connection_id: &str) -> Option<Response> {
+pub(super) async fn outside_eu_skip(
+    db: &PgPool,
+    provider: &str,
+    connection_id: &str,
+) -> Option<Response> {
     let service = weldsuite_outside_eu::ServiceId::for_integration(provider)?;
     let context = format!("crm webhook {connection_id}");
     if weldsuite_outside_eu::allowed(db, service, &context).await {
@@ -128,7 +129,6 @@ pub struct ExternalRecord {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Provider {
     Attio,
-    HubSpot,
 }
 
 /// `crypto.subtle` HMAC-SHA256 of `body` as hex.
@@ -140,7 +140,7 @@ fn hmac_hex(secret: &str, body: &[u8]) -> String {
 }
 
 /// The providers' constant-time compare: equal length, every code unit equal.
-fn same(a: &str, b: &str) -> bool {
+pub(super) fn same(a: &str, b: &str) -> bool {
     let (a, b): (Vec<u16>, Vec<u16>) = (a.encode_utf16().collect(), b.encode_utf16().collect());
     a.len() == b.len() && a.iter().zip(&b).fold(0u16, |acc, (x, y)| acc | (x ^ y)) == 0
 }
@@ -153,7 +153,7 @@ pub(crate) fn secret_matches(provided: Option<&str>, expected: Option<&str>) -> 
     }
 }
 
-fn header<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
+pub(super) fn header<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
     headers
         .get(name)
         .and_then(|v| v.to_str().ok())
@@ -172,35 +172,10 @@ fn bearer(url: String, token: &str) -> HttpRequest {
         .header("Accept", "application/json")
 }
 
-/// `HUBSPOT_PROPERTIES` of the webhook provider.
-fn hubspot_properties(slug: &str) -> &'static str {
-    match slug {
-        "contacts" => {
-            "firstname,lastname,email,phone,mobilephone,jobtitle,company,website,lifecyclestage"
-        }
-        "companies" => {
-            "name,domain,phone,industry,description,numberofemployees,annualrevenue,website"
-        }
-        "deals" => "dealname,amount,dealstage,pipeline,closedate,description,deal_currency_code",
-        _ => "",
-    }
-}
-
-/// `OBJECT_TYPE_SLUGS[objectTypeId]`.
-fn hubspot_slug(object: &str) -> Option<&'static str> {
-    match object {
-        "0-1" | "contact" => Some("contacts"),
-        "0-2" | "company" => Some("companies"),
-        "0-3" | "deal" => Some("deals"),
-        _ => None,
-    }
-}
-
 impl Provider {
     pub fn for_name(name: &str) -> Option<Self> {
         match name {
             "attio" => Some(Self::Attio),
-            "hubspot" => Some(Self::HubSpot),
             _ => None,
         }
     }
@@ -215,16 +190,6 @@ impl Provider {
                     return false;
                 };
                 same(signature, &hmac_hex(secret, body))
-            }
-            Self::HubSpot => {
-                let Some(signature) = header(headers, "x-hubspot-signature-v3")
-                    .or_else(|| header(headers, "x-hubspot-signature"))
-                else {
-                    return false;
-                };
-                let mut source = secret.as_bytes().to_vec();
-                source.extend_from_slice(body);
-                same(signature, &hex::encode(Sha256::digest(&source)))
             }
         }
     }
@@ -277,35 +242,6 @@ impl Provider {
                 }
                 Ok((or_empty(payload.get("webhook_id")), out))
             }
-            Self::HubSpot => {
-                let events = payload.as_array().ok_or("events.map is not a function")?;
-                let out = events
-                    .iter()
-                    .map(|event| {
-                        let object = or_empty(event.get("objectTypeId"));
-                        let subscription = or_empty(event.get("subscriptionType"));
-                        let event_type = if subscription.contains("creation")
-                            || subscription.contains(".created")
-                        {
-                            "record.created"
-                        } else if subscription.contains("deletion")
-                            || subscription.contains(".deleted")
-                        {
-                            "record.deleted"
-                        } else {
-                            "record.updated"
-                        };
-                        WebhookEvent {
-                            event_type: event_type.to_owned(),
-                            object_type: hubspot_slug(&object).unwrap_or("contacts").to_owned(),
-                            object_id: object,
-                            record_id: text(event.get("objectId")),
-                            ..WebhookEvent::default()
-                        }
-                    })
-                    .collect();
-                Ok((String::new(), out))
-            }
         }
     }
 
@@ -316,9 +252,6 @@ impl Provider {
         token: &str,
         object_id: &str,
     ) -> Result<String, String> {
-        if self == Self::HubSpot {
-            return Ok(hubspot_slug(object_id).map_or_else(|| object_id.to_owned(), str::to_owned));
-        }
         if let Some(slug) = slug_cache()
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -397,32 +330,6 @@ impl Provider {
                     raw: data,
                 })
             }
-            Self::HubSpot => {
-                let query = String::from_utf8(form(&[("properties", hubspot_properties(slug))]))
-                    .unwrap_or_default();
-                let response = send(
-                    http,
-                    bearer(
-                        format!("{HUBSPOT_API_BASE}/crm/v3/objects/{slug}/{record_id}?{query}"),
-                        token,
-                    ),
-                )
-                .await?;
-                if !response.ok() {
-                    return Err(format!("HubSpot fetch error {}", response.status));
-                }
-                let raw = json_of(&response)?;
-                let value = raw.to_value();
-                Ok(ExternalRecord {
-                    id: text(value.get("id")),
-                    data: value
-                        .get("properties")
-                        .and_then(Value::as_object)
-                        .cloned()
-                        .unwrap_or_default(),
-                    raw,
-                })
-            }
         }
     }
 
@@ -442,20 +349,6 @@ impl Provider {
                 put(&mut out, "tags", v::categories(values));
                 out.insert("status".to_owned(), "active".into());
                 out.insert("source".to_owned(), "attio".into());
-            }
-            Self::HubSpot => {
-                let name = or_value(values.get("name").cloned(), "Unknown Company");
-                out.insert("name".to_owned(), name.clone());
-                out.insert("displayName".to_owned(), name);
-                out.insert(
-                    "email".to_owned(),
-                    Value::String(format!("noemail-{}@placeholder.local", record.id)),
-                );
-                put(&mut out, "website", truthy_value(values.get("domain")));
-                put(&mut out, "phone", truthy_value(values.get("phone")));
-                put(&mut out, "notes", truthy_value(values.get("description")));
-                out.insert("status".to_owned(), "active".into());
-                out.insert("source".to_owned(), "hubspot".into());
             }
         }
         out
@@ -491,26 +384,6 @@ impl Provider {
                 out.insert("source".to_owned(), "attio".into());
                 let parent = v::company_record_id(values).map(|p| text(Some(&p)));
                 (out, parent)
-            }
-            Self::HubSpot => {
-                let first = truthy_value(values.get("firstname"));
-                let last = truthy_value(values.get("lastname"));
-                let joined = join_names(first.as_ref(), last.as_ref());
-                let full = (!joined.is_empty()).then_some(Value::String(joined));
-                let email = truthy_value(values.get("email")).unwrap_or_else(|| {
-                    Value::String(format!("noemail-{}@placeholder.local", record.id))
-                });
-                let display = full.clone().unwrap_or_else(|| email.clone());
-                out.insert("firstName".to_owned(), first.unwrap_or(Value::Null));
-                out.insert("lastName".to_owned(), last.unwrap_or(Value::Null));
-                out.insert("fullName".to_owned(), full.unwrap_or(Value::Null));
-                out.insert("displayName".to_owned(), display);
-                out.insert("email".to_owned(), email);
-                put(&mut out, "directPhone", truthy_value(values.get("phone")));
-                put(&mut out, "title", truthy_value(values.get("jobtitle")));
-                out.insert("status".to_owned(), "active".into());
-                out.insert("source".to_owned(), "hubspot".into());
-                (out, None)
             }
         }
     }
@@ -882,7 +755,6 @@ async fn note_event(ctx: &EventCtx<'_>, event: &WebhookEvent) -> Result<(), Stri
                 .cloned()
                 .ok_or("Cannot read properties of undefined (reading 'id')")?
         }
-        Provider::HubSpot => return Err("HubSpot notes are not synced via webhooks".to_owned()),
     };
     let value = note.to_value();
     let note_id = value
@@ -953,7 +825,6 @@ async fn task_event(ctx: &EventCtx<'_>, event: &WebhookEvent) -> Result<bool, St
                 .cloned()
                 .ok_or("Cannot read properties of undefined (reading 'id')")?
         }
-        Provider::HubSpot => return Err("HubSpot tasks are not synced via webhooks".to_owned()),
     };
     let value = task.to_value();
     let task_id = value
@@ -1035,9 +906,6 @@ async fn list_entry_event(ctx: &EventCtx<'_>, event: &WebhookEvent) -> Result<bo
     if event.list_entry_id.is_empty() || event.list_id.is_empty() {
         tracing::warn!("[Webhook] List-entry event missing entryId or listId, skipping");
         return Ok(false);
-    }
-    if ctx.provider == Provider::HubSpot {
-        return Err("HubSpot list entries are not synced via webhooks".to_owned());
     }
     let response = send(
         ctx.http,
@@ -1302,7 +1170,7 @@ async fn add_stats(db: &PgPool, connection_id: &str, c: &Counters) -> Result<(),
 
 /// `getValidAccessToken(db, connection, env)`: the token, refreshed and
 /// stored first when it is (about to be) expired.
-async fn valid_access_token(
+pub(super) async fn valid_access_token(
     ctx: &PublicCtx,
     state: &IntegrationsState,
     db: &PgPool,
@@ -1336,7 +1204,7 @@ async fn valid_access_token(
     let upper = provider.to_uppercase();
     let url = match provider {
         "attio" => "https://app.attio.com/oauth/token",
-        "hubspot" => "https://api.hubapi.com/oauth/v1/token",
+        "hubspot" => super::hubspot::TOKEN_URL,
         _ => "",
     };
     let id = ctx
@@ -1452,7 +1320,7 @@ async fn load_connection(
 }
 
 /// `WORKSPACE_CACHE.get(key, 'json')`.
-async fn kv_json(
+pub(super) async fn kv_json(
     ctx: &PublicCtx,
     state: &IntegrationsState,
     key: &str,
@@ -1531,9 +1399,7 @@ async fn handle_connection_webhook(
         tracing::warn!("[Webhook] Connection not found in DB: {connection_id}");
         return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
     };
-    if let Some(secret) = secret.as_deref().filter(|s| !s.is_empty())
-        && !provider.verify(body, headers, secret)
-    {
+    if !signed_by(provider, secret.as_deref(), body, headers) {
         tracing::warn!("[Webhook] Invalid signature for connection: {connection_id}");
         return Ok(error(StatusCode::UNAUTHORIZED, "Invalid signature"));
     }
@@ -1573,205 +1439,51 @@ async fn handle_connection_webhook(
     ))
 }
 
-/// `extractPortalId(body)`: the first event's `portalId`, when truthy.
-fn portal_id(body: &[u8]) -> Option<Value> {
-    let events: Value = serde_json::from_slice(body).ok()?;
-    let first = events.as_array()?.first()?;
-    first.get("portalId").filter(|p| truthy(Some(p))).cloned()
+/// A delivery counts only when there is a secret to check it with and the
+/// signature matches it.
+fn signed_by(provider: Provider, secret: Option<&str>, body: &[u8], headers: &HeaderMap) -> bool {
+    secret
+        .filter(|s| !s.is_empty())
+        .is_some_and(|secret| provider.verify(body, headers, secret))
 }
 
-/// `String(portalId)`.
-fn portal_text(portal: &Value) -> String {
-    match portal {
-        Value::Number(n) => n.as_f64().map_or_else(|| n.to_string(), number_text),
-        other => text(Some(other)),
-    }
+/// A Google Calendar notification names the token its watch was registered
+/// with (`webhook_secret`'s `token`).
+fn gcal_token_matches(stored: Option<&str>, provided: Option<&str>) -> bool {
+    let expected = stored
+        .and_then(|s| serde_json::from_str::<Value>(s).ok())
+        .and_then(|parsed| parsed.get("token")?.as_str().map(str::to_owned));
+    secret_matches(provided, expected.as_deref())
 }
 
-/// `findHubspotConnectionByPortal`: KV first, then every workspace's
-/// database (the hit cached for 30 days).
-async fn hubspot_target(
-    ctx: &PublicCtx,
+/// A calendar's change notification: an incremental sync through
+/// WeldConnect's internal sync route.
+async fn start_incremental_sync(
     state: &IntegrationsState,
-    portal: &str,
-    key: &str,
-) -> Result<Option<(String, String)>, String> {
-    if let Some(cached) = kv_json(ctx, state, key).await?.filter(|c| truthy(Some(c))) {
-        return Ok(Some((
-            text(cached.get("workspaceId")),
-            text(cached.get("connectionId")),
-        )));
-    }
-    let Some(master) = ctx.master(state) else {
-        return Err("Neither DATABASE_URL_MASTER nor HYPERDRIVE_MASTER is configured".to_owned());
+    ctx: &PublicCtx,
+    workspace_id: &str,
+    connection_id: &str,
+) -> Result<(), String> {
+    let Some(binding) = ctx.connect_internal(state) else {
+        tracing::warn!(
+            "[Webhook/Calendar] CONNECT_INTERNAL / APP_API service binding not available"
+        );
+        return Ok(());
     };
-    let ids: Vec<String> = workspaces::Entity::find()
-        .select_only()
-        .column(workspaces::Column::Id)
-        .into_tuple()
-        .all(&orm(&master))
-        .await
-        .map_err(|e| db_message(&e))?;
-    for workspace in ids {
-        let Ok(db) = ctx.tenant_db(state, &workspace).await else {
-            continue;
-        };
-        let found: Result<Option<String>, DbErr> = connections::Entity::find()
-            .select_only()
-            .column(connections::Column::Id)
-            .filter(connections::Column::Provider.eq("hubspot"))
-            .filter(connections::Column::ExternalAccountId.eq(portal))
-            .filter(connections::Column::DeletedAt.is_null())
-            .into_tuple()
-            .one(&orm(&db))
-            .await;
-        if let Ok(Some(connection)) = found {
-            if let Some(cache) = ctx.cache(state) {
-                let value = format!(
-                    "{{\"workspaceId\":{},\"connectionId\":{}}}",
-                    serde_json::to_string(&workspace).unwrap_or_default(),
-                    serde_json::to_string(&connection).unwrap_or_default()
-                );
-                if let Err(error) = cache.put_boxed(key, &value, Some(PORTAL_TTL)).await {
-                    // The scan's catch swallows it, and the next workspace is tried.
-                    tracing::warn!(%error, "[Webhook/HubSpot] caching the portal failed");
-                    continue;
-                }
-            }
-            return Ok(Some((workspace, connection)));
-        }
-    }
-    Ok(None)
-}
-
-/// `processHubspotEvent`: whether the event was applied.
-async fn hubspot_event(ctx: &EventCtx<'_>, event: &WebhookEvent) -> Result<bool, String> {
-    let entity_type = match event.object_id.as_str() {
-        "0-1" | "contact" => "person",
-        "0-2" | "company" => "company",
-        "0-3" | "deal" => "opportunity",
-        _ => return Ok(false),
-    };
-    if event.event_type == "record.deleted" {
-        soft_delete_by_mapping(
-            ctx.db,
-            ctx.connection_id,
-            &event.object_type,
-            &event.record_id,
-        )
-        .await?;
-        return Ok(true);
-    }
-    // `fetchEntityGeneric`'s slugs are the sync engine's entity types, so
-    // only deals are fetched.
-    if entity_type != "opportunity" {
-        return Err(format!(
-            "Unsupported entity type for HubSpot: {entity_type}"
-        ));
-    }
-    let query =
-        String::from_utf8(form(&[("properties", hubspot_properties("deals"))])).unwrap_or_default();
-    let response = send(
-        ctx.http,
-        bearer(
-            format!(
-                "{HUBSPOT_API_BASE}/crm/v3/objects/deals/{}?{query}",
-                event.record_id
-            ),
-            ctx.token,
-        ),
-    )
-    .await?;
+    let call = ConnectCall::post(
+        format!("/api/integrations/connections/{connection_id}/sync"),
+        "X-Internal-Workspace-Id",
+        workspace_id,
+        Some(r#"{"syncType":"incremental"}"#.to_owned()),
+    );
+    let response = binding.fetch(call).await?;
     if !response.ok() {
-        return Err(format!(
-            "HubSpot fetch error {}: {}",
-            response.status,
-            response.text()
-        ));
+        tracing::error!(
+            "[Webhook/Calendar] Sync trigger failed for {connection_id}: {}",
+            response.status
+        );
     }
-    let _ = hubspot_entity(json_of(&response)?);
-    Ok(true)
-}
-
-async fn hubspot_webhook(
-    State(state): State<IntegrationsState>,
-    ctx: PublicCtx,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    match handle_hubspot(&state, &ctx, &headers, &body).await {
-        Ok(response) => response,
-        Err(Stop::Thrown(message)) => {
-            tracing::error!("[Webhook/HubSpot] Handler error: {message}");
-            error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
-        }
-    }
-}
-
-async fn handle_hubspot(
-    state: &IntegrationsState,
-    ctx: &PublicCtx,
-    headers: &HeaderMap,
-    body: &[u8],
-) -> Result<Response, Stop> {
-    let Some(portal) = portal_id(body) else {
-        tracing::warn!("[Webhook/HubSpot] No portalId in payload");
-        return Ok(error(StatusCode::BAD_REQUEST, "No portalId in payload"));
-    };
-    let portal = portal_text(&portal);
-    let key = format!("hubspot_portal:{portal}");
-    let Some((workspace_id, connection_id)) = hubspot_target(ctx, state, &portal, &key).await?
-    else {
-        tracing::warn!("[Webhook/HubSpot] No connection for portalId: {portal}");
-        return Ok(error(StatusCode::NOT_FOUND, "Portal not connected"));
-    };
-    let db = ctx.tenant_db(state, &workspace_id).await?;
-    if let Some(skipped) = outside_eu_skip(&db, "hubspot", &connection_id).await {
-        return Ok(skipped);
-    }
-    let Some((_, secret, tokens)) = load_connection(&db, &connection_id).await? else {
-        if let Some(cache) = ctx.cache(state) {
-            cache.delete_boxed(&key).await.map_err(|e| e.to_string())?;
-        }
-        return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
-    };
-    if let Some(secret) = secret.as_deref().filter(|s| !s.is_empty())
-        && !Provider::HubSpot.verify(body, headers, secret)
-    {
-        tracing::warn!("[Webhook/HubSpot] Invalid signature for portal {portal}");
-        return Ok(error(StatusCode::UNAUTHORIZED, "Invalid signature"));
-    }
-    let tokens = tokens.unwrap_or(Value::Null);
-    let Ok(token) = valid_access_token(ctx, state, &db, &connection_id, "hubspot", &tokens).await
-    else {
-        return Ok(error(StatusCode::INTERNAL_SERVER_ERROR, "No access token"));
-    };
-    let (_, events) = Provider::HubSpot.parse(body)?;
-    let http = ctx.http(state);
-    let event_ctx = EventCtx {
-        state,
-        db: &db,
-        http: http.as_ref(),
-        provider: Provider::HubSpot,
-        token: &token,
-        connection_id: &connection_id,
-        workspace_id: &workspace_id,
-    };
-    let mut processed = 0;
-    for event in &events {
-        match hubspot_event(&event_ctx, event).await {
-            Ok(true) => processed += 1,
-            Ok(false) => {}
-            Err(message) => tracing::error!(
-                "[Webhook/HubSpot] Failed to process event {}: {message}",
-                event.record_id
-            ),
-        }
-    }
-    Ok(answer(
-        StatusCode::OK,
-        json!({ "received": true, "processed": processed }),
-    ))
+    Ok(())
 }
 
 async fn gcal_webhook(
@@ -1818,47 +1530,15 @@ async fn handle_gcal(
     let Some((_, secret, _)) = load_connection(&db, connection_id).await? else {
         return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
     };
-    // `isValidGcalChannelToken`: an unparsable stored secret is tolerated.
-    if let (Some(secret), Some(token)) = (
-        secret.as_deref().filter(|s| !s.is_empty()),
-        channel_token.filter(|t| !t.is_empty()),
-    ) && let Ok(parsed) = serde_json::from_str::<Value>(secret)
-        // `null.token` throws, and the catch lets the notification through.
-        && !parsed.is_null()
-    {
-        let expected = parsed
-            .get("token")
-            .filter(|t| !t.is_null())
-            .map(|t| text(Some(t)));
-        if !secret_matches(Some(token), expected.as_deref()) {
-            tracing::warn!("[Webhook/GoogleCalendar] Invalid channel token for {connection_id}");
-            return Ok(error(StatusCode::UNAUTHORIZED, "Invalid token"));
-        }
+    if !gcal_token_matches(secret.as_deref(), channel_token) {
+        tracing::warn!("[Webhook/GoogleCalendar] Invalid channel token for {connection_id}");
+        return Ok(error(StatusCode::UNAUTHORIZED, "Invalid token"));
     }
     if resource_state == Some("exists") {
         tracing::info!(
             "[Webhook/GoogleCalendar] Change notification for {connection_id}, triggering incremental sync"
         );
-        match ctx.connect_internal(state) {
-            None => tracing::warn!(
-                "[Webhook/GoogleCalendar] CONNECT_INTERNAL / APP_API service binding not available"
-            ),
-            Some(binding) => {
-                let call = ConnectCall::post(
-                    format!("/api/integrations/connections/{connection_id}/sync"),
-                    "X-Internal-Workspace-Id",
-                    &workspace_id,
-                    Some(r#"{"syncType":"incremental"}"#.to_owned()),
-                );
-                let response = binding.fetch(call).await?;
-                if !response.ok() {
-                    tracing::error!(
-                        "[Webhook/GoogleCalendar] Sync trigger failed: {}",
-                        response.status
-                    );
-                }
-            }
-        }
+        start_incremental_sync(state, ctx, &workspace_id, connection_id).await?;
     }
     Ok(answer(
         StatusCode::OK,
@@ -1866,9 +1546,84 @@ async fn handle_gcal(
     ))
 }
 
+/// Microsoft Graph's change notifications of an Outlook calendar. Graph
+/// first asks the address to repeat a token, before the subscription (and so
+/// the connection) exists.
+async fn msgraph_webhook(
+    State(state): State<IntegrationsState>,
+    ctx: PublicCtx,
+    Path(connection_id): Path<String>,
+    Query(query): Query<HashMap<String, String>>,
+    body: Bytes,
+) -> Response {
+    if let Some(token) = query.get("validationToken") {
+        // Plain text, never sniffed as a page: the token is the caller's.
+        return (
+            StatusCode::OK,
+            [
+                (http::header::CONTENT_TYPE, "text/plain; charset=utf-8"),
+                (http::header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            ],
+            token.clone(),
+        )
+            .into_response();
+    }
+    match handle_msgraph(&state, &ctx, &connection_id, &body).await {
+        Ok(response) => response,
+        Err(Stop::Thrown(message)) => {
+            tracing::error!("[Webhook/Outlook] Handler error: {message}");
+            error(StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+        }
+    }
+}
+
+/// The `clientState` a connection's Graph subscription was made with.
+fn graph_client_state(webhook_secret: Option<&str>) -> Option<String> {
+    let secret: Value = serde_json::from_str(webhook_secret?).ok()?;
+    secret["token"].as_str().map(str::to_owned)
+}
+
+async fn handle_msgraph(
+    state: &IntegrationsState,
+    ctx: &PublicCtx,
+    connection_id: &str,
+    body: &[u8],
+) -> Result<Response, Stop> {
+    let Some((workspace_id, _)) = connection_entry(ctx, state, connection_id).await? else {
+        return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
+    };
+    let db = ctx.tenant_db(state, &workspace_id).await?;
+    let Some((provider, secret, _)) = load_connection(&db, connection_id).await? else {
+        return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
+    };
+    if provider != "microsoft_calendar" {
+        return Ok(error(StatusCode::NOT_FOUND, "Connection not found"));
+    }
+    let client_state = graph_client_state(secret.as_deref());
+    if !weldsuite_msgraph::is_from_graph(body, client_state.as_deref()) {
+        tracing::warn!("[Webhook/Outlook] Invalid client state for {connection_id}");
+        return Ok(error(StatusCode::UNAUTHORIZED, "Invalid client state"));
+    }
+    if let Some(skipped) = outside_eu_skip(&db, &provider, connection_id).await {
+        return Ok(skipped);
+    }
+    start_incremental_sync(state, ctx, &workspace_id, connection_id).await?;
+    Ok(answer(StatusCode::ACCEPTED, json!({ "status": "ok" })))
+}
+
 #[cfg(test)]
 mod tests {
+    use weldsuite_kit::portal::tokens::random_token;
+
     use super::*;
+
+    #[test]
+    fn the_client_state_is_the_subscriptions_token() {
+        let secret = r#"{"token":"s3","expiration":1}"#;
+        assert_eq!(graph_client_state(Some(secret)).as_deref(), Some("s3"));
+        assert_eq!(graph_client_state(Some("no json")), None);
+        assert_eq!(graph_client_state(None), None);
+    }
 
     #[test]
     fn attio_signatures_are_hex_hmacs() {
@@ -1883,11 +1638,29 @@ mod tests {
     }
 
     #[test]
-    fn hubspot_signatures_hash_the_secret_and_body() {
+    fn a_delivery_needs_a_secret_to_be_checked_with() {
+        let (secret, another, empty) = (random_token(16), random_token(16), String::new());
         let mut headers = HeaderMap::new();
-        let sum = hex::encode(Sha256::digest(b"s[]"));
-        headers.insert("x-hubspot-signature", sum.parse().expect("header"));
-        assert!(Provider::HubSpot.verify(b"[]", &headers, "s"));
+        headers.insert(
+            "attio-signature",
+            hmac_hex(&secret, b"[]").parse().expect("header"),
+        );
+        let signed = |secret: Option<&str>| signed_by(Provider::Attio, secret, b"[]", &headers);
+        assert!(signed(Some(&secret)));
+        assert!(!signed(None));
+        assert!(!signed(Some(&empty)));
+        assert!(!signed(Some(&another)));
+    }
+
+    #[test]
+    fn a_calendar_notification_needs_the_watch_token() {
+        let stored = r#"{"token":"abc","resourceId":"r"}"#;
+        assert!(gcal_token_matches(Some(stored), Some("abc")));
+        assert!(!gcal_token_matches(Some(stored), Some("abd")));
+        assert!(!gcal_token_matches(Some(stored), None));
+        assert!(!gcal_token_matches(None, Some("abc")));
+        assert!(!gcal_token_matches(Some("null"), Some("abc")));
+        assert!(!gcal_token_matches(Some("plain"), Some("plain")));
     }
 
     #[test]
@@ -1904,19 +1677,5 @@ mod tests {
             (events[2].list_entry_id.as_str(), events[2].list_id.as_str()),
             ("e", "l")
         );
-    }
-
-    #[test]
-    fn hubspot_events_parse_and_find_the_portal() {
-        let body = br#"[{"portalId":62515,"objectId":7,"objectTypeId":"0-3","subscriptionType":"deal.creation"}]"#;
-        assert_eq!(
-            portal_id(body).map(|p| portal_text(&p)).as_deref(),
-            Some("62515")
-        );
-        let (_, events) = Provider::HubSpot.parse(body).expect("parses");
-        assert_eq!(events[0].event_type, "record.created");
-        assert_eq!(events[0].object_type, "deals");
-        assert_eq!(events[0].record_id, "7");
-        assert_eq!(portal_id(b"{}"), None);
     }
 }

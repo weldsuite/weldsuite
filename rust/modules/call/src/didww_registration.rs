@@ -10,7 +10,7 @@
 #![allow(clippy::result_large_err)]
 
 use axum::body::Bytes;
-use axum::extract::{Multipart, Path, RawQuery, State};
+use axum::extract::{DefaultBodyLimit, Multipart, Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use sea_orm::{
@@ -681,6 +681,12 @@ async fn read_upload(mut form: Multipart) -> Result<Upload, Response> {
 
 fn invalid(message: &str) -> Response {
     ApiError::bad_request(message.to_owned()).into_response()
+}
+
+/// Uploads up to 32 MiB reach the handler, which refuses a file that is too
+/// large itself (413).
+pub(crate) fn upload_limit() -> DefaultBodyLimit {
+    DefaultBodyLimit::max(32 * 1024 * 1024)
 }
 
 /// `POST /api/telephony/documents` (multipart): an encrypted file for an

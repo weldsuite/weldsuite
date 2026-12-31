@@ -61,7 +61,7 @@ export function ExplainPanel({ finding }: Readonly<{ finding: MergeFindingDetail
           {error && <InfoBanner variant="danger">{error}</InfoBanner>}
           {explain.data && !explain.isPending && (
             <div className="space-y-2">
-              <MarkdownBody>{explain.data.text}</MarkdownBody>
+              <MarkdownBody untrusted>{explain.data.text}</MarkdownBody>
               <p className="text-xs text-muted-foreground">{fill(ta.model, { model: explain.data.model })}</p>
             </div>
           )}

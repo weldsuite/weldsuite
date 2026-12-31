@@ -16,6 +16,11 @@ const lastMarks = new WeakMap<Element, Mark>();
 /** An indicator that has been gone longer than this (ms) appears in place. */
 const MAX_AGE = 1000;
 
+const GLIDE_MS = 320;
+
+/** The glide's scale works from the corner its position is measured at. */
+const ORIGIN: React.CSSProperties = { transformOrigin: '0 0' };
+
 /** The element's box in its container's scrolled content, so scrolling in between doesn't count as movement. */
 function measure(node: Element, container: Element): Omit<Mark, 'scope' | 'at'> {
   const box = node.getBoundingClientRect();
@@ -26,6 +31,16 @@ function measure(node: Element, container: Element): Omit<Mark, 'scope' | 'at'> 
     width: box.width,
     height: box.height,
   };
+}
+
+/**
+ * Brings a glide up to this moment before it is measured. The page's clock only
+ * moves with its frames, so after a busy moment it lags behind what is on
+ * screen, and the next glide would start from where the highlight was before.
+ */
+function catchUp(glide: Animation | null) {
+  if (glide?.playState !== 'running' || typeof glide.startTime !== 'number') return;
+  glide.currentTime = Math.min(performance.now() - glide.startTime, GLIDE_MS);
 }
 
 export interface GlideIndicatorProps extends React.ComponentPropsWithoutRef<'span'> {
@@ -55,8 +70,9 @@ export interface GlideIndicatorProps extends React.ComponentPropsWithoutRef<'spa
  * The old indicator reports its box as it unmounts, mid-glide included, so a
  * quick second click continues from where the highlight is.
  */
-export function GlideIndicator({ scope = '', ...props }: Readonly<GlideIndicatorProps>) {
+export function GlideIndicator({ scope = '', style, ...props }: Readonly<GlideIndicatorProps>) {
   const ref = React.useRef<HTMLSpanElement>(null);
+  const glide = React.useRef<Animation | null>(null);
 
   React.useLayoutEffect(() => {
     const node = ref.current;
@@ -70,23 +86,21 @@ export function GlideIndicator({ scope = '', ...props }: Readonly<GlideIndicator
       const y = from.top - to.top;
       const moved = Math.abs(x) > 0.5 || Math.abs(y) > 0.5 || Math.abs(from.width - to.width) > 0.5;
       if (moved) {
-        node.animate(
+        glide.current = node.animate(
           [
-            {
-              transformOrigin: '0 0',
-              transform: `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})`,
-            },
-            { transformOrigin: '0 0', transform: 'none' },
+            { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+            { transform: 'none' },
           ],
-          { duration: 320, easing: MOTION_EASE },
+          { duration: GLIDE_MS, easing: MOTION_EASE },
         );
       }
     }
 
     return () => {
+      catchUp(glide.current);
       lastMarks.set(container, { scope, at: performance.now(), ...measure(node, container) });
     };
   }, [scope]);
 
-  return <span ref={ref} aria-hidden="true" data-slot="glide-indicator" {...props} />;
+  return <span ref={ref} aria-hidden="true" data-slot="glide-indicator" style={{ ...ORIGIN, ...style }} {...props} />;
 }

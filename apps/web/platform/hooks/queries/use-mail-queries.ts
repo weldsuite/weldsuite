@@ -95,6 +95,25 @@ export function useMailAccounts(enabled = true) {
   });
 }
 
+/** Where the person signs in at Microsoft to connect an Outlook mailbox. */
+export function useAuthorizeOutlookMailbox() {
+  const { mailAccounts } = useAppApi();
+  return useMutation({ mutationFn: (redirectUri: string) => mailAccounts.authorizeOutlook(redirectUri) });
+}
+
+/** Finishes the sign-in at Microsoft: the mailbox opens in WeldMail. */
+export function useConnectOutlookMailbox() {
+  const { mailAccounts } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { code: string; state: string }) => mailAccounts.connectOutlook(data),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: mailKeys.accounts() });
+      void qc.invalidateQueries({ queryKey: appSettingsKeys.mail() });
+    },
+  });
+}
+
 export function useUpdateMailAccount() {
   const { mailAccounts } = useAppApi();
   const qc = useQueryClient();

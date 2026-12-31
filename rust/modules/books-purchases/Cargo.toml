@@ -34,7 +34,10 @@ weldsuite-schema = { workspace = true }
 time = { workspace = true, features = ["macros", "parsing", "formatting"] }
 
 [dev-dependencies]
+weldsuite-books-domain = { workspace = true, features = ["testing"] }
 quick-xml = { workspace = true }
+tower = { workspace = true, features = ["util"] }
+uuid = { workspace = true, features = ["v4"] }
 tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 weldsuite-auth = { workspace = true }
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }

@@ -1013,6 +1013,15 @@
       "open": "Shqyrto porosinë",
       "footer": "Po e merrni këtë sepse mund të miratoni porosi te {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Pagesa nuk u krye",
+      "heading": "Porosia {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Paguaj tani",
+      "footer": "Ky mesazh u dërgua në emër të {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Porosia {order} u miratua",
       "subjectRejected": "Porosia {order} u refuzua",

@@ -58,6 +58,13 @@ draws the state main sends it. `src/main/index.ts` holds the windows.
   a tab: one of the platform when it's a page of the server, and a website tab
   otherwise (`src/main/links.ts`, "Websites" below). Signing in to WeldSuite
   stays in the system browser.
+- A platform tab only shows pages of the server. When it is sent to another site
+  (connecting an account), that opens in a website tab and the way back ends in
+  the tab it started from; identity providers such as Google and mail links open
+  in the system browser. The bridge answers the server's own pages (a few window
+  things also from the can't-reach page), and only they get permissions such as
+  the camera; a frame inside one of them may only go full screen and copy
+  (`src/main/origins.ts`).
 - A tab asks before it closes when its page has unsaved work (`beforeunload`).
 - Dragging a tab reorders it, and dropping it outside the window gives it a
   window of its own.
@@ -74,6 +81,11 @@ The shell takes these before the page sees them, as a browser does. Reload,
 zoom, back and forward go to the page first, so WeldSheets keeps its own
 Ctrl+R (`src/shared/shortcuts.ts`). macOS has them in its menu bar
 (`src/main/menus.ts`).
+
+A tab's menu and the list of all tabs have WeldSuite's own look: a see-through
+page over the window draws them (`src/renderer/menu`, `src/main/menu-layer.ts`),
+in the style of `@weldsuite/ui`'s context menu. The menu inside a page (copy,
+spelling) is the system's.
 
 The title bar's colours come from the page (`--shell-chrome`,
 `src/main/theme.ts`), so it follows the theme picked in WeldSuite. The page
@@ -97,6 +109,9 @@ Electron, so they're tested on their own:
 - An address that looks like another one (mixed alphabets, a name before `@`, a
   bare IP address) shows a warning before it opens and in the address bar.
 - Only `http:` and `https:` open at all.
+- What someone types in the address field and isn't an address (`typedAddress`)
+  is looked up in Google (`searchAddress`). File paths, scripts and e-mail links
+  aren't sent.
 
 A website never gets the bridge: `src/main/web-view.ts` makes its view without a
 preload, sandboxed, in a session of its own (`persist:web`,

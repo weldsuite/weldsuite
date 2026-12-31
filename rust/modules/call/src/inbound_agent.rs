@@ -44,6 +44,8 @@ use weldsuite_ai::{
 use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{orm, utc_now};
 use weldsuite_desk_domain::articles::{Reader, search_for_reader, suggest_search};
+use weldsuite_know_domain::content::lines;
+use weldsuite_know_domain::retrieval;
 use weldsuite_ports::call_worker::{AudioSource, ConverseRequest, UtteranceReason};
 use weldsuite_schema::tenant::{
     desk_conversations, desk_messages, desk_voice_agents as agents, helpdesk_articles, voip_calls,
@@ -91,6 +93,8 @@ const SPOKEN_CHARS: usize = 600;
 const GREETING_CHARS: usize = 1000;
 
 const ARTICLES: i64 = 3;
+/// The pages of `WeldKnow` one search returns.
+const PAGES: usize = 3;
 const ARTICLE_CHARS: usize = 2500;
 const TICKETS: u64 = 5;
 
@@ -269,7 +273,7 @@ fn tools() -> Vec<ToolDef> {
     vec![
         tool(
             "search_help_center",
-            "Search the company's help center. Use it for every question about the company, its products or how something works.",
+            "Search the company's help center and the pages it wrote down for customers. Use it for every question about the company, its products or how something works.",
             json!({
                 "type": "object",
                 "properties": {
@@ -326,17 +330,31 @@ fn system_prompt(conversation: &Conversation, caller: Option<&str>, today: &str)
     )
 }
 
+/// The greetings the agent form fills in for a new agent, in the language of
+/// whoever made it (`voiceAgentsPage.defaultGreeting` in
+/// `packages/core/i18n`). Nobody chose these words, so they don't decide the
+/// language a call opens in.
+const FORM_GREETINGS: [&str; 4] = [
+    "Hi, thanks for calling. How can I help you today?",
+    "Hallo, bedankt voor je telefoontje. Waarmee kan ik je helpen?",
+    "Hola, gracias por llamar. ¿En qué puedo ayudarte hoy?",
+    "Bonjour, merci de votre appel. Comment puis-je vous aider aujourd'hui ?",
+];
+
+/// The agent's own greeting, else ours in the caller's language.
+fn greeting_of<'g>(written: Option<&'g str>, language: &str) -> &'g str {
+    written
+        .map(str::trim)
+        .filter(|text| !text.is_empty() && !FORM_GREETINGS.contains(text))
+        .unwrap_or_else(|| say(language, "call.agentGreeting"))
+}
+
 /// What the agent says first: who it is and that the call is transcribed,
-/// then the workspace's greeting.
+/// then the workspace's greeting, or ours in the caller's language when it
+/// wrote none.
 fn opening(conversation: &Conversation) -> String {
     let language = &conversation.options.language;
-    let greeting = conversation
-        .agent
-        .greeting
-        .as_deref()
-        .map(str::trim)
-        .filter(|text| !text.is_empty())
-        .unwrap_or_else(|| say(language, "call.agentGreeting"));
+    let greeting = greeting_of(conversation.agent.greeting.as_deref(), language);
     spoken(
         &format!("{} {greeting}", say(language, "call.agentDisclosure")),
         GREETING_CHARS,
@@ -833,8 +851,50 @@ impl Live<'_> {
 
     /// The public articles that match, with their text.
     async fn search_help_center(&self, query: &str, language: &str) -> Result<Value, String> {
+        let (mut articles, pages) =
+            tokio::join!(self.help_articles(query, language), self.pages(query));
+        articles
+            .as_mut()
+            .map(|articles| articles.extend(pages))
+            .ok();
+        Ok(json!({ "articles": articles? }))
+    }
+
+    /// What `WeldKnow` says about it, from the teamspaces switched on for
+    /// customers. Without it the help center still answers.
+    async fn pages(&self, query: &str) -> Vec<Value> {
+        let found = retrieval::for_customers(
+            &self.db,
+            self.state.ai.as_ref(),
+            &self.workspace_id,
+            self.ctx.master(self.state),
+            query,
+            PAGES,
+        )
+        .await;
+        match found {
+            Ok(found) => found
+                .iter()
+                .map(|found| {
+                    let text: String =
+                        lines(found.page.content_json.as_ref().unwrap_or(&Value::Null))
+                            .join(" ")
+                            .chars()
+                            .take(ARTICLE_CHARS)
+                            .collect();
+                    json!({ "title": found.page.title, "text": text })
+                })
+                .collect(),
+            Err(error) => {
+                tracing::warn!(?error, "[call] no pages for the voice agent");
+                Vec::new()
+            }
+        }
+    }
+
+    async fn help_articles(&self, query: &str, language: &str) -> Result<Vec<Value>, String> {
         let Some(search) = suggest_search(query) else {
-            return Ok(json!({ "articles": [] }));
+            return Ok(Vec::new());
         };
         let locale = base_language(language);
         let found = search_for_reader(
@@ -868,7 +928,7 @@ impl Live<'_> {
                 json!({ "title": row["title"], "text": text })
             })
             .collect();
-        Ok(json!({ "articles": articles }))
+        Ok(articles)
     }
 
     /// The matched contact's open conversations, without what they are about.
@@ -1298,11 +1358,38 @@ mod tests {
     }
 
     #[test]
+    fn a_greeting_nobody_wrote_is_in_the_callers_language() {
+        for written in [None, Some("  "), Some(FORM_GREETINGS[0])] {
+            assert_eq!(greeting_of(written, "nl-NL"), "Waarmee kan ik u helpen?");
+        }
+        assert_eq!(
+            greeting_of(Some(FORM_GREETINGS[1]), "en-US"),
+            "How can I help you?"
+        );
+        assert_eq!(
+            greeting_of(Some(" Welcome to the shop. "), "nl-NL"),
+            "Welcome to the shop."
+        );
+    }
+
+    #[test]
+    fn the_form_greetings_are_the_ones_the_form_fills_in() {
+        for (locale, greeting) in ["en", "nl", "es", "fr"].into_iter().zip(FORM_GREETINGS) {
+            let path = format!(
+                "{}/../../../packages/core/i18n/src/locales/{locale}/helpdesk.ts",
+                env!("CARGO_MANIFEST_DIR")
+            );
+            let texts = std::fs::read_to_string(&path).expect(&path);
+            assert!(texts.contains(greeting), "{locale}: {greeting}");
+        }
+    }
+
+    #[test]
     fn the_voice_is_the_agents_or_one_of_the_language() {
         assert_eq!(voice_of(Some("voice_1"), "nl-NL"), "voice_1");
         assert_eq!(voice_of(Some("voice_3160"), "nl-NL"), "voice_3145");
-        // A Telnyx voice means nothing here.
-        assert_eq!(voice_of(Some("Telnyx.KokoroTTS.af"), "nl-NL"), "voice_3145");
+        // A voice of another provider means nothing here.
+        assert_eq!(voice_of(Some("Other.KokoroTTS.af"), "nl-NL"), "voice_3145");
         assert_eq!(voice_of(None, "nl-BE"), "voice_3145");
         assert_eq!(voice_of(None, "en-GB"), "voice_1787");
         assert_eq!(voice_of(None, "pl-PL"), "voice_478");

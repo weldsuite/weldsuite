@@ -726,6 +726,29 @@ async fn update(
     }
 }
 
+/// Makes the live link `id` its item's preferred one, on the caller's
+/// transaction. Returns the link and the ones that lost the preference;
+/// `None` when there is no such link.
+pub(crate) async fn prefer<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+    now: PrimitiveDateTime,
+) -> Result<Option<(Value, Vec<Value>)>, DbErr> {
+    let Some((product_id, variant_id)) = link_key(db, id).await? else {
+        return Ok(None);
+    };
+    lock_item(db, &product_id, variant_id.as_deref()).await?;
+    let demoted = unset_preferred(db, &product_id, variant_id.as_deref(), id, now).await?;
+    let terms = Terms {
+        is_preferred: Field::Set(true),
+        ..Terms::default()
+    };
+    if !change_terms(db, id, &terms, now).await? {
+        return Ok(None);
+    }
+    Ok(find_item(db, id).await?.map(|row| (row, demoted)))
+}
+
 /// Pass the preference to the item's oldest live link: `update … where id =
 /// (select id … order by created_at, id limit 1)`, one statement.
 async fn promote_oldest<C: ConnectionTrait>(

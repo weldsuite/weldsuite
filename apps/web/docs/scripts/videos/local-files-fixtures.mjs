@@ -2,13 +2,13 @@
  * WeldDocs, WeldSheets and WeldBoard keep their files in the browser on their
  * preview routes (IndexedDB `<app>:preview`), where the real apps sync them
  * through a live room. This puts files there before the app opens, so its home
- * page has a list to show, and hides the note that only a preview has.
+ * page has a list to show.
  */
-export function localFiles(page, { app, idPrefix, rows, note }) {
+export function localFiles(page, { app, idPrefix, rows }) {
   // It runs in the page the video is filmed in first, before the app's frame
   // loads, and `onupgradeneeded` fires only once per browser.
   return page.addInitScript(
-    ({ app, idPrefix, rows, note }) => {
+    ({ app, idPrefix, rows }) => {
       const request = indexedDB.open(`${app}:preview`, 1)
       request.onupgradeneeded = () => {
         const meta = request.result.createObjectStore('meta', { keyPath: 'id' })
@@ -24,13 +24,8 @@ export function localFiles(page, { app, idPrefix, rows, note }) {
         )
       }
       request.onsuccess = () => request.result.close()
-
-      new MutationObserver(() => {
-        const found = document.evaluate(`//*[text()="${note}"]`, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE).singleNodeValue
-        if (found) found.style.visibility = 'hidden'
-      }).observe(document, { childList: true, subtree: true })
     },
-    { app, idPrefix, rows, note },
+    { app, idPrefix, rows },
   )
 }
 

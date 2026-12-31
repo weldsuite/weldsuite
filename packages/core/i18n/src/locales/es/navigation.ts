@@ -50,6 +50,18 @@ export const navigation = {
   profile: 'Perfil',
   logout: 'Cerrar sesión',
   breadcrumbs: {
+    shopCategories: 'Categorías',
+    stashProducts: 'Productos',
+    stashSuppliers: 'Proveedores',
+    stashWarehouses: 'Almacenes',
+    stashPickLists: 'Listas de picking',
+    stashPurchaseOrders: 'Pedidos de compra',
+    stashReplenishment: 'Reposición',
+    stashShipments: 'Envíos',
+    stashPicking: 'Preparación',
+    stashPacking: 'Empaquetado',
+    stashReceive: 'Recibir una entrega',
+    stashCounting: 'Recuento',
     booksLookAhead: 'Mirar adelante',
     booksSentence: 'Con una frase',
     booksPayWeek: 'Facturas por pagar',
@@ -271,7 +283,8 @@ export const navigation = {
       presentations: 'Presentaciones',
     },
     weldinsights: {
-      dashboard: 'Panel',
+      reports: 'Informes',
+      overview: 'Resumen',
     },
     weldbound: {
       overview: 'Resumen',
@@ -280,12 +293,17 @@ export const navigation = {
       imports: 'Importaciones',
       templates: 'Plantillas',
     },
+    /** WeldDocs', WeldSheets' and WeldBoard's pages next to their files. */
+    office: {
+      sharedWithMe: 'Compartido conmigo',
+      templates: 'Plantillas',
+      folders: 'Carpetas',
+    },
     welddocs: {
       documents: 'Documentos',
     },
     weldboard: {
       boards: 'Pizarras',
-      templates: 'Plantillas',
     },
     weldhr: {
       me: {
@@ -566,6 +584,8 @@ export const navigation = {
       'kvk-digipoort': 'depósito de cuentas anuales en el KvK a través de Digipoort',
       'payroll-digipoort': 'presentación de declaraciones de nómina a través de Digipoort',
       'google-calendar-sync': 'sincronización con Google Calendar',
+      'microsoft-calendar-sync': 'sincronización con el calendario de Outlook',
+      'outlook-mail': 'buzones conectados con Outlook',
     },
     noAccessTitle: 'Sin acceso a la App Store',
     noAccessDescription: 'No tienes permiso para ver la App Store. Solo los propietarios y administradores del espacio de trabajo pueden instalar o eliminar aplicaciones. Ponte en contacto con el propietario de tu espacio de trabajo si necesitas acceso.',

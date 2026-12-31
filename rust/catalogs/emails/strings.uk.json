@@ -474,6 +474,15 @@
       "tax": "Податок",
       "total": "Разом",
       "view": "Переглянути замовлення"
+    },
+    "paymentLink": {
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "footer": "Це повідомлення надіслано від імені {shop}.",
+      "heading": "Замовлення {order}",
+      "kicker": "Платіж не завершено",
+      "pay": "Сплатити зараз",
+      "preview": "The payment for order {order} did not go through.",
+      "subject": "Your payment for order {order}"
     }
   },
   "dates": {

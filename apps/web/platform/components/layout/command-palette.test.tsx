@@ -263,6 +263,16 @@ describe('CommandPalette', () => {
     expect(screen.queryByTestId('command-palette')).not.toBeInTheDocument();
   });
 
+  it('hands a question to the pages of WeldKnow, where it is installed', async () => {
+    installedState.apps = [WELDCRM, { ...WELDCRM, id: 'weldknow', appCode: 'weldknow', name: 'WeldKnow' }];
+    const user = userEvent.setup();
+    render(<CommandPalette />);
+    act(() => setCommandPaletteOpen(true));
+    await user.type(await screen.findByTestId('cmdk-input'), 'how do we oil oak?');
+    await user.click(screen.getByText('Ask your pages: how do we oil oak?'));
+    expect(push).toHaveBeenCalledWith('/weldknow?ask=how%20do%20we%20oil%20oak%3F');
+  });
+
   it('filters to a page and navigates when that command is chosen', async () => {
     const user = userEvent.setup();
     render(<CommandPalette />);

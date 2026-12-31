@@ -52,7 +52,7 @@ Times are shown in the time zone of the computer or phone you're using.
 
 ## Other calendars
 
-Syncing with Google Calendar isn't available on weldsuite.eu yet.
+WeldCalendar syncs both ways with Outlook, in Microsoft 365 or Outlook.com. See [Outlook Calendar](/settings/integrations#outlook-calendar). Syncing with Google Calendar isn't available on weldsuite.eu yet.
 
 ---
 

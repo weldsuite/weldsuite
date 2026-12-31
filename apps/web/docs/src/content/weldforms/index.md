@@ -14,7 +14,7 @@ WeldForms builds forms, surveys and quizzes that people enjoy filling in, and se
 - **Branch** with logic, variables and quizzes that end on a score.
 - **Share** by link, QR code, embed on a website, or personal email invitations with reminders.
 - **Decide who answers**: anyone with the link, people with a verified email, or only workspace members.
-- **Read** the answers as a summary, a table of responses and insights on where people drop off.
+- **Read** the answers on one page: the numbers, a chart per question, where people drop off, and every response.
 - **Connect** each response to a CRM person, a support ticket, a task, a sheet or a WeldConnect workflow.
 
 ---
@@ -41,7 +41,7 @@ Both run the same logic, so you can switch while you build and check the result 
 | [Design and themes](/weldforms/design-and-themes) | Fonts, colours, backgrounds and logo |
 | [Share a form](/weldforms/share-a-form) | Link, QR code, embeds, invitations and reminders |
 | [Who can respond](/weldforms/respondents) | Anyone, verified email or members only |
-| [Read the results](/weldforms/results) | Summary, responses, insights, export and erasing data |
+| [Read the results](/weldforms/results) | Numbers, charts, responses, export and erasing data |
 | [Integrations](/weldforms/integrations) | CRM, Desk, Flow, Sheets, WeldConnect and webhooks |
 | [Limits and quota](/weldforms/limits-and-quota) | Monthly responses and what happens at the limit |
 | [Privacy and safety](/weldforms/privacy-and-safety) | Sensitive fields, partial responses, receipts and abuse |

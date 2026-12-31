@@ -3,11 +3,11 @@
  * Embedded in src/content/weldboard/draw-on-a-board.md.
  */
 import { mockApi } from '../mock-api.mjs'
-import { boards, NOTE } from '../screenshots/weldboard.mjs'
+import { boards } from '../screenshots/weldboard.mjs'
 import { localFiles, preloadEditor } from './local-files-fixtures.mjs'
 
 async function mockRoutes(page, env) {
-  await localFiles(page, { app: 'weldboard', idPrefix: 'brd_', rows: boards, note: NOTE })
+  await localFiles(page, { app: 'weldboard', idPrefix: 'brd_', rows: boards })
   await mockApi(page, new URL(env.platformBase).origin, [])
 }
 

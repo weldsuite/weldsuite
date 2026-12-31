@@ -157,6 +157,16 @@ fn is_workspace_object_key(key: &str, org: Option<&str>) -> bool {
     weldsuite_ports::is_safe_key(key) && valid_owner && org.is_some_and(|org| org == owner)
 }
 
+/// Whether `key` (a workspace's, [`is_workspace_object_key`]) is in a folder
+/// that holds `WeldBooks`' documents or a plain upload: what a client may
+/// register as an accounting document.
+fn is_document_upload_key(key: &str) -> bool {
+    matches!(
+        key.split('/').nth(2),
+        Some("accounting" | "accounting-documents" | "weldbooks" | "uploads")
+    )
+}
+
 // ── GET /, GET /stats, GET /:id ─────────────────────────────────────────────
 
 /// The documents of the request's legal entity (Rust only, `scope=entity`):
@@ -359,7 +369,9 @@ async fn create(
     let file_key = text(&Value::Object(body.clone()), "fileKey")
         .unwrap_or_default()
         .to_owned();
-    if !is_workspace_object_key(&file_key, caller.clerk_org_id.as_deref()) {
+    if !is_workspace_object_key(&file_key, caller.clerk_org_id.as_deref())
+        || !is_document_upload_key(&file_key)
+    {
         return Refusal::bad_request("fileKey is not a file of this workspace").respond("");
     }
     let result: Reply = async {
@@ -868,6 +880,25 @@ mod tests {
     use crate::test_support::{
         DEFAULT_ENTITY, World, answer_of, company, document, fresh, row_of, supplier, text as field,
     };
+
+    #[test]
+    fn a_document_is_a_file_of_the_books_or_a_plain_upload() {
+        for key in [
+            "workspaces/org_1/weldbooks/documents/accounting_document/x/1_a/bon.pdf",
+            "workspaces/org_1/accounting-documents/general/1_a/bon.pdf",
+            "workspaces/org_1/accounting/inbox/em_1/bon.pdf",
+            "workspaces/org_1/uploads/general/1_a/bon.pdf",
+        ] {
+            assert!(is_document_upload_key(key), "{key}");
+        }
+        for key in [
+            "workspaces/org_1/hr/payslips/2026/slip.pdf",
+            "workspaces/org_1/weldsign/env_1/final.pdf",
+            "workspaces/org_1/mail/attachments/msg_1/a.pdf",
+        ] {
+            assert!(!is_document_upload_key(key), "{key}");
+        }
+    }
 
     fn query(raw: &str) -> RawQuery {
         RawQuery(Some(raw.to_owned()))

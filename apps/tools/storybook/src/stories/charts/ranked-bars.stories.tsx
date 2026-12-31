@@ -118,3 +118,14 @@ export const Loading: Story = {
 export const Empty: Story = {
   args: { items: [], emptyText: 'No data for this period.', columns: { value: 'Visitors' } },
 };
+
+const questions: RankedBarsItem[] = [
+  ['1. What is your name?', 48, '2 (4%)'],
+  ['2. Which day suits you?', 46, '9 (20%)'],
+  ['3. Anything we should know?', 37, '1 (3%)'],
+].map(([label, value, left]) => ({ key: String(label), label: String(label), value: Number(value), display: String(value), secondary: String(left) }));
+
+/** A funnel's steps stay in their own order, and are no parts of a total: `keepOrder`, no share on hover. */
+export const KeepOrder: Story = {
+  args: { items: questions, keepOrder: true, formatShare: null, columns: { label: 'Question', secondary: 'Left here', value: 'Reached' }, label: 'Where people drop off' },
+};

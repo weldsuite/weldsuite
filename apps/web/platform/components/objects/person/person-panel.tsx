@@ -14,7 +14,7 @@
  *   - Sidebar: person chat (locked-open in fullscreen).
  */
 
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Archive,
@@ -47,7 +47,7 @@ import {
   useObjectPanelShell,
   useObjectPanelTabConfig,
   type ObjectPanelComponentProps,
-  type ObjectPanelTabDescriptor,
+  type ObjectPanelExtraTab,
 } from '@/components/object-panel';
 import {
   DropdownMenu,
@@ -130,12 +130,7 @@ const PERSON_PANEL_WIDTH = 400;
  * such as WeldDesk's Ticket tab for the conversation beside it. Always shown
  * and opened first; it isn't in the "Configure tabs" list.
  */
-export interface PersonPanelExtraTab {
-  id: string;
-  label: string;
-  icon: ObjectPanelTabDescriptor['icon'];
-  content: ReactNode;
-}
+export type PersonPanelExtraTab = ObjectPanelExtraTab;
 
 export interface PersonPanelProps extends ObjectPanelComponentProps {
   extraTabs?: readonly PersonPanelExtraTab[];

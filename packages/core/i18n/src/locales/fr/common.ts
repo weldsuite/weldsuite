@@ -266,6 +266,19 @@ export const common = {
     resolveFailed: 'Impossible de traiter la demande. Veuillez réessayer.',
     loadMore: 'Charger plus',
   },
+  /** The Filter button of the documents, spreadsheets and presentations lists. */
+  officeFiles: {
+    owner: 'Propriétaire',
+    ownerMe: 'Moi',
+    ownerOthers: 'Autres',
+    sharedEmptyTitle: 'Rien n’est encore partagé avec vous',
+    sharedEmptyDescription: 'Ce que d’autres partagent avec vous s’affiche ici.',
+    folderEmptyTitle: 'Rien dans ce dossier pour le moment',
+    folderEmptyDescription: 'Créez-en un ici, ou déplacez-en un depuis son menu dans la liste.',
+    folderNotFound: 'Ce dossier est introuvable.',
+    searchTemplates: 'Rechercher des modèles',
+    noTemplates: 'Aucun modèle trouvé',
+  },
   inviteMember: {
     guardian: {
       ageLabel: 'Âge de {name}',

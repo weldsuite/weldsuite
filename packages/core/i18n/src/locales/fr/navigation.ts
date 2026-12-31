@@ -50,6 +50,18 @@ export const navigation = {
   profile: 'Profil',
   logout: 'Se déconnecter',
   breadcrumbs: {
+    shopCategories: 'Catégories',
+    stashProducts: 'Produits',
+    stashSuppliers: 'Fournisseurs',
+    stashWarehouses: 'Entrepôts',
+    stashPickLists: 'Listes de picking',
+    stashPurchaseOrders: 'Bons de commande',
+    stashReplenishment: 'Réapprovisionnement',
+    stashShipments: 'Expéditions',
+    stashPicking: 'Préparation',
+    stashPacking: 'Emballage',
+    stashReceive: 'Recevoir une livraison',
+    stashCounting: 'Comptage',
     booksLookAhead: 'Regarder devant',
     booksSentence: 'En une phrase',
     booksPayWeek: 'Factures à payer',
@@ -271,7 +283,8 @@ export const navigation = {
       presentations: 'Présentations',
     },
     weldinsights: {
-      dashboard: 'Tableau de bord',
+      reports: 'Rapports',
+      overview: "Vue d'ensemble",
     },
     weldbound: {
       overview: 'Aperçu',
@@ -280,12 +293,17 @@ export const navigation = {
       imports: 'Importations',
       templates: 'Modèles',
     },
+    /** WeldDocs', WeldSheets' and WeldBoard's pages next to their files. */
+    office: {
+      sharedWithMe: 'Partagés avec moi',
+      templates: 'Modèles',
+      folders: 'Dossiers',
+    },
     welddocs: {
       documents: 'Documents',
     },
     weldboard: {
       boards: 'Tableaux',
-      templates: 'Modèles',
     },
     weldhr: {
       me: {
@@ -566,6 +584,8 @@ export const navigation = {
       'kvk-digipoort': 'dépôt des comptes annuels auprès de la KvK via Digipoort',
       'payroll-digipoort': 'dépôt des déclarations de paie via Digipoort',
       'google-calendar-sync': 'synchronisation avec Google Agenda',
+      'microsoft-calendar-sync': 'synchronisation avec le calendrier Outlook',
+      'outlook-mail': 'boîtes connectées à Outlook',
     },
     noAccessTitle: 'Aucun accès à l’App Store',
     noAccessDescription: 'Vous n’avez pas l’autorisation de consulter l’App Store. Seuls les propriétaires et administrateurs de l’espace de travail peuvent installer ou retirer des applications. Contactez le propriétaire de votre espace de travail si vous avez besoin d’un accès.',

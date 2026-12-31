@@ -8,7 +8,7 @@ import { mailApi } from '../../../lib/api-client';
 import { useAppApi, useAppApiClient } from '@/lib/api/use-app-api';
 import type { MailDraftRow } from '@weldsuite/app-api-client/domains/mail-drafts';
 import { buildComposeBodies, plainTextToHtml, type ComposeBodies } from '@/app/weldmail/lib/compose-body';
-import { replaceBodyKeepingSignature, userWrittenText, type SignatureMode } from '@/app/weldmail/lib/signature';
+import { replaceBodyKeepingSignature, sanitizeComposerHtml, userWrittenText, type SignatureMode } from '@/app/weldmail/lib/signature';
 import type { DraftFields } from '@/app/weldmail/lib/draft-autosave';
 import { useDraftAutosave } from '@/app/weldmail/lib/use-draft-autosave';
 import { useNotifySendError } from '@/app/weldmail/lib/use-notify-send-error';
@@ -111,7 +111,8 @@ function extractDraftFields(draft: MailDraftRow): LoadedDraftFields {
   if (draft.subject) fields.subject = draft.subject;
   if (draft.cc?.length) fields.cc = joinRecipientList(draft.cc);
   if (draft.bcc?.length) fields.bcc = joinRecipientList(draft.bcc);
-  if (draftBody) fields.body = draftBody;
+  // A stored body may come from anywhere (the API, an agent, another client).
+  if (draftBody) fields.body = sanitizeComposerHtml(draftBody);
   if (draft.inReplyTo) fields.inReplyTo = draft.inReplyTo;
   if (draft.fromAddress) fields.fromAddress = draft.fromAddress;
   return fields;

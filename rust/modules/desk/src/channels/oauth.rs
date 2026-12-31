@@ -2,14 +2,15 @@
 //! callbacks at `/api/integrations/helpdesk/{discord,slack}/callback`.
 //! Public: the browser comes back from the provider without a session; the
 //! one-time state nonce in `WORKSPACE_CACHE` (written by the `/connect`
-//! routes) is the credential. Every outcome is a redirect.
+//! routes) is the credential, and is only good in the browser that holds its
+//! cookie. Every outcome is a redirect.
 
 use axum::Router;
 use axum::extract::{RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use http::StatusCode;
 use http::header::LOCATION;
+use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder,
@@ -17,7 +18,7 @@ use sea_orm::{
 };
 use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
-use weldsuite_kit::generate_id;
+use weldsuite_kit::{generate_id, holds_state, state_cookie};
 use weldsuite_schema::master::workspaces;
 use weldsuite_schema::tenant::helpdesk_channel_integrations::{
     ActiveModel, Column, Entity as Integration,
@@ -36,6 +37,27 @@ pub(super) fn routes() -> Router<PublicState> {
     Router::new()
         .route("/discord/callback", get(discord_callback))
         .route("/slack/callback", get(slack_callback))
+}
+
+/// The cookie that says which browser started the connection.
+fn cookie_name(provider: &str) -> String {
+    format!("weld_desk_{provider}_connect")
+}
+
+/// Sent with the `/connect` answer; it goes to the callback only.
+pub(super) fn connect_cookie(provider: &str, redirect_uri: &str, nonce: &str) -> String {
+    state_cookie(
+        &cookie_name(provider),
+        nonce,
+        &format!("/api/integrations/helpdesk/{provider}/callback"),
+        300,
+        redirect_uri,
+    )
+}
+
+/// Whether the callback comes from the browser that started the connection.
+fn started_here(headers: &HeaderMap, provider: &str, nonce: &str) -> bool {
+    holds_state(headers, &cookie_name(provider), nonce)
 }
 
 /// `c.redirect(url)`.
@@ -165,6 +187,7 @@ async fn switched_off(
 async fn discord_callback(
     State(state): State<PublicState>,
     ctx: PublicCtx,
+    headers: HeaderMap,
     RawQuery(query): RawQuery,
 ) -> Response {
     let query = query.as_deref();
@@ -178,6 +201,11 @@ async fn discord_callback(
             "{default_app}{DISCORD_SETTINGS_PATH}?error=missing_params"
         ));
     };
+    if !started_here(&headers, "discord", &nonce) {
+        return redirect(&format!(
+            "{default_app}{DISCORD_SETTINGS_PATH}?error=invalid_state"
+        ));
+    }
     let mut app_url = default_app.clone();
     let mut state_org: Option<String> = None;
     let outcome = discord_flow(
@@ -375,6 +403,7 @@ fn text_of(value: &Value) -> Option<String> {
 async fn slack_callback(
     State(state): State<PublicState>,
     ctx: PublicCtx,
+    headers: HeaderMap,
     RawQuery(query): RawQuery,
 ) -> Response {
     let query = query.as_deref();
@@ -387,6 +416,11 @@ async fn slack_callback(
             "{default_app}{SLACK_SETTINGS_PATH}?error=missing_params"
         ));
     };
+    if !started_here(&headers, "slack", &nonce) {
+        return redirect(&format!(
+            "{default_app}{SLACK_SETTINGS_PATH}?error=invalid_state"
+        ));
+    }
     let mut state_org: Option<String> = None;
     match slack_flow(&ctx, &state, &urls, &code, &nonce, &mut state_org).await {
         Ok(response) => response,

@@ -1013,6 +1013,15 @@
       "open": "Bestellung prüfen",
       "footer": "Sie erhalten dies, weil Sie Bestellungen bei {shop} genehmigen können."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Zahlung nicht abgeschlossen",
+      "heading": "Bestellung {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Jetzt bezahlen",
+      "footer": "Diese Nachricht wurde im Namen von {shop} gesendet."
+    },
     "approvalDecided": {
       "subjectApproved": "Bestellung {order} wurde genehmigt",
       "subjectRejected": "Bestellung {order} wurde abgelehnt",

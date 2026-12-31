@@ -49,7 +49,6 @@ export interface TitlebarStrings {
   openInBrowser: string;
   divider: string;
   tryAgain: string;
-  save: string;
   customer: string;
   agent: string;
   passwords: string;

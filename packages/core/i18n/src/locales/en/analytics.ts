@@ -102,6 +102,7 @@ export const analytics = {
     assignee: 'assignee',
     space: 'space',
     channel_type: 'channel type',
+    lead_kind: 'lead type',
     list: 'list',
     industry: 'industry',
   },

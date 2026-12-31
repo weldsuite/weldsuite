@@ -53,6 +53,7 @@ import { toast } from 'sonner';
 import { planLimitMessage } from '@/lib/api/plan-limit';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
 import { isFeatureAvailable } from '@/lib/edition';
+import { ConnectOutlookButton } from './connect-outlook';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 
 type SetupMethod = 'select' | 'weldmail' | 'custom-domain';
@@ -64,6 +65,7 @@ function setupMethodsAvailable() {
   return {
     weldmail: isFeatureAvailable('mail-free-addresses'),
     customDomain: isFeatureAvailable('mail-domains'),
+    outlook: isFeatureAvailable('outlook-mail'),
   };
 }
 
@@ -88,6 +90,7 @@ function ChooseMethodContent({
 
   return (
     <div className="space-y-6">
+      {(methods.weldmail || methods.customDomain) && (
       <div className="space-y-3">
         <p className="text-sm font-medium text-muted-foreground">
           {t.mail.setupPage.createNewEmailAddress}
@@ -120,6 +123,13 @@ function ChooseMethodContent({
           </Button>
         )}
       </div>
+      )}
+      {methods.outlook && (
+        <div className="space-y-3">
+          <p className="text-sm font-medium text-muted-foreground">{t.mail.outlook.heading}</p>
+          <ConnectOutlookButton />
+        </div>
+      )}
     </div>
   );
 }
@@ -526,9 +536,9 @@ export default function MailSetupPage() {
     return <PageLoader fullScreen={false} />;
   }
 
-  // Neither way of creating an address is offered here (Kubernetes editions).
+  // No way of adding a mailbox is offered here (Kubernetes editions).
   const methods = setupMethodsAvailable();
-  if (!methods.weldmail && !methods.customDomain) return <EditionUnavailablePage />;
+  if (!methods.weldmail && !methods.customDomain && !methods.outlook) return <EditionUnavailablePage />;
 
   const handleSuccess = () => {
     router.push('/weldmail');

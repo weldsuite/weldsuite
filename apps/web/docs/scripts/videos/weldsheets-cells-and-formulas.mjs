@@ -3,7 +3,7 @@
  * Embedded in src/content/weldsheets/cells-and-formulas.md.
  */
 import { mockApi } from '../mock-api.mjs'
-import { NOTE, sheets } from '../screenshots/weldsheets.mjs'
+import { sheets } from '../screenshots/weldsheets.mjs'
 import { localFiles, preloadEditor } from './local-files-fixtures.mjs'
 
 const ROWS = [
@@ -18,7 +18,7 @@ const ROWS = [
 const cellB = (row) => ({ x: 516, y: 229.5 + 21 * (row - 1) })
 
 async function mockRoutes(page, env) {
-  await localFiles(page, { app: 'weldsheets', idPrefix: 'sh', rows: sheets, note: NOTE })
+  await localFiles(page, { app: 'weldsheets', idPrefix: 'sh', rows: sheets })
   await mockApi(page, new URL(env.platformBase).origin, [])
 }
 

@@ -1,6 +1,6 @@
 //! The CRM sync (integration-webhook-worker's `lib/engine` and
 //! `workflows/crm-sync.ts`): the `CRM_SYNC` Workflow as the
-//! `integrations.crm-sync` job (Attio, `HubSpot`, Google Calendar into the
+//! `integrations.crm-sync` job (Attio, `HubSpot`, Google Calendar, Outlook into the
 //! tenant's companies, people, opportunities and calendar events), the
 //! providers' webhooks that keep it current between runs ([`webhooks`]), and
 //! the due sweep that starts it on a schedule ([`due`]).
@@ -11,8 +11,10 @@
 pub mod adapters;
 pub mod due;
 pub mod engine;
+pub(crate) mod hubspot;
 pub mod job;
 pub mod mapper;
+mod outlook;
 pub mod tables;
 pub mod webhooks;
 
@@ -24,7 +26,7 @@ use sha2::{Digest, Sha256};
 use weldsuite_core_domain::js::{Js, js_date, js_string, stringify};
 use weldsuite_db::PgPool;
 use weldsuite_events::EntityEventPublisher;
-use weldsuite_ports::{DynRealtimePublisher, OutboundHttp};
+use weldsuite_ports::{DynCache, DynRealtimePublisher, OutboundHttp};
 
 use crate::books::TenantResolver;
 
@@ -42,6 +44,8 @@ pub struct CrmDeps {
     pub env: Arc<HashMap<String, String>>,
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
     pub events: Option<EntityEventPublisher>,
+    /// The workspace cache, for the lock on a `HubSpot` connection.
+    pub cache: Option<Arc<dyn DynCache>>,
 }
 
 impl CrmDeps {

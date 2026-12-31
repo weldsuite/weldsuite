@@ -9,7 +9,6 @@ export * from './use-customer-deals-queries';
 export * from './use-customer-notes-queries';
 export * from './use-customer-documents-queries';
 export * from './use-customer-lists-queries';
-export * from './use-call-intelligence-queries';
 
 // Dashboard
 

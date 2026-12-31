@@ -34,7 +34,7 @@ import type {
 
 // ── Query Key Factories ─────────────────────────────────────────────────
 
-const driveKeys = {
+export const driveKeys = {
   all: ['drive'] as const,
   files: (params?: DriveFilesParams) => [...driveKeys.all, 'files', params] as const,
   file: (id: string) => [...driveKeys.all, 'file', id] as const,

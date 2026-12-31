@@ -140,7 +140,7 @@ import { ForwardedOriginalNote } from './forwarded-original';
 import { AttachmentChip, type AttachmentChipData } from './attachment-chip';
 import { MailThreatBanner } from './mail-threat-banner';
 import { ThreadSummary } from './thread-summary';
-import { DraftAnswer, draftAnswerHtml } from './draft-answer';
+import { DraftAnswer } from './draft-answer';
 import { FollowUpNotice } from './follow-up-notice';
 import { useFollowUpAfterSend } from '../lib/use-follow-up-after-send';
 import { useSaveMailAttachment } from './use-save-mail-attachment';
@@ -1716,7 +1716,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       toast.error(t.mail.composePage.atLeastOneRecipient);
       return false;
     }
-    return sendDraft(draftAnswerHtml(body), draftAnswerSignature, replyTargetFor(newestMessage), draftAnswerRecipients);
+    return sendDraft(formatAiBody(body), draftAnswerSignature, replyTargetFor(newestMessage), draftAnswerRecipients);
   };
 
   const handleSendForward = async () => {
@@ -2422,7 +2422,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   };
 
   // The draft answer in the reply box, where it can be changed and is saved as a draft.
-  const changeDraftAnswer = (body: string) => void applyAutoDraft({ body: draftAnswerHtml(body) }, false);
+  const changeDraftAnswer = (body: string) => void applyAutoDraft({ body }, false);
 
   const handleAutoDraft = async () => {
     setIsAutoGenerating(true);

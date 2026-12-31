@@ -27,7 +27,6 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ServiceId {
-    Telnyx,
     Cloudflare,
     /// Leaked passwords, by the first characters of a hash.
     HaveIBeenPwned,
@@ -45,7 +44,6 @@ pub enum ServiceId {
     Atlassian,
     Shopify,
     Square,
-    Twilio,
     Notion,
     Airtable,
     Asana,
@@ -61,7 +59,7 @@ pub enum ServiceId {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Account {
-    /// WeldSuite's own account (an install key such as `TELNYX_API_KEY`).
+    /// WeldSuite's own account (an install key such as an API key).
     Weldsuite,
     /// An account the workspace connects (OAuth, an API key or a token).
     Workspace,
@@ -102,23 +100,6 @@ const fn used(module: &'static str, key: &'static str, label: &'static str) -> U
 /// Every service, in the order the settings page lists them: WeldSuite's own
 /// accounts first, then what a workspace connects.
 pub const SERVICES: &[Service] = &[
-    Service {
-        id: ServiceId::Telnyx,
-        name: "Telnyx",
-        company: "Telnyx LLC",
-        country: "US",
-        data: "Phone numbers, calls and their recordings, text messages and caller details",
-        account: Account::Weldsuite,
-        uses: &[
-            used(
-                "call",
-                "call-telephony",
-                "WeldCall phone numbers, calls and recordings",
-            ),
-            used("desk", "desk-phone", "The WeldDesk phone channel"),
-            used("connect", "connect-sms", "WeldConnect's \"Send SMS\" step"),
-        ],
-    },
     Service {
         id: ServiceId::Cloudflare,
         name: "Cloudflare Registrar",
@@ -171,9 +152,11 @@ pub const SERVICES: &[Service] = &[
         name: "Microsoft",
         company: "Microsoft Corporation",
         country: "US",
-        data: "Managed devices, repositories and pull requests, and Teams messages",
+        data: "Managed devices, repositories and pull requests, Teams messages, calendar events, and the mail of connected mailboxes",
         account: Account::Workspace,
         uses: &[
+            used("calendar", "calendar-outlook", "Outlook Calendar sync"),
+            used("mail", "mail-outlook", "WeldMail mailboxes at Outlook"),
             used(
                 "core",
                 "assets-intune",
@@ -291,19 +274,6 @@ pub const SERVICES: &[Service] = &[
         )],
     },
     Service {
-        id: ServiceId::Twilio,
-        name: "Twilio",
-        company: "Twilio Inc.",
-        country: "US",
-        data: "Phone numbers and the text of the messages sent",
-        account: Account::Workspace,
-        uses: &[used(
-            "connect",
-            "connect-twilio",
-            "WeldConnect's Twilio step",
-        )],
-    },
-    Service {
         id: ServiceId::Notion,
         name: "Notion",
         company: "Notion Labs, Inc.",
@@ -376,10 +346,9 @@ impl ServiceId {
         SERVICES.iter().map(|service| service.id)
     }
 
-    /// The id as the API and the store write it (`telnyx`, `github`).
+    /// The id as the API and the store write it (`google`, `github`).
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Telnyx => "telnyx",
             Self::Cloudflare => "cloudflare",
             Self::HaveIBeenPwned => "haveibeenpwned",
             Self::Google => "google",
@@ -393,7 +362,6 @@ impl ServiceId {
             Self::Atlassian => "atlassian",
             Self::Shopify => "shopify",
             Self::Square => "square",
-            Self::Twilio => "twilio",
             Self::Notion => "notion",
             Self::Airtable => "airtable",
             Self::Asana => "asana",
@@ -424,13 +392,12 @@ impl ServiceId {
     pub fn for_integration(code: &str) -> Option<Self> {
         let code = code.trim().to_ascii_lowercase().replace('-', "_");
         Some(match code.as_str() {
-            "telnyx" | "phone" | "sms" => Self::Telnyx,
             "cloudflare" | "cloudflare_registrar" => Self::Cloudflare,
             "google" | "gmail" | "google_sheets" | "google_calendar" | "google_drive" => {
                 Self::Google
             }
-            "microsoft" | "microsoft_intune" | "intune" | "teams" | "microsoft_teams"
-            | "azure_devops" | "azure" => Self::Microsoft,
+            "microsoft" | "microsoft_calendar" | "microsoft_intune" | "intune" | "teams"
+            | "microsoft_teams" | "azure_devops" | "azure" => Self::Microsoft,
             "slack" => Self::Slack,
             "discord" => Self::Discord,
             "hubspot" => Self::HubSpot,
@@ -440,7 +407,6 @@ impl ServiceId {
             "bitbucket" | "atlassian" => Self::Atlassian,
             "shopify" => Self::Shopify,
             "square" => Self::Square,
-            "twilio" => Self::Twilio,
             "notion" => Self::Notion,
             "airtable" => Self::Airtable,
             "asana" => Self::Asana,
@@ -477,7 +443,6 @@ impl std::fmt::Display for ServiceId {
 /// The integration codes [`ServiceId::for_integration`] knows, for the
 /// platform's labels (`GET /api/outside-eu-services`'s `integrations`).
 pub const INTEGRATION_CODES: &[&str] = &[
-    "telnyx",
     "cloudflare",
     "cloudflare_registrar",
     "google",
@@ -486,6 +451,7 @@ pub const INTEGRATION_CODES: &[&str] = &[
     "google_calendar",
     "google_drive",
     "microsoft",
+    "microsoft_calendar",
     "microsoft_intune",
     "intune",
     "teams",
@@ -499,7 +465,6 @@ pub const INTEGRATION_CODES: &[&str] = &[
     "bitbucket",
     "shopify",
     "square",
-    "twilio",
     "notion",
     "airtable",
     "asana",

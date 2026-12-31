@@ -2752,34 +2752,6 @@ export const sweep = {
       "description": "Set your availability for automatic task scheduling. Tasks will be scheduled into free slots within these hours.",
       "locked": "Your working hours are locked. Contact your workspace admin to make changes.",
     },
-    "portingWizard": {
-      "countries": {
-        "us": "United States",
-        "ca": "Canada",
-        "gb": "United Kingdom",
-        "nl": "Netherlands",
-        "be": "Belgium",
-        "de": "Germany",
-        "fr": "France"
-      },
-      "notPortableReason": "Telnyx says this number is not portable.",
-      "createDraftFailed": "Failed to create draft",
-      "preflightFailed": "Preflight failed",
-      "fillRequiredFields": "Please fill in all required fields",
-      "saveDetailsFailed": "Failed to save details",
-      "completePreviousSteps": "Please complete the previous steps first",
-      "fetchTemplateFailed": "Failed to fetch template",
-      "loaUploaded": "LOA uploaded",
-      "billUploaded": "Bill uploaded",
-      "uploadFailed": "Upload failed",
-      "submissionFailed": "Submission failed",
-      "stepNumber": "Number",
-      "stepDetails": "Details",
-      "stepDocuments": "Documents",
-      "stepReview": "Review",
-      "replace": "Replace",
-      "uploadPdf": "Upload PDF"
-    },
     "newNumber": {
       "searchFailed": "Failed to search phone numbers",
       "addFailed": "Failed to add {name}",
@@ -2845,7 +2817,7 @@ export const sweep = {
       "connectProvider": "Connect {provider}",
       "website": "Website",
       "documentation": "Documentation",
-      "hubspotOverview": "Sync your contacts, companies, and deals between WeldSuite and {provider}. Changes sync automatically via webhooks, with a full sync every 6 hours.",
+      "hubspotOverview": "Import your companies, contacts and deals from {provider} into WeldCRM. Changes in {provider} come over automatically, with a full sync every few hours. Nothing is written back to {provider}.",
       "connectionsHeading": "CONNECTIONS",
       "disconnectProvider": "Disconnect {provider}",
       "disconnectDescription": "This will stop syncing data from this connection. Existing records will remain in WeldSuite.",
@@ -3746,8 +3718,6 @@ export const sweep = {
       "attachFileTooltip": "Attach file (inserts into description)"
     },
     "globalCallPanel": {
-      "failedToGetVoiceToken": "Failed to get voice token",
-      "initializationFailed": "Initialization failed",
       "enterPhoneNumber": "Please enter a phone number to call",
       "notEnoughCredits": "Not enough credits to start a call. Top up your balance in Settings → Billing.",
       "failedToCreateCallRecord": "Failed to create call record",
@@ -3779,14 +3749,9 @@ export const sweep = {
       "configureNumber": "Configure Number",
       "selectANumber": "Select a number",
       "default": "Default",
-      "retryConnection": "Retry Connection",
-      "connectingToPhoneService": "Connecting to phone service...",
       "connecting": "Connecting...",
       "call": "Call",
       "recordCall": "Record call",
-      "initializingVoice": "Initializing voice...",
-      "voipNotConfigured": "VoIP not configured. Calls will be simulated.",
-      "voiceServiceOffline": "Voice service offline. Click to reconnect."
     },
     "globalFloatingCall": {
       "noTranscriptAvailable": "No transcript available"

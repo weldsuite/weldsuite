@@ -1013,6 +1013,15 @@
       "open": "Fara yfir pöntunina",
       "footer": "Þú færð þetta vegna þess að þú getur samþykkt pantanir hjá {shop}."
     },
+    "paymentLink": {
+      "subject": "Your payment for order {order}",
+      "preview": "The payment for order {order} did not go through.",
+      "kicker": "Greiðslu ekki lokið",
+      "heading": "Pöntun {order}",
+      "body": "The payment for your order {order} at {shop} did not go through. You can pay {currency} {total} with this new link.",
+      "pay": "Greiða núna",
+      "footer": "Þessi skilaboð voru send fyrir hönd {shop}."
+    },
     "approvalDecided": {
       "subjectApproved": "Pöntun {order} var samþykkt",
       "subjectRejected": "Pöntun {order} var hafnað",

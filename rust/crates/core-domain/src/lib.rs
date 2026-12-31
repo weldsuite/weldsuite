@@ -15,10 +15,12 @@
 //! plan grants in master and decides each use. And how long trash is kept
 //! ([`retention`]) and WeldDrive's timed purge ([`drive_trash`]). And what the
 //! audit log may say about private Drive items ([`audit_privacy`]). And when a
-//! changed WeldSocial post needs a new approval ([`social_approval`]).
+//! changed WeldSocial post needs a new approval ([`social_approval`]). And
+//! which workspace receives an address's mail ([`mail_addresses`]).
 
 pub mod altcha;
 pub mod api_rate_limit;
+pub mod app_assistant;
 pub mod audit_privacy;
 pub mod credits;
 pub mod custom_field_query;
@@ -30,6 +32,7 @@ pub mod files;
 pub mod folders;
 pub mod free_phones;
 pub mod js;
+pub mod mail_addresses;
 pub mod meters;
 pub mod oauth_state;
 pub mod personal_addresses;

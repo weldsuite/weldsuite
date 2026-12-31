@@ -59,7 +59,8 @@ interface TabEmptyStateProps {
   illustration: ReactNode;
   title: string;
   description: string;
-  action?: { label: string; onClick: () => void; disabled?: boolean };
+  /** `icon` stands before the label; a plus when left out. */
+  action?: { label: string; onClick: () => void; disabled?: boolean; icon?: ReactNode };
   /** The tab renders nothing (no toolbar / header row) above the empty state. */
   bare?: boolean;
 }
@@ -89,7 +90,7 @@ export function TabEmptyState({
           onClick={action.onClick}
           disabled={action.disabled}
         >
-          <Plus className="h-4 w-4 mr-0.5" />
+          {action.icon ?? <Plus className="h-4 w-4 mr-0.5" />}
           <span>{action.label}</span>
         </Button>
       )}
@@ -194,6 +195,24 @@ export function EmailsIllustration() {
         {/* Flap */}
         <path d="M20.5 38C20.5 36.3 21.8 35 23.5 35H96.5C98.2 35 99.5 36.3 99.5 38L60 64Z" className="fill-gray-50 dark:fill-white/[0.06]" />
         <path d="M20 35L60 64L100 35" className="stroke-gray-200 dark:stroke-white/15" strokeWidth="1" fill="none" />
+      </svg>
+    </TabEmptyIllustration>
+  );
+}
+
+/** Conversations — a question and its answer. */
+export function ConversationsIllustration() {
+  return (
+    <TabEmptyIllustration>
+      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        {/* Question */}
+        <path d="M22 34C22 30.7 24.7 28 28 28H74C77.3 28 80 30.7 80 34V54C80 57.3 77.3 60 74 60H36L26 68V60C23.8 59.4 22 57 22 54V34Z" className="fill-background stroke-gray-200 dark:stroke-white/15" strokeWidth="1" strokeLinejoin="round" />
+        <rect x="31" y="38" width="38" height="3" rx="1.5" className="fill-gray-200 dark:fill-white/15" opacity="0.7" />
+        <rect x="31" y="46" width="26" height="3" rx="1.5" className="fill-gray-200 dark:fill-white/10" opacity="0.6" />
+        {/* Answer */}
+        <path d="M44 74C44 70.7 46.7 68 50 68H92C95.3 68 98 70.7 98 74V88C98 91 96.2 93.4 94 94V102L84 94H50C46.7 94 44 91.3 44 88V74Z" className="fill-gray-50 dark:fill-white/[0.06] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" strokeLinejoin="round" />
+        <rect x="53" y="77" width="34" height="3" rx="1.5" className="fill-gray-200 dark:fill-white/15" opacity="0.6" />
+        <rect x="53" y="84" width="22" height="3" rx="1.5" className="fill-gray-200 dark:fill-white/10" opacity="0.5" />
       </svg>
     </TabEmptyIllustration>
   );

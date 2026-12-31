@@ -14,6 +14,8 @@ use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::mail_drafts;
 
+use crate::html::sanitize_email_html;
+
 fn js(model: mail_drafts::Model) -> Value {
     serde_json::to_value(model).unwrap_or(Value::Null)
 }
@@ -144,6 +146,11 @@ pub struct DraftInput {
     pub is_forward: Option<bool>,
 }
 
+/// A draft keeps markup as a sent mail would: the email allowlist.
+fn clean_html(html: Option<&String>) -> Option<String> {
+    html.map(|html| sanitize_email_html(Some(html)))
+}
+
 /// `Set` for a field the input carries, `NotSet` (the column's default, or
 /// left as it is) otherwise.
 fn set<T: Into<sea_orm::Value>>(value: Option<T>) -> sea_orm::ActiveValue<Option<T>>
@@ -177,7 +184,7 @@ pub async fn create_draft(
         bcc: set(list(data.bcc.as_ref())),
         reply_to: set(list(data.reply_to.as_ref())),
         body: set(data.body.clone()),
-        html_body: set(data.html_body.clone()),
+        html_body: set(clean_html(data.html_body.as_ref())),
         importance: set(data.importance.clone()),
         labels: set(list(data.labels.as_ref())),
         has_attachments: Set(Some(attachments > 0)),
@@ -218,11 +225,12 @@ pub async fn update_draft(
         .col_expr(Column::UpdatedAt, Expr::value(now))
         .col_expr(Column::LastAutoSavedAt, Expr::value(Some(now)))
         .filter(Column::Id.eq(id));
+    let html_body = clean_html(data.html_body.as_ref());
     let texts = [
         (Column::AccountId, &data.account_id),
         (Column::Subject, &data.subject),
         (Column::Body, &data.body),
-        (Column::HtmlBody, &data.html_body),
+        (Column::HtmlBody, &html_body),
         (Column::Importance, &data.importance),
         (Column::InReplyTo, &data.in_reply_to),
         (Column::OriginalMessageId, &data.original_message_id),
@@ -283,4 +291,21 @@ pub async fn soft_delete_draft(db: &PgPool, id: &str) -> Result<bool, DbErr> {
         .exec(&orm(db))
         .await?;
     Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What the composer writes stays; what a mail may not carry goes.
+    #[test]
+    fn draft_markup_is_the_email_allowlist() {
+        let kept = "<div data-weld-signature=\"sig_1\" style=\"color:red\"><table><tbody><tr><td>\
+                    <img src=\"cid:logo\"><img src=\"data:image/png;base64,AAAA\"></td></tr></tbody></table></div>\
+                    <blockquote class=\"gmail_quote\">q</blockquote><span data-weld-forward=\"%7B%7D\"></span>";
+        assert_eq!(clean_html(Some(&kept.to_owned())).as_deref(), Some(kept));
+        let written = "<p onclick=\"go()\">Hi<script>go()</script></p>".to_owned();
+        assert_eq!(clean_html(Some(&written)).as_deref(), Some("<p>Hi</p>"));
+        assert_eq!(clean_html(None), None);
+    }
 }

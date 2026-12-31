@@ -300,6 +300,7 @@ export const mail = {
       draftAnswerRemove: 'Concept verwijderen',
       draftAnswerGaps: 'Vul de delen tussen vierkante haken in voordat je het verstuurt.',
       draftAnswerTo: 'Aan {to}',
+      draftAnswerPages: 'Uit jullie pagina’s:',
       draftAnswerSignature: 'Je handtekening komt eronder.',
       draftAnswerRemoveFailed: 'Het concept kon niet worden verwijderd. Probeer het opnieuw.',
       insufficientCreditsTitle: 'Geen AI-credits meer',
@@ -1267,6 +1268,17 @@ export const mail = {
       emailAccountCreatedSuccessfully: 'E-mailaccount succesvol aangemaakt',
       failedToCreateEmailAccount: 'Aanmaken van e-mailaccount mislukt',
       createEmail: 'E-mail aanmaken',
+    },
+
+    // A mailbox connected at Outlook
+    outlook: {
+      heading: 'Een bestaande mailbox koppelen',
+      title: 'Outlook',
+      description: 'Lees en verstuur je mail van Microsoft 365 of Outlook.com hier',
+      connecting: 'Je mailbox wordt gekoppeld...',
+      connected: '{email} is gekoppeld. De mail van de laatste 30 dagen komt binnen.',
+      cancelled: 'Het inloggen is geannuleerd of niet afgemaakt. Probeer het opnieuw.',
+      connectFailed: 'De Outlook-mailbox koppelen is mislukt',
     },
 
     // Setup add account dialog

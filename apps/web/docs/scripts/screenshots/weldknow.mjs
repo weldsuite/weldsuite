@@ -1,8 +1,10 @@
-// WeldKnow: a teamspace page (weldknow/index.md) and the block menu (weldknow/write-pages.md).
+// WeldKnow: a teamspace page (weldknow/index.md), the block menu (weldknow/write-pages.md) and
+// the assistant (weldknow/today.md).
 // A page is edited live in its room (ADR KNOW-005): the shots stand in for the room with a
 // socket that asks this browser to seed it from the stored page, then lets it in, as an
 // empty room does. Two teammates are on the page.
 import { daysAgo, fixtures, hoursAgo, minutesAgo, moduleShot } from './shot.mjs'
+import { knowAssistantRoutes } from './weldknow-assistant.mjs'
 
 const ME = 'usr_alex'
 
@@ -75,6 +77,25 @@ const howWeWork = [
   { type: 'paragraph', content: [] },
 ]
 
+const line = (type, words, props) => ({ type, props, content: text(words) })
+/** The pages WeldKnow asks something about (./weldknow-assistant.mjs). */
+const BODIES = {
+  kpg_howwework: howWeWork,
+  kpg_pricing: [
+    line('paragraph', 'What we answer when a client asks what something costs. All prices are without VAT.'),
+    line('heading', 'Workshops', { level: 2 }),
+    line('paragraph', 'A brand workshop costs €1,200.'),
+    line('paragraph', 'It takes a morning, for up to eight people, at our studio or at the client.'),
+  ],
+  kpg_kickoff: [
+    line('checkListItem', 'Plan the kick-off with the client'),
+    line('checkListItem', 'Quote the workshop at €1,200'),
+    line('checkListItem', 'Make the project in WeldFlow'),
+  ],
+  kpg_remote: [line('paragraph', 'Work from where you like on Tuesdays and Thursdays.'), line('paragraph', 'Ask for leave a week ahead.')],
+  kpg_leave: [line('paragraph', 'Everyone has 25 days a year.'), line('paragraph', 'Ask for leave two weeks ahead.'), line('paragraph', 'Your request goes to the person you work for.')],
+}
+
 export const page = (id) => {
   const node = tree.find((n) => n.id === id) ?? tree[3]
   return {
@@ -83,7 +104,7 @@ export const page = (id) => {
     parentId: node.parentId,
     position: node.position,
     title: node.title,
-    contentJson: node.id === 'kpg_howwework' ? howWeWork : [{ type: 'paragraph', content: [] }],
+    contentJson: BODIES[node.id] ?? [{ type: 'paragraph', content: [] }],
     contentText: null,
     icon: node.icon,
     coverImage: null,
@@ -125,6 +146,7 @@ export async function fakeRoom(page, peers) {
 }
 
 const api = fixtures([
+  ...knowAssistantRoutes,
   ['GET /api/knowledge/spaces', () => ({ data: spaces })],
   ['GET /api/knowledge/pages/tree', () => ({ data: tree })],
   ['GET /api/knowledge/favorites', () => ({ data: favorites })],
@@ -147,6 +169,10 @@ async function openLive(page) {
 }
 
 export default [
+  moduleShot('weldknow-today.png', '/weldknow', 'text=Does a brand workshop cost', { mockRoutes }),
+  moduleShot('weldknow-answer.png', '/weldknow?ask=How%20do%20I%20ask%20for%20leave%3F', 'text=Ask for leave two weeks ahead', { mockRoutes }),
+  moduleShot('weldknow-questions.png', '/weldknow/questions', 'text=Monday planning', { mockRoutes }),
+  moduleShot('weldknow-done.png', '/weldknow/done', 'text=Tools we use', { mockRoutes }),
   moduleShot('weldknow-page.png', '/weldknow/page/kpg_howwework', ready, {
     mockRoutes,
     steps: async (page) => {

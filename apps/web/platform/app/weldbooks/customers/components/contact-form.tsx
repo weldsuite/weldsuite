@@ -14,7 +14,8 @@ import type { VendorTaxPayload, VendorTaxView } from '@/lib/api/domains/weldbook
 import { normalizeAccountingAddress } from '@/lib/weldbooks/address';
 import { useJurisdictionLabels } from '@/lib/weldbooks/use-jurisdiction';
 import { contactIdKinds, contactIdLabels } from '@/lib/weldbooks/contact-id-labels';
-import { checkVatNumberFormat, isValidIban, isValidKvk } from '@/lib/weldbooks/identifiers';
+import { isPeppolAvailable } from '@/hooks/queries/use-weldbooks-peppol-queries';
+import { checkVatNumberFormat, isPeppolId, isValidIban, isValidKvk } from '@/lib/weldbooks/identifiers';
 import { contactTaxIdError, ieError } from '@/lib/weldbooks/br-entity';
 import {
   brContactMunicipalityError,
@@ -35,6 +36,7 @@ import {
   GeneralCard,
   NotesCard,
   PaymentCard,
+  PeppolCard,
   ShippingAddressCard,
   splitName,
   TaxRegistrationCard,
@@ -70,6 +72,7 @@ interface IdentifierMessages {
   /** `{country}` and `{example}` are filled in. */
   vatNumber: string;
   iban: string;
+  peppolId: string;
   /** A Dutch contact's KvK number is not eight digits. */
   kvk: string;
   /** Brazil: CNPJ / CPF, state registration and municipality code. */
@@ -108,6 +111,7 @@ function createContactSchema(
         phone: z.string().optional(),
       }),
       iban: z.string().optional(),
+      peppolId: z.string().optional(),
       bic: z.string().optional(),
       paymentTermsDays: z.coerce.number<number>().int().min(0).optional(),
       notes: z.string().optional(),
@@ -128,6 +132,10 @@ function createContactSchema(
       const iban = values.iban?.trim();
       if (iban && !isValidIban(iban)) {
         ctx.addIssue({ code: 'custom', path: ['iban'], message: identifierMessages.iban });
+      }
+      const peppolId = values.peppolId?.trim();
+      if (peppolId && !isPeppolId(peppolId)) {
+        ctx.addIssue({ code: 'custom', path: ['peppolId'], message: identifierMessages.peppolId });
       }
     });
 }
@@ -229,6 +237,7 @@ export interface ContactPayload extends VendorTaxPayload {
   registrationNumber?: string;
   contactPerson?: ContactPersonPayload | null;
   iban?: string;
+  peppolId?: string;
   bic?: string;
   paymentTermsDays?: number;
   notes?: string;
@@ -303,6 +312,7 @@ function initialValues(
         }
       : EMPTY_CONTACT_PERSON,
     iban: contact?.iban ?? '',
+    peppolId: contact?.peppolId ?? '',
     bic: contact?.bic ?? '',
     paymentTermsDays: contact?.paymentTermsDays ?? 30,
     notes: contact?.notes ?? '',
@@ -414,6 +424,8 @@ export function buildContactPayload(values: ContactFormValues, ctx: PayloadConte
     phone: text(values.phone),
     iban: text(values.iban),
     bic: text(values.bic),
+    // Left out where the field is not shown.
+    ...(isPeppolAvailable() ? { peppolId: text(values.peppolId) } : {}),
     paymentTermsDays: values.paymentTermsDays,
     notes: text(values.notes),
     billingAddress: billing ?? emptyAddress,
@@ -530,10 +542,10 @@ export function ContactForm({ mode, contact, defaultRole = 'customer', prefill, 
           personNameRequired: tc.personNameRequired,
         },
         tvx.errors,
-        { vatNumber: tc.vatNumberInvalid, iban: tc.ibanInvalid, kvk: tc.kvkInvalid, br: tbc.errors },
+        { vatNumber: tc.vatNumberInvalid, iban: tc.ibanInvalid, peppolId: t.weldbooksPeppol.contact.invalid, kvk: tc.kvkInvalid, br: tbc.errors },
         brazilianBooks,
       ),
-    [st, tc.companyNameRequired, tc.personNameRequired, tvx.errors, tc.vatNumberInvalid, tc.ibanInvalid, tc.kvkInvalid, tbc.errors, brazilianBooks],
+    [st, tc.companyNameRequired, tc.personNameRequired, tvx.errors, tc.vatNumberInvalid, tc.ibanInvalid, t.weldbooksPeppol.contact.invalid, tc.kvkInvalid, tbc.errors, brazilianBooks],
   );
 
   const defaults = useMemo(() => {
@@ -577,6 +589,7 @@ export function ContactForm({ mode, contact, defaultRole = 'customer', prefill, 
         <BillingAddressCard />
         <ShippingAddressCard />
         {showTaxCard ? <TaxRegistrationCard ids={ids} showTaxUse={scope.taxUse} /> : null}
+        {isPeppolAvailable() ? <PeppolCard /> : null}
         {brazilianContact ? <BrContactSection /> : null}
         {scope.tax ? <VendorTaxSection contact={contact} /> : null}
         {showBanking ? <BankingCard /> : null}

@@ -3,7 +3,7 @@
  * Embedded in src/content/welddocs/write-and-format.md.
  */
 import { mockApi } from '../mock-api.mjs'
-import { docs, NOTE } from '../screenshots/welddocs.mjs'
+import { docs } from '../screenshots/welddocs.mjs'
 import { localFiles, preloadEditor } from './local-files-fixtures.mjs'
 
 const HEADING = 'Team day in the studio'
@@ -11,7 +11,7 @@ const TEXT = 'We meet on Friday at 10:00 and finish with dinner in town. Please 
 const LIST = ['Your laptop', 'Two ideas for the new website', 'A photo of your best work']
 
 async function mockRoutes(page, env) {
-  await localFiles(page, { app: 'welddocs', idPrefix: 'doc', rows: docs, note: NOTE })
+  await localFiles(page, { app: 'welddocs', idPrefix: 'doc', rows: docs })
   await mockApi(page, new URL(env.platformBase).origin, [])
 }
 

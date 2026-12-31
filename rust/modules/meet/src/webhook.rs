@@ -29,6 +29,7 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySel
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::MEETING_SESSION_UPDATED;
 use weldsuite_db::{PgPool, orm};
+use weldsuite_kit::body::{BodyError, read_body};
 use weldsuite_kit::validation::{Issues, Presence, Text};
 use weldsuite_schema::master::workspaces;
 use weldsuite_schema::tenant::meeting_sessions::{self, Column as Session};
@@ -48,6 +49,9 @@ const DEDUPE_TTL_SECONDS: u64 = 7 * 24 * 60 * 60;
 const BACKFILL_PER_RUN: i64 = 400;
 /// `PARTICIPANT_WRITE_ATTEMPTS`.
 const WRITE_ATTEMPTS: usize = 3;
+
+/// An event is a small JSON notification; files arrive as links.
+const MAX_EVENT_BYTES: usize = 4 * 1024 * 1024;
 /// `WEBHOOK_EVENTS`: what `POST /setup` registers.
 const WEBHOOK_EVENTS: &[&str] = &[
     "meeting.ended",
@@ -299,8 +303,15 @@ async fn post_meeting_mapping(
 async fn receive(State(state): State<MeetState>, request: axum::extract::Request) -> Response {
     let (parts, body) = request.into_parts();
     let request_parts = RequestParts::of(&parts);
-    let Ok(body) = axum::body::to_bytes(body, usize::MAX).await else {
-        return ok();
+    let body = match read_body(body, MAX_EVENT_BYTES).await {
+        Ok(body) => body,
+        Err(BodyError::TooLarge) => {
+            return json_answer(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                json!({ "error": "payload too large" }),
+            );
+        }
+        Err(BodyError::Unreadable) => return ok(),
     };
     let signature = parts
         .headers

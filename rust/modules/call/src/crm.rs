@@ -1,6 +1,5 @@
 //! CRM lookups by phone, name or email (`services/desk-phone-crm.ts`): who
-//! is calling, what the voice agent's `lookup_crm` tool answers, and the
-//! per-person call statistics of the WeldCall People grid
+//! is calling, and the per-person call statistics of the WeldCall People grid
 //! (`services/contact-call-stats.ts`).
 
 use sea_orm::sea_query::{Expr, Func};
@@ -336,27 +335,6 @@ pub(crate) async fn match_caller(db: &PgPool, from_number: &str) -> Result<Calle
             .or_else(|| lead.map(|h| h.email.clone()))
             .flatten(),
     })
-}
-
-/// `formatCrmLookupForAssistant(hits)`.
-pub(crate) fn for_assistant(hits: &[Hit]) -> Value {
-    if hits.is_empty() {
-        return json!({ "matched": 0, "results": [], "message": "No matching CRM records." });
-    }
-    let results: Vec<Value> = hits
-        .iter()
-        .map(|h| {
-            json!({
-                "type": h.kind,
-                "id": h.id,
-                "name": h.name,
-                "email": h.email,
-                "phone": h.phone,
-                "company": h.company_name,
-            })
-        })
-        .collect();
-    json!({ "matched": hits.len(), "results": results })
 }
 
 // ── per-person call statistics ───────────────────────────────────────────────

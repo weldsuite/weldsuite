@@ -22,6 +22,7 @@ mod board_tools;
 mod books_tools;
 mod chat_tools;
 mod data_tools;
+mod knowledge_tools;
 mod merge_tools;
 #[cfg(test)]
 pub(crate) mod module_tools_tests;
@@ -100,7 +101,7 @@ pub(crate) fn not_editor() -> Value {
 }
 
 /// Tool ids ported to Rust.
-pub const PORTED: [&str; 61] = [
+pub const PORTED: [&str; 62] = [
     "bills.list",
     "invoices.list",
     "tickets.list",
@@ -131,6 +132,7 @@ pub const PORTED: [&str; 61] = [
     "merge.open_draft_pull_request",
     "merge.update_finding",
     "merge.update_issue",
+    "knowledge.search",
     "analytics.list_metrics",
     "analytics.get_metric",
     "agent.show_chart",
@@ -183,7 +185,7 @@ pub struct ToolSpec {
 
 /// `PLATFORM_TOOLS`: every tool this edition can run, in catalog order — the
 /// TypeScript array's order (agent, people, tickets, tasks, projects, bills,
-/// invoices, sheets, boards, merge, then analytics, display, chat, browser), which the builder's catalog and the
+/// invoices, sheets, boards, merge, then knowledge, analytics, display, chat, browser), which the builder's catalog and the
 /// `toolPermissions` list follow.
 pub fn platform_tools() -> &'static [ToolSpec] {
     static TOOLS: LazyLock<Vec<ToolSpec>> = LazyLock::new(|| {
@@ -199,6 +201,7 @@ pub fn platform_tools() -> &'static [ToolSpec] {
         tools.extend(board_tools::specs());
         tools.extend(slides_tools::specs());
         tools.extend(merge_tools::specs());
+        tools.extend(knowledge_tools::specs());
         tools.extend(analytics_tools::specs());
         tools.extend(visual_tools::specs());
         tools.extend(chat_tools::specs());
@@ -585,6 +588,7 @@ async fn run_tool(ctx: &ToolContext, tool: &ToolSpec, args: &Value) -> Result<Va
         id if id.starts_with("boards.") => board_tools::execute(ctx, id, args).await,
         id if id.starts_with("presentations.") => slides_tools::execute(ctx, id, args).await,
         id if id.starts_with("merge.") => merge_tools::execute(ctx, id, args).await,
+        "knowledge.search" => knowledge_tools::execute(ctx, args).await,
         id if id.starts_with("analytics.") => analytics_tools::execute(ctx, id, args).await,
         // Needs the turn's sandbox: `execute_tool_with`.
         id if sandbox_tools::is_sandbox_tool(id) => Err(sandbox_tools::unavailable()),

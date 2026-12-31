@@ -34,7 +34,7 @@ use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::permission_keys as perm;
 use weldsuite_db::record::JsonTable;
-use weldsuite_db::{PgPool, orm, orm_error, utc_now};
+use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -45,7 +45,7 @@ use weldsuite_schema::tenant::{
     sync_logs,
 };
 
-use self::oauth::{Provider, Tokens, google_account_id, hubspot_portal_id, webhook_worker_url};
+use self::oauth::{Provider, Tokens, calendar_account_id, webhook_worker_url};
 use crate::js::{next_cursor, page, page_limit, query_truthy, truthy};
 use crate::runs::{CrmSyncRuns, RequestCrmSyncRuns};
 use crate::{Caller, IntegrationsState, Refusal, internal as internal_error, now, validate};
@@ -253,7 +253,10 @@ fn provider_credentials(
     state: &IntegrationsState,
     provider: &str,
 ) -> (Option<String>, Option<String>) {
-    let upper = provider.to_uppercase();
+    let upper = Provider::of(provider).map_or_else(
+        || provider.to_uppercase(),
+        |adapter| adapter.credentials_prefix().to_owned(),
+    );
     (
         caller
             .overrides
@@ -426,19 +429,20 @@ pub(crate) async fn trigger_connection_sync(
     Ok("Sync started")
 }
 
-/// What Google Calendar's watch renewal needs besides the database.
+/// What a calendar's watch renewal needs besides the database.
 pub(crate) struct WatchRenewal<'a> {
     pub(crate) http: &'a OutboundHttp,
-    pub(crate) client_id: Option<String>,
-    pub(crate) client_secret: Option<String>,
+    /// A setting that is not empty, by name (the providers' OAuth clients).
+    pub(crate) setting: &'a (dyn Fn(&str) -> Option<String> + Send + Sync),
     pub(crate) environment: Option<String>,
     /// `APP_API_PUBLIC_URL`: this server's public origin (Kubernetes).
     pub(crate) public_url: Option<String>,
 }
 
-/// `renewGoogleCalendarWatch`: refresh the token when possible, stop the old
-/// channel, register a new one and keep its id and secret.
-pub(crate) async fn renew_google_calendar_watch(
+/// Renews what tells us of changes in a Google or Outlook calendar (a watch
+/// channel, a Graph subscription): refresh the token when possible, stop the
+/// old one, register a new one and keep its id and secret.
+pub(crate) async fn renew_calendar_watch(
     db: &PgPool,
     renewal: WatchRenewal<'_>,
     connection_id: &str,
@@ -446,14 +450,17 @@ pub(crate) async fn renew_google_calendar_watch(
     let pool = db;
     let db = orm(pool);
     let connection = connections::Entity::find_by_id(connection_id.to_owned())
-        .filter(Column::Provider.eq("google_calendar"))
         .filter(Column::DeletedAt.is_null())
         .one(&db)
         .await?;
-    let Some(connection) = connection else {
+    let watched = connection.and_then(|connection| {
+        let adapter = Provider::of(&connection.provider)?;
+        Some((adapter, adapter.calendar_webhook()?, connection))
+    });
+    let Some((adapter, webhook_path, connection)) = watched else {
         return Err(ActionError::NotFound);
     };
-    weldsuite_outside_eu::require(pool, weldsuite_outside_eu::ServiceId::Google)
+    weldsuite_outside_eu::require_integration(pool, &connection.provider)
         .await
         .map_err(ActionError::OutsideEu)?;
     let tokens = connection.oauth_tokens.as_ref().unwrap_or(&Value::Null);
@@ -464,15 +471,15 @@ pub(crate) async fn renew_google_calendar_watch(
     else {
         return Err(ActionError::Other("No access token".to_owned()));
     };
-    let adapter = Provider::GoogleCalendar;
+    let prefix = adapter.credentials_prefix();
     if let (Some(refresh_token), Some(client_id), Some(client_secret)) = (
         tokens.get("refreshToken").filter(|t| truthy(t)),
-        &renewal.client_id,
-        &renewal.client_secret,
+        (renewal.setting)(&format!("{prefix}_CLIENT_ID")),
+        (renewal.setting)(&format!("{prefix}_CLIENT_SECRET")),
     ) {
         let refresh_token = crate::js::js_string(Some(refresh_token));
         if let Ok(fresh) = adapter
-            .refresh(renewal.http, client_id, client_secret, &refresh_token)
+            .refresh(renewal.http, &client_id, &client_secret, &refresh_token)
             .await
         {
             access_token = fresh.bearer().to_owned();
@@ -500,7 +507,7 @@ pub(crate) async fn renew_google_calendar_watch(
         tracing::warn!(%error, "[Integrations] Failed to stop old watch channel");
     }
     let target = format!(
-        "{}/webhook/gcal/{connection_id}",
+        "{}/webhook/{webhook_path}/{connection_id}",
         webhook_worker_url(
             renewal.public_url.as_deref(),
             renewal.environment.as_deref()
@@ -597,7 +604,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let count = filtered().count(&db).await;
     match (rows, count) {
         (Ok(rows), Ok(count)) => {
-            let (data, has_more) = page(rows.into_iter().map(js).collect(), limit);
+            let (data, has_more) = page(rows.into_iter().map(sanitized).collect(), limit);
             let cursor = next_cursor(&data, has_more, "id");
             List::new(data, Pagination::new(count, has_more, cursor)).into_response()
         }
@@ -607,70 +614,58 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
 
 async fn get_integration(caller: Caller, Path(id): Path<String>) -> Response {
     match connection_row(&caller.db, &id).await {
-        Ok(Some(row)) => Data(js(row)).into_response(),
+        Ok(Some(row)) => Data(sanitized(row)).into_response(),
         Ok(None) => ApiError::not_found("Integration", Some(&id)).into_response(),
         Err(error) => internal_error(&error, "Failed to fetch integration"),
     }
 }
 
-/// `integration_connections`' columns, `camelCase` → `snake_case`: the keys a
-/// passthrough body can set (Drizzle ignores the rest).
-const COLUMNS: &[(&str, &str)] = &[
-    ("id", "id"),
-    ("createdAt", "created_at"),
-    ("updatedAt", "updated_at"),
-    ("deletedAt", "deleted_at"),
-    ("provider", "provider"),
-    ("name", "name"),
-    ("status", "status"),
-    ("direction", "direction"),
-    ("externalAccountId", "external_account_id"),
-    ("oauthTokens", "oauth_tokens"),
-    ("webhookId", "webhook_id"),
-    ("webhookSecret", "webhook_secret"),
-    ("settings", "settings"),
-    ("syncSettings", "sync_settings"),
-    ("fieldMappings", "field_mappings"),
-    ("entityConfig", "entity_config"),
-    ("syncCursor", "sync_cursor"),
-    ("conflictStrategy", "conflict_strategy"),
-    ("lastSyncAt", "last_sync_at"),
-    ("lastSyncStatus", "last_sync_status"),
-    ("lastError", "last_error"),
-    ("lastErrorAt", "last_error_at"),
-    ("companiesSynced", "companies_synced"),
-    ("peopleSynced", "people_synced"),
-    ("tasksSynced", "tasks_synced"),
-    ("listsSynced", "lists_synced"),
-    ("leadsSynced", "leads_synced"),
-    ("opportunitiesSynced", "opportunities_synced"),
-    ("activitiesSynced", "activities_synced"),
-    ("connectedAt", "connected_at"),
-    ("connectedBy", "connected_by"),
-    ("triggerScheduleId", "trigger_schedule_id"),
+/// `integration_connections`' columns.
+const ALL_COLUMNS: &[&str] = &[
+    "id",
+    "created_at",
+    "updated_at",
+    "deleted_at",
+    "provider",
+    "name",
+    "status",
+    "direction",
+    "external_account_id",
+    "oauth_tokens",
+    "webhook_id",
+    "webhook_secret",
+    "settings",
+    "sync_settings",
+    "field_mappings",
+    "entity_config",
+    "sync_cursor",
+    "conflict_strategy",
+    "last_sync_at",
+    "last_sync_status",
+    "last_error",
+    "last_error_at",
+    "companies_synced",
+    "people_synced",
+    "tasks_synced",
+    "lists_synced",
+    "leads_synced",
+    "opportunities_synced",
+    "activities_synced",
+    "connected_at",
+    "connected_by",
+    "trigger_schedule_id",
 ];
 
-/// Every column, for `jsonb_populate_record`.
-const ALL_COLUMNS: &str = "id, created_at, updated_at, deleted_at, provider, name, status, direction, \
-    external_account_id, oauth_tokens, webhook_id, webhook_secret, settings, sync_settings, \
-    field_mappings, entity_config, sync_cursor, conflict_strategy, last_sync_at, last_sync_status, \
-    last_error, last_error_at, companies_synced, people_synced, tasks_synced, lists_synced, \
-    leads_synced, opportunities_synced, activities_synced, connected_at, connected_by, \
-    trigger_schedule_id";
-
-const ALL_FROM_R: &str = "r.id, r.created_at, r.updated_at, r.deleted_at, r.provider, r.name, \
-    r.status, r.direction, r.external_account_id, r.oauth_tokens, r.webhook_id, r.webhook_secret, \
-    r.settings, r.sync_settings, r.field_mappings, r.entity_config, r.sync_cursor, \
-    r.conflict_strategy, r.last_sync_at, r.last_sync_status, r.last_error, r.last_error_at, \
-    r.companies_synced, r.people_synced, r.tasks_synced, r.lists_synced, r.leads_synced, \
-    r.opportunities_synced, r.activities_synced, r.connected_at, r.connected_by, \
-    r.trigger_schedule_id";
+/// The columns a body of the object routes can set (the ones
+/// `createIntegrationSchema` names). The id, ownership, credentials and sync
+/// state are the server's; any other key is ignored.
+const BODY_COLUMNS: [&str; 3] = ["provider", "name", "status"];
 
 /// The body's column values, by column name.
 fn column_values(body: &Map<String, Value>) -> Map<String, Value> {
-    COLUMNS
+    BODY_COLUMNS
         .iter()
-        .filter_map(|(camel, snake)| body.get(*camel).map(|v| ((*snake).to_owned(), v.clone())))
+        .filter_map(|column| body.get(*column).map(|v| ((*column).to_owned(), v.clone())))
         .collect()
 }
 
@@ -722,7 +717,7 @@ async fn create_integration(caller: Caller, headers: HeaderMap, body: Bytes) -> 
     record.insert("created_at".to_owned(), json!(stamp));
     record.insert("updated_at".to_owned(), json!(stamp));
     // Every column is written: the ones the record leaves out are NULL.
-    for (_, column) in COLUMNS {
+    for column in ALL_COLUMNS {
         record.entry(*column).or_insert(Value::Null);
     }
     let inserted = INTEGRATION_CONNECTIONS
@@ -753,31 +748,13 @@ async fn update_integration(
         }
         let mut patch = column_values(&data);
         patch.insert("updated_at".to_owned(), json!(now()));
-        write_patch(&caller.db, &id, patch).await?;
+        INTEGRATION_CONNECTIONS
+            .update(&orm(&caller.db), &id, patch, true)
+            .await?;
         Ok(Data(json!({ "id": id })).into_response())
     }
     .await;
     result.unwrap_or_else(|error| internal_error(&error, FAILED))
-}
-
-/// `db.update(integrationConnections).set({ ...data, updatedAt })` over the
-/// live row `id`: every column the patch names, `id` included.
-#[allow(
-    clippy::disallowed_methods,
-    reason = "the passthrough body may rewrite any column, `id` included, which `JsonTable::update` never does: every column set from `jsonb_populate_record` over the row itself"
-)]
-async fn write_patch(db: &PgPool, id: &str, patch: Map<String, Value>) -> Result<(), DbErr> {
-    sqlx::query(sqlx::AssertSqlSafe(format!(
-        "update integration_connections t set ({ALL_COLUMNS}) =
-             (select {ALL_FROM_R} from jsonb_populate_record(t, $2::jsonb) r)
-         where t.id = $1 and t.deleted_at is null"
-    )))
-    .bind(id)
-    .bind(Value::Object(patch))
-    .execute(db)
-    .await
-    .map_err(orm_error)?;
-    Ok(())
 }
 
 async fn delete_integration(caller: Caller, Path(id): Path<String>) -> Response {
@@ -1425,6 +1402,23 @@ fn connection_profile(provider: &str) -> (String, &'static str, Value) {
             json!({ "syncCalendarEvents": true, "syncIntervalHours": 1 }),
         );
     }
+    if provider == "microsoft_calendar" {
+        return (
+            "Outlook Calendar".to_owned(),
+            "bidirectional",
+            json!({ "syncCalendarEvents": true, "syncIntervalHours": 1 }),
+        );
+    }
+    if provider == "hubspot" {
+        return (
+            "HubSpot".to_owned(),
+            "inbound",
+            json!({
+                "syncCompanies": true, "syncPeople": true, "syncOpportunities": true,
+                "syncIntervalHours": 6,
+            }),
+        );
+    }
     let mut chars = provider.chars();
     let name = chars.next().map_or_else(String::new, |first| {
         format!("{}{} CRM", first.to_uppercase(), chars.as_str())
@@ -1483,12 +1477,11 @@ async fn generic_callback(
             .await
             .map_err(thrown)?;
         let id = generate_id("intc");
-        let calendar = adapter == Provider::GoogleCalendar;
+        let calendar = SyncedCalendar::of(adapter);
         let (name, direction, sync_settings) = connection_profile(&provider);
-        let path = if calendar {
-            format!("gcal/{id}")
-        } else {
-            id.clone()
+        let path = match adapter.calendar_webhook() {
+            Some(path) => format!("{path}/{id}"),
+            None => id.clone(),
         };
         let environment = caller.overrides.env(&state, "ENVIRONMENT");
         let public_url = caller.overrides.env(&state, "APP_API_PUBLIC_URL");
@@ -1500,30 +1493,36 @@ async fn generic_callback(
             .register_webhooks(&http, tokens.bearer(), &target)
             .await
             .map_err(thrown)?;
-        let webhook_secret = if adapter == Provider::Hubspot {
-            client_secret.clone()
-        } else {
-            registration.secret.clone()
-        };
         let external_account_id = match adapter {
-            Provider::Hubspot => hubspot_portal_id(&http, tokens.bearer()).await,
-            Provider::GoogleCalendar => google_account_id(&http, tokens.bearer()).await,
+            Provider::Hubspot => tokens.hub_id.clone(),
+            Provider::GoogleCalendar | Provider::MicrosoftCalendar => {
+                calendar_account_id(adapter, &http, tokens.bearer()).await
+            }
             Provider::Attio => None,
         };
         let connected_by = text_of(&stored, "userId").unwrap_or_default();
-        let settings = if calendar {
-            let calendar_id = google_calendar_for(
+        let settings = if let Some(calendar) = calendar {
+            let calendar_id = calendar_for(
                 &caller.db,
+                calendar,
                 &id,
                 &connected_by,
                 external_account_id.as_deref(),
             )
             .await
             .map_err(|error| thrown(db_message(&error)))?;
-            Some(json!({ "googleCalendarId": calendar_id }))
+            Some(json!({ calendar.setting: calendar_id }))
         } else {
             None
         };
+        let portal = external_account_id
+            .clone()
+            .filter(|_| adapter == Provider::Hubspot);
+        if let Some(portal) = &portal {
+            carry_over_hubspot(&caller.db, &id, portal)
+                .await
+                .map_err(|error| thrown(db_message(&error)))?;
+        }
         insert_connection(
             &caller.db,
             NewConnection {
@@ -1534,7 +1533,7 @@ async fn generic_callback(
                 external_account_id,
                 tokens: &tokens,
                 webhook_id: &registration.webhook_id,
-                webhook_secret: &webhook_secret,
+                webhook_secret: &registration.secret,
                 settings,
                 sync_settings,
                 connected_by: &connected_by,
@@ -1542,7 +1541,10 @@ async fn generic_callback(
         )
         .await
         .map_err(|error| thrown(db_message(&error)))?;
-        if !calendar {
+        if let Some(portal) = &portal {
+            put_portal(&cache, portal, &caller.workspace_id, &id).await?;
+        }
+        if calendar.is_none() && adapter != Provider::Hubspot {
             insert_default_mappings(&caller.db, adapter, &id)
                 .await
                 .map_err(|error| thrown(db_message(&error)))?;
@@ -1572,22 +1574,92 @@ async fn generic_callback(
     result.unwrap_or_else(|refusal| refusal.respond("OAuth callback failed"))
 }
 
-/// How many event mappings one insert copies (well under Postgres's 65535
+/// Tells the webhook whose connection a `HubSpot` account is: its deliveries
+/// name only the account. One account may be connected to several workspaces.
+async fn put_portal(
+    cache: &Arc<dyn DynCache>,
+    portal: &str,
+    workspace_id: &str,
+    connection_id: &str,
+) -> Result<(), Refusal> {
+    let key = format!("hubspot_portal:{portal}");
+    let mut entries = match kv_json(cache, &key).await? {
+        Some(Value::Array(entries)) => entries,
+        // Written before one account could have several.
+        Some(entry @ Value::Object(_)) => vec![entry],
+        _ => Vec::new(),
+    };
+    entries.retain(|entry| entry["workspaceId"] != workspace_id);
+    entries.push(json!({ "workspaceId": workspace_id, "connectionId": connection_id }));
+    cache
+        .put_boxed(&key, &Value::Array(entries).to_string(), Some(MAPPING_TTL))
+        .await
+        .map_err(db_error)
+}
+
+/// A reconnect of a `HubSpot` account goes on with the records its last
+/// connection imported, instead of adding its deals a second time.
+async fn carry_over_hubspot(db: &PgPool, connection_id: &str, portal: &str) -> Result<(), DbErr> {
+    let previous = connections::Entity::find()
+        .filter(Column::Provider.eq("hubspot"))
+        .filter(Column::ExternalAccountId.eq(portal))
+        .order_by_desc(Column::CreatedAt)
+        .order_by_desc(Column::Id)
+        .one(&orm(db))
+        .await?;
+    if let Some(previous) = previous {
+        copy_mappings(db, &previous.id, connection_id, None).await?;
+    }
+    Ok(())
+}
+
+/// How many mappings one insert copies (well under Postgres's 65535
 /// bind parameters).
 const MAPPING_COPY_BATCH: usize = 500;
 
-/// The calendar a new Google Calendar connection syncs into.
+/// The calendar in `WeldCalendar` a provider's events come into.
+#[derive(Clone, Copy)]
+struct SyncedCalendar {
+    provider: &'static str,
+    name: &'static str,
+    color: &'static str,
+    /// Where the connection's settings keep the calendar's id.
+    setting: &'static str,
+}
+
+impl SyncedCalendar {
+    fn of(adapter: Provider) -> Option<Self> {
+        match adapter {
+            Provider::GoogleCalendar => Some(Self {
+                provider: "google_calendar",
+                name: "Google Calendar",
+                color: "#4285f4",
+                setting: "googleCalendarId",
+            }),
+            Provider::MicrosoftCalendar => Some(Self {
+                provider: "microsoft_calendar",
+                name: "Outlook",
+                color: "#0f6cbd",
+                setting: "microsoftCalendarId",
+            }),
+            Provider::Attio | Provider::Hubspot => None,
+        }
+    }
+}
+
+/// The calendar a new Google or Outlook connection syncs into.
 ///
-/// A reconnect of a Google account this user connected before (usually a
+/// A reconnect of an account this user connected before (usually a
 /// disconnect, then a connect) carries over that connection's calendar,
 /// when it is still there, and copies its event mappings to the new
 /// connection first. Its first sync then finds the events it already has
 /// instead of importing every one of them again into a second calendar, and
-/// a change to an event made before the reconnect updates the Google event
+/// a change to an event made before the reconnect updates the provider's event
 /// instead of creating another one. Any other connect gets a calendar of its
 /// own.
-async fn google_calendar_for(
+async fn calendar_for(
     db: &PgPool,
+    synced: SyncedCalendar,
     connection_id: &str,
     owner: &str,
     account: Option<&str>,
@@ -1595,23 +1667,24 @@ async fn google_calendar_for(
     let previous = if owner.is_empty() {
         None
     } else {
-        previous_google_connection(db, owner, account).await?
+        previous_connection(db, synced.provider, owner, account).await?
     };
     if let Some(previous) = &previous {
-        let copied = copy_event_mappings(db, &previous.id, connection_id).await?;
+        let copied = copy_mappings(db, &previous.id, connection_id, Some("calendar_event")).await?;
         tracing::info!(
-            "[app-api/integrations] Google Calendar reconnect: {copied} event mappings carried over from {}",
+            "[app-api/integrations] {} reconnect: {copied} event mappings carried over from {}",
+            synced.name,
             previous.id
         );
-        if let Some(calendar) = live_calendar(db, previous, owner).await? {
+        if let Some(calendar) = live_calendar(db, synced, previous, owner).await? {
             return Ok(calendar);
         }
     }
     let calendar_id = generate_id("cal");
     calendars::Entity::insert(calendars::ActiveModel {
         id: Set(calendar_id.clone()),
-        name: Set("Google Calendar".to_owned()),
-        color: Set(Some("#4285f4".to_owned())),
+        name: Set(synced.name.to_owned()),
+        color: Set(Some(synced.color.to_owned())),
         owner_id: Set(owner.to_owned()),
         is_default: Set(Some(false)),
         ..Default::default()
@@ -1621,13 +1694,14 @@ async fn google_calendar_for(
     Ok(calendar_id)
 }
 
-/// The newest earlier Google Calendar connection of `owner`, disconnected or
-/// not, for the same Google account. A connection made before the account
+/// The newest earlier connection of `owner` to a calendar provider,
+/// disconnected or not, for the same account there. A connection made before the account
 /// was recorded (no `external_account_id`) counts as the same account: the
 /// same person reconnecting is far more likely than a switch of account,
 /// and a switch only leaves the other account's mappings unused.
-async fn previous_google_connection(
+async fn previous_connection(
     db: &PgPool,
+    provider: &str,
     owner: &str,
     account: Option<&str>,
 ) -> Result<Option<Model>, DbErr> {
@@ -1636,7 +1710,7 @@ async fn previous_google_connection(
         same_account = same_account.add(Column::ExternalAccountId.eq(account));
     }
     connections::Entity::find()
-        .filter(Column::Provider.eq("google_calendar"))
+        .filter(Column::Provider.eq(provider))
         .filter(Column::ConnectedBy.eq(owner))
         .filter(same_account)
         .order_by_desc(Column::CreatedAt)
@@ -1648,13 +1722,14 @@ async fn previous_google_connection(
 /// The connection's calendar, when `owner` still has it.
 async fn live_calendar(
     db: &PgPool,
+    synced: SyncedCalendar,
     connection: &Model,
     owner: &str,
 ) -> Result<Option<String>, DbErr> {
     let Some(id) = connection
         .settings
         .as_ref()
-        .and_then(|settings| settings.get("googleCalendarId"))
+        .and_then(|settings| settings.get(synced.setting))
         .and_then(Value::as_str)
         .filter(|id| !id.is_empty())
     else {
@@ -1670,15 +1745,21 @@ async fn live_calendar(
         .await
 }
 
-/// Copies `from`'s event mappings (Google id ↔ WeldSuite event, with the
-/// checksum last synced) to `to`; the number copied.
-async fn copy_event_mappings(db: &PgPool, from: &str, to: &str) -> Result<usize, DbErr> {
+/// Copies `from`'s mappings (the provider's id ↔ WeldSuite's record, with the
+/// checksum last synced) to `to`, all or those of one kind of record; the
+/// number copied.
+async fn copy_mappings(
+    db: &PgPool,
+    from: &str,
+    to: &str,
+    internal_type: Option<&str>,
+) -> Result<usize, DbErr> {
     use integration_entity_mappings as mappings;
-    let rows = mappings::Entity::find()
-        .filter(mappings::Column::ConnectionId.eq(from))
-        .filter(mappings::Column::InternalEntityType.eq("calendar_event"))
-        .all(&orm(db))
-        .await?;
+    let mut find = mappings::Entity::find().filter(mappings::Column::ConnectionId.eq(from));
+    if let Some(internal_type) = internal_type {
+        find = find.filter(mappings::Column::InternalEntityType.eq(internal_type));
+    }
+    let rows = find.all(&orm(db)).await?;
     for batch in rows.chunks(MAPPING_COPY_BATCH) {
         mappings::Entity::insert_many(batch.iter().map(|row| mappings::ActiveModel {
             id: Set(generate_id("iem")),
@@ -2007,10 +2088,16 @@ async fn test_connection(
 
 // ── Sync and watch renewal ──────────────────────────────────────────────────
 
-async fn sync(caller: Caller, Path(id): Path<String>, extensions: http::Extensions) -> Response {
+async fn sync(
+    State(state): State<IntegrationsState>,
+    caller: Caller,
+    Path(id): Path<String>,
+    extensions: http::Extensions,
+) -> Response {
     let Some(org_id) = caller.org_id.clone() else {
         return ApiError::org_required().into_response();
     };
+    refresh_hubspot_portal(&state, &caller, &id).await;
     let result = trigger_connection_sync(
         &caller.db,
         crm_runs(&extensions).as_ref(),
@@ -2020,6 +2107,29 @@ async fn sync(caller: Caller, Path(id): Path<String>, extensions: http::Extensio
     )
     .await;
     action_response(result, &id, true, "Failed to trigger sync")
+}
+
+/// A manual sync writes a `HubSpot` connection's portal entry again, for one
+/// connected before the entry was written at connect. Best effort.
+async fn refresh_hubspot_portal(state: &IntegrationsState, caller: &Caller, id: &str) {
+    let Ok(Some(connection)) = connection_row(&caller.db, id).await else {
+        return;
+    };
+    if connection.provider != "hubspot" {
+        return;
+    }
+    let (Some(portal), Ok(cache)) = (
+        connection.external_account_id,
+        caller.workspace_cache(state),
+    ) else {
+        return;
+    };
+    if put_portal(&cache, &portal, &caller.workspace_id, id)
+        .await
+        .is_err()
+    {
+        tracing::warn!("[app-api/integrations] failed to store the HubSpot portal mapping");
+    }
 }
 
 async fn renew_watch(
@@ -2033,12 +2143,11 @@ async fn renew_watch(
     let http = caller.http(&state);
     let renewal = WatchRenewal {
         http: &http,
-        client_id: caller.env_value(&state, "GOOGLE_CALENDAR_CLIENT_ID"),
-        client_secret: caller.env_value(&state, "GOOGLE_CALENDAR_CLIENT_SECRET"),
+        setting: &|name| caller.env_value(&state, name),
         environment: caller.overrides.env(&state, "ENVIRONMENT"),
         public_url: caller.overrides.env(&state, "APP_API_PUBLIC_URL"),
     };
-    let result = renew_google_calendar_watch(&caller.db, renewal, &id).await;
+    let result = renew_calendar_watch(&caller.db, renewal, &id).await;
     action_response(result, &id, false, "Failed to renew watch channel")
 }
 
@@ -2311,6 +2420,24 @@ async fn entity_mappings(caller: Caller, RawQuery(query): RawQuery) -> Response 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_body_sets_only_the_columns_clients_send() {
+        let body = json!({
+            "id": "int_other",
+            "name": "Mine",
+            "status": "active",
+            "oauthTokens": { "accessToken": "a" },
+            "webhookSecret": "s",
+            "connectedBy": "user_other",
+            "deletedAt": null,
+        });
+        let columns = column_values(body.as_object().expect("object"));
+        assert_eq!(
+            Value::Object(columns),
+            json!({ "name": "Mine", "status": "active" })
+        );
+    }
 
     /// A change notification that finds a sync running marks it for another
     /// pass, keeping the connection's other cursors and its `updated_at`; a

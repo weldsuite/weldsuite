@@ -8,6 +8,10 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[features]
+# An access point in memory (`peppol::testing`), for the tests of the books crates.
+testing = []
+
 [dependencies]
 weldsuite-ai = { workspace = true }
 weldsuite-auth = { workspace = true }

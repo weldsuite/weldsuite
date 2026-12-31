@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { inStashSection } from '@/app/weldstash/components/section-tabs';
 import PageComponent from '@/app/weldstash/replenishment/page';
 import { StashReplenishmentSkeleton } from '@/app/weldstash/skeletons';
 
@@ -11,6 +12,7 @@ export const Route = createFileRoute('/weldstash/replenishment/')({
     tab: typeof search.tab === 'string' ? search.tab : undefined,
     plan: typeof search.plan === 'string' ? search.plan : undefined,
   }),
-  component: PageComponent,
+  staticData: { breadcrumb: { labelKey: 'stashReplenishment' } },
+  component: inStashSection(PageComponent, 'buying', 'suggestions'),
   pendingComponent: StashReplenishmentSkeleton,
 });

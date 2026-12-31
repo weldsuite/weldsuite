@@ -39,7 +39,7 @@ interface TriggerDef {
   description?: string;
 }
 
-/** One credential an API-key provider asks for (Airtable's token, Twilio's SID and token, …). */
+/** One credential an API-key provider asks for (Airtable's token, …). */
 export interface IntegrationAuthField {
   key: string;
   label: string;
@@ -270,7 +270,7 @@ export function useConnectWorkflowProvider() {
 
 /**
  * Connect a provider that signs in with an API key or token (Airtable, Asana,
- * Notion, Microsoft Teams, Twilio), with the fields its catalog entry lists.
+ * Notion, Microsoft Teams), with the fields its catalog entry lists.
  */
 export function useConnectWorkflowProviderApiKey() {
   const { getClient } = useAppApiClient();

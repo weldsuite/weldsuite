@@ -201,7 +201,6 @@ export const weldforms = {
   },
 
   properties: {
-    nothingSelected: 'Selecteer een vraag om de instellingen te wijzigen.',
     title: 'Titel',
     description: 'Beschrijving',
     required: 'Verplicht',

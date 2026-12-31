@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext, useState, type ReactNode } from 'react';
+import { Fragment, useContext, useState, type ComponentProps, type ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -12,15 +12,16 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import { ToolbarIconMenu } from '@weldsuite/ui/components/toolbar-icon-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
+import { MENU_EDGE_GAP, ReturnFocusContext, useCloseAutoFocus } from '@/components/editor-menu';
 import { shortcutLabel, splitShortcut } from './model/keyboard';
 
 // Toolbar building blocks, as in the WeldSheets toolbar. Buttons keep focus in
 // the document (mousedown is prevented), so a click formats the selection.
 // Labels may name shortcuts ("Bold (Ctrl+B)"): they show as this keyboard reads them.
 
-/** Space kept between a drop-down and the window's edge. */
-export const MENU_EDGE_GAP = 8;
+export { MENU_EDGE_GAP, ReturnFocusContext, useCloseAutoFocus };
 
 /**
  * A dialog's `onOpenAutoFocus` that opens it without lighting up its first
@@ -29,25 +30,6 @@ export const MENU_EDGE_GAP = 8;
 export function focusDialogItself(e: Event) {
   e.preventDefault();
   (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
-}
-
-/**
- * Hands typing back to the document after a drop-down command
- * (`DocController.returnFocus`): a menu keeps focus while it fades out, and
- * what is typed meanwhile went to the menu.
- */
-export const ReturnFocusContext = createContext<() => void>(() => undefined);
-
-/** `onCloseAutoFocus` of an editor drop-down: no focus back on its trigger, but on the document. */
-export function useCloseAutoFocus(): (event: Event) => void {
-  const returnFocus = useContext(ReturnFocusContext);
-  return (event) => {
-    event.preventDefault();
-    // Closed by clicking another menu (File, then Edit): that menu has the
-    // focus now, and taking it back to the page would close it again.
-    if (document.querySelector('[role="menu"][data-state="open"]')) return;
-    returnFocus();
-  };
 }
 
 export const BUTTON =
@@ -152,6 +134,27 @@ export function Menu({
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** `ToolbarIconMenu` for the document: labels may name shortcuts, and a choice hands typing back to it. */
+export function IconMenu({ label, items, ...props }: Omit<ComponentProps<typeof ToolbarIconMenu>, 'onCloseAutoFocus'>) {
+  const returnFocus = useContext(ReturnFocusContext);
+  const onCloseAutoFocus = useCloseAutoFocus();
+  return (
+    <ToolbarIconMenu
+      {...props}
+      label={shortcutLabel(label)}
+      items={items.map((item) => ({
+        ...item,
+        label: shortcutLabel(item.label),
+        onSelect: () => {
+          item.onSelect();
+          returnFocus();
+        },
+      }))}
+      onCloseAutoFocus={onCloseAutoFocus}
+    />
   );
 }
 

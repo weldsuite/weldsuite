@@ -64,6 +64,7 @@ const APP_SETTINGS_ITEMS = [
   { appCode: 'weldflow', title: 'WeldFlow', href: '/settings/apps/weldflow' },
   { appCode: 'weldforms', title: 'WeldForms', href: '/settings/apps/weldforms' },
   { appCode: 'weldhr', title: 'WeldHR', href: '/settings/apps/weldhr' },
+  { appCode: 'weldknow', title: 'WeldKnow', href: '/settings/apps/weldknow' },
   { appCode: 'weldmail', title: 'WeldMail', href: '/settings/apps/weldmail' },
   { appCode: 'weldmeet', title: 'WeldMeet', href: '/settings/apps/weldmeet' },
   { appCode: 'weldcommerce', title: 'WeldCommerce', href: '/settings/apps/weldcommerce' },

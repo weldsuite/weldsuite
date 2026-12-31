@@ -2,11 +2,10 @@
 // The preview mirror keeps spreadsheets in the browser (IndexedDB `weldsheets:preview`): the list is
 // seeded there, and the editor shot imports a CSV file from the home page, the way a person would.
 import { daysAgo, hoursAgo, minutesAgo, moduleShot } from './shot.mjs'
-import { hidePreviewNote, seedLocalFiles } from './weldboard.mjs'
+import { seedLocalFiles } from './weldboard.mjs'
 
 const FRAME = '[data-video-frame]'
-const home = 'text=Start a new spreadsheet'
-export const NOTE = 'This preview keeps spreadsheets in your browser.'
+const home = 'section[aria-label="Start a new spreadsheet"]'
 
 export const sheets = [
   ['Event budget 2027', minutesAgo(40), daysAgo(3)],
@@ -40,7 +39,6 @@ export default [
     selector: FRAME,
     steps: async (page) => {
       await seedLocalFiles(page, 'weldsheets:preview', 'sh', sheets)
-      await hidePreviewNote(page, NOTE)
       await page.mouse.move(1300, 900)
     },
   }),

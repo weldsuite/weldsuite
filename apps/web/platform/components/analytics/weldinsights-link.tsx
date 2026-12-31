@@ -29,7 +29,7 @@ export function WeldInsightsLink() {
   return (
     <p className="text-sm text-muted-foreground">
       <Link
-        href={installed ? '/weldinsights' : '/appstore/weldinsights'}
+        href={installed ? '/weldinsights/overview' : '/appstore/weldinsights'}
         className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ChartNoAxesCombined className="h-4 w-4" aria-hidden="true" />

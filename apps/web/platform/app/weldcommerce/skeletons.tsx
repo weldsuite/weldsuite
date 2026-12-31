@@ -5,7 +5,6 @@ import {
   DetailHeaderSkeleton,
   DetailPageSkeleton,
   FormSkeleton,
-  KpiGridSkeleton,
   ListSkeleton,
   ScreenSkeleton,
   SectionCardSkeleton,
@@ -20,15 +19,13 @@ import { Skeleton } from '@weldsuite/ui/components/skeleton';
  * imports only (see `components/route-pending-skeleton.tsx`).
  */
 
-/** The overview (`/weldcommerce`): four stat tiles, the revenue card and the recent orders card. */
+/** Today (`/weldcommerce`): the greeting, the lines that are ready and what was done. */
 export function CommerceOverviewSkeleton() {
   return (
-    <ScreenSkeleton className="container mx-auto max-w-[1600px] space-y-6 overflow-hidden p-6">
-      <KpiGridSkeleton count={4} />
-      <SectionCardSkeleton description lines={2} />
-      <SectionCardSkeleton>
-        <TableSkeleton columns={5} rows={5} avatar={false} dense className="flex-none" />
-      </SectionCardSkeleton>
+    <ScreenSkeleton className="mx-auto w-full max-w-3xl space-y-6 overflow-hidden p-6">
+      <Skeleton className="h-9 w-64" />
+      <SectionCardSkeleton description lines={4} />
+      <SectionCardSkeleton lines={2} />
     </ScreenSkeleton>
   );
 }

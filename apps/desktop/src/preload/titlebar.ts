@@ -15,8 +15,12 @@ const api = {
   /** `index`: the place in the list without this tab. */
   move: (id: number, index: number) => send('move', id, index),
   detach: (id: number) => send('detach', id),
-  tabMenu: (id: number) => send('tab-menu', id),
-  tabList: (x: number, y: number) => send('tab-list', Math.round(x), Math.round(y)),
+  /** `x`, `y`: where in the window. `keyboard`: 1 when it was opened with a key. */
+  tabMenu: (id: number, x: number, y: number, keyboard: 0 | 1) => send('tab-menu', id, Math.round(x), Math.round(y), keyboard),
+  tabList: (x: number, y: number, keyboard: 0 | 1) => send('tab-list', Math.round(x), Math.round(y), keyboard),
+  onMenuOpen: (listener: (open: boolean) => void) => {
+    ipcRenderer.on('weldsuite:titlebar:menu-open', (_event, open: boolean) => listener(open));
+  },
   back: () => send('back'),
   forward: () => send('forward'),
   reload: () => send('reload'),

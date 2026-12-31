@@ -2,31 +2,14 @@ import { z } from 'zod';
 
 // ============================================================================
 // Call Intelligence — VoIP phone number management and call-level sub-resources
-// (transcription, token, stats). The voipCalls CRUD surface lives in
+// (transcription, stats). The voipCalls CRUD surface lives in
 // /api/calls; this module adds the complementary phone-number management,
-// WebRTC token generation, call statistics, and call-transcription
+// call statistics, and call-transcription
 // sub-resources.
 //
 // Backed by `voip_phone_numbers` + `crm_transcriptions` tables.
 // Permission prefix: `activities:*`
 // ============================================================================
-
-export const createPhoneNumberSchema = z.object({
-  provider: z.enum(['telnyx']).default('telnyx'),
-  phoneNumber: z.string().min(1),
-  formattedNumber: z.string().optional(),
-  countryCode: z.string().min(1),
-  numberType: z.string().optional(),
-  status: z.string().default('active'),
-  providerPhoneNumberId: z.string().nullish(),
-  providerConnectionId: z.string().nullish(),
-  displayName: z.string().optional(),
-  description: z.string().optional(),
-  isDefault: z.boolean().optional(),
-  allowInbound: z.boolean().optional(),
-  allowOutbound: z.boolean().optional(),
-  enableRecording: z.boolean().optional(),
-});
 
 export const updatePhoneNumberSchema = z.object({
   displayName: z.string().nullable().optional(),
@@ -41,7 +24,7 @@ export const updatePhoneNumberSchema = z.object({
 
 /** POST /api/calls: the call record a dialer creates before it dials. */
 export const createCallSchema = z.object({
-  direction: z.enum(['inbound', 'outbound']),
+  direction: z.literal('outbound'),
   fromNumber: z.string().min(1),
   toNumber: z.string().min(1),
   fromNumberFormatted: z.string().optional(),
@@ -51,7 +34,6 @@ export const createCallSchema = z.object({
   opportunityId: z.string().optional(),
   isRecorded: z.boolean().optional(),
   notes: z.string().optional(),
-  provider: z.string().optional(),
   /**
    * Click-to-call from a WeldDesk conversation: the call is linked to it, an
    * outbound call adds "Outbound call to <number>" to its timeline and the
@@ -87,6 +69,5 @@ export const contactCallStatsSchema = z.object({
 
 export type ContactCallStats = z.infer<typeof contactCallStatsSchema>;
 export type CreateCallInput = z.infer<typeof createCallSchema>;
-export type CreatePhoneNumberInput = z.infer<typeof createPhoneNumberSchema>;
 export type UpdatePhoneNumberInput = z.infer<typeof updatePhoneNumberSchema>;
 export type CreateCallTranscriptionInput = z.infer<typeof createCallTranscriptionSchema>;

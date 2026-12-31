@@ -27,10 +27,12 @@ use http::{HeaderMap, StatusCode};
 use sea_orm::{ColumnTrait, Condition};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::WORKSPACE_SETTINGS_UPDATED;
+use weldsuite_catalogs::permissions;
 use weldsuite_db::PgPool;
 use weldsuite_db::sso_settings::{SSO_DEFAULT_ROLES, set_sso_default_role, sso_default_role};
 use weldsuite_kit::validation::{Issues, Presence, Text, js_trim};
 use weldsuite_kit::{ApiError, Data, generate_id};
+use weldsuite_permissions::{PermissionSubject, check_permission_grants};
 use weldsuite_ports::{
     IdentityError, NewSsoConnection, SamlMetadata, SsoConnection, SsoConnectionChanges,
     SsoDirectory, SsoProtocol,
@@ -510,6 +512,11 @@ pub(super) async fn save_connection(
         || oidc_fields
         || metadata.is_some()
         || input.trust_emails.is_some();
+    if let Some(role) = &input.default_role
+        && role != loaded.default_role
+    {
+        refuse_ungrantable_role(caller, role)?;
+    }
     let kind = match &loaded.connection {
         None => {
             require_entitled(&loaded.ctx)?;
@@ -568,6 +575,32 @@ pub(super) async fn save_connection(
         loaded.default_role = sso_default_role(&caller.db).await?;
     }
     Ok(changed(state, caller, kind, &loaded))
+}
+
+/// The grant ceiling for the role SSO members get, as assigning a role by
+/// hand (`refuseUngrantable` of team-members).
+fn refuse_ungrantable_role(caller: &Caller, role: &str) -> PlatformResult<()> {
+    let Some(grantor) = caller.permissions.as_ref() else {
+        return Err(ApiError::unauthorized().into());
+    };
+    if may_hand_out_role(grantor.resolved(), role) {
+        Ok(())
+    } else {
+        Err(ApiError::forbidden()
+            .with_message("You cannot grant permissions you do not hold yourself")
+            .into())
+    }
+}
+
+/// Whether `grantor` holds every permission of the system role `role`.
+fn may_hand_out_role<P: PermissionSubject + ?Sized>(grantor: &P, role: &str) -> bool {
+    let keys = permissions()
+        .system_roles
+        .get(role)
+        .map(|role| role.permissions.as_slice())
+        .unwrap_or_default();
+    let none: &[String] = &[];
+    check_permission_grants(grantor, keys, none).ok
 }
 
 /// `DELETE /connection`: the connection and its domains, at WeldID.
@@ -762,6 +795,21 @@ mod tests {
         assert!(!scope_token("two words"));
         assert!(!scope_token("quo\"te"));
         assert!(!scope_token("back\\slash"));
+    }
+
+    #[test]
+    fn the_default_role_stays_within_what_the_caller_holds() {
+        let holding = |keys: Vec<String>| weldsuite_permissions::Grants {
+            permissions: keys,
+            denies: Vec::new(),
+        };
+        let role = |name: &str| permissions().system_roles[name].permissions.clone();
+        assert!(may_hand_out_role(&holding(role("OWNER")), "ADMIN"));
+        assert!(may_hand_out_role(&holding(role("ADMIN")), "ADMIN"));
+        let sso_only = holding(vec!["sso:read".to_owned(), "sso:manage".to_owned()]);
+        for name in SSO_DEFAULT_ROLES {
+            assert!(!may_hand_out_role(&sso_only, name), "{name}");
+        }
     }
 
     #[test]

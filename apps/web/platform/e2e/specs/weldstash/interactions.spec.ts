@@ -34,33 +34,33 @@ test.describe('WeldStash · views', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Dashboard quick-action navigation
+// The menu's areas and the record screens inside them
 // ---------------------------------------------------------------------------
 
-test.describe('WeldStash · dashboard quick actions', () => {
+test.describe('WeldStash · areas', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/weldstash');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
   });
 
-  test('New product quick action navigates to /weldstash/products', async ({ page }) => {
-    await page.getByRole('link', { name: /new product/i }).first().click();
-    await expect(page).toHaveURL(/\/weldstash\/products/, { timeout: 10_000 });
-  });
+  for (const [name, path] of [
+    ['Shipping', 'shipping'],
+    ['Stock', 'stock'],
+    ['Buying', 'buying'],
+    ['Warehouse', 'warehouse'],
+    ['Questions', 'questions'],
+    ['Done for you', 'done'],
+  ] as const) {
+    test(`the menu opens ${name}`, async ({ page }) => {
+      await page.getByTestId('app-sidebar').getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/weldstash/${path}`), { timeout: 10_000 });
+    });
+  }
 
-  test('New supplier quick action navigates to /weldstash/suppliers', async ({ page }) => {
-    await page.getByRole('link', { name: /new supplier/i }).first().click();
+  test('suppliers stay reachable from Buying', async ({ page }) => {
+    await page.goto('/weldstash/buying');
+    await page.getByRole('link', { name: 'Suppliers' }).first().click();
     await expect(page).toHaveURL(/\/weldstash\/suppliers/, { timeout: 10_000 });
-  });
-
-  test('New warehouse quick action navigates to /weldstash/warehouses', async ({ page }) => {
-    await page.getByRole('link', { name: /new warehouse/i }).first().click();
-    await expect(page).toHaveURL(/\/weldstash\/warehouses/, { timeout: 10_000 });
-  });
-
-  test('Adjust stock quick action navigates to /weldstash/stock', async ({ page }) => {
-    await page.getByRole('link', { name: /adjust stock/i }).first().click();
-    await expect(page).toHaveURL(/\/weldstash\/stock/, { timeout: 10_000 });
   });
 });
 

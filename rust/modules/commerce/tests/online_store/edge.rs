@@ -105,6 +105,14 @@ async fn the_edge_gates_a_shop_by_host_visibility_and_password() {
             .body(Body::from(format!("password={password}")))
             .unwrap()
     };
+    // A preview cookie opens nothing without a valid token.
+    let mut forged = get(&host, "/products");
+    forged
+        .headers_mut()
+        .insert(header::COOKIE, "wsf_preview=anything".parse().unwrap());
+    let forged = send(&edge, forged).await;
+    assert_eq!(forged.status, StatusCode::UNAUTHORIZED);
+
     let wrong = send(&edge, post("nope")).await;
     assert_eq!(wrong.status, StatusCode::FORBIDDEN);
     let right = send(&edge, post("open+sesame")).await;
@@ -128,4 +136,11 @@ async fn the_edge_gates_a_shop_by_host_visibility_and_password() {
     let through = send(&edge, through).await;
     assert_eq!(through.status, StatusCode::SERVICE_UNAVAILABLE);
     assert!(through.body.as_str().unwrap().contains("niet bereikbaar"));
+
+    // Attempts are limited per shop and client.
+    let mut statuses = Vec::new();
+    for _ in 0..21 {
+        statuses.push(send(&edge, post("nope")).await.status);
+    }
+    assert!(statuses.contains(&StatusCode::TOO_MANY_REQUESTS));
 }

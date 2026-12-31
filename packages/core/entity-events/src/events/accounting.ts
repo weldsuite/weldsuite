@@ -73,4 +73,9 @@ export const ACCOUNTING_ENTITY_EVENTS = {
   // Payloads never carry provider tokens, request bodies or XML.
   fiscal_document: ['created', 'updated', 'cancelled'],
   received_fiscal_document: ['created', 'updated'],
+  // E-invoices over Peppol (Rust backend only, edition feature `books-peppol`). A registration is a
+  // legal entity on the network; a message is one e-invoice, sent (`sent`, `failed`) or `received`.
+  // Payloads never carry provider keys or the e-invoice itself.
+  peppol_registration: ['created', 'updated', 'deleted'],
+  peppol_message: ['sent', 'failed', 'received'],
 } as const;

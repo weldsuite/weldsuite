@@ -93,7 +93,7 @@ const ZOD_METHODS = words(`
 const BRANDS = words(`
   WeldSuite WeldID Zitadel Mollie Stripe GitHub GitLab Bitbucket Google Microsoft Outlook Gmail Slack Shopify
   WooCommerce LinkedIn Facebook Instagram X Twitter TikTok YouTube Mistral OpenAI Anthropic Claude LiveKit
-  Twilio Peppol PDF CSV XLSX JSON XML API URL ID IBAN BIC VAT SKU EAN UTC OK AI MCP SSO SAML OIDC DNS SMTP
+  Peppol PDF CSV XLSX JSON XML API URL ID IBAN BIC VAT SKU EAN UTC OK AI MCP SSO SAML OIDC DNS SMTP
   IMAP HTML CSS JS iOS Android macOS Windows Linux
 `);
 const isBrand = (word) => BRANDS.has(word) || /^Weld[A-Z]\w*$/.test(word);

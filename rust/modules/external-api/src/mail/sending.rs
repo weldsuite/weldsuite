@@ -31,7 +31,7 @@ use weldsuite_mail_domain::drafts::draft_account;
 use weldsuite_mail_domain::forward::{ForwardInput, forward_and_persist};
 use weldsuite_mail_domain::messages::message_account_id;
 use weldsuite_mail_domain::outbound::clock::{now_ms, parse_iso};
-use weldsuite_mail_domain::outbound::{DenialCode, OutboundGuard};
+use weldsuite_mail_domain::outbound::{ConnectedMailboxes, DenialCode, OutboundGuard};
 use weldsuite_mail_domain::recipients::MxLookup;
 use weldsuite_mail_domain::send::{
     ReplyInput, SendAttachmentInput, SendDeps, SendError, SendInput, SendOptions, SendResult,
@@ -60,6 +60,7 @@ const PROVIDER_RATE_LIMIT_RETRY_SECONDS: u32 = 60;
 struct Sender {
     guard: OutboundGuard,
     transport: Option<Arc<dyn MailTransport>>,
+    connected: Option<Arc<dyn ConnectedMailboxes>>,
     files: Option<FileStores>,
     mx: MxLookup,
     public_url: Option<String>,
@@ -71,6 +72,7 @@ impl Sender {
         Self {
             guard: bindings.guard(state),
             transport: bindings.outbound(state).transport,
+            connected: bindings.outbound(state).connected,
             files: bindings.files(state),
             mx: bindings.mx(state),
             public_url: env_value(state, mail, "R2_PUBLIC_URL"),
@@ -84,6 +86,7 @@ impl Sender {
             db: mail.db(),
             guard: &self.guard,
             transport: self.transport.as_deref(),
+            connected: self.connected.as_deref(),
             files: self.files.as_ref(),
             mx: &self.mx,
             public_url: self.public_url.as_deref(),

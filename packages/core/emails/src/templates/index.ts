@@ -22,6 +22,7 @@ import commerceApprovalDecided from './commerce/approval-decided';
 import commerceApprovalRequested from './commerce/approval-requested';
 import commerceBuyerInvitation from './commerce/buyer-invitation';
 import commerceOrderConfirmation from './commerce/order-confirmation';
+import commercePaymentLink from './commerce/payment-link';
 import deskReport from './desk/report';
 import flowDigest from './flow/digest';
 import flowPortalInvitation from './flow/portal-invitation';
@@ -79,6 +80,7 @@ export const templates = {
   'commerce.order-confirmation': commerceOrderConfirmation,
   'commerce.approval-requested': commerceApprovalRequested,
   'commerce.approval-decided': commerceApprovalDecided,
+  'commerce.payment-link': commercePaymentLink,
   'desk.report': deskReport,
   'flow.digest': flowDigest,
   'flow.status-report': flowStatusReport,
@@ -139,6 +141,7 @@ export type { CommerceApprovalDecidedEmailProps } from './commerce/approval-deci
 export type { CommerceApprovalReason, CommerceApprovalRequestedEmailProps } from './commerce/approval-requested';
 export type { CommerceBuyerInvitationEmailProps, CommerceBuyerRole } from './commerce/buyer-invitation';
 export type { CommerceOrderConfirmationEmailProps } from './commerce/order-confirmation';
+export type { CommercePaymentLinkEmailProps } from './commerce/payment-link';
 export type {
   DeskReportAgent,
   DeskReportChart,

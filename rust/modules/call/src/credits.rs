@@ -203,30 +203,10 @@ pub(crate) async fn destination_rate(master: &PgPool, destination: &str) -> Resu
     Ok(rate_for(&rate_rows(master).await?, destination))
 }
 
-/// Settle a finished call at the flat rate (Telnyx):
+/// Settle a finished call at the destination's `rate`:
 /// `(creditsConsumed, creditTransactionId)`, the credits taken (what the
-/// wallet held, when it ran dry). `metadata` is the consumption's.
-pub(crate) async fn settle_call(
-    ctx: MeterContext<'_>,
-    workspace_id: &str,
-    call_id: &str,
-    duration_secs: i64,
-    extra: (&str, Value),
-    user_id: Option<&str>,
-) -> Result<(i64, String), String> {
-    settle_call_at(
-        ctx,
-        workspace_id,
-        call_id,
-        duration_secs,
-        FLAT_RATE,
-        extra,
-        user_id,
-    )
-    .await
-}
-
-/// [`settle_call`] at the destination's `rate`.
+/// wallet held, when it ran dry). `extra` goes into the consumption's
+/// metadata.
 pub(crate) async fn settle_call_at(
     ctx: MeterContext<'_>,
     workspace_id: &str,

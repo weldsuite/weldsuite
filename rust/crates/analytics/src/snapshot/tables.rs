@@ -76,6 +76,8 @@ pub static TABLES: &[SnapshotTable] = &[
         .only(&[Only::IsNot("method", "sepa")]),
     SnapshotTable::of::<tenant::payroll_connections::Entity>("payroll_connection"),
     SnapshotTable::of::<tenant::payroll_imports::Entity>("payroll_import"),
+    SnapshotTable::of::<tenant::peppol_messages::Entity>("peppol_message"),
+    SnapshotTable::of::<tenant::peppol_registrations::Entity>("peppol_registration"),
     SnapshotTable::of::<tenant::purchase_orders::Entity>("purchase_order"),
     SnapshotTable::of::<tenant::crm_quotes::Entity>("quote"),
     SnapshotTable::of::<tenant::received_fiscal_documents::Entity>("received_fiscal_document"),
@@ -104,9 +106,7 @@ pub static TABLES: &[SnapshotTable] = &[
     SnapshotTable::of::<tenant::calendar_events::Entity>("calendar_event"),
     SnapshotTable::of::<tenant::calendar_shares::Entity>("calendar_share"),
     // weldcall
-    SnapshotTable::of::<tenant::voip_sip_trunks::Entity>("sip_trunk"),
     SnapshotTable::of::<tenant::voip_phone_numbers::Entity>("voip_phone_number"),
-    SnapshotTable::of::<tenant::voip_porting_orders::Entity>("voip_porting_order"),
     SnapshotTable::of::<tenant::voip_registration_identities::Entity>("voip_registration"),
     SnapshotTable::of::<tenant::voip_registration_addresses::Entity>("voip_registration"),
     SnapshotTable::of::<tenant::voip_registration_documents::Entity>("voip_registration"),
@@ -216,7 +216,9 @@ pub static TABLES: &[SnapshotTable] = &[
     // weldflow
     SnapshotTable::of::<tenant::analytics_charts::Entity>("analytics_chart")
         .only(&[Only::Is("app", "projects")]),
-    SnapshotTable::of::<tenant::analytics_reports::Entity>("analytics_report"),
+    // WeldInsights' reports are not WeldFlow's history.
+    SnapshotTable::of::<tenant::analytics_reports::Entity>("analytics_report")
+        .only(&[Only::Is("app", "projects")]),
     SnapshotTable::of::<tenant::flow_approvals::Entity>("flow_approval"),
     SnapshotTable::of::<tenant::flow_member_profiles::Entity>("flow_member_profile"),
     SnapshotTable::of::<tenant::projects::Entity>("project"),

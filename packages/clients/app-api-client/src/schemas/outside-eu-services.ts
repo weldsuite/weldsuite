@@ -9,7 +9,6 @@
 import { z } from 'zod';
 
 export const outsideEuServiceIdSchema = z.enum([
-  'telnyx',
   'cloudflare',
   'haveibeenpwned',
   'google',
@@ -23,7 +22,6 @@ export const outsideEuServiceIdSchema = z.enum([
   'atlassian',
   'shopify',
   'square',
-  'twilio',
   'notion',
   'airtable',
   'asana',

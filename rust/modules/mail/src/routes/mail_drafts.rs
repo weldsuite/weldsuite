@@ -27,6 +27,7 @@ use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_mail_domain::access::{accessible_account_ids, check_account_access};
+use weldsuite_mail_domain::html::sanitize_email_html;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::mail_drafts;
 
@@ -240,6 +241,12 @@ fn read_draft(issues: &mut Issues, body: &Map<String, Value>, out: &mut Map<Stri
             .text(body, key, Presence::Optional, None, None)
             .into_option()
         {
+            // A draft keeps markup as a sent mail would: the email allowlist.
+            let v = if key == "htmlBody" {
+                sanitize_email_html(Some(&v))
+            } else {
+                v
+            };
             out.insert(key.into(), Value::String(v));
         }
     }

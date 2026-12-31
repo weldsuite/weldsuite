@@ -9,7 +9,7 @@ Products, suppliers and warehouses are the records everything else in WeldStash 
 
 ## Add a product
 
-1. Open **WeldStash** and choose **Products** in the sidebar.
+1. Open **WeldStash** and go to **Stock** → **Products**.
 2. Click **New product**.
 3. Fill in the fields you need. Only **Name** is required.
 4. Click **Create**.
@@ -41,6 +41,8 @@ WeldStash and [WeldCommerce](/weldcommerce) share the same products. A product y
 
 ## Find and change products
 
+{% figure src="/images/help/weldstash-products.png" alt="The products of WeldStash with SKU, stock, low-stock level and status" caption="Your product catalogue. Stock at or below its low-stock level is shown in orange." /%}
+
 The **Products** list shows each product's name, SKU, stock, low-stock level and whether its stock is tracked. Use the search box at the top to find one.
 
 - **Click a product** to open its panel.
@@ -61,7 +63,7 @@ A product whose stock is not tracked shows **Not tracked**.
 
 ## Add a supplier
 
-1. Choose **Suppliers** in the sidebar.
+1. Go to **Buying** → **Suppliers**.
 2. Click **New supplier**.
 3. Enter the **Name** and, if you like, a **Code**, **Contact**, **Lead time (days)**, **Email**, **Phone**, **City**, **Country** and **Description**.
 4. Click **Create**.
@@ -72,7 +74,7 @@ The supplier's **Lead time (days)** is the number of days between ordering and d
 
 ## Link a supplier to a product
 
-A product supplier records where you buy a product, at what price and how fast it arrives. [Replenishment](/weldstash/replenishment) needs it to suggest orders.
+A product supplier records where you buy a product, at what price and how fast it arrives. [Buying and replenishment](/weldstash/replenishment) needs it to suggest orders.
 
 1. Open the product and go to the **Suppliers** tab. You can also open a supplier and use its **Products** tab.
 2. Click **Add supplier** (or **Add product** on a supplier).
@@ -90,7 +92,7 @@ When a product has more than one supplier, mark one as **Preferred** with **Make
 
 ## Add a warehouse
 
-1. Choose **Warehouses** in the sidebar.
+1. Go to **Warehouse** → **Warehouses**.
 2. Click **New warehouse**.
 3. Enter the **Name** and, if you like, a **Code**, **Address**, **City**, **Postal code**, **Country**, **Contact** and **Description**.
 4. Switch on **Default** for the warehouse you use most. A pick list uses it when you don't choose a warehouse.
@@ -102,6 +104,6 @@ Click a warehouse to see its details and the stock it holds. A warehouse address
 
 ## Next steps
 
-- [Stock levels and adjustments](/weldstash/stock)
+- [Stock levels and counting](/weldstash/stock)
 - [Purchase orders and receiving](/weldstash/purchase-orders)
 - [WeldStash overview](/weldstash)

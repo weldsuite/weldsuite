@@ -1,4 +1,4 @@
-//! `send_email` (`communication.ts`) and `send_sms` (`sms.ts`).
+//! `send_email` (`communication.ts`).
 //!
 //! On Global `send_email` posts to app-api's `/api/internal/send-email`,
 //! which sends from one of the workspace's mailboxes through the outbound
@@ -10,7 +10,6 @@
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
-use weldsuite_core_domain::service_rates::{self, Service, ServiceUse};
 use weldsuite_db::orm;
 use weldsuite_mail_domain::access::MailPrincipal;
 use weldsuite_mail_domain::outbound::{
@@ -350,129 +349,5 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
                 &failure_text(&error.to_string()),
             ))
         }
-    }
-}
-
-/// The messages a carrier counts for `body`: 160 characters in one, 153 in
-/// each of several; 70 and 67 once a character is outside the basic Latin
-/// set (GSM 03.38, counted here as ASCII and its accented letters).
-fn sms_segments(body: &str) -> i64 {
-    const GSM_ACCENTED: &str = "£¥èéùìòÇØøÅåÆæßÉ¡ÄÖÑÜ§¿äöñüà€";
-    let basic = body
-        .chars()
-        .all(|c| (c.is_ascii() && c != '`') || GSM_ACCENTED.contains(c));
-    let (length, single, part) = if basic {
-        let escaped = body.chars().filter(|c| "^{}[]~\\|€".contains(*c));
-        (body.chars().count() + escaped.count(), 160, 153)
-    } else {
-        (body.encode_utf16().count(), 70, 67)
-    };
-    let segments = if length <= single {
-        1
-    } else {
-        length.div_ceil(part)
-    };
-    i64::try_from(segments).unwrap_or(i64::MAX)
-}
-
-pub(super) async fn send_sms(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -> ActionResult {
-    let to = first_text(&[inputs.get("to"), inputs.get("phoneNumber")]);
-    let body = first_text(&[inputs.get("body"), inputs.get("message")]);
-    if to.is_empty() {
-        return Err(ActionError::plain("Phone number is required"));
-    }
-    if body.is_empty() {
-        return Err(ActionError::plain("Message body is required"));
-    }
-    let Some(key) = ctx.deps.env.get("TELNYX_API_KEY").filter(|k| !k.is_empty()) else {
-        return Err(ActionError::plain("TELNYX_API_KEY not configured"));
-    };
-    // Telnyx is outside the EU (ADR OPS-026): on the EU edition the step
-    // fails until the workspace switched it on.
-    ActionError::outside_eu(ctx.db, "telnyx").await?;
-    let mut payload = json!({ "to": to, "text": body });
-    if let Some(from) = inputs.get("from").filter(|v| truthy(v)) {
-        payload["from"] = json!(as_text(Some(from)));
-    }
-    if let Some(profile) = inputs.get("messagingProfileId").filter(|v| truthy(v)) {
-        payload["messaging_profile_id"] = json!(as_text(Some(profile)));
-    }
-    let sms = ServiceUse {
-        workspace_ref: &ctx.info.workspace_id,
-        service: Service::Sms,
-        quantity: sms_segments(&body),
-        idempotency_key: "",
-    };
-    if let Some(master) = &ctx.deps.master
-        && !service_rates::can_pay(master, sms).await
-    {
-        return Err(ActionError::plain(
-            "Not enough credits to send this text message",
-        ));
-    }
-    let http =
-        ctx.deps.http.clone().unwrap_or_else(|| {
-            weldsuite_ports::OutboundHttp(std::sync::Arc::new(crate::Unreachable))
-        });
-    let request = weldsuite_ports::HttpRequest {
-        method: "POST".into(),
-        url: "https://api.telnyx.com/v2/messages".into(),
-        headers: vec![
-            ("Authorization".into(), format!("Bearer {key}")),
-            ("Content-Type".into(), "application/json".into()),
-        ],
-        body: Some(crate::js::json_text(&payload).into_bytes()),
-    };
-    let response = http
-        .0
-        .send(request)
-        .await
-        .map_err(|_| ActionError::named("TypeError", "fetch failed"))?;
-    let data: Value = serde_json::from_slice(&response.body).unwrap_or_else(|_| json!({}));
-    if !response.ok() {
-        return Err(ActionError::plain(&format!(
-            "SMS send failed: {}",
-            response.status
-        )));
-    }
-    if let Some(master) = &ctx.deps.master {
-        // The carrier's id of the message; without one, the step of the run.
-        let key = data
-            .pointer("/data/id")
-            .and_then(Value::as_str)
-            .map_or_else(
-                || {
-                    let item = ctx.loop_scope.map_or(0, |(_, index)| index);
-                    format!("{}:{}:{item}", ctx.info.execution_id, ctx.step_id)
-                },
-                str::to_owned,
-            );
-        let sms = ServiceUse {
-            idempotency_key: &key,
-            ..sms
-        };
-        service_rates::charge_done(master, sms).await;
-    }
-    let mut out = json!({ "sent": true, "status": "queued" });
-    if let Some(id) = data.pointer("/data/id") {
-        out["id"] = id.clone();
-    }
-    Ok(out)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::sms_segments;
-
-    #[test]
-    fn a_text_message_counts_in_carrier_segments() {
-        assert_eq!(sms_segments("Hello"), 1);
-        assert_eq!(sms_segments(&"a".repeat(160)), 1);
-        assert_eq!(sms_segments(&"a".repeat(161)), 2);
-        assert_eq!(sms_segments(&"é".repeat(307)), 3);
-        assert_eq!(sms_segments(&"€".repeat(80)), 1);
-        assert_eq!(sms_segments(&"€".repeat(81)), 2);
-        assert_eq!(sms_segments(&"ł".repeat(70)), 1);
-        assert_eq!(sms_segments(&"ł".repeat(71)), 2);
     }
 }

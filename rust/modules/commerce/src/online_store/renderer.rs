@@ -177,6 +177,10 @@ async fn site(
         Ok(None) => return site_not_found(),
         Err(error) => return failed(&error, FAILED),
     };
+    // Whether the shop's assistant is switched on (the server still needs AI).
+    let assistant = weldsuite_core_domain::app_assistant::load(&db, &crate::assistant::SHAPE)
+        .await
+        .is_ok_and(|settings| settings.does("shopAssistant"));
     let origins: Vec<String> = entry
         .site_hosts
         .iter()
@@ -204,6 +208,7 @@ async fn site(
             "guestCheckout": channel.guest_checkout,
             "paymentMethods": channel.payment_methods,
             "sellingCountries": channel.selling_countries,
+            "assistant": assistant,
         },
     }))
     .into_response()

@@ -26,7 +26,7 @@ The home page shows all your forms with their status, response count and complet
 
 ## Add blocks
 
-On the **Create** tab, the outline on the left lists the blocks in order. Click **Add question** to insert one and drag a block to reorder it. The preview in the middle updates as you type; switch it between desktop and phone, and between the two layouts. The properties on the right hold the settings, validation and logic of the selected block.
+On the **Create** tab, the outline on the left lists the blocks in order. Click **Add question** to insert one and drag a block to reorder it. The preview in the middle updates as you type; switch it between desktop and phone, and between the two layouts. The properties on the right hold the settings, validation and logic of the selected block. With nothing selected, they show the design of the form: its layout, its theme and the other choices of the **Design** tab.
 
 | Group | Blocks |
 | --- | --- |
@@ -43,7 +43,7 @@ Your changes are saved as a draft automatically.
 
 ---
 
-{% figure src="/images/help/weldforms-builder.png" alt="The WeldForms builder with the question outline and a live preview" caption="The outline on the left, the live preview in the middle and the settings of the selected question on the right." /%}
+{% figure src="/images/help/weldforms-builder.png" alt="The WeldForms builder with the question outline and a live preview" caption="The outline on the left, the live preview in the middle, and on the right the design of the form or the settings of the question you select." /%}
 
 ## Hidden fields and variables
 

@@ -1,6 +1,6 @@
 ---
 title: WeldKnow
-description: Your team's wiki, with private pages, shared teamspaces and nested pages you edit together.
+description: Your team's wiki that answers questions from its own pages, asks when something changed, and keeps your pages in teamspaces.
 ---
 
 WeldKnow is your workspace's wiki. Keep your own notes in **Private**, share what the team knows in teamspaces, and nest pages under each other as deep as you need. {% .lead %}
@@ -11,6 +11,8 @@ WeldKnow is your workspace's wiki. Keep your own notes in **Private**, share wha
 
 ## What you can do
 
+- **Ask a question** and get the answer from your pages, with the page it comes from.
+- **Tell WeldKnow something once**, and it proposes the change on every page that says something about it.
 - **Write pages** with headings, lists, tables, images, files, embeds and links to other pages.
 - **Nest pages** under other pages to build a page tree.
 - **Edit together**: everyone on a page sees the others' changes as they type.
@@ -23,9 +25,9 @@ WeldKnow is your workspace's wiki. Keep your own notes in **Private**, share wha
 
 ## Where things are
 
-Open **WeldKnow** from the app rail. WeldKnow has no home screen: it opens the page that was changed most recently in your own sections.
+Open **WeldKnow** from the app rail. It opens on [**Today**](/weldknow/today), with what needs you and a box to ask or tell something. **Questions for you** and **Done for you** are right below it in the sidebar.
 
-The sidebar has up to three sections:
+Under those the sidebar has up to three sections:
 
 | Section | What it shows |
 | --- | --- |
@@ -33,11 +35,11 @@ The sidebar has up to three sections:
 | **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |
 | **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |
 
-Below the sections you find [**Analytics**](/weldknow/analytics) and, if you may restore pages, **Trash**.
+Below the sections you find **Bring in pages**, [**Analytics**](/weldknow/analytics) and, if you may restore pages, **Trash**.
 
 Point at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.
 
-When WeldKnow is still empty it offers **New teamspace** (when there is no teamspace yet) or **New page** (when there are no pages yet).
+When no page says anything yet, **Today** helps you make the first ones. See [The first day](/weldknow/today#the-first-day).
 
 ---
 
@@ -46,6 +48,8 @@ When WeldKnow is still empty it offers **New teamspace** (when there is no teams
 The search in the header looks through the whole workspace. It finds WeldKnow pages by their title or text, listed under **Knowledge pages**, but only pages in open teamspaces. That includes open teamspaces you have not joined, so you can read them without joining.
 
 Pages in your **Private** section and in closed or private teamspaces don't show up in that search. Find them in the sidebar.
+
+When you type a question in that search, choose **Ask your pages** to get the answer in WeldKnow. That also reads the pages you can open in closed and private teamspaces.
 
 Inside a page, type `@` to find another page by its title and link to it. See [Write and organize pages](/weldknow/write-pages).
 
@@ -68,6 +72,7 @@ If WeldKnow says you don't have access, ask a workspace admin to give your role 
 
 | Guide | What it covers |
 | --- | --- |
+| [Today and questions](/weldknow/today) | Ask your pages, answer WeldKnow's questions, bring in pages, and decide what it may do |
 | [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |
 | [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |
 | [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |
@@ -76,6 +81,7 @@ If WeldKnow says you don't have access, ask a workspace admin to give your role 
 
 ## Next steps
 
+- [Today and questions](/weldknow/today)
 - [Write and organize pages](/weldknow/write-pages)
 - [Teamspaces and members](/weldknow/teamspaces)
 - [WeldDrive](/welddrive): store the files your pages refer to

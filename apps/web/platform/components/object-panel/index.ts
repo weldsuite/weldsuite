@@ -3,6 +3,7 @@ export type {
   ObjectPanelComponentProps,
   
   
+  ObjectPanelExtraTab,
   ObjectPanelTabDescriptor,
 } from './types';
 

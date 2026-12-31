@@ -10082,6 +10082,7 @@ dependencies = [
  "weldsuite-host",
  "weldsuite-hr",
  "weldsuite-i18n",
+ "weldsuite-insights",
  "weldsuite-integrations",
  "weldsuite-kit",
  "weldsuite-know",
@@ -10091,6 +10092,7 @@ dependencies = [
  "weldsuite-mail-dmarc",
  "weldsuite-mail-domain",
  "weldsuite-mail-inbound",
+ "weldsuite-mail-outlook",
  "weldsuite-mcp",
  "weldsuite-meet",
  "weldsuite-merge",
@@ -10236,6 +10238,7 @@ dependencies = [
  "weldsuite-i18n",
  "weldsuite-insights-domain",
  "weldsuite-kit",
+ "weldsuite-know-domain",
  "weldsuite-legal-entities",
  "weldsuite-notifications",
  "weldsuite-permissions",
@@ -10477,7 +10480,9 @@ dependencies = [
  "sqlx",
  "time",
  "tokio",
+ "tower",
  "tracing",
+ "uuid",
  "weldsuite-ai",
  "weldsuite-auth",
  "weldsuite-books-domain",
@@ -10722,6 +10727,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mail-domain",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -10751,11 +10757,9 @@ dependencies = [
 name = "weldsuite-call"
 version = "0.0.0"
 dependencies = [
- "aws-lc-rs",
  "axum",
  "base64 0.22.1",
  "form_urlencoded",
- "hmac",
  "http",
  "jsonwebtoken 11.1.0",
  "sea-orm",
@@ -10767,8 +10771,6 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
- "url",
- "uuid",
  "weldsuite-ai",
  "weldsuite-analytics",
  "weldsuite-auth",
@@ -10781,7 +10783,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-i18n",
  "weldsuite-kit",
- "weldsuite-outside-eu",
+ "weldsuite-know-domain",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -10904,6 +10906,7 @@ dependencies = [
  "tracing",
  "unicode-normalization",
  "url",
+ "weldsuite-ai",
  "weldsuite-analytics",
  "weldsuite-auth",
  "weldsuite-books-domain",
@@ -10997,6 +11000,7 @@ dependencies = [
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-host-domain",
  "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mail-domain",
@@ -11200,6 +11204,7 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -12043,6 +12048,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "weldsuite-insights"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "http",
+ "sea-orm",
+ "serde_json",
+ "time",
+ "tokio",
+ "tracing",
+ "weldsuite-analytics",
+ "weldsuite-auth",
+ "weldsuite-catalogs",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-insights-domain",
+ "weldsuite-kit",
+ "weldsuite-permissions",
+ "weldsuite-schema",
+ "weldsuite-testkit",
+]
+
+[[package]]
 name = "weldsuite-insights-domain"
 version = "0.0.0"
 dependencies = [
@@ -12091,19 +12119,21 @@ dependencies = [
  "sea-orm",
  "serde",
  "serde_json",
- "sha1 0.11.0",
  "sha2 0.11.1",
  "sqlx",
  "time",
  "tokio",
+ "tower",
  "tracing",
  "weldsuite-books-domain",
  "weldsuite-catalogs",
  "weldsuite-connect-domain",
  "weldsuite-core-domain",
+ "weldsuite-crm-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-msgraph",
  "weldsuite-outside-eu",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -12141,14 +12171,18 @@ dependencies = [
  "sea-orm",
  "serde",
  "serde_json",
+ "sqlx",
  "time",
  "tokio",
  "tracing",
+ "weldsuite-ai",
  "weldsuite-analytics",
  "weldsuite-auth",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
+ "weldsuite-flow-domain",
  "weldsuite-kit",
  "weldsuite-know-domain",
  "weldsuite-permissions",
@@ -12167,9 +12201,11 @@ dependencies = [
  "sea-orm",
  "serde",
  "serde_json",
+ "sqlx",
  "time",
  "tokio",
  "tracing",
+ "weldsuite-ai",
  "weldsuite-analytics",
  "weldsuite-db",
  "weldsuite-kit",
@@ -12285,7 +12321,10 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-mail-dmarc",
  "weldsuite-mail-domain",
+ "weldsuite-mail-outlook",
+ "weldsuite-msgraph",
  "weldsuite-notifications",
+ "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -12368,12 +12407,39 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-know-domain",
  "weldsuite-legal-entities",
  "weldsuite-mail-dmarc",
  "weldsuite-mail-domain",
  "weldsuite-notifications",
  "weldsuite-ports",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-mail-outlook"
+version = "0.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "url",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-kit",
+ "weldsuite-mail-domain",
+ "weldsuite-mail-inbound",
+ "weldsuite-msgraph",
+ "weldsuite-outside-eu",
+ "weldsuite-ports",
+ "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -12555,6 +12621,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "weldsuite-msgraph"
+version = "0.0.0"
+dependencies = [
+ "jiff 0.2.38",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "weldsuite-mta"
 version = "0.0.0"
 dependencies = [
@@ -12579,6 +12654,7 @@ dependencies = [
  "tokio-rustls",
  "tokio-util",
  "tracing",
+ "weldsuite-ports",
  "weldsuite-schema",
 ]
 
@@ -13215,6 +13291,7 @@ dependencies = [
  "tower",
  "tracing",
  "uuid",
+ "weldsuite-ai",
  "weldsuite-analytics",
  "weldsuite-auth",
  "weldsuite-catalogs",

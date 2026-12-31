@@ -49,6 +49,7 @@ import {
   type RowLayout,
 } from './message-bubble';
 import { MessagePaymentQuestion } from '@/components/accounting/questions/message-payment-question';
+import { MessageKnowQuestion } from '@/components/knowledge/message-know-question';
 import { MessageQuestionBar } from '@/components/accounting/questions/question-status';
 import type { ChatMessage } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatAttachment, ChatClipAttachment } from '@weldsuite/db/schema';
@@ -1012,6 +1013,9 @@ function MessageExtras({
 
       {/* The bank payment the question is about, with the answers a tap away */}
       <MessagePaymentQuestion message={message} channelId={channelId} membersMap={membersMap} />
+
+      {/* A question the WeldKnow assistant passed on, to answer right here */}
+      <MessageKnowQuestion message={message} />
 
       {/* Forwarded message snapshot */}
       {message.forwardedFrom && (

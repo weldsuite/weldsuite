@@ -1244,6 +1244,16 @@
     "updated",
     "deleted"
   ],
+  "peppol_message": [
+    "sent",
+    "failed",
+    "received"
+  ],
+  "peppol_registration": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "person": [
     "created",
     "updated",
@@ -1686,11 +1696,6 @@
     "updated",
     "deleted"
   ],
-  "sip_trunk": [
-    "created",
-    "updated",
-    "deleted"
-  ],
   "sla": [
     "created",
     "updated",
@@ -1862,13 +1867,6 @@
     "created",
     "updated",
     "deleted"
-  ],
-  "voip_porting_order": [
-    "created",
-    "updated",
-    "deleted",
-    "approved",
-    "rejected"
   ],
   "voip_registration": [
     "created",

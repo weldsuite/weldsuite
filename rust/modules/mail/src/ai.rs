@@ -1024,7 +1024,7 @@ pub(crate) async fn draft_answer(cx: &MailAi, message_id: &str) -> MailAiResult<
         .filter(|_| account.is_some_and(|a| a.draft_answers()));
     Ok(Answer {
         data: json!({
-            "draft": kept.map(|kept| pick(kept, &["subject", "body", "createdAt"])),
+            "draft": kept.map(|kept| pick(kept, &["subject", "body", "createdAt", "sources"])),
         }),
         served: kept
             .and_then(|kept| kept.get("ai"))

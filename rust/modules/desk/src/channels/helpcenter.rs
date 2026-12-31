@@ -43,7 +43,8 @@ pub(super) fn routes() -> Router<PublicState> {
 }
 
 /// `helpcenterDomainMiddleware()`: the tenant database for `?domain=` and
-/// the workspace (`workspaces.id`), or the middleware's answer.
+/// the workspace (`workspaces.id`), or the middleware's answer. A help
+/// center that is off answers nothing.
 #[allow(clippy::result_large_err)] // the response is the route's answer
 async fn tenant(
     ctx: &PublicCtx,
@@ -58,7 +59,19 @@ async fn tenant(
         ));
     };
     match resolve(ctx, state, &domain).await {
-        Ok(Ok(db)) => Ok(db),
+        Ok(Ok((db, workspace))) => match switched_on(&db).await {
+            Ok(true) => Ok((db, workspace)),
+            Ok(false) => Err(error_body(
+                StatusCode::NOT_FOUND,
+                "NOT_FOUND",
+                "Help center is not enabled",
+            )),
+            Err(error) => Err(internal(
+                "settings",
+                &error,
+                "Failed to fetch help center configuration",
+            )),
+        },
         Ok(Err(response)) => Err(response),
         Err(error) => {
             tracing::error!(%error, "[app-api/helpcenter-domain] resolution error");
@@ -69,6 +82,20 @@ async fn tenant(
             ))
         }
     }
+}
+
+/// Whether the workspace's help center is on: while it is off no route answers.
+async fn switched_on(db: &PgPool) -> Result<bool, DbErr> {
+    let enabled: Option<Option<i32>> = helpcenter_settings::Entity::find()
+        .select_only()
+        .column(helpcenter_settings::Column::IsEnabled)
+        .filter(helpcenter_settings::Column::DeletedAt.is_null())
+        .order_by_asc(helpcenter_settings::Column::CreatedAt)
+        .order_by_asc(helpcenter_settings::Column::Id)
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(enabled.flatten().is_some_and(|enabled| enabled != 0))
 }
 
 async fn resolve(

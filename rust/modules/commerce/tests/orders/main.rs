@@ -11,6 +11,7 @@
 // Each test is a scenario, read top to bottom.
 #![allow(clippy::too_many_lines)]
 
+mod assistant;
 mod discounts;
 mod harness;
 mod orders;

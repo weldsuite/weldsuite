@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { Package } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
+import { useRouter } from '@/lib/router';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -41,6 +43,8 @@ export function ProductsList({
   isFetchingMore,
 }: Readonly<ProductsListProps>) {
   const t = getTranslations('commerce');
+  const assistant = getTranslations('weldcommerceAssistant').orders;
+  const router = useRouter();
   const permissions = usePermissionsMaybe();
   const canCreate = permissions?.can('products:create') ?? false;
   const canUpdate = permissions?.can('products:update') ?? false;
@@ -90,6 +94,11 @@ export function ProductsList({
         onSearchChange={onSearchChange}
         searchPlaceholder={t.products.searchPlaceholder}
         createButton={create}
+        leftActionButtons={
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => router.push('/weldcommerce/products')}>
+            {assistant.backToList}
+          </Button>
+        }
         hasMore={hasMore}
         isLoadingMore={isFetchingMore}
         onLoadMore={onLoadMore}

@@ -10,7 +10,9 @@
 )]
 #![allow(clippy::unwrap_used)]
 
-use weldsuite_connect_domain::github_connections::installation_of_owner;
+use weldsuite_connect_domain::github_connections::{
+    installation_of_owner, is_connected_installation,
+};
 
 #[tokio::test]
 async fn an_organisation_uses_its_own_installation() {
@@ -43,6 +45,15 @@ async fn an_organisation_uses_its_own_installation() {
             installation_of_owner(&db, owner).await.unwrap(),
             installation,
             "{owner}"
+        );
+    }
+    // Only an installation the workspace connected is its own: not a revoked
+    // one, another provider's account, or an id it never connected.
+    for (installation, connected) in [(9101, true), (9103, false), (9104, false), (9199, false)] {
+        assert_eq!(
+            is_connected_installation(&db, installation).await.unwrap(),
+            connected,
+            "{installation}"
         );
     }
     sqlx::raw_sql("delete from merge_connections where id like 'mcn_owner%'")

@@ -304,6 +304,7 @@ pub(super) async fn reply_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>
         db: ctx.db,
         guard: &guard,
         transport: bindings.transport.as_deref(),
+        connected: bindings.connected.as_deref(),
         files: None,
         mx: &mx,
         public_url: None,

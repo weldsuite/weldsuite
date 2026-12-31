@@ -8,29 +8,20 @@ import { useId } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
+import { useI18n } from '@/lib/i18n/provider';
 import type { HiddenFieldValue } from './embed-snippet';
-
-export interface KeyValueRowsLabels {
-  name: string;
-  value: string;
-  namePlaceholder: string;
-  valuePlaceholder: string;
-  add: string;
-  remove: string;
-  suggestions: string;
-}
 
 export function KeyValueRows({
   rows,
   onChange,
   suggestions,
-  labels,
 }: Readonly<{
   rows: HiddenFieldValue[];
   onChange: (rows: HiddenFieldValue[]) => void;
   suggestions: string[];
-  labels: KeyValueRowsLabels;
 }>) {
+  const { t } = useI18n();
+  const ts = t.weldformsResults.share.prefill;
   const listId = useId();
 
   const update = (index: number, patch: Partial<HiddenFieldValue>) =>
@@ -39,11 +30,19 @@ export function KeyValueRows({
   return (
     <div className="space-y-2">
       {suggestions.length > 0 && (
-        <datalist id={listId} aria-label={labels.suggestions}>
+        <datalist id={listId} aria-label={ts.suggestionsLabel}>
           {suggestions.map((name) => (
             <option key={name} value={name} />
           ))}
         </datalist>
+      )}
+      {rows.length > 0 && (
+        // Each field carries its own name for assistive tech.
+        <div aria-hidden="true" className="flex gap-2 text-sm font-medium">
+          <span className="flex-1">{ts.name}</span>
+          <span className="flex-1">{ts.value}</span>
+          <span className="w-9 shrink-0" />
+        </div>
       )}
       {rows.map((row, index) => (
         <div key={index} className="flex items-center gap-2">
@@ -51,16 +50,16 @@ export function KeyValueRows({
             list={suggestions.length > 0 ? listId : undefined}
             value={row.name}
             onChange={(e) => update(index, { name: e.target.value })}
-            placeholder={labels.namePlaceholder}
-            aria-label={labels.name}
+            placeholder={ts.namePlaceholder}
+            aria-label={ts.name}
             className="min-w-0 flex-1"
             autoComplete="off"
           />
           <Input
             value={row.value}
             onChange={(e) => update(index, { value: e.target.value })}
-            placeholder={labels.valuePlaceholder}
-            aria-label={labels.value}
+            placeholder={ts.valuePlaceholder}
+            aria-label={ts.value}
             className="min-w-0 flex-1"
             autoComplete="off"
           />
@@ -68,16 +67,17 @@ export function KeyValueRows({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={labels.remove}
+            className="text-muted-foreground"
+            aria-label={ts.removeRow}
             onClick={() => onChange(rows.filter((_, i) => i !== index))}
           >
-            <X className="h-4 w-4" />
+            <X />
           </Button>
         </div>
       ))}
       <Button type="button" variant="outline" size="sm" onClick={() => onChange([...rows, { name: '', value: '' }])}>
-        <Plus className="mr-1.5 h-4 w-4" />
-        {labels.add}
+        <Plus />
+        {ts.add}
       </Button>
     </div>
   );

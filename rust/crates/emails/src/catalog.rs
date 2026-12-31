@@ -114,6 +114,10 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
         include_str!("../../../catalogs/emails/templates/commerce.order-confirmation.json"),
     ),
     (
+        "commerce.payment-link",
+        include_str!("../../../catalogs/emails/templates/commerce.payment-link.json"),
+    ),
+    (
         "desk.report",
         include_str!("../../../catalogs/emails/templates/desk.report.json"),
     ),

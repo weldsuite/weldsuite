@@ -35,6 +35,9 @@ use crate::persist::text;
 #[cfg(test)]
 mod db_tests;
 pub(crate) mod email;
+pub(crate) mod peppol;
+#[cfg(test)]
+mod peppol_tests;
 pub(crate) mod public;
 pub(crate) mod view;
 

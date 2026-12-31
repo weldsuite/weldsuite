@@ -60,6 +60,16 @@ describe('reading a file into a document', () => {
     expect(read.warnings).toEqual([]);
   });
 
+  it('keeps the last line of a file what it was: a list item, a heading', async () => {
+    const lastLook = async (text: string) => {
+      const story = (await readImport('notes.md', new TextEncoder().encode(text))).snapshot.stories[BODY]!;
+      return story.paras?.find(([at]) => at === story.text.length - 1)?.[1];
+    };
+    expect((await lastLook('Buy:\n\n- milk\n- bread'))?.list).toMatchObject({ level: 0 });
+    expect(await lastLook('Text\n\n## The end')).toMatchObject({ style: 'heading2' });
+    expect(await lastLook('- milk\n\nThe end')).toBeUndefined();
+  });
+
   it('refuses what it cannot open, with a reason', async () => {
     await expect(readImport('sheet.xlsx', new Uint8Array(4))).rejects.toSatisfy((e) => importFailure(e) === 'unsupported');
     await expect(readImport('broken.docx', new TextEncoder().encode('not a zip'))).rejects.toSatisfy((e) => importFailure(e) === 'not_docx');

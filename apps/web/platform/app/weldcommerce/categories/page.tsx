@@ -22,6 +22,7 @@ import {
 } from '@/hooks/queries/use-commerce-queries';
 import { flattenCategoryTree } from '../lib/categories';
 import { CategoriesList } from './components/categories-list';
+import { ProductsTabs } from '../products/components/products-tabs';
 
 function CategoriesPageContent() {
   const router = useRouter();
@@ -60,6 +61,11 @@ function CategoriesPageContent() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex min-h-[49px] shrink-0 items-center border-b px-4 py-2">
+        <ProductsTabs value="categories" />
+      </div>
+      <div className="min-h-0 flex-1">
     <CategoriesList
       categories={isSearching ? searchRows : treeRows}
       isLoading={isSearching ? searchQuery.isLoading : treeQuery.isLoading}
@@ -70,6 +76,8 @@ function CategoriesPageContent() {
       hasMore={isSearching && !!hasNextPage}
       isFetchingMore={isSearching && isFetchingNextPage}
     />
+      </div>
+    </div>
   );
 }
 

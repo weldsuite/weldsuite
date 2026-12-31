@@ -6,7 +6,7 @@
  * tabs share.
  */
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { ChevronLeft, CircleAlert, Redo2, Undo2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -24,6 +24,7 @@ import { useForm } from '@/hooks/queries/use-weldforms-queries';
 import { FormStatusBadge } from '../components/status-badge';
 import { FormActions } from './form-actions';
 import { FormEditorProvider, useFormEditor, type SaveState } from './editor-context';
+import { TabActionsSlot } from './tab-actions';
 
 export const FORM_TABS = ['edit', 'logic', 'design', 'settings', 'integrations', 'share', 'results'] as const;
 export type FormTab = (typeof FORM_TABS)[number];
@@ -115,6 +116,7 @@ function Frame({ children }: Readonly<{ children: ReactNode }>) {
   const editor = useFormEditor();
   const { form, draft, canEdit } = editor;
   const pathname = usePathname();
+  const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
 
   useBreadcrumbs(
     [
@@ -166,8 +168,13 @@ function Frame({ children }: Readonly<{ children: ReactNode }>) {
           <FormActions />
         </div>
       </header>
-      <PageTabs tabs={tabs} activeTab={active} linkComponent={Link} innerClassName="px-3 pt-2 md:px-4" overflow="dropdown" />
-      <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+      <PageTabs tabs={tabs} activeTab={active} linkComponent={Link} innerClassName="px-3 md:px-4" overflow="dropdown" size="header">
+        {/* The open tab's own controls (`TabActions`), over the full height of the row: the negative margin takes back its top padding. */}
+        <div ref={setActionsSlot} className="-mt-3 ml-auto flex shrink-0 items-center gap-2 self-stretch pl-3 empty:hidden" />
+      </PageTabs>
+      <TabActionsSlot value={actionsSlot}>
+        <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+      </TabActionsSlot>
     </div>
   );
 }

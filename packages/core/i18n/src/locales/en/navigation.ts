@@ -51,6 +51,18 @@ export const navigation = {
     logout: 'Logout',
     /** Static route breadcrumb labels (route `staticData.breadcrumb.labelKey`). */
     breadcrumbs: {
+      shopCategories: 'Categories',
+      stashProducts: 'Products',
+      stashSuppliers: 'Suppliers',
+      stashWarehouses: 'Warehouses',
+      stashPickLists: 'Pick lists',
+      stashPurchaseOrders: 'Purchase orders',
+      stashReplenishment: 'Replenishment',
+      stashShipments: 'Shipments',
+      stashPicking: 'Picking',
+      stashPacking: 'Packing',
+      stashReceive: 'Receive a delivery',
+      stashCounting: 'Counting',
       booksLookAhead: 'Look ahead',
       booksSentence: 'From one sentence',
       booksPayWeek: 'Bills to pay',
@@ -272,7 +284,8 @@ export const navigation = {
         presentations: 'Presentations',
       },
       weldinsights: {
-        dashboard: 'Dashboard',
+        reports: 'Reports',
+        overview: 'Overview',
       },
       weldbound: {
         overview: 'Overview',
@@ -281,12 +294,17 @@ export const navigation = {
         imports: 'Imports',
         templates: 'Templates',
       },
+      /** WeldDocs', WeldSheets' and WeldBoard's pages next to their files. */
+      office: {
+        sharedWithMe: 'Shared with me',
+        templates: 'Templates',
+        folders: 'Folders',
+      },
       welddocs: {
         documents: 'Documents',
       },
       weldboard: {
         boards: 'Boards',
-        templates: 'Templates',
       },
       weldhr: {
         me: {
@@ -567,6 +585,8 @@ export const navigation = {
         'kvk-digipoort': 'depositing annual reports with the KvK through Digipoort',
         'payroll-digipoort': 'filing payroll returns through Digipoort',
         'google-calendar-sync': 'Google Calendar sync',
+        'microsoft-calendar-sync': 'Outlook Calendar sync',
+        'outlook-mail': 'mailboxes connected at Outlook',
       },
       noAccessTitle: 'No access to the App Store',
       noAccessDescription: "You don't have permission to view the App Store. Only workspace owners and admins can install or remove apps. Contact your workspace owner if you need access.",

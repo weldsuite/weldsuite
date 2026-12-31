@@ -30,7 +30,7 @@ const route = (patch: Partial<DeskPhoneRoute>): DeskPhoneRoute => ({
 const menuValues = (patch: Partial<PhoneRouteFormValues> = {}): PhoneRouteFormValues => ({
   ...emptyRouteValues(),
   action: 'menu',
-  menuPrompt: 'Press 1 for sales',
+  menuPromptAudioKey: 'menu.wav',
   menuChoices: [{ ...emptyChoice('1'), label: 'Sales', action: 'agents', departmentId: 'dept_sales' }],
   ...patch,
 });
@@ -41,27 +41,27 @@ describe('phone route form: request body', () => {
       ...emptyRouteValues(),
       action: 'agents',
       departmentId: 'dept_support',
-      greeting: ' Welcome ',
+      greetingAudioKey: 'greeting.wav',
       language: 'nl-NL',
       ringSeconds: 20,
       maxWaitSeconds: 120,
       whenUnanswered: 'voicemail',
-      voicemailGreeting: 'Leave a message',
+      voicemailAudioKey: 'voicemail.wav',
       // Fields of other actions are never sent.
-      menuPrompt: 'ignored',
+      menuPromptAudioKey: 'ignored.wav',
       forwardToE164: '+31201234567',
     };
     expect(valuesToInput(NUMBER, values)).toEqual({
       voipPhoneNumberId: NUMBER,
       action: 'agents',
       options: {
-        greeting: 'Welcome',
+        greetingAudioKey: 'greeting.wav',
         departmentId: 'dept_support',
         language: 'nl-NL',
         ringSeconds: 20,
         maxWaitSeconds: 120,
         whenUnanswered: 'voicemail',
-        voicemailGreeting: 'Leave a message',
+        voicemailAudioKey: 'voicemail.wav',
       },
     });
   });
@@ -71,7 +71,7 @@ describe('phone route form: request body', () => {
       ...emptyRouteValues(),
       action: 'agents',
       whenUnanswered: 'hangup',
-      voicemailGreeting: 'would be unused',
+      voicemailAudioKey: 'unused.wav',
     };
     expect(valuesToInput(NUMBER, values)).toEqual({
       voipPhoneNumberId: NUMBER,
@@ -85,14 +85,14 @@ describe('phone route form: request body', () => {
       ...emptyRouteValues(),
       action: 'voicemail',
       language: 'de-DE',
-      voicemailGreeting: 'Bitte sprechen Sie',
+      voicemailAudioKey: 'voicemail.wav',
       ringSeconds: 40,
-      greeting: 'unused',
+      greetingAudioKey: 'unused.wav',
     };
     expect(valuesToInput(NUMBER, values)).toEqual({
       voipPhoneNumberId: NUMBER,
       action: 'voicemail',
-      options: { language: 'de-DE', voicemailGreeting: 'Bitte sprechen Sie' },
+      options: { language: 'de-DE', voicemailAudioKey: 'voicemail.wav' },
     });
   });
 
@@ -120,7 +120,7 @@ describe('phone route form: request body', () => {
         maxWaitSeconds: 60,
         whenUnanswered: 'hangup',
         menu: {
-          prompt: 'Press 1 for sales',
+          promptAudioKey: 'menu.wav',
           fallbackDigit: '0',
           choices: [
             { digit: '1', label: 'Sales', action: 'agents', departmentId: 'dept_sales' },
@@ -134,11 +134,12 @@ describe('phone route form: request body', () => {
     });
   });
 
-  it('keeps the classic actions as they were', () => {
+  it('sends an AI voice agent with its queue settings, and a forward and a hang-up with only what they need', () => {
     expect(valuesToInput(NUMBER, { ...emptyRouteValues(), action: 'ai_agent', voiceAgentId: 'dva_1' })).toEqual({
       voipPhoneNumberId: NUMBER,
       action: 'ai_agent',
       voiceAgentId: 'dva_1',
+      options: { language: 'en-US', ringSeconds: 25, maxWaitSeconds: 300, whenUnanswered: 'voicemail' },
     });
     expect(valuesToInput(NUMBER, { ...emptyRouteValues(), action: 'forward', forwardToE164: ' +31201234567' })).toEqual({
       voipPhoneNumberId: NUMBER,
@@ -156,9 +157,9 @@ describe('phone route form: request body', () => {
         ringSeconds: 30,
         maxWaitSeconds: 600,
         whenUnanswered: 'voicemail',
-        voicemailGreeting: 'Spreek maar in',
+        voicemailAudioKey: 'voicemail.wav',
         menu: {
-          prompt: 'Druk 1',
+          promptAudioKey: 'menu.wav',
           fallbackDigit: '1',
           choices: [
             { digit: '1', label: 'Verkoop', action: 'agents', departmentId: 'dept_sales' },
@@ -198,7 +199,9 @@ describe('phone route form: validation', () => {
   });
 
   it('checks the prompt, the number of choices and the targets', () => {
-    expect(validateValues(NUMBER, menuValues({ menuPrompt: '  ' }))).toEqual({ menuPrompt: { code: 'required' } });
+    expect(validateValues(NUMBER, menuValues({ menuPromptAudioKey: '' }))).toEqual({
+      menuPromptAudio: { code: 'recordingRequired' },
+    });
     expect(validateValues(NUMBER, menuValues({ menuChoices: [] }))).toEqual({ menuChoices: { code: 'choicesRange' } });
     const tooMany = menuValues({
       menuChoices: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((d) => ({
@@ -233,9 +236,9 @@ describe('phone route form: validation', () => {
     expect(validateValues(NUMBER, queue)).toEqual({ ringSeconds: { code: 'ringRange' } });
   });
 
-  it('checks the texts, the language, the AI agent and the forward number', () => {
-    const long = 'x'.repeat(1001);
-    expect(validateValues(NUMBER, { ...emptyRouteValues(), action: 'agents', greeting: long })).toEqual({ greeting: { code: 'tooLong' } });
+  it('checks the labels, the language, the AI agent and the forward number', () => {
+    const longLabel = menuValues({ menuChoices: [{ ...emptyChoice('1'), label: 'x'.repeat(101), action: 'voicemail' }] });
+    expect(validateValues(NUMBER, longLabel)).toEqual({ 'choice.0.label': { code: 'tooLong' } });
     expect(validateValues(NUMBER, { ...emptyRouteValues(), action: 'voicemail', language: 'not a tag' })).toEqual({
       language: { code: 'languageInvalid' },
     });
@@ -300,46 +303,7 @@ describe('phone route form: server errors', () => {
   });
 });
 
-describe('phone route form: recorded audio (numbers on a carrier)', () => {
-  const recorded = { recorded: true };
-
-  it('sends the audio keys and no spoken text', () => {
-    const agents: PhoneRouteFormValues = {
-      ...emptyRouteValues(),
-      action: 'agents',
-      greeting: 'Typed text',
-      greetingAudioKey: 'desk-phone/ws/vpn_1/greeting.wav',
-      voicemailGreeting: 'Typed voicemail',
-      voicemailAudioKey: 'desk-phone/ws/vpn_1/voicemail.wav',
-    };
-    const options = valuesToInput(NUMBER, agents, recorded).options;
-    expect(options?.greetingAudioKey).toBe('desk-phone/ws/vpn_1/greeting.wav');
-    expect(options?.voicemailAudioKey).toBe('desk-phone/ws/vpn_1/voicemail.wav');
-    expect(options).not.toHaveProperty('greeting');
-    expect(options).not.toHaveProperty('voicemailGreeting');
-  });
-
-  it('sends the menu prompt as a key, with no text prompt', () => {
-    const values = menuValues({ menuPrompt: 'Typed', menuPromptAudioKey: 'desk-phone/ws/vpn_1/menu.wav' });
-    const menu = valuesToInput(NUMBER, values, recorded).options?.menu;
-    expect(menu?.promptAudioKey).toBe('desk-phone/ws/vpn_1/menu.wav');
-    expect(menu).not.toHaveProperty('prompt');
-  });
-
-  it('keeps Telnyx numbers on text', () => {
-    const values = menuValues({ menuPromptAudioKey: 'desk-phone/ws/vpn_1/menu.wav' });
-    const menu = valuesToInput(NUMBER, values).options?.menu;
-    expect(menu?.prompt).toBe('Press 1 for sales');
-    expect(menu).not.toHaveProperty('promptAudioKey');
-  });
-
-  it('asks for a recording, not for text, when a menu has no prompt', () => {
-    const errors = validateValues(NUMBER, menuValues({ menuPrompt: '' }), recorded);
-    expect(errors.menuPrompt).toBeUndefined();
-    expect(errors.menuPromptAudio).toEqual({ code: 'recordingRequired' });
-    expect(validateValues(NUMBER, menuValues({ menuPromptAudioKey: 'k.wav' }), recorded)).toEqual({});
-  });
-
+describe('phone route form: recorded audio', () => {
   it('reads the keys back into the form', () => {
     const values = routeToValues(
       route({

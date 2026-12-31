@@ -16,7 +16,17 @@ A page has a title and a body you build from blocks. WeldKnow saves your changes
 
 To create a sub-page, point at a page in the sidebar and click its **+** (**Add page**). You can also type `/` in a page and pick **Page**: it creates a sub-page inside the page you are on.
 
+To put many pages in at once, from Word, Notion or Confluence, see [Bring in pages](/weldknow/today#bring-in-pages).
+
 A page without a title shows as **Untitled** until you give it one. You can add pages to your own **Private** section and to teamspaces where you are an owner or editor.
+
+### Around the text
+
+- **Add an icon** above the title picks an emoji for the page. Click the icon to change or remove it.
+- Under the title you see the teamspace, when the page last changed and who changed it.
+- The star at the top right adds the page to your favorites.
+- **Pages under this one** at the bottom lists the sub-pages.
+- When WeldKnow has a question about the page, it shows above the text. Click it to answer.
 
 ---
 

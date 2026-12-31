@@ -1,6 +1,6 @@
 /**
- * WeldDesk phone (call-api `/api/desk/phone/*`): the member's own softphone
- * ("take calls" switch and login token), the callers waiting in the queue and
+ * WeldDesk phone (call-api `/api/desk/phone/*`): the member's own
+ * "take calls" switch, the callers waiting in the queue and
  * picking one up. Realtime: the waiting set is announced on the workspace
  * topic `desk_phone_queue`; a slow poll covers a missed event.
  */
@@ -14,12 +14,10 @@ import type {
   deskPhonePickupSchema,
   deskPhoneQueueItemSchema,
   deskSoftphoneSchema,
-  deskSoftphoneTokenSchema,
 } from '@weldsuite/app-api-client/schemas/call-responses';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 
 export type DeskSoftphone = z.infer<typeof deskSoftphoneSchema>;
-export type DeskSoftphoneToken = z.infer<typeof deskSoftphoneTokenSchema>;
 export type DeskPhoneQueueItem = z.infer<typeof deskPhoneQueueItemSchema>;
 export type DeskPhonePickup = z.infer<typeof deskPhonePickupSchema>;
 
@@ -62,18 +60,6 @@ export function useSetDeskSoftphoneAvailable() {
     },
     onSuccess: (softphone) => {
       qc.setQueryData(deskPhoneKeys.softphone(), softphone);
-    },
-  });
-}
-
-/** The login token of the member's own softphone credential (created on first use). */
-export function useFetchDeskSoftphoneToken() {
-  const { getClient } = useAppApiClient();
-  return useMutation({
-    mutationFn: async () => {
-      const client = await getClient();
-      const res = await client.post<{ data: DeskSoftphoneToken }>('/desk/phone/softphone/token', {});
-      return res.data;
     },
   });
 }

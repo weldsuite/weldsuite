@@ -40,7 +40,9 @@ pub mod review;
 pub mod risk;
 pub mod transmit;
 
-pub use bindings::{OutboundBindings, RequestOutbound};
+pub use bindings::{
+    ConnectedMailboxes, ConnectedSend, ConnectedSendError, OutboundBindings, RequestOutbound,
+};
 pub use guard::{
     Backstop, CheckOutboundInput, GuardedSendError, OutboundDenied, OutboundGuard,
     OutboundReservation, ReservationMode, SenderOwnership, SentRecipients, SubjectInput,

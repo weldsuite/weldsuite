@@ -19,7 +19,7 @@ const CATEGORY_KEYS: Record<WorkflowProviderMeta['category'], keyof ListStrings[
 
 /**
  * A provider only workflow steps use (Gmail, Google Sheets, Microsoft Teams,
- * Twilio, Notion, Airtable, Asana): connect it here once, and every workflow
+ * Notion, Airtable, Asana): connect it here once, and every workflow
  * in the workspace can use it.
  */
 export function WorkflowProviderPage({ provider }: Readonly<{ provider: WorkflowProviderMeta }>) {

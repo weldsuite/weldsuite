@@ -65,6 +65,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE,
 };
+use weldsuite_core_domain::mail_addresses;
 use weldsuite_core_domain::plan_counts::{Count, check_count_as, counts_enforce};
 use weldsuite_core_domain::plan_limits::is_private_workspace;
 use weldsuite_db::{PgPool, orm, utc_timestamp};
@@ -883,50 +884,19 @@ async fn forget_reports(
 }
 
 /// `deactivateCatchAllRegistry`.
-async fn deactivate_catch_all(master: &PgPool, domain: &str, at: OffsetDateTime) -> MailResult<()> {
+async fn deactivate_catch_all(
+    master: &PgPool,
+    workspace_id: &str,
+    domain: &str,
+    at: OffsetDateTime,
+) -> MailResult<()> {
     registry::Entity::update_many()
         .col_expr(registry::Column::IsActive, Expr::value(false))
         .col_expr(registry::Column::UpdatedAt, Expr::value(utc_timestamp(at)))
         .filter(registry::Column::Email.eq(catch_all_registry_email(domain)))
+        .filter(registry::Column::WorkspaceId.eq(workspace_id))
         .exec(&orm(master))
         .await?;
-    Ok(())
-}
-
-/// The master registry entry of `email` for the workspace's mailbox
-/// `account_id`: inserted, or taken over (`on conflict (email) do update`,
-/// `updated_at` set only then).
-pub(crate) async fn upsert_registry(
-    master: &PgPool,
-    email: String,
-    workspace_id: &str,
-    account_id: &str,
-    at: time::PrimitiveDateTime,
-) -> Result<(), DbErr> {
-    registry::Entity::insert(registry::ActiveModel {
-        id: Set(generate_id("reg")),
-        email: Set(email),
-        tenant_kind: Set("workspace".to_owned()),
-        workspace_id: Set(Some(workspace_id.to_owned())),
-        account_id: Set(account_id.to_owned()),
-        is_active: Set(true),
-        ..Default::default()
-    })
-    .on_conflict(
-        OnConflict::column(registry::Column::Email)
-            .value(registry::Column::TenantKind, Expr::value("workspace"))
-            .value(registry::Column::WorkspaceId, Expr::value(workspace_id))
-            .value(
-                registry::Column::PersonalAccountId,
-                Expr::value(Option::<String>::None),
-            )
-            .value(registry::Column::AccountId, Expr::value(account_id))
-            .value(registry::Column::IsActive, Expr::value(true))
-            .value(registry::Column::UpdatedAt, Expr::value(at))
-            .to_owned(),
-    )
-    .exec_without_returning(&orm(master))
-    .await?;
     Ok(())
 }
 
@@ -944,17 +914,27 @@ async fn sync_catch_all(
         .as_str()
         .filter(|id| !id.is_empty());
     let (true, Some(account)) = (after["catchAllEnabled"].as_bool() == Some(true), account) else {
-        return deactivate_catch_all(&master, domain, at).await;
+        return deactivate_catch_all(&master, &caller.workspace_id, domain, at).await;
     };
-    upsert_registry(
+    let registered = mail_addresses::register(
         &master,
-        catch_all_registry_email(domain),
+        &catch_all_registry_email(domain),
         &caller.workspace_id,
         account,
         utc_timestamp(at),
     )
     .await?;
+    if !registered {
+        return Err(catch_all_taken(domain));
+    }
     Ok(())
+}
+
+/// Another workspace has the domain's catch-all.
+fn catch_all_taken(domain: &str) -> MailError {
+    MailError::conflict(format!(
+        "Another workspace already receives all mail for {domain}"
+    ))
 }
 
 /// Whether another workspace (or a personal account) has active addresses
@@ -1167,6 +1147,13 @@ async fn update_domain(
         };
         if enabled.is_some() || !account.is_absent() {
             validate_catch_all(&caller, &domain, next_enabled, next_account.as_deref()).await?;
+            if next_enabled {
+                let master = master_db(&state, &caller, "Failed to update domain")?;
+                let address = catch_all_registry_email(&domain);
+                if mail_addresses::held_elsewhere(&master, &address, &caller.workspace_id).await? {
+                    return Err(catch_all_taken(&domain));
+                }
+            }
         }
         // What `catch_all_account_id` becomes, if it changes: turning
         // catch-all off clears it unless the patch names one.
@@ -1287,7 +1274,7 @@ async fn remove(
             .exec(&orm(&caller.db))
             .await?;
         let master = master_db(&state, &caller, "Failed to delete domain")?;
-        deactivate_catch_all(&master, &domain, at).await?;
+        deactivate_catch_all(&master, &caller.workspace_id, &domain, at).await?;
         forget_reports(&master, &caller, &id, &domain).await?;
         if let Some(adapter) = &state.domains
             && text(&existing, "dnsStatus") == "verified"
@@ -1671,6 +1658,7 @@ mod db_tests {
             domains: Some(fake.clone()),
             workspace_tenants: None,
             ai: None,
+            outlook: None,
             env: Arc::new(
                 env.iter()
                     .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))

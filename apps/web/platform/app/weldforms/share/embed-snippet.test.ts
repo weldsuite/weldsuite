@@ -57,6 +57,11 @@ describe('buildEmbedSnippet', () => {
     expect(snippet).toContain('>Feedback &lt;now&gt;</button>');
   });
 
+  it('uses the default height and scroll depth while their field is empty', () => {
+    expect(buildEmbedSnippet(ORIGIN, 'abc', config({ autoHeight: false, height: Number.NaN }))).toContain(`data-wf-height="${DEFAULT_EMBED_CONFIG.height}"`);
+    expect(buildEmbedSnippet(ORIGIN, 'abc', config({ mode: 'popup', trigger: 'scroll', scrollPercent: Number.NaN }))).toContain('data-wf-open="scroll:50"');
+  });
+
   it('opens a slider without a button on a scroll depth', () => {
     const snippet = buildEmbedSnippet(ORIGIN, 'abc', config({ mode: 'slider', trigger: 'scroll', scrollPercent: 70 }));
     expect(snippet).toContain('data-wf-open="scroll:70"');

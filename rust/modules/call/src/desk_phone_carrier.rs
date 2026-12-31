@@ -1,10 +1,9 @@
-//! What an inbound route may say on a number that runs on the media server
-//! (provider `didww`, TASK-400), against one on Telnyx. The media server has
-//! no text to speech of its own, so a menu there needs its
-//! recorded prompt, and `ai_agent` is refused unless the server runs its own
-//! AI agents (`inbound_agent`); a forward dials out over the
-//! outbound trunk, so its target must be one the rate card allows. The route
-//! save (`desk_phone::upsert_route`) runs these on the normalised options.
+//! What an inbound route may say on a number. The media server has no text
+//! to speech of its own, so a menu needs its recorded prompt, and `ai_agent`
+//! is refused unless the server runs its own AI agents (`inbound_agent`); a
+//! forward dials out over the outbound trunk, so its target must be one the
+//! rate card allows. The route save (`desk_phone::upsert_route`) runs these
+//! on the normalised options.
 
 use axum::response::{IntoResponse, Response};
 use http::StatusCode;
@@ -115,30 +114,6 @@ pub(crate) fn forward_targets(
     targets
 }
 
-/// A Telnyx number keeps no recorded clips: its flows speak text.
-pub(crate) fn strip_clips(options: Option<Value>) -> Option<Value> {
-    let mut options = options?;
-    if let Some(object) = options.as_object_mut() {
-        object.remove("greetingAudioKey");
-        object.remove("voicemailAudioKey");
-        if let Some(menu) = object.get_mut("menu").and_then(Value::as_object_mut) {
-            menu.remove("promptAudioKey");
-        }
-        if object.is_empty() {
-            return None;
-        }
-    }
-    Some(options)
-}
-
-/// Whether a menu has neither a text nor a recorded prompt (what a number
-/// that speaks text cannot do without a text).
-pub(crate) fn menu_lacks_text(options: Option<&Value>) -> bool {
-    options.is_some_and(|options| {
-        options["menu"].is_object() && options["menu"]["prompt"].as_str().is_none_or(str::is_empty)
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -214,36 +189,5 @@ mod tests {
             forward_targets("agents", Some("+31612345678"), Some(&menu)),
             Vec::new()
         );
-    }
-
-    #[test]
-    fn a_number_on_telnyx_keeps_no_clips() {
-        let options = json!({
-            "greeting": "Hi.",
-            "greetingAudioKey": "g.wav",
-            "voicemailAudioKey": "v.wav",
-            "menu": { "prompt": "Pick.", "promptAudioKey": "m.wav", "choices": [] },
-        });
-        assert_eq!(
-            strip_clips(Some(options)),
-            Some(json!({ "greeting": "Hi.", "menu": { "prompt": "Pick.", "choices": [] } }))
-        );
-        assert_eq!(
-            strip_clips(Some(json!({ "voicemailAudioKey": "v.wav" }))),
-            None
-        );
-        assert_eq!(strip_clips(None), None);
-    }
-
-    #[test]
-    fn a_text_menu_needs_its_text() {
-        assert!(menu_lacks_text(Some(
-            &json!({ "menu": { "promptAudioKey": "m.wav" } })
-        )));
-        assert!(!menu_lacks_text(Some(
-            &json!({ "menu": { "prompt": "Pick." } })
-        )));
-        assert!(!menu_lacks_text(Some(&json!({ "greeting": "Hi." }))));
-        assert!(!menu_lacks_text(None));
     }
 }

@@ -1,5 +1,5 @@
 //! `/api/desk/phone/queue` (`routes/desk-phone/queue.ts`): callers waiting
-//! for an agent, oldest first, and a member picking one up (their softphone
+//! for an agent, oldest first, and a member picking one up (their browser
 //! is rung for that call).
 //!
 //! Waiting = queued, no agent yet, not ended, no outcome. No entity events:
@@ -14,16 +14,11 @@ use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_db::orm;
 use weldsuite_kit::{ApiError, Data};
-use weldsuite_schema::tenant::{
-    desk_conversations, desk_phone_agents, desk_phone_call_legs, voip_calls,
-};
+use weldsuite_schema::tenant::{desk_conversations, desk_phone_call_legs, voip_calls};
 
 use crate::calls::iso_of;
-use crate::desk_phone_options;
 use crate::desk_phone_realtime::waiting_calls;
-use crate::desk_phone_ring::{
-    MemberRing, StaffedAgent, conversation_caller_name, load_call, ring_member,
-};
+use crate::desk_phone_ring::{conversation_caller_name, load_call, ring_member};
 use crate::{CallState, Caller, internal};
 
 /// A waiting call: `(callId, conversationId, fromNumber, departmentId,
@@ -119,68 +114,14 @@ pub(crate) async fn pickup(
         let Some(call) = load_call(&caller.db, &call_id).await? else {
             return Ok(ApiError::not_found("Call", Some(&call_id)).into_response());
         };
-        // The route's layer lets every request through on a server with
-        // inbound media; a Telnyx call still needs the workspace's switch.
-        if !call.media
-            && let Err(error) =
-                weldsuite_outside_eu::require(&caller.db, weldsuite_outside_eu::ServiceId::Telnyx)
-                    .await
-        {
-            return Ok(error.to_api_error().into_response());
-        }
         if !call.waiting {
             return Ok(ApiError::conflict("The call is no longer waiting").into_response());
         }
         if call.control().is_none() {
             return Ok(ApiError::conflict("The call cannot be picked up yet").into_response());
         }
-        // A call on the media server rings the member's browser through
-        // realtime: no credential and no Telnyx account are involved.
-        let sip_username = if call.media {
-            String::new()
-        } else {
-            let sip_username: Option<Option<String>> = desk_phone_agents::Entity::find()
-                .select_only()
-                .column(desk_phone_agents::Column::SipUsername)
-                .filter(desk_phone_agents::Column::UserId.eq(&caller.user_id))
-                .limit(1)
-                .into_tuple()
-                .one(&orm(&caller.db))
-                .await
-                .map_err(|error| error.to_string())?;
-            let Some(sip_username) = sip_username.flatten().filter(|sip| !sip.is_empty()) else {
-                return Ok(
-                    ApiError::conflict("You have no softphone credential yet").into_response()
-                );
-            };
-            if caller.env("TELNYX_API_KEY").is_none()
-                || caller.env("TELNYX_CONNECTION_ID").is_none()
-            {
-                return Ok(ApiError::bad_request("Phone service is not activated").into_response());
-            }
-            sip_username
-        };
-        let options = desk_phone_options::for_number(&caller.db, &call.to_number)
-            .await
-            .map_err(|error| error.to_string())?;
-        let telnyx = caller.telnyx(&state);
         let org = caller.org();
-        let agent = StaffedAgent {
-            user_id: caller.user_id.clone(),
-            sip_username,
-        };
-        let rung = ring_member(
-            &caller.phone(&state, &telnyx, &org),
-            &call,
-            &agent,
-            &options.ring_seconds,
-        )
-        .await?;
-        if rung == MemberRing::Failed {
-            return Ok(ApiError::bad_gateway()
-                .with_message("Could not ring your softphone")
-                .into_response());
-        }
+        ring_member(&caller.phone(&state, &org), &call, &caller.user_id).await?;
         Ok::<_, String>(Data(json!({ "callId": call_id, "ringing": true })).into_response())
     }
     .await;

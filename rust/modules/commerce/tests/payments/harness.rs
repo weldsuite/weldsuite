@@ -20,6 +20,8 @@ use std::sync::{Arc, Mutex};
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use http::{HeaderMap, Request, StatusCode, header};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -985,13 +987,29 @@ impl Public {
         send(&self.0, request).await.0
     }
 
-    /// The callback with `query`: its status and `Location`.
+    /// The callback with `query`, in the browser that started the connection:
+    /// its status and `Location`.
     pub(crate) async fn callback(&self, query: &str) -> (StatusCode, String) {
+        let nonce = url::form_urlencoded::parse(query.as_bytes())
+            .find(|(name, _)| name == "state")
+            .and_then(|(_, state)| {
+                let payload = URL_SAFE_NO_PAD.decode(state.split('.').next()?).ok()?;
+                let claims: Value = serde_json::from_slice(&payload).ok()?;
+                claims["nonce"].as_str().map(str::to_owned)
+            })
+            .unwrap_or_default();
+        let cookie = format!("weldcommerce_mollie_connect={nonce}");
+        self.callback_with(query, &cookie).await
+    }
+
+    /// The callback with `query` and these cookies.
+    pub(crate) async fn callback_with(&self, query: &str, cookie: &str) -> (StatusCode, String) {
         let request = Request::builder()
             .method("GET")
             .uri(format!(
                 "/api/commerce-payments/connection/mollie/callback?{query}"
             ))
+            .header(header::COOKIE, cookie)
             .body(Body::empty())
             .expect("request");
         let (status, headers, _) = send(&self.0, request).await;

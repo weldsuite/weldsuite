@@ -1,6 +1,6 @@
 import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
-import { OfficeHomeSkeleton } from '@/app/welddocs/skeletons';
+import { OfficeHomeSkeleton } from '@/components/office-home/skeletons';
 
 /*
  * WeldSlides' screen skeletons (the editor's own is `deck/deck-skeleton.tsx`).
@@ -9,7 +9,7 @@ import { OfficeHomeSkeleton } from '@/app/welddocs/skeletons';
 
 /** WeldSlides home (`/weldslides`): the strip with the template cards (16:9), then the deck list. */
 export function WeldSlidesHomeSkeleton() {
-  return <OfficeHomeSkeleton tiles={5} wide />;
+  return <OfficeHomeSkeleton tiles={5} wide titled />;
 }
 
 /** The slideshow (`/weldslides/$presentationId/present`): a full-screen black stage with the slide. */

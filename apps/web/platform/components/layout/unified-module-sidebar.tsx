@@ -13,6 +13,8 @@ import { buildCustomObjectSidebarConfig } from './custom-object-sidebar';
 import type { InstalledApp } from '@/lib/api/apps';
 import { useInstalledUserApps } from '@/hooks/queries/use-user-apps-queries';
 import { useCrmSidebarItems } from '@/app/weldcrm/hooks/use-crm-sidebar-items';
+import { useCommerceSidebarItems } from '@/app/weldcommerce/lib/use-commerce-sidebar-items';
+import { useStashSidebarItems } from '@/app/weldstash/lib/use-stash-sidebar-items';
 import { useWelddataSidebarItems } from '@/app/welddata/hooks/use-welddata-sidebar-items';
 import { useMailSidebarItems } from '@/app/weldmail/hooks/use-mail-sidebar-items';
 import { useProjectsSidebarItems } from '@/app/weldflow/hooks/use-projects-sidebar-items';
@@ -27,6 +29,8 @@ import { useWeldhrSidebarItems } from '@/app/weldhr/hooks/use-weldhr-sidebar-ite
 import { useWelddeskSidebarItems } from '@/app/welddesk/hooks/use-welddesk-sidebar-items';
 import { useWeldmeetSidebarItems } from '@/app/weldmeet/components/use-weldmeet-sidebar-items';
 import { useWeldmergeSidebarItems } from '@/app/weldmerge/hooks/use-weldmerge-sidebar-items';
+import { useOfficeSidebarItems } from '@/components/office-home/use-office-sidebar-items';
+import { useWeldinsightsSidebarItems } from '@/app/weldinsights/hooks/use-weldinsights-sidebar-items';
 import { useSettingsSidebarItems } from '@/app/settings/hooks/use-settings-sidebar-items';
 import { isRouteOffered } from '@/lib/edition-routes';
 import { resolveAppCode } from '@/lib/apps/app-registry';
@@ -121,6 +125,8 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
 
   // ALL hooks called unconditionally (React rules)
   const crmItems = useCrmSidebarItems(moduleKey === 'weldcrm');
+  const commerceItems = useCommerceSidebarItems(moduleKey === 'weldcommerce');
+  const stashItems = useStashSidebarItems(moduleKey === 'weldstash');
   const welddataItems = useWelddataSidebarItems(moduleKey === 'welddata');
   const mailItems = useMailSidebarItems(moduleKey === 'weldmail');
   const projectsItems = useProjectsSidebarItems(moduleKey === 'weldflow');
@@ -137,6 +143,8 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
   const welddeskItems = useWelddeskSidebarItems(moduleKey === 'welddesk');
   const weldmeetItems = useWeldmeetSidebarItems(moduleKey === 'weldmeet');
   const weldmergeItems = useWeldmergeSidebarItems(moduleKey === 'weldmerge');
+  const weldinsightsItems = useWeldinsightsSidebarItems(moduleKey === 'weldinsights');
+  const officeItems = useOfficeSidebarItems(moduleKey);
   const settingsItems = useSettingsSidebarItems(moduleKey === 'settings');
 
   const config =
@@ -151,6 +159,12 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
   switch (moduleKey) {
     case 'weldcrm':
       menuItems = [...crmItems.adjust(staticItems), ...crmItems.menuGroups];
+      break;
+    case 'weldcommerce':
+      menuItems = commerceItems.adjust(staticItems);
+      break;
+    case 'weldstash':
+      menuItems = stashItems.adjust(staticItems);
       break;
     case 'welddata':
       menuItems = [...staticItems, ...welddataItems.menuGroups];
@@ -202,6 +216,16 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
     case 'weldmerge':
       // Security follows the weldmerge-security flag.
       menuItems = weldmergeItems.adjust(staticItems);
+      break;
+    case 'weldinsights':
+      // The saved reports under the static entries.
+      menuItems = weldinsightsItems.adjust(staticItems);
+      break;
+    case 'welddocs':
+    case 'weldsheets':
+    case 'weldboard':
+      // WeldDrive's folders under the static entries.
+      menuItems = officeItems.adjust(staticItems);
       break;
     case 'weldcall':
       // A call (`/weldcall/{id}`) is opened from History; New call (`/weldcall`) would match it as a child.
@@ -289,6 +313,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
       {moduleKey === 'weldcalendar' && calendarItems.dialogs}
       {moduleKey === 'home' && homeItems.dialogs}
       {moduleKey === 'weldknow' && weldknowItems.dialogs}
+      {officeItems.dialogs}
       <CreateWorkspaceDialog open={showCreateDialog} onOpenChange={setShowCreateDialog} />
     </>
   );

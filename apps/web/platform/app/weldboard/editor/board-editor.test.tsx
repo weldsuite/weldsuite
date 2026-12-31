@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyOp, Board, emptySnapshot, type BoardElement } from '@weldsuite/board-engine';
 import { MetricsMeasurer } from '@weldsuite/docs-engine';
 import { en } from '@weldsuite/i18n/locales/en';
+import { DropdownMenuItem } from '@weldsuite/ui/components/dropdown-menu';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { BoardEditor, type BoardEditorProps } from './board-editor';
 import { BoardController } from './model/board-controller';
@@ -151,5 +152,125 @@ describe('live data in the board editor', () => {
     expect(await screen.findByRole('menuitem', { name: new RegExp(te.actions.copyStyle) })).toBeTruthy();
     expect(renderLive).not.toHaveBeenCalled();
     expect(screen.queryByRole('menuitem', { name: new RegExp(te.actions.useLive) })).toBeNull();
+  });
+});
+
+describe('text size and alignment in the board editor', () => {
+  const box: BoardElement = { id: 's', type: 'shape', order: 'a0', x: 100, y: 100, w: 200, h: 100, shape: 'rectangle', fontSize: 20 };
+  const note: BoardElement = { id: 'n', type: 'sticky', order: 'a1', x: 400, y: 100, w: 200, h: 200, autoFit: true };
+  const select = async (...ids: string[]) => {
+    const c = open([box, note]);
+    act(() => c.select(ids));
+    await frame();
+    return c;
+  };
+  const sizeField = () => screen.getByRole('combobox', { name: te.style.fontSize }) as HTMLInputElement;
+
+  it('selects the number and lists the sizes, and gives typing back to the board', async () => {
+    const c = await select('s');
+    expect(sizeField().value).toBe('20');
+    fireEvent.mouseDown(sizeField());
+    expect(document.activeElement).toBe(sizeField());
+    fireEvent.click(await screen.findByRole('option', { name: '32' }));
+    expect(c.board.get('s')!.fontSize).toBe(32);
+    await frame();
+    await waitFor(() => expect(keysGoToBoard()).toBe(true));
+  });
+
+  it('keeps what is typed in the field away from the board', async () => {
+    const c = await select('s');
+    fireEvent.mouseDown(sizeField());
+    fireEvent.keyDown(sizeField(), { key: 'Backspace' });
+    fireEvent.change(sizeField(), { target: { value: '27' } });
+    fireEvent.keyDown(sizeField(), { key: 'Enter' });
+    expect(c.board.get('s')).toMatchObject({ fontSize: 27 });
+  });
+
+  it('lets a sticky fit its text by itself, or takes a size', async () => {
+    const c = await select('n');
+    expect(sizeField().value).toBe(te.style.autoSize);
+    fireEvent.mouseDown(sizeField());
+    fireEvent.click(await screen.findByRole('option', { name: '48' }));
+    expect(c.board.get('n')).toMatchObject({ autoFit: false, fontSize: 48 });
+    await frame();
+    expect(sizeField().value).toBe('48');
+    fireEvent.mouseDown(sizeField());
+    fireEvent.click(await screen.findByRole('option', { name: te.style.autoSize }));
+    expect(c.board.get('n')!.autoFit).toBe(true);
+  });
+
+  it('aligns from a row of icons that marks the current one', async () => {
+    const c = await select('s');
+    fireEvent.keyDown(screen.getByRole('button', { name: te.style.align }), { key: 'Enter' });
+    const icons = await screen.findAllByRole('menuitemradio');
+    expect(icons.map((icon) => [icon.getAttribute('aria-label'), icon.getAttribute('aria-checked')])).toEqual([
+      [te.style.alignLeft, 'false'],
+      [te.style.alignCenter, 'true'],
+      [te.style.alignRight, 'false'],
+    ]);
+    fireEvent.click(icons[2]!);
+    expect(c.board.get('s')!.textAlign).toBe('right');
+  });
+});
+
+describe('the menus in the header', () => {
+  const width = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
+  const openMenu = (name: string) => fireEvent.keyDown(screen.getByRole('button', { name }), { key: 'Enter' });
+  /** Reports every element's (mocked) width at once, as the browser does when it starts observing. */
+  class Measured {
+    constructor(private readonly report: (entries: ResizeObserverEntry[]) => void) {}
+    observe() {
+      this.report([]);
+    }
+    unobserve() {}
+    disconnect() {}
+  }
+
+  it('stand before Facilitate, each with its own items, and leave no ⋯ menu', async () => {
+    const c = open([], { fileMenu: <DropdownMenuItem>{te.versions.open}</DropdownMenuItem>, viewMenu: <DropdownMenuItem>{te.comments.title}</DropdownMenuItem> });
+    const order = [te.menu.file, te.menu.view, te.menu.help, te.facilitation].map((name) => screen.getByRole('button', { name }));
+    for (const [i, button] of order.slice(1).entries()) expect(order[i]!.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByLabelText(te.actions.more)).toHaveClass('hidden');
+
+    openMenu(te.menu.view);
+    const items = [...(await screen.findByRole('menu')).querySelectorAll('[role^="menuitem"]')].map((item) => item.textContent);
+    expect(items).toHaveLength(7);
+    expect(items.at(-1)).toBe(te.comments.title);
+    const grid = screen.getByRole('menuitemcheckbox', { name: te.zoom.grid });
+    const before = c.showGrid;
+    fireEvent.click(grid);
+    expect(c.showGrid).toBe(!before);
+  });
+
+  it('File renames the board in place', async () => {
+    const onRename = vi.fn();
+    open([], { onRename });
+    openMenu(te.menu.file);
+    fireEvent.click(await screen.findByRole('menuitem', { name: te.menu.rename }));
+    const field = await screen.findByRole('textbox', { name: te.rename });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(field).toHaveFocus();
+    fireEvent.change(field, { target: { value: 'Plan B' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onRename).toHaveBeenCalledWith('Plan B');
+  });
+
+  it('has no File menu without anything to put in it', () => {
+    open([], { canRename: false });
+    expect(screen.queryByRole('button', { name: te.menu.file })).toBeNull();
+    expect(screen.getByRole('button', { name: te.menu.view })).toBeInTheDocument();
+  });
+
+  it('go into the ⋯ menu where the header is too narrow for them', async () => {
+    width(700);
+    vi.stubGlobal('ResizeObserver', Measured);
+    open([]);
+    expect(screen.queryByRole('button', { name: te.menu.view })).toBeNull();
+    const more = screen.getByRole('button', { name: te.actions.more });
+    expect(more).not.toHaveClass('hidden');
+    openMenu(te.actions.more);
+    fireEvent.click(await screen.findByRole('menuitem', { name: te.menu.rename }));
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(screen.getByRole('textbox', { name: te.rename })).toHaveFocus();
   });
 });

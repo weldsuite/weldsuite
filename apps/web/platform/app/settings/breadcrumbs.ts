@@ -57,6 +57,7 @@ const INTEGRATION_NAMES: Record<string, string> = {
   hubspot: 'HubSpot',
   'mcp-servers': 'MCP servers',
   moneybird: 'Moneybird',
+  'outlook-calendar': 'Outlook Calendar',
   picqer: 'Picqer',
   salesforce: 'Salesforce',
   shopify: 'Shopify',

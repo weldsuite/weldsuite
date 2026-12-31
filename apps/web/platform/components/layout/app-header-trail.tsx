@@ -109,7 +109,7 @@ export function AppHeaderTrail({ onResolved }: Readonly<AppHeaderTrailProps>) {
             {visible.slice(1).map((seg, i, arr) => {
               const isLast = i === arr.length - 1;
               return (
-                <Fragment key={`mid-${seg.href}`}>
+                <Fragment key={`mid-${seg.href}-${seg.label}`}>
                   <BreadcrumbItem className={isLast ? CRUMB_CURRENT : CRUMB_PARENT} style={isLast ? undefined : parentWidth(seg)}>
                     {isLast ? <SegmentPage seg={seg} /> : <SegmentLink seg={seg} />}
                   </BreadcrumbItem>
@@ -122,7 +122,7 @@ export function AppHeaderTrail({ onResolved }: Readonly<AppHeaderTrailProps>) {
           visible.map((seg, i) => {
             const isLast = i === visible.length - 1;
             return (
-              <Fragment key={`seg-${seg.href}`}>
+              <Fragment key={`seg-${seg.href}-${seg.label}`}>
                 <BreadcrumbItem className={isLast ? CRUMB_CURRENT : CRUMB_PARENT} style={isLast ? undefined : parentWidth(seg)}>
                   {isLast ? <SegmentPage seg={seg} /> : <SegmentLink seg={seg} />}
                 </BreadcrumbItem>

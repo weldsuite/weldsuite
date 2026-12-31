@@ -172,3 +172,20 @@ describe('ContactForm · KvK number check', () => {
     expect(screen.queryByText('A KvK number has 8 digits')).not.toBeInTheDocument();
   });
 });
+
+describe('ContactForm · Peppol ID', () => {
+  it('refuses a number without a scheme and saves a full one', async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderForm(contact('NL'));
+    const field = screen.getByLabelText('Peppol ID');
+    await user.type(field, '12345678');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    expect(await screen.findByText(/four digits, a colon and a number/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await user.clear(field);
+    await user.type(field, '0106:12345678');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0].peppolId).toBe('0106:12345678');
+  });
+});
