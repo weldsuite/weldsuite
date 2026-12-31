@@ -290,28 +290,36 @@ impl RequestNotice {
         if self.to.is_empty() {
             return;
         }
-        let text = self.text();
-        let html = format!(
-            "<pre style=\"font-family:inherit;white-space:pre-wrap\">{}</pre>",
-            escape_html(&text)
-        );
-        let outgoing = OutgoingMail {
-            from: Mailbox::new(self.from.clone()).named("WeldSuite"),
-            to: self.to.iter().map(Mailbox::new).collect(),
-            cc: Vec::new(),
-            bcc: Vec::new(),
-            reply_to: None,
-            subject: self.subject(),
-            html,
-            text,
-            attachments: Vec::new(),
-            // Sent by the platform, not typed by a person (RFC 3834), like
-            // every system email.
-            headers: vec![("Auto-Submitted".to_owned(), "auto-generated".to_owned())],
-        };
+        let outgoing = system_mail(self.from.clone(), &self.to, self.subject(), self.text());
         if let Err(error) = mail.send_boxed(outgoing).await {
             tracing::error!(%error, "onboarding: partner request notification failed");
         }
+    }
+}
+
+/// A plain-text system email (there is no partner template yet).
+pub(crate) fn system_mail(
+    from: String,
+    to: &[String],
+    subject: String,
+    text: String,
+) -> OutgoingMail {
+    OutgoingMail {
+        from: Mailbox::new(from).named("WeldSuite"),
+        to: to.iter().map(Mailbox::new).collect(),
+        cc: Vec::new(),
+        bcc: Vec::new(),
+        reply_to: None,
+        subject,
+        html: format!(
+            "<pre style=\"font-family:inherit;white-space:pre-wrap\">{}</pre>",
+            escape_html(&text)
+        ),
+        text,
+        attachments: Vec::new(),
+        // Sent by the platform, not typed by a person (RFC 3834), like
+        // every system email.
+        headers: vec![("Auto-Submitted".to_owned(), "auto-generated".to_owned())],
     }
 }
 

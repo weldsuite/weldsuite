@@ -57,6 +57,8 @@
 //!   plan, seats and a seat price of their own, at once, from the admin
 //!   console or `weldsuite admin billing plan`; the price is charged from
 //!   the next renewal.
+//! - **A partner's customers pay its price** (`resale`): one plan, by the
+//!   month, on the terms in the workspace's licence.
 //! - **One webhook** (`/api/webhooks/mollie`, shared with BILL-013's top-up):
 //!   [`settle::settle_payment`] reads the payment back and applies it once.
 
@@ -81,6 +83,7 @@ pub mod period;
 pub mod phone_check;
 mod plans;
 pub mod renewals;
+pub mod resale;
 mod routes;
 mod seats;
 pub mod settings;

@@ -16,7 +16,9 @@
 //! says when the workspace will be deleted; a cancelled trial gets no
 //! reminder, and that email when it ends. And staff moving a paying
 //! workspace to another plan at a price of their own (ADR BILL-021): now,
-//! nothing charged, the renewal charging their price. And phone numbers on
+//! nothing charged, the renewal charging their price. And a partner's customer
+//! WeldSuite collects from: only the partner's plan, at its price, by the
+//! month, from the trial to renewals after the price changed. And phone numbers on
 //! the plan's charge (ADR CALL-014): charged when bought and invoiced once
 //! delivered, refunded when they can't be ordered, billed on each anchor and,
 //! when credits stop paying them, between anchors, and pulled back when the
@@ -43,6 +45,7 @@ use weldsuite_core_billing::moved::open_account;
 use weldsuite_core_billing::numbers::stranded_numbers;
 use weldsuite_core_billing::period::Cycle;
 use weldsuite_core_billing::renewals::run_renewals;
+use weldsuite_core_billing::resale::change_terms;
 use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal, change_plan};
 use weldsuite_core_billing::trial::{self, TrialMethod};
 use weldsuite_core_billing::{
@@ -4137,4 +4140,146 @@ async fn a_company_pays_vat_on_top_of_extra_storage_and_has_no_withdrawal() {
 
     set_features(&master, before.as_ref()).await;
     reset(&master, &tenant).await;
+}
+
+/// A new workspace the partner `ptr_billingdb` resells Business to, at €31.
+async fn seed_resold(master: &PgPool, tenant: &PgPool) {
+    seed_plans(master).await;
+    seed_details(tenant).await;
+    for sql in [
+        "delete from workspace_licences where partner_id = 'ptr_billingdb'",
+        "insert into partners (id, name, billing_email) values ('ptr_billingdb', 'Brightdesk IT', 'b@partner.test')
+         on conflict do nothing",
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, included_users,
+             max_users, monthly_credits, sort_order, is_active)
+         values ('plan_billingdb_scale', 'Scale', 'billingdb-scale', 40, 0, 'EUR', 0, 10, 200, 3, true)
+         on conflict (id) do update set price_monthly = 40, max_users = 10, deleted_at = null",
+    ] {
+        exec(master, sql, &[]).await;
+    }
+    exec(
+        master,
+        "insert into workspaces (id, clerk_org_id, name, slug, partner_id, is_active, paid_plan_required)
+         values ($1, $2, 'Billing DB', 'billing-db-test', 'ptr_billingdb', true, true)",
+        &[WS, ORG],
+    )
+    .await;
+    exec(
+        master,
+        "insert into workspace_licences (id, workspace_id, partner_id, feature_plan_id, max_seats, resale_pricing)
+         values ('wsl_billingdb', $1, 'ptr_billingdb', $2, 2,
+                 '{\"type\": \"per_seat\", \"currency\": \"EUR\", \"amount\": 3100}')",
+        &[WS, PLAN],
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one customer of a partner, from trial to a new price
+async fn a_partners_customer_pays_the_partners_price() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed_resold(&master, &tenant).await;
+    let mollie = Arc::new(FakeMollie::default());
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let input = |plan: &str, cycle: Cycle| CheckoutInput {
+        plan_id: plan.to_owned(),
+        seats: 2,
+        cycle,
+        success_url: None,
+        cancel_url: None,
+    };
+    let t0 = datetime!(2026-12-10 09:00:00 UTC);
+
+    // 1. No subscription yet: new terms have nothing to move.
+    assert!(matches!(
+        change_terms(&state, &master, WS, PLAN, 3000, t0).await,
+        Ok(false)
+    ));
+
+    // 2. Another plan or the yearly price can't be bought, by either way in.
+    for (plan, cycle) in [
+        ("plan_billingdb_scale", Cycle::Monthly),
+        (PLAN, Cycle::Yearly),
+    ] {
+        let input = input(plan, cycle);
+        let started = trial::checkout(&state, &master, None, &actor, &input, TrialMethod::Card);
+        let (code, message) = api_error(started.await);
+        assert_eq!(code, "PARTNER_TERMS");
+        assert!(message.starts_with("Brightdesk IT"), "{message}");
+        let bought = engine::checkout(&state, &master, None, &actor, &input, t0).await;
+        assert_eq!(api_error(bought).0, "PARTNER_TERMS");
+    }
+
+    // 3. The trial of the partner's plan, at its price.
+    let ours = input(PLAN, Cycle::Monthly);
+    trial::checkout(&state, &master, None, &actor, &ours, TrialMethod::Card)
+        .await
+        .expect("trial checkout");
+    assert_eq!(
+        pay(&state, &mollie, "tr_billingdb1", t0).await,
+        Settled::TrialStarted
+    );
+    assert_eq!(account(&master).await["unit_amount"], 3100);
+    let yearly = input(PLAN, Cycle::Yearly);
+    let changed = engine::checkout(&state, &master, None, &actor, &yearly, t0).await;
+    assert_eq!(api_error(changed).0, "PARTNER_TERMS");
+
+    // 4. The first charge.
+    let report = run_renewals(&state, datetime!(2026-12-24 09:30:00 UTC)).await;
+    assert_eq!(report.charged, 1, "{report:?}");
+    assert_eq!(
+        mollie.last_created()["amount"]["value"],
+        "75.02",
+        "2 × €31 + 21%"
+    );
+
+    // 5. The partner lowers its price: nothing now, the next charge at it.
+    let sent = mollie.created.lock().expect("lock").len();
+    let t1 = datetime!(2027-01-05 12:00:00 UTC);
+    assert!(matches!(
+        change_terms(&state, &master, WS, PLAN, 2800, t1).await,
+        Ok(true)
+    ));
+    assert_eq!(mollie.created.lock().expect("lock").len(), sent);
+    let report = run_renewals(&state, datetime!(2027-01-24 09:30:00 UTC)).await;
+    assert_eq!(report.charged, 1, "{report:?}");
+    assert_eq!(
+        mollie.last_created()["amount"]["value"],
+        "67.76",
+        "2 × €28 + 21%"
+    );
+
+    // 6. What the customer asked for itself stays: fewer seats at the period's
+    // end, then the end of the plan.
+    let t2 = datetime!(2027-01-25 12:00:00 UTC);
+    engine::set_seats(&state, &master, None, &actor, 1, t2)
+        .await
+        .expect("fewer seats");
+    let refused = change_terms(&state, &master, WS, PLAN, 3000, t2).await;
+    assert_eq!(api_error(refused).0, "CONFLICT");
+    assert_eq!(account(&master).await["scheduled_seats"], 1);
+    engine::cancel(&master, WS, t2).await.expect("cancelled");
+    let refused = change_terms(&state, &master, WS, PLAN, 3000, t2).await;
+    assert!(api_error(refused).1.contains("cancelled"));
+
+    exec(
+        &master,
+        "delete from workspace_licences where workspace_id = $1",
+        &[WS],
+    )
+    .await;
 }

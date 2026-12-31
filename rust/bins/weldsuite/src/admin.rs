@@ -82,6 +82,19 @@ without writing.
         credit note in WeldBooks, in the issuer workspace
   billing retry-now <workspace> --reason <text>
         charges a past-due workspace's open charge on its mandate again
+  partners list
+        who resells WeldSuite, who collects from their customers (ADR BILL-023)
+  partners add <name> --owner <email> [--country <NL>]
+        [--email <billing email>] --reason <text>
+        the owner signs in to the partner portal with the WeldSuite account
+        they have already
+  partners add-member <partner> --email <email>
+        --role owner|admin|billing|viewer --reason <text>
+  partners remove-member <partner> --email <email> --reason <text>
+  partners approve-collecting <partner> --reason <text>
+        lets the partner collect from its customers itself
+  partners suspend|unsuspend <partner> --reason <text>
+        a suspended partner changes nothing; its customers keep working
   outside-eu list <workspace>
         the services outside the EU and which the workspace switched on
         (ADR OPS-026)
@@ -240,6 +253,8 @@ enum Command {
     },
     /// `billing …` (`crate::admin_billing`).
     Billing(crate::admin_billing::BillingCommand),
+    /// `partners …` (`crate::admin_partners`).
+    Partners(crate::admin_partners::PartnersCommand),
     /// `outside-eu …` (`crate::admin_outside_eu`).
     OutsideEu(crate::admin_outside_eu::OutsideEuCommand),
     /// `bound …` (`crate::admin_bound`).
@@ -295,6 +310,7 @@ impl Options {
     fn writes(&self) -> bool {
         match &self.command {
             Command::Billing(billing) => billing.writes(),
+            Command::Partners(partners) => partners.writes(),
             Command::OutsideEu(outside_eu) => outside_eu.writes(),
             Command::Bound(bound) => bound.writes(),
             Command::PhoneNumbers(numbers) => numbers.writes(),
@@ -351,6 +367,9 @@ const VALUE_FLAGS: &[&str] = &[
     "--page-size",
     "--pause-ms",
     "--gb-per-seat",
+    "--owner",
+    "--email",
+    "--country",
 ];
 
 /// The words after `admin`: positionals and flags (`--flag value` or
@@ -485,6 +504,13 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
             words.get(2).map(String::as_str),
             &mut take,
         )?),
+        (Some("partners"), action) => {
+            Command::Partners(crate::admin_partners::PartnersCommand::parse(
+                action,
+                words.get(2).map(String::as_str),
+                &mut take,
+            )?)
+        }
         (Some("outside-eu"), action) => {
             Command::OutsideEu(crate::admin_outside_eu::OutsideEuCommand::parse(
                 action,
@@ -548,7 +574,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
         (Some(area), _) => return Err(format!("unknown area {area}")),
         (None, _) => {
             return Err(
-                "name an area: access, staff, billing, outside-eu, bound, phone-numbers, weldpass, flags, apps, workspaces, analytics, storage or merge-vulndb"
+                "name an area: access, staff, billing, partners, outside-eu, bound, phone-numbers, weldpass, flags, apps, workspaces, analytics, storage or merge-vulndb"
                     .to_owned(),
             );
         }
@@ -686,6 +712,10 @@ impl Environment {
     }
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "one arm per area, each handing over to its own module"
+)]
 async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
     let master = weldsuite_db::master_pool(master_url, 2)
         .map_err(|error| StaffError::Refused(format!("DATABASE_URL_MASTER: {error}")))?;
@@ -700,6 +730,17 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
                 options.actor.as_deref(),
                 &options.reason,
                 options.dry_run,
+            )
+            .await
+        }
+        Command::Partners(partners) => {
+            crate::admin_partners::execute(
+                &master,
+                partners,
+                options.actor.as_deref(),
+                &options.reason,
+                options.dry_run,
+                options.json,
             )
             .await
         }
