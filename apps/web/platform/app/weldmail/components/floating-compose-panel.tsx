@@ -139,7 +139,8 @@ const MINIMIZED_STACK_ROOM = MINIMIZED_DOCK_ROOM;
  * on hover, and the panel of the mail that is open. Opening a minimized mail
  * while another one is open puts that one aside in its place.
  */
-export function FloatingComposePanel() {
+/** `canExpand`: false where the full-page compose would open in another tab, without what was written. */
+export function FloatingComposePanel({ canExpand = true }: Readonly<{ canExpand?: boolean }>) {
   const composeContext = useComposeSafe();
   const dockAllowed = useMinimizedDockAllowed();
   // Anything docked, a minimized note included: the open panel sits beside it.
@@ -171,7 +172,12 @@ export function FloatingComposePanel() {
         </MinimizedDockGroup>
       )}
       {/* Keyed by the session, so every mail the panel opens starts from a clean form. */}
-      <FloatingComposeOpen key={composeSession} minimizeRef={minimizeOpenRef} besideStack={dockOccupied && dockAllowed} />
+      <FloatingComposeOpen
+        key={composeSession}
+        minimizeRef={minimizeOpenRef}
+        besideStack={dockOccupied && dockAllowed}
+        canExpand={canExpand}
+      />
     </>
   );
 }
@@ -179,10 +185,12 @@ export function FloatingComposePanel() {
 function FloatingComposeOpen({
   minimizeRef,
   besideStack,
+  canExpand,
 }: Readonly<{
   /** Set while the panel is open: puts its mail aside as a minimized one. */
   minimizeRef: React.RefObject<(() => void) | null>;
   besideStack: boolean;
+  canExpand: boolean;
 }>) {
   const { t } = useI18n();
   const notifySendError = useNotifySendError();
@@ -661,7 +669,7 @@ function FloatingComposeOpen({
         fromAddress={composeData.fromAddress}
         onFromAddressChange={handleFromAddressChange}
         onMinimize={minimizeSelf}
-        onExpand={handleExpand}
+        onExpand={canExpand ? handleExpand : undefined}
         // Closing keeps what was written as a draft.
         onClose={() => (hasContent ? void handleSaveDraft() : handleClose())}
         onDiscard={handleDiscard}

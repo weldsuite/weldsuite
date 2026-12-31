@@ -161,7 +161,7 @@ function trustedOrigins(): TrustedOrigins {
 
 /** Whether a URL is one of the pages the shell ships. */
 function isShellPage(url: string): boolean {
-  return (['titlebar', 'server', 'offline'] as const).some((page) => isShellPageNamed(url, page));
+  return (['titlebar', 'server', 'offline', 'menu'] as const).some((page) => isShellPageNamed(url, page));
 }
 
 function currentWindow(): ShellWindow | null {
@@ -213,7 +213,7 @@ function titlebarOf(event: IpcEvent): ShellWindow | null {
  * A page the shell ships (renderer/), by its folder: from Vite's dev server
  * under `pnpm dev`, else from the app's files.
  */
-function shellPageUrl(page: 'titlebar' | 'server' | 'offline', query: Record<string, string> = {}): string {
+function shellPageUrl(page: 'titlebar' | 'server' | 'offline' | 'menu', query: Record<string, string> = {}): string {
   const url = process.env.ELECTRON_RENDERER_URL
     ? new URL(`${process.env.ELECTRON_RENDERER_URL}/${page}/index.html`)
     : pathToFileURL(path.join(__dirname, `../renderer/${page}/index.html`));
@@ -222,7 +222,7 @@ function shellPageUrl(page: 'titlebar' | 'server' | 'offline', query: Record<str
 }
 
 /** Whether a URL is the shell's page of that name, whatever its query. */
-function isShellPageNamed(url: string, name: 'titlebar' | 'server' | 'offline'): boolean {
+function isShellPageNamed(url: string, name: 'titlebar' | 'server' | 'offline' | 'menu'): boolean {
   try {
     const page = new URL(shellPageUrl(name));
     const candidate = new URL(url);
@@ -829,6 +829,7 @@ function registerIpc() {
 
   registerTabIpc();
   registerTitlebarIpc();
+  registerMenuIpc();
   browser.registerIpc();
 
   // "Change server…" from the app (Settings → Desktop) or the can't-reach
@@ -973,6 +974,16 @@ function registerTabIpc() {
   });
 }
 
+/** What the page that draws a window's menus (renderer/menu) answers. Main listens to that page only. */
+function registerMenuIpc() {
+  const menuOf = (event: IpcEvent) =>
+    isShellPageNamed(senderUrl(event), 'menu') ? [...windows].find(({ menu }) => menu.owns(event.sender))?.menu : undefined;
+  ipcMain.on('weldsuite:menu:choose', (event, id: unknown) => {
+    if (typeof id === 'number') menuOf(event)?.choose(id);
+  });
+  ipcMain.on('weldsuite:menu:close', (event) => menuOf(event)?.hide());
+}
+
 /** What the title bar's page (renderer/titlebar) asks for. Main answers a window's own title bar only. */
 function registerTitlebarIpc() {
   ipcMain.handle('weldsuite:titlebar:state', (event) => titlebarOf(event)?.state() ?? null);
@@ -988,8 +999,8 @@ function registerTitlebarIpc() {
   on('new-tab', (window) => window.openNewTab());
   on('move', (window, id = -1, index = 0) => window.move(id, index));
   on('detach', (window, id = -1) => window.detach(id));
-  on('tab-menu', (window, id = -1) => window.showTabMenu(id));
-  on('tab-list', (window, x = 0, y = 0) => window.showTabList({ x, y }));
+  on('tab-menu', (window, id = -1, x = 0, y = 0, keyboard = 0) => window.showTabMenu(id, { x, y }, keyboard === 1));
+  on('tab-list', (window, x = 0, y = 0, keyboard = 0) => window.showTabList({ x, y }, keyboard === 1));
   on('back', (window) => window.goBack());
   on('forward', (window) => window.goForward());
   on('reload', (window) => window.reload());

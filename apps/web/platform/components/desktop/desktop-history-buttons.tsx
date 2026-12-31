@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { desktopChrome } from '@/lib/desktop-chrome';
 import { useI18n } from '@/lib/i18n/provider';
@@ -36,7 +36,7 @@ function HistoryButtons() {
   return (
     <div className="hidden shrink-0 md:flex">
       <Button variant="ghost" size="icon" className="size-7" aria-label={back} disabled={!canGoBack} onClick={() => window.history.back()}>
-        <ArrowLeft className="size-4" />
+        <ChevronLeft className="size-4" />
       </Button>
       <Button
         variant="ghost"
@@ -46,7 +46,7 @@ function HistoryButtons() {
         disabled={!canGoForward}
         onClick={() => window.history.forward()}
       >
-        <ArrowRight className="size-4" />
+        <ChevronRight className="size-4" />
       </Button>
     </div>
   );

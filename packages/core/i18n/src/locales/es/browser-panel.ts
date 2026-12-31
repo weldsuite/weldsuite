@@ -3,7 +3,6 @@
  * page a shared tab group opens (`/shared-tabs`).
  */
 export const browserPanel = {
-  close: 'Cerrar panel',
   openPage: 'Abre un sitio web en una pestaña para usar esto.',
   unreadable: 'No se puede leer esta página. Espera a que se cargue o vuelve a cargarla.',
   notInDesktop: 'Este panel pertenece a la aplicación de escritorio de WeldSuite.',
@@ -56,17 +55,12 @@ export const browserPanel = {
     failed: 'No se pudo buscar la empresa.',
     unavailable: 'WeldCRM no está disponible para ti en este espacio de trabajo.',
     publicSite: 'Este es un sitio web público, no el sitio de una sola empresa.',
-    openCompany: 'Abrir en WeldCRM',
-    people: 'Personas',
-    deals: 'Negocios',
     tickets: 'Conversaciones',
-    emails: 'Correos',
-    noPeople: 'Aún no hay personas',
-    noDeals: 'Aún no hay negocios',
     noTickets: 'Aún no hay conversaciones',
-    noEmails: 'Aún no hay correos',
-    noSubject: '(sin asunto)',
-    sectionFailed: 'No se pudo cargar.',
+    searchTickets: 'Buscar conversaciones…',
+    noTicketsBody: 'Cuando esta empresa o alguien que trabaja en ella contacte con WeldDesk, lo verás aquí.',
+    noTicketsFound: 'No se encontraron conversaciones',
+    noTicketsFoundBody: 'Prueba con otra búsqueda.',
     form: {
       title: 'Añadir a WeldCRM',
       hint: 'Rellenado a partir de la página. Revísalo antes de añadir la empresa.',

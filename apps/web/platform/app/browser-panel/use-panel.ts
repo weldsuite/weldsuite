@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useRouter } from '@tanstack/react-router';
 import { getDesktop } from '@/lib/desktop';
+import { openInNewTab } from '@/lib/open-in-new-tab';
+import { isWorkspaceScopedPath, stripWorkspacePrefix } from '@/lib/workspace-url';
 import type { BrowserPageText, BrowserPanelState } from '@/types/weldsuite-desktop';
 
 export type PanelPage = NonNullable<BrowserPanelState['page']>;
@@ -28,6 +31,27 @@ export function usePanelState(): BrowserPanelState | null {
     };
   }, []);
   return state;
+}
+
+/**
+ * The panel stays the panel: a link in it to another page of WeldSuite (a call,
+ * a meeting, a profile) opens that page in a tab. Signing out still leaves it.
+ */
+export function useLinksOpenInTabs(): void {
+  const { history } = useRouter();
+  useEffect(
+    () =>
+      history.block({
+        enableBeforeUnload: false,
+        blockerFn: ({ currentLocation, nextLocation }) => {
+          const path = stripWorkspacePrefix(nextLocation.pathname);
+          if (path === stripWorkspacePrefix(currentLocation.pathname) || !isWorkspaceScopedPath(path)) return false;
+          openInNewTab(nextLocation.href);
+          return true;
+        },
+      }),
+    [history],
+  );
 }
 
 export type PageReading = { status: 'loading' } | { status: 'failed' } | { status: 'read'; page: BrowserPageText };
