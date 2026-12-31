@@ -43,7 +43,7 @@ async function run(d, page) {
 export default {
   name: 'weldcommerce-products-and-categories',
   app: 'weldcommerce',
-  url: (env) => `${env.platformBase}/preview/weldcommerce/products`,
+  url: (env) => `${env.platformBase}/preview/weldcommerce/products?view=table`,
   readySelector: 'text=Stoneware mug, sand',
   intro: { title: 'How to add a product to sell', subtitle: 'Set the price and VAT category in WeldCommerce' },
   outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
