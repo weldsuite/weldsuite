@@ -1,11 +1,11 @@
 /**
  * The right panel of the Create tab: properties of the selected block, the
- * welcome screen or an ending.
+ * welcome screen or an ending, and the form's design while nothing is selected.
  */
 
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { ArrowDown, ArrowUp, Copy, EllipsisVertical, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, Copy, EllipsisVertical, Trash2 } from 'lucide-react';
 import {
   isEndingUrl,
   isFieldBlock,
@@ -19,7 +19,6 @@ import {
 } from '@weldsuite/forms-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
-import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { Input } from '@weldsuite/ui/components/input';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
@@ -29,6 +28,7 @@ import { MediaField } from '../../components/media-fields';
 import { PropSection, ToggleRow } from '../../components/prop-controls';
 import { RecallInput } from '../../components/recall-input';
 import { duplicateBlock, locate, nudgeBlock, removeBlock, removeEnding, selectionAfterRemoval, topLevelIndex, updateBlock, updateEnding, withProperties } from '../../lib/blocks';
+import { DesignPanel, type FormDesign } from '../design/design-panel';
 import { useFormEditor } from '../editor-context';
 import { FieldProperties } from './field-properties';
 
@@ -72,15 +72,21 @@ function RefField({ def, id, value, onCommit, disabled, locked }: Readonly<{ def
 }
 
 /**
- * A selection's settings: a header row with its name and ⋯ menu, level with
- * the preview's toolbar, then the settings.
+ * The panel's header row, with the way back to the design settings while
+ * something is selected and its ⋯ menu, then the settings.
  */
 function PanelLayout({ title, menu, children }: Readonly<{ title: string; menu?: ReactNode; children: ReactNode }>) {
   const { t } = useI18n();
+  const { selection, select } = useFormEditor();
   return (
     <div>
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-background px-4 py-1.5">
-        <h2 className="min-w-0 truncate text-sm font-medium leading-8">{title}</h2>
+      <div className="sticky top-0 z-10 flex items-center gap-1 border-b bg-background px-4 py-1.5">
+        {selection && (
+          <Button variant="ghost" size="icon-sm" className="-ml-2 shrink-0 text-muted-foreground" onClick={() => select(null)} aria-label={t.common.actions.back} title={t.common.actions.back}>
+            <ChevronLeft />
+          </Button>
+        )}
+        <h2 className="min-w-0 flex-1 truncate text-sm font-medium leading-8">{title}</h2>
         {menu ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -97,7 +103,7 @@ function PanelLayout({ title, menu, children }: Readonly<{ title: string; menu?:
   );
 }
 
-export function PropertiesPanel() {
+export function PropertiesPanel({ design }: Readonly<{ design: FormDesign }>) {
   const { t } = useI18n();
   const editor = useFormEditor();
   const { definition, selection, canEdit } = editor;
@@ -105,10 +111,8 @@ export function PropertiesPanel() {
 
   if (!selection) {
     return (
-      <PanelLayout title={t.weldforms.editor.paneProperties}>
-        <div className="p-4">
-          <EmptyText>{t.weldforms.properties.nothingSelected}</EmptyText>
-        </div>
+      <PanelLayout title={t.weldforms.tabs.design}>
+        <DesignPanel design={design} />
       </PanelLayout>
     );
   }

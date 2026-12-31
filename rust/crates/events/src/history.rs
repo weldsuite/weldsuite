@@ -177,6 +177,18 @@ const APPS: &[(&str, &str)] = &[
     ("workspace_settings", WORKSPACE_APP),
 ];
 
+/// The app a record or event belongs to: its type's ([`app_of`]), except a
+/// WeldInsights report or chart. Those share WeldFlow's entity types and name
+/// their app in `data`.
+pub fn app_of_record(entity_type: &str, data: &Value) -> &'static str {
+    let saved_report = matches!(entity_type, "analytics_report" | "analytics_chart");
+    if saved_report && data.get("app").and_then(Value::as_str) == Some("weldinsights") {
+        "weldinsights"
+    } else {
+        app_of(entity_type)
+    }
+}
+
 /// The app an entity type belongs to: a permission app code (`weldcrm`),
 /// [`WORKSPACE_APP`], or [`OTHER_APP`] for a type no rule claims.
 pub fn app_of(entity_type: &str) -> &'static str {
@@ -1285,6 +1297,16 @@ mod tests {
                 "{entity_type} → {app}, not a permission app"
             );
         }
+    }
+
+    #[test]
+    fn an_insights_report_is_not_weldflows() {
+        let insights = serde_json::json!({ "app": "weldinsights" });
+        for entity_type in ["analytics_report", "analytics_chart"] {
+            assert_eq!(app_of_record(entity_type, &insights), "weldinsights");
+            assert_eq!(app_of_record(entity_type, &Value::Null), "weldflow");
+        }
+        assert_eq!(app_of_record("opportunity", &insights), "weldcrm");
     }
 
     #[test]

@@ -201,6 +201,7 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     let router = crm(router, state);
     let router = connect(router, state);
     let router = ads(router, state);
+    let router = insights(router, state);
     let router = social(router, state);
     let router = call(router, state);
     let router = meet(router, state);
@@ -408,6 +409,21 @@ fn ads(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         return router;
     }
     router.merge(weldsuite_ads::router(ads_state(state), &state.permissions))
+}
+
+/// WeldInsights (`weldsuite-insights`): `/api/insights`, the saved reports.
+fn insights(router: Router<AppState>, state: &AppState) -> Router<AppState> {
+    if !mounts("insights") {
+        return router;
+    }
+    let insights = weldsuite_insights::InsightsState {
+        events: state.infra.events.clone(),
+        plans: weldsuite_insights::Plans::Master(state.workspaces.master().clone()),
+    };
+    router.nest(
+        "/insights",
+        weldsuite_insights::router(insights, &state.permissions),
+    )
 }
 
 /// WeldConnect (`weldsuite-connect`): connect-api's routes at their own

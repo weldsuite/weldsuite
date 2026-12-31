@@ -110,29 +110,56 @@ function luminance(hex: string): number {
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 }
 
+/** The grid on paper: a picture of a sheet is light in dark mode too, as a document's page is. */
+export const LIGHT_GRID_THEME: GridTheme = {
+  cellBackground: '#ffffff',
+  text: '#111111',
+  gridline: '#e2e3e3',
+  headerBackground: '#f8f9fa',
+  headerText: '#5f6368',
+  headerBorder: '#dadce0',
+  headerSelected: '#d3e3fd',
+  headerSelectedText: '#0b57d0',
+  selectionBorder: SELECTION.light,
+  selectionFill: 'rgba(26, 115, 232, 0.10)',
+  freezeLine: '#c4c7c5',
+  findHit: 'rgba(255, 214, 0, 0.38)',
+  findCurrent: 'rgba(255, 152, 0, 0.55)',
+  errorMark: '#d93025',
+  tableHeader: 'rgba(26, 115, 232, 0.14)',
+  tableBand: 'rgba(0, 0, 0, 0.028)',
+  tableLine: SELECTION.light,
+  dark: false,
+};
+
+const DARK_GRID_THEME: GridTheme = {
+  ...LIGHT_GRID_THEME,
+  gridline: '#34373d',
+  headerSelected: '#2b3a55',
+  headerSelectedText: '#ffffff',
+  selectionBorder: SELECTION.dark,
+  selectionFill: 'rgba(112, 159, 245, 0.16)',
+  freezeLine: '#4a4f57',
+  findHit: 'rgba(250, 204, 21, 0.30)',
+  findCurrent: 'rgba(251, 146, 60, 0.55)',
+  errorMark: '#f28b82',
+  tableHeader: 'rgba(112, 159, 245, 0.22)',
+  tableBand: 'rgba(255, 255, 255, 0.035)',
+  tableLine: SELECTION.dark,
+  dark: true,
+};
+
+/** The app's own colours for the page, text and headings; the rest by light or dark. */
 export function readGridTheme(el: Element): GridTheme {
   const css = getComputedStyle(el);
+  const base = el.closest('.dark') ? DARK_GRID_THEME : LIGHT_GRID_THEME;
   const token = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const dark = !!el.closest('.dark');
-  const accent = dark ? SELECTION.dark : SELECTION.light;
   return {
-    cellBackground: token('--background', '#ffffff'),
-    text: token('--foreground', '#111111'),
-    gridline: dark ? '#34373d' : '#e2e3e3',
-    headerBackground: token('--muted', '#f8f9fa'),
-    headerText: token('--muted-foreground', '#5f6368'),
-    headerBorder: token('--border', '#dadce0'),
-    headerSelected: dark ? '#2b3a55' : '#d3e3fd',
-    headerSelectedText: dark ? '#ffffff' : '#0b57d0',
-    selectionBorder: accent,
-    selectionFill: dark ? 'rgba(112, 159, 245, 0.16)' : 'rgba(26, 115, 232, 0.10)',
-    freezeLine: dark ? '#4a4f57' : '#c4c7c5',
-    findHit: dark ? 'rgba(250, 204, 21, 0.30)' : 'rgba(255, 214, 0, 0.38)',
-    findCurrent: dark ? 'rgba(251, 146, 60, 0.55)' : 'rgba(255, 152, 0, 0.55)',
-    errorMark: dark ? '#f28b82' : '#d93025',
-    tableHeader: dark ? 'rgba(112, 159, 245, 0.22)' : 'rgba(26, 115, 232, 0.14)',
-    tableBand: dark ? 'rgba(255, 255, 255, 0.035)' : 'rgba(0, 0, 0, 0.028)',
-    tableLine: accent,
-    dark,
+    ...base,
+    cellBackground: token('--background', base.cellBackground),
+    text: token('--foreground', base.text),
+    headerBackground: token('--muted', base.headerBackground),
+    headerText: token('--muted-foreground', base.headerText),
+    headerBorder: token('--border', base.headerBorder),
   };
 }

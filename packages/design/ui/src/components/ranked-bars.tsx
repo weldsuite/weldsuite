@@ -15,6 +15,8 @@
  * one marked `selectable: false` (an "Other" row that stands for many), and a
  * picked row (`selected`, a row the page is filtered on) is outlined. A long
  * list can stop at `limit` with a "show all" button under it (`onShowAll`).
+ * `keepOrder` leaves the items as given, for a list with an order of its own
+ * (a form's questions, the steps of a funnel).
  * The component holds no text of its own: labels and formatted values come
  * in with the items.
  */
@@ -58,8 +60,10 @@ export interface RankedBarsProps {
   hideHeadings?: boolean;
   /** The bars' colour; `--chart-1` by default. */
   color?: string;
-  /** A 0-1 share as text; a whole percentage by default. */
-  formatShare?: (share: number) => string;
+  /** A 0-1 share as text; a whole percentage by default, `null` for a list whose values are no parts of a total. */
+  formatShare?: ((share: number) => string) | null;
+  /** Shows the items in the order given instead of biggest first. */
+  keepOrder?: boolean;
   /** Shows only the first rows; with `onShowAll`, a button under them shows the rest. */
   limit?: number;
   onShowAll?: () => void;
@@ -102,6 +106,7 @@ export function RankedBars({
   hideHeadings = false,
   color = 'var(--chart-1)',
   formatShare = defaultShare,
+  keepOrder = false,
   limit,
   onShowAll,
   showAllLabel,
@@ -112,7 +117,7 @@ export function RankedBars({
   label,
   className,
 }: Readonly<RankedBarsProps>) {
-  const ranked = [...items].sort((a, b) => b.value - a.value);
+  const ranked = keepOrder ? items : [...items].sort((a, b) => b.value - a.value);
   const shown = limit === undefined ? ranked : ranked.slice(0, limit);
   const max = Math.max(0, ...ranked.map((item) => item.value));
   const total = ranked.reduce((sum, item) => sum + Math.max(item.value, 0), 0);
@@ -154,9 +159,11 @@ export function RankedBars({
                 {item.label}
               </span>
               <span className={cn('relative flex shrink-0 items-center text-muted-foreground tabular-nums', columns && 'gap-4')}>
-                <span className="absolute right-full mr-3 whitespace-nowrap opacity-0 group-hover/rank:opacity-100 group-focus-within/rank:opacity-100">
-                  {formatShare(total > 0 ? Math.max(item.value, 0) / total : 0)}
-                </span>
+                {formatShare && (
+                  <span className="absolute right-full mr-3 whitespace-nowrap opacity-0 group-hover/rank:opacity-100 group-focus-within/rank:opacity-100">
+                    {formatShare(total > 0 ? Math.max(item.value, 0) / total : 0)}
+                  </span>
+                )}
                 {twoNumbers && <span className={NUMBER_COLUMN}>{item.secondary}</span>}
                 <span className={cn(columns && NUMBER_COLUMN, columns && 'text-foreground')}>{item.display}</span>
               </span>

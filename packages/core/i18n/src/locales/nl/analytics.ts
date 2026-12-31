@@ -96,6 +96,7 @@ export const analytics: typeof en = {
     assignee: 'toegewezen aan',
     space: 'ruimte',
     channel_type: 'kanaaltype',
+    lead_kind: 'soort lead',
     list: 'lijst',
     industry: 'branche',
   },

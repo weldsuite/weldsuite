@@ -5,7 +5,7 @@ description: Write documents with your team in the browser, live, and download t
 
 WeldDocs is the word processor in WeldSuite. Documents are WeldDrive files that you and your team write in together, at the same time. {% .lead %}
 
-{% figure src="/images/help/welddocs-home.png" alt="The WeldDocs home page with Blank document and Import a file above a list of documents with their last updated and created dates" caption="Start a blank document or import a file, or open one of your documents from the list." /%}
+{% figure src="/images/help/welddocs-home.png" alt="The WeldDocs home page with Blank document, Import a file and a row of templates above a list of documents with their last updated and created dates" caption="Start a blank document, import a file or use a template, or open one of your documents from the list." /%}
 
 ---
 
@@ -23,12 +23,15 @@ WeldDocs is the word processor in WeldSuite. Documents are WeldDrive files that 
 ## Start a document
 
 1. Open **WeldDocs** from the app rail.
-2. Under **Start a new document**, choose:
+2. At the top of the page, choose:
    - **Blank document**: an empty page.
    - **Import a file**: a `.docx`, `.md`, `.txt` or `.html` file from your computer. See [Import and export](/welddocs/import-and-export).
+   - A template: a document that is already laid out, for you to fill in.
 3. The document opens in the editor as **Untitled document**. Click the name at the top to rename it, and press Enter.
 
 You can also click **New document** above the list.
+
+The templates are **Meeting notes**, **Project plan**, **Proposal**, **Letter**, **Report**, **Weekly update**, **Job description** and **Step-by-step guide**. Click **Templates** in the sidebar to see and search them all.
 
 Your changes are saved as you type. There is no save button.
 
@@ -36,11 +39,14 @@ Your changes are saved as you type. There is no save button.
 
 ## The document list
 
-The WeldDocs home page lists the documents you own and the ones shared with you, with the time they were **Last updated** and **Created**. Use **Search documents** to find one by name.
+The WeldDocs home page lists the documents you own and the ones shared with you, with the time they were **Last updated** and **Created**. Use **Search documents** to find one by name, or **Filter** to narrow the list by owner or date.
+
+The sidebar has **Shared with me**, for documents others shared with you, and your WeldDrive folders under **Folders**. A document you make on a folder's page is saved in that folder.
 
 Open the menu at the end of a row to:
 
 - **Rename** the document.
+- **Move to folder**: put it in another WeldDrive folder.
 - **Delete** it. The document moves to the WeldDrive trash, where it can be restored for 30 days.
 
 Because every document is a WeldDrive file, you also find your documents in [WeldDrive](/welddrive).

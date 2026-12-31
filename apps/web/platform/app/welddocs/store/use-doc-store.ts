@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useWorkspaceId } from '@/contexts/workspace-context';
+import { driveKeys } from '@/hooks/queries/use-drive-queries';
 import { useAppApi } from '@/lib/api/use-app-api';
-import type { DocSnapshot, DocxImportWarning } from '@weldsuite/docs-engine';
+import { useI18n } from '@/lib/i18n/provider';
+import type { DocxImportWarning } from '@weldsuite/docs-engine';
 import { readImport, type StoreImage } from '../files';
 import { postImportedComments, withoutCommentThreads } from '../comment-texts';
 import { ApiDocDirectory } from './api-doc-directory';
-import { LocalDocStore, type DocDirectory, type DocMeta } from './doc-store';
+import { LocalDocStore, type DocDirectory, type DocMeta, type NewDoc } from './doc-store';
 
 const localStores = new Map<string, LocalDocStore>();
 
@@ -54,18 +57,37 @@ export function useDocList() {
   });
 }
 
+/** Every document, not only the recent ones: a folder's page and Shared with me pick theirs from it. */
+export function useEveryDoc() {
+  const directory = useDocDirectory();
+  const preview = usePreviewMode();
+  return useQuery({
+    // Under the list's own key, so what refreshes the list refreshes this.
+    queryKey: [...useListKey(), 'every'],
+    queryFn: () => directory!.list({ every: true }),
+    enabled: !!directory,
+    meta: preview ? { persist: false } : undefined,
+  });
+}
+
 export function useDocMutations() {
+  const { t } = useI18n();
   const directory = useDocDirectory();
   const listKey = useListKey();
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: listKey });
   const create = useMutation({
-    mutationFn: ({ name, snapshot }: { name: string; snapshot?: DocSnapshot }) => directory!.create(name, snapshot),
+    mutationFn: (doc: NewDoc) => directory!.create(doc),
     onSuccess: invalidate,
   });
   const rename = useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) => directory!.rename(id, name),
     onSuccess: invalidate,
+  });
+  const move = useMutation({
+    mutationFn: ({ id, folderId }: { id: string; folderId: string | null }) => directory!.move(id, folderId),
+    onSuccess: () => Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: driveKeys.all })]),
+    onError: () => toast.error(t.welddrive.toasts.failedToMoveFileMutation),
   });
   const remove = useMutation({
     mutationFn: (id: string) => directory!.remove(id),
@@ -77,7 +99,7 @@ export function useDocMutations() {
       const read = await readImport(fileName, bytes, storeImage);
       // A comment's text goes to the document's chat; a document kept in the browser has none.
       const chat = directory instanceof ApiDocDirectory;
-      const meta = await directory!.create(read.name, chat ? read.snapshot : withoutCommentThreads(read.snapshot));
+      const meta = await directory!.create({ name: read.name, snapshot: chat ? read.snapshot : withoutCommentThreads(read.snapshot) });
       const warnings = new Set(read.warnings);
       if (read.comments.length && !chat) warnings.add('comments');
       if (read.comments.length && chat) await postImportedComments(meta.id, read.snapshot, read.comments).catch(() => warnings.add('comments'));
@@ -85,7 +107,7 @@ export function useDocMutations() {
     },
     onSuccess: invalidate,
   });
-  return { create, rename, remove, importFile };
+  return { create, rename, move, remove, importFile };
 }
 
 export type { DocMeta };

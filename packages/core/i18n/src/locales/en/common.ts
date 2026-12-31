@@ -228,6 +228,19 @@ export const common = {
       resolveFailed: 'Could not resolve the request. Please try again.',
       loadMore: 'Load more',
     },
+    /** The Filter button of the documents, spreadsheets and presentations lists. */
+    officeFiles: {
+      owner: 'Owner',
+      ownerMe: 'Me',
+      ownerOthers: 'Others',
+      sharedEmptyTitle: 'Nothing shared with you yet',
+      sharedEmptyDescription: 'What others share with you shows up here.',
+      folderEmptyTitle: 'Nothing in this folder yet',
+      folderEmptyDescription: 'Create one here, or move one in from its menu in the list.',
+      folderNotFound: 'This folder could not be found.',
+      searchTemplates: 'Search templates',
+      noTemplates: 'No templates found',
+    },
     inviteMember: {
       guardian: {
         ageLabel: 'Age of {name}',

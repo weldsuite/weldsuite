@@ -8,13 +8,15 @@ import { isApiError } from '@weldsuite/api-client';
 import { ImportError, writeCsv, writeXlsx, type Engine, type FormatLocale } from '@weldsuite/sheets-engine';
 import type { SheetImportFailure } from '@weldsuite/app-api-client/schemas/sheets';
 
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
 /** What the import file picker offers. */
 export const IMPORT_ACCEPT = [
   '.xlsx',
   '.csv',
   '.tsv',
   '.txt',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  XLSX_TYPE,
   'text/csv',
   'text/tab-separated-values',
 ].join(',');
@@ -42,9 +44,15 @@ export function saveFile(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export async function downloadXlsx(engine: Engine, name: string, locale: FormatLocale): Promise<void> {
+/** The workbook as an Excel file. */
+export async function xlsxFile(engine: Engine, name: string, locale: FormatLocale): Promise<File> {
   const bytes = await writeXlsx(engine, { locale });
-  saveFile(new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${fileNameFor(name)}.xlsx`);
+  return new File([bytes as BlobPart], `${fileNameFor(name)}.xlsx`, { type: XLSX_TYPE });
+}
+
+export async function downloadXlsx(engine: Engine, name: string, locale: FormatLocale): Promise<void> {
+  const file = await xlsxFile(engine, name, locale);
+  saveFile(file, file.name);
 }
 
 /** One tab as CSV; the byte-order mark makes Excel read it as UTF-8. */

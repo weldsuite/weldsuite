@@ -206,14 +206,18 @@ export function ToolbarSkeleton({
 
 const TAB_WIDTHS = ['w-16', 'w-20', 'w-14'] as const;
 
-/** A row of tabs (`PageTabs`) with the bottom rule. */
-export function TabsSkeleton({ count = 4, className }: Readonly<{ count?: number; className?: string }>) {
+/** A row of tabs (`PageTabs`) with the bottom rule; `size` as on `PageTabs`. */
+export function TabsSkeleton({
+  count = 4,
+  size = 'default',
+  className,
+}: Readonly<{ count?: number; size?: 'default' | 'header'; className?: string }>) {
   return (
-    <div className={cn('relative shrink-0', className)}>
+    <div className={cn('relative shrink-0', size === 'header' && 'pt-3', className)}>
       <div className="absolute inset-x-0 bottom-0 h-px bg-border" />
       <div className="flex items-center gap-2 pb-px">
         {slots(count, 'tab').map((slot, i) => (
-          <div key={slot} className={cn('box-content flex h-7 items-center px-2 pb-2', i === 0 && '-ml-2')}>
+          <div key={slot} className={cn('box-content flex h-7 items-center px-2', size === 'header' ? 'pb-3' : 'pb-2', i === 0 && '-ml-2')}>
             <Skeleton className={cn('h-4', TAB_WIDTHS[i % TAB_WIDTHS.length])} />
           </div>
         ))}

@@ -41,6 +41,7 @@ import {
   Heart,
   Trash2,
   CloudUpload,
+  Share,
   Share2,
   Mail,
   Calculator,
@@ -128,6 +129,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import type { MenuGroupProps, AppLogo } from '@/components/app-sidebar-layout';
+import type { OfficeAppKey } from '@/components/office-home/office-app';
+import { homePath, sharedPath, templatesPath } from '@/components/office-home/paths';
 import { HR_DASHBOARD_PERMISSIONS, MY_HR_GROUP_KEY, MY_HR_PATHS } from '@/app/weldhr/access';
 import type { TranslationsType } from '@/lib/i18n/types';
 import { getAppLogoConfig } from '@/lib/apps/app-registry';
@@ -139,6 +142,16 @@ export interface ModuleSidebarConfig {
   appIcon: LucideIcon | ComponentType<{ className?: string }>;
   appLogo?: AppLogo;
   getMenuItems: (t: TranslationsType) => MenuGroupProps[];
+}
+
+/** The menu of an office app: its files, what others shared, and its templates. WeldDrive's folders join it in `useOfficeSidebarItems`. */
+function officeMenu(t: TranslationsType, app: OfficeAppKey, files: { title: string; icon: LucideIcon; permission: string }): MenuGroupProps['items'] {
+  const { sharedWithMe, templates } = t.navigation.moduleSidebar.office;
+  return [
+    { ...files, href: homePath(app) },
+    { title: sharedWithMe, href: sharedPath(app), icon: Users, permission: 'files:read' },
+    { title: templates, href: templatesPath(app), icon: LayoutTemplate, permission: files.permission },
+  ];
 }
 
 export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
@@ -305,7 +318,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [{ title: t.navigation.moduleSidebar.weldsheets.spreadsheets, href: '/weldsheets', icon: FileSpreadsheet, permission: 'sheets:read' }],
+        items: officeMenu(t, 'weldsheets', { title: t.navigation.moduleSidebar.weldsheets.spreadsheets, icon: FileSpreadsheet, permission: 'sheets:read' }),
       },
     ],
   },
@@ -435,7 +448,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       },
     ],
   },
-  // WeldInsights: one dashboard page (the app itself is built under app/weldinsights).
+  // WeldInsights: its saved reports join the menu in `useWeldinsightsSidebarItems`.
   weldinsights: {
     appName: 'WeldInsights',
     appIcon: ChartNoAxesCombined,
@@ -443,7 +456,10 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [{ title: t.navigation.moduleSidebar.weldinsights.dashboard, href: '/weldinsights', icon: LayoutDashboard, permission: 'weldinsights:dashboards:read' }],
+        items: [
+          { title: t.navigation.moduleSidebar.weldinsights.reports, href: '/weldinsights', icon: BarChart3, permission: 'weldinsights:dashboards:read' },
+          { title: t.navigation.moduleSidebar.weldinsights.overview, href: '/weldinsights/overview', icon: LayoutDashboard, permission: 'weldinsights:dashboards:read' },
+        ],
       },
     ],
   },
@@ -454,7 +470,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [{ title: t.navigation.moduleSidebar.welddocs.documents, href: '/welddocs', icon: FileText, permission: 'docs:read' }],
+        items: officeMenu(t, 'welddocs', { title: t.navigation.moduleSidebar.welddocs.documents, icon: FileText, permission: 'docs:read' }),
       },
     ],
   },
@@ -465,10 +481,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     getMenuItems: (t) => [
       {
         group: t.navigation.moduleSidebar.groups.general,
-        items: [
-          { title: t.navigation.moduleSidebar.weldboard.boards, href: '/weldboard', icon: StickyNote, permission: 'boards:read' },
-          { title: t.navigation.moduleSidebar.weldboard.templates, href: '/weldboard/templates', icon: LayoutTemplate, permission: 'boards:read' },
-        ],
+        items: officeMenu(t, 'weldboard', { title: t.navigation.moduleSidebar.weldboard.boards, icon: StickyNote, permission: 'boards:read' }),
       },
     ],
   },
@@ -759,7 +772,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         group: t.navigation.moduleSidebar.groups.general,
         items: [
           { title: t.navigation.moduleSidebar.welddrive.myDrive, href: '/welddrive', icon: HardDrive },
-          { title: t.navigation.moduleSidebar.welddrive.sharedWithMe, href: '/welddrive/shared', icon: Share2 },
+          { title: t.navigation.moduleSidebar.welddrive.sharedWithMe, href: '/welddrive/shared', icon: Share },
           { title: t.navigation.moduleSidebar.welddrive.allFiles, href: '/welddrive/all-files', icon: FolderOpen },
           { title: t.navigation.moduleSidebar.welddrive.recent, href: '/welddrive/recent', icon: Clock },
           { title: t.navigation.moduleSidebar.welddrive.starred, href: '/welddrive/starred', icon: Star },

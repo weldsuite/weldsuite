@@ -1,6 +1,7 @@
 /**
  * The responses table's filters: the editable state, and how it becomes the
  * query the API takes (`filters` is a JSON-encoded `ResponseAnswerFilter[]`).
+ * The period and the form version are the page's: they narrow the charts too.
  */
 
 import type {
@@ -27,22 +28,14 @@ export interface AnswerFilterDraft {
 
 export interface ResponsesFilterState {
   status: 'completed' | 'in_progress' | 'all';
-  /** `YYYY-MM-DD` from a date input. */
-  from: string;
-  to: string;
   q: string;
-  /** '' = every version. */
-  versionId: string;
   sort: NonNullable<ListFormResponsesQuery['sort']>;
   answers: AnswerFilterDraft[];
 }
 
 export const EMPTY_FILTERS: ResponsesFilterState = {
   status: 'all',
-  from: '',
-  to: '',
   q: '',
-  versionId: '',
   sort: 'newest',
   answers: [],
 };
@@ -126,29 +119,15 @@ export function filtersTooLong(drafts: readonly AnswerFilterDraft[]): boolean {
   return complete.length > 0 && JSON.stringify(complete).length > MAX_FILTERS_LENGTH;
 }
 
-function startOfDay(date: string): string | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
-  const d = new Date(`${date}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
-}
+/** What the whole Results page is narrowed to. */
+export type ResultsScope = Pick<ListFormResponsesQuery, 'from' | 'to' | 'versionId'>;
 
-function endOfDay(date: string): string | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
-  const d = new Date(`${date}T23:59:59.999`);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
-}
-
-/** The filter state as the list query (without cursor and limit). */
-export function toResponsesQuery(state: ResponsesFilterState): Omit<ListFormResponsesQuery, 'cursor' | 'limit'> {
-  const query: Omit<ListFormResponsesQuery, 'cursor' | 'limit'> = {};
+/** The filter state as the list query (without cursor and limit), within the page's `scope`. */
+export function toResponsesQuery(state: ResponsesFilterState, scope: ResultsScope = {}): Omit<ListFormResponsesQuery, 'cursor' | 'limit'> {
+  const query: Omit<ListFormResponsesQuery, 'cursor' | 'limit'> = { ...scope };
   if (state.status !== 'all') query.status = state.status;
-  const from = startOfDay(state.from);
-  if (from) query.from = from;
-  const to = endOfDay(state.to);
-  if (to) query.to = to;
   const q = state.q.trim();
   if (q) query.q = q;
-  if (state.versionId) query.versionId = state.versionId;
   if (state.sort !== 'newest') query.sort = state.sort;
   const filters = serializeFilters(state.answers);
   if (filters) query.filters = filters;
@@ -159,9 +138,6 @@ export function toResponsesQuery(state: ResponsesFilterState): Omit<ListFormResp
 export function activeFilterCount(state: ResponsesFilterState): number {
   let count = 0;
   if (state.status !== 'all') count += 1;
-  if (state.from) count += 1;
-  if (state.to) count += 1;
-  if (state.versionId) count += 1;
   count += state.answers.filter((a) => toAnswerFilter(a) !== null).length;
   return count;
 }

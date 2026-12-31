@@ -59,7 +59,8 @@ interface TabEmptyStateProps {
   illustration: ReactNode;
   title: string;
   description: string;
-  action?: { label: string; onClick: () => void; disabled?: boolean };
+  /** `icon` stands before the label; a plus when left out. */
+  action?: { label: string; onClick: () => void; disabled?: boolean; icon?: ReactNode };
   /** The tab renders nothing (no toolbar / header row) above the empty state. */
   bare?: boolean;
 }
@@ -89,7 +90,7 @@ export function TabEmptyState({
           onClick={action.onClick}
           disabled={action.disabled}
         >
-          <Plus className="h-4 w-4 mr-0.5" />
+          {action.icon ?? <Plus className="h-4 w-4 mr-0.5" />}
           <span>{action.label}</span>
         </Button>
       )}

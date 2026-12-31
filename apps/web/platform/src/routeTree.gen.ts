@@ -309,6 +309,7 @@ import { Route as SocialQueueIndexRouteImport } from './routes/social/queue/inde
 import { Route as WeldadsAccountsIndexRouteImport } from './routes/weldads/accounts/index'
 import { Route as WeldadsCampaignsIndexRouteImport } from './routes/weldads/campaigns/index'
 import { Route as WeldboardBoardIdIndexRouteImport } from './routes/weldboard/$boardId/index'
+import { Route as WeldboardSharedIndexRouteImport } from './routes/weldboard/shared/index'
 import { Route as WeldboardTemplatesIndexRouteImport } from './routes/weldboard/templates/index'
 import { Route as WeldbooksAccountsIndexRouteImport } from './routes/weldbooks/accounts/index'
 import { Route as WeldbooksAnnualReportsIndexRouteImport } from './routes/weldbooks/annual-reports/index'
@@ -390,6 +391,8 @@ import { Route as WelddeskReportsSchedulesRouteImport } from './routes/welddesk/
 import { Route as WelddeskReportsWallboardRouteImport } from './routes/welddesk/reports/wallboard'
 import { Route as WelddeskSavedRepliesIndexRouteImport } from './routes/welddesk/saved-replies/index'
 import { Route as WelddocsDocIdIndexRouteImport } from './routes/welddocs/$docId/index'
+import { Route as WelddocsSharedIndexRouteImport } from './routes/welddocs/shared/index'
+import { Route as WelddocsTemplatesIndexRouteImport } from './routes/welddocs/templates/index'
 import { Route as WelddriveAllFilesIndexRouteImport } from './routes/welddrive/all-files/index'
 import { Route as WelddriveRecentIndexRouteImport } from './routes/welddrive/recent/index'
 import { Route as WelddriveSharedIndexRouteImport } from './routes/welddrive/shared/index'
@@ -424,6 +427,7 @@ import { Route as WeldhrEmployeesIndexRouteImport } from './routes/weldhr/employ
 import { Route as WeldhrLeaveIndexRouteImport } from './routes/weldhr/leave/index'
 import { Route as WeldhrMeIndexRouteImport } from './routes/weldhr/me/index'
 import { Route as WeldhrPayrollIndexRouteImport } from './routes/weldhr/payroll/index'
+import { Route as WeldinsightsOverviewIndexRouteImport } from './routes/weldinsights/overview/index'
 import { Route as WeldknowDoneIndexRouteImport } from './routes/weldknow/done/index'
 import { Route as WeldknowImportIndexRouteImport } from './routes/weldknow/import/index'
 import { Route as WeldknowQuestionsIndexRouteImport } from './routes/weldknow/questions/index'
@@ -493,6 +497,8 @@ import { Route as WeldreachMailboxesIndexRouteImport } from './routes/weldreach/
 import { Route as WeldreachProspectsIndexRouteImport } from './routes/weldreach/prospects/index'
 import { Route as WeldreachSetupIndexRouteImport } from './routes/weldreach/setup/index'
 import { Route as WeldsheetsSheetIdIndexRouteImport } from './routes/weldsheets/$sheetId/index'
+import { Route as WeldsheetsSharedIndexRouteImport } from './routes/weldsheets/shared/index'
+import { Route as WeldsheetsTemplatesIndexRouteImport } from './routes/weldsheets/templates/index'
 import { Route as WeldsignEnvelopeIdIndexRouteImport } from './routes/weldsign/$envelopeId/index'
 import { Route as WeldsignEnvelopeIdWriteRouteImport } from './routes/weldsign/$envelopeId/write'
 import { Route as WeldsignTemplatesIndexRouteImport } from './routes/weldsign/templates/index'
@@ -533,6 +539,7 @@ import { Route as PreviewSocialQueueIndexRouteImport } from './routes/preview/so
 import { Route as PreviewWeldadsAccountsIndexRouteImport } from './routes/preview/weldads/accounts/index'
 import { Route as PreviewWeldadsCampaignsIndexRouteImport } from './routes/preview/weldads/campaigns/index'
 import { Route as PreviewWeldboardBoardIdIndexRouteImport } from './routes/preview/weldboard/$boardId/index'
+import { Route as PreviewWeldboardSharedIndexRouteImport } from './routes/preview/weldboard/shared/index'
 import { Route as PreviewWeldboardTemplatesIndexRouteImport } from './routes/preview/weldboard/templates/index'
 import { Route as PreviewWeldbooksDashboardIndexRouteImport } from './routes/preview/weldbooks/dashboard/index'
 import { Route as PreviewWeldbooksInvoicesIndexRouteImport } from './routes/preview/weldbooks/invoices/index'
@@ -554,6 +561,8 @@ import { Route as PreviewWeldcrmPeopleIndexRouteImport } from './routes/preview/
 import { Route as PreviewWelddeskInboxIndexRouteImport } from './routes/preview/welddesk/inbox/index'
 import { Route as PreviewWelddeskReportsIndexRouteImport } from './routes/preview/welddesk/reports/index'
 import { Route as PreviewWelddocsDocIdIndexRouteImport } from './routes/preview/welddocs/$docId/index'
+import { Route as PreviewWelddocsSharedIndexRouteImport } from './routes/preview/welddocs/shared/index'
+import { Route as PreviewWelddocsTemplatesIndexRouteImport } from './routes/preview/welddocs/templates/index'
 import { Route as PreviewWeldflowProjectProjectIdRouteRouteImport } from './routes/preview/weldflow/project/$projectId/route'
 import { Route as PreviewWeldflowProjectsIndexRouteImport } from './routes/preview/weldflow/projects/index'
 import { Route as PreviewWeldformsFormIdIndexRouteImport } from './routes/preview/weldforms/$formId/index'
@@ -567,6 +576,7 @@ import { Route as PreviewWeldformsFormIdShareRouteImport } from './routes/previe
 import { Route as PreviewWeldhostDomainsIndexRouteImport } from './routes/preview/weldhost/domains/index'
 import { Route as PreviewWeldhrEmployeesIndexRouteImport } from './routes/preview/weldhr/employees/index'
 import { Route as PreviewWeldhrPayrollIndexRouteImport } from './routes/preview/weldhr/payroll/index'
+import { Route as PreviewWeldinsightsOverviewIndexRouteImport } from './routes/preview/weldinsights/overview/index'
 import { Route as PreviewWeldknowDoneIndexRouteImport } from './routes/preview/weldknow/done/index'
 import { Route as PreviewWeldknowImportIndexRouteImport } from './routes/preview/weldknow/import/index'
 import { Route as PreviewWeldknowQuestionsIndexRouteImport } from './routes/preview/weldknow/questions/index'
@@ -586,6 +596,8 @@ import { Route as PreviewWeldreachCampaignsIndexRouteImport } from './routes/pre
 import { Route as PreviewWeldreachInboxIndexRouteImport } from './routes/preview/weldreach/inbox/index'
 import { Route as PreviewWeldreachProspectsIndexRouteImport } from './routes/preview/weldreach/prospects/index'
 import { Route as PreviewWeldsheetsSheetIdIndexRouteImport } from './routes/preview/weldsheets/$sheetId/index'
+import { Route as PreviewWeldsheetsSharedIndexRouteImport } from './routes/preview/weldsheets/shared/index'
+import { Route as PreviewWeldsheetsTemplatesIndexRouteImport } from './routes/preview/weldsheets/templates/index'
 import { Route as PreviewWeldsignEnvelopeIdIndexRouteImport } from './routes/preview/weldsign/$envelopeId/index'
 import { Route as PreviewWeldslidesPresentationIdIndexRouteImport } from './routes/preview/weldslides/$presentationId/index'
 import { Route as PreviewWeldstashBuyingIndexRouteImport } from './routes/preview/weldstash/buying/index'
@@ -628,6 +640,7 @@ import { Route as SettingsIntegrationsSlackIndexRouteImport } from './routes/set
 import { Route as SettingsLegalEntitiesIdIndexRouteImport } from './routes/settings/legal-entities/$id/index'
 import { Route as SettingsRolesRoleIdIndexRouteImport } from './routes/settings/roles/$roleId/index'
 import { Route as SettingsTeamMemberIdIndexRouteImport } from './routes/settings/team/$memberId/index'
+import { Route as WeldboardFoldersFolderIdIndexRouteImport } from './routes/weldboard/folders/$folderId/index'
 import { Route as WeldbooksAccountsIdIndexRouteImport } from './routes/weldbooks/accounts/$id/index'
 import { Route as WeldbooksAccountsAddIndexRouteImport } from './routes/weldbooks/accounts/add/index'
 import { Route as WeldbooksAccountsTaxLinesIndexRouteImport } from './routes/weldbooks/accounts/tax-lines/index'
@@ -718,6 +731,7 @@ import { Route as WelddeskInboxPhoneIndexRouteImport } from './routes/welddesk/i
 import { Route as WelddeskReportsCustomIndexRouteImport } from './routes/welddesk/reports/custom/index'
 import { Route as WelddeskReportsCustomIdRouteImport } from './routes/welddesk/reports/custom/$id'
 import { Route as WelddeskReportsCustomBuilderRouteImport } from './routes/welddesk/reports/custom/builder'
+import { Route as WelddocsFoldersFolderIdIndexRouteImport } from './routes/welddocs/folders/$folderId/index'
 import { Route as WeldflowAnalyticsIdIndexRouteImport } from './routes/weldflow/analytics/$id/index'
 import { Route as WeldflowAnalyticsBuilderIndexRouteImport } from './routes/weldflow/analytics/builder/index'
 import { Route as WeldflowIntakeRoadmapIndexRouteImport } from './routes/weldflow/intake/roadmap/index'
@@ -744,6 +758,7 @@ import { Route as WeldhrMeTimeOffIndexRouteImport } from './routes/weldhr/me/tim
 import { Route as WeldhrPayrollEmployeesIndexRouteImport } from './routes/weldhr/payroll/employees/index'
 import { Route as WeldhrPayrollFilingsIndexRouteImport } from './routes/weldhr/payroll/filings/index'
 import { Route as WeldhrPayrollRunsIndexRouteImport } from './routes/weldhr/payroll/runs/index'
+import { Route as WeldinsightsReportsIdIndexRouteImport } from './routes/weldinsights/reports/$id/index'
 import { Route as WeldknowPagePageIdIndexRouteImport } from './routes/weldknow/page/$pageId/index'
 import { Route as WeldmailAccountIdLabelSlugIndexRouteImport } from './routes/weldmail/$accountId/$labelSlug/index'
 import { Route as WeldmailInboxComposeIndexRouteImport } from './routes/weldmail/inbox/compose/index'
@@ -762,6 +777,7 @@ import { Route as WeldpassProjectIdSyncIndexRouteImport } from './routes/weldpas
 import { Route as WeldpassProjectsProjectIdIndexRouteImport } from './routes/weldpass/projects/$projectId/index'
 import { Route as WeldpassVaultsVaultIdIndexRouteImport } from './routes/weldpass/vaults/$vaultId/index'
 import { Route as WeldreachCampaignsCampaignIdIndexRouteImport } from './routes/weldreach/campaigns/$campaignId/index'
+import { Route as WeldsheetsFoldersFolderIdIndexRouteImport } from './routes/weldsheets/folders/$folderId/index'
 import { Route as WeldsignTemplatesTemplateIdIndexRouteImport } from './routes/weldsign/templates/$templateId/index'
 import { Route as WeldsignTemplatesTemplateIdWriteRouteImport } from './routes/weldsign/templates/$templateId/write'
 import { Route as WeldslidesPresentationIdShowsShowIdRouteImport } from './routes/weldslides/$presentationId/shows/$showId'
@@ -784,6 +800,7 @@ import { Route as PreviewWelddeskInboxConversationIdIndexRouteImport } from './r
 import { Route as PreviewWeldflowProjectProjectIdIndexRouteImport } from './routes/preview/weldflow/project/$projectId/index'
 import { Route as PreviewWeldhostDomainsIdIndexRouteImport } from './routes/preview/weldhost/domains/$id/index'
 import { Route as PreviewWeldhostDomainsExternalIndexRouteImport } from './routes/preview/weldhost/domains/external/index'
+import { Route as PreviewWeldinsightsReportsIdIndexRouteImport } from './routes/preview/weldinsights/reports/$id/index'
 import { Route as PreviewWeldknowPagePageIdIndexRouteImport } from './routes/preview/weldknow/page/$pageId/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugIndexRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/index'
 import { Route as PreviewWeldreachCampaignsCampaignIdIndexRouteImport } from './routes/preview/weldreach/campaigns/$campaignId/index'
@@ -867,6 +884,7 @@ import { Route as WeldflowProjectProjectIdWorkloadIndexRouteImport } from './rou
 import { Route as WeldhostDomainsPurchaseCancelIndexRouteImport } from './routes/weldhost/domains/purchase/cancel/index'
 import { Route as WeldhostDomainsPurchaseSuccessIndexRouteImport } from './routes/weldhost/domains/purchase/success/index'
 import { Route as WeldhrPayrollRunsRunIdIndexRouteImport } from './routes/weldhr/payroll/runs/$runId/index'
+import { Route as WeldinsightsReportsIdBuilderIndexRouteImport } from './routes/weldinsights/reports/$id/builder/index'
 import { Route as WeldmailAccountIdLabelSlugMessageIdIndexRouteImport } from './routes/weldmail/$accountId/$labelSlug/$messageId/index'
 import { Route as WeldmailAccountIdLabelSlugComposeIndexRouteImport } from './routes/weldmail/$accountId/$labelSlug/compose/index'
 import { Route as WeldmailUnifiedLabelSlugMessageIdIndexRouteImport } from './routes/weldmail/unified/$labelSlug/$messageId/index'
@@ -881,6 +899,7 @@ import { Route as PreviewWeldcalendarSchedulingIdViewIndexRouteImport } from './
 import { Route as PreviewWeldconnectWorkflowsIdEditIndexRouteImport } from './routes/preview/weldconnect/workflows/$id/edit/index'
 import { Route as PreviewWeldflowProjectProjectIdPipelineIndexRouteImport } from './routes/preview/weldflow/project/$projectId/pipeline/index'
 import { Route as PreviewWeldflowProjectProjectIdTasksIndexRouteImport } from './routes/preview/weldflow/project/$projectId/tasks/index'
+import { Route as PreviewWeldinsightsReportsIdBuilderIndexRouteImport } from './routes/preview/weldinsights/reports/$id/builder/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugMessageIdIndexRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/$messageId/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugComposeIndexRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/compose/index'
 import { Route as SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRouteImport } from './routes/settings/apps/weldbooks/payment-runs/$bankAccountId/index'
@@ -2452,6 +2471,11 @@ const WeldboardBoardIdIndexRoute = WeldboardBoardIdIndexRouteImport.update({
   path: '/$boardId/',
   getParentRoute: () => WeldboardRouteRoute,
 } as any)
+const WeldboardSharedIndexRoute = WeldboardSharedIndexRouteImport.update({
+  id: '/shared/',
+  path: '/shared/',
+  getParentRoute: () => WeldboardRouteRoute,
+} as any)
 const WeldboardTemplatesIndexRoute = WeldboardTemplatesIndexRouteImport.update({
   id: '/templates/',
   path: '/templates/',
@@ -2885,6 +2909,16 @@ const WelddocsDocIdIndexRoute = WelddocsDocIdIndexRouteImport.update({
   path: '/$docId/',
   getParentRoute: () => WelddocsRouteRoute,
 } as any)
+const WelddocsSharedIndexRoute = WelddocsSharedIndexRouteImport.update({
+  id: '/shared/',
+  path: '/shared/',
+  getParentRoute: () => WelddocsRouteRoute,
+} as any)
+const WelddocsTemplatesIndexRoute = WelddocsTemplatesIndexRouteImport.update({
+  id: '/templates/',
+  path: '/templates/',
+  getParentRoute: () => WelddocsRouteRoute,
+} as any)
 const WelddriveAllFilesIndexRoute = WelddriveAllFilesIndexRouteImport.update({
   id: '/all-files/',
   path: '/all-files/',
@@ -3058,6 +3092,12 @@ const WeldhrPayrollIndexRoute = WeldhrPayrollIndexRouteImport.update({
   path: '/payroll/',
   getParentRoute: () => WeldhrRouteRoute,
 } as any)
+const WeldinsightsOverviewIndexRoute =
+  WeldinsightsOverviewIndexRouteImport.update({
+    id: '/overview/',
+    path: '/overview/',
+    getParentRoute: () => WeldinsightsRouteRoute,
+  } as any)
 const WeldknowDoneIndexRoute = WeldknowDoneIndexRouteImport.update({
   id: '/done/',
   path: '/done/',
@@ -3416,6 +3456,17 @@ const WeldsheetsSheetIdIndexRoute = WeldsheetsSheetIdIndexRouteImport.update({
   path: '/$sheetId/',
   getParentRoute: () => WeldsheetsRouteRoute,
 } as any)
+const WeldsheetsSharedIndexRoute = WeldsheetsSharedIndexRouteImport.update({
+  id: '/shared/',
+  path: '/shared/',
+  getParentRoute: () => WeldsheetsRouteRoute,
+} as any)
+const WeldsheetsTemplatesIndexRoute =
+  WeldsheetsTemplatesIndexRouteImport.update({
+    id: '/templates/',
+    path: '/templates/',
+    getParentRoute: () => WeldsheetsRouteRoute,
+  } as any)
 const WeldsignEnvelopeIdIndexRoute = WeldsignEnvelopeIdIndexRouteImport.update({
   id: '/$envelopeId/',
   path: '/$envelopeId/',
@@ -3637,6 +3688,12 @@ const PreviewWeldboardBoardIdIndexRoute =
     path: '/$boardId/',
     getParentRoute: () => PreviewWeldboardRouteRoute,
   } as any)
+const PreviewWeldboardSharedIndexRoute =
+  PreviewWeldboardSharedIndexRouteImport.update({
+    id: '/shared/',
+    path: '/shared/',
+    getParentRoute: () => PreviewWeldboardRouteRoute,
+  } as any)
 const PreviewWeldboardTemplatesIndexRoute =
   PreviewWeldboardTemplatesIndexRouteImport.update({
     id: '/templates/',
@@ -3763,6 +3820,18 @@ const PreviewWelddocsDocIdIndexRoute =
     path: '/$docId/',
     getParentRoute: () => PreviewWelddocsRouteRoute,
   } as any)
+const PreviewWelddocsSharedIndexRoute =
+  PreviewWelddocsSharedIndexRouteImport.update({
+    id: '/shared/',
+    path: '/shared/',
+    getParentRoute: () => PreviewWelddocsRouteRoute,
+  } as any)
+const PreviewWelddocsTemplatesIndexRoute =
+  PreviewWelddocsTemplatesIndexRouteImport.update({
+    id: '/templates/',
+    path: '/templates/',
+    getParentRoute: () => PreviewWelddocsRouteRoute,
+  } as any)
 const PreviewWeldflowProjectProjectIdRouteRoute =
   PreviewWeldflowProjectProjectIdRouteRouteImport.update({
     id: '/project/$projectId',
@@ -3840,6 +3909,12 @@ const PreviewWeldhrPayrollIndexRoute =
     id: '/payroll/',
     path: '/payroll/',
     getParentRoute: () => PreviewWeldhrRouteRoute,
+  } as any)
+const PreviewWeldinsightsOverviewIndexRoute =
+  PreviewWeldinsightsOverviewIndexRouteImport.update({
+    id: '/overview/',
+    path: '/overview/',
+    getParentRoute: () => PreviewWeldinsightsRouteRoute,
   } as any)
 const PreviewWeldknowDoneIndexRoute =
   PreviewWeldknowDoneIndexRouteImport.update({
@@ -3953,6 +4028,18 @@ const PreviewWeldsheetsSheetIdIndexRoute =
   PreviewWeldsheetsSheetIdIndexRouteImport.update({
     id: '/$sheetId/',
     path: '/$sheetId/',
+    getParentRoute: () => PreviewWeldsheetsRouteRoute,
+  } as any)
+const PreviewWeldsheetsSharedIndexRoute =
+  PreviewWeldsheetsSharedIndexRouteImport.update({
+    id: '/shared/',
+    path: '/shared/',
+    getParentRoute: () => PreviewWeldsheetsRouteRoute,
+  } as any)
+const PreviewWeldsheetsTemplatesIndexRoute =
+  PreviewWeldsheetsTemplatesIndexRouteImport.update({
+    id: '/templates/',
+    path: '/templates/',
     getParentRoute: () => PreviewWeldsheetsRouteRoute,
   } as any)
 const PreviewWeldsignEnvelopeIdIndexRoute =
@@ -4206,6 +4293,12 @@ const SettingsTeamMemberIdIndexRoute =
     id: '/team/$memberId/',
     path: '/team/$memberId/',
     getParentRoute: () => SettingsRouteRoute,
+  } as any)
+const WeldboardFoldersFolderIdIndexRoute =
+  WeldboardFoldersFolderIdIndexRouteImport.update({
+    id: '/folders/$folderId/',
+    path: '/folders/$folderId/',
+    getParentRoute: () => WeldboardRouteRoute,
   } as any)
 const WeldbooksAccountsIdIndexRoute =
   WeldbooksAccountsIdIndexRouteImport.update({
@@ -4728,6 +4821,12 @@ const WelddeskReportsCustomBuilderRoute =
     path: '/reports/custom/builder',
     getParentRoute: () => WelddeskRouteRoute,
   } as any)
+const WelddocsFoldersFolderIdIndexRoute =
+  WelddocsFoldersFolderIdIndexRouteImport.update({
+    id: '/folders/$folderId/',
+    path: '/folders/$folderId/',
+    getParentRoute: () => WelddocsRouteRoute,
+  } as any)
 const WeldflowAnalyticsIdIndexRoute =
   WeldflowAnalyticsIdIndexRouteImport.update({
     id: '/analytics/$id/',
@@ -4875,6 +4974,12 @@ const WeldhrPayrollRunsIndexRoute = WeldhrPayrollRunsIndexRouteImport.update({
   path: '/payroll/runs/',
   getParentRoute: () => WeldhrRouteRoute,
 } as any)
+const WeldinsightsReportsIdIndexRoute =
+  WeldinsightsReportsIdIndexRouteImport.update({
+    id: '/reports/$id/',
+    path: '/reports/$id/',
+    getParentRoute: () => WeldinsightsRouteRoute,
+  } as any)
 const WeldknowPagePageIdIndexRoute = WeldknowPagePageIdIndexRouteImport.update({
   id: '/page/$pageId/',
   path: '/page/$pageId/',
@@ -4981,6 +5086,12 @@ const WeldreachCampaignsCampaignIdIndexRoute =
     id: '/campaigns/$campaignId/',
     path: '/campaigns/$campaignId/',
     getParentRoute: () => WeldreachRouteRoute,
+  } as any)
+const WeldsheetsFoldersFolderIdIndexRoute =
+  WeldsheetsFoldersFolderIdIndexRouteImport.update({
+    id: '/folders/$folderId/',
+    path: '/folders/$folderId/',
+    getParentRoute: () => WeldsheetsRouteRoute,
   } as any)
 const WeldsignTemplatesTemplateIdIndexRoute =
   WeldsignTemplatesTemplateIdIndexRouteImport.update({
@@ -5113,6 +5224,12 @@ const PreviewWeldhostDomainsExternalIndexRoute =
     id: '/domains/external/',
     path: '/domains/external/',
     getParentRoute: () => PreviewWeldhostRouteRoute,
+  } as any)
+const PreviewWeldinsightsReportsIdIndexRoute =
+  PreviewWeldinsightsReportsIdIndexRouteImport.update({
+    id: '/reports/$id/',
+    path: '/reports/$id/',
+    getParentRoute: () => PreviewWeldinsightsRouteRoute,
   } as any)
 const PreviewWeldknowPagePageIdIndexRoute =
   PreviewWeldknowPagePageIdIndexRouteImport.update({
@@ -5612,6 +5729,12 @@ const WeldhrPayrollRunsRunIdIndexRoute =
     path: '/payroll/runs/$runId/',
     getParentRoute: () => WeldhrRouteRoute,
   } as any)
+const WeldinsightsReportsIdBuilderIndexRoute =
+  WeldinsightsReportsIdBuilderIndexRouteImport.update({
+    id: '/reports/$id/builder/',
+    path: '/reports/$id/builder/',
+    getParentRoute: () => WeldinsightsRouteRoute,
+  } as any)
 const WeldmailAccountIdLabelSlugMessageIdIndexRoute =
   WeldmailAccountIdLabelSlugMessageIdIndexRouteImport.update({
     id: '/$messageId/',
@@ -5695,6 +5818,12 @@ const PreviewWeldflowProjectProjectIdTasksIndexRoute =
     id: '/tasks/',
     path: '/tasks/',
     getParentRoute: () => PreviewWeldflowProjectProjectIdRouteRoute,
+  } as any)
+const PreviewWeldinsightsReportsIdBuilderIndexRoute =
+  PreviewWeldinsightsReportsIdBuilderIndexRouteImport.update({
+    id: '/reports/$id/builder/',
+    path: '/reports/$id/builder/',
+    getParentRoute: () => PreviewWeldinsightsRouteRoute,
   } as any)
 const PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute =
   PreviewWeldmailAccountIdLabelSlugMessageIdIndexRouteImport.update({
@@ -6238,6 +6367,7 @@ export interface FileRoutesByFullPath {
   '/weldads/accounts/': typeof WeldadsAccountsIndexRoute
   '/weldads/campaigns/': typeof WeldadsCampaignsIndexRoute
   '/weldboard/$boardId/': typeof WeldboardBoardIdIndexRoute
+  '/weldboard/shared/': typeof WeldboardSharedIndexRoute
   '/weldboard/templates/': typeof WeldboardTemplatesIndexRoute
   '/weldbooks/accounts/': typeof WeldbooksAccountsIndexRoute
   '/weldbooks/annual-reports/': typeof WeldbooksAnnualReportsIndexRoute
@@ -6306,6 +6436,8 @@ export interface FileRoutesByFullPath {
   '/welddesk/reports/': typeof WelddeskReportsIndexRoute
   '/welddesk/saved-replies/': typeof WelddeskSavedRepliesIndexRoute
   '/welddocs/$docId/': typeof WelddocsDocIdIndexRoute
+  '/welddocs/shared/': typeof WelddocsSharedIndexRoute
+  '/welddocs/templates/': typeof WelddocsTemplatesIndexRoute
   '/welddrive/all-files/': typeof WelddriveAllFilesIndexRoute
   '/welddrive/recent/': typeof WelddriveRecentIndexRoute
   '/welddrive/shared/': typeof WelddriveSharedIndexRoute
@@ -6331,6 +6463,7 @@ export interface FileRoutesByFullPath {
   '/weldhr/leave/': typeof WeldhrLeaveIndexRoute
   '/weldhr/me/': typeof WeldhrMeIndexRoute
   '/weldhr/payroll/': typeof WeldhrPayrollIndexRoute
+  '/weldinsights/overview/': typeof WeldinsightsOverviewIndexRoute
   '/weldknow/done/': typeof WeldknowDoneIndexRoute
   '/weldknow/import/': typeof WeldknowImportIndexRoute
   '/weldknow/questions/': typeof WeldknowQuestionsIndexRoute
@@ -6390,6 +6523,8 @@ export interface FileRoutesByFullPath {
   '/weldreach/prospects/': typeof WeldreachProspectsIndexRoute
   '/weldreach/setup/': typeof WeldreachSetupIndexRoute
   '/weldsheets/$sheetId/': typeof WeldsheetsSheetIdIndexRoute
+  '/weldsheets/shared/': typeof WeldsheetsSharedIndexRoute
+  '/weldsheets/templates/': typeof WeldsheetsTemplatesIndexRoute
   '/weldsign/$envelopeId/': typeof WeldsignEnvelopeIdIndexRoute
   '/weldsign/templates/': typeof WeldsignTemplatesIndexRoute
   '/weldslides/$presentationId/': typeof WeldslidesPresentationIdIndexRoute
@@ -6460,6 +6595,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldads/accounts/': typeof PreviewWeldadsAccountsIndexRoute
   '/preview/weldads/campaigns/': typeof PreviewWeldadsCampaignsIndexRoute
   '/preview/weldboard/$boardId/': typeof PreviewWeldboardBoardIdIndexRoute
+  '/preview/weldboard/shared/': typeof PreviewWeldboardSharedIndexRoute
   '/preview/weldboard/templates/': typeof PreviewWeldboardTemplatesIndexRoute
   '/preview/weldbooks/dashboard/': typeof PreviewWeldbooksDashboardIndexRoute
   '/preview/weldbooks/invoices/': typeof PreviewWeldbooksInvoicesIndexRoute
@@ -6480,11 +6616,14 @@ export interface FileRoutesByFullPath {
   '/preview/welddesk/inbox/': typeof PreviewWelddeskInboxIndexRoute
   '/preview/welddesk/reports/': typeof PreviewWelddeskReportsIndexRoute
   '/preview/welddocs/$docId/': typeof PreviewWelddocsDocIdIndexRoute
+  '/preview/welddocs/shared/': typeof PreviewWelddocsSharedIndexRoute
+  '/preview/welddocs/templates/': typeof PreviewWelddocsTemplatesIndexRoute
   '/preview/weldflow/projects/': typeof PreviewWeldflowProjectsIndexRoute
   '/preview/weldforms/$formId/': typeof PreviewWeldformsFormIdIndexRoute
   '/preview/weldhost/domains/': typeof PreviewWeldhostDomainsIndexRoute
   '/preview/weldhr/employees/': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll/': typeof PreviewWeldhrPayrollIndexRoute
+  '/preview/weldinsights/overview/': typeof PreviewWeldinsightsOverviewIndexRoute
   '/preview/weldknow/done/': typeof PreviewWeldknowDoneIndexRoute
   '/preview/weldknow/import/': typeof PreviewWeldknowImportIndexRoute
   '/preview/weldknow/questions/': typeof PreviewWeldknowQuestionsIndexRoute
@@ -6503,6 +6642,8 @@ export interface FileRoutesByFullPath {
   '/preview/weldreach/inbox/': typeof PreviewWeldreachInboxIndexRoute
   '/preview/weldreach/prospects/': typeof PreviewWeldreachProspectsIndexRoute
   '/preview/weldsheets/$sheetId/': typeof PreviewWeldsheetsSheetIdIndexRoute
+  '/preview/weldsheets/shared/': typeof PreviewWeldsheetsSharedIndexRoute
+  '/preview/weldsheets/templates/': typeof PreviewWeldsheetsTemplatesIndexRoute
   '/preview/weldsign/$envelopeId/': typeof PreviewWeldsignEnvelopeIdIndexRoute
   '/preview/weldslides/$presentationId/': typeof PreviewWeldslidesPresentationIdIndexRoute
   '/preview/weldstash/buying/': typeof PreviewWeldstashBuyingIndexRoute
@@ -6540,6 +6681,7 @@ export interface FileRoutesByFullPath {
   '/settings/legal-entities/$id/': typeof SettingsLegalEntitiesIdIndexRoute
   '/settings/roles/$roleId/': typeof SettingsRolesRoleIdIndexRoute
   '/settings/team/$memberId/': typeof SettingsTeamMemberIdIndexRoute
+  '/weldboard/folders/$folderId/': typeof WeldboardFoldersFolderIdIndexRoute
   '/weldbooks/accounts/$id/': typeof WeldbooksAccountsIdIndexRoute
   '/weldbooks/accounts/add/': typeof WeldbooksAccountsAddIndexRoute
   '/weldbooks/accounts/tax-lines/': typeof WeldbooksAccountsTaxLinesIndexRoute
@@ -6620,6 +6762,7 @@ export interface FileRoutesByFullPath {
   '/welddesk/inbox/email/': typeof WelddeskInboxEmailIndexRoute
   '/welddesk/inbox/phone/': typeof WelddeskInboxPhoneIndexRoute
   '/welddesk/reports/custom/': typeof WelddeskReportsCustomIndexRoute
+  '/welddocs/folders/$folderId/': typeof WelddocsFoldersFolderIdIndexRoute
   '/weldflow/analytics/$id/': typeof WeldflowAnalyticsIdIndexRoute
   '/weldflow/analytics/builder/': typeof WeldflowAnalyticsBuilderIndexRoute
   '/weldflow/intake/roadmap/': typeof WeldflowIntakeRoadmapIndexRoute
@@ -6641,6 +6784,7 @@ export interface FileRoutesByFullPath {
   '/weldhr/payroll/employees/': typeof WeldhrPayrollEmployeesIndexRoute
   '/weldhr/payroll/filings/': typeof WeldhrPayrollFilingsIndexRoute
   '/weldhr/payroll/runs/': typeof WeldhrPayrollRunsIndexRoute
+  '/weldinsights/reports/$id/': typeof WeldinsightsReportsIdIndexRoute
   '/weldknow/page/$pageId/': typeof WeldknowPagePageIdIndexRoute
   '/weldmail/$accountId/$labelSlug/': typeof WeldmailAccountIdLabelSlugIndexRoute
   '/weldmail/inbox/compose/': typeof WeldmailInboxComposeIndexRoute
@@ -6657,6 +6801,7 @@ export interface FileRoutesByFullPath {
   '/weldpass/projects/$projectId/': typeof WeldpassProjectsProjectIdIndexRoute
   '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
+  '/weldsheets/folders/$folderId/': typeof WeldsheetsFoldersFolderIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
   '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
@@ -6678,6 +6823,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldflow/project/$projectId/': typeof PreviewWeldflowProjectProjectIdIndexRoute
   '/preview/weldhost/domains/$id/': typeof PreviewWeldhostDomainsIdIndexRoute
   '/preview/weldhost/domains/external/': typeof PreviewWeldhostDomainsExternalIndexRoute
+  '/preview/weldinsights/reports/$id/': typeof PreviewWeldinsightsReportsIdIndexRoute
   '/preview/weldknow/page/$pageId/': typeof PreviewWeldknowPagePageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/': typeof PreviewWeldmailAccountIdLabelSlugIndexRoute
   '/preview/weldreach/campaigns/$campaignId/': typeof PreviewWeldreachCampaignsCampaignIdIndexRoute
@@ -6760,6 +6906,7 @@ export interface FileRoutesByFullPath {
   '/weldhost/domains/purchase/cancel/': typeof WeldhostDomainsPurchaseCancelIndexRoute
   '/weldhost/domains/purchase/success/': typeof WeldhostDomainsPurchaseSuccessIndexRoute
   '/weldhr/payroll/runs/$runId/': typeof WeldhrPayrollRunsRunIdIndexRoute
+  '/weldinsights/reports/$id/builder/': typeof WeldinsightsReportsIdBuilderIndexRoute
   '/weldmail/$accountId/$labelSlug/$messageId/': typeof WeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/weldmail/$accountId/$labelSlug/compose/': typeof WeldmailAccountIdLabelSlugComposeIndexRoute
   '/weldmail/unified/$labelSlug/$messageId/': typeof WeldmailUnifiedLabelSlugMessageIdIndexRoute
@@ -6774,6 +6921,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldconnect/workflows/$id/edit/': typeof PreviewWeldconnectWorkflowsIdEditIndexRoute
   '/preview/weldflow/project/$projectId/pipeline/': typeof PreviewWeldflowProjectProjectIdPipelineIndexRoute
   '/preview/weldflow/project/$projectId/tasks/': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
+  '/preview/weldinsights/reports/$id/builder/': typeof PreviewWeldinsightsReportsIdBuilderIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId/': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/compose/': typeof PreviewWeldmailAccountIdLabelSlugComposeIndexRoute
   '/settings/apps/weldbooks/payment-runs/$bankAccountId/': typeof SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute
@@ -7067,6 +7215,7 @@ export interface FileRoutesByTo {
   '/weldads/accounts': typeof WeldadsAccountsIndexRoute
   '/weldads/campaigns': typeof WeldadsCampaignsIndexRoute
   '/weldboard/$boardId': typeof WeldboardBoardIdIndexRoute
+  '/weldboard/shared': typeof WeldboardSharedIndexRoute
   '/weldboard/templates': typeof WeldboardTemplatesIndexRoute
   '/weldbooks/accounts': typeof WeldbooksAccountsIndexRoute
   '/weldbooks/annual-reports': typeof WeldbooksAnnualReportsIndexRoute
@@ -7135,6 +7284,8 @@ export interface FileRoutesByTo {
   '/welddesk/reports': typeof WelddeskReportsIndexRoute
   '/welddesk/saved-replies': typeof WelddeskSavedRepliesIndexRoute
   '/welddocs/$docId': typeof WelddocsDocIdIndexRoute
+  '/welddocs/shared': typeof WelddocsSharedIndexRoute
+  '/welddocs/templates': typeof WelddocsTemplatesIndexRoute
   '/welddrive/all-files': typeof WelddriveAllFilesIndexRoute
   '/welddrive/recent': typeof WelddriveRecentIndexRoute
   '/welddrive/shared': typeof WelddriveSharedIndexRoute
@@ -7160,6 +7311,7 @@ export interface FileRoutesByTo {
   '/weldhr/leave': typeof WeldhrLeaveIndexRoute
   '/weldhr/me': typeof WeldhrMeIndexRoute
   '/weldhr/payroll': typeof WeldhrPayrollIndexRoute
+  '/weldinsights/overview': typeof WeldinsightsOverviewIndexRoute
   '/weldknow/done': typeof WeldknowDoneIndexRoute
   '/weldknow/import': typeof WeldknowImportIndexRoute
   '/weldknow/questions': typeof WeldknowQuestionsIndexRoute
@@ -7219,6 +7371,8 @@ export interface FileRoutesByTo {
   '/weldreach/prospects': typeof WeldreachProspectsIndexRoute
   '/weldreach/setup': typeof WeldreachSetupIndexRoute
   '/weldsheets/$sheetId': typeof WeldsheetsSheetIdIndexRoute
+  '/weldsheets/shared': typeof WeldsheetsSharedIndexRoute
+  '/weldsheets/templates': typeof WeldsheetsTemplatesIndexRoute
   '/weldsign/$envelopeId': typeof WeldsignEnvelopeIdIndexRoute
   '/weldsign/templates': typeof WeldsignTemplatesIndexRoute
   '/weldslides/$presentationId': typeof WeldslidesPresentationIdIndexRoute
@@ -7282,6 +7436,7 @@ export interface FileRoutesByTo {
   '/preview/weldads/accounts': typeof PreviewWeldadsAccountsIndexRoute
   '/preview/weldads/campaigns': typeof PreviewWeldadsCampaignsIndexRoute
   '/preview/weldboard/$boardId': typeof PreviewWeldboardBoardIdIndexRoute
+  '/preview/weldboard/shared': typeof PreviewWeldboardSharedIndexRoute
   '/preview/weldboard/templates': typeof PreviewWeldboardTemplatesIndexRoute
   '/preview/weldbooks/dashboard': typeof PreviewWeldbooksDashboardIndexRoute
   '/preview/weldbooks/invoices': typeof PreviewWeldbooksInvoicesIndexRoute
@@ -7302,11 +7457,14 @@ export interface FileRoutesByTo {
   '/preview/welddesk/inbox': typeof PreviewWelddeskInboxIndexRoute
   '/preview/welddesk/reports': typeof PreviewWelddeskReportsIndexRoute
   '/preview/welddocs/$docId': typeof PreviewWelddocsDocIdIndexRoute
+  '/preview/welddocs/shared': typeof PreviewWelddocsSharedIndexRoute
+  '/preview/welddocs/templates': typeof PreviewWelddocsTemplatesIndexRoute
   '/preview/weldflow/projects': typeof PreviewWeldflowProjectsIndexRoute
   '/preview/weldforms/$formId': typeof PreviewWeldformsFormIdIndexRoute
   '/preview/weldhost/domains': typeof PreviewWeldhostDomainsIndexRoute
   '/preview/weldhr/employees': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll': typeof PreviewWeldhrPayrollIndexRoute
+  '/preview/weldinsights/overview': typeof PreviewWeldinsightsOverviewIndexRoute
   '/preview/weldknow/done': typeof PreviewWeldknowDoneIndexRoute
   '/preview/weldknow/import': typeof PreviewWeldknowImportIndexRoute
   '/preview/weldknow/questions': typeof PreviewWeldknowQuestionsIndexRoute
@@ -7325,6 +7483,8 @@ export interface FileRoutesByTo {
   '/preview/weldreach/inbox': typeof PreviewWeldreachInboxIndexRoute
   '/preview/weldreach/prospects': typeof PreviewWeldreachProspectsIndexRoute
   '/preview/weldsheets/$sheetId': typeof PreviewWeldsheetsSheetIdIndexRoute
+  '/preview/weldsheets/shared': typeof PreviewWeldsheetsSharedIndexRoute
+  '/preview/weldsheets/templates': typeof PreviewWeldsheetsTemplatesIndexRoute
   '/preview/weldsign/$envelopeId': typeof PreviewWeldsignEnvelopeIdIndexRoute
   '/preview/weldslides/$presentationId': typeof PreviewWeldslidesPresentationIdIndexRoute
   '/preview/weldstash/buying': typeof PreviewWeldstashBuyingIndexRoute
@@ -7362,6 +7522,7 @@ export interface FileRoutesByTo {
   '/settings/legal-entities/$id': typeof SettingsLegalEntitiesIdIndexRoute
   '/settings/roles/$roleId': typeof SettingsRolesRoleIdIndexRoute
   '/settings/team/$memberId': typeof SettingsTeamMemberIdIndexRoute
+  '/weldboard/folders/$folderId': typeof WeldboardFoldersFolderIdIndexRoute
   '/weldbooks/accounts/$id': typeof WeldbooksAccountsIdIndexRoute
   '/weldbooks/accounts/add': typeof WeldbooksAccountsAddIndexRoute
   '/weldbooks/accounts/tax-lines': typeof WeldbooksAccountsTaxLinesIndexRoute
@@ -7442,6 +7603,7 @@ export interface FileRoutesByTo {
   '/welddesk/inbox/email': typeof WelddeskInboxEmailIndexRoute
   '/welddesk/inbox/phone': typeof WelddeskInboxPhoneIndexRoute
   '/welddesk/reports/custom': typeof WelddeskReportsCustomIndexRoute
+  '/welddocs/folders/$folderId': typeof WelddocsFoldersFolderIdIndexRoute
   '/weldflow/analytics/$id': typeof WeldflowAnalyticsIdIndexRoute
   '/weldflow/analytics/builder': typeof WeldflowAnalyticsBuilderIndexRoute
   '/weldflow/intake/roadmap': typeof WeldflowIntakeRoadmapIndexRoute
@@ -7463,6 +7625,7 @@ export interface FileRoutesByTo {
   '/weldhr/payroll/employees': typeof WeldhrPayrollEmployeesIndexRoute
   '/weldhr/payroll/filings': typeof WeldhrPayrollFilingsIndexRoute
   '/weldhr/payroll/runs': typeof WeldhrPayrollRunsIndexRoute
+  '/weldinsights/reports/$id': typeof WeldinsightsReportsIdIndexRoute
   '/weldknow/page/$pageId': typeof WeldknowPagePageIdIndexRoute
   '/weldmail/$accountId/$labelSlug': typeof WeldmailAccountIdLabelSlugIndexRoute
   '/weldmail/inbox/compose': typeof WeldmailInboxComposeIndexRoute
@@ -7479,6 +7642,7 @@ export interface FileRoutesByTo {
   '/weldpass/projects/$projectId': typeof WeldpassProjectsProjectIdIndexRoute
   '/weldpass/vaults/$vaultId': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId': typeof WeldreachCampaignsCampaignIdIndexRoute
+  '/weldsheets/folders/$folderId': typeof WeldsheetsFoldersFolderIdIndexRoute
   '/weldsign/templates/$templateId': typeof WeldsignTemplatesTemplateIdIndexRoute
   '/weldstash/pick-lists/$pickListId': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
@@ -7499,6 +7663,7 @@ export interface FileRoutesByTo {
   '/preview/weldflow/project/$projectId': typeof PreviewWeldflowProjectProjectIdIndexRoute
   '/preview/weldhost/domains/$id': typeof PreviewWeldhostDomainsIdIndexRoute
   '/preview/weldhost/domains/external': typeof PreviewWeldhostDomainsExternalIndexRoute
+  '/preview/weldinsights/reports/$id': typeof PreviewWeldinsightsReportsIdIndexRoute
   '/preview/weldknow/page/$pageId': typeof PreviewWeldknowPagePageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug': typeof PreviewWeldmailAccountIdLabelSlugIndexRoute
   '/preview/weldreach/campaigns/$campaignId': typeof PreviewWeldreachCampaignsCampaignIdIndexRoute
@@ -7581,6 +7746,7 @@ export interface FileRoutesByTo {
   '/weldhost/domains/purchase/cancel': typeof WeldhostDomainsPurchaseCancelIndexRoute
   '/weldhost/domains/purchase/success': typeof WeldhostDomainsPurchaseSuccessIndexRoute
   '/weldhr/payroll/runs/$runId': typeof WeldhrPayrollRunsRunIdIndexRoute
+  '/weldinsights/reports/$id/builder': typeof WeldinsightsReportsIdBuilderIndexRoute
   '/weldmail/$accountId/$labelSlug/$messageId': typeof WeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/weldmail/$accountId/$labelSlug/compose': typeof WeldmailAccountIdLabelSlugComposeIndexRoute
   '/weldmail/unified/$labelSlug/$messageId': typeof WeldmailUnifiedLabelSlugMessageIdIndexRoute
@@ -7595,6 +7761,7 @@ export interface FileRoutesByTo {
   '/preview/weldconnect/workflows/$id/edit': typeof PreviewWeldconnectWorkflowsIdEditIndexRoute
   '/preview/weldflow/project/$projectId/pipeline': typeof PreviewWeldflowProjectProjectIdPipelineIndexRoute
   '/preview/weldflow/project/$projectId/tasks': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
+  '/preview/weldinsights/reports/$id/builder': typeof PreviewWeldinsightsReportsIdBuilderIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/compose': typeof PreviewWeldmailAccountIdLabelSlugComposeIndexRoute
   '/settings/apps/weldbooks/payment-runs/$bankAccountId': typeof SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute
@@ -7968,6 +8135,7 @@ export interface FileRoutesById {
   '/weldads/accounts/': typeof WeldadsAccountsIndexRoute
   '/weldads/campaigns/': typeof WeldadsCampaignsIndexRoute
   '/weldboard/$boardId/': typeof WeldboardBoardIdIndexRoute
+  '/weldboard/shared/': typeof WeldboardSharedIndexRoute
   '/weldboard/templates/': typeof WeldboardTemplatesIndexRoute
   '/weldbooks/accounts/': typeof WeldbooksAccountsIndexRoute
   '/weldbooks/annual-reports/': typeof WeldbooksAnnualReportsIndexRoute
@@ -8036,6 +8204,8 @@ export interface FileRoutesById {
   '/welddesk/reports/': typeof WelddeskReportsIndexRoute
   '/welddesk/saved-replies/': typeof WelddeskSavedRepliesIndexRoute
   '/welddocs/$docId/': typeof WelddocsDocIdIndexRoute
+  '/welddocs/shared/': typeof WelddocsSharedIndexRoute
+  '/welddocs/templates/': typeof WelddocsTemplatesIndexRoute
   '/welddrive/all-files/': typeof WelddriveAllFilesIndexRoute
   '/welddrive/recent/': typeof WelddriveRecentIndexRoute
   '/welddrive/shared/': typeof WelddriveSharedIndexRoute
@@ -8061,6 +8231,7 @@ export interface FileRoutesById {
   '/weldhr/leave/': typeof WeldhrLeaveIndexRoute
   '/weldhr/me/': typeof WeldhrMeIndexRoute
   '/weldhr/payroll/': typeof WeldhrPayrollIndexRoute
+  '/weldinsights/overview/': typeof WeldinsightsOverviewIndexRoute
   '/weldknow/done/': typeof WeldknowDoneIndexRoute
   '/weldknow/import/': typeof WeldknowImportIndexRoute
   '/weldknow/questions/': typeof WeldknowQuestionsIndexRoute
@@ -8120,6 +8291,8 @@ export interface FileRoutesById {
   '/weldreach/prospects/': typeof WeldreachProspectsIndexRoute
   '/weldreach/setup/': typeof WeldreachSetupIndexRoute
   '/weldsheets/$sheetId/': typeof WeldsheetsSheetIdIndexRoute
+  '/weldsheets/shared/': typeof WeldsheetsSharedIndexRoute
+  '/weldsheets/templates/': typeof WeldsheetsTemplatesIndexRoute
   '/weldsign/$envelopeId/': typeof WeldsignEnvelopeIdIndexRoute
   '/weldsign/templates/': typeof WeldsignTemplatesIndexRoute
   '/weldslides/$presentationId/': typeof WeldslidesPresentationIdIndexRoute
@@ -8190,6 +8363,7 @@ export interface FileRoutesById {
   '/preview/weldads/accounts/': typeof PreviewWeldadsAccountsIndexRoute
   '/preview/weldads/campaigns/': typeof PreviewWeldadsCampaignsIndexRoute
   '/preview/weldboard/$boardId/': typeof PreviewWeldboardBoardIdIndexRoute
+  '/preview/weldboard/shared/': typeof PreviewWeldboardSharedIndexRoute
   '/preview/weldboard/templates/': typeof PreviewWeldboardTemplatesIndexRoute
   '/preview/weldbooks/dashboard/': typeof PreviewWeldbooksDashboardIndexRoute
   '/preview/weldbooks/invoices/': typeof PreviewWeldbooksInvoicesIndexRoute
@@ -8210,11 +8384,14 @@ export interface FileRoutesById {
   '/preview/welddesk/inbox/': typeof PreviewWelddeskInboxIndexRoute
   '/preview/welddesk/reports/': typeof PreviewWelddeskReportsIndexRoute
   '/preview/welddocs/$docId/': typeof PreviewWelddocsDocIdIndexRoute
+  '/preview/welddocs/shared/': typeof PreviewWelddocsSharedIndexRoute
+  '/preview/welddocs/templates/': typeof PreviewWelddocsTemplatesIndexRoute
   '/preview/weldflow/projects/': typeof PreviewWeldflowProjectsIndexRoute
   '/preview/weldforms/$formId/': typeof PreviewWeldformsFormIdIndexRoute
   '/preview/weldhost/domains/': typeof PreviewWeldhostDomainsIndexRoute
   '/preview/weldhr/employees/': typeof PreviewWeldhrEmployeesIndexRoute
   '/preview/weldhr/payroll/': typeof PreviewWeldhrPayrollIndexRoute
+  '/preview/weldinsights/overview/': typeof PreviewWeldinsightsOverviewIndexRoute
   '/preview/weldknow/done/': typeof PreviewWeldknowDoneIndexRoute
   '/preview/weldknow/import/': typeof PreviewWeldknowImportIndexRoute
   '/preview/weldknow/questions/': typeof PreviewWeldknowQuestionsIndexRoute
@@ -8233,6 +8410,8 @@ export interface FileRoutesById {
   '/preview/weldreach/inbox/': typeof PreviewWeldreachInboxIndexRoute
   '/preview/weldreach/prospects/': typeof PreviewWeldreachProspectsIndexRoute
   '/preview/weldsheets/$sheetId/': typeof PreviewWeldsheetsSheetIdIndexRoute
+  '/preview/weldsheets/shared/': typeof PreviewWeldsheetsSharedIndexRoute
+  '/preview/weldsheets/templates/': typeof PreviewWeldsheetsTemplatesIndexRoute
   '/preview/weldsign/$envelopeId/': typeof PreviewWeldsignEnvelopeIdIndexRoute
   '/preview/weldslides/$presentationId/': typeof PreviewWeldslidesPresentationIdIndexRoute
   '/preview/weldstash/buying/': typeof PreviewWeldstashBuyingIndexRoute
@@ -8270,6 +8449,7 @@ export interface FileRoutesById {
   '/settings/legal-entities/$id/': typeof SettingsLegalEntitiesIdIndexRoute
   '/settings/roles/$roleId/': typeof SettingsRolesRoleIdIndexRoute
   '/settings/team/$memberId/': typeof SettingsTeamMemberIdIndexRoute
+  '/weldboard/folders/$folderId/': typeof WeldboardFoldersFolderIdIndexRoute
   '/weldbooks/accounts/$id/': typeof WeldbooksAccountsIdIndexRoute
   '/weldbooks/accounts/add/': typeof WeldbooksAccountsAddIndexRoute
   '/weldbooks/accounts/tax-lines/': typeof WeldbooksAccountsTaxLinesIndexRoute
@@ -8350,6 +8530,7 @@ export interface FileRoutesById {
   '/welddesk/inbox/email/': typeof WelddeskInboxEmailIndexRoute
   '/welddesk/inbox/phone/': typeof WelddeskInboxPhoneIndexRoute
   '/welddesk/reports/custom/': typeof WelddeskReportsCustomIndexRoute
+  '/welddocs/folders/$folderId/': typeof WelddocsFoldersFolderIdIndexRoute
   '/weldflow/analytics/$id/': typeof WeldflowAnalyticsIdIndexRoute
   '/weldflow/analytics/builder/': typeof WeldflowAnalyticsBuilderIndexRoute
   '/weldflow/intake/roadmap/': typeof WeldflowIntakeRoadmapIndexRoute
@@ -8371,6 +8552,7 @@ export interface FileRoutesById {
   '/weldhr/payroll/employees/': typeof WeldhrPayrollEmployeesIndexRoute
   '/weldhr/payroll/filings/': typeof WeldhrPayrollFilingsIndexRoute
   '/weldhr/payroll/runs/': typeof WeldhrPayrollRunsIndexRoute
+  '/weldinsights/reports/$id/': typeof WeldinsightsReportsIdIndexRoute
   '/weldknow/page/$pageId/': typeof WeldknowPagePageIdIndexRoute
   '/weldmail/$accountId/$labelSlug/': typeof WeldmailAccountIdLabelSlugIndexRoute
   '/weldmail/inbox/compose/': typeof WeldmailInboxComposeIndexRoute
@@ -8387,6 +8569,7 @@ export interface FileRoutesById {
   '/weldpass/projects/$projectId/': typeof WeldpassProjectsProjectIdIndexRoute
   '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
+  '/weldsheets/folders/$folderId/': typeof WeldsheetsFoldersFolderIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
   '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
@@ -8408,6 +8591,7 @@ export interface FileRoutesById {
   '/preview/weldflow/project/$projectId/': typeof PreviewWeldflowProjectProjectIdIndexRoute
   '/preview/weldhost/domains/$id/': typeof PreviewWeldhostDomainsIdIndexRoute
   '/preview/weldhost/domains/external/': typeof PreviewWeldhostDomainsExternalIndexRoute
+  '/preview/weldinsights/reports/$id/': typeof PreviewWeldinsightsReportsIdIndexRoute
   '/preview/weldknow/page/$pageId/': typeof PreviewWeldknowPagePageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/': typeof PreviewWeldmailAccountIdLabelSlugIndexRoute
   '/preview/weldreach/campaigns/$campaignId/': typeof PreviewWeldreachCampaignsCampaignIdIndexRoute
@@ -8490,6 +8674,7 @@ export interface FileRoutesById {
   '/weldhost/domains/purchase/cancel/': typeof WeldhostDomainsPurchaseCancelIndexRoute
   '/weldhost/domains/purchase/success/': typeof WeldhostDomainsPurchaseSuccessIndexRoute
   '/weldhr/payroll/runs/$runId/': typeof WeldhrPayrollRunsRunIdIndexRoute
+  '/weldinsights/reports/$id/builder/': typeof WeldinsightsReportsIdBuilderIndexRoute
   '/weldmail/$accountId/$labelSlug/$messageId/': typeof WeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/weldmail/$accountId/$labelSlug/compose/': typeof WeldmailAccountIdLabelSlugComposeIndexRoute
   '/weldmail/unified/$labelSlug/$messageId/': typeof WeldmailUnifiedLabelSlugMessageIdIndexRoute
@@ -8504,6 +8689,7 @@ export interface FileRoutesById {
   '/preview/weldconnect/workflows/$id/edit/': typeof PreviewWeldconnectWorkflowsIdEditIndexRoute
   '/preview/weldflow/project/$projectId/pipeline/': typeof PreviewWeldflowProjectProjectIdPipelineIndexRoute
   '/preview/weldflow/project/$projectId/tasks/': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
+  '/preview/weldinsights/reports/$id/builder/': typeof PreviewWeldinsightsReportsIdBuilderIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId/': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/compose/': typeof PreviewWeldmailAccountIdLabelSlugComposeIndexRoute
   '/settings/apps/weldbooks/payment-runs/$bankAccountId/': typeof SettingsAppsWeldbooksPaymentRunsBankAccountIdIndexRoute
@@ -8878,6 +9064,7 @@ export interface FileRouteTypes {
     | '/weldads/accounts/'
     | '/weldads/campaigns/'
     | '/weldboard/$boardId/'
+    | '/weldboard/shared/'
     | '/weldboard/templates/'
     | '/weldbooks/accounts/'
     | '/weldbooks/annual-reports/'
@@ -8946,6 +9133,8 @@ export interface FileRouteTypes {
     | '/welddesk/reports/'
     | '/welddesk/saved-replies/'
     | '/welddocs/$docId/'
+    | '/welddocs/shared/'
+    | '/welddocs/templates/'
     | '/welddrive/all-files/'
     | '/welddrive/recent/'
     | '/welddrive/shared/'
@@ -8971,6 +9160,7 @@ export interface FileRouteTypes {
     | '/weldhr/leave/'
     | '/weldhr/me/'
     | '/weldhr/payroll/'
+    | '/weldinsights/overview/'
     | '/weldknow/done/'
     | '/weldknow/import/'
     | '/weldknow/questions/'
@@ -9030,6 +9220,8 @@ export interface FileRouteTypes {
     | '/weldreach/prospects/'
     | '/weldreach/setup/'
     | '/weldsheets/$sheetId/'
+    | '/weldsheets/shared/'
+    | '/weldsheets/templates/'
     | '/weldsign/$envelopeId/'
     | '/weldsign/templates/'
     | '/weldslides/$presentationId/'
@@ -9100,6 +9292,7 @@ export interface FileRouteTypes {
     | '/preview/weldads/accounts/'
     | '/preview/weldads/campaigns/'
     | '/preview/weldboard/$boardId/'
+    | '/preview/weldboard/shared/'
     | '/preview/weldboard/templates/'
     | '/preview/weldbooks/dashboard/'
     | '/preview/weldbooks/invoices/'
@@ -9120,11 +9313,14 @@ export interface FileRouteTypes {
     | '/preview/welddesk/inbox/'
     | '/preview/welddesk/reports/'
     | '/preview/welddocs/$docId/'
+    | '/preview/welddocs/shared/'
+    | '/preview/welddocs/templates/'
     | '/preview/weldflow/projects/'
     | '/preview/weldforms/$formId/'
     | '/preview/weldhost/domains/'
     | '/preview/weldhr/employees/'
     | '/preview/weldhr/payroll/'
+    | '/preview/weldinsights/overview/'
     | '/preview/weldknow/done/'
     | '/preview/weldknow/import/'
     | '/preview/weldknow/questions/'
@@ -9143,6 +9339,8 @@ export interface FileRouteTypes {
     | '/preview/weldreach/inbox/'
     | '/preview/weldreach/prospects/'
     | '/preview/weldsheets/$sheetId/'
+    | '/preview/weldsheets/shared/'
+    | '/preview/weldsheets/templates/'
     | '/preview/weldsign/$envelopeId/'
     | '/preview/weldslides/$presentationId/'
     | '/preview/weldstash/buying/'
@@ -9180,6 +9378,7 @@ export interface FileRouteTypes {
     | '/settings/legal-entities/$id/'
     | '/settings/roles/$roleId/'
     | '/settings/team/$memberId/'
+    | '/weldboard/folders/$folderId/'
     | '/weldbooks/accounts/$id/'
     | '/weldbooks/accounts/add/'
     | '/weldbooks/accounts/tax-lines/'
@@ -9260,6 +9459,7 @@ export interface FileRouteTypes {
     | '/welddesk/inbox/email/'
     | '/welddesk/inbox/phone/'
     | '/welddesk/reports/custom/'
+    | '/welddocs/folders/$folderId/'
     | '/weldflow/analytics/$id/'
     | '/weldflow/analytics/builder/'
     | '/weldflow/intake/roadmap/'
@@ -9281,6 +9481,7 @@ export interface FileRouteTypes {
     | '/weldhr/payroll/employees/'
     | '/weldhr/payroll/filings/'
     | '/weldhr/payroll/runs/'
+    | '/weldinsights/reports/$id/'
     | '/weldknow/page/$pageId/'
     | '/weldmail/$accountId/$labelSlug/'
     | '/weldmail/inbox/compose/'
@@ -9297,6 +9498,7 @@ export interface FileRouteTypes {
     | '/weldpass/projects/$projectId/'
     | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
+    | '/weldsheets/folders/$folderId/'
     | '/weldsign/templates/$templateId/'
     | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
@@ -9318,6 +9520,7 @@ export interface FileRouteTypes {
     | '/preview/weldflow/project/$projectId/'
     | '/preview/weldhost/domains/$id/'
     | '/preview/weldhost/domains/external/'
+    | '/preview/weldinsights/reports/$id/'
     | '/preview/weldknow/page/$pageId/'
     | '/preview/weldmail/$accountId/$labelSlug/'
     | '/preview/weldreach/campaigns/$campaignId/'
@@ -9400,6 +9603,7 @@ export interface FileRouteTypes {
     | '/weldhost/domains/purchase/cancel/'
     | '/weldhost/domains/purchase/success/'
     | '/weldhr/payroll/runs/$runId/'
+    | '/weldinsights/reports/$id/builder/'
     | '/weldmail/$accountId/$labelSlug/$messageId/'
     | '/weldmail/$accountId/$labelSlug/compose/'
     | '/weldmail/unified/$labelSlug/$messageId/'
@@ -9414,6 +9618,7 @@ export interface FileRouteTypes {
     | '/preview/weldconnect/workflows/$id/edit/'
     | '/preview/weldflow/project/$projectId/pipeline/'
     | '/preview/weldflow/project/$projectId/tasks/'
+    | '/preview/weldinsights/reports/$id/builder/'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId/'
     | '/preview/weldmail/$accountId/$labelSlug/compose/'
     | '/settings/apps/weldbooks/payment-runs/$bankAccountId/'
@@ -9707,6 +9912,7 @@ export interface FileRouteTypes {
     | '/weldads/accounts'
     | '/weldads/campaigns'
     | '/weldboard/$boardId'
+    | '/weldboard/shared'
     | '/weldboard/templates'
     | '/weldbooks/accounts'
     | '/weldbooks/annual-reports'
@@ -9775,6 +9981,8 @@ export interface FileRouteTypes {
     | '/welddesk/reports'
     | '/welddesk/saved-replies'
     | '/welddocs/$docId'
+    | '/welddocs/shared'
+    | '/welddocs/templates'
     | '/welddrive/all-files'
     | '/welddrive/recent'
     | '/welddrive/shared'
@@ -9800,6 +10008,7 @@ export interface FileRouteTypes {
     | '/weldhr/leave'
     | '/weldhr/me'
     | '/weldhr/payroll'
+    | '/weldinsights/overview'
     | '/weldknow/done'
     | '/weldknow/import'
     | '/weldknow/questions'
@@ -9859,6 +10068,8 @@ export interface FileRouteTypes {
     | '/weldreach/prospects'
     | '/weldreach/setup'
     | '/weldsheets/$sheetId'
+    | '/weldsheets/shared'
+    | '/weldsheets/templates'
     | '/weldsign/$envelopeId'
     | '/weldsign/templates'
     | '/weldslides/$presentationId'
@@ -9922,6 +10133,7 @@ export interface FileRouteTypes {
     | '/preview/weldads/accounts'
     | '/preview/weldads/campaigns'
     | '/preview/weldboard/$boardId'
+    | '/preview/weldboard/shared'
     | '/preview/weldboard/templates'
     | '/preview/weldbooks/dashboard'
     | '/preview/weldbooks/invoices'
@@ -9942,11 +10154,14 @@ export interface FileRouteTypes {
     | '/preview/welddesk/inbox'
     | '/preview/welddesk/reports'
     | '/preview/welddocs/$docId'
+    | '/preview/welddocs/shared'
+    | '/preview/welddocs/templates'
     | '/preview/weldflow/projects'
     | '/preview/weldforms/$formId'
     | '/preview/weldhost/domains'
     | '/preview/weldhr/employees'
     | '/preview/weldhr/payroll'
+    | '/preview/weldinsights/overview'
     | '/preview/weldknow/done'
     | '/preview/weldknow/import'
     | '/preview/weldknow/questions'
@@ -9965,6 +10180,8 @@ export interface FileRouteTypes {
     | '/preview/weldreach/inbox'
     | '/preview/weldreach/prospects'
     | '/preview/weldsheets/$sheetId'
+    | '/preview/weldsheets/shared'
+    | '/preview/weldsheets/templates'
     | '/preview/weldsign/$envelopeId'
     | '/preview/weldslides/$presentationId'
     | '/preview/weldstash/buying'
@@ -10002,6 +10219,7 @@ export interface FileRouteTypes {
     | '/settings/legal-entities/$id'
     | '/settings/roles/$roleId'
     | '/settings/team/$memberId'
+    | '/weldboard/folders/$folderId'
     | '/weldbooks/accounts/$id'
     | '/weldbooks/accounts/add'
     | '/weldbooks/accounts/tax-lines'
@@ -10082,6 +10300,7 @@ export interface FileRouteTypes {
     | '/welddesk/inbox/email'
     | '/welddesk/inbox/phone'
     | '/welddesk/reports/custom'
+    | '/welddocs/folders/$folderId'
     | '/weldflow/analytics/$id'
     | '/weldflow/analytics/builder'
     | '/weldflow/intake/roadmap'
@@ -10103,6 +10322,7 @@ export interface FileRouteTypes {
     | '/weldhr/payroll/employees'
     | '/weldhr/payroll/filings'
     | '/weldhr/payroll/runs'
+    | '/weldinsights/reports/$id'
     | '/weldknow/page/$pageId'
     | '/weldmail/$accountId/$labelSlug'
     | '/weldmail/inbox/compose'
@@ -10119,6 +10339,7 @@ export interface FileRouteTypes {
     | '/weldpass/projects/$projectId'
     | '/weldpass/vaults/$vaultId'
     | '/weldreach/campaigns/$campaignId'
+    | '/weldsheets/folders/$folderId'
     | '/weldsign/templates/$templateId'
     | '/weldstash/pick-lists/$pickListId'
     | '/weldstash/purchase-orders/$orderId'
@@ -10139,6 +10360,7 @@ export interface FileRouteTypes {
     | '/preview/weldflow/project/$projectId'
     | '/preview/weldhost/domains/$id'
     | '/preview/weldhost/domains/external'
+    | '/preview/weldinsights/reports/$id'
     | '/preview/weldknow/page/$pageId'
     | '/preview/weldmail/$accountId/$labelSlug'
     | '/preview/weldreach/campaigns/$campaignId'
@@ -10221,6 +10443,7 @@ export interface FileRouteTypes {
     | '/weldhost/domains/purchase/cancel'
     | '/weldhost/domains/purchase/success'
     | '/weldhr/payroll/runs/$runId'
+    | '/weldinsights/reports/$id/builder'
     | '/weldmail/$accountId/$labelSlug/$messageId'
     | '/weldmail/$accountId/$labelSlug/compose'
     | '/weldmail/unified/$labelSlug/$messageId'
@@ -10235,6 +10458,7 @@ export interface FileRouteTypes {
     | '/preview/weldconnect/workflows/$id/edit'
     | '/preview/weldflow/project/$projectId/pipeline'
     | '/preview/weldflow/project/$projectId/tasks'
+    | '/preview/weldinsights/reports/$id/builder'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId'
     | '/preview/weldmail/$accountId/$labelSlug/compose'
     | '/settings/apps/weldbooks/payment-runs/$bankAccountId'
@@ -10607,6 +10831,7 @@ export interface FileRouteTypes {
     | '/weldads/accounts/'
     | '/weldads/campaigns/'
     | '/weldboard/$boardId/'
+    | '/weldboard/shared/'
     | '/weldboard/templates/'
     | '/weldbooks/accounts/'
     | '/weldbooks/annual-reports/'
@@ -10675,6 +10900,8 @@ export interface FileRouteTypes {
     | '/welddesk/reports/'
     | '/welddesk/saved-replies/'
     | '/welddocs/$docId/'
+    | '/welddocs/shared/'
+    | '/welddocs/templates/'
     | '/welddrive/all-files/'
     | '/welddrive/recent/'
     | '/welddrive/shared/'
@@ -10700,6 +10927,7 @@ export interface FileRouteTypes {
     | '/weldhr/leave/'
     | '/weldhr/me/'
     | '/weldhr/payroll/'
+    | '/weldinsights/overview/'
     | '/weldknow/done/'
     | '/weldknow/import/'
     | '/weldknow/questions/'
@@ -10759,6 +10987,8 @@ export interface FileRouteTypes {
     | '/weldreach/prospects/'
     | '/weldreach/setup/'
     | '/weldsheets/$sheetId/'
+    | '/weldsheets/shared/'
+    | '/weldsheets/templates/'
     | '/weldsign/$envelopeId/'
     | '/weldsign/templates/'
     | '/weldslides/$presentationId/'
@@ -10829,6 +11059,7 @@ export interface FileRouteTypes {
     | '/preview/weldads/accounts/'
     | '/preview/weldads/campaigns/'
     | '/preview/weldboard/$boardId/'
+    | '/preview/weldboard/shared/'
     | '/preview/weldboard/templates/'
     | '/preview/weldbooks/dashboard/'
     | '/preview/weldbooks/invoices/'
@@ -10849,11 +11080,14 @@ export interface FileRouteTypes {
     | '/preview/welddesk/inbox/'
     | '/preview/welddesk/reports/'
     | '/preview/welddocs/$docId/'
+    | '/preview/welddocs/shared/'
+    | '/preview/welddocs/templates/'
     | '/preview/weldflow/projects/'
     | '/preview/weldforms/$formId/'
     | '/preview/weldhost/domains/'
     | '/preview/weldhr/employees/'
     | '/preview/weldhr/payroll/'
+    | '/preview/weldinsights/overview/'
     | '/preview/weldknow/done/'
     | '/preview/weldknow/import/'
     | '/preview/weldknow/questions/'
@@ -10872,6 +11106,8 @@ export interface FileRouteTypes {
     | '/preview/weldreach/inbox/'
     | '/preview/weldreach/prospects/'
     | '/preview/weldsheets/$sheetId/'
+    | '/preview/weldsheets/shared/'
+    | '/preview/weldsheets/templates/'
     | '/preview/weldsign/$envelopeId/'
     | '/preview/weldslides/$presentationId/'
     | '/preview/weldstash/buying/'
@@ -10909,6 +11145,7 @@ export interface FileRouteTypes {
     | '/settings/legal-entities/$id/'
     | '/settings/roles/$roleId/'
     | '/settings/team/$memberId/'
+    | '/weldboard/folders/$folderId/'
     | '/weldbooks/accounts/$id/'
     | '/weldbooks/accounts/add/'
     | '/weldbooks/accounts/tax-lines/'
@@ -10989,6 +11226,7 @@ export interface FileRouteTypes {
     | '/welddesk/inbox/email/'
     | '/welddesk/inbox/phone/'
     | '/welddesk/reports/custom/'
+    | '/welddocs/folders/$folderId/'
     | '/weldflow/analytics/$id/'
     | '/weldflow/analytics/builder/'
     | '/weldflow/intake/roadmap/'
@@ -11010,6 +11248,7 @@ export interface FileRouteTypes {
     | '/weldhr/payroll/employees/'
     | '/weldhr/payroll/filings/'
     | '/weldhr/payroll/runs/'
+    | '/weldinsights/reports/$id/'
     | '/weldknow/page/$pageId/'
     | '/weldmail/$accountId/$labelSlug/'
     | '/weldmail/inbox/compose/'
@@ -11026,6 +11265,7 @@ export interface FileRouteTypes {
     | '/weldpass/projects/$projectId/'
     | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
+    | '/weldsheets/folders/$folderId/'
     | '/weldsign/templates/$templateId/'
     | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
@@ -11047,6 +11287,7 @@ export interface FileRouteTypes {
     | '/preview/weldflow/project/$projectId/'
     | '/preview/weldhost/domains/$id/'
     | '/preview/weldhost/domains/external/'
+    | '/preview/weldinsights/reports/$id/'
     | '/preview/weldknow/page/$pageId/'
     | '/preview/weldmail/$accountId/$labelSlug/'
     | '/preview/weldreach/campaigns/$campaignId/'
@@ -11129,6 +11370,7 @@ export interface FileRouteTypes {
     | '/weldhost/domains/purchase/cancel/'
     | '/weldhost/domains/purchase/success/'
     | '/weldhr/payroll/runs/$runId/'
+    | '/weldinsights/reports/$id/builder/'
     | '/weldmail/$accountId/$labelSlug/$messageId/'
     | '/weldmail/$accountId/$labelSlug/compose/'
     | '/weldmail/unified/$labelSlug/$messageId/'
@@ -11143,6 +11385,7 @@ export interface FileRouteTypes {
     | '/preview/weldconnect/workflows/$id/edit/'
     | '/preview/weldflow/project/$projectId/pipeline/'
     | '/preview/weldflow/project/$projectId/tasks/'
+    | '/preview/weldinsights/reports/$id/builder/'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId/'
     | '/preview/weldmail/$accountId/$labelSlug/compose/'
     | '/settings/apps/weldbooks/payment-runs/$bankAccountId/'
@@ -13384,6 +13627,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldboardBoardIdIndexRouteImport
       parentRoute: typeof WeldboardRouteRoute
     }
+    '/weldboard/shared/': {
+      id: '/weldboard/shared/'
+      path: '/shared'
+      fullPath: '/weldboard/shared/'
+      preLoaderRoute: typeof WeldboardSharedIndexRouteImport
+      parentRoute: typeof WeldboardRouteRoute
+    }
     '/weldboard/templates/': {
       id: '/weldboard/templates/'
       path: '/templates'
@@ -13951,6 +14201,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelddocsDocIdIndexRouteImport
       parentRoute: typeof WelddocsRouteRoute
     }
+    '/welddocs/shared/': {
+      id: '/welddocs/shared/'
+      path: '/shared'
+      fullPath: '/welddocs/shared/'
+      preLoaderRoute: typeof WelddocsSharedIndexRouteImport
+      parentRoute: typeof WelddocsRouteRoute
+    }
+    '/welddocs/templates/': {
+      id: '/welddocs/templates/'
+      path: '/templates'
+      fullPath: '/welddocs/templates/'
+      preLoaderRoute: typeof WelddocsTemplatesIndexRouteImport
+      parentRoute: typeof WelddocsRouteRoute
+    }
     '/welddrive/all-files/': {
       id: '/welddrive/all-files/'
       path: '/all-files'
@@ -14188,6 +14452,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldhr/payroll/'
       preLoaderRoute: typeof WeldhrPayrollIndexRouteImport
       parentRoute: typeof WeldhrRouteRoute
+    }
+    '/weldinsights/overview/': {
+      id: '/weldinsights/overview/'
+      path: '/overview'
+      fullPath: '/weldinsights/overview/'
+      preLoaderRoute: typeof WeldinsightsOverviewIndexRouteImport
+      parentRoute: typeof WeldinsightsRouteRoute
     }
     '/weldknow/done/': {
       id: '/weldknow/done/'
@@ -14672,6 +14943,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldsheetsSheetIdIndexRouteImport
       parentRoute: typeof WeldsheetsRouteRoute
     }
+    '/weldsheets/shared/': {
+      id: '/weldsheets/shared/'
+      path: '/shared'
+      fullPath: '/weldsheets/shared/'
+      preLoaderRoute: typeof WeldsheetsSharedIndexRouteImport
+      parentRoute: typeof WeldsheetsRouteRoute
+    }
+    '/weldsheets/templates/': {
+      id: '/weldsheets/templates/'
+      path: '/templates'
+      fullPath: '/weldsheets/templates/'
+      preLoaderRoute: typeof WeldsheetsTemplatesIndexRouteImport
+      parentRoute: typeof WeldsheetsRouteRoute
+    }
     '/weldsign/$envelopeId/': {
       id: '/weldsign/$envelopeId/'
       path: '/$envelopeId'
@@ -14952,6 +15237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWeldboardBoardIdIndexRouteImport
       parentRoute: typeof PreviewWeldboardRouteRoute
     }
+    '/preview/weldboard/shared/': {
+      id: '/preview/weldboard/shared/'
+      path: '/shared'
+      fullPath: '/preview/weldboard/shared/'
+      preLoaderRoute: typeof PreviewWeldboardSharedIndexRouteImport
+      parentRoute: typeof PreviewWeldboardRouteRoute
+    }
     '/preview/weldboard/templates/': {
       id: '/preview/weldboard/templates/'
       path: '/templates'
@@ -15099,6 +15391,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWelddocsDocIdIndexRouteImport
       parentRoute: typeof PreviewWelddocsRouteRoute
     }
+    '/preview/welddocs/shared/': {
+      id: '/preview/welddocs/shared/'
+      path: '/shared'
+      fullPath: '/preview/welddocs/shared/'
+      preLoaderRoute: typeof PreviewWelddocsSharedIndexRouteImport
+      parentRoute: typeof PreviewWelddocsRouteRoute
+    }
+    '/preview/welddocs/templates/': {
+      id: '/preview/welddocs/templates/'
+      path: '/templates'
+      fullPath: '/preview/welddocs/templates/'
+      preLoaderRoute: typeof PreviewWelddocsTemplatesIndexRouteImport
+      parentRoute: typeof PreviewWelddocsRouteRoute
+    }
     '/preview/weldflow/project/$projectId': {
       id: '/preview/weldflow/project/$projectId'
       path: '/project/$projectId'
@@ -15189,6 +15495,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldhr/payroll/'
       preLoaderRoute: typeof PreviewWeldhrPayrollIndexRouteImport
       parentRoute: typeof PreviewWeldhrRouteRoute
+    }
+    '/preview/weldinsights/overview/': {
+      id: '/preview/weldinsights/overview/'
+      path: '/overview'
+      fullPath: '/preview/weldinsights/overview/'
+      preLoaderRoute: typeof PreviewWeldinsightsOverviewIndexRouteImport
+      parentRoute: typeof PreviewWeldinsightsRouteRoute
     }
     '/preview/weldknow/done/': {
       id: '/preview/weldknow/done/'
@@ -15321,6 +15634,20 @@ declare module '@tanstack/react-router' {
       path: '/$sheetId'
       fullPath: '/preview/weldsheets/$sheetId/'
       preLoaderRoute: typeof PreviewWeldsheetsSheetIdIndexRouteImport
+      parentRoute: typeof PreviewWeldsheetsRouteRoute
+    }
+    '/preview/weldsheets/shared/': {
+      id: '/preview/weldsheets/shared/'
+      path: '/shared'
+      fullPath: '/preview/weldsheets/shared/'
+      preLoaderRoute: typeof PreviewWeldsheetsSharedIndexRouteImport
+      parentRoute: typeof PreviewWeldsheetsRouteRoute
+    }
+    '/preview/weldsheets/templates/': {
+      id: '/preview/weldsheets/templates/'
+      path: '/templates'
+      fullPath: '/preview/weldsheets/templates/'
+      preLoaderRoute: typeof PreviewWeldsheetsTemplatesIndexRouteImport
       parentRoute: typeof PreviewWeldsheetsRouteRoute
     }
     '/preview/weldsign/$envelopeId/': {
@@ -15616,6 +15943,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/team/$memberId/'
       preLoaderRoute: typeof SettingsTeamMemberIdIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
+    }
+    '/weldboard/folders/$folderId/': {
+      id: '/weldboard/folders/$folderId/'
+      path: '/folders/$folderId'
+      fullPath: '/weldboard/folders/$folderId/'
+      preLoaderRoute: typeof WeldboardFoldersFolderIdIndexRouteImport
+      parentRoute: typeof WeldboardRouteRoute
     }
     '/weldbooks/accounts/$id/': {
       id: '/weldbooks/accounts/$id/'
@@ -16247,6 +16581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelddeskReportsCustomBuilderRouteImport
       parentRoute: typeof WelddeskRouteRoute
     }
+    '/welddocs/folders/$folderId/': {
+      id: '/welddocs/folders/$folderId/'
+      path: '/folders/$folderId'
+      fullPath: '/welddocs/folders/$folderId/'
+      preLoaderRoute: typeof WelddocsFoldersFolderIdIndexRouteImport
+      parentRoute: typeof WelddocsRouteRoute
+    }
     '/weldflow/analytics/$id/': {
       id: '/weldflow/analytics/$id/'
       path: '/analytics/$id'
@@ -16429,6 +16770,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldhrPayrollRunsIndexRouteImport
       parentRoute: typeof WeldhrRouteRoute
     }
+    '/weldinsights/reports/$id/': {
+      id: '/weldinsights/reports/$id/'
+      path: '/reports/$id'
+      fullPath: '/weldinsights/reports/$id/'
+      preLoaderRoute: typeof WeldinsightsReportsIdIndexRouteImport
+      parentRoute: typeof WeldinsightsRouteRoute
+    }
     '/weldknow/page/$pageId/': {
       id: '/weldknow/page/$pageId/'
       path: '/page/$pageId'
@@ -16554,6 +16902,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldreach/campaigns/$campaignId/'
       preLoaderRoute: typeof WeldreachCampaignsCampaignIdIndexRouteImport
       parentRoute: typeof WeldreachRouteRoute
+    }
+    '/weldsheets/folders/$folderId/': {
+      id: '/weldsheets/folders/$folderId/'
+      path: '/folders/$folderId'
+      fullPath: '/weldsheets/folders/$folderId/'
+      preLoaderRoute: typeof WeldsheetsFoldersFolderIdIndexRouteImport
+      parentRoute: typeof WeldsheetsRouteRoute
     }
     '/weldsign/templates/$templateId/': {
       id: '/weldsign/templates/$templateId/'
@@ -16708,6 +17063,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldhost/domains/external/'
       preLoaderRoute: typeof PreviewWeldhostDomainsExternalIndexRouteImport
       parentRoute: typeof PreviewWeldhostRouteRoute
+    }
+    '/preview/weldinsights/reports/$id/': {
+      id: '/preview/weldinsights/reports/$id/'
+      path: '/reports/$id'
+      fullPath: '/preview/weldinsights/reports/$id/'
+      preLoaderRoute: typeof PreviewWeldinsightsReportsIdIndexRouteImport
+      parentRoute: typeof PreviewWeldinsightsRouteRoute
     }
     '/preview/weldknow/page/$pageId/': {
       id: '/preview/weldknow/page/$pageId/'
@@ -17290,6 +17652,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldhrPayrollRunsRunIdIndexRouteImport
       parentRoute: typeof WeldhrRouteRoute
     }
+    '/weldinsights/reports/$id/builder/': {
+      id: '/weldinsights/reports/$id/builder/'
+      path: '/reports/$id/builder'
+      fullPath: '/weldinsights/reports/$id/builder/'
+      preLoaderRoute: typeof WeldinsightsReportsIdBuilderIndexRouteImport
+      parentRoute: typeof WeldinsightsRouteRoute
+    }
     '/weldmail/$accountId/$labelSlug/$messageId/': {
       id: '/weldmail/$accountId/$labelSlug/$messageId/'
       path: '/$messageId'
@@ -17387,6 +17756,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldflow/project/$projectId/tasks/'
       preLoaderRoute: typeof PreviewWeldflowProjectProjectIdTasksIndexRouteImport
       parentRoute: typeof PreviewWeldflowProjectProjectIdRouteRoute
+    }
+    '/preview/weldinsights/reports/$id/builder/': {
+      id: '/preview/weldinsights/reports/$id/builder/'
+      path: '/reports/$id/builder'
+      fullPath: '/preview/weldinsights/reports/$id/builder/'
+      preLoaderRoute: typeof PreviewWeldinsightsReportsIdBuilderIndexRouteImport
+      parentRoute: typeof PreviewWeldinsightsRouteRoute
     }
     '/preview/weldmail/$accountId/$labelSlug/$messageId/': {
       id: '/preview/weldmail/$accountId/$labelSlug/$messageId/'
@@ -17987,13 +18363,17 @@ const WeldadsRouteRouteWithChildren = WeldadsRouteRoute._addFileChildren(
 interface WeldboardRouteRouteChildren {
   WeldboardIndexRoute: typeof WeldboardIndexRoute
   WeldboardBoardIdIndexRoute: typeof WeldboardBoardIdIndexRoute
+  WeldboardSharedIndexRoute: typeof WeldboardSharedIndexRoute
   WeldboardTemplatesIndexRoute: typeof WeldboardTemplatesIndexRoute
+  WeldboardFoldersFolderIdIndexRoute: typeof WeldboardFoldersFolderIdIndexRoute
 }
 
 const WeldboardRouteRouteChildren: WeldboardRouteRouteChildren = {
   WeldboardIndexRoute: WeldboardIndexRoute,
   WeldboardBoardIdIndexRoute: WeldboardBoardIdIndexRoute,
+  WeldboardSharedIndexRoute: WeldboardSharedIndexRoute,
   WeldboardTemplatesIndexRoute: WeldboardTemplatesIndexRoute,
+  WeldboardFoldersFolderIdIndexRoute: WeldboardFoldersFolderIdIndexRoute,
 }
 
 const WeldboardRouteRouteWithChildren = WeldboardRouteRoute._addFileChildren(
@@ -18615,11 +18995,17 @@ const WelddeskRouteRouteWithChildren = WelddeskRouteRoute._addFileChildren(
 interface WelddocsRouteRouteChildren {
   WelddocsIndexRoute: typeof WelddocsIndexRoute
   WelddocsDocIdIndexRoute: typeof WelddocsDocIdIndexRoute
+  WelddocsSharedIndexRoute: typeof WelddocsSharedIndexRoute
+  WelddocsTemplatesIndexRoute: typeof WelddocsTemplatesIndexRoute
+  WelddocsFoldersFolderIdIndexRoute: typeof WelddocsFoldersFolderIdIndexRoute
 }
 
 const WelddocsRouteRouteChildren: WelddocsRouteRouteChildren = {
   WelddocsIndexRoute: WelddocsIndexRoute,
   WelddocsDocIdIndexRoute: WelddocsDocIdIndexRoute,
+  WelddocsSharedIndexRoute: WelddocsSharedIndexRoute,
+  WelddocsTemplatesIndexRoute: WelddocsTemplatesIndexRoute,
+  WelddocsFoldersFolderIdIndexRoute: WelddocsFoldersFolderIdIndexRoute,
 }
 
 const WelddocsRouteRouteWithChildren = WelddocsRouteRoute._addFileChildren(
@@ -19091,10 +19477,17 @@ const WeldhrRouteRouteWithChildren = WeldhrRouteRoute._addFileChildren(
 
 interface WeldinsightsRouteRouteChildren {
   WeldinsightsIndexRoute: typeof WeldinsightsIndexRoute
+  WeldinsightsOverviewIndexRoute: typeof WeldinsightsOverviewIndexRoute
+  WeldinsightsReportsIdIndexRoute: typeof WeldinsightsReportsIdIndexRoute
+  WeldinsightsReportsIdBuilderIndexRoute: typeof WeldinsightsReportsIdBuilderIndexRoute
 }
 
 const WeldinsightsRouteRouteChildren: WeldinsightsRouteRouteChildren = {
   WeldinsightsIndexRoute: WeldinsightsIndexRoute,
+  WeldinsightsOverviewIndexRoute: WeldinsightsOverviewIndexRoute,
+  WeldinsightsReportsIdIndexRoute: WeldinsightsReportsIdIndexRoute,
+  WeldinsightsReportsIdBuilderIndexRoute:
+    WeldinsightsReportsIdBuilderIndexRoute,
 }
 
 const WeldinsightsRouteRouteWithChildren =
@@ -19463,11 +19856,17 @@ const WeldreachRouteRouteWithChildren = WeldreachRouteRoute._addFileChildren(
 interface WeldsheetsRouteRouteChildren {
   WeldsheetsIndexRoute: typeof WeldsheetsIndexRoute
   WeldsheetsSheetIdIndexRoute: typeof WeldsheetsSheetIdIndexRoute
+  WeldsheetsSharedIndexRoute: typeof WeldsheetsSharedIndexRoute
+  WeldsheetsTemplatesIndexRoute: typeof WeldsheetsTemplatesIndexRoute
+  WeldsheetsFoldersFolderIdIndexRoute: typeof WeldsheetsFoldersFolderIdIndexRoute
 }
 
 const WeldsheetsRouteRouteChildren: WeldsheetsRouteRouteChildren = {
   WeldsheetsIndexRoute: WeldsheetsIndexRoute,
   WeldsheetsSheetIdIndexRoute: WeldsheetsSheetIdIndexRoute,
+  WeldsheetsSharedIndexRoute: WeldsheetsSharedIndexRoute,
+  WeldsheetsTemplatesIndexRoute: WeldsheetsTemplatesIndexRoute,
+  WeldsheetsFoldersFolderIdIndexRoute: WeldsheetsFoldersFolderIdIndexRoute,
 }
 
 const WeldsheetsRouteRouteWithChildren = WeldsheetsRouteRoute._addFileChildren(
@@ -19744,12 +20143,14 @@ const PreviewWeldadsRouteRouteWithChildren =
 interface PreviewWeldboardRouteRouteChildren {
   PreviewWeldboardIndexRoute: typeof PreviewWeldboardIndexRoute
   PreviewWeldboardBoardIdIndexRoute: typeof PreviewWeldboardBoardIdIndexRoute
+  PreviewWeldboardSharedIndexRoute: typeof PreviewWeldboardSharedIndexRoute
   PreviewWeldboardTemplatesIndexRoute: typeof PreviewWeldboardTemplatesIndexRoute
 }
 
 const PreviewWeldboardRouteRouteChildren: PreviewWeldboardRouteRouteChildren = {
   PreviewWeldboardIndexRoute: PreviewWeldboardIndexRoute,
   PreviewWeldboardBoardIdIndexRoute: PreviewWeldboardBoardIdIndexRoute,
+  PreviewWeldboardSharedIndexRoute: PreviewWeldboardSharedIndexRoute,
   PreviewWeldboardTemplatesIndexRoute: PreviewWeldboardTemplatesIndexRoute,
 }
 
@@ -20001,11 +20402,15 @@ const PreviewWelddeskRouteRouteWithChildren =
 interface PreviewWelddocsRouteRouteChildren {
   PreviewWelddocsIndexRoute: typeof PreviewWelddocsIndexRoute
   PreviewWelddocsDocIdIndexRoute: typeof PreviewWelddocsDocIdIndexRoute
+  PreviewWelddocsSharedIndexRoute: typeof PreviewWelddocsSharedIndexRoute
+  PreviewWelddocsTemplatesIndexRoute: typeof PreviewWelddocsTemplatesIndexRoute
 }
 
 const PreviewWelddocsRouteRouteChildren: PreviewWelddocsRouteRouteChildren = {
   PreviewWelddocsIndexRoute: PreviewWelddocsIndexRoute,
   PreviewWelddocsDocIdIndexRoute: PreviewWelddocsDocIdIndexRoute,
+  PreviewWelddocsSharedIndexRoute: PreviewWelddocsSharedIndexRoute,
+  PreviewWelddocsTemplatesIndexRoute: PreviewWelddocsTemplatesIndexRoute,
 }
 
 const PreviewWelddocsRouteRouteWithChildren =
@@ -20147,11 +20552,20 @@ const PreviewWeldhrRouteRouteWithChildren =
 
 interface PreviewWeldinsightsRouteRouteChildren {
   PreviewWeldinsightsIndexRoute: typeof PreviewWeldinsightsIndexRoute
+  PreviewWeldinsightsOverviewIndexRoute: typeof PreviewWeldinsightsOverviewIndexRoute
+  PreviewWeldinsightsReportsIdIndexRoute: typeof PreviewWeldinsightsReportsIdIndexRoute
+  PreviewWeldinsightsReportsIdBuilderIndexRoute: typeof PreviewWeldinsightsReportsIdBuilderIndexRoute
 }
 
 const PreviewWeldinsightsRouteRouteChildren: PreviewWeldinsightsRouteRouteChildren =
   {
     PreviewWeldinsightsIndexRoute: PreviewWeldinsightsIndexRoute,
+    PreviewWeldinsightsOverviewIndexRoute:
+      PreviewWeldinsightsOverviewIndexRoute,
+    PreviewWeldinsightsReportsIdIndexRoute:
+      PreviewWeldinsightsReportsIdIndexRoute,
+    PreviewWeldinsightsReportsIdBuilderIndexRoute:
+      PreviewWeldinsightsReportsIdBuilderIndexRoute,
   }
 
 const PreviewWeldinsightsRouteRouteWithChildren =
@@ -20332,12 +20746,16 @@ const PreviewWeldreachRouteRouteWithChildren =
 interface PreviewWeldsheetsRouteRouteChildren {
   PreviewWeldsheetsIndexRoute: typeof PreviewWeldsheetsIndexRoute
   PreviewWeldsheetsSheetIdIndexRoute: typeof PreviewWeldsheetsSheetIdIndexRoute
+  PreviewWeldsheetsSharedIndexRoute: typeof PreviewWeldsheetsSharedIndexRoute
+  PreviewWeldsheetsTemplatesIndexRoute: typeof PreviewWeldsheetsTemplatesIndexRoute
 }
 
 const PreviewWeldsheetsRouteRouteChildren: PreviewWeldsheetsRouteRouteChildren =
   {
     PreviewWeldsheetsIndexRoute: PreviewWeldsheetsIndexRoute,
     PreviewWeldsheetsSheetIdIndexRoute: PreviewWeldsheetsSheetIdIndexRoute,
+    PreviewWeldsheetsSharedIndexRoute: PreviewWeldsheetsSharedIndexRoute,
+    PreviewWeldsheetsTemplatesIndexRoute: PreviewWeldsheetsTemplatesIndexRoute,
   }
 
 const PreviewWeldsheetsRouteRouteWithChildren =

@@ -1,27 +1,27 @@
-import { useDeferredValue, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import { BellRing, Mail, UserX } from 'lucide-react';
+import { useDeferredValue, useState } from 'react';
+import { BellRing, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   FORM_INVITATION_STATUSES,
   type FormDetail,
   type FormInvitation,
+  type FormInvitationStats,
   type FormInvitationStatus,
 } from '@weldsuite/app-api-client/schemas/weldforms';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
+import { DropdownMenuItem } from '@weldsuite/ui/components/dropdown-menu';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { FilterSelect } from '@weldsuite/ui/components/filter-select';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Progress } from '@weldsuite/ui/components/progress';
-import { SearchInput } from '@weldsuite/ui/components/search-input';
-import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
+import { EntityList, type ActiveFilter, type HeaderColumn } from '@/components/entity-list';
+import { EmailsIllustration } from '@/components/objects/_shared/tab-empty-state';
+import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
 import { useI18n } from '@/lib/i18n/provider';
-import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
 import {
   useFormInvitationStats,
   useFormInvitations,
@@ -40,6 +40,16 @@ const STATUS_TONE: Record<FormInvitationStatus, SoftTone> = {
   revoked: 'danger',
 };
 
+/** The list's columns drop out by its own width, not the window's. */
+const COLUMN_WIDTHS = {
+  select: 'w-4 shrink-0',
+  recipient: 'min-w-0 flex-1',
+  status: 'shrink-0 @md:w-[90px]',
+  reminders: 'hidden w-[80px] shrink-0 @2xl:block',
+  sent: 'hidden w-[110px] shrink-0 @xl:block',
+  activity: 'hidden w-[110px] shrink-0 @3xl:block',
+} as const;
+
 /** The most recent thing that happened on an invitation. */
 export function lastActivity(invitation: FormInvitation): string | null {
   return (
@@ -55,24 +65,40 @@ function remindable(invitation: FormInvitation): boolean {
   return invitation.status !== 'completed' && invitation.status !== 'revoked';
 }
 
+/** The status the list is filtered by; a filter still being picked has no value yet. */
+function statusOf(filters: ActiveFilter[]): FormInvitationStatus | undefined {
+  const value = filters.find((filter) => filter.field === 'status')?.value;
+  return FORM_INVITATION_STATUSES.find((status) => status === value);
+}
+
 export function EmailSection({ form, shareable }: Readonly<{ form: FormDetail; shareable: boolean }>) {
+  const { t } = useI18n();
+  if (!form.permissions.send) return <InfoBanner variant="neutral">{t.weldformsResults.share.email.noPermission}</InfoBanner>;
+  return <Invitations form={form} shareable={shareable} />;
+}
+
+/** How far the invited people are, then who they are. */
+function Invitations({ form, shareable }: Readonly<{ form: FormDetail; shareable: boolean }>) {
   const { t, format } = useI18n();
   const te = t.weldformsResults.share.email;
-  const [status, setStatus] = useState<FormInvitationStatus | ''>('');
+  const [filters, setFilters] = useState<ActiveFilter[]>([]);
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search.trim());
   const [inviteOpen, setInviteOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [revoking, setRevoking] = useState<FormInvitation | null>(null);
 
-  const canSend = form.permissions.send;
-  const params = { ...(status ? { status } : {}), ...(deferredSearch ? { q: deferredSearch } : {}) };
-  const list = useFormInvitations(form.id, params, canSend);
-  const stats = useFormInvitationStats(form.id, canSend);
+  const status = statusOf(filters);
+  const list = useFormInvitations(form.id, { ...(status ? { status } : {}), ...(deferredSearch ? { q: deferredSearch } : {}) });
+  const stats = useFormInvitationStats(form.id);
   const remind = useRemindInvitations(form.id);
   const revoke = useRevokeInvitation(form.id);
 
   const { invitations } = list;
+  const selectable = invitations.filter(remindable).map((invitation) => invitation.id);
+  const setTicked = (ids: string[], on: boolean) =>
+    setSelected((current) => (on ? [...new Set([...current, ...ids])] : current.filter((id) => !ids.includes(id))));
+  const { checkboxProps } = useShiftRangeSelect({ isSelected: (id) => selected.includes(id), setSelected: setTicked });
 
   async function sendReminders(invitationIds?: string[]) {
     try {
@@ -88,7 +114,7 @@ export function EmailSection({ form, shareable }: Readonly<{ form: FormDetail; s
     try {
       await revoke.mutateAsync(invitation.id);
       toast.success(te.revokeDone);
-      setSelected((current) => current.filter((id) => id !== invitation.id));
+      setTicked([invitation.id], false);
     } catch (err) {
       toast.error(errorMessage(err, te.revokeFailed));
     } finally {
@@ -96,112 +122,77 @@ export function EmailSection({ form, shareable }: Readonly<{ form: FormDetail; s
     }
   }
 
-  if (!canSend) {
-    return (
-      <SectionCard title={te.title} description={te.description}>
-        <InfoBanner variant="neutral">{te.noPermission}</InfoBanner>
-      </SectionCard>
-    );
-  }
-
-  const s = stats.data;
-  const statEntries: Array<[keyof typeof te.stats, number]> = s
-    ? [
-        ['total', s.total],
-        ['sent', s.sent],
-        ['opened', s.opened],
-        ['started', s.started],
-        ['completed', s.completed],
-        ['revoked', s.revoked],
-      ]
-    : [];
-
-  let listContent: ReactNode;
-  if (list.isLoading) listContent = <PageLoader fullScreen={false} className="min-h-40" />;
-  else if (list.error) listContent = <ErrorState onRetry={() => void list.refetch()} />;
-  else if (invitations.length > 0) {
-    listContent = <InvitationsTable invitations={invitations} selected={selected} onSelectedChange={setSelected} onRevoke={setRevoking} />;
-  } else if (deferredSearch || status) {
-    listContent = <EmptyState icon={Mail} title={te.noResultsTitle} description={te.noResultsDescription} />;
-  } else {
-    listContent = <EmptyState icon={Mail} title={te.emptyTitle} description={te.emptyDescription} />;
-  }
+  // Nobody invited yet: nothing to count, search or filter.
+  const blank = !list.isLoading && invitations.length === 0 && filters.length === 0 && search === '' && deferredSearch === '';
+  const invite = shareable ? { label: te.invite, onClick: () => setInviteOpen(true) } : undefined;
+  const headerColumns: HeaderColumn[] = [
+    { id: 'select', header: '', width: COLUMN_WIDTHS.select },
+    { id: 'recipient', header: te.table.recipient, width: COLUMN_WIDTHS.recipient },
+    { id: 'status', header: te.table.status, width: COLUMN_WIDTHS.status },
+    { id: 'reminders', header: te.table.reminders, width: COLUMN_WIDTHS.reminders },
+    { id: 'sent', header: te.table.sent, width: COLUMN_WIDTHS.sent },
+    { id: 'activity', header: te.table.activity, width: COLUMN_WIDTHS.activity },
+  ];
 
   return (
-    <SectionCard
-      title={te.title}
-      description={te.description}
-      action={
-        <Button type="button" disabled={!shareable} onClick={() => setInviteOpen(true)}>
-          <Mail className="mr-1.5 h-4 w-4" />
-          {te.invite}
-        </Button>
-      }
-    >
-      <div className="space-y-4">
-        {!shareable && <InfoBanner variant="warning">{te.shareFirst}</InfoBanner>}
+    <>
+      {stats.data && stats.data.total > 0 && (
+        <InvitationFigures stats={stats.data} canRemind={shareable && !remind.isPending} onRemindAll={() => void sendReminders()} />
+      )}
 
-        {s && s.total > 0 && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {statEntries.map(([key, value]) => (
-                <span key={key} className="rounded-md border px-3 py-1.5 text-sm">
-                  <span className="text-muted-foreground">{te.stats[key]}</span>{' '}
-                  <span className="font-semibold tabular-nums">{value}</span>
-                </span>
-              ))}
-            </div>
-            <div className="space-y-1">
-              <Progress value={(s.completed / s.total) * 100} aria-label={format(te.progress, { completed: s.completed, total: s.total })} />
-              <p className="text-xs text-muted-foreground">{format(te.progress, { completed: s.completed, total: s.total })}</p>
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <SearchInput
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={te.searchPlaceholder}
-            aria-label={te.searchPlaceholder}
-            className="w-full sm:w-64"
-          />
-          <FilterSelect
-            value={status || undefined}
-            onChange={(value) => setStatus((value as FormInvitationStatus | undefined) ?? '')}
-            options={FORM_INVITATION_STATUSES.map((value) => ({ value, label: te.status[value] }))}
-            allLabel={te.statusFilter}
-            ariaLabel={te.statusFilter}
-          />
-          <div className="ml-auto flex flex-wrap gap-2">
-            {selected.length > 0 && (
-              <Button type="button" variant="outline" disabled={remind.isPending} onClick={() => void sendReminders(selected)}>
-                <BellRing className="mr-1.5 h-4 w-4" />
-                {format(te.remindSelected, { count: selected.length })}
-              </Button>
+      {list.error ? (
+        <ErrorState onRetry={() => void list.refetch()} />
+      ) : (
+        <TabListScope>
+          <EntityList<FormInvitation>
+            items={invitations}
+            isLoading={list.isLoading}
+            headerColumns={blank ? undefined : headerColumns}
+            hideTopBar={blank}
+            topBarClassName="px-0 md:px-0"
+            mobileToolbarClassName="px-0"
+            filters={[{ field: 'status', label: te.table.status, operators: ['is'], options: FORM_INVITATION_STATUSES.map((value) => ({ value, label: te.status[value] })) }]}
+            maxFilters={1}
+            activeFilters={filters}
+            onFiltersChange={setFilters}
+            searchPlaceholder={te.searchPlaceholder}
+            searchFields={['email']}
+            searchQuery={search}
+            onSearchChange={setSearch}
+            leftActionButtons={
+              selected.length > 0 && (
+                <>
+                  <label className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+                    <Checkbox checked={selectable.every((id) => selected.includes(id)) || 'indeterminate'} onCheckedChange={(checked) => setSelected(checked === true ? selectable : [])} />
+                    {te.table.selectAll}
+                  </label>
+                  <Button type="button" variant="outline" size="sm" disabled={remind.isPending} onClick={() => void sendReminders(selected)}>
+                    <BellRing />
+                    {format(te.remindSelected, { count: selected.length })}
+                  </Button>
+                </>
+              )
+            }
+            createButton={invite}
+            renderRow={(invitation) => (
+              <InvitationRow
+                key={invitation.id}
+                invitation={invitation}
+                selected={selected.includes(invitation.id)}
+                onSelectedChange={(on) => setTicked([invitation.id], on)}
+                checkboxProps={checkboxProps(invitation.id)}
+                onRevoke={() => setRevoking(invitation)}
+              />
             )}
-            <Button
-              type="button"
-              variant="outline"
-              disabled={remind.isPending || !shareable || (s?.total ?? 0) === 0}
-              onClick={() => void sendReminders()}
-            >
-              <BellRing className="mr-1.5 h-4 w-4" />
-              {te.remindAll}
-            </Button>
-          </div>
-        </div>
-
-        {listContent}
-
-        {list.hasNextPage && (
-          <div className="flex justify-center">
-            <Button type="button" variant="outline" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
-              {t.weldformsResults.common.loadMore}
-            </Button>
-          </div>
-        )}
-      </div>
+            hasMore={list.hasNextPage}
+            isLoadingMore={list.isFetchingNextPage}
+            onLoadMore={() => void list.fetchNextPage()}
+            emptyStateClassName="min-h-0 py-10"
+            emptyState={{ icon: <EmailsIllustration />, title: te.emptyTitle, description: te.emptyDescription, action: invite }}
+            noResultsState={{ title: te.noResultsTitle, description: te.noResultsDescription }}
+          />
+        </TabListScope>
+      )}
 
       <InviteDialog formId={form.id} open={inviteOpen} onOpenChange={setInviteOpen} />
       <ConfirmDialog
@@ -217,107 +208,83 @@ export function EmailSection({ form, shareable }: Readonly<{ form: FormDetail; s
           if (revoking) void confirmRevoke(revoking);
         }}
       />
-    </SectionCard>
+    </>
   );
 }
 
-function InvitationsTable({
-  invitations,
+/** The counts per stage, and how many are done with the reminder for the rest. */
+function InvitationFigures({ stats, canRemind, onRemindAll }: Readonly<{ stats: FormInvitationStats; canRemind: boolean; onRemindAll: () => void }>) {
+  const { t, format } = useI18n();
+  const te = t.weldformsResults.share.email;
+  const progress = format(te.progress, { completed: stats.completed, total: stats.total });
+  const figures = ['total', 'sent', 'opened', 'started', 'completed', 'revoked'] as const;
+
+  return (
+    <div className="space-y-6 pb-3">
+      <FigureRow columns="auto" className="gap-x-12 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-4" items={figures.map((key) => ({ key, label: te.stats[key], value: stats[key] }))} />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="min-w-48 flex-1 space-y-1.5">
+          <Progress value={(stats.completed / stats.total) * 100} aria-label={progress} />
+          <p className="text-sm text-muted-foreground">{progress}</p>
+        </div>
+        <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 max-w-full shrink whitespace-normal" disabled={!canRemind} onClick={onRemindAll}>
+          <BellRing />
+          {te.remindAll}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function InvitationRow({
+  invitation,
   selected,
   onSelectedChange,
+  checkboxProps,
   onRevoke,
 }: Readonly<{
-  invitations: FormInvitation[];
-  selected: string[];
-  onSelectedChange: Dispatch<SetStateAction<string[]>>;
-  onRevoke: (invitation: FormInvitation) => void;
+  invitation: FormInvitation;
+  selected: boolean;
+  onSelectedChange: (selected: boolean) => void;
+  checkboxProps: ShiftRangeCheckboxProps;
+  onRevoke: () => void;
 }>) {
   const { t, format } = useI18n();
   const te = t.weldformsResults.share.email;
   const { date } = usePreferredDateTime();
-  const allSelected = invitations.length > 0 && invitations.every((i) => selected.includes(i.id));
-  const { checkboxProps } = useShiftRangeSelect({
-    isSelected: (id) => selected.includes(id),
-    setSelected: (ids, on) =>
-      onSelectedChange((current) => (on ? [...new Set([...current, ...ids])] : current.filter((id) => !ids.includes(id)))),
-  });
+  const open = remindable(invitation);
+  const activity = lastActivity(invitation);
+  const none = t.weldformsResults.common.noValue;
 
   return (
-    <div className="overflow-x-auto rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-10">
-              <Checkbox
-                aria-label={te.table.selectAll}
-                checked={allSelected}
-                onCheckedChange={(checked) =>
-                  onSelectedChange(checked === true ? invitations.filter(remindable).map((i) => i.id) : [])
-                }
-              />
-            </TableHead>
-            <TableHead>{te.table.recipient}</TableHead>
-            <TableHead>{te.table.status}</TableHead>
-            <TableHead className="hidden md:table-cell">{te.table.reminders}</TableHead>
-            <TableHead className="hidden md:table-cell">{te.table.sent}</TableHead>
-            <TableHead className="hidden lg:table-cell">{te.table.activity}</TableHead>
-            <TableHead className="w-12" />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {invitations.map((invitation) => {
-            const activity = lastActivity(invitation);
-            return (
-              <TableRow key={invitation.id}>
-                <TableCell>
-                  <Checkbox
-                    aria-label={format(te.table.selectRow, { email: invitation.email })}
-                    disabled={!remindable(invitation)}
-                    checked={selected.includes(invitation.id)}
-                    onCheckedChange={(checked) =>
-                      onSelectedChange((current) =>
-                        checked === true ? [...new Set([...current, invitation.id])] : current.filter((id) => id !== invitation.id),
-                      )
-                    }
-                    {...checkboxProps(invitation.id)}
-                  />
-                </TableCell>
-                <TableCell>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{invitation.name ?? invitation.email}</p>
-                    {invitation.name && <p className="truncate text-xs text-muted-foreground">{invitation.email}</p>}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <SoftBadge tone={STATUS_TONE[invitation.status]}>{te.status[invitation.status]}</SoftBadge>
-                </TableCell>
-                <TableCell className="hidden text-sm tabular-nums md:table-cell" title={invitation.lastRemindedAt ? format(te.lastReminded, { date: date(invitation.lastRemindedAt) }) : undefined}>
-                  {invitation.remindersSent}
-                </TableCell>
-                <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
-                  {invitation.sentAt ? date(invitation.sentAt) : t.weldformsResults.common.noValue}
-                </TableCell>
-                <TableCell className="hidden text-sm text-muted-foreground lg:table-cell">
-                  {activity ? date(activity) : t.weldformsResults.common.noValue}
-                </TableCell>
-                <TableCell>
-                  {remindable(invitation) && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`${te.revoke} ${invitation.email}`}
-                      onClick={() => onRevoke(invitation)}
-                    >
-                      <UserX className="h-4 w-4" />
-                    </Button>
-                  )}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </div>
+    <TabListRow
+      className="@max-md:gap-2 @max-md:px-0"
+      label={invitation.email}
+      menuLabel={`${t.common.actions.openMenu}: ${invitation.email}`}
+      menu={
+        open && (
+          <DropdownMenuItem onSelect={onRevoke} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+            <UserX className="mr-0.5 h-4 w-4 text-destructive" />
+            {te.revoke}
+          </DropdownMenuItem>
+        )
+      }
+    >
+      <div className={`${COLUMN_WIDTHS.select} flex`}>
+        <Checkbox aria-label={format(te.table.selectRow, { email: invitation.email })} disabled={!open} checked={selected} onCheckedChange={(checked) => onSelectedChange(checked === true)} {...checkboxProps} />
+      </div>
+      <p className={`${COLUMN_WIDTHS.recipient} truncate text-sm`}>
+        <span className="font-medium">{invitation.name ?? invitation.email}</span>
+        {invitation.name && <span className="ml-2 text-muted-foreground">{invitation.email}</span>}
+      </p>
+      <div className={`${COLUMN_WIDTHS.status} flex`}>
+        <SoftBadge tone={STATUS_TONE[invitation.status]}>{te.status[invitation.status]}</SoftBadge>
+      </div>
+      <div className={`${COLUMN_WIDTHS.reminders} text-sm tabular-nums`} title={invitation.lastRemindedAt ? format(te.lastReminded, { date: date(invitation.lastRemindedAt) }) : undefined}>
+        {invitation.remindersSent}
+      </div>
+      <div className={`${COLUMN_WIDTHS.sent} text-sm text-muted-foreground tabular-nums`}>{invitation.sentAt ? date(invitation.sentAt) : none}</div>
+      <div className={`${COLUMN_WIDTHS.activity} text-sm text-muted-foreground tabular-nums`}>{activity ? date(activity) : none}</div>
+    </TabListRow>
   );
 }

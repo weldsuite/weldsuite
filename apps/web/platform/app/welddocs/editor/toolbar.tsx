@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import { Fragment, useSyncExternalStore } from 'react';
 import {
   Baseline,
   Bold,
@@ -17,9 +17,7 @@ import {
   ListChecks,
   ListOrdered,
   MessageSquarePlus,
-  Minus,
   Pencil,
-  Plus,
   Redo2,
   RemoveFormatting,
   Strikethrough,
@@ -32,6 +30,7 @@ import {
   UnfoldVertical,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { ToolbarFontSize } from '@weldsuite/ui/components/toolbar-font-size';
 import { stepZoom, ToolbarZoom } from '@weldsuite/ui/components/toolbar-zoom';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
@@ -40,10 +39,9 @@ import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import type { DocController, EditMode } from './model/doc-controller';
 import { TableButton } from './table-picker';
-import { BUTTON, ColorButton, Divider, focusDialogItself, IconButton, Menu, MENU_EDGE_GAP, Toggle, useCloseAutoFocus, WithTooltip } from './ui';
+import { BUTTON, ColorButton, Divider, focusDialogItself, IconButton, IconMenu, Menu, MENU_EDGE_GAP, Toggle, useCloseAutoFocus, WithTooltip } from './ui';
 
 export const FONTS = ['Arial', 'Calibri', 'Cambria', 'Comic Sans MS', 'Courier New', 'Georgia', 'Garamond', 'Helvetica', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana'];
-const SIZES = [8, 9, 10, 11, 12, 14, 18, 24, 30, 36, 48, 60, 72, 96];
 export const ZOOMS = [0.5, 0.75, 0.9, 1, 1.25, 1.5, 2];
 export const PARAGRAPH_STYLES = ['normal', 'title', 'subtitle', 'heading1', 'heading2', 'heading3', 'heading4', 'heading5', 'heading6', 'quote', 'code'] as const;
 /** What the row has beside its groups: its own padding, and the gaps around the dividers. */
@@ -115,15 +113,13 @@ export function Toolbar({ controller, oneRow = false }: Readonly<{ controller: D
       key: 'size',
       divider: true,
       node: (
-        <>
-          <IconButton label={tt.decreaseSize} onClick={() => controller.setTextStyle({ size: stepSize(style.size, -1) })} disabled={ro}>
-            <Minus />
-          </IconButton>
-          <SizeInput controller={controller} size={style.size} label={tt.fontSize} disabled={ro} />
-          <IconButton label={tt.increaseSize} onClick={() => controller.setTextStyle({ size: stepSize(style.size, 1) })} disabled={ro}>
-            <Plus />
-          </IconButton>
-        </>
+        <ToolbarFontSize
+          value={style.size}
+          labels={{ size: tt.fontSize, decrease: tt.decreaseSize, increase: tt.increaseSize }}
+          disabled={ro}
+          onChange={(size) => controller.setTextStyle({ size })}
+          onDone={controller.returnFocus}
+        />
       ),
     },
     {
@@ -177,15 +173,15 @@ export function Toolbar({ controller, oneRow = false }: Readonly<{ controller: D
       divider: true,
       node: (
         <>
-          <Menu
+          <IconMenu
             label={tt.align}
             disabled={ro}
             trigger={alignIcon(align)}
             items={[
-              { key: 'left', label: tt.alignLeft, checked: align === 'left', onSelect: () => controller.setParagraph({ align: null }) },
-              { key: 'center', label: tt.alignCenter, checked: align === 'center', onSelect: () => controller.setParagraph({ align: 'center' }) },
-              { key: 'right', label: tt.alignRight, checked: align === 'right', onSelect: () => controller.setParagraph({ align: 'right' }) },
-              { key: 'justify', label: tt.justify, checked: align === 'justify', onSelect: () => controller.setParagraph({ align: 'justify' }) },
+              { key: 'left', label: tt.alignLeft, icon: alignIcon('left'), checked: align === 'left', onSelect: () => controller.setParagraph({ align: null }) },
+              { key: 'center', label: tt.alignCenter, icon: alignIcon('center'), checked: align === 'center', onSelect: () => controller.setParagraph({ align: 'center' }) },
+              { key: 'right', label: tt.alignRight, icon: alignIcon('right'), checked: align === 'right', onSelect: () => controller.setParagraph({ align: 'right' }) },
+              { key: 'justify', label: tt.justify, icon: alignIcon('justify'), checked: align === 'justify', onSelect: () => controller.setParagraph({ align: 'justify' }) },
             ]}
           />
           <Menu
@@ -385,32 +381,6 @@ function StylePreview({ controller, id, label }: { controller: DocController; id
   );
 }
 
-function SizeInput({ controller, size, label, disabled }: { controller: DocController; size: number; label: string; disabled: boolean }) {
-  const [draft, setDraft] = useState(String(size));
-  useEffect(() => setDraft(String(Math.round(size * 10) / 10)), [size]);
-  const commit = () => {
-    const n = Number(draft);
-    if (Number.isFinite(n) && n >= 1 && n <= 400 && n !== size) controller.setTextStyle({ size: n });
-    else setDraft(String(size));
-  };
-  return (
-    <input
-      aria-label={label}
-      value={draft}
-      disabled={disabled}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          commit();
-        }
-      }}
-      className="h-7 w-9 rounded-md bg-transparent text-center text-xs tabular-nums outline-none hover:bg-accent focus:bg-accent"
-    />
-  );
-}
-
 /**
  * A press on the toolbar itself (a gap, a greyed-out button, which takes no
  * clicks) leaves typing in the document; its fields (the font size) still
@@ -419,11 +389,6 @@ function SizeInput({ controller, size, label, disabled }: { controller: DocContr
 export function keepTypingFocus(e: React.MouseEvent) {
   if ((e.target as HTMLElement).closest('input, textarea, select')) return;
   e.preventDefault();
-}
-
-function stepSize(size: number, dir: 1 | -1): number {
-  if (dir > 0) return SIZES.find((s) => s > size) ?? Math.min(400, size + 12);
-  return [...SIZES].reverse().find((s) => s < size) ?? Math.max(1, size - 1);
 }
 
 function listKind(controller: DocController): string | null {

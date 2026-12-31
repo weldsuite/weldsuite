@@ -1,24 +1,34 @@
 import type { createBoardsApi } from '@weldsuite/app-api-client/domains/boards';
-import type { BoardSummary } from '@weldsuite/app-api-client/schemas/boards';
-import type { BoardCreateOptions, BoardDirectory, BoardMeta } from './board-store';
+import type { BoardSummary, ListBoardsQuery } from '@weldsuite/app-api-client/schemas/boards';
+import type { BoardCreateOptions, BoardDirectory, BoardListOptions, BoardMeta } from './board-store';
 
 type BoardsApi = ReturnType<typeof createBoardsApi>;
 
 /** The home page shows recent boards; older ones are found in WeldDrive. */
 const LIST_LIMIT = 100;
+/** The most the API gives at a time, for reading every board. */
+const PAGE_LIMIT = 200;
 
 /** Boards in board-api (each one a WeldDrive file). */
 export class ApiBoardDirectory implements BoardDirectory {
   constructor(private readonly api: BoardsApi) {}
 
-  async list(options: { projectId?: string; templates?: boolean; projects?: boolean } = {}): Promise<BoardMeta[]> {
-    const { data } = await this.api.list({
-      limit: LIST_LIMIT,
+  async list(options: BoardListOptions = {}): Promise<BoardMeta[]> {
+    const query: ListBoardsQuery = {
       ...(options.projectId ? { projectId: options.projectId } : {}),
       ...(options.templates ? { templates: 'true' as const } : {}),
       ...(options.projects ? { projects: 'true' as const } : {}),
-    });
-    return data.map(toMeta);
+    };
+    if (!options.every) return (await this.api.list({ ...query, limit: LIST_LIMIT })).data.map(toMeta);
+    // By id: one made or changed while the pages are read moves the others along, onto the next page again.
+    const all = new Map<string, BoardMeta>();
+    let cursor: string | undefined;
+    do {
+      const { data, pagination } = await this.api.list({ ...query, limit: PAGE_LIMIT, cursor });
+      for (const board of data) all.set(board.id, toMeta(board));
+      cursor = pagination.hasMore ? (pagination.cursor ?? undefined) : undefined;
+    } while (cursor);
+    return [...all.values()];
   }
 
   async create(name: string, options: BoardCreateOptions = {}): Promise<BoardMeta> {
@@ -36,6 +46,10 @@ export class ApiBoardDirectory implements BoardDirectory {
     await this.api.update(id, { name });
   }
 
+  async move(id: string, folderId: string | null): Promise<void> {
+    await this.api.update(id, { folderId });
+  }
+
   async remove(id: string): Promise<void> {
     await this.api.remove(id);
   }
@@ -51,6 +65,8 @@ export function toMeta(board: BoardSummary): BoardMeta {
     projectId: board.projectId,
     templateCategory: board.templateCategory,
     legacy: board.legacy,
+    role: board.role,
     fileId: board.fileId,
+    folderId: board.folderId,
   };
 }

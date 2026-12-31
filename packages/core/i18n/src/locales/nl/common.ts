@@ -228,6 +228,19 @@ export const common = {
       resolveFailed: 'De aanvraag kon niet worden afgehandeld. Probeer het opnieuw.',
       loadMore: 'Meer laden',
     },
+    /** The Filter button of the documents, spreadsheets and presentations lists. */
+    officeFiles: {
+      owner: 'Eigenaar',
+      ownerMe: 'Ik',
+      ownerOthers: 'Anderen',
+      sharedEmptyTitle: 'Nog niets met je gedeeld',
+      sharedEmptyDescription: 'Wat anderen met je delen, verschijnt hier.',
+      folderEmptyTitle: 'Nog niets in deze map',
+      folderEmptyDescription: 'Maak er hier een, of verplaats er een hierheen via het menu in de lijst.',
+      folderNotFound: 'Deze map kon niet worden gevonden.',
+      searchTemplates: 'Sjablonen zoeken',
+      noTemplates: 'Geen sjablonen gevonden',
+    },
     inviteMember: {
       guardian: {
         ageLabel: 'Leeftijd van {name}',

@@ -35,8 +35,9 @@ export function AgentIslandMenuChevron() {
  * agent panel's (14px text, like the text it writes; a 30px send button).
  */
 const ISLAND_FRAME =
-  'rounded-2xl p-2 [&_[data-slot=composer-send]]:size-[30px] dark:bg-popover shadow-[0_6px_16px_rgba(0,0,0,0.06),0_0_40px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.25),0_0_40px_4px_rgba(0,0,0,0.3)]';
-const ISLAND_FIELD = 'min-h-9 pt-1.5 pb-2 pl-2 text-sm';
+  'rounded-2xl [--composer-pad:8px] [&_[data-slot=composer-send]]:size-[30px] dark:bg-popover shadow-[0_6px_16px_rgba(0,0,0,0.06),0_0_40px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.25),0_0_40px_4px_rgba(0,0,0,0.3)]';
+/** The text starts right above the + of the first button: 11px in from the frame's padding. */
+const ISLAND_FIELD = 'min-h-9 pb-2 pl-[calc(var(--composer-pad)+11px)] text-sm first:rounded-t-[15px]';
 
 /** What the island hands to the actions it shows. */
 export interface AgentIslandControls {

@@ -62,8 +62,8 @@ export function useFittingGroups(count: number, { padding = 0 }: { padding?: num
   return { rowRef, measureRef, fitting, moreOpen, setMoreOpen };
 }
 
-/** Whether a click inside the "More" popover did something: a button, or a choice in one of its menus. A trigger that opens a menu or picker did not. */
+/** Whether a click inside the "More" popover did something: a button, or a choice in one of its menus or lists. A trigger that opens a menu or picker did not. */
 export function clickActed(target: EventTarget): boolean {
   const el = target as HTMLElement;
-  return !!(el.closest('[role^="menuitem"]') ?? el.closest('button:not([aria-haspopup])'));
+  return !!(el.closest('[role^="menuitem"], [role="option"]') ?? el.closest('button:not([aria-haspopup])'));
 }

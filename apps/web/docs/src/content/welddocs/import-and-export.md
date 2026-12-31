@@ -9,7 +9,7 @@ Bring an existing file into WeldDocs as a new document, and take a document out 
 
 ## Import a file
 
-1. On the WeldDocs home page, click **Import a file** under **Start a new document**.
+1. On the WeldDocs home page, click **Import a file** at the top.
 2. Pick a `.docx`, `.md`, `.txt` or `.html` file of at most 25 MB.
 
 WeldDocs makes a new document from the file and opens it. The original file is not changed.
