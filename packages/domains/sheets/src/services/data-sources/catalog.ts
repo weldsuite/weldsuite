@@ -98,6 +98,7 @@ export const DATA_SOURCES: Readonly<Record<TableObjectKey, DataSource>> = {
   companies: defineSource('companies', {
     table: schema.companies,
     softDeletes: true,
+    baseWhere: (t) => eq(t.inCrm, true),
     scope: { allPermission: 'companies:scope:all', where: (t, userId) => ownedBy(t.ownerId, userId) },
     columns: {
       // The canonical, server-stamped name every grid and export shows.

@@ -848,6 +848,9 @@ async fn ensure_company(
             host == domain || registrable_domain(&host) == registrable
         })
     }) {
+        if crate::companies::ensure_in_crm(db, &id, owner).await? {
+            events.publish(COMPANY_UPDATED, &id, json!({ "id": id }));
+        }
         return Ok(Some((id, false)));
     }
     let mut input = Map::new();

@@ -131,6 +131,31 @@ async fn a_lead_becomes_a_named_customer_once() {
     assert_eq!(again, first);
 }
 
+/// A company `WeldBooks` keeps to itself shows in `WeldCRM` once an import
+/// names it.
+#[tokio::test]
+#[allow(clippy::disallowed_methods, reason = "one stored row is set up")]
+async fn an_import_brings_a_matched_company_into_the_crm() {
+    let Some(crm) = Crm::new().await else { return };
+    let name = fresh("books");
+    let id = crm.company(&name).await;
+    let email = format!("{name}@example.test").to_lowercase();
+    sqlx::query("update companies set in_crm = false, email = $2 where id = $1")
+        .bind(&id)
+        .bind(&email)
+        .execute(&tenant_db().expect("a database"))
+        .await
+        .expect("hidden");
+    let search = format!("/companies?search={name}");
+    assert_eq!(listed(&crm.admin, &search).await, Vec::<String>::new());
+
+    let body = json!({ "records": [{ "name": name, "email": email }] });
+    crm.admin
+        .expect(200, "POST", "/companies/import", body)
+        .await;
+    assert_eq!(listed(&crm.admin, &search).await, [id.as_str()]);
+}
+
 #[tokio::test]
 async fn a_person_is_created_changed_found_and_deleted() {
     let Some(crm) = Crm::new().await else { return };

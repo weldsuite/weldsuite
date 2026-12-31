@@ -227,6 +227,9 @@ async fn ensure_company(
 ) -> Result<Option<(String, bool)>, HandoffError> {
     let domain = email_domain(&prospect.email);
     if let Some((id, _)) = find_company(db, &domain, prospect.company_name.as_deref()).await? {
+        weldsuite_crm_domain::companies::ensure_in_crm(db, &id, None)
+            .await
+            .map_err(crm_failure)?;
         return Ok(Some((id, false)));
     }
     let consumer = is_consumer_email(&prospect.email);

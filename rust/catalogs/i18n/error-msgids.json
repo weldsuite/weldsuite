@@ -261,6 +261,7 @@
     "Failed to add ad account",
     "Failed to add agents",
     "Failed to add attachment",
+    "Failed to add company to CRM",
     "Failed to add external domain",
     "Failed to add leads to CRM list",
     "Failed to add list members",
@@ -2987,5 +2988,5 @@
     "Workspace selection",
     "vault"
   ],
-  "dynamic": 299
+  "dynamic": 297
 }

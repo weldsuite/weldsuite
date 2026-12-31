@@ -174,6 +174,7 @@ fn filter_of(values: &Map<String, Value>, issues: &mut Issues) -> CompanyFilter 
         list_id: text(issues, "listId"),
         custom_filter: None,
         domain: text(issues, "domain"),
+        outside_crm: flag("outsideCrm").unwrap_or(false),
     }
 }
 
@@ -453,6 +454,34 @@ pub(crate) async fn unarchive(
         LOG,
         "Failed to unarchive company",
     )
+}
+
+// ── POST /:id/add-to-crm ────────────────────────────────────────────────────
+
+/// Shows a company only another module knew (a WeldBooks contact) in WeldCRM.
+pub(crate) async fn add_to_crm(
+    State(state): State<CrmState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
+    let result = async {
+        let scope = caller.scope(COMPANIES_SCOPE_ALL);
+        let Some(row) =
+            service::add_company_to_crm(&caller.db, &id, Some(&caller.user_id), scope.as_deref())
+                .await?
+        else {
+            return Ok(ApiError::not_found("Company", Some(&id)).into_response());
+        };
+        caller.publish(
+            &state,
+            COMPANY_UPDATED,
+            &id,
+            &company_event(&row, &["id", "name", "displayName"]),
+        );
+        Ok(Data(row).into_response())
+    }
+    .await;
+    answer(result, LOG, "Failed to add company to CRM")
 }
 
 // ── GET /:id/people ─────────────────────────────────────────────────────────

@@ -447,6 +447,9 @@ impl Import<'_> {
             return Ok(Written::Updated);
         }
         if let Some(existing) = self.company_by_website(&input).await? {
+            companies::ensure_in_crm(self.db, &existing, Some(self.connected_by))
+                .await
+                .map_err(|e| e.message())?;
             let row = companies::raw_company(self.db, &existing, None)
                 .await
                 .map_err(|e| e.message())?

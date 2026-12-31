@@ -4,7 +4,7 @@
  * quote, send statement, open in WeldCRM) and the four tiles.
  */
 
-import { ExternalLink, FileText, Mail, Receipt, ScrollText, Send, User } from 'lucide-react';
+import { ExternalLink, FileText, Mail, Plus, Receipt, ScrollText, Send, User } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@weldsuite/ui/components/button';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -13,6 +13,7 @@ import { useContactDefaults, useContactSummary } from '@/hooks/queries/use-weldb
 import { isQuotesAvailable } from '@/hooks/queries/use-weldbooks-sales-queries';
 import type { Customer } from '@/lib/api/domains/weldbooks';
 import { useI18n } from '@/lib/i18n/provider';
+import { useAddContactToCrm } from './use-add-contact-to-crm';
 import { contactDocumentTabs } from './weldbooks-contact-tabs';
 import { ContactTiles, type ContactTileTarget } from './weldbooks-contact-tiles';
 
@@ -54,6 +55,7 @@ export function ContactPageHeader({
   const { t } = useI18n();
   const copy = t.weldbooksContactPage;
   const { open: openPanel } = useObjectPanel();
+  const addToCrm = useAddContactToCrm(crmRecord);
   const summary = useContactSummary(contact.id);
   const defaults = useContactDefaults(contact.id);
   const { invoices: isCustomer, bills: isSupplier } = contactDocumentTabs(contact.role);
@@ -110,7 +112,13 @@ export function ContactPageHeader({
           <Send className="mr-1 h-4 w-4" aria-hidden />
           {copy.actions.sendStatement}
         </Button>
-        {crmRecord ? (
+        {crmRecord && contact.inCrm === false && addToCrm.add ? (
+          <Button variant="outline" size="sm" disabled={addToCrm.isPending} onClick={addToCrm.add}>
+            <Plus className="mr-1 h-4 w-4" aria-hidden />
+            {t.accounting.contacts.addToCrm}
+          </Button>
+        ) : null}
+        {crmRecord && contact.inCrm !== false ? (
           <Button variant="outline" size="sm" onClick={() => openPanel({ ...crmRecord, stack: true })}>
             <ExternalLink className="mr-1 h-4 w-4" aria-hidden />
             {copy.header.openInCrm}

@@ -948,6 +948,7 @@ async fn create_customer(
         None => None,
     };
     let (created, company) = if let Some(row) = existing {
+        weldsuite_crm_domain::companies::ensure_in_crm(db, &row.id, None).await?;
         (false, js(row)?)
     } else {
         // `isValidWorkspaceMember`: a schedule run's `system`, or someone

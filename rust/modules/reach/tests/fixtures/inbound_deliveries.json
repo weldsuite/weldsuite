@@ -649,6 +649,7 @@
             "segment": null,
             "version": 1,
             "website": "https://www.acme.nl/about",
+            "in_crm": true,
             "industry": null,
             "owner_id": null,
             "timezone": null,

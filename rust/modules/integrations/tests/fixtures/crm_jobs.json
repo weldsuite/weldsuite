@@ -199,6 +199,7 @@
           "foundation_date": null,
           "funding_raised": null,
           "id": "company_existing",
+          "in_crm": true,
           "industry": null,
           "instagram_url": null,
           "internal_notes": null,

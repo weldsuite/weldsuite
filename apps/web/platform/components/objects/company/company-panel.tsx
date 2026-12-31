@@ -38,6 +38,7 @@ import {
   Unlink,
   User,
   Users,
+  Building2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -91,6 +92,7 @@ import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fi
 import { useCustomerStatusOptions } from '@/hooks/queries/use-weldcrm-customer-statuses';
 import {
   companyKeys,
+  useAddCompanyToCrm,
   useCompany,
   useCompanyChannel,
   useCompanyPeople,
@@ -205,7 +207,15 @@ export function CompanyActions({
 }>) {
   const st = useTranslations();
   const compose = useComposeSafe();
+  const addToCrm = useAddCompanyToCrm();
   if (!company) return null;
+
+  const handleAddToCrm = () => {
+    addToCrm.mutate(company.id, {
+      onSuccess: () => toast.success(st('crm.personPanel.addedToCrm')),
+      onError: () => toast.error(st('crm.personPanel.addToCrmFailed')),
+    });
+  };
 
   const handleCompose = () => {
     if (!company.email) return;
@@ -220,6 +230,18 @@ export function CompanyActions({
   // fragment so the shell's own spacing applies between every header button.
   return (
     <>
+      {company.inCrm === false && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 gap-1.5 text-xs"
+          onClick={handleAddToCrm}
+          disabled={addToCrm.isPending}
+        >
+          <Building2 className="h-3.5 w-3.5" />
+          {st('crm.personPanel.addToCrm')}
+        </Button>
+      )}
       {company.email && (
         <Tooltip>
           <TooltipTrigger asChild>

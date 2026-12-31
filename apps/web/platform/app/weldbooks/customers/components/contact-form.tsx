@@ -105,6 +105,8 @@ function createContactSchema(
       contactPerson: z.object({
         personId: z.string(),
         linkedName: z.string(),
+        /** Whether WeldCRM shows this person. */
+        inCrm: z.boolean(),
         firstName: z.string().optional(),
         lastName: z.string().optional(),
         email,
@@ -305,6 +307,7 @@ function initialValues(
       ? {
           personId: cp.personId,
           linkedName: cp.name,
+          inCrm: cp.inCrm !== false,
           firstName: cp.firstName ?? '',
           lastName: cp.lastName ?? '',
           email: cp.email ?? '',
@@ -477,8 +480,9 @@ function vendorTaxScope(features: { form1099: boolean; salesTax: boolean }, role
   };
 }
 
-/** The WeldCRM record an existing contact is (for "Open in WeldCRM"). */
+/** The WeldCRM record an existing contact is (for "Open in WeldCRM"); none while WeldCRM doesn't show it. */
 function crmRecordIdOf(contact: ContactFormContact | undefined, isCompany: boolean): string | null | undefined {
+  if (contact?.inCrm === false) return null;
   return isCompany ? contact?.companyId : contact?.personId;
 }
 

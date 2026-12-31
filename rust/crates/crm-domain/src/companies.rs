@@ -124,6 +124,9 @@ pub struct CompanyFilter {
     /// The host of a website (`shop.acme.com`): the companies whose website or
     /// email address is on it, or on a domain above it.
     pub domain: Option<String>,
+    /// Also the companies outside WeldCRM (`in_crm = false`), such as
+    /// WeldBooks contacts nobody added. Left out by default.
+    pub outside_crm: bool,
 }
 
 /// What `buildCompanyConditions` resolved: the list members and the
@@ -209,6 +212,9 @@ fn company_condition(
     use companies::Column as C;
     let given = |value: &Option<String>| value.clone().filter(|v| !v.is_empty());
     let mut condition = Condition::all().add(C::DeletedAt.is_null());
+    if !filter.outside_crm {
+        condition = condition.add(C::InCrm.eq(true));
+    }
     if let Some(owner) = scope {
         condition = condition.add(C::OwnerId.eq(owner));
     }
@@ -675,7 +681,7 @@ pub async fn get_company(
 
 /// The create/import input columns copied as they are, in `insertCompanyRow`'s
 /// order, with the default of each (`?? null` unless noted).
-const COPIED: [(&str, Option<&str>); 35] = [
+const COPIED: [(&str, Option<&str>); 36] = [
     ("registrationNumber", None),
     ("vatNumber", None),
     ("industry", None),
@@ -706,6 +712,7 @@ const COPIED: [(&str, Option<&str>); 35] = [
     ("isSupplier", Some("false")),
     ("isLead", Some("false")),
     ("isFavorite", Some("false")),
+    ("inCrm", Some("true")),
     ("preferredContactMethod", None),
     ("preferredLanguage", None),
     ("timezone", None),
@@ -944,6 +951,45 @@ pub async fn set_archived(
         ensure_wrapping_party(db, updated).await?;
     }
     Ok(updated)
+}
+
+/// Shows a company that was outside WeldCRM there; an unowned one gets
+/// `owner`. `true` when it was outside. Every flow that means to put a
+/// company in WeldCRM calls this on an existing one it matched.
+pub async fn ensure_in_crm(db: &PgPool, id: &str, owner: Option<&str>) -> DomainResult<bool> {
+    use companies::Column as C;
+    let shown = companies::Entity::update_many()
+        .col_expr(C::InCrm, Expr::value(true))
+        .col_expr(
+            C::OwnerId,
+            Func::coalesce([Expr::col(C::OwnerId), Expr::val(owner.map(str::to_owned))]).into(),
+        )
+        .col_expr(C::UpdatedAt, Expr::value(utc_now()))
+        .filter(C::Id.eq(id))
+        .filter(C::InCrm.eq(false))
+        .filter(C::DeletedAt.is_null())
+        .exec(&orm(db))
+        .await?;
+    Ok(shown.rows_affected > 0)
+}
+
+/// "Add to CRM" on a company. With a scope, the caller's own and unowned
+/// companies only, as for a person.
+pub async fn add_company_to_crm(
+    db: &PgPool,
+    id: &str,
+    acting_user: Option<&str>,
+    scope: Option<&str>,
+) -> DomainResult<Option<Value>> {
+    let Some(existing) = raw_company(db, id, None).await? else {
+        return Ok(None);
+    };
+    let owner = existing.get("ownerId").and_then(Value::as_str);
+    if scope.is_some() && owner.is_some() && owner != scope {
+        return Ok(None);
+    }
+    ensure_in_crm(db, id, acting_user).await?;
+    get_company(db, id, None).await
 }
 
 /// A `person_companies` link with the live person's card.
