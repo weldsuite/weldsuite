@@ -243,7 +243,7 @@
     "Enrichment is not configured",
     "Enroll at least one person before launching this sequence",
     "Enter a domain like acme.com.",
-    "Enter a mobile number from the Netherlands, Belgium, Germany, France or Spain.",
+    "Enter a mobile number from the Netherlands, Germany or France.",
     "Enter a record name such as www, or @ for the domain itself.",
     "Enter a two-letter country code",
     "Enter a valid email address",

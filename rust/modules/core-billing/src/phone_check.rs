@@ -142,7 +142,7 @@ impl PhoneCheck {
             return Err(ApiError::new(
                 StatusCode::BAD_REQUEST,
                 "FREE_PHONE_INVALID",
-                "Enter a mobile number from the Netherlands, Belgium, Germany, France or Spain.",
+                "Enter a mobile number from the Netherlands, Germany or France.",
             ));
         };
         let number_hash = self.number_hash(&number);
