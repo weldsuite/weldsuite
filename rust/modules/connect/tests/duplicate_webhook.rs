@@ -174,7 +174,8 @@ async fn a_copy_has_its_own_webhook_and_so_does_one_that_goes_live() {
 
     // The original was never saved in the editor, so it has none until it
     // goes live; going live again keeps the address.
-    assert!(webhooks(&db, &original).await.is_empty());
+    let before = webhooks(&db, &original).await;
+    assert_eq!(before.len(), 0, "{before:?}");
     let path = format!("/api/workflows/{original}/status");
     let mut address = None;
     for status in ["active", "paused", "active"] {
