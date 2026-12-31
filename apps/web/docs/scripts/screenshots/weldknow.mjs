@@ -32,7 +32,7 @@ const space = (id, name, kind, extra = {}) => ({
   ...extra,
 })
 
-const spaces = [
+export const spaces = [
   space('ksp_private', 'Private', 'personal'),
   space('ksp_handbook', 'Studio handbook', 'team', { sortOrder: 1, role: 'editor', canManage: false }),
   space('ksp_clients', 'Client projects', 'team', { sortOrder: 2, memberCount: 9 }),
@@ -56,7 +56,7 @@ const pages = [
   ['kpg_pricing', 'ksp_sales', null, 'Pricing FAQ', '💶', hoursAgo(20)],
 ]
 
-const tree = pages.map(([id, spaceId, parentId, title, icon, updatedAt], position) => ({ id, spaceId, parentId, position, title, icon, updatedAt }))
+export const tree = pages.map(([id, spaceId, parentId, title, icon, updatedAt], position) => ({ id, spaceId, parentId, position, title, icon, updatedAt }))
 
 const text = (t) => [{ type: 'text', text: t, styles: {} }]
 const bold = (t) => [{ type: 'text', text: t, styles: { bold: true } }]
@@ -96,7 +96,7 @@ const BODIES = {
   kpg_leave: [line('paragraph', 'Everyone has 25 days a year.'), line('paragraph', 'Ask for leave two weeks ahead.'), line('paragraph', 'Your request goes to the person you work for.')],
 }
 
-const page = (id) => {
+export const page = (id) => {
   const node = tree.find((n) => n.id === id) ?? tree[3]
   return {
     id: node.id,
@@ -117,7 +117,7 @@ const page = (id) => {
   }
 }
 
-const favorites = [
+export const favorites = [
   { id: 'kfv_1', pageId: 'kpg_kickoff', position: 0, title: 'Project kick-off checklist', icon: '✅', spaceId: 'ksp_clients' },
   { id: 'kfv_2', pageId: 'kpg_pricing', position: 1, title: 'Pricing FAQ', icon: '💶', spaceId: 'ksp_sales' },
 ]
@@ -127,8 +127,8 @@ const peers = [
   { clientId: 'c_lena', userId: 'usr_lena', name: 'Lena Vogel', picture: null, color: '#f97316', canEdit: true },
 ]
 
-/** Stands in for the page's room: the first one in seeds it from the stored page, then joins. */
-async function fakeRoom(page) {
+/** Stands in for the page's room: the first one in seeds it from the stored page, then joins `peers`. */
+export async function fakeRoom(page, peers) {
   await page.routeWebSocket(/\/api\/knowledge\/connect/, (ws) => {
     ws.send(JSON.stringify({ type: 'welcome', clientId: 'c_alex', canEdit: true, epoch: null, seed: true }))
     ws.onMessage((message) => {
@@ -156,7 +156,7 @@ const api = fixtures([
 ])
 
 export const mockRoutes = async (page, env) => {
-  await fakeRoom(page)
+  await fakeRoom(page, peers)
   await api(page, env)
 }
 

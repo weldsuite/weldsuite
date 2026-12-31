@@ -6,7 +6,6 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -44,7 +43,9 @@ import { EmployeePicker, errorMessage, todayIso } from '../../components/shared'
 import { employeeFieldRules } from './employee-field-rules';
 import { WorkLocationsField, useWorkLocationOptions } from './work-locations-field';
 import { EmployerField } from './employer-field';
+import { hrEmployeePanelHref } from '@/components/objects/hr-employee/hr-employee-tabs';
 import { useCurrentLegalEntity } from '@/hooks/use-current-legal-entity';
+import { useRouter } from '@/lib/router';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { HrDateInput } from '@/app/weldhr/components/date-fields';
 
@@ -84,7 +85,7 @@ export function CreateEmployeeDialog({
 }>) {
   const t = useTranslations();
   const formSchema = useMemo(() => buildFormSchema(t), [t]);
-  const navigate = useNavigate();
+  const router = useRouter();
   const createFromMember = useCreateHrEmployeeFromMember();
   const { data: departments } = useHrDepartments();
   // A new employee defaults to the legal entity selected in the sidebar.
@@ -166,7 +167,7 @@ export function CreateEmployeeDialog({
   function finish(employeeId: string) {
     onClose();
     if (onCreated) onCreated(employeeId);
-    else void navigate({ to: '/weldhr/employees/$employeeId', params: { employeeId } });
+    else router.push(hrEmployeePanelHref(employeeId));
   }
 
   async function onSubmit(values: FormValues) {

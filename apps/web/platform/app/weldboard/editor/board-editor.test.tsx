@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyOp, Board, emptySnapshot, type BoardElement } from '@weldsuite/board-engine';
 import { MetricsMeasurer } from '@weldsuite/docs-engine';
@@ -24,7 +25,7 @@ const renderLive = vi.fn(({ live, active, onSourceChange }: LiveContentProps) =>
   </div>
 ));
 
-function open(elements: BoardElement[], props: Partial<BoardEditorProps> = {}) {
+function open(elements: BoardElement[], props: Partial<BoardEditorProps> = {}, container?: HTMLElement) {
   const board = Board.fromSnapshot(emptySnapshot());
   if (elements.length) applyOp(board, { type: 'create', elements });
   const c = new BoardController(board, { userId: 'alice', userName: 'Alice', measurer: new MetricsMeasurer() });
@@ -43,6 +44,7 @@ function open(elements: BoardElement[], props: Partial<BoardEditorProps> = {}) {
         {...props}
       />
     </I18nProvider>,
+    { container },
   );
   return c;
 }
@@ -69,6 +71,34 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   renderLive.mockClear();
+});
+
+describe('typing on the board', () => {
+  it('goes into a sticky note right after it is placed with the toolbar', async () => {
+    // The shell's <main> takes focus, and the panel with the note's colours is still closing after the click.
+    const shell = document.body.appendChild(document.createElement('main'));
+    shell.tabIndex = -1;
+    const closing = document.body.appendChild(document.createElement('div'));
+    closing.setAttribute('role', 'dialog');
+    try {
+      const c = open([], {}, shell);
+      await frame();
+      c.setTool('sticky');
+      HTMLCanvasElement.prototype.setPointerCapture = () => {};
+      const canvases = document.querySelectorAll('canvas');
+      const user = userEvent.setup();
+      await user.pointer({ keys: '[MouseLeft]', target: canvases[canvases.length - 1]!, coords: { clientX: 600, clientY: 400 } });
+      await frame();
+      expect(keysGoToBoard()).toBe(true);
+      await user.keyboard('Hello');
+      const note = [...c.board.elements.values()].find((el) => el.type === 'sticky');
+      expect(note?.text?.text).toBe('Hello');
+    } finally {
+      closing.remove();
+      cleanup();
+      shell.remove();
+    }
+  });
 });
 
 describe('live data in the board editor', () => {

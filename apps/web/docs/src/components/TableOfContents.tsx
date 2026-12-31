@@ -149,7 +149,7 @@ export function TableOfContents({
   }
 
   return (
-    <nav aria-labelledby="on-this-page-title" className="sticky top-[calc(68px+40px)] mt-10">
+    <nav aria-labelledby="on-this-page-title" className="sticky top-[calc(var(--site-header-height)+40px)] mt-10">
       <div className="flex h-8 items-center">
         <h2 id="on-this-page-title" className="text-overline text-accent-foreground">
           On this page

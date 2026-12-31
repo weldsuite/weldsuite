@@ -25,7 +25,7 @@ The toolbar on the board holds the tools. Pick one, then click or drag on the bo
 | --- | --- | --- |
 | **Select** | V | Selects, moves and resizes items |
 | **Hand** | H | Moves the view |
-| **Sticky note** | N | A sticky note. Start typing to fill it |
+| **Sticky note** | N | A sticky note. Double-click it to type |
 | **Shape** | S | A shape from **Basic** (rectangle, circle, triangle, star, cloud, arrow and more) or **Flowchart** (process, decision, data, database and more) |
 | **Text** | T | A text box |
 | **Connector** | L | A line or arrow between two items. It stays attached when you move them |
@@ -39,6 +39,8 @@ The toolbar on the board holds the tools. Pick one, then click or drag on the bo
 | **WeldSuite records** | | Tasks, projects, companies, people, deals and tickets |
 | **Live data** | | A CRM list, a WeldPanel chart or a live table (see [Show live data](#show-live-data)) |
 | **Comment** | C | A comment pinned to a place on the board |
+
+{% video src="/videos/help/weldboard-draw-on-a-board.mp4" poster="/videos/help/weldboard-draw-on-a-board.jpg" title="How to draw on a board in WeldBoard" caption="Add sticky notes and a shape, and connect them with arrows." /%}
 
 After you add an item, the board goes back to **Select**. Double-click a tool to keep it until you pick another. Double-clicking an empty spot on the board adds a sticky note there.
 

@@ -9,7 +9,7 @@
 import { mockApi } from '../mock-api.mjs'
 import { domain, NAMESERVERS } from './weldhost-fixtures.mjs'
 
-const NEW_DOMAIN = { name: 'northwind-studio', tld: 'example', registrar: 'Namecheap' }
+const NEW_DOMAIN = { name: 'example', tld: 'org', registrar: 'Namecheap' }
 const FULL = `${NEW_DOMAIN.name}.${NEW_DOMAIN.tld}`
 
 const EXISTING = [
@@ -22,12 +22,12 @@ const VERIFICATION = { name: `_weldhost-verify.${FULL}`, type: 'TXT', value: 'we
 const SCANNED = [
   { type: 'A', name: FULL, value: '198.51.100.24', ttl: 3600 },
   { type: 'CNAME', name: `www.${FULL}`, value: FULL, ttl: 3600 },
-  { type: 'MX', name: FULL, value: 'mail.northwind-studio.example', ttl: 3600, priority: 10 },
+  { type: 'MX', name: FULL, value: 'mail.example.org', ttl: 3600, priority: 10 },
   { type: 'TXT', name: FULL, value: 'v=spf1 include:_spf.mail.example.net ~all', ttl: 3600 },
 ]
 
 function mockRoutes(page, env) {
-  const added = domain('dom_northwind', NEW_DOMAIN.name, NEW_DOMAIN.tld, {
+  const added = domain('dom_external', NEW_DOMAIN.name, NEW_DOMAIN.tld, {
     status: 'pending',
     registrar: NEW_DOMAIN.registrar,
     nameserverVerified: false,
@@ -53,69 +53,71 @@ function mockRoutes(page, env) {
       },
     ],
     [
-      'POST /api/domains/dom_northwind/verify-ownership',
+      'POST /api/domains/dom_external/verify-ownership',
       () => ({
         data: {
           ...added,
           status: 'pending',
           nameservers: NAMESERVERS,
-          dnsZone: { id: 'zone_dom_northwind', externalZoneId: 'cf_dom_northwind', externalNameservers: NAMESERVERS },
+          dnsZone: { id: 'zone_dom_external', externalZoneId: 'cf_dom_external', externalNameservers: NAMESERVERS },
         },
       }),
     ],
-    ['POST /api/dns-records/by-domain/dom_northwind/scan', () => ({ data: { records: SCANNED } })],
+    ['POST /api/dns-records/by-domain/dom_external/scan', () => ({ data: { records: SCANNED } })],
     [
-      'POST /api/dns-records/by-domain/dom_northwind/import',
+      'POST /api/dns-records/by-domain/dom_external/import',
       ({ json }) => ({ data: { imported: json?.records?.length ?? 0, skipped: 0, failed: [] } }),
     ],
   ])
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('Open WeldHost → Domains and click Add external domain')
+  await d.caption('Click **Add external domain** at the top right')
   await d.click(page.getByRole('button', { name: 'Add external domain' }))
-  await page.getByPlaceholder('example.com').waitFor({ state: 'visible' })
-  await d.pause(700)
+  const name = page.getByPlaceholder('example.com')
+  await name.waitFor({ state: 'visible' })
 
-  await d.caption('Enter the full domain name')
-  await d.type(page.getByPlaceholder('example.com'), FULL, { delay: 80 })
+  await d.caption('Enter the domain name')
+  await d.type(name, FULL)
 
-  await d.caption('Optionally note where it is registered, then continue')
-  await d.type(page.getByPlaceholder(/GoDaddy/), NEW_DOMAIN.registrar, { delay: 80 })
-  await d.pause(500)
+  await d.caption('Enter where it is registered, if you want')
+  await d.type(page.getByPlaceholder(/GoDaddy/), NEW_DOMAIN.registrar)
+
+  await d.caption('Click **Continue**')
   await d.click(page.getByRole('button', { name: 'Continue' }))
-  await page.getByText('Add this TXT record').first().waitFor({ state: 'visible' })
-  await d.pause(1200)
+  const record = page.getByText('Add this TXT record').first()
+  await record.waitFor({ state: 'visible' })
 
-  await d.caption('Add this TXT record at your current DNS provider to prove ownership', { holdMs: 3200 })
-  await d.caption('Then click Verify ownership')
+  await d.caption('Add this TXT record at your current DNS provider')
+  await d.moveTo(record)
+  await d.pause(1600)
+
+  await d.caption('Click **Verify ownership**')
   await d.click(page.getByRole('button', { name: 'Verify ownership' }))
-  await page.getByText('Existing DNS records').first().waitFor({ state: 'visible' })
-  await d.pause(1400)
+  const existing = page.getByText('Existing DNS records').first()
+  await existing.waitFor({ state: 'visible' })
 
-  await d.caption('Select the existing DNS records to copy, so nothing breaks at switch-over')
-  // Toasts pause while hovered; park the cursor on the list so it can clear.
-  await page.mouse.move(520, 380, { steps: 25 })
-  await page.getByText('Domain ownership verified').waitFor({ state: 'hidden', timeout: 15000 })
-  await d.pause(600)
-  await d.click(page.getByRole('button', { name: 'Import 4 records' }))
-  await page.getByText('WeldHost nameservers').first().waitFor({ state: 'visible' })
+  await d.caption('Select the DNS records to copy to WeldHost')
+  await d.moveTo(existing)
   await d.pause(1200)
 
-  await d.caption('Set these nameservers at your registrar. WeldHost shows them here', { holdMs: 3800 })
-  await page.mouse.move(640, 300, { steps: 25 })
-  await d.pause(3200)
-  await d.hideCaption()
+  await d.caption('Click **Import 4 records**')
+  await d.click(page.getByRole('button', { name: 'Import 4 records' }))
+  const nameservers = page.getByText('WeldHost nameservers').first()
+  await nameservers.waitFor({ state: 'visible' })
+
+  await d.caption('Set these nameservers at your registrar')
+  await d.moveTo(nameservers)
+  await d.pause(2200)
 }
 
 export default {
   name: 'weldhost-connect-external-domain',
+  app: 'weldhost',
   url: (env) => `${env.platformBase}/preview/weldhost/domains`,
   readySelector: 'text=example.com',
-  intro: { eyebrow: 'WeldHost', title: 'How to connect an external domain', subtitle: 'Manage a domain registered elsewhere in WeldHost' },
-  outro: { eyebrow: 'WeldHost', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to connect an external domain', subtitle: 'Manage a domain registered elsewhere in WeldHost' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

@@ -50,7 +50,7 @@ Click a task to open its panel on the right. Everything you change there saves s
 | **Assignees** | One or more people who do the work |
 | **Due date** | When it has to be done |
 | **Repeat** | Creates the next task when this one is done |
-| **Duration** | How long you expect the work to take |
+| **Time estimate** | How long you expect the work to take |
 | **Scheduled** | The slot in your calendar, when WeldFlow placed the task there. **Auto** means WeldFlow moves it to make room for more urgent work; **Pinned** means it stays put. |
 | **Created** | When the task was made |
 
@@ -71,6 +71,8 @@ The bottom of the task panel is the task's chat. Type in **Type a message...** t
 1. Open the task.
 2. Under **Subtasks**, click **Add subtask**.
 3. Type the subtask title and press **Enter**. Keep typing to add the next one.
+
+{% video src="/videos/help/weldflow-tasks.mp4" poster="/videos/help/weldflow-tasks.jpg" title="How to break a task into subtasks" caption="Click Add Task, name the task and open it, then click Add subtask and type the steps one by one." /%}
 
 Subtasks are full tasks: open one to give it its own assignee, dates and even its own subtasks. In the task list, click the arrow in front of a task to show its subtasks.
 

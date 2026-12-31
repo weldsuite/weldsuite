@@ -335,51 +335,56 @@ export function BoardCanvas(props: BoardCanvasProps) {
       <canvas ref={content} className="absolute inset-0" aria-hidden="true" />
       {props.renderLive && <LiveLayer controller={c} interactions={ia} render={props.renderLive} faded={props.faded} onLeave={focusBoard} />}
       <canvas ref={cover} className="pointer-events-none absolute inset-0" aria-hidden="true" />
-      <canvas
-        ref={overlay}
-        className="absolute inset-0"
-        style={{ cursor }}
-        aria-hidden="true"
-        onPointerDown={(e) => {
-          c.leaveLive();
-          input.current?.focus({ preventScroll: true });
-          if (e.pointerType === 'touch' && ia.touchDown(e.pointerId, pointerInfo(e, rect()).screen)) return;
-          (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
-          ia.down(pointerInfo(e, rect()));
-          setCursor(ia.cursorAt(pointerInfo(e, rect()).screen));
-        }}
-        onPointerMove={(e) => {
-          const info = pointerInfo(e, rect());
-          if (e.pointerType === 'touch' && ia.touchMove(e.pointerId, info.screen)) return;
-          ia.move(info);
-          props.onPointer?.();
-          if (!ia.dragging) {
-            const next = ia.cursorAt(info.screen);
-            if (next !== cursor) setCursor(next);
-          }
-        }}
-        onPointerUp={(e) => {
-          if (e.pointerType === 'touch' && ia.touchUp(e.pointerId)) return;
-          ia.up(pointerInfo(e, rect()));
-          setCursor(ia.cursorAt(pointerInfo(e, rect()).screen));
-        }}
-        onPointerCancel={() => ia.cancel()}
-        onPointerLeave={() => {
-          if (!ia.dragging) {
-            c.cursor = null;
+      {/* What the board holds reaches screen readers through BoardA11y, not through its drawing. */}
+      <div className="contents" aria-hidden="true">
+        <canvas
+          ref={overlay}
+          className="absolute inset-0"
+          style={{ cursor }}
+          onPointerDown={(e) => {
+            c.leaveLive();
+            input.current?.focus({ preventScroll: true });
+            if (e.pointerType === 'touch' && ia.touchDown(e.pointerId, pointerInfo(e, rect()).screen)) return;
+            (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+            ia.down(pointerInfo(e, rect()));
+            setCursor(ia.cursorAt(pointerInfo(e, rect()).screen));
+          }}
+          // A press would otherwise move focus on to the shell's <main>, the nearest thing around the canvas that
+          // takes it, and what is typed on a new sticky note would be lost.
+          onMouseDown={(e) => e.preventDefault()}
+          onPointerMove={(e) => {
+            const info = pointerInfo(e, rect());
+            if (e.pointerType === 'touch' && ia.touchMove(e.pointerId, info.screen)) return;
+            ia.move(info);
             props.onPointer?.();
-          }
-        }}
-        onDoubleClick={(e) => ia.doubleClick(pointerInfo(e, rect()))}
-        onClick={(e) => {
-          if (e.detail === 3) ia.tripleClick(pointerInfo(e, rect()));
-        }}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          const r = rect();
-          props.onContextMenu?.({ x: e.clientX - r.left, y: e.clientY - r.top });
-        }}
-      />
+            if (!ia.dragging) {
+              const next = ia.cursorAt(info.screen);
+              if (next !== cursor) setCursor(next);
+            }
+          }}
+          onPointerUp={(e) => {
+            if (e.pointerType === 'touch' && ia.touchUp(e.pointerId)) return;
+            ia.up(pointerInfo(e, rect()));
+            setCursor(ia.cursorAt(pointerInfo(e, rect()).screen));
+          }}
+          onPointerCancel={() => ia.cancel()}
+          onPointerLeave={() => {
+            if (!ia.dragging) {
+              c.cursor = null;
+              props.onPointer?.();
+            }
+          }}
+          onDoubleClick={(e) => ia.doubleClick(pointerInfo(e, rect()))}
+          onClick={(e) => {
+            if (e.detail === 3) ia.tripleClick(pointerInfo(e, rect()));
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            const r = rect();
+            props.onContextMenu?.({ x: e.clientX - r.left, y: e.clientY - r.top });
+          }}
+        />
+      </div>
       <textarea
         ref={input}
         data-board-input=""

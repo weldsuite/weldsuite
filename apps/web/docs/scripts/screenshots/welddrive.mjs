@@ -63,11 +63,13 @@ const files = [
 
 const pagination = (rows) => ({ page: 1, pageSize: 50, totalCount: rows.length, totalPages: 1, hasMore: false })
 
-export const mockRoutes = fixtures([
+export const driveHandlers = [
   [/^GET \/api\/files$/, () => ({ success: true, data: files, pagination: pagination(files) })],
   [/^GET \/api\/folders$/, ({ url }) => ({ success: true, data: url.searchParams.get('parentId') ? [] : folders })],
   ['GET /api/drive/trash', () => ({ data: { files: [], folders: [] } })],
-])
+]
+
+export const mockRoutes = fixtures(driveHandlers)
 
 const ready = 'text=Website relaunch proposal'
 

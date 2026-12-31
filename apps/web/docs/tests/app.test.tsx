@@ -21,6 +21,16 @@ beforeAll(() => {
       disconnect() {}
     },
   )
+  vi.stubGlobal(
+    'PointerEvent',
+    class extends MouseEvent {
+      readonly pointerType: string
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init)
+        this.pointerType = init.pointerType ?? ''
+      }
+    },
+  )
   window.scrollTo = () => undefined
   Element.prototype.scrollIntoView = () => undefined
 })
@@ -160,7 +170,9 @@ describe('a guide', () => {
     expect(screen.getAllByRole('link', { name: /Open WeldSuite/ })[0]?.getAttribute('href')).toBe(
       'https://app.weldsuite.eu',
     )
-    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]?.getAttribute('href')).toBe('https://app.weldsuite.eu')
+    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]?.getAttribute('href')).toBe(
+      'https://app.weldsuite.eu/auth/login',
+    )
   })
 
   it('shows code with its highlighting, and warnings', async () => {
@@ -237,11 +249,155 @@ describe('the phone layout', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
-  it('opens the menu with the header\'s links', async () => {
+  it('closes the contents on a link to the page that is already open', async () => {
+    // The dialog compares the link with the browser's address, which the test's router does not set.
+    window.history.replaceState(null, '', '/weldhost')
+    const router = await renderApp('/weldhost')
+    fireEvent.click(screen.getByRole('button', { name: 'Contents' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Contents' })
+    fireEvent.click(within(dialog).getByRole('link', { name: 'WeldHost' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/weldhost')
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('opens the menu with the website\'s links, and closes it on Escape', async () => {
     await renderApp('/weldhost')
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Menu' })
-    expect(within(dialog).getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/getting-started')
-    expect(within(dialog).getByRole('link', { name: 'WeldMail' }).getAttribute('href')).toBe('/weldmail')
+    const menu = screen.getByRole('navigation', { name: 'Menu' })
+    expect(within(menu).getByRole('link', { name: 'Start free trial' }).getAttribute('href')).toBe(
+      'https://app.weldsuite.eu/auth/register',
+    )
+    expect(within(menu).queryByRole('link', { name: /WeldMail/ })).toBeNull()
+    fireEvent.click(within(menu).getByRole('button', { name: 'Products' }))
+    expect(within(menu).getByRole('link', { name: /WeldMail/ }).getAttribute('href')).toBe(
+      'https://www.weldsuite.eu/products/mail',
+    )
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
+  })
+
+  it('shows one section of the menu at a time, and folds it away again', async () => {
+    await renderApp('/weldhost')
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    const menu = screen.getByRole('navigation', { name: 'Menu' })
+    const productsButton = within(menu).getByRole('button', { name: 'Products' })
+    const resourcesButton = within(menu).getByRole('button', { name: 'Resources' })
+    fireEvent.click(productsButton)
+    fireEvent.click(resourcesButton)
+    expect(productsButton.getAttribute('aria-expanded')).toBe('false')
+    expect(within(menu).queryByRole('link', { name: /WeldMail/ })).toBeNull()
+    expect(resourcesButton.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(resourcesButton)
+    expect(resourcesButton.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('closes the menu when the focus leaves it, not when it moves inside it', async () => {
+    await renderApp('/weldhost')
+    const button = screen.getByRole('button', { name: 'Open menu' })
+    fireEvent.click(button)
+    const menu = screen.getByRole('navigation', { name: 'Menu' })
+    act(() => button.focus())
+    act(() => within(menu).getByRole('button', { name: 'Products' }).focus())
+    expect(screen.getByRole('navigation', { name: 'Menu' })).toBeTruthy()
+    act(() => screen.getByRole('button', { name: 'Contents' }).focus())
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
+  })
+})
+
+describe('the header', () => {
+  it('opens one of the website\'s menus at a time, and closes it on Escape', async () => {
+    await renderApp('/weldhost')
+    const main = screen.getByRole('navigation', { name: 'Main' })
+    const productsButton = within(main).getByRole('button', { name: 'Products' })
+    const resourcesButton = within(main).getByRole('button', { name: 'Resources' })
+    expect(within(main).getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe(
+      'https://www.weldsuite.eu/pricing',
+    )
+    fireEvent.click(productsButton)
+    expect(productsButton.getAttribute('aria-expanded')).toBe('true')
+    expect(within(main).getByRole('link', { name: /WeldCRM/ }).getAttribute('href')).toBe(
+      'https://www.weldsuite.eu/products/crm',
+    )
+    fireEvent.click(resourcesButton)
+    expect(productsButton.getAttribute('aria-expanded')).toBe('false')
+    expect(resourcesButton.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(resourcesButton.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  /** The two menus' buttons, and whether each is open. */
+  async function renderMenus() {
+    await renderApp('/weldhost')
+    const main = screen.getByRole('navigation', { name: 'Main' })
+    const productsButton = within(main).getByRole('button', { name: 'Products' })
+    const resourcesButton = within(main).getByRole('button', { name: 'Resources' })
+    const isOpen = (button: HTMLElement) => button.getAttribute('aria-expanded') === 'true'
+    return { main, productsButton, resourcesButton, isOpen }
+  }
+
+  it('opens a menu under the mouse, and closes it a moment after the mouse has left', async () => {
+    const { productsButton, resourcesButton, isOpen } = await renderMenus()
+    const mouse = { pointerType: 'mouse' }
+    fireEvent.pointerEnter(productsButton.closest('li')!, mouse)
+    expect(isOpen(productsButton)).toBe(true)
+    // The click of the mouse that opened it leaves it open.
+    fireEvent.click(productsButton, { detail: 1 })
+    expect(isOpen(productsButton)).toBe(true)
+    // On to the other menu before the first has closed: that one stays open.
+    fireEvent.pointerLeave(productsButton.closest('li')!, mouse)
+    expect(isOpen(productsButton)).toBe(true)
+    fireEvent.pointerEnter(resourcesButton.closest('li')!, mouse)
+    expect([isOpen(productsButton), isOpen(resourcesButton)]).toEqual([false, true])
+    fireEvent.pointerLeave(resourcesButton.closest('li')!, mouse)
+    await waitFor(() => expect(isOpen(resourcesButton)).toBe(false))
+  })
+
+  it('opens and closes a menu by tapping it, not by touching it', async () => {
+    const { productsButton, isOpen } = await renderMenus()
+    const touch = { pointerType: 'touch' }
+    fireEvent.pointerEnter(productsButton.closest('li')!, touch)
+    expect(isOpen(productsButton)).toBe(false)
+    fireEvent.click(productsButton, { detail: 1 })
+    fireEvent.pointerLeave(productsButton.closest('li')!, touch)
+    expect(isOpen(productsButton)).toBe(true)
+    fireEvent.click(productsButton, { detail: 1 })
+    expect(isOpen(productsButton)).toBe(false)
+  })
+
+  it('closes a menu on a press outside it, not on one inside it', async () => {
+    const { main, productsButton, isOpen } = await renderMenus()
+    fireEvent.click(productsButton)
+    fireEvent.pointerDown(within(main).getByRole('link', { name: /WeldCRM/ }))
+    expect(isOpen(productsButton)).toBe(true)
+    fireEvent.keyDown(document, { key: 'a' })
+    expect(isOpen(productsButton)).toBe(true)
+    fireEvent.pointerDown(screen.getByRole('article'))
+    expect(isOpen(productsButton)).toBe(false)
+  })
+
+  it('gives the focus back to the button on Escape, and closes when the focus moves on', async () => {
+    const { main, productsButton, isOpen } = await renderMenus()
+    fireEvent.click(productsButton)
+    act(() => within(main).getByRole('link', { name: /WeldCRM/ }).focus())
+    expect(isOpen(productsButton)).toBe(true)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(isOpen(productsButton)).toBe(false)
+    expect(document.activeElement).toBe(productsButton)
+    fireEvent.click(productsButton)
+    act(() => within(main).getByRole('link', { name: 'Pricing' }).focus())
+    expect(isOpen(productsButton)).toBe(false)
+  })
+})
+
+describe('an app\'s logo', () => {
+  it('stands beside the title of the app\'s first page, not of its guides', async () => {
+    await renderApp('/weldhost')
+    const title = await screen.findByRole('heading', { level: 1, name: 'WeldHost' })
+    expect(title.parentElement?.querySelector('img')?.getAttribute('src')).toBe('/images/apps/weldhost.svg')
+    cleanup()
+    await renderApp('/weldhost/manage-dns-records')
+    const guide = await screen.findByRole('heading', { level: 1, name: 'Add DNS records' })
+    expect(guide.parentElement?.querySelector('img')).toBeNull()
   })
 })

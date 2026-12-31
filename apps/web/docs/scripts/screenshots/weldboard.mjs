@@ -7,7 +7,7 @@ const FRAME = '[data-video-frame]'
 const home = 'section[aria-label="Start a new board"]'
 
 /** Boards the list shows: name, last updated, created. */
-const boards = [
+export const boards = [
   ['Sprint 24 retrospective', hoursAgo(2), daysAgo(3)],
   ['Website relaunch: user flow', hoursAgo(26), daysAgo(18)],
   ['Spring campaign brainstorm', daysAgo(2), daysAgo(9)],

@@ -34,10 +34,27 @@ export function ChevronRightIcon(props: IconProps) {
   )
 }
 
-export function ChevronDownIcon(props: IconProps) {
+/** The website header's icons (Lucide's). */
+export function WebsiteChevronDownIcon(props: IconProps) {
   return (
-    <Svg size={18} strokeWidth={1.2} {...props}>
-      <path d="m5.25 7.25 3.75 3.75 3.75-3.75" />
+    <Svg size={24} strokeWidth={2} {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </Svg>
+  )
+}
+
+export function WebsiteChevronRightIcon(props: IconProps) {
+  return (
+    <Svg size={24} strokeWidth={2.5} {...props}>
+      <path d="m9 18 6-6-6-6" />
+    </Svg>
+  )
+}
+
+export function PhoneIcon(props: IconProps) {
+  return (
+    <Svg size={24} strokeWidth={2} fill="currentColor" {...props}>
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
     </Svg>
   )
 }
@@ -58,14 +75,6 @@ export function ArrowRightIcon(props: IconProps) {
   )
 }
 
-export function ArrowUpRightIcon(props: IconProps) {
-  return (
-    <Svg size={12} strokeWidth={1.1} {...props}>
-      <path d="M3.75 8.25 8.25 3.75M4.5 3.75h3.75V7.5" />
-    </Svg>
-  )
-}
-
 export function SearchIcon(props: IconProps) {
   return (
     <Svg size={18} strokeWidth={1.2} {...props}>
@@ -77,16 +86,16 @@ export function SearchIcon(props: IconProps) {
 
 export function MenuIcon(props: IconProps) {
   return (
-    <Svg size={24} strokeWidth={1.5} {...props}>
-      <path d="M4.5 9h15M4.5 15h15" />
+    <Svg size={24} strokeWidth={2} {...props}>
+      <path d="M4 6h16M4 12h16M4 18h16" />
     </Svg>
   )
 }
 
 export function CloseIcon(props: IconProps) {
   return (
-    <Svg size={24} strokeWidth={1.5} {...props}>
-      <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+    <Svg size={24} strokeWidth={2} {...props}>
+      <path d="M18 6 6 18M6 6l12 12" />
     </Svg>
   )
 }

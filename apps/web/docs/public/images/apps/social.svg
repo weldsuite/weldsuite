@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WeldSocial: Lucide "compass", filled, with its needle cut out (a 1.2 stroke keeps the needle clear at 16px). No square, one colour in both themes. Padded to draw at 23px in a 24px slot, same as WeldBooks. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.522 0.522 22.957 22.957">
+  <defs>
+    <mask id="social-icon-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="#fff"/>
+      <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" fill="#000" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <circle cx="12" cy="12" r="11" fill="#a855f7" mask="url(#social-icon-cut)"/>
+</svg>

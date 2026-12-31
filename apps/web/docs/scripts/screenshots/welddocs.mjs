@@ -7,7 +7,7 @@ import { seedLocalFiles } from './weldboard.mjs'
 const FRAME = '[data-video-frame]'
 const home = 'section[aria-label="Start a new document"]'
 
-const docs = [
+export const docs = [
   ['Website relaunch proposal', minutesAgo(25), daysAgo(6)],
   ['Meeting notes: design review', hoursAgo(5), hoursAgo(6)],
   ['Q4 report to the board', daysAgo(1), daysAgo(14)],

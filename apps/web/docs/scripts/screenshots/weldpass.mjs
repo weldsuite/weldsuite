@@ -41,7 +41,7 @@ const vault = (id, kind, name, description, role, itemCount, memberCount, update
   memberCount,
 })
 
-const vaults = [
+export const vaults = [
   vault('vlt_personal', 'personal', 'Personal', null, 'manager', 3, 1, 4),
   vault('vlt_engineering', 'shared', 'Engineering', 'Servers, databases and deploy accounts', 'manager', 4, 6, 1),
   vault('vlt_finance', 'shared', 'Finance', 'Bank, payroll and the company card', 'editor', 3, 3, 9),
@@ -51,7 +51,7 @@ const vaults = [
 
 
 /** One list row: what the server sends for a list, nothing secret. */
-const item = (id, vaultId, type, title, subtitle, host, updated, extra = {}) => ({
+export const item = (id, vaultId, type, [title, subtitle], host, updated, extra = {}) => ({
   id,
   vaultId,
   type,
@@ -71,26 +71,26 @@ const item = (id, vaultId, type, title, subtitle, host, updated, extra = {}) => 
   ...extra,
 })
 
-const items = [
-  item('pw_mail', 'vlt_personal', 'login', 'Webmail', 'alex@acme.example', 'mail.acme.example', 4, { hasTotp: true }),
-  item('pw_travel', 'vlt_personal', 'login', 'Rail travel account', 'alex.morgan', 'tickets.railway.example', 21),
-  item('pw_passport', 'vlt_personal', 'note', 'Passport', null, null, 60, { templateId: 'identity_document' }),
+export const items = [
+  item('pw_mail', 'vlt_personal', 'login', ['Webmail', 'alex@acme.example'], 'mail.acme.example', 4, { hasTotp: true }),
+  item('pw_travel', 'vlt_personal', 'login', ['Rail travel account', 'alex.morgan'], 'tickets.railway.example', 21),
+  item('pw_passport', 'vlt_personal', 'note', ['Passport', null], null, 60, { templateId: 'identity_document' }),
 
-  item('pw_cloud', 'vlt_engineering', 'login', 'Cloud console', 'ops@acme.example', 'console.cloudhost.example', 1, { hasTotp: true, hasPasskey: true }),
-  item('pw_db', 'vlt_engineering', 'login', 'Production database', 'app_admin', 'db.acme.example', 6, { templateId: 'database' }),
-  item('pw_server', 'vlt_engineering', 'login', 'Build server', 'deploy', 'build.acme.example', 12, { templateId: 'server' }),
-  item('pw_registrar', 'vlt_engineering', 'login', 'Domain registrar', 'it@acme.example', 'registrar.example', 33, { hasTotp: true }),
+  item('pw_cloud', 'vlt_engineering', 'login', ['Cloud console', 'ops@acme.example'], 'console.cloudhost.example', 1, { hasTotp: true, hasPasskey: true }),
+  item('pw_db', 'vlt_engineering', 'login', ['Production database', 'app_admin'], 'db.acme.example', 6, { templateId: 'database' }),
+  item('pw_server', 'vlt_engineering', 'login', ['Build server', 'deploy'], 'build.acme.example', 12, { templateId: 'server' }),
+  item('pw_registrar', 'vlt_engineering', 'login', ['Domain registrar', 'it@acme.example'], 'registrar.example', 33, { hasTotp: true }),
 
-  item('pw_bank', 'vlt_finance', 'login', 'Business banking', 'acme-studio', 'business.bank.example', 9, { hasTotp: true }),
-  item('pw_payroll', 'vlt_finance', 'login', 'Payroll portal', 'finance@acme.example', 'payroll.example.net', 15),
-  item('pw_card', 'vlt_finance', 'card', 'Company card', '•••• 4417', null, 45),
+  item('pw_bank', 'vlt_finance', 'login', ['Business banking', 'acme-studio'], 'business.bank.example', 9, { hasTotp: true }),
+  item('pw_payroll', 'vlt_finance', 'login', ['Payroll portal', 'finance@acme.example'], 'payroll.example.net', 15),
+  item('pw_card', 'vlt_finance', 'card', ['Company card', '•••• 4417'], null, 45),
 
-  item('pw_social', 'vlt_marketing', 'login', 'Social scheduler', 'marketing@acme.example', 'app.postplanner.example', 2, { hasTotp: true }),
-  item('pw_photos', 'vlt_marketing', 'login', 'Stock photo library', 'design@acme.example', 'pixelstock.example.org', 18),
-  item('pw_design', 'vlt_marketing', 'login', 'Design tool', 'design@acme.example', 'canvasly.example.com', 26),
+  item('pw_social', 'vlt_marketing', 'login', ['Social scheduler', 'marketing@acme.example'], 'app.postplanner.example', 2, { hasTotp: true }),
+  item('pw_photos', 'vlt_marketing', 'login', ['Stock photo library', 'design@acme.example'], 'pixelstock.example.org', 18),
+  item('pw_design', 'vlt_marketing', 'login', ['Design tool', 'design@acme.example'], 'canvasly.example.com', 26),
 
-  item('pw_wifi', 'vlt_office', 'note', 'Office Wi-Fi', null, null, 30, { templateId: 'wifi' }),
-  item('pw_printer', 'vlt_office', 'login', 'Printer admin', 'admin', 'printer.office.acme.example', 90, { templateId: 'server' }),
+  item('pw_wifi', 'vlt_office', 'note', ['Office Wi-Fi', null], null, 30, { templateId: 'wifi' }),
+  item('pw_printer', 'vlt_office', 'login', ['Printer admin', 'admin'], 'printer.office.acme.example', 90, { templateId: 'server' }),
 ]
 
 /** The health report, with the leak check switched on. */
