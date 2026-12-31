@@ -13,6 +13,7 @@ mod admin_databases;
 mod admin_import_global;
 mod admin_merge_vulndb;
 mod admin_outside_eu;
+mod admin_partners;
 mod admin_phone_numbers;
 mod admin_platform;
 mod admin_storage;

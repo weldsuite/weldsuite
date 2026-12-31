@@ -28,6 +28,7 @@ pub mod apps;
 pub mod audit;
 pub mod flags;
 pub mod licence;
+pub mod partners;
 pub mod staff;
 pub mod workspaces;
 
