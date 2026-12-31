@@ -1697,6 +1697,7 @@ export const weldconnect = {
       schedule_run_at_past: 'La date et l’heure de la planification unique sont dans le passé. Choisissez un moment dans le futur.',
       no_steps: 'Ajoutez au moins une étape avant de publier.',
       unsupported_action: 'Ce workflow contient une action qui n’est pas encore disponible. Supprimez-la ou remplacez-la.',
+      integration_not_connected: 'Une étape utilise une application qui n’est pas connectée. Connectez-la dans Paramètres → Intégrations, puis publiez à nouveau.',
       missing_field: 'Une étape n’a pas un champ obligatoire.',
       orphan_step: 'Une étape se trouve sous une branche qui n’existe plus. Déplacez-la ou supprimez-la.',
       empty_loop: 'Une boucle n’a aucune étape à répéter. Ajoutez des étapes sous "Pour chaque élément".',

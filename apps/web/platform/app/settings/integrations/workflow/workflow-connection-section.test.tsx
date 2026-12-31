@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const outsideEu = vi.hoisted(() => ({ switchedOff: false }));
+const locale = vi.hoisted(() => ({ dutch: false }));
 vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
   useOutsideEuServiceFor: () => null,
@@ -10,7 +11,8 @@ vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
   const { interpolate } = await import('@weldsuite/i18n/provider');
-  return { useI18n: () => ({ t: en, language: 'en', format: interpolate }) };
+  const { nl } = await import('@weldsuite/i18n/locales/nl');
+  return { useI18n: () => ({ t: locale.dutch ? nl : en, language: locale.dutch ? 'nl' : 'en', format: interpolate }) };
 });
 
 const { toast, perms, data, calls } = vi.hoisted(() => ({
@@ -120,6 +122,18 @@ describe('WorkflowConnectionSection', () => {
     expect(screen.getByText('New message')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: copy.connect }));
     expect(calls.oauth).toEqual([{ provider: 'slack', returnTo: window.location.pathname }]);
+  });
+
+  it('names the actions and triggers in the language of the reader, not the catalog', () => {
+    locale.dutch = true;
+    try {
+      data.catalog = [SLACK];
+      render(<WorkflowConnectionSection type="slack" providerName="Slack" />);
+      expect(screen.getByText('Bericht plaatsen')).toBeInTheDocument();
+      expect(screen.getByText('Nieuw bericht')).toBeInTheDocument();
+    } finally {
+      locale.dutch = false;
+    }
   });
 
   it('says when the OAuth start fails', () => {

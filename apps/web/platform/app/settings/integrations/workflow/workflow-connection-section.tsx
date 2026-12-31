@@ -55,15 +55,25 @@ function CapabilityList({ heading, items }: Readonly<{ heading: string; items: R
   );
 }
 
-/** What workflows can do with the provider: its catalog actions and triggers. */
+/** "GitHub: issue aanmaken", as the step picker names it, without the provider this page is already about. */
+function withoutProvider(label: string | undefined): string | undefined {
+  const name = label?.replace(/^[^:]+:\s*/, '');
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : undefined;
+}
+
+/** What workflows can do with the provider: its catalog actions and triggers, in the reader's language. */
 function Capabilities({ def }: Readonly<{ def: IntegrationDef }>) {
   const { t } = useI18n();
   const copy = t.settings.integrations.workflowConnections;
   if (def.actions.length === 0 && def.triggers.length === 0) return null;
+  const stepNames = t.weldconnect.addNodePanel.actions as Record<string, { name: string } | undefined>;
+  const triggerNames = copy.triggerNames as Record<string, string | undefined>;
+  const actions = def.actions.map(({ id, name }) => ({ id, name: withoutProvider(stepNames[id]?.name) ?? name }));
+  const triggers = def.triggers.map(({ id, name }) => ({ id, name: triggerNames[id] ?? name }));
   return (
     <div className="grid gap-6 sm:grid-cols-2">
-      <CapabilityList heading={copy.actionsHeading} items={def.actions} />
-      <CapabilityList heading={copy.triggersHeading} items={def.triggers} />
+      <CapabilityList heading={copy.actionsHeading} items={actions} />
+      <CapabilityList heading={copy.triggersHeading} items={triggers} />
     </div>
   );
 }

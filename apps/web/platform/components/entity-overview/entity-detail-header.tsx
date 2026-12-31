@@ -189,40 +189,42 @@ export function EntityDetailHeader({
 
         {/* Status Cards */}
         {(status || priority) && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mt-2">
-            {status && (
-              <div className="bg-white dark:bg-background rounded-md border border-gray-200 dark:border-border p-4">
-                <p className="text-xs text-gray-500 dark:text-muted-foreground font-medium">
-                  {t('sweep.entities.fieldStatus')}
-                </p>
-                <div className="flex items-center gap-2 mt-1">
-                  {(() => {
-                    const statusInfo = status.config[status.value];
-                    if (!statusInfo) return null;
-                    const Icon = statusInfo.icon;
-                    return (
-                      <Badge variant="outline" className={statusInfo.className}>
-                        <Icon className="h-3 w-3 mr-1" />
-                        <span>{statusInfo.label}</span>
-                      </Badge>
-                    );
-                  })()}
+          <div className="@container mt-2">
+            <div className="grid grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-4 gap-3">
+              {status && (
+                <div className="bg-white dark:bg-background rounded-md border border-gray-200 dark:border-border p-4">
+                  <p className="text-xs text-gray-500 dark:text-muted-foreground font-medium">
+                    {t('sweep.entities.fieldStatus')}
+                  </p>
+                  <div className="flex items-center gap-2 mt-1">
+                    {(() => {
+                      const statusInfo = status.config[status.value];
+                      if (!statusInfo) return null;
+                      const Icon = statusInfo.icon;
+                      return (
+                        <Badge variant="outline" className={statusInfo.className}>
+                          <Icon className="h-3 w-3 mr-1" />
+                          <span>{statusInfo.label}</span>
+                        </Badge>
+                      );
+                    })()}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {priority && (
-              <div className="bg-white dark:bg-background rounded-md border border-gray-200 dark:border-border p-4">
-                <p className="text-xs text-gray-500 dark:text-muted-foreground font-medium">
-                  {t('sweep.entities.fieldPriority')}
-                </p>
-                <div className="mt-1">
-                  <Badge variant={priority.variant}>{priority.value}</Badge>
+              {priority && (
+                <div className="bg-white dark:bg-background rounded-md border border-gray-200 dark:border-border p-4">
+                  <p className="text-xs text-gray-500 dark:text-muted-foreground font-medium">
+                    {t('sweep.entities.fieldPriority')}
+                  </p>
+                  <div className="mt-1">
+                    <Badge variant={priority.variant}>{priority.value}</Badge>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {children}
+              {children}
+            </div>
           </div>
         )}
       </div>

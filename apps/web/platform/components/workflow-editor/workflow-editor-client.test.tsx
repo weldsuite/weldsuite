@@ -172,6 +172,11 @@ describe('Publishing a workflow', () => {
   it.each([
     ['a full plan', new ApiError('Full', 403, { error: { code: 'PLAN_LIMIT_REACHED', message: 'Your plan is full.' } }), /^Your plan is full\.$/],
     ['an action that is not there', new ApiError('No', 400, body({ reason: 'weldconnect_unsupported' })), /./],
+    [
+      'an app that is not connected',
+      new ApiError('No', 400, body({ reason: 'weldconnect_unsupported', issues: [{ code: 'integration_not_connected' }] })),
+      /app that is not connected/,
+    ],
     ['anything else', new ApiError('Broken', 500), /publish/i],
   ])('says why it failed: %s', async (_name, error, message) => {
     api.save.mockResolvedValue({});
@@ -180,6 +185,19 @@ describe('Publishing a workflow', () => {
     await user.click(screen.getByRole('button', { name: 'Publish' }));
     await vi.waitFor(() => expect(api.toastError).toHaveBeenCalledWith(expect.stringMatching(message)));
     expect(api.setStatus).toHaveBeenCalledWith({ id: 'wf_1', status: 'active' }, expect.anything());
+  });
+});
+
+describe('Saving an active workflow', () => {
+  it('names what the server refused, such as a workflow it runs after that was deleted', async () => {
+    api.save.mockRejectedValue(
+      new ApiError('No', 400, {
+        error: { code: 'BAD_REQUEST', details: { reason: 'weldconnect_unsupported', issues: [{ code: 'unknown_source_workflow' }] } },
+      }),
+    );
+    const user = mount({ triggers: [{ type: 'webhook' }], steps: [http('one', 'X-One', 'plain')] });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(api.toastError).toHaveBeenCalledWith(expect.stringMatching(/no longer exists/)));
   });
 });
 

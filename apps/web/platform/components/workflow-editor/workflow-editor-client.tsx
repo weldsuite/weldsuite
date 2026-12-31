@@ -1957,7 +1957,7 @@ function TriggerPanel({
           </div>
         </div>
       )}
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         {module === 'helpdesk' ? (
           <HelpdeskTriggerList form={form} applyTriggerData={applyTriggerData} />
         ) : (
@@ -2035,7 +2035,7 @@ function AddActionPanel({ module, actions, categoryLabels, onSelectAction, onClo
   return (
     <>
       <PanelHeader title={module === 'helpdesk' ? tec.addActionPanel.addAction : tec.addActionPanel.addStep} onClose={onClose} />
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className="p-4 space-y-4">
           {ACTION_CATEGORY_ORDER.map((category) => (
             <ActionCategoryGroup
@@ -2229,7 +2229,7 @@ function BranchEditPanel({ branch, steps, onSelectStep, onAddStep, onClose }: Re
   return (
     <>
       <PanelHeader title={branchStyle.label} onClose={onClose} />
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className="p-4 space-y-4">
           {/* Condition Info */}
           <div className="space-y-2">
@@ -2432,7 +2432,7 @@ function EditStepPanel({
       <PanelHeader title={tec.editStepPanel.editStep} onClose={onClose} />
       <StepStatusBanner step={step} unsupported={unsupported} />
       {!unsupported && <UnknownVariablesNote variables={unknownVariables} />}
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className="p-4 space-y-4">
           <div className="space-y-2">
             <Label htmlFor={nameFieldId} className="text-xs">{tec.editStepPanel.actionNameLabel}</Label>
@@ -2645,7 +2645,7 @@ function OverviewPanel({
     <>
       {/* Mobile header for overview panel */}
       <PanelHeader title={tec.overviewPanel.workflowDetails} onClose={onCloseMobile} className="lg:hidden" />
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className="p-4 space-y-4">
           {/* Checklist Section */}
           <div className="space-y-1">
@@ -3750,6 +3750,17 @@ export function WorkflowEditorClient({
     }
   }, [editingStep, editingBranch, showTriggerPanel, showAddActionPanel]);
 
+  // The activation gate answers with the exact problem (`issues[].code`); show
+  // that instead of the generic "not available yet" for e.g. a bad schedule or
+  // an app that isn't connected. Saving an active workflow passes the same gate.
+  const gateErrorMessage = (err: unknown): string | undefined => {
+    const messages = tec.publishIssues as Record<string, string>;
+    const specific = getWorkflowIssueCodes(err).map((code) => messages[code]).find(Boolean);
+    return specific ?? (isUnsupportedWorkflowError(err) ? tec.toasts.publishUnsupported : undefined);
+  };
+  const publishErrorMessage = (err: unknown): string =>
+    gateErrorMessage(err) ?? planLimitMessage(err) ?? tec.toasts.publishFailed;
+
   const handleSave = async (toastMessage: string = savedMessage ?? tec.toasts.workflowSaved) => {
     // A malformed cron expression is stored as typed and then never fires.
     if (triggerWarning === 'invalidCron') {
@@ -3772,7 +3783,7 @@ export function WorkflowEditorClient({
       toast.success(toastMessage);
       return true;
     } catch (err) {
-      toast.error(isUnsupportedWorkflowError(err) ? tec.toasts.publishUnsupported : tec.toasts.saveFailed);
+      toast.error(gateErrorMessage(err) ?? tec.toasts.saveFailed);
       return false;
     }
   };
@@ -3795,16 +3806,6 @@ export function WorkflowEditorClient({
         toast.error(tec.toasts.testFailed);
       },
     });
-  };
-
-  // The activation gate answers with the exact problem (`issues[].code`); show
-  // that instead of the generic "not available yet" for e.g. a bad schedule.
-  const publishErrorMessage = (err: unknown): string => {
-    const messages = tec.publishIssues as Record<string, string>;
-    const specific = getWorkflowIssueCodes(err).map((code) => messages[code]).find(Boolean);
-    if (specific) return specific;
-    if (isUnsupportedWorkflowError(err)) return tec.toasts.publishUnsupported;
-    return planLimitMessage(err) ?? tec.toasts.publishFailed;
   };
 
   const handlePause = () => {
