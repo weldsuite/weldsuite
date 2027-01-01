@@ -48,7 +48,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "@weldsuite/eslint-config": "workspace:*",
     "eslint": "^9.32.0",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "jsdom": "^25.0.1",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
