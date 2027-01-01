@@ -1568,7 +1568,7 @@
         },
         {
           "id": "the-agent-you-start-with",
-          "text": "Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask.\n\nIt works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.",
+          "text": "Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask. It also makes whiteboards and adds to them, but only you can change or remove what is already on one.\n\nIt works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.",
           "title": "The agent you start with"
         },
         {
