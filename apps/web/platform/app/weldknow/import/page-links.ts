@@ -4,7 +4,7 @@
 export function linkedKey(href: string, from: string): string | null {
   // An address of its own (https:, mailto:), from the top of a site, or a place on the same page.
   if (!href || /^(?:[a-z][a-z\d+.-]*:|[/#?])/i.test(href)) return null;
-  let path = href.replace(/[?#].*$/, '');
+  let path = href.split(/[?#]/, 1)[0] ?? '';
   try {
     path = decodeURIComponent(path);
   } catch {
