@@ -43,7 +43,7 @@ use weldsuite_ports::{BoxFuture, CountryLookup, DynSystemMail, Identity};
 
 pub use caller::OnboardingCaller;
 pub use onboard::{InitialMember, OnboardOutcome, WorkspaceService};
-pub use partner::{PartnerState, ResalePlans};
+pub use partner::{ClosedMonths, PartnerState, ResalePlans, close_months};
 pub use provision::{OwnerInvite, PROVISION_JOB, ProvisionJob, ProvisionPayload};
 pub use purge::{
     APP_ROOTS, FILE_ROOTS, LeftBehind, MAIL_ROOTS, OBJECT_PURGE_KIND, ObjectPurgeResult, Owner,

@@ -64,7 +64,7 @@ fn no_plan() -> ApiError {
 }
 
 /// One of the partner's workspaces, or 404.
-async fn own(
+pub(super) async fn own(
     state: &PartnerState,
     member: &Member,
     id: &str,
@@ -76,7 +76,7 @@ async fn own(
         .ok_or_else(|| ApiError::not_found("Workspace", None))
 }
 
-async fn shown(state: &PartnerState, member: &Member, id: &str) -> Answer {
+pub(super) async fn shown(state: &PartnerState, member: &Member, id: &str) -> Answer {
     views(&state.master, &member.partner.id, Some(id))
         .await
         .map_err(failed)?

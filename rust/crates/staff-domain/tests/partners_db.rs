@@ -13,6 +13,10 @@ use weldsuite_staff_domain::partners::{self, PartnerChange};
 use weldsuite_staff_domain::staff;
 
 #[tokio::test]
+#[allow(
+    clippy::too_many_lines,
+    reason = "one partner, from adding it to paying it"
+)]
 async fn staff_run_a_partner() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
         eprintln!("skipped: WELDSUITE_TEST_MASTER_URL unset");
@@ -21,6 +25,7 @@ async fn staff_run_a_partner() {
     let master = weldsuite_db::master_pool(&url, 2).expect("pool");
     for statement in [
         "delete from partner_members where partner_id in (select id from partners where name = 'Admin Partner IT')",
+        "delete from partner_statements where id = 'pst_admptr'",
         "delete from partners where name = 'Admin Partner IT'",
         "insert into users (id, email) values ('user_admptr_1', 'Owner@admptr.test'), ('user_admptr_2', 'help@admptr.test') on conflict do nothing",
         "insert into admin_users (id, email, role) values ('adm_admptr', 'staff@admptr.test', 'admin') on conflict do nothing",
@@ -111,6 +116,32 @@ async fn staff_run_a_partner() {
     assert_eq!(shown.partner.status, "suspended");
     assert_eq!((shown.members.len(), shown.customers), (1, 0));
     assert_eq!(shown.collects(), "partner");
+
+    // A month to pay out: listed until it is paid, once.
+    sqlx::query(
+        "insert into partner_statements (id, partner_id, period_start, period_end, currency, status, total_resale, total_due, total_margin, contract_snapshot)
+         values ('pst_admptr', $1, '2026-11-01Z', '2026-12-01Z', 'EUR', 'final', 100, 75, 25, '{\"collects\": \"weldsuite\", \"vatPercent\": 21}')",
+    )
+    .bind(&partner.id)
+    .execute(&master)
+    .await
+    .expect("statement");
+    let waiting = async || {
+        let unpaid = partners::unpaid(&master).await.expect("unpaid");
+        unpaid.into_iter().find(|s| s.row.id == "pst_admptr")
+    };
+    let statement = waiting().await.expect("to pay");
+    assert!(statement.is_payout());
+    assert_eq!(
+        (statement.amount().as_str(), statement.vat_percent()),
+        ("25.00", 21)
+    );
+    let paid = PartnerChange::MarkPaid {
+        statement: "pst_admptr".to_owned(),
+    };
+    run(paid.clone(), false).await.expect("paid");
+    assert!(waiting().await.is_none());
+    assert!(run(paid, false).await.is_err(), "twice");
     let audited: i64 = sqlx::query_scalar(
         "select count(*) from admin_audit_events where target_id = $1 and actor_email = 'staff@admptr.test'",
     )
@@ -118,5 +149,5 @@ async fn staff_run_a_partner() {
     .fetch_one(&master)
     .await
     .expect("audit");
-    assert_eq!(audited, 5);
+    assert_eq!(audited, 6);
 }

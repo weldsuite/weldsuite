@@ -19,6 +19,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use http::{Request, StatusCode};
 use serde_json::{Value, json};
+use time::macros::datetime;
 use tokio_util::task::TaskTracker;
 use tower::ServiceExt as _;
 use weldsuite_auth::AuthContext;
@@ -36,6 +37,9 @@ use weldsuite_ports::{
     Organization, Placement, PortError, ProvisionError, ProvisionRequest, ProvisionedDatabase,
     StepFn, StepRetry, Teardown, UserProfile,
 };
+
+/// The tests that set up the one tenant database, one at a time.
+static TENANT: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 fn databases() -> Option<(PgPool, PgPool, String)> {
     let master = std::env::var("WELDSUITE_TEST_MASTER_URL").ok()?;
@@ -444,6 +448,7 @@ async fn provisioning_the_sync_and_the_sweeps() {
         eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
         return;
     };
+    let _alone = TENANT.lock().await;
     let plan = free_plan(&master).await;
     let suffix = std::process::id();
     let ws = format!("ws_onbjob_{suffix}");
@@ -1087,6 +1092,7 @@ async fn a_login_on_our_own_domain_gets_its_mailbox_with_the_first_workspace() {
         eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
         return;
     };
+    let _alone = TENANT.lock().await;
     let user = format!("user_onbaddr_{}", std::process::id());
     let name = format!("anna.onb{}", std::process::id());
     let email = format!("{name}@onb-own.test");
@@ -1326,6 +1332,7 @@ async fn a_partner_makes_and_runs_workspaces_for_its_customers() {
         eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
         return;
     };
+    let _alone = TENANT.lock().await;
     seed_partners(&master).await;
     // Organization ids no test running beside this one has.
     let identity = Arc::new(MemoryIdentity::new().numbering_from(2_000_000));
@@ -1414,6 +1421,16 @@ async fn a_partner_makes_and_runs_workspaces_for_its_customers() {
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["data"]["collects"], "weldsuite");
     assert_eq!(body["data"]["collectRequested"], true);
+    let (_, body) = call(
+        &app,
+        SANNE,
+        "ptr_one",
+        "PATCH",
+        "/account",
+        choose("weldsuite"),
+    )
+    .await;
+    assert_eq!(body["data"]["collectRequested"], false, "taken back");
     let bank = json!({ "payoutAccount": "NL91 ABNA 0417 1643 01" });
     let (status, _) = call(&app, SANNE, "ptr_one", "PATCH", "/account", bank).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
@@ -1710,4 +1727,282 @@ async fn a_partner_makes_and_runs_workspaces_for_its_customers() {
     assert_eq!(status, StatusCode::FORBIDDEN);
     let (status, _) = call(&app, OTHER, "ptr_two", "GET", "/workspaces", Value::Null).await;
     assert_eq!(status, StatusCode::OK);
+}
+
+/// Two partners in November 2026: `ptr_payout`, whose customers pay
+/// `WeldSuite`, and `ptr_invoice`, who collects itself.
+async fn seed_money(master: &PgPool) {
+    for statement in [
+        "delete from billing_payments where workspace_id like 'ws_ptrm_%'",
+        "delete from billing_invoices where workspace_id like 'ws_ptrm_%'",
+        "delete from user_workspaces where workspace_id like 'ws_ptrm_%'",
+        "delete from workspaces where id like 'ws_ptrm_%'",
+        "delete from workspace_licence_changes where workspace_id like 'ws_ptrm_%'",
+        "delete from workspace_licences where workspace_id like 'ws_ptrm_%'",
+        "delete from partner_credit_grants where partner_id in ('ptr_payout', 'ptr_invoice')",
+        "delete from credit_transactions where workspace_id like 'ws_ptrm_%'",
+        "delete from workspace_credits where workspace_id like 'ws_ptrm_%'",
+        "delete from partner_statements where partner_id in ('ptr_payout', 'ptr_invoice')",
+        "delete from partner_members where partner_id in ('ptr_payout', 'ptr_invoice')",
+        "delete from partners where id in ('ptr_payout', 'ptr_invoice')",
+        "delete from plans where id = 'plan_ptrm'",
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, sort_order)
+         values ('plan_ptrm', 'Money Business', 'ptrm-business', 40, 384, 'EUR', 1)",
+        "insert into users (id, email) values ('user_ptrm', 'money@one.test') on conflict do nothing",
+        "insert into partners (id, name, country, billing_email, collects, may_collect) values
+           ('ptr_payout', 'Payout IT', 'NL', 'b@payout.test', 'weldsuite', false),
+           ('ptr_invoice', 'Invoice IT', 'BE', 'b@invoice.test', 'partner', true)",
+        "insert into partner_members (id, partner_id, user_id, email, role, accepted_at) values
+           ('ptm_payout', 'ptr_payout', 'user_ptrm', 'money@one.test', 'owner', now()),
+           ('ptm_invoice', 'ptr_invoice', 'user_ptrm', 'money@one.test', 'owner', now())",
+        "insert into workspaces (id, clerk_org_id, name, slug, partner_id, billing_mode, purchased_seats, subscription_status, deleted_at) values
+           ('ws_ptrm_paid', 'org_ptrm_1', 'A paid', 'ptrm-1', 'ptr_payout', 'direct', 3, 'active', null),
+           ('ws_ptrm_late', 'org_ptrm_2', 'B late', 'ptrm-2', 'ptr_payout', 'direct', 2, 'past_due', null),
+           ('ws_ptrm_whole', 'org_ptrm_3', 'C whole', 'ptrm-3', 'ptr_invoice', 'partner', 0, null, null),
+           ('ws_ptrm_grew', 'org_ptrm_4', 'D grew', 'ptrm-4', 'ptr_invoice', 'partner', 0, null, null),
+           ('ws_ptrm_asked', 'org_ptrm_5', 'E invited', 'ptrm-5', 'ptr_invoice', 'partner', 0, null, null),
+           ('ws_ptrm_gone', 'org_ptrm_6', 'F gone', 'ptrm-6', 'ptr_invoice', 'partner', 0, null, '2026-11-03 12:00')",
+        "insert into workspace_licences (id, workspace_id, partner_id, allowed_apps, feature_plan_id, max_seats, resale_pricing, created_at)
+         select 'wsl_' || id, id, partner_id, '[]', 'plan_ptrm', 2, '{\"type\": \"per_seat\", \"currency\": \"EUR\", \"amount\": 3000}', '2026-10-20Z'
+         from workspaces where id like 'ws_ptrm_%'",
+        "insert into user_workspaces (id, user_id, workspace_id, role, status, joined_at) values
+           ('uw_ptrm_3', 'user_ptrm', 'ws_ptrm_whole', 'OWNER', 'ACTIVE', '2026-10-31 20:00'),
+           ('uw_ptrm_4', 'user_ptrm', 'ws_ptrm_grew', 'OWNER', 'ACTIVE', '2026-11-11 08:00')",
+        "insert into workspace_licence_changes (id, workspace_id, partner_id, changed_by_type, snapshot, changed_at) values
+           ('wlc_ptrm_1', 'ws_ptrm_grew', 'ptr_invoice', 'partner', '{\"ownerEmail\": \"a@b.test\", \"terms\": {\"plan\": \"ptrm-business\", \"users\": 1, \"price\": 3000}}', '2026-10-20Z'),
+           ('wlc_ptrm_2', 'ws_ptrm_grew', 'ptr_invoice', 'partner', '{\"terms\": {\"plan\": \"ptrm-business\", \"users\": 2, \"price\": 3000}}', '2026-11-21 10:00Z')",
+        "insert into billing_invoices (id, workspace_id, provider, provider_invoice_id, status, paid_at, lines) values
+           ('binv_ptrm_1', 'ws_ptrm_paid', 'weldbooks', 'pi_ptrm_1', 'paid', '2026-11-10 10:00', '[{\"kind\": \"plan\", \"amount\": 9000}, {\"kind\": \"domain\", \"amount\": 1200}]')",
+        "insert into billing_payments (id, workspace_id, provider, invoice_id, amount, currency, status, paid_at) values
+           ('bpy_ptrm_1', 'ws_ptrm_paid', 'mollie', 'binv_ptrm_1', 12342, 'EUR', 'succeeded', '2026-11-10 10:00')",
+    ] {
+        sqlx::query(statement)
+            .execute(master)
+            .await
+            .unwrap_or_else(|error| panic!("{statement}: {error}"));
+    }
+}
+
+/// A partner's statements: the month, and the three totals.
+async fn closed(master: &PgPool, partner: &str) -> Vec<(String, String, String, String)> {
+    sqlx::query_as(
+        "select to_char(period_start at time zone 'UTC', 'YYYY-MM'), total_resale::text, total_due::text, total_margin::text
+         from partner_statements where partner_id = $1 order by period_start",
+    )
+    .bind(partner)
+    .fetch_all(master)
+    .await
+    .expect("statements")
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_month_closes_with_what_a_partner_is_paid_or_owes() {
+    let Some((master, _, _)) = databases() else {
+        eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
+        return;
+    };
+    seed_money(&master).await;
+    let row = |month: &str, resale: &str, due: &str, margin: &str| {
+        (
+            month.to_owned(),
+            resale.to_owned(),
+            due.to_owned(),
+            margin.to_owned(),
+        )
+    };
+    let close = async |at: time::OffsetDateTime| {
+        let report = weldsuite_core_onboarding::close_months(&master, at)
+            .await
+            .expect("closed");
+        assert_eq!(report.failed, 0);
+    };
+
+    // 1. November, twice: one statement each. Of the payout, the plan alone.
+    // The invoice: 60 for a whole month, 1 user for 10 days and 2 for 10
+    // (10 + 20), nothing for the one nobody joined, 3 days of the deleted one.
+    // October's day of the first is caught up on.
+    close(datetime!(2026-12-01 00:05 UTC)).await;
+    close(datetime!(2026-12-01 01:05 UTC)).await;
+    assert_eq!(
+        closed(&master, "ptr_payout").await,
+        [row("2026-11", "90.00", "67.50", "22.50")]
+    );
+    let october = "25.17"; // 1 of 31 days, and 12 of the deleted one
+    assert_eq!(
+        closed(&master, "ptr_invoice").await,
+        [
+            row("2026-10", october, "18.87", "6.30"),
+            row("2026-11", "96.00", "72.00", "24.00")
+        ]
+    );
+
+    // 2. Half of it is refunded: the next payout is lower, or waits.
+    sqlx::query("update billing_payments set refunded_amount = 6171 where id = 'bpy_ptrm_1'")
+        .execute(&master)
+        .await
+        .expect("refunded");
+    close(datetime!(2027-01-01 00:05 UTC)).await;
+    assert_eq!(closed(&master, "ptr_payout").await.len(), 1, "it waits");
+    for statement in [
+        "insert into billing_invoices (id, workspace_id, provider, provider_invoice_id, status, paid_at, lines) values
+           ('binv_ptrm_2', 'ws_ptrm_paid', 'weldbooks', 'pi_ptrm_2', 'paid', '2027-01-10 10:00', '[{\"kind\": \"plan\", \"amount\": 9000}]')",
+        "insert into billing_payments (id, workspace_id, provider, invoice_id, amount, currency, status, paid_at) values
+           ('bpy_ptrm_2', 'ws_ptrm_paid', 'mollie', 'binv_ptrm_2', 10890, 'EUR', 'succeeded', '2027-01-10 10:00')",
+    ] {
+        sqlx::query(statement).execute(&master).await.expect("paid");
+    }
+    close(datetime!(2027-02-01 00:05 UTC)).await;
+    assert_eq!(
+        closed(&master, "ptr_payout").await[1],
+        row("2027-01", "45.00", "33.75", "11.25")
+    );
+
+    // 3. What the portal shows.
+    let app: Router = weldsuite_core_onboarding::partner_router(PartnerState {
+        master: master.clone(),
+        identity: None,
+        workspace_service: None,
+        mail: None,
+        cache: None,
+        resale: None,
+    });
+    let money = async |partner: &str| {
+        let (status, body) = call(&app, "user_ptrm", partner, "GET", "/money", Value::Null).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        body["data"].clone()
+    };
+    let payout = money("ptr_payout").await;
+    let late = payout["lines"]
+        .as_array()
+        .and_then(|lines| lines.iter().find(|line| line["name"] == "B late"))
+        .expect("late");
+    assert_eq!((&late["paid"], &late["part"]), (&json!(false), &json!(0)));
+    assert_eq!(late["amount"], 6000);
+    let first = &payout["earlier"][1];
+    assert_eq!(first["month"], "2026-11-01");
+    assert_eq!(
+        (&first["status"], &first["total"]),
+        (&json!("due"), &json!(2723))
+    );
+    assert!(
+        first["date"]
+            .as_str()
+            .expect("date")
+            .starts_with("2026-12-05")
+    );
+
+    let invoice = money("ptr_invoice").await;
+    let lines = invoice["lines"].as_array().expect("lines");
+    assert_eq!(lines.len(), 2, "{invoice}");
+    assert_eq!(invoice["amount"], 12_000);
+    assert_eq!(
+        (&invoice["part"], &invoice["vat"]),
+        (&json!(9000), &json!(0))
+    );
+    assert_eq!(lines[0]["plan"], "ptrm-business");
+
+    credits_are_settled(&master, &app).await;
+}
+
+/// Extra credits: once per key, on the invoice, and never more than a payout
+/// covers.
+async fn credits_are_settled(master: &PgPool, app: &Router) {
+    let add = async |partner: &str, workspace: &str, key: &str, credits: i64| {
+        let request = Request::builder()
+            .method("POST")
+            .uri(format!("/workspaces/{workspace}/credits"))
+            .header("x-partner-id", partner)
+            .header("idempotency-key", key)
+            .extension(AuthContext {
+                user_id: "user_ptrm".to_owned(),
+                org_id: None,
+                session_id: String::new(),
+                factor_verification_age: None,
+            })
+            .body(Body::from(json!({ "credits": credits }).to_string()))
+            .expect("request");
+        let response = app.clone().oneshot(request).await.expect("response");
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        let body: Value = serde_json::from_slice(&bytes).expect("json");
+        (status, body)
+    };
+    for _ in 0..2 {
+        let (status, body) = add("ptr_invoice", "ws_ptrm_whole", "one", 2000).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["data"]["creditsLeft"], 2000, "once");
+    }
+    let (status, _) = add("ptr_invoice", "ws_ptrm_whole", "odd", 1500).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = add("ptr_invoice", "ws_ptrm_paid", "two", 1000).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "another partner's customer");
+    let (_, body) = call(
+        app,
+        "user_ptrm",
+        "ptr_invoice",
+        "GET",
+        "/money",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(body["data"]["part"], 9000 + 2000);
+    assert_eq!(body["data"]["lines"][0]["credits"], 2000);
+
+    // Nothing was paid this month, whichever it is: no payout to take it from,
+    // and no credits.
+    for statement in [
+        "delete from partner_statements where partner_id = 'ptr_payout'",
+        "delete from billing_payments where workspace_id = 'ws_ptrm_paid'",
+        "delete from billing_invoices where workspace_id = 'ws_ptrm_paid'",
+    ] {
+        sqlx::query(statement)
+            .execute(master)
+            .await
+            .expect("cleared");
+    }
+    let (status, body) = add("ptr_payout", "ws_ptrm_paid", "one", 1000).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(body["error"]["code"], "PAYOUT_TOO_LOW");
+    let given: i64 = sqlx::query_scalar(
+        "select count(*) from credit_transactions where workspace_id = 'ws_ptrm_paid'",
+    )
+    .fetch_one(master)
+    .await
+    .expect("ledger");
+    assert_eq!(given, 0);
+    for statement in [
+        "insert into billing_invoices (id, workspace_id, provider, provider_invoice_id, status, paid_at, lines) values
+           ('binv_ptrm_3', 'ws_ptrm_paid', 'weldbooks', 'pi_ptrm_3', 'paid', now() at time zone 'UTC', '[{\"kind\": \"plan\", \"amount\": 9000}]')",
+        "insert into billing_payments (id, workspace_id, provider, invoice_id, amount, currency, status) values
+           ('bpy_ptrm_3', 'ws_ptrm_paid', 'mollie', 'binv_ptrm_3', 10890, 'EUR', 'succeeded')",
+    ] {
+        sqlx::query(statement).execute(master).await.expect("paid");
+    }
+    let before = weldsuite_db::utc_now();
+    let (status, body) = add("ptr_payout", "ws_ptrm_late", "one", 1000).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    // The month closes with it, under a customer who paid nothing.
+    let month = before
+        .replace_day(1)
+        .expect("first")
+        .replace_time(time::Time::MIDNIGHT);
+    let next = (month + time::Duration::days(32))
+        .replace_day(1)
+        .expect("first");
+    weldsuite_core_onboarding::close_months(master, (next + time::Duration::hours(1)).assume_utc())
+        .await
+        .expect("closed");
+    let line: (String, String, String) = sqlx::query_as(
+        "select resale::text, extra_credits_amount::text, margin::text from partner_statement_lines
+         where workspace_id = 'ws_ptrm_late'",
+    )
+    .fetch_one(master)
+    .await
+    .expect("line");
+    assert_eq!(
+        line,
+        ("0.00".to_owned(), "10.00".to_owned(), "-10.00".to_owned())
+    );
 }

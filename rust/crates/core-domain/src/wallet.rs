@@ -364,12 +364,14 @@ struct Row<'a> {
     metadata: Value,
 }
 
-async fn insert_row(tx: &impl ConnectionTrait, row: Row<'_>) -> Result<(), DbErr> {
+/// The new row's id.
+async fn insert_row(tx: &impl ConnectionTrait, row: Row<'_>) -> Result<String, DbErr> {
     let int = |value: i64| {
         i32::try_from(value).map_err(|_| DbErr::Custom("integer out of range".to_owned()))
     };
+    let id = generate_id("ctx");
     credit_transactions::Entity::insert(credit_transactions::ActiveModel {
-        id: Set(generate_id("ctx")),
+        id: Set(id.clone()),
         workspace_id: Set(row.workspace_id.to_owned()),
         type_: Set(row.kind.to_owned()),
         amount: Set(int(row.amount)?),
@@ -386,7 +388,7 @@ async fn insert_row(tx: &impl ConnectionTrait, row: Row<'_>) -> Result<(), DbErr
     )
     .exec_without_returning(tx)
     .await?;
-    Ok(())
+    Ok(id)
 }
 
 /// Sets a locked wallet's balance and plan tokens.
@@ -534,6 +536,38 @@ pub async fn add_plan_tokens(
     )
     .await?;
     Ok(tokens)
+}
+
+/// Adds `tokens` somebody paid for to the bought tokens, on the caller's
+/// transaction, once per `key`. The ledger row's id; `None` when the key was
+/// used before.
+pub async fn add_bought_tokens(
+    tx: &impl ConnectionTrait,
+    workspace_id: &str,
+    tokens: i32,
+    key: String,
+    description: String,
+    metadata: Value,
+) -> Result<Option<String>, DbErr> {
+    ensure_wallet(tx, workspace_id, wallet_rules()).await?;
+    let Some(wallet) = lock(tx, workspace_id).await? else {
+        return Ok(None);
+    };
+    if key_taken(tx, &key).await? {
+        return Ok(None);
+    }
+    let after = i64::from(wallet.current_balance) + i64::from(tokens);
+    set_tokens(tx, workspace_id, after, i64::from(wallet.plan_tokens)).await?;
+    let row = Row {
+        workspace_id,
+        kind: "purchase",
+        amount: i64::from(tokens),
+        balance_after: after,
+        key,
+        description,
+        metadata,
+    };
+    insert_row(tx, row).await.map(Some)
 }
 
 /// Expires the plan tokens left now (a plan that ended), on the caller's

@@ -33,7 +33,7 @@ weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 weldsuite-dump = { workspace = true }
-tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "sync"] }
 tokio-util = { workspace = true, features = ["rt"] }
 tower = { workspace = true, features = ["util"] }
 
