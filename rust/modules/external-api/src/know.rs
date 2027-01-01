@@ -10,12 +10,10 @@ use axum::extract::{Path, Query, RawQuery, State};
 use axum::response::IntoResponse;
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
-use regex::Regex;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
-use std::sync::LazyLock;
 use weldsuite_catalogs::entity_events::{
     KNOWLEDGE_PAGE_CREATED, KNOWLEDGE_PAGE_DELETED, KNOWLEDGE_PAGE_MOVED, KNOWLEDGE_PAGE_UPDATED,
     KNOWLEDGE_SPACE_CREATED, KNOWLEDGE_SPACE_DELETED, KNOWLEDGE_SPACE_UPDATED,
@@ -24,7 +22,9 @@ use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::id::generate_id;
 use weldsuite_know_domain::KnowError;
 use weldsuite_know_domain::access::{self, SpaceAccess};
-use weldsuite_know_domain::live;
+use weldsuite_know_domain::content::search_text;
+use weldsuite_know_domain::markdown::{self, EditError};
+use weldsuite_know_domain::{live, retrieval, versions};
 use weldsuite_schema::tenant::{knowledge_pages, knowledge_spaces};
 
 use crate::ExternalApiState;
@@ -64,6 +64,14 @@ pub(crate) fn routes(router: Router<ExternalApiState>) -> Router<ExternalApiStat
         .route(
             "/knowledge-pages/tree",
             scoped(get(page_tree), "knowledge:read"),
+        )
+        .route(
+            "/knowledge-pages/find",
+            scoped(get(find_pages), "knowledge:read"),
+        )
+        .route(
+            "/knowledge-pages/{id}/markdown",
+            scoped(get(get_page_markdown), "knowledge:read"),
         )
         .route(
             "/knowledge-pages/{id}",
@@ -297,99 +305,62 @@ async fn delete_space(State(state): S, caller: Caller, Path(id): Path<String>) -
 
 // ── content ──────────────────────────────────────────────────────────────────
 
-fn inline(text: &str) -> Value {
-    json!([{ "type": "text", "text": text, "styles": {} }])
-}
-
-static HEADING: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(#{1,3})\s+(\S.*)$").expect("heading pattern"));
-static BULLET: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s*[-*]\s+(\S.*)$").expect("bullet pattern"));
-static NUMBERED: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s*\d+[.)]\s+(\S.*)$").expect("numbered pattern"));
-
-/// JavaScript's whitespace (`trim`, `\s`).
-fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
-}
-
-/// `textToBlocks(text)`: plain text / light markdown as `BlockNote` blocks.
-fn text_to_blocks(text: &str) -> Vec<Value> {
-    let mut blocks = Vec::new();
-    for raw in text.split('\n') {
-        let raw = raw.strip_suffix('\r').unwrap_or(raw);
-        let line = raw.trim_end_matches(js_space);
-        if line.trim_matches(js_space).is_empty() {
-            continue;
-        }
-        if let Some(heading) = HEADING.captures(line) {
-            blocks.push(json!({
-                "type": "heading",
-                "props": { "level": heading[1].len() },
-                "content": inline(&heading[2]),
-                "children": [],
-            }));
-            continue;
-        }
-        if let Some(bullet) = BULLET.captures(line) {
-            blocks.push(
-                json!({ "type": "bulletListItem", "content": inline(&bullet[1]), "children": [] }),
-            );
-            continue;
-        }
-        if let Some(numbered) = NUMBERED.captures(line) {
-            blocks.push(json!({ "type": "numberedListItem", "content": inline(&numbered[1]), "children": [] }));
-            continue;
-        }
-        blocks.push(json!({
-            "type": "paragraph",
-            "content": inline(line.trim_matches(js_space)),
-            "children": [],
-        }));
-    }
-    blocks
-}
-
-/// `blocksToText(blocks)`: every `text`, in order, whitespace collapsed.
-fn blocks_to_text(blocks: &Value) -> String {
-    fn walk(node: &Value, parts: &mut Vec<String>) {
-        match node {
-            Value::Array(items) => items.iter().for_each(|item| walk(item, parts)),
-            Value::Object(object) => {
-                if let Some(Value::String(text)) = object.get("text") {
-                    parts.push(text.clone());
-                }
-                if let Some(content) = object.get("content") {
-                    walk(content, parts);
-                }
-                if let Some(children) = object.get("children") {
-                    walk(children, parts);
-                }
-            }
-            _ => {}
-        }
-    }
-    let mut parts = Vec::new();
-    walk(blocks, &mut parts);
-    parts
-        .join(" ")
-        .split(js_space)
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
-}
+/// How much of a page one answer holds: more, and a reader takes it a section
+/// at a time.
+const PAGE_CHARS: usize = 60_000;
+/// The most pages [`find_pages`] answers with.
+const FIND_MAX: usize = 25;
 
 /// `resolveContent(body)`: `{ contentJson, contentText }` when given.
 fn resolve_content(body: &Map<String, Value>) -> Option<(Value, String)> {
     if let Some(blocks) = body.get("contentJson") {
-        return Some((blocks.clone(), blocks_to_text(blocks)));
+        return Some((blocks.clone(), search_text(blocks)));
     }
     if let Some(Value::String(text)) = body.get("content") {
-        let blocks = Value::Array(text_to_blocks(text));
-        let text = blocks_to_text(&blocks);
+        let blocks = Value::Array(markdown::parse(text));
+        let text = search_text(&blocks);
         return Some((blocks, text));
     }
     None
+}
+
+/// The page's blocks with `edits` made one after the other, all or none.
+fn edited(page: &Value, edits: &[Value]) -> Result<(Value, String), Fail> {
+    let mut blocks = page["contentJson"].as_array().cloned().unwrap_or_default();
+    for (index, edit) in edits.iter().enumerate() {
+        let part = |key: &str| edit[key].as_str().unwrap_or_default();
+        markdown::edit(&mut blocks, part("find"), part("replace")).map_err(|error| {
+            let at = format!("edits[{index}]");
+            conflict(match error {
+                EditError::NotFound => format!(
+                    "{at}: the page does not hold this text. Read the page again and copy the passage as it stands in contentMarkdown. Nothing was changed."
+                ),
+                EditError::Ambiguous(times) => format!(
+                    "{at}: the page holds this text {times} times. Take in more of the text around it. Nothing was changed."
+                ),
+                EditError::Fixed(kind) => format!(
+                    "{at}: this passage touches a {kind} block, which can only be changed in WeldKnow. Nothing was changed."
+                ),
+            })
+        })?;
+    }
+    let blocks = Value::Array(blocks);
+    let text = search_text(&blocks);
+    Ok((blocks, text))
+}
+
+fn without_content(mut page: Value) -> Value {
+    if let Some(page) = page.as_object_mut() {
+        page.remove("contentJson");
+        page.remove("contentText");
+    }
+    page
+}
+
+/// `text` up to `most` characters, cut at the end of a line.
+fn cut_at_line(text: &str, most: usize) -> Option<&str> {
+    let (at, _) = text.char_indices().nth(most)?;
+    Some(&text[..text[..at].rfind('\n').unwrap_or(at)])
 }
 
 // ── pages ────────────────────────────────────────────────────────────────────
@@ -555,6 +526,125 @@ async fn get_page(caller: Caller, Path(id): Path<String>) -> Answer {
     }
 }
 
+/// `GET /knowledge-pages/{id}/markdown`: the page as text to read and edit,
+/// whole or one `section`. A long page is cut and lists its sections.
+async fn get_page_markdown(
+    caller: Caller,
+    Path(id): Path<String>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Answer {
+    let Some((page, _)) = load_page(&caller.db, &id, user(&caller)).await? else {
+        return Err(not_found("Knowledge page", &id).into());
+    };
+    let blocks = field(&page, "contentJson");
+    let section = query
+        .get("section")
+        .filter(|title| !title.trim().is_empty());
+    let text = match section {
+        Some(title) => {
+            let Some(part) = markdown::section(&blocks, title) else {
+                return Err(bad_request(format!(
+                    "The page has no section '{title}'. Its sections: {}",
+                    markdown::headings(&blocks).join("; ")
+                ))
+                .into());
+            };
+            markdown::render(&part)
+        }
+        None => markdown::render(&blocks),
+    };
+    let mut answer = Map::new();
+    for key in [
+        "id",
+        "title",
+        "icon",
+        "spaceId",
+        "parentId",
+        "isLocked",
+        "lastEditedBy",
+        "updatedAt",
+    ] {
+        answer.insert(key.into(), field(&page, key));
+    }
+    let cut = cut_at_line(&text, PAGE_CHARS);
+    answer.insert("truncated".into(), json!(cut.is_some()));
+    if cut.is_some() {
+        answer.insert("sections".into(), json!(markdown::headings(&blocks)));
+    }
+    answer.insert("contentMarkdown".into(), json!(cut.unwrap_or(&text)));
+    ok(Value::Object(answer))
+}
+
+/// `GET /knowledge-pages/find`: the pages that are about a question, the best
+/// first, by the words in them.
+async fn find_pages(caller: Caller, Query(query): Query<HashMap<String, String>>) -> Answer {
+    let question = query.get("q").map(|q| q.trim()).unwrap_or_default();
+    if question.is_empty() {
+        return Err(bad_request("q is required").into());
+    }
+    let limit = query
+        .get("limit")
+        .and_then(|limit| limit.parse::<usize>().ok())
+        .unwrap_or(10)
+        .clamp(1, FIND_MAX);
+    let space_id = query.get("spaceId").filter(|s| !s.is_empty());
+    let scope = readable_scope(&caller, space_id.map(String::as_str)).await?;
+    let found = retrieval::find(&caller.db, &scope, question, None, limit)
+        .await
+        .map_err(thrown)?;
+    // The names of the pages each one is under.
+    let above: HashMap<String, (Option<String>, String)> = if found.is_empty() {
+        HashMap::new()
+    } else {
+        knowledge_pages::Entity::find()
+            .select_only()
+            .columns([
+                knowledge_pages::Column::Id,
+                knowledge_pages::Column::ParentId,
+                knowledge_pages::Column::Title,
+            ])
+            .filter(knowledge_pages::Column::SpaceId.is_in(scope))
+            .filter(knowledge_pages::Column::DeletedAt.is_null())
+            .into_tuple::<(String, Option<String>, String)>()
+            .all(&orm(&caller.db))
+            .await?
+            .into_iter()
+            .map(|(id, parent, title)| (id, (parent, title)))
+            .collect()
+    };
+    let rows = found
+        .iter()
+        .map(|found| {
+            let page = &found.page;
+            json!({
+                "id": page.id,
+                "title": page.title,
+                "path": path_of(page.parent_id.as_deref(), &above),
+                "passage": found.passage(question),
+                "spaceId": page.space_id,
+                "updatedAt": weldsuite_events::iso_timestamp(page.updated_at.assume_utc()),
+            })
+        })
+        .collect();
+    whole(rows)
+}
+
+/// `Decisions / Billing`: the titles above a page, the top first.
+fn path_of(parent: Option<&str>, pages: &HashMap<String, (Option<String>, String)>) -> String {
+    let mut titles = Vec::new();
+    let mut next = parent;
+    while let Some((parent, title)) = next.and_then(|id| pages.get(id)) {
+        // A page under itself can't be made, but must not hang a search.
+        if titles.len() > 50 {
+            break;
+        }
+        titles.push(title.as_str());
+        next = parent.as_deref();
+    }
+    titles.reverse();
+    titles.join(" / ")
+}
+
 async fn create_page(State(state): S, caller: Caller, headers: HeaderMap, body: Bytes) -> Answer {
     let parsed = zod::json(&CREATE_KNOWLEDGE_PAGE, &headers, &body)?;
     let body = &parsed.body;
@@ -640,7 +730,14 @@ async fn update_page(
     if !access.can_write {
         return Err(forbidden(NOT_EDITOR).into());
     }
-    let content = resolve_content(body);
+    let edits = body.get("edits").and_then(Value::as_array);
+    if edits.is_some() && (body.contains_key("content") || body.contains_key("contentJson")) {
+        return Err(bad_request("Send edits or the whole content, not both").into());
+    }
+    let content = match edits {
+        Some(edits) => Some(edited(&page, edits)?),
+        None => resolve_content(body),
+    };
     if content.is_some()
         && page["isLocked"] == Value::Bool(true)
         && body.get("isLocked") != Some(&Value::Bool(false))
@@ -656,6 +753,14 @@ async fn update_page(
         }
     }
     let replaced = content.is_some();
+    if replaced
+        && page["contentJson"]
+            .as_array()
+            .is_some_and(|old| !old.is_empty())
+    {
+        // What was there stays in the page's history.
+        versions::auto_snapshot(&caller.db, &id, &page["contentJson"], user_id).await?;
+    }
     let lock_changed = body
         .get("isLocked")
         .is_some_and(|locked| *locked != page["isLocked"]);
@@ -683,6 +788,10 @@ async fn update_page(
         &id,
         json!({ "id": id, "spaceId": field(&row, "spaceId"), "title": field(&row, "title") }),
     );
+    if edits.is_some() {
+        // Who sent passages has the page already.
+        return ok(without_content(row));
+    }
     ok(row)
 }
 
@@ -807,28 +916,40 @@ mod tests {
     use super::*;
 
     #[test]
-    fn text_reads_as_blocks() {
-        let blocks = text_to_blocks("# Title\r\n\n- one\n* two\n1. first\n2) second\n  plain  \n");
-        let kinds: Vec<&str> = blocks
-            .iter()
-            .map(|b| b["type"].as_str().unwrap_or_default())
-            .collect();
+    fn edits_are_made_one_after_the_other_or_not_at_all() {
+        let page = json!({ "contentJson": markdown::parse("# Plan\n\n| Step | Who |\n|---|---|\n| Build | Ana |") });
+        let change = |find: &str, replace: &str| json!({ "find": find, "replace": replace });
+        let Ok((blocks, text)) = edited(
+            &page,
+            &[
+                change("Ana", "Bo"),
+                change("| Bo |", "| Bo |\n| Ship | Cy |"),
+            ],
+        ) else {
+            panic!("both passages are there once");
+        };
         assert_eq!(
-            kinds,
-            [
-                "heading",
-                "bulletListItem",
-                "bulletListItem",
-                "numberedListItem",
-                "numberedListItem",
-                "paragraph"
-            ]
+            markdown::render(&blocks),
+            "# Plan\n\n| Step | Who |\n| --- | --- |\n| Build | Bo |\n| Ship | Cy |"
         );
-        assert_eq!(blocks[0]["props"]["level"], 1);
-        assert_eq!(blocks[5]["content"][0]["text"], "plain");
-        assert_eq!(
-            blocks_to_text(&Value::Array(blocks)),
-            "Title one two first second plain"
-        );
+        assert_eq!(text, "Plan Step Who Build Bo Ship Cy");
+        assert!(edited(&page, &[change("Ana", "Bo"), change("Ana", "Cy")]).is_err());
+    }
+
+    #[test]
+    fn a_long_page_is_cut_at_a_line() {
+        assert_eq!(cut_at_line("one\ntwo\nthree", 9), Some("one\ntwo"));
+        assert_eq!(cut_at_line("één", 3), None);
+        assert_eq!(cut_at_line("één twee", 3), Some("één"));
+    }
+
+    #[test]
+    fn a_path_names_the_pages_above() {
+        let pages = HashMap::from([
+            ("a".to_owned(), (None, "Decisions".to_owned())),
+            ("b".to_owned(), (Some("a".to_owned()), "Billing".to_owned())),
+        ]);
+        assert_eq!(path_of(Some("b"), &pages), "Decisions / Billing");
+        assert_eq!(path_of(None, &pages), "");
     }
 }

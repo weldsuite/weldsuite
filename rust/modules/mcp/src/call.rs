@@ -400,7 +400,23 @@ async fn execute(
             None => {}
         }
     }
+    if answer.status.is_success() && tool.name.ends_with("_knowledge_page") && has_body {
+        answer.body = without_page_content(answer.body);
+    }
     shape_response(&answer, shape)
+}
+
+/// A page that was written, without its content: the assistant sent it, and
+/// the blocks of a long page would fill its context.
+fn without_page_content(body: Vec<u8>) -> Vec<u8> {
+    let Ok(mut json) = serde_json::from_slice::<Value>(&body) else {
+        return body;
+    };
+    if let Some(page) = json.get_mut("data").and_then(Value::as_object_mut) {
+        page.remove("contentJson");
+        page.remove("contentText");
+    }
+    serde_json::to_vec(&json).unwrap_or(body)
 }
 
 /// The remaining inputs as a query string (`URLSearchParams`): an array

@@ -57,6 +57,8 @@ mod discovery;
 mod dns_tests;
 mod hooks;
 mod js;
+#[cfg(test)]
+mod knowledge_tests;
 pub mod permissions;
 mod picker;
 pub mod present;

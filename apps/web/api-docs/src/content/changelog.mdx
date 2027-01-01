@@ -20,6 +20,13 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2027-01-01: Knowledge pages as Markdown
+
+- **[Knowledge pages](/knowledge-pages)**: `GET /v1/knowledge-pages/:id/markdown` reads a page as Markdown, whole or one section, and `GET /v1/knowledge-pages/find` finds the pages about a question.
+- `content` takes full Markdown: tables, code, links, emphasis, checklists, quotes and nested lists become blocks. They stayed in the text as typed before.
+- `edits` on `PATCH` changes passages of a page and leaves the rest as it is.
+- `contentText` holds the text of tables too.
+
 ### 2026-12-30: Project messages take and return `body`
 
 - **[Project messages](/project-messages)**: posting with `projectId` and `body` works. It answered `500` before, and an update ignored `body`. Answers carry `body` and `authorId`, next to `message` and `senderId`, which stay.

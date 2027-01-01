@@ -44,6 +44,60 @@ fn collect(blocks: &Value, out: &mut Vec<String>) {
     }
 }
 
+/// Every line of the page for somebody who reads it: [`lines`], with the rows of
+/// its tables. A row can't be changed as a line.
+#[must_use]
+pub fn reading_lines(blocks: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    collect_reading(blocks, &mut out);
+    out
+}
+
+fn collect_reading(blocks: &Value, out: &mut Vec<String>) {
+    for block in blocks.as_array().into_iter().flatten() {
+        let rows = block["content"]["rows"].as_array();
+        for row in rows.into_iter().flatten() {
+            let cells: Vec<String> = row["cells"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(cell_text)
+                .collect();
+            if cells.iter().any(|cell| !cell.is_empty()) {
+                out.push(cells.join(" | "));
+            }
+        }
+        if let Some(text) = inline_text(block) {
+            let text = text.trim();
+            if !text.is_empty() {
+                out.push(text.to_owned());
+            }
+        }
+        collect_reading(&block["children"], out);
+    }
+}
+
+/// A cell is an object with runs or, in older pages, the runs themselves.
+fn cell_text(cell: &Value) -> String {
+    let text = if cell.is_array() {
+        inline_text(&json!({ "content": cell }))
+    } else {
+        inline_text(cell)
+    };
+    text.unwrap_or_default().trim().to_owned()
+}
+
+/// The page's text as search reads it (`content_text`), white space collapsed.
+#[must_use]
+pub fn search_text(blocks: &Value) -> String {
+    reading_lines(blocks)
+        .iter()
+        .flat_map(|line| line.split_whitespace())
+        .filter(|word| *word != "|")
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Puts `after` in the place of the first line that says `before`. False when
 /// no line does.
 pub fn replace_line(blocks: &mut Value, before: &str, after: &str) -> bool {
@@ -290,6 +344,23 @@ mod tests {
         let mut none = Value::Null;
         add_line(&mut none, "First");
         assert_eq!(lines(&none), ["First"]);
+    }
+
+    #[test]
+    fn a_reader_gets_the_rows_of_a_table() {
+        let page = json!([
+            block("paragraph", "Prices"),
+            { "type": "table", "content": { "type": "tableContent", "rows": [
+                { "cells": [
+                    { "type": "tableCell", "content": [run("Oak")] },
+                    { "type": "tableCell", "content": [run("€ 40")] },
+                ] },
+                { "cells": [[run("Ash")], []] },
+            ] } },
+        ]);
+        assert_eq!(lines(&page), ["Prices"]);
+        assert_eq!(reading_lines(&page), ["Prices", "Oak | € 40", "Ash | "]);
+        assert_eq!(search_text(&page), "Prices Oak € 40 Ash");
     }
 
     #[test]

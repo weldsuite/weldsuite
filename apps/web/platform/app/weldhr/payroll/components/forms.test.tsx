@@ -175,6 +175,9 @@ describe('EmployerDialog', () => {
 });
 
 describe('EmployerDialog rates per year', () => {
+  // The dialog asks for the rates of this year and the next.
+  const year = new Date().getFullYear();
+
   it('keeps the Dutch rates per year as an object, not an array', async () => {
     const user = userEvent.setup();
     renderInProvider(<EmployerDialog employer={{ ...employer, nlSettings: { years: { '2026': { whkRate: 1.2 } } } }} onClose={vi.fn()} />);
@@ -193,17 +196,17 @@ describe('EmployerDialog rates per year', () => {
       ...employer,
       country: 'US',
       currency: 'USD',
-      usSettings: { states: { CA: { suiRates: { '2026': 3.4, '2027': 3.4 } } } },
+      usSettings: { states: { CA: { suiRates: { [year]: 3.4, [year + 1]: 3.4 } } } },
     };
     renderInProvider(<EmployerDialog employer={usEmployer} onClose={vi.fn()} />);
 
-    await user.clear(screen.getByLabelText(t.settings.employers.suiRate.replace('{year}', '2027')));
+    await user.clear(screen.getByLabelText(t.settings.employers.suiRate.replace('{year}', String(year + 1))));
     await user.click(screen.getByRole('button', { name: en.weldhr.common.save }));
 
     await waitFor(() => expect(mocks.updateEmployer).toHaveBeenCalledTimes(1));
     const rates = mocks.updateEmployer.mock.calls[0][0].usSettings.states.CA.suiRates;
     expect(Array.isArray(rates)).toBe(false);
-    expect(rates).toEqual({ '2026': 3.4 });
+    expect(rates).toEqual({ [year]: 3.4 });
   });
 
   it('shows what is wrong with a rate that is not a number', async () => {
@@ -211,7 +214,7 @@ describe('EmployerDialog rates per year', () => {
     const usEmployer: HrPayrollEmployer = { ...employer, country: 'US', currency: 'USD', usSettings: { states: { CA: {} } } };
     renderInProvider(<EmployerDialog employer={usEmployer} onClose={vi.fn()} />);
 
-    await user.type(screen.getByLabelText(t.settings.employers.suiRate.replace('{year}', '2026')), 'abc');
+    await user.type(screen.getByLabelText(t.settings.employers.suiRate.replace('{year}', String(year))), 'abc');
 
     expect(screen.getByText(t.common.invalidNumber)).toBeTruthy();
   });

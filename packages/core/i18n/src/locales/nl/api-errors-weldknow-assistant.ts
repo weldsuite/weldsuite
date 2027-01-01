@@ -13,4 +13,7 @@ export const apiErrors: Record<string, string> = {
   'There is no such answer to this question': 'Zo\'n antwoord past niet bij deze vraag',
   'They can\'t change this page. Choose someone from its teamspace': 'Die persoon kan deze pagina niet wijzigen. Kies iemand uit de teamruimte ervan',
   'This question is already answered': 'Deze vraag is al beantwoord',
+  'Send edits or the whole content, not both': 'Stuur edits of de volledige inhoud, niet allebei',
+  "The page has no section '{0}'. Its sections: {1}": "De pagina heeft geen sectie '{0}'. De secties zijn: {1}",
+  'q is required': 'q is vereist',
 };

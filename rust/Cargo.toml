@@ -211,6 +211,9 @@ png = "0.18.1"
 # The Public Suffix List, compiled in: WeldPass matches a login to a page only
 # above a public suffix (`github.io`, `co.uk`), as tldts does in TypeScript.
 psl = "2.1.249"
+# Markdown with tables and task lists: WeldKnow pages over the public API and
+# MCP (crates/know-domain). The parser alone, no HTML writer.
+pulldown-cmark = { version = "0.13.6", default-features = false }
 # Pix QR codes on Brazilian invoices: Nayuki's generator, which uqr ports (books-domain).
 qrcodegen = "1.8.0"
 # DMARC aggregate reports (ADR MAIL-015, crates/mail-dmarc). Already in the

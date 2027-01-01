@@ -54,7 +54,7 @@ describe('WorkflowProviderPage', () => {
     // Airtable has no steps in the editor yet, so Settings doesn't list it; its page works the same once it does.
     render(<WorkflowProviderPage provider={workflowProviderByType('airtable')!} />);
     expect(screen.getByRole('heading', { name: 'Airtable' })).toBeInTheDocument();
-    expect(screen.getByText('Create record')).toBeInTheDocument();
+    expect(screen.getByText('Create Record')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
     fireEvent.change(await screen.findByLabelText('Personal Access Token'), { target: { value: 'pat123' } });

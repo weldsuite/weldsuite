@@ -4,7 +4,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 
-const env = vi.hoisted(() => ({ denied: new Set<string>(), push: vi.fn(), post: vi.fn(), getClient: vi.fn(), read: vi.fn() }));
+const env = vi.hoisted(() => ({ denied: new Set<string>(), push: vi.fn(), post: vi.fn(), put: vi.fn(), getClient: vi.fn(), read: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast }));
@@ -36,7 +36,7 @@ vi.mock('@/hooks/queries/use-knowledge-queries', () => ({
   }),
 }));
 vi.mock('./read-files', async (original) => ({ ...(await original<object>()), readFiles: env.read }));
-vi.mock('./to-blocks', () => ({ toBlocks: (page: { title: string }) => [page.title] }));
+vi.mock('./to-blocks', () => ({ toBlocks: (page: { title: string; body?: string }) => (page.body ? [{ content: [{ type: 'link', href: page.body }] }] : [page.title]) }));
 
 import { renderWithProviders } from '@/app/weldbooks/banking/components/test-utils';
 import ImportPage from './page';
@@ -51,8 +51,9 @@ async function choose() {
 
 beforeEach(() => {
   env.denied = new Set();
-  for (const call of [env.push, env.post, env.getClient, env.read, ...Object.values(toast)]) call.mockReset();
-  env.getClient.mockResolvedValue({ post: env.post });
+  for (const call of [env.push, env.post, env.put, env.getClient, env.read, ...Object.values(toast)]) call.mockReset();
+  env.getClient.mockResolvedValue({ post: env.post, put: env.put });
+  env.put.mockResolvedValue({});
   env.post.mockImplementation(async (_path: string, body: { title: string }) => ({ data: { id: `made-${body.title}` } }));
   env.read.mockResolvedValue({ pages: [page('a', 'Wood'), page('b', 'Oak', 'a'), page('c', 'Oiling', 'b')], skipped: 1 });
 });
@@ -70,6 +71,16 @@ describe('bringing in pages', () => {
       { spaceId: 'team', parentId: 'made-Oak', title: 'Oiling', contentJson: ['Oiling'] },
     ]);
     expect(toast.success).toHaveBeenCalledWith('3 pages are there');
+  });
+
+  it('points links at the pages that were made, and only then saves a page again', async () => {
+    env.read.mockResolvedValue({ pages: [{ ...page('0/wood', 'Wood'), body: 'wood/oak.md' }, { ...page('0/wood/oak', 'Oak', '0/wood'), body: 'https://oak.example' }], skipped: 0 });
+    const user = await choose();
+    await user.click(await screen.findByRole('button', { name: 'Bring in 2 pages' }));
+    await waitFor(() => expect(env.push).toHaveBeenCalled());
+    expect(env.put.mock.calls).toEqual([
+      ['/knowledge/pages/made-Wood/content', { contentJson: [{ content: [{ type: 'link', href: '/weldknow/page/made-Oak' }] }] }],
+    ]);
   });
 
   it('moves the pages under one that is left out up to where it was', async () => {
