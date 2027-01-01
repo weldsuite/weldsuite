@@ -4,7 +4,9 @@
 //! - `list`: each partner, who collects, its people and its customers.
 //! - `add <name> --owner <email> [--country <NL>] [--email <billing email>]`:
 //!   makes a partner. The owner signs in to the partner portal with their
-//!   WeldSuite account, so they need one first.
+//!   WeldSuite account, so they need one first. Where more than one account has
+//!   the address, `--owner` (and `add-member`'s `--email`) takes the account's
+//!   id.
 //! - `add-member <partner> --email <email> --role owner|admin|billing|viewer`.
 //! - `remove-member <partner> --email <email>`: never the last owner.
 //! - `approve-collecting <partner>`: the partner may collect from its
@@ -50,6 +52,22 @@ fn address(flag: &str, text: Option<String>) -> Result<String, String> {
     }
 }
 
+/// A person: the address of their account, or its id.
+fn account(flag: &str, text: Option<String>) -> Result<String, String> {
+    let is_id = |id: &str| {
+        let own = id
+            .strip_prefix("usr_")
+            .or_else(|| id.strip_prefix("user_"))
+            .is_some_and(|rest| !rest.is_empty());
+        (own || (!id.is_empty() && id.chars().all(|c| c.is_ascii_digit())))
+            && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+    };
+    match text {
+        Some(id) if is_id(id.trim()) => Ok(id.trim().to_owned()),
+        other => address(flag, other),
+    }
+}
+
 impl PartnersCommand {
     pub(crate) fn writes(&self) -> bool {
         matches!(self, Self::Change(_))
@@ -90,7 +108,7 @@ impl PartnersCommand {
                 }
                 Self::Change(PartnerChange::Add {
                     name,
-                    owner: address("--owner", take("--owner"))?,
+                    owner: account("--owner", take("--owner"))?,
                     country,
                     billing_email: match take("--email") {
                         Some(email) => Some(address("--email", Some(email))?),
@@ -100,7 +118,7 @@ impl PartnersCommand {
             }
             Some("add-member") => Self::Change(PartnerChange::AddMember {
                 partner: named("partner")?,
-                email: address("--email", take("--email"))?,
+                email: account("--email", take("--email"))?,
                 role: take("--role")
                     .filter(|role| ROLES.contains(&role.as_str()))
                     .ok_or("--role is owner, admin, billing or viewer")?,
@@ -306,6 +324,16 @@ mod tests {
         assert!(parse("add", None, &[("--owner", "a@b.test")]).is_err());
         assert!(parse("add", Some("X"), &[]).is_err());
         assert!(parse("add", Some("X"), &[("--owner", "sanne")]).is_err());
+        // An account's id, where an address has more than one account.
+        for id in ["usr_2wG", "399317728252395834"] {
+            let Ok(PartnersCommand::Change(PartnerChange::Add { owner, .. })) =
+                parse("add", Some("X"), &[("--owner", id)])
+            else {
+                panic!("{id}");
+            };
+            assert_eq!(owner, id);
+        }
+        assert!(parse("add", Some("X"), &[("--owner", "usr_")]).is_err());
         let country = [("--owner", "a@b.test"), ("--country", "Holland")];
         assert!(parse("add", Some("X"), &country).is_err());
         let role = [("--email", "a@b.test"), ("--role", "boss")];

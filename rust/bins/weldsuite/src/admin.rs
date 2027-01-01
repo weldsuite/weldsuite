@@ -88,6 +88,8 @@ without writing.
         [--email <billing email>] --reason <text>
         the owner signs in to the partner portal with the WeldSuite account
         they have already
+        (an account id instead of the address, when two accounts share it;
+        add-member's --email too)
   partners add-member <partner> --email <email>
         --role owner|admin|billing|viewer --reason <text>
   partners remove-member <partner> --email <email> --reason <text>
