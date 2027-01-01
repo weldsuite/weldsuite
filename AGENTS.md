@@ -33,22 +33,21 @@ hosts still answer, as aliases of the EU install.
 
 ### Design docs and ADRs
 
-How WeldSuite is built, and why, lives in the private repo
-[`weldsuite/weldsuite-documentation`](https://github.com/weldsuite/weldsuite-documentation),
-cloned next to this one (`../weldsuite-documentation`): a design doc per
-platform area and per module, and ADRs numbered per area (`API-003`,
-`DATA-004`, …). Start at `design/platform/overview.md`. Read the area's design
-doc and ADRs before changing how an area works, and treat an *Accepted* ADR as
-a rule. The `weldsuite-docs` skill finds, reads and updates them.
+How WeldSuite is built, and why, lives in WeldKnow, teamspace "WeldSuite
+engineering", reached through the WeldSuite connector: a design doc per platform
+area and per module, ADRs numbered per area (`API-003`, `DATA-004`, …), and the
+plans. Start at "System overview". Read the area's design doc and ADRs before
+changing how an area works, and treat an *Accepted* ADR as a rule. The
+`weldsuite-docs` skill finds, reads and updates them.
 
 **This repository is public. Never commit plans, design notes, ADRs,
 investigation write-ups, digests or any other internal documentation here**:
-they go to `weldsuite-documentation`. That includes `docs/` and `.claude/` in
-this repo. Plans live in that repo's `plans/` folder (the ones this repo used
-to keep in `docs/` moved there); a comment that names
-`weldsuite-documentation/plans/<file>.md` points at one. What belongs here is
-code, READMEs that explain how to use or run the code, and the agent setup
-(`AGENTS.md`, `.claude/agents`, commands, skills).
+they go to WeldKnow. That includes `docs/` and `.claude/` in this repo. The
+pages used to be files in the `weldsuite-documentation` repo; a comment that
+names `weldsuite-documentation/plans/<file>.md` means the page whose last line
+names that path. What belongs here is code, READMEs that explain how to use or
+run the code, and the agent setup (`AGENTS.md`, `.claude/agents`, commands,
+skills).
 
 ## Modules
 
@@ -483,7 +482,7 @@ tool by name; plain `/mcp` lists only `search_tools`, `call_read_tool`,
 - No stray `console.log`, `any` or `@ts-ignore`.
 - Schema changes are called out; no migration without approval.
 - A decision made, reversed or replaced has its ADR and design doc updated in
-  `weldsuite-documentation`, with the docs PR linked from the code PR.
+  WeldKnow (skill `weldsuite-docs`), and named in the code PR.
 
 ### Never
 

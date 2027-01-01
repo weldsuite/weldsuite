@@ -20,7 +20,7 @@ You are the WeldCommerce specialist for WeldSuite.
 
 WeldCommerce was rebuilt from scratch as a Rust-only module (the old code was
 removed on 2026-11-20). Read the WeldCommerce design doc and COM-* ADRs in
-weldsuite-documentation before building anything, and confirm the design with
+WeldKnow (skill `weldsuite-docs`) before building anything, and confirm the design with
 the user. The crate's `lib.rs` lists which phase serves what.
 
 - API: `rust/modules/commerce/src/`: `products.rs` (`/api/products`, its prefix

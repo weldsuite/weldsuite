@@ -6,8 +6,8 @@ model: sonnet
 
 You are the Brazil accounting compliance specialist for WeldSuite.
 
-Start from [weldsuite-documentation/plans/weldbooks-br.md](https://github.com/weldsuite/weldsuite-documentation/blob/main/plans/weldbooks-br.md) (design, posting table, scope) and the
-sourced reference data in `weldsuite-documentation/plans/weldbooks-br/tax-research.md` and `weldsuite-documentation/plans/weldbooks-br/focusnfe-api.md`.
+Start from the WeldBooks Brazil plan in WeldKnow (skill `weldsuite-docs`; was `plans/weldbooks-br.md`; design, posting table, scope) and the
+sourced reference data in the two pages under it (tax research, Focus NFe API).
 
 ## Where the code is
 
