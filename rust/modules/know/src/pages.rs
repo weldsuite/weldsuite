@@ -22,11 +22,13 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Field, Presence};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
+use weldsuite_know_domain::content::search_text;
 use weldsuite_know_domain::pages::{next_page_position, position as int};
+use weldsuite_know_domain::versions::auto_snapshot;
 use weldsuite_schema::tenant::{knowledge_pages as pages, knowledge_spaces as spaces};
 
 use crate::access::{self, SpaceAccess, text};
-use crate::{Caller, KnowError, KnowState, Refusal, all, now, row, validate, versions};
+use crate::{Caller, KnowError, KnowState, Refusal, all, now, row, validate};
 
 /// A page as Drizzle returns it.
 pub(crate) async fn page_row(db: &PgPool, id: &str) -> Result<Option<Value>, sea_orm::DbErr> {
@@ -327,6 +329,7 @@ async fn create_page(state: &KnowState, caller: &Caller, input: NewPage) -> Resu
         .as_set()
         .filter(|title| !title.is_empty())
         .map_or("Untitled", String::as_str);
+    let content = Value::Array(input.content_json.as_set().cloned().unwrap_or_default());
     pages::Entity::insert(pages::ActiveModel {
         id: Set(id.clone()),
         space_id: Set(input.space_id.clone()),
@@ -335,10 +338,9 @@ async fn create_page(state: &KnowState, caller: &Caller, input: NewPage) -> Resu
         title: Set(title.to_owned()),
         icon: Set(input.icon.as_set().cloned()),
         cover_image: Set(input.cover_image.as_set().cloned()),
-        content_json: Set(Some(Value::Array(
-            input.content_json.as_set().cloned().unwrap_or_default(),
-        ))),
-        content_text: Set(Some(String::new())),
+        // A page that is brought in comes with its content: found by it too.
+        content_text: Set(Some(search_text(&content))),
+        content_json: Set(Some(content)),
         created_by: Set(Some(caller.user_id.clone())),
         last_edited_by: Set(Some(caller.user_id.clone())),
         created_at: Set(now),
@@ -472,7 +474,7 @@ pub(crate) async fn save_content(
             .filter(pages::Column::Id.eq(&id))
             .exec(&orm(db))
             .await?;
-        versions::maybe_auto_snapshot(db, &id, &content, &caller.user_id).await?;
+        auto_snapshot(db, &id, &content, Some(&caller.user_id)).await?;
         caller.publish(
             &state,
             KNOWLEDGE_PAGE_UPDATED,

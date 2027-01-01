@@ -15,6 +15,11 @@ use crate::{McpState, rpc};
 
 /// The MCP server over the public API with only WeldFlow mounted.
 pub(crate) fn server() -> McpState {
+    serving("flow")
+}
+
+/// The MCP server over the public API with only that module mounted.
+pub(crate) fn serving(only: &'static str) -> McpState {
     let workspaces = Arc::new(Workspaces::new(
         lazy_pool(),
         Keyring::default(),
@@ -37,7 +42,7 @@ pub(crate) fn server() -> McpState {
         collab: None,
         http: None,
     };
-    let v1 = weldsuite_external_api::router::<()>(external, &|module| module == "flow");
+    let v1 = weldsuite_external_api::router::<()>(external, &|module| module == only);
     McpState::new(v1, lazy_pool(), workspaces, None, None, Arc::default())
 }
 

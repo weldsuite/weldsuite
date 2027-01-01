@@ -40,6 +40,12 @@ paths.
   permissions** in that workspace (role, teams, member grants and denies),
   never the token's scopes. No member, or a role with no permissions: 403.
   No `wsk_` keys.
+- **WeldKnow pages are Markdown.** `find_knowledge` finds the pages about a
+  question, `get_knowledge_page` reads one as Markdown
+  (`/v1/knowledge-pages/:id/markdown`, whole or one `section`), and
+  `update_knowledge_page` changes passages of it (`edits`) without touching
+  the rest. The conversion is `weldsuite_know_domain::markdown`. What a write
+  answers leaves the page's content out.
 - **Rate limit.** Per workspace, the plan row's `apiRequestsPerMinute` from
   the plan catalogue, counted on the same key as the workspace's API keys
   (`weldsuite_core_domain::api_rate_limit`, ADR API-019). On Global it was a

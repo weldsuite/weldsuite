@@ -6811,6 +6811,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pulldown-cmark"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3db2be46835f013dd3f4fa7f5f7402c537787b54ebb6fe2b94bbdd7e2669bb7b"
+dependencies = [
+ "bitflags 2.13.2",
+ "memchr",
+ "unicase",
+]
+
+[[package]]
 name = "pulley-interpreter"
 version = "51.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12199,6 +12210,7 @@ dependencies = [
  "async-trait",
  "axum",
  "jiff 0.2.38",
+ "pulldown-cmark",
  "sea-orm",
  "serde",
  "serde_json",

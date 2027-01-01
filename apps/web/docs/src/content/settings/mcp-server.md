@@ -58,7 +58,7 @@ The server offers over 300 tools covering most of the platform:
 | **WeldChat** | Channels, messages, members, drafts, bookmarks |
 | **WeldCalendar** | Calendars and events |
 | **WeldDrive** | Files and folders |
-| **WeldKnow** | Knowledge spaces and pages |
+| **WeldKnow** | Find, read, write and change pages. See [Use WeldKnow as Claude's brain](/weldknow/claude) |
 | **WeldHost** | Domains, DNS zones and DNS records |
 | **WeldSocial** | Social accounts, posts, campaigns, approvals, analytics |
 | **WeldSlides**, **WeldBoard** | Presentations and whiteboards |

@@ -1,71 +1,25 @@
 //! Page version history (`know-api/src/services/knowledge-versions.ts`):
-//! immutable snapshots of a page's block JSON. Autosave snapshots at most
-//! every ten minutes; named versions are explicit.
+//! immutable snapshots of a page's block JSON, kept by
+//! [`weldsuite_know_domain::versions`].
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use sea_orm::sea_query::Expr;
-use sea_orm::{
-    ActiveValue::Set, ColumnTrait, EntityTrait, FromQueryResult, QueryFilter, QueryOrder,
-    QuerySelect,
-};
+use sea_orm::{ColumnTrait, EntityTrait, FromQueryResult, QueryFilter, QueryOrder, QuerySelect};
 use serde::Serialize;
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::KNOWLEDGE_PAGE_UPDATED;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::Presence;
-use weldsuite_kit::{Created, Data, generate_id};
+use weldsuite_kit::{Created, Data};
+use weldsuite_know_domain::versions as history;
 use weldsuite_schema::tenant::{knowledge_page_versions as versions, knowledge_pages as pages};
 
 use crate::pages::{load_page, load_writable_page, page_row};
-use crate::{Caller, KnowError, KnowState, Refusal, all, minutes_ago, now, row, validate};
-
-/// The shortest gap between two automatic snapshots of a page.
-const AUTO_SNAPSHOT_MINUTES: i64 = 10;
-
-async fn create_version(
-    db: &PgPool,
-    page_id: &str,
-    content: &Value,
-    created_by: &str,
-    label: Option<&str>,
-) -> Result<Value, sea_orm::DbErr> {
-    let version = versions::Entity::insert(versions::ActiveModel {
-        id: Set(generate_id("kver")),
-        page_id: Set(page_id.to_owned()),
-        content: Set(content.clone()),
-        label: Set(label.map(str::to_owned)),
-        created_by_id: Set(Some(created_by.to_owned())),
-        created_at: Set(now()),
-    })
-    .exec_with_returning(&orm(db))
-    .await?;
-    Ok(row(version))
-}
-
-/// An automatic snapshot, unless the page has one from the last ten minutes.
-pub(crate) async fn maybe_auto_snapshot(
-    db: &PgPool,
-    page_id: &str,
-    content: &Value,
-    created_by: &str,
-) -> Result<(), sea_orm::DbErr> {
-    let recent: Option<String> = versions::Entity::find()
-        .select_only()
-        .column(versions::Column::Id)
-        .filter(versions::Column::PageId.eq(page_id))
-        .filter(versions::Column::CreatedAt.gt(minutes_ago(AUTO_SNAPSHOT_MINUTES)))
-        .into_tuple()
-        .one(&orm(db))
-        .await?;
-    if recent.is_none() {
-        create_version(db, page_id, content, created_by, None).await?;
-    }
-    Ok(())
-}
+use crate::{Caller, KnowError, KnowState, Refusal, all, now, row, validate};
 
 async fn version_row(
     db: &PgPool,
@@ -144,15 +98,15 @@ pub(crate) async fn create(
     };
     let result = async {
         let page = load_writable_page(&caller.db, &id, &caller.user_id).await?;
-        let row = create_version(
+        let version = history::create(
             &caller.db,
             &id,
             &content_of(&page),
-            &caller.user_id,
+            Some(&caller.user_id),
             label.as_deref(),
         )
         .await?;
-        Ok::<_, KnowError>(row)
+        Ok::<_, KnowError>(row(version))
     }
     .await;
     match result {
@@ -198,11 +152,11 @@ pub(crate) async fn restore(
         let Some(version) = version_row(db, &id, &version_id).await? else {
             return Err(Refusal::not_found("Version", &version_id));
         };
-        create_version(
+        history::create(
             db,
             &id,
             &content_of(&page),
-            &caller.user_id,
+            Some(&caller.user_id),
             Some("Before restore"),
         )
         .await?;

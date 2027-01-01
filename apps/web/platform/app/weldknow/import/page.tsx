@@ -16,6 +16,7 @@ import { useRouter } from '@/lib/router';
 import { useKnowFormat } from '../assistant/format';
 import { KnowGate } from '../assistant/gate';
 import { WeldKnowListSkeleton } from '../skeletons';
+import { withPageLinks } from './page-links';
 import { MAX_IMPORT_BYTES, readFiles, type ImportPage, type ReadFiles } from './read-files';
 
 function depthOf(page: ImportPage, byKey: ReadonlyMap<string, ImportPage>): number {
@@ -32,19 +33,27 @@ function useBringIn() {
     const { toBlocks } = await import('./to-blocks');
     const client = await getClient();
     const made = new Map<string, string>();
+    const linked: Array<{ id: string; key: string; blocks: Record<string, unknown>[] }> = [];
     for (const [index, page] of pages.entries()) {
       try {
+        const blocks = toBlocks(page);
         const { data } = await client.post<{ data: KnowledgePage }>('/knowledge/pages', {
           spaceId,
           parentId: (page.parent && made.get(page.parent)) || null,
           title: page.title,
-          contentJson: toBlocks(page),
+          contentJson: blocks,
         });
         made.set(page.key, data.id);
+        linked.push({ id: data.id, key: page.key, blocks });
       } catch {
         // The others still come along; the count says how many did not.
       }
       onStep(index + 1);
+    }
+    // A link can go to a page that is made later, so links come last.
+    for (const { id, key, blocks } of linked) {
+      const contentJson = withPageLinks(blocks, key, made);
+      if (contentJson) await client.put(`/knowledge/pages/${id}/content`, { contentJson }).catch(() => undefined);
     }
     void qc.invalidateQueries({ queryKey: knowledgeKeys.all });
     return [...made.values()];
